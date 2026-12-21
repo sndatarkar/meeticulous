@@ -505,7 +505,7 @@ export default function ServiceForm({ initialData, serviceId }) {
                 Required: an offline listing can't be saved without a venue. Saved
                 to the host's profile (shared by all their offline services). */}
             {form.service_type === 'offline' && (
-              <div className="rounded-xl border-2 border-maroon/20 bg-maroon/[0.04] p-4">
+              <div className="rounded-xl bg-maroon/[0.04] p-4">
                 <div className="mb-1.5 flex items-center gap-1.5">
                   <MapPin className="h-4 w-4 text-maroon" />
                   <label className="text-sm font-semibold text-neutral-800">Venue map link <span className="text-red-500">*</span></label>
@@ -518,6 +518,7 @@ export default function ServiceForm({ initialData, serviceId }) {
                 <Input
                   type="url"
                   inputMode="url"
+                  className="!border !border-neutral-200 !bg-white"
                   value={mapLink}
                   onChange={e => setMapLink(e.target.value)}
                   placeholder="https://maps.app.goo.gl/…"

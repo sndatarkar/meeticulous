@@ -32,7 +32,7 @@ const MODES = [
 ];
 // The filled field is cream, and so is a lesson's card: white + a hairline here, or
 // the fields read as plain text. `!` because cn() joins classes, it doesn't merge them.
-const onCream = '!bg-white ring-1 ring-neutral-300';
+const onCream = '!bg-white !border !border-neutral-200';
 const isHttps = (u) => /^https:\/\/\S+$/i.test((u || '').trim());
 
 const fromRow = (c) => ({
@@ -248,7 +248,7 @@ export default function CourseEditor() {
         </div>
         <ol className="space-y-2">
           {form.lessons.map((l, i) => (
-            <li key={i} className="flex flex-col gap-2 rounded-xl border border-maroon-100 bg-cream p-3 lg:flex-row lg:items-end lg:gap-4">
+            <li key={i} className="flex flex-col gap-2 rounded-xl bg-cream p-3 lg:flex-row lg:items-end lg:gap-4">
               <div className="flex flex-wrap items-center gap-3 lg:order-last lg:h-11 lg:shrink-0">
                 <span className="mr-auto text-sm font-semibold text-ink lg:hidden">{online ? 'Part' : 'Lesson'} {i + 1}</span>
                 {!online && (

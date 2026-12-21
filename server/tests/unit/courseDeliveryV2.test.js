@@ -31,7 +31,22 @@ const req = (body = {}, params = {}, user = { id: 'host-1' }) => ({ body, params
 
 beforeEach(() => jest.clearAllMocks());
 
+const reviewQuery = () => {
+  const query = {
+    select: () => query,
+    eq: () => query,
+    neq: (column, value) => {
+      expect([column, value]).toEqual(['status', 'hidden']);
+      return query;
+    },
+    order: () => query,
+    limit: () => ({ data: [{ id: 'r1', rating: 5 }] }),
+  };
+  return query;
+};
+
 const wireHost = () => supabaseAdmin.from.mockImplementation((table) => {
+  if (table === 'reviews') return reviewQuery();
   if (table === 'profiles') return { select: () => ({ eq: () => ({ single: () => ({ data: { id: 'host-1' } }) }) }) };
   return {};
 });
@@ -237,6 +252,7 @@ describe('legacy fallbacks and payload hygiene', () => {
     resolveCatalogItem.mockImplementation(jest.requireActual('../../services/catalogSlug').resolveCatalogItem);
     const cols = [];
     supabaseAdmin.from.mockImplementation((table) => {
+      if (table === 'reviews') return reviewQuery();
       if (table === 'profiles') return { select: () => ({ eq: () => ({ single: () => ({ data: { id: 'host-1' } }) }) }) };
       return { select: (c) => {
         cols.push(c);
@@ -247,6 +263,7 @@ describe('legacy fallbacks and payload hygiene', () => {
     const r = res();
     await getCoursePublic(req({}, { username: 'u', slug: 's' }), r);
     expect(cols).toHaveLength(2);
+    expect(r.json.mock.calls[0][0].reviews).toEqual([{ id: 'r1', rating: 5 }]);
     expect(r.json.mock.calls[0][0].delivery_mode).toBe('watch');
   });
 
@@ -426,6 +443,15 @@ describe('getPurchasedCourses', () => {
       return q;
     },
   }));
+
+  test('includes the buyer review and purchase ID for editing', async () => {
+    wirePurchases([{ data: [{ id: 'p', courses: { id: 'c' }, reviews: [
+      { id: 'r', reviewer_id: 'buyer-1', rating: 5 },
+    ] }] }], []);
+    const r = res();
+    await getPurchasedCourses(req({}, {}, { id: 'buyer-1' }), r);
+    expect(r.json.mock.calls[0][0][0]).toMatchObject({ purchase_id: 'p', reviews_available: true, review: { id: 'r' } });
+  });
 
   test('returns delivery mode, folder link and google email, scoped to the buyer', async () => {
     const eqs = [];

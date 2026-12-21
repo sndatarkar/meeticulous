@@ -152,9 +152,7 @@ export default function TeamMasonry() {
         <div
           role="list"
           aria-label="Meeticulous team"
-          // 5 people + the open seat = 6 tiles → 3 per row from tablets up
-          // (3 + 3), 2 + 2 + 2 on phones.
-          className="mx-auto mt-12 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4"
+          className="mx-auto mt-12 grid max-w-sm grid-cols-1 gap-4 sm:max-w-5xl sm:grid-cols-3"
         >
           {members.map((m, i) => (
             <div key={m.name} role="listitem">

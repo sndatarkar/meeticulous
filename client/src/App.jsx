@@ -259,6 +259,7 @@ const HostProfile     = lazy(() => import('./pages/HostProfile'));
 const ServiceBooking  = lazy(() => import('./pages/ServiceBooking'));
 const EmbedList     = lazy(() => import('./pages/embed/EmbedBooking').then((m) => ({ default: m.EmbedList })));
 const EmbedService  = lazy(() => import('./pages/embed/EmbedBooking').then((m) => ({ default: m.EmbedService })));
+const ProfileReviews = lazy(() => import('./pages/ProfileReviews'));
 const ServiceDetail   = lazy(() => import('./pages/ServiceDetail'));
 const ProductPurchase = lazy(() => import('./pages/ProductPurchase'));
 
@@ -1202,6 +1203,8 @@ function App() {
           <Route path="/offline" element={<Offline />} />
 
           {/* Public host/service pages — specific before dynamic */}
+          <Route path="/:profileSlug/review" element={<ProfileReviews />} />
+          <Route path="/:profileSlug/reveiew" element={<ProfileReviews />} />
           <Route path="/:profileSlug/badges" element={<BadgeShowcase />} />
           {/* Catalog items: slug-only /:u/products/:slug and /:u/courses/:slug; the
               old singular paths render the same page, which resolves the key
@@ -1238,6 +1241,7 @@ function App() {
             <Route path="/user" element={<GuestOverview />} />
             <Route path="/user/my-bookings" element={<CustomerBookings />} />
             <Route path="/user/my-bookings/:id" element={<GuestBookingDetail />} />
+            <Route path="/user/products" element={<MyCourses key="products" kind="product" />} />
             <Route path="/user/courses" element={<MyCourses />} />
             <Route path="/user/memberships" element={<MyMemberships />} />
             <Route path="/user/invoices" element={<GuestInvoices />} />

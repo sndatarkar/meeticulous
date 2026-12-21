@@ -77,11 +77,82 @@ it('an untouched service form leaves no draft behind, though its category fills 
 
 it('turning a tier on does not wipe an unsaved membership name', async () => {
   open(Memberships, '/dashboard/memberships');
+  fireEvent.click(await screen.findByRole('button', { name: 'Manage program' }));
   const name = await screen.findByPlaceholderText(/Inner Circle/);
   await waitFor(() => expect(name.value).toBe('Circle'));
   fireEvent.change(name, { target: { value: 'New name' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   fireEvent.click(screen.getByRole('switch', { name: /Publish Basic/ }));
   await waitFor(() => expect(api.getMyMembership.mock.calls.length).toBeGreaterThan(1));
   await waitFor(() => expect(api.updateMembershipTier).toHaveBeenCalled());
+  fireEvent.click(screen.getByRole('button', { name: 'Manage program' }));
   expect(screen.getByPlaceholderText(/Inner Circle/).value).toBe('New name');
+});
+it('updates the preview without allowing hosts to change the saved design', async () => {
+  api.getMyMembership.mockResolvedValueOnce({ data: { program: {
+    name: 'Circle', pass_family: 'mascot',
+    tiers: [{ id: 't1', name: 'Premium', type: 'paid', price_inr: 499, pass_colourway: 'pal' }],
+  } } });
+  render(<MemoryRouter initialEntries={['/edit/t1']}>
+    <Routes><Route path="/edit/:id" element={<TierEditor />} /><Route path="*" element={null} /></Routes>
+  </MemoryRouter>);
+  const card = await screen.findByRole('region', { name: /Premium|Tier name/ });
+  expect(card.dataset.pass).toBe('mascot-pal');
+  expect(screen.queryByText('Cover image')).toBeNull();
+  expect(screen.queryByRole('group', { name: 'Card design' })).toBeNull();
+  fireEvent.change(document.getElementById('tier-price'), { target: { value: '599' } });
+  expect(card.textContent).toContain('₹599');
+  expect(card.dataset.pass).toBe('mascot-pal');
+  fireEvent.change(screen.getByPlaceholderText(/Inner circle/), { target: { value: 'Gold' } });
+  expect(card.textContent).toContain('Gold');
+  const form = document.getElementById('tier-form');
+  expect(form.querySelector('#tier-name').required).toBe(true);
+  expect(form.querySelector('#tier-price').required).toBe(true);
+  expect(form.querySelector('#tier-price-yearly').required).toBe(false);
+  expect(form.querySelector('#tier-desc').required).toBe(true);
+  expect(form.checkValidity()).toBe(false);
+  fireEvent.change(document.getElementById('tier-desc'), { target: { value: 'New description' } });
+  expect(form.checkValidity()).toBe(false);
+  fireEvent.change(screen.getByLabelText('Perk 1'), { target: { value: 'Member updates' } });
+  expect(form.checkValidity()).toBe(true);
+  expect(card.textContent).toContain('New description');
+  expect(card.textContent).toContain('Member updates');
+  fireEvent.change(screen.getByLabelText('Maximum members (optional)'), { target: { value: '50' } });
+  const visibility = screen.getByRole('switch', { name: 'Visibility' });
+  expect(visibility.getAttribute('aria-checked')).toBe('false');
+  fireEvent.click(visibility);
+  expect(visibility.getAttribute('aria-checked')).toBe('true');
+  fireEvent.submit(document.getElementById('tier-form'));
+  await waitFor(() => expect(api.updateMembershipTier).toHaveBeenCalledWith('t1', expect.objectContaining({ name: 'Gold', price_inr: 599, max_members: 50, status: 'live' })));
+  expect(api.updateMembershipTier.mock.calls.at(-1)[1]).not.toHaveProperty('cover_url');
+  expect(api.updateMembershipTier.mock.calls.at(-1)[1]).not.toHaveProperty('pass_colourway');
+});
+
+it('defaults to an unused design for each tier type', async () => {
+  api.getMyMembership.mockResolvedValueOnce({ data: { program: {
+    name: 'Circle', pass_family: 'mascot',
+    tiers: [{ id: 't1', name: 'Premium', type: 'paid', price_inr: 499, position: 1 }],
+  } } });
+  open(TierEditor, '/dashboard/memberships/tier/add-new');
+  const card = await screen.findByRole('region', { name: /Premium|Tier name/ });
+  expect(card.dataset.pass).toBe('mascot-rupy');
+  fireEvent.click(screen.getByRole('button', { name: 'Free' }));
+  expect(card.dataset.pass).toBe('mascot-ankur');
+});
+
+it('requires a description and at least one perk on new tiers, with monthly pricing only for paid tiers', async () => {
+  open(TierEditor, '/dashboard/memberships/tier/add-new');
+  const name = await screen.findByPlaceholderText(/Inner circle/);
+  const form = name.form;
+  expect(name.required).toBe(true);
+  expect(form.querySelector('#tier-price').required).toBe(true);
+  expect(form.querySelector('#tier-price-yearly').required).toBe(false);
+  fireEvent.change(name, { target: { value: 'Subscriber' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Free' }));
+  const desc = form.querySelector('#tier-desc');
+  expect(desc.required).toBe(true);
+  fireEvent.change(desc, { target: { value: 'Community updates' } });
+  expect(form.checkValidity()).toBe(false);
+  fireEvent.change(screen.getByLabelText('Perk 1'), { target: { value: 'Weekly posts' } });
+  expect(form.checkValidity()).toBe(true);
 });

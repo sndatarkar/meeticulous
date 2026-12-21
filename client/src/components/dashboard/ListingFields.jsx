@@ -107,7 +107,7 @@ export const TagInput = ({ id, required, value, onChange, placeholder, color = '
   };
 
   return (
-    <div className="flex min-h-[48px] cursor-text flex-wrap gap-1.5 rounded-xl border border-neutral-200 bg-white p-2 focus-within:ring-2 focus-within:ring-primary/30"
+    <div className="flex cursor-text flex-wrap items-center gap-1.5"
       onClick={() => inputRef.current?.focus()}>
       {value.map(tag => (
         <span key={tag} className={cn('inline-flex max-w-full break-all items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium', colors[color])}>
@@ -125,7 +125,7 @@ export const TagInput = ({ id, required, value, onChange, placeholder, color = '
         onKeyDown={handleKeyDown}
         onBlur={() => { if (input.trim()) add(input); }}
         placeholder={value.length === 0 ? placeholder : ''}
-        className="min-w-[120px] flex-1 bg-transparent text-sm text-neutral-700 outline-none placeholder-neutral-400"
+        className="basis-full text-sm text-neutral-700 placeholder-neutral-400"
       />
     </div>
   );
@@ -157,7 +157,7 @@ export const FAQBuilder = ({ value, onChange, maxItems = Infinity, questionLimit
   return (
     <div className="space-y-3">
       {value.map((faq, i) => (
-        <div key={i} className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+        <div key={i} className="rounded-xl bg-neutral-50 p-4">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-semibold text-neutral-500">FAQ {i + 1}</span>
             <div className="flex gap-1">
@@ -175,8 +175,8 @@ export const FAQBuilder = ({ value, onChange, maxItems = Infinity, questionLimit
               </button>
             </div>
           </div>
-          <Input aria-label={`Question ${i + 1}`} maxLength={questionLimit} type="text" value={faq.question} onChange={e => update(i, 'question', e.target.value)} placeholder="Question" className="mb-2 bg-white" />
-          <Textarea aria-label={`Answer ${i + 1}`} maxLength={answerLimit} rows={3} value={faq.answer} onChange={e => update(i, 'answer', e.target.value)} placeholder="Answer" className="bg-white" />
+          <Input aria-label={`Question ${i + 1}`} maxLength={questionLimit} type="text" value={faq.question} onChange={e => update(i, 'question', e.target.value)} placeholder="Question" className="mb-2 !border !border-neutral-200 !bg-white" />
+          <Textarea aria-label={`Answer ${i + 1}`} maxLength={answerLimit} rows={3} value={faq.answer} onChange={e => update(i, 'answer', e.target.value)} placeholder="Answer" className="!border !border-neutral-200 !bg-white" />
         </div>
       ))}
       <button type="button" onClick={add} disabled={value.length >= maxItems} className="mt-1 flex items-center gap-2 text-sm font-medium text-primary transition-opacity hover:opacity-80">

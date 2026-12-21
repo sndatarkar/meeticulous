@@ -30,7 +30,7 @@ export default function CancellationPolicyField({ value = 'standard', onChange, 
               aria-pressed={selected}
               className={[
                 'flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors',
-                selected ? 'border-maroon bg-maroon/5 ring-1 ring-maroon/30'
+                selected ? 'border-maroon bg-maroon/5'
                   : locked ? 'cursor-not-allowed border-gray-200 bg-gray-50 opacity-70'
                   : 'border-gray-200 hover:border-maroon/40',
               ].join(' ')}
