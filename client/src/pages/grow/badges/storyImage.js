@@ -41,7 +41,10 @@ export async function drawStory(canvas, { badge, hostName, dateText, pageUrl }) 
   if (document.fonts?.load) {
     await Promise.all([document.fonts.load(`800 96px ${display}`), document.fonts.load(`600 44px ${body}`)]).catch(() => {});
   }
-  const [icon, mark] = await Promise.all([loadImage(badge.image_url, true), loadImage(WORDMARK, false)]);
+  const [icon, mark] = await Promise.all([
+    loadImage(badge.image_url, /^https?:\/\//i.test(badge.image_url || '')),
+    loadImage(WORDMARK, false),
+  ]);
 
   // Ground: maroon sliding into maroon-dark.
   const bg = x.createLinearGradient(0, 0, STORY_W, STORY_H);
@@ -67,7 +70,13 @@ export async function drawStory(canvas, { badge, hostName, dateText, pageUrl }) 
   x.globalAlpha = 1;
 
   // Medal.
-  if (icon) x.drawImage(icon, 290, 550, 500, 500);
+  // Medal (keeps its aspect ratio inside the 500×500 slot).
+  if (icon) {
+    const iw = icon.naturalWidth || icon.width || 500;
+    const ih = icon.naturalHeight || icon.height || 500;
+    const scale = Math.min(500 / iw, 500 / ih);
+    x.drawImage(icon, 540 - (iw * scale) / 2, 800 - (ih * scale) / 2, iw * scale, ih * scale);
+  }
   else { x.fillStyle = c.blush; x.beginPath(); x.arc(540, 800, 240, 0, Math.PI * 2); x.fill(); }
 
   // Wordmark sign-off at the top.
