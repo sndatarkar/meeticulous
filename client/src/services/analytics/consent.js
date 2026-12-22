@@ -14,6 +14,19 @@ const KEY = 'mt_cookie_consent';
 // keeps that choice for both categories and is not asked again.
 const LEGACY_KEY = 'bas_marketing_consent';
 
+// Server conversions (utils/trackServer.js) obey the same choice, so it also travels on
+// our own /api requests as two flags. localStorage stays the source of truth.
+const COOKIE_DAYS = 180;
+export const consentCookie = (s) =>
+  `mt_consent=a${s.analytics ? 1 : 0}m${s.marketing ? 1 : 0}; max-age=${COOKIE_DAYS * 86400}; path=/; SameSite=Lax; Secure`;
+const writeCookie = (s) => { try { document.cookie = consentCookie(s); } catch (_) {} };
+
+// Visitors who chose before this cookie existed (or whose browser expired it).
+export function syncConsentCookie() {
+  const s = getConsent();
+  if (s) writeCookie(s);
+}
+
 export const CATEGORIES = ['analytics', 'marketing'];
 
 const listeners = new Set();
@@ -38,6 +51,7 @@ export function setConsent(value) {
     ? normalize(value)
     : { analytics: !!value, marketing: !!value };
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+  writeCookie(state);
   listeners.forEach((fn) => { try { fn(state); } catch (_) {} });
   return state;
 }
