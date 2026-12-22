@@ -105,7 +105,7 @@ export default function HomeHero() {
             </span>
           </Reveal>
 
-          <Reveal instant as="p" delay={0.12} className="home-hero-sub mt-6 max-w-[34rem] leading-relaxed text-white/85">
+          <Reveal instant as="p" delay={0.12} className="home-hero-sub mt-6 max-w-[34rem] leading-relaxed text-[var(--fg-on-brand-2)]">
             Get booked, paid and reminded — without the admin. One link turns your time, skills
             and services into paid bookings, with UPI checkout and WhatsApp reminders built in.
           </Reveal>
@@ -137,12 +137,12 @@ export default function HomeHero() {
                 <ArrowRight size={16} />
               </button>
             </form>
-            <p className="mt-3 flex max-w-[34rem] items-start gap-2 text-xs leading-relaxed text-white/75">
+            <p className="mt-3 flex max-w-[34rem] items-start gap-2 text-xs leading-relaxed text-[var(--fg-on-brand-2)]">
               <span aria-hidden className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: RIBBON }} />
               <span>
                 By continuing, you agree to our{" "}
-                <Link to="/terms" className="text-white/90 underline decoration-white/40 underline-offset-2 hover:text-white">Terms</Link> and{" "}
-                <Link to="/privacy" className="text-white/90 underline decoration-white/40 underline-offset-2 hover:text-white">Privacy Policy</Link>.
+                <Link to="/terms" className="text-white underline underline-offset-2 hover:text-[var(--fg-on-brand-2)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">Terms</Link> and{" "}
+                <Link to="/privacy" className="text-white underline underline-offset-2 hover:text-[var(--fg-on-brand-2)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">Privacy Policy</Link>.
               </span>
             </p>
           </Reveal>

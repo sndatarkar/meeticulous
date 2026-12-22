@@ -15,6 +15,7 @@
 // the bar, the sheet and the desktop rail can never disagree.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import MobileHostNav from './MobileHostNav';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -25,6 +26,7 @@ import { useAuth } from '../../context/AuthContext';
 import useSupportUnread from '../../hooks/useSupportUnread';
 import useFeatureFlags from '../../hooks/useFeatureFlags';
 import { normalizePlan } from '../../utils/themeUtils';
+import { isHost } from '../../utils/roleRoutes';
 import { cn } from '../dashboard/ui/cn';
 import { visibleSections, resolveActive, firstItemTo, computeBadges } from './ConsoleSidebar';
 
@@ -88,7 +90,7 @@ const Tab = ({ label, Icon, SolidIcon, active, dot, onClick, buttonRef, ...rest 
   </button>
 );
 
-const MoreSheet = ({ open, onClose, items, activeId, attention, onPick, icons = ICON, sub = SUB }) => {
+const MoreSheet = ({ open, onClose, items, activeId, attention, onPick, icons = ICON, sub = SUB, children }) => {
   const sheetRef = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
@@ -108,7 +110,7 @@ const MoreSheet = ({ open, onClose, items, activeId, attention, onPick, icons = 
           <motion.div key="more-backdrop" className="fixed inset-0 z-[70] bg-ink/40 lg:hidden" aria-hidden="true" onClick={onClose}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} />
           <motion.div key="more-sheet" ref={sheetRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="More"
-            className="dash-v2 fixed inset-x-0 outline-none bottom-0 z-[71] rounded-t-[28px] bg-cream pb-[calc(env(safe-area-inset-bottom,0px)+16px)] pt-2 lg:hidden"
+            className="dash-v2 fixed inset-x-0 max-h-[92dvh] overflow-y-auto outline-none bottom-0 z-[71] rounded-t-[28px] bg-cream pb-[calc(env(safe-area-inset-bottom,0px)+16px)] pt-2 lg:hidden"
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
             transition={{ duration: 0.26, ease: [0.22, 0.61, 0.36, 1] }}
             drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
@@ -149,6 +151,7 @@ const MoreSheet = ({ open, onClose, items, activeId, attention, onPick, icons = 
                 );
               })}
             </ul>
+            {children}
           </motion.div>
         </>
       )}
@@ -163,8 +166,8 @@ const MoreSheet = ({ open, onClose, items, activeId, attention, onPick, icons = 
  * `sheet` items are section ids or plain { id, label, to } links. Omitted, the bar
  * is the host's, unchanged.
  */
-export default function KeptTabBar({ config = null }) {
-  const { user } = useAuth();
+export default function KeptTabBar({ config = null, hostMobile = false }) {
+  const { user, setMode, logout } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { flags } = useFeatureFlags();
@@ -192,9 +195,11 @@ export default function KeptTabBar({ config = null }) {
   // If a host's nav has no Grow section, Clients takes a slot instead, so the bar
   // never shows a gap.
   const grow = byId('grow');
-  const order = config?.order || (grow ? ['home', 'bookings', 'grow', 'money'] : ['home', 'clients', 'bookings', 'money']);
+  const order = hostMobile ? ['home', 'bookings', 'catalog', 'schedule'] : config?.order || (grow ? ['home', 'bookings', 'grow', 'money'] : ['home', 'clients', 'bookings', 'money']);
   const tabs = order.map(byId).filter(Boolean);
-  const sheetItems = config
+  const sheetItems = hostMobile
+    ? [...['clients', 'intelligence', 'money', 'grow', 'community', 'settings', 'messages'].map(byId).filter(Boolean), HELP]
+    : config
     ? config.sheet.map((it) => (typeof it === 'string' ? byId(it) : it)).filter(Boolean)
     : [
       ...SHEET_ORDER.filter((id) => !order.includes(id)).map(byId).filter(Boolean),
@@ -211,10 +216,14 @@ export default function KeptTabBar({ config = null }) {
     navigate(to);
   };
   const onTab = (s) => {
-    if (activeId === s.id) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (activeId === s.id && !hostMobile) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     goTo(s);
   };
   const close = () => { setOpen(false); moreRef.current?.focus(); };
+
+  if (hostMobile) return createPortal(
+    <MobileHostNav plan={plan} user={user} setMode={setMode} logout={logout} tabs={tabs} items={sheetItems} activeId={activeId} attention={attention}
+      onTab={onTab} onPick={goTo} />, document.body);
 
   // Portalled to <body>, like the More sheet. Pages pin their main action to
   // <body> too (PinnedAction, the catalog/service/client sticky bars, z-30);
@@ -234,7 +243,16 @@ export default function KeptTabBar({ config = null }) {
           aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((v) => !v)} />
       </nav>
       <MoreSheet open={open} onClose={close} items={sheetItems} activeId={activeId} attention={attention} icons={icons} sub={sub}
-        onPick={(it) => { setOpen(false); goTo(it); }} />
+        onPick={(it) => { setOpen(false); goTo(it); }}>
+        {config && <div className="mx-4 mt-3 flex items-center justify-between border-t border-neutral-200 pt-2 text-sm">
+          {isHost(user) && <button type="button" className="py-2 text-maroon" onClick={() => {
+            close();
+            setMode('hosting');
+            navigate('/dashboard');
+          }}>Switch to Host</button>}
+          <button type="button" className="ml-auto py-2 text-red-600" onClick={() => { close(); logout({ to: '/' }); }}>Sign Out</button>
+        </div>}
+      </MoreSheet>
     </>,
     document.body,
   );
