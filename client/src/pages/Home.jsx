@@ -288,7 +288,7 @@ export const AUDIENCES = [
 export const PROBLEMS = [
   {
     title: "“Are you free Thursday?”",
-    fixes: ["Clients see your open slots and pick one.", "No more eleven messages to fix one time."],
+    fixes: ["Clients see your open slots and pick one.", "No long chat just to fix one time."],
     icon: CalendarCheck,
     tile: "bg-blue-100 text-blue-500",
     band: "bg-blue-900",
@@ -964,7 +964,7 @@ const HOME_CONTENT = {
   },
   hero: {
     title: "Appointment booking",
-    accent: "that gets you paid.",
+    accent: "that gets\u00a0you\u00a0paid.",
     sub: "Share one link. Clients pick a time and pay upfront by UPI. You turn up to a session that is already paid for. Free to start, and AI writes your first service page.",
     cta: "Claim my link",
   },

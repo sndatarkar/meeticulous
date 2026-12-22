@@ -59,7 +59,7 @@ const COLUMNS = [
     title: 'For hosts',
     links: [
       { t: 'How it works', href: '/how-it-works' },
-      { t: 'Appointment booking software', href: '/appointment-booking-software' },
+      { t: 'Booking software', href: '/appointment-booking-software' },
       { t: 'Comparison', href: '/compare' },
       { t: 'Earnings calculator', href: '/earnings-calculator' },
       { t: 'Pricing', href: '/pricing' },

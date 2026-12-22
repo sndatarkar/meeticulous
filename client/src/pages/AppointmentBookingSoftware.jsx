@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Clock, FileCheck, Link2, Share2, Sparkles } from "lucide-react";
 import { AUDIENCES, HomeLayout, PROBLEMS, TRUST, faqJsonLd } from "./Home";
 import Reveal from "../components/home/Reveal";
 import { pickTestimonials } from "../data/testimonials";
@@ -55,11 +56,11 @@ const PROFESSIONS = [
 
 // Laid over TRUST in order (same five tiles).
 const STEPS = [
-  { title: "1. Claim your link", desc: "Choose meeticulous.com/yourname and your profession." },
-  { title: "2. Add a service", desc: "Type its name and let AI draft the page. Set the length and price." },
-  { title: "3. Set your hours", desc: "Add your weekly hours and connect Google Calendar." },
-  { title: "4. Complete KYC", desc: "Do this before you take paid bookings, so earnings reach your bank." },
-  { title: "5. Share the link", desc: "Instagram bio, WhatsApp status, email signature or website." },
+  { icon: Link2, title: "1. Claim your link", desc: "Pick your own Meeticulous link and your profession." },
+  { icon: Sparkles, title: "2. Add a service", desc: "Type its name and let AI draft the page. Set the length and price." },
+  { icon: Clock, title: "3. Set your hours", desc: "Add your weekly hours and connect Google Calendar." },
+  { icon: FileCheck, title: "4. Complete KYC", desc: "Do this before you take paid bookings, so earnings reach your bank." },
+  { icon: Share2, title: "5. Share the link", desc: "Instagram bio, WhatsApp status, email signature or website." },
 ];
 
 export const FAQ = [

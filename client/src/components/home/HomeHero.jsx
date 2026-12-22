@@ -106,7 +106,7 @@ export default function HomeHero({ title, accent, sub, cta, long = false }) {
             </span>
           </Reveal>
 
-          <Reveal instant as="p" delay={0.12} className="home-hero-sub mt-6 max-w-[34rem] leading-relaxed text-[var(--fg-on-brand-2)]">
+          <Reveal instant as="p" delay={0.12} className="home-hero-sub mt-6 max-w-[32rem] leading-relaxed text-[var(--fg-on-brand-2)]">
             {sub}
           </Reveal>
 
