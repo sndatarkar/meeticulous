@@ -39,7 +39,6 @@ const TopmateVsMeeticulous = () => {
   useDocumentMeta({ title: TITLE, description: DESCRIPTION });
 
   useEffect(() => {
-    analytics.page({ lp: SLUG });
     analytics.track(EVENTS.LP_VIEWED, { slug: SLUG, ...utm });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
