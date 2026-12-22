@@ -154,15 +154,12 @@
     "shadow": 2
   },
   "components/common/DashboardLayoutV2.jsx": {
-    "radius": 10,
-    "shadow": 3
+    "radius": 7,
+    "shadow": 2
   },
   "components/common/Footer.jsx": {
     "colour": 1,
     "lowContrast": 1
-  },
-  "components/common/GuestLayout.jsx": {
-    "radius": 1
   },
   "components/common/HostAvatar.jsx": {
     "radius": 1
@@ -196,16 +193,13 @@
     "shadow": 1
   },
   "components/common/Navbar.jsx": {
-    "colour": 2,
-    "offPalette": 116,
-    "radius": 1,
-    "shadow": 4
+    "offPalette": 100
   },
   "components/common/NotificationParts.jsx": {
     "radius": 3
   },
   "components/common/NotificationsDrawer.jsx": {
-    "radius": 5
+    "radius": 4
   },
   "components/common/OverviewLayout.jsx": {
     "shadow": 1
@@ -1159,10 +1153,6 @@
     "offPalette": 27,
     "radius": 12,
     "shadow": 2
-  },
-  "pages/for/IndustryNavbar.jsx": {
-    "radius": 1,
-    "shadow": 1
   },
   "pages/for/LawyersPage.jsx": {
     "colour": 32,

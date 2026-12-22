@@ -24,7 +24,6 @@
 // menu/accordion/pricing switch, AA-contrast palette, visible focus, no hover
 // uplift, Reveal guards its own motion.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { Compass as CompassIcon } from 'lucide-react';
 import IconArt from '../../components/common/IconArt';
@@ -55,18 +54,9 @@ import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const LOGIN = '/login?as=host'; // host login (Google-only door)
 const GLOW = '#F6A46A';           // light warm terracotta — accent text on dark green (high contrast)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Services', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Features', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
 
 const SLOT_ICON = CompassIcon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian coaches'];
@@ -327,11 +317,8 @@ export default function LifeCoaches() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
-
       {/* ═══════════════ 2 · HERO (framed wide scene + text over white left half) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]" style={{ background: "linear-gradient(135deg, #FAF6F0 0%, #FBF8F3 45%, var(--mt-white) 72%)" }}>
+      <section id="top" className="relative nav-bleed lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]" style={{ background: "linear-gradient(135deg, #FAF6F0 0%, #FBF8F3 45%, var(--mt-white) 72%)" }}>
         {/* DESKTOP — wide scene as the hero background; the photo's white left half holds the text. */}
         <img
           src="/images/hero/life-coach-hero-wide.webp"

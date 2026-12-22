@@ -683,6 +683,19 @@ const feed = handleRead(async (req, res) => {
   return res.json({ items, next_cursor: next });
 }, { items: [], next_cursor: null });
 
+// GET /community/search?q= — public posts by text or host name. Under 2 characters = no results.
+const search = handleRead(async (req, res) => {
+  const c = readCursor(req, res);
+  if (!c) return null;
+  const term = store.searchTerm(req.query.q);
+  if (term.length < 2) return res.json({ items: [], next_cursor: null });
+  const raw = await store.searchPostRows({ term, cur: c.cur, limit: FEED_FETCH });
+  const { rows, next } = pageOf(raw, await ctxFor(req));
+  const items = await store.hydrateItems(rows, req.user?.id || null);
+  setCache(req, res);
+  return res.json({ items, next_cursor: next });
+}, { items: [], next_cursor: null });
+
 const spaceThreads = handleRead(async (req, res) => {
   const space = (await store.listSpaces()).find((s) => s.key === req.params.key);
   if (!space) return fail(res, 404, 'NOT_FOUND');
@@ -929,7 +942,7 @@ const linkPreview = handle(async (req, res) => {
 });
 
 module.exports = {
-  listSpaces, feed, spaceThreads, tags, tagThreads, itemDetail, itemComments, me, myCard, authorActivity, listMentions, mentionSuggest, linkPreview, updatePrefs,
+  listSpaces, feed, search, spaceThreads, tags, tagThreads, itemDetail, itemComments, me, myCard, authorActivity, listMentions, mentionSuggest, linkPreview, updatePrefs,
   acceptTerms, createItem, votePoll, updateItem, deleteItem, createComment, updateComment, deleteComment,
   acceptAnswer, addReaction, removeReaction, createReport,
   createSave, removeSave, createBlock, removeBlock,

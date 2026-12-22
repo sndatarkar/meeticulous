@@ -2,17 +2,71 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-const auth = { user: null };
-vi.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ user: auth.user, mode: 'traveling', setMode: vi.fn(), logout: vi.fn() }) }));
+const auth = { user: null, mode: 'traveling', setMode: vi.fn(), logout: vi.fn() };
+vi.mock('../../../context/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('../../../services/api', async importOriginal => {
   const actual = await importOriginal();
   const quiet = () => new Promise(() => {});
   return Object.fromEntries(Object.entries(actual).map(([key, value]) => [key, typeof value === 'function' ? vi.fn(quiet) : value]));
 });
+
+describe('signed-in public navbar', () => {
+  const openMenu = () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Profile menu' }));
+    return within(screen.getByRole('group', { name: 'Account' }));
+  };
+
+  it('keeps the public menus and opens the shared host account menu', () => {
+    auth.user = { id: 'h1', role: 'host', is_host: true, name: 'Asha', username: 'asha', is_verified: true };
+    auth.mode = 'hosting';
+    setup('/pricing');
+    expect(screen.getByRole('button', { name: 'Product' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open App' }).getAttribute('href')).toBe('/dashboard');
+    const menu = openMenu();
+    expect(menu.getByRole('link', { name: 'View public page' }).getAttribute('href')).toBe('/asha');
+    expect(menu.getByRole('link', { name: /Account & Billing/ }).getAttribute('href')).toBe('/dashboard/settings/account');
+    fireEvent.click(menu.getByRole('link', { name: 'Switch to Guest' }));
+    expect(auth.setMode).toHaveBeenCalledWith('traveling');
+  });
+
+  it('shows one menu at a time: account and phone menu replace each other', () => {
+    auth.user = { id: 'h1', role: 'host', is_host: true, name: 'Asha', username: 'asha' };
+    auth.mode = 'hosting';
+    setup('/pricing');
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    expect(within(document.getElementById('mobile-menu')).getByRole('link', { name: /Open App/ }).getAttribute('href')).toBe('/dashboard');
+    const menu = openMenu();
+    expect(document.getElementById('mobile-menu')).toBeNull();
+    fireEvent.click(menu.getByRole('button', { name: 'Sign Out' }));
+    expect(auth.logout).toHaveBeenCalledOnce();
+  });
+
+  it('gives a guest the guest links, their photo and the guest app', () => {
+    auth.user = { id: 'g1', role: 'user', name: 'Aarav', email: 'aarav@example.com', profile_image: '/aarav.jpg' };
+    setup('/pricing');
+    expect(screen.getByRole('link', { name: 'Open App' }).getAttribute('href')).toBe('/user');
+    expect(screen.getByRole('button', { name: 'Profile menu' }).querySelector('img').getAttribute('src')).toBe('/aarav.jpg');
+    const menu = openMenu();
+    expect(menu.getByRole('link', { name: 'My Bookings' }).getAttribute('href')).toBe('/user/my-bookings');
+    expect(menu.getByRole('link', { name: 'Library' }).getAttribute('href')).toBe('/user/courses');
+  });
+
+  it('paints nothing beside the public bar, so the page colour shows there', () => {
+    setup('/pricing');
+    expect(document.querySelector('header').className).not.toMatch(/\bbg-/);
+    expect(document.querySelector('[data-nav-backdrop]')).toBeTruthy();
+  });
+
+  it('uses the same public navbar on profession pages', () => {
+    setup('/for/lawyers');
+    expect(screen.getByRole('button', { name: 'Product' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Find Experts' })).toBeTruthy();
+  });
+});
 import Navbar from '../Navbar';
 
 const setup = path => render(<MemoryRouter initialEntries={[path]}><Navbar /></MemoryRouter>);
-beforeEach(() => { auth.user = null; });
+beforeEach(() => { auth.user = null; auth.mode = 'traveling'; auth.setMode.mockClear(); auth.logout.mockClear(); });
 
 describe('top bar on Explore', () => {
   it.each(['/explore', '/explore/', '/explore/services'])('%s has the docked-search slot and no search icon', path => {
@@ -21,10 +75,10 @@ describe('top bar on Explore', () => {
     expect(screen.queryByRole('link', { name: 'Search creators' })).toBeNull();
   });
 
-  it.each(['/explorers', '/pricing'])('%s keeps the normal bar, whose search icon opens Explore', path => {
+  it.each(['/explorers', '/pricing'])('%s keeps the public bar with Find Experts', path => {
     const { container } = setup(path);
     expect(container.querySelector('#explore-navbar-filter-trigger')).toBeNull();
-    expect(screen.getByRole('link', { name: 'Search creators' }).getAttribute('href')).toBe('/explore');
+    expect(screen.getAllByRole('link', { name: 'Find Experts' })[0].getAttribute('href')).toBe('/explore');
   });
 
   it('a signed-in guest keeps notifications, and the photo opens the guest dashboard', () => {
@@ -32,7 +86,7 @@ describe('top bar on Explore', () => {
     setup('/explore/services');
     expect(screen.getByRole('button', { name: /^Notifications/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Your guest dashboard' }).getAttribute('href')).toBe('/user');
-    expect(screen.queryByRole('button', { name: 'Profile and account menu' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Profile menu' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Login' })).toBeNull();
   });
 
@@ -64,7 +118,7 @@ describe('top bar on Explore', () => {
     expect(link.querySelector('img').getAttribute('src')).toBe('asha.jpg');
     unmount();
     setup('/pricing');
-    expect(screen.getByRole('button', { name: 'Profile and account menu' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Profile menu' })).toBeTruthy();
   });
 
   it('a signed-out guest can log in, and phones keep the menu', () => {
