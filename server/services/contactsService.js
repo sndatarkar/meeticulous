@@ -11,12 +11,21 @@ const norm = (e) => (e || '').trim().toLowerCase();
 
 // prospect (cold CRM lead) is the LOWEST rank: syncing a lead never demotes a
 // real guest/vendor/buyer, and a prospect who later books gets upgraded to guest.
+// Lead sources where the person came to us. The source of an imported list is free text
+// (adminCrmController.importCommit), so anything not named here counts as cold: a new
+// list can never slip into the guest audience because nobody listed its name.
+const INBOUND_SOURCES = new Set([
+  'website', 'newsletter', 'blog_comment', 'enterprise_page', 'form', 'host_signup', 'guest_booking',
+  'meta', 'facebook_lead_ad', 'instagram', 'facebook', 'google', 'linkedin', 'whatsapp', 'referral', 'event', 'manual',
+]);
+const isColdSource = (source) => !!source && !INBOUND_SOURCES.has(source);
+
 const TYPE_RANK = { vendor: 3, buyer: 2, guest: 1, prospect: 0 };
 const rankType = (a, b) => ((TYPE_RANK[b] || 0) > (TYPE_RANK[a] || 0) ? b : (a || b));
 
 // PostgREST caps an unpaged select at 1,000 rows. An unpaged read here silently
 // dropped every contact past row 1,000, and the sync then re-wrote those rows with
-// default consent (opted in, not suppressed): unsubscribed people came back.
+// default consent: unsubscribed people came back.
 // So page every read, and THROW on a read error rather than treating it as "no rows".
 const PAGE = 1000;
 async function fetchAll(build) {
@@ -114,7 +123,9 @@ async function sync() {
     });
   }
 
-  // Preserve consent/suppression from existing rows.
+  // Preserve consent/suppression from existing rows. A new contact has no recorded
+  // opt-in, so it starts as NOT opted in: having an account or a booking is not
+  // permission for marketing (founder, 2026-12-23; privacy page "only if you opt in").
   const existing = await loadExistingByEmail();
   const now = new Date().toISOString();
   const rows = [];
@@ -128,8 +139,8 @@ async function sync() {
       id: prev.id || randomUUID(),
       email: c.email, name: c.name, phone: c.phone, user_id: c.user_id,
       contact_type: c.contact_type, attributes: c.attributes, source: c.source,
-      email_opt_in:        prev.email_opt_in        ?? true,
-      whatsapp_opt_in:     prev.whatsapp_opt_in     ?? true,
+      email_opt_in:        prev.email_opt_in        ?? false,
+      whatsapp_opt_in:     prev.whatsapp_opt_in     ?? false,
       email_suppressed:    prev.email_suppressed    ?? false,
       whatsapp_suppressed: prev.whatsapp_suppressed ?? false,
       last_synced_at: now, updated_at: now,
@@ -158,7 +169,7 @@ function buildLeadContactRow(lead, prev = {}, now) {
   // Cold imported prospects become contact_type='prospect' (firewalled from the
   // generic guest/all-contacts audiences) and carry their lead tags/profession/
   // grade onto the contact so campaign segments can target them.
-  const isCold = ['import', 'cold_outreach'].includes(lead.source);
+  const isCold = isColdSource(lead.source);
   const leadAttrs = lead.attributes || {};
   return {
     id: prev.id || randomUUID(), // see sync(): id-less rows in a mixed batch fail NOT NULL
@@ -179,8 +190,8 @@ function buildLeadContactRow(lead, prev = {}, now) {
       } : {}),
     },
     source: prevSource ? (prevSource.includes('crm_lead') ? prevSource : `${prevSource},crm_lead`) : 'crm_lead',
-    email_opt_in:        prev.email_opt_in        ?? true,
-    whatsapp_opt_in:     prev.whatsapp_opt_in     ?? true,
+    email_opt_in:        prev.email_opt_in        ?? false,
+    whatsapp_opt_in:     prev.whatsapp_opt_in     ?? false,
     // DNC lead → suppress marketing on both channels; otherwise preserve prior state.
     email_suppressed:    dnc ? true : (prev.email_suppressed    ?? false),
     whatsapp_suppressed: dnc ? true : (prev.whatsapp_suppressed ?? false),
