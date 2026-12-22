@@ -464,7 +464,7 @@ export default function ProductCheckout() {
   return (
     <>
       <Seo title={`Checkout · ${product.title}`} robots="noindex" />
-      <CheckoutFrame byline="Products by" host={host} back={back}
+      <CheckoutFrame byline="Products by" host={host} offeringTitle={product.title} back={back}
         progress={(order_.indexOf(step) + 1) / order_.length} total={totalText}
         stepKey={finalizing ? "finalizing" : payError ? "pay-error" : `${mode}-${step}`} sheetTitle="Your order"
         summary={summary} action={action} dockAction={dockAction} note={note} sheetNote={policy}>

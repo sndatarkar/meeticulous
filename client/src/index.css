@@ -85,6 +85,39 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Navigation overlays use the brand shadow tokens. */
+.mt-nav-overlay { box-shadow: var(--shadow-lg); }
+/* Navigation popovers (account menu, Topics, search): 160ms from their trigger. */
+@keyframes mt-pop-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.mt-pop { animation: mt-pop-in 160ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .mt-pop { animation: none; } }
+/* Public navbar: height (also used by the /for heroes) and the one card its menus share. */
+/* The public navbar's real height (Navbar.jsx); full-screen heroes subtract it. */
+:root { --public-nav-h: 56px; --mega-ease: cubic-bezier(.22, 1, .36, 1); }
+@media (min-width: 1024px) { :root { --public-nav-h: 58px; } }
+/* First section whose photo or glow must continue behind the public bar. Use it in place of
+   overflow-hidden: art is still clipped to the section, plus the bar's height above it. */
+.nav-bleed { clip-path: inset(calc(-1 * var(--public-nav-h)) 0 0 0); }
+.nav-bleed > :is(img, .nav-bleed__art).absolute, .nav-bleed > div:first-child > img.absolute { top: calc(-1 * var(--public-nav-h)); height: calc(100% + var(--public-nav-h)); }
+.mt-mega {
+  position: absolute; left: 16px; top: calc(100% + 8px); z-index: 50; box-sizing: content-box; max-width: calc(100% - 34px);
+  overflow: hidden; border: 1px solid var(--border-1); border-radius: var(--radius-xl); background: var(--mt-white);
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-6px) scale(.99); transform-origin: top left;
+  transition: opacity 180ms var(--mega-ease), transform 200ms var(--mega-ease), visibility 0s 200ms, width 260ms var(--mega-ease), height 260ms var(--mega-ease);
+}
+.mt-mega[data-open="true"] { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+.mt-mega__pane { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; visibility: hidden; transition: opacity 210ms var(--mega-ease), transform 250ms var(--mega-ease), visibility 0s 210ms; }
+.mt-mega__pane[data-pos="left"] { transform: translateX(-16px); }
+.mt-mega__pane[data-pos="right"] { transform: translateX(16px); }
+.mt-mega__pane[data-pos="active"] { opacity: 1; visibility: inherit; transform: none; transition-delay: 0s; }
+.mt-mega-notch { position: absolute; bottom: -1px; z-index: 45; width: 46px; height: 12px; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: left 260ms var(--mega-ease), opacity 160ms ease; }
+.mt-mega-notch[data-open="true"] { opacity: 1; }
+@media (max-width: 1023px) { .mt-mega, .mt-mega-notch { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mt-mega, .mt-mega__pane, .mt-mega-notch { transition: none; } }
+.mt-nav-scrolled { box-shadow: var(--shadow-sm); }
+/* Always on, so the white bar stands off a white hero before any scrolling. */
+.mt-nav-public-shadow { box-shadow: var(--shadow-md); }
+
 /* ── Mobile-native baseline ─────────────────────────────────────────────────
    The platform layer that makes a web app feel installed on a phone instead of
    "a website in a browser" (checklist: emilkowalski/skills · mobile-native).
@@ -843,7 +876,10 @@ input:where([type='checkbox'], [type='radio']) {
   --ee-w: 190px; --ee-r: 0px;
   --ee-b: calc(5px - var(--ee-w) * 20 / 400);
   display: flex; flex-direction: column; justify-content: center;
-  min-height: calc(100svh - 57px);
+  /* Tucked 1px under the navbar and run 1px past the fold: at fractional display
+     scaling (125%) both edges otherwise show a white hairline. */
+  margin-top: -1px;
+  min-height: calc(100svh - var(--public-nav-h) + 2px);
 }
 /* Phones/tablets: copy spans the full width, so clear the whole ee. */
 .home-hero-grid {
