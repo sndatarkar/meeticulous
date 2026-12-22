@@ -106,7 +106,7 @@ const TOOLS = [
 // Dashboard-style impact metrics.
 const METRICS = [
   { v: '24/7', l: 'Bookings, day or night', note: 'Your booking page never sleeps — clients reserve calls any time.' },
-  { v: '0%', l: 'Platform commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
+  { v: '0%', l: 'Appointment commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
@@ -446,7 +446,7 @@ export default function BusinessConsultants() {
   const canonical = `${SITE_URL}/for/business-consultant`;
   const seo = {
     title: 'Appointment Booking for Business Consultants | Meeticulous',
-    description: 'Appointment booking software for business consultants and advisory firms in India. Clients book advisory calls online. 0% commission on Pro. Start free.',
+    description: 'Appointment booking software for business consultants and advisory firms in India. Clients book advisory calls online. 0% appointment commission on Pro.',
     keywords: 'appointment booking software for consultants, consultant scheduling software india, book advisory call online, management consultant booking page, paid discovery call scheduling, business advisory appointment software',
     ogTitle: 'Make Every Meeting Easier — Booking Software for Consultants',
     ogDescription: 'Let clients book advisory calls, pay upfront over UPI and get WhatsApp reminders — automatically. A professional booking page for consultants & advisory firms in India. Free forever, no card required.',
@@ -766,7 +766,7 @@ export default function BusinessConsultants() {
                     </div>
                     {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: 'var(--ca-accent)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
                   </div>
-                  <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                  <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                   <div className="mt-6 flex items-end gap-1">
                     <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                     <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

@@ -513,7 +513,7 @@ function PayForItself() {
             <span className="text-sm font-semibold text-muted"> /mo</span>
           </p>
           <p className="mt-1 text-xs text-muted">
-            0% Meeticulous platform commission · {isAnnual ? `${inr(PREMIUM_PLAN.yearly)}/yr (~${PREMIUM_PER_DAY}/day)` : "billed monthly"}
+            0% Meeticulous platform commission on appointments · {isAnnual ? `${inr(PREMIUM_PLAN.yearly)}/yr (~${PREMIUM_PER_DAY}/day)` : "billed monthly"}
           </p>
         </div>
       </div>

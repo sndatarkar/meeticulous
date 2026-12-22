@@ -81,7 +81,7 @@ const By = ({ name, role, avatar }) => (
 // Each variant: { code, maroon?, render({ user, cta }) }. cta(code) does track + action.
 const UPGRADE = [
   { code: 'upgrade_testimonial', render: ({ cta }) => {
-    const t = testimonial('Arjun Ravikumar'); // 0% commission -> keep-your-money angle for Pro
+    const t = testimonial('Arjun Ravikumar'); // 0% appointment commission angle for Pro
     return (
       <div className="mtad-content">
         <div><Quote>{t.quote}</Quote><By name={t.name} role={t.role} avatar={t.avatar} /></div>
@@ -91,13 +91,13 @@ const UPGRADE = [
   } },
   { code: 'upgrade_price', render: ({ cta }) => (
     <div className="mtad-content center">
-      <div><span className="mtad-pill">Save ~50% yearly</span><h3 className="mtad-bigH">0% platform <span className="q">commission.</span></h3><p className="mtad-muted">0% Meeticulous platform commission on paid appointments — on Pro.</p><div className="mtad-price"><span className="old">₹2,388</span><span className="new">₹1,199</span><span className="per">/yr</span></div></div>
+      <div><span className="mtad-pill">Save ~50% yearly</span><h3 className="mtad-bigH">0% appointment <span className="q">commission.</span></h3><p className="mtad-muted">0% Meeticulous platform commission on paid appointments — on Pro.</p><div className="mtad-price"><span className="old">₹2,388</span><span className="new">₹1,199</span><span className="per">/yr</span></div></div>
       <Ribbon /><button type="button" className="mtad-btn" onClick={cta}>Go Pro</button>
     </div>
   ) },
   { code: 'upgrade_personal', render: ({ user, cta }) => (
     <div className="mtad-content center">
-      <div><div className="mtad-avRing"><div className="ph" style={user?.avatar_url ? { backgroundImage: `url(${user.avatar_url})` } : undefined} /><span className="mtad-avBadge">Pro</span></div><h3 className="mtad-bigH" style={{ marginTop: 12 }}>Switch to <span className="q">0% commission.</span></h3><p className="mtad-muted"><b>{firstName(user?.name)}</b>, Starter charges 9% commission. Pro brings paid appointments to 0% Meeticulous platform commission.</p></div>
+      <div><div className="mtad-avRing"><div className="ph" style={user?.avatar_url ? { backgroundImage: `url(${user.avatar_url})` } : undefined} /><span className="mtad-avBadge">Pro</span></div><h3 className="mtad-bigH" style={{ marginTop: 12 }}>Switch to <span className="q">0% appointment commission.</span></h3><p className="mtad-muted"><b>{firstName(user?.name)}</b>, Starter charges 9% commission. Pro brings paid appointments to 0% Meeticulous platform commission.</p></div>
       <Ribbon /><button type="button" className="mtad-btn" onClick={cta}>Go Pro</button>
     </div>
   ) },

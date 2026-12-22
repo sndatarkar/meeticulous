@@ -126,7 +126,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: FileText, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -486,7 +486,7 @@ export default function SportsTurf() {
               Real impact for <span style={{ color: '#A3E635' }}>turf &amp; arena owners.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-white/60">
-              Fill more slots, chase fewer payments — and pay 0% Meeticulous platform commission on Pro.
+              Fill more slots, chase fewer payments — and pay 0% Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
 
@@ -494,7 +494,7 @@ export default function SportsTurf() {
           <div className="mt-12 grid gap-px overflow-hidden rounded-[20px] border border-white/10 bg-white/10 sm:grid-cols-3">
             {[
               { v: '24/7', l: 'Bookings taken, day or night', note: 'Your page never sleeps' },
-              { v: '0%', l: 'Platform commission on Pro', note: 'On appointments; gateway and TDS/TCS apply' },
+              { v: '0%', l: 'Appointment commission on Pro', note: 'On appointments; gateway and TDS/TCS apply' },
               { v: '₹0', l: 'To get started', note: 'Free forever, no card' },
             ].map((s, i) => (
               <Reveal key={s.l} delay={i * 0.08} className="bg-ink p-8 text-center">
@@ -679,7 +679,7 @@ export default function SportsTurf() {
                     <div className="font-heading text-lg font-bold text-white">{PREMIUM_PLAN.name}</div>
                     {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-ink" style={{ background: '#A3E635' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
                   </div>
-                  <p className="relative mt-1 text-sm text-white/60">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                  <p className="relative mt-1 text-sm text-white/60">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                   <div className="relative mt-6 flex items-end gap-1">
                     <span className="pb-1.5 text-2xl font-bold" style={{ color: '#A3E635' }}>₹</span>
                     <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: '#A3E635' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
