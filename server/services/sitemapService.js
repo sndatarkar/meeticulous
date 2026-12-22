@@ -44,22 +44,22 @@ const toLastmod = (ts) => {
 const FEATURE_SLUGS = [
   'online-scheduling', 'payments', 'google-calendar', 'notifications',
   'booking-pages', 'digital-products', 'reviews', 'availability',
-  'analytics', 'client-management',
+  'analytics', 'client-management', 'courses', 'memberships',
 ];
 
 // Help-center articles (/help/docs/:slug). KEEP IN SYNC with
 // client/src/content/helpDocsList.js (same ESM/CJS constraint as above).
 const HELP_DOC_SLUGS = [
-  'booking-a-service', 'signing-in-with-your-phone', 'otp-problems',
+  'booking-a-service', 'online-appointments-and-the-meeting-link', 'signing-in-with-your-phone', 'otp-problems',
   'is-my-booking-confirmed', 'reschedule-or-cancel', 'refunds-and-failed-payments',
   'leaving-a-review', 'buying-digital-products', 'buying-video-courses', 'your-profile-and-email-preferences',
   'becoming-a-host', 'creating-and-managing-services', 'availability-and-google-calendar',
   'getting-paid', 'plans-and-upgrading', 'why-am-i-not-getting-bookings',
-  'your-username-and-booking-link', 'branding-and-theme-colours', 'selling-digital-products', 'selling-video-courses',
+  'your-username-and-booking-link', 'custom-domain', 'branding-and-theme-colours', 'selling-digital-products', 'selling-video-courses',
   'reminders-notifications-and-badges', 'kyc-and-verification',
-  'what-is-meeticulous', 'pricing-and-commission',
+  'what-is-meeticulous', 'feature-overview', 'pricing-and-commission', 'gst-invoices',
   'is-my-payment-and-data-safe', 'whats-not-supported-yet',
-  'troubleshooting-and-errors', 'contact-support',
+  'troubleshooting-and-errors', 'contact-support', 'deleting-your-account',
 ];
 
 // Glossary terms (/glossary/:slug). KEEP IN SYNC with
@@ -87,10 +87,25 @@ const MOMENT_SLUGS = ['diwali-2026'];
 // KEEP IN SYNC with RELEASES[].version/date in client/src/data/changelog.js (ESM
 // data file, mirrored here by hand like above).
 const CHANGELOG_DATES = {
-  '2.6.0': '2026-12-19', '2.5.0': '2026-12-17', '2.4.0': '2026-12-16', '2.3.0': '2026-12-12',
-  '2.2.0': '2026-12-11', '2.1.0': '2026-12-08', '2.0.0': '2026-11-25', '1.7.0': '2026-11-23', '1.6.0': '2026-11-19',
-  '1.5.0': '2026-11-17', '1.4.0': '2026-11-14', '1.3.0': '2026-11-11', '1.2.1': '2026-11-09',
-  '1.2.0': '2026-11-05', '1.1.0': '2026-11-02', '1.0.0': '2026-11-01',
+  '1.3.3': '2026-12-19',
+  '1.3.2': '2026-12-18',
+  '1.3.1': '2026-12-17',
+  '1.3.0': '2026-12-16',
+  '1.2.3': '2026-12-12',
+  '1.2.2': '2026-12-10',
+  '1.2.1': '2026-12-09',
+  '1.2.0': '2026-12-08',
+  '1.1.6': '2026-11-28',
+  '1.1.5': '2026-11-27',
+  '1.1.4': '2026-11-26',
+  '1.1.3': '2026-11-25',
+  '1.1.2': '2026-11-21',
+  '1.1.1': '2026-11-19',
+  '1.1.0': '2026-11-18',
+  '1.0.3': '2026-11-15',
+  '1.0.2': '2026-11-12',
+  '1.0.1': '2026-11-04',
+  '1.0.0': '2026-11-01',
 };
 const CHANGELOG_VERSIONS = Object.keys(CHANGELOG_DATES);
 
@@ -148,6 +163,8 @@ const STATIC_ROUTES = [
   { path: '/compare/acuity-alternative',    changefreq: 'monthly', priority: '0.7' },
   { path: '/compare/simplybook-alternative', changefreq: 'monthly', priority: '0.7' },
   { path: '/compare/zoho-bookings-alternative', changefreq: 'monthly', priority: '0.7' },
+  { path: '/compare/cal-com-alternative', changefreq: 'monthly', priority: '0.7' },
+  { path: '/compare/tidycal-alternative', changefreq: 'monthly', priority: '0.7' },
   // These 5 are live, prerendered /for pages (client/scripts/prerender.mjs)
   // that were missing from the sitemap — crawlable only via internal links.
   { path: '/for/astrologers',          changefreq: 'monthly', priority: '0.8' },

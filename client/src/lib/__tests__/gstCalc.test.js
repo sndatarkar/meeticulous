@@ -35,3 +35,8 @@ describe('gstBreakdown', () => {
     expect(gstBreakdown({ amount: -10, ratePct: 18 }).total).toBe(0);
   });
 });
+
+// GST 2.0 (56th GST Council, from 22 Sep 2025): 12% and 28% are no longer general rates.
+it('offers the current rates only', () => {
+  expect(GST_RATES).toEqual([0, 5, 18, 40]);
+});

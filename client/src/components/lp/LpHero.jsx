@@ -62,20 +62,20 @@ export default function LpHero() {
           <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-ink sm:text-[3.4rem] lg:text-[4rem]">
             The Topmate alternative
             <br />
-            with <span className="text-primary">0% commission on Pro</span>
+            with <span className="text-primary">0% on Pro appointments</span>
           </h1>
 
           <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed text-neutral-700 lg:mx-0">
             Meeticulous is a booking page for Indian creators and consultants. Clients pay by
             UPI or card when they book, and{" "}
-            <strong className="text-ink">{PREMIUM_PLAN.name} takes 0% commission</strong> for a flat{" "}
+            <strong className="text-ink">{PREMIUM_PLAN.name} takes 0% commission on appointments</strong> for a flat{" "}
             {PRICE_LINE}. Topmate takes 10% of each sale.
           </p>
 
           <div className="mt-8 flex flex-col items-center gap-5 sm:flex-row lg:items-center">
             <div className="flex flex-col gap-1.5 text-sm">
               <span className="inline-flex items-center justify-center rounded-full border border-black/5 bg-white/70 px-3 py-1 font-medium text-neutral-700">
-                0% platform commission on Pro · {PRICE_LINE}
+                0% appointment commission on Pro · {PRICE_LINE}
               </span>
             </div>
           </div>

@@ -1,4 +1,7 @@
 # Current Work — Meeticulous
+
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 _Last updated: 2026-12-18_
 
 

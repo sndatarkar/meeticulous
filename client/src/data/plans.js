@@ -67,7 +67,7 @@ export const FREE_PLAN = {
     "Unlimited services & bookings",
     "Booking page + UPI payments",
     "24-hour and 1-hour reminders",
-    "WhatsApp reminders for your first 60 days of bookings",
+    "WhatsApp reminders for your first 14 days of bookings",
     "Online & in-person appointments",
     "Unlimited digital products, video courses & coupons",
     "Day-3 rebook automation",
@@ -110,6 +110,19 @@ export const PREMIUM_PLAN = {
  * from the premium_founding row (v3.230). Monthly is ₹199 either way.
  */
 export const FOUNDING = { limit: 100, yearly: 899, nextYearly: 1199 };
+
+/* ── Shared site facts: read these, do not retype them ─────────────────────── */
+
+/** Shown under the yearly Pro price on the home page and /pricing. */
+export const FOUNDING_PRICE_LINE = `Founding price: ₹${FOUNDING.yearly} a year for the first ${FOUNDING.limit} Pro customers. After that, ₹${FOUNDING.nextYearly.toLocaleString("en-IN")} a year. GST included.`;
+
+/** Both plans, every booking (server planService REMINDER_WINDOWS; reminder_flows 2 / -1). */
+export const REMINDER_TIMES = "24 hours and 1 hour before";
+
+/** Meeticulous invoices only its own fees. It never invoices the host's service. */
+export const GST_INVOICE_LINE = "Meeticulous issues GST invoices only for its own fees: your subscription, the guest Platform Fee and commission. You invoice your own service.";
+
+export const BUILT_IN_CITY = "Nagpur";
 
 /** Array form — several surfaces index into this ([0] / [length-1]). */
 export const PAID_PLANS = [PREMIUM_PLAN];
@@ -170,7 +183,7 @@ export const PREMIUM_USD_ANNUAL_SAVE_PCT = Math.round((1 - PREMIUM_PLAN_USD.year
  * Honesty rule — never list what the server doesn't enforce. Each row maps to a
  * real gate: commission_rates · the ₹300 fee floor (pricingEngine) ·
  * limits.free_services · limits.categories · limits.reminder_flows ·
- * WhatsApp reminders (60-day taste, services/proTaste.js) · guest self-reschedule
+ * WhatsApp reminders (14-day taste, services/proTaste.js) · guest self-reschedule
  * + reschedule alerts (bookingController) · limits.crm (free = 50 most recent,
  * phones masked to the last 4 digits) · limits.followup_flows (day-3 / day-21) ·
  * contactVisibility (15-min window) · theme palettes (hostController) · booking
@@ -240,7 +253,7 @@ export const PLAN_MATRIX = [
     rows: [
       { label: "Confirmations & cancellation notices (email + WhatsApp)", free: true, premium: true },
       { label: "24-hour and 1-hour reminders", free: true, premium: true },
-      { label: "WhatsApp reminders", free: limited("Free for 60 days from your first booking, then email reminders"), premium: "Always" },
+      { label: "WhatsApp reminders", free: limited("Free for 14 days from your first booking, then email reminders"), premium: "Always" },
       { label: "You can reschedule a booking", free: true, premium: true },
       { label: "Guests reschedule themselves", free: false, premium: true },
       { label: "Guest gets the new time by email", free: true, premium: true },

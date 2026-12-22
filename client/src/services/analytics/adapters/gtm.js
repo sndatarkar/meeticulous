@@ -11,6 +11,8 @@
 // dataLayer is shared with ga4's gtag(); harmless — GTM consumes {event,...} object
 // pushes while gtag consumes its own arguments-shaped pushes, neither reads the
 // other's.
+import { isCleanLocation } from '../cleanLocation';
+
 const CONTAINER_ID = import.meta.env.VITE_GTM_CONTAINER_ID;
 
 let loaded = false;
@@ -28,17 +30,18 @@ export default {
     s.src = `https://www.googletagmanager.com/gtm.js?id=${CONTAINER_ID}`;
     document.head.appendChild(s);
   },
-  identify(id, props = {}) {
+  identify(id) {
     if (!loaded || typeof window === 'undefined' || !window.dataLayer) return;
     // Expose user_id as a dataLayer variable any GTM tag can reference.
-    window.dataLayer.push({ user_id: String(id), ...props });
+    // The id only: email, name and the rest must not reach a container's tags.
+    window.dataLayer.push({ user_id: String(id) });
   },
   track(event, props = {}) {
-    if (!loaded || typeof window === 'undefined' || !window.dataLayer) return;
+    if (!loaded || typeof window === 'undefined' || !window.dataLayer || !isCleanLocation()) return;
     window.dataLayer.push({ event, ...props });
   },
   page(props = {}) {
-    if (!loaded || typeof window === 'undefined' || !window.dataLayer) return;
+    if (!loaded || typeof window === 'undefined' || !window.dataLayer || !isCleanLocation()) return;
     window.dataLayer.push({ event: 'page_view', ...props });
   },
 };

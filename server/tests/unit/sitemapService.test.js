@@ -48,6 +48,7 @@ describe('staticEntries', () => {
     const locs = new Set(staticEntries(SITE).map((e) => e.loc));
     for (const path of [
       '/compare/setmore-alternative', '/compare/acuity-alternative', '/compare/simplybook-alternative',
+      '/compare/cal-com-alternative', '/compare/tidycal-alternative',
       '/compare/zoho-bookings-alternative', '/features/payments', '/features/online-scheduling',
       '/help/docs', '/help/docs/what-is-meeticulous', '/wall-of-love',
       '/careers/mern-stack-developer',
@@ -65,9 +66,9 @@ describe('staticEntries', () => {
   test('changelog releases use their release date; help docs their last_verified', () => {
     const byLoc = Object.fromEntries(staticEntries(SITE).map((e) => [e.loc, e.lastmod]));
     expect(byLoc['https://meeticulous.com/changelog/1.0.0']).toBe('2026-11-01');
-    expect(byLoc['https://meeticulous.com/changelog/2.1.0']).toBe('2026-12-08');
-    expect(byLoc['https://meeticulous.com/changelog/2.2.0']).toBe('2026-12-11');
-    expect(byLoc['https://meeticulous.com/changelog/2.6.0']).toBe('2026-12-19');
+    expect(byLoc['https://meeticulous.com/changelog/1.2.0']).toBe('2026-12-08');
+    expect(byLoc['https://meeticulous.com/changelog/1.2.3']).toBe('2026-12-12');
+    expect(byLoc['https://meeticulous.com/changelog/1.3.3']).toBe('2026-12-19');
     expect(byLoc['https://meeticulous.com/changelog']).toBe('2026-12-19');
     const raw = require('fs').readFileSync(require('path').join(__dirname, '../../../docs/help/what-is-meeticulous.md'), 'utf8');
     const verified = raw.match(/^last_verified:\s*(\d{4}-\d{2}-\d{2})/m)[1];

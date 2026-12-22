@@ -20,6 +20,7 @@ const featureFlags = require('../services/featureFlags');
 const { postSafe } = require('../services/ledger/postingService');
 const { coursePaymentEntry } = require('../services/ledger/journalTemplates');
 const { isDemoPayment } = require('../lib/demoPayment');
+const { trackSale } = require('../services/saleEvents');
 const { sortHostOrder, applyHostOrder } = require('../services/catalogOrder');
 const { withGuestPrices } = require('../services/guestPrice');
 const { auditLog, securityLog } = require('../utils/logger');
@@ -293,8 +294,21 @@ const getCoursePublic = async (req, res) => {
         if (l.is_preview && /^https?:\/\//i.test(l.video_url || '')) out.video_url = l.video_url;
         return out;
       });
+    // Public course payload never includes purchase IDs or hidden reviews.
+    let reviews = [];
+    try {
+      const result = await supabaseAdmin.from('reviews')
+        .select('id, rating, comment, created_at, profiles!reviews_reviewer_id_fkey(name, profile_image)')
+        .eq('course_id', data.id).eq('direction', 'guest_to_host').neq('status', 'hidden')
+        .order('created_at', { ascending: false }).limit(30);
+      if (result.error && !isMissingCol(result.error)) throw result.error;
+      reviews = result.data || [];
+    } catch (err) {
+      // Review availability must not block course access.
+      console.warn('Course reviews unavailable', err.code || err.name);
+    }
     res.json({
-      ...data, delivery_mode: data.delivery_mode === 'online' ? 'online' : 'watch', course_lessons: lessons, lesson_count: lessons.length,
+      ...data, reviews, delivery_mode: data.delivery_mode === 'online' ? 'online' : 'watch', course_lessons: lessons, lesson_count: lessons.length,
       // The checkout's "Powered by Meeticulous" pill, as on the host page: Pro hides it.
       ...(data.profiles && { profiles: { ...data.profiles, show_branding: planService.showsBranding(host) } }),
       compare_price: sanitizeCompare(data.compare_price, price),
@@ -377,10 +391,13 @@ const getCourseContent = async (req, res) => {
 const getPurchasedCourses = async (req, res) => {
   try {
     const load = (purchaseCols, courseCols) => supabaseAdmin.from('course_purchases')
-      .select(`course_id, created_at${purchaseCols}, courses(id, title, thumbnail_url, slug${courseCols}, profiles!courses_host_id_fkey(name, username))`)
+      .select(`id, course_id, created_at${purchaseCols}, courses(id, title, thumbnail_url, slug${courseCols}, profiles!courses_host_id_fkey(name, username))`)
       .eq('buyer_id', req.user.id).eq('payment_status', 'paid')
       .order('created_at', { ascending: false });
-    let { data, error } = await load(', buyer_google_email', ', delivery_mode, access_url');
+    let { data, error } = await load(', buyer_google_email, reviews(id,rating,comment,reviewer_id)', ', delivery_mode, access_url');
+    if (error?.code === 'PGRST200') {
+      ({ data, error } = await load(', buyer_google_email', ', delivery_mode, access_url'));
+    }
     if (isMissingCol(error)) ({ data, error } = await load('', '')); // v3.247 not applied
     if (error) {
       if (isMissingTable(error)) return res.json([]);
@@ -388,6 +405,9 @@ const getPurchasedCourses = async (req, res) => {
     }
     res.json((data || []).filter((r) => r.courses).map((r) => ({
       ...r.courses,
+      purchase_id: r.id,
+      reviews_available: r.reviews !== undefined,
+      review: [r.reviews].flat().find(review => review?.reviewer_id === req.user.id) || null,
       delivery_mode: r.courses.delivery_mode === 'online' ? 'online' : 'watch',
       access_url: r.courses.access_url || null,
       google_email: r.buyer_google_email || null,
@@ -503,7 +523,7 @@ const createCourseOrder = async (req, res) => {
 
 // Materialize a paid course purchase from a verified order. Idempotent on
 // razorpay_order_id (unique) so verify + webhook can both run. Returns the row.
-const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) => {
+const materializeCoursePurchase = async ({ course, notes, orderId, paymentId, req }) => {
   const { data: existing } = await supabaseAdmin.from('course_purchases')
     .select('id').eq('razorpay_order_id', orderId).limit(1).maybeSingle();
   if (existing) return { reused: true, purchase: existing };
@@ -630,6 +650,12 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     courseId: course.id, email: notes.buyer_email, phone: notes.buyer_phone, name: notes.buyer_name, buyerId: notes.buyer_id,
     amountInr: courseOrderTotals(notes).expectedPaise / 100, // what the buyer was charged
   }));
+  // Reached once per sale: a repeat returned { reused: true } above. The webhook has no
+  // req, so a sale it wins is ours only (the order notes have no room left for consent).
+  trackSale({
+    userId: notes.buyer_id, event: 'course_purchased', props: { course_id: course.id, host_id: course.host_id },
+    amount: courseOrderTotals(notes).expectedPaise / 100, paymentId, req,
+  });
   return { reused: false, purchase };
 };
 
@@ -740,7 +766,7 @@ const verifyCoursePayment = async (req, res) => {
     }
 
     const issued = await materializeCoursePurchase({
-      course, notes, orderId: razorpay_order_id, paymentId: razorpay_payment_id,
+      course, notes, orderId: razorpay_order_id, paymentId: razorpay_payment_id, req,
     });
     // Keep billing addresses out of payment gateway notes. The webhook may
     // already have granted access, so attach the address to the verified order.

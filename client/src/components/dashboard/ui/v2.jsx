@@ -493,7 +493,7 @@ const MASCOT = {
   tara: '/about/mascot-tara.png', rupy: '/about/mascot-rupy.png',
   pal: '/about/mascot-pal.png', ankur: '/about/mascot-ankur.png',
 };
-export const InsightBand = ({ eyebrow, title, sub, actions, aside, mascot, compact = false, className = '' }) => (
+export const InsightBand = ({ eyebrow, title, sub, actions, aside, mascot, compact = false, mobileStack = false, className = '' }) => (
   <section className={cn('relative isolate flex flex-col justify-center overflow-hidden rounded-[28px] bg-maroon-700 px-5 py-6 text-white sm:rounded-[32px] sm:px-9 sm:py-8', className)}>
     <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-50"
       style={{ backgroundImage: 'url(/brand/ds/03-patterns/mt-pattern-loop-on-maroon.svg)', backgroundSize: '180px' }} />
@@ -503,16 +503,16 @@ export const InsightBand = ({ eyebrow, title, sub, actions, aside, mascot, compa
         length follow the card at any size; 32px of overshoot hides the rounded caps. */}
     <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 [--m:96px] sm:[--m:128px]" style={{ containerType: 'size' }}>
       <img src="/brand/ds/02-ee/mt-ee-thread-pink.svg" alt=""
-        className="absolute left-1/2 top-full max-w-none opacity-90"
+        className={cn("absolute left-1/2 top-full max-w-none opacity-90", mobileStack && 'max-sm:hidden')}
         style={{ width: 'calc(hypot(50cqw, 100cqh) + 32px)', transformOrigin: '0 50%', transform: 'translateY(-50%) rotate(atan2(-100cqh, 50cqw)) translateX(-16px)' }} />
       {mascot && MASCOT[mascot] && (
-        <img src={MASCOT[mascot]} alt="" className="absolute w-[var(--m)]"
+        <img src={MASCOT[mascot]} alt="" className={cn("absolute w-[var(--m)]", mobileStack && 'max-sm:!left-auto max-sm:!top-3 max-sm:right-3 max-sm:w-16')}
           style={{ left: 'calc(75cqw - var(--m) / 2)', top: 'calc(50cqh - var(--m) / 2)' }} />
       )}
     </span>
     {/* The mascot's centre sits at 75% of the band, so the text's right gap is a share of
         the width too: 25% + half the mascot (64px) + a 12px gap, less the band's own padding. */}
-    <div className={cn('grid gap-5', aside && 'lg:grid-cols-[1.25fr_1fr] lg:items-center', mascot && 'pr-[96px] sm:pr-[calc(25%_+_58px)]')}>
+    <div className={cn('grid gap-5', aside && 'lg:grid-cols-[1.25fr_1fr] lg:items-center', mascot && 'pr-[96px] sm:pr-[calc(25%_+_58px)]', mobileStack && 'max-sm:pr-0 max-sm:[&_h2]:pr-14 max-sm:[&_h2]:break-words')}>
       <div className="min-w-0">
         {eyebrow && <p className="mb-0 text-[12px] font-semibold uppercase tracking-[0.08em] text-pink">{eyebrow}</p>}
         <h2 className="mb-0 mt-2 max-w-[22ch] font-display text-[24px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-[32px]">{title}</h2>

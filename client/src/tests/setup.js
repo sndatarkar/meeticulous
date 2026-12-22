@@ -119,3 +119,7 @@ beforeAll(() => {
     },
   });
 });
+
+// A page can start a lazy import in an effect (ErrorPage loads analytics that way). If the
+// test file ends first, Vitest fails the whole run although every test passed.
+afterAll(() => vi.dynamicImportSettled());

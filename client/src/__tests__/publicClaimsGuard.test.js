@@ -42,6 +42,10 @@ const RULES = [
   { why: 'not an integration: we send email, we do not connect to Gmail', re: /name: ['"]Gmail['"]/ },
   { why: 'not built: SMS reminders', re: /\b(SMS (and|\+) (email|WhatsApp)|(email|WhatsApp),? (and|\+) SMS) reminders|automatic SMS/i },
   { why: 'only invoice to a guest is for the ₹10 Platform Fee', re: /GST invoice (generated |is generated )?(automatically|for every (payment|booking|appointment))|(handles|generates) GST invoic|Automatic GST invoices|keep what (they|you) earn/i },
+  { why: 'only invoice to a guest is for the Platform Fee (website facts 2026-12-23)', re: /invoices raised automatically|auto(matic)?,? (GST )?(tax )?invoices|invoice on every paid booking|every paid booking gets an invoice/i },
+  { why: 'both plans send the 24-hour and the 1-hour reminder', re: /1 hour before on Pro|Pro adds (a |an )?(second |extra )?(reminder 1 hour|1-hour)|extra 1-hour reminder on Pro|PREMIUM_PLAN\.name\} adds (a reminder 1 hour|1-hour|the last-call)|1-hour reminders on (Pro|\$\{PREMIUM_PLAN)/i },
+  { why: 'WhatsApp reminders on Starter are free for 14 days (services/proTaste.js)', re: /WhatsApp.*(first|for) (two|2) months/i },
+  { why: 'Meeticulous is built in Nagpur', re: /built in Odisha/i },
   { why: 'not built: deposits / partial payment', re: /pay a deposit|deposits? (paid|collected) upfront|or a deposit|deposit-based/i },
   // Search readiness P0 (2026-12-10): one bookable calendar per account; no staff assignment, routing or class capacity.
   { why: 'not built: multi-staff calendars / team routing (one calendar per account)', re: /(multiple|several) (doctors|stylists|therapists|trainers|surgeons|dentists|team members|staff)[^']*',\s*a:\s*'Yes|routes? each (lead|client|booking) to the right person|whole team shares one booking page|give every trainer their own/i },
@@ -55,6 +59,9 @@ const RULES = [
 // (Topmate / tm: column) describe their product, not ours.
 const QUALIFIED_RULES = [
   { why: '"0% commission" must say "on Pro"', re: /\b0%\s+(\w+\s+){0,3}commission|\b0%\s+on\s+commission/i, ok: /\bPro\b|PREMIUM_PLAN|premium:|zero-commission-bet|The 0% commission bet/ },
+  // Pro is 0% on appointments and 6% on goods, so naming Pro is not enough (2026-12-22).
+  // The Pro card lists both rates under its tagline; links to the "0% commission bet" post name an article.
+  { why: 'Pro\'s 0% is on appointments only: say so', re: /\b0%\s+(\w+\s+){0,3}commission|commission on Pro\b/i, ok: /appointments?\b|\bbookings?\b|\bsessions\b|Pro card only|zero-commission-bet|The 0% commission bet/i, skip: ['src/pages/hostlab/'] },
   // Search readiness P0 (2026-12-10): 4 blog posts said Starter takes 9% on digital products.
   { why: 'Starter is 9% on appointments only; products, courses & memberships are 12%', re: /\b9%[^"`]{0,200}\b(products?|courses|memberships)\b|\b(products?|courses|memberships)\b[^"`]{0,200}\b9%/i, ok: /12%|PRODUCT_COMMISSION/ },
   // All-in goods commission (founder 2026-12-11): Pro is 6% on products, courses & memberships (was 4%).
@@ -120,6 +127,7 @@ describe('public claims guard', () => {
     expect(qualifiedFiles).toContain('src/data/blogPosts.js');
     const hits = [];
     for (const f of qualifiedFiles) {
+      if (rule.skip?.some((x) => f.includes(x))) continue;
       fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((line, i) => {
         if (/^\s*(\/\/|\*|\/\*)/.test(line) || /\bquote:/.test(line)) return;
         if (rule.re.test(line) && !rule.ok.test(line)) hits.push(`${f}:${i + 1}`);

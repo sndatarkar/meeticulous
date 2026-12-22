@@ -46,7 +46,7 @@ jest.mock('../../utils/cryptoTokens', () => ({
   isEncrypted: (v) => typeof v === 'string' && v.startsWith('enc:'),
 }));
 
-jest.mock('../../utils/trackServer', () => ({ trackServer: jest.fn() }));
+jest.mock('../../utils/trackServer', () => ({ ...jest.requireActual('../../utils/trackServer'), trackServer: jest.fn() }));
 jest.mock('../../utils/sendEmail', () => jest.fn().mockResolvedValue(true));
 jest.mock('../../utils/notify', () => ({ sendOtpNotification: jest.fn().mockResolvedValue({ emailSent: true }) }));
 jest.mock('../../utils/otpStore', () => ({ set: jest.fn(), verify: jest.fn(), generate: jest.fn(() => '123456') }));
@@ -145,6 +145,17 @@ beforeEach(() => {
 });
 
 describe('googleVendorAuth', () => {
+  test('carries the cookie choice in the signed state; none or junk is left out', () => {
+    const cc = (cookie) => {
+      const r = { json: jest.fn(), status: jest.fn().mockReturnThis() };
+      googleVendorAuth({ query: { intent: 'signup' }, headers: { cookie } }, r);
+      return jwt.verify(r.json.mock.calls[0][0].url.split('state=')[1], 'test-oauth-secret').cc;
+    };
+    expect(cc('x=1; mt_consent=a1m0')).toBe('a1m0');
+    expect(cc('mt_consent=admin')).toBeUndefined();
+    expect(cc(undefined)).toBeUndefined();
+  });
+
   test('signup intent returns a consent URL carrying signed state', () => {
     const r = res();
     googleVendorAuth({ query: { intent: 'signup' } }, r);
@@ -153,6 +164,22 @@ describe('googleVendorAuth', () => {
     const decoded = jwt.verify(state, 'test-oauth-secret');
     expect(decoded.flow).toBe('vendor_auth');
     expect(decoded.intent).toBe('signup');
+  });
+
+  test('signup v2: a valid draft rides in the signed state; junk is dropped', () => {
+    const { encodeDraft } = require('../../utils/onboardingDraft');
+    const draft = { profession: 'life-coach', goal: 'first_clients', service: { title: 'Free discovery call', duration: 30, price: 0 }, target: 3 };
+    const r1 = res();
+    googleVendorAuth({ query: { intent: 'signup', draft: encodeDraft(draft) } }, r1);
+    const s1 = jwt.verify(r1.json.mock.calls[0][0].url.split('state=')[1], 'test-oauth-secret');
+    expect(s1.od).toEqual(draft);
+    expect(s1.exp - s1.iat).toBe(30 * 60);
+
+    const r2 = res();
+    googleVendorAuth({ query: { intent: 'signup', draft: 'garbage' } }, r2);
+    const s2 = jwt.verify(r2.json.mock.calls[0][0].url.split('state=')[1], 'test-oauth-secret');
+    expect(s2.od).toBeUndefined();
+    expect(s2.exp - s2.iat).toBe(15 * 60);
   });
 
   test('defaults unknown intent to login', () => {
@@ -174,6 +201,17 @@ describe('googleCallback — vendor signup (new)', () => {
     expect(target).toContain('https://app.test/auth/google/done#access_token=sess-at');
     expect(target).toContain('refresh_token=sess-rt');
     expect(target).toContain('new=1');
+  });
+
+  test('signup v2: stores the pre-sign-in draft on the new host; a store failure never blocks sign-in', async () => {
+    const onb = require('../../controllers/vendorOnboardingController');
+    const draft = { profession: 'life-coach', goal: 'first_clients', service: { title: 'Free discovery call', duration: 30, price: 0 }, target: 3 };
+    const spy = jest.spyOn(onb, 'storeOnboardingDraft').mockRejectedValueOnce(new Error('db down'));
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'signup', od: draft }) } }, r);
+    expect(spy).toHaveBeenCalledWith('p-1', draft);
+    expect(r.redirect.mock.calls[0][0]).toContain('/auth/google/done#access_token=sess-at');
+    spy.mockRestore();
   });
 
   test('emails the founder a new-host alert', async () => {

@@ -1,3 +1,4 @@
+import ListingReviews from '../components/ListingReviews';
 import { overviewHtml, overviewText } from '../utils/productOverview';
 import '../styles/listing-overview.css';
 import DetailSummary from "../components/common/DetailSummary";
@@ -569,8 +570,8 @@ const ProductPurchase = () => {
                 </div>
               </section>
               <section id="product-reviews" className="scroll-mt-32 py-6">
-                <h2 className="font-heading text-2xl font-extrabold">Reviews</h2>
-                <p className="mt-3 rounded-xl border border-maroon-100 p-4 text-center text-sm text-neutral-700">No product reviews to display.</p>
+                <h2 className="mb-4 font-heading text-xl font-extrabold tracking-tight !text-ink">Reviews</h2>
+                <ListingReviews username={username} key={product.id} reviews={product.reviews} />
               </section>
             </div>
           </article>}

@@ -1,3 +1,7 @@
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
+> **Superseded 2026-12-20.** This marketing breakdown lists some features that were still switched off at the time. The accurate record is `client/src/data/changelog.js` and `docs/CHANGELOG.md` (versions 1.0.0–1.3.3).
+
 # Meeticulous 2.0.0 — internal change breakdown
 
 Internal companion to the public `2.0.0` entry in

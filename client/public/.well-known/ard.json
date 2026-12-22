@@ -26,6 +26,25 @@
     },
     {
       "@context": "https://agenticresourcediscovery.org/context/v1",
+      "identifier": "urn:air:meeticulous.com:docs/llms-full-txt",
+      "displayName": "Meeticulous — Full Reference (llms-full.txt)",
+      "description": "Single-file plain-markdown reference with complete plan matrix, commission and fee rules, top help articles in full, glossary definitions and blog index.",
+      "type": "text/markdown",
+      "url": "https://meeticulous.com/llms-full.txt",
+      "tags": [
+        "reference",
+        "pricing",
+        "help",
+        "glossary",
+        "policies"
+      ],
+      "representativeQueries": [
+        "What is the exact commission structure for appointments, products, courses and memberships on Meeticulous?",
+        "How do Meeticulous refunds, payouts and WhatsApp reminders work?"
+      ]
+    },
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
       "identifier": "urn:air:meeticulous.com:index/sitemap",
       "displayName": "Meeticulous — Sitemap Index",
       "description": "XML sitemap index listing all indexable pages: marketing pages, profession pages, host profiles, bookable services and blog posts.",

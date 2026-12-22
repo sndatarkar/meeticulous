@@ -520,9 +520,11 @@ const createBooking = async (req, res) => {
     // Platform fee + GST rate are admin-editable settings. In fee-only mode every
     // booking still carries the platform fee even at ₹0 price — but a paid-enabled
     // host (pilot) is in normal paid mode, so the fee follows the real price.
+    // Comped/internal tiers (Supreme) waive the guest platform fee completely.
     const cfg = await platformConfig.getConfig();
     const { platformFee: feeSetting, gstRate } = cfg;
-    const feeOnlyMode = await require('../services/paidMode').feeOnlyForHost(host_id);
+    const feeWaived = typeof planService.waivesPlatformFee === 'function' && planService.waivesPlatformFee(effectivePlanSlug);
+    const feeOnlyMode = feeWaived ? false : await require('../services/paidMode').feeOnlyForHost(host_id);
 
     // Withholding rates (tds_tcs_v2, ships OFF → legacy flat 1% + 1%). When ON, the
     // rate follows the host's tax situation (PAN present, entity type, ₹5L threshold)
@@ -548,12 +550,13 @@ const createBooking = async (req, res) => {
     // paymentController.verifyPayment. Here razorpayFee = 0 (payout provisional).
     const pricingArgs = {
       servicePrice:         pricedValue,
-      platformFee:          feeSetting,
+      platformFee:          feeWaived ? 0 : feeSetting,
       gstRate,
       razorpayFee:          0,
       // ₹0 service still owes the booking fee under fee-only mode — EXCEPT a
-      // price-on-request enquiry, which is a pure no-payment lead (no fee at all).
-      chargeFeeOnFree:      feeOnlyMode && !service.price_on_request,
+      // price-on-request enquiry, which is a pure no-payment lead (no fee at all),
+      // and comped/internal tiers (Supreme) which waive the booking fee.
+      chargeFeeOnFree:      !feeWaived && feeOnlyMode && !service.price_on_request,
       // TDS/TCS rates resolved above. While tds_tcs_v2 is OFF these are the legacy
       // flat 1% + 1% (unchanged behaviour); when ON they follow PAN / entity / ₹5L.
       tdsRate:              _tdsRate,
@@ -908,8 +911,7 @@ const createBooking = async (req, res) => {
     // with the amount + match keys; eventId=booking.id de-dupes vs the browser pixel.
     trackServer(resolveGuestId({ guestId: resolvedGuestId, guestEmail: guest_email }), "booking_created", {
       booking_id: booking.id,
-      service_id,
-      service_title: service.title,
+      service_id, // never the title: it can name a health matter
       host_id,
       price: service.price,
       is_paid: service.price > 0,
@@ -1179,7 +1181,6 @@ const cancelBookingRecord = async (booking, { cancelledBy, actorUserId = null } 
 
   phCapture(actorUserId || booking.guest_id || booking.host_id, "booking_cancelled", {
     booking_id: booking.id,
-    service_title: booking.services?.title,
     host_id: booking.host_id,
     cancelled_by: cancelledBy,
   });
@@ -1844,7 +1845,7 @@ const rescheduleBooking = async (req, res) => {
     const host = hostOf(booking);
     // Pro perk: reschedule alerts (WhatsApp + the host's email) fire only for
     // plans with unlimited reminder flows — strictly paid since pricing v2 (§4
-    // item 8: the 60-day Pro taste covers WhatsApp REMINDERS only). The GUEST
+    // item 8: the Pro taste covers WhatsApp REMINDERS only). The GUEST
     // always gets a plain email — their booking moved, they must hear about it —
     // and both sides get the in-app notice below.
     const rescheduleNotify = await rescheduleAlertsAllowed(host, booking.host_id);
@@ -2082,7 +2083,7 @@ const reminderFlagFor = (windowHours) =>
 // every lead-time (it shows the actual scheduled time), so callers don't pass
 // the window — only the cron's flag bookkeeping differs.
 // WhatsApp booking reminders are a paid perk. Free (Starter) hosts get them during
-// their 60-day "Pro taste", counted from their first confirmed booking (see
+// their "Pro taste" (length is per host: proTaste.tasteDaysFor), counted from their first confirmed booking (see
 // services/proTaste.js); after that their reminders fall back to email. Paid/comped
 // plans always keep WhatsApp. Suppressing `phone` on a reminder send makes
 // NotificationEngine skip the WhatsApp attempt (it only fires when data.phone is set)
@@ -2090,7 +2091,7 @@ const reminderFlagFor = (windowHours) =>
 const whatsappRemindersAllowed = (host, hostId) => proTaste.tasteActive(host, hostId);
 
 // Reschedule alerts (WhatsApp + host email): strictly paid (pricing v2 §4 item 8).
-// The 60-day Pro taste no longer extends to them — it covers WhatsApp reminders only.
+// The Pro taste no longer extends to them — it covers WhatsApp reminders only.
 // `_hostId` kept so every caller's signature is unchanged.
 const rescheduleAlertsAllowed = async (host, _hostId) =>
   planService.rescheduleNotifyForPlan(planService.resolveVendorPlan(host));
@@ -2459,5 +2460,5 @@ module.exports = {
   processReminders,
   fireDueReminders,
   bookingEmailData, // exported for unit testing (offline map-link surfacing)
-  whatsappRemindersAllowed, rescheduleAlertsAllowed, // exported for unit testing (60-day Pro taste)
+  whatsappRemindersAllowed, rescheduleAlertsAllowed, // exported for unit testing (Pro taste, per-host length)
 };

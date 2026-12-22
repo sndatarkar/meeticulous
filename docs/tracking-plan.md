@@ -36,7 +36,9 @@ subscription_status, has_payment_mandate, gifted_plan, username, profession,
 kyc_verified, whatsapp_verified, linkedin_verified, calendar_connected,
 calendar_skipped, signed_up_at`, plus first touch: `first_utm_source/medium/campaign/content, first_click_id (fbclid|gclid), first_referrer_host, first_landing_path` — see `services/analytics/person.js`.
 
-Meta click id: landing with `?fbclid=` sets a first-party `_fbc` cookie (`utils/attribution.js`) so CAPI conversions carry it even without Marketing consent.
+Meta click id: landing with `?fbclid=` sets a first-party `_fbc` cookie (`utils/attribution.js`) only once Marketing is allowed; it is removed when Marketing is refused.
+
+Guests with no account get an opaque id (`g_…`, a keyed hash made in `server/utils/posthog.js`). An email is never used as an id.
 
 Deliberately **not** person properties: booking counts, revenue, service counts.
 Compute those in the warehouse from Postgres — exact, not a client snapshot.
@@ -85,11 +87,31 @@ phone) to blank it in recordings.
 ## Consent
 
 PostHog events = necessary (first-party). GA4, Clarity, PostHog replay = Analytics.
-Meta pixel = Marketing. Server events are not cookie-based. Banner: `ConsentBanner.jsx`.
+Meta pixel = Marketing. Banner: `ConsentBanner.jsx`.
+
+Server events follow the same choice. The banner also writes `mt_consent=a<0|1>m<0|1>`, which `trackServer.js` reads from the request: GA4 needs Analytics, Meta needs Marketing, and unknown means no. Bookings, products and courses confirmed by webhook or reconciler, renewals and `host_first_booking` have no visitor request, so they reach PostHog only. Pro and memberships carry the choice (see Sales). Google sign-in carries the choice in its signed state.
+
+## Sales
+
+`server/services/saleEvents.js` reports a sale where its money row is inserted, so verify, webhook and reconciler produce one event between them. The value is what was charged, GST included.
+
+| Event | When | GA4 / Meta |
+|---|---|---|
+| `subscription_purchased` | First charge of a Pro subscription, including a plan or cadence switch | purchase / Subscribe |
+| `course_purchased` | Paid course bought | purchase / Purchase |
+| `membership_purchased` | First charge of a new membership | purchase / Subscribe |
+| `membership_upgraded` | Difference paid to move up a tier | purchase / Purchase |
+| `subscription_renewed`, `membership_renewed` | Later charges | PostHog only |
+
+Pro and memberships are confirmed by webhook, so the cookie choice is saved in the Razorpay subscription notes (`cc`) at checkout and used for the first charge only. A course confirmed by webhook alone, or any charge booked more than 72 hours late, reaches PostHog only.
+
+## Addresses
+
+No tool receives a raw address, query string or service title. `services/analytics/cleanLocation.js` turns each one into a route pattern (`/:username/booking/:slug`) and keeps campaign tags only. Meta Pixel, Clarity and GTM read the address bar themselves, so they run only where the address is already clean: not on host profiles, booking, course, product or token pages. Bookings and product purchases still reach Meta from the server, with consent.
 
 ## Rules for adding tracking
 
 1. A write the user makes? It is already tracked as `app_action`. Promote it to a
    named event in `apiActions.js` only if a funnel needs it.
-2. Never put free text, phone, PAN, bank or DOB in event props or person props.
+2. Never put service names, free text, email, phone, PAN, bank or DOB in event props or person props.
 3. New event → add to `events.js` and this page in the same PR.

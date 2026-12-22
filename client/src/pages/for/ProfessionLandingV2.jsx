@@ -13,7 +13,6 @@
 // FAQPage + BreadcrumbList), the plan/fee hooks, Reveal and useLenis. Marketing
 // only — every CTA hands off to the real host signup funnel.
 
-import IndustryNavbar from './IndustryNavbar';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -48,13 +47,6 @@ import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
 
 const ROUTE_START = '/become-a-host';
-const NAV = [
-  { label: 'How It Works', to: '/how-it-works' },
-  { label: 'Integrations', href: '#integrations' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
-
 const GET_ICONS = [Wallet, CalendarClock, DoorOpen, BellRing, CalendarCheck, FileCheck, StarIcon, Compass];
 
 /* ── Two-column FAQ accordion (single open) — same layout as the dedicated /for pages ── */
@@ -300,13 +292,10 @@ export default function ProfessionLandingV2() {
         themeColor={design.ink} ogTitle={seo.ogTitle} ogDescription={seo.ogDescription} image={seo.ogImage || ogCard(`for-${data.slug}`)} jsonLd={jsonLd}
       />
 
-      {/* ── Header ── */}
-      <IndustryNavbar items={NAV} style={{ '--ca-primary': 'var(--v2-accent-cta)', '--ca-ink': 'var(--v2-ink)', '--ca-cream': 'var(--v2-wash)' }} />
-
       {/* ════════ HERO (light, textured; layout per design.heroVariant) ════════ */}
       {hero.image ? (
         /* Photo-led variant: full-width scene, text over the white area, fills the fold. */
-        <section id="top" className="relative overflow-hidden bg-white lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]">
+        <section id="top" className="relative nav-bleed bg-white lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]">
           <div className="relative lg:flex lg:flex-1 lg:flex-col">
             <img
               src={hero.image}

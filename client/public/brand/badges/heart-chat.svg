@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <defs>
+    <clipPath id="hcBub"><path d="M60 24 H252 A35 35 0 0 1 287 59 V190 A35 35 0 0 1 252 225 H134 L84 267 V225 H60 A35 35 0 0 1 25 190 V59 A35 35 0 0 1 60 24Z"/></clipPath>
+    <clipPath id="hcHrt"><path d="M156 179 C132 164 93 137 93 105 C93 83 110 69 129 69 C142 69 151 76 156 86 C161 76 170 69 183 69 C202 69 219 83 219 105 C219 137 180 164 156 179Z"/></clipPath>
+  </defs>
+  <g transform="translate(2.32 15.64) scale(1.2682)">
+<path d="M60 24 H252 A35 35 0 0 1 287 59 V190 A35 35 0 0 1 252 225 H134 L84 267 V225 H60 A35 35 0 0 1 25 190 V59 A35 35 0 0 1 60 24Z" fill="#EC2567"/>
+  <g clip-path="url(#hcBub)">
+    <path d="M268 24 H292 V272 H80 L84 245 L130 207 H246 A24 24 0 0 0 270 183 V24 Z" fill="#C41751"/>
+    <path d="M44 76 V58 A17 17 0 0 1 61 41 H86" fill="none" stroke="#FAA5C4" stroke-width="9" stroke-linecap="round"/>
+    <line x1="44" y1="98" x2="44" y2="108" stroke="#FAA5C4" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <path d="M60 24 H252 A35 35 0 0 1 287 59 V190 A35 35 0 0 1 252 225 H134 L84 267 V225 H60 A35 35 0 0 1 25 190 V59 A35 35 0 0 1 60 24Z" fill="none" stroke="#191D2B" stroke-width="9.5" stroke-linejoin="round"/>
+
+  <!-- Interior sparkles -->
+  <path d="M251.0 48.0 Q252.4 59.6 264.0 61.0 Q252.4 62.4 251.0 74.0 Q249.6 62.4 238.0 61.0 Q249.6 59.6 251.0 48.0Z" fill="#FFC424" stroke-linejoin="round"/>
+  <path d="M75.0 156.5 Q76.0 165.0 84.5 166.0 Q76.0 167.0 75.0 175.5 Q74.0 167.0 65.5 166.0 Q74.0 165.0 75.0 156.5Z" fill="#FFC424" stroke-linejoin="round"/>
+  <path d="M240.0 172.0 Q241.3 182.7 252.0 184.0 Q241.3 185.3 240.0 196.0 Q238.7 185.3 228.0 184.0 Q238.7 182.7 240.0 172.0Z" fill="#149E92" stroke-linejoin="round"/>
+  <circle cx="261" cy="197" r="3.8" fill="#B01247"/>
+
+  <!-- Pale blush heart -->
+  <path d="M156 179 C132 164 93 137 93 105 C93 83 110 69 129 69 C142 69 151 76 156 86 C161 76 170 69 183 69 C202 69 219 83 219 105 C219 137 180 164 156 179Z" fill="#FDE1EB"/>
+  <g clip-path="url(#hcHrt)">
+    <path d="M192 69 H225 V185 H156 C182 162 203 136 202 103 C202 88 198 76 192 69Z" fill="#F4BDD1"/>
+  </g>
+  <path d="M156 179 C132 164 93 137 93 105 C93 83 110 69 129 69 C142 69 151 76 156 86 C161 76 170 69 183 69 C202 69 219 83 219 105 C219 137 180 164 156 179Z" fill="none" stroke="#191D2B" stroke-width="9.5" stroke-linejoin="round"/>
+  </g>
+</svg>

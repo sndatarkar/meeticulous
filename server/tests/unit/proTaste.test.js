@@ -1,5 +1,5 @@
 'use strict';
-// The 60-day WhatsApp trial is anchored on the host's FIRST real booking. A booking
+// The WhatsApp trial is anchored on the host's FIRST real booking. A booking
 // that was later cancelled still started the trial: cancelling it must not restart
 // the 60 days (audit F23). Only an unpaid `pending` hold does not count.
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: require('../integration/fakeSupabase').makeFakeSupabase() }));

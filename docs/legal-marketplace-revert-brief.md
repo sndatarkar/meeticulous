@@ -1,5 +1,7 @@
 # Legal Revert Brief — Merchant-of-Record → Marketplace (v4)
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 **For:** counsel (final copy is the lawyer's; this brief supplies the engineering facts).
 **Date:** 6 August 2026
 **Context:** `docs/payment-model.md` v4. The MoR legal set (PR #564) is being reverted to a

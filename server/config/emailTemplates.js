@@ -437,15 +437,15 @@ const TEMPLATES = [
     // announced here, in Shubham's voice. ENDING and ENDED keep their own emails.
     event_key: 'MILESTONE_FIRST_BOOKING', audience: 'all', category: 'Badge', sender_key: 'shubham',
     name: 'Milestone — First Booking', subject: 'Your first booking on Meeticulous!',
-    preview_text: 'A note from Shubham, and Pro reminders are on us for 60 days.',
+    preview_text: 'A note from Shubham, and Pro reminders are on us for 14 days.',
     email_category: 'Achievement Unlocked',
     email_reason: 'You received this email because you reached a booking milestone on Meeticulous.',
     html_content:
       life() + top('Your first booking is in, {{first_name}}', 'This is the start of something. Someone found you on Meeticulous, and they chose you. That matters.') +
-      mascot('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, cheering', 'On us for 60 days', 'From today your guests get WhatsApp reminders and you both get reschedule alerts. That is Pro, on us.') +
+      mascot('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, cheering', 'On us for 14 days', 'From today your guests get WhatsApp reminders and you both get reschedule alerts. That is Pro, on us.') +
       para('After that they switch to email unless you go Pro.') + CTA +
       para('Nothing to do right now. Go run the booking. Hit reply any time, I read these.') + C.signOff('Shubham', 'Founder, Meeticulous'),
-    cta_label: 'See my bookings', cta_url: '{{dashboard_url}}/bookings',
+    cta_label: 'Keep WhatsApp reminders with Pro', cta_url: '{{dashboard_url}}/upgrade?src=first_booking',
   },
 
   {
@@ -934,18 +934,18 @@ const TEMPLATES = [
     cta_label: 'Finish KYC', cta_url: '{{link}}',
   },
 
-  // ── 60-day Pro taste (sent by services/proTasteNudges.js) ───────────────────────
-  // Free hosts get WhatsApp reminders + reschedule alerts for 60 days from their
-  // first booking. {{link}} is the dashboard / upgrade URL for each stage.
+  // ── 14-day Pro taste (sent by services/proTasteNudges.js) ───────────────────────
+  // Free hosts get WhatsApp reminders + reschedule alerts for 14 days from their
+  // first booking (60 for hosts grandfathered in; see services/proTaste.js). {{link}} is the dashboard / upgrade URL for each stage.
 
   {
     event_key: 'PRO_TASTE_STARTED', audience: 'vendor', category: 'Upgrade', sender_key: 'tithi',
     name: 'Pro Taste — Started', subject: 'Your first booking is in, {{first_name}}',
-    preview_text: 'WhatsApp reminders are on for 60 days.',
+    preview_text: 'WhatsApp reminders are on for 14 days.',
     email_category: 'Your plan',
     email_reason: 'You received this because you are a Meeticulous host on the free plan.',
     html_content:
-      life('Your plan', 'gift') + top('Your first booking is in, {{first_name}}', 'For the next 60 days your guests get WhatsApp reminders, and you both get reschedule alerts. That is Pro, on us.') +
+      life('Your plan', 'gift') + top('Your first booking is in, {{first_name}}', 'For the next 14 days your guests get WhatsApp reminders, and you both get reschedule alerts. That is Pro, on us.') +
       mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'After {{taste_ends_on}}', 'They switch to email unless you go Pro.') + CTA + C.signOff('Tithi', 'Meeticulous team. Just reply with any question.'),
     cta_label: 'See my bookings', cta_url: '{{link}}',
   },
@@ -1012,7 +1012,7 @@ const TEMPLATES = [
       life('Meeticulous Pro', 'users') + top('Fewer no-shows. More regulars.', 'Three things change the day you switch, {{first_name}}.') +
       D.EmailFeatureSteps({ steps: [
         { title: 'Every client, full history', description: 'Starter shows your 50 most recent clients with phone numbers masked. Pro keeps everyone, with notes, history and export.' },
-        { title: 'WhatsApp reminders on every booking', description: 'Starter sends them for your first 60 days, then email. Pro keeps WhatsApp on for good, so fewer people forget.' },
+        { title: 'WhatsApp reminders on every booking', description: 'Starter sends them for your first 14 days, then email. Pro keeps WhatsApp on for good, so fewer people forget.' },
         { title: 'A day-21 rebook nudge', description: 'On top of the day-3 follow-up, Pro reminds a guest to book again three weeks later. Guests can also reschedule themselves, and you get a WhatsApp alert.' },
       ] }) +
       mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'Also in Pro', '0% Meeticulous platform commission on appointments, unlimited AI service writing, and Creator Intelligence for your forecast and win-backs.') +

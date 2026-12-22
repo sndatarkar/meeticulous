@@ -1,5 +1,7 @@
 # Free → Pro conversion system — design
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 **Date:** 2026-11-14 · **Status:** approved (decisions D1–D3 locked)
 
 ## Intent & why

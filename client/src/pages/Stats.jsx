@@ -5,6 +5,7 @@ import { ogCard } from "../config/ogImages";
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from "../utils/seo";
 import { FEATURES } from "./features/featureData";
 import { GLOSSARY } from "../data/glossaryData";
+import { BUILT_IN_CITY } from "../data/plans";
 
 /**
  * /stats — "Meeticulous by the numbers": durable, citable product facts for
@@ -21,7 +22,7 @@ const FACTS = [
   { icon: Percent, value: "0%", label: "Commission on Pro appointments", sub: "Gateway fee and TDS/TCS apply separately. Products, courses and memberships: 6%, everything included" },
   { icon: Smartphone, value: "UPI", label: "Payments, India-native", sub: "PhonePe, Google Pay, Paytm, cards & net banking via Razorpay" },
   { icon: FileText, value: "Clear", label: "GST on fees", sub: "GST invoice for the Meeticulous platform fee; you invoice your own service" },
-  { icon: MapPin, value: "🇮🇳", label: "Made in India", sub: "Built in Odisha for Indian professionals" },
+  { icon: MapPin, value: "🇮🇳", label: "Made in India", sub: `Built in ${BUILT_IN_CITY} for Indian professionals` },
   { icon: Wrench, value: String(FEATURES.length), label: "Core features", sub: "Scheduling, payments, reminders, calendar & more" },
   { icon: BookOpen, value: String(GLOSSARY.length), label: "Glossary terms", sub: "Plain-English booking & scheduling definitions" },
 ];
@@ -37,7 +38,7 @@ const Stats = () => (
         organizationJsonLd(),
         collectionPageJsonLd({
           name: "Meeticulous by the numbers",
-          description: "Fast, citable product facts about Meeticulous — 0% platform commission on Pro, UPI payments, made in India.",
+          description: "Fast, citable product facts about Meeticulous — 0% platform commission on Pro appointments, UPI payments, made in India.",
           url: CANONICAL,
         }),
         breadcrumbJsonLd({ items: [{ name: "Home", path: "/" }, { name: "Stats", path: "/stats" }] }),

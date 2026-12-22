@@ -1,3 +1,4 @@
+import ListingReviews from '../components/ListingReviews';
 import MobileActionBar from "../components/common/MobileActionBar";
 /**
  * ServiceDetail — public service page at /:username/:slug
@@ -325,117 +326,6 @@ const FAQTab = ({ faqs = [] }) => {
           </div>
         </div>
       ))}
-    </div>
-  );
-};
-
-// Maroon review star (brand) — filled or empty. Marigold is reserved for open slots.
-const RevStar = ({ filled }) => (
-  <svg className="w-3.5 h-3.5" style={{ color: filled ? 'var(--mt-maroon, #960D32)' : '#EBDCD9' }} fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-);
-
-const ReviewsTab = ({ reviews = [], avgRating, ratingBreakdown = [] }) => {
-  const total = reviews.length;
-  const avg = avgRating || 0;
-  // Always show the summary — fall back to an empty 5→1 breakdown when no reviews
-  const breakdown = ratingBreakdown.length
-    ? ratingBreakdown
-    : [5, 4, 3, 2, 1].map(star => ({ star, count: 0 }));
-  // % recommend = share of 4- and 5-star ratings
-  const positive = breakdown.filter(b => b.star >= 4).reduce((s, b) => s + (b.count || 0), 0);
-  const recommendPct = total ? Math.round((positive / total) * 100) : 0;
-  // Promote the first review that has a comment into a featured pull-quote.
-  const featured = reviews.find(r => r.comment) || null;
-  const rest = featured ? reviews.filter(r => r !== featured) : reviews;
-  const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-
-  return (
-    <div>
-      {/* Summary — score + per-star bars on a blush panel */}
-      <div className="flex flex-col sm:flex-row items-stretch gap-5 rounded-2xl p-5 mb-4 bg-blush">
-        <div className="flex flex-shrink-0 flex-col items-center justify-center text-center sm:border-r sm:pr-6"
-          style={{ borderColor: "color-mix(in srgb, var(--mt-maroon) 16%, transparent)" }}>
-          <div className="text-5xl font-black leading-none text-maroon">{avg.toFixed(1)}<span className="text-xl font-bold text-gray-400">/5</span></div>
-          <div className="mt-2 flex gap-0.5">{[1,2,3,4,5].map(s => <RevStar key={s} filled={s <= Math.round(avg)} />)}</div>
-          <p className="mt-1.5 text-xs text-gray-500">{total} review{total === 1 ? '' : 's'}</p>
-        </div>
-        <div className="flex flex-1 flex-col justify-center gap-1.5">
-          {breakdown.map(({ star, count }) => {
-            const pct = total ? Math.round((count / total) * 100) : 0;
-            return (
-              <div key={star} className="flex items-center gap-2">
-                <span className="w-3 text-right text-xs font-medium text-gray-500">{star}</span>
-                <RevStar filled />
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-white">
-                  <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: "var(--mt-maroon)" }}/>
-                </div>
-                <span className="w-9 text-right text-xs text-gray-500">{pct}%</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {total === 0 ? (
-        <p className="text-gray-400 text-sm">No reviews yet.</p>
-      ) : (
-        <>
-          {recommendPct >= 1 && (
-            <div className="inline-flex items-center gap-2 mb-4 rounded-full px-3.5 py-2 text-sm font-semibold"
-              style={{ background: 'var(--green-100, #E3F4EA)', color: 'var(--green-600, #1F7A4D)' }}>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
-              {recommendPct}% of guests recommend this session
-            </div>
-          )}
-
-          {featured && (
-            <figure className="relative overflow-hidden rounded-2xl p-6 mb-4 bg-blush">
-              <span aria-hidden className="pointer-events-none absolute -top-2 left-4 font-serif italic text-maroon/20" style={{ fontSize: 110, lineHeight: 1 }}>“</span>
-              <blockquote className="relative font-serif italic text-ink leading-snug mb-4" style={{ fontSize: 'clamp(18px, 4vw, 22px)', maxWidth: '46ch' }}>
-                {featured.comment}
-              </blockquote>
-              <figcaption className="flex items-center flex-wrap gap-x-3 gap-y-2">
-                <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full font-bold text-white" style={{ background: "var(--mt-maroon)" }}>
-                  {featured.profiles?.name?.charAt(0) || '?'}
-                </span>
-                <span>
-                  <span className="block text-sm font-semibold text-gray-900">
-                    {featured.profiles?.name || 'Guest'}
-                    {featured.booking_id && (
-                      <span className="ml-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold align-middle" style={{ background: 'var(--green-100, #E3F4EA)', color: 'var(--green-600, #1F7A4D)' }}>
-                        <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth={2.6} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>
-                        Verified booking
-                      </span>
-                    )}
-                  </span>
-                  <span className="block text-xs text-gray-400">{fmtDate(featured.created_at)}</span>
-                </span>
-                <span className="ml-auto flex gap-0.5">{[1,2,3,4,5].map(s => <RevStar key={s} filled={s <= Math.round(featured.rating)} />)}</span>
-              </figcaption>
-            </figure>
-          )}
-
-          {rest.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {rest.map(r => (
-                <div key={r.id} className="flex flex-col rounded-2xl border border-gray-100 bg-white p-5">
-                  <div className="mb-3 flex gap-0.5">{[1,2,3,4,5].map(s => <RevStar key={s} filled={s <= Math.round(r.rating)} />)}</div>
-                  {r.comment && <p className="flex-1 text-sm leading-relaxed text-gray-700">“{r.comment}”</p>}
-                  <div className="mt-4 flex items-center gap-2.5 border-t border-gray-50 pt-3">
-                    <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold bg-blush text-maroon">
-                      {r.profiles?.name?.charAt(0) || '?'}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-gray-900">{r.profiles?.name || 'Anonymous'}</div>
-                      <div className="text-xs text-gray-400">{fmtDate(r.created_at)}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
     </div>
   );
 };
@@ -958,7 +848,7 @@ export default function ServiceDetail() {
   if (error === 'notfound') return <RenamedHostRedirect username={profileSlug}><ErrorPage code={404} /></RenamedHostRedirect>;
   if (!data) return <ErrorPage code={404} />;
 
-  const { service, vendor, totalServices, totalBookings, reviews, avgRating, ratingBreakdown, bookingFee, bookingFeeBreakdown, moreServices } = data;
+  const { service, vendor, totalServices, totalBookings, reviews, avgRating, bookingFee, bookingFeeBreakdown, moreServices } = data;
 
   const handleBookNow = (slotIso) => {
     // Navigate to /:profileSlug/booking/:serviceSlug — with ?slot=<UTC ISO> when the
@@ -987,6 +877,7 @@ export default function ServiceDetail() {
   // Real visible reviews only. services.rating / total_reviews are written by seed
   // scripts alone (nothing maintains them), so falling back to them put seeded stars
   // into the page and its aggregateRating JSON-LD (search readiness P0, 2026-12-10).
+  const displayReviews = reviews;
   const rating      = (reviews?.length && avgRating) || 0;
   const reviewCount = reviews?.length || 0;
   const bookings    = service.total_bookings || 0;
@@ -1019,8 +910,8 @@ export default function ServiceDetail() {
       node: <FAQTab faqs={faqs} /> },
     service.important_note && { id: 'notes', label: 'Important Notes', heading: 'Important Notes',
       node: <ImportantNotes text={service.important_note} /> },
-    { id: 'reviews', label: 'Reviews', count: reviews?.length || 0, heading: 'Reviews',
-      node: <ReviewsTab reviews={reviews} avgRating={avgRating} ratingBreakdown={ratingBreakdown} /> },
+    { id: 'reviews', label: 'Reviews', count: displayReviews?.length || 0, heading: 'Reviews',
+      node: <ListingReviews username={profileSlug} key={service.id} reviews={displayReviews} /> },
   ].filter(Boolean);
 
   // Smooth-scroll to a section, offsetting the sticky header + sticky section nav.
@@ -1165,7 +1056,7 @@ export default function ServiceDetail() {
               <div className="divide-y divide-gray-100 overflow-hidden rounded-b-2xl">
                 {sections.map(s => (
                   <section key={s.id} id={s.id} data-section className="scroll-mt-28 p-6">
-                    <h2 className="mb-4 text-base font-bold text-gray-900">{s.heading}</h2>
+                    <h2 className={s.id === 'reviews' ? 'mb-4 font-heading text-xl font-extrabold tracking-tight !text-ink' : 'mb-4 text-base font-bold text-gray-900'}>{s.heading}</h2>
                     {s.node}
                   </section>
                 ))}

@@ -39,7 +39,7 @@ export const OG_CARDS = {
     archetype: 'crimson',
     kicker: 'Simple Pricing',
     line1: '0% commission',
-    line2: 'on Pro.',
+    line2: 'on Pro appointments.',
     asset: 'home/pay.webp',
     assetWidth: 380,
   },
@@ -181,6 +181,22 @@ export const OG_CARDS = {
     asset: 'features/digital-products.png',
     assetWidth: 535,
   },
+  'features-courses': {
+    archetype: 'gallery',
+    kicker: 'Feature · Video Courses',
+    line1: 'Sell courses',
+    line2: 'from your link.',
+    asset: 'about/mascot-tara.png',
+    assetWidth: 400,
+  },
+  'features-memberships': {
+    archetype: 'gallery',
+    kicker: 'Feature · Memberships',
+    line1: 'Your regulars,',
+    line2: 'as members.',
+    asset: 'about/mascot-pal.png',
+    assetWidth: 400,
+  },
   'features-reviews': {
     archetype: 'gallery',
     mat: '#FBF5F3',
@@ -224,7 +240,7 @@ export const OG_CARDS = {
     mat: '#FFE4EA',
     kicker: 'Topmate Alternative · India',
     line1: '0% commission',
-    line2: 'on Pro.',
+    line2: 'on Pro appointments.',
     asset: 'images/careers/grow-with-us.webp',
     assetWidth: 445,
   },
@@ -272,6 +288,22 @@ export const OG_CARDS = {
     line2: 'live in minutes.',
     asset: 'features/online schedule.png',
     assetWidth: 510,
+  },
+  'lp-cal-com-alternative': {
+    archetype: 'gallery',
+    kicker: 'Cal.com Alternative · India',
+    line1: 'Paid by UPI',
+    line2: 'when they book.',
+    asset: 'features/payment.png',
+    assetWidth: 510,
+  },
+  'lp-tidycal-alternative': {
+    archetype: 'gallery',
+    kicker: 'TidyCal Alternative · India',
+    line1: 'Take UPI,',
+    line2: 'priced in rupees.',
+    asset: 'features/scheduling.png',
+    assetWidth: 520,
   },
 
   // ── Category 4: Profession Hubs & All 36 /for/* Pages (Archetype: studio) ─
@@ -676,6 +708,15 @@ export const OG_CARDS = {
   },
 
   // ── Category 6: Brand Story, Proof, Releases & Moments ────────────────────
+  // Share card for one blog post (set as its ogImage); no route meta, the post page owns its head.
+  'blog-paid-appointment-booking-apps-india': {
+    archetype: 'monograph',
+    tone: 'cream',
+    kicker: 'Compared in ₹ · 2027',
+    line1: 'Paid booking apps',
+    line2: 'for Indian pros.',
+    illo: 'brand/ds/04-illustrations/mt-illo-payment-light.svg',
+  },
   'blog-index': {
     archetype: 'monograph',
     tone: 'cream',
@@ -917,17 +958,17 @@ const humanizeSlug = (s) =>
 const EXACT_ROUTES = {
   '/': {
     card: 'home',
-    title: 'Appointment Booking Software for India — UPI Ready | Meeticulous',
-    description: 'You sell your time — Meeticulous handles booking, UPI payments, Google Calendar sync and WhatsApp reminders in one calm link. Free to start.',
+    title: 'Meeticulous: Paid Appointment Booking for India',
+    description: 'Clients pick a time and pay upfront by UPI. Meeticulous confirms the booking, updates your calendar and sends the reminders for you. Free to start.',
   },
   '/appointment-booking-software': {
     card: 'appointment-booking-software',
-    title: 'Appointment Booking Software Built for India | Meeticulous',
-    description: 'Online appointment booking software with native Razorpay UPI checkout, two-way Google Calendar sync, and automatic WhatsApp & email reminders.',
+    title: 'AI-Powered Free Appointment Booking Software | Meeticulous',
+    description: 'Appointment booking software for professionals in India. Clients book online and pay by UPI, with automatic reminders and Google Calendar sync. Free plan.',
   },
   '/pricing': {
     card: 'pricing',
-    title: 'Pricing — Free Starter & 0% Commission on Pro | Meeticulous',
+    title: 'Pricing — 0% Commission on Pro Appointments | Meeticulous',
     description: 'Start free on Starter or upgrade to Pro for 0% Meeticulous platform commission on appointments. Transparent Indian rupee pricing.',
   },
   '/how-it-works': {
@@ -1002,8 +1043,8 @@ const EXACT_ROUTES = {
   },
   '/compare/topmate-alternative': {
     card: 'lp-topmate-alternative',
-    title: 'Topmate Alternative — 0% Commission on Pro | Meeticulous',
-    description: 'Compare Topmate vs Meeticulous for creators, coaches and consultants: 0% platform commission on Pro and full booking control.',
+    title: 'Topmate Alternative — 0% Commission on Pro Appointments',
+    description: 'Compare Topmate vs Meeticulous for creators, coaches and consultants: 0% appointment commission on Pro and full booking control.',
   },
   '/compare/bookasloth-vs-meeticulous': {
     card: 'lp-bookasloth-vs-meeticulous',
@@ -1029,6 +1070,16 @@ const EXACT_ROUTES = {
     card: 'lp-zoho-bookings-alternative',
     title: 'Zoho Bookings Alternative for Independent Pros | Meeticulous',
     description: 'Standalone booking, UPI payments and WhatsApp reminders without needing an enterprise suite.',
+  },
+  '/compare/cal-com-alternative': {
+    card: 'lp-cal-com-alternative',
+    title: 'Cal.com Alternative for India | Meeticulous',
+    description: 'Compare Cal.com and Meeticulous on price, commission, UPI payments and WhatsApp reminders.',
+  },
+  '/compare/tidycal-alternative': {
+    card: 'lp-tidycal-alternative',
+    title: 'TidyCal Alternative for India | Meeticulous',
+    description: 'Compare TidyCal and Meeticulous on lifetime and monthly pricing, commission, UPI payments and WhatsApp reminders.',
   },
   '/tools': {
     card: 'tools',

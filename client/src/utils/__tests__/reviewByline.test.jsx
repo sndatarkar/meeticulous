@@ -106,17 +106,15 @@ describe('review dates', () => {
 });
 
 describe('<PageByline />', () => {
-  it('names the founder, links his profile, and shows a machine-readable date', () => {
-    render(<MemoryRouter initialEntries={['/for/lawyers']}><PageByline /></MemoryRouter>);
-    const iso = reviewedOn('/for/lawyers');
-    expect(screen.getByText(/Reviewed by/).textContent.replace(/\s+/g, ' ')).toBe(`Reviewed by Shubham Datarkar, Founder · Updated ${formatReviewDate(iso)}`);
-    expect(screen.getByRole('link', { name: 'Shubham Datarkar' }).getAttribute('href')).toBe('/sndatarkar');
-    expect(document.querySelector('time').getAttribute('datetime')).toBe(iso);
+  // Founder 2026-12-22: the visible line is shown on no page; schema half kept.
+  it('renders nothing', () => {
+    const { container } = render(<MemoryRouter initialEntries={['/for/lawyers']}><PageByline /></MemoryRouter>);
+    expect(container.innerHTML).toBe('');
   });
 });
 
-// Schema must match what a reader sees: a page file that emits the byline schema
-// must also render <PageByline />, or Google sees an author the page never shows.
+// A page file that emits the byline schema keeps its <PageByline /> call site, so
+// turning the visible line back on (PageByline.jsx) covers every such page.
 describe('every page emitting the byline schema renders it', () => {
   const pagesDir = join(dirname(fileURLToPath(import.meta.url)), '../../pages');
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) =>
@@ -129,6 +127,9 @@ describe('every page emitting the byline schema renders it', () => {
   });
 
   it.each(files.map((f) => [f.slice(pagesDir.length + 1)]))('%s', (rel) => {
-    expect(readFileSync(join(pagesDir, rel), 'utf8')).toMatch(/<PageByline\b/);
+    const src = readFileSync(join(pagesDir, rel), 'utf8');
+    // A page on the homepage's shared HomeLayout gets the byline from there (Home.jsx).
+    const rendered = /<HomeLayout\b/.test(src) ? readFileSync(join(pagesDir, 'Home.jsx'), 'utf8') : src;
+    expect(rendered).toMatch(/<PageByline\b/);
   });
 });

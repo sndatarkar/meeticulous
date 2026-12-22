@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, animate, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 import {
+  FOUNDING_PRICE_LINE,
   FREE_PLAN,
   PREMIUM_PLAN,
   PREMIUM_ANNUAL_SAVING,
@@ -122,14 +123,47 @@ function OdometerPrice({ value, currency, locale }) {
   );
 }
 
+const compactLists = {
+  free: [
+    "Unlimited services & bookings",
+    "Booking page & UPI payments",
+    "24h and 1h reminders",
+    "WhatsApp reminders (14 days)",
+    "Online & in-person sessions",
+    "Unlimited digital products",
+    "Unlimited video courses",
+    "Unlimited coupons",
+    "Day 3 rebooking reminders",
+    "Bank payouts",
+  ],
+  premium: [
+    "0% appointment commission on Pro",
+    "No monthly appointment cap",
+    "6% on products & courses",
+    "6% on memberships",
+    "WhatsApp booking reminders",
+    "Guest rescheduling & alerts",
+    "Client history & exports",
+    "Day 21 rebooking reminders",
+    "Forecasts & benchmarks",
+    "Client win-back tools",
+    "Daily & weekly booking limits",
+    "Booking limits per guest",
+    "Unlimited AI service writing",
+    "Priority support",
+  ],
+};
+
 function PlanCard({
   plan,
+  compactFeatures,
   intro,
   amount,
   currency,
   locale,
   suffix,
   note,
+  offer,
   cta,
   ctaTo,
   yearly,
@@ -141,7 +175,7 @@ function PlanCard({
     <div className="overflow-hidden rounded-3xl border border-black/5 bg-white shadow-[0_24px_60px_-34px_rgba(61,5,22,0.4)]">
       <div className="grid lg:grid-cols-[1.4fr_1fr]">
         {/* LEFT — who it's for + what's included */}
-        <div className="p-7 sm:p-10">
+        <div className={compactFeatures ? "p-7 sm:p-10 lg:max-xl:px-6" : "p-7 sm:p-10"}>
           <Heading className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             {plan.name} Plan
           </Heading>
@@ -157,9 +191,9 @@ function PlanCard({
           </p>
           <div className="mt-3 h-px w-full bg-black/5" />
 
-          <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-            {plan.features.map((f) => (
-              <li key={f} className="flex items-start gap-2.5 text-[15px] text-neutral-700">
+          <ul className={`mt-5 grid gap-y-3 sm:grid-cols-2 ${compactFeatures ? "gap-x-4" : "gap-x-8"}`}>
+            {(compactFeatures ? compactLists[plan.slug] : plan.features).map((f) => (
+              <li key={f} className={`flex items-start text-neutral-700 ${compactFeatures ? "gap-2 text-sm xl:text-[15px]" : "gap-2.5 text-[15px]"}`}>
                 <Check size={18} className="mt-0.5 flex-shrink-0 text-maroon" aria-hidden />
                 <span>{f}</span>
               </li>
@@ -168,7 +202,7 @@ function PlanCard({
         </div>
 
         {/* RIGHT — price + CTA */}
-        <div className="flex flex-col justify-center border-t border-black/5 bg-cream p-7 text-center sm:p-10 lg:border-l lg:border-t-0">
+        <div className={`flex flex-col justify-center border-black/5 bg-cream p-7 text-center sm:p-10 lg:border-l ${compactFeatures ? "max-lg:order-first max-lg:border-b" : "max-lg:border-t"}`}>
           <div className="flex items-center justify-between gap-3">
             {onToggle && <BillToggle yearly={yearly} onChange={onToggle} />}
             {chip && (
@@ -185,6 +219,7 @@ function PlanCard({
             <span className="text-left text-sm font-semibold leading-tight text-muted">{suffix}</span>
           </p>
           <p className="mt-2 text-sm text-muted" aria-live={onToggle ? "polite" : undefined}>{note}</p>
+          {offer && <p className="mt-3 text-sm font-semibold text-maroon">{offer}</p>}
 
           <Link
             to={ctaTo}
@@ -201,7 +236,7 @@ function PlanCard({
 
 // headingAs: the plan-name level. h3 under a section h2 (Home); /pricing passes
 // "h2" because the cards sit straight under its h1 (no h1 → h3 skip).
-export default function BlogSeoPricing({ startLabel = "Get Started - Free", headingAs = "h3" }) {
+export default function BlogSeoPricing({ startLabel = "Get Started - Free", headingAs = "h3", compactFeatures = false }) {
   const [yearly, setYearly] = useState(true);
   const [intl] = useState(() => getPricingRegion() === "INTL");
 
@@ -223,12 +258,14 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free", head
     <div className="space-y-6 lg:space-y-8">
       <PlanCard
         plan={PREMIUM_PLAN}
+        compactFeatures={compactFeatures}
         intro={{ lead: "Everything in Starter,", accent: "plus" }}
         amount={amount}
         currency={currency}
         locale={locale}
         suffix={`/ ${period}`}
         note={proNote}
+        offer={yearly && !intl ? FOUNDING_PRICE_LINE : undefined}
         cta={intl ? "Get early access" : "Start on Pro"}
         ctaTo={intl ? "/contact" : `${ROUTE_START}?plan=premium`}
         yearly={yearly}
@@ -238,6 +275,7 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free", head
       />
       <PlanCard
         plan={FREE_PLAN}
+        compactFeatures={compactFeatures}
         intro={{ lead: "What you get", accent: "for free" }}
         amount={0}
         currency={currency}

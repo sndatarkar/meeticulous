@@ -294,7 +294,7 @@ export default function InviteLanding() {
             Simple, <span className="text-primary-cta">honest</span> pricing
           </h2>
           <p className="mx-auto mb-10 max-w-[560px] text-center text-neutral-500">
-            Start free. Upgrade to Pro only when you're earning enough that its 0% commission beats the 9%.
+            Start free. Upgrade to Pro only when you're earning enough that its 0% appointment commission beats the 9%.
           </p>
           <PricingCards />
         </div>

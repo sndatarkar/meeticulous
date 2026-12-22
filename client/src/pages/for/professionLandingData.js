@@ -91,13 +91,13 @@ export const PROFESSION_LANDING = {
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'SSL encrypted & private' },
-      { icon: BadgePercent, label: '0% platform commission on Pro' },
+      { icon: BadgePercent, label: '0% appointment commission on Pro' },
     ],
 
     // ── Authority stat band ──────────────────────────────────────────────────
     stats: [
       { icon: Clock3, value: '24/7', label: 'Consultations booked, even mid-hearing' },
-      { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+      { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
       { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
@@ -164,7 +164,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go Pro for 0% commission from about ₹4/day — it pays for itself in a single recovered no-show.',
+      line: 'Start free. Go Pro for 0% appointment commission from about ₹4/day — it pays for itself in a single recovered no-show.',
     },
 
     // ── FAQ (drives FAQPage schema — AEO/GEO) ────────────────────────────────
@@ -285,7 +285,7 @@ export const PROFESSION_LANDING = {
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Patient data encrypted & private' },
-      { icon: BadgePercent, label: '0% platform commission on Pro' },
+      { icon: BadgePercent, label: '0% appointment commission on Pro' },
     ],
 
     // ── Authority stat band ──────────────────────────────────────────────────
@@ -357,7 +357,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one recovered no-show pays for a month.',
+      line: 'Start free. Go Pro for 0% appointment commission from about ₹4/day — one recovered no-show pays for a month.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -476,13 +476,13 @@ export const PROFESSION_LANDING = {
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% platform commission on Pro' },
+      { icon: BadgePercent, label: '0% appointment commission on Pro' },
     ],
 
     // ── Authority stat band ──────────────────────────────────────────────────
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Sessions booked, even between engagements' },
-      { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+      { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
       { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
@@ -548,7 +548,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one booked session covers a year.',
+      line: 'Start free. Go Pro for 0% appointment commission from about ₹4/day — one booked session covers a year.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -667,7 +667,7 @@ export const PROFESSION_LANDING = {
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% platform commission on Pro' },
+      { icon: BadgePercent, label: '0% appointment commission on Pro' },
     ],
 
     // ── Authority stat band ──────────────────────────────────────────────────
@@ -739,7 +739,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one recovered no-show covers a month.',
+      line: 'Start free. Go Pro for 0% appointment commission from about ₹4/day — one recovered no-show covers a month.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -858,13 +858,13 @@ export const PROFESSION_LANDING = {
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% platform commission on Pro' },
+      { icon: BadgePercent, label: '0% appointment commission on Pro' },
     ],
 
     // ── Authority stat band ──────────────────────────────────────────────────
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Calls booked, across any client time zone' },
-      { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+      { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
       { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
@@ -930,7 +930,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one booked call covers a year.',
+      line: 'Start free. Go Pro for 0% appointment commission from about ₹4/day — one booked call covers a year.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -1049,7 +1049,7 @@ export const PROFESSION_LANDING = {
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% platform commission on Pro' },
+      { icon: BadgePercent, label: '0% appointment commission on Pro' },
     ],
 
     // ── Authority stat band ──────────────────────────────────────────────────
@@ -1121,7 +1121,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: 'Start free. Go Pro for 0% commission from about ₹4/day — one recovered no-show covers a month.',
+      line: 'Start free. Go Pro for 0% appointment commission from about ₹4/day — one recovered no-show covers a month.',
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -1225,7 +1225,7 @@ export const PROFESSION_LANDING = {
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Student data encrypted & private' },
-      { icon: BadgePercent, label: '0% platform commission on Pro' },
+      { icon: BadgePercent, label: '0% appointment commission on Pro' },
     ],
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Classes & demos booked, any hour' },
@@ -1247,7 +1247,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Student details stay private', desc: 'Encrypted, access-controlled and never sold. Your student list and history belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every class — you never chase a student.' },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% commission from about ₹4/day — one enrolled student covers a year.' },
+    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% appointment commission from about ₹4/day — one enrolled student covers a year.' },
     midCtas: {
       afterProblems: { text: 'Spend your time teaching, not texting.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next student is ready to enrol. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1312,7 +1312,7 @@ export const PROFESSION_LANDING = {
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% platform commission on Pro' },
+      { icon: BadgePercent, label: '0% appointment commission on Pro' },
     ],
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Shoots booked, even between sessions' },
@@ -1334,7 +1334,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and shoots belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every shoot — you never chase a client.' },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% commission from about ₹4/day — one secured shoot covers years.' },
+    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% appointment commission from about ₹4/day — one secured shoot covers years.' },
     midCtas: {
       afterProblems: { text: 'Stay behind the lens, not in your DMs.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next client is ready to book a shoot. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1398,11 +1398,11 @@ export const PROFESSION_LANDING = {
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% platform commission on Pro' },
+      { icon: BadgePercent, label: '0% appointment commission on Pro' },
     ],
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Consultations booked, any hour' },
-      { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+      { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
       { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
@@ -1420,7 +1420,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and events belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every meeting — you never chase a client.' },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% commission from about ₹4/day — one held date covers years.' },
+    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% appointment commission from about ₹4/day — one held date covers years.' },
     midCtas: {
       afterProblems: { text: 'Plan events, not your calendar.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next client is ready to book a consultation. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1484,7 +1484,7 @@ export const PROFESSION_LANDING = {
       { icon: Lock, label: 'Razorpay-secured payments' },
       { icon: FileCheck, label: 'Clear GST on fees' },
       { icon: ShieldCheck, label: 'Client data encrypted & private' },
-      { icon: BadgePercent, label: '0% platform commission on Pro' },
+      { icon: BadgePercent, label: '0% appointment commission on Pro' },
     ],
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Discovery calls booked, any time zone' },
@@ -1506,7 +1506,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your pipeline and client list belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: 'Email + WhatsApp reminders send themselves before every call — no one on the team chases leads.' },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% commission from about ₹4/day — one closed lead covers years.' },
+    pricing: { hook: 'Less than a cup of chai a day.', line: 'Start free. Go Pro for 0% appointment commission from about ₹4/day — one closed lead covers years.' },
     midCtas: {
       afterProblems: { text: 'Let your team pitch, not schedule.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next lead is ready to book a call. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1584,14 +1584,14 @@ PROFESSION_LANDING.therapists = {
     { icon: Lock, label: 'Razorpay-secured payments' },
     { icon: FileCheck, label: 'Clear GST on fees' },
     { icon: ShieldCheck, label: 'Client data encrypted & private' },
-    { icon: BadgePercent, label: '0% commission on Pro' },
+    { icon: BadgePercent, label: '0% appointment commission on Pro' },
   ],
 
   // Product facts only: no usage numbers.
   stats: [
     { icon: CalendarClock, value: '24/7', label: 'Clients book a private slot, any hour' },
     { icon: BellRing, value: '24h', label: 'Reminder before every session' },
-    { icon: BadgePercent, value: '0%', label: 'Commission on Pro' },
+    { icon: BadgePercent, value: '0%', label: 'Appointment commission on Pro' },
     { icon: IndianRupee, value: '₹0', label: 'To start on the free Starter plan' },
   ],
 
@@ -1647,7 +1647,7 @@ PROFESSION_LANDING.therapists = {
     {
       icon: BellRing,
       title: 'Reminders and Meet links, sent for you',
-      desc: 'Email and WhatsApp reminders go out 24 hours before each session, plus 1 hour before on Pro. Online sessions get a Google Meet link automatically.',
+      desc: 'Email and WhatsApp reminders go out 24 hours and 1 hour before each session, on both plans. Online sessions get a Google Meet link automatically.',
     },
   ],
 
@@ -1770,14 +1770,14 @@ PROFESSION_LANDING['yoga-instructors'] = {
     { icon: Lock, label: 'Razorpay-secured payments' },
     { icon: FileCheck, label: 'Clear GST on fees' },
     { icon: ShieldCheck, label: 'Student data encrypted & private' },
-    { icon: BadgePercent, label: '0% commission on Pro' },
+    { icon: BadgePercent, label: '0% appointment commission on Pro' },
   ],
 
   // Product facts only: no usage numbers.
   stats: [
     { icon: CalendarClock, value: '24/7', label: 'Trial and private classes booked, any hour' },
     { icon: BellRing, value: '24h', label: 'Reminder before every class' },
-    { icon: BadgePercent, value: '0%', label: 'Commission on Pro' },
+    { icon: BadgePercent, value: '0%', label: 'Appointment commission on Pro' },
     { icon: IndianRupee, value: '₹0', label: 'To start on the free Starter plan' },
   ],
 
@@ -1828,7 +1828,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
     {
       icon: BellRing,
       title: 'Reminders and Meet links',
-      desc: 'Email and WhatsApp reminders 24 hours before class, plus 1 hour before on Pro. Online classes get a Google Meet link automatically.',
+      desc: 'Email and WhatsApp reminders 24 hours and 1 hour before class, on both plans. Online classes get a Google Meet link automatically.',
     },
     {
       icon: Users,
@@ -1872,7 +1872,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
     },
     {
       q: 'Do students get WhatsApp reminders?',
-      a: 'Yes. Reminders go to you and the student 24 hours before class on every plan, and Pro adds a reminder 1 hour before. On the free plan, WhatsApp reminders run for the first 60 days after signup and then continue by email.',
+      a: 'Yes. Reminders go to you and the student 24 hours and 1 hour before class, on both plans. On the free plan, WhatsApp reminders run for the first 14 days after your first booking and then continue by email.',
     },
     {
       q: 'How much does it cost?',
