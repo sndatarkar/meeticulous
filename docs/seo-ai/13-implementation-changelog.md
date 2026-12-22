@@ -37,3 +37,10 @@ The first pass was written on a checkout 502 commits behind `main`. Every item w
 - `publicClaimsGuard.test.js` fails on any new unqualified claim. Blog posts are not covered yet.
 - Compare pages take the rates from `STARTER_COMMISSION_PCT` and `PRO_COMMISSION_PCT`, not the pricing table's cell text.
 - `/for` meta descriptions stay at or under 160 characters where the longer wording pushed them over.
+
+## 2026-12-22: Blog posts say "appointments" too
+
+- 7 posts in `blogPosts.js` now say Pro's 0% is on appointments. "The 0% commission bet" keeps its title; its body now also gives the 6% and 12% goods rates.
+- `paid-appointment-booking-apps-india` said Starter gets 60 days of WhatsApp reminders; now 14.
+- Live database: of 27 live posts, only `paid-appointment-booking-apps-india` carried these claims. `server/scripts/updateBlogCommissionCopy.js` fixes it with exact find/replace (dry run by default, `--apply` to write). Applied 2026-12-22 with the founder's OK; the production API serves the new wording.
+- `publicClaimsGuard.test.js` now scans blog posts for this claim.
