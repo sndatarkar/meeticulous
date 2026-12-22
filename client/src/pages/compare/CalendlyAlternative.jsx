@@ -308,7 +308,6 @@ export default function CalendlyAlternative() {
   const others = COMPETITOR_LIST.filter((c) => c.key !== 'calendly');
 
   useEffect(() => {
-    analytics.page({ lp: SLUG });
     analytics.track(EVENTS.LP_VIEWED, { slug: SLUG, ...utm });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
