@@ -501,7 +501,7 @@ export default function AnalyticsFeature() {
       />
 
       {/* ═══════════════ 1 · HERO (tabbed mini dashboard) ═══════════════ */}
-      <section className="relative overflow-hidden px-5 pb-20 pt-8 sm:px-8 lg:pb-28 lg:pt-6 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center" style={{ background: CHARCOAL, color: ON_DARK }}>
+      <section className="relative nav-bleed px-5 pb-20 pt-8 sm:px-8 lg:pb-28 lg:pt-6 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center" style={{ background: CHARCOAL, color: ON_DARK }}>
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-[0.35]"
@@ -519,7 +519,7 @@ export default function AnalyticsFeature() {
             <Reveal instant className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-300">
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: AMBER }} aria-hidden /> Booking analytics
             </Reveal>
-            <Reveal as="h1" instant className="mt-4 font-heading text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-canvas">
+            <Reveal as="h1" instant className="mt-4 font-heading text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold leading-[1.02] tracking-[-0.03em] !text-canvas">
               Booking analytics, <span style={{ color: AMBER }}>without the spreadsheet.</span>
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-neutral-300 lg:text-[17px]">
@@ -661,7 +661,7 @@ export default function AnalyticsFeature() {
       {/* ═══════════════ 6 · THE DIFFERENCE (questions it answers) ═══════════════ */}
       <section id="questions" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28" style={{ background: CHARCOAL, color: ON_DARK }}>
         <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-canvas sm:text-5xl">
+          <Reveal as="h2" className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.05] tracking-tight !text-canvas sm:text-5xl">
             Ask it a question. <span style={{ color: AMBER }}>See where the answer lives.</span>
           </Reveal>
           <Reveal as="p" delay={0.05} className="mt-5 max-w-2xl text-base leading-relaxed text-neutral-300">
@@ -731,7 +731,7 @@ export default function AnalyticsFeature() {
       <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: SLATE, color: ON_DARK }}>
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_0.8fr]">
           <div>
-            <Reveal as="h2" className="font-heading text-[clamp(2.2rem,5vw,3.8rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-canvas">
+            <Reveal as="h2" className="font-heading text-[clamp(2.2rem,5vw,3.8rem)] font-extrabold leading-[1.02] tracking-[-0.03em] !text-canvas">
               Stop guessing. <span style={{ color: AMBER }}>Read your numbers.</span>
             </Reveal>
             <Reveal as="p" delay={0.05} className="mt-6 max-w-xl text-base leading-relaxed text-neutral-300">

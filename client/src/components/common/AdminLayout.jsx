@@ -19,6 +19,9 @@ const getAdminSession = () => {
 
 const isValidAdminSession = (s) => s && s.type === 'admin' && s.token;
 
+// Path segments that only group pages: no route of their own, so a breadcrumb link would 404.
+const NO_PAGE = new Set(['/admin/content', '/admin/support', '/admin/platform', '/admin/security', '/admin/growth', '/admin/marketing']);
+
 const AdminLayout = ({ children }) => {
   const session  = getAdminSession();
   const location = useLocation();
@@ -94,7 +97,7 @@ const AdminLayout = ({ children }) => {
     segs.forEach(seg => {
       acc += '/' + seg;
       const label = PATH_LABELS[seg];
-      if (label) result.push({ label, to: acc });
+      if (label) result.push({ label, to: acc, link: !NO_PAGE.has(acc) });
     });
     return result;
   })();
@@ -133,7 +136,7 @@ const AdminLayout = ({ children }) => {
       <div className="min-w-0 flex flex-col min-h-screen lg:ml-[272px]">
         <header className="adm-header sticky top-0 z-20 h-[60px] flex items-center gap-3 px-4 md:px-5 flex-shrink-0">
           <button onClick={() => setMobileOpen(o => !o)} aria-label="Open menu"
-            className="p-1.5 rounded-lg adm-t3 adm-hoverable transition-colors flex-shrink-0 lg:hidden">
+            className="grid h-10 w-10 place-items-center rounded-lg adm-t3 adm-hoverable transition-colors flex-shrink-0 lg:hidden">
             <Ic d={IC.hamb} size={17} />
           </button>
 
@@ -143,8 +146,8 @@ const AdminLayout = ({ children }) => {
               : breadcrumbs.map((crumb, i) => (
                 <span key={crumb.to} className="flex items-center gap-1 min-w-0">
                   {i > 0 && <Ic d={IC.chevR} size={10} className="adm-t3 flex-shrink-0" />}
-                  {i === breadcrumbs.length - 1
-                    ? <span className="font-semibold adm-t1 truncate">{crumb.label}</span>
+                  {i === breadcrumbs.length - 1 || !crumb.link
+                    ? <span className={`truncate ${i === breadcrumbs.length - 1 ? 'font-semibold adm-t1' : ''}`}>{crumb.label}</span>
                     : <Link to={crumb.to} className="hover:opacity-80 truncate transition-colors">{crumb.label}</Link>}
                 </span>
               ))
@@ -152,6 +155,9 @@ const AdminLayout = ({ children }) => {
           </nav>
 
           <div className="flex items-center gap-1 ml-auto flex-shrink-0">
+            <button type="button" onClick={() => setPaletteOpen(true)} aria-label="Search" className="grid h-10 w-10 place-items-center rounded-lg adm-t3 adm-hoverable transition-colors md:hidden">
+              <Ic d={IC.search} size={16} />
+            </button>
             <button onClick={() => setPaletteOpen(true)} className="btn hidden md:flex items-center gap-2 px-3 py-1.5 adm-chip adm-hoverable transition-colors text-[12px] w-40 max-w-[40vw]">
               <Ic d={IC.search} size={13} /><span>Search...</span>
               <span className="ml-auto text-[10px] adm-t3 font-mono adm-chip px-1 rounded">⌘K</span>
@@ -160,8 +166,8 @@ const AdminLayout = ({ children }) => {
             <NotificationBell />
 
             <div className="relative" ref={quickRef}>
-              <button onClick={() => setShowQuick(o => !o)} title="Quick Actions"
-                className={`p-2 rounded-lg transition-colors ${showQuick ? 'bg-maroon/10 text-maroon' : 'adm-t3 adm-hoverable'}`}>
+              <button onClick={() => setShowQuick(o => !o)} title="Quick Actions" aria-label="Quick actions" aria-expanded={showQuick}
+                className={`grid h-10 w-10 place-items-center rounded-lg transition-colors ${showQuick ? 'bg-maroon/10 text-maroon' : 'adm-t3 adm-hoverable'}`}>
                 <Ic d={IC.zap} size={16} />
               </button>
               {showQuick && (
@@ -180,13 +186,13 @@ const AdminLayout = ({ children }) => {
               )}
             </div>
 
-            <button onClick={toggleTheme} title={dark ? 'Light mode' : 'Dark mode'}
-              className="p-2 rounded-lg adm-t3 adm-hoverable transition-colors">
+            <button onClick={toggleTheme} title={dark ? 'Light mode' : 'Dark mode'} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="grid h-10 w-10 place-items-center rounded-lg adm-t3 adm-hoverable transition-colors">
               <Ic d={dark ? IC.sun : IC.moon} size={16} />
             </button>
 
             <div className="relative" ref={profileRef}>
-              <button onClick={() => setShowProfile(o => !o)}
+              <button onClick={() => setShowProfile(o => !o)} aria-label="Account menu" aria-expanded={showProfile}
                 className={`flex items-center gap-2 pl-1 pr-2 py-1 rounded-lg transition-colors ${showProfile ? 'adm-chip' : 'adm-hoverable'}`}>
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0" style={{ background:'var(--maroon-600)' }}>
                   {(session.name || session.username || 'A')[0].toUpperCase()}
