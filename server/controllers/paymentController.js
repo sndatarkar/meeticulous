@@ -127,8 +127,18 @@ async function buildBookingOrder(booking, { billingFromRequest } = {}) {
   let gst           = Number(booking.platform_fee_gst) || 0;
   if (customerTotal <= 0) {
     const { platformFee: feeSetting, gstRate } = await platformConfig.getConfig();
-    const feeOnlyMode = await require("../services/paidMode").feeOnlyForHost(booking.host_id);
-    const b = computeBreakdown({ servicePrice, commissionPercentage: 0, platformFee: feeSetting, gstRate, chargeFeeOnFree: feeOnlyMode });
+    const { data: hostPlanRow } = await supabaseAdmin
+      .from("profiles").select("plan, plan_expires_at").eq("id", booking.host_id).maybeSingle();
+    const feeWaived = typeof planService.waivesPlatformFee === "function"
+      && planService.waivesPlatformFee(planService.resolveVendorPlan(hostPlanRow || {}));
+    const feeOnlyMode = feeWaived ? false : await require("../services/paidMode").feeOnlyForHost(booking.host_id);
+    const b = computeBreakdown({
+      servicePrice,
+      commissionPercentage: 0,
+      platformFee: feeWaived ? 0 : feeSetting,
+      gstRate,
+      chargeFeeOnFree: feeOnlyMode,
+    });
     customerTotal = b.customerTotal; platformFee = b.platformFee; gst = b.gst;
   }
 
