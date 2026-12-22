@@ -472,7 +472,7 @@ export const BLOG_POSTS = [
             "₹0 (Starter) or ₹199; ₹1,199 a year for Pro",
             "Yes, built in (Razorpay)",
             "9% on Starter, 0% on Pro (GST included)",
-            "Yes: every booking on Pro, the first 60 days of bookings on Starter",
+            "Yes: every booking on Pro, the first 14 days of bookings on Starter",
             "No; GST invoice for its own commission",
             "Yes"
           ],
@@ -766,7 +766,7 @@ export const BLOG_POSTS = [
       "p": "<b>How payment at booking works:</b> the client picks a slot and pays by UPI, card or netbanking on Razorpay’s checkout. The booking is confirmed only after the payment is verified. Your payout goes to your Razorpay linked account about 24 hours after the session. See [how UPI payments at booking work](/features/payments)."
     },
     {
-      "p": "<b>Strengths:</b> pay-at-booking by UPI without opening your own gateway account; 0% platform commission on Pro; WhatsApp and email reminders 24 hours and 1 hour before (WhatsApp on every booking on Pro, for your first 60 days of bookings on Starter); TDS and TCS worked out for you and shown on your dashboard."
+      "p": "<b>Strengths:</b> pay-at-booking by UPI without opening your own gateway account; 0% platform commission on Pro appointments; WhatsApp and email reminders 24 hours and 1 hour before (WhatsApp on every booking on Pro, for your first 14 days of bookings on Starter); TDS and TCS worked out for you and shown on your dashboard."
     },
     {
       "p": "<b>Limits:</b> payouts wait until your KYC is complete. Meeticulous issues a GST invoice for its own commission, not for your fee to your client. It is single-host (no multi-staff or round-robin), syncs with Google Calendar only (no Outlook or iCloud), has no mobile app, Zapier or public API, and is built for clients paying in India. It is also a young product with no marketplace audience of the size Topmate has. Full list: [what Meeticulous does not do yet](/help/docs/whats-not-supported-yet)."
@@ -1003,7 +1003,7 @@ export const BLOG_POSTS = [
             "Therapists and psychologists",
             "Meeticulous Pro",
             "Topmate",
-            "Paid by UPI before the session, no platform commission on Pro, payout after the session. Topmate if you want its marketplace and accept 10–20%."
+            "Paid by UPI before the session, no platform commission on Pro appointments, payout after the session. Topmate if you want its marketplace and accept 10–20%."
           ],
           [
             "Coaches and consultants",
@@ -1134,7 +1134,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "Do booking apps send WhatsApp appointment reminders?",
-          "a": "DaySchedule sends WhatsApp reminders on paid plans, Zoho Bookings on Premium with your own WhatsApp Business account, and SimplyBook.me through paid credits. Topmate sends a WhatsApp booking confirmation. Meeticulous sends WhatsApp and email reminders 24 hours and 1 hour before: on every booking on Pro, and for your first 60 days of bookings on Starter."
+          "a": "DaySchedule sends WhatsApp reminders on paid plans, Zoho Bookings on Premium with your own WhatsApp Business account, and SimplyBook.me through paid credits. Topmate sends a WhatsApp booking confirmation. Meeticulous sends WhatsApp and email reminders 24 hours and 1 hour before: on every booking on Pro, and for your first 14 days of bookings on Starter."
         },
         {
           "q": "Do I need to issue a GST invoice for online consultations?",
@@ -12460,7 +12460,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "That is exactly what [Meeticulous](/become-a-host) does: one link books the slot, collects the payment, and fires the reminders. UPI and Razorpay for money in, auto GST invoices, Google Calendar and Meet built in, and 0% platform commission on Pro. The craft is yours. The machinery is ours."
+      "p": "That is exactly what [Meeticulous](/become-a-host) does: one link books the slot, collects the payment, and fires the reminders. UPI and Razorpay for money in, auto GST invoices, Google Calendar and Meet built in, and 0% platform commission on Pro appointments. The craft is yours. The machinery is ours."
     },
     {
       "info": {
@@ -12781,7 +12781,7 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "Only the two things with real marginal cost stay capped on the free plan: digital products (storage) and AI generations (model spend). The commission is what lets the free plan stay genuinely useful instead of a crippled trial. If you want to understand why zero-commission sits behind a paid tier, we wrote about [the 0% commission bet](/blog/zero-commission-bet)."
+      "p": "Only the two things with real marginal cost stay capped on the free plan: digital products (storage) and AI generations (model spend). The commission is what lets the free plan stay genuinely useful instead of a crippled trial. If you want to understand why zero appointment commission sits behind a paid tier, we wrote about [the 0% commission bet](/blog/zero-commission-bet)."
     },
     {
       "p": "Two changes make Starter more generous than a typical free tier. The free plan now keeps a Client CRM of your 10 most recent clients instead of blocking it entirely, and WhatsApp reminders come with a two-month free grace period before falling back to email. Reminders are one of the highest-leverage things a booking tool does: controlled studies find automated appointment reminders cut no-shows by roughly a third ([JAMA](https://jamanetwork.com/journals/jama/fullarticle/388161))."
@@ -21771,7 +21771,7 @@ export const BLOG_POSTS = [
         "cite": "The bit worth keeping"
       },
       {
-        "p": "So the site reads differently today. Same product, same voice, sharper promise. If you [make things worth paying for](/become-a-host), the link that gets you paid is the one thing we want to be known for — the same bet as [going 0% on commission](/blog/zero-commission-bet), just said out loud on the homepage. And now the whole website says so."
+        "p": "So the site reads differently today. Same product, same voice, sharper promise. If you [make things worth paying for](/become-a-host), the link that gets you paid is the one thing we want to be known for — the same bet as [going 0% on appointment commission](/blog/zero-commission-bet), just said out loud on the homepage. And now the whole website says so."
       },
       {
         "faq": [
@@ -24538,13 +24538,13 @@ export const BLOG_POSTS = [
     "readMins": 3,
     "category": "Internal",
     "image": null,
-    "excerpt": "We are building a booking platform with 0% commission on Pro, in the open. Here is why we share the messy middle, not just the launch.",
+    "excerpt": "We are building a booking platform with 0% appointment commission on Pro, in the open. Here is why we share the messy middle, not just the launch.",
     "body": [
       {
         "p": "Most product stories you read are written after the fact, once everything worked out and the rough edges have been quietly sanded off. We wanted to do the opposite and write things down while they are still in motion, splinters and all. That includes postmortems like [a payout bug from one blank field](/blog/the-address-line-nobody-filled)."
       },
       {
-        "p": "Meeticulous is a place for creators and professionals to [get booked and get paid](/blog/the-booking-link-that-gets-you-paid), with [0% commission on Pro](/blog/zero-commission-bet). That promise is simple to say and hard to keep, and the only way we know to keep it honest is to show our work."
+        "p": "Meeticulous is a place for creators and professionals to [get booked and get paid](/blog/the-booking-link-that-gets-you-paid), with [0% appointment commission on Pro](/blog/zero-commission-bet). That promise is simple to say and hard to keep, and the only way we know to keep it honest is to show our work."
       },
       {
         "h2": "What you’ll find here"
@@ -24584,7 +24584,7 @@ export const BLOG_POSTS = [
         "p": "When you sell a session through most booking tools, the platform quietly [keeps a slice](/blog/the-arithmetic-of-commission), often 10% to 20%. For a creator running on thin margins, that slice is the whole difference between a side project and a living. It is also the part nobody mentions in the marketing. See what [Topmate's commission and fees](/blog/topmate-commission) leave you per ₹1,000."
       },
       {
-        "p": "We took the other side of that bet: on Pro, hosts pay 0% Meeticulous platform commission on their sessions. There we make our money from a flat [subscription](/pricing), not by standing between a creator and their customer with our hand out. The free Starter plan does take a 9% commission, and only when a client actually pays, so nobody pays us before they earn."
+        "p": "We took the other side of that bet: on Pro, hosts pay 0% Meeticulous platform commission on their sessions, and 6% on products, courses and memberships, everything included. There we make our money from a flat [subscription](/pricing), not by standing between a creator and their customer with our hand out. The free Starter plan does take a 9% commission on appointments (12% on products, courses and memberships), and only when a client actually pays, so nobody pays us before they earn."
       },
       {
         "h2": "Doesn’t that leave money on the table?"
@@ -25739,7 +25739,7 @@ export const BLOG_POSTS = [
         "p": "Not another productivity app. Not another calendar. Not another CRM. A place where your business simply works."
       },
       {
-        "p": "Imagine sharing one link. Your customer picks a time, pays online, [receives confirmations](/blog/appointment-confirmation-message), gets reminders, joins the meeting, and leaves a review, and you never had to chase them once. That is the experience we are chasing, and we are doing it with [0% commission on Pro](/blog/zero-commission-bet)."
+        "p": "Imagine sharing one link. Your customer picks a time, pays online, [receives confirmations](/blog/appointment-confirmation-message), gets reminders, joins the meeting, and leaves a review, and you never had to chase them once. That is the experience we are chasing, and we are doing it with [0% appointment commission on Pro](/blog/zero-commission-bet)."
       },
       {
         "h2": "What we’re building"
