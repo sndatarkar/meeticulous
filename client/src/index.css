@@ -115,8 +115,6 @@ body {
 @media (max-width: 1023px) { .mt-mega, .mt-mega-notch { display: none; } }
 @media (prefers-reduced-motion: reduce) { .mt-mega, .mt-mega__pane, .mt-mega-notch { transition: none; } }
 .mt-nav-scrolled { box-shadow: var(--shadow-sm); }
-/* Always on, so the white bar stands off a white hero before any scrolling. */
-.mt-nav-public-shadow { box-shadow: var(--shadow-md); }
 
 /* ── Mobile-native baseline ─────────────────────────────────────────────────
    The platform layer that makes a web app feel installed on a phone instead of
