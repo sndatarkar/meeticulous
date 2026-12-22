@@ -109,6 +109,8 @@ const SetmoreAlternative   = lazy(() => import('./pages/compare/SetmoreAlternati
 const AcuityAlternative    = lazy(() => import('./pages/compare/AcuityAlternative'));
 const SimplybookAlternative = lazy(() => import('./pages/compare/SimplybookAlternative'));
 const ZohoBookingsAlternative = lazy(() => import('./pages/compare/ZohoBookingsAlternative'));
+const CalComAlternative    = lazy(() => import('./pages/compare/CalComAlternative'));
+const TidyCalAlternative   = lazy(() => import('./pages/compare/TidyCalAlternative'));
 
 // Vendor auth: Google signup/login, plus LinkedIn behind the host_linkedin_login flag
 const BecomeAHost    = lazy(() => import('./pages/BecomeAHost'));
@@ -809,6 +811,8 @@ function App() {
           <Route path="/compare/acuity-alternative" element={<AcuityAlternative />} />
           <Route path="/compare/simplybook-alternative" element={<SimplybookAlternative />} />
           <Route path="/compare/zoho-bookings-alternative" element={<ZohoBookingsAlternative />} />
+          <Route path="/compare/cal-com-alternative" element={<CalComAlternative />} />
+          <Route path="/compare/tidycal-alternative" element={<TidyCalAlternative />} />
           {/* Old /lp/* URLs (Oct 2026 move). vercel.json 301s them at the edge;
               these cover in-app navigation from a stale link or cached bundle. */}
           {['calendly', 'setmore', 'acuity', 'simplybook', 'zoho-bookings'].map((c) => (

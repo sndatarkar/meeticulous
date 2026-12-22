@@ -104,7 +104,7 @@ const ROWS = [
   ['Commission', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, S.commission],
   ['Taking payments', 'UPI and cards, through Razorpay', S.payments],
   ['UPI at booking', true, S.upi],
-  ['WhatsApp reminders', `On ${PREMIUM_PLAN.name}; ${FREE_PLAN.name} gets them for the first 2 months, then email`, S.whatsapp],
+  ['WhatsApp reminders', `On ${PREMIUM_PLAN.name}; ${FREE_PLAN.name} gets them for the first 14 days of bookings, then email`, S.whatsapp],
   ['Users on the free plan', 'One host per account (no team seats)', cap(SET_FREE[0])],
   ['SMS reminders', 'WhatsApp and email instead', S.sms],
 ];
@@ -113,7 +113,7 @@ const DIFFERENT = [
   { Icon: Smartphone, title: 'UPI at checkout, on both plans', body: `Clients pay by UPI or card through Razorpay when they book, on the free ${FREE_PLAN.name} plan too.`, link: { to: '/features/payments', label: 'How payments work' } },
   { Icon: Landmark, title: 'No gateway account to set up', body: 'Meeticulous collects the payment and settles it to your Indian bank account after a one-time KYC. You never open a payment gateway account of your own.' },
   { Icon: Receipt, title: 'Rupee pricing, GST included', body: `Plans are priced in rupees with GST included: ${inr(FREE_PLAN.monthly)} or ${inr(PREMIUM_PLAN.monthly)} a month.`, link: { to: '/pricing', label: 'See pricing' } },
-  { Icon: MessageCircle, title: 'WhatsApp reminders', body: `${PREMIUM_PLAN.name} sends WhatsApp reminders. ${FREE_PLAN.name} gets them for your first 2 months, then switches to email. Google Calendar and Meet work on both plans.` },
+  { Icon: MessageCircle, title: 'WhatsApp reminders', body: `${PREMIUM_PLAN.name} sends WhatsApp reminders. ${FREE_PLAN.name} gets them for your first 14 days of bookings, then switches to email. Google Calendar and Meet work on both plans.` },
 ];
 
 const BETTER = [
@@ -206,7 +206,7 @@ export const FAQ = [
   },
   {
     q: 'Does Setmore send WhatsApp reminders?',
-    a: `${S.name}'s pricing page doesn't list WhatsApp reminders. It lists SMS reminders on its ${S.sms}. Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}; the free ${FREE_PLAN.name} plan gets them for your first 2 months, then email reminders after that.`,
+    a: `${S.name}'s pricing page doesn't list WhatsApp reminders. It lists SMS reminders on its ${S.sms}. Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}; the free ${FREE_PLAN.name} plan gets them for your first 14 days of bookings, then email reminders after that.`,
   },
   {
     q: 'How much does Meeticulous cost?',

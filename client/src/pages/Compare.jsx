@@ -16,7 +16,7 @@ import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../data/plans';
 
 const TITLE = 'Meeticulous vs the alternatives | Compare';
 const DESCRIPTION =
-  'How Meeticulous compares to Calendly, Acuity, Setmore, SimplyBook, Zoho Bookings, Topmate and Book A Sloth: free plans, prices, commission, UPI and WhatsApp reminders, side by side.';
+  'How Meeticulous compares to Calendly, Acuity, Setmore, SimplyBook, Zoho Bookings, Cal.com, TidyCal, Topmate and Book A Sloth: free plans, prices, commission, UPI and WhatsApp reminders, side by side.';
 
 const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
 const commission = PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === 'Commission on appointments');
@@ -27,9 +27,11 @@ const VERDICT = {
   calendly: 'Takes cards through Stripe or PayPal on paid plans. Meeticulous takes UPI too and bills in rupees.',
   acuity: 'No free plan, billed in USD. Meeticulous is free to start and takes UPI at booking.',
   setmore: 'A generous free plan, with payments through Square, Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
-  simplybook: 'Its free plan stops at 50 bookings a month, and plans bill in euros. Meeticulous’s free plan has no booking cap.',
+  simplybook: 'Its free plan stops at 10 bookings a month, and plans bill in euros. Meeticulous’s free plan has no booking cap.',
   zoho: 'Bills per user in USD and connects to Razorpay. Meeticulous includes UPI payments on its free plan, priced in rupees.',
   bookasloth: 'Both offer UPI and unlimited bookings. Meeticulous Pro has a lower monthly and yearly subscription price than Sloth Active.',
+  calcom: 'Free for one person, with payments through Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
+  tidycal: 'Sells one-time lifetime plans in USD, with payments through Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
   topmate: `Takes a cut of every sale. ${PREMIUM_PLAN.name} takes ${commission.premium} commission for a flat ${inr(PREMIUM_PLAN.monthly)} a month.`,
 };
 
@@ -149,7 +151,7 @@ export default function Compare() {
             &ldquo;Not listed&rdquo; means the company&rsquo;s pricing page doesn&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
           </p>
           <div className="mt-10 overflow-x-auto rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
-            <table className="w-full min-w-[960px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[1240px] border-collapse text-left text-sm">
               <caption className="sr-only">Meeticulous compared with other booking tools</caption>
               <thead>
                 <tr className="border-b border-black/5">

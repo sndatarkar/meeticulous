@@ -78,6 +78,7 @@ const ALL_STATIC_ROUTES = [
   '/agents', '/agent-tithi', '/solutions', '/services', '/compare',
   '/compare/calendly-alternative', '/compare/topmate-alternative', '/compare/bookasloth-vs-meeticulous',
   '/compare/setmore-alternative', '/compare/acuity-alternative', '/compare/simplybook-alternative', '/compare/zoho-bookings-alternative',
+  '/compare/cal-com-alternative', '/compare/tidycal-alternative',
   ...FEATURES.map((f) => `/features/${f.slug}`),
   ...forRoutes,
   '/tools', '/earnings-calculator', '/tools/no-show-cost-calculator', '/tools/gst-calculator', '/templates',
