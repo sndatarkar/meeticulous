@@ -1,5 +1,7 @@
 # The Ledger — read this in five minutes
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 Meeticulous ("BAS") keeps a **double-entry ledger**. Every rupee that moves is
 recorded as a balanced journal entry (Σ debits = Σ credits), and the DB rejects
 any entry that doesn't balance. This page tells you **whose money each account
