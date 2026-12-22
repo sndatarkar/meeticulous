@@ -10,7 +10,7 @@
   --mp-lip: 56px;            /* visible title + price strip of a stacked card */
 }
 @media (max-width: 1023px) {
-  .host-profile { --mp-top: 68px; --mp-lip: 50px; }
+  .host-profile { --mp-top: 132px; --mp-lip: 50px; }
 }
 
 /* ── Buttons ─────────────────────────────────────────────────────────────── */

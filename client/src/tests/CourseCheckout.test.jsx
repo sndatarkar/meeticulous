@@ -282,10 +282,10 @@ test('host viewing own course sees "This is your course" and no form', async () 
   expect(screen.getByRole('link', { name: 'Back to the course' })).toBeTruthy();
 });
 
-test('checkout is noindex and the host bar says "Courses by"', async () => {
+test('checkout is noindex and the host bar names the course', async () => {
   renderAt(course());
   await ready();
-  expect(screen.getByText('Courses by')).toBeTruthy();
+  expect(screen.getByRole('banner').textContent).toContain('UX 101by Jane Doe');
   await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/noindex/));
   expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toMatch(/\/jane\/courses\/ux-101$/);
 });

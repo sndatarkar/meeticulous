@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { SORTED_RELEASES } from '../../data/changelog';
 
 // "What's new" in the dashboard sidebar footer: a pink dot until the newest
@@ -11,10 +11,12 @@ const latest = SORTED_RELEASES[0];
 const readSeen = () => { try { return localStorage.getItem(SEEN_KEY); } catch { return latest?.version; } };
 const markSeen = () => { try { localStorage.setItem(SEEN_KEY, latest?.version || ''); } catch { /* private mode */ } };
 
-const WhatsNew = ({ collapsed, ring = '' }) => {
+const WhatsNew = ({ collapsed, ring = '', onOpenChange }) => {
   const [unread, setUnread] = useState(false);
   const [open, setOpen] = useState(false);
   const box = useRef(null);
+  useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
+  useEffect(() => { if (collapsed) setOpen(false); }, [collapsed]);
 
   useEffect(() => { setUnread(!!latest && readSeen() !== latest.version); }, []);
 
@@ -42,25 +44,26 @@ const WhatsNew = ({ collapsed, ring = '' }) => {
     <div ref={box} className="relative">
       <button type="button" aria-expanded={open}
         onClick={() => { setOpen((o) => !o); markSeen(); setUnread(false); }}
-        className={`relative flex w-full items-center gap-1.5 rounded-xs px-1.5 py-1 text-left text-[11px] font-semibold text-ink/50 transition hover:bg-blush hover:text-maroon ${ring}`}>
+        className={`relative flex w-full items-center gap-1.5 rounded-xs px-1.5 py-1 text-left text-[12px] font-semibold text-muted transition hover:bg-blush hover:text-maroon ${ring}`}>
         <Sparkles className="h-3 w-3 shrink-0" strokeWidth={2.4} />
         What&rsquo;s new
-        <span className="ml-auto font-medium text-ink/40">v{latest.version}</span>
+        <span className="ml-auto font-medium text-muted">v{latest.version}</span>
         {unread && <span className="h-2 w-2 rounded-full bg-pink" aria-label="unread" />}
       </button>
       {open && (
         <div role="dialog" aria-label="What's new"
-          className="absolute bottom-full left-0 z-50 mb-2 w-72 origin-bottom-left rounded-lg bg-white p-4 shadow-lg ring-2 ring-blush">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-maroon">
-            {latest.name ? `${latest.name} – ` : ''}v{latest.version} · {latest.date}
-          </p>
-          <p className="mt-1 font-display text-base font-extrabold tracking-[-0.02em] text-ink">{latest.title}</p>
-          <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-ink/80">
-            {latest.points.slice(0, 3).map((p) => <li key={p}>{p}</li>)}
-          </ul>
-          <a href={`/changelog/${latest.version}`} target="_blank" rel="noreferrer"
-            className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-maroon hover:underline">
-            Read the full release <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+          className="absolute bottom-full left-2 z-50 mb-2 w-[208px] origin-bottom-left rounded-md border border-neutral-200 bg-white p-3 mt-nav-overlay">
+          <div className="flex items-start justify-between gap-1.5">
+            <div className="min-w-0">
+              <p className="text-[12px] font-semibold text-maroon">What&rsquo;s new · v{latest.version}</p>
+              <p className="mt-0.5 text-[12.5px] font-semibold leading-snug text-ink">{latest.title}</p>
+            </div>
+            <button type="button" aria-label="Close What's new" onClick={() => setOpen(false)} className={`grid !min-h-0 h-6 w-6 shrink-0 place-items-center rounded-full border border-neutral-200 text-muted hover:bg-blush hover:text-maroon ${ring}`}>×</button>
+          </div>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{latest.points.slice(0, 2).join(' ')}</p>
+          <a href={`/changelog/${latest.version}`} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}
+            className={`mt-2.5 block w-full rounded-sm bg-blush py-1.5 text-center text-[12px] font-medium text-maroon hover:bg-pink-100 hover:no-underline ${ring}`}>
+            See full release
           </a>
         </div>
       )}
