@@ -25,7 +25,6 @@
 // accordion/toggle/segmented control, AA-contrast palette, visible focus, no hover
 // uplift, Reveal guards motion.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { Sparkles as SparklesIcon } from 'lucide-react';
 import IconArt from '../../components/common/IconArt';
@@ -56,17 +55,8 @@ import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const LOGIN = '/login?as=host';
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Services', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Features', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
 
 const SLOT_ICON = SparklesIcon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian clinics'];
@@ -315,11 +305,8 @@ export default function Dermatologists() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
-
       {/* ═══════════════ 2 · HERO (2-tile image collage + rose glow) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden bg-white lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]">
+      <section id="top" className="relative nav-bleed bg-white lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]">
         {/* HERO BAND — full-width scene as the background; the photo's white left
             half holds the text, and the band fills the fold. */}
         <div className="relative lg:flex lg:flex-1 lg:flex-col">

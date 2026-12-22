@@ -75,19 +75,19 @@ describe('dashboard topbar profile menu', () => {
     renderLayout({ name: 'Host', plan: 'creator', role: 'host', username: 'hosty' });
     openProfile();
     const menu = within(screen.getByRole('menu', { name: 'Account' }));
-    ['Account information', 'Plan & billing', 'Verification', 'View public profile', 'Copy link', 'Account manager', 'Log out']
+    ['Account information', 'Plan & billing', 'Verification', 'View public profile', 'Copy link', 'Account manager', 'Sign Out']
       .forEach((label) => expect(menu.getByText(label)).toBeInTheDocument());
     // The old nav shortcuts no longer live in the menu — they're in the sidebar.
     expect(menu.queryByText('Upcoming Bookings')).toBeNull();
   });
 
-  it('holds View public profile + Log out (moved out of the sidebar)', () => {
+  it('holds View public profile + Sign Out (moved out of the sidebar)', () => {
     renderLayout({ name: 'Host', plan: 'creator', role: 'host', username: 'hosty' });
     // Not present until the menu is opened — they no longer live in the sidebar.
-    expect(screen.queryByText('Log out')).toBeNull();
+    expect(screen.queryByText('Sign Out')).toBeNull();
     openProfile();
     expect(screen.getByText('View public profile')).toBeInTheDocument();
-    expect(screen.getByText('Log out')).toBeInTheDocument();
+    expect(screen.getByText('Sign Out')).toBeInTheDocument();
   });
 
   // Verification status sits on its own row (founder screenshot, 2026-11-25),
@@ -133,7 +133,7 @@ describe('mobile — popups + nav drawer', () => {
     fireEvent.click(screen.getByLabelText('Profile menu'));
     expect(screen.getByLabelText('Close')).toBeInTheDocument();     // sheet chrome
     expect(screen.getByText('View public profile')).toBeInTheDocument();
-    expect(screen.getByText('Log out')).toBeInTheDocument();
+    expect(screen.getByText('Sign Out')).toBeInTheDocument();
   });
 
   it('the More tab opens the drawer and Esc closes it', () => {
@@ -199,7 +199,7 @@ describe('console sidebar — tier-aware bottom slot', () => {
 
   it('pitches Pro to free hosts', () => {
     renderAt('/dashboard', { name: 'H', plan: 'free', role: 'host' });
-    expect(screen.getByRole('link', { name: 'Go Pro. Go Premium' }))
+    expect(screen.getByRole('link', { name: 'Upgrade to Pro' }))
       .toHaveAttribute('href', '/dashboard/upgrade');
   });
 

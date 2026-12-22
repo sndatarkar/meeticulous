@@ -42,7 +42,7 @@ The first pass was written on a checkout 502 commits behind `main`. Every item w
 
 - 7 posts in `blogPosts.js` now say Pro's 0% is on appointments. "The 0% commission bet" keeps its title; its body now also gives the 6% and 12% goods rates.
 - `paid-appointment-booking-apps-india` said Starter gets 60 days of WhatsApp reminders; now 14.
-- Live database: of 27 live posts, only `paid-appointment-booking-apps-india` carried these claims. `server/scripts/updateBlogCommissionCopy.js` fixes it with exact find/replace (dry run by default, `--apply` to write). Not applied yet.
+- Live database: of 27 live posts, only `paid-appointment-booking-apps-india` carried these claims. `server/scripts/updateBlogCommissionCopy.js` fixes it with exact find/replace (dry run by default, `--apply` to write). Applied 2026-12-22 with the founder's OK; the production API serves the new wording.
 - `publicClaimsGuard.test.js` now scans blog posts for this claim.
 
 ## 2026-12-22: GST calculator rates
@@ -68,3 +68,4 @@ The first pass was written on a checkout 502 commits behind `main`. Every item w
 - Unbranded questions: Meeticulous appears in 0 of 33 on Google and 1 of 33 on Bing. Branded questions: named in all 3 on both engines.
 - Wrong answers found: Google quotes a stale 4% goods rate and doesn't recognise the brand on DIG-03; Bing attaches Setmore's "Square, Stripe or PayPal" to Meeticulous.
 - ChatGPT, Gemini and Claude were not run (sign-in needed, or the page stopped responding); add them on the next run.
+- 23 Dec: added Gemini (all 36, temporary chats; branded 3 of 3 accurate, unbranded 0 of 33) and Claude (2 of 36, incognito; the tab then froze). ChatGPT not recorded: signed-in answers carried the account's own instructions.

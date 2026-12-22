@@ -307,7 +307,7 @@ export default function PaymentsFeature() {
       />
 
       {/* ═══════════════ 1 · HERO (editorial display + checkout demo) ═══════════════ */}
-      <section className="relative overflow-hidden bg-[#3A1E10] px-5 pb-20 pt-8 text-cream sm:px-8 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center lg:py-6">
+      <section className="relative nav-bleed bg-[#3A1E10] px-5 pb-20 pt-8 text-cream sm:px-8 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center lg:py-6">
         <div aria-hidden className="pointer-events-none absolute -right-32 -top-32 h-[30rem] w-[30rem] rounded-full blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(232,119,46,0.16), transparent)' }} />
         <div className="relative mx-auto grid w-full max-w-6xl items-start gap-10 lg:items-center lg:gap-14 lg:grid-cols-[1.1fr_0.9fr]">
           <div>

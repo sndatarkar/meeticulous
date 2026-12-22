@@ -24,7 +24,6 @@
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on the
 // accordion/toggle, AA-contrast palette, visible focus, no hover uplift.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { HeartPulse as HeartPulseIcon } from 'lucide-react';
 import IconArt from '../../components/common/IconArt';
@@ -55,17 +54,8 @@ import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const LOGIN = '/login?as=host';
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Services', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Features', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
 
 const SLOT_ICON = HeartPulseIcon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Private by design', 'Built for Indian clinics'];
@@ -257,15 +247,12 @@ export default function Gynecologists() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
-
       {/* ═══════════════ 2 · HERO (photo-led — mirrors ProfessionLandingV2) ═══════════════ */}
       {/* Desktop: the full clinic scene bleeds behind the whole hero (no wash over it);
           the copy sits in the image's own white left area, left-aligned in a page gutter,
           and the section fills one fold. Mobile: copy in a white block, then an image
           strip below — the same split the language-teachers V2 hero uses. */}
-      <section id="top" className="relative overflow-hidden bg-white lg:flex lg:flex-col lg:min-h-[calc(100svh-72px)]">
+      <section id="top" className="relative nav-bleed bg-white lg:flex lg:flex-col lg:min-h-[calc(100svh-72px)]">
         <div className="relative lg:flex lg:flex-1 lg:flex-col">
           {/* Desktop full-bleed scene — anchored bottom so the scene reads; left stays white */}
           <img

@@ -26,7 +26,6 @@
 // Legacy --ca-* CSS var names are kept (cosmetic) so shared classNames stay
 // valid; values are retuned to a charcoal-slate + amber "corporate" palette.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -59,18 +58,9 @@ import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';      // real host signup funnel
-const LOGIN = '/login?as=host'; // host login (Google-only door)
 const AMBER = '#F59E0B'; // bright amber — used only on the dark hero/CTA where contrast is high
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Features', href: '#features' },
-  { label: 'For Consultants', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Resources', to: '/blog' },
-];
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian advisory practices'];
 
@@ -453,22 +443,6 @@ export default function BusinessConsultants() {
   useLenis();
   const [yearly, setYearly] = useState(true);
 
-  // Keep the hero exactly as tall as the viewport below the sticky nav, so it
-  // always fills the fold with no white gap — measured live instead of a magic
-  // pixel value (the nav's height shifts a little across fonts/zoom/OS).
-  const mainRef = useRef(null);
-  const headerRef = useRef(null);
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el || !mainRef.current) return undefined;
-    const sync = () => mainRef.current?.style.setProperty('--for-nav-h', `${el.offsetHeight}px`);
-    sync();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
-    ro?.observe(el);
-    window.addEventListener('resize', sync);
-    return () => { ro?.disconnect(); window.removeEventListener('resize', sync); };
-  }, []);
-
   const canonical = `${SITE_URL}/for/business-consultant`;
   const seo = {
     title: 'Appointment Booking for Business Consultants | Meeticulous',
@@ -505,7 +479,7 @@ export default function BusinessConsultants() {
   };
 
   return (
-    <div ref={mainRef} className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -521,14 +495,11 @@ export default function BusinessConsultants() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} headerRef={headerRef} />
-
       {/* ═══════════════ 2 · HERO (split business editorial) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden bg-white">
+      <section id="top" className="relative nav-bleed bg-white">
         {/* HERO BAND — full-width wide scene as the background; the photo's white
             left half holds the text, and the band fills the fold. */}
-        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--for-nav-h,69px))]">
+        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]">
           {/* DESKTOP — background photo (kept sharp) */}
           <img
             src="/images/hero/consultant-hero-wide.webp"

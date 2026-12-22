@@ -1,5 +1,7 @@
 # Founding-100 → ₹1,499 Pro cutover runbook
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 **When:** the founder alert "Founding 100 is full — run the Pro price cutover" arrives
 (`foundingSpots.checkFoundingMilestones`, daily). A "90 founding Pro spots taken" alert comes
 first, so there's time to prepare.
