@@ -65,7 +65,7 @@ async function resubscribe(req, res) {
  * comments). Reuses the campaign `contacts` table so subscribers are
  * immediately reachable by existing email campaigns. Throws if it could not be saved.
  */
-async function subscribeEmail(email, { source = 'newsletter', attribution } = {}) {
+async function subscribeEmail(email, { source = 'newsletter', attribution, metaReq } = {}) {
   // Don't clobber an existing contact's source / contact_type / attributes —
   // only (re)assert the marketing opt-in and tag them as a newsletter subscriber.
   const { data: existing } = await supabaseAdmin
@@ -113,7 +113,7 @@ async function subscribeEmail(email, { source = 'newsletter', attribution } = {}
   // Best-effort: upsertLead dedups by email (never a duplicate) and the
   // subscription must succeed even if the CRM write hiccups.
   try {
-    await leadService.upsertLead({ email }, { source: 'newsletter', createdBy: 'newsletter', attribution });
+    await leadService.upsertLead({ email }, { source: 'newsletter', createdBy: 'newsletter', attribution, metaReq });
   } catch (_) { /* subscription already saved; lead capture is non-critical */ }
 
   // Identified intent signal — feeds the lead score once matched.
@@ -142,7 +142,7 @@ async function subscribe(req, res) {
     return res.status(400).json({ message: 'Please enter a valid email address.' });
   }
   try {
-    await subscribeEmail(email, { attribution: req.body?.attribution });
+    await subscribeEmail(email, { attribution: req.body?.attribution, metaReq: req });
     return res.json({ ok: true, email });
   } catch (_) {
     return res.status(500).json({ message: 'Could not subscribe right now. Please try again.' });
