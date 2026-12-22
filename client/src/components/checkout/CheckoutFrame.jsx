@@ -15,6 +15,8 @@ import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronLeft, Lock, X } from 'lucide-react';
 import { HostAvatar } from '../common/HostAvatar';
 import CheckoutSheet from './CheckoutSheet';
+import PublicAccountMenu from '../common/PublicAccountMenu';
+import { useAuth } from '../../context/AuthContext';
 import '../../styles/checkout.css';
 
 const WIDE = '(min-width: 900px)';
@@ -42,6 +44,7 @@ export function CheckoutButton({ busy = false, disabled = false, children, ...re
 
 /**
  * @param {string} byline      "Services by", "Courses by", …
+ * @param {string} offeringTitle  what is being bought; without it the header reads "<byline> <host>"
  * @param {object} host        { name, profile_image, theme_color, show_branding }
  * @param {object} back        { to } or { onClick }, plus { label, close } ; null hides it
  * @param {number} progress    0 to 1
@@ -55,10 +58,11 @@ export function CheckoutButton({ busy = false, disabled = false, children, ...re
  * @param {node}   dockInfo    one line above the button, phone only
  */
 export default function CheckoutFrame({
-  byline, host, back, progress = 0, total, stepKey, summary, sheetTitle = 'Your booking',
+  byline, host, offeringTitle, back, progress = 0, total, stepKey, summary, sheetTitle = 'Your booking',
   action, dockAction, note, sheetNote = note, dockInfo, embedded = false, children,
 }) {
   const wide = useCheckoutWide();
+  const { user } = useAuth();
   const [sheetOpen, setSheetOpen] = useState(false);
   const dockRef = useRef(null);
   const docked = !wide && !embedded && !!action;
@@ -107,17 +111,19 @@ export default function CheckoutFrame({
             </div>
           ) : (
             <div className="ck-host">
-              <HostAvatar src={host?.profile_image} name={host?.name} themeColor={host?.theme_color} size={36} eager decorative />
-              <p><span>{byline}</span> <b>{host?.name}</b></p>
+              <HostAvatar src={host?.profile_image} name={host?.name} themeColor={host?.theme_color} size={28} eager decorative />
+              {offeringTitle
+                ? <p className="ck-host__title"><b>{offeringTitle}</b><span>by {host?.name}</span></p>
+                : <p><span>{byline}</span> <b>{host?.name}</b></p>}
             </div>
           )}
           {wide || embedded ? (
-            <p className="ck-safe"><Lock size={16} strokeWidth={2} aria-hidden="true" />Secure checkout</p>
+            <div className="ck-top__actions"><p className="ck-safe"><Lock size={16} strokeWidth={2} aria-hidden="true" />Secure checkout</p>{!host?.meeticulous && user && <PublicAccountMenu />}</div>
           ) : (
-            <button type="button" className="ck-total" onClick={() => setSheetOpen(true)} aria-haspopup="dialog"
+            <div className="ck-top__actions"><button type="button" className="ck-total" onClick={() => setSheetOpen(true)} aria-haspopup="dialog"
               aria-label={`Show summary, total ${total}`}>
-              {total}<ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
-            </button>
+              <Lock size={14} strokeWidth={2} aria-hidden="true" /><span className="ck-total__secure">Secure</span>{total}<ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
+            </button>{!host?.meeticulous && user && <PublicAccountMenu />}</div>
           )}
         </div>
         <div className="ck-bar" role="progressbar" aria-label="Checkout progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>

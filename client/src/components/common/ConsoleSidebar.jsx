@@ -1,3 +1,4 @@
+import UpgradeWallet from './UpgradeWallet';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -562,7 +563,12 @@ const SLOT_STYLE = {
   concierge: { card: 'border-maroon-dark bg-maroon',    title: 'text-white',  cta: 'bg-marigold text-ink hover:brightness-95' },
 };
 
-const PanelSlot = ({ plan, onNavigate }) => {
+const PanelSlot = ({ plan, onNavigate, previewFree = false }) => {
+  const [dismissed, setDismissed] = useState(false);
+  if ((previewFree || plan === 'free') && dismissed) return null;
+  if ((previewFree || plan === 'free') && !dismissed) return (
+    <UpgradeWallet position="bottom-full" onNavigate={onNavigate} onDismiss={() => setDismissed(true)} />
+  );
   const s = SLOTS[plan] || SLOTS.free;
   const st = SLOT_STYLE[s.variant];
   const Icon = s.icon;
@@ -619,6 +625,7 @@ const ConsoleSidebar = ({ open = false, onClose, triggerRef }) => {
 
   const plan = normalizePlan(user?.plan);
   const { flags } = useFeatureFlags();
+  const previewFree = import.meta.env.DEV && new URLSearchParams(location.search).get('preview') === 'free';
   const ctx = { user, plan, flags };
   const sections = visibleSections(ctx);
   const chatUnread = useSupportUnread();
@@ -645,8 +652,8 @@ const ConsoleSidebar = ({ open = false, onClose, triggerRef }) => {
       <div className="min-h-0 flex-1">
         <StackNav {...stackProps} onNavigate={onNavigate} />
       </div>
-      <div className="shrink-0 border-t-2 border-neutral-200 bg-cream p-2.5">
-        <PanelSlot plan={plan} onNavigate={onNavigate} />
+      <div className="relative shrink-0 border-t-2 border-neutral-200 bg-cream p-2.5">
+        <PanelSlot plan={plan} onNavigate={onNavigate} previewFree={previewFree} />
       </div>
     </>
   );

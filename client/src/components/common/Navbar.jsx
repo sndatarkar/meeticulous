@@ -1,5 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { backdropAt, isDarkColor } from '../../utils/navBackdrop';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import DashboardAccount from './DashboardAccount';
 import { createPortal } from 'react-dom';
+import { EditorialMenuIcon } from './NavbarEditorialIcons';
 import './exploreNavbarLogo.css';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -128,14 +131,130 @@ const RESOURCES_MENU = [
   ] },
 ];
 
+const YOUTUBE = 'https://www.youtube.com/@Meeticulous';
+const SOCIALS = [
+  ['Instagram', 'https://www.instagram.com/meeticulousapp/'],
+  ['LinkedIn', 'https://www.linkedin.com/company/meeticulous/'],
+  ['Twitter', 'https://x.com/meeticulous'],
+  ['Facebook', 'https://www.facebook.com/meeticulousapp'],
+];
+
+// Public navbar groups mirror the supplied prototype. Keep links on real routes.
+export const PUBLIC_MENUS = {
+  product: { width: 1080, columns: [
+    { header: 'Sell', items: [
+      { label: '1:1 Bookings', href: '/features/online-scheduling', icon: CalendarCheck },
+      { label: 'Digital Products', href: '/features/digital-products' },
+      { label: 'Courses', href: '/features/booking-pages' },
+      { label: 'Memberships', href: '/community' },
+    ] },
+    { header: 'Payments & Automation', items: [
+      { label: 'UPI & Cards (0% Pro)', href: '/features/payments', icon: Wallet },
+      { label: 'WhatsApp Reminders', href: '/features/notifications', icon: MessageCircle },
+      { label: 'Google Calendar', href: '/features/google-calendar', icon: CalendarCheck },
+      { label: 'Availability Rules', href: '/features/availability', icon: Clock },
+    ] },
+    { header: 'Growth', items: [
+      { label: 'Booking Pages', href: '/features/booking-pages', icon: LayoutDashboard },
+      { label: 'Client CRM', href: '/features/client-management', icon: Users },
+      { label: 'Reviews & Ratings', href: '/features/reviews', icon: Star },
+      { label: 'Analytics', href: '/features/analytics', icon: TrendingUp },
+    ] },
+  ], featured: { label: 'See how your booking page works', href: '/how-it-works', eyebrow: '3-MINUTE SETUP', illo: 'illo-product-booking-preview.svg' } },
+  solutions: { width: 1120, columns: [
+    { header: 'Healthcare & Clinics', items: [
+      { label: 'Dentists', href: '/for/dentists', icon: Smile }, { label: 'Doctors', href: '/for/doctors', icon: Stethoscope },
+      { label: 'Dermatologists', href: '/for/dermatologists', icon: Sun }, { label: 'All Healthcare', href: '/solutions', icon: HeartPulse },
+    ] },
+    { header: 'Advisory & Professional', items: [
+      { label: 'Chartered Accountants', href: '/for/chartered-accountants', icon: Calculator }, { label: 'Lawyers', href: '/for/lawyers', icon: Scale },
+      { label: 'Astrologers', href: '/for/astrologers', icon: Sparkles }, { label: 'All Advisory', href: '/solutions', icon: Briefcase },
+    ] },
+    { header: 'Coaching, Beauty & Creators', items: [
+      { label: 'Salons', href: '/for/salon', icon: Scissors }, { label: 'Life Coaches', href: '/for/life-coaches', icon: Target },
+      { label: 'Spas', href: '/for/spa', icon: Flower2 }, { label: 'All Wellness & Creators', href: '/solutions', icon: Users },
+    ] },
+    { header: 'Miscellaneous', items: [
+      { label: 'Educators & Coaches', href: '/for/educators', icon: GraduationCap }, { label: 'Engineers & Managers', href: '/for/business-consultant', icon: Briefcase },
+      { label: 'Turfs & Arena', href: '/for/sports-turf', icon: Trophy }, { label: 'Explore all 30+ industries', href: '/solutions', icon: Plus },
+    ] },
+  ] },
+  resources: { width: 880, columns: [
+    { header: 'Learn', items: [
+      { label: 'How it Works', href: '/how-it-works', icon: Sparkles }, { label: 'Blogs', href: '/blog', icon: BookOpen },
+      { label: 'How to Guides', href: '/help/docs', icon: BookOpen }, { label: 'YouTube Channel', href: YOUTUBE },
+    ] },
+    { header: 'Free Tools', items: [
+      { label: 'No-Show Cost Calculator', href: '/tools/no-show-cost-calculator', icon: Calculator }, { label: 'Earnings Calculator', href: '/earnings-calculator', icon: TrendingUp },
+      { label: 'GST Calculator', href: '/tools/gst-calculator', icon: Calculator }, { label: 'Message Templates', href: '/templates', icon: MessageCircle },
+    ] },
+  ], featured: { label: 'See what missed slots cost you yearly', href: '/tools/no-show-cost-calculator', eyebrow: 'FREE CALCULATOR', illo: 'illo-resources-savings-calculator.svg' } },
+  company: { width: 960, columns: [
+    { header: 'Our Company', items: [
+      { label: 'About', href: '/about', icon: Info }, { label: 'Careers', href: '/careers', icon: Briefcase },
+      { label: 'Wall of Love', href: '/wall-of-love', icon: Heart }, { label: 'Community', href: '/community', icon: Users },
+    ] },
+    { header: 'Get in Touch', items: [
+      { label: 'Contact', href: '/contact', icon: Mail }, { label: 'Enterprise', href: '/enterprise', icon: Building2 },
+      { label: 'Help & Support', href: '/support', icon: Headset }, { label: 'FAQ', href: '/#faq', icon: HelpCircle },
+    ] },
+    { header: 'Socials', items: SOCIALS.map(([label, href]) => ({ label, href })) },
+  ], featured: { label: 'See how we compare to Calendly, Topmate & more', href: '/compare', eyebrow: 'COMPARE MEETICULOUS', illo: 'illo-company-compare-meeticulous.svg' } },
+};
+
+// The mobile sheet is curated for a phone, as in the public navbar prototype.
+const PUBLIC_MOBILE_MENUS = {
+  product: [
+    { title: 'What you sell', items: [
+      ['1:1 Bookings', '/features/online-scheduling'], ['Digital Products', '/features/digital-products'],
+      ['Courses', '/features/booking-pages'], ['Memberships', '/community'],
+    ] },
+    { title: 'Built-in', items: [
+      ['UPI & Cards (0% Pro)', '/features/payments'], ['WhatsApp Reminders', '/features/notifications'],
+      ['Google Calendar', '/features/google-calendar'],
+    ] },
+  ],
+  solutions: [
+    { title: 'Top industries', cards: [
+      ['Dentists', '/for/dentists'], ['Doctors', '/for/doctors'],
+      ['CA & Tax', '/for/chartered-accountants', 'Chartered Accountants'], ['Lawyers', '/for/lawyers'],
+      ['Astrologers', '/for/astrologers'], ['Salons', '/for/salon'],
+      ['Life Coaches', '/for/life-coaches'], ['Physios', '/for/physiotherapists', 'Physiotherapists'],
+    ] },
+    { title: 'More categories', pills: [
+      ['Creators', '/for/content-creators'], ['Educators', '/for/educators'],
+      ['Architects', '/for/architects'], ['Sports Turf', '/for/sports-turf'],
+      ['Coworking', '/for/coworking-spaces'], ['Pet Care', '/for/veterinarians'],
+    ] },
+    { featured: ['Explore all 30+ industries', '/solutions'] },
+  ],
+  resources: [
+    { title: 'Learn', items: [
+      ['How it Works', '/how-it-works'], ['Blogs', '/blog'], ['How to Guides', '/help/docs'], ['YouTube Channel', YOUTUBE],
+    ] },
+    { title: 'Free Tools', items: [
+      ['No-Show Cost Calculator', '/tools/no-show-cost-calculator'], ['Earnings Calculator', '/earnings-calculator'],
+      ['GST Calculator', '/tools/gst-calculator'], ['Message Templates', '/templates'],
+    ] },
+  ],
+  company: [
+    { items: [
+      ['About', '/about'], ['Community', '/community'], ['Wall of Love', '/wall-of-love'],
+      ['Careers', '/careers'], ['Contact', '/contact'], ['Enterprise', '/enterprise'],
+    ] },
+    { title: 'Socials', cards: SOCIALS },
+    { featured: ['Compare Meeticulous', '/compare'] },
+  ],
+};
+
 // Flat lists derived from the mega configs — reused by the mobile accordions.
 const flat = (cols) => cols.flatMap((c) => c.items);
 
 // Mobile drawer: the same menus as collapsible accordions (flat, no columns).
 const MOBILE_SECTIONS = [
-  { label: 'Features',   icon: Sparkles, items: flat(PRODUCT_MENU) },
-  { label: 'Industries', icon: Award,    items: flat(WHOFOR_MENU) },
-  { label: 'Resources',  icon: Layers,   items: flat(RESOURCES_MENU) },
+  { label: 'Features', icon: Sparkles, items: flat(PRODUCT_MENU) },
+  { label: 'Industries', icon: Award, items: flat(WHOFOR_MENU) },
+  { label: 'Resources', icon: Layers, items: flat(RESOURCES_MENU) },
 ];
 
 // Slim guest profile menu (logged-in guests). The navbar carries nothing but the
@@ -235,6 +354,17 @@ const PhotoAvatar = ({ user, className = 'h-11 w-11' }) => {
   );
 };
 
+const GuestAvatar = ({ user, name, className = 'h-9 w-9' }) => {
+  const [failedPhoto, setFailedPhoto] = useState(null);
+  return user?.profile_image && failedPhoto !== user.profile_image ? (
+    <img src={user.profile_image} alt={name || 'Guest profile'} onError={() => setFailedPhoto(user.profile_image)} className={`${className} shrink-0 rounded-full object-cover`} />
+  ) : (
+    <span aria-hidden="true" className={`${className} grid shrink-0 place-items-center rounded-full bg-blush font-extrabold text-primary`}>
+      {(name || 'Guest').charAt(0).toUpperCase()}
+    </span>
+  );
+};
+
 // ── Brand avatar (guest) — always the brand mark, never initials/photo ───────
 // Guests have no profile image; the spec calls for the brand mark every time.
 // Uses the admin-managed icon, falling back to the bundled favicon (also the brand mark).
@@ -319,76 +449,22 @@ const TagPill = ({ text }) =>
     </span>
   ) : null;
 
-// ── Header dropdown (controlled) ─────────────────────────────────────────────
-// Open state is owned by the parent menu bar so only ONE menu is open at a time
-// — switching between adjacent triggers is an instant handoff (no two panels
-// overlapping mid-switch). The panel is always mounted and animated via classes
-// so it fades/slides on BOTH enter and exit.
-const NavDropdown = ({ id, label, icon: Icon, align = 'left', wide = false, activeKey, onOpen, onClose, children }) => {
-  const open = activeKey === id;
-  const centered = align === 'center';
-  const btnRef = useRef(null);
-  const panelRef = useRef(null);
-  const [caretX, setCaretX] = useState(null);
-  // Position the connector triangle under the active trigger (recomputed on open).
-  useEffect(() => {
-    if (!open || !btnRef.current || !panelRef.current) return;
-    const b = btnRef.current.getBoundingClientRect();
-    const p = panelRef.current.getBoundingClientRect();
-    setCaretX(b.left + b.width / 2 - p.left);
-  }, [open]);
-  // Panel contents render ALWAYS (not lazy-mounted on first open) so every nav link
-  // is in the server-rendered / prerendered HTML — crawlers and Google's first pass
-  // follow them even though the panel is visually hidden (opacity-0) until opened.
-  // (This was the fix for landing/compare pages that were only reachable via the
-  // menu and so read as orphaned in the SEO audit.)
-  return (
-    <div
-      data-navmenu
-      className="relative flex items-stretch"
-      onMouseEnter={() => onOpen(id)}
-      onMouseLeave={() => onClose(false)}
+// One mega-menu trigger. Open state and the shared card live in PublicCenterNav.
+const NavTrigger = ({ id, label, open, onOpen, onClose, onEnterMenu }) => (
+  <div data-navmenu className="relative flex items-stretch" onMouseEnter={() => onOpen(id)} onMouseLeave={() => onClose(false)}>
+    <button
+      type="button"
+      data-navtrigger={id}
+      onClick={() => (open ? onClose(true) : onOpen(id))}
+      onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); onEnterMenu(id); } }}
+      aria-expanded={open}
+      aria-haspopup="menu"
+      className={`my-2 flex items-center whitespace-nowrap rounded-sm px-3 text-[13.5px] font-medium outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-rose ${open ? 'text-primary' : 'text-ink hover:text-primary'}`}
     >
-      <button
-        ref={btnRef}
-        type="button"
-        onClick={() => (open ? onClose(true) : onOpen(id))}
-        aria-expanded={open}
-        aria-haspopup="menu"
-        className={[
-          'group relative my-2 flex items-center gap-1.5 rounded-xl px-3 text-[11.9px] font-medium transition-colors outline-none lg:px-4 lg:text-[13.2px]',
-          'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
-          open ? 'bg-primary-light/60 text-primary' : 'text-gray-600 hover:bg-primary-light/40 hover:text-primary',
-        ].join(' ')}
-      >
-        {Icon && <Icon size={16} className={open ? 'text-primary' : 'text-gray-400 group-hover:text-primary/80'} />}
-        {label}
-        <ChevronDown size={13} strokeWidth={2.5} className={`text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-      </button>
-      <div
-        ref={panelRef}
-        role="menu"
-        aria-hidden={!open}
-        onClick={() => onClose(true)}
-        className={[
-          'origin-top-left rounded-[16px] border border-gray-200 bg-white shadow-[0_18px_50px_-12px_rgba(30,11,77,0.22)] z-50',
-          // Left-aligned card below the strip, with a small gap so the connector
-          // triangle can point up into the bar under the active item.
-          'fixed top-[4.15rem] left-[max(1rem,calc((100vw-72rem)/2))] w-max max-w-[calc(100vw-2rem)]',
-          'transition duration-200 ease-out motion-reduce:transition-none',
-          open ? 'translate-y-0 scale-100 opacity-100' : '-translate-y-1 scale-[0.98] opacity-0 pointer-events-none',
-        ].join(' ')}
-      >
-        {/* Triangle connector: points up from the menu into the strip, slotting
-            under the active item so bar + menu read as joined. */}
-        {caretX != null && (
-          <span aria-hidden="true" className="pointer-events-none absolute z-10" style={{ left: caretX, top: -12, transform: 'translateX(-50%)', width: 0, height: 0, borderLeft: '15px solid transparent', borderRight: '15px solid transparent', borderBottom: '13px solid #fff', filter: 'drop-shadow(0 -1.5px 1.5px rgba(0,0,0,0.06))' }} />
-        )}
-        {children}
-      </div>
-    </div>
-  );
-};
+      {label}
+    </button>
+  </div>
+);
 
 // ── Mega-menu pieces (grouped columns, colored icon tile + label + subtext) ──
 // Per-item colored tiles + a two-layer "curtain" that wipes in left→right on
@@ -474,10 +550,10 @@ const MegaMenu = ({ sections, promo, colClass = MENU_COL, compact }) => (
     {promo && (
       <Link
         to={promo.href}
-        className={`flex ${MENU_COL} flex-col justify-end rounded-xl bg-gradient-to-br from-primary to-primary-cta p-4 text-white transition-transform hover:scale-[1.01] hover:no-underline`}
+        className={`flex ${MENU_COL} flex-col justify-end rounded-xl bg-primary p-4 text-white transition-colors hover:bg-primary-dark hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose`}
       >
         <p className="text-[14px] font-bold leading-tight">{promo.title}</p>
-        <p className="mt-1.5 text-[12.5px] leading-snug text-white/85">{promo.desc}</p>
+        <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--fg-on-brand-2)]">{promo.desc}</p>
         <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold">
           {promo.cta} <ChevronRight size={15} />
         </span>
@@ -487,49 +563,131 @@ const MegaMenu = ({ sections, promo, colClass = MENU_COL, compact }) => (
 );
 
 // ── Public center nav (logged-out): mega-menus + Pricing ─────────────────────
-// Owns the single "which menu is open" state so switching between triggers is an
-// instant handoff (never two panels at once). One shared close timer bridges the
-// gap from a trigger to its panel; Escape / outside-click / route change close.
+const PublicMegaItem = ({ item }) => {
+  const cls = 'group -mx-2.5 flex items-center gap-2.5 rounded-sm px-2.5 py-[5px] text-[13.5px] font-medium text-ink transition-colors hover:bg-pink-50 hover:text-primary hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-rose';
+  const body = <>
+    <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-sm border border-pink-200 bg-pink-50 transition-colors group-hover:bg-blush"><EditorialMenuIcon label={item.label} size={21} /></span>
+    <span className="min-w-0 flex-1 whitespace-nowrap">{item.label}</span>
+    <ChevronRight size={13} aria-hidden="true" className="opacity-0 transition-opacity group-hover:opacity-100" />
+  </>;
+  return item.href.startsWith('https://')
+    ? <a href={item.href} target="_blank" rel="noopener noreferrer" role="menuitem" className={cls}>{body}</a>
+    : <Link to={item.href} role="menuitem" className={cls}>{body}</Link>;
+};
+
+const PublicMegaMenu = ({ menu }) => (
+  <div className="flex items-stretch gap-6 p-6">
+    {menu.columns.map((column, index) => (
+      <div key={column.header} className={`min-w-0 flex-1 ${index ? 'border-l border-[var(--border-1)] pl-6' : ''}`}>
+        <p className="mb-2.5 whitespace-nowrap text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">{column.header}</p>
+        <div className="space-y-1">
+          {column.items.map((item) => <PublicMegaItem key={`${item.label}-${item.href}`} item={item} />)}
+        </div>
+      </div>
+    ))}
+    {menu.featured && <Link to={menu.featured.href} role="menuitem" className="flex w-[236px] shrink-0 flex-col rounded-lg bg-cream p-4 text-ink transition-colors hover:bg-blush hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-rose">
+      <img src={`/nav/illustrations/${menu.featured.illo}`} alt="" aria-hidden="true" loading="lazy" className="mb-3 block h-auto w-full rounded-sm" />
+      <span className="mb-1.5 block text-[10.5px] font-semibold tracking-[0.08em] text-primary">{menu.featured.eyebrow}</span>
+      <span className="block text-[13.5px] font-medium leading-snug">{menu.featured.label}</span>
+      <span className="mt-auto flex items-center gap-1 pt-3 text-[12.5px] font-medium text-primary">Explore <ChevronRight size={13} aria-hidden="true" /></span>
+    </Link>}
+  </div>
+);
+
+const MENU_ORDER = ['product', 'solutions', 'resources', 'company'];
+const MENU_LABEL = { product: 'Product', solutions: "Who it's for", resources: 'Resources', company: 'Company' };
+
+// Owns the single "which menu is open" state. All four menus share ONE card under the bar:
+// moving between triggers slides the notch and resizes the card while the panes glide past
+// each other (motion in index.css, .mt-mega*). A short timer bridges the gap from a trigger
+// to the card; Escape / outside-click / route change close it.
+// Every pane renders ALWAYS so its links are in the prerendered HTML — crawlers follow them,
+// and landing pages reachable only from here otherwise read as orphaned in the SEO audit.
+// Closed panes are `inert`, so the keyboard never lands on a link nobody can see.
 export const PublicCenterNav = () => {
   const [activeKey, setActiveKey] = useState(null);
+  const [lastKey, setLastKey] = useState('product'); // keeps the card's shape while it fades out
+  const [box, setBox] = useState({ height: 0, notch: 0 });
+  const [behind, setBehind] = useState('var(--mt-white)'); // the section colour showing under the bar
   const timer = useRef(null);
-  const location = useLocation();
+  const card = useRef(null);
+  const { pathname } = useLocation();
 
-  const openMenu = (k) => { if (timer.current) clearTimeout(timer.current); setActiveKey(k); };
+  const openMenu = (k) => { clearTimeout(timer.current); setActiveKey(k); setLastKey(k); };
   const closeMenu = (immediate) => {
-    if (timer.current) clearTimeout(timer.current);
-    if (immediate) { setActiveKey(null); return; }
-    timer.current = setTimeout(() => setActiveKey(null), 120);
+    clearTimeout(timer.current);
+    if (immediate) setActiveKey(null);
+    else timer.current = setTimeout(() => setActiveKey(null), 140);
+  };
+  const enterMenu = (k) => {
+    openMenu(k);
+    requestAnimationFrame(() => card.current?.querySelector(`[data-pane="${k}"] a`)?.focus());
   };
 
-  useEffect(() => { setActiveKey(null); }, [location.pathname]);
+  useLayoutEffect(() => {
+    if (!activeKey || !card.current) return undefined;
+    const measure = () => {
+      const pane = card.current?.querySelector(`[data-pane="${activeKey}"]`);
+      const trigger = document.querySelector(`[data-navtrigger="${activeKey}"]`);
+      const bar = card.current?.offsetParent;
+      if (!pane || !trigger || !bar) return;
+      const t = trigger.getBoundingClientRect();
+      setBox({ height: pane.offsetHeight, notch: t.left - bar.getBoundingClientRect().left + t.width / 2 });
+    };
+    const tint = () => {
+      const bar = card.current?.offsetParent;
+      const found = bar && backdropAt(bar.getBoundingClientRect().bottom + 2);
+      if (found) setBehind(found.color);
+    };
+    measure();
+    tint();
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', tint, { passive: true });
+    return () => { window.removeEventListener('resize', measure); window.removeEventListener('scroll', tint); };
+  }, [activeKey]);
+
+  useEffect(() => { setActiveKey(null); }, [pathname]);
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') setActiveKey(null); };
+    if (!activeKey) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (card.current?.contains(document.activeElement)) document.querySelector(`[data-navtrigger="${activeKey}"]`)?.focus();
+      setActiveKey(null);
+    };
     const onPointer = (e) => { if (!e.target.closest?.('[data-navmenu]')) setActiveKey(null); };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointer);
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onPointer); };
-  }, []);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  }, [activeKey]);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-  const menuProps = { activeKey, onOpen: openMenu, onClose: closeMenu, align: 'center' };
+  const at = MENU_ORDER.indexOf(lastKey);
   return (
     <>
-      <NavDropdown id="product" label="Features" {...menuProps}>
-        <MegaMenu sections={PRODUCT_MENU} colClass="w-56" compact promo={{ href: '/explore', title: 'Get discovered on Explore', desc: 'Publish your booking page to the marketplace and let new clients find and book you.', cta: 'Explore the marketplace' }} />
-      </NavDropdown>
-
-      <NavDropdown id="whofor" label="Industries" wide {...menuProps}>
-        <MegaMenu sections={WHOFOR_MENU} colClass="w-52" compact />
-      </NavDropdown>
-
-      <NavDropdown id="resources" label="Resources" {...menuProps}>
-        <MegaMenu sections={RESOURCES_MENU} compact />
-      </NavDropdown>
-
-      <Link to="/pricing" className="my-2 flex items-center rounded-xl px-3 text-[11.9px] font-medium text-gray-600 lg:px-4 lg:text-[13.2px] transition-colors hover:bg-primary-light/40 hover:text-primary hover:no-underline">
+      {MENU_ORDER.map((k) => <NavTrigger key={k} id={k} label={MENU_LABEL[k]} open={activeKey === k} onOpen={openMenu} onClose={closeMenu} onEnterMenu={enterMenu} />)}
+      <Link to="/pricing" className="my-2 flex items-center rounded-sm px-3 text-[13.5px] font-medium text-ink transition-colors hover:text-primary hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-rose">
         Pricing
       </Link>
+
+      {/* The notch cut into the bar's bottom edge, filled with whatever is behind the bar. */}
+      <svg aria-hidden="true" viewBox="0 0 46 12" data-open={!!activeKey} style={{ left: box.notch, color: behind }}
+        className="mt-mega-notch">
+        <path d="M0 12 C12 12 16 1 23 1 C30 1 34 12 46 12" fill="currentColor" stroke="var(--border-1)" strokeWidth={isDarkColor(behind) ? 0 : 1} />
+      </svg>
+      <div data-navmenu ref={card} data-open={!!activeKey} className="mt-mega mt-nav-overlay"
+        style={{ width: `min(${PUBLIC_MENUS[lastKey].width}px, 100%)`, height: box.height || undefined }}
+        onMouseEnter={() => clearTimeout(timer.current)} onMouseLeave={() => closeMenu(false)}>
+        {MENU_ORDER.map((k, i) => {
+          const open = activeKey === k;
+          return (
+            <div key={k} role="menu" aria-label={MENU_LABEL[k]} aria-hidden={!open} inert={open ? undefined : ''}
+              data-pane={k} data-pos={k === lastKey ? 'active' : i < at ? 'left' : 'right'}
+              onClick={(e) => { if (e.target.closest('a')) closeMenu(true); }} className="mt-mega__pane">
+              <PublicMegaMenu menu={PUBLIC_MENUS[k]} />
+            </div>
+          );
+        })}
+      </div>
     </>
   );
 };
@@ -544,27 +702,27 @@ const Navbar = ({ compact = false }) => {
   // The Explore hub: its own search docks into this bar (components/explore/ExploreSearch.jsx).
   const onExplore = /^\/explore(\/|$)/.test(location.pathname);
   const onExploreStart = /^\/explore\/?$/.test(location.pathname);
-  const [exploreScrolled, setExploreScrolled] = useState(false);
+  const [navScrolled, setNavScrolled] = useState(false);
   useEffect(() => {
-    if (!onExplore) return undefined;
-    const updateShadow = () => setExploreScrolled(window.scrollY > 0);
+    const updateShadow = () => setNavScrolled(window.scrollY > 0);
     updateShadow();
     window.addEventListener('scroll', updateShadow, { passive: true });
     return () => window.removeEventListener('scroll', updateShadow);
-  }, [onExplore]);
+  }, []);
   const compactNavbar = compact || /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
 
   const [menuOpen,    setMenuOpen]    = useState(false);
+  const [mobileSection, setMobileSection] = useState(null);
   const menuSwipe = useSwipeClose(() => setMenuOpen(false)); // swipe the drawer right to close
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen,   setNotifOpen]   = useState(false);
   const [signInOpen,  setSignInOpen]  = useState(false);
   const [notifs,      setNotifs]      = useState([]);
   const [unread,      setUnread]      = useState(0);
   const [notifStatus, setNotifStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
   const [guestName,   setGuestName]   = useState('');
+  const backdropRef = useRef(null);
 
-  const dropdownRef = useRef(null);
+  const onAccountOpen = useCallback((open) => { if (open) { setMenuOpen(false); setNotifOpen(false); } }, []);
   const notifRef    = useRef(null);
   const signInRef   = useRef(null);
 
@@ -580,7 +738,38 @@ const Navbar = ({ compact = false }) => {
   // A logged-in visitor on the homepage still gets the marketing nav, plus an
   // "Open App" button into their space (the old HomeGate auto-redirect is gone).
   const onHome        = location.pathname === '/';
-  const showPublicNav = !onCommunity && (!user || onHome);
+  const loggedOutPublic = !user && !onExplore && !compactNavbar && !onCommunity;
+  const hostPublic = hostingView && !onExplore && !compactNavbar && !onCommunity && !location.pathname.startsWith('/dashboard');
+  const guestPublic = Boolean(user) && !hostingView && !onExplore && !compactNavbar && !onCommunity && !location.pathname.startsWith('/user');
+  const publicBar = loggedOutPublic || hostPublic || guestPublic;
+  const showPublicNav = !onCommunity && (!user || onHome || hostPublic || guestPublic);
+  // The public bar ends at its curves; beside it the page shows through. Scrolled, the
+  // section behind does that by itself. At the top nothing is behind the bar, so a strip
+  // there copies the first section's background (colour, gradient or pattern).
+  useLayoutEffect(() => {
+    const strip = backdropRef.current;
+    if (!publicBar || !strip) return undefined;
+    const paint = () => {
+      if (window.scrollY >= strip.offsetHeight) return;
+      const found = backdropAt(strip.offsetHeight + 2);
+      if (!found) return;
+      strip.style.backgroundColor = found.color;
+      strip.style.backgroundImage = found.image || 'none';
+      strip.style.backgroundSize = found.size || 'auto';
+    };
+    paint();
+    window.addEventListener('scroll', paint, { passive: true });
+    window.addEventListener('resize', paint);
+    // Pages load lazily: repaint when the content arrives or changes height.
+    const main = document.getElementById('content');
+    const observer = main && window.ResizeObserver ? new ResizeObserver(paint) : null;
+    observer?.observe(main);
+    return () => {
+      window.removeEventListener('scroll', paint);
+      window.removeEventListener('resize', paint);
+      observer?.disconnect();
+    };
+  }, [publicBar, location.pathname]);
   const appHref       = user?.role === 'superadmin' ? '/super-dashboard'
                       : hostingView ? '/dashboard' : '/user';
 
@@ -623,16 +812,15 @@ const Navbar = ({ compact = false }) => {
   // Close popups on outside click + ESC
   useEffect(() => {
     const onPointer = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setDropdownOpen(false);
       if (notifRef.current   && !notifRef.current.contains(e.target))    setNotifOpen(false);
       if (signInRef.current  && !signInRef.current.contains(e.target))   setSignInOpen(false);
     };
     const onKey = (e) => {
       if (e.key === 'Escape') {
-        setDropdownOpen(false);
         setNotifOpen(false);
         setSignInOpen(false);
         setMenuOpen(false);
+        setMobileSection(null);
       }
     };
     document.addEventListener('pointerdown', onPointer);
@@ -646,7 +834,7 @@ const Navbar = ({ compact = false }) => {
   // Close mobile menu + dropdowns on navigation
   useEffect(() => {
     setMenuOpen(false);
-    setDropdownOpen(false);
+    setMobileSection(null);
     setNotifOpen(false);
     setSignInOpen(false);
   }, [location.pathname]);
@@ -674,9 +862,16 @@ const Navbar = ({ compact = false }) => {
     exact ? location.pathname === href : location.pathname.startsWith(href);
 
   return (
-    // <header> carries the sticky positioning: a sticky <nav> inside it would be
-    // pinned only within the header's own height and scroll away.
-    <header className="sticky top-0 z-50">
+    <>
+    {publicBar && (
+      <div aria-hidden="true" className="relative h-0">
+        <div ref={backdropRef} data-nav-backdrop className={`absolute inset-x-0 top-0 h-[var(--public-nav-h)] ${onHome ? 'bg-primary' : ''}`} />
+      </div>
+    )}
+    {/* <header> carries the sticky positioning: a sticky <nav> inside it would be
+        pinned only within the header's own height and scroll away. On the public bar
+        it paints nothing and lets clicks through beside the bar. */}
+    <header className={`sticky top-0 z-50 ${publicBar ? 'pointer-events-none [&>*]:pointer-events-auto' : ''}`}>
     {/* First focusable element on every public page: jumps past the nav to the
         single <main id="content"> that App.jsx renders. Hidden until focused. */}
     <a
@@ -686,24 +881,27 @@ const Navbar = ({ compact = false }) => {
       Skip to content
     </a>
     <nav
-      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'}`}
-      data-scrolled={(onExplore && exploreScrolled) || undefined}
+      className={`${publicBar ? 'relative mx-[10px] max-w-[1360px] rounded-b-3xl bg-white sm:mx-auto' : 'border-b-2 border-[var(--border-1)] bg-white'} ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : ''} transition-shadow duration-200 ${publicBar ? 'mt-nav-public-shadow' : navScrolled ? 'mt-nav-scrolled' : ''}`}
+      data-scrolled={(onExplore && navScrolled) || undefined}
       aria-label="Main navigation"
     >
-      <div className={`mx-auto max-w-7xl ${onExplore ? 'px-8 sm:px-12 md:max-w-none' : 'px-5 sm:px-8'}`}>
+      <div className={`mx-auto ${onExplore ? 'max-w-7xl px-8 sm:px-12 md:max-w-none' : publicBar ? '' : 'max-w-7xl px-5 sm:px-8'}`}>
         {/* ── Desktop bar — matches the hero container (max-w-7xl) so the logo
             lines up with the hero heading's left edge. ───────────────────────── */}
         <div
-          className={`flex items-stretch ${onExplore ? 'h-16 pt-2' : 'h-14'}`} // Explore: one height, so scrolling never nudges the page
+          className={`flex items-stretch ${onExplore ? 'h-[66px] pt-2' : publicBar ? 'h-[56px] lg:h-[var(--public-nav-h)] rounded-b-3xl border-x-2 border-[var(--border-1)] bg-white px-3.5 sm:px-12' : 'h-[58px]'}`} // Explore: one height, so scrolling never nudges the page
           data-navbar-main-row
         >
 
           {/* Logo */}
           <Link
             to={onExplore ? '/explore' : '/'}
-            className="flex items-center gap-2 shrink-0 pr-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded"
+            className={`flex items-center gap-2 shrink-0 hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose rounded ${publicBar ? 'pr-2 lg:pr-7' : 'pr-4'}`}
             aria-label={onExplore ? 'Explore — start page' : 'Meeticulous — home'}
           >
+            {publicBar && !onExplore && <span className="block w-[110px] min-[380px]:w-[137px] lg:hidden [&_img]:h-auto [&_img]:max-w-full">
+              <NavbarLogo appearance={appearance} />
+            </span>}
             {onExplore ? (
               <svg className="explore-nav-ee" viewBox="-3.4 3.1 161.2 100.9" aria-hidden="true"
                 fill="none" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round">
@@ -714,12 +912,12 @@ const Navbar = ({ compact = false }) => {
                 <use href="#explore-nav-ee-path" className="explore-nav-ee__base" />
                 <use href="#explore-nav-ee-path" className="explore-nav-ee__trace" />
               </svg>
-            ) : <NavbarLogo appearance={appearance} />}
+            ) : <span className={publicBar ? 'hidden lg:block' : ''}><NavbarLogo appearance={appearance} /></span>}
             {onCommunity && <CommunitySuffix />}
           </Link>
 
           {/* Center nav (desktop only) */}
-          <div className="navbar-center-links hidden md:flex items-stretch flex-1 justify-start">
+          <div className={`navbar-center-links hidden items-stretch flex-1 justify-start ${publicBar ? 'lg:flex' : 'md:flex'}`}>
             {compactNavbar || onExplore ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
               const active = isActive(item);
               const Icon   = item.icon;
@@ -789,10 +987,11 @@ const Navbar = ({ compact = false }) => {
           )}
 
           {/* Right actions */}
-          <div className={`flex items-center gap-1 max-[379px]:gap-0 [&>*]:shrink-0 ${onExplore && !user ? 'ml-auto sm:ml-[var(--space-2)]' : onExploreStart ? 'ml-auto md:ml-[var(--space-5)]' : 'ml-auto'}`}>
+          <div className={`flex items-center gap-2 max-[379px]:gap-1 sm:gap-3 [&>*]:shrink-0 ${onExplore && !user ? 'ml-auto sm:ml-[var(--space-2)]' : onExploreStart ? 'ml-auto md:ml-[var(--space-5)]' : 'ml-auto'}`}>
+
 
             {/* Search — always-on creator discovery entry point. Explore has its own search. */}
-            {!onExplore && <Link
+            {!onExplore && !publicBar && <Link
               to="/explore"
               aria-label="Search creators"
               className="p-2.5 rounded-full text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline"
@@ -802,10 +1001,10 @@ const Navbar = ({ compact = false }) => {
 
             {user ? (
               <>
-                {onHome && (
+                {publicBar && (
                   <Link
                     to={appHref}
-                    className="btn hidden md:inline-flex items-center whitespace-nowrap px-4 py-2 text-[11.9px] lg:px-5 lg:py-2.5 lg:text-[12.75px] font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline"
+                    className="btn hidden h-10 items-center whitespace-nowrap rounded-full bg-primary px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-dark hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose min-[360px]:inline-flex lg:h-9"
                   >
                     Open App
                   </Link>
@@ -813,9 +1012,9 @@ const Navbar = ({ compact = false }) => {
                 {/* Notifications bell */}
                 {/* Phone: not `relative`, so the panel anchors to the full-width nav, not the
                     bell (which sits mid-bar and pushed the panel off the left edge). */}
-                <div ref={notifRef} className="sm:relative">
+                {!hostPublic && !guestPublic && <div ref={notifRef} className="sm:relative">
                   <button
-                    onClick={() => { setNotifOpen(o => !o); setDropdownOpen(false); setMenuOpen(false); }}
+                    onClick={() => { setNotifOpen(o => !o); setMenuOpen(false); }}
                     className="relative p-2.5 rounded-full text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                     aria-label={`Notifications${badges.notifications > 0 ? `, ${badges.notifications} unread` : ''}`}
                     aria-expanded={notifOpen}
@@ -829,7 +1028,7 @@ const Navbar = ({ compact = false }) => {
                   {/* Notifications panel */}
                   {notifOpen && (
                     <div
-                      className="absolute inset-x-3 top-full mt-1.5 sm:left-auto sm:right-0 sm:w-80 bg-white rounded-xl border border-gray-200 shadow-[0_8px_32px_rgba(0,0,0,0.12)] z-50 overflow-hidden"
+                      className="mt-nav-overlay absolute inset-x-3 top-full mt-1.5 sm:left-auto sm:right-0 sm:w-80 bg-white rounded-xl border-2 border-[var(--border-1)] z-50 overflow-hidden"
                       role="dialog"
                       aria-label="Notifications"
                     >
@@ -891,7 +1090,7 @@ const Navbar = ({ compact = false }) => {
                       )}
                     </div>
                   )}
-                </div>
+                </div>}
 
                 {/* Explore: the photo goes straight to the guest dashboard, hosts included
                     (founder, 2026-12-17). Opening it switches a host to the guest view. */}
@@ -901,69 +1100,7 @@ const Navbar = ({ compact = false }) => {
                     <PhotoAvatar user={user} className="h-9 w-9 text-sm" />
                   </Link>
                 ) : (
-                /* Profile avatar + dropdown */
-                <div ref={dropdownRef} className="relative">
-                  <button
-                    onClick={() => { setDropdownOpen(o => !o); setNotifOpen(false); setMenuOpen(false); }}
-                    className="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full hover:bg-gray-100 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
-                    aria-label="Profile and account menu"
-                    aria-expanded={dropdownOpen}
-                    aria-haspopup="menu"
-                  >
-                    {hostingView
-                      ? <PhotoAvatar user={user} className="h-8 w-8 text-sm" />
-                      : <BrandAvatar appearance={appearance} className="h-8 w-8" />}
-                    <ChevronDown
-                      size={13}
-                      strokeWidth={2.5}
-                      className={`hidden sm:block text-gray-400 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-
-                  {/* Dropdown menu */}
-                  {dropdownOpen && (
-                    <div
-                      className={`absolute right-0 top-full mt-1.5 ${hostingView ? 'w-72' : 'w-64'} bg-white rounded-xl border border-gray-200 shadow-[0_8px_32px_rgba(0,0,0,0.12)] z-50 overflow-hidden`}
-                      role="menu"
-                      aria-label="Profile options"
-                    >
-                      {hostingView ? (
-                        <>
-                          {/* Host header: photo + name + @username + membership */}
-                          <div className="px-4 py-3.5 border-b border-gray-100">
-                            <VendorProfileHeader user={user} />
-                            <MembershipButton user={user} onClick={() => setDropdownOpen(false)} />
-                          </div>
-                          <div className="py-1">
-                            <MenuLinks items={VENDOR_MENU} user={user} onNavigate={() => setDropdownOpen(false)} />
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          {/* Guest header: brand mark + "Hello," + last-booking name */}
-                          <div className="px-4 py-3.5 border-b border-gray-100">
-                            <GuestProfileHeader appearance={appearance} name={guestName} />
-                          </div>
-                          <div className="py-1">
-                            <MenuLinks items={GUEST_MENU} user={user} onNavigate={() => setDropdownOpen(false)} />
-                          </div>
-                        </>
-                      )}
-
-                      {/* Logout */}
-                      <div className="border-t border-gray-100 py-1">
-                        <button
-                          onClick={logout}
-                          role="menuitem"
-                          className="flex w-full items-center gap-3 px-4 py-2.5 text-[13px] text-gray-500 hover:bg-red-50 hover:text-red-600 transition-colors duration-150 outline-none focus-visible:bg-red-50 focus-visible:text-red-600"
-                        >
-                          <LogOut size={15} className="flex-shrink-0" />
-                          Logout
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                  <DashboardAccount guest={!hostingView} onOpenChange={onAccountOpen} panelClassName={publicBar ? 'max-lg:-right-12' : ''} />
                 )}
               </>
             ) : compactNavbar ? (
@@ -987,9 +1124,10 @@ const Navbar = ({ compact = false }) => {
             ) : onExplore ? null : (
               /* Public CTAs */
               <>
+                {loggedOutPublic && <Link to="/explore" className="hidden items-center whitespace-nowrap rounded-full bg-cream px-4 py-2.5 text-[12.5px] font-medium text-ink transition-colors hover:bg-blush hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose lg:inline-flex">Find Experts</Link>}
                 <Link
                   to="/become-a-host"
-                  className="btn hidden md:inline-flex items-center whitespace-nowrap px-4 py-2 text-[11.9px] lg:px-5 lg:py-2.5 lg:text-[12.75px] font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline"
+                  className="btn hidden lg:inline-flex items-center whitespace-nowrap rounded-full px-4 py-2.5 text-[12.5px] font-medium text-white bg-primary hover:bg-primary-dark transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-rose hover:no-underline"
                 >
                   Get Started - Free
                 </Link>
@@ -998,13 +1136,17 @@ const Navbar = ({ compact = false }) => {
 
             {/* Mobile hamburger */}
             {!compactNavbar && <button
-              className="md:hidden p-2.5 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary ml-1"
-              onClick={() => { setMenuOpen(o => !o); setDropdownOpen(false); setNotifOpen(false); setSignInOpen(false); }}
+              className={`${publicBar ? 'lg:hidden' : 'md:hidden'} ${publicBar ? `grid h-10 w-10 place-items-center p-0 hover:bg-blush ${menuOpen ? 'bg-blush' : 'bg-cream'}` : 'p-2.5 hover:bg-cream'} ml-1 rounded-sm text-ink transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose`}
+              onClick={() => { setMenuOpen(o => !o); setMobileSection(null); setNotifOpen(false); setSignInOpen(false); }}
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
             >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+              {publicBar ? <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M3 5h14" className={`origin-center transition-transform duration-200 ${menuOpen ? 'translate-y-[5px] rotate-45' : ''}`} />
+                <path d="M3 10h11" className={`transition-opacity duration-200 ${menuOpen ? 'opacity-0' : ''}`} />
+                <path d="M3 15h14" className={`origin-center transition-transform duration-200 ${menuOpen ? '-translate-y-[5px] -rotate-45' : ''}`} />
+              </svg> : menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>}
           </div>
         </div>
@@ -1015,9 +1157,52 @@ const Navbar = ({ compact = false }) => {
             56px bar height. Portaling resolves `fixed` against the viewport. */}
         {!compactNavbar && menuOpen && createPortal(
           <>
+            {publicBar ? (
+              <>
+                <div className="fixed inset-0 top-[56px] z-40 bg-ink/45 lg:hidden" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+                <div id="mobile-menu" data-lenis-prevent aria-label="Mobile navigation" className="mt-nav-overlay fixed inset-x-[10px] top-[62px] z-50 max-h-[min(680px,calc(100dvh-74px))] overflow-y-auto rounded-xl border-2 border-[var(--border-1)] bg-white p-5 sm:inset-x-5 lg:hidden">
+                  {mobileSection ? (
+                    <>
+                      <div className="mb-4 flex items-center justify-between border-b-2 border-[var(--border-1)] pb-3">
+                        <button type="button" onClick={() => setMobileSection(null)} className="flex items-center gap-2 text-sm font-medium text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose"><ChevronRight size={17} className="rotate-180" /> Go back</button>
+                        <span className="text-xs font-semibold text-muted">{{ product: 'Product', solutions: "Who it's for", resources: 'Resources', company: 'Company' }[mobileSection]}</span>
+                      </div>
+                      <div className="space-y-4">
+                        {PUBLIC_MOBILE_MENUS[mobileSection]?.map((group, index) => <div key={group.title || group.featured?.[0] || index} className={index ? 'border-t border-[var(--border-1)] pt-3.5' : ''}>
+                          {group.title && <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">{group.title}</p>}
+                          {group.items && <div className="space-y-1">{group.items.map(([label, href]) => {
+                            const rowClass = 'flex min-h-11 items-center gap-3 rounded-sm px-2 text-[13px] font-medium text-ink hover:bg-pink-50 hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
+                            const rowBody = <><span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-sm border border-pink-200 bg-pink-50"><EditorialMenuIcon label={label} size={21} /></span><span className="min-w-0 flex-1 truncate">{label}</span><ChevronRight size={14} className="shrink-0 text-faint" /></>;
+                            return href.startsWith('https://') ? <a key={href} href={href} target="_blank" rel="noopener noreferrer" className={rowClass}>{rowBody}</a> : <Link key={href} to={href} onClick={() => setMenuOpen(false)} className={rowClass}>{rowBody}</Link>;
+                          })}</div>}
+                          {group.cards && <div className="grid grid-cols-2 gap-2">{group.cards.map(([label, href, iconLabel]) => {
+                            const cardClass = 'flex min-h-14 min-w-0 items-center gap-2 rounded-sm border border-[var(--border-1)] px-2 text-[12px] font-medium text-ink hover:bg-pink-50 hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
+                            const cardBody = <><span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-sm border border-pink-200 bg-pink-50"><EditorialMenuIcon label={iconLabel || label} size={19} /></span><span className="min-w-0 truncate">{label}</span></>;
+                            return href.startsWith('https://') ? <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={cardClass}>{cardBody}</a> : <Link key={href} to={href} onClick={() => setMenuOpen(false)} className={cardClass}>{cardBody}</Link>;
+                          })}</div>}
+                          {group.pills && <div className="flex flex-wrap gap-1.5">{group.pills.map(([label, href]) => <Link key={href} to={href} onClick={() => setMenuOpen(false)} className="rounded-full border border-[var(--border-1)] px-3 py-1.5 text-[12px] font-medium text-ink hover:border-primary hover:text-primary hover:no-underline">{label}</Link>)}</div>}
+                          {group.featured && <Link to={group.featured[1]} onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center justify-between rounded-sm bg-cream px-3.5 text-[13px] font-medium text-primary hover:bg-blush hover:no-underline">{group.featured[0]}<span aria-hidden="true">→</span></Link>}
+                        </div>)}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {[
+                        ['Product', 'product'], ["Who it's for", 'solutions'], ['Resources', 'resources'], ['Company', 'company'],
+                      ].map(([label, key]) => <button key={key} type="button" onClick={() => setMobileSection(key)} className="flex w-full items-center justify-between py-2.5 text-left text-[15.5px] font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">{label}<ChevronRight size={16} /></button>)}
+                      <Link to="/pricing" onClick={() => setMenuOpen(false)} className="flex items-center justify-between py-2.5 text-[15.5px] font-medium text-ink hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">Pricing<ChevronRight size={16} /></Link>
+                      <div className="mt-5 flex items-center gap-2">
+                        {!user && <Link to="/explore" onClick={() => setMenuOpen(false)} className="inline-flex h-11 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-full bg-cream px-2 text-[12px] font-medium text-ink hover:bg-blush hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose min-[360px]:text-[12.5px]">Find Experts</Link>}
+                        <Link to={hostPublic || guestPublic ? appHref : '/become-a-host'} onClick={() => setMenuOpen(false)} className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-primary px-2 text-[12px] font-medium text-white hover:bg-primary-dark hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose min-[360px]:px-3 min-[360px]:text-[12.5px]">{hostPublic || guestPublic ? 'Open App' : 'Get Started - Free'} <ChevronRight size={15} className="shrink-0" /></Link>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </>
+            ) : <>
             {/* Backdrop: dims + blocks the page behind the drawer (below the bar) */}
             <div
-              className="fixed left-0 right-0 top-[57px] bottom-0 z-50 bg-black/40 md:hidden"
+              className="fixed left-0 right-0 top-[59px] bottom-0 z-50 bg-black/40 md:hidden"
               data-lenis-prevent
               onClick={() => setMenuOpen(false)}
               aria-hidden="true"
@@ -1025,7 +1210,7 @@ const Navbar = ({ compact = false }) => {
             {/* Fixed full-height drawer */}
             <div
               id="mobile-menu"
-              className="fixed top-[57px] right-0 bottom-0 z-50 flex w-[82%] max-w-xs flex-col overflow-y-auto overscroll-contain bg-white pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl md:hidden"
+              className="fixed top-[59px] right-0 bottom-0 z-50 flex w-[82%] max-w-xs flex-col overflow-y-auto overscroll-contain bg-white pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl md:hidden"
               style={menuSwipe.style}
               {...menuSwipe.handlers}
               data-lenis-prevent
@@ -1166,12 +1351,14 @@ const Navbar = ({ compact = false }) => {
               </div>
             )}
             </div>
+            </>}
           </>,
           document.body
         )}
       </div>
     </nav>
     </header>
+    </>
   );
 };
 
