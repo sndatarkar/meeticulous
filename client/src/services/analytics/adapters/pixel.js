@@ -41,6 +41,9 @@ const CUSTOM_ALLOW = new Set(['service_published', 'plan_viewed', 'signup_starte
 
 let loaded = false;
 
+// Compared in memory only, never sent.
+const here = () => window.location.pathname + window.location.search;
+
 export default {
   name: 'pixel',
   // Loads only after the visitor allows Marketing cookies (founder decision
@@ -65,16 +68,20 @@ export default {
     if (isCleanLocation()) window.fbq('track', 'PageView');
   },
   identify() { /* Meta matches via cookie/_fbp; advanced matching is server-side (CAPI) */ },
-  track(event, props = {}) {
-    if (!window.fbq || !isCleanLocation()) return;
+  // `at` marks an event queued before boot. The pixel reports the address bar as it is
+  // now, so an event from a page the visitor has left cannot be sent.
+  snapshot: here,
+  track(event, props = {}, at) {
+    if (!window.fbq || !isCleanLocation() || (at && at !== here())) return;
     const std = STANDARD[event];
     // event_id lets Meta de-dupe this browser hit against the server CAPI hit.
     const opts = props.event_id ? { eventID: props.event_id } : undefined;
     if (std) window.fbq('track', std, props, opts);
     else if (CUSTOM_ALLOW.has(event)) window.fbq('trackCustom', event, props, opts);
   },
-  page() {
-    if (!window.fbq || !isCleanLocation()) return;
+  page(_props, at) {
+    // init() has already sent the PageView for a page opened before boot.
+    if (at || !window.fbq || !isCleanLocation()) return;
     window.fbq('track', 'PageView');
   },
 };
