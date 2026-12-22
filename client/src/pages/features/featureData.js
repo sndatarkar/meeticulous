@@ -561,7 +561,7 @@ export const FEATURES = [
       { icon: "Mail", title: "Email confirmations", body: "Branded confirmation and receipt emails go out the moment payment clears, with no follow-up needed." },
       { icon: "Repeat", title: "Automated follow-ups", body: "After a session ends, clients get a review request or rebooking nudge on your schedule." },
       { icon: "BellRing", title: "Reschedule and cancel alerts", body: "Any change to a booking notifies both sides immediately, so nobody shows up to an empty slot." },
-      { icon: "Clock", title: "Custom reminder timing", body: "Choose how far ahead reminders fire, an hour before a call or a day before a workshop." },
+      { icon: "Clock", title: "Two reminders, every booking", body: "Reminders go out 24 hours and 1 hour before every booking, on both plans." },
       { icon: "ShieldCheck", title: "Email fallback", body: "If a client's number is unreachable, the email confirmation still goes out, so the record is never lost." },
     ],
     product: {
@@ -984,5 +984,22 @@ export const FEATURES = [
       title: "Booking Analytics for Freelancers & Coaches | Meeticulous",
       description: "Booking analytics for freelancers — track revenue, repeat clients and top services in one live dashboard. No spreadsheets, no guesswork.",
     },
+  },
+  /* ══════════════════ 11-12. COURSES + MEMBERSHIPS (bespoke pages) ══════════════════
+     Both render their own components (CoursesFeature / MembershipsFeature); these
+     entries only feed prerender, OG stamping and the feature count. */
+  {
+    slug: "courses",
+    title: "Courses",
+    tagline: "Video courses",
+    description: "Sell video courses from your booking page. Lessons come from YouTube, Vimeo or Drive, with free previews and UPI checkout.",
+    seo: { title: "Sell Online Courses in India | Meeticulous", description: "Sell video courses from your booking page. Lessons from YouTube, Vimeo or Drive, free previews, UPI checkout and no Platform Fee for learners." },
+  },
+  {
+    slug: "memberships",
+    title: "Memberships",
+    tagline: "Paid memberships",
+    description: "Run free and paid membership tiers with monthly or yearly billing, members-only posts and a member pass.",
+    seo: { title: "Paid Memberships for Creators in India | Meeticulous", description: "Run free and paid membership tiers from your booking page. Monthly or yearly billing by UPI AutoPay or card, members-only posts and a member pass." },
   },
 ];

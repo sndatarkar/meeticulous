@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <defs>
+    <clipPath id="wsWL"><path d="M27 93 H118 V180 H69 C64 180 60 177 58 172 L22 103 C19 97 22 93 27 93Z"/></clipPath>
+    <clipPath id="wsWR"><path d="M338 93 H247 V180 H296 C301 180 305 177 307 172 L343 103 C346 97 343 93 338 93Z"/></clipPath>
+    <clipPath id="wsCir"><circle cx="182.5" cy="137.0" r="85.0"/></clipPath>
+    <clipPath id="wsSt"><path d="M180.13 101.53 Q182.50 96.50 184.87 101.53 L192.00 116.63 Q194.37 121.66 199.89 122.36 L216.45 124.47 Q221.97 125.18 217.92 128.99 L205.76 140.43 Q201.71 144.24 202.75 149.71 L205.86 166.11 Q206.89 171.57 202.01 168.90 L187.38 160.87 Q182.50 158.20 177.62 160.87 L162.99 168.90 Q158.11 171.57 159.14 166.11 L162.25 149.71 Q163.29 144.24 159.24 140.43 L147.08 128.99 Q143.03 125.18 148.55 124.47 L165.11 122.36 Q170.63 121.66 173.00 116.63Z"/></clipPath>
+  </defs>
+  <g transform="translate(-1.69 52.92) scale(1.1059)">
+<path d="M88.0 44.5 V63.5 M78.5 54.0 H97.5" stroke="#F76314" stroke-width="7.5" stroke-linecap="round"/><path d="M261.0 222.5 V241.5 M251.5 232.0 H270.5" stroke="#E62668" stroke-width="7.5" stroke-linecap="round"/><rect x="265.6" y="21.0" width="8.8" height="14.0" rx="4.4" fill="#FFC014"/><rect x="265.6" y="47.0" width="8.8" height="14.0" rx="4.4" fill="#EC2567"/><rect x="250.0" y="36.6" width="14.0" height="8.8" rx="4.4" fill="#139A92"/><rect x="276.0" y="36.6" width="14.0" height="8.8" rx="4.4" fill="#139A92"/>
+
+  <!-- Left 3-color wing -->
+  <g clip-path="url(#wsWL)">
+    <rect x="16" y="91" width="110" height="30" fill="#FFC014"/>
+    <rect x="16" y="121" width="110" height="29" fill="#0B988C"/>
+    <rect x="16" y="150" width="110" height="32" fill="#EC2567"/>
+    <!-- Slanted outer light edge & inner root shadow matching original -->
+    <path d="M18 93 L64 182 H78 L34 93 Z" fill="#FFFFFF" opacity="0.18"/>
+    <circle cx="182.5" cy="137.0" r="99.0" fill="#000000" opacity="0.20"/>
+    <line x1="16" y1="121" x2="126" y2="121" stroke="#191D2B" stroke-width="9"/>
+    <line x1="16" y1="150" x2="126" y2="150" stroke="#191D2B" stroke-width="9"/>
+  </g>
+  <path d="M27 93 H118 V180 H69 C64 180 60 177 58 172 L22 103 C19 97 22 93 27 93Z" fill="none" stroke="#191D2B" stroke-width="9.5" stroke-linejoin="round"/>
+
+  <!-- Right 3-color wing -->
+  <g clip-path="url(#wsWR)">
+    <rect x="239" y="91" width="110" height="30" fill="#FFC014"/>
+    <rect x="239" y="121" width="110" height="29" fill="#0B988C"/>
+    <rect x="239" y="150" width="110" height="32" fill="#EC2567"/>
+    <circle cx="182.5" cy="137.0" r="99.0" fill="#000000" opacity="0.20"/>
+    <line x1="239" y1="121" x2="349" y2="121" stroke="#191D2B" stroke-width="9"/>
+    <line x1="239" y1="150" x2="349" y2="150" stroke="#191D2B" stroke-width="9"/>
+  </g>
+  <path d="M338 93 H247 V180 H296 C301 180 305 177 307 172 L343 103 C346 97 343 93 338 93Z" fill="none" stroke="#191D2B" stroke-width="9.5" stroke-linejoin="round"/>
+
+  <!-- True circular center medallion (r=85) -->
+  <circle cx="182.5" cy="137.0" r="85.0" fill="#F86012"/>
+  <g clip-path="url(#wsCir)">
+    <path d="M245 78 A85 85 0 0 1 124 198 A82 82 0 0 0 245 78Z" fill="#DA4309"/>
+  </g>
+  <path d="M111.8 130.8 A71 71 0 0 1 161.7 69.1" fill="none" stroke="#FFA86E" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="182.5" cy="137.0" r="85.0" fill="none" stroke="#191D2B" stroke-width="9.5"/>
+
+  <!-- True circular inner ring (r=58) with exact right & bottom breaks -->
+  <path d="M238.0 154.0 A58.0 58.0 0 0 1 192.6 194.1 M172.4 194.1 A58.0 58.0 0 1 1 240.3 131.9" fill="none" stroke="#191D2B" stroke-width="9.5" stroke-linecap="round"/>
+
+  <!-- Center two-tone gold star -->
+  <path d="M180.13 101.53 Q182.50 96.50 184.87 101.53 L192.00 116.63 Q194.37 121.66 199.89 122.36 L216.45 124.47 Q221.97 125.18 217.92 128.99 L205.76 140.43 Q201.71 144.24 202.75 149.71 L205.86 166.11 Q206.89 171.57 202.01 168.90 L187.38 160.87 Q182.50 158.20 177.62 160.87 L162.99 168.90 Q158.11 171.57 159.14 166.11 L162.25 149.71 Q163.29 144.24 159.24 140.43 L147.08 128.99 Q143.03 125.18 148.55 124.47 L165.11 122.36 Q170.63 121.66 173.00 116.63Z" fill="#FFC214"/>
+  <path d="M202 115 L230 135 L205 182 L160 176 Z" fill="#F39212" clip-path="url(#wsSt)"/>
+  <path d="M180.13 101.53 Q182.50 96.50 184.87 101.53 L192.00 116.63 Q194.37 121.66 199.89 122.36 L216.45 124.47 Q221.97 125.18 217.92 128.99 L205.76 140.43 Q201.71 144.24 202.75 149.71 L205.86 166.11 Q206.89 171.57 202.01 168.90 L187.38 160.87 Q182.50 158.20 177.62 160.87 L162.99 168.90 Q158.11 171.57 159.14 166.11 L162.25 149.71 Q163.29 144.24 159.24 140.43 L147.08 128.99 Q143.03 125.18 148.55 124.47 L165.11 122.36 Q170.63 121.66 173.00 116.63Z" fill="none" stroke="#191D2B" stroke-width="9.5" stroke-linejoin="round"/>
+  </g>
+</svg>

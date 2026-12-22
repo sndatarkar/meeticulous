@@ -60,10 +60,13 @@ function serviceHostEarnings(svc, commissionPct) {
  * hard-coded. Shows the base rate (a plan's monthly band, if one is ever set, is
  * applied per booking at checkout and is not reflected in this display figure).
  */
-async function hostCommissionPct(hostId) {
+async function hostPlanInfo(hostId) {
   const { data: host } = await supabaseAdmin
     .from('profiles').select('plan, plan_expires_at').eq('id', hostId).maybeSingle();
-  return planService.getRate(planService.resolveVendorPlan(host || {}), 'appointments');
+  const slug = planService.resolveVendorPlan(host || {});
+  const pct = await planService.getRate(slug, 'appointments');
+  const waivesFee = typeof planService.waivesPlatformFee === 'function' && planService.waivesPlatformFee(slug);
+  return { pct, waivesFee };
 }
 
 /**
@@ -78,11 +81,14 @@ async function withGuestPrices(rows, kind, hostId) {
     const feeOnly = kind === 'service' ? await feeOnlyForHost(hostId) : false;
     // Best-effort on its own: a failed plan read drops only host_earnings, so the
     // card falls back to the listed price instead of losing the guest total too.
-    const pct = kind === 'service' ? await hostCommissionPct(hostId).catch(() => null) : null;
+    const planInfo = kind === 'service' ? await hostPlanInfo(hostId).catch(() => null) : null;
+    const pct = planInfo ? planInfo.pct : null;
+    const effectiveCfg = planInfo?.waivesFee ? { ...cfg, platformFee: 0 } : cfg;
+    const effectiveFeeOnly = planInfo?.waivesFee ? false : feeOnly;
     return rows.map((r) => ({
       ...r,
       ...(kind === 'service'
-        ? { ...serviceGuestPrice(r, cfg, feeOnly), ...(pct === null ? {} : serviceHostEarnings(r, pct)) }
+        ? { ...serviceGuestPrice(r, effectiveCfg, effectiveFeeOnly), ...(pct === null ? {} : serviceHostEarnings(r, pct)) }
         // Products and courses carry no platform fee (pricing v2 §2.1 Change A).
         : guestPrice(r.price, { platformFee: 0, gstRate: cfg.gstRate })),
     }));

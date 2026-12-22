@@ -12,7 +12,7 @@
  * no third party.
  */
 import { useState } from 'react';
-import { DEFAULT_THEME_COLOR, isValidHex, DEFAULT_COVER_IMAGE } from '../../utils/themeUtils';
+import { DEFAULT_THEME_COLOR, isValidHex, DEFAULT_COVER_IMAGE, DEFAULT_AVATAR_IMAGE } from '../../utils/themeUtils';
 
 const SHAPE_RADIUS = {
   circle: '9999px',
@@ -47,9 +47,27 @@ export function HostAvatar({
   // back to initials instead of a broken-image icon. Report edge case: "image
   // fails to load".
   const [broken, setBroken] = useState(false);
+  // No photo yet → the brand mascot stands in. Initials only if even that fails.
+  const [mascotBroken, setMascotBroken] = useState(false);
   const radius = SHAPE_RADIUS[shape] ?? SHAPE_RADIUS.circle;
   const dim = { width: size, height: size, borderRadius: radius };
   const alt = decorative ? '' : (name ? `${name}'s profile photo` : 'Host profile photo');
+
+  if ((!src || broken) && !mascotBroken) {
+    return (
+      <img
+        src={DEFAULT_AVATAR_IMAGE}
+        alt={alt}
+        width={size}
+        height={size}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        onError={() => setMascotBroken(true)}
+        className={`flex-shrink-0 bg-blush object-cover ${className}`}
+        style={{ ...dim, ...style }}
+      />
+    );
+  }
 
   if (!src || broken) {
     const tc = safeTheme(themeColor);

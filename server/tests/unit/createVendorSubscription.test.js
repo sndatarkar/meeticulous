@@ -236,6 +236,13 @@ describe('createVendorSubscription — pending re-click idempotency (double-char
     expect(res.json.mock.calls[0][0].subscription_id).toBe('sub_NEW');
   });
 
+  test('the cookie choice made at checkout is saved in the subscription notes', async () => {
+    wireProfiles({ plan: 'starter', subscription_status: null, razorpay_subscription_id: null });
+    const req = { ...makeReq({ plan: 'premium', cadence: 'annual', billing: BILLING }), headers: { cookie: 'mt_consent=a1m1' } };
+    await ctrl.createVendorSubscription(req, mockRes());
+    expect(razorpaySubscriptions.createSubscription.mock.calls[0][0].notes).toMatchObject({ vendor_id: 'vendor-1', cc: 'a1m1' });
+  });
+
   test('no prior subscription → creates a fresh mandate (no idempotency lookup)', async () => {
     const prof = {
       plan: 'starter',

@@ -176,7 +176,7 @@ describe('links and updates', () => {
     await post(comment({ subscribe: true }));
     expect(subscribeEmail).not.toHaveBeenCalled(); // code not entered yet
     await post(comment({ subscribe: true, otp: lastCode() }));
-    expect(subscribeEmail).toHaveBeenCalledWith('asha@mail.test', { source: 'blog_comment' });
+    expect(subscribeEmail).toHaveBeenCalledWith('asha@mail.test', { source: 'blog_comment', metaReq: expect.anything() });
     subscribeEmail.mockClear();
     await post({ body: 'Hi', name: 'Meera', subscribe: true }, 'live', 'phone1');
     expect(subscribeEmail).not.toHaveBeenCalled(); // phone account: no real address

@@ -27,7 +27,7 @@ import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
 import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
 const SLUG = 'zoho-bookings-alternative';
@@ -46,7 +46,7 @@ const THEME = {
 
 const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
 const lc1 = (s) => s.charAt(0).toLowerCase() + s.slice(1);
-const commission = PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === 'Commission on appointments');
+const commission = { free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISSION_PCT}%` };
 const Z_FREE = Z.freePlan.replace(/^Yes:\s*/, ''); // "1 user (Forever Free)"
 const FREE_MO = inr(FREE_PLAN.monthly);
 const PAID_MO = inr(PREMIUM_PLAN.monthly);
@@ -82,7 +82,7 @@ const ROWS = [
   ['Taking payments', 'UPI and cards through Razorpay, on both plans', Z.payments],
   ['UPI at booking', 'Yes, on both plans', Z.upi],
   ['Who collects the payment', 'Meeticulous, then settles to your Indian bank after a one-time KYC', 'Your own account with one of its payment integrations'],
-  ['WhatsApp reminders', `Yes on ${PREMIUM_PLAN.name}. ${FREE_PLAN.name}: first 2 months, then email`, Z.whatsapp],
+  ['WhatsApp reminders', `Yes on ${PREMIUM_PLAN.name}. ${FREE_PLAN.name}: first 14 days of bookings, then email`, Z.whatsapp],
   ['Free trial', `Not needed: ${FREE_PLAN.name} is ${FREE_MO} a month`, Z.trial],
 ];
 
@@ -98,7 +98,7 @@ const DIFFERENT = [
   },
   {
     title: 'Priced in rupees, GST included',
-    body: `${FREE_PLAN.name} is ${FREE_MO} a month with ${commission.free} commission. ${PREMIUM_PLAN.name} is ${PAID_MO} a month or ${PAID_YR} a year with ${commission.premium} commission. Unlimited services and bookings on both.`,
+    body: `${FREE_PLAN.name} is ${FREE_MO} a month with ${commission.free} commission. ${PREMIUM_PLAN.name} is ${PAID_MO} a month or ${PAID_YR} a year with ${commission.premium} commission on appointments. Unlimited services and bookings on both.`,
     link: { to: '/pricing', label: 'See Meeticulous pricing' },
   },
   {
@@ -109,7 +109,7 @@ const DIFFERENT = [
 ];
 
 const ZOHO_WINS = [
-  { icon: MessageCircle, title: 'WhatsApp reminders, built in', body: `Its pricing page lists WhatsApp reminders. On Meeticulous they come with ${PREMIUM_PLAN.name}; on ${FREE_PLAN.name} you get them for your first 2 months, then reminders go by email.` },
+  { icon: MessageCircle, title: 'WhatsApp reminders, built in', body: `Its pricing page lists WhatsApp reminders. On Meeticulous they come with ${PREMIUM_PLAN.name}; on ${FREE_PLAN.name} you get them for your first 14 days of bookings, then reminders go by email.` },
   { icon: Gift, title: 'A Forever Free plan for 1 user', body: `${Z.name} has a free plan for ${Z_FREE}${Z.commission === 'None' ? ', with no commission on bookings' : ''}. Meeticulous's free plan takes ${commission.free} of each paid booking instead.` },
   { icon: Plug, title: 'Many payment integrations', body: `It connects to ${Z.payments}. If you already run an account with one of them, you can keep using it.` },
   { icon: Users, title: 'If you already use Zoho apps', body: 'Your scheduling stays with the same company as the rest of your tools, and plans are priced per user for teams. Meeticulous is for one person taking bookings and has no multi-staff team accounts.' },
@@ -135,7 +135,7 @@ const LANES = {
       { who: 'You', title: 'Sign in with Google, finish a one-time KYC', body: 'No payment gateway account to open.' },
       { who: 'Your client', title: 'Client pays by UPI or card at booking', body: 'Through Razorpay, on both plans.' },
       { who: 'Meeticulous', title: 'Meeticulous collects the payment', body: 'It never passes through an account you run.' },
-      { who: 'Meeticulous', title: 'Settled to your Indian bank account', body: `Minus the gateway charge (about 2%, at cost), TDS 0.1% (plus 0.5% TCS if GST-registered), and ${commission.free} commission on ${FREE_PLAN.name} (${commission.premium} on ${PREMIUM_PLAN.name}).` },
+      { who: 'Meeticulous', title: 'Settled to your Indian bank account', body: `Minus the gateway charge (about 2%, at cost), TDS 0.1% (plus 0.5% TCS if GST-registered), and ${commission.free} commission on appointments on ${FREE_PLAN.name} (${commission.premium} on ${PREMIUM_PLAN.name}).` },
     ],
   },
 };
@@ -172,11 +172,11 @@ export const FAQ = [
   },
   {
     q: 'Does Zoho Bookings send WhatsApp reminders?',
-    a: `Yes. Its pricing page lists WhatsApp reminders, and SMS reminders ${lc1(Z.sms)}. Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}. On the free ${FREE_PLAN.name} plan you get WhatsApp reminders for your first 2 months, then reminders go by email. Booking confirmations go out by email and WhatsApp on both plans.`,
+    a: `Yes. Its pricing page lists WhatsApp reminders, and SMS reminders ${lc1(Z.sms)}. Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}. On the free ${FREE_PLAN.name} plan you get WhatsApp reminders for your first 14 days of bookings, then reminders go by email. Booking confirmations go out by email and WhatsApp on both plans.`,
   },
   {
     q: "What's the cheapest Zoho Bookings alternative in India?",
-    a: `It depends on what you earn from bookings. Meeticulous's ${FREE_PLAN.name} plan costs ${FREE_MO} a month and takes ${commission.free} of each paid booking. ${PREMIUM_PLAN.name} costs ${PAID_MO} a month or ${PAID_YR} a year and takes ${commission.premium} Meeticulous platform commission. On both, clients pay a flat ₹10 Platform Fee (GST included, appointments of ₹300+), and indicative payment gateway charges (~2%) apply separately.`,
+    a: `It depends on what you earn from bookings. Meeticulous's ${FREE_PLAN.name} plan costs ${FREE_MO} a month and takes ${commission.free} of each paid booking. ${PREMIUM_PLAN.name} costs ${PAID_MO} a month or ${PAID_YR} a year and takes ${commission.premium} Meeticulous platform commission on appointments. On both, clients pay a flat ₹10 Platform Fee (GST included, appointments of ₹300+), and indicative payment gateway charges (~2%) apply separately.`,
   },
   {
     q: 'Can I move from Zoho Bookings to Meeticulous?',
@@ -315,7 +315,6 @@ export default function ZohoBookingsAlternative() {
   const canonical = `${SITE_URL}${Z.path}`;
 
   useEffect(() => {
-    analytics.page({ lp: SLUG });
     analytics.track(EVENTS.LP_VIEWED, { slug: SLUG, ...utm });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

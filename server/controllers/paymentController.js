@@ -24,7 +24,7 @@ const { finalizeBookingCapture, recordBookingRefund } = require("../services/boo
 const { sendBookingConfirmation } = require("../services/bookingConfirmation");
 const routeAutoPayoutService = require("../services/routeAutoPayoutService");
 const { capture: phCapture, resolveGuestId } = require("../utils/posthog");
-const { trackServer } = require("../utils/trackServer");
+const { trackServer, consentValue } = require("../utils/trackServer");
 const manageBookingToken = require("../utils/manageBookingToken");
 const { runInBackground } = require("../utils/background");
 const otpStore = require("../utils/otpStore");
@@ -127,8 +127,18 @@ async function buildBookingOrder(booking, { billingFromRequest } = {}) {
   let gst           = Number(booking.platform_fee_gst) || 0;
   if (customerTotal <= 0) {
     const { platformFee: feeSetting, gstRate } = await platformConfig.getConfig();
-    const feeOnlyMode = await require("../services/paidMode").feeOnlyForHost(booking.host_id);
-    const b = computeBreakdown({ servicePrice, commissionPercentage: 0, platformFee: feeSetting, gstRate, chargeFeeOnFree: feeOnlyMode });
+    const { data: hostPlanRow } = await supabaseAdmin
+      .from("profiles").select("plan, plan_expires_at").eq("id", booking.host_id).maybeSingle();
+    const feeWaived = typeof planService.waivesPlatformFee === "function"
+      && planService.waivesPlatformFee(planService.resolveVendorPlan(hostPlanRow || {}));
+    const feeOnlyMode = feeWaived ? false : await require("../services/paidMode").feeOnlyForHost(booking.host_id);
+    const b = computeBreakdown({
+      servicePrice,
+      commissionPercentage: 0,
+      platformFee: feeWaived ? 0 : feeSetting,
+      gstRate,
+      chargeFeeOnFree: feeOnlyMode,
+    });
     customerTotal = b.customerTotal; platformFee = b.platformFee; gst = b.gst;
   }
 
@@ -362,9 +372,8 @@ const verifyPayment = async (req, res) => {
     res.json({ message: "Payment verified", booking: updated, invoice: invoiceRef });
 
     runInBackground("verifyPayment:analytics", () =>
-      trackServer(resolveGuestId({ guestId: req.user?.id, guestEmail: booking.guest_email }), "booking_paid", {
+      trackServer(resolveGuestId({ guestId: updated.guest_id || req.user?.id, guestEmail: booking.guest_email }), "booking_paid", {
         booking_id,
-        service_title: booking.services?.title,
         host_id: booking.host_id,
         amount: Number(booking.customer_total) || 0,
         currency: "INR",
@@ -569,7 +578,8 @@ const createVendorSubscription = async (req, res) => {
     const planId = await razorpaySubscriptions.ensureRazorpayPlan(planRecord, cadence);
     const subscription = await razorpaySubscriptions.createSubscription({
       planId, cadence,
-      notes: { vendor_id: req.user.id, plan: planRecord.slug, cadence },
+      // cc = the cookie choice, for the sale event: the first charge arrives by webhook.
+      notes: { vendor_id: req.user.id, plan: planRecord.slug, cadence, ...(consentValue(req) && { cc: consentValue(req) }) },
       startAt,
     });
 
@@ -1618,7 +1628,6 @@ const handleWebhook = async (req, res) => {
             .catch((e) => console.error("webhook booking confirmation failed:", e.message));
           trackServer(resolveGuestId({ guestId: paid.guest_id, guestEmail: paid.guest_email }), "booking_paid", {
             booking_id: paid.id,
-            service_title: paid.services?.title,
             host_id: paid.host_id,
             amount: Number(paid.customer_total) || 0,
             currency: "INR",

@@ -33,6 +33,7 @@ import loadRazorpay from "../utils/loadRazorpay";
 import { toastError } from "../utils/toastError";
 import { isValidHex, DEFAULT_THEME_COLOR, applyProfileTheme } from "../utils/themeUtils";
 import { SITE_URL, coursePath } from "../utils/seo";
+import { gaClientId } from "../services/analytics";
 
 // Server wording for a refused code ("This code has been fully used", "Promo codes aren't available", coupon reasons).
 const isCodeError = (err) => err?.response?.status === 400 && /code|promo|coupon/i.test(err.response.data?.message || "");
@@ -249,6 +250,7 @@ export default function CourseCheckout() {
             razorpay_payment_id: resp.razorpay_payment_id,
             razorpay_order_id: resp.razorpay_order_id,
             razorpay_signature: resp.razorpay_signature,
+            ga_client_id: gaClientId(), // join the server's sale event to this visit
           }).then(() => ({ ok: true }), (err) => ({ ok: false, err })),
         }),
         prefill: { name: b.buyer_name, email: b.buyer_email, contact: form.phone || who?.phone },
@@ -515,7 +517,7 @@ export default function CourseCheckout() {
   return (
     <>
       <Seo title={`Checkout · ${course.title}`} description={`Get ${course.title} by ${hostName}.`} canonical={`${SITE_URL}${path}`} robots="noindex" />
-      <CheckoutFrame byline="Courses by" host={{ ...host, name: hostName }} back={back}
+      <CheckoutFrame byline="Courses by" host={{ ...host, name: hostName }} offeringTitle={course.title} back={back}
         progress={progress} total={price} sheetTitle="Your course"
         stepKey={finalize ? "finalizing" : payError ? "pay-error" : step}
         summary={summary} action={action} dockAction={dockAction} note={note} dockInfo={dockInfo}>

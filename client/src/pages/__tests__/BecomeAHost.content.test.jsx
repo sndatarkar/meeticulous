@@ -7,6 +7,8 @@ import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: null, startVendorGoogleAuth: vi.fn() }) }));
 vi.mock('../../components/ContinueWithLinkedIn', () => ({ default: () => null, useLinkedinEnabled: () => false }));
+// Flags settled and onboarding_v2 off: today's Google button.
+vi.mock('../../hooks/useFeatureFlags', () => ({ default: () => ({ flags: {}, on: () => true, ready: true }) }));
 const seoProps = vi.fn();
 vi.mock('../../components/common/Seo', () => ({ default: (p) => { seoProps(p); return null; } }));
 
@@ -42,10 +44,10 @@ describe('/become-a-host content', () => {
     HOST_FAQS.forEach((f) => expect(screen.getByText(f.a)).toBeTruthy());
   });
 
-  it('carries the founder byline in schema and on the page', () => {
+  it('carries the founder byline in schema only (visible line removed 2026-12-22)', () => {
     page();
     const graph = seoProps.mock.calls.at(-1)[0].jsonLd.flatMap((n) => n['@graph'] || []);
     expect(graph.map((n) => n['@type'])).toEqual(expect.arrayContaining(['Organization', 'WebPage', 'Person']));
-    expect(screen.getByText(/Reviewed by/)).toBeTruthy();
+    expect(screen.queryByText(/Reviewed by/)).toBeNull();
   });
 });

@@ -14,6 +14,7 @@ const read = [optionalProtect, communityGate];
 
 router.get('/spaces', ...read, c.listSpaces);
 router.get('/feed', ...read, c.feed);
+router.get('/search', ...read, c.search);
 router.get('/spaces/:key/threads', ...read, c.spaceThreads);
 router.get('/tags', ...read, c.tags);
 router.get('/tags/:tag/threads', ...read, c.tagThreads);

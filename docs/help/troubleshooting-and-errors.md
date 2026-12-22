@@ -66,7 +66,7 @@ Quick fixes for the errors and hiccups you might run into. Still stuck after try
 
 ## Notifications
 
-**I didn't get a notification / confirmation / reminder.** Check spam, and confirm your email and phone are correct. Reminders go out 24 hours and 1 hour before on both plans; on Starter, WhatsApp reminders are included for 60 days from the host's first confirmed booking (email keeps going). You can also check the **notification bell** in your dashboard (hosts) or navbar (guests) — it shows recent alerts even if an email or WhatsApp message was missed. See [Reminders, notifications, and badges](/help/docs/reminders-notifications-and-badges).
+**I didn't get a notification / confirmation / reminder.** Check spam, and confirm your email and phone are correct. Reminders go out 24 hours and 1 hour before on both plans; on Starter, WhatsApp reminders are included for 14 days from the host's first confirmed booking, or 60 days if it came before 1 January 2027 (email keeps going). You can also check the **notification bell** in your dashboard (hosts) or navbar (guests) — it shows recent alerts even if an email or WhatsApp message was missed. See [Reminders, notifications, and badges](/help/docs/reminders-notifications-and-badges).
 
 ## Site and page errors
 

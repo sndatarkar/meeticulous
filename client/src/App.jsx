@@ -1,4 +1,4 @@
-import { Suspense, useState, useMemo, useEffect } from 'react';
+import { Suspense, useState, useMemo, useEffect, useLayoutEffect } from 'react';
 import { Routes, Route, useLocation, useParams, Navigate, Outlet } from 'react-router-dom';
 import ChromeContext from './context/ChromeContext';
 import toast from 'react-hot-toast';
@@ -7,6 +7,8 @@ import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import PageGuides, { GUIDES_IN_PAGE } from './components/common/PageGuides';
 import useFeatureFlags from './hooks/useFeatureFlags';
+import useIsMobile from './hooks/useIsMobile';
+import KycNudgeStrip from './components/dashboard/KycNudgeStrip';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import HostRoute from './components/common/HostRoute';
 import GuestRoute from './components/common/GuestRoute';
@@ -109,6 +111,8 @@ const SetmoreAlternative   = lazy(() => import('./pages/compare/SetmoreAlternati
 const AcuityAlternative    = lazy(() => import('./pages/compare/AcuityAlternative'));
 const SimplybookAlternative = lazy(() => import('./pages/compare/SimplybookAlternative'));
 const ZohoBookingsAlternative = lazy(() => import('./pages/compare/ZohoBookingsAlternative'));
+const CalComAlternative    = lazy(() => import('./pages/compare/CalComAlternative'));
+const TidyCalAlternative   = lazy(() => import('./pages/compare/TidyCalAlternative'));
 
 // Vendor auth: Google signup/login, plus LinkedIn behind the host_linkedin_login flag
 const BecomeAHost    = lazy(() => import('./pages/BecomeAHost'));
@@ -142,6 +146,9 @@ const LinkedinAuthDone = lazy(() => import('./pages/LinkedinAuthDone'));
 
 // Vendor Onboarding (Google-first 7-step flow)
 const GoogleStart     = lazy(() => import('./pages/onboarding/GoogleStart'));
+// Signup v2 (founder 2026-12-20): build first, Google last. Behind onboarding_v2.
+const SignupV2        = lazy(() => import('./pages/onboarding/v2/SignupV2'));
+const PublishV2       = lazy(() => import('./pages/onboarding/v2/PublishV2'));
 const PageStep        = lazy(() => import('./pages/onboarding/PageStep'));
 const ServiceStep     = lazy(() => import('./pages/onboarding/ServiceStep'));
 const PlansStep       = lazy(() => import('./pages/onboarding/PlansStep'));
@@ -156,6 +163,8 @@ const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 // Host Lab — the host-dashboard redesign prototype. Sample data only, no auth,
 // no API, not linked from any nav. Lazy, so it costs nothing until visited.
 const HostLab = lazy(() => import('./pages/hostlab/HostLab'));
+// QR Design System Playground — isolated modular QR & print design exploration route.
+const QrDesignSystemPlayground = lazy(() => import('./pages/preview/QrDesignSystemPlayground'));
 
 // Vendor dashboard
 const Dashboard   = lazy(() => import('./pages/Dashboard'));
@@ -262,6 +271,7 @@ const HostProfile     = lazy(() => import('./pages/HostProfile'));
 const ServiceBooking  = lazy(() => import('./pages/ServiceBooking'));
 const EmbedList     = lazy(() => import('./pages/embed/EmbedBooking').then((m) => ({ default: m.EmbedList })));
 const EmbedService  = lazy(() => import('./pages/embed/EmbedBooking').then((m) => ({ default: m.EmbedService })));
+const ProfileReviews = lazy(() => import('./pages/ProfileReviews'));
 const ServiceDetail   = lazy(() => import('./pages/ServiceDetail'));
 const ProductPurchase = lazy(() => import('./pages/ProductPurchase'));
 const ProductCheckout = lazy(() => import('./pages/ProductCheckout'));
@@ -348,6 +358,8 @@ const GoogleCalendarFeature   = lazy(() => import('./pages/features/GoogleCalend
 const NotificationsFeature    = lazy(() => import('./pages/features/NotificationsFeature'));
 const ClientManagementFeature = lazy(() => import('./pages/features/ClientManagementFeature'));
 const DigitalProductsFeature  = lazy(() => import('./pages/features/DigitalProductsFeature'));
+const CoursesFeature         = lazy(() => import('./pages/features/CoursesFeature'));
+const MembershipsFeature     = lazy(() => import('./pages/features/MembershipsFeature'));
 const ReviewsFeature          = lazy(() => import('./pages/features/ReviewsFeature'));
 const AnalyticsFeature        = lazy(() => import('./pages/features/AnalyticsFeature'));
 
@@ -417,11 +429,17 @@ const Presentation = lazy(() => import('./pages/presentation/Presentation'));
 const Agents = lazy(() => import('./pages/agents/Agents'));
 
 // ── Fallback shown while a route chunk downloads ──────────────────────────────
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-cream">
-    <SlotPeekaboo label="Loading page" />
-  </div>
-);
+const PageLoader = ({ onLoadingChange }) => {
+  useLayoutEffect(() => {
+    onLoadingChange(true);
+    return () => onLoadingChange(false);
+  }, [onLoadingChange]);
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-cream">
+      <SlotPeekaboo label="Loading page" />
+    </div>
+  );
+};
 
 // Refer & Earn attribution: a host who arrived via ?ref=<username> had it stashed
 // in localStorage (AuthContext). Once they're an authed host, POST it once — the
@@ -465,6 +483,14 @@ function ClientsListRoute() {
 }
 
 // dashboard_v2: the graduated Today page replaces the Overview on the flag path.
+// /start is the v2 signup; with the flag off it sends hosts to today's flow.
+function SignupV2Route() {
+  const { flags } = useFeatureFlags();
+  // Local review only: /start?preview opens the flow with the flag off (never in prod builds).
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('preview')) return <SignupV2 />;
+  if (!Object.keys(flags).length) return null; // flags still loading
+  return flags.onboarding_v2 ? <SignupV2 /> : <Navigate to="/vendor-register" replace />;
+}
 function DashboardHomeRoute() {
   const { flags } = useFeatureFlags();
   return flags.dashboard_v2 ? <TodayV2 /> : <Dashboard />;
@@ -589,16 +615,17 @@ function FeedbackRoute() {
 }
 
 function DashboardWrapper({ children }) {
+  const phone = useIsMobile('(max-width: 1023px)');
   useReferralCapture();
   useGiftRedeem();
   const { pathname } = useLocation();
   const { flags } = useFeatureFlags();
-  // dashboard_v2 (ships OFF): the Host Lab shell adopted as the real layout. One
-  // flat/compact rail for EVERY host page, Overview included — so it bypasses
-  // OverviewLayout too. Fails closed: an unknown/undefined flag is falsy, so the
-  // current chrome is served until the flag is explicitly flipped on.
-  if (flags.dashboard_v2) {
-    return <HostRoute><DashboardLayoutV2>{children}</DashboardLayoutV2></HostRoute>;
+  // Phones share the host navigation while page content still follows its rollout.
+  if (phone || flags.dashboard_v2) {
+    return <HostRoute><DashboardLayoutV2>
+      {!flags.dashboard_v2 && pathname !== '/dashboard' && <KycNudgeStrip />}
+      {children}
+    </DashboardLayoutV2></HostRoute>;
   }
   // The Overview page ships the reference chrome (207px single-column sidebar +
   // toolbar). Every other host page keeps the existing rail/panel DashboardLayout.
@@ -677,6 +704,7 @@ function App() {
   // global Navbar + Footer drop — even the catch-all 404, whose URL is unknown
   // ahead of time and so can't be matched by a pathname prefix.
   const [chromeHiddenState, setChromeHidden] = useState(false);
+  const [routeLoading, setRouteLoading] = useState(false);
   // Website widget (/embed/*) runs inside a host's own site: no Navbar, footer,
   // consent banner or bot — the same full-bleed rules as error pages.
   const chromeHidden = chromeHiddenState || location.pathname.startsWith('/embed/');
@@ -707,6 +735,7 @@ function App() {
     location.pathname.startsWith('/dashboard') ||
     // Host Lab prototype ships its own rail + topbar, same as the real console.
     location.pathname.startsWith('/host-lab') ||
+    location.pathname.startsWith('/preview/qr-design-system') ||
     // Guest console (/user/*) ships its own shell + topbar (GuestLayout → Kept shell),
     // so the global navbar must not also render — otherwise two headers stack and
     // the guest sees two identity blocks (account name vs booking name).
@@ -714,8 +743,8 @@ function App() {
     location.pathname.startsWith('/admin') ||
     location.pathname.startsWith('/super-dashboard') ||
     location.pathname.startsWith('/vendor-register') ||
+    location.pathname.startsWith('/start') ||
     location.pathname.startsWith('/lp') ||
-    location.pathname.startsWith('/for/') ||
     location.pathname === '/become-a-host' ||
     // Auth doors are full-bleed (brand panel + card, no global chrome).
     location.pathname === '/login' ||
@@ -734,10 +763,7 @@ function App() {
   // Signed-in users get the footer on public pages too: every app shell
   // (/dashboard, /user, /admin, /vendor-register, community shell…) is already
   // covered by hideNavbar, so a session alone is no reason to drop it.
-  // Profession pages (/for/*) draw their own navbar but use the site footer
-  // (footer redesign 2026-12-18): their final section fades into it.
-  const isForPage = location.pathname.startsWith('/for/');
-  const hideFooter = (hideNavbar && !isForPage) || isAuthPage;
+  const hideFooter = hideNavbar || isAuthPage;
   // Pages a guest reaches through a host get the compact footer (cream, guest
   // legal links, "Powered by"): service, product and course pages and a host's
   // badge page. Host profiles render it themselves (HostProfile.jsx).
@@ -753,7 +779,9 @@ function App() {
     location.pathname.startsWith('/admin') ||
     location.pathname.startsWith('/super-dashboard') ||
     location.pathname.startsWith('/vendor-register') ||
+    location.pathname.startsWith('/start') ||
     location.pathname.startsWith('/host-lab') ||
+    location.pathname.startsWith('/preview/qr-design-system') ||
     location.pathname === '/backstage';
 
   return (
@@ -774,12 +802,12 @@ function App() {
       {!chromeHidden && (
         <ConsentBanner variant={location.pathname.startsWith('/lp') || isBookingPage ? 'slim' : 'full'} />
       )}
-      {!hideNavbar && <Navbar compact={serviceChrome} />}
+      {!hideNavbar && !routeLoading && <Navbar compact={serviceChrome} />}
       {/* The ONE <main> landmark for every route (pages and shells render <div>s);
           the Navbar's skip link targets it. Always rendered, never swapped by
           route, so the route tree never remounts when the chrome changes. */}
       <main id="content" tabIndex={-1} className="outline-none">
-      <Suspense fallback={<PageLoader />}>
+      <Suspense fallback={<PageLoader onLoadingChange={setRouteLoading} />}>
         <Routes>
           {/* Public */}
           <Route path="/" element={<Home />} />
@@ -791,6 +819,8 @@ function App() {
           <Route path="/compare/acuity-alternative" element={<AcuityAlternative />} />
           <Route path="/compare/simplybook-alternative" element={<SimplybookAlternative />} />
           <Route path="/compare/zoho-bookings-alternative" element={<ZohoBookingsAlternative />} />
+          <Route path="/compare/cal-com-alternative" element={<CalComAlternative />} />
+          <Route path="/compare/tidycal-alternative" element={<TidyCalAlternative />} />
           {/* Old /lp/* URLs (Oct 2026 move). vercel.json 301s them at the edge;
               these cover in-app navigation from a stale link or cached bundle. */}
           {['calendly', 'setmore', 'acuity', 'simplybook', 'zoho-bookings'].map((c) => (
@@ -887,6 +917,8 @@ function App() {
               resume/upgrade safety net, not a forced step (paywall deferred to
               the dashboard). About + WhatsApp were folded into PreviewStep. */}
           <Route path="/vendor-register" element={<GoogleStart />} />
+          <Route path="/start" element={<SignupV2Route />} />
+          <Route path="/start/publish" element={<PublishV2 />} />
           {/* 3-screen flow: Your page → First service → Live. /claim, /category and
               /category/all all render PageStep so old resume links keep working. */}
           <Route path="/vendor-register/:slug/claim"    element={<PageStep />} />
@@ -975,6 +1007,7 @@ function App() {
               DashboardWrapper/HostRoute: it is a design artefact, not a host
               surface, so it needs no session and touches no real account. */}
           <Route path="/host-lab/*" element={<HostLab />} />
+          <Route path="/preview/qr-design-system" element={<QrDesignSystemPlayground />} />
 
           {/* Super Dashboard (main admin entry) */}
           <Route path="/super-dashboard" element={<AdminWrapper><SuperDashboard /></AdminWrapper>} />
@@ -1176,6 +1209,8 @@ function App() {
           <Route path="/features/notifications" element={<NotificationsFeature />} />
           <Route path="/features/client-management" element={<ClientManagementFeature />} />
           <Route path="/features/digital-products" element={<DigitalProductsFeature />} />
+          <Route path="/features/courses" element={<CoursesFeature />} />
+          <Route path="/features/memberships" element={<MembershipsFeature />} />
           <Route path="/features/reviews" element={<ReviewsFeature />} />
           <Route path="/features/analytics" element={<AnalyticsFeature />} />
 
@@ -1220,6 +1255,7 @@ function App() {
           <Route path="/offline" element={<Offline />} />
 
           {/* Public host/service pages — specific before dynamic */}
+          <Route path="/:profileSlug/review" element={<ProfileReviews />} />
           <Route path="/:profileSlug/badges" element={<BadgeShowcase />} />
           {/* Catalog items: slug-only /:u/products/:slug and /:u/courses/:slug; the
               old singular paths render the same page, which resolves the key
@@ -1256,6 +1292,7 @@ function App() {
             <Route path="/user" element={<GuestOverview />} />
             <Route path="/user/my-bookings" element={<CustomerBookings />} />
             <Route path="/user/my-bookings/:id" element={<GuestBookingDetail />} />
+            <Route path="/user/products" element={<MyCourses key="products" kind="product" />} />
             <Route path="/user/courses" element={<MyCourses />} />
             <Route path="/user/memberships" element={<MyMemberships />} />
             <Route path="/user/invoices" element={<GuestInvoices />} />

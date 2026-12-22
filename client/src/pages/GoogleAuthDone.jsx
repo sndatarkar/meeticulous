@@ -6,6 +6,7 @@ import { getSupabase } from '../services/supabaseClient';
 import Seo from '../components/common/Seo';
 import { SlotPeekaboo } from '../components/loaders/MeeticulousLoader';
 import { isInternalPath } from '../utils/safePath';
+import { readDraft } from '../utils/onboardingDraft';
 
 // /auth/google/done — landing page for the vendor Google OAuth callback.
 // Session tokens arrive in the URL FRAGMENT (never sent to any server/logs):
@@ -25,6 +26,8 @@ const GoogleAuthDone = () => {
     const newFlag = params.get('new'); // '1' new vendor · 'upgrade' customer→host · '0' returning
     const isNew = newFlag === '1';
     const isUpgrade = newFlag === 'upgrade';
+    // Signup v2: the host built a page before signing in; publish it next.
+    const hasDraft = params.get('draft') === '1' || !!readDraft();
 
     // Scrub tokens from the address bar immediately
     window.history.replaceState(null, '', '/auth/google/done');
@@ -61,6 +64,7 @@ const GoogleAuthDone = () => {
         let back = null;
         try { back = sessionStorage.getItem('mt_after_host_login'); sessionStorage.removeItem('mt_after_host_login'); } catch { /* storage blocked */ }
         const resume = !isNew && !isUpgrade && isInternalPath(back) ? back : null;
+        if ((isNew || isUpgrade) && hasDraft) { navigate('/start/publish', { replace: true }); return; }
         navigate(resume || '/dashboard', { replace: true });
       })
       .catch(() => {

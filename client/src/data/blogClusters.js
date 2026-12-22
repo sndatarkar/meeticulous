@@ -14,24 +14,35 @@ export const POST_TAGS = {
   'digital-product-ideas-india': ['dp-pillar', 'digital-products', 'dp-3', 'dp-2'],
   'how-to-market-digital-products': ['dp-pillar', 'digital-products', 'dp-4', 'dp-3'],
   // Beginner guide: rides the get-clients cluster (pillar links up; it's the next step after signup).
-  'get-started-with-meeticulous': ['get-clients'],
+  'get-started-with-meeticulous': ['get-clients', 'india-pricing'],
   // Product story (Dec 2026): the five checkouts moved onto one frame.
   'checkout-redesign-case-study': ['dp-pillar', 'digital-products', 'get-paid'],
   // Scheduled for 1 Feb 2027. True only while explore_ranker_v2 is on; keep it in step with lib/exploreRank.js.
   'rank-higher-on-meeticulous-explore': ['get-clients', 'discovery'],
-  'how-to-get-clients': ['get-clients'],
-  'how-to-get-clients-as-a-consultant': ['get-clients', 'gc-7', 'gc-6'],
+  'how-to-get-clients': ['get-clients', 'india-pricing'],
+  'how-to-get-clients-as-a-consultant': ['get-clients', 'gc-7', 'gc-6', 'india-pricing'],
   'how-to-get-clients-for-digital-marketing': ['get-clients', 'gc-0', 'gc-6'],
   'how-to-get-clients-as-a-freelancer': ['get-clients', 'gc-1', 'gc-0'],
   'how-to-get-clients-for-web-development': ['get-clients', 'gc-2', 'gc-1'],
   'how-to-get-international-clients': ['get-clients', 'gc-3', 'gc-2'],
   'how-to-get-clients-for-ca-firm': ['get-clients', 'gc-4', 'gc-3'],
-  'how-to-get-coaching-clients': ['get-clients', 'gc-5', 'gc-4'],
+  'how-to-get-coaching-clients': ['get-clients', 'gc-5', 'gc-4', 'india-pricing'],
   'how-to-get-interior-design-clients': ['get-clients', 'gc-6', 'gc-5'],
   'how-to-ask-customers-for-reviews': ['client-reviews'],
   'how-to-thank-customers-for-feedback': ['client-reviews'],
   'how-to-ask-clients-for-feedback': ['client-reviews'],
   // India SEO batch (Oct 2026): own clusters so the batch links within itself.
+  // Pillar of india-pricing from Jan 2027 (the Oct posts it replaces are retired).
+  'paid-appointment-booking-apps-india': ['india-pricing', 'get-paid', 'no-shows'],
+  // AI-visibility batch (23 Dec 2026): one cluster, pillar = the 11-apps comparison; av-N rings pair neighbours.
+  'upi-appointment-booking-apps-india': ['av-pillar', 'av-0', 'av-7'],
+  'topmate-alternatives-india': ['av-pillar', 'av-1', 'av-0'],
+  'accept-upi-payment-before-appointment': ['av-pillar', 'av-2', 'av-1'],
+  'whatsapp-appointment-reminders-india': ['av-pillar', 'av-3', 'av-2'],
+  'sell-courses-and-consultations-india': ['av-pillar', 'av-4', 'av-3'],
+  'paid-membership-platform-india': ['av-pillar', 'av-5', 'av-4'],
+  'clinic-appointment-booking-software-india': ['av-pillar', 'av-6', 'av-5'],
+  'booking-software-for-chartered-accountants': ['av-pillar', 'av-7', 'av-6'],
   'best-appointment-booking-apps-india': ['india-pricing'],
   'calendly-pricing-india': ['india-pricing'],
   'calendly-upi-payments': ['india-pricing', 'get-paid'],
@@ -54,7 +65,7 @@ export const POST_TAGS = {
   'how-to-price-coaching-services-india': ['start-practice'],
   'personal-trainer-charges-india': ['start-practice'],
   'how-to-start-online-tuition': ['start-practice', 'teaching'],
-  'how-to-start-online-yoga-classes': ['start-practice', 'teaching'],
+  'how-to-start-online-yoga-classes': ['start-practice', 'teaching', 'india-pricing'],
   'start-private-practice-psychologist-india': ['start-practice', 'client-intake'],
   'doctor-consultation-fee-india': ['start-practice'],
   'booking-link-instagram-bio': ['booking-links'],
@@ -172,6 +183,11 @@ export const POST_TAGS = {
 export const BLOG_CLUSTERS = [
   // Keyword-tree batch (Dec 2026): one cluster per pillar, above the Oct batch so these
   // posts pick their own pillar first instead of displacing saturated clusters.
+  // AI-visibility batch (23 Dec 2026): the eight pages from docs/seo-ai/ai-visibility-brief-2026-12-23.md.
+  { key: 'av-pillar', keyword: 'booking and selling tools for India', pillar: 'paid-appointment-booking-apps-india',
+    tags: ['av-pillar'], priority: 135,
+    description: 'UPI booking apps, creator platforms and clinic tools compared for India, plus how-tos.',
+    priorityLinks: [] },
   { key: 'dp-pillar', keyword: 'digital products', pillar: 'digital-products',
     tags: ['dp-pillar'], priority: 134,
     description: 'What digital products are, and how to make, sell and market them from India.',
@@ -190,7 +206,7 @@ export const BLOG_CLUSTERS = [
     tags: ['teaching'], priority: 131,
     description: 'Running tuition and yoga classes: setup, fees and fee reminders.',
     priorityLinks: ['tuition-fee-reminder-message', 'how-to-start-online-yoga-classes'] },
-  { key: 'india-pricing', keyword: 'booking tool pricing in India', pillar: 'best-appointment-booking-apps-india',
+  { key: 'india-pricing', keyword: 'booking tool pricing in India', pillar: 'paid-appointment-booking-apps-india',
     tags: ['india-pricing'], priority: 130,
     description: 'Booking and creator tools compared in rupees: pricing, commission, UPI.',
     priorityLinks: ['calendly-pricing-india', 'topmate-commission', 'calendly-upi-payments'] },

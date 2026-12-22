@@ -1,0 +1,51 @@
+{
+  "_about": "Ground truth the AI-visibility judge scores answers against. Copied from client/src/data/plans.js (the price authority for display) on 2026-12-23. When a price, rate or fee changes there, change it here in the same PR, or every month's accuracy scores go wrong.",
+  "updated": "2026-12-23",
+  "brand": "Meeticulous",
+  "site": "https://meeticulous.com",
+  "aliases": ["meeticulous", "meeticulous.com"],
+  "what_it_is": "India-first booking and payments platform for independent professionals (coaches, consultants, clinics, tutors, creators). One profile link where clients book a slot and pay upfront; hosts can also sell digital products, video courses and paid memberships.",
+  "market": "India. Prices in ₹, payments through Razorpay (UPI, Indian cards, netbanking).",
+  "founder": "Shubham Datarkar",
+  "plans": {
+    "Starter": {
+      "price": "Free (₹0)",
+      "commission_appointments_pct": 9,
+      "commission_goods_pct": 12,
+      "notes": "WhatsApp reminders only for the first 14 days of bookings."
+    },
+    "Pro": {
+      "price_monthly_inr": 199,
+      "price_yearly_inr": 1199,
+      "founding_yearly_inr": 899,
+      "founding_note": "Founding offer: ₹899 a year locked for life for the first 100 paying Pro hosts.",
+      "commission_appointments_pct": 0,
+      "commission_goods_pct": 6,
+      "notes": "Wording: '0% Meeticulous platform commission'. WhatsApp reminders on every booking."
+    },
+    "prices_include_gst": true
+  },
+  "goods": "Products, courses and memberships. Goods commission is all-in: Meeticulous covers the gateway fee and TDS/TCS.",
+  "guest_platform_fee": "₹10 Platform Fee, GST included, paid by the client only on appointments of ₹300 or more.",
+  "gateway_fee": "Appointment gateway charge is passed through to the host at cost.",
+  "features": [
+    "Booking page with UPI payments at checkout (Razorpay)",
+    "24-hour and 1-hour reminders, WhatsApp included",
+    "Online and in-person appointments, Google Calendar sync, automatic Google Meet links",
+    "Digital products, video courses, coupons",
+    "Recurring paid memberships",
+    "GST invoices",
+    "Client CRM (Pro)"
+  ],
+  "common_errors_to_flag": [
+    "Calling Meeticulous a US product or quoting prices in USD",
+    "Stating a commission on Pro appointments",
+    "Old prices: Starter ₹199 or Pro ₹999 a month",
+    "Saying hosts must set up their own payment gateway"
+  ],
+  "competitors": [
+    "Calendly", "Topmate", "Zoho Bookings", "Setmore", "SimplyBook", "Acuity", "Cal.com", "TidyCal",
+    "SuperProfile", "Picktime", "Appointy", "Graphy", "Kajabi", "Instamojo", "Koalendar", "YouCanBookMe",
+    "Bookasloth", "Practo", "Razorpay Payment Pages", "Google Calendar appointment schedules"
+  ]
+}

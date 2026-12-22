@@ -22,7 +22,9 @@ Disallow: /reset-password
 Disallow: /*/booking/
 # Social-card render target (/og/blog/:slug) — an art board, not a page.
 Disallow: /og/
-# Guest's private booking link (the token is the auth) + the dashboard prototype.
+# Not listed on purpose: pages that carry their own noindex (/manage-booking/,
+# /host-lab, /embed/, /invite/, checkouts…). A Disallow would stop Google reading
+# that noindex, and the bare URL could still be indexed.
 # Community: threads/posts/spaces are public; search + saved are per-user/thin.
 Allow: /community/
 Disallow: /community/search
@@ -31,17 +33,44 @@ Disallow: /community/saved
 # AI crawlers — explicitly welcomed for PUBLIC content (GEO / AI-search citation),
 # but blocked from the same private + funnel surfaces as everyone else. robots.txt
 # groups are NOT additive: a named agent obeys only its own group and ignores the
-# `*` rules above, so the Disallow set must be repeated here or these bots would
-# crawl /admin, /dashboard, /booking/, etc. One stacked group = one shared ruleset.
-User-agent: GPTBot
-User-agent: ChatGPT-User
+# `*` rules above, so the Disallow set must be repeated in each group below.
+# Keep the agent names in step with AI_BOT_RE in client/middleware.js.
+
+# 1. AI search and live lookups: these are what cite Meeticulous in answers.
 User-agent: OAI-SearchBot
-User-agent: ClaudeBot
-User-agent: Claude-Web
+User-agent: ChatGPT-User
 User-agent: Claude-SearchBot
 User-agent: Claude-User
 User-agent: PerplexityBot
 User-agent: Perplexity-User
+Allow: /
+Disallow: /admin
+Disallow: /super-dashboard
+Disallow: /backstage
+Disallow: /dashboard
+Disallow: /user/
+Disallow: /vendor-register
+Disallow: /vendor/signup
+Disallow: /review/
+Disallow: /auth/
+Disallow: /login
+Disallow: /signup
+Disallow: /login-as-vendor
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /*/booking/
+Disallow: /og/
+Allow: /community/
+Disallow: /community/search
+Disallow: /community/saved
+
+# 2. Model training. Allowed on public pages (founder, 2026-12-22). Kept apart so it
+# can be switched to `Disallow: /` without losing AI search. Google-Extended is a
+# control token, not a crawler, and does not affect Google Search.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
 User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: meta-externalagent

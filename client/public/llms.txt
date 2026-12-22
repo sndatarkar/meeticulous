@@ -4,17 +4,23 @@
 
 Key facts:
 
-- **Plans:** Starter (free forever; 9% commission on paid appointments, 12% on products, courses and memberships) and Pro (₹199/month or ₹1,199/year, GST included; 0% commission on appointments, 6% on products, courses and memberships). The 12% / 6% on products, courses and memberships is everything included: gateway fees and taxes are covered by Meeticulous, and the invoice shows the full breakdown. Guests pay a flat ₹10 Platform Fee (GST included) on appointments of ₹300 or more. On appointments, a payment gateway fee of about 2.4% applies (Razorpay's, not Meeticulous's), and TDS/TCS is withheld as the law requires.
+- **Plans:** Starter (free forever; 9% commission on paid appointments, 12% on products, courses and memberships) and Pro (₹199/month, or ₹899/year for the first 100 Pro customers and ₹1,199/year after that, GST included; 0% commission on appointments, 6% on products, courses and memberships). The 12% / 6% on products, courses and memberships is everything included: gateway fees and taxes are covered by Meeticulous, and the invoice shows the full breakdown. Guests pay a flat ₹10 Platform Fee (GST included) on appointments of ₹300 or more. On appointments, a payment gateway fee of about 2.4% applies (Razorpay's, not Meeticulous's), and TDS/TCS is withheld as the law requires.
 - **0% Meeticulous platform commission on Pro appointments** — gateway charges and TDS/TCS apply separately.
 - **India-native:** INR pricing and UPI built in.
-- **Runs the whole booking:** payments up-front, email + WhatsApp reminders, Google Calendar sync (reads your busy times and adds each booking with a Google Meet link).
+- **Runs the whole booking:** payments up-front, email + WhatsApp reminders 24 hours and 1 hour before every booking on both plans, Google Calendar sync (reads your busy times and adds each booking with a Google Meet link).
 - **Personal page:** every host gets `meeticulous.com/their-username` — a mini-site that books, bills and brands them.
 - Positioned as a calmer, India-first alternative to tools like Topmate, Calendly, Setmore, Acuity, SimplyBook.me and Zoho Bookings.
 
 ## Main pages
 
 - [Home](https://meeticulous.com/): What Meeticulous is — features, pricing and how booking works.
+- [Appointment booking software](https://meeticulous.com/appointment-booking-software): Overview of scheduling, UPI payments and reminders for Indian professionals.
 - [Pricing](https://meeticulous.com/pricing): Full plan comparison — Starter and Pro.
+- [Host fees](https://meeticulous.com/host-fees): Commission, Platform Fee, gateway fee and TDS/TCS, line by line.
+- [How it works](https://meeticulous.com/how-it-works): Host setup and guest booking, step by step.
+- [Solutions](https://meeticulous.com/solutions): Booking setups by profession.
+- [Compare](https://meeticulous.com/compare): Meeticulous next to other booking tools, with sources.
+- [Wall of love](https://meeticulous.com/wall-of-love): Host stories and testimonials.
 - [Explore](https://meeticulous.com/explore): Search for someone to book, a course to take or a template to download.
 - [Browse services](https://meeticulous.com/explore/services): Every bookable 1:1 service, filtered by profession, city, online or in person, and price.
 - [Browse hosts](https://meeticulous.com/explore/hosts): The people you can book, filtered by profession, city, and online or in person.
@@ -64,6 +70,8 @@ Popular answered questions:
 - [Email + WhatsApp notifications](https://meeticulous.com/features/notifications)
 - [Booking pages](https://meeticulous.com/features/booking-pages)
 - [Digital products](https://meeticulous.com/features/digital-products)
+- [Courses](https://meeticulous.com/features/courses)
+- [Memberships](https://meeticulous.com/features/memberships)
 - [Reviews](https://meeticulous.com/features/reviews)
 - [Availability management](https://meeticulous.com/features/availability)
 - [Analytics](https://meeticulous.com/features/analytics)
@@ -72,11 +80,14 @@ Popular answered questions:
 ## Comparisons
 
 - [Meeticulous vs Topmate](https://meeticulous.com/compare/topmate-alternative)
+- [Meeticulous vs Book A Sloth](https://meeticulous.com/compare/bookasloth-vs-meeticulous)
 - [Calendly alternative](https://meeticulous.com/compare/calendly-alternative)
 - [Setmore alternative](https://meeticulous.com/compare/setmore-alternative)
 - [Acuity alternative](https://meeticulous.com/compare/acuity-alternative)
 - [SimplyBook.me alternative](https://meeticulous.com/compare/simplybook-alternative)
 - [Zoho Bookings alternative](https://meeticulous.com/compare/zoho-bookings-alternative)
+- [Cal.com alternative](https://meeticulous.com/compare/cal-com-alternative)
+- [TidyCal alternative](https://meeticulous.com/compare/tidycal-alternative)
 
 ## For professions
 

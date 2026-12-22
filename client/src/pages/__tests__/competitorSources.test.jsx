@@ -8,6 +8,8 @@ import SetmoreAlternative from "../compare/SetmoreAlternative";
 import SimplybookAlternative from "../compare/SimplybookAlternative";
 import ZohoBookingsAlternative from "../compare/ZohoBookingsAlternative";
 import TopmateVsMeeticulous from "../compare/TopmateVsMeeticulous";
+import CalComAlternative from "../compare/CalComAlternative";
+import TidyCalAlternative from "../compare/TidyCalAlternative";
 import BookASlothVsMeeticulous from "../compare/BookASlothVsMeeticulous";
 
 vi.mock("../../context/AuthContext", () => ({ useAuth: () => ({ startVendorGoogleAuth: vi.fn() }) }));
@@ -40,7 +42,7 @@ describe("competitor sources", () => {
   const PAGES = [
     ["calendly", CalendlyAlternative], ["acuity", AcuityAlternative], ["setmore", SetmoreAlternative],
     ["simplybook", SimplybookAlternative], ["zoho", ZohoBookingsAlternative], ["topmate", TopmateVsMeeticulous],
-    ["bookasloth", BookASlothVsMeeticulous],
+    ["bookasloth", BookASlothVsMeeticulous], ["calcom", CalComAlternative], ["tidycal", TidyCalAlternative],
   ];
   it.each(PAGES)("%s page links its source (nofollow, new tab) and shows the checked date", (key, Page) => {
     const { container } = render(<MemoryRouter><Page /></MemoryRouter>);

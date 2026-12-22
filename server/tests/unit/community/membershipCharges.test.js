@@ -7,6 +7,7 @@
 //   bookkeeping never blocks entitlement (the member paid; they keep the access)
 
 let mockInsertErr = null;
+let mockEarlier = { data: null, error: null }; // an earlier charge on the same subscription
 let mockHost = { id: 'h1', plan: 'free', host_entity_type: 'individual_huf', billing_details: {} };
 let mockPanRow = null;
 const inserted = [];
@@ -15,11 +16,12 @@ jest.mock('../../../config/supabase', () => {
   const builder = (table) => {
     const q = {
       _t: table, _not: false,
-      select: () => q, eq: () => q, not: () => { q._not = true; return q; },
+      select: () => q, eq: () => q, neq: () => q, limit: () => q, not: () => { q._not = true; return q; },
       insert: (row) => { q._row = row; return q; },
       maybeSingle: async () => {
         if (q._t === 'kyc_submissions') return { data: mockPanRow, error: null };
         if (q._t === 'profiles') return { data: mockHost, error: null };
+        if (q._t === 'membership_charges') return mockEarlier;
         return { data: null, error: null };
       },
       single: async () => {
@@ -67,6 +69,9 @@ jest.mock('../../../services/routeAutoPayoutService', () => ({
 
 const mockComInvoice = jest.fn(async () => ({ id: 'inv1' }));
 jest.mock('../../../services/commissionInvoice', () => ({ generateCommissionInvoice: (...a) => mockComInvoice(...a) }));
+
+const mockSale = jest.fn();
+jest.mock('../../../services/saleEvents', () => ({ trackSale: (...a) => mockSale(...a) }));
 
 const charges = require('../../../services/membershipCharges');
 
@@ -260,6 +265,50 @@ describe('a new charge row joins the ledger and the Route payout rail', () => {
     const r = await charges.recordSubscriptionCharge({ rzpSub, rzpPayment });
     await flush();
     expect(r.recorded).toBe(true);
+  });
+});
+
+describe('the sale is reported once', () => {
+  beforeEach(() => { mockSale.mockClear(); mockInsertErr = null; mockEarlier = { data: null, error: null }; });
+  const charge = (notes = {}) => charges.recordSubscriptionCharge({ rzpSub: { ...rzpSub, notes: { ...rzpSub.notes, ...notes } }, rzpPayment });
+
+  test('first charge → membership_purchased, with the choice saved at checkout', async () => {
+    await charge({ cc: 'a1m1' });
+    expect(mockSale).toHaveBeenCalledTimes(1);
+    expect(mockSale).toHaveBeenCalledWith(expect.objectContaining({
+      userId: 'm1', event: 'membership_purchased', props: { tier_id: 't1', host_id: 'h1' }, amount: 499, paymentId: 'pay_1', consent: 'a1m1',
+    }));
+  });
+
+  test('later charge → membership_renewed, never with consent', async () => {
+    mockEarlier = { data: { id: 'charge0' }, error: null };
+    await charge({ cc: 'a1m1' });
+    expect(mockSale.mock.calls[0][0]).toMatchObject({ event: 'membership_renewed' });
+    expect(mockSale.mock.calls[0][0].consent).toBeUndefined();
+  });
+
+  test('the first charge after an upgrade is a renewal: the upgrade was already reported', async () => {
+    await charge({ from_upgrade: '1' });
+    expect(mockSale.mock.calls[0][0].event).toBe('membership_renewed');
+  });
+
+  test('unknown history counts as a renewal, not a new sale', async () => {
+    mockEarlier = { data: null, error: { message: 'timeout' } };
+    await charge();
+    expect(mockSale.mock.calls[0][0].event).toBe('membership_renewed');
+  });
+
+  test('a redelivered webhook reports nothing', async () => {
+    mockInsertErr = { code: '23505', message: 'duplicate key' };
+    await charge();
+    expect(mockSale).not.toHaveBeenCalled();
+  });
+
+  test('an upgrade reports the difference paid', async () => {
+    const req = { headers: {} };
+    mockPaymentsFetch.mockResolvedValue({ fee: 0, tax: 0 });
+    await charges.recordUpgradeCharge({ notes: rzpSub.notes, orderId: 'o1', paymentId: 'pay_u', amountInr: 250, req });
+    expect(mockSale).toHaveBeenCalledWith(expect.objectContaining({ userId: 'm1', event: 'membership_upgraded', amount: 250, paymentId: 'pay_u', req }));
   });
 });
 
