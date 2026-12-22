@@ -24,3 +24,4 @@ Last updated: 2026-12-22. "Fixed" means in the code on release/2026-12, not yet 
 | SEO-18 | /compare said SimplyBook's free plan stops at 50 bookings; its pricing page says 10 | P1 | Fixed | None |
 | SEO-19 | Five comparison pages, the reminders page and the home pricing card said Starter gets 2 months (60 days) of WhatsApp reminders | P1 | Fixed: 14 days, as in plans.js and proTaste.js | Booking-apps blog post fixed in the file; its live row waits for `updateBlogCommissionCopy.js --apply` |
 | SEO-20 | Seven compare pages printed "0%, no monthly limit commission" because they reused a pricing-table cell | P1 | Fixed | None |
+| SEO-21 | GST calculator offered the old 5/12/18/28 slabs | P1 | Fixed: 0/5/18/40, per the 56th GST Council (from 22 Sep 2025); the 57th (8 Oct 2026) changed no slabs | Tobacco keeps old rates until the compensation cess ends; not relevant to the calculator |
