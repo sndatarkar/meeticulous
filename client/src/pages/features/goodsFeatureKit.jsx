@@ -22,9 +22,10 @@ const round2 = (n) => Math.round(n * 100) / 100;
 /** What the host keeps from `sales` at an all-in goods commission. */
 export const keepOnPlan = (sales, pct) => round2(sales * (1 - pct / 100));
 
-export function PrimaryCta({ to = START, children }) {
+// onBrand: the kit's white button for maroon grounds (hero); default for light ones.
+export function PrimaryCta({ to = START, onBrand = false, children }) {
   return (
-    <Link to={to} className="mt-btn hover:no-underline">
+    <Link to={to} className={`mt-btn ${onBrand ? 'mt-btn--onbrand' : ''} hover:no-underline`}>
       {children}
     </Link>
   );
@@ -40,7 +41,7 @@ export function PlanKeep({ unitPrice, unitLabel, countLabel, start = 10, max = 2
         <h3 className="font-display text-lg font-bold">{name}</h3>
         <span className={`text-xs ${dark ? 'text-white/75' : 'text-faint'}`}>{note}</span>
       </div>
-      <p className="mt-5 font-display text-3xl font-extrabold tabular-nums">{inr(keepOnPlan(sales, pct))}</p>
+      <p className="mt-5 font-display text-3xl font-extrabold tabular-nums">{inr(Math.round(keepOnPlan(sales, pct)))}</p>
       <p className={`mt-2 text-sm leading-relaxed ${dark ? 'text-white/80' : 'text-ink/75'}`}>
         You keep {100 - pct}% of {inr(sales)}: {pct}% commission, everything included.
       </p>

@@ -202,7 +202,7 @@ export default function MembershipsFeature() {
               Offer free and paid tiers from your booking page. Members renew monthly or yearly by UPI AutoPay or card, read your members-only posts and carry a numbered pass.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-              <PrimaryCta>Start free <ArrowRight size={16} aria-hidden /></PrimaryCta>
+              <PrimaryCta onBrand>Start free <ArrowRight size={16} aria-hidden /></PrimaryCta>
               <a href="#plans" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:no-underline">See what each plan keeps <ArrowRight size={15} aria-hidden /></a>
             </Reveal>
           </div>
