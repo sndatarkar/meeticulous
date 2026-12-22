@@ -89,7 +89,21 @@ phone) to blank it in recordings.
 PostHog events = necessary (first-party). GA4, Clarity, PostHog replay = Analytics.
 Meta pixel = Marketing. Banner: `ConsentBanner.jsx`.
 
-Server events follow the same choice. The banner also writes `mt_consent=a<0|1>m<0|1>`, which `trackServer.js` reads from the request: GA4 needs Analytics, Meta needs Marketing, and unknown means no. Payments confirmed by webhook or reconciler, renewals and `host_first_booking` have no visitor request, so they reach PostHog only. Google sign-in carries the choice in its signed state.
+Server events follow the same choice. The banner also writes `mt_consent=a<0|1>m<0|1>`, which `trackServer.js` reads from the request: GA4 needs Analytics, Meta needs Marketing, and unknown means no. Bookings, products and courses confirmed by webhook or reconciler, renewals and `host_first_booking` have no visitor request, so they reach PostHog only. Pro and memberships carry the choice (see Sales). Google sign-in carries the choice in its signed state.
+
+## Sales
+
+`server/services/saleEvents.js` reports a sale where its money row is inserted, so verify, webhook and reconciler produce one event between them. The value is what was charged, GST included.
+
+| Event | When | GA4 / Meta |
+|---|---|---|
+| `subscription_purchased` | First charge of a Pro subscription, including a plan or cadence switch | purchase / Subscribe |
+| `course_purchased` | Paid course bought | purchase / Purchase |
+| `membership_purchased` | First charge of a new membership | purchase / Subscribe |
+| `membership_upgraded` | Difference paid to move up a tier | purchase / Purchase |
+| `subscription_renewed`, `membership_renewed` | Later charges | PostHog only |
+
+Pro and memberships are confirmed by webhook, so the cookie choice is saved in the Razorpay subscription notes (`cc`) at checkout and used for the first charge only. A course confirmed by webhook alone, or any charge booked more than 72 hours late, reaches PostHog only.
 
 ## Addresses
 
