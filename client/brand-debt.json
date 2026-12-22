@@ -443,11 +443,6 @@
   "dev/dashPreviewProfile.js": {
     "colour": 1
   },
-  "pages/AppointmentBookingSoftware.jsx": {
-    "radius": 9,
-    "shadow": 7,
-    "lowContrast": 1
-  },
   "pages/AvailabilityV2.jsx": {
     "radius": 27,
     "shadow": 1
@@ -540,7 +535,7 @@
     "offPalette": 11
   },
   "pages/Home.jsx": {
-    "colour": 4,
+    "colour": 9,
     "offPalette": 34,
     "radius": 9,
     "shadow": 4,

@@ -1,94 +1,135 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  Calendar, CreditCard, Bell, ShieldCheck, Globe, Zap, Users, IndianRupee,
-  Stethoscope, Scissors, Dumbbell, BarChart3, GraduationCap, Camera, Scale, Building2,
-  Check, ArrowRight, Plus, Sparkles, Percent, Clock, CalendarCheck, Image as ImageIcon,
-} from "lucide-react";
+import { Clock, FileCheck, Link2, Share2, Sparkles } from "lucide-react";
+import { AUDIENCES, HomeLayout, PROBLEMS, TRUST, faqJsonLd } from "./Home";
 import Reveal from "../components/home/Reveal";
-import Seo from "../components/common/Seo";
-import PricingCards from "../components/pricing/PricingCards";
-import { HERO_FACES } from "../components/home/images";
-import { TESTIMONIALS } from "../data/testimonials";
+import { pickTestimonials } from "../data/testimonials";
+import { CHECKED_LABEL, COMPETITORS } from "../data/competitors";
+import { PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
 import { SITE_URL, marketingEntityJsonLd } from "../utils/seo";
-import PageByline from "../components/common/PageByline";
 import { ogCard } from "../config/ogImages";
 
-// /appointment-booking-software — SEO/AEO/GEO landing targeting the head term
-// "appointment booking software" and its profession/intent long-tail (doctor,
-// salon, dental, spa, gym, hospital, medical, online, free, best, white-label).
-//
-// Unique content on the site's design language — NOT a homepage clone (a
-// near-duplicate would be canonicalised away and never rank). Self-canonical.
-// JSON-LD graph (SoftwareApplication + Service + FAQPage + BreadcrumbList) is
-// baked for crawlers/AEO by scripts/prerender.mjs — this route is registered
-// there and in both reserved-segment lists. No aggregateRating by design
-// (platform rating lives only on the homepage node — see bas-seo-schema skill).
+/* /appointment-booking-software — the SEARCH page for "appointment booking
+   software" and its long tail. It is the homepage's design with different words
+   (founder, 2026-12-23): it renders HomeLayout, and reuses the homepage's card
+   colours, icons and glyphs by position. The homepage sells the brand; this page
+   answers the search. Self-canonical, prerendered (scripts/prerender.mjs).
+   No aggregateRating by design. Competitor facts come from data/competitors.js,
+   our prices from data/plans.js. */
 
-const ROUTE_START = "/become-a-host";
 const CANONICAL = `${SITE_URL}/appointment-booking-software`;
+const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
+const PRO_YEAR = inr(PREMIUM_PLAN.yearly);
+const PRO_MONTH = inr(PREMIUM_PLAN.monthly);
+const { calendly, zoho, topmate } = COMPETITORS;
 
-// Real assets the founder will supply drop into client/public/images/abs/.
-// Every icon/photo slot below points here and falls back gracefully until the
-// file exists (icons → lucide vector, photos → labelled placeholder), so the
-// page never breaks before the assets land. See the asset manifest in the PR.
-const ASSET_BASE = "/images/abs";
-
-const STATS = [
-  { slug: "commission", icon: Percent, value: "0%", label: "Commission on appointments on Pro" },
-  { slug: "per-day", icon: IndianRupee, value: "₹3.28", label: "A day for Pro" },
-  { slug: "reminders", icon: Bell, value: "24×7", label: "Automatic WhatsApp & email reminders" },
-  { slug: "setup", icon: Zap, value: "5 min", label: "To set up your booking page" },
-];
-
+// Laid over PROBLEMS in order, so each card keeps that card's colour and glyph.
 const FEATURES = [
-  { slug: "booking-page", icon: Globe, title: "Your own booking page", desc: "A shareable link where clients pick a service and a slot in seconds — no app to install, works on any phone." },
-  { slug: "payments", icon: CreditCard, title: "Payments built in", desc: "Collect the fee upfront over UPI or card through Razorpay, so no-shows cost you nothing." },
-  { slug: "reminders", icon: Bell, title: "Automatic reminders", desc: "Confirmation, 24-hour and 1-hour reminders over email and WhatsApp — the software chases, not you." },
-  { slug: "calendar", icon: Calendar, title: "Calendar sync", desc: "Two-way Google Calendar and Meet, so a booking blocks your time and creates the meeting link instantly." },
-  { slug: "invoices", icon: IndianRupee, title: "Payouts & clear GST on fees", desc: "Every paid booking settles to your bank after KYC. Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
-  { slug: "crm", icon: Users, title: "Client CRM", desc: "Records, notes and history for every client, with follow-up and rebook automation to fill quiet weeks." },
+  { title: "Online booking page", fixes: ["Clients book at any hour from one link.", "It shows your services, prices and open slots."], link: { to: "/features/booking-pages", label: "Booking pages" } },
+  { title: "Payment while booking", fixes: ["Clients pay by UPI, card or netbanking.", "The slot is confirmed once the payment goes through."], link: { to: "/features/payments", label: "Payments" } },
+  { title: "Automatic reminders", fixes: ["Email reminders 24 hours and 1 hour before.", "WhatsApp reminders on every Pro booking."], link: { to: "/features/notifications", label: "Reminders" } },
+  { title: "Service pages written by AI", fixes: ["Type a service name and AI drafts the page.", "10 drafts a month on Starter, no monthly limit on Pro."], link: { to: "/features/booking-pages", label: "Booking pages" } },
+  { title: "Google Calendar sync", fixes: ["Times you are busy are hidden from clients.", "Bookings land on your calendar with a Meet link."], link: { to: "/features/google-calendar", label: "Google Calendar" } },
+  { title: "Client list and follow-ups", fixes: ["Your client list builds itself from bookings.", "A rebooking nudge on day 3, and day 21 on Pro."], link: { to: "/features/client-management", label: "Client management" } },
+  { title: "Your hours, your rules", fixes: ["Set weekly hours, days off and gaps between sessions.", "Clients see your refund policy before they pay."], link: { to: "/features/availability", label: "Availability" } },
+  { title: "Prices in rupees", fixes: [`Starter has no monthly fee. We take ${STARTER_COMMISSION_PCT}% when you get paid for an appointment.`, `Pro is ${PRO_YEAR} a year, with 0% platform commission on appointments.`], link: { to: "/pricing", label: "Pricing" } },
 ];
 
-// Supporting keyword → the /for/* landing that already ranks for it, so this
-// page also passes internal-link equity to the profession pages.
+// Laid over AUDIENCES in order (same colours). `learnMore` must be a real /for/ page.
+const PROFESSION_GROUPS = [
+  { title: "Consultants", desc: "Booking software for consultants: advisory calls that are paid before they start.", points: ["Payment while booking", "Google Meet link added", "Gaps between calls"], learnMore: "/for/business-consultant" },
+  { title: "Lawyers & Chartered Accountants", desc: "Booking software for lawyers and CAs: paid legal, tax and advisory consultations.", who: [{ label: "Lawyers" }, { label: "Chartered Accountants" }], points: ["Paid consultations", "Refund rules at checkout", "Synced calendar"], learnMore: "/for/lawyers" },
+  { title: "Nutritionists & Physiotherapists", desc: "Booking software for first consults and follow-up visits, online or in person.", points: ["Online or in person", "Reminders before each visit", "Client history"], learnMore: "/for/physiotherapists" },
+  { title: "Coaches", desc: "Booking software for coaches: discovery calls and sessions, paid upfront.", points: ["Payment while booking", "Works from your Instagram bio", "Rebooking nudges"], learnMore: "/for/coaches" },
+  { title: "Tutors & Teachers", desc: "Booking software for tutors: lessons booked from one link and paid upfront.", points: ["Lessons paid upfront", "Weekly teaching hours", "Reminders before class"], learnMore: "/for/tutors" },
+];
 const PROFESSIONS = [
-  { slug: "doctors", icon: Stethoscope, kw: "Doctor & clinic appointment booking software", to: "/for/doctors", desc: "Medical, dental and hospital scheduling with patient reminders, upfront consultation fees and GST receipts." },
-  { slug: "salon", icon: Scissors, kw: "Salon & spa appointment booking software", to: "/for/salon", desc: "Hair salon and spa bookings paid upfront, with service menus and automatic reminders — the best fit for beauty & wellness." },
-  { slug: "fitness", icon: Dumbbell, kw: "Gym & fitness appointment booking software", to: "/for/fitness", desc: "Personal-training slots, paid upfront, with reminders that keep members turning up." },
-  { slug: "consultant", icon: BarChart3, kw: "Consultant appointment booking software", to: "/for/business-consultant", desc: "Advisory and coaching calls booked and paid before they start, with automatic follow-ups." },
-  { slug: "tutors", icon: GraduationCap, kw: "Tutor appointment booking software", to: "/for/tutors", desc: "Online and in-person classes, paid upfront, with parent reminders in one link." },
-  { slug: "photographers", icon: Camera, kw: "Photographer appointment booking software", to: "/for/photographers", desc: "Shoots booked and paid upfront, calendar-synced, and confirmed without the back-and-forth." },
-  { slug: "lawyers", icon: Scale, kw: "Lawyer & CA appointment booking software", to: "/for/lawyers", desc: "Paid consultations for legal, tax and financial practices." },
-  { slug: "agencies", icon: Building2, kw: "Agency appointment booking software", to: "/for/agencies", desc: "One booking page for the whole team, with payments and reminders handled end to end." },
+  { label: "coaches", to: "/for/coaches" },
+  { label: "consultants", to: "/for/business-consultant" },
+  { label: "nutritionists", to: "/for/nutritionists" },
+  { label: "physiotherapists", to: "/for/physiotherapists" },
+  { label: "tutors", to: "/for/tutors" },
+  { label: "lawyers", to: "/for/lawyers" },
+  { label: "chartered accountants", to: "/for/chartered-accountants" },
+  { label: "doctors", to: "/for/doctors" },
+  { label: "salons", to: "/for/salon" },
 ];
 
-const FAQ = [
-  {
-    q: "What is appointment booking software?",
-    a: "Appointment booking software lets clients see your availability and book a time slot online, instead of messaging you to arrange it. Meeticulous adds upfront payment, automatic email and WhatsApp reminders and calendar sync, so the whole appointment — booked, paid and reminded — runs itself from a single link.",
-  },
-  {
-    q: "Is there free appointment booking software?",
-    a: "Yes. Meeticulous's Starter plan is free forever with unlimited services and bookings — you only pay a 9% commission when you actually get paid for an appointment, and nothing when you don't. It's genuinely free online appointment booking software, not a time-limited trial. Upgrade to Pro to take appointment commission to 0%.",
-  },
-  {
-    q: "Which is the best appointment booking software for doctors and clinics?",
-    a: "For Indian clinics, the best appointment booking software is one that collects the consultation fee upfront and sends patient reminders. Meeticulous does both, and works for dental, medical and multi-doctor hospital setups from one booking page.",
-  },
-  {
-    q: "Do you offer online appointment booking software for salons and spas?",
-    a: "Yes. Salons, hair studios and spas use Meeticulous as online appointment booking software with upfront payment, service menus and automatic reminders, so a booked slot is a paid slot.",
-  },
-  {
-    q: "Can I use it as a white-label appointment booking system?",
-    a: "Your booking page runs on your own custom URL with your brand, colours and services. It isn't a fully re-badged reseller product, but for most creators and clinics it delivers the white-label appointment booking experience their clients expect.",
-  },
-  {
-    q: "Does the software send appointment reminders?",
-    a: "Every booking triggers a confirmation plus 24-hour and 1-hour reminders over email and WhatsApp, along with reschedule and cancellation alerts — timely appointment reminders your clients actually see.",
-  },
+// Laid over TRUST in order (same five tiles).
+const STEPS = [
+  { icon: Link2, title: "1. Claim your link", desc: "Pick your own Meeticulous link and your profession." },
+  { icon: Sparkles, title: "2. Add a service", desc: "Type its name and let AI draft the page. Set the length and price." },
+  { icon: Clock, title: "3. Set your hours", desc: "Add your weekly hours and connect Google Calendar." },
+  { icon: FileCheck, title: "4. Complete KYC", desc: "Do this before you take paid bookings, so earnings reach your bank." },
+  { icon: Share2, title: "5. Share the link", desc: "Instagram bio, WhatsApp status, email signature or website." },
 ];
+
+export const FAQ = [
+  { q: "Is there free appointment booking software in India?", a: `Yes. Meeticulous Starter has no monthly fee and unlimited bookings. It takes ${STARTER_COMMISSION_PCT}% of a paid appointment. Calendly and Zoho Bookings also have free plans with their own limits.` },
+  { q: "How much does appointment booking software cost?", a: `Meeticulous starts at ₹0 with ${STARTER_COMMISSION_PCT}% on paid appointments. Pro is ${PRO_YEAR} a year or ${PRO_MONTH} a month, GST included, with 0% platform commission on appointments. If you earn ₹10,000 a month from appointments, Starter costs ${inr((10000 * 12 * STARTER_COMMISSION_PCT) / 100)} a year. The payment gateway fee and any statutory taxes are separate.` },
+  { q: "Can clients pay by UPI when they book an appointment?", a: "Yes, on Meeticulous. UPI is part of checkout, along with cards and netbanking. The booking is confirmed once the payment goes through." },
+  { q: "Does Calendly accept UPI?", a: "No. Calendly takes payments through Stripe or PayPal on its paid plans." },
+  { q: "Are WhatsApp reminders free?", a: "They are free for your first 14 days of bookings on Starter, then your clients get email reminders. Pro sends WhatsApp reminders on every booking." },
+  { q: "How do I stop no-shows?", a: "Ask for payment upfront, send reminders a day and an hour before, and show your refund rules before checkout. Meeticulous does all three." },
+  { q: "Can I use it for in-person appointments?", a: "Yes. Set a service as online, in person or both." },
+  { q: "Can AI write my service page?", a: "Yes. Type the service name and AI drafts the text. You check it, change what you like and set the price yourself." },
+  { q: "Can I add booking to my Instagram or WhatsApp?", a: "Yes. Put your link in your Instagram bio or WhatsApp status. Clients book and pay from there." },
+  { q: "Is it suitable for doctors and clinics?", a: "It suits a single practitioner who wants bookings, payments and reminders. It does not store medical records or manage several doctors' calendars." },
+  { q: "When is Meeticulous not the right choice?", a: "Pick another tool if you need calendars for several staff members, group classes, bookings that repeat every week, a calendar other than Google Calendar, payments from clients outside India, or a phone app to install." },
+];
+
+const COMPARE_HEAD = ["Meeticulous", calendly.name, zoho.name, topmate.name];
+const COMPARE_ROWS = [
+  ["Best for", "Solo professionals with their own clients", "Meetings and teams", "Businesses using Zoho", "Creators selling to an audience"],
+  ["Free plan", "Yes: unlimited bookings", calendly.freePlan, zoho.freePlan, topmate.freePlan],
+  ["Paid plan", `${PRO_YEAR} a year, GST included`, calendly.paidFrom, zoho.paidFrom, topmate.paidFrom],
+  ["Commission on appointments", `${STARTER_COMMISSION_PCT}% on Starter, 0% on Pro appointments`, calendly.commission, zoho.commission, topmate.commission],
+  ["Client payments", "UPI, cards and netbanking", calendly.payments, zoho.payments, topmate.payments],
+];
+
+/* The one section the homepage doesn't have. Rows stack into blocks on phones. */
+const Compare = () => (
+  <section id="compare" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
+    <div className="mx-auto max-w-6xl">
+      <Reveal as="h2" className="mx-auto max-w-[780px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
+        Which appointment booking software <span className="text-rose">is best in India?</span>
+      </Reveal>
+      <Reveal as="p" delay={0.05} className="mx-auto mt-4 max-w-[760px] text-center text-base leading-relaxed text-muted">
+        It depends on how you get paid. For free meetings, Calendly works well. For a business already on Zoho, Zoho Bookings fits.
+        If you want a marketplace to find buyers, look at Topmate. If you bring your own clients and want them to pay by UPI while
+        booking, choose Meeticulous.
+      </Reveal>
+      <div className="mt-12 overflow-hidden rounded-2xl border border-black/5 bg-white">
+        <table className="w-full border-collapse text-left text-[15px] text-ink max-md:block">
+          <caption className="sr-only">Meeticulous compared with Calendly, Zoho Bookings and Topmate</caption>
+          <thead className="max-md:sr-only">
+            <tr className="bg-maroon text-white">
+              <td className="px-5 py-4" />
+              {COMPARE_HEAD.map((h) => <th key={h} scope="col" className="px-5 py-4 font-semibold">{h}</th>)}
+            </tr>
+          </thead>
+          <tbody className="max-md:block">
+            {COMPARE_ROWS.map(([label, ...cells]) => (
+              <tr key={label} className="border-t border-black/5 align-top max-md:block max-md:px-5 max-md:py-4">
+                <th scope="row" className="font-semibold max-md:block md:px-5 md:py-4">{label}</th>
+                {cells.map((c, i) => (
+                  <td key={COMPARE_HEAD[i]} className={`leading-relaxed max-md:block max-md:pt-2 md:px-5 md:py-4 ${i === 0 ? "md:bg-blush" : ""}`}>
+                    <span className="mr-1.5 text-sm font-semibold text-muted md:hidden">{COMPARE_HEAD[i]}:</span>{c}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4 text-center text-sm leading-relaxed text-muted">
+        Checked in {CHECKED_LABEL} on each company's own site. Prices change, so check theirs before you decide. Read more:{" "}
+        <Link to={calendly.path} className="font-semibold text-primary-cta">Calendly alternative</Link>,{" "}
+        <Link to={zoho.path} className="font-semibold text-primary-cta">Zoho Bookings alternative</Link>,{" "}
+        <Link to={topmate.path} className="font-semibold text-primary-cta">Topmate alternative</Link>.
+      </p>
+    </div>
+  </section>
+);
 
 const JSON_LD = [
   {
@@ -100,13 +141,12 @@ const JSON_LD = [
     operatingSystem: "Web",
     url: CANONICAL,
     description:
-      "Appointment booking software for Indian doctors, salons, gyms, consultants and creators — online scheduling, upfront payments and reminders in one link.",
+      "Appointment booking software for independent professionals in India: online booking, UPI payment at checkout, automatic reminders and Google Calendar sync.",
     offers: [
       { "@type": "Offer", price: "0", priceCurrency: "INR", name: "Starter plan (free)" },
-      { "@type": "Offer", price: "3599", priceCurrency: "INR", name: "Pro plan (yearly)" },
+      { "@type": "Offer", price: String(PREMIUM_PLAN.yearly), priceCurrency: "INR", name: "Pro plan (yearly)" },
     ],
-    // No aggregateRating: platform rating lives only on the homepage node
-    // (bas-seo-schema skill). Never a fabricated rating on a marketing page.
+    // No aggregateRating: never a rating on a marketing page (bas-seo-schema skill).
   },
   {
     "@context": "https://schema.org",
@@ -115,18 +155,9 @@ const JSON_LD = [
     provider: { "@type": "Organization", name: "Meeticulous", url: SITE_URL },
     areaServed: "IN",
     url: CANONICAL,
-    description:
-      "Online appointment booking and scheduling software with payments and reminders for professionals in India.",
+    description: "Online appointment booking software with UPI payments and reminders for professionals in India.",
   },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQ.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  },
+  faqJsonLd(FAQ),
   {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -137,459 +168,68 @@ const JSON_LD = [
   },
 ];
 
-/* Soft decorative gradient orb — pure CSS, aria-hidden. Adds depth without an asset. */
-function Orb({ className }) {
-  return <div aria-hidden className={`pointer-events-none absolute rounded-full blur-3xl ${className}`} />;
-}
-
-/* Hero social-proof face with neutral fallback chip. */
-function Face({ src }) {
-  return src ? (
-    <img src={src} alt="" loading="lazy" className="h-9 w-9 flex-shrink-0 rounded-full border-2 border-white object-cover" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
-  ) : (
-    <span className="h-9 w-9 flex-shrink-0 rounded-full border-2 border-white bg-primary/20" />
-  );
-}
-
-/* Testimonial avatar with initials fallback. */
-function TAvatar({ src, name }) {
-  return src ? (
-    <img src={src} alt={name} loading="lazy" className="h-11 w-11 flex-shrink-0 rounded-xl object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-  ) : (
-    <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-primary/12 text-sm font-bold text-primary">
-      {name?.charAt(0) || "★"}
-    </div>
-  );
-}
-
-/* Labelled placeholder shown until a real photo is dropped in. Prints the exact
-   file + pixel size the founder needs to supply. Keeps the page's layout stable
-   (holds the aspect ratio) so nothing reflows when the real image lands. */
-function Placeholder({ w, h, file, className = "" }) {
-  return (
-    <div
-      className={`flex flex-col items-center justify-center gap-2 rounded-[14px] border-2 border-dashed border-primary/30 bg-primary/5 p-6 text-center ${className}`}
-      style={{ aspectRatio: `${w} / ${h}` }}
-    >
-      <ImageIcon size={30} className="text-primary/50" />
-      <span className="text-sm font-semibold text-primary/80">{file}</span>
-      <span className="text-xs text-muted">{w} × {h}px</span>
-    </div>
-  );
-}
-
-/* Photo slot: renders the real image once it exists at ASSET_BASE/<file>,
-   otherwise the labelled Placeholder. */
-function AssetPhoto({ file, alt, w, h, className = "" }) {
-  const [missing, setMissing] = useState(false);
-  if (missing) return <Placeholder w={w} h={h} file={`${ASSET_BASE}/${file}`} className={className} />;
-  return (
-    <img
-      src={`${ASSET_BASE}/${file}`}
-      alt={alt}
-      width={w}
-      height={h}
-      loading="lazy"
-      decoding="async"
-      className={className}
-      onError={() => setMissing(true)}
-    />
-  );
-}
-
-/* Icon slot: prefers a real custom SVG at ASSET_BASE/icons/<slug>.svg, falls
-   back to the lucide vector until then — so the page looks finished today and
-   auto-upgrades when the branded icon set is dropped in. */
-function IconSlot({ slug, Icon, size = 22 }) {
-  const [missing, setMissing] = useState(false);
-  if (missing || !slug) return <Icon size={size} />;
-  return (
-    <img
-      src={`${ASSET_BASE}/icons/${slug}.svg`}
-      alt=""
-      width={size}
-      height={size}
-      style={{ width: size, height: size }}
-      onError={() => setMissing(true)}
-    />
-  );
-}
-
-/* Single-open FAQ accordion (design-token styled, matches the /for/ pages). */
-function FaqAccordion({ faq }) {
-  const [open, setOpen] = useState(0);
-  return (
-    <div className="space-y-3">
-      {faq.map((f, i) => {
-        const isOpen = open === i;
-        return (
-          <div key={f.q} className={`overflow-hidden rounded-[10px] border bg-white transition-colors ${isOpen ? "border-primary/40" : "border-black/5"}`}>
-            <button
-              type="button"
-              onClick={() => setOpen(isOpen ? null : i)}
-              aria-expanded={isOpen}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-base font-semibold text-ink"
-            >
-              {f.q}
-              <span
-                className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
-              >
-                <Plus size={15} />
-              </span>
-            </button>
-            {isOpen && <p className="px-5 pb-4 text-[15px] leading-relaxed text-neutral-500">{f.a}</p>}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+const CONTENT = {
+  seo: {
+    title: "AI-Powered Free Appointment Booking Software | Meeticulous",
+    description: "Appointment booking software for professionals in India. Clients book online and pay by UPI, with automatic reminders and Google Calendar sync. Free plan.",
+    canonical: CANONICAL,
+    robots: "index, follow, max-image-preview:large, max-snippet:-1",
+    ogTitle: "Free appointment booking software with UPI, WhatsApp and Google Meet",
+    ogDescription: "AI writes your service page. Clients pick a time and pay upfront by UPI. Free plan.",
+    image: ogCard("appointment-booking-software"),
+    jsonLd: [...JSON_LD, marketingEntityJsonLd("/appointment-booking-software")],
+  },
+  hero: {
+    long: true,
+    title: "AI-Powered Free Appointment Booking Software",
+    accent: "with UPI, WhatsApp and Google Meet",
+    sub: `AI writes your service page. Clients pick a time and pay upfront by UPI. No monthly fee on Starter: we take ${STARTER_COMMISSION_PCT}% only when you get paid. WhatsApp reminders are free for 14 days, then included with Pro.`,
+    cta: "Create my free page",
+  },
+  audience: {
+    title: "Booking software",
+    accent: "for your profession.",
+    sub: "For independent professionals in India who get paid by the session.",
+    items: AUDIENCES.map((a, i) => ({ ...a, ...PROFESSION_GROUPS[i] })),
+    links: (
+      <ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-2.5">
+        {PROFESSIONS.map((p) => (
+          <li key={p.to}><Link to={p.to} className="mt-tag hover:no-underline">Booking software for {p.label}</Link></li>
+        ))}
+      </ul>
+    ),
+  },
+  problems: {
+    title: "What is appointment",
+    accent: "booking software?",
+    sub: "It lets clients see when you are free and book a time online, without messaging you first. It checks your calendar, confirms the slot and sends reminders. Paid appointment booking adds one step: the client pays while booking, so a slot is far less likely to be forgotten. Here is what good software should do.",
+    cards: PROBLEMS.map((p, i) => ({ ...p, ...FEATURES[i] })),
+  },
+  flow: {
+    title: "How online appointment booking",
+    accent: "works.",
+    sub: "Your client picks a time, pays and gets reminded. Your calendar stays up to date on its own.",
+  },
+  extra: <Compare />,
+  testimonials: {
+    title: "Hosts who stopped chasing dates.",
+    sub: "Professionals already taking paid appointments online.",
+    items: pickTestimonials(["Architect", "Physiotherapist", "Salesforce Developer", "Management Trainee, ECL"], 4),
+  },
+  pricing: {
+    title: "How much does booking",
+    accent: "software cost?",
+    sub: `Meeticulous starts at ₹0. On Starter you pay ${STARTER_COMMISSION_PCT}% of an appointment only when you get paid. Pro is ${PRO_YEAR} a year or ${PRO_MONTH} a month, GST included, with 0% platform commission on appointments.`,
+  },
+  trust: {
+    title: "How to set up",
+    accent: "online appointment booking.",
+    sub: "Five steps from no page to your first booking.",
+    cards: TRUST.map((t, i) => ({ ...t, ...STEPS[i] })),
+  },
+  faq: { title: "Booking software", accent: "questions.", items: FAQ },
+};
 
 export default function AppointmentBookingSoftware() {
-  const testimonials = TESTIMONIALS.slice(0, 3);
-  return (
-    <div className="overflow-x-clip bg-white">
-      <Seo
-        title="Appointment Booking Software for Clinics & Salons | Meeticulous"
-        description="Appointment booking software for Indian doctors, clinics, coaches, salons & consultants. Scheduling, upfront UPI payments and WhatsApp reminders. Free to start."
-        keywords="appointment booking software, online appointment booking software, free appointment booking software, doctor appointment booking software, salon appointment booking software, best appointment booking software"
-        canonical={CANONICAL}
-        robots="index, follow, max-image-preview:large, max-snippet:-1"
-        siteName="Meeticulous"
-        locale="en_IN"
-        ogTitle="Appointment Booking Software that books, bills and reminds for you"
-        ogDescription="One link for scheduling, payments and reminders — free to start. Built for professionals in India."
-        image={ogCard("appointment-booking-software")}
-        jsonLd={[...JSON_LD, marketingEntityJsonLd("/appointment-booking-software")]}
-      />
-
-      {/* ── Hero (two-column, tinted, decorative) ────────────── */}
-      <section className="relative nav-bleed bg-gradient-to-b from-sand/60 to-white px-5 pb-16 pt-14 sm:px-8 lg:pt-20">
-        <Orb className="-left-24 -top-24 h-80 w-80 bg-primary/15" />
-        <Orb className="-right-20 top-32 h-72 w-72 bg-primary/10" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
-          {/* LEFT — copy */}
-          <div className="text-center lg:text-left">
-            <Reveal as="span" className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
-              <Sparkles size={13} /> Booking · payments · reminders in one link
-            </Reveal>
-            <Reveal instant as="h1" delay={0.05} className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
-              Appointment booking software <span className="text-primary-cta">that runs itself.</span>
-            </Reveal>
-            <Reveal as="p" delay={0.1} className="mx-auto mt-5 max-w-[560px] text-lg text-neutral-500 lg:mx-0">
-              Online appointment booking software for professionals in India — doctors, salons,
-              gyms, tutors and consultants. One link handles scheduling, upfront payments
-              and WhatsApp reminders. Free to start.
-            </Reveal>
-            <Reveal delay={0.16} className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
-              <Link
-                to={ROUTE_START}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-semibold text-white shadow-lg transition-transform hover:bg-primary-dark hover:no-underline sm:w-auto"
-              >
-                Create your free booking page <ArrowRight size={16} />
-              </Link>
-              <Link to="/pricing" className="text-sm font-semibold text-ink underline-offset-4 hover:underline">
-                See pricing
-              </Link>
-            </Reveal>
-            {/* Social proof */}
-            <Reveal delay={0.22} className="mt-9 flex items-center justify-center gap-4 lg:justify-start">
-              <div className="flex -space-x-3">
-                {HERO_FACES.map((f, i) => <Face key={i} src={f} />)}
-              </div>
-              <div className="text-left">
-                <p className="text-xs text-muted">Used by creators, clinics and coaches across India.</p>
-              </div>
-            </Reveal>
-          </div>
-          {/* RIGHT — hero illustration + floating payment chip */}
-          <Reveal delay={0.12} className="relative mx-auto w-full max-w-md">
-            <AssetPhoto
-              file="illustrations/laptop-book-time.webp"
-              alt="A booking page on a laptop with a time slot being picked"
-              w={1320}
-              h={1040}
-              className="w-full rounded-[16px] ring-1 ring-black/5 shadow-[0_40px_90px_-30px_rgba(26,26,26,0.5)]"
-            />
-            <div className="absolute -left-3 bottom-8 flex items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-xl ring-1 ring-black/5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10">
-                <CalendarCheck size={15} className="text-primary-cta" />
-              </span>
-              <div>
-                <div className="text-[10px] font-medium text-muted">Payment received</div>
-                <div className="text-xs font-bold text-ink">₹2,500 · upfront</div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ── Stat band ────────────────────────────────────────── */}
-      <section className="border-y border-black/5 bg-ink px-5 py-12 sm:px-8">
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-8 lg:grid-cols-4">
-          {STATS.map((s, i) => (
-            <Reveal key={s.label} delay={i * 0.06} className="text-center">
-              <span className="mx-auto flex h-[22px] w-[22px] items-center justify-center text-primary">
-                <IconSlot slug={s.slug} Icon={s.icon} size={22} />
-              </span>
-              <div className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{s.value}</div>
-              <p className="mx-auto mt-1.5 max-w-[13rem] text-xs leading-snug text-neutral-400">{s.label}</p>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* ── What is it (AEO definition band) ─────────────────── */}
-      <section className="relative overflow-hidden px-5 py-16 sm:px-8 lg:py-20">
-        <Orb className="left-1/2 top-0 h-64 w-64 -translate-x-1/2 bg-primary/8" />
-        <div className="relative mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[1fr_0.8fr]">
-          <div className="text-center lg:text-left">
-            <Reveal as="span" className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
-              The basics
-            </Reveal>
-            <Reveal as="h2" delay={0.05} className="mt-4 text-2xl font-extrabold text-ink sm:text-3xl">
-              What is appointment booking software?
-            </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-4 text-neutral-600">
-              Appointment booking software lets your clients see when you're free and book a slot
-              online, instead of messaging back and forth. Good software also takes the payment
-              upfront, sends automatic reminders, syncs your calendar and issues an invoice — so
-              an appointment is booked, paid and confirmed without you lifting a finger.
-              Meeticulous does all of that from a single shareable link.
-            </Reveal>
-          </div>
-          <Reveal delay={0.1} className="mx-auto w-full max-w-xs">
-            <AssetPhoto
-              file="illustrations/checklist-features.webp"
-              alt="A checklist of bookings, payments, reminders and invoicing"
-              w={1320}
-              h={1040}
-              className="w-full rounded-[16px] ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(26,26,26,0.35)]"
-            />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ── Features ─────────────────────────────────────────── */}
-      <section className="px-5 pb-16 sm:px-8 lg:pb-24">
-        <div className="mx-auto max-w-[1050px]">
-          <Reveal as="h2" className="text-center text-3xl font-extrabold text-ink sm:text-4xl">
-            Everything an online booking system should do
-          </Reveal>
-          <Reveal as="p" delay={0.05} className="mx-auto mt-3 max-w-[620px] text-center text-neutral-500">
-            Scheduling is the easy part. Meeticulous also gets you paid and keeps clients coming back.
-          </Reveal>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f, i) => (
-              <Reveal key={f.title} delay={(i % 3) * 0.06}>
-                <div className="group flex h-full flex-col rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgba(26,26,26,0.04)] transition-colors duration-300 hover:border-primary/30">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary/20">
-                    <IconSlot slug={f.slug} Icon={f.icon} size={22} />
-                  </span>
-                  <h3 className="mt-5 font-heading text-base font-bold text-ink">{f.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">{f.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Real-page proof (product screenshot) ─────────────── */}
-      <section className="bg-sand/40 px-5 py-16 sm:px-8 lg:py-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <div className="text-center lg:text-left">
-            <Reveal as="span" className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary-cta">
-              <span className="inline-block h-2 w-2 rounded-full bg-primary" /> Live right now
-            </Reveal>
-            <Reveal as="h2" delay={0.05} className="mt-5 text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
-              Not a mockup. <span className="text-primary-cta">A real booking page.</span>
-            </Reveal>
-            <Reveal as="p" delay={0.08} className="mx-auto mt-4 max-w-md text-neutral-500 lg:mx-0">
-              Everything here is the actual product — profile, services, prices and a working Book
-              Now button. Open a live appointment booking page and book it this second.
-            </Reveal>
-            <Reveal delay={0.14} className="mt-7">
-              <Link to="/sndatarkar" className="inline-flex items-center justify-center gap-2 rounded-full border border-primary-cta px-6 py-3.5 text-sm font-semibold text-primary-cta transition-all hover:bg-primary-dark hover:text-white hover:no-underline">
-                Open a real page <ArrowRight size={16} />
-              </Link>
-            </Reveal>
-          </div>
-          <Reveal delay={0.1}>
-            <picture>
-              <source media="(max-width: 640px)" srcSet="/images/real-page-mobile.webp" />
-              <img
-                src="/images/real-page.webp"
-                alt="A real, live Meeticulous appointment booking page — profile, services, prices and a Book Now button"
-                width="1440"
-                height="900"
-                loading="lazy"
-                decoding="async"
-                className="w-full rounded-xl border border-black/5 shadow-[0_30px_70px_-30px_rgba(26,26,26,0.35)]"
-              />
-            </picture>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ── Profession grid (supporting keywords + internal links) ── */}
-      <section className="px-5 py-16 sm:px-8 lg:py-24">
-        <div className="mx-auto max-w-[1050px]">
-          <Reveal as="h2" className="text-center text-3xl font-extrabold text-ink sm:text-4xl">
-            Appointment booking software for every profession
-          </Reveal>
-          <Reveal as="p" delay={0.05} className="mx-auto mt-3 max-w-[640px] text-center text-neutral-500">
-            One platform, tuned for how your work actually books. Pick your field and see it in action.
-          </Reveal>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2">
-            {PROFESSIONS.map((p, i) => (
-              <Reveal key={p.kw} delay={(i % 2) * 0.06}>
-                <Link
-                  to={p.to}
-                  className="group flex h-full items-start gap-4 rounded-[24px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgba(26,26,26,0.04)] transition-colors duration-300 hover:border-primary/30 hover:bg-primary/[0.02] hover:no-underline"
-                >
-                  <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors duration-300 group-hover:bg-primary/20">
-                    <IconSlot slug={p.slug} Icon={p.icon} size={20} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-heading text-base font-bold text-ink">{p.kw}</span>
-                    <span className="mt-1 block text-sm leading-relaxed text-neutral-500">{p.desc}</span>
-                    <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary-cta">
-                      Explore <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
-                    </span>
-                  </span>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Testimonials ─────────────────────────────────────── */}
-      <section className="bg-sand/40 px-5 py-16 sm:px-8 lg:py-24">
-        <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" className="text-center text-3xl font-extrabold text-ink sm:text-4xl">
-            Booked, paid and reminded — without the admin
-          </Reveal>
-          <div className="mt-12 grid gap-5 sm:grid-cols-3 sm:gap-6">
-            {testimonials.map((t, i) => (
-              <Reveal key={t.name} delay={(i % 3) * 0.08}>
-                <figure className="flex h-full flex-col justify-between rounded-[24px] border border-black/5 bg-white p-7 shadow-[0_8px_30px_rgba(26,26,26,0.05)]">
-                  <span aria-hidden className="block h-[3px] w-10 rounded-full bg-primary" />
-                  <blockquote className="mt-4 flex-1 text-[15px] font-semibold leading-snug text-ink">
-                    “{t.quote}”
-                  </blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3">
-                    <TAvatar src={t.avatar} name={t.name} />
-                    <div>
-                      <div className="text-sm font-bold text-ink">{t.name}</div>
-                      <div className="text-xs text-muted">{t.role}</div>
-                    </div>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Free / online intent band ────────────────────────── */}
-      <section className="relative overflow-hidden px-5 py-16 sm:px-8 lg:py-24">
-        <Orb className="-right-24 top-10 h-72 w-72 bg-primary/10" />
-        <div className="relative mx-auto grid max-w-[1050px] items-center gap-10 lg:grid-cols-2">
-          <div>
-            <Reveal as="h2" className="text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
-              Free online appointment booking software — <span className="text-primary-cta">not a trial.</span>
-            </Reveal>
-            <Reveal as="p" delay={0.05} className="mt-4 max-w-md text-neutral-500">
-              Start on the free Starter plan with unlimited services and bookings. You pay 9% Meeticulous
-              platform commission only when a client actually pays you, and nothing when they don't. Pro
-              drops paid appointment commission to 0% for about ₹3.28 a day.
-            </Reveal>
-            <Reveal delay={0.1} className="mt-6 space-y-3">
-              {["Unlimited services & bookings on the free plan", "Upfront UPI & card payments", "WhatsApp + email reminders", "Payouts to your bank"].map((t) => (
-                <p key={t} className="flex items-start gap-2.5 text-sm text-neutral-600">
-                  <Check size={16} className="mt-0.5 flex-shrink-0 text-primary" /> {t}
-                </p>
-              ))}
-            </Reveal>
-            <Reveal delay={0.14} className="mt-7">
-              <Link
-                to={ROUTE_START}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 hover:no-underline"
-              >
-                Start free <ArrowRight size={16} />
-              </Link>
-            </Reveal>
-          </div>
-          <Reveal delay={0.08} className="grid grid-cols-2 gap-4">
-            {[
-              { icon: Zap, t: "Live in minutes", d: "Claim a link, add services, share it." },
-              { icon: ShieldCheck, t: "No-show proof", d: "Fees paid before the slot is held." },
-              { icon: Sparkles, t: "Runs itself", d: "Reminders and invoices, automatic." },
-              { icon: Clock, t: "Any device", d: "Works on every phone and browser." },
-            ].map((c) => (
-              <div key={c.t} className="rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
-                <c.icon size={20} className="text-primary-cta" />
-                <p className="mt-3 font-heading text-sm font-bold text-ink">{c.t}</p>
-                <p className="mt-1 text-xs leading-relaxed text-neutral-500">{c.d}</p>
-              </div>
-            ))}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ── Pricing (shared cards) ───────────────────────────── */}
-      <section className="bg-sand/40 px-5 py-16 sm:px-8 lg:py-24">
-        <div className="mx-auto max-w-[1050px]">
-          <Reveal as="h2" className="text-center text-3xl font-extrabold text-ink sm:text-4xl">
-            Simple pricing for booking software
-          </Reveal>
-          <Reveal as="p" delay={0.05} className="mx-auto mb-10 mt-3 max-w-[620px] text-center text-neutral-500">
-            Free to start. 0% commission on appointments when you go Pro. All prices include GST.
-          </Reveal>
-          <PricingCards />
-          <p className="mt-8 text-center">
-            <Link to="/pricing" className="text-sm font-semibold text-primary-cta hover:text-primary-dark hover:underline">
-              Compare all plans &amp; features →
-            </Link>
-          </p>
-        </div>
-      </section>
-
-      <PageByline className="" />
-
-      {/* ── FAQ (AEO) ────────────────────────────────────────── */}
-      <section className="px-5 py-16 sm:px-8 lg:py-24">
-        <div className="mx-auto max-w-3xl">
-          <Reveal as="h2" className="text-center text-3xl font-extrabold text-ink sm:text-4xl">
-            Appointment booking software — your questions, answered
-          </Reveal>
-          <div className="mt-10">
-            <FaqAccordion faq={FAQ} />
-          </div>
-        </div>
-      </section>
-
-      {/* ── Final CTA ────────────────────────────────────────── */}
-      <section className="px-5 pb-24 sm:px-8">
-        <div className="relative mx-auto max-w-3xl overflow-hidden rounded-[14px] bg-ink px-8 py-14 text-center text-white">
-          <Orb className="-left-16 -top-16 h-56 w-56 bg-primary/25" />
-          <Orb className="-right-16 -bottom-16 h-56 w-56 bg-primary/20" />
-          <div className="relative">
-            <h2 className="text-3xl font-extrabold text-primary sm:text-4xl">Get booked, paid and reminded.</h2>
-            <p className="mx-auto mt-3 max-w-[520px] text-neutral-300">
-              Set up your appointment booking software in minutes. Free to start, upgrade whenever your bookings grow.
-            </p>
-            <Link
-              to={ROUTE_START}
-              className="mt-7 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white shadow-lg transition-transform hover:bg-primary-dark hover:no-underline"
-            >
-              Create your free booking page <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
+  return <HomeLayout content={CONTENT} />;
 }
