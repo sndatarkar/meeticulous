@@ -143,7 +143,7 @@ export const AuthorCard = () => (
         ))}
       </div>
       <p className="text-[13px] leading-relaxed text-ink">
-        He is Founder and CEO of Meeticulous, building appointment booking with 0% platform commission on Pro for
+        He is Founder and CEO of Meeticulous, building appointment booking with 0% appointment commission on Pro for
         coaches, clinics, consultants and independent professionals. Writes about Time and Money.
       </p>
     </div>
@@ -166,7 +166,7 @@ export const BlogInlineAd = () => (
 
 // A real host's words (data/testimonials.js), not a host count or a result we can't show.
 const PROOF = TESTIMONIALS.find((t) => t.name === 'Vishal Chaware') || TESTIMONIALS[0];
-const TICKS = ['Google Calendar sync', 'Paid before the call, by UPI or card', '0% platform commission on Pro'];
+const TICKS = ['Google Calendar sync', 'Paid before the call, by UPI or card', '0% appointment commission on Pro'];
 
 export const BlogAd = () => {
   const [slug, setSlug] = useState('');

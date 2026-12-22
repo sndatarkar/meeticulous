@@ -98,7 +98,7 @@ const TOOLS = [
 
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night' },
-  { v: '0%', l: 'Commission on Pro' },
+  { v: '0%', l: 'Appointment commission on Pro' },
   { v: '₹0', l: 'To get started' },
   { v: 'GST', l: 'Clear on fees' },
 ];
@@ -113,7 +113,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -195,7 +195,7 @@ export default function Pediatricians() {
   const canonical = `${SITE_URL}/for/pediatricians`;
   const seo = {
     title: 'Appointment Booking for Pediatricians | Meeticulous',
-    description: 'Appointment booking software for pediatricians and child-care clinics in India. Parents book consultations and vaccinations online. 0% commission on Pro.',
+    description: 'Appointment booking software for pediatricians and child-care clinics in India. Parents book consultations and vaccinations online. Free to start.',
     keywords: 'appointment booking software for pediatricians, child clinic scheduling software india, book pediatrician appointment online, vaccination appointment booking, children clinic booking page, paediatric appointment system',
     ogTitle: 'Booking Software Parents Love — for Paediatric Clinics',
     ogDescription: 'Parents book consultations and vaccinations, pay upfront over UPI and get WhatsApp reminders — automatically. A friendly booking page for paediatric clinics in India. Free forever, no card required.',
@@ -491,7 +491,7 @@ export default function Pediatricians() {
               <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[22px] border-2 bg-white p-7 shadow-[0_24px_60px_-30px_rgba(16,24,40,0.14)]" style={{ borderColor: 'var(--ca-primary)' }}>
                 <span aria-hidden className="absolute right-[-38px] top-[18px] rotate-45 px-12 py-1 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-amber)' }}>Popular</span>
                 <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
@@ -580,7 +580,7 @@ export default function Pediatricians() {
           <Reveal delay={0.14} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
           </Reveal>
           <Reveal delay={0.18} className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            {['No credit card required', 'Free forever plan', '0% commission on Pro'].map((t) => (
+            {['No credit card required', 'Free forever plan', '0% appointment commission on Pro'].map((t) => (
               <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70">
                 <Check size={14} style={{ color: 'var(--ca-amber)' }} /> {t}
               </span>

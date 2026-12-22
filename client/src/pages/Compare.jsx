@@ -12,14 +12,14 @@ import PageByline from '../components/common/PageByline';
 import { ogCard } from '../config/ogImages';
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, marketingEntityJsonLd } from '../utils/seo';
 import { COMPETITOR_LIST, CHECKED_LABEL } from '../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../data/plans';
 
 const TITLE = 'Meeticulous vs the alternatives | Compare';
 const DESCRIPTION =
   'How Meeticulous compares to Calendly, Acuity, Setmore, SimplyBook, Zoho Bookings, Cal.com, TidyCal, Topmate and Book A Sloth: free plans, prices, commission, UPI and WhatsApp reminders, side by side.';
 
 const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
-const commission = PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === 'Commission on appointments');
+const commission = { free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISSION_PCT}%` };
 
 // One honest line per competitor: what they do, then what's different here.
 // Every competitor fact in these lines is backed by data/competitors.js.
@@ -32,15 +32,15 @@ const VERDICT = {
   bookasloth: 'Both offer UPI and unlimited bookings. Meeticulous Pro has a lower monthly and yearly subscription price than Sloth Active.',
   calcom: 'Free for one person, with payments through Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
   tidycal: 'Sells one-time lifetime plans in USD, with payments through Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
-  topmate: `Takes a cut of every sale. ${PREMIUM_PLAN.name} takes ${commission.premium} commission for a flat ${inr(PREMIUM_PLAN.monthly)} a month.`,
+  topmate: `Takes a cut of every sale. ${PREMIUM_PLAN.name} takes ${commission.premium} commission on appointments for a flat ${inr(PREMIUM_PLAN.monthly)} a month.`,
 };
 
 // Matrix rows: [label, Meeticulous value, competitor field].
 const ROWS = [
-  ['Free plan', `Yes: unlimited bookings, ${commission.free} commission`, 'freePlan'],
+  ['Free plan', `Yes: unlimited bookings, ${commission.free} commission on appointments`, 'freePlan'],
   ['Paid plan from', `${inr(PREMIUM_PLAN.monthly)} / month (${inr(PREMIUM_PLAN.yearly)} / year)`, 'paidFrom'],
   ['Billing currency', 'INR, GST included', 'currency'],
-  ['Commission', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, 'commission'],
+  ['Commission on appointments', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, 'commission'],
   ['Taking payments', 'UPI and cards, through Razorpay', 'payments'],
   ['UPI at booking', true, 'upi'],
   ['WhatsApp reminders', `Limited on ${FREE_PLAN.name}, included on ${PREMIUM_PLAN.name}`, 'whatsapp'],

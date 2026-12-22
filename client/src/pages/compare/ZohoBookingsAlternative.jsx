@@ -27,7 +27,7 @@ import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
 import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
 const SLUG = 'zoho-bookings-alternative';
@@ -46,7 +46,7 @@ const THEME = {
 
 const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
 const lc1 = (s) => s.charAt(0).toLowerCase() + s.slice(1);
-const commission = PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === 'Commission on appointments');
+const commission = { free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISSION_PCT}%` };
 const Z_FREE = Z.freePlan.replace(/^Yes:\s*/, ''); // "1 user (Forever Free)"
 const FREE_MO = inr(FREE_PLAN.monthly);
 const PAID_MO = inr(PREMIUM_PLAN.monthly);
@@ -98,7 +98,7 @@ const DIFFERENT = [
   },
   {
     title: 'Priced in rupees, GST included',
-    body: `${FREE_PLAN.name} is ${FREE_MO} a month with ${commission.free} commission. ${PREMIUM_PLAN.name} is ${PAID_MO} a month or ${PAID_YR} a year with ${commission.premium} commission. Unlimited services and bookings on both.`,
+    body: `${FREE_PLAN.name} is ${FREE_MO} a month with ${commission.free} commission. ${PREMIUM_PLAN.name} is ${PAID_MO} a month or ${PAID_YR} a year with ${commission.premium} commission on appointments. Unlimited services and bookings on both.`,
     link: { to: '/pricing', label: 'See Meeticulous pricing' },
   },
   {
@@ -135,7 +135,7 @@ const LANES = {
       { who: 'You', title: 'Sign in with Google, finish a one-time KYC', body: 'No payment gateway account to open.' },
       { who: 'Your client', title: 'Client pays by UPI or card at booking', body: 'Through Razorpay, on both plans.' },
       { who: 'Meeticulous', title: 'Meeticulous collects the payment', body: 'It never passes through an account you run.' },
-      { who: 'Meeticulous', title: 'Settled to your Indian bank account', body: `Minus the gateway charge (about 2%, at cost), TDS 0.1% (plus 0.5% TCS if GST-registered), and ${commission.free} commission on ${FREE_PLAN.name} (${commission.premium} on ${PREMIUM_PLAN.name}).` },
+      { who: 'Meeticulous', title: 'Settled to your Indian bank account', body: `Minus the gateway charge (about 2%, at cost), TDS 0.1% (plus 0.5% TCS if GST-registered), and ${commission.free} commission on appointments on ${FREE_PLAN.name} (${commission.premium} on ${PREMIUM_PLAN.name}).` },
     ],
   },
 };
@@ -176,7 +176,7 @@ export const FAQ = [
   },
   {
     q: "What's the cheapest Zoho Bookings alternative in India?",
-    a: `It depends on what you earn from bookings. Meeticulous's ${FREE_PLAN.name} plan costs ${FREE_MO} a month and takes ${commission.free} of each paid booking. ${PREMIUM_PLAN.name} costs ${PAID_MO} a month or ${PAID_YR} a year and takes ${commission.premium} Meeticulous platform commission. On both, clients pay a flat ₹10 Platform Fee (GST included, appointments of ₹300+), and indicative payment gateway charges (~2%) apply separately.`,
+    a: `It depends on what you earn from bookings. Meeticulous's ${FREE_PLAN.name} plan costs ${FREE_MO} a month and takes ${commission.free} of each paid booking. ${PREMIUM_PLAN.name} costs ${PAID_MO} a month or ${PAID_YR} a year and takes ${commission.premium} Meeticulous platform commission on appointments. On both, clients pay a flat ₹10 Platform Fee (GST included, appointments of ₹300+), and indicative payment gateway charges (~2%) apply separately.`,
   },
   {
     q: 'Can I move from Zoho Bookings to Meeticulous?',
