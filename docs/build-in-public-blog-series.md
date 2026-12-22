@@ -1,5 +1,7 @@
 # Meeticulous — Build-in-Public Blog Series (30 Posts)
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 _Backdated public journal, May 22 → June 18. Founder voice, honest, dated._
 
 POST 1 — May 22

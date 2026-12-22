@@ -1,5 +1,7 @@
 # Meeticulous Creator Intelligence — research report
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 **Date:** 2026-11-16 · **Status:** research only, nothing approved, nothing built
 **Covers deliverables 1–3 of the brief:** competitor research, open-source
 technology comparison, licensing + cost analysis. Architecture recommendation

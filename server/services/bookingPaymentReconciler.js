@@ -113,7 +113,6 @@ async function reconcile() {
           'booking_paid',
           {
             booking_id: paid.id,
-            service_title: paid.services?.title,
             host_id: paid.host_id,
             amount: Number(paid.customer_total) || 0,
             currency: 'INR',

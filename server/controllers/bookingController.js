@@ -911,8 +911,7 @@ const createBooking = async (req, res) => {
     // with the amount + match keys; eventId=booking.id de-dupes vs the browser pixel.
     trackServer(resolveGuestId({ guestId: resolvedGuestId, guestEmail: guest_email }), "booking_created", {
       booking_id: booking.id,
-      service_id,
-      service_title: service.title,
+      service_id, // never the title: it can name a health matter
       host_id,
       price: service.price,
       is_paid: service.price > 0,
@@ -1182,7 +1181,6 @@ const cancelBookingRecord = async (booking, { cancelledBy, actorUserId = null } 
 
   phCapture(actorUserId || booking.guest_id || booking.host_id, "booking_cancelled", {
     booking_id: booking.id,
-    service_title: booking.services?.title,
     host_id: booking.host_id,
     cancelled_by: cancelledBy,
   });
