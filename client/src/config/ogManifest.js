@@ -181,6 +181,22 @@ export const OG_CARDS = {
     asset: 'features/digital-products.png',
     assetWidth: 535,
   },
+  'features-courses': {
+    archetype: 'gallery',
+    kicker: 'Feature · Video Courses',
+    line1: 'Sell courses',
+    line2: 'from your link.',
+    asset: 'about/mascot-tara.png',
+    assetWidth: 400,
+  },
+  'features-memberships': {
+    archetype: 'gallery',
+    kicker: 'Feature · Memberships',
+    line1: 'Your regulars,',
+    line2: 'as members.',
+    asset: 'about/mascot-pal.png',
+    assetWidth: 400,
+  },
   'features-reviews': {
     archetype: 'gallery',
     mat: '#FBF5F3',

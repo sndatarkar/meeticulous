@@ -44,3 +44,28 @@ The first pass was written on a checkout 502 commits behind `main`. Every item w
 - `paid-appointment-booking-apps-india` said Starter gets 60 days of WhatsApp reminders; now 14.
 - Live database: of 27 live posts, only `paid-appointment-booking-apps-india` carried these claims. `server/scripts/updateBlogCommissionCopy.js` fixes it with exact find/replace (dry run by default, `--apply` to write). Applied 2026-12-22 with the founder's OK; the production API serves the new wording.
 - `publicClaimsGuard.test.js` now scans blog posts for this claim.
+
+## 2026-12-22: GST calculator rates
+
+- `/tools/gst-calculator` now offers 0%, 5%, 18% and 40%. The 56th GST Council meeting replaced the 5/12/18/28 slabs with 5% and 18% plus a 40% special rate from 22 September 2025 (PIB release 2163555, its FAQ 2163560). The 57th meeting (8 October 2026, PIB 2320934) changed no slabs.
+- The FAQ and meta description name the new rates; `gstCalc.test.js` pins them.
+
+## 2026-12-22: /features/courses and /features/memberships
+
+- Two bespoke feature pages, each with a live demo: a course page that unlocks on enrolment, and the real member pass driven by a sample tier. Shared pieces (plan maths, quotes, FAQ, closing CTA) live in `goodsFeatureKit.jsx`. Tokens only; the brand-debt test passes with no raise.
+- Every claim was checked in code and against live feature flags on 2026-12-22 (all on: course_purchase, community_memberships, membership_purchase, coupons, review_submission, route_sale_payouts). The file headers list the evidence and what is deliberately not claimed (progress tracking, certificates, video protection, members-only spaces, service discounts, listing on Explore).
+- Registered in routes, `featureData.js` (prerender and OG stamping), sitemap, `llms.txt`, share cards and the Products menu ("Video courses", "Memberships").
+
+## 2026-12-22: Retired blog redirects checked against Search Console
+
+- Search Console holds data for meeticulous.com from 29 October 2026 only (53 days; 23 clicks and 2,459 impressions site-wide). In that window 2 of the 125 retired `/blog/*` URLs had impressions and none had a click.
+- `/blog/booking-link-instagram-bio` (5 impressions, position 26, "booking link in bio") now goes to `/features/booking-pages`; `/blog/the-first-booking` (1 impression) now goes to `/blog/get-started-with-meeticulous`. Both stay 301.
+- The other 117 that pointed at `/blog` stay there: no search data supports a closer target. Re-check once Search Console holds a few more months.
+
+## 2026-12-22: First AI visibility baseline
+
+- Ran all 36 saved questions on Google (with AI Overview) and Bing, signed out, India locale. Results: `ai-visibility-baseline-2026-12-22.csv` (72 rows) and the summary in `ai-visibility-baseline-2026-12-22.md`.
+- Unbranded questions: Meeticulous appears in 0 of 33 on Google and 1 of 33 on Bing. Branded questions: named in all 3 on both engines.
+- Wrong answers found: Google quotes a stale 4% goods rate and doesn't recognise the brand on DIG-03; Bing attaches Setmore's "Square, Stripe or PayPal" to Meeticulous.
+- ChatGPT, Gemini and Claude were not run (sign-in needed, or the page stopped responding); add them on the next run.
+- 23 Dec: added Gemini (all 36, temporary chats; branded 3 of 3 accurate, unbranded 0 of 33) and Claude (2 of 36, incognito; the tab then froze). ChatGPT not recorded: signed-in answers carried the account's own instructions.

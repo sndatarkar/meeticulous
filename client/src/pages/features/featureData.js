@@ -985,4 +985,21 @@ export const FEATURES = [
       description: "Booking analytics for freelancers — track revenue, repeat clients and top services in one live dashboard. No spreadsheets, no guesswork.",
     },
   },
+  /* ══════════════════ 11-12. COURSES + MEMBERSHIPS (bespoke pages) ══════════════════
+     Both render their own components (CoursesFeature / MembershipsFeature); these
+     entries only feed prerender, OG stamping and the feature count. */
+  {
+    slug: "courses",
+    title: "Courses",
+    tagline: "Video courses",
+    description: "Sell video courses from your booking page. Lessons come from YouTube, Vimeo or Drive, with free previews and UPI checkout.",
+    seo: { title: "Sell Online Courses in India | Meeticulous", description: "Sell video courses from your booking page. Lessons from YouTube, Vimeo or Drive, free previews, UPI checkout and no Platform Fee for learners." },
+  },
+  {
+    slug: "memberships",
+    title: "Memberships",
+    tagline: "Paid memberships",
+    description: "Run free and paid membership tiers with monthly or yearly billing, members-only posts and a member pass.",
+    seo: { title: "Paid Memberships for Creators in India | Meeticulous", description: "Run free and paid membership tiers from your booking page. Monthly or yearly billing by UPI AutoPay or card, members-only posts and a member pass." },
+  },
 ];
