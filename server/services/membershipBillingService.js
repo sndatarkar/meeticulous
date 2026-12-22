@@ -64,12 +64,13 @@ const withoutCadence = async (run, row) => {
 
 // Create the Razorpay subscription for a member joining a paid tier. notes carry
 // everything the webhook needs to grant entitlement (no pre-inserted DB row).
-async function startPaidSubscription({ tier, memberId, hostId, cadence = 'monthly' }) {
+async function startPaidSubscription({ tier, memberId, hostId, cadence = 'monthly', consent }) {
   const c = normCadence(cadence) || 'monthly';
   const planId = await ensureTierPlan(tier, c);
   const sub = await createSubscription({
     planId, cadence: c,
-    notes: { kind: 'membership', tier_id: tier.id, host_id: hostId, member_id: memberId, cadence: c },
+    // cc = the cookie choice, for the sale event: the first charge arrives by webhook.
+    notes: { kind: 'membership', tier_id: tier.id, host_id: hostId, member_id: memberId, cadence: c, ...(consent && { cc: consent }) },
   });
   return sub;
 }
@@ -178,11 +179,11 @@ async function createUpgradeOrder({ tier, current, memberId, hostId, quote, cade
  * recoverable, and they are not short of access. A failure at 3 is the one that could
  * double-bill, so it is logged loudly rather than swallowed.
  */
-async function applyUpgrade({ notes, current, tier, orderId = null, paymentId = null }) {
+async function applyUpgrade({ notes, current, tier, orderId = null, paymentId = null, req }) {
   // The prorated difference is membership revenue like any other charge, and it is
   // the host's money too. Recorded first, for the same reason a recurring charge is.
   await membershipCharges.recordUpgradeCharge({
-    notes, orderId, paymentId, amountInr: Number(notes.due_now_inr) || 0, subscriptionRow: current,
+    notes, orderId, paymentId, amountInr: Number(notes.due_now_inr) || 0, subscriptionRow: current, req,
   });
 
   const cadence = normCadence(notes.cadence) || 'monthly';
@@ -196,7 +197,7 @@ async function applyUpgrade({ notes, current, tier, orderId = null, paymentId = 
 
   const newSub = await createSubscription({
     planId, cadence, startAt,
-    notes: { kind: 'membership', tier_id: tier.id, host_id: notes.host_id, member_id: notes.member_id, cadence },
+    notes: { kind: 'membership', tier_id: tier.id, host_id: notes.host_id, member_id: notes.member_id, cadence, from_upgrade: '1' },
   });
 
   const { error } = await supabaseAdmin.from('community_membership_subscriptions')

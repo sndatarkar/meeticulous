@@ -31,6 +31,9 @@ const canFetch = typeof fetch === 'function'; // Node 18+ global fetch
 const CONVERSIONS = {
   booking_paid:          { ga4: 'purchase',       meta: 'Purchase' },
   product_purchased:     { ga4: 'purchase',       meta: 'Purchase' },
+  course_purchased:      { ga4: 'purchase',       meta: 'Purchase' },
+  membership_purchased:  { ga4: 'purchase',       meta: 'Subscribe' },
+  membership_upgraded:   { ga4: 'purchase',       meta: 'Purchase' },
   subscription_purchased:{ ga4: 'purchase',       meta: 'Subscribe' },
   subscription_renewed:  { ga4: 'purchase',       meta: 'Subscribe' },
   booking_created:       { ga4: 'begin_checkout', meta: 'InitiateCheckout' },
