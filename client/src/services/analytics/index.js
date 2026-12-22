@@ -17,7 +17,9 @@
 //     'marketing') load ONLY after the visitor allows that category. Events fired
 //     before consent are dropped for those tools (not replayed) — we never backfill
 //     pre-consent activity. Events fired WITH consent but before boot wait in `early`
-//     and are sent once when the tool starts. (The Pixel used to fire pre-consent; founder moved it
+//     and are sent once when the tool starts. Accepting Analytics sends GA4 one new view
+//     of the page the visitor is on (founder, 2026-12-23), as the Pixel's init() does
+//     for Marketing. (The Pixel used to fire pre-consent; founder moved it
 //     behind the Marketing toggle on 2026-11-28.)
 import { assertKnownEvent } from './events';
 import { getConsent, onConsentChange, setConsent, isGranted, hasDecided } from './consent';
@@ -78,8 +80,22 @@ let booted = false;
 // Calls made after consent but before boot, for tools that can still report them
 // correctly later (those with snapshot(), which records the page of the moment).
 let early = [];
-// Withdrawn before boot: forget them, so allowing again later cannot bring them back.
-onConsentChange((state) => { early = early.filter((e) => state[e.adapter.consent]); });
+// Path whose view GA4 has (or has waiting in `early`); null when it has none.
+let gaViewed = null;
+
+onConsentChange((state) => {
+  // Withdrawn before boot: forget them, so allowing again later cannot bring them back.
+  early = early.filter((e) => state[e.adapter.consent]);
+  if (!booted && !state.analytics) gaViewed = null;
+  // Withdrawing a category after it was allowed would need a reload to fully
+  // unload SDKs; we simply stop routing new events to them (activeAdapters()).
+  if (booted) ADAPTERS.filter((a) => a.consent && state[a.consent]).forEach(initAdapter);
+  // Just accepted: count this page, unless saving choices again on a page already counted.
+  if (state.analytics && analyticsEnabled() && gaViewed !== window.location.pathname) {
+    gaViewed = window.location.pathname;
+    deliver(ga4, 'page', clean({ path: gaViewed }));
+  }
+});
 let lastIdentify = null;   // re-apply identity to adapters that init after login
 
 function initAdapter(a) {
@@ -100,13 +116,11 @@ function activeAdapters() {
 
 // A consent-gated tool gets no calls until it has started: before boot they are kept
 // (see `early`), after a failed start they are dropped.
-function send(fn, ...args) {
-  activeAdapters().forEach((a) => {
-    try {
-      if (!a.consent || ready.has(a)) a[fn]?.(...args);
-      else if (!booted && a.snapshot) early.push({ adapter: a, fn, args, at: a.snapshot() });
-    } catch (_) {}
-  });
+function deliver(a, fn, ...args) {
+  try {
+    if (!a.consent || ready.has(a)) a[fn]?.(...args);
+    else if (!booted && a.snapshot) early.push({ adapter: a, fn, args, at: a.snapshot() });
+  } catch (_) {}
 }
 
 // Boot (call on first idle): always-on adapters now; gated adapters when (and if)
@@ -116,11 +130,6 @@ export function initAnalytics() {
   booted = true;
   activeAdapters().forEach(initAdapter);
   early = [];
-  onConsentChange((state) => {
-    ADAPTERS.filter((a) => a.consent && state[a.consent]).forEach(initAdapter);
-    // Withdrawing a category after it was allowed would need a reload to fully
-    // unload SDKs; we simply stop routing new events to them (activeAdapters()).
-  });
 }
 
 export const analytics = {
@@ -142,12 +151,13 @@ export const analytics = {
   track(event, props = {}) {
     const name = assertKnownEvent(event);
     if (!analyticsEnabled()) return;
-    send('track', name, clean(props));
+    activeAdapters().forEach((a) => deliver(a, 'track', name, clean(props)));
   },
 
   page(props = {}) {
     if (!analyticsEnabled()) return;
-    send('page', clean(props));
+    gaViewed = isGranted('analytics') ? window.location.pathname : null;
+    activeAdapters().forEach((a) => deliver(a, 'page', clean(props)));
   },
 
   // Session replay follows the route: on inside the logged-in app, off everywhere
