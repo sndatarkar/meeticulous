@@ -337,6 +337,25 @@ async function listFeedRows({ cur, limit, spaceId, updates, updatesSpaceId, sort
   return (await run(q.order(sortCol, { ascending: false }).order('id', { ascending: false }).limit(limit))) || [];
 }
 
+// Member-typed search text -> a safe ilike operand. It lands inside a PostgREST .or() string, so
+// only letters, digits and a few harmless marks survive; LIKE's `_` wildcard is escaped.
+const searchTerm = (q) => (typeof q === 'string' ? q : '')
+  .slice(0, 80).replace(/[^\p{L}\p{M}\p{N} ._'&-]+/gu, ' ').replace(/\s+/g, ' ').trim().replace(/_/g, '\\_');
+
+// Public search, newest first: post title/body, or posts by a host whose name matches.
+// audience = public only: matching a members-only body would leak its text one guess at a time.
+// Names are looked up for hosts only; a guest's full name is never public (serialize.js).
+// ponytail: unindexed ilike, fine at current volume; add a pg_trgm index if it gets slow.
+async function searchPostRows({ term, cur, limit }) {
+  const p = `%${term}%`;
+  const hosts = (await run(db('profiles').select('id').eq('is_host', true).eq('is_banned', false)
+    .or(`name.ilike.${p},username.ilike.${p}`).limit(20))) || [];
+  const match = [`title.ilike.${p}`, `body.ilike.${p}`];
+  if (hosts.length) match.push(`author_id.in.(${hosts.map((h) => h.id).join(',')})`);
+  const q = keyset(db('community_posts').select('*').eq('status', 'visible').eq('audience', 'public').or(match.join(',')), cur, 'lt');
+  return (await run(q.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(limit))) || [];
+}
+
 // Currently pinned posts, cached 60s (a pin expiring mid-window is fine for a minute).
 async function listPinned(limit = 5) {
   if (fresh(cache.pinned)) return cache.pinned.v;
@@ -723,7 +742,7 @@ async function listTagRows({ cur, limit, tag, sortCol = 'last_activity_at' }) {
 
 module.exports = {
   hydrateItems, hydrateComments, gateItems, listIndexableRows, listTags, listTagRows,
-  listSpaces, bannedAuthorIds, listFeedRows, listPinned, getPostBySlug, listCommentRows,
+  listSpaces, bannedAuthorIds, listFeedRows, searchTerm, searchPostRows, listPinned, getPostBySlug, listCommentRows,
   listAuthorPosts, listAuthorComments, postContexts,
   loadAuthors, loadMediaByPost, likedIds, resetReadCaches,
   linksAllowed, getProfile, getMember, acceptTerms, updateMemberPrefs, getSpaceByKey, getSpaceById, getOwnedLiveTier,

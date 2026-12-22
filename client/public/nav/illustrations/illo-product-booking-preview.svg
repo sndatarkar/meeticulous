@@ -1,0 +1,24 @@
+<svg viewBox="0 0 220 124" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="220" height="124" fill="#FFE4EA"/>
+          <!-- Decorative ee-loop curve -->
+          <path d="M-12 96 C26 96 34 32 76 32 C108 32 104 82 146 82 C178 82 194 40 232 40" stroke="#E0506F" stroke-width="3" stroke-opacity="0.28" stroke-linecap="round"/>
+          <!-- Mini Booking Card -->
+          <rect x="20" y="16" width="180" height="92" rx="16" fill="#FFFFFF" stroke="#960D32" stroke-width="2"/>
+          <!-- Top bar dots -->
+          <circle cx="34" cy="30" r="3" fill="#FF9FB0"/>
+          <rect x="44" y="27" width="54" height="6" rx="3" fill="#2B0A14"/>
+          <rect x="148" y="25" width="40" height="10" rx="5" fill="#F6C35A"/>
+          <!-- 3x2 Slot Grid -->
+          <rect x="32" y="45" width="46" height="22" rx="8" fill="#FBF5F3" stroke="#E6DDE0" stroke-width="1.5"/>
+          <rect x="86" y="45" width="46" height="22" rx="8" fill="#FFE4EA" stroke="#FF9FB0" stroke-width="1.5"/>
+          <!-- Booked Slot (Maroon + Pink Dot) -->
+          <rect x="140" y="45" width="48" height="22" rx="8" fill="#960D32"/>
+          <circle cx="152" cy="56" r="3.5" fill="#FF9FB0"/>
+          <rect x="160" y="53.5" width="20" height="5" rx="2.5" fill="#FFFFFF"/>
+          <!-- Bottom confirmation strip -->
+          <rect x="32" y="76" width="156" height="20" rx="10" fill="#FBF5F3"/>
+          <circle cx="44" cy="86" r="4.5" fill="#960D32"/>
+          <path d="M42 86l1.5 1.5 3-3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="55" y="83.5" width="76" height="5" rx="2.5" fill="#2B0A14" fill-opacity="0.75"/>
+          <rect x="146" y="83.5" width="32" height="5" rx="2.5" fill="#E0506F"/>
+        </svg>

@@ -25,7 +25,6 @@
 // New URL — keep in sync: App.jsx route (before /for/:profession), prerender.mjs
 // list, and Solutions.jsx CATEGORIES.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -57,17 +56,8 @@ import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';      // real host signup funnel
-const LOGIN = '/login?as=host'; // host login (Google-only door)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Features', href: '#features' },
-  { label: 'For Turf Owners', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Resources', to: '/blog' },
-];
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian venues'];
 
@@ -361,13 +351,10 @@ export default function SportsTurf() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
-
       {/* ═══════════════ 2 · HERO (floodlit night) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden text-white" style={{ background: '#000' }}>
+      <section id="top" className="relative nav-bleed text-white" style={{ background: '#000' }}>
         {/* HERO BAND — fills the fold; the sports scene fades in from the right over the black. */}
-        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]">
+        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]">
           {/* floodlight glow */}
           <div aria-hidden className="pointer-events-none absolute -top-28 left-[58%] z-0 h-80 w-[56rem] -translate-x-1/2 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(163,230,53,0.28), transparent)' }} />
           {/* DESKTOP — sports scene on the right, masked so it dissolves into the black on its left */}
