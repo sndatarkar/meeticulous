@@ -6,6 +6,7 @@
 // NOT here on purpose — they belong in the warehouse, joined from Postgres, where
 // they are exact instead of a stale client snapshot.
 import { getAttribution } from '../../utils/attribution';
+import { cleanPath } from './cleanLocation';
 
 // First-touch acquisition (utils/attribution.js), so every funnel splits by
 // channel. Referrer is reduced to its host; the click id itself stays out (only
@@ -21,7 +22,7 @@ export function firstTouch(att) {
     first_utm_content: att.utm_content || null,
     first_click_id: att.fbclid ? 'fbclid' : att.gclid ? 'gclid' : null,
     first_referrer_host: ref,
-    first_landing_path: att.landing_page ? att.landing_page.split('?')[0] : null,
+    first_landing_path: att.landing_page ? cleanPath(att.landing_page) : null,
   };
 }
 
