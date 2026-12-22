@@ -44,3 +44,8 @@ The first pass was written on a checkout 502 commits behind `main`. Every item w
 - `paid-appointment-booking-apps-india` said Starter gets 60 days of WhatsApp reminders; now 14.
 - Live database: of 27 live posts, only `paid-appointment-booking-apps-india` carried these claims. `server/scripts/updateBlogCommissionCopy.js` fixes it with exact find/replace (dry run by default, `--apply` to write). Not applied yet.
 - `publicClaimsGuard.test.js` now scans blog posts for this claim.
+
+## 2026-12-22: GST calculator rates
+
+- `/tools/gst-calculator` now offers 0%, 5%, 18% and 40%. The 56th GST Council meeting replaced the 5/12/18/28 slabs with 5% and 18% plus a 40% special rate from 22 September 2025 (PIB release 2163555, its FAQ 2163560). The 57th meeting (8 October 2026, PIB 2320934) changed no slabs.
+- The FAQ and meta description name the new rates; `gstCalc.test.js` pins them.
