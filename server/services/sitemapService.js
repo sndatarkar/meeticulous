@@ -50,16 +50,16 @@ const FEATURE_SLUGS = [
 // Help-center articles (/help/docs/:slug). KEEP IN SYNC with
 // client/src/content/helpDocsList.js (same ESM/CJS constraint as above).
 const HELP_DOC_SLUGS = [
-  'booking-a-service', 'signing-in-with-your-phone', 'otp-problems',
+  'booking-a-service', 'online-appointments-and-the-meeting-link', 'signing-in-with-your-phone', 'otp-problems',
   'is-my-booking-confirmed', 'reschedule-or-cancel', 'refunds-and-failed-payments',
   'leaving-a-review', 'buying-digital-products', 'buying-video-courses', 'your-profile-and-email-preferences',
   'becoming-a-host', 'creating-and-managing-services', 'availability-and-google-calendar',
   'getting-paid', 'plans-and-upgrading', 'why-am-i-not-getting-bookings',
-  'your-username-and-booking-link', 'branding-and-theme-colours', 'selling-digital-products', 'selling-video-courses',
+  'your-username-and-booking-link', 'custom-domain', 'branding-and-theme-colours', 'selling-digital-products', 'selling-video-courses',
   'reminders-notifications-and-badges', 'kyc-and-verification',
-  'what-is-meeticulous', 'pricing-and-commission',
+  'what-is-meeticulous', 'feature-overview', 'pricing-and-commission', 'gst-invoices',
   'is-my-payment-and-data-safe', 'whats-not-supported-yet',
-  'troubleshooting-and-errors', 'contact-support',
+  'troubleshooting-and-errors', 'contact-support', 'deleting-your-account',
 ];
 
 // Glossary terms (/glossary/:slug). KEEP IN SYNC with

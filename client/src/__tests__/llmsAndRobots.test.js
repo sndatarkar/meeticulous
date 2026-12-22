@@ -59,7 +59,7 @@ describe('llms-full.txt generator', () => {
   });
 });
 
-describe('robots.txt AI crawler group', () => {
+describe('robots.txt AI crawler groups', () => {
   const groups = fs.readFileSync(path.join(PUBLIC, 'robots.txt'), 'utf8').replace(/\r\n/g, '\n')
     .split(/\n\s*\n/)
     .map((block) => block.split('\n').filter((l) => l && !l.startsWith('#')))
@@ -69,16 +69,23 @@ describe('robots.txt AI crawler group', () => {
       rules: lines.filter((l) => /^(Allow|Disallow):/.test(l)),
     }));
   const star = groups.find((g) => g.agents.includes('*'));
-  const ai = groups.find((g) => g.agents.includes('GPTBot'));
+  const aiSearch = groups.find((g) => g.agents.includes('OAI-SearchBot'));
+  const aiTraining = groups.find((g) => g.agents.includes('GPTBot'));
 
-  it('names every AI agent explicitly in one stacked group', () => {
-    for (const a of ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User',
-      'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'meta-externalagent']) {
-      expect(ai.agents).toContain(a);
+  it('separates AI search/retrieval crawlers from model-training crawlers and control tokens', () => {
+    expect(aiSearch).toBeTruthy();
+    expect(aiTraining).toBeTruthy();
+    expect(aiSearch).not.toBe(aiTraining);
+    for (const a of ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User']) {
+      expect(aiSearch.agents).toContain(a);
+    }
+    for (const a of ['GPTBot', 'ClaudeBot', 'Claude-Web', 'Google-Extended', 'Applebot-Extended', 'meta-externalagent']) {
+      expect(aiTraining.agents).toContain(a);
     }
   });
 
-  it('gives that group exactly the same rules as *', () => {
-    expect(ai.rules).toEqual(star.rules);
+  it('gives both AI groups the same private-path protection as *', () => {
+    expect(aiSearch.rules).toEqual(star.rules);
+    expect(aiTraining.rules).toEqual(star.rules);
   });
 });

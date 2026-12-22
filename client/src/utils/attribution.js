@@ -19,11 +19,35 @@ const CLICK_ID_SOURCE = {
   gclid: { utm_source: 'google', utm_medium: 'cpc' },
 };
 
+// Organic search and AI answer engines, matched on the referrer host when the URL
+// has no utm_* and no click id. Google is www only: accounts.google.com is the
+// referrer after Google sign-in, so a wider match would label every direct signup
+// "google / organic". mail./calendar.google.com are not search either.
+const REFERRER_SOURCES = [
+  [/^(www\.)?chatgpt\.com$|^chat\.openai\.com$/, 'chatgpt', 'ai_referral'],
+  [/^(www\.)?perplexity\.ai$/, 'perplexity', 'ai_referral'],
+  [/^claude\.ai$/, 'claude', 'ai_referral'],
+  [/^gemini\.google\.com$/, 'gemini', 'ai_referral'],
+  [/^copilot\.microsoft\.com$/, 'copilot', 'ai_referral'],
+  [/^(www\.)?google\.(com|co\.[a-z]{2}|com\.[a-z]{2}|[a-z]{2})$/, 'google', 'organic'],
+  [/^([a-z]{2}\.|www\.)?bing\.com$/, 'bing', 'organic'],
+  [/^(www\.)?duckduckgo\.com$/, 'duckduckgo', 'organic'],
+  [/^([a-z]{2}\.)?search\.yahoo\.com$/, 'yahoo', 'organic'],
+];
+
+function fromReferrer() {
+  try {
+    const host = new URL(document.referrer).hostname;
+    const hit = REFERRER_SOURCES.find(([re]) => re.test(host));
+    return hit ? { utm_source: hit[1], utm_medium: hit[2] } : null;
+  } catch { return null; } // no referrer
+}
+
 function readStore() {
   try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; }
 }
 
-// Read attribution from the current URL, or null if none present.
+// Read attribution from the current URL (else the referrer), or null if none.
 function fromUrl() {
   try {
     const q = new URLSearchParams(window.location.search);
@@ -35,7 +59,8 @@ function fromUrl() {
         if (q.get(id)) { Object.assign(out, infer); break; }
       }
     }
-    if (!UTM.some((k) => out[k])) return null; // no utm and no click id → not a real touch
+    if (!UTM.some((k) => out[k])) Object.assign(out, fromReferrer());
+    if (!UTM.some((k) => out[k])) return null; // no utm, click id or known referrer → not a real touch
     // Keep the raw click id as its own field (server stores it in a first-class
     // leads column) — the join key back to the exact ad, kept even when a real
     // utm_source is also present.
