@@ -1,4 +1,4 @@
--- v3.270 — switch host badge icons to universal 400x400 square SVGs (/brand/badges/*.svg).
+-- v3.271 — switch host badge icons to universal 400x400 square SVGs (/brand/badges/*.svg).
 --
 -- Replaces the low-res (~310–390px), non-square raster PNGs in Supabase Storage
 -- (which had trapped black/checkerboard backgrounds and stretched in 500x500 Story Share)

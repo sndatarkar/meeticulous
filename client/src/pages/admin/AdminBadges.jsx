@@ -349,7 +349,7 @@ const AdminBadges = () => {
                           title={ic}
                           aria-label={`Select ${ic} icon`}
                           onClick={() => setForm((f) => ({ ...f, image_url: url }))}
-                          className={`w-9 h-9 rounded-lg border p-1 flex items-center justify-center transition-colors ${active ? 'border-maroon bg-orange-50/60 ring-1 ring-maroon' : 'adm-border adm-hoverable'}`}
+                          className={`w-9 h-9 rounded-lg border p-1 flex items-center justify-center transition-colors ${active ? 'border-maroon bg-blush ring-1 ring-maroon' : 'adm-border adm-hoverable'}`}
                         >
                           <img src={url} alt={ic} className="w-full h-full object-contain" />
                         </button>
