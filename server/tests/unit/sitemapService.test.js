@@ -48,6 +48,7 @@ describe('staticEntries', () => {
     const locs = new Set(staticEntries(SITE).map((e) => e.loc));
     for (const path of [
       '/compare/setmore-alternative', '/compare/acuity-alternative', '/compare/simplybook-alternative',
+      '/compare/cal-com-alternative', '/compare/tidycal-alternative',
       '/compare/zoho-bookings-alternative', '/features/payments', '/features/online-scheduling',
       '/help/docs', '/help/docs/what-is-meeticulous', '/wall-of-love',
       '/careers/mern-stack-developer',

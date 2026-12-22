@@ -82,7 +82,7 @@ const ROWS = [
   ['Taking payments', 'UPI and cards through Razorpay, on both plans', Z.payments],
   ['UPI at booking', 'Yes, on both plans', Z.upi],
   ['Who collects the payment', 'Meeticulous, then settles to your Indian bank after a one-time KYC', 'Your own account with one of its payment integrations'],
-  ['WhatsApp reminders', `Yes on ${PREMIUM_PLAN.name}. ${FREE_PLAN.name}: first 2 months, then email`, Z.whatsapp],
+  ['WhatsApp reminders', `Yes on ${PREMIUM_PLAN.name}. ${FREE_PLAN.name}: first 14 days of bookings, then email`, Z.whatsapp],
   ['Free trial', `Not needed: ${FREE_PLAN.name} is ${FREE_MO} a month`, Z.trial],
 ];
 
@@ -109,7 +109,7 @@ const DIFFERENT = [
 ];
 
 const ZOHO_WINS = [
-  { icon: MessageCircle, title: 'WhatsApp reminders, built in', body: `Its pricing page lists WhatsApp reminders. On Meeticulous they come with ${PREMIUM_PLAN.name}; on ${FREE_PLAN.name} you get them for your first 2 months, then reminders go by email.` },
+  { icon: MessageCircle, title: 'WhatsApp reminders, built in', body: `Its pricing page lists WhatsApp reminders. On Meeticulous they come with ${PREMIUM_PLAN.name}; on ${FREE_PLAN.name} you get them for your first 14 days of bookings, then reminders go by email.` },
   { icon: Gift, title: 'A Forever Free plan for 1 user', body: `${Z.name} has a free plan for ${Z_FREE}${Z.commission === 'None' ? ', with no commission on bookings' : ''}. Meeticulous's free plan takes ${commission.free} of each paid booking instead.` },
   { icon: Plug, title: 'Many payment integrations', body: `It connects to ${Z.payments}. If you already run an account with one of them, you can keep using it.` },
   { icon: Users, title: 'If you already use Zoho apps', body: 'Your scheduling stays with the same company as the rest of your tools, and plans are priced per user for teams. Meeticulous is for one person taking bookings and has no multi-staff team accounts.' },
@@ -172,7 +172,7 @@ export const FAQ = [
   },
   {
     q: 'Does Zoho Bookings send WhatsApp reminders?',
-    a: `Yes. Its pricing page lists WhatsApp reminders, and SMS reminders ${lc1(Z.sms)}. Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}. On the free ${FREE_PLAN.name} plan you get WhatsApp reminders for your first 2 months, then reminders go by email. Booking confirmations go out by email and WhatsApp on both plans.`,
+    a: `Yes. Its pricing page lists WhatsApp reminders, and SMS reminders ${lc1(Z.sms)}. Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}. On the free ${FREE_PLAN.name} plan you get WhatsApp reminders for your first 14 days of bookings, then reminders go by email. Booking confirmations go out by email and WhatsApp on both plans.`,
   },
   {
     q: "What's the cheapest Zoho Bookings alternative in India?",

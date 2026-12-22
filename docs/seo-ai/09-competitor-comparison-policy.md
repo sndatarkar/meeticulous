@@ -27,6 +27,6 @@
 | `/compare/simplybook-alternative` | SimplyBook.me | **Live & Prerendered** | Re-verify pricing quarterly. |
 | `/compare/zoho-bookings-alternative` | Zoho Bookings | **Live & Prerendered** | Re-verify pricing quarterly. |
 | `/compare/bookasloth-vs-meeticulous` | Book A Sloth | **Live & Prerendered** | Re-verify pricing quarterly; added to `llms.txt`. |
-| `/compare/cal-com-alternative` | **Cal.com** | **Proposed (P1)** | Research Cal.com live pricing (open-source / cloud free / team tiers, Stripe/UPI support, self-hosting trade-offs) → add to `competitors.js` → build page with `comparisonGraphJsonLd`. |
-| `/compare/tidycal-alternative` | **TidyCal** | **Proposed (P1)** | Research TidyCal live pricing & capabilities from official site → add to `competitors.js` → build factual comparison if distinct search demand is confirmed. |
+| `/compare/cal-com-alternative` | Cal.com | **Built 2026-12-22** | UPI, WhatsApp, commission and digital products are not stated on the pages read, so they show as "Not listed". Re-verify pricing quarterly. |
+| `/compare/tidycal-alternative` | TidyCal | **Built 2026-12-22** | The page says plainly that TidyCal can cost less (1% platform fee on Stripe payments). Re-verify pricing quarterly. |
 | `/blog/calendly-alternatives-india` (or hub section on `/compare`) | **Calendly Alternatives in India** | **Proposed (P1)** | Comprehensive roundup comparing Meeticulous, Calendly, Zoho Bookings, Topmate, Cal.com, and Setmore for Indian professionals (UPI, INR billing, GST, WhatsApp). |

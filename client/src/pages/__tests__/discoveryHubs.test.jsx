@@ -32,7 +32,7 @@ describe('<Compare> hub', () => {
     const { container } = renderAt(Compare);
     ['/compare/calendly-alternative', '/compare/acuity-alternative', '/compare/setmore-alternative',
       '/compare/simplybook-alternative', '/compare/zoho-bookings-alternative', '/compare/topmate-alternative',
-      '/compare/bookasloth-vs-meeticulous']
+      '/compare/bookasloth-vs-meeticulous', '/compare/cal-com-alternative', '/compare/tidycal-alternative']
       .forEach((href) => expect(container.querySelector(`a[href="${href}"]`), `missing ${href}`).toBeTruthy());
   });
 

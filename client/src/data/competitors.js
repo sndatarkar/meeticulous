@@ -9,7 +9,7 @@
 //   - Meeticulous's own column comes from data/plans.js, never from this file.
 //   - Re-check every entry (and bump CHECKED_AT) before shipping a page that uses it.
 
-export const CHECKED_AT = '2026-12-09';
+export const CHECKED_AT = '2026-12-22';
 export const CHECKED_LABEL = 'December 2026';
 
 const slothActiveMonthly = '₹399';
@@ -85,6 +85,7 @@ export const COMPETITORS = {
     path: '/compare/zoho-bookings-alternative',
     domain: 'zoho.com',
     color: '#E42527',
+    // Payment gateways: https://www.zoho.com/bookings/integrations.html
     source: 'https://www.zoho.com/bookings/pricing.html',
     freePlan: 'Yes: 1 user (Forever Free)',
     paidFrom: '$6 per user / month (Basic, billed yearly)',
@@ -112,6 +113,42 @@ export const COMPETITORS = {
     commission: '5% on Sloth, 0% on Sloth Active',
     appointments: 'Available on both plans',
     digitalProducts: '3 on Sloth, unlimited on Sloth Active',
+  },
+  // Also read: https://cal.com/apps/stripe.
+  calcom: {
+    name: 'Cal.com',
+    path: '/compare/cal-com-alternative',
+    domain: 'cal.com',
+    source: 'https://cal.com/pricing',
+    freePlan: 'Yes: 1 user, no usage limits',
+    paidFrom: '$12 per user / month (Teams, billed yearly; $16 monthly)',
+    priceSummary: '$0 for one person, Teams from $12 per user / month billed yearly',
+    currency: 'Prices shown in $',
+    payments: 'Stripe or PayPal, on every plan',
+    upi: null,
+    whatsapp: null,
+    sms: 'SMS notifications listed',
+    commission: null,
+    trial: '14 days on Teams',
+    digitalProducts: null,
+  },
+  // Also read: https://help.tidycal.com/article/153-what-is-tidycal.
+  tidycal: {
+    name: 'TidyCal',
+    path: '/compare/tidycal-alternative',
+    domain: 'tidycal.com',
+    source: 'https://tidycal.com/pricing',
+    freePlan: 'Yes: unlimited bookings, 1 calendar connection',
+    paidFrom: '$29 one-time (Individual Lifetime), or Pro at $12 / month or $99 / year',
+    priceSummary: '$0 on Free, $29 one-time, or $12 / month on Pro',
+    currency: 'USD',
+    payments: 'Stripe or PayPal, on every plan',
+    upi: null,
+    whatsapp: null,
+    sms: 'US and Canada only, on Agency and Pro',
+    commission: '1% on Stripe payments, none on Pro',
+    trial: null,
+    digitalProducts: 'On every plan, through Stripe',
   },
   topmate: {
     name: 'Topmate',
