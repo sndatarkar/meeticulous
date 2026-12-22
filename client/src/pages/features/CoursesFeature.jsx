@@ -255,7 +255,7 @@ export default function CoursesFeature() {
               Turn what you teach in sessions into a video course. Lessons come from YouTube, Vimeo or Drive, learners pay by UPI or card, and they start watching straight away.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-              <PrimaryCta>Start free <ArrowRight size={16} aria-hidden /></PrimaryCta>
+              <PrimaryCta onBrand>Start free <ArrowRight size={16} aria-hidden /></PrimaryCta>
               <a href="#plans" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:no-underline">See what each plan keeps <ArrowRight size={15} aria-hidden /></a>
             </Reveal>
           </div>
