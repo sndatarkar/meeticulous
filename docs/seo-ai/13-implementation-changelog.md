@@ -55,3 +55,9 @@ The first pass was written on a checkout 502 commits behind `main`. Every item w
 - Two bespoke feature pages, each with a live demo: a course page that unlocks on enrolment, and the real member pass driven by a sample tier. Shared pieces (plan maths, quotes, FAQ, closing CTA) live in `goodsFeatureKit.jsx`. Tokens only; the brand-debt test passes with no raise.
 - Every claim was checked in code and against live feature flags on 2026-12-22 (all on: course_purchase, community_memberships, membership_purchase, coupons, review_submission, route_sale_payouts). The file headers list the evidence and what is deliberately not claimed (progress tracking, certificates, video protection, members-only spaces, service discounts, listing on Explore).
 - Registered in routes, `featureData.js` (prerender and OG stamping), sitemap, `llms.txt`, share cards and the Products menu ("Video courses", "Memberships").
+
+## 2026-12-22: Retired blog redirects checked against Search Console
+
+- Search Console holds data for meeticulous.com from 29 October 2026 only (53 days; 23 clicks and 2,459 impressions site-wide). In that window 2 of the 125 retired `/blog/*` URLs had impressions and none had a click.
+- `/blog/booking-link-instagram-bio` (5 impressions, position 26, "booking link in bio") now goes to `/features/booking-pages`; `/blog/the-first-booking` (1 impression) now goes to `/blog/get-started-with-meeticulous`. Both stay 301.
+- The other 117 that pointed at `/blog` stay there: no search data supports a closer target. Re-check once Search Console holds a few more months.
