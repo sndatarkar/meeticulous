@@ -367,7 +367,7 @@
     },
     {
       "source": "/blog/booking-link-instagram-bio",
-      "destination": "/blog",
+      "destination": "/features/booking-pages",
       "statusCode": 301
     },
     {
@@ -742,7 +742,7 @@
     },
     {
       "source": "/blog/the-first-booking",
-      "destination": "/blog",
+      "destination": "/blog/get-started-with-meeticulous",
       "statusCode": 301
     },
     {
