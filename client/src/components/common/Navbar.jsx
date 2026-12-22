@@ -25,7 +25,7 @@ import {
   Stethoscope, Activity, Apple, Flower2, Target, PawPrint,
   // Venues & Experiences + Creators column icons
   Trophy, Car, Presentation, Building2, Camera, Plus,
-  Video, GraduationCap, Music, Languages, Laptop,
+  Video, GraduationCap, Music, Languages, Laptop, Crown,
 } from 'lucide-react';
 
 // ── Nav item configs (config-driven, no hardcoded HTML) ──────────────────────
@@ -45,6 +45,8 @@ const PRODUCT_MENU = [
     { label: 'Payments',          href: '/features/payments',          desc: 'Get paid up front and kill no-shows',       icon: Wallet,           tone: 'emerald' },
     { label: 'Client management', href: '/features/client-management', desc: 'Clients, bookings and notes in one place',  icon: Users,            tone: 'orange' },
     { label: 'Digital products',  href: '/features/digital-products',  desc: 'Sell guides & templates, no live call',     icon: Layers,           tone: 'blue' },
+    { label: 'Video courses',     href: '/features/courses',           desc: 'Sell video lessons with free previews',     icon: GraduationCap,    tone: 'violet' },
+    { label: 'Memberships',       href: '/features/memberships',       desc: 'Free and paid tiers that renew themselves', icon: Crown,            tone: 'pink' },
   ] },
   { header: 'Platform', items: [
     { label: 'Google Calendar',   href: '/features/google-calendar',   desc: 'Busy times blocked, bookings added',         icon: CalendarCheck,    tone: 'pink' },
