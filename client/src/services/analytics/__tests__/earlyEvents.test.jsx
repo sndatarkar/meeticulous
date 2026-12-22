@@ -13,6 +13,7 @@ const pageViews = () => ga().filter((c) => c[1] === 'page_view');
 const url = (p) => window.location.origin + p;
 
 let bus;
+const returningVisitor = () => localStorage.setItem('mt_cookie_consent', '{"analytics":true,"marketing":true}');
 beforeEach(async () => {
   vi.resetModules();
   vi.stubEnv('VITE_ANALYTICS_DEBUG', 'true');
@@ -29,7 +30,7 @@ beforeEach(async () => {
 afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers(); });
 
 it('sends the landing page to GA4 once with its campaign tags, and one Pixel PageView', () => {
-  bus.analytics.setConsent(true);
+  returningVisitor();
   bus.analytics.page({ path: '/pricing' });
   bus.initAnalytics();
   expect(pageViews()).toEqual([['event', 'page_view', expect.objectContaining({
@@ -42,7 +43,7 @@ it('sends the landing page to GA4 once with its campaign tags, and one Pixel Pag
 });
 
 it('delivers an early allowed event once, even if boot runs twice', () => {
-  bus.analytics.setConsent(true);
+  returningVisitor();
   bus.analytics.track(bus.EVENTS.PLAN_VIEWED, {});
   bus.initAnalytics();
   bus.initAnalytics();
@@ -51,7 +52,7 @@ it('delivers an early allowed event once, even if boot runs twice', () => {
 });
 
 it('keeps each GA4 event on its own page and drops Pixel events from a page already left', () => {
-  bus.analytics.setConsent(true);
+  returningVisitor();
   bus.analytics.page({ path: '/pricing' });
   bus.analytics.track(bus.EVENTS.PLAN_VIEWED, {});
   go('/about', 'About');
@@ -64,7 +65,7 @@ it('keeps each GA4 event on its own page and drops Pixel events from a page alre
 });
 
 it('an early view of a private page reaches GA4 as a route pattern and the Pixel not at all', () => {
-  bus.analytics.setConsent(true);
+  returningVisitor();
   go('/dr-asha/pcos?token=SECRET&utm_source=ig', 'Book PCOS consultation');
   bus.analytics.page({ path: '/dr-asha/pcos' });
   bus.analytics.track(bus.EVENTS.SERVICE_VIEWED, { service_id: 's1' });
@@ -76,10 +77,9 @@ it('an early view of a private page reaches GA4 as a route pattern and the Pixel
 
 it('never replays what happened before the visitor accepted', () => {
   bus.analytics.page({ path: '/pricing' });
-  bus.analytics.track(bus.EVENTS.PLAN_VIEWED, {});
   bus.analytics.setConsent(true);
   bus.initAnalytics();
-  expect(ga()).toEqual([]);
+  expect(ga().map((c) => c[1])).toEqual(['page_view']); // the new view made on accepting
   expect(fb()).toEqual([['track', 'PageView']]); // init()'s own view, after consent
 });
 
@@ -88,23 +88,23 @@ it('queues per category: Analytics alone never feeds the Pixel later', () => {
   bus.analytics.track(bus.EVENTS.PLAN_VIEWED, {});
   bus.analytics.setConsent(true);
   bus.initAnalytics();
-  expect(ga()).toHaveLength(1);
+  expect(ga().filter((c) => c[1] === 'plan_viewed')).toHaveLength(1);
   expect(fb()).toEqual([['track', 'PageView']]);
 });
 
 it('discards the queue when consent is withdrawn before boot, even if given again', () => {
-  bus.analytics.setConsent(true);
+  returningVisitor();
   bus.analytics.page({ path: '/pricing' });
   bus.analytics.track(bus.EVENTS.PLAN_VIEWED, {});
   bus.analytics.setConsent(false);
   bus.analytics.setConsent(true);
   bus.initAnalytics();
-  expect(ga()).toEqual([]);
+  expect(ga().map((c) => c[1])).toEqual(['page_view']); // from accepting again
   expect(fb()).toEqual([['track', 'PageView']]);
 });
 
 it('loads no consented tool before boot', () => {
-  bus.analytics.setConsent(true);
+  returningVisitor();
   bus.analytics.page({ path: '/pricing' });
   expect(window.gtag).toBeUndefined();
   expect(window.fbq).toBeUndefined();
@@ -112,7 +112,7 @@ it('loads no consented tool before boot', () => {
 });
 
 it('after boot, a navigation sends one view of the new page to each tool', () => {
-  bus.analytics.setConsent(true);
+  returningVisitor();
   bus.analytics.page({ path: '/pricing' });
   bus.initAnalytics();
   go('/about', 'About');
@@ -129,11 +129,58 @@ it('AnalyticsBridge in StrictMode sends the landing page once, at the 4s boot', 
   const { MemoryRouter } = await import('react-router-dom');
   const { default: AnalyticsBridge } = await import('../../../components/common/AnalyticsBridge');
   vi.useFakeTimers();
-  bus.analytics.setConsent(true);
+  returningVisitor();
   render(<StrictMode><MemoryRouter initialEntries={['/pricing?utm_source=ig']}><AnalyticsBridge /></MemoryRouter></StrictMode>);
   expect(window.gtag).toBeUndefined();
   vi.advanceTimersByTime(4000);
   expect(pageViews()).toHaveLength(1);
   expect(ga().filter((c) => c[1] === 'page_viewed')).toHaveLength(1);
   expect(fb()).toEqual([['track', 'PageView']]);
+});
+
+it('accepting sends GA4 one view of the current page, with its campaign tags', () => {
+  bus.analytics.page({ path: '/pricing' });
+  bus.initAnalytics();
+  expect(ga()).toEqual([]);
+  bus.analytics.setConsent(true);
+  expect(ga()).toEqual([['event', 'page_view', { path: '/pricing' }]]);
+  const sets = window.dataLayer.map((c) => Array.from(c)).filter((c) => c[0] === 'set');
+  expect(sets.at(-1)[1].page_location).toBe(url('/pricing?utm_source=ig&utm_campaign=launch'));
+  expect(fb()).toEqual([['track', 'PageView']]);
+});
+
+it('the view on accepting describes the page the visitor is on, not earlier ones', () => {
+  bus.analytics.page({ path: '/pricing' });
+  bus.initAnalytics();
+  go('/dr-asha/pcos', 'Book PCOS consultation');
+  bus.analytics.page({ path: '/dr-asha/pcos' });
+  bus.analytics.setConsent(true);
+  expect(pageViews().map((c) => c[2].path)).toEqual(['/:username/:slug']);
+  expect(JSON.stringify(window.dataLayer.map((c) => Array.from(c)))).not.toMatch(/pcos|asha/i);
+});
+
+it('saving choices again, or turning Analytics off and on, does not count the page twice', () => {
+  bus.analytics.page({ path: '/pricing' });
+  bus.initAnalytics();
+  bus.analytics.setConsent({ analytics: true, marketing: false });
+  bus.analytics.setConsent(true);
+  bus.analytics.setConsent(false);
+  bus.analytics.setConsent(true);
+  expect(pageViews()).toHaveLength(1);
+});
+
+it('a returning visitor who saves choices before boot is still counted once', () => {
+  returningVisitor();
+  bus.analytics.page({ path: '/pricing' });
+  bus.analytics.setConsent(true);
+  bus.initAnalytics();
+  expect(pageViews()).toHaveLength(1);
+});
+
+it('refusing Analytics, or accepting Marketing only, sends GA4 nothing', () => {
+  bus.analytics.page({ path: '/pricing' });
+  bus.initAnalytics();
+  bus.analytics.setConsent(false);
+  bus.analytics.setConsent({ analytics: false, marketing: true });
+  expect(window.gtag).toBeUndefined();
 });
