@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowDown } from "lucide-react";
 import Reveal from "./Reveal";
-import { cleanSlug, saveHeroSlug } from "../../utils/heroSlug";
+import ClaimLinkForm from "./ClaimLinkForm";
 
-/* Homepage hero — owner reference (2026-11-02): full-screen crimson block, copy
+/* First screen of the homepage and /appointment-booking-software (same design,
+   different words: pass the copy as props). Homepage hero — owner reference (2026-11-02): full-screen crimson block, copy
    + "Claim my link" box on the left, the silhouette art on the right, and the
    thick pink ribbon that runs in from the left edge, loops into a cursive "ee"
    and exits right across both. Sizing lives in `.home-hero` (index.css) so the
@@ -25,18 +25,7 @@ const EE_PATH =
   "C50,175 95,195 140,170 C170,150 200,110 225,95 C255,72 265,40 235,35 " +
   "C200,30 172,75 178,120 C185,170 230,195 280,175 C320,160 360,150 400,150 L4000,150";
 const RIBBON = "var(--mt-pink)"; // the pink ee from the app icon
-export default function HomeHero() {
-  const [slug, setSlug] = useState("");
-  const navigate = useNavigate();
-
-  const claim = (e) => {
-    e.preventDefault();
-    saveHeroSlug(slug);
-    // Send them to the signup page (which pre-fills the slug) instead of
-    // firing the Google OAuth popup directly from the hero.
-    navigate("/become-a-host", { state: { desiredUsername: slug } });
-  };
-
+export default function HomeHero({ label, title, accent, sub, cta, note, more, long = false }) {
   return (
     <section className="home-hero relative overflow-hidden bg-primary px-5 pt-14 text-white sm:px-8 sm:pt-20">
       {/* Silhouette: small desktop-only art just above the pink "ee".
@@ -98,45 +87,28 @@ export default function HomeHero() {
 
       <div className="home-hero-grid relative z-10 mx-auto w-full max-w-6xl">
         <div>
-          <Reveal instant as="h1" delay={0.05} className="home-hero-h1 font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-white">
-            Appointment booking software{" "}
-            <span className="font-serif font-normal italic tracking-[-0.02em]" style={{ color: RIBBON }}>
-              for creators, pros &amp; bros.
+          <p className="mb-3 text-sm font-semibold text-[var(--fg-on-brand-2)]">{label}</p>
+          <Reveal instant as="h1" delay={0.05} className={`home-hero-h1 ${long ? "home-hero-h1--long" : ""} font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-white`}>
+            {title}{" "}
+            <span className={`font-serif font-normal italic tracking-[-0.02em] ${long ? "" : "block"}`} style={{ color: RIBBON }}>
+              {accent}
             </span>
           </Reveal>
 
-          <Reveal instant as="p" delay={0.12} className="home-hero-sub mt-6 max-w-[34rem] leading-relaxed text-[var(--fg-on-brand-2)]">
-            Get booked, paid and reminded — without the admin. One link turns your time, skills
-            and services into paid bookings, with UPI checkout and WhatsApp reminders built in.
+          <Reveal instant as="p" delay={0.12} className="home-hero-sub mt-5 max-w-[36rem] leading-relaxed text-[var(--fg-on-brand-2)]">
+            {sub}
           </Reveal>
 
-          {/* Claim my link → Google sign-up (same flow as /become-a-host) */}
-          <Reveal instant delay={0.18} className="home-hero-cta mt-8">
-            <form
-              onSubmit={claim}
-              className="flex w-full max-w-[34rem] flex-col gap-2 rounded-[16px] bg-white p-1.5 ring-2 ring-white/30 focus-within:ring-[3px] focus-within:ring-pink sm:flex-row sm:items-center"
+          {/* Claim my link → /become-a-host, carrying the slug */}
+          <Reveal instant delay={0.18} className="home-hero-cta mt-6">
+            <ClaimLinkForm id="hero-slug" cta={cta} />
+            <p className="mt-3 max-w-[36rem] text-sm leading-normal text-white">{note}</p>
+            <a
+              href={more.href}
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white underline decoration-white/50 underline-offset-4 hover:text-white hover:decoration-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose"
             >
-              <label htmlFor="hero-slug" className="flex min-w-0 flex-1 items-center px-3 py-2 text-sm sm:text-base">
-                <span className="flex-shrink-0 text-neutral-600">meeticulous.com/</span>
-                <input
-                  id="hero-slug"
-                  value={slug}
-                  onChange={(e) => setSlug(cleanSlug(e.target.value))}
-                  placeholder="yourname"
-                  autoComplete="off"
-                  spellCheck={false}
-                  aria-label="Your booking link"
-                  className="min-w-0 flex-1 rounded-none border-0 bg-transparent p-0 font-semibold text-primary caret-primary shadow-none outline-none focus:shadow-none focus-visible:outline-none placeholder:font-normal placeholder:text-neutral-400"
-                />
-              </label>
-              <button
-                type="submit"
-                className="btn inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-              >
-                Claim my link
-                <ArrowRight size={16} />
-              </button>
-            </form>
+              {more.label} <ArrowDown size={15} aria-hidden />
+            </a>
             <p className="mt-3 flex max-w-[34rem] items-start gap-2 text-xs leading-relaxed text-[var(--fg-on-brand-2)]">
               <span aria-hidden className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: RIBBON }} />
               <span>
