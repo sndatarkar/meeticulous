@@ -16,6 +16,7 @@
 
 const { supabaseAdmin } = require('../config/supabase');
 const platformConfig = require('./platformConfig');
+const planService = require('./planService');
 
 const CACHE_TTL_MS = 60 * 1000;
 const _cache = new Map(); // hostId -> { at, val }
@@ -27,8 +28,9 @@ async function isHostPaidEnabled(hostId) {
   let val = false;
   try {
     const { data } = await supabaseAdmin
-      .from('profiles').select('paid_enabled').eq('id', hostId).maybeSingle();
-    val = data?.paid_enabled === true;
+      .from('profiles').select('paid_enabled, plan, plan_expires_at').eq('id', hostId).maybeSingle();
+    const comped = !!data?.plan && planService.isCompedSlug(planService.resolveVendorPlan(data));
+    val = data?.paid_enabled === true || comped;
   } catch (_) { /* missing column / error → fail-safe not-paid */ }
   _cache.set(hostId, { at: Date.now(), val });
   return val;
