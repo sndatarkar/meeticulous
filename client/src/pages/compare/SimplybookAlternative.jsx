@@ -90,7 +90,7 @@ const ROWS = [
   ['Commission on bookings', `${commission.free} on ${FREE}, ${commission.premium} on ${PREM}`, SB.commission],
   ['Taking payments', 'UPI and cards, through Razorpay', SB.payments],
   ['UPI at booking', true, SB.upi],
-  ['WhatsApp reminders', `Yes, on ${PREM} (first 2 months on ${FREE})`, SB.whatsapp],
+  ['WhatsApp reminders', `Yes, on ${PREM} (first 14 days of bookings on ${FREE})`, SB.whatsapp],
   ['Free trial', `Not needed: ${FREE} is free`, SB.trial],
 ];
 
@@ -151,7 +151,7 @@ export const FAQ = [
   },
   {
     q: 'Does SimplyBook.me send WhatsApp reminders?',
-    a: `Yes, as an add-on. SimplyBook.me's pricing page lists WhatsApp reminders as ${SB.whatsapp.toLowerCase()} and SMS reminders as ${SB.sms.toLowerCase()}. On Meeticulous, WhatsApp reminders are part of ${PREM}. On the free ${FREE} plan you get WhatsApp reminders for your first 2 months, then reminders go by email.`,
+    a: `Yes, as an add-on. SimplyBook.me's pricing page lists WhatsApp reminders as ${SB.whatsapp.toLowerCase()} and SMS reminders as ${SB.sms.toLowerCase()}. On Meeticulous, WhatsApp reminders are part of ${PREM}. On the free ${FREE} plan you get WhatsApp reminders for your first 14 days of bookings, then reminders go by email.`,
   },
   {
     q: "What's the cheapest SimplyBook.me alternative in India?",

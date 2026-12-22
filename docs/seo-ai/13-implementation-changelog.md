@@ -24,3 +24,9 @@ The first pass was written on a checkout 502 commits behind `main`. Every item w
 ### Live checks, 2026-12-22 (production, before this change shipped)
 - 35 of 35 requests returned 200: Googlebot, bingbot, OAI-SearchBot, Claude-SearchBot and PerplexityBot user agents on `/`, `/pricing`, `/appointment-booking-software`, `/llms.txt`, `/llms-full.txt`, `/robots.txt` and `/sitemap.xml`. These were spoofed user agents from one Indian IP, so rules keyed on the crawlers' real IP ranges are not covered.
 - `npm run og:check`: 106 cards and 2 fallbacks OK.
+
+## 2026-12-22: Cal.com and TidyCal comparison pages
+
+- New `/compare/cal-com-alternative` and `/compare/tidycal-alternative`, on one shared layout (`BookingToolComparison.jsx`). Registered in routes, prerender, share-card stamping, sitemap, `llms.txt` and the /compare hub.
+- Sources read 2026-12-22: `cal.com/pricing`, `cal.com/apps/stripe`, `tidycal.com/pricing`, `help.tidycal.com/article/153-what-is-tidycal`. The other seven competitors' prices were re-read the same day and still match, so `CHECKED_AT` moved to 2026-12-22. Zoho's payment gateways come from `zoho.com/bookings/integrations.html`; its pricing page does not name them.
+- Facts corrected: SimplyBook's free limit (10, not 50) and Starter's WhatsApp reminder period (14 days, not 2 months).
