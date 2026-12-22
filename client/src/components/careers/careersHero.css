@@ -33,7 +33,7 @@
 .careers-hero__tag--creators svg { color: #d8b23f; }
 .careers-hero a:focus-visible { outline: 3px solid var(--mt-maroon); outline-offset: 4px; }
 @media (min-width: 1024px) {
-  .careers-hero { display: flex; align-items: center; min-height: min(690px, calc(100svh - 57px)); }
+  .careers-hero { display: flex; align-items: center; min-height: min(690px, calc(100svh - var(--public-nav-h))); }
   .careers-hero__layout { grid-template-columns: 1fr 1.05fr; width: 100%; gap: 64px; }
   .careers-hero__actions { gap: 20px; }
 }
