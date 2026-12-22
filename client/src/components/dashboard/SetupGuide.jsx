@@ -72,9 +72,11 @@ export default function SetupGuide({ steps, onGo, onCopy, title = 'Finish settin
       </div>
 
       {/* Progress runs down the step markers as a vertical rail (founder call, 2026-11-25):
-          each step's segment turns maroon once that step is done. */}
-      <ul role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="Setup progress"
-        className="border-t border-neutral-200 lg:border-l lg:border-t-0">
+          each step's segment turns maroon once that step is done. Keep progressbar semantics
+          separate from the <ul> so list/button ARIA structure stays valid. */}
+      <div className="border-t border-neutral-200 lg:border-l lg:border-t-0">
+        <div role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="Setup progress" className="sr-only" />
+        <ul>
         {steps.map((s, i) => {
           const isOpen = open === s.key;
           const act = () => (s.action === 'copy' ? onCopy?.() : onGo?.(s.to));
@@ -110,7 +112,8 @@ export default function SetupGuide({ steps, onGo, onCopy, title = 'Finish settin
             </li>
           );
         })}
-      </ul>
+        </ul>
+      </div>
     </section>
   );
 }

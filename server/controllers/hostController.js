@@ -926,10 +926,12 @@ const getServiceBySlug = async (req, res) => {
       .single();
 
     if (!host) return res.status(404).json({ message: "Host not found" });
-    // Read only to decide the "Powered by" badge and the cancellation policy below;
-    // never sent to the client.
+    // Read only to decide the "Powered by" badge, fee waiver, and the cancellation
+    // policy below; never sent to the client.
     host.show_branding = planService.showsBranding(host);
-    const hostIsPro = !planService.isFreeSlug(planService.resolveVendorPlan(host));
+    const hostEffectivePlan = planService.resolveVendorPlan(host);
+    const hostIsPro = !planService.isFreeSlug(hostEffectivePlan);
+    const hostWaivesFee = typeof planService.waivesPlatformFee === "function" && planService.waivesPlatformFee(hostEffectivePlan);
     delete host.plan_expires_at;
 
     const { data: service } = await supabaseAdmin
@@ -962,17 +964,21 @@ const getServiceBySlug = async (req, res) => {
     try {
       let feeSetting;
       ({ platformFee: feeSetting, gstRate } = await getPlatformConfig());
-      // Same ₹300 floor as checkout. A ₹0 service keeps the fee figure here (the
-      // client shows it only under fee-only mode, which charges it).
-      const price = Number(service.price) || 0;
-      const gross = calculatePlatformFee(price, { platformFee: Number(feeSetting) || 0, chargeFeeOnFree: price === 0 });
-      ({ gross: bookingFee, taxable: platformFee } = splitInclusiveFee(gross, { gstRate }));
+      if (!hostWaivesFee) {
+        // Same ₹300 floor as checkout. A ₹0 service keeps the fee figure here (the
+        // client shows it only under fee-only mode, which charges it).
+        const price = Number(service.price) || 0;
+        const gross = calculatePlatformFee(price, { platformFee: Number(feeSetting) || 0, chargeFeeOnFree: price === 0 });
+        ({ gross: bookingFee, taxable: platformFee } = splitInclusiveFee(gross, { gstRate }));
+      }
     } catch (_) { bookingFee = 0; platformFee = 0; }
 
     // P3-7: return feeOnly so the booking page's step list matches reality (the
     // client otherwise defaults it true, showing a "Pay" step for a free booking).
-    let feeOnly = true;
-    try { feeOnly = await require("../services/paidMode").feeOnlyForHost(host.id); } catch (_) { feeOnly = true; }
+    let feeOnly = !hostWaivesFee;
+    if (!hostWaivesFee) {
+      try { feeOnly = await require("../services/paidMode").feeOnlyForHost(host.id); } catch (_) { feeOnly = true; }
+    }
 
     res.json({ host, service, availability, bookingFee, platformFee, gstRate, feeOnly });
   } catch (error) {
