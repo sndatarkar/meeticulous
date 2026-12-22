@@ -1,3 +1,4 @@
+import { ReviewStar } from "../components/ListingReviews";
 import DetailSummary from "../components/common/DetailSummary";
 /**
  * CoursePage — public course page at /:username/courses/:slug (v2, on the ServiceDetail
@@ -7,7 +8,7 @@ import DetailSummary from "../components/common/DetailSummary";
  */
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams, useLocation, Link, useNavigate, Navigate } from "react-router-dom";
-import { CalendarDays, Clock, FolderOpen, ListVideo, MonitorPlay, Users } from "lucide-react";
+import { CalendarDays, Clock, FolderOpen, ListVideo, MonitorPlay } from "lucide-react";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import { getCoursePublic, getCourseContent, getHostCourses } from "../services/api";
 import { courseDuration } from "../utils/courseDuration";
@@ -68,14 +69,13 @@ const CoursePage = () => {
   const [heroInView, setHeroInView] = useState(true);
   const [motionOK, setMotionOK] = useState(true);
   const endCardRef = useRef(null);
-  const playerRef = useRef(null);
   useServiceChrome(!!course);
 
   useEffect(() => {
-    if (!loading && content && state?.startWatching) {
-      playerRef.current?.scrollIntoView?.({ block: "start" });
+    if (!loading && content && state?.startWatching && (content.delivery_mode || course?.delivery_mode) !== "online") {
+      setPreview(content.course_lessons?.[0] || { title: course?.title });
     }
-  }, [loading, content, state?.startWatching]);
+  }, [loading, content, course, state?.startWatching]);
 
   useEffect(() => {
     let alive = true;
@@ -161,7 +161,11 @@ const CoursePage = () => {
   const faqs = catalogFaqs({ kind: "course", host, item: course });
   const sections = catalogSections({ kind: "course", host, item: course });
   const updated = updatedMonth(course.updated_at);
-  const learners = Number(course.purchase_count) || 0;
+  const reviews = course.reviews || [];
+  const reviewCount = reviews.length || Number(course.rating_count ?? course.review_count) || 0;
+  const stripRating = reviews.length
+    ? courseRating({ avg_rating: reviews.reduce((sum, r) => sum + Number(r.rating), 0) / reviews.length, rating_count: reviews.length })
+    : courseRating(course);
   const rating = courseRating(course);
   const sub = subtitle(course.description);
   const minutes = course.public_details?.lesson_minutes;
@@ -171,8 +175,8 @@ const CoursePage = () => {
 
   const enroll = () => sample ? toast('Local sample only. Try a free preview.') : navigate(`${path}/checkout`);
   const openPreview = (l = previewLesson) => l && setPreview(l);
-  const showPlayer = () => playerRef.current?.scrollIntoView?.({ behavior: motionOK ? "smooth" : "auto", block: "start" });
-  const play = (i) => { setActive(i); showPlayer(); };
+  const showPlayer = () => openPreview((owned ? lessons[active] : previewLesson) || { title: course.title });
+  const play = (i) => { setActive(i); openPreview(lessons[i]); };
 
   // End-of-page mobile card only: who made it, how it is rated, when it was updated, what is in it.
   const endMeta = (
@@ -196,7 +200,6 @@ const CoursePage = () => {
       content={content} isHost={!!user?.id && user.id === course.host_id} shareUrl={shareUrl} compact={compact} motionOK={motionOK}
     />
   );
-  const current = lessons[active];
 
   return (
     <div className={`cd-page min-h-screen bg-canvas${heroInView ? "" : " is-scrolled"}`}>
@@ -246,57 +249,34 @@ const CoursePage = () => {
         </aside>
 
         <div className="cd-body">
-          <div className="cd-strip-wrap hidden lg:block"><div className="cd-strip">
-            <div className="cd-strip-mode">
-              {online ? <FolderOpen size={26} aria-hidden="true" /> : <MonitorPlay size={26} aria-hidden="true" />}
-              <span>{mode.strip}</span>
+          <div className="cd-strip-wrap"><div className="cd-strip">
+            {online ? (
+              <div className="cd-strip-mode">
+                <FolderOpen size={26} aria-hidden="true" />
+                <span>{mode.strip}</span>
+              </div>
+            ) : (
+              <button type="button" className="cd-strip-mode" aria-haspopup="dialog"
+                onClick={showPlayer}>
+                <MonitorPlay size={26} aria-hidden="true" />
+                <span>{mode.strip}</span>
+              </button>
+            )}
+            <a href="#reviews" className="cd-strip-cell cd-strip-reviews">
+              <span>{reviewCount ? reviewCount.toLocaleString("en-IN") : "No"} {reviewCount === 1 ? "review" : "reviews"}</span>
+              <ReviewStar size={20} className="text-maroon" />
+              {stripRating && <strong>{stripRating.avg.toFixed(1)}/5</strong>}
+            </a>
+            <div className="cd-strip-cell">
+              <Clock size={20} aria-hidden="true" />
+              <span className="lg:sr-only">Duration</span>
+              {duration ? <strong>{courseDuration(duration)}</strong> : <span><span className="hidden lg:inline">Duration </span>not listed</span>}
             </div>
             <p className="cd-strip-line">{mode.line}</p>
-            {duration && (
-              <div className="cd-strip-cell">
-                <Clock size={20} aria-hidden="true" />
-                <span className="sr-only">Duration</span>
-                <strong>{courseDuration(duration)}</strong>
-              </div>
-            )}
-            <div className="cd-strip-cell">
-              <ListVideo size={20} aria-hidden="true" />
-              <strong>{parts}</strong>
-            </div>
-            {rating && (
-              <div className="cd-strip-cell">
-                <strong>{rating.avg.toFixed(1)}/5</strong>
-                <span>{rating.count.toLocaleString("en-IN")} ratings</span>
-              </div>
-            )}
-            <div className="cd-strip-cell" data-testid="cd-learners">
-              <Users size={20} aria-hidden="true" className="text-ink" />
-              {learners >= 10 ? (
-                <><strong>{learners.toLocaleString("en-IN")}</strong> <span>learners</span></>
-              ) : (
-                <span className="cd-strip-first">Be one of the first learners</span>
-              )}
-            </div>
           </div></div>
 
-          {owned && !online && (
-            <div ref={playerRef} className="cd-player scroll-mt-32">
-              <div className="cd-frame">
-                {safeUrl(current?.video_url)
-                  ? <iframe title={current.title} src={toEmbedUrl(safeUrl(current.video_url))} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-                  : <span>No video for this part yet</span>}
-              </div>
-              <div className="cd-player-body">
-                <h2>{current?.title}</h2>
-                {safeUrl(current?.video_url) && (
-                  <a href={safeUrl(current.video_url)} target="_blank" rel="noopener noreferrer">Open in new tab</a>
-                )}
-              </div>
-            </div>
-          )}
-
           <CourseSections
-            course={course} host={host} username={username} online={online} partsCount={partsCount}
+            course={course} reviews={reviews} host={host} username={username} online={online} partsCount={partsCount}
             lessons={lessons} owned={owned} active={active} onPlay={play} onPreview={openPreview}
             sections={sections} faqs={faqs} summary={meta.description} moreCourses={more} motionOK={motionOK}
           />
@@ -310,9 +290,26 @@ const CoursePage = () => {
 
       {preview && (
         <Dialog title={preview.title} onClose={() => setPreview(null)}>
-          <div className="cd-dialog-frame">
-            <iframe title={preview.title} src={toEmbedUrl(safeUrl(preview.video_url))} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-          </div>
+          {safeUrl(preview.video_url) ? (
+            <>
+              <div className="cd-dialog-frame">
+                <iframe title={preview.title} src={toEmbedUrl(safeUrl(preview.video_url))} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+              </div>
+              {owned && <a className="mt-3 inline-block text-sm text-maroon" href={safeUrl(preview.video_url)} target="_blank" rel="noopener noreferrer">Open in new tab</a>}
+            </>
+          ) : (
+            <div className="text-ink">
+              <p className="mb-4 text-sm">{owned ? "This lesson has no video yet." : "No free video preview is available for this course."}</p>
+              {lessons.length > 0 && (
+                <>
+                  <h4 className="font-bold">Course outline</h4>
+                  <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm">
+                    {lessons.map(lesson => <li key={lesson.id}>{lesson.title}</li>)}
+                  </ol>
+                </>
+              )}
+            </div>
+          )}
         </Dialog>
       )}
     </div>

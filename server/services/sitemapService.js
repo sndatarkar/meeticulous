@@ -44,22 +44,22 @@ const toLastmod = (ts) => {
 const FEATURE_SLUGS = [
   'online-scheduling', 'payments', 'google-calendar', 'notifications',
   'booking-pages', 'digital-products', 'reviews', 'availability',
-  'analytics', 'client-management',
+  'analytics', 'client-management', 'courses', 'memberships',
 ];
 
 // Help-center articles (/help/docs/:slug). KEEP IN SYNC with
 // client/src/content/helpDocsList.js (same ESM/CJS constraint as above).
 const HELP_DOC_SLUGS = [
-  'booking-a-service', 'signing-in-with-your-phone', 'otp-problems',
+  'booking-a-service', 'online-appointments-and-the-meeting-link', 'signing-in-with-your-phone', 'otp-problems',
   'is-my-booking-confirmed', 'reschedule-or-cancel', 'refunds-and-failed-payments',
   'leaving-a-review', 'buying-digital-products', 'buying-video-courses', 'your-profile-and-email-preferences',
   'becoming-a-host', 'creating-and-managing-services', 'availability-and-google-calendar',
   'getting-paid', 'plans-and-upgrading', 'why-am-i-not-getting-bookings',
-  'your-username-and-booking-link', 'branding-and-theme-colours', 'selling-digital-products', 'selling-video-courses',
+  'your-username-and-booking-link', 'custom-domain', 'branding-and-theme-colours', 'selling-digital-products', 'selling-video-courses',
   'reminders-notifications-and-badges', 'kyc-and-verification',
-  'what-is-meeticulous', 'pricing-and-commission',
+  'what-is-meeticulous', 'feature-overview', 'pricing-and-commission', 'gst-invoices',
   'is-my-payment-and-data-safe', 'whats-not-supported-yet',
-  'troubleshooting-and-errors', 'contact-support',
+  'troubleshooting-and-errors', 'contact-support', 'deleting-your-account',
 ];
 
 // Glossary terms (/glossary/:slug). KEEP IN SYNC with
@@ -163,6 +163,8 @@ const STATIC_ROUTES = [
   { path: '/compare/acuity-alternative',    changefreq: 'monthly', priority: '0.7' },
   { path: '/compare/simplybook-alternative', changefreq: 'monthly', priority: '0.7' },
   { path: '/compare/zoho-bookings-alternative', changefreq: 'monthly', priority: '0.7' },
+  { path: '/compare/cal-com-alternative', changefreq: 'monthly', priority: '0.7' },
+  { path: '/compare/tidycal-alternative', changefreq: 'monthly', priority: '0.7' },
   // These 5 are live, prerendered /for pages (client/scripts/prerender.mjs)
   // that were missing from the sitemap — crawlable only via internal links.
   { path: '/for/astrologers',          changefreq: 'monthly', priority: '0.8' },

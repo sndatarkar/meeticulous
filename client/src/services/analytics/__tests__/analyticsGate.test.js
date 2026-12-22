@@ -12,7 +12,7 @@ vi.mock('../adapters/pixel', () => ({ default: { name: 'pixel', consent: 'market
 vi.mock('../adapters/clarity', () => ({ default: { name: 'clarity', consent: 'analytics', init: vi.fn(), track: vi.fn() } }));
 vi.mock('../adapters/gtm', () => ({ default: { name: 'gtm', consent: 'marketing', init: vi.fn(), track: vi.fn() } }));
 
-import { analytics, analyticsEnabled, EVENTS } from '../index';
+import { analytics, analyticsEnabled, initAnalytics, EVENTS } from '../index';
 
 function setHostname(host) {
   // jsdom's location is reconfigurable via delete + assign of the pieces we read.
@@ -62,6 +62,7 @@ describe('per-category consent routing', () => {
 
   it('Analytics only → GA4 gets events, the Meta Pixel does not', () => {
     setHostname('meeticulous.com');
+    initAnalytics();
     analytics.setConsent({ analytics: true, marketing: false });
     analytics.track(EVENTS.BOOKING_STARTED, {});
     expect(gaTrack).toHaveBeenCalledTimes(1);
@@ -70,6 +71,7 @@ describe('per-category consent routing', () => {
 
   it('Accept (true) unlocks both; Reject (false) neither', () => {
     setHostname('meeticulous.com');
+    initAnalytics();
     analytics.setConsent(true);
     analytics.track(EVENTS.BOOKING_STARTED, {});
     expect(gaTrack).toHaveBeenCalledTimes(1);

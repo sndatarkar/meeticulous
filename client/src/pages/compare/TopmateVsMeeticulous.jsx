@@ -29,8 +29,8 @@ import { useHideChrome } from "../../context/ChromeContext";
 // Analytics slug kept from the old /lp URL so LP_VIEWED / LP_CTA_CLICKED history stays continuous.
 const SLUG = "topmate-vs-meeticulous";
 const CANONICAL = `${SITE_URL}/compare/topmate-alternative`;
-const TITLE = "Topmate Alternative: 0% Commission on Pro | Meeticulous";
-const DESCRIPTION = `Meeticulous is a Topmate alternative for Indian creators: 0% commission on ${PREMIUM_PLAN.name} (${PRICE_LINE}) and UPI at booking. Compare the fees.`;
+const TITLE = "Topmate Alternative: 0% Commission on Pro Appointments";
+const DESCRIPTION = `Meeticulous is a Topmate alternative for Indian creators: 0% appointment commission on ${PREMIUM_PLAN.name} (${PRICE_LINE}) and UPI at booking.`;
 
 const TopmateVsMeeticulous = () => {
   useHideChrome();
@@ -39,7 +39,6 @@ const TopmateVsMeeticulous = () => {
   useDocumentMeta({ title: TITLE, description: DESCRIPTION });
 
   useEffect(() => {
-    analytics.page({ lp: SLUG });
     analytics.track(EVENTS.LP_VIEWED, { slug: SLUG, ...utm });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -53,7 +52,7 @@ const TopmateVsMeeticulous = () => {
         canonical={CANONICAL}
         jsonLd={comparisonGraphJsonLd({
           canonical: CANONICAL,
-          name: "Topmate Alternative: 0% Commission on Pro",
+          name: "Topmate Alternative: 0% Commission on Pro Appointments",
           description: DESCRIPTION,
           breadcrumbName: "Topmate Alternative",
           faqs: TOPMATE_FAQ,
@@ -67,7 +66,7 @@ const TopmateVsMeeticulous = () => {
               Meeticulous
             </span>
             <span className="hidden rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary sm:inline">
-              0% commission on Pro
+              0% appointment commission on Pro
             </span>
           </div>
         </div>

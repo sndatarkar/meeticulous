@@ -24,7 +24,6 @@
 // A11Y: single <h1>, ordered headings, real <button>/<a>, aria-labels on the
 // accordion/toggle, AA-contrast palette, visible focus, no hover uplift.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { HeartPulse as HeartPulseIcon } from 'lucide-react';
 import IconArt from '../../components/common/IconArt';
@@ -55,17 +54,8 @@ import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const LOGIN = '/login?as=host';
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Services', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Features', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
 
 const SLOT_ICON = HeartPulseIcon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Private by design', 'Built for Indian clinics'];
@@ -97,7 +87,7 @@ const TOOLS = [
 
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night', note: 'Patients book privately, any time — no call to the desk.' },
-  { v: '0%', l: 'Commission on Pro', note: 'No Meeticulous platform commission on paid appointments.' },
+  { v: '0%', l: 'Appointment commission on Pro', note: 'No Meeticulous platform commission on paid appointments.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
@@ -124,7 +114,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -206,7 +196,7 @@ export default function Gynecologists() {
   const canonical = `${SITE_URL}/for/gynecologists`;
   const seo = {
     title: 'Appointment Booking for Gynecologists | Meeticulous',
-    description: 'Appointment booking software for gynecologists and OB-GYN clinics in India. Patients book consultations and antenatal visits online. 0% commission on Pro.',
+    description: 'Appointment booking software for gynecologists and OB-GYN clinics in India. Patients book consultations and antenatal visits online. Free to start.',
     keywords: 'appointment booking software for gynecologists, OB-GYN clinic scheduling software india, book gynaecologist appointment online, antenatal appointment booking, women health clinic booking page, gynecology appointment system',
     ogTitle: 'A Calm, Private Way to Book Your Women’s-Health Clinic',
     ogDescription: 'Patients book gynaecology and antenatal visits, pay upfront over UPI and get gentle WhatsApp reminders — privately and automatically. A calm booking page for OB-GYN clinics in India. Free forever, no card required.',
@@ -257,15 +247,12 @@ export default function Gynecologists() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
-
       {/* ═══════════════ 2 · HERO (photo-led — mirrors ProfessionLandingV2) ═══════════════ */}
       {/* Desktop: the full clinic scene bleeds behind the whole hero (no wash over it);
           the copy sits in the image's own white left area, left-aligned in a page gutter,
           and the section fills one fold. Mobile: copy in a white block, then an image
           strip below — the same split the language-teachers V2 hero uses. */}
-      <section id="top" className="relative overflow-hidden bg-white lg:flex lg:flex-col lg:min-h-[calc(100svh-72px)]">
+      <section id="top" className="relative nav-bleed bg-white lg:flex lg:flex-col lg:min-h-[calc(100svh-72px)]">
         <div className="relative lg:flex lg:flex-1 lg:flex-col">
           {/* Desktop full-bleed scene — anchored bottom so the scene reads; left stays white */}
           <img
@@ -512,7 +499,7 @@ export default function Gynecologists() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-accent)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
@@ -608,7 +595,7 @@ export default function Gynecologists() {
           <Reveal delay={0.14} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
           </Reveal>
           <Reveal delay={0.18} className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            {['No credit card required', 'Private by design', '0% commission on Pro'].map((t) => (
+            {['No credit card required', 'Private by design', '0% appointment commission on Pro'].map((t) => (
               <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70">
                 <Check size={14} style={{ color: '#6EE7B7' }} /> {t}
               </span>

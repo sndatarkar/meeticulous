@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Check,
+  ChevronDown,
   Info,
   Sprout,
   Rocket,
@@ -22,6 +23,7 @@ import {
   PREMIUM_PER_DAY,
   PREMIUM_ANNUAL_SAVE_PCT,
   PREMIUM_YEARLY_MONTHLY_EQUIV,
+  FOUNDING_PRICE_LINE,
   PREMIUM_PLAN,
   FREE_PLAN,
   PREMIUM_PLAN_USD,
@@ -35,6 +37,8 @@ import {
   PLATFORM_FEE_LABEL,
 } from "../data/plans";
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
+import "../components/pricing/Comparison.css";
+import PricingIntegrations from "../components/pricing/PricingIntegrations";
 import useFeeOnly from "../hooks/useFeeOnly";
 import { getPricingRegion } from "../lib/pricingRegion";
 
@@ -84,7 +88,7 @@ const JSON_LD = {
   offers: [
     { "@type": "Offer", name: FREE_PLAN.name, price: String(FREE_PLAN.monthly), priceCurrency: "INR", availability: "https://schema.org/InStock" },
     { "@type": "Offer", name: `${PREMIUM_PLAN.name} (monthly)`, price: String(PREMIUM_PLAN.monthly), priceCurrency: "INR", availability: "https://schema.org/InStock" },
-    { "@type": "Offer", name: `${PREMIUM_PLAN.name} (yearly)`, price: String(PREMIUM_PLAN.yearly), priceCurrency: "INR", availability: "https://schema.org/InStock" },
+    { "@type": "Offer", name: `${PREMIUM_PLAN.name} (yearly)`, description: FOUNDING_PRICE_LINE, price: String(PREMIUM_PLAN.yearly), priceCurrency: "INR", availability: "https://schema.org/InStock" },
   ],
   // No aggregateRating: Google penalises self-serving ratings that aren't
   // backed by real, verifiable reviews. Re-add (with an on-page badge) only
@@ -95,31 +99,41 @@ const JSON_LD = {
 // "Limited" chip + tooltip for a limited(tip) object (so a small free number is
 // never printed bare — the exact figure lives in the tooltip).
 const Cell = ({ value }) => {
-  if (value === true) return <Check size={18} className="mx-auto text-primary" aria-label="Included" />;
+  if (value === true || value === "Unlimited") return (
+    <span className="inline-flex items-center gap-2">
+      <Check size={16} className="shrink-0 text-maroon" aria-hidden="true" />
+      {value === true ? "Included" : value}
+    </span>
+  );
   if (value === false) return <span className="text-neutral-300" aria-label="Not included">—</span>;
   if (value && typeof value === "object" && value.tip) {
     return (
       <Tooltip content={value.tip}>
-        <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/5 px-2.5 py-0.5 text-xs font-semibold text-primary">
+        <span className="inline-flex items-center gap-1 rounded-full border-2 border-primary/30 bg-primary/5 px-2.5 py-0.5 text-xs font-semibold text-primary">
           {value.v || "Limited"}
-          <Info size={12} aria-hidden="true" />
+          <Info size={16} aria-hidden="true" />
         </span>
       </Tooltip>
     );
   }
+  if (value === "From 15 min before the session") return "15 min before";
+  if (value === "From 15 min before + in your client book") return "15 min before + CRM";
   return <span className="text-sm text-neutral-700">{value}</span>;
 };
 
 export default function Pricing() {
-  // Interim (fee-only) mode: hide the free Starter column + soften commission/earn
+  // Interim (fee-only) mode: soften commission/earn
   // copy, and drop the free-vs-paid storytelling (it only makes sense once the
   // free plan is advertised). Reverts automatically when the DB flag flips on
   // Route go-live.
   const feeOnly = useFeeOnly();
-  const columns = feeOnly ? PLAN_COLUMNS.filter((c) => c.key !== "free") : PLAN_COLUMNS;
+  const columns = PLAN_COLUMNS;
   // USD visitors: USD prices, and no ₹ growth/calculator band (its maths is ₹
   // bookings revenue vs the GST-inclusive INR price).
   const [intl] = useState(() => getPricingRegion() === "INTL");
+
+  const matrix = intl ? PLAN_MATRIX_USD : PLAN_MATRIX;
+  const monthly = matrix[0].rows.find(row => row.label === "Monthly price");
 
   // plan_viewed — the pricing-visitor retargeting audience (Meta/GA4). Fire once
   // on mount, carrying first-touch ad attribution so the audience ties back to the
@@ -131,7 +145,7 @@ export default function Pricing() {
     <div className="bg-canvas">
       <Seo
         title={feeOnly ? "Pricing — Meeticulous | Pro for creators & professionals" : "Pricing — Meeticulous | Start free. Go Pro as you grow."}
-        description={feeOnly ? "Simple, honest pricing for your booking page — scheduling, reminders and automation. Pro is ₹1,199 a year, GST included." : "Two plans, that's it. Starter is free forever — put your business online and start taking bookings. Pro turns those bookings into a business system. All prices include GST."}
+        description={feeOnly ? "Simple, honest pricing for your booking page — scheduling, reminders and automation. Pro is ₹899 a year for the first 100 customers, then ₹1,199, GST included." : "Two plans, GST included. Starter is free forever (9% on paid appointments). Pro is ₹199/mo, or ₹899/yr for the first 100 customers, then ₹1,199, with 0% appointment commission."}
         image={ogCard('pricing')}
         canonical={`${SITE_URL}/pricing`}
         jsonLd={[JSON_LD, marketingEntityJsonLd("/pricing")]}
@@ -154,8 +168,8 @@ export default function Pricing() {
         </div>
 
         {/* Plan cards — framed on a soft panel so they lift off the hero band */}
-        <div className="mx-auto mt-12 max-w-[1050px]">
-          <BlogSeoPricing headingAs="h2" />
+        <div className="mx-auto mt-12 max-w-[1050px] lg:max-w-[1240px]">
+          <BlogSeoPricing headingAs="h2" compactFeatures />
           <p className="mt-6 text-center text-xs text-muted">
             {intl
               ? `Prices in USD · Yearly saves ${PREMIUM_USD_ANNUAL_SAVE_PCT}% · Cancel anytime`
@@ -166,6 +180,8 @@ export default function Pricing() {
         </div>
       </section>
 
+      <PricingIntegrations />
+
       {/* ── Growth journey (two-plan world only) ─────────────────────── */}
       {!feeOnly && !intl && (
         <>
@@ -175,39 +191,33 @@ export default function Pricing() {
       )}
 
       {/* ── Full feature comparison ──────────────────────────────────── */}
-      <section className="bg-canvas px-5 pb-20 pt-16 sm:px-8 lg:pt-24">
-        <div className="mx-auto max-w-[1050px]">
-          <h2 className="text-center font-display text-4xl font-extrabold text-maroon sm:text-5xl">
-            Everything <span className="text-rose">you get</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-[620px] text-center text-lg leading-relaxed text-ink/70">
-            Everything Starter gives you free, and everything you unlock with Pro.
-            Tap any <span className="font-semibold text-primary">Limited</span> tag for the detail.
-          </p>
-
-          <div className="mt-10 overflow-x-auto rounded-[16px] border-2 border-neutral-200 bg-white p-1 sm:p-2">
-            <table className="w-full min-w-[720px] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-black/10">
-                  <th className="py-3 pl-3 pr-4 text-sm font-semibold text-neutral-500">Feature</th>
-                  {columns.map((c) => (
-                    <th key={c.key} className="px-3 py-3 text-center">
-                      <span className={`font-heading text-base font-bold ${c.recommended ? "text-primary" : "text-ink"}`}>{c.name}</span>
-                      {c.recommended && (
-                        <span className="ml-1.5 align-middle text-[10px] font-bold uppercase tracking-wide text-primary">★</span>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {(intl ? PLAN_MATRIX_USD : PLAN_MATRIX).map((section) => (
-                  <FragmentSection key={section.group} section={section} columns={columns} />
-                ))}
-              </tbody>
-            </table>
+      <section id="features" aria-labelledby="features-title" className="scroll-mt-20 bg-canvas px-5 pb-20 pt-16 sm:px-8 lg:pt-24">
+        <div className="mx-auto max-w-[1140px]">
+          <div className="plan-compare" style={{ "--plans": columns.length }}>
+            <div className="compare-grid compare-head">
+              <div>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-maroon">Features</p>
+                <h2 id="features-title" className="font-display text-3xl font-extrabold tracking-[-0.04em] text-ink">
+                  Compare Starter and Pro
+                </h2>
+              </div>
+              {columns.map(({ key, name, recommended }) => (
+                <div key={key}>
+                  <h3 className="font-display text-2xl font-extrabold text-ink">{name}</h3>
+                  <p className="mb-4 mt-1 text-sm text-[var(--fg-2)]">{monthly[key]}/month</p>
+                  <Link
+                    className={`compare-action ${recommended ? "bg-maroon text-white" : "text-maroon"}`}
+                    to={recommended ? (intl ? "/contact" : `${ROUTE_START}?plan=premium`) : ROUTE_START}
+                  >
+                    {recommended ? (intl ? "Get early access" : "Start on Pro") : "Start for free"}
+                  </Link>
+                </div>
+              ))}
+            </div>
+            {[...matrix.slice(1), matrix[0]].map(section => (
+              <ComparisonGroup key={section.group} section={section} columns={columns} />
+            ))}
           </div>
-
           {/* Teams / agencies — no self-serve tier, one line to sales */}
           <p className="mt-10 text-center text-sm text-neutral-500">
             Teams, agencies or multi-location practices?{" "}
@@ -220,7 +230,7 @@ export default function Pricing() {
 
       {/* ── Closing CTA (design-system maroon band) ───────────────────────────────── */}
       <section className="px-5 pb-24 pt-16 sm:px-8 lg:pt-20">
-        <div className="mx-auto max-w-5xl overflow-hidden rounded-[24px] bg-maroon px-8 py-14 text-center text-white sm:px-12">
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-[var(--radius-card)] bg-maroon px-8 py-14 text-center text-white sm:px-12">
           <h2 className="font-display text-3xl font-extrabold text-white sm:text-4xl">
             {feeOnly ? "Ready when you are." : "Start slow. Grow when it counts."}
           </h2>
@@ -249,14 +259,14 @@ function OperateGrowPills() {
   return (
     <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm font-semibold">
       <span
-        className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5"
+        className="inline-flex items-center gap-2 rounded-full border-2 px-4 py-1.5"
         style={{ color: OPERATE, borderColor: `${OPERATE}55`, background: `${OPERATE}12` }}
       >
         <Sprout size={16} strokeWidth={2} /> Starter · Operate
       </span>
-      <ArrowRight size={18} className="text-ink/30" aria-hidden="true" />
+      <ArrowRight size={20} className="text-ink/30" aria-hidden="true" />
       <span
-        className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5"
+        className="inline-flex items-center gap-2 rounded-full border-2 px-4 py-1.5"
         style={{ color: GROW, borderColor: `${GROW}55`, background: `${GROW}12` }}
       >
         <Rocket size={16} strokeWidth={2} /> Pro · Grow
@@ -281,7 +291,7 @@ const STAGES = [
   {
     tag: "Getting busy",
     lead: "Bookings coming in regularly",
-    body: "Automation starts saving you time. 1-hour reminders, reschedule alerts and follow-ups keep customers showing up.",
+    body: "Automation starts saving you time. WhatsApp reminders on every booking, reschedule alerts and follow-ups keep customers showing up.",
     accent: "#C43A59",
     plan: "Pro",
     icon: Zap,
@@ -321,7 +331,7 @@ function GrowthTimeline() {
 
         <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {/* connecting line across the top row (lg only) */}
-          <span aria-hidden className="pointer-events-none absolute left-0 right-0 top-6 hidden border-t border-dashed border-ink/15 lg:block" />
+          <span aria-hidden className="pointer-events-none absolute left-0 right-0 top-6 hidden border-t-2 border-dashed border-ink/15 lg:block" />
           {STAGES.map((s, i) => {
             const Icon = s.icon;
             return (
@@ -332,7 +342,7 @@ function GrowthTimeline() {
                 >
                   <Icon size={20} strokeWidth={2} aria-hidden="true" />
                 </span>
-                <span className="mt-5 text-xs font-bold uppercase tracking-wide" style={{ color: s.accent }}>
+                <span className="mt-5 text-xs font-semibold tracking-wide" style={{ color: s.accent }}>
                   Step {i + 1} · {s.plan}
                 </span>
                 <h3 className="mt-1 font-heading text-lg font-extrabold text-ink">{s.tag}</h3>
@@ -397,7 +407,7 @@ function ProValueAndCalculator() {
               return (
                 <li key={v.title} className="flex items-start gap-4">
                   <span
-                    className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[16px]"
+                    className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[var(--radius-md)]"
                     style={{ color: v.accent, background: `${v.accent}14` }}
                   >
                     <Icon size={20} strokeWidth={2} />
@@ -446,10 +456,10 @@ function PayForItself() {
   }
 
   return (
-    <div className="rounded-[24px] border-2 border-neutral-200 bg-white p-6 sm:p-8">
+    <div className="rounded-[var(--radius-card)] border-2 border-neutral-200 bg-white p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-heading text-2xl font-extrabold text-ink">Does <span className="text-primary-cta">Pro</span> pay for itself?</h3>
-        <div role="group" aria-label="Pro billing cadence" className="inline-flex rounded-full border border-neutral-200 bg-sand p-1 text-xs font-semibold">
+        <div role="group" aria-label="Pro billing cadence" className="inline-flex rounded-full border-2 border-neutral-200 bg-sand p-1 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setBilling("monthly")}
@@ -492,24 +502,24 @@ function PayForItself() {
       </div>
 
       <div className="mt-7 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-[24px] border p-4" style={{ borderColor: `${OPERATE}44`, background: `${OPERATE}0d` }}>
-          <p className="text-xs font-bold uppercase tracking-wide" style={{ color: OPERATE }}>Starter · {STARTER_COMMISSION_PCT}%</p>
+        <div className="rounded-[var(--radius-card)] border-2 p-4" style={{ borderColor: `${OPERATE}44`, background: `${OPERATE}0d` }}>
+          <p className="text-xs font-semibold tracking-wide" style={{ color: OPERATE }}>Starter · {STARTER_COMMISSION_PCT}%</p>
           <p className="mt-1 font-heading text-2xl font-extrabold text-ink">{inr(commission)}<span className="text-sm font-semibold text-muted"> /mo</span></p>
           <p className="mt-1 text-xs text-muted">platform commission on paid bookings</p>
         </div>
-        <div className="rounded-[24px] border p-4" style={{ borderColor: `${GROW}55`, background: `${GROW}0d` }}>
-          <p className="text-xs font-bold uppercase tracking-wide" style={{ color: GROW }}>Pro · {isAnnual ? "Annual" : "Monthly"}</p>
+        <div className="rounded-[var(--radius-card)] border-2 p-4" style={{ borderColor: `${GROW}55`, background: `${GROW}0d` }}>
+          <p className="text-xs font-semibold tracking-wide" style={{ color: GROW }}>Pro · {isAnnual ? "Annual" : "Monthly"}</p>
           <p className="mt-1 font-heading text-2xl font-extrabold text-ink">
             {isAnnual ? `₹${PREMIUM_YEARLY_MONTHLY_EQUIV}` : inr(PREMIUM_PLAN.monthly)}
             <span className="text-sm font-semibold text-muted"> /mo</span>
           </p>
           <p className="mt-1 text-xs text-muted">
-            0% Meeticulous platform commission · {isAnnual ? `${inr(PREMIUM_PLAN.yearly)}/yr (~${PREMIUM_PER_DAY}/day)` : "billed monthly"}
+            0% Meeticulous platform commission on appointments · {isAnnual ? `${inr(PREMIUM_PLAN.yearly)}/yr (~${PREMIUM_PER_DAY}/day)` : "billed monthly"}
           </p>
         </div>
       </div>
 
-      <div className="mt-5 rounded-[24px] border-2 border-neutral-200 bg-sand p-4 text-sm text-neutral-700">
+      <div className="mt-5 rounded-[var(--radius-card)] border-2 border-neutral-200 bg-sand p-4 text-sm text-neutral-700">
         {activeWins && saved > 0 && (
           <p className="mb-1 font-heading font-bold" style={{ color: GROW }}>
             Pro saves you about {inr(saved)}/month vs. Starter commission — before you count automation and CRM.
@@ -525,23 +535,69 @@ function PayForItself() {
   );
 }
 
-// A grouped block of comparison rows with a section header row.
-function FragmentSection({ section, columns = PLAN_COLUMNS }) {
+const shortFeatures = {
+  "Online & in-person appointments": "Online & in-person visits",
+  "Booking caps per day, week & guest": "Booking limits",
+  "Guest gets the new time by email": "New time by email",
+  "Platform Fee your guest pays": "Guest platform fee",
+  "24-hour and 1-hour reminders": "24h & 1h reminders",
+  "Commission on appointments": "Appointment commission",
+  "Commission on products, courses & memberships": "Sales commission",
+  "Gateway fee & TDS/TCS on products, courses & memberships": "Gateway fees & TDS/TCS",
+  "Confirmations & cancellation notices (email + WhatsApp)": "Booking & cancellation alerts",
+  "Creator Intelligence — forecast, win-back, benchmarks, audience, cohorts, moves": "Creator Intelligence",
+  "Commission tracker — see what you've paid": "Commission tracker",
+  "Client CRM — records, notes, history, export": "Client CRM",
+  "GST invoices for your plan and commission": "GST invoices",
+  "WhatsApp alert when a guest reschedules": "WhatsApp reschedule alerts",
+  "Paid services, bookings & digital products": "Paid bookings & products",
+  "Video courses, memberships & coupons": "Courses & memberships",
+};
+
+const featureDescriptions = {
+  "Monthly price": "Subscription cost when you pay each month.",
+  "Yearly price": "One payment for 12 months of access.",
+  "Commission on appointments": "Meeticulous’s share of each paid booking.",
+  "Commission on products, courses & memberships": "The percentage deducted from each sale.",
+  "Booking page + custom URL": "Share one link so guests can book a time with you.",
+  "Online & in-person appointments": "Meet clients on a video call or at your location.",
+  "UPI & card payments": "Collect payment when a guest books.",
+};
+
+function FeatureName({ row }) {
+  const label = shortFeatures[row.label] || row.label;
+  const note = row.label === "Platform Fee your guest pays"
+    ? row.free
+    : featureDescriptions[row.label] || (shortFeatures[row.label] && row.label);
+  if (!note) return label;
   return (
-    <>
-      <tr className="bg-sand/40">
-        <td colSpan={columns.length + 1} className="px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-primary">
-          {section.group}
-        </td>
-      </tr>
-      {section.rows.map((row) => (
-        <tr key={row.label} className="border-b border-neutral-200">
-          <td className="py-3 pl-3 pr-4 text-sm text-neutral-700">{row.label}</td>
-          {columns.map((c) => (
-            <td key={c.key} className="px-3 py-3 text-center"><Cell value={row[c.key]} /></td>
-          ))}
-        </tr>
-      ))}
-    </>
+    <details className="feature-note">
+      <summary>{label}<Info size={16} aria-hidden="true" /></summary>
+      <small>{note}</small>
+    </details>
+  );
+}
+
+function ComparisonGroup({ section, columns }) {
+  return (
+    <details className="compare-group" open={section.group === "Selling"}>
+      <summary>
+        {section.group}
+        <ChevronDown size={20} aria-hidden="true" />
+      </summary>
+      <dl>
+        {section.rows.map(row => (
+          <div className="compare-grid compare-row" key={row.label}>
+            <dt><FeatureName row={row} /></dt>
+            {columns.map(c => (
+              <dd key={c.key}>
+                <span className="compare-label">{c.name}</span>
+                <Cell value={row.label === "Platform Fee your guest pays" ? `₹${PLATFORM_FEE_INR} on ₹${PLATFORM_FEE_FLOOR_INR}+ visits` : row[c.key]} />
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }

@@ -1,5 +1,7 @@
 # Changelog — Meeticulous
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 The public, user-facing release notes live in `client/src/data/changelog.js` (rendered at /changelog). This file is the internal record: the same releases with the PRs behind every line, plus the older pre-renumbering notes kept below as history.
 
 ## Versioning and release names (approved 2026-12-20)

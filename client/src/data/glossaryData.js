@@ -46,7 +46,7 @@ export const GLOSSARY = [
     details: [
       'A no-show costs more than the fee for that slot. You blocked the time, perhaps travelled or prepared notes, and turned away someone else who wanted it. For a physiotherapist charging ₹800 a session, two no-shows a week is ₹1,600 of time that cannot be sold again. Clients rarely mean harm. They forget, or plans change and messaging you feels awkward.',
       'That is why the fixes are mostly about making it easy to show up or to move the booking. Prepayment gives the client a reason to come. A reminder the day before catches the forgotten ones. A self-serve reschedule gives busy clients a way out that does not leave you with an empty chair.',
-      'Take payment at booking, send reminders, publish a clear cancellation policy, and let clients reschedule themselves within it. Meeticulous handles payment, reminders and rescheduling automatically, with a 24-hour reminder on every plan and an extra 1-hour reminder on Pro.',
+      'Take payment at booking, send reminders, publish a clear cancellation policy, and let clients reschedule themselves within it. Meeticulous handles payment, reminders and rescheduling automatically, with reminders 24 hours and 1 hour before every booking on both plans.',
     ],
     example: 'A Hyderabad physiotherapist who keeps losing ₹800 evening slots to forgetful patients starts taking UPI payment at booking and sending a reminder the day before, so patients who cannot come reschedule instead of skipping.',
     related: ['advance-payment', 'reminder', 'cancellation-policy'],
@@ -150,7 +150,7 @@ export const GLOSSARY = [
     details: [
       'An appointment reminder is a short, automatic message that tells the client what, when and where: the service, date and time, and the address or video link. Its job is to catch bookings people made days ago and forgot. It also prompts a client who can no longer make it to reschedule early, while you can still fill the slot.',
       'Timing matters. A reminder a day before gives time to rearrange the day or move the booking. A reminder an hour before catches people who remembered the date but lost track of the time. In India a WhatsApp reminder is more likely to be seen quickly than an email, because WhatsApp is where clients already talk to their doctor, tutor or salon.',
-      'Meeticulous sends reminders automatically to both you and the client. The Starter plan sends a 24-hour reminder. Pro adds a second reminder 1 hour before. Reminders go out on email and WhatsApp; on the free plan, WhatsApp reminders run for the first 14 days after your first booking and then continue on email.',
+      'Meeticulous sends reminders automatically to both you and the client. Both plans send one 24 hours before and one 1 hour before every booking. Reminders go out on email and WhatsApp; on the free plan, WhatsApp reminders run for the first 14 days after your first booking and then continue on email.',
     ],
     example: 'At 5 pm on Wednesday, a Lucknow tutor\'s student gets a WhatsApp reminder for Thursday\'s 5 pm physics class with the Google Meet link, and the tutor gets one too.',
     related: ['no-show', 'whatsapp-reminder'],
@@ -163,7 +163,7 @@ export const GLOSSARY = [
     details: [
       'A WhatsApp reminder is an appointment reminder sent on WhatsApp, usually alongside an email. Most Indian clients already talk to their tutor, clinic or salon on WhatsApp, so a reminder there is more likely to be read in time than one sitting in an inbox.',
       'Automated reminders from a business go through the WhatsApp Business Platform using pre-approved message templates. That is why they arrive from a business sender and follow the same format each time. Clients should be able to reply STOP to opt out, and a well-run system honours it.',
-      'Keep the message short: name, service, date, time, and the location or video link. Two reminders per booking is plenty. On Meeticulous reminders go to both you and the client. On the free Starter plan, WhatsApp reminders run for the first 14 days after your first booking, and the 24-hour reminder continues by email after that. Pro sends WhatsApp and email reminders 24 hours and 1 hour before every booking. STOP opt-outs are honoured.',
+      'Keep the message short: name, service, date, time, and the location or video link. Two reminders per booking is plenty. On Meeticulous reminders go to both you and the client. On the free Starter plan, WhatsApp reminders run for the first 14 days after your first booking, and reminders continue by email after that. On Pro, WhatsApp is on for every booking. Both plans send reminders 24 hours and 1 hour before. STOP opt-outs are honoured.',
     ],
     example: 'A Bhopal patient gets a WhatsApp message the evening before: "Reminder: skin consultation tomorrow at 11:00 am at the clinic", and replies to the clinic only because she needs to move it.',
     related: ['reminder', 'no-show'],
@@ -176,7 +176,7 @@ export const GLOSSARY = [
     details: [
       'UPI lets anyone pay straight from their bank account using a phone number, a UPI ID or a QR code, in seconds and at any hour. It is run by NPCI, and most Indian clients already use a UPI app such as PhonePe, Google Pay, Paytm or their bank\'s own app. For a professional, that makes it the lowest-friction way to collect a fee.',
       'The trouble with sharing a personal UPI ID or QR code is everything after the payment. You check your bank app, match the amount to the client, chase the screenshot, and keep records for tax. Payments to a personal account are also hard to tie to a specific session if a client later disputes one.',
-      'Collecting UPI through a booking page fixes that. The client pays at checkout, the payment is matched to the booking automatically, and both of you get a confirmation. On Meeticulous UPI payments run through Razorpay alongside cards and netbanking, every paid booking gets an invoice, and each payout comes with a statement.',
+      'Collecting UPI through a booking page fixes that. The client pays at checkout, the payment is matched to the booking automatically, and both of you get a confirmation. On Meeticulous UPI payments run through Razorpay alongside cards and netbanking, every payment is recorded against its booking, and each payout comes with a statement.',
     ],
     example: 'A Nagpur nutritionist stops sending her personal QR code after calls; clients now pay ₹1,200 by Google Pay on her booking page before the consultation, and each payment sits against the right booking.',
     related: ['advance-payment', 'gst-invoice', 'payment-gateway'],
@@ -185,13 +185,13 @@ export const GLOSSARY = [
     slug: 'gst-invoice',
     term: 'GST invoice',
     short: 'A tax-compliant invoice that itemises the GST charged on a service.',
-    def: 'A GST invoice is a tax-compliant bill that shows the base fee and the GST charged on top, split into CGST and SGST for an intra-state supply. Indian professionals above the registration threshold must issue one for taxable services. Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.',
+    def: 'A GST invoice is a tax-compliant bill that shows the base fee and the GST charged on top, split into CGST and SGST for an intra-state supply. Indian professionals above the registration threshold must issue one for taxable services. Meeticulous issues GST invoices only for its own fees; you invoice your own service.',
     details: [
       'A GST invoice is the bill a GST-registered business issues for a taxable supply. For a service it shows your name, address and GSTIN, the client\'s details, an invoice number and date, a description of the service (usually with its SAC code), the taxable value and the tax charged. For a client in your own state the tax is split into CGST and SGST. For a client in another state it is IGST.',
       'It matters because business clients need it to claim input tax credit, and because your GST returns must match the invoices you issued. Professionals below the registration threshold do not charge GST, but companies and clinics that pay you may still ask for a proper invoice for their records.',
-      'Issuing invoices by hand after every session is easy to fall behind on. A booking system that creates the invoice at payment keeps the numbering, amounts and dates in order. On Meeticulous the guest gets a GST invoice for the Meeticulous platform fee, and you invoice your own service. On the free Starter plan you also receive a tax invoice for the commission, so you can claim the input credit.',
+      'Issuing invoices by hand after every session is easy to fall behind on. A booking system that records each payment keeps the amounts and dates in order for you. On Meeticulous the guest gets a GST invoice for the Meeticulous platform fee, and you invoice your own service. On the free Starter plan you also receive a tax invoice for the commission, so you can claim the input credit.',
     ],
-    example: 'A Kochi chartered accountant\'s client company books a ₹3,000 tax-planning call, pays online and receives the invoice automatically, so their accounts team never has to ask for it.',
+    example: 'A Kochi chartered accountant\'s client company books a ₹3,000 tax-planning call, pays online, and the accountant issues a GST invoice for the fee the same day, so the client\'s accounts team never has to ask for it.',
     related: ['upi', 'advance-payment'],
   },
   {

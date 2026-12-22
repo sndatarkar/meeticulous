@@ -1,12 +1,8 @@
-// /:username/membership/:tierSlug — one tier on one page: the digital member pass,
-// what unlocks on day one (real data only; a module with nothing to show is left
-// out), and a sticky plan + checkout card. For a member holding this tier it is
-// their pass: active state, renewal date, manage link (the Member Hub).
-import Odometer from '../membership/Odometer';
+import MembershipPrice from '../membership/Odometer';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeft, ArrowUpCircle, CreditCard, FileText, Image as ImageIcon, Lock, RefreshCw, ShieldCheck, Users, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Clock, CreditCard, FileText, Lock, MessageCircle, RefreshCw, Ticket, Users, XCircle } from 'lucide-react';
 import { billingView, formatInr, normBilling } from '../../utils/membershipPricing';
 import { relTime } from '../../utils/relTime';
 import { BillingToggle, dropsForTier } from './MembershipUi';
@@ -22,11 +18,36 @@ import firstNameOf from '../../utils/firstName';
 const fmtDate = (iso) =>
   iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
 
+// Local layout previews only. Real member posts always take precedence.
+function previewPosts(tiers, viewerTierId) {
+  const viewer = tiers.find(t => t.id === viewerTierId);
+  return [
+    ['Founding', 'Your 1:1 checklist', 2],
+    ['Premium', 'Design a URL shortener', 6],
+    ['Subscriber', 'Interview prep AMA', 18],
+    ['Founding', 'Portfolio review notes', 28],
+    ['Premium', 'Developer resume kit', 48],
+    ['Subscriber', 'Pitch your first project', 72],
+  ].flatMap(([name, title, hours]) => {
+    const target = tiers.find(t => t.name === name);
+    if (!target) return [];
+    return [{
+      id: `preview-${hours}`,
+      title,
+      created_at: new Date(Date.now() - hours * 3600000).toISOString(),
+      audience: target.type === 'free' ? 'free_subscribers' : 'tier',
+      audience_tier_id: target.id,
+      locked: !viewer || Number(viewer.price_inr || 0) < Number(target.price_inr || 0),
+    }];
+  });
+}
+
 export default function MembershipDetail({ host, data, tier, tierSlug, services = [] }) {
+  const sessions = services.filter(service => service.slug).slice(0, 3);
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [billing, setBilling] = useState(normBilling(params.get('billing')));
-  const { program, tiers = [], posts = [], viewer_membership: mine, member_count: memberCount = 0 } = data;
+  const { program, tiers = [], posts = [], viewer_membership: mine } = data;
   const view = billingView(tier, billing);
   const base = `/${host.username}/membership`;
   const held = mine?.tier_id === tier.id;
@@ -35,8 +56,20 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
     tier, program, host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
     membership: held ? mine : null, billing,
   });
-  const drops = dropsForTier(posts, tiers, tier);
-  const live = services.filter((s) => s.slug).slice(0, 4);
+  const memberPosts = dropsForTier(posts, tiers, tier);
+  const drops = import.meta.env.DEV && host.username === 'aastha-nikhare' && !memberPosts.length
+    ? dropsForTier(previewPosts(tiers, mine?.tier_id), tiers, tier)
+    : memberPosts;
+  const hero = useRef(null);
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    if (held || !hero.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setPastHero(entry.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(hero.current);
+    return () => observer.disconnect();
+  }, [held]);
   const checkout = () => navigate(`${base}/${tierSlug}/checkout?billing=${view.billing}`);
 
   // Landing here straight from a successful checkout (?welcome=1): say so once.
@@ -53,7 +86,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
 
   const buy = held ? (
     <>
-      <p className="ph-buy-note"><b>Your plan</b> · {heldBilling}</p>
+      <p className="ph-buy-note"><b>Your plan</b> · {view.free ? 'Free' : heldBilling}</p>
       {renews && <p className="ph-buy-note">{mine.cancel_at_period_end ? 'Ends' : 'Renews'} {renews}</p>}
       {mine.pass_id && <p className="ph-buy-note">Pass ID {mine.pass_id}{pass.seat ? ` · ${pass.seat}` : ''}</p>}
       <Link to="/user/memberships" className="ph-join">Manage membership</Link>
@@ -62,13 +95,13 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
     <>
       {/* Always a monthly rate; yearly says how it is billed. */}
       <div className="ph-buy-price">
-        <strong><Odometer value={view.free ? 'Free' : formatInr(view.perMonth)} /></strong>
+        <strong><MembershipPrice value={view.free ? 'Free' : formatInr(view.perMonth)} /></strong>
         <span>{view.free ? '/ forever' : '/ month'}</span>
       </div>
       <p className="ph-buy-note">
         {view.free ? 'No card needed' : view.billing === 'yearly' ? `Billed yearly · ${view.label}` : 'Billed monthly'}
       </p>
-      <button type="button" className="ph-join" onClick={checkout}>{view.free ? 'Join free' : 'Subscribe'}</button>
+      <button type="button" className="ph-join" disabled={tier.seats?.full} onClick={checkout}>{tier.seats?.full ? 'Tier full' : view.free ? 'Join free' : 'Subscribe'}</button>
     </>
   );
   const [devKey, setDevKey] = useState(() => (import.meta.env.DEV ? params.get('pass') : null));
@@ -100,7 +133,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
       <div className="mp-detail mp-detail--solo">
         <div className="min-w-0">
           {/* The hero: the whole membership in one card, in the tier's pass colours. */}
-          <div className="mp-hero">
+          <div className="mp-hero" ref={hero}>
             {devKey && (
               <p style={{ position: 'fixed', left: 16, bottom: 16, zIndex: 60, margin: 0, padding: '6px 12px', borderRadius: 'var(--radius-pill)', background: 'var(--mt-ink)', color: 'var(--mt-white)', fontSize: 13, fontWeight: 700 }}>
                 {DEV_KEYS.indexOf(devKey) + 1}/12 · {devKey}
@@ -119,104 +152,86 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
             />
           </div>
 
-          {/* Below the hero: what is inside (drops + community), live sessions, and
-              how paying works — one calm column of white cards, no repeated pass colour. */}
-          <section className="mp2-sec" aria-labelledby="mp2-inside">
-            <div className="mp2-head">
-              <h2 id="mp2-inside" className="mp2-h">{held ? 'Unlocked for you' : 'What you unlock on day 1'}</h2>
-            </div>
-            <div className="mp2-grid">
-              <div className="mp2-card mp2-card--drops">
-                <div className="mp2-card-head">
-                  <span className="mp2-ico" aria-hidden="true"><FileText size={18} /></span>
-                  <div>
-                    <h3 className="mp2-card-h">{drops.length ? `${drops.length} member ${drops.length === 1 ? 'drop' : 'drops'}` : 'Member drops'}</h3>
-                    <p className="mp2-card-sub">{held ? 'Everything posted for members, open now.' : 'The full archive opens the moment you join.'}</p>
-                  </div>
-                </div>
-                {drops.length > 0 ? (
-                  <ul className="mp2-list">
-                    {drops.slice(0, 4).map((d) => {
-                      const Icon = d.media?.length ? ImageIcon : FileText;
-                      const row = (
-                        <>
-                          <Icon size={16} aria-hidden="true" className="mp2-list-ico" />
-                          <span className="mp2-list-t">{d.title || d.teaser || d.body || 'Member update'}</span>
-                          <span className="mp2-list-m">
-                            {d.locked && <Lock size={13} aria-label="Locked" />}
-                            {d.created_at ? relTime(d.created_at) : ''}
-                          </span>
-                        </>
-                      );
-                      return (
-                        <li key={d.id}>
-                          {!d.locked && d.url ? <Link to={d.url} className="mp2-list-row">{row}</Link> : <div className="mp2-list-row">{row}</div>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  <p className="mp2-empty">New drops land here as {firstNameOf(host.name)} posts them.</p>
-                )}
-              </div>
+          <div className="mp-details">
+            <section className="mp-panel" aria-labelledby="mp-access">
+              <h2 id="mp-access">{held ? 'Your membership' : 'Membership access'}</h2>
+              <InfoRow icon={Users} title="Members-only posts">
+                Read posts {firstNameOf(host.name)} shares with {tier.name} members{view.free ? '.' : ' and lower tiers.'}
+              </InfoRow>
+              <InfoRow icon={MessageCircle} title="Community discussions">
+                Join the conversation on posts you can access.
+              </InfoRow>
+              <InfoRow icon={Ticket} title="Digital membership pass">
+                {held ? 'This page shows your pass and membership status.' : 'Return to this page after joining to see your active pass.'}
+              </InfoRow>
+            </section>
 
-              <div className="mp2-card mp2-card--community">
-                <span className="mp2-ico" aria-hidden="true"><Users size={18} /></span>
-                <h3 className="mp2-card-h">Private community</h3>
-                {memberCount > 0 && (
-                  <p className="mp2-stat"><b>{Number(memberCount).toLocaleString('en-IN')}</b> members inside</p>
-                )}
-                <p className="mp2-card-sub">Members-only posts and replies from {host.name}.</p>
-              </div>
-            </div>
-          </section>
+            <section className="mp-panel" aria-labelledby="mp-billing">
+              <h2 id="mp-billing">{view.free ? 'Your free plan' : 'Billing & cancellation'}</h2>
+              {view.free ? (
+                <>
+                  <InfoRow icon={CreditCard} title="Free to join">No payment details needed.</InfoRow>
+                  <InfoRow icon={XCircle} title="Leave anytime">Access ends when you leave the tier.</InfoRow>
+                </>
+              ) : (
+                <>
+                  <InfoRow icon={CreditCard} title="Payment via Razorpay">
+                    {held ? heldBilling + ' subscription' : view.label + (view.billing === 'yearly' ? ' per year' : ' per month')}
+                  </InfoRow>
+                  <InfoRow icon={RefreshCw} title={held && mine.cancel_at_period_end ? 'Renewal cancelled' : 'Automatic renewal'}>
+                    {renews ? (mine.cancel_at_period_end ? 'Access ends ' : 'Next renewal ') + renews
+                      : `Renews ${held ? heldBilling.toLowerCase() : view.billing} until cancelled.`}
+                  </InfoRow>
+                  <InfoRow icon={XCircle} title="Cancellation">
+                    Cancel in My Memberships. Access continues until the paid period ends.
+                  </InfoRow>
+                </>
+              )}
+            </section>
+          </div>
 
-          {live.length > 0 && (
-            <section className="mp2-sec" aria-labelledby="mp2-live">
-              <div className="mp2-head">
-                <h2 id="mp2-live" className="mp2-h">Live with {firstNameOf(host.name)}</h2>
-                <p className="mp2-sub">Book a one-to-one session when you need it.</p>
+          {drops.length > 0 && (
+            <section className="mp-panel mp-recent" aria-labelledby="mp-posts">
+              <h2 id="mp-posts">Recent member posts</h2>
+              <ul>
+                {drops.slice(0, 4).map(post => {
+                  const accessible = !post.locked && post.url;
+                  const row = (
+                    <>
+                      {post.locked ? <Lock size={16} aria-label="Locked" /> : <FileText size={16} aria-hidden="true" />}
+                      <strong>{post.title || post.teaser || (!post.locked && post.body) || 'Member update'}</strong>
+                      {post.created_at && <time dateTime={post.created_at}>{relTime(post.created_at)}</time>}
+                      {accessible && <ArrowRight size={16} aria-hidden="true" />}
+                    </>
+                  );
+                  return <li key={post.id}>{accessible ? <Link to={post.url}>{row}</Link> : <div>{row}</div>}</li>;
+                })}
+              </ul>
+            </section>
+          )}
+          {sessions.length > 0 && (
+            <section className="mp-panel mp-live" aria-labelledby="mp-live-title">
+              <div className="mp-live-heading">
+                <h2 id="mp-live-title">Live with {firstNameOf(host.name)}</h2>
+                <Link to={`/${host.username}`} aria-label="View all services">
+                  View all <ArrowRight size={16} aria-hidden="true" />
+                </Link>
               </div>
-              <div className="mp-slots mp2-slots">
-                {live.map((s) => (
-                  <Link key={s.id || s.slug} to={`/${host.username}/${s.slug}`} className="mp-slot">
-                    <strong>{s.title}</strong>
-                    <span>{s.duration ? `${s.duration} min` : 'Session'}{Number(s.price) > 0 ? ` · ${formatInr(s.price)}` : ' · Free'}</span>
-                  </Link>
+              <p>Book a one-to-one session separately from your membership.</p>
+              <div className="mp-slots">
+                {sessions.map(service => (
+                  <SessionCard key={service.slug} service={service} username={host.username} />
                 ))}
               </div>
             </section>
           )}
-
-          {/* How paying, renewing and leaving work — facts of the Razorpay flow as built
-              (cancel at period end, prorated upgrades, past_due grace). */}
-          <section className="mp2-sec" aria-labelledby="mp2-pay">
-            <div className="mp2-head">
-              <h2 id="mp2-pay" className="mp2-h">{view.free ? 'Good to know' : 'Payments & cancelling'}</h2>
-            </div>
-            <ul className="mp2-facts">
-              {(view.free ? [
-                [ShieldCheck, 'No card needed'],
-                [XCircle, 'Leave anytime'],
-                [ArrowUpCircle, 'Move up to paid anytime'],
-              ] : [
-                [CreditCard, 'UPI, cards & net banking via Razorpay'],
-                [RefreshCw, `Auto-renews ${view.billing === 'yearly' ? 'yearly' : 'monthly'}`],
-                [XCircle, 'Cancel anytime, no further charges'],
-                [ArrowUpCircle, 'Upgrade: pay only the difference'],
-                [ShieldCheck, 'Grace period if a payment fails'],
-              ]).map(([Icon, text]) => (
-                <li key={text}><span className="mp2-ico" aria-hidden="true"><Icon size={18} /></span><span>{text}</span></li>
-              ))}
-            </ul>
-          </section>
         </div>
 
       </div>
     </div>
 
       {/* Outside .mp-enter: its transform would pin this fixed bar to the wrapper. */}
-      {!held && (
+      {!held && !tier.seats?.full && pastHero && (
         <div className="mp-bar">
           <div>
             <b>{view.free ? 'Free' : view.short}</b>{' '}
@@ -226,5 +241,29 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
         </div>
       )}
     </>
+  );
+}
+
+
+function SessionCard({ service, username }) {
+  const price = service.price_on_request ? 'On request' : Number(service.price) > 0 ? formatInr(service.price) : 'Free';
+  return (
+    <Link to={`/${username}/${service.slug}`} className="mp-slot">
+      <strong>{service.title}</strong>
+      {service.duration > 0 && <span className="mp-slot-duration"><Clock size={16} aria-hidden="true" />{service.duration} min</span>}
+      <div className="mp-slot-price">{price}<ArrowUpRight size={24} aria-hidden="true" /></div>
+    </Link>
+  );
+}
+
+function InfoRow({ icon: Icon, title, children }) {
+  return (
+    <div className="mp-info-row">
+      <span><Icon size={20} aria-hidden="true" /></span>
+      <div>
+        <h3>{title}</h3>
+        <p>{children}</p>
+      </div>
+    </div>
   );
 }

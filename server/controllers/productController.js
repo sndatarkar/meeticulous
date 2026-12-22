@@ -492,6 +492,21 @@ const getProductPublic = async (req, res) => {
 // to the most recent row, and attaches the buyer's own review if present.
 const getPurchasedProducts = async (req, res) => {
   try {
+    // Library reviews are per purchase. Do not return download credentials or
+    // collapse separate purchases of the same item in this view.
+    if (req.query?.view === 'reviews') {
+      const { data: purchases, error } = await supabaseAdmin.from('product_purchases')
+        .select('id, created_at, products(id, title, slug, thumbnail_url, profiles!products_host_id_fkey(name, username)), reviews(id, rating, comment, reviewer_id)')
+        .eq('buyer_id', req.user.id).eq('payment_status', 'paid')
+        .order('created_at', { ascending: false });
+      if (error) return safeError(res, error);
+      return res.json(purchases.filter(row => row.products).map(row => ({
+        ...row.products,
+        purchase_id: row.id,
+        purchased_at: row.created_at,
+        review: [row.reviews].flat().find(review => review?.reviewer_id === req.user.id) || null,
+      })));
+    }
     const richSelect =
       'id, product_id, amount_paid, payment_status, download_token, download_token_expires_at, download_count, razorpay_payment_id, created_at, ' +
       'products(id, title, slug, type, price, thumbnail_url, product_url, file_name, file_size_bytes, profiles!products_host_id_fkey(id, name, username, profile_image))';

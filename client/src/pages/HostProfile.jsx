@@ -18,6 +18,7 @@ import { analytics, EVENTS } from '../services/analytics';
 import { EeStroke, AgentDuty } from '../components/loaders/MeeticulousLoader';
 import { useHideChrome } from '../context/ChromeContext';
 import { useAuth } from '../context/AuthContext';
+import PublicAccountMenu from '../components/common/PublicAccountMenu';
 import Footer from '../components/common/Footer';
 import Seo from '../components/common/Seo';
 import ErrorPage from './ErrorPage';
@@ -87,7 +88,6 @@ import {
   MessageCircle,
   Package,
   PlayCircle,
-  User,
   X,
 } from 'lucide-react';
 import '../styles/profileElevation.css';
@@ -809,7 +809,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const [reviewData, setReviewData] = useState(
     () => (seed && prerendered(`/reviews/${profileSlug}`)) || { reviews: [], count: 0, avg: 0 },
   );
-  const [showReviews, setShowReviews] = useState(false);
   const [products, setProducts] = useState(
     () => (seed && prerendered(`/products/host/${profileSlug}`)) || [],
   );
@@ -833,6 +832,18 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   );
   const [badgeInfo, setBadgeInfo] = useState(null);
   const [communityStats, setCommunityStats] = useState({ posts: 0, likes: 0, karma: null });
+  const sectionTabsRef = useRef(null);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const row = sectionTabsRef.current;
+      const active = row?.querySelector('.hp-mobile-section-tab.is-active');
+      if (row && active && window.matchMedia('(max-width: 1023px)').matches) {
+        const target = active.offsetLeft - ((row.clientWidth - active.offsetWidth) / 2);
+        row.scrollTo({ left: Math.max(0, Math.min(target, row.scrollWidth - row.clientWidth)), behavior: 'smooth' });
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [tab, filter]);
 
   useEffect(() => {
     if (isVanity) return;
@@ -954,15 +965,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     setHost(view.host);
     setServices(view.services);
   };
-
-  const accountHref = user
-    ? user.role === 'superadmin'
-      ? '/super-dashboard'
-      : user.is_host || user.role === 'host'
-        ? '/dashboard'
-        : '/user'
-    : '/login';
-  const accountLabel = user ? 'Account' : 'Sign in';
 
   const tc = host && isValidHex(host.theme_color) ? host.theme_color : DEFAULT_THEME_COLOR;
   const social = host?.social_links || {};
@@ -1100,7 +1102,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
       key: 'service',
       label: 'Services',
       icon: LayoutGrid,
-      show: true,
+      show: services.length > 0 || tab === 'services',
       active: activeKey === 'services',
       onClick: () => goServicesView('all'),
     },
@@ -1132,11 +1134,12 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
       key: 'feed',
       label: 'Community',
       icon: MessageCircle,
-      show: true,
+      show: communityStats.posts > 0 || activeKey === 'feed',
       active: activeKey === 'feed',
       onClick: () => goServicesView('feed'),
     },
   ].filter((s) => s.show);
+  const showSectionTabs = SECTIONS.length > 1;
 
   // 3-cell contextual stats strip (zero star icons, zero '/5' text — rating tooltip on hover/focus)
   const hasRealRating = Number(reviewData?.avg) > 0;
@@ -1227,21 +1230,17 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 className="hidden lg:inline-flex hp-header-identity"
                 aria-label={`${host.name} — profile`}
               >
-                <span className="hp-avatar-circle" style={{ width: 36, height: 36, fontSize: 14 }}>
+                <span className="hp-avatar-circle hp-header-avatar" style={{ width: 32, height: 32, fontSize: 14 }}>
                   <img
                     src={host.profile_image || DEFAULT_AVATAR_IMAGE}
                     alt={hostAlt}
-                    width={36}
-                    height={36}
+                    width={32}
+                    height={32}
                     decoding="async"
                   />
+                  {host.is_verified && <span className="hp-header-verified-dot" title="Verified" />}
                 </span>
-                <span className="hp-header-name">{host.name}</span>
-                {host.is_verified && (
-                  <span className="hp-verified-icon" role="img" aria-label="Verified">
-                    <MtVerified size={16} />
-                  </span>
-                )}
+                <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span><span className="hp-header-profession">{host.profession || host.primary_category_label}</span></span>
               </a>
 
               {/* Mobile host pill trigger -> opens full Profile Sheet */}
@@ -1253,7 +1252,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 aria-controls="profile-drawer"
                 className="lg:hidden hp-mobile-host-trigger"
               >
-                <span className="hp-avatar-circle" style={{ width: 32, height: 32, fontSize: 12 }}>
+                <span className="hp-avatar-circle hp-header-avatar" style={{ width: 32, height: 32, fontSize: 12 }}>
                   <img
                     src={host.profile_image || DEFAULT_AVATAR_IMAGE}
                     alt={hostAlt}
@@ -1261,20 +1260,13 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                     height={32}
                     decoding="async"
                   />
+                  {host.is_verified && <span className="hp-header-verified-dot" title="Verified" />}
                 </span>
-                <span className="hp-header-name" style={{ fontSize: 14 }}>
-                  {host.name}
-                </span>
-                {host.is_verified && (
-                  <span className="hp-verified-icon" role="img" aria-label="Verified">
-                    <MtVerified size={15} />
-                  </span>
-                )}
-                <ChevronDown size={14} style={{ color: 'var(--neutral-500)', flexShrink: 0 }} />
+                <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span><span className="hp-header-profession">{host.profession || host.primary_category_label}</span></span>
               </button>
 
               {/* Desktop centered text-only rail */}
-              <nav
+              {showSectionTabs && <nav
                 className="hidden lg:flex hp-header-tabs"
                 role="tablist"
                 aria-label={`${host.name} profile sections`}
@@ -1291,36 +1283,27 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                     {s.label}
                   </button>
                 ))}
-              </nav>
+              </nav>}
 
               {/* Right actions — single clean circular Profile icon button */}
               <div className="hp-header-actions">
-                <Link
-                  to={accountHref}
-                  className="hp-icon-btn"
-                  title={accountLabel}
-                  aria-label={accountLabel}
-                >
-                  <User size={16} strokeWidth={2} />
-                </Link>
+                <PublicAccountMenu />
               </div>
             </div>
           </header>
 
-          {/* ══ Mobile fixed 60px bottom tab bar (below lg) ══ */}
-          {!membershipPage && (
-          <nav className="lg:hidden hp-mobile-bottom-tabs" aria-label="Sections">
+          {/* Mobile offering sections sit directly below the host's header. */}
+          {!membershipPage && showSectionTabs && (
+          <nav ref={sectionTabsRef} className="lg:hidden hp-mobile-section-tabs" aria-label="Sections">
             {SECTIONS.map((s) => {
-              const Icon = s.icon;
               return (
                 <button
                   key={s.key}
                   type="button"
                   onClick={s.onClick}
                   aria-current={s.active ? 'true' : undefined}
-                  className={`hp-mobile-bottom-tab ${s.active ? 'is-active' : ''} ${tabsHidden}`}
+                  className={`hp-mobile-section-tab ${s.active ? 'is-active' : ''} ${tabsHidden}`}
                 >
-                  <Icon className="w-[21px] h-[21px]" strokeWidth={s.active ? 2.3 : 1.9} />
                   <span>{s.label}</span>
                 </button>
               );
@@ -1364,7 +1347,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
             </div>
           )}
 
-          <div id="top" className="hp-main">
+          <div id="top" className={`hp-main ${(!showSectionTabs || membershipPage) ? 'hp-main--no-tabs' : ''}`}>
             <div className="hp-container">
               {isDemo && (
                 <div className="hp-card mb-5 flex flex-wrap items-center gap-2 p-2.5">
@@ -1495,28 +1478,19 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                       <CatalogSections sections={restSections} />
                     </>
                   ) : tab === 'membership' ? (
-                    /* ── TAB 4: Membership (no top banner; bottom SEO H1) ── */
                     membership && (
                       <>
+                        <header className="mp-intro">
+                          {tabUpdated && <time className="mp-intro-meta" dateTime={tabUpdatedTs || undefined}>{tabUpdated}</time>}
+                          <h1>{membership.program?.name || 'Membership'}</h1>
+                          <p>{membership.program?.blurb || 'Choose a tier to see member updates and perks.'}</p>
+                        </header>
                         <ProfileMembership
                           username={profileSlug}
                           data={membership}
                           onReload={reloadMembership}
                         />
-                        <TabAboutSection
-                          heading={
-                            membership.program?.name
-                              ? `${membership.program.name} — Membership by ${host.name}`
-                              : `Membership by ${host.name}`
-                          }
-                          body={
-                            membership.program?.blurb ||
-                            `Join ${host.name}'s membership for ongoing member updates and perks — cancel or switch tiers anytime.`
-                          }
-                          updated={tabUpdated}
-                          updatedTs={tabUpdatedTs}
-                          extra={introSec?.paras}
-                        />
+                        {introSec?.paras?.length > 0 && <CatalogSections sections={[introSec]} />}
                         <CatalogSections sections={restSections} />
                       </>
                     )
@@ -1569,28 +1543,16 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                               >
                                 {Number(reviewData.avg).toFixed(1)} average across{' '}
                                 {reviewData.count}{' '}
-                                {reviewData.count === 1 ? 'completed booking' : 'completed bookings'}
+                                {reviewData.count === 1 ? 'review' : 'reviews'}
                               </div>
                             </div>
-                            {reviewData.reviews.length > 2 && (
-                              <button
-                                type="button"
-                                onClick={() => setShowReviews((v) => !v)}
-                                className="text-xs font-bold"
-                                style={{ color: 'var(--profile-accent-ink, var(--mt-maroon))' }}
-                              >
-                                {showReviews
-                                  ? 'Show less'
-                                  : `See all ${reviewData.reviews.length}`}
-                              </button>
-                            )}
+                            <Link to={`/${profileSlug}/review`} className="text-xs font-bold text-maroon">
+                              View all
+                            </Link>
                           </div>
                           {reviewData.reviews.length > 0 && (
                             <div className="hp-offerings-grid">
-                              {(showReviews
-                                ? reviewData.reviews
-                                : reviewData.reviews.slice(0, 2)
-                              ).map((r) => (
+                              {reviewData.reviews.slice(0, 2).map((r) => (
                                 <article key={r.id} className="hp-card hp-review-card">
                                   <div className="flex items-center justify-between gap-2 mb-2.5">
                                     <div className="flex items-center gap-2.5 min-w-0">
@@ -1622,8 +1584,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                                       </div>
                                     </div>
                                     <span className="hp-pill hp-pill-success">
-                                      <MtCheck size={12} />
-                                      <span>Verified</span>
+                                      <MtCheck size={16} /><span>Verified</span>
                                     </span>
                                   </div>
                                   {r.comment && (

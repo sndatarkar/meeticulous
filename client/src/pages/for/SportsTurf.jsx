@@ -25,7 +25,6 @@
 // New URL — keep in sync: App.jsx route (before /for/:profession), prerender.mjs
 // list, and Solutions.jsx CATEGORIES.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -57,17 +56,8 @@ import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';      // real host signup funnel
-const LOGIN = '/login?as=host'; // host login (Google-only door)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Features', href: '#features' },
-  { label: 'For Turf Owners', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Resources', to: '/blog' },
-];
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian venues'];
 
@@ -136,14 +126,14 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: FileText, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
   { q: 'Is Meeticulous good for a turf or sports arena?', a: 'Yes. If you run a bookable ground or court — box cricket, football turf, a badminton or pickleball court — you get an online booking page where players pick an open slot and pay upfront, with automatic WhatsApp reminders. It works best for a single bookable facility per account (see the multi-court question below).' },
   { q: 'Can players book my ground by the hour?', a: 'Yes. Set your operating hours (say 6 AM to 11 PM) and a slot length such as 60 minutes, and players can book back-to-back hourly slots like 7–8 PM or 8–9 PM themselves — no calls or waiting for a reply.' },
   { q: 'Can I take payment online before they play?', a: 'Yes. Collect the full slot fee upfront through Razorpay — UPI, cards or netbanking — at the time of booking.' },
-  { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each slot, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first two months on the Starter plan).' },
+  { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each slot, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first 14 days of bookings on the Starter plan, then reminders go by email).' },
   { q: 'What if I run more than one turf or court?', a: 'Right now Meeticulous is built for a single bookable ground or court per account — two facilities on one account share the same calendar, so they cannot be booked in parallel. If you run a multi-court arena, true parallel-court booking is on our roadmap; in the meantime a separate account per court is the workaround. We would rather tell you this upfront than have it surprise you after setup.' },
   { q: 'Can I set different prices for peak and off-peak hours?', a: 'Each service has its own fixed price, so automatic time-based (peak vs off-peak) pricing is not built yet. You can create separate listings — for example an off-peak morning slot and an evening slot at different prices — as a manual workaround.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your ground, slots and availability, and your booking page is ready to share — players need nothing more than the link.' },
@@ -361,13 +351,10 @@ export default function SportsTurf() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
-
       {/* ═══════════════ 2 · HERO (floodlit night) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden text-white" style={{ background: '#000' }}>
+      <section id="top" className="relative nav-bleed text-white" style={{ background: '#000' }}>
         {/* HERO BAND — fills the fold; the sports scene fades in from the right over the black. */}
-        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]">
+        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]">
           {/* floodlight glow */}
           <div aria-hidden className="pointer-events-none absolute -top-28 left-[58%] z-0 h-80 w-[56rem] -translate-x-1/2 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(163,230,53,0.28), transparent)' }} />
           {/* DESKTOP — sports scene on the right, masked so it dissolves into the black on its left */}
@@ -499,7 +486,7 @@ export default function SportsTurf() {
               Real impact for <span style={{ color: '#A3E635' }}>turf &amp; arena owners.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-white/60">
-              Fill more slots, chase fewer payments — and pay 0% Meeticulous platform commission on Pro.
+              Fill more slots, chase fewer payments — and pay 0% Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
 
@@ -507,7 +494,7 @@ export default function SportsTurf() {
           <div className="mt-12 grid gap-px overflow-hidden rounded-[20px] border border-white/10 bg-white/10 sm:grid-cols-3">
             {[
               { v: '24/7', l: 'Bookings taken, day or night', note: 'Your page never sleeps' },
-              { v: '0%', l: 'Platform commission on Pro', note: 'On appointments; gateway and TDS/TCS apply' },
+              { v: '0%', l: 'Appointment commission on Pro', note: 'On appointments; gateway and TDS/TCS apply' },
               { v: '₹0', l: 'To get started', note: 'Free forever, no card' },
             ].map((s, i) => (
               <Reveal key={s.l} delay={i * 0.08} className="bg-ink p-8 text-center">
@@ -692,7 +679,7 @@ export default function SportsTurf() {
                     <div className="font-heading text-lg font-bold text-white">{PREMIUM_PLAN.name}</div>
                     {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-ink" style={{ background: '#A3E635' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
                   </div>
-                  <p className="relative mt-1 text-sm text-white/60">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                  <p className="relative mt-1 text-sm text-white/60">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                   <div className="relative mt-6 flex items-end gap-1">
                     <span className="pb-1.5 text-2xl font-bold" style={{ color: '#A3E635' }}>₹</span>
                     <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: '#A3E635' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

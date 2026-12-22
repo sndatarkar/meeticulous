@@ -1,3 +1,4 @@
+import ListingReviews from '../ListingReviews';
 import { courseDuration } from '../../utils/courseDuration';
 import { overviewHtml, overviewText } from '../../utils/productOverview';
 import '../../styles/listing-overview.css';
@@ -18,7 +19,7 @@ import { priceLabel } from './CourseBuyCard';
 const FAQ_COLORS = { text: 'var(--fg-1)', secondary: 'var(--fg-2)', card: 'var(--bg-page)', border: 'var(--border-1)', muted: 'var(--fg-3)' };
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? u : null);
 const paragraphs = (t) => String(t || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-const NAV_ICON = { overview: 'overview', includes: 'deliverables', audience: 'host', prerequisites: 'notes', notes: 'notes', learn: 'overview', content: 'deliverables', access: 'notes', host: 'host', faq: 'faq' };
+const NAV_ICON = { overview: 'overview', includes: 'deliverables', audience: 'host', prerequisites: 'notes', notes: 'notes', learn: 'overview', content: 'deliverables', access: 'notes', host: 'host', faq: 'faq', reviews: 'reviews' };
 
 export const Avatar = ({ host }) => (
   <span className="cd-avatar">
@@ -27,7 +28,7 @@ export const Avatar = ({ host }) => (
 );
 
 export default function CourseSections({
-  course, host, username, online, partsCount, lessons, owned, active, onPlay, onPreview,
+  course, reviews = course.reviews, host, username, online, partsCount, lessons, owned, active, onPlay, onPreview,
   sections, faqs, summary, moreCourses = [], motionOK = true,
 }) {
   const [current, setCurrent] = useState('');
@@ -58,6 +59,7 @@ export default function CourseSections({
     access && { id: 'access', label: 'How you get it' },
     { id: 'host', label: 'Host' },
     faqs.length > 0 && { id: 'faq', label: 'FAQ', count: faqs.length },
+    { id: 'reviews', label: 'Reviews', count: reviews?.length || 0 },
   ].filter(Boolean);
 
   // Height of the sticky stack (site header [+ slim bar] + pill row), read from the CSS
@@ -249,6 +251,10 @@ export default function CourseSections({
           <FaqAccordion faqs={faqs} colors={FAQ_COLORS} />
         </section>
       )}
+      <section id="reviews" data-cd-section className="cd-sec" aria-labelledby="h-reviews">
+        <h2 id="h-reviews" className="cd-h2">Reviews</h2>
+        <ListingReviews username={username} key={course.id} reviews={reviews} />
+      </section>
     </div>
   );
 }

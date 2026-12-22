@@ -29,8 +29,7 @@
 // accordion/toggle, AA-contrast palette, visible focus, NO hover uplift, Reveal
 // guards its own motion.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -61,17 +60,8 @@ import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const LOGIN = '/login?as=host';
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Services', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Integrations', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian studios'];
 
@@ -122,10 +112,10 @@ const TOOLS = [
 
 // Drawing title-block impact readout — honest host stats (no fabricated counts).
 const IMPACT_STATS = [
-  { value: '0%', label: 'Commission on Pro', desc: 'No Meeticulous platform commission on your consultation fees.', icon: BadgePercent },
+  { value: '0%', label: 'Appointment commission on Pro', desc: 'No Meeticulous platform commission on your consultation fees.', icon: BadgePercent },
   { value: '< 5 min', label: 'To go live', desc: 'Set up your services and share your booking page.', icon: Compass },
   { value: '24/7', label: 'Online booking', desc: 'Clients book any time — no email tag, no calls.', icon: CalendarCheck },
-  { value: 'GST', label: 'Auto invoices', desc: 'Generated for every paid booking, automatically.', icon: FileText },
+  { value: 'GST', label: 'Clear on fees', desc: 'Meeticulous issues GST invoices only for its own fees; you invoice your own service.', icon: FileText },
 ];
 
 // Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
@@ -140,12 +130,12 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const ABOUT_FEATURES = [
   { icon: Sparkles, title: 'Built for studios', desc: 'A booking page and diary shaped around how a design practice works.' },
-  { icon: BadgePercent, title: 'Honest pricing', desc: 'A free forever plan and 0% commission on Pro — no hidden fees, ever.' },
+  { icon: BadgePercent, title: 'Honest pricing', desc: 'A free forever Starter plan, and 0% appointment commission on Pro. Every fee is listed.' },
   { icon: MessageCircle, title: 'Real support', desc: 'A team in India by your side, from setup to your first booking.' },
 ];
 
@@ -153,7 +143,7 @@ const FAQ = [
   { q: 'Is Meeticulous suitable for an architecture or interior-design studio?', a: 'Yes — for managing your client meetings: an online booking page for consultations, site visits and reviews, automatic reminders, optional upfront fees and one clear diary. It is a scheduling and reminder tool for your studio, not a client-acquisition or advertising channel.' },
   { q: 'Can clients book a consultation online?', a: 'Yes. A client opens your booking link, chooses a consultation type such as a design consult or site visit, picks a time and confirms — no email back-and-forth to settle a slot.' },
   { q: 'Can I charge for consultations?', a: 'Optionally. Collect your consultation fee upfront through Razorpay — UPI, cards or netbanking — or leave it off and invoice later. Charging for your time is simple.' },
-  { q: 'Can I send WhatsApp reminders before site visits and meetings?', a: 'Yes. Meeticulous sends automatic confirmations and reminders over WhatsApp and email before each meeting, which cuts no-shows and wasted site trips. WhatsApp reminders are included on the Pro plan (and free for your first two months on the Starter plan).' },
+  { q: 'Can I send WhatsApp reminders before site visits and meetings?', a: 'Yes. Meeticulous sends automatic confirmations and reminders over WhatsApp and email before each meeting, which cuts no-shows and wasted site trips. WhatsApp reminders are included on the Pro plan (and free for your first 14 days of bookings on the Starter plan, then reminders go by email).' },
   { q: 'Can I offer different meeting types and lengths?', a: 'Yes. Set up separate services — a 30-minute discovery call, a paid design consultation, a site visit, a concept review — each with its own duration, price and availability, and clients pick the one they need.' },
   { q: 'Can I manage more than one designer’s calendar?', a: 'Right now Meeticulous is best for a single booking calendar per account — two designers on one account share one diary and cannot be booked in parallel. Parallel multi-calendar scheduling is on our roadmap; in the meantime a separate account per designer is the workaround. We would rather tell you upfront than have it surprise you after setup.' },
   { q: 'Does it sync with my Google Calendar?', a: 'Yes. Meeticulous reads the busy times on your Google Calendar, so a slot you have blocked there is not offered to clients, and online bookings are added to your calendar with a Meet link.' },
@@ -280,26 +270,10 @@ export default function ArchitectPage() {
   useLenis();
   const [yearly, setYearly] = useState(true);
 
-  // Keep the hero exactly as tall as the viewport below the sticky nav, so it
-  // always fills the fold with no white gap — measured live instead of a magic
-  // pixel value (the nav's height shifts a little across fonts/zoom/OS).
-  const mainRef = useRef(null);
-  const headerRef = useRef(null);
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el || !mainRef.current) return undefined;
-    const sync = () => mainRef.current?.style.setProperty('--for-nav-h', `${el.offsetHeight}px`);
-    sync();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
-    ro?.observe(el);
-    window.addEventListener('resize', sync);
-    return () => { ro?.disconnect(); window.removeEventListener('resize', sync); };
-  }, []);
-
   const canonical = `${SITE_URL}/for/architects`;
   const seo = {
     title: 'Appointment Booking for Architects & Designers | Meeticulous',
-    description: 'Appointment booking software for architects and interior designers in India. Clients book consultations and site visits online. 0% commission on Pro.',
+    description: 'Appointment booking software for architects and interior designers in India. Clients book consultations and site visits online. Free to start.',
     keywords: 'architect appointment software, interior designer booking software india, design studio scheduling, consultation booking software, architecture practice scheduling',
     ogTitle: 'Your studio runs on client meetings. Let Meeticulous schedule them.',
     ogDescription: 'Clients book consultations and site visits online, pay upfront, and get WhatsApp reminders — while you keep one clear diary. A calm scheduling page for architects and interior designers in India.',
@@ -337,7 +311,7 @@ export default function ArchitectPage() {
   };
 
   return (
-    <div ref={mainRef} className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -353,14 +327,11 @@ export default function ArchitectPage() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} headerRef={headerRef} />
-
       {/* ═══════════════ 2 · HERO (blueprint-grid + framed drawing) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden bg-white">
+      <section id="top" className="relative nav-bleed bg-white">
         {/* HERO BAND — full-width wide scene as the background; the photo's white
             left half holds the text, and the band fills the fold. */}
-        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--for-nav-h,69px))]">
+        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]">
           {/* DESKTOP — background photo (kept sharp) */}
           <img
             src="/images/hero/architect-hero-wide.webp"
@@ -718,7 +689,7 @@ export default function ArchitectPage() {
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'var(--ca-accent)', color: '#fff' }}>Recommended</span>
                 </div>
                 <div className="relative mt-3 font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                <p className="relative mt-1 text-sm text-white/70">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                <p className="relative mt-1 text-sm text-white/70">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="relative mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold">₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight">{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
