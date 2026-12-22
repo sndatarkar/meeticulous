@@ -21,16 +21,22 @@
 .ck button, .ck-sheet button { touch-action: manipulation; }
 
 /* ── Top bar ── */
-.ck-top { position: sticky; top: 0; z-index: 30; background: var(--bg-surface); border-bottom: 1px solid var(--border-1); }
+.ck-top { position: sticky; top: 0; z-index: 80; width: 100%; background: var(--mt-cream); border-bottom: 0; }
 .ck--embed .ck-top { position: static; }
-.ck-top__in { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; height: 60px; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.ck-top__in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; height: 60px; max-width: 1360px; margin: 0 auto; padding: 0 24px; border: 1px solid var(--border-1); border-top: 0; border-radius: 0 0 24px 24px; background: var(--mt-cream); }
 .ck-back { display: inline-flex; align-items: center; gap: 6px; height: 44px; margin-left: -8px; padding: 0 14px 0 8px; border-radius: 999px; color: var(--fg-1); font-size: 14px; font-weight: 600; text-decoration: none; }
 .ck-host { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .ck-host p { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-2); }
+.ck-host__title { display: flex; align-items: baseline; gap: 5px; font-size: 14px; }
+.ck-host__title b { overflow: hidden; text-overflow: ellipsis; }
+.ck-host__title span { flex-shrink: 0; }
 .ck-host b { color: var(--fg-1); font-weight: 600; }
 .ck-safe { display: flex; align-items: center; justify-content: flex-end; gap: 8px; color: var(--fg-2); font-size: 13px; white-space: nowrap; }
+.ck-safe { padding: 6px 10px; border-radius: 999px; background: var(--mt-cream); }
+.ck-top__actions { display: flex; align-items: center; gap: 12px; }
 .ck-total { display: inline-flex; align-items: center; gap: 4px; height: 44px; margin-left: 8px; padding: 0 10px 0 14px; border-radius: 999px; background: var(--ck-tint); color: var(--ck-ink); font-size: 15px; font-weight: 700; white-space: nowrap; }
-.ck-bar { height: 3px; overflow: hidden; background: var(--border-1); }
+.ck-total__secure { font-size: 11px; font-weight: 500; margin-right: 4px; }
+.ck-bar { display: none; }
 .ck-bar i { display: block; height: 100%; background: var(--ck); transform-origin: left; transition: transform var(--dur-slow) var(--ease-out); }
 
 /* ── Columns ── */
@@ -294,6 +300,7 @@
   .ck-opt:not([aria-checked='true']):hover { background: var(--ck-tint-2); }
 }
 @media (max-width: 899px) {
+  .ck-top__in { width: calc(100% - 20px); height: 58px; margin: 0 10px; padding: 0 10px; border-radius: 0 0 20px 20px; background: var(--mt-cream); }
   /* Phone: one row each, name and terms left, price right. */
   .ck-opts { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .ck-opt { display: grid; grid-template-areas: 'head price' 'sub price'; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-height: 0; padding: 14px 16px; background: var(--bg-surface); }
@@ -330,8 +337,11 @@
   .ck-back { justify-content: center; width: 44px; margin: 0; padding: 0; }
   .ck-back span { display: none; }
   .ck-host p { line-height: 1.25; }
+  .ck-host__title { display: flex; flex-direction: column; gap: 0; }
   .ck-host p span { display: block; font-size: 12px; }
   .ck-host b { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .ck-host__title b { max-width: 150px; white-space: nowrap; }
+  .ck-host__title span { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ck-cols { display: block; padding: 18px 16px calc(var(--page-dock, 0px) + 18px); }
   .ck-card.ck-step { min-height: 0; padding: 0; border-radius: 0; background: none; }
   .ck-pick { display: block; margin-top: 14px; }

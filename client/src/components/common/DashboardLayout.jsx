@@ -307,7 +307,8 @@ export const ProfileMenu = ({
 
   // Dual-capability mode switch (unified identity) — only for an account that
   // owns both spaces. Switching navigates into that space and closes the menu.
-  const { mode, setMode } = useAuth();
+  const { setMode } = useAuth();
+  const mode = guest ? 'traveling' : 'hosting';
   const navigate = useNavigate();
   const switchMode = (next) => {
     close();
@@ -499,11 +500,11 @@ export const ProfileMenu = ({
         <div className="border-t border-neutral-200/50 py-1">
           <button
             type="button"
-            onClick={() => { close(); logout?.(); }}
+            onClick={() => { close(); logout?.({ to: '/' }); }}
             className={cn(MENU_ROW, 'text-error-fg hover:bg-error-bg hover:text-error-fg')}
           >
             <span className={cn(ROW_TILE, 'group-hover:text-error-fg')}><LogOut className="h-4 w-4" strokeWidth={1.8} /></span>
-            <span className="flex-1">Log out</span>
+            <span className="flex-1">Sign Out</span>
           </button>
         </div>
       </MenuSurface>
