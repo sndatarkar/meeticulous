@@ -14,7 +14,13 @@ Key facts:
 ## Main pages
 
 - [Home](https://meeticulous.com/): What Meeticulous is — features, pricing and how booking works.
+- [Appointment booking software](https://meeticulous.com/appointment-booking-software): Overview of scheduling, UPI payments and reminders for Indian professionals.
 - [Pricing](https://meeticulous.com/pricing): Full plan comparison — Starter and Pro.
+- [Host fees](https://meeticulous.com/host-fees): Commission, Platform Fee, gateway fee and TDS/TCS, line by line.
+- [How it works](https://meeticulous.com/how-it-works): Host setup and guest booking, step by step.
+- [Solutions](https://meeticulous.com/solutions): Booking setups by profession.
+- [Compare](https://meeticulous.com/compare): Meeticulous next to other booking tools, with sources.
+- [Wall of love](https://meeticulous.com/wall-of-love): Host stories and testimonials.
 - [Explore](https://meeticulous.com/explore): Search for someone to book, a course to take or a template to download.
 - [Browse services](https://meeticulous.com/explore/services): Every bookable 1:1 service, filtered by profession, city, online or in person, and price.
 - [Browse hosts](https://meeticulous.com/explore/hosts): The people you can book, filtered by profession, city, and online or in person.
@@ -72,6 +78,7 @@ Popular answered questions:
 ## Comparisons
 
 - [Meeticulous vs Topmate](https://meeticulous.com/compare/topmate-alternative)
+- [Meeticulous vs Book A Sloth](https://meeticulous.com/compare/bookasloth-vs-meeticulous)
 - [Calendly alternative](https://meeticulous.com/compare/calendly-alternative)
 - [Setmore alternative](https://meeticulous.com/compare/setmore-alternative)
 - [Acuity alternative](https://meeticulous.com/compare/acuity-alternative)
