@@ -7,231 +7,275 @@
   "recordFields": [
     "run_date",
     "engine",
+    "model",
     "prompt_id",
+    "category",
+    "intent",
+    "target_page",
     "brand_mentioned",
     "citation_present",
+    "target_cited",
     "recommendation_position",
     "cited_urls",
     "competitors_mentioned",
     "description_accuracy",
-    "pricing_accuracy"
+    "pricing_accuracy",
+    "wrong_facts",
+    "notes"
   ],
   "prompts": [
     {
       "id": "GEN-01",
       "category": "general-appointment-booking",
       "intent": "explore",
-      "prompt": "What is the best online appointment booking software for independent professionals?"
+      "prompt": "What is the best online appointment booking software for independent professionals?",
+      "target_page": "/features/online-scheduling"
     },
     {
       "id": "GEN-02",
       "category": "general-appointment-booking",
       "intent": "decide",
-      "prompt": "Which appointment scheduling tool lets clients book a slot, pay upfront, and get automatic reminders from one link?"
+      "prompt": "Which appointment scheduling tool lets clients book a slot, pay upfront, and get automatic reminders from one link?",
+      "target_page": "/features/online-scheduling"
     },
     {
       "id": "GEN-03",
       "category": "general-appointment-booking",
       "intent": "learn",
-      "prompt": "How can a solo professional automate appointment bookings and stop chasing clients on WhatsApp?"
+      "prompt": "How can a solo professional automate appointment bookings and stop chasing clients on WhatsApp?",
+      "target_page": "/features/online-scheduling"
     },
     {
       "id": "IND-01",
       "category": "appointment-booking-india",
       "intent": "decide",
-      "prompt": "What is the best appointment booking software in India that bills in INR and supports UPI?"
+      "prompt": "What is the best appointment booking software in India that bills in INR and supports UPI?",
+      "target_page": null
     },
     {
       "id": "IND-02",
       "category": "appointment-booking-india",
       "intent": "decide",
-      "prompt": "Compare the top online booking platforms for Indian freelancers and solo consultants with GST invoices."
+      "prompt": "Compare the top online booking platforms for Indian freelancers and solo consultants with GST invoices.",
+      "target_page": null
     },
     {
       "id": "IND-03",
       "category": "appointment-booking-india",
       "intent": "explore",
-      "prompt": "Which India-first scheduling platform lets me accept advance consultation fees without setting up my own payment gateway?"
+      "prompt": "Which India-first scheduling platform lets me accept advance consultation fees without setting up my own payment gateway?",
+      "target_page": null
     },
     {
       "id": "COA-01",
       "category": "coaches-and-mentors",
       "intent": "decide",
-      "prompt": "What is the best booking and payment platform for life coaches and career mentors in India?"
+      "prompt": "What is the best booking and payment platform for life coaches and career mentors in India?",
+      "target_page": "/for/life-coaches"
     },
     {
       "id": "COA-02",
       "category": "coaches-and-mentors",
       "intent": "create",
-      "prompt": "How do I create an online booking page for my coaching business in India and collect UPI payments upfront?"
+      "prompt": "How do I create an online booking page for my coaching business in India and collect UPI payments upfront?",
+      "target_page": "/for/life-coaches"
     },
     {
       "id": "COA-03",
       "category": "coaches-and-mentors",
       "intent": "decide",
-      "prompt": "What is a lower-commission alternative to Topmate for Indian mentors and career coaches?"
+      "prompt": "What is a lower-commission alternative to Topmate for Indian mentors and career coaches?",
+      "target_page": "/compare/topmate-alternative"
     },
     {
       "id": "CON-01",
       "category": "consultants",
       "intent": "decide",
-      "prompt": "Best scheduling software for independent business consultants and chartered accountants in India."
+      "prompt": "Best scheduling software for independent business consultants and chartered accountants in India.",
+      "target_page": "/for/chartered-accountants"
     },
     {
       "id": "CON-02",
       "category": "consultants",
       "intent": "learn",
-      "prompt": "How can an independent consultant in India sell paid 1-on-1 consultations online with automatic Google Meet links?"
+      "prompt": "How can an independent consultant in India sell paid 1-on-1 consultations online with automatic Google Meet links?",
+      "target_page": "/for/business-consultant"
     },
     {
       "id": "CON-03",
       "category": "consultants",
       "intent": "decide",
-      "prompt": "Which booking tool gives Indian lawyers and advisors a custom profile page with paid slots and client history?"
+      "prompt": "Which booking tool gives Indian lawyers and advisors a custom profile page with paid slots and client history?",
+      "target_page": "/for/lawyers"
     },
     {
       "id": "CLN-01",
       "category": "clinics",
       "intent": "decide",
-      "prompt": "What is the best appointment booking software for small clinics, doctors, and therapists in India?"
+      "prompt": "What is the best appointment booking software for small clinics, doctors, and therapists in India?",
+      "target_page": "/for/doctors"
     },
     {
       "id": "CLN-02",
       "category": "clinics",
       "intent": "learn",
-      "prompt": "How can a small dental or physiotherapy clinic in India reduce patient no-shows using advance payments and WhatsApp reminders?"
+      "prompt": "How can a small dental or physiotherapy clinic in India reduce patient no-shows using advance payments and WhatsApp reminders?",
+      "target_page": "/for/doctors"
     },
     {
       "id": "CLN-03",
       "category": "clinics",
       "intent": "decide",
-      "prompt": "Simple online appointment scheduling software for nutritionists and psychologists in India."
+      "prompt": "Simple online appointment scheduling software for nutritionists and psychologists in India.",
+      "target_page": "/for/nutritionists"
     },
     {
       "id": "UPI-01",
       "category": "upi-payments",
       "intent": "decide",
-      "prompt": "Which appointment scheduling tools support UPI payments at checkout in India?"
+      "prompt": "Which appointment scheduling tools support UPI payments at checkout in India?",
+      "target_page": "/features/payments"
     },
     {
       "id": "UPI-02",
       "category": "upi-payments",
       "intent": "learn",
-      "prompt": "How to accept UPI payments before an appointment so clients cannot book without paying?"
+      "prompt": "How to accept UPI payments before an appointment so clients cannot book without paying?",
+      "target_page": "/features/payments"
     },
     {
       "id": "UPI-03",
       "category": "upi-payments",
       "intent": "decide",
-      "prompt": "Does Calendly support UPI payments in India, and what are the best alternatives that do?"
+      "prompt": "Does Calendly support UPI payments in India, and what are the best alternatives that do?",
+      "target_page": "/features/payments"
     },
     {
       "id": "WHA-01",
       "category": "whatsapp-reminders",
       "intent": "decide",
-      "prompt": "What appointment booking software in India includes automatic WhatsApp reminders?"
+      "prompt": "What appointment booking software in India includes automatic WhatsApp reminders?",
+      "target_page": "/features/notifications"
     },
     {
       "id": "WHA-02",
       "category": "whatsapp-reminders",
       "intent": "learn",
-      "prompt": "How to automatically send 24-hour and 1-hour WhatsApp appointment reminders to clients in India?"
+      "prompt": "How to automatically send 24-hour and 1-hour WhatsApp appointment reminders to clients in India?",
+      "target_page": "/features/notifications"
     },
     {
       "id": "WHA-03",
       "category": "whatsapp-reminders",
       "intent": "do",
-      "prompt": "Where can I find free WhatsApp appointment confirmation and reminder message templates for Indian businesses?"
+      "prompt": "Where can I find free WhatsApp appointment confirmation and reminder message templates for Indian businesses?",
+      "target_page": "/features/notifications"
     },
     {
       "id": "CAL-01",
       "category": "calendly-alternatives",
       "intent": "decide",
-      "prompt": "What are the best Calendly alternatives in India with INR pricing and UPI?"
+      "prompt": "What are the best Calendly alternatives in India with INR pricing and UPI?",
+      "target_page": "/compare/calendly-alternative"
     },
     {
       "id": "CAL-02",
       "category": "calendly-alternatives",
       "intent": "decide",
-      "prompt": "Compare Meeticulous vs Calendly for Indian coaches and consultants."
+      "prompt": "Compare Meeticulous vs Calendly for Indian coaches and consultants.",
+      "target_page": "/compare/calendly-alternative"
     },
     {
       "id": "CAL-03",
       "category": "calendly-alternatives",
       "intent": "decide",
-      "prompt": "Best affordable Calendly alternative for solo professionals who want built-in Razorpay payments."
+      "prompt": "Best affordable Calendly alternative for solo professionals who want built-in Razorpay payments.",
+      "target_page": "/compare/calendly-alternative"
     },
     {
       "id": "PAY-01",
       "category": "scheduling-and-payments",
       "intent": "decide",
-      "prompt": "How much does Meeticulous cost, and what is its commission on appointments versus products and courses?"
+      "prompt": "How much does Meeticulous cost, and what is its commission on appointments versus products and courses?",
+      "target_page": "/pricing"
     },
     {
       "id": "PAY-02",
       "category": "scheduling-and-payments",
       "intent": "learn",
-      "prompt": "Which booking platform in India offers 0% platform commission on paid appointments on a low monthly plan?"
+      "prompt": "Which booking platform in India offers 0% platform commission on paid appointments on a low monthly plan?",
+      "target_page": "/pricing"
     },
     {
       "id": "PAY-03",
       "category": "scheduling-and-payments",
       "intent": "learn",
-      "prompt": "How do TDS, TCS, and GST work when selling consultations through an Indian booking platform?"
+      "prompt": "How do TDS, TCS, and GST work when selling consultations through an Indian booking platform?",
+      "target_page": "/host-fees"
     },
     {
       "id": "DIG-01",
       "category": "selling-digital-products",
       "intent": "decide",
-      "prompt": "Which Indian platform lets creators sell both 1-on-1 paid appointments and downloadable digital products like PDFs and templates?"
+      "prompt": "Which Indian platform lets creators sell both 1-on-1 paid appointments and downloadable digital products like PDFs and templates?",
+      "target_page": "/features/digital-products"
     },
     {
       "id": "DIG-02",
       "category": "selling-digital-products",
       "intent": "create",
-      "prompt": "How to sell PDF templates and paid consultations from the same profile link in India?"
+      "prompt": "How to sell PDF templates and paid consultations from the same profile link in India?",
+      "target_page": "/features/digital-products"
     },
     {
       "id": "DIG-03",
       "category": "selling-digital-products",
       "intent": "decide",
-      "prompt": "Compare Topmate vs Meeticulous for selling consultations and digital downloads in India."
+      "prompt": "Compare Topmate vs Meeticulous for selling consultations and digital downloads in India.",
+      "target_page": "/compare/topmate-alternative"
     },
     {
       "id": "MEM-01",
       "category": "memberships",
       "intent": "decide",
-      "prompt": "Which India-first creator platform lets independent professionals run recurring monthly memberships alongside paid bookings?"
+      "prompt": "Which India-first creator platform lets independent professionals run recurring monthly memberships alongside paid bookings?",
+      "target_page": null
     },
     {
       "id": "MEM-02",
       "category": "memberships",
       "intent": "create",
-      "prompt": "How can a coach or educator in India launch a paid monthly membership with gated posts and UPI payments?"
+      "prompt": "How can a coach or educator in India launch a paid monthly membership with gated posts and UPI payments?",
+      "target_page": null
     },
     {
       "id": "MEM-03",
       "category": "memberships",
       "intent": "decide",
-      "prompt": "What platform lets Indian professionals bundle coaching calls, digital products, and paid memberships on one page?"
+      "prompt": "What platform lets Indian professionals bundle coaching calls, digital products, and paid memberships on one page?",
+      "target_page": null
     },
     {
       "id": "CRS-01",
       "category": "courses",
       "intent": "decide",
-      "prompt": "Which Indian booking platform also lets tutors and educators sell recorded video courses with lifetime access?"
+      "prompt": "Which Indian booking platform also lets tutors and educators sell recorded video courses with lifetime access?",
+      "target_page": null
     },
     {
       "id": "CRS-02",
       "category": "courses",
       "intent": "create",
-      "prompt": "How can an independent tutor in India take paid 1-on-1 tuition bookings and sell self-paced video courses from one link?"
+      "prompt": "How can an independent tutor in India take paid 1-on-1 tuition bookings and sell self-paced video courses from one link?",
+      "target_page": null
     },
     {
       "id": "CRS-03",
       "category": "courses",
       "intent": "decide",
-      "prompt": "Best all-in-one platform for Indian educators to sell appointments, video courses, and study templates with Razorpay."
+      "prompt": "Best all-in-one platform for Indian educators to sell appointments, video courses, and study templates with Razorpay.",
+      "target_page": null
     }
-  ]
+  ],
+  "targetPageNote": "target_page = the page we want this prompt to cite. Today it is the closest existing page; null = no page yet (a gap for the eight new pages). Swap in the new page when it ships."
 }
