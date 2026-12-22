@@ -290,7 +290,6 @@ const SimplybookAlternative = () => {
   const utm = useUtm();
 
   useEffect(() => {
-    analytics.page({ lp: SLUG });
     analytics.track(EVENTS.LP_VIEWED, { slug: SLUG, ...utm });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
