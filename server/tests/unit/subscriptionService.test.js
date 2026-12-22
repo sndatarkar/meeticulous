@@ -112,8 +112,12 @@ describe('activateFromSubscription', () => {
     expect(row.razorpay_fee).toBe(20);           // (2360 − 360)/100
     expect(row.razorpay_tax).toBe(3.6);          // 360/100
     expect(row.razorpay_subscription_id).toBe('sub_123');
-    // initial purchase is captured by the verify path — not here (no double-count)
-    expect(phCapture).not.toHaveBeenCalled();
+    // the sale is reported once, at what was charged
+    expect(phCapture).toHaveBeenCalledTimes(1);
+    expect(phCapture).toHaveBeenCalledWith('vendor-1', 'subscription_purchased', {
+      plan: 'creator', cadence: 'monthly', expires_at: expect.any(String),
+      amount: 116.82, currency: 'INR', razorpay_payment_id: 'pay_new',
+    });
 
     // purchase receipt email carries amount + invoice link
     const email = notifySend.mock.calls.find((c) => c[0].event === 'SUBSCRIPTION_PURCHASED');
@@ -133,6 +137,7 @@ describe('activateFromSubscription', () => {
     expect(insert.mock.calls[0][0].kind).toBe('renewal');
     expect(phCapture).toHaveBeenCalledWith('vendor-1', 'subscription_renewed', {
       plan: 'creator', cadence: 'monthly', expires_at: expect.any(String),
+      amount: 116.82, currency: 'INR', razorpay_payment_id: 'pay_renew',
     });
     // renewal now sends its own receipt email (previously sent nothing)
     const email = notifySend.mock.calls.find((c) => c[0].event === 'SUBSCRIPTION_RENEWED');

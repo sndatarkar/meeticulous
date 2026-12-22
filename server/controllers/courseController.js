@@ -20,6 +20,7 @@ const featureFlags = require('../services/featureFlags');
 const { postSafe } = require('../services/ledger/postingService');
 const { coursePaymentEntry } = require('../services/ledger/journalTemplates');
 const { isDemoPayment } = require('../lib/demoPayment');
+const { trackSale } = require('../services/saleEvents');
 const { sortHostOrder, applyHostOrder } = require('../services/catalogOrder');
 const { withGuestPrices } = require('../services/guestPrice');
 const { auditLog, securityLog } = require('../utils/logger');
@@ -522,7 +523,7 @@ const createCourseOrder = async (req, res) => {
 
 // Materialize a paid course purchase from a verified order. Idempotent on
 // razorpay_order_id (unique) so verify + webhook can both run. Returns the row.
-const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) => {
+const materializeCoursePurchase = async ({ course, notes, orderId, paymentId, req }) => {
   const { data: existing } = await supabaseAdmin.from('course_purchases')
     .select('id').eq('razorpay_order_id', orderId).limit(1).maybeSingle();
   if (existing) return { reused: true, purchase: existing };
@@ -649,6 +650,12 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     courseId: course.id, email: notes.buyer_email, phone: notes.buyer_phone, name: notes.buyer_name, buyerId: notes.buyer_id,
     amountInr: courseOrderTotals(notes).expectedPaise / 100, // what the buyer was charged
   }));
+  // Reached once per sale: a repeat returned { reused: true } above. The webhook has no
+  // req, so a sale it wins is ours only (the order notes have no room left for consent).
+  trackSale({
+    userId: notes.buyer_id, event: 'course_purchased', props: { course_id: course.id, host_id: course.host_id },
+    amount: courseOrderTotals(notes).expectedPaise / 100, paymentId, req,
+  });
   return { reused: false, purchase };
 };
 
@@ -759,7 +766,7 @@ const verifyCoursePayment = async (req, res) => {
     }
 
     const issued = await materializeCoursePurchase({
-      course, notes, orderId: razorpay_order_id, paymentId: razorpay_payment_id,
+      course, notes, orderId: razorpay_order_id, paymentId: razorpay_payment_id, req,
     });
     // Keep billing addresses out of payment gateway notes. The webhook may
     // already have granted access, so attach the address to the verified order.

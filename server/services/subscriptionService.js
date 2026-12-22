@@ -12,7 +12,7 @@ const planService = require('./planService');
 const platformConfig = require('./platformConfig');
 const NotificationEngine = require('./notificationEngine');
 const { capture: phCapture } = require('../utils/posthog');
-const { trackServer } = require('../utils/trackServer');
+const { trackSale } = require('./saleEvents');
 const { computeSubscriptionBreakdown, round2 } = require('../lib/pricingEngine');
 const { normCadence } = require('../lib/subscriptionPricing');
 
@@ -169,24 +169,6 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
     });
   }
 
-  // Auto-renew analytics. Renewal charges flow ONLY through this path (webhook /
-  // reconciler), never the verify endpoint — so a dedicated event can't overlap
-  // the verify path's `subscription_purchased` and never double-counts.
-  if (paymentId && !isInitial) {
-    const { gstRate } = await platformConfig.getConfig();
-    const planPrice = cadence === 'monthly' ? Number(plan.monthly_price) || 0 : Number(plan.annual_price) || 0;
-    const total = computeSubscriptionBreakdown({ planPrice, gstRate }).totalCharged;
-    trackServer(vendorId, 'subscription_renewed', {
-      plan: planSlug,
-      cadence,
-      expires_at: periodEndIso,
-    }, {
-      value: Number(total) || 0,
-      currency: 'INR',
-      eventId: paymentId,   // de-dupe (renewals have no browser pixel, but keep stable)
-    });
-  }
-
   // CRM: real-time timeline event + immediate paid promotion (don't wait up to an
   // hour for the attribution batch). isInitial = became a customer; else a renewal.
   // Runs once per charge — the idempotency guard above already returned on replay.
@@ -316,6 +298,16 @@ async function recordSubscriptionCharge({ vendorId, planSlug, cadence, rzpSub, p
     console.error('subscription_payments insert failed:', subErr.message);
     return { recorded: false, reason: subErr.message };
   }
+
+  // One event per booked charge, whoever booked it (webhook or backfill). The cookie
+  // choice saved at checkout covers the purchase it was given for, not later renewals.
+  trackSale({
+    userId: vendorId,
+    event: kind === 'initial' ? 'subscription_purchased' : 'subscription_renewed',
+    props: { plan: planSlug, cadence, expires_at: periodEndIso },
+    amount: totalCharged, paymentId, paidAt: paidIso,
+    consent: kind === 'initial' ? rzpSub.notes?.cc : undefined,
+  });
 
   try {
     const { subscriptionPaymentEntry } = require('./ledger/journalTemplates');
