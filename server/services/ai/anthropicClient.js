@@ -35,12 +35,37 @@ const getClient = () => {
     // Every caller handles its own failure; this only watches for ones we must be told about.
     const create = _client.messages.create.bind(_client.messages);
     _client.messages.create = (...args) => {
+      const from = callerOf(new Error().stack);
       const reply = create(...args);
-      reply?.catch?.((e) => { reportAiFailure(e); });
+      reply?.then?.((m) => logUsage(from, m), (e) => { reportAiFailure(e); });
       return reply;
+    };
+    const stream = _client.messages.stream.bind(_client.messages);
+    _client.messages.stream = (...args) => {
+      const from = callerOf(new Error().stack);
+      const s = stream(...args);
+      s?.finalMessage?.().then((m) => logUsage(from, m), () => {}); // errors reach the caller's own handler
+      return s;
     };
   }
   return _client;
 };
 
-module.exports = { MODELS, isConfigured, getClient };
+// The call site ("tithi.js:214") names the feature, so no caller has to pass a tag.
+// ponytail: Render log lines only (kept ~a week); add a daily-totals table if we need history.
+function callerOf(stack) {
+  const m = String(stack || '').split('\n')[2]?.match(/([\w.-]+\.js):(\d+)/);
+  return m ? `${m[1]}:${m[2]}` : 'unknown';
+}
+
+// One searchable line per Claude call: filter Render logs on "[ai-usage]".
+function logUsage(from, msg) {
+  const u = msg?.usage;
+  if (!u) return;
+  console.info('[ai-usage]', JSON.stringify({
+    from, model: msg.model, in: u.input_tokens || 0, out: u.output_tokens || 0,
+    cache_read: u.cache_read_input_tokens || 0, cache_write: u.cache_creation_input_tokens || 0,
+  }));
+}
+
+module.exports = { MODELS, isConfigured, getClient, _callerOf: callerOf };
