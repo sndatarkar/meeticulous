@@ -10,10 +10,11 @@ import path from 'node:path';
  * "Appointment Booking Software", the two pages compete for the same query.
  */
 const read = (f) => fs.readFileSync(path.resolve(__dirname, '../pages', f), 'utf-8');
+// Both pages pass their meta to HomeLayout as `seo: { title: "…", … }`.
 const meta = (f) => {
   const src = read(f);
-  const seo = src.slice(src.indexOf('<Seo'), src.indexOf('/>', src.indexOf('<Seo')));
-  return (name) => seo.match(new RegExp(`\\n\\s*${name}="([^"]*)"`))?.[1];
+  const seo = src.slice(src.indexOf('  seo: {'));
+  return (name) => seo.match(new RegExp(`\\n\\s*${name}: "([^"]*)"`))?.[1];
 };
 const home = meta('Home.jsx');
 const search = meta('AppointmentBookingSoftware.jsx');

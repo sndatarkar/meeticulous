@@ -1330,7 +1330,7 @@ function App() {
         ? !chromeHidden && !location.pathname.startsWith('/admin') && <Footer variant="minimal" />
         : !hideFooter && (compactFooter
           ? <Footer variant="compact" stickyBar={!isHostBadgesPage} />
-          : <Footer variant="full" showSignupCta={!/^\/(?:how-it-works|enterprise|appointment-booking-software)?\/*$/i.test(location.pathname)} />)}
+          : <Footer variant="full" showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />)}
       </RouteErrorBoundary>
       {!hideBot && (
         <Suspense fallback={null}>
