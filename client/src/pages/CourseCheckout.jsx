@@ -515,7 +515,7 @@ export default function CourseCheckout() {
   return (
     <>
       <Seo title={`Checkout · ${course.title}`} description={`Get ${course.title} by ${hostName}.`} canonical={`${SITE_URL}${path}`} robots="noindex" />
-      <CheckoutFrame byline="Courses by" host={{ ...host, name: hostName }} back={back}
+      <CheckoutFrame byline="Courses by" host={{ ...host, name: hostName }} offeringTitle={course.title} back={back}
         progress={progress} total={price} sheetTitle="Your course"
         stepKey={finalize ? "finalizing" : payError ? "pay-error" : step}
         summary={summary} action={action} dockAction={dockAction} note={note} dockInfo={dockInfo}>

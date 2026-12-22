@@ -29,8 +29,7 @@
 // accordion/toggle, AA-contrast palette, visible focus, NO hover uplift, Reveal
 // guards its own motion.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -61,17 +60,8 @@ import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const LOGIN = '/login?as=host';
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Services', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Integrations', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian studios'];
 
@@ -280,22 +270,6 @@ export default function ArchitectPage() {
   useLenis();
   const [yearly, setYearly] = useState(true);
 
-  // Keep the hero exactly as tall as the viewport below the sticky nav, so it
-  // always fills the fold with no white gap — measured live instead of a magic
-  // pixel value (the nav's height shifts a little across fonts/zoom/OS).
-  const mainRef = useRef(null);
-  const headerRef = useRef(null);
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el || !mainRef.current) return undefined;
-    const sync = () => mainRef.current?.style.setProperty('--for-nav-h', `${el.offsetHeight}px`);
-    sync();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
-    ro?.observe(el);
-    window.addEventListener('resize', sync);
-    return () => { ro?.disconnect(); window.removeEventListener('resize', sync); };
-  }, []);
-
   const canonical = `${SITE_URL}/for/architects`;
   const seo = {
     title: 'Appointment Booking for Architects & Designers | Meeticulous',
@@ -337,7 +311,7 @@ export default function ArchitectPage() {
   };
 
   return (
-    <div ref={mainRef} className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -353,14 +327,11 @@ export default function ArchitectPage() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} headerRef={headerRef} />
-
       {/* ═══════════════ 2 · HERO (blueprint-grid + framed drawing) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden bg-white">
+      <section id="top" className="relative nav-bleed bg-white">
         {/* HERO BAND — full-width wide scene as the background; the photo's white
             left half holds the text, and the band fills the fold. */}
-        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--for-nav-h,69px))]">
+        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]">
           {/* DESKTOP — background photo (kept sharp) */}
           <img
             src="/images/hero/architect-hero-wide.webp"

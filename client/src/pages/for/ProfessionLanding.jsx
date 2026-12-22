@@ -12,7 +12,6 @@
 // AEO/GEO citation by ChatGPT / Claude / Gemini / Perplexity. New profession URLs
 // must also be added to scripts/prerender.mjs so scrapers see the baked HTML.
 
-import IndustryNavbar from './IndustryNavbar';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -36,13 +35,6 @@ import ForFaqIntro from '../../components/common/ForFaqIntro';
 import FooterFade from '../../components/common/footer/FooterFade';
 
 const ROUTE_START = '/become-a-host';
-const NAV = [
-  { label: 'How It Works', href: '#how' },
-  { label: 'Features', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
-
 
 /* ── Single-open, smoothly-animated FAQ accordion (fixes native <details>).
       Two columns on sm+, odd/even split — same layout as the dedicated /for pages. ── */
@@ -300,12 +292,10 @@ function ProfessionLandingV1() {
         image={seo.ogImage || ogCard(`for-${data.slug}`)}
         jsonLd={jsonLd}
       />
-      <IndustryNavbar items={NAV} style={{ '--ca-primary': 'var(--lp-accent-cta)', '--ca-ink': 'var(--lp-primary)', '--ca-cream': 'var(--lp-tint)' }} />
-
       {/* ════════════════ HERO ════════════════ */}
       {hero.image ? (
         /* Photo-led variant: full-width scene, text over the white area, fills the fold. */
-        <section id="top" className="relative overflow-hidden bg-white lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]">
+        <section id="top" className="relative nav-bleed bg-white lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]">
           <div className="relative lg:flex lg:flex-1 lg:flex-col">
             <img
               src={hero.image}

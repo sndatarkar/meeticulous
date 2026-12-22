@@ -264,7 +264,7 @@ export default function AppointmentBookingSoftware() {
       />
 
       {/* ── Hero (two-column, tinted, decorative) ────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-sand/60 to-white px-5 pb-16 pt-14 sm:px-8 lg:pt-20">
+      <section className="relative nav-bleed bg-gradient-to-b from-sand/60 to-white px-5 pb-16 pt-14 sm:px-8 lg:pt-20">
         <Orb className="-left-24 -top-24 h-80 w-80 bg-primary/15" />
         <Orb className="-right-20 top-32 h-72 w-72 bg-primary/10" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">

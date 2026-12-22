@@ -6,6 +6,7 @@
 // Never shows when alerts are on, blocked (we can't re-ask), or unsupported.
 // "Not now" hides it until the next session; logout clears that (AuthContext).
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { BellRing, X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -108,11 +109,12 @@ export default function PushPrompt() {
     );
   }
 
-  // Phone (and iPhone Safari tab): bottom sheet.
-  return (
-    <div className="mt-dialog-backdrop mt-dialog-backdrop--sheet" onClick={close}>
+  // The dashboard tab bar is portalled to body too. Keep the modal above it.
+  return createPortal(
+    <div className="mt-dialog-backdrop mt-dialog-backdrop--sheet mt-push-overlay" onClick={close}>
       <div role="dialog" aria-modal="true" aria-labelledby="push-prompt-title"
-        className="mt-dialog mt-dialog--sheet" onClick={(e) => e.stopPropagation()}>
+        data-lenis-prevent=""
+        className="mt-dialog mt-dialog--sheet mt-push-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blush text-maroon" aria-hidden="true">
             <BellRing className="h-5 w-5" strokeWidth={2} />
@@ -135,6 +137,7 @@ export default function PushPrompt() {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

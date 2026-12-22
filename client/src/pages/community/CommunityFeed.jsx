@@ -5,7 +5,7 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import ErrorPage from '../ErrorPage';
 import { useInfiniteScroll } from '../../components/dashboard/ui/useInfiniteScroll';
-import { getFeed, getTagThreads, getTags } from '../../services/communityApi';
+import { getFeed, getTagThreads, searchPosts } from '../../services/communityApi';
 import { analytics, EVENTS } from '../../services/analytics';
 import { useAuth } from '../../context/AuthContext';
 import { useFeature } from '../../context/FeatureContext';
@@ -16,7 +16,7 @@ import { Avatar } from '../../components/community/AuthorChip';
 import useRequireLogin from '../../components/community/useRequireLogin';
 import useHiddenPosts from '../../components/community/useHiddenPosts';
 import ReportDialog from '../../components/community/ReportDialog';
-import FeedRail, { AUDIENCES, byAudience, useRailPrefs } from '../../components/community/FeedRail';
+import { byAudience, useRailPrefs, useTopics } from '../../components/community/FeedRail';
 import CommunityLayout, { EmptyState, ListStatus, SITE_DESC, useCursorList } from './CommunityLayout';
 import FeedFinale from '../../components/community/FeedFinale';
 
@@ -32,18 +32,19 @@ export default function CommunityFeed() {
   const requireLogin = useRequireLogin();
   const [params, setParams] = useSearchParams();
   const { hide, isHidden } = useHiddenPosts();
-  // v2: tabs are "For you" + topics pinned in this browser (?topic=<tag>). Updates left
-  // the feed tabs (founder, 2026-12-19); the old layout keeps its Everyone/Updates pair.
-  const [rail, saveRail] = useRailPrefs();
-  const [tags, setTags] = useState([]);
-  useEffect(() => { if (v2) getTags().then((r) => setTags(r.tags || [])).catch(() => {}); }, [v2]);
-  const topic = v2 && params.get('topic') && rail.pins.includes(params.get('topic')) ? params.get('topic') : null;
+  // v2: search (?q=), topic (?topic=<tag>) and audience are picked in CommunityNavbar.
+  // Updates left the feed tabs (founder, 2026-12-19); the old layout keeps its Everyone/Updates pair.
+  const [{ audience }] = useRailPrefs();
+  const topics = useTopics(v2);
+  const query = v2 ? (params.get('q') || '').trim() : '';
+  const topic = v2 && !query ? params.get('topic') : null;
+  const topicName = topics.find((t) => t.tag === topic)?.name || topic;
   const tab = !v2 && params.get('tab') === 'updates' ? 'updates' : 'everyone';
-  const listKey = topic ? `topic:${topic}` : tab;
-  const list = useCursorList((cursor) => (topic ? getTagThreads({ tag: topic, cursor }) : getFeed({ tab, cursor })), listKey);
+  const listKey = query ? `search:${query}` : topic ? `topic:${topic}` : tab;
+  const list = useCursorList((cursor) => (query ? searchPosts({ q: query, cursor }) : topic ? getTagThreads({ tag: topic, cursor }) : getFeed({ tab, cursor })), listKey);
   // ponytail: audience filters the loaded pages client-side, so a page can come back
   // short; move it into the feed query if Hosts/Guests pages start feeling thin.
-  const shown = list.items.filter((it) => !isHidden(it.id) && (!v2 || byAudience(rail.audience)(it)));
+  const shown = list.items.filter((it) => !isHidden(it.id) && (!v2 || byAudience(audience)(it)));
   const sentinel = useInfiniteScroll(list.loadMore, { hasMore: list.hasMore, loading: list.loading });
   const [reportTarget, setReportTarget] = useState(null);
 
@@ -51,7 +52,8 @@ export default function CommunityFeed() {
   useEffect(() => {
     if (list.status === 200 && tracked.current !== listKey) {
       tracked.current = listKey;
-      analytics.track(EVENTS.COMMUNITY_VIEWED, { tab: listKey });
+      // What people type stays out of analytics.
+      analytics.track(EVENTS.COMMUNITY_VIEWED, { tab: listKey.startsWith('search:') ? 'search' : listKey });
     }
   }, [list.status, listKey]);
 
@@ -74,7 +76,7 @@ export default function CommunityFeed() {
         description={SITE_DESC}
         canonical={`${SITE_URL}/community`}
         image={ogCard('community-default')}
-        robots="index,follow"
+        robots={query ? 'noindex,follow' : 'index,follow'}
         jsonLd={[
           collectionPageJsonLd({
             name: title, description: SITE_DESC, url: '/community',
@@ -84,24 +86,14 @@ export default function CommunityFeed() {
         ]}
       />
 
-      {/* v2: one rail on every screen size — For you + pinned topics, the "+" picker,
-          then the one-line description with the audience it is filtered to. */}
+      {/* v2: audience, topics and search live in the navbar, so the feed opens at the post box. */}
       {v2 ? (
-        <div className="mt-card mt-card--feed gap-0 p-0">
-          <FeedRail
-            tags={tags}
-            prefs={rail}
-            save={saveRail}
-            active={topic || 'for-you'}
-            onSelect={(t) => setParams(t === 'for-you' ? {} : { topic: t })}
-          />
-          <div className="flex items-center justify-between gap-3 bg-cream px-4 py-2">
-            <h1 className="m-0 min-w-0 truncate font-sans text-[13px] font-medium !text-muted">
-              Hosts and guests talking about sessions, pricing and the craft.
-            </h1>
-            <span className="shrink-0 text-[13px] font-semibold text-maroon">{AUDIENCES.find((a) => a.key === rail.audience).label}</span>
+        query || topic ? (
+          <div className="flex items-center justify-between gap-3 px-1">
+            <h1 className="m-0 min-w-0 truncate font-sans text-[15px] font-semibold !text-ink">{query ? `Results for “${query}”` : topicName}</h1>
+            <Link to="/community" className="shrink-0 text-[13px] font-semibold text-maroon">{query ? 'Clear search' : 'Back to For you'}</Link>
           </div>
-        </div>
+        ) : <h1 className="sr-only">Meeticulous Community: hosts and guests talking about sessions, pricing and the craft</h1>
       ) : (
         <div className="flex flex-col gap-5 py-1">
           <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-maroon sm:text-4xl">
@@ -159,7 +151,14 @@ export default function CommunityFeed() {
       ))}
       {reportTarget && <ReportDialog target={reportTarget} onClose={() => setReportTarget(null)} />}
       <ListStatus list={list} />
-      {list.status === 200 && !shown.length && !list.hasMore && (
+      {list.status === 200 && !shown.length && !list.hasMore && (query || (v2 && list.items.length > 0) ? (
+        <EmptyState
+          illo="mt-illo-group-light.svg"
+          title={query ? 'No posts match that yet.' : `Nothing from ${audience} here yet.`}
+          text={query ? 'Try fewer or different words, or ask the community yourself.' : 'Switch back to Everyone to see all posts.'}
+          action={query ? <button type="button" onClick={() => compose('question')} className="mt-btn"><CircleHelp size={20} aria-hidden="true" />Ask a question</button> : null}
+        />
+      ) : (
         // The page header already carries this layout's one serif phrase.
         <EmptyState
           illo="mt-illo-group-light.svg"
@@ -167,7 +166,7 @@ export default function CommunityFeed() {
           text="Share a win, ask a question or tell people what you teach."
           action={<button type="button" onClick={() => compose('post')} className="mt-btn"><SquarePen size={20} aria-hidden="true" />Write the first post</button>}
         />
-      )}
+      ))}
       <div ref={sentinel} aria-hidden="true" />
     </CommunityLayout>
   );
