@@ -5,6 +5,8 @@
 // so signup / newsletter / enterprise calls can send it to the CRM. localStorage
 // is best-effort — a private window or blocked storage just yields no attribution.
 
+import { isGranted, onConsentChange, syncConsentCookie } from '../services/analytics/consent';
+
 const KEY = 'bas_attribution';
 const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
 
@@ -76,7 +78,7 @@ function fromUrl() {
 
 // Meta click id → first-party `_fbc` cookie, in Meta's own format
 // (fb.1.<click ms>.<fbclid>). The pixel sets this cookie too, but only after
-// Marketing consent, so most ad visitors had none and server conversions
+// Marketing consent and once it has loaded, so many ad visitors had none and server conversions
 // (trackServer → CAPI reads `_fbc` off the same-origin /api request) reached Meta
 // with no click id: the low "fbc coverage" Events Manager warns about. This is
 // what Meta's Parameter Builder SDK does, minus the SDK. Last click wins (Meta's
@@ -87,9 +89,17 @@ export function fbcFrom(fbclid, nowMs, existing) {
   return `fb.1.${nowMs}.${fbclid}`;
 }
 
+// Advertising cookie: written only with Marketing consent (banner). The click id waits
+// in memory for a visitor who accepts a few pages later; a reload before that loses it.
+let landingFbclid = null;
 function captureFbc() {
   try {
-    const fbclid = new URLSearchParams(window.location.search).get('fbclid');
+    landingFbclid = new URLSearchParams(window.location.search).get('fbclid') || landingFbclid;
+    if (!isGranted('marketing')) {
+      document.cookie = '_fbc=; max-age=0; path=/; SameSite=Lax; Secure';
+      return;
+    }
+    const fbclid = landingFbclid;
     const existing = (document.cookie.match(/(?:^|;\s*)_fbc=([^;]+)/) || [])[1];
     const fbc = fbcFrom(fbclid, Date.now(), existing);
     if (fbc) document.cookie = `_fbc=${fbc}; max-age=7776000; path=/; SameSite=Lax; Secure`;
@@ -98,8 +108,11 @@ function captureFbc() {
 
 // Call once on app load. Stores the FIRST utm-tagged touch and never overwrites
 // it — so the acquisition source survives later untagged navigation.
+let watching = false;
 export function captureAttribution() {
+  syncConsentCookie();
   captureFbc();
+  if (!watching) { watching = true; onConsentChange(captureFbc); }
   try {
     if (readStore()) return;            // first touch already recorded
     const att = fromUrl();
