@@ -4,9 +4,9 @@
 // Today — then the latest updates and a "See all" link to /dashboard/notifications.
 // On phones (2026-11-26) the bell opens that full-screen list instead. Reachable
 // from every page; Today keeps one slim line that opens it.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bell, ChevronRight } from 'lucide-react';
+import { Bell, ChevronRight, X } from 'lucide-react';
 import useHostNotifications from '../../hooks/useHostNotifications';
 import useIsMobile from '../../hooks/useIsMobile';
 import { cn } from '../dashboard/ui/cn';
@@ -16,7 +16,53 @@ import {
   AttentionList, SectionTitle, UpdateGroups, UpdatesEmpty, UpdatesError, UpdatesSkeleton, groupByDay,
 } from './NotificationParts';
 
-export default function NotificationsDrawer() {
+export function NotificationSheet({ onClose, notifs, status, onRetry, onOpen, items, go }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    dialog.focus();
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previous;
+    };
+  }, []);
+
+  return (
+    <dialog ref={ref} aria-label="Notifications" onCancel={onClose}
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overscroll-contain rounded-t-xl border-0 bg-white p-0 text-ink shadow-2xl outline-none backdrop:bg-ink/40">
+      <div className="p-4 pb-[calc(24px+env(safe-area-inset-bottom,0px))]">
+        <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-neutral-300" />
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-[14px] font-bold">Notifications</span>
+          <button type="button" aria-label="Close notifications" onClick={onClose}
+            className="grid h-7 w-7 !min-h-0 place-items-center rounded-full bg-cream text-muted"><X size={14} /></button>
+        </div>
+        <div className="space-y-2">
+          {notifs.map(n => (
+            <button key={n.id} type="button" onClick={() => onOpen(n)}
+              className="block w-full rounded-sm p-3 text-left !text-[12px] leading-4 odd:bg-pink-50 even:bg-cream">
+              <span className="block">{n.title}</span>
+              {n.body && <span className="mt-0.5 block text-muted">{n.body}</span>}
+            </button>
+          ))}
+          {!notifs.length && (status === 'loading' ? <UpdatesSkeleton /> :
+            status === 'error' ? <UpdatesError onRetry={onRetry} /> :
+              !items.length && <UpdatesEmpty />)}
+          {!!items.length && <AttentionList items={items} onGo={go} />}
+          {(notifs.length > 2 || items.length > 0) && (
+            <button type="button" className="w-full text-xs text-maroon" onClick={() => go('/dashboard/notifications')}>See all notifications</button>
+          )}
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export default function NotificationsDrawer({ compact = false }) {
   const navigate = useNavigate();
   // Kept (2026-11-26): on a phone the bell opens the full-screen list; the drawer
   // is the desktop surface, with a "See all" link to that same list.
@@ -26,13 +72,13 @@ export default function NotificationsDrawer() {
 
   useEffect(() => { if (open) reload(); }, [open, reload]);
   useEffect(() => {
-    const onOpen = () => (phone ? navigate('/dashboard/notifications') : setOpen(true));
+    const onOpen = () => (phone && !compact ? navigate('/dashboard/notifications') : setOpen(true));
     window.addEventListener(OPEN_NOTIFICATIONS_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_NOTIFICATIONS_EVENT, onOpen);
-  }, [phone, navigate]);
+  }, [phone, compact, navigate]);
 
   const go = (to) => { setOpen(false); navigate(to); };
-  const onBell = () => (phone ? navigate('/dashboard/notifications') : setOpen(true));
+  const onBell = () => (phone && !compact ? navigate('/dashboard/notifications') : setOpen(true));
 
   // Blinker: pulses while something is waiting that the host hasn't looked at;
   // opening the drawer (or the full list) marks it seen. See useHostNotifications.
@@ -41,8 +87,8 @@ export default function NotificationsDrawer() {
   return (
     <>
       <button type="button" onClick={onBell}
-        aria-label={`Notifications${badge ? `, ${badge} waiting` : ''}`} aria-haspopup={phone ? undefined : 'dialog'} aria-expanded={phone ? undefined : open}
-        className="relative grid h-10 w-10 place-items-center rounded-[12px] bg-white text-muted transition-colors hover:text-maroon focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
+        aria-label={`Notifications${badge ? `, ${badge} waiting` : ''}`} aria-haspopup={phone && !compact ? undefined : 'dialog'} aria-expanded={phone && !compact ? undefined : open}
+        className={cn("relative grid place-items-center bg-white text-muted transition-colors hover:text-maroon focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose", compact ? "h-9 w-9 rounded-full shadow-sm" : "h-10 w-10 rounded-sm")}>
         <Bell className={cn('h-[19px] w-[19px]', blink && 'text-maroon')} strokeWidth={1.8} />
         {blink && (
           // Soft pulse behind the badge; off under reduced motion (the badge stays).
@@ -55,7 +101,10 @@ export default function NotificationsDrawer() {
         )}
       </button>
 
-      <Drawer open={open} onClose={() => setOpen(false)} title="Notifications"
+      {compact ? open && (
+        <NotificationSheet onClose={() => setOpen(false)} notifs={notifs} items={items} status={status}
+          onRetry={loadNotifs} go={go} onOpen={n => { markRead(n); if (n.link) go(n.link); }} />
+      ) : <Drawer open={open} onClose={() => setOpen(false)} title="Notifications"
         subtitle={items.length ? `${items.length} need${items.length > 1 ? '' : 's'} your attention` : 'All clear'} width="sm:w-[440px]">
         <div className="flex flex-col gap-6">
           {/* Option A: no "all clear" card when nothing waits; the subtitle says it. */}
@@ -86,7 +135,7 @@ export default function NotificationsDrawer() {
             </Link>
           </section>
         </div>
-      </Drawer>
+      </Drawer>}
     </>
   );
 }
