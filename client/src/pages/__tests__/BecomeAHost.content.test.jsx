@@ -44,10 +44,10 @@ describe('/become-a-host content', () => {
     HOST_FAQS.forEach((f) => expect(screen.getByText(f.a)).toBeTruthy());
   });
 
-  it('carries the founder byline in schema and on the page', () => {
+  it('carries the founder byline in schema only (visible line removed 2026-12-22)', () => {
     page();
     const graph = seoProps.mock.calls.at(-1)[0].jsonLd.flatMap((n) => n['@graph'] || []);
     expect(graph.map((n) => n['@type'])).toEqual(expect.arrayContaining(['Organization', 'WebPage', 'Person']));
-    expect(screen.getByText(/Reviewed by/)).toBeTruthy();
+    expect(screen.queryByText(/Reviewed by/)).toBeNull();
   });
 });
