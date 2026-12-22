@@ -1,5 +1,7 @@
 # Host Lifecycle — Nurturing Hosts to Try and Pay for Pro
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 Companion to [`free-vs-pro-audit.md`](free-vs-pro-audit.md). This is the message map: what each
 host hears, on which channel, at which stage. It sells Pro by letting hosts *experience* it
 first, then telling them plainly what they'll lose.

@@ -1,5 +1,7 @@
 # Free → Pro, Slice 1: commission lever + ProTeaser Implementation Plan
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Turn the commission-paid number into the sharpest free→Pro nudge (brand-correct, attributed, blunt-when-past-price) on both Home and the Earnings page, and extract the shared `ProTeaser` the later cap-page slices depend on.
