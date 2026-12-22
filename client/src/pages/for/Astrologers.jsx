@@ -31,7 +31,6 @@
 // focus, NO hover uplift, all motion guarded by prefers-reduced-motion, Reveal guards
 // its own.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -62,17 +61,8 @@ const WHATSAPP_LOGO = '/for/astrologers/whatsapp.svg'; // green WhatsApp mark (p
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const LOGIN = '/login?as=host'; // host login (Google-only door)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Services', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Features', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian astrologers'];
 
@@ -403,14 +393,11 @@ export default function Astrologers() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
-
       {/* ═══════════════ 2 · HERO (celestial circular image + constellation) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden bg-white">
+      <section id="top" className="relative nav-bleed bg-white">
         {/* HERO BAND — full-width wide scene as the background; the photo's white
             left half holds the text, and the band fills the fold. */}
-        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]">
+        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]">
           {/* DESKTOP — background photo (kept sharp) */}
           <img
             src="/images/hero/astro-hero-wide.webp"

@@ -374,7 +374,7 @@ export default function SchedulingFeature() {
       />
 
       {/* ═══════════════ 1 · HERO (dotted grid + slot picker demo) ═══════════════ */}
-      <section className="relative overflow-hidden px-5 pb-20 pt-8 sm:px-8 lg:pb-28 lg:pt-6 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center" style={{ background: `linear-gradient(180deg, #FFFFFF 0%, ${PALE} 100%)` }}>
+      <section className="relative nav-bleed px-5 pb-20 pt-8 sm:px-8 lg:pb-28 lg:pt-6 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center" style={{ background: `linear-gradient(180deg, #FFFFFF 0%, ${PALE} 100%)` }}>
         <div aria-hidden className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,transparent,black_30%,black_70%,transparent)]" style={DOTS} />
         <div className="relative mx-auto grid w-full max-w-6xl items-start gap-10 lg:items-center lg:gap-14 lg:grid-cols-[1fr_1fr]">
           <div>
