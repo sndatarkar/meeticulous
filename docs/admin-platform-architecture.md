@@ -1,4 +1,7 @@
 # Admin Platform Architecture — Meeticulous
+
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 _Phase 1 deliverable: audit, gap analysis, information architecture, RBAC, database impact, module plan, design system, priorities._
 _Date: 2026-06-10. Status: AWAITING APPROVAL — no code written._
 

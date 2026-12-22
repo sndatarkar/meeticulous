@@ -1,5 +1,7 @@
 # Free vs Pro — Monetisation & Habit Audit (2026-11-03)
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 **Question:** would a host genuinely *want* to pay for Pro? Where is Starter (free) too generous,
 where does it frustrate for no good reason, and does Pro deliver value a host can feel?
 

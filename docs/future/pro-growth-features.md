@@ -1,5 +1,7 @@
 # Pro growth features (P2) — make Pro "the actual Meeticulous"
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 **Why:** after the founding 100, Pro needs features hosts can *name*, beyond 0% commission and
 WhatsApp reminders. Confirmed absent from the codebase on 2026-11-03: discount codes, packages,
 group sessions, waitlist, custom domain, branding removal. Intake questions exist only as a phantom
