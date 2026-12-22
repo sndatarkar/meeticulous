@@ -34,6 +34,7 @@ const featureFlags = require('./featureFlags');
 const razorpayConfig = require('./razorpayConfig');
 const { isLoadTestMode } = require('../config/loadTestMode');
 const { securityLog } = require('../utils/logger');
+const { trackSale } = require('./saleEvents');
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const paiseToRupees = (p) => round2((Number(p) || 0) / 100);
@@ -186,6 +187,21 @@ async function insertCharge(row, context) {
 }
 
 /**
+ * Is this the first money on a new membership? The subscription minted by an upgrade is
+ * not: the upgrade itself was the sale. A failed read counts as a renewal, because a
+ * missed sale in a report is better than an invented one.
+ */
+async function isFirstCharge(rzpSub, paymentId) {
+  if (rzpSub.notes?.from_upgrade) return false;
+  try {
+    const { data, error } = await supabaseAdmin.from('membership_charges').select('id')
+      .eq('razorpay_subscription_id', rzpSub.id).neq('razorpay_payment_id', paymentId)
+      .limit(1).maybeSingle();
+    return !error && !data;
+  } catch (_) { return false; }
+}
+
+/**
  * Record one recurring membership charge, from the signature-verified webhook.
  * `rzpPayment` is the payment entity Razorpay sends with subscription.charged —
  * it is where the real gateway fee comes from.
@@ -208,16 +224,27 @@ async function recordSubscriptionCharge({ rzpSub, rzpPayment, subscriptionRow })
       razorpayTaxInr: paiseToRupees(rzpPayment.tax),
     });
 
-    return await insertCharge({
+    const paidAt = rzpPayment.created_at ? new Date(rzpPayment.created_at * 1000).toISOString() : new Date().toISOString();
+    const result = await insertCharge({
       member_id: notes.member_id, host_id: notes.host_id, tier_id: notes.tier_id || null,
       subscription_row_id: subscriptionRow?.id || null,
       kind: 'subscription',
       razorpay_subscription_id: rzpSub.id,
       razorpay_payment_id: rzpPayment.id,
       payment_status: 'paid',
-      paid_at: rzpPayment.created_at ? new Date(rzpPayment.created_at * 1000).toISOString() : new Date().toISOString(),
+      paid_at: paidAt,
       ...snapshot,
     }, { subscription_id: rzpSub?.id, payment_id: rzpPayment?.id });
+    if (result.recorded) {
+      const first = await isFirstCharge(rzpSub, rzpPayment.id);
+      trackSale({
+        userId: notes.member_id, event: first ? 'membership_purchased' : 'membership_renewed',
+        props: { tier_id: notes.tier_id || null, host_id: notes.host_id },
+        amount: grossInr, paymentId: rzpPayment.id, paidAt,
+        consent: first ? notes.cc : undefined, // given for this purchase, not for renewals
+      });
+    }
+    return result;
   } catch (err) {
     // Bookkeeping must never cost the member the access they paid for.
     securityLog('membership_charge_record_failed', {
@@ -231,7 +258,7 @@ async function recordSubscriptionCharge({ rzpSub, rzpPayment, subscriptionRow })
  * Record the one-time prorated difference a member pays to move up a tier.
  * Keyed on the order id, which is minted once per upgrade attempt.
  */
-async function recordUpgradeCharge({ notes, orderId, paymentId, amountInr, subscriptionRow }) {
+async function recordUpgradeCharge({ notes, orderId, paymentId, amountInr, subscriptionRow, req }) {
   try {
     if (!notes?.host_id || !notes?.member_id) return { recorded: false, reason: 'missing notes' };
     const grossInr = round2(amountInr);
@@ -263,7 +290,7 @@ async function recordUpgradeCharge({ notes, orderId, paymentId, amountInr, subsc
       razorpayTaxInr: paiseToRupees(taxPaise),
     });
 
-    return await insertCharge({
+    const result = await insertCharge({
       member_id: notes.member_id, host_id: notes.host_id, tier_id: notes.tier_id || null,
       subscription_row_id: subscriptionRow?.id || null,
       kind: 'upgrade',
@@ -273,6 +300,13 @@ async function recordUpgradeCharge({ notes, orderId, paymentId, amountInr, subsc
       paid_at: new Date().toISOString(),
       ...snapshot,
     }, { order_id: orderId, payment_id: paymentId });
+    if (result.recorded) {
+      trackSale({
+        userId: notes.member_id, event: 'membership_upgraded',
+        props: { tier_id: notes.tier_id || null, host_id: notes.host_id }, amount: grossInr, paymentId, req,
+      });
+    }
+    return result;
   } catch (err) {
     securityLog('membership_upgrade_charge_record_failed', { order_id: orderId, error: err.message });
     return { recorded: false, error: err.message };

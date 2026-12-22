@@ -24,7 +24,7 @@ const { finalizeBookingCapture, recordBookingRefund } = require("../services/boo
 const { sendBookingConfirmation } = require("../services/bookingConfirmation");
 const routeAutoPayoutService = require("../services/routeAutoPayoutService");
 const { capture: phCapture, resolveGuestId } = require("../utils/posthog");
-const { trackServer } = require("../utils/trackServer");
+const { trackServer, consentValue } = require("../utils/trackServer");
 const manageBookingToken = require("../utils/manageBookingToken");
 const { runInBackground } = require("../utils/background");
 const otpStore = require("../utils/otpStore");
@@ -578,7 +578,8 @@ const createVendorSubscription = async (req, res) => {
     const planId = await razorpaySubscriptions.ensureRazorpayPlan(planRecord, cadence);
     const subscription = await razorpaySubscriptions.createSubscription({
       planId, cadence,
-      notes: { vendor_id: req.user.id, plan: planRecord.slug, cadence },
+      // cc = the cookie choice, for the sale event: the first charge arrives by webhook.
+      notes: { vendor_id: req.user.id, plan: planRecord.slug, cadence, ...(consentValue(req) && { cc: consentValue(req) }) },
       startAt,
     });
 

@@ -20,6 +20,8 @@ const { hasAccessNow } = require('../services/community/entitlement');
 const payoutEligibility = require('../services/payoutEligibility');
 const planService = require('../services/planService');
 
+const { consentValue } = require('../utils/trackServer');
+
 const MAX_TIERS = 3;
 
 // At most 2 PAID tiers on standard plans; a 3rd tier is only allowed if it is
@@ -564,7 +566,7 @@ const createPaidSubscription = async (req, res) => {
       // free → paid falls through: no credit to apply, no old mandate to cancel.
     }
 
-    const sub = await billing.startPaidSubscription({ tier, memberId: req.user.id, hostId, cadence });
+    const sub = await billing.startPaidSubscription({ tier, memberId: req.user.id, hostId, cadence, consent: consentValue(req) });
     res.status(201).json({ subscription_id: sub.id, key: await razorpayConfig.getKeyId(), cadence, price_inr: price });
   } catch (error) { safeError(res, error); }
 };
@@ -615,7 +617,7 @@ const verifyUpgrade = async (req, res) => {
 
     const result = await billing.applyUpgrade({
       notes, current, tier,
-      orderId: razorpay_order_id, paymentId: razorpay_payment_id,
+      orderId: razorpay_order_id, paymentId: razorpay_payment_id, req,
     });
     auditLog('MEMBERSHIP_UPGRADED', req.user.id, {
       host_id: notes.host_id, from_tier_id: notes.from_tier_id, to_tier_id: tier.id,
