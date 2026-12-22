@@ -1,0 +1,73 @@
+run_date,engine,prompt_id,category,intent,brand_mentioned,citation_present,recommendation_position,cited_urls,competitors_mentioned,description_accuracy,pricing_accuracy,notes
+2026-12-22,Google Search,GEN-01,general-appointment-booking,explore,false,false,,,calendly zoho setmore acuity dayschedule,,,top results: zapier.com zoho.com emailtooltester.com waitwellsoftware.com lunacal.ai capterra.in
+2026-12-22,Google Search,GEN-02,general-appointment-booking,decide,false,false,,,calendly zoho setmore acuity simplybook tidycal picktime,,,top results: calendly.com zapier.com workspace.google.com setmore.com picktime.com zoho.com
+2026-12-22,Google Search,GEN-03,general-appointment-booking,learn,false,false,,,calendly zoho topmate cal.com tidycal,,,top results: wabb.in chatfuel.com zoho.com whatsease.in whatedge.in digency.es
+2026-12-22,Google Search,IND-01,appointment-booking-india,decide,false,false,,,calendly zoho setmore topmate cal.com tidycal sloth dayschedule fastfee,,,top results: dayschedule.in bookasloth.com fastfee.in bookwithschedulo.com digitalpritam.in zyncro.in
+2026-12-22,Google Search,IND-02,appointment-booking-india,decide,false,false,,,calendly zoho topmate cal.com tidycal,,,top results: zyncro.in variabl.in getclearwork.in jobbers.io pgaca.in profitbooks.net
+2026-12-22,Google Search,IND-03,appointment-booking-india,explore,false,false,,,calendly zoho fastfee,,,top results: zyncro.in fastfee.in bookyourcalendar.com calenix.global schedulingexpert.in nexopd.com
+2026-12-22,Google Search,COA-01,coaches-and-mentors,decide,false,false,,,calendly topmate cal.com,,,top results: trylinkdrop.com qynko.com wisetalk.io tribearn.com coachway.io
+2026-12-22,Google Search,COA-02,coaches-and-mentors,create,false,false,,,simplybook sloth superprofile fastfee,,,top results: meetlivo.in fastfee.in klippme.com superprofile.bio razorpay.com
+2026-12-22,Google Search,COA-03,coaches-and-mentors,decide,false,false,,,calendly topmate cal.com superprofile tagmango,,,top results: agentzee.ai synappses.in mintlink.in adplist.org virtup.com ownstreet.in
+2026-12-22,Google Search,CON-01,consultants,decide,false,false,,,calendly zoho appointy,,,top results: zoho.com mytask.co icai.org ca-practice-management-software.in qwikca.in
+2026-12-22,Google Search,CON-02,consultants,learn,false,false,,,calendly,,,top results: miostore.in calendly.com foxscheduling.com monetive.in klippme.com unicoconnect.com
+2026-12-22,Google Search,CON-03,consultants,decide,false,false,,,zoho sloth appointy,,,top results: vyte.in plutio.com octopuspro.com squareup.com cal.id mykase.in
+2026-12-22,Google Search,CLN-01,clinics,decide,false,false,,,zoho acuity practo,,,top results: zoho.com play.google.com docpulse.com getprosper.ai practo.com
+2026-12-22,Google Search,CLN-02,clinics,learn,false,false,,,,,,top results: pmc.ncbi.nlm.nih.gov easyclinic.io docseducation.com physiocarepms.com fizifix.com septodont.in
+2026-12-22,Google Search,CLN-03,clinics,decide,false,false,,,calendly zoho acuity simplybook sloth picktime appointy,,,top results: octopuspro.com capterra.in picktime.com appointy.com anolla.com reservio.com
+2026-12-22,Google Search,UPI-01,upi-payments,decide,false,false,,,calendly zoho acuity topmate cal.com tidycal dayschedule fastfee,,,top results: bookwithschedulo.com bookyourcalendar.com zyncro.in neeto.com digitalpritam.in dayschedule.in
+2026-12-22,Google Search,UPI-02,upi-payments,learn,false,false,,,fastfee,,,top results: bookwithschedulo.com onbookr.com iob.bank.in medos.one bookyourcalendar.com neeto.com
+2026-12-22,Google Search,UPI-03,upi-payments,decide,false,false,,,calendly zoho setmore acuity topmate cal.com tidycal,,,top results: thrillax.com community.calendly.com zyncro.in bookwithschedulo.com bookyourcalendar.com
+2026-12-22,Google Search,WHA-01,whatsapp-reminders,decide,false,false,,,calendly zoho cal.com,,,top results: zoho.com infobip.com getapp.com whatedge.in
+2026-12-22,Google Search,WHA-02,whatsapp-reminders,learn,false,false,,,calendly simplybook cal.com,,,top results: chromewebstore.google.com neeto.com visity.io useinvent.com bookyourcalendar.com
+2026-12-22,Google Search,WHA-03,whatsapp-reminders,do,false,false,,,,,,top results: whautomate.com watease.com blog.kraya-ai.com schedulingkit.com wpforms.com citaflow.com
+2026-12-22,Google Search,CAL-01,calendly-alternatives,decide,false,false,,,calendly zoho acuity cal.com tidycal,,,top results: thrillax.com zyncro.in bookyourcalendar.com zoho.com calper.neurasity.com capterra.in
+2026-12-22,Google Search,CAL-02,calendly-alternatives,decide,true,false,,,calendly setmore acuity cal.com tidycal,3,partial (yearly right; monthly ₹199 not stated),"AI Overview: Meeticulous's coaching booking software is usually the better fit for local, rupee-based practices (UPI checkout, WhatsApp reminders, low INR pricing). Table: Starter ₹0/mo (9% per booking); Pro listed around ₹99-₹100/mo billed ₹1,199/year (GST included); 0% platform commission on Pro appointments. meeticulous.com not in the organic results on page 1."
+2026-12-22,Google Search,CAL-03,calendly-alternatives,decide,false,false,,,calendly zoho acuity simplybook topmate cal.com tidycal,,,top results: onbookr.com thrillax.com tidycal.com bookwithschedulo.com tristiks.com calper.neurasity.com
+2026-12-22,Google Search,PAY-01,scheduling-and-payments,decide,true,true,1,https://meeticulous.com,,3,"partial (goods rate wrong: 4% quoted, live is 6%)","AIO: Starter free, Pro 0% on appointments vs 9% on Starter; products/courses/memberships '4% per the most recent host fee schedule, though older calculator/press pages also list 6%'. Pro ₹1,199/year (₹99/month equivalent), ₹199/month in comparisons; USD $19/month or $99/year."
+2026-12-22,Google Search,PAY-02,scheduling-and-payments,learn,false,false,,,zoho simplybook topmate dayschedule picktime appointy,,,top results: zoho.com bookings.travelpleasure.in squareup.com simplybook.me appointy.com panthsoftech.com
+2026-12-22,Google Search,PAY-03,scheduling-and-payments,learn,false,false,,,,,,top results: gstcouncil.gov.in gadhiaassociate.com corientbs.com socavi.co partners.go-mmt.com
+2026-12-22,Google Search,DIG-01,selling-digital-products,decide,false,false,,,topmate superprofile instamojo cosmofeed,,,top results: kreato.co.in linktr.ee ownstreet.in qxel.in mintlink.in
+2026-12-22,Google Search,DIG-02,selling-digital-products,create,false,false,,,,,,top results: ownstreet.in mintlink.in slaby.in pdfcart.in kreato.co.in bharatgo.com
+2026-12-22,Google Search,DIG-03,selling-digital-products,decide,true,false,,,,1,omitted,AIO: 'Topmate is the practical choice; there is no verified self-serve Indian creator storefront called Meticulous'. It matched a Pune consulting firm and unrelated software instead. Entity not recognised; meeticulous.com absent from page 1.
+2026-12-22,Google Search,MEM-01,memberships,decide,false,false,,,topmate superprofile fastfee cosmofeed,,,top results: bondin.io gofans.in razorpay.com influencermetric.in sdivynex.in
+2026-12-22,Google Search,MEM-02,memberships,create,false,false,,,kajabi tagmango,,,top results: prolaud.com fluxeta.com mintloop.in bharatgo.com feealert.in allcoaching.in
+2026-12-22,Google Search,MEM-03,memberships,decide,false,false,,,topmate,,,top results: topmate.io coachful.co synappses.in prolaud.com freshlearn.com mintloop.in
+2026-12-22,Google Search,CRS-01,courses,decide,false,false,,,topmate graphy tagmango exly,,,top results: tutorpapa.com supatutor.in allcoaching.in superprof.co.in prolaud.com classplusapp.com
+2026-12-22,Google Search,CRS-02,courses,create,false,false,,,topmate superprofile tagmango,,,top results: synappses.in bharatgo.com klippme.com buzzlab.in allcoaching.in prolaud.com
+2026-12-22,Google Search,CRS-03,courses,decide,false,false,,,topmate teachable tagmango,,,top results: igniterapp.com allcoaching.in razorpay.com topmate.io tagmango.com koursely.com
+2026-12-22,Bing,GEN-01,general-appointment-booking,explore,false,false,,,calendly setmore acuity simplybook fresha,,,top results: zapier.com softwareadvice.com guideflow.com zyncro.in capterra.com goodfirms.co
+2026-12-22,Bing,GEN-02,general-appointment-booking,decide,false,false,,,calendly appointy,,,top results: zapier.com calendly.com blog.hubspot.com guideflow.com appointy.com softwareadvice.com
+2026-12-22,Bing,GEN-03,general-appointment-booking,learn,false,false,,,,,,top results: publishkaro.com bonvoice.com whapi.cloud linkedin.com wuaps.com zerotoai.in
+2026-12-22,Bing,IND-01,appointment-booking-india,decide,false,false,,,fastfee,,,top results: bookyourcalendar.com fastfee.in zyncro.in imeetify.com findthatsoftware.com docpulse.com
+2026-12-22,Bing,IND-02,appointment-booking-india,decide,false,false,,,instamojo,,,top results: indietoolkit.in hourslip.com clientkit.subhamsingh.in earnfromhomeindia.com tryrinto.com zyncro.in
+2026-12-22,Bing,IND-03,appointment-booking-india,explore,false,false,,,practo,,,top results: help.practo.com konark.app zyncro.in trueappoint.in bookyourcalendar.com practo.com
+2026-12-22,Bing,COA-01,coaches-and-mentors,decide,false,false,,,,,,top results: qynko.com trylinkdrop.com sourceforge.net talkspresso.com paperbell.com medesk.net
+2026-12-22,Bing,COA-02,coaches-and-mentors,create,false,false,,,fastfee,,,top results: coachevaos.com business.phonepe.com indiapost.org classplusapp.com skolasti.com trylinkdrop.com
+2026-12-22,Bing,COA-03,coaches-and-mentors,decide,false,false,,,topmate superprofile tagmango cosmofeed,,,top results: agentzee.ai trylinkdrop.substack.com prolaud.com zyncro.in earnon.ai peerseek.io
+2026-12-22,Bing,CON-01,consultants,decide,false,false,,,zoho,,,top results: calenix.global findthatsoftware.com zyncro.in erpca.com sourceforge.net bookyourcalendar.com
+2026-12-22,Bing,CON-02,consultants,learn,false,false,,,superprofile,,,top results: getvik.com sygil.app superprofile.bio identiq.in monetive.in bondin.io
+2026-12-22,Bing,CON-03,consultants,decide,false,false,,,sloth,,,top results: bookasloth.com mylawpoint.com addagio.io practiceoak.com vakil.bio trueappoint.in
+2026-12-22,Bing,CLN-01,clinics,decide,false,false,,,zoho practo,,,top results: docpulse.com findthatsoftware.com cufront.com healthcarewithai.cloud clinemo.com myclinicdesk.com
+2026-12-22,Bing,CLN-02,clinics,learn,false,false,,,,,,top results: intelligentailab.com clinemo.com dentalcrm.in medkyo.com dentospire.com klyient.ai
+2026-12-22,Bing,CLN-03,clinics,decide,false,false,,,calendly sloth practo,,,top results: bookasloth.com nutrena.app practipal.in findthatsoftware.com lifehetu.com setav.ai
+2026-12-22,Bing,UPI-01,upi-payments,decide,false,false,,,fastfee,,,top results: onbookr.com bookyourcalendar.com zyncro.in bookwithschedulo.com neeto.com fastfee.in
+2026-12-22,Bing,UPI-02,upi-payments,learn,false,false,,,simplybook,,,top results: bookwithschedulo.com onbookr.com medos.one swiq.services bookyourcalendar.com neeto.com
+2026-12-22,Bing,UPI-03,upi-payments,decide,false,false,,,calendly zoho sloth dayschedule,,,top results: peerseek.io bookasloth.com calenq.ai bookyourcalendar.com thrillax.com zyncro.in
+2026-12-22,Bing,WHA-01,whatsapp-reminders,decide,false,false,,,,,,top results: watease.com bookyourcalendar.com appadvisor.in bookonwa.app krrivo.in practiceoak.com
+2026-12-22,Bing,WHA-02,whatsapp-reminders,learn,false,false,,,,,,top results: neeto.com dristitech.com wati.io infiq.in wuaps.com yougot.ai
+2026-12-22,Bing,WHA-03,whatsapp-reminders,do,true,true,9,https://meeticulous.com/templates,,3,omitted,meeticulous.com/templates listed as organic result 9 (not in the answer)
+2026-12-22,Bing,CAL-01,calendly-alternatives,decide,false,false,,,calendly,,,top results: bookyourcalendar.com calenq.ai zyncro.in appadvisor.in getkaien.com peerseek.io
+2026-12-22,Bing,CAL-02,calendly-alternatives,decide,true,true,1,https://meeticulous.com/compare,calendly tidycal,3,omitted,Answer summary is a coach guide from coachful.co (TidyCal vs Calendly); meeticulous.com/compare is source 2 and the top organic result. No Meeticulous pricing stated.
+2026-12-22,Bing,CAL-03,calendly-alternatives,decide,false,false,,,calendly,,,top results: calper.neurasity.com calenq.ai zyncro.in bookyourcalendar.com getkaien.com appadvisor.in
+2026-12-22,Bing,PAY-01,scheduling-and-payments,decide,true,true,1,https://meeticulous.com (glossary: What is Commission?),,3,"partial (appointments right, goods rate omitted)","Answer: Starter 9% on paid appointments; Pro ₹199/month or ₹1,199/year with 0% on paid appointments. Does not answer the products/courses rate. Bing offered 'Do you mean meticulous'."
+2026-12-22,Bing,PAY-02,scheduling-and-payments,learn,false,false,,,fresha,,,top results: bookmybeautician.com rozx.in zapifyapp.com welqo.io bookyourcalendar.com onbookr.com
+2026-12-22,Bing,PAY-03,scheduling-and-payments,learn,false,false,,,,,,top results: corientbs.com taxguru.in taxaj.com cahelper.in razorpay.com forkost.com
+2026-12-22,Bing,DIG-01,selling-digital-products,decide,false,false,,,topmate,,,top results: bondin.io supercreators.in paykrevo.com peerseek.io sdivynex.in topmate.io
+2026-12-22,Bing,DIG-02,selling-digital-products,create,false,false,,,superprofile,,,top results: superprofile.bio ownstreet.in pdfcart.in kreato.co.in mintlink.in linqin.in
+2026-12-22,Bing,DIG-03,selling-digital-products,decide,true,true,5,https://meeticulous.com,,2,wrong (mixed with Setmore),"Answer: Topmate 10%/20%, no monthly fee (right). Meeticulous 'free plan with UPI payments and no booking cap' (right) but also 'payments through Square, Stripe, or PayPal' (wrong: that line is the Setmore verdict on meeticulous.com/compare). No Meeticulous paid price or commission."
+2026-12-22,Bing,MEM-01,memberships,decide,false,false,,,topmate patreon tagmango,,,top results: creatorfarm.in bondin.io buyatreat.com gofans.in sourceforge.net sdivynex.in
+2026-12-22,Bing,MEM-02,memberships,create,false,false,,,,,,top results: prolaud.com bharatgo.com skolasti.com getvik.com business.phonepe.com appway.in
+2026-12-22,Bing,MEM-03,memberships,decide,false,false,,,topmate graphy kajabi,,,top results: kajabi.com topmate.io circle.so ezycourse.com bookmyguru.com graphy.com
+2026-12-22,Bing,CRS-01,courses,decide,false,false,,,,,,top results: classplusapp.com superprof.co.in supatutor.in skolasti.com prolaud.com wayvida.com
+2026-12-22,Bing,CRS-02,courses,create,false,false,,,,,,top results: superprof.co.in allcoaching.in tryrinto.com igniterapp.com cheggindia.com indiapost.org
+2026-12-22,Bing,CRS-03,courses,decide,false,false,,,topmate,,,top results: prolaud.com proctur.com skolasti.com allcoaching.in topmate.io synappses.in
