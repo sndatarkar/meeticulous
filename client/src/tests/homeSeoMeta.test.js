@@ -3,30 +3,37 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Homepage <title> / meta description budget (SEO audit M-5, 2026-12-09).
+ * Homepage and /appointment-booking-software meta (founder, 2026-12-23).
  *
- * Founder ruling: the visible H1 keeps "Pros & Bros", but the title and meta
- * description lead with search terms and fit the SERP snippet — title ≤ 60,
- * description 140–160. Read from source (the prerender bakes whatever <Seo> gets).
+ * The homepage is the brand page: its title leads with the name. The search term
+ * belongs to /appointment-booking-software. If the homepage title drifts back to
+ * "Appointment Booking Software", the two pages compete for the same query.
  */
-const src = fs.readFileSync(path.resolve(__dirname, '../pages/Home.jsx'), 'utf-8');
-const seo = src.slice(src.indexOf('<Seo'), src.indexOf('/>', src.indexOf('<Seo')));
-const prop = (name) => seo.match(new RegExp(`\\n\\s*${name}="([^"]*)"`))?.[1];
+const read = (f) => fs.readFileSync(path.resolve(__dirname, '../pages', f), 'utf-8');
+// Both pages pass their meta to HomeLayout as `seo: { title: "…", … }`.
+const meta = (f) => {
+  const src = read(f);
+  const seo = src.slice(src.indexOf('  seo: {'));
+  return (name) => seo.match(new RegExp(`\\n\\s*${name}: "([^"]*)"`))?.[1];
+};
+const home = meta('Home.jsx');
+const search = meta('AppointmentBookingSoftware.jsx');
 
-describe('Home SEO meta', () => {
-  it('title is ≤ 60 chars and leads with the search term', () => {
-    const title = prop('title');
-    expect(title).toBeTruthy();
-    expect(title.length).toBeLessThanOrEqual(60);
-    expect(title).toMatch(/^Appointment Booking/);
-    expect(title).not.toMatch(/Bros/);
+describe('Home and booking software page meta', () => {
+  it.each([['home', home], ['search', search]])('%s: title ≤ 60, description 140–160 and mentions UPI', (_n, prop) => {
+    expect(prop('title').length).toBeLessThanOrEqual(60);
+    expect(prop('description').length).toBeGreaterThanOrEqual(140);
+    expect(prop('description').length).toBeLessThanOrEqual(160);
+    expect(prop('description')).toMatch(/UPI/);
   });
 
-  it('description is 140–160 chars', () => {
-    const description = prop('description');
-    expect(description).toBeTruthy();
-    expect(description.length).toBeGreaterThanOrEqual(140);
-    expect(description.length).toBeLessThanOrEqual(160);
-    expect(description).toMatch(/UPI/);
+  it('only the search page targets the search term', () => {
+    expect(home('title')).toMatch(/^Meeticulous/);
+    expect(home('title')).not.toMatch(/booking software/i);
+    expect(search('title')).toMatch(/Appointment Booking Software/);
+  });
+
+  it('the structured-data price comes from the plan data', () => {
+    expect(read('AppointmentBookingSoftware.jsx')).toContain('price: String(PREMIUM_PLAN.yearly)');
   });
 });
