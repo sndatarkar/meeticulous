@@ -21,7 +21,7 @@ const inr = (n) =>
 const FAQS = [
   {
     q: "What is the GST rate on professional and booking services in India?",
-    a: "Most professional, consulting and appointment-based services are taxed at 18% GST. A few categories fall under 5% or 12%; pick the slab that applies to you in the calculator. GST registration is generally required once your turnover crosses the threshold (₹20 lakh for services in most states, ₹10 lakh in special-category states).",
+    a: "Most professional, consulting and appointment-based services are taxed at 18% GST. Since 22 September 2025 India has two main GST rates, 5% and 18%, plus a 40% rate for a few luxury and sin goods and services; the old 12% and 28% slabs are gone for services. Salon, spa, gym and yoga services, for example, now pay 5% without input tax credit. Pick the rate that applies to you in the calculator. GST registration is generally required once your turnover crosses the threshold (₹20 lakh for services in most states, ₹10 lakh in special-category states).",
   },
   {
     q: "What's the difference between GST-inclusive and GST-exclusive?",
@@ -51,7 +51,7 @@ const GstCalculator = () => {
     <div className="min-h-dvh bg-canvas text-ink">
       <Seo
         title="GST Calculator for Services (India) — Add or Extract GST"
-        description="Free GST calculator for Indian professionals: enter a fee, pick the slab (5/12/18/28%), and see base, GST, CGST/SGST split and total. Inclusive or exclusive."
+        description="Free GST calculator for Indian professionals: enter a fee, pick the rate (5%, 18% or 40%) and see base, GST, CGST/SGST split and total."
         canonical={CANONICAL}
         image={ogCard("tools-gst-calculator")}
         jsonLd={toolAppJsonLd({
@@ -147,7 +147,7 @@ const GstCalculator = () => {
               <span className="flex items-center gap-2 text-sm font-semibold text-primary"><Receipt size={16} /> Total payable</span>
               <span className="font-heading text-2xl font-extrabold text-primary">{inr(r.total)}</span>
             </div>
-            <p className="text-xs text-neutral-500">General information, not tax advice. Confirm your slab and registration status with a professional.</p>
+            <p className="text-xs text-neutral-500">General information, not tax advice. Confirm your rate and registration status with a professional.</p>
           </div>
         </div>
 
