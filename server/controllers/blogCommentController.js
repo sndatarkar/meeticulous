@@ -138,7 +138,7 @@ const createComment = handle('comment', async (req, res) => {
 
   // Only with the box ticked, and only to an address the person has shown is theirs.
   if (b.subscribe === true && email && !isPlaceholderEmail(email)) {
-    subscribeEmail(email, { source: 'blog_comment' }).catch((e) => console.error('[blog.comment] subscribe failed:', e.message));
+    subscribeEmail(email, { source: 'blog_comment', metaReq: req }).catch((e) => console.error('[blog.comment] subscribe failed:', e.message));
   }
   adminAlert({
     key: held ? 'blog_comment_pending' : 'blog_comment_live',

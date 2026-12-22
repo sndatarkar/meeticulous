@@ -20,6 +20,7 @@
 //     behind the Marketing toggle on 2026-11-28.)
 import { assertKnownEvent } from './events';
 import { getConsent, onConsentChange, setConsent, isGranted, hasDecided } from './consent';
+import { cleanPath } from './cleanLocation';
 import posthog from './adapters/posthog';
 import ga4 from './adapters/ga4';
 import pixel from './adapters/pixel';
@@ -68,6 +69,9 @@ export function shouldReplay(pathname, analyticsConsent) {
   return !!analyticsConsent && REPLAY_PATHS.test(pathname || '') && sampledIn();
 }
 
+// `path` props are reduced to a route pattern here, once, for every tool.
+const clean = (props) => (typeof props?.path === 'string' ? { ...props, path: cleanPath(props.path) } : props);
+
 const ready = new Set();   // adapters that have run init()
 let lastIdentify = null;   // re-apply identity to adapters that init after login
 
@@ -115,12 +119,12 @@ export const analytics = {
   track(event, props = {}) {
     const name = assertKnownEvent(event);
     if (!analyticsEnabled()) return;
-    activeAdapters().forEach((a) => { try { a.track?.(name, props); } catch (_) {} });
+    activeAdapters().forEach((a) => { try { a.track?.(name, clean(props)); } catch (_) {} });
   },
 
   page(props = {}) {
     if (!analyticsEnabled()) return;
-    activeAdapters().forEach((a) => { try { a.page?.(props); } catch (_) {} });
+    activeAdapters().forEach((a) => { try { a.page?.(clean(props)); } catch (_) {} });
   },
 
   // Session replay follows the route: on inside the logged-in app, off everywhere
