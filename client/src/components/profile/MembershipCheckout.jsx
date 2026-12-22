@@ -475,7 +475,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
 
 
   return (
-    <CheckoutFrame byline="Membership by" host={host} back={back} progress={progress} total={totalText}
+    <CheckoutFrame byline="Membership by" host={host} offeringTitle={tier.name} back={back} progress={progress} total={totalText}
       stepKey={`${step}-${payState || ''}`} summary={summary} sheetTitle="Your membership"
       action={action} dockAction={dockAction} note={note} sheetNote={cancelNote}>
       {screen}
