@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Link2, Search } from 'lucide-react';
 import { AUTHOR, blogAuthor } from '../data/blogPosts';
+import { isRetiredPath } from '../data/retiredPosts';
 import { getBlogBySlug } from '../services/api';
 import { isNotFoundError } from '../utils/fetchError';
 import ErrorPage from './ErrorPage';
@@ -13,12 +14,14 @@ import LinkPreview from '../components/blog/LinkPreview';
 import { AuthorCard, BlogAd, BlogInlineAd, BlogToc } from '../components/blog/BlogRail';
 import BlogComments from '../components/blog/BlogComments';
 import ScrollTable from '../components/blog/ScrollTable';
+import PaidBookingCostCalculator from '../components/blog/PaidBookingCostCalculator';
 import { BlogReactions, useBlogComments } from '../components/blog/BlogEngagement';
 import { headingsOf } from '../components/blog/blogHeadings';
 import { ICON_LINKEDIN, ICON_X, linkedinShare, xShare } from '../components/blog/shareIcons';
 import { EeStroke } from '../components/loaders/MeeticulousLoader';
 import { prerendered } from '../services/prerenderData';
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
+import { blogImageProps } from '../utils/blogImage';
 import '../components/blog/blogPost.css';
 
 // /blog/:slug — the post page (approved design, 2026-12-14). A centred maroon hero
@@ -31,6 +34,7 @@ const ACCENT = DEFAULT_THEME_COLOR; // --mt-maroon, links and markers
 // not in the DB, because the page renders from the API and `blogs` has no column
 // for it. Unlisted posts keep `availability`. Never draw new ones (BRAND_RULES).
 const HERO_ILLO = {
+  'paid-appointment-booking-apps-india': 'payment',
   'digital-products': 'payment',
   'how-to-sell-digital-products-online': 'payment',
   'best-platform-to-sell-digital-products-india': 'payment',
@@ -69,7 +73,11 @@ const HeroImage = ({ post }) => {
     <div className="bp-hero px-5 sm:px-6">
       <div className={`bp-hero__card ${peek ? 'is-peek' : ''}`}>
         {post.image
-          ? <div><img src={post.image} alt={post.title} fetchPriority="high" className="h-auto w-full" /></div>
+          ? <div>
+              {/* Blog art is 3:2; width/height hold its space until it loads. */}
+              <img {...blogImageProps(post.image, '(min-width: 896px) 832px, calc(100vw - 56px)')}
+                alt={post.title} width="1600" height="1067" fetchPriority="high" className="h-auto w-full" />
+            </div>
           : (
             <div className="grid place-items-center bg-blush px-8 py-10 sm:py-12">
               <img src={heroIllo(post.slug)} alt="" width="320" height="320" className="h-auto w-full max-w-[200px] sm:max-w-[280px]" />
@@ -102,6 +110,7 @@ export const rich = (text, accent) => {
     const st = linkStyle(accent);
     out.push(
       bold !== undefined ? <strong key={k++}>{rich(bold, accent)}</strong>
+      : isRetiredPath(href) ? label // the post it pointed at is gone: keep the words, drop the link
       : href.startsWith('/')
         ? <Link key={k++} to={href} style={st} className="blog-link">{label}</Link>
         : <a key={k++} href={href} target="_blank" rel="noopener noreferrer" style={st} className="blog-link">{label}</a>,
@@ -161,8 +170,9 @@ const DataTable = ({ table }) => {
           <tbody>
             {rows.map((row, ri) => (
               <tr key={ri}>
-                {row.map((cell, ci) => (
-                  <td key={ci} className={`px-4 py-3 leading-relaxed ${ci === 0 ? 'font-medium text-maroon' : 'text-ink'}`}>{cell}</td>
+                {row.map((cell, ci) => (ci === 0
+                  ? <th key={ci} scope="row" className="px-4 py-3 text-left font-medium leading-relaxed text-maroon">{rich(cell, ACCENT)}</th>
+                  : <td key={ci} className="px-4 py-3 leading-relaxed text-ink">{rich(cell, ACCENT)}</td>
                 ))}
               </tr>
             ))}
@@ -221,6 +231,33 @@ const Block = ({ block, accent, id, url }) => {
   }
   if (block.quote) return <Quote block={block} url={url} />;
   if (block.table) return <DataTable table={block.table} />;
+  // Named interactive widgets; an unknown name renders nothing rather than a stray paragraph.
+  if (block.calc) return block.calc === 'paid-booking-cost' ? <PaidBookingCostCalculator /> : null;
+  // A visible jump list of what the post compares; the same items feed the ItemList JSON-LD.
+  if (block.itemList) {
+    return (
+      <nav aria-label={block.itemList.name} className="mt-8 rounded-lg border border-neutral-200 bg-white px-5 py-4 sm:px-6">
+        <p className="text-sm font-semibold text-maroon">{block.itemList.name}</p>
+        <ol className="mt-2 grid gap-x-6 gap-y-1.5 text-[15px] sm:grid-cols-2">
+          {block.itemList.items.map((it, i) => (
+            <li key={it.name} className="flex gap-2">
+              <span className="w-5 shrink-0 text-right font-semibold tabular-nums text-maroon">{i + 1}.</span>
+              <a href={`#${it.anchor}`} className="blog-link" style={{ color: accent }}>{it.name}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    );
+  }
+  if (block.cta) {
+    return (
+      <div className="mt-12 rounded-xl bg-maroon px-6 py-7 text-white sm:px-8">
+        <p className="font-display text-2xl font-extrabold tracking-tight">{block.cta.title}</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-blush">{block.cta.text}</p>
+        <Link to={block.cta.href} className="mt-btn mt-btn--onbrand mt-5">{block.cta.label}</Link>
+      </div>
+    );
+  }
   if (block.info) {
     return (
       <div className="mt-8 rounded-lg bg-blush px-5 py-4 sm:px-6 sm:py-5">
@@ -456,6 +493,11 @@ const BlogPost = () => {
   const cardDims = post.ogImage || !post.image ? { width: 1200, height: 630 } : {};
   const blogSeo = resolveBlogSeo({ post });
   const faqs = faqsFrom(post.body);
+  const listBlock = post.body.find((b) => b?.itemList)?.itemList;
+  const itemList = listBlock && {
+    name: listBlock.name,
+    items: listBlock.items.map((it) => ({ name: it.name, url: `${canonical}#${it.anchor}` })),
+  };
   // One trail for both the visible breadcrumb and the BreadcrumbList JSON-LD.
   const crumbs = [
     { name: 'Home', path: '/' },
@@ -493,6 +535,7 @@ const BlogPost = () => {
           // FAQPage only when the post actually shows the Q&A on the page —
           // structured data for content a reader can't see earns a manual action.
           faqs,
+          itemList,
         })}
       />
       <article>

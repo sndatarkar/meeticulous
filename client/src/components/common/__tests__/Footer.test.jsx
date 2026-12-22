@@ -1,110 +1,195 @@
-import { describe, test, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { describe, test, expect, afterEach, vi } from 'vitest';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Footer from '../Footer';
 
 afterEach(cleanup);
 
 const renderFooter = () => render(<MemoryRouter><Footer /></MemoryRouter>);
+const col = (name) => screen.getByRole('navigation', { name });
+const linkIn = (name, text) => [...col(name).querySelectorAll('a')].find((a) => a.textContent === text);
+const COLS = ['Features', 'Explore', 'For hosts', 'Resources', 'Company', 'Legal & others'];
 
 describe('<Footer>', () => {
-  test('brand column + four link columns (Product, Company, Resources, Legal)', () => {
+  test("six columns from the founder's final list, at most 9 links each, no logo column", () => {
     renderFooter();
-    expect(screen.getByRole('button', { name: 'Meeticulous' })).toBeTruthy();
-    expect(screen.getByText(/All rights reserved/i)).toBeTruthy();
-    ['Product', 'Company', 'Resources', 'Legal'].forEach((name) => {
-      expect(screen.getByRole('navigation', { name })).toBeTruthy();
+    COLS.forEach((name) => {
+      const items = col(name).querySelectorAll('ul > li');
+      expect(items.length).toBeGreaterThan(0);
+      expect(items.length).toBeLessThanOrEqual(9);
     });
-    expect(screen.getByRole('link', { name: 'Pricing' }).getAttribute('href')).toBe('/pricing');
-    expect(screen.getByRole('link', { name: 'About Us' }).getAttribute('href')).toBe('/about');
-    // The old CTA band is gone.
-    expect(screen.queryByText(/Power up your/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Meeticulous' })).toBeNull();
   });
 
-  test('opens on the "Get started for free" strip and a keyword marquee', () => {
+  test('opens on the big "Get started for free" CTA, with no keyword marquee', () => {
     const { container } = renderFooter();
     expect(screen.getByRole('link', { name: /Get started for free/i }).getAttribute('href')).toBe('/become-a-host');
-    // Old CTA band copy is gone.
-    expect(screen.queryByText(/Ready to get booked and paid/i)).toBeNull();
-    // Keyword run is rendered twice for the seamless loop; the copy is hidden from AT.
-    expect(container.querySelectorAll('.ft-marquee-track > ul')).toHaveLength(2);
-    expect(container.querySelector('.ft-marquee-track > ul[aria-hidden="true"]')).toBeTruthy();
-    expect(screen.getAllByText('UPI payments')).toHaveLength(2);
-  });
-
-  test('minimal variant has no CTA strip or marquee', () => {
-    const { container } = render(<MemoryRouter><Footer variant="minimal" /></MemoryRouter>);
-    expect(screen.queryByRole('link', { name: /Get started for free/i })).toBeNull();
     expect(container.querySelector('.ft-marquee')).toBeNull();
   });
 
-  test('links the Solutions + Compare discovery hubs (no per-profession sitemap)', () => {
-    const { container } = renderFooter();
-    // Discovery lives on dedicated hub pages; the footer links into them in
-    // static HTML so the crawler reaches /for/* + /compare/* via those hubs.
-    expect(screen.getByRole('link', { name: 'Solutions' }).getAttribute('href')).toBe('/solutions');
-    expect(screen.getByRole('link', { name: 'Compare' }).getAttribute('href')).toBe('/compare');
-    // No per-profession links.
-    expect(container.querySelector('a[href="/for/doctors-india"]')).toBeNull();
-    // Still no newsletter form.
-    expect(screen.queryByRole('button', { name: /join/i })).toBeNull();
+  test('links point at real pages', () => {
+    renderFooter();
+    const want = [
+      ['Features', 'Products', '/features/digital-products'],
+      ['Features', 'AI agents', '/agents'],
+      ['Explore', 'Hosts', '/explore/hosts'],
+      ['Explore', 'Categories', '/services'],
+      ['Explore', 'Leaderboards', '/leaderboard'],
+      ['For hosts', 'Comparison', '/compare'],
+      ['For hosts', 'Earnings calculator', '/earnings-calculator'],
+      ['For hosts', 'Host fee schedule', '/host-fees'],
+      ['For hosts', 'Industries', '/solutions'],
+      ['Resources', 'Newsletter', '/newsletter'],
+      ['Resources', 'Guides', '/help/docs'],
+      ['Resources', 'Free tools', '/tools'],
+      ['Company', 'Our numbers', '/stats'],
+      ['Legal & others', 'Guest agreement', '/guest-terms'],
+      ['Legal & others', 'Help centre', '/help'],
+      ['Legal & others', 'Report a bug', '/report-a-bug'],
+    ];
+    want.forEach(([c, t, h]) => expect(linkIn(c, t)?.getAttribute('href'), `${c} › ${t}`).toBe(h));
   });
 
-  test('drops redundant links that duplicate the CTA and the navbar', () => {
+  test('Parent company links out to rajmudramedia.com with UTM tags', () => {
     renderFooter();
-    expect(screen.queryByRole('link', { name: 'Be a Host' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Host log in' })).toBeNull();
+    const a = linkIn('Company', 'Parent company');
+    const url = new URL(a.getAttribute('href'));
+    expect(url.hostname).toBe('rajmudramedia.com');
+    expect(url.searchParams.get('utm_source')).toBe('meeticulous');
+    expect(url.searchParams.get('utm_medium')).toBe('footer');
+    expect(a.getAttribute('target')).toBe('_blank');
+    expect(a.getAttribute('rel')).toContain('noopener');
   });
 
-  test('legal strip has the legal + support links, operator line and support email', () => {
+  test('Membership and Marketplace are "Soon": text, not links', () => {
     renderFooter();
-    expect(screen.getByRole('link', { name: 'FAQ' }).getAttribute('href')).toBe('/#faq');
-    expect(screen.getByRole('link', { name: 'Documentation' }).getAttribute('href')).toBe('/help/docs');
-    expect(screen.getByRole('link', { name: 'Terms' }).getAttribute('href')).toBe('/terms');
-    expect(screen.getByRole('link', { name: 'Privacy' }).getAttribute('href')).toBe('/privacy');
-    expect(screen.getByRole('link', { name: 'Refund' }).getAttribute('href')).toBe('/refund');
-    // Company ownership line — required by the Google OAuth verification checklist.
-    // Plain text since the move to Rajmudra Media LLP (no backlink any more).
-    expect(screen.getByText('Operated and Hand crafted by the humans of Rajmudra Media LLP')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /timewheel/i })).toBeNull();
-    const mail = screen
-      .getAllByRole('link')
-      .find((a) => a.getAttribute('href') === 'mailto:team@meeticulous.com');
-    expect(mail).toBeTruthy();
-  });
-
-  test('social links are safe external links with aria-labels', () => {
-    renderFooter();
-    // All active brand socials render as safe external links (placeholder handle
-    // until the real URLs land — see Footer SOCIALS).
-    ['WhatsApp', 'Instagram', 'X', 'LinkedIn', 'Facebook'].forEach((name) => {
-      const link = screen.getByLabelText(name);
-      expect(link.tagName).toBe('A');
-      expect(link.getAttribute('target')).toBe('_blank');
-      expect(link.getAttribute('rel')).toContain('noopener');
+    ['Membership', 'Marketplace'].forEach((t) => {
+      expect(linkIn('Explore', t)).toBeUndefined();
+      const li = [...col('Explore').querySelectorAll('li')].find((x) => x.textContent.startsWith(t));
+      expect(li.textContent).toBe(`${t} · Soon`);
     });
   });
 
-  test('uses the official inverse wordmark and closes on the doodle wordmark', () => {
-    const { container } = renderFooter();
-    expect(screen.getByRole('button', { name: 'Meeticulous' }).querySelector('img').getAttribute('src'))
-      .toBe('/brand/ds/01-logo/wordmark/mt-wordmark-inverse.svg');
-    // Decorative chalk "Meeticulous" signature, hidden from assistive tech.
-    expect(container.querySelector('.dw-word').closest('[aria-hidden="true"]')).toBeTruthy();
+  test('badges: Products + Courses (New), Changelog (New), Careers (Hiring), Membership + Marketplace (Soon)', () => {
+    renderFooter();
+    // Plain words in blush, not pink pills (one colour on the maroon).
+    expect(screen.getAllByText('· New')).toHaveLength(3);
+    expect(screen.getAllByText('· Hiring')).toHaveLength(1);
+    expect(screen.getAllByText('· Soon')).toHaveLength(2);
+    screen.getAllByText(/^· /).forEach((el) => expect(el.className).not.toMatch(/bg-pink|rounded-full/));
   });
 
-  test('minimal variant keeps brand + legal bar but drops columns, socials, newsletter', () => {
-    render(<MemoryRouter><Footer variant="minimal" /></MemoryRouter>);
-    // brand + copyright survive
-    expect(screen.getByRole('button', { name: 'Meeticulous' })).toBeTruthy();
-    expect(screen.getByRole('navigation', { name: 'Legal' })).toBeTruthy();
-    // legal bar survives (operator credit + a legal link); Bolt attribution removed
+  test('one CTA: the band; no second "Become a host" link, no lighter stripe', () => {
+    renderFooter();
+    const signups = screen.getAllByRole('link').filter((a) => a.getAttribute('href') === '/become-a-host');
+    expect(signups).toHaveLength(1);
+    expect(signups[0].className).not.toContain('bg-maroon');
+    expect(col('Features').querySelector('button').className).not.toContain('text-pink');
+  });
+
+  test('"WhatsApp us" in Company opens WhatsApp in a new tab', () => {
+    renderFooter();
+    const a = linkIn('Company', 'WhatsApp us');
+    expect(a.getAttribute('href')).toMatch(/^https:\/\/wa\.me\//);
+    expect(a.getAttribute('target')).toBe('_blank');
+  });
+
+  test('"Cookie settings" reopens the consent banner', () => {
+    renderFooter();
+    const spy = vi.fn();
+    window.addEventListener('consent:open', spy);
+    fireEvent.click(screen.getByRole('button', { name: 'Cookie settings' }));
+    window.removeEventListener('consent:open', spy);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  test('phone accordion opens one column at a time', () => {
+    renderFooter();
+    const head = (name) => col(name).querySelector('button');
+    const list = (name) => col(name).querySelector('button + div');
+    fireEvent.click(head('Features'));
+    expect(head('Features').getAttribute('aria-expanded')).toBe('true');
+    expect(list('Features').className).toMatch(/(^| )block( |$)/);
+    fireEvent.click(head('Explore'));
+    expect(head('Explore').getAttribute('aria-expanded')).toBe('true');
+    expect(head('Features').getAttribute('aria-expanded')).toBe('false');
+    expect(list('Features').className).toMatch(/(^| )hidden( |$)/);
+    fireEvent.click(head('Explore'));
+    expect(head('Explore').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  test('column headings drop the 44px phone tap height from tablet up', () => {
+    renderFooter();
+    const head = col('Features').querySelector('button');
+    expect(head.className).toContain('min-h-[44px]');
+    expect(head.className).toContain('sm:min-h-0');
+  });
+
+  test('wordmark sits whole above the bar: © left, socials middle, operator credit right', () => {
+    const { container } = renderFooter();
+    expect(container.querySelector('.ft-name')).toBeNull();
+    const glyphs = [...container.querySelectorAll('.dw-word .dw-glyph')];
+    expect(glyphs.map((g) => g.textContent).join('')).toBe('Meeticulous');
+    glyphs.forEach((g) => expect(g.getAttribute('aria-hidden')).toBe('true'));
+    expect(container.querySelectorAll('.dw-word button[aria-label]')).toHaveLength(4);
+    const word = container.querySelector('.dw');
+    const copy = screen.getByText(new RegExp(`© ${new Date().getFullYear()} Meeticulous`));
+    expect(word.compareDocumentPosition(copy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText('Operated and Hand crafted by the humans of Rajmudra Media LLP')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /^Bolt/ })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Terms' }).getAttribute('href')).toBe('/terms');
-    // link columns + socials + newsletter are gone
-    expect(screen.queryByRole('link', { name: 'About' })).toBeNull();
+  });
+
+  test('bar shows only LinkedIn, Facebook, Instagram, X, linking the brand accounts', () => {
+    renderFooter();
+    const want = {
+      Instagram: 'https://www.instagram.com/meeticulousapp/',
+      X: 'https://x.com/meeticulous',
+      LinkedIn: 'https://www.linkedin.com/company/meeticulous/',
+      Facebook: 'https://www.facebook.com/meeticulousapp',
+    };
+    Object.keys(want).forEach((name) => {
+      const link = screen.getByLabelText(name);
+      expect(link.getAttribute('href')).toBe(want[name]);
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toContain('noopener');
+    });
+    expect(screen.queryByLabelText('WhatsApp')).toBeNull();
+    expect(screen.queryByLabelText('Email')).toBeNull();
+  });
+
+  test('Back to top is hidden on desktop', () => {
+    renderFooter();
+    expect(screen.getByRole('button', { name: /Back to top/ }).className).toContain('lg:hidden');
+  });
+
+  test('minimal variant keeps brand + legal bar but drops CTA, columns, socials', () => {
+    render(<MemoryRouter><Footer variant="minimal" /></MemoryRouter>);
+    expect(screen.getByRole('button', { name: 'Meeticulous' })).toBeTruthy();
+    const legal = screen.getByRole('navigation', { name: 'Legal' });
+    expect([...legal.querySelectorAll('a')].map((a) => a.getAttribute('href')))
+      .toEqual(['/terms', '/privacy', '/refund', '/guest-terms', '/host-agreement', '/host-fees']);
+    expect(screen.queryByRole('link', { name: /Get started for free/i })).toBeNull();
     expect(screen.queryByLabelText('Instagram')).toBeNull();
-    expect(screen.queryByRole('button', { name: /join/i })).toBeNull();
+  });
+  test('compact variant (host pages): trust row, guest legal, Powered by, no sign-up band, no columns', () => {
+    const { container } = render(<MemoryRouter><Footer variant="compact" /></MemoryRouter>);
+    ['Secure payment', 'Clear refund rules', 'Help with a booking'].forEach((t) => expect(screen.getByText(t)).toBeTruthy());
+    const legal = screen.getByRole('navigation', { name: 'Legal' });
+    expect([...legal.querySelectorAll('a')].map((a) => a.getAttribute('href')))
+      .toEqual(['/privacy', '/terms', '/refund', '/guest-terms', '/help']);
+    // Guests never see host-only documents here.
+    expect(container.querySelector('a[href="/host-agreement"]')).toBeNull();
+    expect(container.querySelector('a[href="/host-fees"]')).toBeNull();
+    expect(screen.queryByRole('link', { name: /Get started for free/i })).toBeNull();
+    expect(screen.getByRole('link', { name: /Create your own booking page/ }).getAttribute('href')).toBe('/become-a-host');
+    expect(screen.queryByRole('navigation', { name: 'Features' })).toBeNull();
+    expect(screen.getByText(/Operated and Hand crafted by the humans of Rajmudra Media LLP/)).toBeTruthy();
+  });
+
+  test('compact variant leaves room for a pinned price bar only when asked', () => {
+    const { container, unmount } = render(<MemoryRouter><Footer variant="compact" stickyBar /></MemoryRouter>);
+    expect(container.querySelector('footer').className).toContain('pb-[calc(6rem+env(safe-area-inset-bottom))]');
+    unmount();
+    const r = render(<MemoryRouter><Footer variant="compact" /></MemoryRouter>);
+    expect(r.container.querySelector('footer').className).not.toContain('6rem');
   });
 });

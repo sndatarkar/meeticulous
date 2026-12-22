@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
@@ -47,11 +48,11 @@ import {
 } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
-import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
+import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -94,8 +95,8 @@ const TOOLS = [
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg' },
   { name: 'Razorpay', logo: razorpayLogo },
-  { name: 'PhonePe', logo: '/images/logos/phonepe.svg' },
-  { name: 'Gmail', logo: '/images/logos/gmail.svg' },
+  { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg' },
+  { name: 'Email', logo: '/images/logos/email.svg' },
 ];
 
 // Big-number impact row.
@@ -152,32 +153,6 @@ const FAQ = [
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
-const FOOTER_COLS = [
-  { title: 'Product', links: [
-    { label: 'Features', href: '#features' },
-    { label: 'Pricing', to: '/pricing' },
-    { label: 'Integrations', href: '#features' },
-    { label: "What's New", to: '/changelog' },
-  ] },
-  { title: 'For Professionals', links: [
-    { label: 'Dermatologists & Skin Clinics', to: '/for/dermatologists' },
-    { label: 'General Physicians & Clinics', to: '/for/doctors' },
-    { label: 'Physiotherapists & Rehab', to: '/for/physiotherapists' },
-    { label: 'More professions', to: '/solutions' },
-  ] },
-  { title: 'Resources', links: [
-    { label: 'Blog', to: '/blog' },
-    { label: 'Help Centre', to: '/help' },
-    { label: 'FAQs', href: '#faq' },
-    { label: 'How It Works', href: '#how' },
-  ] },
-  { title: 'Company', links: [
-    { label: 'About', to: '/about' },
-    { label: 'Contact', to: '/contact' },
-    { label: 'Privacy', to: '/privacy' },
-    { label: 'Terms', to: '/terms' },
-  ] },
-];
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
@@ -336,6 +311,7 @@ export default function Dermatologists() {
         themeColor="#0E7490"
         ogTitle={seo.ogTitle}
         ogDescription={seo.ogDescription}
+        image={ogCard('for-dermatologists')}
         jsonLd={jsonLd}
       />
 
@@ -629,7 +605,8 @@ export default function Dermatologists() {
       </section>
 
       {/* ═══════════════ 13 · FINAL CTA (split panel + image) ═══════════════ */}
-      <section className="relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: 'linear-gradient(150deg, #0B3A45 0%, #0E7490 100%)' }}>
+      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: 'linear-gradient(150deg, #0B3A45 0%, #0E7490 100%)' }}>
+        <FooterFade />
         <div className="relative mx-auto w-full lg:w-[70%]">
           <Reveal as="h2" className="font-heading text-[clamp(1.8rem,4.5vw,2.5rem)] font-extrabold leading-[1.1] tracking-tight text-white">
                 Give patients an easier way to book your skin clinic.
@@ -637,14 +614,6 @@ export default function Dermatologists() {
           <Reveal as="p" delay={0.06} className="mt-4 text-base leading-relaxed text-white/75">
                 Set up your clinic&apos;s booking page today — free forever, ready to share in minutes.
               </Reveal>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            <Link to={START} className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold transition-shadow hover:shadow-[0_18px_44px_-10px_rgba(0,0,0,0.5)] hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
-                  Launch My Clinic Page <ArrowRight size={16} />
-                </Link>
-            <Link to="/team/book-a-demo-for-meeticulous" className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/30 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:no-underline">
-                  Book A Demo
-                </Link>
-          </div>
           <Reveal delay={0.14} className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2">
                 {['No credit card', 'Free forever', '0% on Pro'].map((t) => (
                   <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70"><Check size={14} style={{ color: '#F9A8D4' }} /> {t}</span>
@@ -653,34 +622,6 @@ export default function Dermatologists() {
         </div>
       </section>
 
-      {/* ═══════════════ 14 · FOOTER (shared shell) ═══════════════ */}
-      <footer className="border-t border-black/5 px-5 py-16 sm:px-8" style={{ background: "var(--mt-white)" }}>
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-            <div>
-              <div className="font-heading text-lg font-extrabold text-[color:var(--ca-ink)]">Meeticulous</div>
-              <p className="mt-2 max-w-xs text-sm text-slate-500">The easier way to run your skin clinic&apos;s appointments.</p>
-              <CtaButton to={START} className="mt-5">Create Your Page — Free <ArrowRight size={15} /></CtaButton>
-            </div>
-            {FOOTER_COLS.map((col) => (
-              <div key={col.title}>
-                <div className="text-xs font-bold uppercase tracking-wide text-slate-600">{col.title}</div>
-                <ul className="mt-4 space-y-2.5">
-                  {col.links.map((l) => (
-                    <li key={l.label}>
-                      <NavLink item={l} className="text-sm text-slate-600 transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline" />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-black/5 pt-6 text-center sm:flex-row sm:text-left">
-            <p className="text-xs text-slate-500">© 2026 Meeticulous. <OperatorCredit /></p>
-            <p className="text-xs text-slate-500">Made for India&apos;s dermatologists &amp; skin clinics</p>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, ArrowLeft, Search } from 'lucide-react';
 import Seo from '../components/common/Seo';
 import { ogCard } from '../config/ogImages';
-import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd } from '../utils/seo';
+import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from '../utils/seo';
 import { helpGroups } from '../content/helpDocs';
 
 /**
@@ -45,6 +45,7 @@ const HelpDocs = () => {
         image={ogCard('help')}
         canonical={`${SITE_URL}/help/docs`}
         jsonLd={[
+          organizationJsonLd(),
           collectionPageJsonLd({
             name: 'Help articles',
             description: 'Guides and answers for booking, sign-in, payments, hosting, plans, and payouts on Meeticulous.',

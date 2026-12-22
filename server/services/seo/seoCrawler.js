@@ -1,10 +1,12 @@
 // server/services/seo/seoCrawler.js
 const sm = require('../sitemapService');
-const { fetchUrl } = require('./seoFetch');
+const { fetchUrl, checkLink } = require('./seoFetch');
+const { linkKey } = require('./rules/links');
 const { parse, flattenJsonLd } = require('./seoParse');
 const { buildContext, runRules, runSiteRules } = require('./rules');
 const { prioritize } = require('./prioritize');
 const { score } = require('./healthScore');
+const { CATALOG_TYPE, CATALOG_TYPES, HOST_DATA_TYPES } = require('./pageClassify');
 const persist = require('./seoPersist');
 const { runLocked } = require('../../utils/jobLock');
 const { supabaseAdmin } = require('../../config/supabase');
@@ -22,8 +24,12 @@ async function seedUrls() {
   // the bare apex made the crawler fetch a URL that 301s to `/`, then flag its own
   // mangled URL as indexability.error_url_in_sitemap).
   for (const e of sm.staticEntries(SITE_URL)) add(e.loc, 'static');
-  for (const h of await sm.fetchHosts()) add(sm.hostUrl(SITE_URL, h.username), 'host');
+  const hosts = await sm.fetchHosts();
+  for (const h of hosts) add(sm.hostUrl(SITE_URL, h.username), 'host');
   for (const s of await sm.fetchServices()) if (s.profiles?.username) add(sm.serviceUrl(SITE_URL, s.profiles.username, s.slug), 'service');
+  // Same rows and "listed host" rule as the public sitemap.
+  for (const t of await sm.fetchHostTabs()) for (const e of sm.hostTabEntries(hosts, [t], SITE_URL)) add(e.loc, CATALOG_TYPE[t.tab].list);
+  for (const i of await sm.fetchCatalogItems()) for (const e of sm.catalogItemEntries(hosts, [i], SITE_URL)) add(e.loc, CATALOG_TYPE[i.kind].item);
   for (const b of await sm.fetchBlogs()) add(`${SITE_URL}/blog/${b.slug}`, 'blog');
   // Profession pages live at /services/:slug (what professionEntries publishes to
   // Google) — NOT /for/:slug (that route is the hardcoded marketing landings; a DB
@@ -36,7 +42,7 @@ async function seedUrls() {
   return out;
 }
 
-// Host/service pages are resolved in-process via prerenderController instead
+// Host, service and catalogue pages are resolved in-process via prerenderController instead
 // of an HTTP fetch: Cloudflare 403-blocks the crawler's UA (any UA, bot or
 // browser, is a gamble for AI-crawler-shaped traffic), but the meta these
 // pages need is exactly what the same DB builders behind the live prerender
@@ -45,15 +51,18 @@ async function seedUrls() {
 // don't apply to host/service pages in P1 — acceptable, their audit value is
 // meta + indexability, not on-page content.
 async function crawlPrerendered(seed) {
-  const { resolveProfileMeta, resolveServiceMeta } = require('../../controllers/prerenderController');
+  const { resolveProfileMeta, resolveServiceMeta, resolveProfileTabMeta, resolveCatalogMeta, catalogBody } = require('../../controllers/prerenderController');
   const started = Date.now();
   try {
     const prefix = `${SITE_URL}/`;
     const rest = seed.url.startsWith(prefix) ? seed.url.slice(prefix.length) : seed.url;
-    const [username, serviceSlug] = rest.split('/');
-    const m = seed.pageType === 'service'
-      ? await resolveServiceMeta(username, serviceSlug)
-      : await resolveProfileMeta(username);
+    const [username, second, itemSlug] = rest.split('/');
+    const isCatalog = CATALOG_TYPES.has(seed.pageType);
+    const m = isCatalog
+      ? await (itemSlug ? resolveCatalogMeta(second, username, itemSlug) : resolveProfileTabMeta(username, second))
+      : seed.pageType === 'service'
+        ? await resolveServiceMeta(username, second)
+        : await resolveProfileMeta(username);
     const responseMs = Date.now() - started;
     const args = m.buildHtmlArgs || {};
     const robots = args.robots ? String(args.robots).toLowerCase() : null;
@@ -63,7 +72,9 @@ async function crawlPrerendered(seed) {
     // link noise); the v2 scorer reads raw_signals.contentModel directly instead.
     // wordCount is the exception: every rule that reads it is gated on bodyCrawled,
     // so persisting the real count (seo_crawl_pages.word_count) adds no rule noise.
-    const contentModel = require('./pageContentModel').build(seed.pageType, m.payload);
+    const models = require('./pageContentModel');
+    const contentModel = !isCatalog ? models.build(seed.pageType, m.payload)
+      : m.status === 200 ? models.catalogContent(m, catalogBody(m)) : null;
     return {
       url: seed.url, pageType: seed.pageType, inSitemap: seed.inSitemap,
       httpStatus: m.status, finalUrl: seed.url,
@@ -91,7 +102,7 @@ async function crawlPrerendered(seed) {
 }
 
 async function crawlOne(seed) {
-  if (seed.pageType === 'host' || seed.pageType === 'service') return crawlPrerendered(seed);
+  if (HOST_DATA_TYPES.has(seed.pageType)) return crawlPrerendered(seed);
   const r = await fetchUrl(seed.url);
   const parsed = r.status === 200 && (r.contentType || '').includes('html') ? parse(r.body, r.headers) : {};
   const noindex = parsed.robots ? parsed.robots.includes('noindex') : false;
@@ -122,6 +133,19 @@ async function pool(items, n, worker) {
   return results;
 }
 
+// Links can point at pages that are not in the sitemap, so the crawl never sees them.
+// That is how 271 links to retired blog posts went unnoticed (2026-12-17).
+const MAX_LINK_CHECKS = Number(process.env.SEO_LINK_CHECK_MAX) || 400;
+async function checkLinks(pages) {
+  const crawled = new Set(pages.map((p) => linkKey(p.url)));
+  const targets = [...new Set(pages.flatMap((p) => p.links?.internal || []).map(linkKey))]
+    .filter((u) => u.startsWith(`${SITE_URL}/`) && !crawled.has(u));
+  if (targets.length > MAX_LINK_CHECKS) console.warn(`[seo-crawl] ${targets.length} link targets, checking ${MAX_LINK_CHECKS}`);
+  const list = targets.slice(0, MAX_LINK_CHECKS);
+  const results = await pool(list, CONCURRENCY, checkLink);
+  return new Map(list.map((u, i) => [u, results[i]]));
+}
+
 async function _execute(crawlId, seeds) {
   // ponytail: distinct name from the outer runIfDue('seo-crawl', ...) lock in
   // server.js — same name here would collide with jobLock's _inFlight guard
@@ -132,12 +156,12 @@ async function _execute(crawlId, seeds) {
     const sitemapUrls = new Set(seeds.map((s) => s.url));
     const pages = await pool(seeds, CONCURRENCY, crawlOne);
     const gscByUrl = await loadGscMap();
-    const ctx = buildContext(pages, sitemapUrls, gscByUrl);
+    const ctx = buildContext(pages, sitemapUrls, gscByUrl, await checkLinks(pages));
     let issues = [];
     for (const p of pages) issues.push(...runRules(p, ctx));
     issues.push(...runSiteRules(ctx));
     issues = issues.map((i) => ({ ...i, ...prioritize(i, ctx) }));
-    const scores = score(issues);
+    const scores = score(issues, pages.length);
     await persist.saveResults(crawlId, pages, issues, scores);
     await persist.finishCrawl(crawlId, { status: 'done', counts: { url_count: seeds.length, page_count: pages.length, issue_count: issues.length } });
     return { pages, issues, scores };

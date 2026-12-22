@@ -15,6 +15,7 @@ const { audit } = require('../services/auditService');
 const { hasPermission } = require('../lib/adminPermissions');
 const { sendToUser } = require('../services/push/webPush');
 const pushCampaign = require('../services/push/pushCampaign');
+const { proConversions } = require('../services/push/pushConversions');
 
 // Marketing push is super-admin only (campaigns.push, founder decision 2026-12-09).
 // The campaign routes are guarded by campaigns.manage; this adds the push check.
@@ -208,7 +209,7 @@ const campaignRecipients = async (req, res) => {
   try {
     const { data: recips, error } = await supabaseAdmin
       .from('campaign_recipients')
-      .select('id, contact_id, destination, status, error, sent_at, email_log_id, channel, clicked_at, clicked_action, dismissed_at, opted_out_at, devices, platforms')
+      .select('id, contact_id, destination, status, error, sent_at, email_log_id, channel, user_id, clicked_at, clicked_action, dismissed_at, opted_out_at, devices, platforms')
       .eq('campaign_id', req.params.id).order('created_at', { ascending: true }).limit(2000);
     let list = recips || [];
     if (error) {
@@ -235,6 +236,15 @@ const campaignRecipients = async (req, res) => {
     }
     const logById = Object.fromEntries(logs.map((l) => [l.id, l]));
 
+    // Slice 4: first Pro payment within 7 days of a tap (services/push/pushConversions).
+    const tappedHosts = [...new Set(list.filter((r) => r.channel === 'push' && r.clicked_at && r.user_id).map((r) => r.user_id))];
+    let converted = new Set();
+    if (tappedHosts.length) {
+      const { data: pays } = await supabaseAdmin.from('subscription_payments')
+        .select('vendor_id, plan_type, paid_at').eq('status', 'paid').in('vendor_id', tappedHosts);
+      converted = proConversions(list, pays || []);
+    }
+
     const summary = { total: list.length };
     const bump = (k) => { summary[k] = (summary[k] || 0) + 1; };
     const rows = list.map((r) => {
@@ -259,11 +269,12 @@ const campaignRecipients = async (req, res) => {
         // (opted_out / frequency_cap_day / _week / no_devices) to tune the rules later.
         if (r.clicked_at) bump('clicked');
         if (r.clicked_at && r.clicked_action) bump(`clicked_${r.clicked_action}`);
+        if (converted.has(r.id)) bump('converted_pro');
         if (r.dismissed_at) bump('dismissed');
         if (r.opted_out_at) bump('opted_out');
         if (r.status === 'skipped' && r.error) bump(`skip_${r.error}`);
         for (const p of r.platforms || []) bump(`on_${p}`);
-        const push = r.opted_out_at ? 'opted_out' : r.clicked_at ? 'clicked' : r.dismissed_at ? 'dismissed' : null;
+        const push = converted.has(r.id) ? 'upgraded' : r.opted_out_at ? 'opted_out' : r.clicked_at ? 'clicked' : r.dismissed_at ? 'dismissed' : null;
         return { id: r.id, name: nameById[r.contact_id] || '', email: r.devices ? `${r.devices} device${r.devices === 1 ? '' : 's'} · ${(r.platforms || []).join(', ')}` : '',
           status: r.status, delivery: push, sent_at: r.sent_at, error: r.error };
       }

@@ -2,14 +2,13 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
 const otpStore = require('../utils/otpStore');
-const { identifierOf } = require('../utils/bookingGrant');
 const crypto = require('crypto');
 const { round2 } = require('../lib/pricingEngine');
 const { sortHostOrder, applyHostOrder } = require('../services/catalogOrder');
 const { withGuestPrices } = require('../services/guestPrice');
 const platformConfig = require('../services/platformConfig');
 const stateService = require('../services/stateService');
-const { sendProductDownloadEmail } = require('../utils/productEmail');
+const { sendProductDownloadEmail, notifyProductWhatsApp } = require('../utils/productEmail');
 const { runInBackground } = require('../utils/background');
 const { canActivateMore } = require('../middleware/planMiddleware');
 const { resolveCatalogItem } = require('../services/catalogSlug');
@@ -32,7 +31,11 @@ const extractObjectKey = (fileUrl) => {
 // Mint a short-lived signed URL for the product file. Works whether the bucket
 // is public or private, so it is safe to ship before flipping the bucket private.
 // Returns null on failure (caller maps that to a 404).
+// A host may paste an external File URL (e.g. Google Drive) instead of uploading.
+// That is not in our bucket, so there is nothing to sign: hand it back as-is
+// (the editor already warns hosts that external links can be shared).
 const signProductFile = async (fileUrl) => {
+  if (/^https?:\/\//i.test(fileUrl) && !fileUrl.includes(`/object/public/${PRODUCTS_BUCKET}/`)) return fileUrl;
   const objectKey = extractObjectKey(fileUrl);
   const { data: signed, error } = await supabaseAdmin.storage
     .from(PRODUCTS_BUCKET)
@@ -91,44 +94,14 @@ const cleanFaqs = (arr) => {
     .slice(0, 15);
 };
 
-const RICH_FIELD_KEYS = [
-  'short_description', 'long_description', 'included_items',
-  'preview_images', 'faqs', 'important_note',
-];
-const V29_ERR_RE = /\b(product_url|file_name|file_size_bytes)\b/i;
-
-const hasAnyRichField = (obj) => RICH_FIELD_KEYS.some((k) => k in obj);
-
-const stripRichFields = (obj) => {
-  const {
-    short_description: _sd, long_description: _ld, included_items: _inc,
-    preview_images: _pi, faqs: _fq, important_note: _in, ...rest
-  } = obj;
-  return rest;
-};
-
-const stripV29Fields = (obj) => {
-  const { product_url: _u, file_name: _n, file_size_bytes: _s, ...rest } = obj;
-  return rest;
-};
-
-// Smart two-tier schema fallback:
-// - If rich v3.256 fields were sent and the error doesn't specifically blame a v2.9 column,
-//   strip rich fields first (preserving v2.9 columns on DBs that already have v2.9).
-// - Otherwise (or if that retry still hits a missing-column error), strip both rich + v2.9 fields.
+// Older schemas may lack optional file metadata. Never discard required product content.
 const runWithProductFallbacks = async (payload, exec) => {
-  let result = await exec(payload);
-  if (!isSchemaMissing(result.error)) return result;
-  if (hasAnyRichField(payload) && !V29_ERR_RE.test(result.error?.message || '')) {
-    const withoutRich = stripRichFields(payload);
-    result = await exec(withoutRich);
-    if (!isSchemaMissing(result.error)) return result;
-    return exec(stripV29Fields(withoutRich));
-  }
-  return exec(stripV29Fields(stripRichFields(payload)));
+  const result = await exec(payload);
+  if (!isSchemaMissing(result.error) || !/\b(product_url|file_name|file_size_bytes)\b/i.test(result.error.message || '')) return result;
+  const { product_url, file_name, file_size_bytes, ...rest } = payload;
+  return exec(rest);
 };
 
-// ── POST /api/products ────────────────────────────────────────
 const createProduct = async (req, res) => {
   try {
     const {
@@ -222,8 +195,15 @@ const updateProduct = async (req, res) => {
 };
 
 // ── DELETE /api/products/:id ──────────────────────────────────
+// A sold product is never deleted: product_purchases is ON DELETE CASCADE, so it
+// would take buyer downloads and the sale rows payouts/ledger/withholding read.
 const deleteProduct = async (req, res) => {
   try {
+    const { count, error: soldErr } = await supabaseAdmin.from('product_purchases')
+      .select('id', { count: 'exact', head: true })
+      .eq('product_id', req.params.id).in('payment_status', ['paid', 'refunded']);
+    if (soldErr) return safeError(res, soldErr); // fail closed: unsure = keep it
+    if (count > 0) return res.status(409).json({ message: 'People have bought this. Hide it instead so they keep access.' });
     const { error } = await supabaseAdmin.from('products')
       .delete().eq('id', req.params.id).eq('host_id', req.user.id);
     if (error) return safeError(res, error);
@@ -270,6 +250,11 @@ const getProduct = async (req, res) => {
   } catch (error) { safeError(res, error); }
 };
 
+// A lapsed grant (24 h or 3 downloads) is self-serve: the product checkout page
+// has "Already bought it? Get your link again" (resendDownloadLink below).
+const LAPSED_LINK_HELP = (why) =>
+  `${why} Open the product page and choose "Already bought it? Get your link again" for a fresh link.`;
+
 // ── GET /api/products/download/:token ────────────────────────
 // Secure file download — validates token, returns file_url, increments download_count
 const downloadProduct = async (req, res) => {
@@ -284,13 +269,9 @@ const downloadProduct = async (req, res) => {
     if (error || !purchase) return res.status(404).json({ message: 'Download link not found or expired' });
     if (purchase.payment_status !== 'paid') return res.status(403).json({ message: 'Payment not completed' });
     if (new Date(purchase.download_token_expires_at) < new Date())
-      return res.status(410).json({ message: 'Download link has expired. Contact the seller for a new link.' });
+      return res.status(410).json({ message: LAPSED_LINK_HELP('This download link has expired.') });
     if (purchase.download_count >= 3)
-      return res.status(410).json({ message: 'Download limit reached (3 downloads). Contact the seller.' });
-
-    // Increment download count
-    await supabaseAdmin.from('product_purchases')
-      .update({ download_count: purchase.download_count + 1 }).eq('id', purchase.id);
+      return res.status(410).json({ message: LAPSED_LINK_HELP('This link has been used 3 times, the limit.') });
 
     const fileUrl = purchase.products?.file_url;
     if (!fileUrl) return res.status(404).json({ message: 'File not found. Contact the seller.' });
@@ -298,6 +279,11 @@ const downloadProduct = async (req, res) => {
     // Mint a short-lived signed URL instead of leaking the public storage URL.
     const signedUrl = await signProductFile(fileUrl);
     if (!signedUrl) return res.status(404).json({ message: 'File not found. Contact the seller.' });
+
+    // Count the download only once there is a file to hand over, so a failed
+    // lookup never spends one of the buyer's 3 downloads.
+    await supabaseAdmin.from('product_purchases')
+      .update({ download_count: purchase.download_count + 1 }).eq('id', purchase.id);
 
     // Return the signed URL — frontend redirects to it
     res.json({
@@ -328,7 +314,7 @@ const freeDownload = async (req, res) => {
     // Identity check: signed-in users skip OTP (matching ServiceBooking bookDirectly);
     // anonymous guests must prove ownership with a verified single-use OTP.
     if (!buyerId) {
-      const otpResult = await otpStore.verify(identifierOf({ email: buyerEmail, phone: buyer_phone }), otp);
+      const otpResult = await otpStore.verifyContact({ email: buyerEmail, phone: buyer_phone, otp });
       if (!otpResult.valid) {
         return res.status(400).json({ message: 'Invalid or expired code' });
       }
@@ -341,15 +327,23 @@ const freeDownload = async (req, res) => {
 
     if (!product) return res.status(404).json({ message: 'Product not found' });
     if (product.price !== 0) return res.status(400).json({ message: 'This product requires payment' });
-    if (!product.file_url && !product.product_url) return res.status(404).json({ message: 'File not available' });
+    // Only file_url is ever served (downloadProduct); product_url is a page link,
+    // so a product without a file would hand out a token that 404s.
+    if (!product.file_url) return res.status(404).json({ message: 'File not available' });
 
     // Email the secure link (deferred) — same delivery the paid path uses, so the
     // "a copy has been sent to you" promise on the page holds for free products too.
-    const emailLink = (downloadToken) => runInBackground('product:free-download-email', () =>
-      sendProductDownloadEmail({
-        to: buyerEmail, username: product.profiles?.username, productId: product.id,
-        productTitle: product.title, hostName: product.profiles?.name, downloadToken, isFree: true,
+    // The same link on WhatsApp; the host hears about a NEW download only, not a re-send.
+    const emailLink = (downloadToken, alertHost = false) => {
+      runInBackground('product:free-download-email', () =>
+        sendProductDownloadEmail({
+          to: buyerEmail, username: product.profiles?.username, productId: product.id,
+          productTitle: product.title, hostName: product.profiles?.name, downloadToken, isFree: true,
+        }));
+      runInBackground('product:whatsapp', () => notifyProductWhatsApp({
+        product, buyer: { name: buyer_name, phone: buyer_phone }, downloadToken, isFree: true, alertHost,
       }));
+    };
 
     // Dedupe: reuse a still-valid token for the same product+email instead of
     // spawning a new purchase row on every call (anti-spam / DB-bloat guard).
@@ -387,7 +381,7 @@ const freeDownload = async (req, res) => {
       }
     } catch (_) { /* non-fatal counter */ }
 
-    emailLink(downloadToken);
+    emailLink(downloadToken, true);
     res.json({ download_token: downloadToken, purchase_id: purchase?.id || null, purchase });
   } catch (error) { safeError(res, error); }
 };
@@ -498,6 +492,21 @@ const getProductPublic = async (req, res) => {
 // to the most recent row, and attaches the buyer's own review if present.
 const getPurchasedProducts = async (req, res) => {
   try {
+    // Library reviews are per purchase. Do not return download credentials or
+    // collapse separate purchases of the same item in this view.
+    if (req.query?.view === 'reviews') {
+      const { data: purchases, error } = await supabaseAdmin.from('product_purchases')
+        .select('id, created_at, products(id, title, slug, thumbnail_url, profiles!products_host_id_fkey(name, username)), reviews(id, rating, comment, reviewer_id)')
+        .eq('buyer_id', req.user.id).eq('payment_status', 'paid')
+        .order('created_at', { ascending: false });
+      if (error) return safeError(res, error);
+      return res.json(purchases.filter(row => row.products).map(row => ({
+        ...row.products,
+        purchase_id: row.id,
+        purchased_at: row.created_at,
+        review: [row.reviews].flat().find(review => review?.reviewer_id === req.user.id) || null,
+      })));
+    }
     const richSelect =
       'id, product_id, amount_paid, payment_status, download_token, download_token_expires_at, download_count, razorpay_payment_id, created_at, ' +
       'products(id, title, slug, type, price, thumbnail_url, product_url, file_name, file_size_bytes, profiles!products_host_id_fkey(id, name, username, profile_image))';

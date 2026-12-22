@@ -22,6 +22,10 @@ Not yet — Meeticulous is single-host today: one person's services, calendar, a
 
 Google Calendar is fully two-way: confirmed bookings are pushed to your Google Calendar (and updated or removed when they change), and your existing Google busy times are read back in so you're never double-booked. The limitation is other providers — Meeticulous doesn't yet sync with Outlook, iCloud, or non-Google calendars.
 
+## Course certificates, course and product reviews, chat with a host
+
+Not yet. Meeticulous doesn't issue certificates when someone finishes a video course, and buyers can't rate or review a course or a digital product yet (reviews come from completed bookings). There's also no in-app chat between a buyer and a host: buyers use the contact links on the host's page. See [Buying and watching a video course](/help/docs/buying-video-courses).
+
 ## Something else?
 
 If you're not sure whether something is supported, just ask — or reach us from the [Help](/help) page and we'll give you a straight answer.

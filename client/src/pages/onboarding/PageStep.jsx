@@ -18,6 +18,8 @@ import LivePreviewCard from './LivePreviewCard';
 import { PERSONAS } from './personas';
 import { AgentMarch, SlotPulse } from '../../components/loaders/MeeticulousLoader';
 import { takeHeroSlug } from '../../utils/heroSlug';
+import firstNameOf from '../../utils/firstName';
+import { useAuth } from '../../context/AuthContext';
 
 // Persona chip dot — one hue per persona. Static class strings so Tailwind's
 // JIT keeps them; do NOT build these class names dynamically.
@@ -95,7 +97,12 @@ const PageStep = () => {
     return () => { alive = false; };
   }, []);
 
-  const firstName = (snap?.name || '').trim().split(/\s+/)[0];
+  // The signed-in user already carries name + photo. Fall back to it so a slow or
+  // failed status call never shows "Your name" or drops the photo check.
+  const { user: me } = useAuth() || {};
+  const shownName = snap?.name || me?.name || '';
+  const shownPhoto = snap?.profileImage || me?.profile_image || null;
+  const firstName = firstNameOf(shownName);
 
   // ── Link editor (availability logic carried over from SlugClaim) ──────────
   const [editing, setEditing] = useState(false);
@@ -211,7 +218,7 @@ const PageStep = () => {
   // ── Photo (required): a page with a face gets booked. Google's photo counts;
   // only once status loaded, so a status blip never locks the host out.
   const [cropOpen, setCropOpen] = useState(false);
-  const needPhoto = !!snap && !snap.profileImage;
+  // No photo never blocks: Ankur (the mascot) stands in until they add one.
   const onPhoto = async (url) => {
     setCropOpen(false);
     try {
@@ -225,7 +232,7 @@ const PageStep = () => {
 
   // ── Screen 1: claim the link now, so "claimed" is server truth ──────────
   const claimAndNext = async () => {
-    if (editing || saving || needPhoto) return;
+    if (editing || saving) return;
     setSaving(true);
     try {
       await claimOnboardingSlug(slug);
@@ -262,8 +269,8 @@ const PageStep = () => {
   }
 
   const preview = {
-    displayName: snap?.name || '',
-    photoUrl: snap?.profileImage || null,
+    displayName: shownName,
+    photoUrl: shownPhoto,
     coverUrl: snap?.coverImage || null,
     slug,
     personaLabel: picked?.label,
@@ -308,17 +315,17 @@ const PageStep = () => {
               <button
                 type="button"
                 onClick={() => setCropOpen(true)}
-                aria-label={snap?.profileImage ? 'Change your photo' : 'Add your photo'}
+                aria-label={shownPhoto ? 'Change your photo' : 'Add your photo'}
                 className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-primary-light text-primary"
               >
-                {snap?.profileImage
-                  ? <img src={snap.profileImage} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                {shownPhoto
+                  ? <img src={shownPhoto} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
                   : <Camera className="h-6 w-6" />}
               </button>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">Your photo</p>
-                <p className={`mt-1 text-sm ${needPhoto ? 'text-warning-fg' : 'text-muted'}`}>
-                  {needPhoto ? 'Add a clear photo of you to continue.' : 'Looks great. Guests see this on your page.'}
+                <p className="mt-1 text-sm text-muted">
+                  {shownPhoto ? 'Looks great. Guests see this on your page.' : 'Ankur stands in until you add yours. Optional.'}
                 </p>
               </div>
               <button
@@ -326,7 +333,7 @@ const PageStep = () => {
                 onClick={() => setCropOpen(true)}
                 className="inline-flex min-h-[40px] shrink-0 items-center gap-1 px-1 text-sm font-semibold text-primary-cta hover:opacity-80"
               >
-                <Camera className="h-3.5 w-3.5" /> {snap?.profileImage ? 'Change' : 'Add photo'}
+                <Camera className="h-3.5 w-3.5" /> {shownPhoto ? 'Change' : 'Add photo'}
               </button>
             </section>
             )}
@@ -334,8 +341,8 @@ const PageStep = () => {
               <ImageCropper
                 aspect={1}
                 folder="profiles"
-                currentUrl={snap?.profileImage || ''}
-                name={snap?.name || ''}
+                currentUrl={shownPhoto || ''}
+                name={shownName}
                 onUploaded={onPhoto}
                 onClose={() => setCropOpen(false)}
                 label="Profile Photo"
@@ -505,13 +512,13 @@ const PageStep = () => {
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
           <span className="hidden text-sm text-muted sm:block">
-            {stage === 'link' ? (needPhoto ? 'Add your photo to continue.' : 'You can change your link later.') : picked ? 'Looking good.' : 'Pick what you do to continue.'}
+            {stage === 'link' ? 'You can change your link later.' : picked ? 'Looking good.' : 'Pick what you do to continue.'}
           </span>
           {stage === 'link' ? (
           <button
             type="button"
             onClick={claimAndNext}
-            disabled={editing || saving || needPhoto}
+            disabled={editing || saving}
             className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-primary-cta px-7 py-3 text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40 sm:ml-auto sm:w-auto"
           >
             {saving ? <><Loader2 className="h-4 w-4 animate-spin" /> Claiming…</> : <>Claim my link <ArrowRight className="h-4 w-4" /></>}

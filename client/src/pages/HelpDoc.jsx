@@ -37,14 +37,14 @@ const HelpDoc = () => {
       <Seo
         title={`${doc.title} — Help — Meeticulous`}
         description={description}
-        image={ogCard('help')}
+        image={ogCard('help-article')}
         canonical={canonical}
         jsonLd={articleGraphJsonLd({
           url: canonical,
           type: 'Article',
           headline: doc.title,
           description,
-          image: ogCard('help'), // hand-made 1200x630 help card
+          image: ogCard('help-article'),
           imageWidth: 1200,
           imageHeight: 630,
           breadcrumb: crumbs,

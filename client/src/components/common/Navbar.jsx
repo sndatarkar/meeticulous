@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import './exploreNavbarLogo.css';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import useAppearance from '../../hooks/useAppearance';
 import useSwipeClose from '../../hooks/useSwipeClose';
 import useLiveNotifications from '../../hooks/useLiveNotifications';
+import { OPEN_TYPES, TYPES } from '../../config/exploreTypes';
 import { isHost, routeRole } from '../../utils/roleRoutes';
 import { getNotifications, markAllNotificationsRead, markNotificationRead, getGuestBookings } from '../../services/api';
 import { getPlanBorderLabel, normalizePlan, GIFTED_PRO_LABEL } from '../../utils/themeUtils';
@@ -49,6 +51,7 @@ const PRODUCT_MENU = [
     { label: 'Notifications',     href: '/features/notifications',     desc: 'Automatic WhatsApp + email reminders',      icon: Bell,             tone: 'amber' },
     { label: 'Availability',      href: '/features/availability',      desc: 'Buffers, limits and hours that fit you',    icon: Clock,            tone: 'violet' },
     { label: 'Reviews & ratings', href: '/features/reviews',           desc: 'Collect reviews that win more bookings',    icon: Star,             tone: 'pink' },
+    { label: 'Analytics',         href: '/features/analytics',         desc: 'See earnings, bookings and repeat clients', icon: TrendingUp,       tone: 'orange' },
     { label: 'Explore',           href: '/explore',                    desc: 'Get discovered in the marketplace',         icon: Search,           tone: 'teal' },
   ] },
 ];
@@ -107,6 +110,7 @@ const RESOURCES_MENU = [
   { header: 'Get started', items: [
     { label: 'How it works',        href: '/how-it-works',        desc: 'The 3-minute setup',  icon: Sparkles },
     { label: 'Earnings calculator', href: '/earnings-calculator', desc: 'See what you keep',    icon: TrendingUp },
+    { label: 'Message templates',   href: '/templates',           desc: 'Copy, edit and send', icon: MessageCircle },
     { label: 'Documentation',       href: '/help/docs',           desc: 'Guides & how-tos',    icon: BookOpen },
   ] },
   { header: 'Discover', items: [
@@ -210,10 +214,12 @@ const CommunitySuffix = () => {
 
 // ── Photo avatar (host) — real profile photo with initials fallback ──────────
 // Literal size classes (never interpolated) so Tailwind's JIT emits them.
-const PhotoAvatar = ({ user, className = 'h-11 w-11' }) =>
-  user?.profile_image ? (
+const PhotoAvatar = ({ user, className = 'h-11 w-11' }) => {
+  const [failedPhoto, setFailedPhoto] = useState(null);
+  return user?.profile_image && failedPhoto !== user.profile_image ? (
     <img
       src={user.profile_image}
+      onError={() => setFailedPhoto(user.profile_image)}
       alt={user?.name || 'Profile'}
       className={`${className} rounded-full object-cover flex-shrink-0`}
     />
@@ -225,6 +231,7 @@ const PhotoAvatar = ({ user, className = 'h-11 w-11' }) =>
       {user?.name ? user.name[0].toUpperCase() : 'U'}
     </span>
   );
+};
 
 // ── Brand avatar (guest) — always the brand mark, never initials/photo ───────
 // Guests have no profile image; the spec calls for the brand mark every time.
@@ -295,9 +302,9 @@ const MenuLinks = ({ items, user, onNavigate }) =>
 
 // ── Badge pill ────────────────────────────────────────────────────────────────
 
-const BadgePill = ({ count }) =>
+const BadgePill = ({ count, place = '-top-1.5 -right-2' }) =>
   count > 0 ? (
-    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-0.5 rounded-full bg-primary text-white text-[9px] font-bold flex items-center justify-center leading-none pointer-events-none">
+    <span className={`absolute ${place} min-w-[15px] h-[15px] px-0.5 rounded-full bg-primary text-white text-[9px] font-bold flex items-center justify-center leading-none pointer-events-none`}>
       {count > 99 ? '99+' : count}
     </span>
   ) : null;
@@ -532,6 +539,17 @@ const Navbar = ({ compact = false }) => {
   const appearance = useAppearance();
   const location = useLocation();
   const onCommunity = location.pathname.startsWith('/community');
+  // The Explore hub: its own search docks into this bar (components/explore/ExploreSearch.jsx).
+  const onExplore = /^\/explore(\/|$)/.test(location.pathname);
+  const onExploreStart = /^\/explore\/?$/.test(location.pathname);
+  const [exploreScrolled, setExploreScrolled] = useState(false);
+  useEffect(() => {
+    if (!onExplore) return undefined;
+    const updateShadow = () => setExploreScrolled(window.scrollY > 0);
+    updateShadow();
+    window.addEventListener('scroll', updateShadow, { passive: true });
+    return () => window.removeEventListener('scroll', updateShadow);
+  }, [onExplore]);
   const compactNavbar = compact || /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
 
   const [menuOpen,    setMenuOpen]    = useState(false);
@@ -666,27 +684,41 @@ const Navbar = ({ compact = false }) => {
       Skip to content
     </a>
     <nav
-      className="bg-white/95 backdrop-blur-sm border-b border-gray-200/80 shadow-[0_1px_8px_rgba(0,0,0,0.05)]"
+      className={`bg-white/95 backdrop-blur-sm border-b border-gray-200/80 ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : 'shadow-[0_1px_8px_rgba(0,0,0,0.05)]'}`}
+      data-scrolled={(onExplore && exploreScrolled) || undefined}
       aria-label="Main navigation"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className={`mx-auto max-w-7xl ${onExplore ? 'px-8 sm:px-12 md:max-w-none' : 'px-5 sm:px-8'}`}>
         {/* ── Desktop bar — matches the hero container (max-w-7xl) so the logo
             lines up with the hero heading's left edge. ───────────────────────── */}
-        <div className="flex items-stretch h-14">
+        <div
+          className={`flex items-stretch ${onExplore ? 'h-16 pt-2' : 'h-14'}`} // Explore: one height, so scrolling never nudges the page
+          data-navbar-main-row
+        >
 
           {/* Logo */}
           <Link
-            to="/"
+            to={onExplore ? '/explore' : '/'}
             className="flex items-center gap-2 shrink-0 pr-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded"
-            aria-label="Meeticulous — home"
+            aria-label={onExplore ? 'Explore — start page' : 'Meeticulous — home'}
           >
-            <NavbarLogo appearance={appearance} />
+            {onExplore ? (
+              <svg className="explore-nav-ee" viewBox="-3.4 3.1 161.2 100.9" aria-hidden="true"
+                fill="none" strokeWidth="19" strokeLinecap="round" strokeLinejoin="round">
+                <defs>
+                  <path id="explore-nav-ee-path" pathLength="1" transform="translate(-4.8 0) skewX(5)"
+                    d="M14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74" />
+                </defs>
+                <use href="#explore-nav-ee-path" className="explore-nav-ee__base" />
+                <use href="#explore-nav-ee-path" className="explore-nav-ee__trace" />
+              </svg>
+            ) : <NavbarLogo appearance={appearance} />}
             {onCommunity && <CommunitySuffix />}
           </Link>
 
           {/* Center nav (desktop only) */}
-          <div className="hidden md:flex items-stretch flex-1 justify-start">
-            {compactNavbar ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
+          <div className="navbar-center-links hidden md:flex items-stretch flex-1 justify-start">
+            {compactNavbar || onExplore ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
               const active = isActive(item);
               const Icon   = item.icon;
               return (
@@ -734,17 +766,37 @@ const Navbar = ({ compact = false }) => {
             })}
           </div>
 
-          {/* Right actions */}
-          <div className="flex items-center gap-1 ml-auto">
+          {onExplore && <div id="explore-navbar-filter-trigger" className="min-w-0 flex-1 self-center empty:hidden sm:hidden" />}
 
-            {/* Search — always-on creator discovery entry point → /search */}
+          {/* Start page: the way to each list, as small as Google's. They step aside when the search bar arrives. */}
+          {onExploreStart && (
+            <nav aria-label="Explore pages" className="explore-nav__links ml-auto hidden items-center gap-[var(--space-7)] self-center md:flex">
+              {OPEN_TYPES.map(type => (
+                <Link key={type} to={`/explore/${type}`} className="inline-flex min-h-[var(--control-m)] items-center text-[length:var(--text-body-s)] !text-[var(--neutral-700)] hover:!text-[var(--fg-brand)]">{TYPES[type].label}</Link>
+              ))}
+            </nav>
+          )}
+
+          {onExplore && !user && (
             <Link
-              to="/search"
+              to="/login"
+              className={`${onExploreStart ? 'md:ml-[var(--space-7)]' : ''} ml-auto hidden h-[var(--control-m)] shrink-0 place-items-center self-center rounded-full border-2 border-[var(--border-brand)] bg-[var(--bg-surface)] px-[var(--space-4)] text-[length:var(--text-body-s)] font-semibold text-[var(--fg-brand)] transition-colors hover:bg-[var(--bg-blush)] hover:no-underline sm:grid md:h-[var(--space-9)]`}
+            >
+              Login
+            </Link>
+          )}
+
+          {/* Right actions */}
+          <div className={`flex items-center gap-1 max-[379px]:gap-0 [&>*]:shrink-0 ${onExplore && !user ? 'ml-auto sm:ml-[var(--space-2)]' : onExploreStart ? 'ml-auto md:ml-[var(--space-5)]' : 'ml-auto'}`}>
+
+            {/* Search — always-on creator discovery entry point. Explore has its own search. */}
+            {!onExplore && <Link
+              to="/explore"
               aria-label="Search creators"
               className="p-2.5 rounded-full text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline"
             >
               <Search size={19} strokeWidth={1.7} />
-            </Link>
+            </Link>}
 
             {user ? (
               <>
@@ -768,7 +820,8 @@ const Navbar = ({ compact = false }) => {
                     aria-haspopup="dialog"
                   >
                     <Bell size={19} strokeWidth={1.7} />
-                    <BadgePill count={badges.notifications} />
+                    {/* On the bell, not on the padded button's corner, where it floated off it. */}
+                    <BadgePill count={badges.notifications} place="right-1 top-1" />
                   </button>
 
                   {/* Notifications panel */}
@@ -838,7 +891,15 @@ const Navbar = ({ compact = false }) => {
                   )}
                 </div>
 
-                {/* Profile avatar + dropdown */}
+                {/* Explore: the photo goes straight to the guest dashboard, hosts included
+                    (founder, 2026-12-17). Opening it switches a host to the guest view. */}
+                {onExplore ? (
+                  <Link to="/user" aria-label="Your guest dashboard"
+                    className="rounded-full p-1 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 hover:no-underline">
+                    <PhotoAvatar user={user} className="h-9 w-9 text-sm" />
+                  </Link>
+                ) : (
+                /* Profile avatar + dropdown */
                 <div ref={dropdownRef} className="relative">
                   <button
                     onClick={() => { setDropdownOpen(o => !o); setNotifOpen(false); setMenuOpen(false); }}
@@ -901,6 +962,7 @@ const Navbar = ({ compact = false }) => {
                     </div>
                   )}
                 </div>
+                )}
               </>
             ) : compactNavbar ? (
               <>
@@ -920,7 +982,7 @@ const Navbar = ({ compact = false }) => {
                   <ChevronDown size={13} strokeWidth={2.5} className="text-gray-400" />
                 </Link>
               </>
-            ) : (
+            ) : onExplore ? null : (
               /* Public CTAs */
               <>
                 <Link
@@ -967,6 +1029,13 @@ const Navbar = ({ compact = false }) => {
               data-lenis-prevent
               aria-label="Mobile navigation"
             >
+            {onExplore && (
+              <div className="px-2 pt-2">
+                {OPEN_TYPES.map(type => (
+                  <Link key={type} to={`/explore/${type}`} className="flex min-h-[var(--control-m)] items-center rounded-lg px-3 text-[13px] font-semibold text-ink hover:bg-primary/5 hover:text-primary hover:no-underline">{TYPES[type].label}</Link>
+                ))}
+              </div>
+            )}
             {/* Nav links */}
             <div className="pt-2 space-y-0.5 px-1">
               {navItems.map((item) => {

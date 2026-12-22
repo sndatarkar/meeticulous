@@ -21,6 +21,7 @@
  * `ogImage` is a 1200×630 asset on the company CDN (founder upload; falls back).
  */
 
+import { ogCard } from '../../config/ogImages.js';
 import {
   Scale, PhoneOff, IndianRupee, CalendarX2, MessageSquareX, FileClock,
   ShieldCheck, CalendarCheck, Wallet, BellRing, Landmark,
@@ -58,7 +59,7 @@ export const PROFESSION_LANDING = {
       ogTitle: 'Your law practice still runs on WhatsApp? Fix it for ₹4/day.',
       ogDescription:
         "Clients book your consultation, pay the fee upfront, and get reminded — automatically. The booking page every advocate & CA should've had years ago.",
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-lawyers-og-1200x630.jpg',
+      ogImage: ogCard('for-lawyers'),
     },
 
     // ── Hero ─────────────────────────────────────────────────────────────────
@@ -253,7 +254,7 @@ export const PROFESSION_LANDING = {
       ogTitle: 'Half your patients no-show? Fix your clinic booking for ₹4/day.',
       ogDescription:
         'Patients book their own slot, pay upfront, and get reminded — automatically. The online appointment page every clinic in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-doctors-og-1200x630.jpg',
+      ogImage: ogCard('for-doctors'),
     },
 
     // ── Hero ─────────────────────────────────────────────────────────────────
@@ -444,7 +445,7 @@ export const PROFESSION_LANDING = {
       ogTitle: 'Still booking discovery calls over email? Fix it for ₹4/day.',
       ogDescription:
         'Clients book your strategy session, pay upfront, and get reminded — automatically. The booking page every independent consultant should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-business-consultant-og-1200x630.jpg',
+      ogImage: ogCard('for-business-consultant'),
     },
 
     // ── Hero ─────────────────────────────────────────────────────────────────
@@ -635,7 +636,7 @@ export const PROFESSION_LANDING = {
       ogTitle: 'Still taking salon bookings on WhatsApp? Fix it for ₹4/day.',
       ogDescription:
         'Clients book their own slot, pay upfront, and get reminded — automatically. The booking page every salon and spa in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-salon-og-1200x630.jpg',
+      ogImage: ogCard('for-salon'),
     },
 
     // ── Hero ─────────────────────────────────────────────────────────────────
@@ -826,7 +827,7 @@ export const PROFESSION_LANDING = {
       ogTitle: 'Still chasing freelance clients for payment? Fix it for ₹4/day.',
       ogDescription:
         'Clients book your call, pay an advance upfront, and get reminded — automatically. The booking + payment link every freelancer in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-freelancers-og-1200x630.jpg',
+      ogImage: ogCard('for-freelancers'),
     },
 
     // ── Hero ─────────────────────────────────────────────────────────────────
@@ -1017,7 +1018,7 @@ export const PROFESSION_LANDING = {
       ogTitle: 'Still booking gym clients on WhatsApp? Fix it for ₹4/day.',
       ogDescription:
         'Clients book their session, pay for the package upfront, and get reminded — automatically. The booking page every trainer and studio in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-fitness-og-1200x630.jpg',
+      ogImage: ogCard('for-fitness'),
     },
 
     // ── Hero ─────────────────────────────────────────────────────────────────
@@ -1199,7 +1200,7 @@ export const PROFESSION_LANDING = {
       ogTitle: 'Still fixing tuition timings over WhatsApp? Fix it for ₹4/day.',
       ogDescription:
         'Students and parents book a slot, pay upfront, and get reminded — automatically. The booking page every tutor and coaching class in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-tutors-og-1200x630.jpg',
+      ogImage: ogCard('for-tutors'),
     },
     hero: {
       eyebrow: 'For Tutors, Coaching Classes & Educators',
@@ -1284,7 +1285,7 @@ export const PROFESSION_LANDING = {
       ogTitle: 'Still booking shoots in your Instagram DMs? Fix it for ₹4/day.',
       ogDescription:
         'Clients book a shoot slot, pay upfront, and get reminded — automatically. The booking page every photographer in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-photographers-og-1200x630.jpg',
+      ogImage: ogCard('for-photographers'),
     },
     hero: {
       image: '/images/hero/photographer-hero-wide.webp',
@@ -1372,7 +1373,7 @@ export const PROFESSION_LANDING = {
       ogTitle: 'Still locking event dates over phone calls? Fix it for ₹4/day.',
       ogDescription:
         'Clients book a consultation, pay an advance to hold the date, and get reminded — automatically. The booking page every event planner in India should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-events-og-1200x630.jpg',
+      ogImage: ogCard('for-events'),
     },
     hero: {
       eyebrow: 'For Event Planners, Organisers & Decorators',
@@ -1458,7 +1459,7 @@ export const PROFESSION_LANDING = {
       ogTitle: 'Still scheduling discovery calls over email chains? Fix it for ₹4/day.',
       ogDescription:
         'Clients book a discovery call, pay upfront if you charge, and get reminded — automatically. The booking page every agency and studio should already have.',
-      ogImage: 'https://company-assets.meeticulous.in/images/seo/for-agencies-og-1200x630.jpg',
+      ogImage: ogCard('for-agencies'),
     },
     hero: {
       eyebrow: 'For Agencies, Studios & Creative Teams',
@@ -1555,6 +1556,7 @@ PROFESSION_LANDING.therapists = {
     ogTitle: 'Still booking therapy sessions over WhatsApp? Fix it for ₹4/day.',
     ogDescription:
       'Clients book a private session, pay upfront and get reminded, automatically. The booking page every therapist and counsellor in India should already have.',
+    ogImage: ogCard('for-therapists'),
   },
 
   hero: {
@@ -1740,6 +1742,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
     ogTitle: 'Still collecting yoga fees on WhatsApp? Fix it for ₹4/day.',
     ogDescription:
       'Students book a class, pay upfront by UPI and get reminded, automatically. The booking page every yoga instructor in India should already have.',
+    ogImage: ogCard('for-yoga-instructors'),
   },
 
   hero: {
@@ -1869,7 +1872,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
     },
     {
       q: 'Do students get WhatsApp reminders?',
-      a: 'Yes. Reminders go to you and the student 24 hours before class on every plan, and Pro adds a reminder 1 hour before. On the free plan, WhatsApp reminders run for the first 60 days after signup and then continue by email.',
+      a: 'Yes. Reminders go to you and the student 24 hours before class on every plan, and Pro adds a reminder 1 hour before. On the free plan, WhatsApp reminders run for the first 14 days after your first booking and then continue by email.',
     },
     {
       q: 'How much does it cost?',

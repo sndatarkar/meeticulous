@@ -20,7 +20,8 @@ jest.mock('../../services/subscriptionService', () => ({
   backfillMissingInvoices: jest.fn(() => Promise.resolve({ minted: 0, scanned: 0 })),
   markHalted: jest.fn(() => Promise.resolve()),
   markCancelled: jest.fn(() => Promise.resolve()),
-  ACTIVE_STATES: ['active', 'authenticated'],
+  ACTIVE_STATES: ['active'],
+  PENDING_AUTH_STATES: ['authenticated'],
 }));
 
 const { supabaseAdmin } = require('../../config/supabase');
@@ -57,6 +58,7 @@ const wire = (rows, { priorStatus = null, activeRows = [], subPayCount = 1 } = {
     c.select = jest.fn(() => c);
     c.eq = jest.fn(() => c);
     c.not = jest.fn(() => c);
+    c.in = jest.fn(() => c);
     c.limit = jest.fn(() => Promise.resolve({ data: which, error: null }));
     c.update = jest.fn((payload) => {
       const chain = { eq: jest.fn((_, id) => { updates.push({ id, payload }); return Promise.resolve({ error: null }); }) };
@@ -96,6 +98,49 @@ describe('subscriptionReconciler — orphan cleanup', () => {
     expect(razorpaySubscriptions.cancelSubscription).not.toHaveBeenCalled();
     expect(updates).toHaveLength(0);
     expect(r).toEqual({ healed: 0, released: 0, recorded: 0, invoiced: 0 });
+  });
+
+  // F1: an authorised mandate is not abandoned. A monthly→annual switch sits in
+  // 'authenticated' until its deferred start_at — it must neither be activated
+  // (no charge yet) nor released/cancelled (the host already authorised it).
+  test('authenticated sub is left pending, not activated', async () => {
+    const updates = wire([{ id: 'v6', razorpay_subscription_id: 'sub_AUTH', updated_at: iso(3 * HOUR) }]);
+    razorpaySubscriptions.fetchSubscription.mockResolvedValue({ id: 'sub_AUTH', status: 'authenticated' });
+
+    const { reconcile } = require('../../services/subscriptionReconciler');
+    const r = await reconcile();
+
+    expect(subscriptionService.activateFromSubscription).not.toHaveBeenCalled();
+    expect(razorpaySubscriptions.cancelSubscription).not.toHaveBeenCalled();
+    expect(updates).toHaveLength(0);
+    expect(r).toEqual({ healed: 0, released: 0, recorded: 0, invoiced: 0 });
+  });
+
+  // F5: markPending puts a renewing host in 'pending' while Razorpay retries a
+  // failed renewal (Razorpay status 'pending'). That mandate is live — releasing
+  // it would cancel a paying host's subscription an hour into the retries.
+  test('a renewal in retry (Razorpay pending) is never released', async () => {
+    const updates = wire([{ id: 'v7', razorpay_subscription_id: 'sub_RETRY', updated_at: iso(5 * HOUR) }]);
+    razorpaySubscriptions.fetchSubscription.mockResolvedValue({ id: 'sub_RETRY', status: 'pending' });
+
+    const { reconcile } = require('../../services/subscriptionReconciler');
+    const r = await reconcile();
+
+    expect(razorpaySubscriptions.cancelSubscription).not.toHaveBeenCalled();
+    expect(updates).toHaveLength(0);
+    expect(r).toEqual({ healed: 0, released: 0, recorded: 0, invoiced: 0 });
+  });
+
+  test('the pending scan also follows rows recorded as authenticated', async () => {
+    const scans = [];
+    wire([]);
+    const base = supabaseAdmin.from.getMockImplementation();
+    supabaseAdmin.from.mockImplementation((t) => { const c = base(t); if (t === 'profiles') scans.push(c); return c; });
+
+    const { reconcile } = require('../../services/subscriptionReconciler');
+    await reconcile();
+
+    expect(scans[0].in).toHaveBeenCalledWith('subscription_status', ['pending', 'authenticated']);
   });
 
   test('subscription Razorpay cannot find is released WITHOUT a cancel call', async () => {

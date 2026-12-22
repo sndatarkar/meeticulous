@@ -66,12 +66,13 @@ const OnboardingStepper = ({ current, onBack }) => {
             <span className="hidden text-muted sm:inline">{HINT[step]}</span>
           </div>
           <div className="flex gap-1.5" aria-hidden="true">
-            {/* Segment 0 = Google (always done), then one per step. */}
-            {[0, 1, 2, 3].map((i) => (
+            {/* One segment per counted step, so the bars match "Step N of 2".
+                Live (step 3) fills both. */}
+            {[1, 2].map((i) => (
               <span key={i} className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/10">
                 <span
                   className={`block h-full rounded-full bg-primary transition-all duration-500 ease-out ${
-                    i < step || (step === 3 && i === 3) ? 'w-full' : 'w-0'
+                    i <= step ? 'w-full' : 'w-0'
                   }`}
                 />
               </span>

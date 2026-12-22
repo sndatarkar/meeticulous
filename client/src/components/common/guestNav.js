@@ -3,9 +3,9 @@
 // resolveActive / firstItemTo / isLeafSection work on them unchanged.
 //
 // Spec: docs/superpowers/specs/2026-11-27-guest-dashboard-kept-design.md §4.
-// Library is ONE item with matchPrefix over both pages, so the rail shows a leaf
-// row (no chevron) that stays lit on Courses and Memberships alike; the page
-// itself carries the Courses | Memberships tabs.
+// Library is ONE item with matchPrefix over all library pages, so the rail shows a leaf
+// row (no chevron) that stays lit on every library tab; the page
+// itself carries the Courses | Products | Memberships tabs.
 import {
   House, CalendarDays, Library, ReceiptText, Star, Gift, User, LifeBuoy,
 } from 'lucide-react';
@@ -16,9 +16,9 @@ export const GUEST_HELP = '/user/chat';
 export const GUEST_SECTIONS = [
   { id: 'home', label: 'Home', items: [{ to: '/user', label: 'Home', exact: true }] },
   { id: 'bookings', label: 'Bookings', items: [{ to: '/user/my-bookings', label: 'Bookings' }] },
-  { id: 'library', label: 'Library', items: [{ to: '/user/courses', label: 'Library', matchPrefix: ['/user/courses', '/user/memberships'] }] },
+  { id: 'library', label: 'Library', items: [{ to: '/user/courses', label: 'Library', matchPrefix: ['/user/courses', '/user/products', '/user/memberships'] }] },
   { id: 'invoices', label: 'Invoices', items: [{ to: '/user/invoices', label: 'Invoices' }] },
-  { id: 'reviews', label: 'Reviews', items: [{ to: '/user/reviews', label: 'Reviews' }] },
+  { id: 'reviews', label: 'My Reviews', items: [{ to: '/user/reviews', label: 'My Reviews' }] },
   { id: 'rewards', label: 'Rewards', items: [{ to: '/user/loyalty', label: 'Rewards' }] },
 ];
 
@@ -44,7 +44,7 @@ export const GUEST_TAB_BAR = {
   ],
   icons: GUEST_ICONS,
   sub: {
-    reviews: 'What hosts say', rewards: 'Your tier', profile: 'Your details', help: 'Chat with us',
+    reviews: 'Written and received', rewards: 'Your tier', profile: 'Your details', help: 'Chat with us',
   },
 };
 

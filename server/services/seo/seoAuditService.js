@@ -80,11 +80,14 @@ async function getPage(id) {
   // Previous-crawl comparison: same URL in the prior done crawl, re-scored (spec §7).
   let previous = null;
   try {
-    const prevCrawl = unwrap(await supabaseAdmin.from('seo_crawls').select('id').eq('status', 'done').lt('id', page.crawl_id).order('id', { ascending: false }).limit(1));
+    // By date: crawl ids are random, so their order says nothing about time.
+    const thisCrawl = unwrap(await supabaseAdmin.from('seo_crawls').select('started_at').eq('id', page.crawl_id).maybeSingle());
+    const prevCrawl = thisCrawl && unwrap(await supabaseAdmin.from('seo_crawls').select('id').eq('status', 'done').lt('started_at', thisCrawl.started_at).order('started_at', { ascending: false }).limit(1));
     const prevId = prevCrawl?.[0]?.id;
     if (prevId) {
       const prevPage = unwrap(await supabaseAdmin.from('seo_crawl_pages').select('*').eq('crawl_id', prevId).eq('url', page.url).maybeSingle());
-      if (prevPage) {
+      // Details older than a week are emptied (v3.265); scoring an empty page would show a false rise.
+      if (prevPage && Object.keys(prevPage.raw_signals || {}).length) {
         const prevIssues = unwrap(await supabaseAdmin.from('seo_issues').select('severity,category,rule_key').eq('page_id', prevPage.id));
         const prevDec = (prevIssues || []).map((i) => ({ severity: i.severity, category: i.category, ruleKey: i.rule_key }));
         const prevScored = v2.scorePage(prevPage, { issues: prevDec, gsc: null, queries: [], robots });
@@ -182,13 +185,51 @@ function gscDelta(g) {
   };
 }
 
+// One crawl's pages are about 3.4 MB. Read in one go, that reply was cut off partway and
+// every list came up empty (2026-12-17), so read it in batches and ask again for a batch
+// that breaks. A cut-off or dropped reply has no error code; a real database error has one
+// and is thrown at once.
+const PAGE_BATCH = 50;
+const BATCH_TRIES = 3;
+async function pageBatch(crawlId, from) {
+  for (let attempt = 1; ; attempt += 1) {
+    const { data, count, error } = await supabaseAdmin.from('seo_crawl_pages')
+      .select('*', { count: 'exact' }).eq('crawl_id', crawlId).order('id').range(from, from + PAGE_BATCH - 1);
+    if (!error) return { rows: data || [], count: count ?? 0 };
+    if (error.code) throw error;
+    if (attempt === BATCH_TRIES) throw new Error(`SEO pages from ${from} did not load after ${BATCH_TRIES} tries: ${String(error.message).slice(0, 120)}`);
+    await new Promise((r) => setTimeout(r, 150 * attempt));
+  }
+}
+async function readCrawlPages(crawlId) {
+  const first = await pageBatch(crawlId, 0);
+  const starts = [];
+  for (let from = PAGE_BATCH; from < first.count; from += PAGE_BATCH) starts.push(from);
+  const rest = await Promise.all(starts.map((from) => pageBatch(crawlId, from)));
+  return [first, ...rest].flatMap((b) => b.rows);
+}
+
+// A finished crawl's rows never change, so every tab, sort and search shares one load.
+// ponytail: holds only the last crawl read, for 10 minutes; scores are still worked out per request.
+const HOLD_MS = 10 * 60 * 1000;
+let held = { id: null, at: 0, pages: null };
+function crawlPages(crawlId) {
+  if (held.id === crawlId && Date.now() - held.at < HOLD_MS) return held.pages;
+  const entry = { id: crawlId, at: Date.now(), pages: readCrawlPages(crawlId) };
+  held = entry;
+  const drop = () => { if (held === entry) held = { id: null, at: 0, pages: null }; };
+  // Nothing to keep after a failure, or while a crawl is still saving its pages.
+  entry.pages.then((rows) => { if (!rows.length) drop(); }, drop);
+  return entry.pages;
+}
+
 // Core: every page of a crawl, enriched with v1 status (kept for compat) AND the v2
 // SEO + GEO scores, breakdowns, recommendations, GSC performance and query counts.
 // Shared by pageReports / pageList / categoryRollups / opportunities so scoring runs once.
 async function scoredPages({ crawlId } = {}) {
   const id = crawlId || (await latestCrawlId());
   if (!id) return { crawlId: null, pages: [] };
-  const pages = unwrap(await supabaseAdmin.from('seo_crawl_pages').select('*').eq('crawl_id', id));
+  const pages = await crawlPages(id);
   const issues = unwrap(await supabaseAdmin.from('seo_issues').select('severity,category,rule_key,affected_url').eq('crawl_id', id));
   const byUrl = new Map();
   for (const i of issues || []) {

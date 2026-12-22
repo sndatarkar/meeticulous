@@ -14,6 +14,7 @@
  * (event, booking_id) — no migration. Never throws.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const manageBookingToken = require('../utils/manageBookingToken');
@@ -45,7 +46,7 @@ async function heldBookingData(b) {
   const tz = 'Asia/Kolkata';
   const base = process.env.CLIENT_URL || 'https://meeticulous.com';
   return {
-    first_name: (b.guest_name || '').split(' ')[0] || 'there',
+    first_name: firstNameOf(b.guest_name, 'there'),
     service_name: (svc && svc.title) || 'your service',
     vendor_name: (host && host.name) || 'your host',
     booking_date: d.toLocaleDateString('en-IN', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),

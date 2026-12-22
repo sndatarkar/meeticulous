@@ -36,8 +36,11 @@ export const courseRating = (course = {}) => {
 };
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? u : null);
 
+const PAY_ONCE = 'Pay once, rewatch any time';
+// Nothing is paid for a free course, so its copy never mentions paying.
+const FREE_COPY = { [PAY_ONCE]: 'Rewatch any time', 'Instant access after payment': 'Instant access after enrollment' };
 const TRUST = {
-  watch: ['Watch on phone or laptop, at your pace', 'Pay once, rewatch any time', 'Instant access after payment'],
+  watch: ['Watch on phone or laptop, at your pace', PAY_ONCE, 'Instant access after payment'],
   online: ['Folder shared to your Google account', 'Open it any time from Your courses', 'Host notes and updates in one place'],
 };
 
@@ -85,7 +88,7 @@ export default function CourseBuyCard({
                 ) : null}
                 <p className="cd-owned-line">
                   {isHost
-                    ? 'Buyers get this link after paying'
+                    ? (free ? 'Learners get this link after enrolling' : 'Buyers get this link after paying')
                     : content.google_email
                       ? `Shared with ${content.google_email}`
                       : 'Your host shares the folder with the Google email you gave at checkout.'}
@@ -122,7 +125,7 @@ export default function CourseBuyCard({
         ref={imgWrapRef}
         aria-hidden={compact || undefined}
         className="sd-booking-thumb-collapse"
-        style={{
+        style={end ? undefined : {
           maxHeight: compact ? 0 : (imgH || 240),
           opacity: compact ? 0 : 1,
           transform: compact ? 'translateY(-10px) scale(0.97)' : 'none',
@@ -142,17 +145,17 @@ export default function CourseBuyCard({
                 <span className={`cd-cover-ph-title${previewLesson && !owned ? ' is-under-preview' : ''}`} aria-hidden="true">{course.title}</span>
               </div>
             )}
-          <div className="sd-booking-thumb-pills">
-            <span className="sd-thumb-duration-pill">
+          {(!end || rating) && <div className="sd-booking-thumb-pills">
+            {!end && <span className="sd-thumb-duration-pill">
               {online ? <FolderOpen size={13} aria-hidden="true" /> : <ListVideo size={13} aria-hidden="true" />}
               <span>{parts}</span>
-            </span>
+            </span>}
             {end && rating && (
               <span className="sd-thumb-duration-pill" aria-label={`Rated ${rating.avg.toFixed(1)} out of 5 from ${rating.count} ratings`}>
                 <Star size={13} aria-hidden="true" /><span>{rating.avg.toFixed(1)}/5</span>
               </span>
             )}
-          </div>
+          </div>}
           {previewLesson && !owned && (
             <button type="button" className="cd-preview" onClick={onPreview} tabIndex={compact ? -1 : undefined}>
               <span className="cd-preview-disc"><Play size={24} fill="currentColor" aria-hidden="true" /></span>
@@ -169,7 +172,7 @@ export default function CourseBuyCard({
 
         <ul className="sd-trust-list">
           {TRUST[online ? 'online' : 'watch'].map((t) => (
-            <li key={t}><span className="sd-trust-ico"><Check size={16} aria-hidden="true" /></span><span>{t}</span></li>
+            <li key={t}><span className="sd-trust-ico"><Check size={16} aria-hidden="true" /></span><span>{(free && FREE_COPY[t]) || t}</span></li>
           ))}
         </ul>
       </div>
@@ -208,7 +211,7 @@ export function CourseMobileBar({ course, hidden, onEnroll, content = null, onli
     );
   }
   return (
-    <StickyBuyBar figure={priceLabel(course.price)} note="Pay once, rewatch any time" hidden={hidden}>
+    <StickyBuyBar figure={priceLabel(course.price)} note={free ? FREE_COPY[PAY_ONCE] : PAY_ONCE} hidden={hidden}>
       <button type="button" onClick={onEnroll} tabIndex={tab} className="mt-btn">
         {free ? 'Get it free' : 'Enroll now'}
       </button>

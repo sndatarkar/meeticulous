@@ -400,7 +400,7 @@ const BookingLimits = ({ ed, isFree }) => (
     <div className="mt-5 border-t border-neutral-200/70 pt-4 text-[13px] text-muted">
       {isFree
         ? <p className="mb-0">Limits are a Pro feature. <Link to="/dashboard/upgrade?src=booking_caps" className="font-semibold text-maroon underline-offset-2 hover:underline">See Pro</Link></p>
-        : <p className="mb-0">{capsSentence(ed.caps)} A booking that would break a limit is simply not offered.</p>}
+        : <p className="mb-0">{capsSentence(ed.caps)} When a day or week is full, guests who pick it are asked to choose another time.</p>}
     </div>
   </Panel>
 );
@@ -654,13 +654,13 @@ const AvailabilityV2 = () => {
           bar), so under Kept's 77px tab bar (shown below lg) it slid underneath. The
           negative bottom margin eats the layout's bottom padding (pb-28 / lg:pb-12) down
           to the tab bar, so at the end of the page it still lands on it, not above a gap.
-          ponytail: 77px = KeptTabBar's rendered height; read it from a CSS var if that bar changes. */}
+          While the keyboard is up it rests on the keyboard instead (--dock-bottom). */}
       <AnimatePresence>
         {!loading && ed.dirty && (
           <motion.div key="save-bar"
             initial={reduce ? { opacity: 0 } : { y: '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduce ? { opacity: 0 } : { y: '100%', opacity: 0 }}
             transition={{ duration: 0.24, ease: EASE }}
-            className="sticky bottom-[calc(77px+env(safe-area-inset-bottom,0px))] z-30 -mx-4 mb-[calc(77px_+_env(safe-area-inset-bottom,0px)_-_7rem)] border-t border-neutral-200 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:bottom-0 lg:-mx-8 lg:mb-[-3rem] lg:px-8">
+            className="sticky bottom-[var(--dock-bottom)] z-30 -mx-4 mb-[calc(77px_+_env(safe-area-inset-bottom,0px)_-_7rem)] border-t border-neutral-200 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:bottom-0 lg:-mx-8 lg:mb-[-3rem] lg:px-8">
             <div className="flex w-full items-center gap-2">
               <p className="mb-0 mr-auto flex items-center gap-2 text-[13.5px] font-semibold text-ink" aria-live="polite">
                 <span className="h-2 w-2 shrink-0 rounded-full bg-maroon" aria-hidden="true" /> Unsaved changes

@@ -1,8 +1,9 @@
 // server/tests/integration/seoCrawler.test.js
 jest.mock('../../services/seo/seoFetch', () => ({
+  checkLink: jest.fn(async () => ({ status: 301, location: '/blog' })),
   fetchUrl: jest.fn(async (url) => ({
     status: 200, finalUrl: url, redirectChain: [], responseMs: 50, contentType: 'text/html',
-    headers: {}, body: `<title>${url}</title><h1>${url}</h1><meta name="description" content="${'d'.repeat(150)}">`, error: null,
+    headers: {}, body: `<title>${url}</title><h1>${url}</h1><a href="/blog/retired">Old</a><meta name="description" content="${'d'.repeat(150)}">`, error: null,
   })),
 }));
 jest.mock('../../controllers/prerenderController', () => ({
@@ -15,6 +16,15 @@ jest.mock('../../controllers/prerenderController', () => ({
     status: 200,
     buildHtmlArgs: { title: `service:${username}/${slug}`, description: 'd'.repeat(150), canonical: `https://meeticulous.com/${username}/${slug}`, robots: 'index,follow', jsonLd: { '@type': 'Service' } },
   })),
+  resolveProfileTabMeta: jest.fn(async (username, tab) => ({
+    status: 200, tab, items: [{ title: 'Guide', slug: 'guide' }], payload: { host: { name: 'Jane', username } },
+    buildHtmlArgs: { title: `tab:${username}/${tab}`, description: 'd'.repeat(150), canonical: `https://meeticulous.com/${username}/${tab}`, robots: 'index,follow', jsonLd: { '@type': 'CollectionPage' } },
+  })),
+  resolveCatalogMeta: jest.fn(async (kind, username, slug) => (slug === 'gone' ? { status: 404 } : {
+    status: 200, kind, item: { title: 'Guide' }, payload: { host: { name: 'Jane', username } },
+    buildHtmlArgs: { title: `${kind}:${username}/${slug}`, description: 'd'.repeat(150), canonical: `https://meeticulous.com/${username}/${kind}/${slug}`, robots: 'index,follow', jsonLd: { '@type': kind === 'courses' ? 'Course' : 'Product' } },
+  })),
+  catalogBody: () => '<h1>Guide</h1><p>Twelve pages on hiring.</p><h2>How you get it</h2><a href="https://meeticulous.com/jane">Jane</a>',
 }));
 jest.mock('../../services/seo/seoPersist', () => ({
   createCrawl: jest.fn(async () => 'crawl1'),
@@ -25,7 +35,14 @@ jest.mock('../../services/sitemapService', () => ({
   STATIC_ROUTES: [{ path: '/', changefreq: 'daily', priority: 1 }],
   staticEntries: () => [{ loc: 'https://meeticulous.com/' }],
   hostUrl: (s, u) => `${s}/${u}`, serviceUrl: (s, u, sl) => `${s}/${u}/${sl}`,
-  fetchHosts: async () => [{ username: 'jane', updated_at: null }],
+  hostTabEntries: jest.requireActual('../../services/sitemapService').hostTabEntries,
+  catalogItemEntries: jest.requireActual('../../services/sitemapService').catalogItemEntries,
+  fetchHosts: async () => [{ id: 'h1', username: 'jane', updated_at: null }],
+  fetchHostTabs: async () => ['products', 'courses', 'membership'].map((tab) => ({ host_id: 'h1', tab })),
+  fetchCatalogItems: async () => [
+    { host_id: 'h1', kind: 'products', slug: 'guide' }, { host_id: 'h1', kind: 'courses', slug: 'hiring' },
+    { host_id: 'unlisted', kind: 'products', slug: 'secret' },
+  ],
   fetchServices: async () => [{ slug: 'intro', profiles: { username: 'jane' } }],
   fetchBlogs: async () => [{ slug: 'post-1' }],
   fetchProfessions: async () => [{ slug: 'life-coach' }],
@@ -36,9 +53,9 @@ jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }
 const { supabaseAdmin } = require('../../config/supabase');
 const persist = require('../../services/seo/seoPersist');
 const { runLocked } = require('../../utils/jobLock');
-const { fetchUrl } = require('../../services/seo/seoFetch');
+const { fetchUrl, checkLink } = require('../../services/seo/seoFetch');
 const { resolveProfileMeta, resolveServiceMeta } = require('../../controllers/prerenderController');
-const { run, seedUrls } = require('../../services/seo/seoCrawler');
+const { run, seedUrls, crawlOne } = require('../../services/seo/seoCrawler');
 
 // gscData pages through PostgREST: select().order().range() — keep the chain thenable.
 const selectResolves = (result) => {
@@ -65,6 +82,26 @@ describe('seoCrawler', () => {
     expect(list).toContain('https://meeticulous.com/services'); // hub that links all /services/:slug (de-orphans them)
     expect(list).not.toContain('https://meeticulous.com/for/life-coach');
   });
+  test('seeds product, course, list and membership pages of listed hosts only', async () => {
+    const types = Object.fromEntries((await seedUrls()).map((u) => [u.url.replace('https://meeticulous.com/', ''), u.pageType]));
+    expect(types).toMatchObject({
+      'jane/products': 'product_list', 'jane/products/guide': 'product', 'jane/courses': 'course_list',
+      'jane/courses/hiring': 'course', 'jane/membership': 'membership',
+    });
+    expect(Object.keys(types).join()).not.toContain('secret');
+  });
+
+  test('catalogue pages are read from our own page builder, never fetched', async () => {
+    fetchUrl.mockClear();
+    const page = await crawlOne({ url: 'https://meeticulous.com/jane/products/guide', pageType: 'product', inSitemap: true });
+    expect(page).toMatchObject({ httpStatus: 200, title: 'products:jane/guide', bodyCrawled: false, indexable: true });
+    expect(page.contentModel.headings.map((h) => h.text)).toEqual(['Guide', 'How you get it']);
+    expect(page.contentModel.links.internal).toEqual(['https://meeticulous.com/jane']);
+    const gone = await crawlOne({ url: 'https://meeticulous.com/jane/products/gone', pageType: 'product', inSitemap: true });
+    expect(gone).toMatchObject({ httpStatus: 404, contentModel: null, fetchError: null });
+    expect(fetchUrl).not.toHaveBeenCalled();
+  });
+
   test('run() crawls, scores and persists', async () => {
     const id = await run({ trigger: 'manual' });
     expect(id).toBe('crawl1');
@@ -72,6 +109,8 @@ describe('seoCrawler', () => {
     const [, pages, issues, scores] = persist.saveResults.mock.calls[0];
     expect(pages.length).toBeGreaterThan(0);
     expect(Array.isArray(issues)).toBe(true);
+    expect(checkLink.mock.calls.map(([u]) => u)).toEqual(['https://meeticulous.com/blog/retired']); // asked once
+    expect(issues.some((i) => i.ruleKey === 'links.redirected_internal')).toBe(true);
     expect(scores.overall).toBeLessThanOrEqual(100);
   });
 

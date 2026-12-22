@@ -3,7 +3,7 @@
  * an id / legacy slug in the URL is replaced by the canonical slug URL (query kept),
  * and the canonical page carries its own SEO, JSON-LD, summary and visible FAQ.
  */
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
@@ -43,6 +43,20 @@ const ldTypes = () => [JSON.parse(document.querySelector('script[type="applicati
 beforeEach(() => vi.clearAllMocks());
 
 describe('product page', () => {
+  test('renders host-authored details in the corresponding product sections', async () => {
+    getProductPublic.mockResolvedValue({ data: {
+      ...PRODUCT, short_description: 'A quick start', long_description: '<p><strong>Full overview</strong><script>bad()</script></p>',
+      included_items: ['Fonts', 'Templates'], important_note: 'Requires Figma',
+      faqs: [{ question: 'Is it editable?', answer: 'Yes' }],
+    } });
+    renderAt('/jane/products/brand-kit');
+    await screen.findByText('A quick start');
+    expect(document.querySelector('#product-about strong').textContent).toBe('Full overview');
+    expect(document.querySelector('#product-about script')).toBeNull();
+    expect(document.querySelector('#product-included li').textContent).toBe('Fonts');
+    expect(document.querySelector('#product-delivery').textContent).toContain('Requires Figma');
+    expect(document.querySelector('#product-faq').textContent).toContain('Is it editable?');
+  });
   test('an id in the URL is replaced by the slug URL, keeping ?dl=', async () => {
     getProductPublic.mockResolvedValue({ data: PRODUCT });
     renderAt(`/jane/products/${UUID}?dl=tok`);
@@ -62,11 +76,43 @@ describe('product page', () => {
     expect(document.querySelectorAll('h1')).toHaveLength(1);
   });
 
+  test.each([[0, 3], [499, 4]])('delivery steps for price %i', async (price, count) => {
+    getProductPublic.mockResolvedValue({ data: { ...PRODUCT, price, total: price ? price + 10 : 0, platform_fee: price ? 8 : 0, platform_fee_gst: price ? 2 : 0 } });
+    renderAt('/jane/products/brand-kit');
+    await screen.findByRole('heading', { name: 'How you get it' });
+    const card = screen.getByRole('region', { name: 'Product summary' });
+    expect(card.querySelector('.sd-mobile-price-total strong').textContent).toBe(price ? '₹509' : 'Free');
+    expect(card.querySelector('.sd-mobile-footer-cta').getAttribute('href')).toBe('/jane/products/brand-kit/checkout');
+    const bar = document.querySelector('.mt-buybar');
+    expect(bar.querySelector('a').textContent).toBe(price ? 'Buy now' : 'Get it for free');
+    expect(bar.querySelector('a').getAttribute('href')).toBe('/jane/products/brand-kit/checkout');
+    const summary = document.querySelector('.cd-slim');
+    expect(summary.querySelector('.cd-slim-title').textContent).toBe(PRODUCT.title);
+    expect(summary.querySelector('.cd-slim-pill').textContent).toBe('Template');
+    expect(summary.textContent).toContain(price ? 'by Jane Doe · ₹499 · Download after payment' : 'by Jane Doe · Free · Instant download after a quick email check');
+    const delivery = document.getElementById('product-delivery');
+    expect(delivery.querySelectorAll('ol > li')).toHaveLength(count);
+    expect(delivery.textContent.includes('Razorpay')).toBe(price > 0);
+    expect(delivery.querySelector('a').getAttribute('href')).toBe('/refund');
+  });
+
   test('headed sections, FAQ questions as h3, visible + JSON-LD freshness', async () => {
     getProductPublic.mockResolvedValue({ data: PRODUCT });
     renderAt('/jane/products/brand-kit');
     await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: "What's included" })).toBeTruthy());
-    expect(screen.getByRole('heading', { level: 2, name: 'Who made it' })).toBeTruthy();
+    const nav = screen.getByRole('navigation', { name: 'Product sections' });
+    expect([...nav.querySelectorAll('a.sd-section-nav-item')].map(link => link.hash)).toEqual([
+      '#product-about', '#product-included', '#product-maker', '#product-delivery', '#product-faq', '#product-reviews',
+    ]);
+    expect(nav.querySelector('[aria-current="true"] .sd-section-nav-ico svg')).toBeTruthy();
+    expect(nav.querySelector('[href="#product-faq"] .sd-section-nav-count')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Host' })).toBeTruthy();
+    const maker = document.querySelector('#product-maker .sd-host-card');
+    expect(maker.querySelector('h3').textContent).toBe(HOST.name);
+    expect(maker.querySelector('.sd-host-btn-outline').getAttribute('href')).toBe('/jane');
+    const getIt = maker.querySelector('.sd-host-btn-primary');
+    expect(getIt.textContent).toContain('Get it');
+    expect(getIt.getAttribute('href')).toBe('/jane/products/brand-kit/checkout');
     expect(screen.getByRole('heading', { level: 2, name: 'How you get it' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 3, name: 'How do I get access after paying?' })).toBeTruthy();
     expect(screen.getByText('Updated 20 Nov 2026')).toBeTruthy();
@@ -82,14 +128,14 @@ describe('product page counts', () => {
   test('a free product says "4 downloads" and a friendly delivery line; a paid one still says "sold"', async () => {
     getProductPublic.mockResolvedValue({ data: { ...PRODUCT, price: 0, total: 0, purchase_count: 4 } });
     const { unmount } = renderAt('/jane/products/brand-kit');
-    await waitFor(() => expect(screen.getByText(/4 downloads/)).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText(/4 downloads/).length).toBeGreaterThan(0));
     expect(screen.queryByText(/4 sold/)).toBeNull();
-    expect(screen.getAllByText(/Instant download after a quick WhatsApp check/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Instant download after a quick email check/).length).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/Download after verification/);
     unmount();
     getProductPublic.mockResolvedValue({ data: PRODUCT });
     renderAt('/jane/products/brand-kit');
-    await waitFor(() => expect(screen.getByText(/3 sold/)).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText(/3 sold/).length).toBeGreaterThan(0));
   });
 });
 

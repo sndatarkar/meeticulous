@@ -1,6 +1,7 @@
 // Slice 8 — the gap digest (closed learning loop). supabase / featureFlags / email /
 // anthropic / budget mocked.
 
+process.env.AI_EXTRAS_ENABLED = 'true'; // these features are off by default (lib/aiExtras.js)
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
 jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn() }));
 jest.mock('../../utils/sendEmail', () => jest.fn(() => Promise.resolve()));

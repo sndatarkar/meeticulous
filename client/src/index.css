@@ -256,6 +256,7 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
   --adm-accent: var(--maroon-600);
   --adm-th-bg: var(--neutral-50);
   --adm-hover: var(--pink-100);
+  --adm-skeleton: var(--neutral-300); /* loading blocks: must show on white cards AND the cream page */
   --adm-header-bg: var(--neutral-0);
   --adm-ok: var(--green-600);      --adm-ok-bg: var(--green-100);
   --adm-warn: var(--marigold-800); --adm-warn-bg: var(--marigold-100);
@@ -272,6 +273,7 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
   --adm-text-3: #71717a;
   --adm-th-bg: #1c1c20;
   --adm-hover: rgba(255, 255, 255, 0.05);
+  --adm-skeleton: rgba(255, 255, 255, 0.14);
   --adm-header-bg: rgba(23, 23, 26, 0.95);
   --adm-ok: #4ade80;      --adm-ok-bg: rgba(34, 197, 94, 0.12);
   --adm-warn: #fbbf24;    --adm-warn-bg: rgba(245, 158, 11, 0.12);
@@ -507,15 +509,22 @@ label:has(> input:is([type="checkbox"]:not([role="switch"]), [type="radio"]):foc
 }
 
 /* Phones: fixed bottom chrome (tab bars, the profile's Ankur dock) steps aside while
-   someone types. With the keyboard up it otherwise sits on top of it and eats ~150px
-   of a ~500px writing area, or covers the very field being filled in.
-   Pure CSS — no keyboard detection is reliable across browsers, but focus is.
-   A field INSIDE a .mt-hide-while-typing element (the dock's own handle box) does
-   not count, or the element would vanish under the guest's finger. */
-@media (pointer: coarse) {
-  html:has(textarea:focus:not(.mt-hide-while-typing *), input:focus:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], .mt-hide-while-typing *), [contenteditable="true"]:focus:not(.mt-hide-while-typing *)) .mt-hide-while-typing {
-    display: none;
-  }
+   the keyboard is up, or it would sit on top of it and eat ~150px of a ~500px writing
+   area. `kb-open` and `--kb-inset` come from utils/keyboard.js. Focus alone is not the
+   keyboard: closing it with Back leaves the field focused, and the bar never returned.
+   --dock-bottom is where a page's pinned action rests: on the dashboard's tab bar
+   (KeptTabBar, 77px), or on the keyboard when that is up. Use it, not a number. */
+:root {
+  --kb-inset: 0px;
+  --dock-bottom: calc(77px + env(safe-area-inset-bottom, 0px));
+}
+html.kb-open {
+  --dock-bottom: var(--kb-inset);
+  /* Room for a pinned button under the field being typed in. */
+  scroll-padding-bottom: calc(var(--kb-inset) + 88px);
+}
+html.kb-open .mt-hide-while-typing {
+  display: none;
 }
 
 /* MeetDropdown's search box is a bare line inside the open list: the row's one

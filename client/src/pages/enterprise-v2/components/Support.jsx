@@ -8,9 +8,9 @@ const supportItems = [
   'Priority Support',
   'Dedicated Account Manager',
   'Technical Consulting',
-  'API Consulting',
+  'Integration Consulting',
   'Custom Development',
-  'SLA Guarantee',
+  'SLA Terms by Contract',
 ]
 
 export function Support() {

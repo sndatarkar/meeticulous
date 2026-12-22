@@ -40,6 +40,7 @@ import ReviewModal from '../components/booking/ReviewModal';
 import { RescheduleModal } from './Bookings';
 import { focusBooking, whenWord } from './TodayV2';
 import { toastError } from '../utils/toastError';
+import useHeldLayout from '../hooks/useHeldLayout';
 
 const DAY = 86_400_000;
 const lower = (s) => String(s || '').toLowerCase();
@@ -469,7 +470,7 @@ const Earnings = ({ b, freePlan }) => {
           {freePlan && commission > 0 && (
             <Link to="/dashboard/upgrade?src=booking_commission"
               className={cn('mt-3 flex items-center justify-between gap-3 rounded-[12px] bg-cream px-3 py-2.5 text-[13.5px] text-muted transition hover:bg-blush', ring)}>
-              <span><span className="font-semibold text-maroon">{inr(Math.round(commission))}</span> went to platform commission (9%). Pro charges 0% Meeticulous platform commission.</span>
+              <span><span className="font-semibold text-maroon">{inr(Math.round(commission))}</span> went to platform commission{b.commission_percentage != null && ` (${Number(b.commission_percentage)}%)`}. Pro charges 0% Meeticulous platform commission on appointments.</span>
               <span className="shrink-0 font-semibold text-maroon">Upgrade</span>
             </Link>
           )}
@@ -593,7 +594,7 @@ const BottomSheet = ({ open, onClose, title, footer, children, bodyClassName = '
           <motion.div key="sheet-backdrop" className="fixed inset-0 z-[100] bg-ink/45" aria-hidden="true" onClick={onClose}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
           <motion.section key="sheet" role="dialog" aria-modal="true" aria-label={title}
-            className="fixed inset-x-0 bottom-0 z-[101] flex max-h-[92dvh] flex-col overflow-hidden rounded-t-[32px] bg-white shadow-[var(--shadow-lg)]"
+            className="fixed inset-x-0 bottom-[var(--kb-inset)] z-[101] flex max-h-[calc(92dvh-var(--kb-inset))] flex-col overflow-hidden rounded-t-[32px] bg-white shadow-[var(--shadow-lg)]"
             initial={from} animate={{ y: 0, opacity: 1 }} exit={{ ...from, transition: { duration: 0.18, ease: SHEET_EASE } }}
             transition={{ duration: 0.26, ease: SHEET_EASE }}
             drag="y" dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.7 }}
@@ -617,7 +618,7 @@ const BottomSheet = ({ open, onClose, title, footer, children, bodyClassName = '
     document.body,
   );
 };
-const Sheet = (props) => (useIsDesktop() ? <Drawer {...props} /> : <BottomSheet {...props} />);
+export const Sheet = (props) => (useHeldLayout(useIsDesktop(), props.open) ? <Drawer {...props} /> : <BottomSheet {...props} />);
 
 /* ── Filter sheet ──────────────────────────────────────────────────────── */
 const Choice = ({ label, options, value, onChange }) => (

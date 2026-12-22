@@ -16,7 +16,7 @@ const PRESETS = [
 export default function CancellationPolicyField({ value = 'standard', onChange, isFree }) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-semibold text-ink">Cancellation policy</label>
+      <label className="mb-1.5 block text-sm font-semibold text-ink">Cancellation policy <span className="text-red-500">*</span></label>
       <div className="space-y-2">
         {PRESETS.map((p) => {
           const locked = p.pro && isFree;
@@ -30,7 +30,7 @@ export default function CancellationPolicyField({ value = 'standard', onChange, 
               aria-pressed={selected}
               className={[
                 'flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors',
-                selected ? 'border-maroon bg-maroon/5 ring-1 ring-maroon/30'
+                selected ? 'border-maroon bg-maroon/5'
                   : locked ? 'cursor-not-allowed border-gray-200 bg-gray-50 opacity-70'
                   : 'border-gray-200 hover:border-maroon/40',
               ].join(' ')}

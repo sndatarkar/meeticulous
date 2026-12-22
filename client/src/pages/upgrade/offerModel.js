@@ -30,11 +30,10 @@ export const BENEFITS = {
   whatsapp: 'WhatsApp reminders on every booking',
   reschedule: 'Guests reschedule themselves',
   clients: 'Your full client book, with history',
-  social: 'All 15 social links',
   theme: '18 page colours',
   caps: 'Booking limits per day, week and guest',
   categories: 'Unlimited service categories',
-  insights: 'Forecasts, win-back lists and benchmarks',
+  insights: 'Forecasts and win-back lists',
 };
 
 const DEFAULT_ORDER = ['commission', 'whatsapp', 'reschedule', 'clients'];
@@ -42,7 +41,6 @@ const DEFAULT_ORDER = ['commission', 'whatsapp', 'reschedule', 'clients'];
 const HEADLINES = {
   commission: 'Go Pro and pay 0% commission on appointments',
   clients: 'See every client, with their full history',
-  social: 'Add all 15 social links to your page',
   theme: 'Choose from 18 colours for your page',
   caps: 'Decide how many bookings you take',
   categories: 'List your services in every category you work in',
@@ -52,7 +50,7 @@ const HEADLINES = {
 // ?src= on the link that sent the host here → the benefit they clicked on.
 // Anything not listed (commission, earnings, today_band, direct, …) leads with 0%.
 const LEAD_BY_SRC = {
-  social: 'social', theme: 'theme', category: 'categories', booking_caps: 'caps',
+  theme: 'theme', category: 'categories', booking_caps: 'caps',
   crm: 'clients', crm_cap: 'clients', repeat_client: 'clients',
 };
 

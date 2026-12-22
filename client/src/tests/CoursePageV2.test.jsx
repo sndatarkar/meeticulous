@@ -48,21 +48,21 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-test('shows "Be one of the first learners" under 10 learners and "64 learners" at 64', async () => {
-  const { unmount } = renderAt(course({ purchase_count: 9 }));
+test('shows only delivery, reviews, duration and description in that order', async () => {
+  const { container } = renderAt(course({ purchase_count: 64, reviews: [5, 4, 3].map((rating, id) =>
+    ({ id, rating, created_at: '2026-12-01' })), public_details: { lesson_minutes: [15, 20] } }));
   await ready();
-  expect(screen.getByTestId('cd-learners').textContent).toBe('Be one of the first learners');
-  expect(screen.getByTestId('cd-learners').textContent).not.toMatch(/9/);
-  unmount();
-  renderAt(course({ purchase_count: 64 }));
-  await ready();
-  expect(screen.getByTestId('cd-learners').textContent).toMatch(/64\s+learners/);
+  const strip = container.querySelector('.cd-strip');
+  expect([...strip.children].map(el => el.textContent)).toEqual([
+    'Watch here', '3 reviews4.0/5', 'Duration35 min', expect.stringContaining('Every part plays'),
+  ]);
+  expect(strip.querySelector('a').getAttribute('href')).toBe('#reviews');
 });
 
 test('no rating number until 3+ ratings: never "0.0/5" or "No ratings yet"', async () => {
   const { container, unmount } = renderAt(course({ purchase_count: 64 }));
   await ready();
-  expect(container.querySelector('.cd-slim-pill').textContent).toBe('New course');
+  expect(container.querySelector('.cd-slim-pill').textContent).toBe('Paid course');
   expect(document.body.textContent).not.toMatch(/0\.0\/5|No ratings yet/);
   expect(document.body.textContent).not.toMatch(/\b[0-5]\.\d\b/);
   expect(document.body.textContent).not.toMatch(/rating(s)? \(/i);
@@ -75,7 +75,7 @@ test('no rating number until 3+ ratings: never "0.0/5" or "No ratings yet"', asy
   const many = renderAt(course({ avg_rating: 4.6, rating_count: 12 }));
   await ready();
   expect(many.container.querySelector('.cd-strip').textContent).toMatch(/4\.6\/5/);
-  expect(many.container.querySelector('.cd-strip').textContent).toMatch(/12 ratings/);
+  expect(many.container.querySelector('.cd-strip').textContent).toMatch(/12 reviews/);
 });
 
 test('no cover: a designed fallback (pattern + mark + title), never an empty block', async () => {
@@ -92,6 +92,13 @@ test('access promise is positive and does not say "as long as it is on Meeticulo
   await ready();
   expect(document.body.textContent).not.toMatch(/as long as it is on Meeticulous/);
   expect(screen.getAllByText('Pay once, rewatch any time').length).toBeGreaterThan(0);
+});
+
+test('a free course never mentions paying', async () => {
+  renderAt(course({ price: 0 }));
+  await ready();
+  expect(screen.getAllByText('Rewatch any time').length).toBeGreaterThan(0);
+  expect(document.body.textContent).not.toMatch(/Pay once/);
 });
 
 test('price block: no fee note; compare price struck through with a floored percent chip', async () => {
@@ -114,7 +121,7 @@ test('nav pills and sections share one order; access steps are an ordered list',
   await ready();
   const pills = [...container.querySelectorAll('.sd-section-nav a')].map((a) => a.getAttribute('href').slice(1));
   const secs = [...container.querySelectorAll('[data-cd-section]')].map((s) => s.id);
-  expect(pills).toEqual(['content', 'learn', 'access', 'host', 'faq']);
+  expect(pills).toEqual(['content', 'learn', 'includes', 'access', 'host', 'faq', 'reviews']);
   expect(secs).toEqual(pills);
   expect(container.querySelector('#access ol.cd-steps li')).toBeTruthy();
 });
@@ -150,6 +157,17 @@ test('Enroll now goes to /jane/courses/ux-101/checkout', async () => {
   await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/jane/courses/ux-101/checkout'));
 });
 
+test('Watch here opens the public outline without exposing locked videos', async () => {
+  renderAt(course({ course_lessons: [{ id: 'a', title: 'Locked', is_preview: false, video_url: 'https://player.example/private' }] }));
+  await ready();
+  fireEvent.click(screen.getByRole('button', { name: 'Watch here' }));
+  const dialog = screen.getByRole('dialog');
+  expect(within(dialog).getByText('Locked')).toBeTruthy();
+  expect(dialog.querySelector('iframe')).toBeNull();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
 test('preview button only when a lesson is_preview', async () => {
   const { unmount } = renderAt(course());
   await ready();
@@ -160,6 +178,10 @@ test('preview button only when a lesson is_preview', async () => {
   await ready();
   expect(screen.getAllByRole('button', { name: /Preview this course/ }).length).toBeGreaterThan(0);
   expect(screen.getAllByRole('button', { name: 'Watch the free preview' }).length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Watch here' }));
+  const dialog = screen.getByRole('dialog');
+  expect(within(dialog).getByTitle('One').getAttribute('src')).toBe('https://player.example/a');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
   fireEvent.click(screen.getByRole('button', { name: 'Preview: One' }));
   const frame = await screen.findByTitle('One');
   expect(frame.getAttribute('src')).toBe('https://player.example/a');
@@ -181,7 +203,7 @@ test('no element text contains an emoji', async () => {
   expect(document.body.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
 });
 
-test('signed-in guest: the bottom bar hides once the inline card CTA is on screen', async () => {
+test('signed-in guest: only the end card hides the mobile enrollment bar', async () => {
   auth.user = { id: 'u1' };
   const observers = [];
   vi.stubGlobal('IntersectionObserver', class {
@@ -191,14 +213,15 @@ test('signed-in guest: the bottom bar hides once the inline card CTA is on scree
   });
   const { container } = renderAt(course());
   await ready();
-  const cta = container.querySelector('.cd-mobile-card .cd-ctas');
+  expect(container.querySelector('.cd-mobile-card')).toBeNull();
+  const cta = container.querySelector('.cd-end-buy .cd-ctas');
   const obs = observers.find((o) => o.els.includes(cta));
   expect(obs).toBeTruthy();
   act(() => obs.cb([{ isIntersecting: true, target: cta }]));
   expect(container.querySelector('.mt-buybar').className).toMatch(/is-hidden/);
 });
 
-test('bottom bar shows price + Enroll on first screen when the inline CTA is below the fold', async () => {
+test('bottom bar shows price + Enroll while the end card CTA is off screen', async () => {
   const observers = [];
   vi.stubGlobal('IntersectionObserver', class {
     constructor(cb) { this.cb = cb; this.els = []; observers.push(this); }
@@ -207,7 +230,7 @@ test('bottom bar shows price + Enroll on first screen when the inline CTA is bel
   });
   const { container } = renderAt(course());
   await ready();
-  const obs = observers.find((o) => o.els.some((el) => el.closest?.('.cd-mobile-card')));
+  const obs = observers.find((o) => o.els.some((el) => el.closest?.('.cd-end-buy')));
   expect(obs).toBeTruthy();
   act(() => obs.cb(obs.els.map((target) => ({ isIntersecting: false, target }))));
   const bar = container.querySelector('.mt-buybar');
@@ -223,6 +246,8 @@ test('mobile end card: full buy card after the last section, Enroll links to che
   const end = container.querySelector('.cd-end');
   expect(end).toBeTruthy();
   expect(end.className).toMatch(/lg:hidden/);
+  expect(end.querySelector('.sd-booking-thumb-pills')).toBeNull();
+  expect(end.querySelector('.sd-booking-thumb-collapse').style.maxHeight).toBe('');
   expect(end.compareDocumentPosition(container.querySelector('.cd-main'))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   expect(end.textContent).toMatch(/₹999/);
   expect(end.textContent).toMatch(/33% off/);
@@ -240,14 +265,36 @@ test('mobile end card: full buy card after the last section, Enroll links to che
   expect(screen.getByTestId('where').textContent).toBe('/jane/courses/ux-101/checkout');
 });
 
-test('trust strip content: mode, line, learners (no empty rating cell)', async () => {
+test('summary keeps four boxes when duration and reviews are missing', async () => {
   const { container } = renderAt(course());
   await ready();
   const strip = container.querySelector('.cd-strip');
   expect(strip.textContent).toMatch(/Watch here/);
   expect(strip.textContent).toMatch(/Every part plays on this page/);
   expect(strip.textContent).not.toMatch(/No ratings yet|0\.0\/5/);
-  expect(strip.textContent).toMatch(/Be one of the first learners/);
+  expect(strip.children).toHaveLength(4);
+  expect(strip.textContent).toContain('No reviews');
+  expect(strip.textContent).not.toMatch(/learners|parts/);
+});
+
+test('enrolled playback opens only in a dialog and remembers the selected lesson', async () => {
+  auth.user = { id: 'u2' };
+  getCourseContent.mockResolvedValue({ data: course({ course_lessons: [
+    { id: 'a', title: 'One', video_url: 'https://player.example/a' },
+    { id: 'b', title: 'Two', video_url: 'https://player.example/b' },
+  ] }) });
+  const { container } = renderAt(course());
+  await ready();
+  expect(container.querySelector('iframe')).toBeNull();
+  const action = container.querySelector('.mt-buybar button');
+  expect(action.textContent).toContain('Start watching');
+  for (const [button, title] of [[action, 'One'], [screen.getByLabelText('Play: Two'), 'Two'], [screen.getByText('Watch here'), 'Two']]) {
+    fireEvent.click(button);
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByTitle(title).tagName).toBe('IFRAME');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    expect(container.querySelector('iframe')).toBeNull();
+  }
 });
 
 describe('online course, owned', () => {
@@ -277,4 +324,23 @@ describe('online course, owned', () => {
     renderAt(course({ delivery_mode: 'online', host_id: 'h1' }));
     expect((await screen.findAllByText('Shared with g@example.com')).length).toBeGreaterThan(0);
   });
+});
+
+test('free course shows authored details and sanitized overview', async () => {
+  const { container } = renderAt(course({ price: 0, total: 0, public_details: {
+    language: 'Hindi', lesson_minutes: [15, 20], overview: '<p>Welcome learners</p><script>bad()</script>',
+    audience: ['Designers'], outcomes: ['Test a prototype'], prerequisites: ['A browser'],
+    included_items: ['Exercise files'], important_note: 'Bring a notebook',
+    faqs: [{ question: 'Can I follow along?', answer: 'Yes, use the files.' }],
+  } }));
+  await ready();
+  expect(container.querySelector('.cd-slim-pill').textContent).toBe('Free course');
+  const stats = container.querySelector('.cd-strip').textContent;
+  expect(stats).toContain('35 min');
+  expect(stats).not.toContain('Hindi');
+  for (const text of ['Welcome learners', '35 min', '15 min', 'Test a prototype', 'A browser', 'Designers', 'Exercise files', 'Bring a notebook', 'Can I follow along?']) {
+    expect(container.textContent).toContain(text);
+  }
+  expect(container.querySelector('a[href="#includes"]')).toBeTruthy();
+  expect(container.textContent).not.toMatch(/bad\(\)|Instant access after payment/);
 });

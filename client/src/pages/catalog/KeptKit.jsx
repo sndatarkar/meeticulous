@@ -13,7 +13,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, Trash2 } from 'lucide-react';
+import { ChevronLeft, History, Trash2 } from 'lucide-react';
 import { Drawer, PageHeading, InsightBand, Toggle, cn } from '../../components/dashboard/ui/v2';
 import { ErrorState, Skeleton, FieldStyle } from '../../components/dashboard/ui';
 
@@ -39,10 +39,10 @@ export const KeptHeader = ({ title, sub, action }) => (
   </div>
 );
 
-/** Phone thumb-zone action above the tab bar, clear of its raised centre
- *  button. Portalled: transformed shell wrappers would pin it to themselves. */
+/** Phone thumb-zone action, resting on the tab bar (or on the keyboard while
+ *  it is up). Portalled: transformed shell wrappers would pin it to themselves. */
 export const PinnedAction = ({ show = true, children }) => (show ? createPortal(
-  <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-30 flex gap-2 bg-cream/90 px-4 pb-9 pt-2 backdrop-blur-md sm:hidden">
+  <div className="fixed inset-x-0 bottom-[var(--dock-bottom)] z-30 flex gap-2 bg-cream/90 px-4 pb-3 pt-2 backdrop-blur-md sm:hidden">
     {children}
   </div>,
   document.body,
@@ -52,7 +52,7 @@ export const pinnedBtn = cn(control, 'flex h-12 flex-1 items-center justify-cent
 export const KeptBand = ({ eyebrow, title, human, sub, mascot, action }) => (
   <InsightBand compact mascot={mascot} className="sm:py-7" eyebrow={eyebrow}
     title={<>{title} {human && <em className={serif}>{human}</em>}</>}
-    sub={sub} actions={action ? <button type="button" onClick={action.onClick} className={bandBtn}>{action.icon}{action.label}</button> : null} />
+    sub={sub} actions={action ? <button type="button" onClick={action.onClick} aria-haspopup={action.hasPopup} className={bandBtn}>{action.icon}{action.label}</button> : null} />
 );
 
 /* ── Rows ──────────────────────────────────────────────────────────────── */
@@ -178,14 +178,24 @@ export const KeptCard = ({ title, sub, action, children, className = '' }) => (
   </section>
 );
 
+/* ── Draft notice ──────────────────────────────────────────────────────── */
+/** Shown when useFormDraft put unsaved details back. `draft` is what it returned. */
+export const DraftNotice = ({ draft }) => (draft.restored ? (
+  <div role="status" className="flex items-center gap-3 rounded-xl bg-white p-3 pl-4">
+    <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-sm bg-blush text-maroon"><History className="h-5 w-5" strokeWidth={2} /></span>
+    <p className="mb-0 min-w-0 flex-1 text-[14px] text-ink">We kept the details you typed last time.</p>
+    <button type="button" onClick={draft.discard} className={cn(quietBtn, 'shrink-0')}>Start fresh</button>
+  </div>
+) : null);
+
 /* ── Editor page ───────────────────────────────────────────────────────── */
 /** An item's add / edit screen on its own route (like the service editor):
  *  back link, big title, the form as full-width white cards. Save and Cancel
  *  sit in the header on desktop and in the thumb zone on a phone; Save submits
  *  the form by id, so it works from outside it. Delete (edit only) is last. */
-export const EditorPage = ({ back, backLabel, title, sub, formId, saving, saveLabel, onCancel, onDelete, deleteLabel = 'Delete', children }) => {
+export const EditorPage = ({ back, backLabel, title, sub, formId, saving, saveDisabled = false, saveLabel, onCancel, onDelete, deleteLabel = 'Delete', draft, children }) => {
   const save = (cls) => (
-    <button type="submit" form={formId} disabled={saving} className={cls}>{saving ? 'Saving…' : saveLabel}</button>
+    <button type="submit" form={formId} disabled={saving || saveDisabled} className={cls}>{saving ? 'Saving…' : saveLabel}</button>
   );
   return (
     <div className="flex flex-col gap-6 pb-28 sm:pb-0">
@@ -200,6 +210,7 @@ export const EditorPage = ({ back, backLabel, title, sub, formId, saving, saveLa
           </span>
         )} />
       </div>
+      {draft && <DraftNotice draft={draft} />}
       <FieldStyle.Provider value="filled">
         <div className="flex flex-col gap-6 [&_label]:text-ink">{children}</div>
       </FieldStyle.Provider>

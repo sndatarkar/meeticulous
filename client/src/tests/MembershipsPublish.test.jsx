@@ -31,13 +31,13 @@ vi.mock('react-hot-toast', () => {
 vi.mock('../context/FeatureContext', () => ({ useFeature: vi.fn(() => true) }));
 vi.mock('../hooks/useFeatureFlags', () => ({ default: () => ({ flags: { dashboard_v2: true } }) }));
 
-import { getMyMembership, saveMembership, publishMembership } from '../services/api';
+import { getMyMembership, getHostMembers, saveMembership, publishMembership } from '../services/api';
 import Memberships from '../pages/Memberships';
 
 const renderPage = async (program = draftProgram) => {
   getMyMembership.mockResolvedValue({ data: { program } });
   render(<MemoryRouter><Memberships /></MemoryRouter>);
-  await screen.findByText('Your program');
+  fireEvent.click(await screen.findByRole('button', { name: 'Manage program' }));
 };
 
 beforeEach(() => vi.clearAllMocks());
@@ -103,5 +103,56 @@ describe('Memberships — Save program', () => {
     await renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'Save program' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/name is required/);
+  });
+});
+
+describe('Memberships dashboard', () => {
+  test('keeps both add actions disabled with a reason when every tier slot is used', async () => {
+    await renderPage({ ...draftProgram, tiers: [
+      ...draftProgram.tiers,
+      { id: 't2', type: 'free', name: 'Subscriber', status: 'live' },
+      { id: 't3', type: 'paid', name: 'Founding', status: 'draft', price_inr: 1499 },
+    ] });
+    const actions = screen.getAllByRole('button', { name: 'Add tier' });
+    expect(actions).toHaveLength(2);
+    for (const button of actions) {
+      expect(button.disabled).toBe(true);
+      expect(document.getElementById(button.getAttribute('aria-describedby')).textContent).toContain('1 free and 2 paid tiers');
+    }
+  });
+
+  test('leaves add actions enabled when slots remain', async () => {
+    await renderPage();
+    for (const button of screen.getAllByRole('button', { name: 'Add tier' })) {
+      expect(button.disabled).toBe(false);
+    }
+    expect(screen.queryByText(/Tier limit reached/)).toBeNull();
+  });
+
+  test('keeps unsaved program edits when the host closes and reopens the editor', async () => {
+    getHostMembers.mockResolvedValueOnce({ data: {
+      member_count: 1, mrr: 499,
+      members: [{ id: 's1', member: { name: 'Riya' }, tier: { name: 'Premium' }, status: 'active', started_at: '2026-12-01' }],
+    } });
+    await renderPage();
+    expect(await screen.findByText('1 active member')).toBeTruthy();
+    expect(screen.getByText(/₹499 monthly recurring revenue/)).toBeTruthy();
+    expect(screen.getByText('Riya')).toBeTruthy();
+    expect(screen.getByText(/Joined 1 Dec 2026/)).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Manage program' })).toBeTruthy();
+    const name = screen.getByPlaceholderText('e.g. Inner Circle');
+    fireEvent.change(name, { target: { value: 'My new name' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('button', { name: 'Save program' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Manage program' }));
+    expect(screen.getByPlaceholderText('e.g. Inner Circle').value).toBe('My new name');
+  });
+
+  test('shows setup before there is a program', async () => {
+    getMyMembership.mockResolvedValueOnce({ data: { program: null } });
+    render(<MemoryRouter><Memberships /></MemoryRouter>);
+    expect(await screen.findByText('Start your program')).toBeTruthy();
+    expect(screen.queryByText('Overview')).toBeNull();
+    expect(getHostMembers).not.toHaveBeenCalled();
   });
 });

@@ -18,7 +18,8 @@
  * bookingCapture), so these are the same numbers the host was actually paid:
  *   customer_total      what the guest paid
  *   platform_fee_amount + platform_fee_gst     the guest-side fee
- *   commission_applied  + commission_gst       our cut (0% on Pro)
+ *   commission_applied  our cut, GST-INCLUSIVE (0% on Pro). commission_gst is the tax
+ *                       already inside it — never add the two (pricingEngine v4)
  *   razorpay_fee_actual + razorpay_tax_actual  the gateway's cut, borne by host
  *   refunded_amount     money returned
  *   vendor_amount       THE AUTHORITATIVE NET. Not recomputed here — see below.
@@ -54,7 +55,7 @@ const isPaid = (b) => b?.payment_status === 'paid';
 function netOf(b) {
   if (b?.vendor_amount != null) return { net: n(b.vendor_amount), derived: false };
   const gross = n(b?.customer_total);
-  const deductions = n(b?.commission_applied) + n(b?.commission_gst)
+  const deductions = n(b?.commission_applied) // GST-inclusive
     + n(b?.razorpay_fee_actual) + n(b?.razorpay_tax_actual)
     + n(b?.tds_amount) + n(b?.tcs_amount)
     + n(b?.platform_fee_amount) + n(b?.platform_fee_gst);
@@ -99,8 +100,8 @@ function summarise(bookings = []) {
     gross: round2(gross),
     platformFee: round2(platformFee),
     platformFeeGst: round2(platformFeeGst),
-    commission: round2(commission),
-    commissionGst: round2(commissionGst),
+    commission: round2(commission),       // GST-inclusive: the whole deduction
+    commissionGst: round2(commissionGst), // the part of `commission` that is GST, not extra
     razorpayFee: round2(razorpay),
     tds: round2(tds),
     tcs: round2(tcs),

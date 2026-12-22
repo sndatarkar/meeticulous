@@ -7,32 +7,33 @@ import {
   Calendar,
   CheckCircle2,
   CreditCard,
+  Mail,
   MapPin,
-  MessageCircle,
   UserCheck,
   X,
 } from 'lucide-react'
 
+// `planned` = no working backend yet. Drop the flag only in the PR that ships it.
 const steps = [
   {
     icon: Calendar,
     label: 'Customer',
-    desc: 'Books an appointment online or through WhatsApp.',
+    desc: 'Books an appointment online.',
   },
   {
     icon: MapPin,
-    label: 'Location',
-    desc: 'The booking is automatically routed to the correct branch.',
+    label: 'Location', planned: true,
+    desc: 'Planned: the booking is routed to the correct branch.',
   },
   {
     icon: Briefcase,
-    label: 'Department',
-    desc: 'The customer is matched with the right department.',
+    label: 'Department', planned: true,
+    desc: 'Planned: the customer is matched with the right department.',
   },
   {
     icon: UserCheck,
-    label: 'Staff',
-    desc: 'Staff is assigned using round-robin or skill-based routing.',
+    label: 'Staff', planned: true,
+    desc: 'Planned: staff is assigned using round-robin or skill-based routing.',
   },
   {
     icon: Briefcase,
@@ -41,13 +42,13 @@ const steps = [
   },
   {
     icon: UserCheck,
-    label: 'Approval',
-    desc: 'Manager approval is requested when required.',
+    label: 'Approval', planned: true,
+    desc: 'Planned: manager approval is requested when required.',
   },
   {
     icon: CreditCard,
     label: 'Payment',
-    desc: 'Secure payment through Razorpay, Stripe or Cashfree.',
+    desc: 'Secure payment through Razorpay. Stripe and Cashfree are planned.',
   },
   {
     icon: CheckCircle2,
@@ -55,9 +56,9 @@ const steps = [
     desc: 'The booking confirmation is generated automatically.',
   },
   {
-    icon: MessageCircle,
-    label: 'WhatsApp',
-    desc: 'The customer receives booking details on WhatsApp.',
+    icon: Mail,
+    label: 'Email',
+    desc: 'The customer receives booking details by email. WhatsApp is planned.',
   },
   {
     icon: BarChart3,
@@ -72,7 +73,7 @@ const steps = [
   {
     icon: UserCheck,
     label: 'CRM',
-    desc: 'Customer history, notes and booking records are updated automatically.',
+    desc: 'Customer history is updated after each booking, and you can add notes.',
   },
 ]
 
@@ -148,8 +149,8 @@ export function Workflow() {
               </h2>
 
               <p className="workflowOrbit__subtitle">
-                Every step of the customer journey is automated, tracked and
-                optimized through one connected booking workflow.
+                Follow a booking from the first visit to your reports. Location,
+                department, staff and approval steps are planned.
               </p>
 
               <div className="workflowOrbit__highlights">
@@ -157,11 +158,11 @@ export function Workflow() {
                   <span>01</span>
 
                   <div>
-                    <strong>Automated routing</strong>
+                    <strong>Accurate availability</strong>
 
                     <p>
-                      Send every booking to the correct location, department
-                      and staff member.
+                      Customers only see times you are free, after buffers, time
+                      off and Google Calendar events.
                     </p>
                   </div>
                 </div>
@@ -174,7 +175,7 @@ export function Workflow() {
 
                     <p>
                       Keep customers informed through confirmations and
-                      automatic WhatsApp reminders.
+                      automatic email reminders.
                     </p>
                   </div>
                 </div>
@@ -260,6 +261,12 @@ export function Workflow() {
                             <span className="workflowOrbit__nodeLabel">
                               {step.label}
                             </span>
+
+                            {step.planned && (
+                              <span className="workflowOrbit__nodeLabel">
+                                (planned)
+                              </span>
+                            )}
                           </span>
                         </button>
                       </div>

@@ -51,7 +51,7 @@ function windowsFor(scheduledAt, tz) {
 // so a transient DB hiccup should not block a legitimate booking.
 async function checkBookingCaps({
   supabaseAdmin, hostId, hostProfile, planSlug, avail,
-  scheduledAt, guestId, guestEmail, guestPhone,
+  scheduledAt, guestId, guestEmail, guestPhone, excludeBookingId = null,
 }) {
   try {
     const caps = {
@@ -73,11 +73,14 @@ async function checkBookingCaps({
       const tz = avail?.timezone || "Asia/Kolkata";
       const w = windowsFor(scheduledAt, tz);
       const countRange = async (from, to) => {
-        const { count } = await supabaseAdmin
+        let q = supabaseAdmin
           .from("bookings").select("id", { count: "exact", head: true })
           .eq("host_id", hostId).neq("status", "cancelled")
           .gte("scheduled_at", from.toISOString())
           .lt("scheduled_at", to.toISOString());
+        // A reschedule must not count the booking it is moving.
+        if (excludeBookingId) q = q.neq("id", excludeBookingId);
+        const { count } = await q;
         return count || 0;
       };
       if (Number(caps.cap_per_day) >= 1) counts.day = await countRange(w.dayStart, w.dayEnd);
@@ -85,12 +88,14 @@ async function checkBookingCaps({
     }
 
     if (Number(caps.cap_per_guest) >= 1) {
-      // Per-guest = lifetime non-cancelled bookings for this host+guest. Guest
+      // Per-guest = UPCOMING non-cancelled bookings for this host+guest ("each
+      // guest can hold N at a time" — past sessions free the slot). Guest
       // identity is phone-first (product rule), falling back to account id then
       // email — whichever the booking carries.
       let q = supabaseAdmin
         .from("bookings").select("id", { count: "exact", head: true })
-        .eq("host_id", hostId).neq("status", "cancelled");
+        .eq("host_id", hostId).neq("status", "cancelled")
+        .gte("scheduled_at", new Date().toISOString());
       const phone = digits10(guestPhone);
       if (guestId) q = q.eq("guest_id", guestId);
       else if (phone.length === 10) q = q.ilike("guest_phone", `%${phone}`);

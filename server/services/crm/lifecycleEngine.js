@@ -132,14 +132,36 @@ function decide(lead, ctx = {}, now = Date.now()) {
 
 // ── I/O helpers ──────────────────────────────────────────────────────────────
 
+// Every lead column this engine and its rule modules read (leadScore,
+// relationshipHealth, relationshipTouch). crmReadVolume.test.js fails if a rule starts
+// reading a column that is not listed here.
+const LEAD_COLS = 'id, name, business_name, email, phone, source, status, profile_id, owner_admin_id, '
+  + 'created_at, converted_at, revenue_paise, last_activity_at, last_contacted_at, last_engaged_at, '
+  + 'last_reply_at, last_meaningful_interaction_at, score, intent, next_action, '
+  + 'health_state, health_score, health_signals';
+
+// The rules decay by the day, so a quiet lead is re-evaluated once a day, not on every
+// pass over the pool. Linked accounts and leads with recent activity stay eligible on
+// every tick.
+const REEVALUATE_MS = 24 * 3600e3;
+const RECENT_MS = 3600e3;
+const dueFilter = (now) => {
+  const recent = new Date(now - RECENT_MS).toISOString();
+  return [
+    'profile_id.not.is.null', 'health_computed_at.is.null',
+    `health_computed_at.lt.${new Date(now - REEVALUATE_MS).toISOString()}`,
+    `updated_at.gte.${recent}`, `last_activity_at.gte.${recent}`,
+  ].join(',');
+};
+
 // Least-recently-evaluated first (never-evaluated leads lead), so successive ticks
 // walk the whole open pool — see scanRotation.js. Falls back to updated_at on a DB
 // without the v3.135 health columns.
-async function loadOpenLeads() {
-  const q = () => supabaseAdmin.from('leads').select('*')
+async function loadOpenLeads(now = Date.now()) {
+  const q = (cols = '*') => supabaseAdmin.from('leads').select(cols)
     .not('status', 'in', `(${OPEN_EXCLUDE.join(',')})`);
   if (healthColumns) {
-    const { data, error } = await q().order('health_computed_at', { ascending: true, nullsFirst: true }).limit(BATCH);
+    const { data, error } = await q(LEAD_COLS).or(dueFilter(now)).order('health_computed_at', { ascending: true, nullsFirst: true }).limit(BATCH);
     if (!error) return data || [];
     if (!/column .* does not exist|Could not find/i.test(error.message || '')) return [];
     healthColumns = false;
@@ -391,12 +413,18 @@ async function churnLapsedLeads(now = Date.now()) {
   return { churned };
 }
 
-/** Cron tick. Leader-elected by the caller. */
-async function run() {
+/**
+ * Cron tick. Leader-elected by the caller.
+ * quiet: true is the admin "Run now" button. It scores and moves leads but enrolls
+ * no sequence, skips the churn sweep (which enrolls win-back) and opens tasks with
+ * remind off, so a manual run never leads to an email. Skipped enrolls are not lost:
+ * the next automatic run still sees them as not enrolled.
+ */
+async function run({ quiet = false } = {}) {
   const now = Date.now();
   // Churn lapsed money-state leads first — they are not part of the "open" scan below.
-  const churn = DRYRUN ? { churned: 0 } : await churnLapsedLeads(now);
-  const leads = await loadOpenLeads();
+  const churn = (DRYRUN || quiet) ? { churned: 0 } : await churnLapsedLeads(now);
+  const leads = await loadOpenLeads(now);
   if (!leads.length) return { scanned: 0, moved: 0, enrolled: 0, tasks: 0, churned: churn.churned, dryRun: DRYRUN };
   const ctxMap = await loadAccountCtx(leads);
   const resolveSeq = seqResolver();
@@ -428,14 +456,14 @@ async function run() {
         await followUpService.create({
           leadId: lead.id, ownerAdminId: lead.owner_admin_id || null,
           title: `New opportunity: ${lead.business_name || lead.name || 'lead'} (${d.intent} intent, score ${d.score})`,
-          dueAt: new Date(now).toISOString(), remind: true, createdBy: 'lifecycle',
+          dueAt: new Date(now).toISOString(), remind: !quiet, createdBy: 'lifecycle',
         });
         tasks++;
       }
 
       // Best-effort enroll, ONCE per lead per sequence. A prior enrollment (in any
       // state) means we've already run this nurture — don't resurrect it.
-      if (d.enroll) {
+      if (d.enroll && !quiet) {
         const seqId = await resolveSeq(d.enroll);
         if (seqId && !(await enrollmentStatus(seqId, lead.id))) {
           // Advancing to a new onboarding gap → stop the previous gap's sequence.
@@ -453,4 +481,4 @@ async function run() {
   return { scanned: leads.length, moved, enrolled, tasks, churned: churn.churned, dryRun: DRYRUN };
 }
 
-module.exports = { run, decide, SEQ, churnLapsedLeads, sentimentSignals, scoringChanged, healthChanged };
+module.exports = { run, loadOpenLeads, LEAD_COLS, decide, SEQ, churnLapsedLeads, sentimentSignals, scoringChanged, healthChanged };

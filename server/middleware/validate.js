@@ -78,15 +78,6 @@ const verifyPaymentRules = [
   body('razorpay_signature').trim().notEmpty().isLength({ max: 200 }),
 ];
 
-// Shape-only: any non-empty slug. The plan must NOT be enumerated here — a
-// hardcoded list silently 400s every new or renamed tier (this rule blocked
-// `premium` at launch), and the controller already rejects an unknown or
-// unpriced slug by reading the row from subscription_plans.
-const subscribePlanRules = [
-  body('plan').trim().notEmpty().isLength({ max: 50 }).matches(/^[a-z0-9_]+$/)
-    .withMessage('Invalid plan'),
-];
-
 // ── Product validators ────────────────────────────────────────
 // URLs are stored and later rendered as <a href> / used as download targets, so
 // they must be http(s) only — reject javascript: and data: schemes (stored-XSS /
@@ -104,42 +95,51 @@ const productUrlRule = (field, label) =>
 
 const HTTP_URL_RE = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
 
-const productRichFieldsRules = [
-  body('short_description').optional().trim().isLength({ max: 320 }).withMessage('Short summary must be 320 characters or fewer'),
-  body('long_description').optional().trim().isLength({ max: 20000 }).withMessage('Long description is too long (max 20000 characters)'),
-  body('important_note').optional().trim().isLength({ max: 1200 }).withMessage('Important note must be 1200 characters or fewer'),
-  body('included_items').optional().isArray({ max: 24 }).withMessage('Included items must be an array (max 24)'),
-  body('included_items.*').optional().isString().trim().isLength({ min: 1, max: 160 }).withMessage('Each included item must be 1–160 characters'),
-  body('preview_images').optional().isArray({ max: 4 }).withMessage('Preview gallery allows up to 4 images'),
-  body('preview_images.*').optional().custom((val) => {
-    const s = String(val || '').trim();
-    if (!s || !HTTP_URL_RE.test(s)) throw new Error('Invalid preview image URL');
-    return true;
-  }),
-  body('faqs').optional().isArray({ max: 15 }).withMessage('FAQs allow up to 15 questions'),
-];
+const productRequiredFields = ['title', 'type', 'price', 'short_description', 'long_description', 'included_items', 'file_url', 'faqs'];
 
-const createProductRules = [
-  body('title').trim().notEmpty().withMessage('Title required').isLength({ min: 3, max: 200 }),
-  body('description').optional().trim().isLength({ max: 2000 }),
-  body('type').optional().isIn(['pdf','template','ebook','prompt_pack','resource','other']),
-  body('price').isFloat({ min: 0, max: 100000 }).withMessage('Price must be 0–100000'),
-  productUrlRule('file_url', 'file URL'),
-  productUrlRule('thumbnail_url', 'thumbnail URL'),
-  productUrlRule('product_url', 'product URL'),
-  ...productRichFieldsRules,
-];
+const hasOverviewText = html => {
+  const { parse } = require('node-html-parser');
+  const root = parse(html);
+  root.querySelectorAll('script, style, template, iframe, svg, math, noscript').forEach(node => node.remove());
+  return /[^\s\u200B-\u200D\uFEFF]/u.test(root.text);
+};
 
-const updateProductRules = [
-  body('title').optional().trim().notEmpty().withMessage('Title required').isLength({ min: 3, max: 200 }),
-  body('description').optional().trim().isLength({ max: 2000 }),
-  body('type').optional().isIn(['pdf','template','ebook','prompt_pack','resource','other']),
-  body('price').optional().isFloat({ min: 0, max: 100000 }).withMessage('Price must be 0–100000'),
-  productUrlRule('file_url', 'file URL'),
-  productUrlRule('thumbnail_url', 'thumbnail URL'),
-  productUrlRule('product_url', 'product URL'),
-  ...productRichFieldsRules,
-];
+const productRules = (partial) => {
+  const field = name => partial ? body(name).optional() : body(name);
+  return [
+    field('title').isString().bail().trim().isLength({ min: 3, max: 200 }).withMessage('Title must be 3–200 characters'),
+    field('type').isString().bail().isIn(['pdf','template','ebook','prompt_pack','resource','other']).withMessage('Choose a valid product type'),
+    field('price').custom(value => ['string', 'number'].includes(typeof value) &&
+      /^\d+(?:\.\d{1,2})?$/.test(String(value)) && Number(value) <= 100000)
+      .withMessage('Enter a price from 0 to 100000 with up to two decimal places'),
+    field('short_description').isString().bail().trim().isLength({ min: 1, max: 320 }).withMessage('Short summary must be 1–320 characters'),
+    field('long_description').isString().bail().trim().isLength({ max: 20000 }).withMessage('Overview exceeds 20,000 characters')
+      .bail().custom(hasOverviewText).withMessage('Enter a product overview'),
+    field('included_items').isArray({ min: 1, max: 24 }).withMessage('Add 1–24 included items'),
+    body('included_items.*').isString().bail().trim().isLength({ min: 1, max: 160 }).withMessage('Each included item must be 1–160 characters'),
+    field('file_url').isString().bail().trim().isURL({ require_protocol: true, protocols: ['http', 'https'] })
+      .withMessage('Upload a file or enter a valid file URL'),
+    body('description').optional().trim().isLength({ max: 2000 }),
+    body('important_note').optional().trim().isLength({ max: 1200 }).withMessage('Important note must be 1200 characters or fewer'),
+    productUrlRule('thumbnail_url', 'thumbnail URL'),
+    productUrlRule('product_url', 'product URL'),
+    body('preview_images').optional().isArray({ max: 4 }).withMessage('Preview gallery allows up to 4 images'),
+    body('preview_images.*').optional().custom((val) => {
+      const s = String(val || '').trim();
+      if (!s || !HTTP_URL_RE.test(s)) throw new Error('Invalid preview image URL');
+      return true;
+    }),
+    field('faqs').isArray({ min: 1, max: 15 }).withMessage('Add 1–15 FAQs').bail()
+      .custom(items => items.every(item => {
+        const question = item?.question ?? item?.q;
+        const answer = item?.answer ?? item?.a;
+        return typeof question === 'string' && !!question.trim() && typeof answer === 'string' && !!answer.trim();
+      })).withMessage('Complete each FAQ question and answer'),
+  ];
+};
+
+const createProductRules = productRules(false);
+const updateProductRules = [...productRules(true), body('is_active').optional().isBoolean({ strict: true })];
 
 // ── Profile validators ────────────────────────────────────────
 const updateProfileRules = [
@@ -211,13 +211,16 @@ const serviceWriteRules = [
   // Per-service "Price on request" — hides the fee publicly + books as a no-payment
   // enquiry (host quotes offline). Controller coerces to boolean.
   body('price_on_request').optional().isBoolean().withMessage('price_on_request must be a boolean'),
+  // Strict: the controllers gate the false→true transition with `=== true`, so a
+  // string "true" would activate a service while skipping the plan caps.
+  body('is_active').optional().isBoolean({ strict: true }).withMessage('is_active must be true or false'),
 ];
 
 module.exports = {
   validate,
   registerRules, loginRules, otpSendRules, otpVerifyRules,
   createBookingRules, rescheduleRules,
-  createOrderRules, verifyPaymentRules, subscribePlanRules,
-  createProductRules, updateProductRules,
+  createOrderRules, verifyPaymentRules,
+  createProductRules, updateProductRules, productRequiredFields,
   updateProfileRules, createServiceRules, serviceWriteRules,
 };

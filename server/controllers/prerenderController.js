@@ -825,8 +825,11 @@ async function resolveCatalogMeta(kind, username, key, depth = 0) {
   const site = trimSlash(SITE_URL);
   const { resolveCatalogItem, loadProductSeoExtras } = require('../services/catalogSlug');
   const isMissingCol = (e) => e && (e.code === '42703' || /Could not find the|column .* does not exist/i.test(e.message || ''));
-  const firstCols = kind === 'courses' ? COURSE_COLS_V247 : kind === 'products' ? CATALOG_COLS.productsRich : CATALOG_COLS[kind];
+  const firstCols = kind === 'courses' ? 'public_details, ' + COURSE_COLS_V247 : kind === 'products' ? CATALOG_COLS.productsRich : CATALOG_COLS[kind];
   let { data: row, error: rowErr } = await resolveCatalogItem(kind, host.id, key, firstCols);
+  if (kind === 'courses' && rowErr?.message?.includes('public_details')) {
+    ({ data: row, error: rowErr } = await resolveCatalogItem(kind, host.id, key, COURSE_COLS_V247));
+  }
   if ((kind === 'courses' || kind === 'products') && isMissingCol(rowErr)) {
     ({ data: row } = await resolveCatalogItem(kind, host.id, key, CATALOG_COLS[kind]));
   }
@@ -904,6 +907,9 @@ function itemBody(m) {
   out.push(`<p><a href="${site}/${esc(host.username)}/${m.kind}">More ${m.kind === 'courses' ? 'courses' : 'digital products'} by ${esc(name)}</a>${m.kind === 'products' ? ` · <a href="${site}/refund">Refund policy</a>` : ''}</p>`);
   return out.filter(Boolean).join('\n');
 }
+
+// Body of any catalogue page, from either resolver. The SEO check reads this.
+const catalogBody = (m) => (m.tab ? tabBody(m) : itemBody(m));
 
 const renderCatalogMeta = async (req, res) => {
   try {
@@ -1045,7 +1051,7 @@ const renderServiceMeta = async (req, res) => {
 module.exports = {
   renderProfileMeta, renderServiceMeta, resolveProfileMeta, resolveServiceMeta,
   renderProfileTabMeta, resolveProfileTabMeta,
-  renderCatalogMeta, resolveCatalogMeta, renderLegacyCatalogRedirect,
+  renderCatalogMeta, resolveCatalogMeta, catalogBody, renderLegacyCatalogRedirect,
   // shared with prerenderCommunity.js
   buildHtml, esc, SITE_URL, orgNode,
   // pure graph builders — mirror client seo.js; exercised by the parity test

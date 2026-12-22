@@ -16,6 +16,8 @@
 
 const anthropicClient = require('./ai/anthropicClient');
 const voyageClient = require('./ai/voyageClient');
+const { reportAiFailure } = require('./ai/aiOutage');
+const { findDoc, composeAnswer, withDoc } = require('./bot/docsAnswer');
 const { supabaseAdmin } = require('../config/supabase');
 const botBudget = require('../lib/botBudget');
 const abuseGuard = require('./bot/abuseGuard'); // pre-ladder abuse/roast gate (flag-gated)
@@ -61,6 +63,10 @@ const SENSITIVE_RE = /\b(refunds?|charge ?backs?|disputes?|charged (?:me )?(?:tw
 // Neutral handoff line — works whether we escalate immediately (logged-in) or first
 // ask an anonymous visitor how to be reached. The client adds the concrete next step
 // (a "Support Request Sent" card with the reference, or the contact-choice buttons).
+// The AI could not be reached. Not the same as "our docs don't say", so do not say that.
+const AI_DOWN_HANDOFF =
+  "I can't look that up right now, so I'm getting this to a human on our support team.";
+
 const HANDOFF =
   "I couldn't confidently verify that from our help documentation, so I'm getting " +
   "this to a human on our support team.";
@@ -337,11 +343,16 @@ const PRICING = {
 // Commission/percent/"cut" (and common typos: "charg", "commision") are pricing too —
 // "do u charg commision from sellers" fell through to the model, which said Starter is 0%.
 const PRICING_INTENT = /\bpric\w*|\bcosts?\b|\bcharg\w*|\bfees?\b|\bhow much\b|\bper (?:month|year)\b|\bmonthly\b|\byearly\b|\bannual\b|\bsubscription\b|\bupgrade\b|\brupees?\b|\brs\b|\bcomm?iss?ions?\b|\bpercent\w*|\bcut\b/;
+const ITEM_RE = /\b(?:courses?|products?|services?|memberships?)\b/;
+const ITEM_HOWTO_RE = /\b(?:change|changing|edit|update|badal\w*|free of charge)\b/;
 const pricingReply = (question) => {
   const nq = normalize(question);
   if (!nq) return null;
   const raw = String(question || '').toLowerCase();
   if (!PRICING_INTENT.test(nq) && !raw.includes('₹') && !raw.includes('%')) return null;
+  // Changing an item's price, or making an item free, is a how-to the help docs answer
+  // (in the guest's language): "Can I change my course price?" is not a plans question.
+  if (ITEM_RE.test(nq) && ITEM_HOWTO_RE.test(nq)) return null;
   // Legacy tier names still arrive from older blog posts and comparison pages,
   // so they route to the plan that replaced them rather than falling through.
   // NOT bare "host": every host asking about Starter says "host", and that word used to
@@ -352,8 +363,9 @@ const pricingReply = (question) => {
   if (asksPro && !asksFree) return PRICING.premium;
   if (asksFree && !asksPro) return PRICING.free;
   return 'Two plans, that\'s it:\n\n' +
-    '- **Starter** — ₹0 forever. Unlimited services and bookings; we take 9% on appointments only when you get paid.\n' +
-    '- **Pro** — about ₹3/day. ₹1,199/yr (save 50%) or ₹199/mo, and appointment commission drops to 0%.\n\n' +
+    '- **Starter** — ₹0 forever. Unlimited services and bookings; we take 9% on appointments and 12% on products, courses and memberships, only when you get paid.\n' +
+    '- **Pro** — about ₹3/day. ₹1,199/yr (save 50%) or ₹199/mo; appointment commission drops to 0% and products, courses and memberships to 6%.\n\n' +
+    'The 12% / 6% on products, courses and memberships is everything included (gateway fee and taxes are on us), and buyers pay no Platform Fee on them; the ₹10 Platform Fee is only on appointments of ₹300 or more.\n\n' +
     'All prices include GST. Paying yearly? Pro costs less than Starter\'s 9% once you take about ₹1,110 a month in appointments (about ₹2,210 on monthly Pro). [See both plans](/pricing).';
 };
 
@@ -832,6 +844,32 @@ async function tryIntentLayer({ q, conversationId, sessionRef, onDelta }) {
   return null;
 }
 
+// No model answer: use a help article when one clearly fits, else hand to a person. Money
+// and account questions always reach a person; the article comes along.
+function settleWithoutModel({ q, chunks, sensitive, aiDown, isCommunity = false }) {
+  const doc = q && (sensitive || aiDown) ? findDoc(q, chunks) : null;
+  if (doc && !sensitive) {
+    return { answer: composeAnswer(doc, isCommunity), escalate: false, source: 'docs', cited_sources: [{ source_file: doc.source_file, heading: doc.title }] };
+  }
+  return { answer: withDoc(aiDown && !sensitive ? AI_DOWN_HANDOFF : HANDOFF, doc, isCommunity), escalate: true, source: 'escalation', cited_sources: [] };
+}
+
+// The free steps of askBot on their own, for callers that may not spend on the model:
+// prices, ready-made answers, then a clearly matching help article. → text | null
+async function answerWithoutAi(question, { community = false } = {}) {
+  const q = String(question || '').trim();
+  if (!q || isUnsupportedInput(q) || SENSITIVE_RE.test(q)) return null;
+  const ready = pricingReply(q) || await matchFaq(q);
+  if (ready) return ready;
+  try {
+    const doc = findDoc(q, await ftsRetrieve(q));
+    return doc ? composeAnswer(doc, community) : null;
+  } catch (e) {
+    console.error('[bot] docs lookup failed:', e.message);
+    return null;
+  }
+}
+
 /**
  * askBot({ question, conversationId?, sessionRef? })  — non-streaming, structured.
  * Kept for POST /api/bot/ask (backward-compatible) and unit/integration tests.
@@ -978,6 +1016,7 @@ async function askBot({ question, conversationId = null, sessionRef = null, ip =
 
   let answer = HANDOFF;
   let escalate = true;
+  let aiDown = !anthropicClient.isConfigured();
   let cited_sources = [];
   let source = 'escalation';
 
@@ -1029,9 +1068,12 @@ async function askBot({ question, conversationId = null, sessionRef = null, ip =
         }
       } catch (e) {
         console.error('[bot] model call failed:', e.message);
+        aiDown = true;
       }
     }
   }
+  const settled = escalate ? settleWithoutModel({ q, chunks, sensitive, aiDown, isCommunity }) : null;
+  if (settled) ({ answer, escalate, source, cited_sources } = settled);
 
   const { conversationId: convId, messageId } = await persist({
     conversationId, sessionRef, question: q, answer, cited_sources, escalate, source,
@@ -1040,7 +1082,7 @@ async function askBot({ question, conversationId = null, sessionRef = null, ip =
   else if (source === 'blocked') await logGap({ question: q, reason: 'blocked_output', conversationId: convId });
 
   const pillList = await pills.buildPills({ question: q, source, escalate, cited_sources, answer });
-  return { answer, cited_sources, escalate, conversationId: convId, messageId, source, pills: pillList, locked: false };
+  return { answer, cited_sources, escalate, aiDown: escalate && aiDown, conversationId: convId, messageId, source, pills: pillList, locked: false };
 }
 
 /**
@@ -1150,6 +1192,7 @@ async function askBotStream({ question, conversationId = null, sessionRef = null
 
   let answer = '';
   let escalate = true;
+  let aiDown = !anthropicClient.isConfigured();
   let cited_sources = [];
   let followups = [];
   let source = 'escalation';
@@ -1187,20 +1230,27 @@ async function askBotStream({ question, conversationId = null, sessionRef = null
         }
       } catch (e) {
         console.error('[bot] stream model call failed:', e.message);
+        aiDown = true;
+        reportAiFailure(e);
       }
     }
   }
 
   // Why we're escalating — surfaced to support (and stored on the escalation record).
   let escalateReason = null;
+  const settled = escalate ? settleWithoutModel({ q, chunks, sensitive, aiDown }) : null;
+  if (settled && !settled.escalate) {
+    ({ answer, escalate, source, cited_sources } = settled);
+    onDelta(answer);
+  }
   if (escalate) {
     escalateReason = sensitive ? 'sensitive'
       : !retrievalOk ? 'retrieval_error'
       : !chunks.length ? 'no_match'
-      : !anthropicClient.isConfigured() ? 'ai_unavailable'
+      : aiDown ? 'ai_unavailable'
       : 'model_unsure';
-    answer = HANDOFF;
-    onDelta(HANDOFF); // the spoken handoff line; the client also shows the async card
+    answer = settled.answer;
+    onDelta(answer); // the spoken handoff line; the client also shows the async card
   }
 
   const { conversationId: convId, messageId } = await persist({
@@ -1274,7 +1324,7 @@ async function getRecentMessages(conversationId, limit = 10) {
 }
 
 module.exports = {
-  askBot, askBotStream, runToolLoop, toolLoopSystem, recordFeedback, getRecentMessages, matchFaq, logGap,
+  askBot, askBotStream, answerWithoutAi, AI_DOWN_HANDOFF, runToolLoop, toolLoopSystem, recordFeedback, getRecentMessages, matchFaq, logGap,
   retrieve, callModel, embedRetrievalQuery, // gapResolver re-asks open gaps through the same pipeline
   HANDOFF, SENSITIVE_RE, MIN_RANK, ESCALATE_TOKEN, buildRetrievalQuery, toModelHistory,
   smalltalkReply, SMALLTALK_REPLIES, mergeChunks, redactPii, pricingReply,

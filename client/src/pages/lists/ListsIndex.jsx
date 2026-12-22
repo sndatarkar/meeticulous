@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import { SITE_URL } from '../../utils/seo';
 import { getListsIndex } from '../../services/api';
 import ErrorPage from '../ErrorPage';
@@ -35,7 +36,7 @@ export default function ListsIndex() {
 
   return (
     <div className="ls-page min-h-dvh">
-      <Seo title={TITLE} description={DESC} canonical={url} robots={lists.length ? 'index,follow' : 'noindex,follow'}
+      <Seo title={TITLE} description={DESC} canonical={url} image={ogCard('lists-default')} robots={lists.length ? 'index,follow' : 'noindex,follow'}
         jsonLd={[
           {
             '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Lists', url, description: DESC,

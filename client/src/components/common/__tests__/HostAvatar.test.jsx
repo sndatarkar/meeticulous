@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
-import { HostAvatar, HostCover } from '../HostAvatar';
+import { render, cleanup, fireEvent } from '@testing-library/react';
+import { HostAvatar, HostCover, HostPhoto } from '../HostAvatar';
 
 afterEach(cleanup);
 
@@ -19,14 +19,14 @@ describe('HostAvatar', () => {
     expect(container.querySelector('img').getAttribute('loading')).toBe('eager');
   });
 
-  it('falls back to initials (no network) when src is empty', () => {
+  it('falls back to the local mascot (no network) when src is empty', () => {
     const { container } = render(<HostAvatar src="" name="Bhola" />);
-    expect(container.querySelector('img')).toBeNull();
-    expect(container.textContent).toBe('B');
+    expect(container.querySelector('img').getAttribute('src')).toBe('/about/mascot-ankur.png');
   });
 
-  it('uses "?" when no name and empty src', () => {
+  it('falls back to initials ("?" with no name) only if the mascot fails too', () => {
     const { container } = render(<HostAvatar src="" name="" />);
+    fireEvent.error(container.querySelector('img'));
     expect(container.textContent).toBe('?');
   });
 
@@ -52,5 +52,25 @@ describe('HostCover', () => {
   it('sets fetchpriority high only when eager', () => {
     const { container } = render(<HostCover src="https://x/c.jpg" eager />);
     expect(container.querySelector('img').getAttribute('fetchpriority')).toBe('high');
+  });
+});
+
+describe('HostPhoto', () => {
+  it('sends no referrer (Google photos reject some) and falls back when the photo fails', () => {
+    const { container } = render(<HostPhoto src="https://lh3.googleusercontent.com/a" fallback={<b>AN</b>} />);
+    const img = container.querySelector('img');
+    expect(img.getAttribute('referrerpolicy')).toBe('no-referrer');
+    fireEvent.error(img);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.textContent).toBe('AN');
+  });
+
+  it('tries again when the photo changes, and shows the fallback when there is none', () => {
+    const { container, rerender } = render(<HostPhoto src="a.jpg" fallback="AN" />);
+    fireEvent.error(container.querySelector('img'));
+    rerender(<HostPhoto src="b.jpg" fallback="AN" />);
+    expect(container.querySelector('img').getAttribute('src')).toBe('b.jpg');
+    rerender(<HostPhoto src={null} fallback="AN" />);
+    expect(container.textContent).toBe('AN');
   });
 });

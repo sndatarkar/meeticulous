@@ -90,3 +90,11 @@ test('flag OFF + Supreme + host_linkedin_login → still 503', async () => {
   expect(next).not.toHaveBeenCalled();
   expect(res.statusCode).toBe(503);
 });
+
+// Guest name, email and phone leave the platform: off must mean off for every plan.
+test('flag OFF + Supreme + host_webhooks → still 503', async () => {
+  isFeatureEnabled.mockResolvedValue(false);
+  const { res, next } = await run('host_webhooks', { user: { id: 'u1' }, vendorPlanData: { bypasses_kill_switches: true } });
+  expect(next).not.toHaveBeenCalled();
+  expect(res.statusCode).toBe(503);
+});

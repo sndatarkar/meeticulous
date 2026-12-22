@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import { SITE_URL } from '../../utils/seo';
 import { useFeatures } from '../../context/FeatureContext';
 import { useAuth } from '../../context/AuthContext';
@@ -54,7 +55,7 @@ export default function CommunityGuidelines() {
   return (
     <div className="bg-cream min-h-screen">
       <Seo title="Community Guidelines — Meeticulous Community" description={DESC}
-        canonical={`${SITE_URL}/community/guidelines`} robots="index,follow" />
+        canonical={`${SITE_URL}/community/guidelines`} image={ogCard('community-default')} robots="index,follow" />
       <div className="mx-auto max-w-2xl px-5 py-10 text-ink leading-relaxed">
         <Link to="/community" className="text-sm text-maroon">&larr; Back to the Community</Link>
         <h1 className="font-display text-3xl sm:text-4xl text-maroon mt-3">Community Guidelines</h1>

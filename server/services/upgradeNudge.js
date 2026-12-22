@@ -15,6 +15,7 @@
  *   • Never throws — runs as a fire-and-forget side-effect of a paid booking.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const { resolveVendorPlan, isFreeSlug } = require('./planService');
@@ -85,7 +86,7 @@ async function maybeSendUpgradeNudge({ host, booking }) {
         name: host.name,
         emailUser: { name: host.name, email: host.email },
         emailData: {
-          first_name: (host.name || '').split(' ')[0] || 'there',
+          first_name: firstNameOf(host.name, 'there'),
           commission_total: inr(commissionTotal),
           bookings_count: bookingsCount,
           upgrade_url: `${base}/dashboard/upgrade?src=commission_email`,
@@ -139,7 +140,7 @@ async function sendFoundingSpotsLow() {
           email: h.email, name: h.name, audience: 'vendor',
           emailUser: { name: h.name, email: h.email },
           emailData: {
-            first_name: (h.name || '').split(' ')[0] || 'there',
+            first_name: firstNameOf(h.name, 'there'),
             spots_left: String(status.left),
             commission_total: inr(commissionBy.get(h.id)),
             upgrade_url: `${base}/dashboard/upgrade?src=founding_low`,
@@ -213,7 +214,7 @@ async function sendUpgradeFollowUps({ now = Date.now() } = {}) {
             email: h.email, name: h.name, audience: 'vendor',
             emailUser: { name: h.name, email: h.email },
             emailData: {
-              first_name: (h.name || '').split(' ')[0] || 'there',
+              first_name: firstNameOf(h.name, 'there'),
               upgrade_url: `${base}/dashboard/upgrade?src=${event.toLowerCase()}`,
             },
             recipientUserId: h.id,

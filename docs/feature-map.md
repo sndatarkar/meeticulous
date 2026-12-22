@@ -47,6 +47,7 @@
 
 ### Subscriptions / Plans
 - **Entry:** `server/controllers/paymentController.js` (`createVendorSubscription`/`verifySubscription`), `server/services/planService.js`, `server/services/subscriptionReconciler.js`, `server/middleware/planMiddleware.js`; client `UpgradePlan.jsx`.
+- **Checkout (2026-12-18):** paying for Pro happens only in `client/src/pages/upgrade/PlanCheckout.jsx` on the shared frame (Meeticulous wordmark, `host={{ meeticulous: true }}`). Dashboard: `/dashboard/upgrade/checkout?cadence=&src=`, full screen; the offer page, plan cards, cadence switch, gifted-Pro confirm and `?plan=` intent in `UpgradePlan.jsx` all navigate there. Onboarding: `/vendor-register/:slug/plan` (`PlansStep.jsx` = guard + `PlanCheckout mode="onboarding"`, Starter last = go live free). Pro yearly is picked first; both Pro options show a monthly price to the paisa. After Razorpay's success the plan is trusted only once `getMe` shows a non-free plan (webhook lag / failed read → "Still confirming", never `advanceToLive`).
 - **Key fns:** `attachPlan` (sets `req.vendorPlan`), `checkServiceLimit`, `activateFromSubscription` (charge webhook), `releaseOrphan`.
 - **Invariants:**
   - **Limits always come from `subscription_plans.limits`** — never hardcode (`planMiddleware.js` reads `planData.limits?.services`).
@@ -97,9 +98,25 @@
 
 ## 2. Service Booking Flow
 **Purpose:** Full guest booking journey — date/time selection, details form, OTP, payment, confirmation.
-- **Primary:** `client/src/pages/ServiceBooking.jsx`
+- **Primary:** `client/src/pages/ServiceBooking.jsx`, laid out by the shared checkout frame
+  `client/src/components/checkout/CheckoutFrame.jsx` (+ `CheckoutSheet.jsx`, `styles/checkout.css`).
+  The frame is meant for every checkout (products, courses, memberships, host plan next): host bar
+  ("Services by <name>"), step on the left, summary + main button on the right on desktop; on a phone
+  the price button opens the summary sheet and the main button is pinned at the bottom. No global
+  navbar or footer on this route (App.jsx `isBookingPage`). Fields are underlines, never boxes.
 - **Route:** `/:username/booking/:serviceSlug`
-- **Steps:** `time` → `details` → `otp` (guests only) → `payment` (paid) → `confirmed`
+- **Steps:** `time` → `details` → `otp` (guests only) → `payment` (paid) → `confirmed`. There is no
+  "review and pay" screen: once the booking exists Razorpay opens by itself, if the server's total is the
+  one the guest was shown. `payment` is what shows when that window closes, fails, the total changed
+  (`review`) or the slot went (`gone`, "Pick another time").
+- **Membership checkout** (`/:username/membership/:tierSlug/checkout`, same frame, "Membership by"):
+  `client/src/components/profile/MembershipCheckout.jsx`, rendered alone by `HostProfile.jsx`
+  (no profile chrome). Left: the member pass with the guest's name + benefits, then `details` →
+  `code` (guests) or one `confirm` step (signed in) → Razorpay / free join → crew → done. Right: the
+  price breakdown (tier, Platform Fee ₹0, upgrade credit). Money path unchanged:
+  `utils/membershipCheckout.js` (`expectDueInr` stops an upgrade whose server quote differs from the
+  preview in `membershipPricing.previewUpgrade`). The listing's quick-join pop-up is gone: a guest's
+  Join/Subscribe and `?join=` go to this page; a signed-in free join stays one tap.
 - **API Calls:**
   - `GET /api/host/:username/:slug` — load service + host
   - `GET /api/bookings/slots?host_id=&date=` — booked slots
@@ -216,9 +233,9 @@
 **Purpose:** Subscription plans with feature gates and commission tiers.
 - **Primary:** `planMiddleware.js`, `paymentController.js` (subscribePlan/verifySubscription)
 - **Client:** `UpgradePlan.jsx`
-- **Plans:** `explorer` (free), `creator` (₹999/yr), `professional` (₹3,650/yr)
+- **Plans:** `free` (Starter, ₹0), `premium` (Pro, ₹199/mo or ₹1,199/yr incl. GST)
 - **DB Tables:** `profiles` (plan, plan_expires_at), `plan_purchases`
-- **Commission:** Explorer (after 30-day grace) = 5% of amount above ₹200. Paid plans = 0%.
+- **Commission:** Starter 9% of appointments, 12% of products/courses/memberships; Pro 0% / 6% (goods all-in). Stored in `subscription_plans.commission_rates`, read through `planService.getRate`, edited in Admin → Plans; website copy in `client/src/data/plans.js`.
 - **Related:** Pricing Engine, Payments
 
 ---
@@ -226,9 +243,11 @@
 ## 11. Digital Products
 **Purpose:** Hosts sell downloadable digital products.
 - **Primary:** `productController.js`, `productRoutes.js`
-- **Client:** `Products.jsx` for the dashboard and `ProductPurchase.jsx` for public product details and checkout.
-- **Public routes:** `/:username/product/:productId` and `/:username/products/:productId` for details, and `/:username/product/:productId/checkout` for checkout.
-- **API routes:** `/api/products/*`, `POST /api/payment/create-product-order`, and `POST /api/payment/verify-product`. Checkout verifies the WhatsApp number before issuing a free download or creating a paid order. The free download accepts an optional `buyer_state`, which the checkout UI requires. The paid order accepts `buyer_state`, `buyer_gstin`, and an optional `buyer_address` of up to 255 characters for the invoice.
+- **Client:** `Products.jsx` for the dashboard, `ProductPurchase.jsx` for the public product page (and its download step, opened by the email link `?dl=`), and `ProductCheckout.jsx` for checkout on the shared checkout frame (`components/checkout/*`, same as service booking, 2026-12-18).
+- **Public routes:** `/:username/products/:productSlug` (and the old `/:username/product/:id`) for details; `/:username/products/:productSlug/checkout` for checkout (no site navbar/footer, App.jsx `isBookingPage`).
+- **Checkout steps:** details → code (guests only) → Razorpay opens by itself when the server's total is the one shown → confirming (CheckoutCrew) → done. Free products skip State and payment. Lost link: "Already bought it? Get your link again" (email code → `POST /api/products/resend-link`).
+- **API routes:** `/api/products/*`, `POST /api/payment/create-product-order`, `POST /api/payment/verify-product`, `POST /api/bookings/coupon/validate` (with `product_id`, coupon preview). The code is sent to WhatsApp and email and keyed on the phone, like booking (`otpStore.verifyContact`, which still accepts an email-keyed code); a signed-in buyer skips it. The paid order takes `buyer_state`, `buyer_gstin`, an optional `buyer_address` (≤255 chars) and `coupon_code`.
+- **Notifications:** the link email (`utils/productEmail.js`), plus `PRODUCT_DOWNLOAD_READY` (buyer link on WhatsApp) and `PRODUCT_SOLD_VENDOR` (host sale alert: email + bell + WhatsApp) from `notifyProductWhatsApp`, on a new paid sale (verify-product or the webhook) or free download. WhatsApp is switched per event in `notification_events` (v3.266); templates in `docs/aisensy-template-spec.md`.
 - **DB Tables:** `products`, `product_purchases`
 - **Plan limit:** Starter allows three active products. Pro allows unlimited products.
 - **Related:** Payments, Plan Management
@@ -291,10 +310,10 @@
 
 ## 17. Service Categories — redesign (branch `feat/service-categories`)
 **Purpose:** Profession-scoped categories for services; each service stores a validated `(category, primary_category)` pair, feeding both host UX and public SEO landing pages.
-- **Primary (server):** `server/lib/serviceCategory.js` (`resolveAndValidateCategory` → `{ok,value,primary}`), `serviceCategoryController.js` (admin CRUD + cached public list), `servicesDirectoryController.js` (SEO landing payloads), `exploreController.js` (`listServices` — cached catalog `explore:v4:catalog`) + `server/lib/exploreSearch.js` (deterministic query parse: topic words + city + mode, synonyms, prefix match, exact→partial→relaxed fallbacks surfaced as `meta.match`)
+- **Primary (server):** `server/lib/serviceCategory.js` (`resolveAndValidateCategory` → `{ok,value,primary}`), `serviceCategoryController.js` (admin CRUD + cached public list), `servicesDirectoryController.js` (SEO landing payloads), `exploreController.js` (`listServices` — one cached list per type, `explore:v7:*`; tab counts; `type=auto`), `lib/exploreResolve.js` (one search across every page; typed price, profession and product type become filters), `lib/exploreChoose.js` (which page a search opens), `services/exploreGoods.js` (courses and products as search entries; paid ones only while `payoutEligibility.readySellers` says the host can sell), `services/searchControls.js` (hidden items, shared by every list), `searchAdminController.js` (search console: scores, hide, pins, try a search) + `server/lib/scoreBreakdown.js`; new ranking behind flag `explore_ranker_v2`: `server/lib/exploreRank.js` + `exploreTrust.js` + `server/services/exploreTrustInputs.js` + `server/lib/exploreSearch.js` (deterministic query parse: topic words + city + mode, synonyms, prefix match, exact→partial→relaxed fallbacks surfaced as `meta.match`)
 - **Writers (both stamp the pair, with 42703 schema fallback):** `serviceController.js` (`/api/services`), `hostController.js` (`/api/host/services`, `PUT /api/host/categories` — profession change de-categorises services and returns `services_cleared`)
-- **Routes:** `/api/service-categories/*` (public, cached `svccat:`), `/api/admin/service-categories/*` (admin, 4 mutations bust `svccat:`+`svcdir:`+sitemap cache), `/api/services-directory` + `/api/services-directory/:profession` (cached `svcdir:`), `/api/explore` (`category`/`service` params — `service` requires `category` else 400)
-- **Client:** `ServiceCategoryPicker` (dashboard `ServiceForm` + onboarding `FirstServiceStep`), `CategoriesSection.jsx` (profile settings, shows `services_cleared` toast), `Explore.jsx` (live listing + service filter chip, stale-response guard), `ServicesDirectory.jsx` (`/services`) + `ProfessionServices.jsx` (`/services/:profession`) with `ServiceCategoryCard` + `professionIcons.js`
+- **Routes:** `/api/service-categories/*` (public, cached `svccat:`), `/api/admin/service-categories/*` (admin, 4 mutations bust `svccat:`+`svcdir:`+sitemap cache), `/api/services-directory` + `/api/services-directory/:profession` (cached `svcdir:`), `/api/explore` (`type`, `prefer`, `kind`, `category`/`service` params — `service` requires `category` else 400)
+- **Client:** `ServiceCategoryPicker` (dashboard `ServiceForm` + onboarding `FirstServiceStep`), `CategoriesSection.jsx` (profile settings, shows `services_cleared` toast), Explore hub: `pages/Explore.jsx` (`/explore` start page), `pages/ExploreResults.jsx` (`/explore/{services,hosts,courses,products}`), `components/explore/*` (search bar, filters, suggestions, docking, tabs, cards), `config/exploreTypes.js` + `utils/exploreUrl.js` (open types, address ↔ filters), search console `pages/admin/search/*` (`/admin/search`, `/admin/search/{queries,listings,try,pins,hidden}`; tracking: `components/explore/TrackedResults.jsx` + `utils/searchView.js` → `searchViewController.js`), `ServicesDirectory.jsx` (`/services`) + `ProfessionServices.jsx` (`/services/:profession`) with `ServiceCategoryCard` + `professionIcons.js`
 - **DB Tables:** `services` (`category`, `primary_category`), `service_categories` (`primary_category`, `slug`, `name`, `description`, `icon`)
 - **Migration:** `v3.60_service_category_integrity.sql` — composite FK + CHECK + SEO columns. **PENDING both DBs**
 - **Seed:** `server/config/serviceCategorySeed.js` + `server/scripts/seedServiceCategories.js` (gap-fills `description`; re-run after v3.60)
@@ -305,13 +324,13 @@
 
 ## 18. Blog (`/blog`) — DB-backed (v3.74), index redesign + paging 2026-07-16
 **Purpose:** Public build-in-public blog. Content lives in the `blogs` table; presentation (category colours, generated card/hero art) lives in the client.
-- **Primary (client):** `client/src/pages/Blog.jsx` (index `/blog`, paged), `client/src/pages/BlogPost.jsx` (`/blog/:slug`: hero image over the maroon seam, then contents list / article / sign-up ad; parts in `client/src/components/blog/`), `client/src/components/blog/BlogHeroThumbnail.jsx` (generated SVG art — used by BOTH the post hero and the index cards; takes its canvas as `w`/`h`)
+- **Primary (client):** `client/src/pages/Blog.jsx` (index `/blog`; groupings in `client/src/data/blogIndex.js`), `client/src/pages/BlogPost.jsx` (`/blog/:slug`: hero image over the maroon seam, then contents list / article / sign-up ad; parts in `client/src/components/blog/`), `client/src/components/blog/BlogHeroThumbnail.jsx` (generated SVG art — used by BOTH the post hero and the index cards; takes its canvas as `w`/`h`)
 - **Presentation source:** `client/src/data/blogPosts.js` — `CATEGORY_THEME` (`band` = hero/CTA, `accent` = body links, `chip*` = index chips; `chipFg` doubles as the card hover colour `--card-hov`), `themeFor`, `AUTHOR_URL`. The `BLOG_POSTS` array is legacy seed data; live content comes from the API.
 - **Controller/API:** `server/controllers/blogController.js` → `GET /api/blogs` (returns **every** post in one payload — the index pages client-side off this), `GET /api/blogs/:slug`
 - **Comments + reactions (v3.257):** `server/controllers/blogCommentController.js` → `GET/POST /api/blogs/:slug/comments`, `POST /api/blogs/:slug/reaction`; admin `GET/PATCH /api/admin/blog-comments`. Signed-in people comment as their host or guest self; visitors enter a code sent to their email (otpStore type `blog_comment`, never a login). Comments are live at once; one with a link waits as `pending`. The updates box goes through `subscribeEmail` (emailPublicController)
 - **Admin:** `client/src/pages/admin/AdminBlogs.jsx` (route `/admin/content/blogs`) = held, live and rejected comments, perms `community.view` / `community.moderate`
 - **DB Tables:** `blogs` (`body` = jsonb block array; migration v3.74; `summary` v3.257), `blog_comments`, `blog_reactions`
-- **Paging:** `PER_PAGE = 13` in `Blog.jsx` (1 featured + 12 grid). URL-driven via `?page=N`, clamped; canonical follows the page
+- **List page:** no paging. Search (`?q=`, matching in `client/src/utils/blogSearch.js`: any word order, related words, one typo) and `?topic=` filter in the browser and stay canonical to `/blog`; every post is linked in "Newest first", folded rows included. Topics come from `blogClusters.js` tags via `topicOf()`; edit "Start here", professions and steps in `blogIndex.js`
 - **Redirects:** `/blogs` + `/blogs/:slug` → `/blog*`. **Two layers, both needed:** `client/vercel.json` `redirects` (301 at the edge, for crawlers) and `BlogsRedirect` in `App.jsx` (local dev + in-app `<Link>` nav). `blogs` is in `client/src/config/reservedSegments.js`
 - **Styling landmine:** `.blog-link` in `index.css` draws the body-link hover underline as a **background-image**, not an `::after` — prose links wrap, and an absolute `::after` only covers the first line box
 - **Tests:** `client/src/pages/__tests__/Blog.test.jsx` (paging, clamp, pager, byline)
@@ -338,3 +357,54 @@
 - **Client:** `pages/community/*`, `components/community/*`, `services/communityApi.js`, `utils/communitySeo.js` (JSON-LD, parity-tested against `server/tests/fixtures/community-jsonld.json`); admin `pages/admin/community/*`; edge bot routing for `/community` in `client/middleware.js`.
 - **DB:** 18 `community_*` tables (v3.185). Counters are trigger-owned — never write them from app code.
 - **Launch checklist:** name Grievance Officer (`CommunityGuidelines.jsx` placeholders), daily moderation owner, seed 20–30 posts with early access, re-add the llms.txt community line, then flip `community` + `community_writes`.
+
+## 21. Host booking webhooks (Pro) — built 2026-12-16, flag `host_webhooks` OFF
+- **Spec / plan:** `docs/superpowers/specs/2026-12-16-host-webhooks-design.md`.
+- **Server:** `routes/hostWebhookRoutes.js` → `controllers/hostWebhookController.js` at `/api/host-webhooks` (NOT `/api/webhooks`, which is incoming provider hooks); `services/hostWebhooks.js` (store, sign, send, retry; `enqueueBookingEvent` is called in the background from the booking code); `lib/webhookHttp.js` (the one outbound helper; refuses private addresses at connection time); retry job in `server.js` every 5 min.
+- **Client:** `pages/settings/WebhooksPanel.jsx` + `webhooksModel.js` (Settings → Integrations).
+- **Rules:** limit from `subscription_plans.limits.webhooks`, never hardcoded; a webhook failure never blocks a booking; no commission, GST, TDS/TCS, payout or Razorpay data in the payload; guest phone IS sent at booking time (founder, 2026-12-16; exception noted in `lib/contactVisibility.js`).
+- **DB:** `host_webhooks`, `host_webhook_deliveries` (v3.263, applied 2026-12-17, see `database-schema.md`).
+- **Erasure:** when erasing a guest by hand, also remove their rows from `host_webhook_deliveries`: their name, email and phone are in `payload`, kept for up to 30 days.
+- **Before launch (checklist; only the migration in step 1 is done):**
+  1. Done 2026-12-17: `v3.263` applied, `limits.webhooks` is 3 on `premium` and `premium_founding`, the service role can read both tables. Still to confirm after the ship: the next `host-webhooks-prune` run in `job_runs` says `ok`. Until the migration it says `skipped:no_table`, and the next run can be up to 24 hours later.
+  2. Privacy page: the new sentence is approved (2026-12-16). Set the page's "Last updated" date (`Privacy.jsx`, currently 10 December 2026) and decide whether users need extra notice of the change (policy section 12, "Changes to this Policy").
+  3. Publish the help article: `git mv docs/drafts-help/webhooks.md docs/help/webhooks.md`; add `{ slug: 'webhooks', category: 'Hosts' }` to `client/src/content/helpDocsList.js`; add `'webhooks'` to `HELP_DOC_SLUGS` in `server/services/sitemapService.js` (and check `sitemapService.test.js`); optionally add it to the top-articles list in `client/scripts/llmsTxt.mjs`. Re-check the Make / Pabbly / Zapier steps and bump `last_verified`.
+  4. Fix text that says the opposite once live: `docs/help/feature-overview.md:30` ("No Zapier, public API, or webhooks"), `docs/help/whats-not-supported-yet.md:9-11`, `server/scripts/data/botFaqs.json:63-64` ("do you integrate with zapier?" answered "Not yet"). Other live text found by search: `client/src/pages/enterprise-v2/components/FAQ.jsx:34,46`, `FeatureHighlights.jsx:31`, `Integrations.jsx:27` (Webhooks `planned: true`), `SolutionsTabs.jsx:120` (all say webhooks are "planned" on /enterprise); `client/src/pages/ProfileSetup.jsx:109` (Zapier in `MORE_INTEGRATIONS`, "Coming soon"); `client/src/pages/for/ArchitectPage.jsx:565` ("through our API and Zapier": there is no public API); `client/src/data/blogPosts.js:6205` (comparison row, check it still reads right). Note `IntegrationsPane.jsx` no longer lists Zapier as coming later (already done).
+  5. Reseed the bot: merging doc/FAQ changes to `main` triggers `.github/workflows/reseed-bot-kb.yml` (runs `seedKnowledgeBase.js` for `kb_chunks` from `docs/help/*.md`, and `seedBotFaqs.js` for `bot_faqs` from `botFaqs.json`, against the prod DB); or run by hand from `server/` with `.env`: `node scripts/seedKnowledgeBase.js`, `node scripts/seedBotFaqs.js`. Needs `VOYAGE_API_KEY` for vector search.
+  6. Check pricing and plan copy that lists Pro features or integrations (`client/src/data/plans.js` and the pricing page) and add webhooks if wanted.
+  7. Try the Webhooks card on a real phone (Settings → Integrations).
+  8. Confirm the release is live on both Render (API) and Vercel (site).
+  9. Turn the `host_webhooks` flag ON. It is global: every host sees the card at once, and every Pro host can use it. So do step 10 straight away, and be ready to turn the flag off again.
+  10. Send one real test from a Pro account into Make or similar and confirm it arrives and is signed.
+
+## 22. Public badge pages (`/badges`) — built 2026-12-17
+
+`/badges` lists every badge a host can hold; `/badges/:slug` shows the first three hosts to earn it on a podium, then every holder in order.
+
+| Piece | File |
+|---|---|
+| Who is listed, order, SEO payload | `server/services/badgeDirectory.js` |
+| Words for each badge (API + crawler HTML) | `server/config/badgeCopy.js` (change it when a `badge_rules` row changes) |
+| API `GET /api/badges`, `/api/badges/:slug`, and `/prerender/badges` HTML | `server/controllers/badgeDirectoryController.js` |
+| Pages | `client/src/pages/badges/` |
+| Crawler routing | `client/middleware.js` (same branch as `/lists`) |
+| Sitemap | `sitemap-lists.xml` (index + badges with 5 or more holders) |
+
+Founder rulings (2026-12-17): places go to whoever earned the badge first; hosts hidden from the karma leaderboard are still listed here; a reschedule is not a cancellation; a free booking counts. Not shown: `needs-improvement`, the team-member badge, negative and archived badges, and holders with no public page.
+
+## 23. Course checkout — on the shared checkout frame, 2026-12-18
+
+`/:username/courses/:slug/checkout` and `/enrolled` use `CheckoutFrame` like service booking ("Courses by <name>", no site navbar/footer: App.jsx `isBookingPage`).
+
+| Piece | File |
+|---|---|
+| Checkout steps: details → 6-digit code (guests) → Razorpay opens by itself → mascot crew → `/enrolled` | `client/src/pages/CourseCheckout.jsx` |
+| Success screen (ticket, two boxes, what next; course picture across the summary) | `client/src/pages/CourseEnrolled.jsx` |
+| Confirming screen (one slot per mascot), shared with service booking | `client/src/components/checkout/CheckoutCrew.jsx` |
+| Money (unchanged) | `courseController.js`: `createCourseOrder`, `verifyCoursePayment`, `enrollFreeCourse`, `validateCourseCoupon` |
+| Buyer message, email + WhatsApp (`COURSE_ENROLLED`, v3.267) | `server/services/courseEmails.js` |
+
+- **Code:** WhatsApp first (`sendOtp {phone:+91…, purpose:'login'}` → `loginWithOtp`, the phone sign-in of /login and memberships). When the server says WhatsApp can't deliver (`channels.whatsapp` false: no live provider), the code goes to the email (`purpose:'course_email'` → `loginWithCourseEmail`).
+- **Free course:** no State, no GSTIN. Paid: State required, GSTIN + one billing-address line optional.
+- `getCoursePublic` sends `profiles.show_branding` (plan read server-side, never sent) for the "Powered by" pill.
+

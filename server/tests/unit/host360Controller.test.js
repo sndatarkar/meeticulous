@@ -23,6 +23,7 @@ jest.mock('../../services/settlementService', () => ({
 jest.mock('../../services/crmService', () => ({ listClients: jest.fn(() => Promise.resolve({ clients: [], total: 0 })) }));
 jest.mock('../../services/planService', () => ({
   getPlan: jest.fn(), normalizeSlug: jest.fn((s) => s),
+  isFreeSlug: (s) => ['free', 'starter', 'explorer', 'starter_legacy'].includes(String(s || '').toLowerCase()),
 }));
 jest.mock('../../services/platformConfig', () => ({ getConfig: jest.fn(() => Promise.resolve({ clearingDays: 7 })) }));
 jest.mock('../../services/email/communicationEngine', () => ({
@@ -712,4 +713,26 @@ test('updateManager only writes allow-listed fields', async () => {
   const updates = chains.account_managers.update.mock.calls[0][0];
   expect(updates).toMatchObject({ name: 'Ravi', is_active: false });
   expect(updates.id).toBeUndefined();
+});
+
+// F18: the Host 360 door applies the same guard as /admin/plans/assign.
+test('assignHostPlan: a hidden tier by a non-super admin is 403 and writes nothing', async () => {
+  planService.normalizeSlug.mockImplementation((s) => s);
+  planService.getPlan.mockResolvedValue({ slug: 'supreme', name: 'Supreme', annual_price: 0, active: false });
+  setTables({ profiles: { data: hostRow(), error: null } });
+  const res = mockRes();
+  await ctrl.assignHostPlan({ params: { id: HOST }, body: { plan_slug: 'supreme' }, admin }, res);
+  expect(res.status).toHaveBeenCalledWith(403);
+  expect(chains.profiles.update).not.toHaveBeenCalled();
+  expect(audit).not.toHaveBeenCalled();
+});
+
+test('assignHostPlan: Starter over a live mandate is 409 and writes nothing', async () => {
+  planService.normalizeSlug.mockImplementation((s) => s);
+  planService.getPlan.mockResolvedValue({ slug: 'starter', name: 'Starter', annual_price: 0, active: true });
+  setTables({ profiles: { data: hostRow({ plan: 'premium', subscription_status: 'active', razorpay_subscription_id: 'sub_1' }), error: null } });
+  const res = mockRes();
+  await ctrl.assignHostPlan({ params: { id: HOST }, body: { plan_slug: 'starter' }, admin }, res);
+  expect(res.status).toHaveBeenCalledWith(409);
+  expect(chains.profiles.update).not.toHaveBeenCalled();
 });

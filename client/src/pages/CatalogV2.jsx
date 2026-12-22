@@ -21,6 +21,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Reorder, useDragControls, motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { toastError } from '../utils/toastError';
 import {
   Plus, CalendarClock, FileDown, BookOpen, Users, TicketPercent, Copy, GripVertical,
   Search, X, ExternalLink, ArrowUpDown, Check, AlertTriangle,
@@ -423,7 +424,7 @@ const CatalogV2 = () => {
         : (it.active ? `${it.title} is hidden from your page` : `${it.title} is on your page`));
     } catch (err) {
       flip(it.active);
-      toast.error(err?.response?.data?.message || 'Could not change that. Try again.');
+      toastError(err, 'Could not change that. Try again.'); // a plan limit links to Pro
     } finally { setBusyId(null); }
   };
 
@@ -434,7 +435,7 @@ const CatalogV2 = () => {
       toast.success(`Copied ${it.title}. The copy starts hidden.`);
       fetchAll();
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Could not duplicate that service.');
+      toastError(err, 'Could not duplicate that service.'); // a plan limit links to Pro
     } finally { setBusyId(null); }
   };
 
@@ -600,11 +601,10 @@ const CatalogV2 = () => {
         </>
       )}
 
-      {/* Phone thumb zone: "Add a service" (or the open tab's type) pinned above the tab bar, clear of its
-          raised centre button. Portalled: the page sits inside transformed wrappers
+      {/* Phone thumb zone: "Add a service" (or the open tab's type) pinned on the tab bar. Portalled: the page sits inside transformed wrappers
           (pull-to-refresh, page transition) that would otherwise pin it to them. */}
       {!loading && !allFailed && !none && createPortal(
-        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-30 flex gap-2 bg-cream/90 px-4 pb-9 pt-2 backdrop-blur-md sm:hidden">
+        <div className="fixed inset-x-0 bottom-[var(--dock-bottom)] z-30 flex gap-2 bg-cream/90 px-4 pb-3 pt-2 backdrop-blur-md sm:hidden">
           <button type="button" onClick={() => add(addKind)}
             className={cn(control, 'flex h-12 flex-1 items-center justify-center gap-2 bg-maroon text-[15px] font-semibold text-white active:bg-maroon-dark')}>
             <Plus className="h-4 w-4" strokeWidth={2.4} /> Add a {TYPE_LABEL[addKind].toLowerCase()}
