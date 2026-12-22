@@ -372,9 +372,8 @@ const verifyPayment = async (req, res) => {
     res.json({ message: "Payment verified", booking: updated, invoice: invoiceRef });
 
     runInBackground("verifyPayment:analytics", () =>
-      trackServer(resolveGuestId({ guestId: req.user?.id, guestEmail: booking.guest_email }), "booking_paid", {
+      trackServer(resolveGuestId({ guestId: updated.guest_id || req.user?.id, guestEmail: booking.guest_email }), "booking_paid", {
         booking_id,
-        service_title: booking.services?.title,
         host_id: booking.host_id,
         amount: Number(booking.customer_total) || 0,
         currency: "INR",
@@ -1628,7 +1627,6 @@ const handleWebhook = async (req, res) => {
             .catch((e) => console.error("webhook booking confirmation failed:", e.message));
           trackServer(resolveGuestId({ guestId: paid.guest_id, guestEmail: paid.guest_email }), "booking_paid", {
             booking_id: paid.id,
-            service_title: paid.services?.title,
             host_id: paid.host_id,
             amount: Number(paid.customer_total) || 0,
             currency: "INR",
