@@ -1,5 +1,5 @@
 // AdminSeo.jsx — /admin/seo control center. A secondary rail switches between the
-// Dashboard, list-first views (Services / Profiles / Blog / Pages) each with a
+// Dashboard, list-first views (Services / Profiles / Products / Courses / Memberships / Blog / Pages) each with a
 // right-side inspector drawer, and the operational tabs (Issues / Fixes / Search
 // Console). View is the :view route param so every tab is a real, linkable URL.
 import MeetDropdown from '../../components/ui/MeetDropdown';
@@ -8,7 +8,7 @@ import { useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Ic from '../../components/admin/Ic';
 import { IC } from '../../components/admin/adminNav';
-import { PageHeader, Card, Badge, Skeleton, Btn } from '../../components/admin/ui';
+import { PageHeader, Card, Badge, Btn } from '../../components/admin/ui';
 import {
   adminSeoIssues, adminSeoFixes, adminSeoGenerateFixes, adminSeoDecideFix,
   adminSeoApplyFix, adminSeoMarkApplied, adminSeoRollbackFix, adminSeoRetestFix,
@@ -17,6 +17,7 @@ import {
 import SeoDashboard from '../../components/admin/seo/SeoDashboard';
 import SeoList from '../../components/admin/seo/SeoList';
 import SeoNetwork from '../../components/admin/seo/SeoNetwork';
+import { TableLoading, LoadFailed } from '../../components/admin/seo/SeoLoading';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const secs = (ms) => (ms == null ? '' : `${(ms / 1000).toFixed(ms < 10000 ? 1 : 0)}s`);
@@ -132,10 +133,13 @@ export default function AdminSeo() {
       {job && <RunStatus job={job} onDismiss={() => setJob(null)} />}
 
       {view === 'dashboard' && <SeoDashboard />}
-      {view === 'services' && <SeoList type="service" />}
-      {view === 'profiles' && <SeoList type="host" />}
-      {view === 'blogs' && <SeoList type="blog" />}
-      {view === 'pages' && <SeoList type="static,unknown" />}
+      {view === 'services' && <SeoList type="service" name="services" />}
+      {view === 'profiles' && <SeoList type="host" name="profiles" />}
+      {view === 'products' && <SeoList type="product,product_list" name="products" />}
+      {view === 'courses' && <SeoList type="course,course_list" name="courses" />}
+      {view === 'memberships' && <SeoList type="membership" name="memberships" />}
+      {view === 'blogs' && <SeoList type="blog" name="blog posts" />}
+      {view === 'pages' && <SeoList type="static,unknown" name="pages" />}
       {view === 'network' && <SeoNetwork />}
       {view === 'issues' && <IssuesTab />}
       {view === 'fixes' && <FixesTab />}
@@ -148,12 +152,13 @@ export default function AdminSeo() {
 function IssuesTab() {
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [severity, setSeverity] = useState('');
   const [category, setCategory] = useState('');
   const [selected, setSelected] = useState(null);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    setLoading(true); setFailed(false);
     try {
       const params = {};
       if (severity) params.severity = severity;
@@ -162,7 +167,7 @@ function IssuesTab() {
       setIssues(res.data.issues || []);
     } catch (e) {
       toast.error(e.response?.data?.message || 'Failed to load SEO issues');
-      setIssues([]);
+      setIssues([]); setFailed(true);
     } finally { setLoading(false); }
   }, [severity, category]);
 
@@ -176,7 +181,7 @@ function IssuesTab() {
         <MeetDropdown size="sm" ariaLabel="Category" placeholder="All categories" value={category} onChange={setCategory}
           options={[{ value: '', label: 'All categories' }, ...CATEGORIES]} />
       </div>
-      {loading ? <Skeleton className="h-40" /> : (
+      {failed ? <LoadFailed what="The issues list" onRetry={load} /> : loading ? <TableLoading label="Loading issues" heads={[{ label: 'Severity' }, { label: 'Category' }, { label: 'Title' }]} /> : (
         <Card className="p-0 overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="text-[11px] adm-t3 border-b adm-border">
@@ -241,13 +246,14 @@ function FixesTab() {
   const [summary, setSummary] = useState({});
   const [dryRun, setDryRun] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [level, setLevel] = useState('');
   const [status, setStatus] = useState('proposed');
   const [selected, setSelected] = useState(null);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    setLoading(true); setFailed(false);
     try {
       const params = {};
       if (status) params.status = status;
@@ -258,7 +264,7 @@ function FixesTab() {
       setDryRun(res.data.dryRun !== false);
     } catch (e) {
       toast.error(e.response?.data?.message || 'Failed to load fixes');
-      setFixes([]);
+      setFixes([]); setFailed(true);
     } finally { setLoading(false); }
   }, [level, status]);
 
@@ -268,7 +274,8 @@ function FixesTab() {
     setGenerating(true);
     try {
       const { data } = await adminSeoGenerateFixes();
-      if (data.skipped) toast(data.skipped); else toast.success(`Proposed ${data.proposed} fix(es)`);
+      if (data.skipped) toast(data.skipped); else if (data.proposed) toast.success(`${data.proposed} new ${data.proposed === 1 ? 'proposal' : 'proposals'}`);
+      else toast(data.already ? 'Nothing new. Every fix is already in the list.' : 'Nothing to fix in the latest crawl.');
       await load();
     } catch (e) { toast.error(e.response?.data?.message || 'Failed to generate proposals'); } finally { setGenerating(false); }
   };
@@ -288,9 +295,9 @@ function FixesTab() {
           options={['proposed', 'approved', 'applied', 'failed', 'rejected', 'rolled_back', { value: '', label: 'all statuses' }]} />
         <MeetDropdown size="sm" ariaLabel="Level" placeholder="All levels" value={level} onChange={setLevel}
           options={[{ value: '', label: 'All levels' }, 'AUTO', 'REVIEW', 'DO_NOT']} />
-        <div className="flex gap-2">{['AUTO', 'REVIEW', 'DO_NOT'].map((l) => <Badge key={l} tone={LEVEL_TONE[l]}>{l}: {byLevel[l] || 0}</Badge>)}</div>
+        <div className="flex gap-2">{['AUTO', 'REVIEW', 'DO_NOT'].map((l) => <Badge key={l} tone={LEVEL_TONE[l]}>{l}: {loading || failed ? '…' : byLevel[l] || 0}</Badge>)}</div>
       </div>
-      {loading ? <Skeleton className="h-40" /> : (
+      {failed ? <LoadFailed what="The fixes list" onRetry={load} /> : loading ? <TableLoading label="Loading fixes" heads={['Level', 'Rule', 'URL', 'Target', 'Evidence'].map((label) => ({ label }))} /> : (
         <Card className="p-0 overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="text-[11px] adm-t3 border-b adm-border">
@@ -389,19 +396,21 @@ function GscTab() {
   const [gsc, setGsc] = useState([]);
   const [configured, setConfigured] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const loadGsc = useCallback(async () => {
-    setLoading(true);
+    setLoading(true); setFailed(false);
     try {
       const res = await adminSeoGsc();
       setGsc(res.data.gsc || []);
       setConfigured(!!res.data.configured);
-    } catch (e) { toast.error(e.response?.data?.message || 'Failed to load Search Console data'); setGsc([]); } finally { setLoading(false); }
+    } catch (e) { toast.error(e.response?.data?.message || 'Failed to load Search Console data'); setGsc([]); setFailed(true); } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { loadGsc(); }, [loadGsc]);
 
-  if (loading) return <Skeleton className="h-40" />;
+  if (failed) return <LoadFailed what="Search Console data" onRetry={loadGsc} />;
+  if (loading) return <TableLoading label="Loading Search Console data" heads={[{ label: 'URL', two: true }, { label: 'Coverage' }, { label: 'Impressions', right: true }, { label: 'Clicks', right: true }, { label: 'Position', right: true }]} />;
   return (
     <div>
       {!configured && <Card className="mb-4 text-sm">Google Search Console not connected — set GSC_SA_KEY and GSC_PROPERTY to enable.</Card>}

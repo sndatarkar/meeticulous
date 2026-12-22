@@ -1,20 +1,23 @@
+import MobileListingCard from "./catalog/MobileListingCard";
+import useIsMobile from "../hooks/useIsMobile";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getMyCourses, updateCourse, deleteCourse } from "../services/api";
 import BackButton from "../components/common/BackButton";
 import ComingSoonTeaser from "../components/dashboard/ComingSoonTeaser";
-import { Plus, Video } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { Plus, Video, ExternalLink, SquarePen, Copy, Ban, CircleCheck, Trash2 } from "lucide-react";
 import useFeatureFlags from "../hooks/useFeatureFlags";
 import { useCourseGate } from "./catalog/CourseEditor";
 import {
-  KeptPage, KeptHeader, CardGrid, PhotoCard, CardSwitch, KeptEmpty,
-  KeptError, KeptSkeleton, PinnedAction, pinnedBtn, primaryBtn,
+  KeptPage, KeptHeader, KeptEmpty,
+  KeptError, KeptSkeleton, primaryBtn,
 } from "./catalog/KeptKit";
 import toast from "react-hot-toast";
-import { formatInrPrice } from "../components/profile/ProfileIcons";
+import { toastError } from "../utils/toastError";
 import {
   PageHeader, Card, Button,
-  Badge, StatusBadge, EmptyState, ErrorState, ConfirmSheet, Fab,
+  StatusBadge, EmptyState, ErrorState, ConfirmSheet, Fab,
 } from "../components/dashboard/ui";
 
 // Create and edit live on their own routes (catalog/CourseEditor):
@@ -24,6 +27,8 @@ const editOf = (c) => `/dashboard/course/edit/${c.id}`;
 
 const Courses = () => {
   const navigate = useNavigate();
+  const mobile = useIsMobile("(max-width: 639px)");
+  const { user } = useAuth();
   const [courses, setCourses] = useState([]);
   const [loadError, setLoadError] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
@@ -57,15 +62,15 @@ const Courses = () => {
       toast.success("Course deleted");
       setConfirmDelete(null);
       fetchCourses();
-    } catch { toast.error("Failed to delete"); }
+    } catch (err) {
+      // 409 when it has sold: the server says to hide it instead.
+      toastError(err, "Could not delete");
+      setConfirmDelete(null);
+    }
   };
   const handleToggle = async (c) => {
     try {
-      // Re-send the existing lessons so activating doesn't wipe them.
-      await updateCourse(c.id, {
-        is_active: !c.is_active,
-        lessons: (c.course_lessons || []).map((l) => ({ title: l.title, video_url: l.video_url })),
-      });
+      await updateCourse(c.id, { is_active: !c.is_active });
       fetchCourses();
     } catch { toast.error("Failed to update"); }
   };
@@ -97,10 +102,96 @@ const Courses = () => {
     );
   }
 
+  const priceOf = (c) => (Number(c.price) ? `₹${Number(c.price).toLocaleString("en-IN")}` : "Free");
+  // Guest total comes from the server (guest_total, pricingEngine). Never computed here.
+  const guestOf = (c) => (Number(c.guest_total) > Number(c.price) ? `Guests pay ₹${Number(c.guest_total).toLocaleString("en-IN", { maximumFractionDigits: 2 })}` : null);
+  const contentLabel = (c) => {
+    const count = c.course_lessons?.length || 0;
+    const drive = c.delivery_mode === "online";
+    return [count + " " + (drive ? "part" : "lesson") + (count === 1 ? "" : "s"), drive ? "Drive" : "Video"].join(" · ");
+  };
+  const actionClass = "inline-flex items-center justify-center rounded-lg p-2.5 transition-colors sm:p-1.5";
+  const listing = courses.length > 0 && (
+    mobile ? (
+        <div className="space-y-3">
+          {courses.map(item => (
+            <MobileListingCard key={item.id} item={item} price={priceOf(item)}
+              publicUrl={user?.username && item.slug && `/${user.username}/courses/${item.slug}`}
+              onEdit={() => openEdit(item)}
+              onDuplicate={() => navigate(ADD, { state: { duplicateId: item.id } })}
+              onToggle={() => handleToggle(item)} onDelete={() => setConfirmDelete(item)}>
+              {guestOf(item) && <span>{guestOf(item)}</span>}
+              <span>{contentLabel(item)}</span>
+              <span>{item.purchase_count || 0} {Number(item.purchase_count) === 1 ? "enrollment" : "enrollments"}</span>
+            </MobileListingCard>
+          ))}
+          <p className="px-1 pt-1 text-xs text-ink/40">Disabled courses are hidden from your public profile.</p>
+        </div>
+      ) : (
+          <Card padded={false} className="overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table aria-label="Your courses" className="block w-full text-left text-sm sm:table">
+                    <thead className="hidden sm:table-header-group">
+                      <tr className="border-b bg-blush/40 text-xs uppercase tracking-wider text-muted">
+                        <th className="w-12 px-4 py-3">Thumb</th>
+                        <th className="px-4 py-3">Title</th>
+                        <th className="px-4 py-3">Content</th>
+                        <th className="px-4 py-3">Price</th>
+                        <th className="hidden px-4 py-3 lg:table-cell">Enrollments</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="hidden px-4 py-3 lg:table-cell">Created</th>
+                        <th className="px-4 py-3 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="block divide-y divide-maroon/5 sm:table-row-group">
+                      {courses.map(c => (
+                        <tr key={c.id} className={`grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-1 p-3 transition-colors hover:bg-blush/40 sm:table-row ${c.is_active ? "" : "opacity-60"}`}>
+                          <td className="row-span-2 sm:px-4 sm:py-3">
+                            {c.thumbnail_url
+                              ? <img src={c.thumbnail_url} alt="" className="h-10 w-10 rounded-full object-cover" />
+                              : <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blush text-xs font-bold text-ink/30">{(c.title || "?").charAt(0).toUpperCase()}</div>}
+                          </td>
+                          <td className="min-w-0 sm:max-w-[200px] sm:px-4 sm:py-3">
+                            <button type="button" onClick={() => openEdit(c)} className="block max-w-full truncate font-medium text-ink hover:text-primary" title={c.title}>{c.title}</button>
+                            <p className="truncate text-xs text-ink/40">{c.description}</p>
+                          </td>
+                          <td className="col-start-2 row-start-2 text-xs text-muted sm:px-4 sm:py-3">{contentLabel(c)}</td>
+                          <td className="col-start-3 row-start-1 text-right font-semibold text-primary sm:px-4 sm:py-3 sm:text-left">
+                            {priceOf(c)}
+                            {guestOf(c) && <p className="text-xs font-normal text-muted">{guestOf(c)}</p>}
+                          </td>
+                          <td className="col-span-3 text-xs text-muted sm:hidden lg:table-cell lg:px-4 lg:py-3">
+                            {c.purchase_count || 0}<span className="sm:hidden"> {Number(c.purchase_count) === 1 ? "enrollment" : "enrollments"}</span>
+                          </td>
+                          <td className="col-start-3 row-start-2 text-right sm:px-4 sm:py-3 sm:text-left">
+                            <StatusBadge status={c.is_active ? "active" : "disabled"} label={c.is_active ? "Active" : "Disabled"} />
+                          </td>
+                          <td className="hidden whitespace-nowrap px-4 py-3 text-xs text-ink/40 lg:table-cell">
+                            {c.created_at ? new Date(c.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
+                          </td>
+                          <td className="col-span-3 sm:px-4 sm:py-3">
+                            <div className="flex items-center justify-end gap-1">
+                              {c.is_active && user?.username && c.slug && (
+                                <a href={`/${user.username}/courses/${c.slug}`} target="_blank" rel="noreferrer" title="View public page" aria-label="View public page" className={`${actionClass} text-ink/40 hover:bg-blush hover:text-maroon`}><ExternalLink size={14} /></a>
+                              )}
+                              <button title="Edit" aria-label="Edit" onClick={() => openEdit(c)} className={`${actionClass} text-muted hover:bg-blush hover:text-primary`}><SquarePen size={14} /></button>
+                              <button title="Duplicate" aria-label="Duplicate" onClick={() => navigate(ADD, { state: { duplicateId: c.id } })} className={`${actionClass} text-ink/40 hover:bg-blush hover:text-ink`}><Copy size={14} /></button>
+                              <button title={c.is_active ? "Disable" : "Enable"} aria-label={c.is_active ? "Disable" : "Enable"} onClick={() => handleToggle(c)} className={`${actionClass} ${c.is_active ? "text-rose/70 hover:bg-rose/10" : "text-c-emerald hover:bg-c-emerald/10"}`}>
+                                {c.is_active ? <Ban size={14} /> : <CircleCheck size={14} />}
+                              </button>
+                              <button title="Delete" aria-label="Delete" onClick={() => setConfirmDelete(c)} className={`${actionClass} text-rose/50 hover:bg-rose/10 hover:text-rose-700`}><Trash2 size={14} /></button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="border-t bg-blush/40 px-4 py-3 text-xs text-ink/40">Disabled courses are hidden from your public profile.</div>
+              </Card>
+      )
+  );
   if (kept) {
-    const priceOf = (c) => (Number(c.price) ? `₹${Number(c.price).toLocaleString("en-IN")}` : "Free");
-    // Guest total comes from the server (guest_total, pricingEngine). Never computed here.
-    const guestOf = (c) => (Number(c.guest_total) > Number(c.price) ? `Guests pay ₹${Number(c.guest_total).toLocaleString("en-IN", { maximumFractionDigits: 2 })}` : null);
     const live = courses.filter((c) => c.is_active).length;
     return (
       <KeptPage>
@@ -115,31 +206,17 @@ const Courses = () => {
             sub="Teach once, sell many times. A course is a set of video lessons a guest buys and watches at their own pace."
             action={<button type="button" onClick={openCreate} className={primaryBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add a course</button>} />
         ) : (
-          // A basic card: cover, title, and only what we track (lessons, sales).
-          <CardGrid label="Your courses">
-            {courses.map((c) => {
-              const n = (c.course_lessons || []).length;
-              return (
-                <PhotoCard key={c.id} onOpen={() => openEdit(c)} image={c.thumbnail_url} icon={Video}
-                  title={c.title}
-                  detail={[n ? `${n} ${n === 1 ? "lesson" : "lessons"}` : "No lessons yet", c.purchase_count ? `${Number(c.purchase_count).toLocaleString("en-IN")} sold` : null].filter(Boolean).join(" · ")}
-                  price={priceOf(c)} note={guestOf(c)}
-                  footer={<CardSwitch checked={!!c.is_active} onChange={() => handleToggle(c)} word={c.is_active ? "On your page" : "Hidden"}
-                    label={`${c.is_active ? "Hide" : "Show"} ${c.title} on your page`} />} />
-              );
-            })}
-          </CardGrid>
+          listing
         )}
 
-        <PinnedAction show={fetched && !(loadError && courses.length === 0)}>
-          <button type="button" onClick={openCreate} className={pinnedBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add a course</button>
-        </PinnedAction>
+        <ConfirmSheet open={!!confirmDelete} title="Delete course?" message={confirmDelete ? `"${confirmDelete.title}" and its lessons will be permanently deleted. This cannot be undone.` : ""} confirmLabel="Delete" danger onConfirm={doDelete} onClose={() => setConfirmDelete(null)} />
+        {fetched && !(loadError && courses.length === 0) && <Fab onClick={openCreate} icon={Plus} label="Add course" iconOnly className="sm:hidden" />}
       </KeptPage>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-7xl">
       <BackButton hasUnsavedChanges={false} />
       <PageHeader
         title="Video Courses"
@@ -152,34 +229,7 @@ const Courses = () => {
       ) : courses.length === 0 ? (
         <EmptyState icon={Video} title="No courses yet" description='Click "Add Course" to create your first video course.' />
       ) : (
-        <ul className="space-y-3">
-          {courses.map((c) => (
-            <Card as="li" key={c.id} padded={false} className="overflow-hidden">
-              <div className="flex flex-col sm:flex-row sm:gap-4">
-                {c.thumbnail_url && <img src={c.thumbnail_url} alt={c.title} className="h-40 w-full object-cover sm:h-auto sm:w-28 sm:flex-shrink-0 sm:self-stretch" />}
-                <div className="min-w-0 flex-1 p-4">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate font-medium text-ink">{c.title}</h3>
-                        <Badge tone="neutral">{(c.course_lessons || []).length} lesson{(c.course_lessons || []).length !== 1 ? "s" : ""}</Badge>
-                        <StatusBadge status={c.is_active ? "active" : "inactive"} label={c.is_active ? "Active" : "Inactive"} />
-                      </div>
-                      {c.description && <p className="mt-0.5 line-clamp-1 text-sm text-ink/40">{c.description}</p>}
-                      <p className="mt-1 text-xs text-ink/40">{c.purchase_count} sold</p>
-                    </div>
-                    <p className="flex-shrink-0 font-semibold text-primary">{c.price === 0 ? "Free" : formatInrPrice(c.price)}</p>
-                  </div>
-                  <div className="mt-3 grid grid-cols-3 gap-2 border-t pt-3 sm:flex sm:justify-start">
-                    <Button size="sm" variant="outline" className="min-h-11 sm:min-h-0" onClick={() => openEdit(c)}>Edit</Button>
-                    <Button size="sm" variant="outline" className="min-h-11 sm:min-h-0" onClick={() => handleToggle(c)}>{c.is_active ? "Deactivate" : "Activate"}</Button>
-                    <Button size="sm" variant="danger-outline" className="min-h-11 sm:min-h-0" onClick={() => setConfirmDelete(c)}>Delete</Button>
-                  </div>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </ul>
+        listing
       )}
 
       <ConfirmSheet open={!!confirmDelete} title="Delete course?" message={confirmDelete ? `"${confirmDelete.title}" and its lessons will be permanently deleted. This cannot be undone.` : ""} confirmLabel="Delete" danger onConfirm={doDelete} onClose={() => setConfirmDelete(null)} />

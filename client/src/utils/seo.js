@@ -1087,6 +1087,7 @@ export const articleGraphJsonLd = ({
   author,            // { id?, name, url, jobTitle?, image?, sameAs? } (or an array of them for co-authors) — Person node per named author
   breadcrumb = [],   // ordered [{ name, path }]
   faqs = [],
+  itemList = null,   // { name, items: [{ name, url }] } — only for a list the page shows (a comparison's apps)
 } = {}) => {
   const site = trimSlash(siteUrl);
   const pageUrl = url || `${site}/`;
@@ -1174,6 +1175,17 @@ export const articleGraphJsonLd = ({
       mainEntity: faqs
         .filter((f) => f && f.q && f.a)
         .map((f) => ({ '@type': 'Question', name: String(f.q), acceptedAnswer: { '@type': 'Answer', text: String(f.a) } })),
+    });
+  }
+
+  const listed = (itemList?.items || []).filter((it) => it && it.name && it.url);
+  if (listed.length) {
+    graph.push({
+      '@type': 'ItemList',
+      '@id': `${pageUrl}#itemlist`,
+      name: itemList.name || undefined,
+      numberOfItems: listed.length,
+      itemListElement: listed.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: String(it.name), url: abs(it.url) })),
     });
   }
 

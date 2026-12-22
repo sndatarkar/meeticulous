@@ -2,10 +2,13 @@
 // Pure cluster-aware related-post selector. Reads the static BLOG_POSTS +
 // taxonomy (POST_TAGS/BLOG_CLUSTERS). No fetch, no side effects — so it is
 // prerender-safe and the orphan test can run it over every post.
-import { BLOG_POSTS } from '../data/blogPosts';
+import { BLOG_POSTS as ALL_POSTS } from '../data/blogPosts';
+import { isRetiredPath } from '../data/retiredPosts';
 import { POST_TAGS, BLOG_CLUSTERS } from '../data/blogClusters';
 
 const RELATED_COUNT = 4;
+// blogPosts.js still holds the retired posts; suggesting one sends the reader to /blog.
+const BLOG_POSTS = ALL_POSTS.filter((p) => !isRetiredPath(`/blog/${p.slug}`));
 const BY_SLUG = new Map(BLOG_POSTS.map((p) => [p.slug, p]));
 
 const tagsOf = (slug) => POST_TAGS[slug] || [];

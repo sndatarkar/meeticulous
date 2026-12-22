@@ -10,6 +10,7 @@ vi.mock('../services/api', () => ({
   getCoursePublic: vi.fn(),
   getCourseContent: vi.fn(),
   getPurchasedCourses: vi.fn(),
+  getFeatureFlags: vi.fn().mockResolvedValue({ data: { review_submission: true } }),
 }));
 const auth = vi.hoisted(() => ({ user: null, loading: false }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => auth }));
@@ -31,7 +32,7 @@ const renderAt = (state) => render(
     </Routes>
   </MemoryRouter>,
 );
-const ready = () => screen.findByRole('heading', { level: 1, name: /You're enrolled\./ });
+const ready = () => screen.findByRole('heading', { name: /You’re enrolled\.|It’s already yours\./ });
 const href = (name) => screen.getByRole('link', { name }).getAttribute('href');
 
 beforeEach(() => {
@@ -55,63 +56,70 @@ test('signed out → back to the course page without asking the API', async () =
   expect(getCourseContent).not.toHaveBeenCalled();
 });
 
-test('watch course: title, host, Start watching to the course page', async () => {
+test('watch course: success pattern, Start watching to the course page', async () => {
   renderAt();
   await ready();
-  expect(screen.getByText('UX 101')).toBeTruthy();
-  expect(href('Jane Doe')).toBe('/jane');
-  expect(href(/Start watching/)).toBe('/jane/courses/ux-101');
+  expect(screen.getByText('UX 101 by Jane Doe')).toBeTruthy();
+  expect(screen.getByText('Courses by')).toBeTruthy();
+  expect(screen.getByText('Where to watch')).toBeTruthy();
+  expect(href('Start watching')).toBe('/jane/courses/ux-101');
+  expect(href('Close')).toBe('/jane');
   expect(screen.queryByRole('link', { name: /Open the folder/ })).toBeNull();
 });
 
-test('online course: shows the Google email and an external folder link', async () => {
+test('online course: the folder box and an external folder link', async () => {
   getCourseContent.mockResolvedValue({ data: { delivery_mode: 'online', access_url: 'https://drive.google.com/f', google_email: 'riya@gmail.com' } });
   renderAt();
   await ready();
-  expect(screen.getByText('riya@gmail.com')).toBeTruthy();
-  expect(screen.getByText('Your host shares the folder with this email. It usually arrives within a day.')).toBeTruthy();
-  const folder = screen.getByRole('link', { name: /Open the folder/ });
+  expect(screen.getByText('Course folder')).toBeTruthy();
+  expect(screen.getByText(/shares the Drive folder with riya@gmail\.com/)).toBeTruthy();
+  const folder = screen.getByRole('link', { name: 'Open the folder' });
   expect(folder.getAttribute('href')).toBe('https://drive.google.com/f');
   expect(folder.getAttribute('target')).toBe('_blank');
   expect(folder.getAttribute('rel')).toBe('noopener noreferrer');
-  expect(screen.queryByRole('link', { name: /Start watching/ })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Start watching' })).toBeNull();
 });
 
-test('online course without a link yet: no folder button', async () => {
+test('online course without a link yet: no folder button, My courses instead', async () => {
   getCourseContent.mockResolvedValue({ data: { delivery_mode: 'online', access_url: null, google_email: 'riya@gmail.com' } });
   renderAt();
   await ready();
-  expect(screen.queryByRole('link', { name: /Open the folder/ })).toBeNull();
+  expect(screen.queryByRole('link', { name: /Open the folder|Open it/ })).toBeNull();
+  expect(screen.getByText('Usually within a day')).toBeTruthy();
+  expect(href('Go to My courses')).toBe('/user/courses');
 });
 
-test('no router state → no receipt block, no Invoices link', async () => {
+test('no router state (refresh, or already owned) → "It’s already yours.", no receipt', async () => {
   renderAt();
-  await ready();
-  expect(screen.queryByRole('region', { name: 'Receipt' })).toBeNull();
-  expect(screen.queryByText(/receipt is on its way/)).toBeNull();
-  expect(screen.queryByRole('link', { name: 'Invoices' })).toBeNull();
+  await screen.findByRole('heading', { name: 'It’s already yours.' });
+  expect(screen.queryByText('Receipt')).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Invoice' })).toBeNull();
+  expect(screen.queryByText(/^Now:/)).toBeNull();
 });
 
-test('paid state → receipt block, email note and dashboard links', async () => {
-  renderAt({ amount_paid: 799, discount: 200, code: 'SAVE200', paid_at: '2026-12-11T10:00:00Z', receipt_email: 'r@x.com' });
+test('paid state → ticket amount, receipt box, WhatsApp + email note', async () => {
+  renderAt({ amount_paid: 799, discount: 200, code: 'SAVE200', paid_at: '2026-12-11T10:00:00Z', receipt_email: 'r@x.com', receipt_phone: '+91 98765 43210' });
   await ready();
-  expect(screen.getByRole('region', { name: 'Receipt' })).toBeTruthy();
-  expect(screen.getByText('₹799')).toBeTruthy();
-  expect(screen.getByText('Promo (SAVE200)')).toBeTruthy();
-  expect(screen.getByText('−₹200')).toBeTruthy();
-  expect(screen.getByText('A receipt is on its way to r@x.com')).toBeTruthy();
-  expect(href('Go to My courses')).toBe('/user/courses');
-  expect(href('Invoices')).toBe('/user/invoices');
-  expect(screen.queryByText(/Contact Jane Doe/)).toBeNull(); // no host contact link for now
+  expect(screen.getByRole('heading', { name: 'You’re enrolled.' })).toBeTruthy();
+  expect(screen.getAllByText('₹799').length).toBeGreaterThan(0);
+  expect(screen.getByText('Receipt')).toBeTruthy();
+  expect(screen.getByText('₹799 paid · 11 Dec')).toBeTruthy();
+  // No Meeticulous invoice comes with a course: no Invoice link, no invoice promise.
+  expect(screen.queryByRole('link', { name: 'Invoice' })).toBeNull();
+  expect(href('Open My courses')).toBe('/user/courses');
+  const now = screen.getByText(/^Now:/).closest('li');
+  expect(now.textContent).toMatch(/on WhatsApp to \+91 98765 43210 and to r@x\.com\.$/);
+  expect(screen.queryByText(/invoice/i)).toBeNull();
+  expect(screen.getByText(/Happy learning, Riya/)).toBeTruthy();
 });
 
-test('free state → Free, no Invoices, no receipt note without an email', async () => {
-  renderAt({ amount_paid: 0, discount: 0, code: null, paid_at: '2026-12-11T10:00:00Z', receipt_email: null });
+test('free state → Free, no Invoice, no invoice promise', async () => {
+  renderAt({ amount_paid: 0, discount: 0, code: null, paid_at: '2026-12-11T10:00:00Z', receipt_email: 'buyer@example.com' });
   await ready();
-  expect(screen.getByText('Free')).toBeTruthy();
-  expect(screen.queryByRole('link', { name: 'Invoices' })).toBeNull();
-  expect(screen.queryByText(/receipt is on its way/)).toBeNull();
-  expect(href('Go to My courses')).toBe('/user/courses');
+  expect(screen.getAllByText('Free').length).toBeGreaterThan(0);
+  expect(screen.getByText('Free, nothing to pay')).toBeTruthy();
+  expect(screen.queryByRole('link', { name: 'Invoice' })).toBeNull();
+  expect(screen.queryByText(/with your invoice/)).toBeNull();
 });
 
 test('is noindex with the course page as canonical', async () => {

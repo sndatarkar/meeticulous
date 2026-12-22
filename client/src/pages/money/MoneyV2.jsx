@@ -165,10 +165,10 @@ const BalanceBand = ({ data, buckets, copy, onVerify }) => {
 };
 
 // The page's main action on a phone: full-width, in the thumb zone, above the tab bar
-// and clear of its raised Grow button. Portalled to <body> so it is outside the
+// (--dock-bottom). Portalled to <body> so it is outside the
 // PullToRefresh transform and stays put while the page scrolls.
 export const PinnedAction = ({ label, onClick }) => createPortal(
-  <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+104px)] z-30 px-4 lg:hidden">
+  <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--dock-bottom)+12px)] z-30 px-4 lg:hidden">
     <button type="button" onClick={onClick}
       className={cn('pointer-events-auto flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-maroon text-[15px] font-semibold text-white shadow-[var(--shadow-md)] transition-transform duration-100 active:scale-[0.98] motion-reduce:active:scale-100', tappable, ring)}>
       <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />{label}

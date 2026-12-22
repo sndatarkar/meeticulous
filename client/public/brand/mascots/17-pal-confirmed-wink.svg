@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 112" width="240" height="224" role="img" aria-label="Pal — Confirmed Corner Wink">
+  <defs>
+    <radialGradient id="g-17-pal-confirmed-wink" cx="38%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(8 10) scale(1.04)">
+    <ellipse cx="19" cy="44.96" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.3" transform="rotate(14.72 19 44.96)"/><ellipse cx="19" cy="52" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.3" transform="rotate(0 19 52)"/><ellipse cx="19" cy="59.04" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.3" transform="rotate(-14.72 19 59.04)"/><ellipse cx="81" cy="44.96" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.3" transform="rotate(-14.72 81 44.96)"/><ellipse cx="81" cy="52" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.3" transform="rotate(0 81 52)"/><ellipse cx="81" cy="59.04" rx="8.5" ry="3.6" fill="#FF6B8B" stroke="#2B0A14" stroke-width="1.3" transform="rotate(14.72 81 59.04)"/><ellipse cx="36" cy="24" rx="5.4" ry="7.2" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.4" transform="rotate(-38 36 24)"/><ellipse cx="47" cy="17.5" rx="6.8" ry="9.6" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.5" transform="rotate(-12 47 17.5)"/><ellipse cx="58" cy="22" rx="5" ry="6.8" fill="#3B82F6" stroke="#2B0A14" stroke-width="1.4" transform="rotate(18 58 22)"/>
+    <rect x="22" y="26" width="56" height="53" rx="25" fill="url(#g-17-pal-confirmed-wink)" stroke="#2B0A14" stroke-width="1.9"/>
+    <rect x="31" y="39" width="38" height="27" rx="13" fill="#F7E7C6"/>
+    <ellipse cx="37" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.68"/><ellipse cx="63" cy="56" rx="3.4" ry="2" fill="#FF9FB0" opacity="0.68"/>
+    <g fill="#1E1B2E"><ellipse cx="42" cy="50.5" rx="2.7" ry="4.3"/><circle cx="41" cy="49" r="1.1" fill="#FFFFFF"/></g><path d="M 54.4 51 A 3.8 3.8 0 0 1 62 51" stroke="#1E1B2E" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M 45.5 55.8 A 4.5 4.5 0 0 0 54.5 55.8 Z" fill="#1E1B2E"/><path d="M 47.6 58.8 A 2.4 2.4 0 0 1 52.4 58.8 Z" fill="#FB7185"/>
+    
+    <g transform="translate(50 74)"><circle cx="0" cy="0" r="11" fill="#1F7A4D" stroke="#FFFFFF" stroke-width="2"/><path d="M -4.5 0.2 L -1.2 3.5 L 5 -3" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+  </g>
+</svg>

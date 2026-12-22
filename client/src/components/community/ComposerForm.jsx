@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, BarChart2, Briefcase, CalendarClock, ChevronDown, CircleAlert, CircleHelp, Headset, Image, ImagePlus, LayoutGrid, Megaphone, Plus, Type, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, BarChart2, Briefcase, CalendarClock, ChevronDown, CircleAlert, CircleHelp, Headset, IdCard, Image, ImagePlus, LayoutGrid, Megaphone, Plus, Type, UserPlus, X } from 'lucide-react';
 import { createItem, getMe, getSpaces } from '../../services/communityApi';
 import useKeyboardInset from './useKeyboardInset';
 import MeetDropdown from '../ui/MeetDropdown';
@@ -112,7 +112,7 @@ function PreviewStage({ spaceLabel, children }) {
 // The composer form + all its state. Rendered inside a Dialog (modal) by Composer.jsx,
 // or full-width with a live preview by the /community/new page (NewPost.jsx).
 // `variant`: 'modal' | 'page'. `dirtyRef` (modal): the wrapper reads it to confirm before closing.
-export default function ComposerForm({ variant = 'modal', onClose, onCreated, defaultKind, defaultSpaceKey, dirtyRef }) {
+export default function ComposerForm({ variant = 'modal', onClose, onCreated, defaultKind, defaultSpaceKey, defaultBody, dirtyRef }) {
   const { user } = useAuth();
   const v2 = useFeature('community_v2');
   const navigate = useNavigate();
@@ -123,22 +123,35 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   const [member, setMember] = useState(null);
   const [space, setSpace] = useState(defaultSpaceKey || '');
   const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
+  const [body, setBody] = useState(defaultBody || '');
   const [photos, setPhotos] = useState([]); // {id, preview, url?, width?, height?, busy}
   const [menu, setMenu] = useState(false);
   const [err, setErr] = useState('');
   const [photoErr, setPhotoErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [banned, setBanned] = useState(false);
-  const [audienceOpen, setAudienceOpen] = useState(false);
-  const [intentOpen, setIntentOpen] = useState(false);
-  const [spaceOpen, setSpaceOpen] = useState(false);
+  // One box open at a time: 'attach' | 'collab' | 'theme' | 'gate' | 'space' | null.
+  // Two or three at once squashed the writing area. A box that closes keeps what is in
+  // it, and shows as a small chip (extras, below).
+  const [panel, setPanel] = useState(null);
+  const panelSetter = (name) => (next) => setPanel((p) => {
+    const on = typeof next === 'function' ? next(p === name) : next;
+    if (on) return name;
+    return p === name ? null : p;
+  });
+  const audienceOpen = panel === 'space';
+  const setAudienceOpen = panelSetter('space');
+  const spaceOpen = audienceOpen;
+  const setSpaceOpen = setAudienceOpen;
+  const gateOpen = panel === 'gate';
   const [titleOpen, setTitleOpen] = useState(defaultKind === 'thread');
   const [dragging, setDragging] = useState(false);
   // Rich Meeticulous composer attachments: 'none' | 'poll' | 'service' | 'slot_drop'
   const [attachMode, setAttachMode] = useState('none');
+  const attachOpen = panel === 'attach' && attachMode !== 'none';
   const [cardTheme, setCardTheme] = useState('');
-  const [themeOpen, setThemeOpen] = useState(false);
+  const themeOpen = panel === 'theme';
+  const setThemeOpen = panelSetter('theme');
   const [pollOptions, setPollOptions] = useState(['', '']);
   const [pollDuration, setPollDuration] = useState(24);
   const [myServices, setMyServices] = useState([]);
@@ -154,7 +167,8 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   // Collaborators (community_collaborators): up to 2 credited co-authors.
   const collabOn = useFeature('community_collaborators');
   const [collaborators, setCollaborators] = useState([]);
-  const [collabOpen, setCollabOpen] = useState(false);
+  const collabOpen = panel === 'collab';
+  const setCollabOpen = panelSetter('collab');
   // Membership audience gate (M3). Only hosts with a live program can gate a post.
   const membershipsOn = useFeature('community_memberships');
   const [program, setProgram] = useState(null);
@@ -166,6 +180,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   const fullRef = useRef(null);
   const kbInset = useKeyboardInset();
   const collabRef = useRef(null);
+  const attachRef = useRef(null);
 
   // Full-screen composer: the body grows with its text so photos and collaborators
   // follow it in ONE scroll area (a fixed-height box scrolled inside the page and
@@ -180,6 +195,10 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   useEffect(() => {
     if (collabOpen) collabRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }, [collabOpen]);
+  // Same for a poll, service or slot panel.
+  useEffect(() => {
+    if (attachOpen) attachRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [attachOpen, attachMode]);
 
   // Esc closes the full-screen composer; Tab stays within it. (Esc inside an open
   // mention list is swallowed there, so it closes the list first, not the sheet.)
@@ -285,7 +304,8 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   const text = `${title} ${body}`;
   const nudge = MENTION.test(text) && COMPLAINT.test(text);
   // The modal wrapper reads this to ask before discarding a draft on Esc / backdrop / Close.
-  if (dirtyRef) dirtyRef.current = !!(title.trim() || body.trim() || photos.length || collaborators.length);
+  const dirty = !!(title.trim() || body.trim() || photos.length || collaborators.length || cleanPollOpts.length || slotTimes.length);
+  if (dirtyRef) dirtyRef.current = dirty;
 
   const addFiles = async (list) => {
     setPhotoErr('');
@@ -373,12 +393,13 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   const spaceChosen = eligible.some((s) => s.key === space);
   const toggleTitle = () => {
     if (thread) { setKind('post'); setTitle(''); return; }
-    setKind('thread'); setFormat('text'); setCardTheme(''); setThemeOpen(false);
+    setKind('thread'); setFormat('text'); setAttachMode('none'); setCardTheme(''); setThemeOpen(false);
     // A thread lives in a space: ask for it now instead of quietly picking one.
     if (!spaceChosen) setAudienceOpen(true);
   };
   const toggleFormat = (f) => {
     if (thread) { setKind('post'); setTitle(''); }
+    setAttachMode('none'); // a question or announcement can't also be a poll
     setFormat(format === f ? 'text' : f);
   };
   const pageHeading = thread ? 'New thread' : 'New post';
@@ -562,22 +583,253 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
     </form>
   );
 
+  // ── Attachments: one list of tools and one set of panels for BOTH composers. The phone
+  // toolbar used to keep its own list and never got these three.
+  const attachTools = [
+    { mode: 'poll', label: 'Create a poll', Icon: BarChart2 },
+    ...(user?.is_host ? [
+      { mode: 'service', label: 'Tag a service', Icon: Briefcase },
+      { mode: 'slot_drop', label: 'Drop open slots', Icon: CalendarClock },
+    ] : []),
+  ];
+  const toggleAttach = (mode) => {
+    setFormat('text'); // one or the other: a poll posts as a poll, not as a question
+    // The open one's button takes it off the post; a folded one's opens it again.
+    if (attachOpen && attachMode === mode) { setAttachMode('none'); setPanel(null); return; }
+    setAttachMode(mode);
+    setPanel('attach');
+  };
+  const attachPanel = attachOpen && (
+    <>
+      {/* Inline Poll Builder */}
+      {attachMode === 'poll' && (
+        <div className="flex flex-col gap-2 rounded-2xl border border-line bg-cream p-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[12.5px] font-semibold text-ink">Poll options</span>
+            <button type="button" onClick={() => setAttachMode('none')} className="min-h-11 px-2 text-[12px] font-semibold text-muted hover:text-maroon lg:min-h-0 lg:px-0">Remove</button>
+          </div>
+          {pollOptions.map((opt, idx) => (
+            <div key={idx} className="flex items-center gap-2">
+              <input
+                type="text"
+                maxLength={80}
+                value={opt}
+                onChange={(e) => setPollOptions((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))}
+                placeholder={`Choice ${idx + 1}`}
+                className="h-11 min-w-0 flex-1 rounded-sm lg:rounded-xl border lg:h-9 border-line bg-white px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-maroon"
+              />
+              {pollOptions.length > 2 && (
+                <button
+                  type="button"
+                  aria-label={`Remove choice ${idx + 1}`}
+                  onClick={() => setPollOptions((prev) => prev.filter((_, i) => i !== idx))}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-sm lg:rounded-lg lg:h-8 lg:w-8 text-muted hover:bg-blush hover:text-maroon"
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          ))}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            {pollOptions.length < 4 ? (
+              <button
+                type="button"
+                onClick={() => setPollOptions((prev) => [...prev, ''])}
+                className="inline-flex h-11 items-center gap-1 rounded-sm lg:rounded-lg lg:h-7 bg-white px-2.5 text-[12px] font-semibold text-maroon hover:bg-blush"
+              >
+                <Plus size={13} aria-hidden="true" />Add choice
+              </button>
+            ) : <span />}
+            <div className="inline-flex items-center gap-1">
+              {[[24, '1 day'], [72, '3 days'], [168, '7 days']].map(([h, lbl]) => (
+                <button
+                  key={h}
+                  type="button"
+                  onClick={() => setPollDuration(h)}
+                  className={`h-11 rounded-sm lg:rounded-lg px-2.5 text-[12px] lg:h-7 lg:text-[11.5px] font-semibold transition-colors ${
+                    pollDuration === h ? 'bg-maroon text-white' : 'bg-white text-muted hover:text-ink'
+                  }`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Inline Service / Slot Drop Picker (hosts) */}
+      {(attachMode === 'service' || attachMode === 'slot_drop') && (
+        <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-cream p-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[12.5px] font-semibold text-ink">
+              {attachMode === 'slot_drop' ? 'Drop open time slots' : 'Attach a service'}
+            </span>
+            <button type="button" onClick={() => setAttachMode('none')} className="min-h-11 px-2 text-[12px] font-semibold text-muted hover:text-maroon lg:min-h-0 lg:px-0">Remove</button>
+          </div>
+
+          {myServices.length === 0 ? (
+            <p className="text-[12.5px] text-muted">No published services found yet. Add a service in your dashboard first.</p>
+          ) : (
+            <div className="flex flex-wrap gap-1.5">
+              {myServices.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSelectedServiceId(s.id)}
+                  className={`min-h-11 rounded-sm lg:rounded-lg px-3 text-[12px] lg:h-8 lg:min-h-0 font-semibold transition-colors ${
+                    selectedServiceId === s.id ? 'bg-blush text-maroon' : 'bg-white text-ink hover:bg-blush/50'
+                  }`}
+                >
+                  {s.title}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {attachMode === 'slot_drop' && myServices.length > 0 && (
+            <div className="flex flex-col gap-2 border-t border-line pt-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <label htmlFor="slot-drop-date" className="text-[12px] font-semibold text-muted">Date</label>
+                  <input
+                    id="slot-drop-date"
+                    type="date"
+                    min={new Date().toISOString().slice(0, 10)}
+                    value={slotDate}
+                    onChange={(e) => setSlotDate(e.target.value)}
+                    className="h-11 rounded-sm lg:rounded-lg border lg:h-8 border-line bg-white px-2.5 text-[12.5px] text-ink outline-none focus:border-maroon"
+                  />
+                </div>
+                <span className="text-[12px] font-medium text-muted tabular-nums">
+                  {slotTimes.length} / {MAX_SLOTS} selected
+                </span>
+              </div>
+
+              {slotsLoading ? (
+                <p className="text-[12px] text-muted">Checking your open slots…</p>
+              ) : availSlots.length === 0 ? (
+                <p className="text-[12px] text-muted">No open slots on this date — try another day.</p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {availSlots.map((tm) => {
+                    const picked = slotTimes.includes(tm);
+                    const maxed = !picked && slotTimes.length >= MAX_SLOTS;
+                    return (
+                      <button
+                        key={tm}
+                        type="button"
+                        disabled={maxed}
+                        aria-pressed={picked}
+                        onClick={() => toggleSlotTime(tm)}
+                        className={`h-11 rounded-sm lg:rounded-lg border lg:h-8 px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-40 ${
+                          picked
+                            ? 'border-pink-300 mt-c-open-tint text-ink'
+                            : 'border-line bg-white text-ink hover:border-maroon/40 hover:bg-blush/30'
+                        }`}
+                      >
+                        {fmtHHMM(tm)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+
+  // What is on the post but folded away: one line of chips, so the text keeps the room.
+  const attachChip = {
+    poll: cleanPollOpts.length >= 2 ? `poll: ${cleanPollOpts.length} choices` : 'poll',
+    service: `service: ${selectedService?.title || 'none picked'}`,
+    slot_drop: `open slots: ${slotTimes.length || 'none picked'}`,
+  }[attachMode];
+  const pickCollaborators = (next) => {
+    if (next.length > collaborators.length) setPanel(null); // picked: the box has done its job
+    setCollaborators(next);
+  };
+  const foldedAttach = attachMode !== 'none' && !attachOpen;
+  const foldedPeople = collabOn && !collabOpen && collaborators.length > 0;
+  const extras = (foldedAttach || foldedPeople) && (
+    <div className="flex shrink-0 flex-wrap gap-2">
+      {foldedAttach && (
+        <span className="mt-collab-chip">
+          <button type="button" style={{ minHeight: 0 }} onClick={() => setPanel('attach')} className="min-w-0 truncate bg-transparent p-0 pl-2 font-semibold text-maroon">
+            {attachValid ? 'Edit' : 'Finish'} {attachChip}
+          </button>
+          <button type="button" aria-label="Remove attachment" onClick={() => setAttachMode('none')} className="mt-collab-chip__x"><X size={14} strokeWidth={2.5} aria-hidden="true" /></button>
+        </span>
+      )}
+      {foldedPeople && collaborators.map((c) => (
+        <span key={c.id} className="mt-collab-chip">
+          <Avatar author={{ display_name: c.name, avatar_url: c.avatar_url, role: 'host' }} size="s" />
+          <span className="min-w-0 truncate">{c.name}</span>
+          <button type="button" aria-label={`Remove ${c.name}`} onClick={() => setCollaborators((l) => l.filter((x) => x.id !== c.id))} className="mt-collab-chip__x"><X size={14} strokeWidth={2.5} aria-hidden="true" /></button>
+        </span>
+      ))}
+    </div>
+  );
+
+  // Who can see this (hosts with a live membership): a card icon in the toolbar, with a
+  // dot when the post is for members, and a menu that opens upward from the bar.
+  const gateOptions = [
+    { value: 'public', label: 'Everyone' },
+    ...(hasLiveFree ? [{ value: 'free_subscribers', label: 'Free subscribers' }] : []),
+    ...liveTiers.filter((t) => t.type === 'paid').map((t) => ({ value: t.id, label: `${t.name} members`, price: `${formatInr(t.price_inr)}/mo` })),
+  ];
+  const gateValue = audience === 'tier' ? audienceTierId : audience;
+  const gateButton = (className) => canGate && (
+    <button type="button" onClick={() => setPanel((p) => (p === 'gate' ? null : 'gate'))} aria-haspopup="dialog" aria-expanded={gateOpen}
+      aria-label={`Who can see this: ${gateOptions.find((o) => o.value === gateValue)?.label || 'Everyone'}`} title="Who can see this"
+      style={{ minHeight: 0 }} className={`relative ${className(gateOpen || audience !== 'public')}`}>
+      <IdCard size={19} aria-hidden="true" />
+      {audience !== 'public' && <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-maroon ring-2 ring-white" />}
+    </button>
+  );
+  const gateMenu = canGate && gateOpen && (
+    <div role="dialog" aria-label="Who can see this?" className="absolute bottom-[calc(100%+8px)] left-3 right-3 z-30 rounded-xl border border-line bg-white p-2 shadow-lg sm:left-auto sm:w-[300px] lg:right-5">
+      <p className="mb-1 px-2.5 pt-1 text-[12.5px] font-semibold text-ink">Who can see this?</p>
+      <div role="radiogroup" aria-label="Who can see this?">
+        {gateOptions.map((o) => (
+          <button key={o.value} type="button" role="radio" aria-checked={gateValue === o.value} style={{ minHeight: 0 }}
+            onClick={() => { pickAudience(o.value); if (o.value === 'public') setPanel(null); }}
+            className={`flex h-11 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13.5px] transition-colors lg:h-9 lg:text-[12.5px] ${gateValue === o.value ? 'bg-blush font-semibold text-maroon' : 'font-medium text-ink hover:bg-cream'}`}>
+            <span className="min-w-0 flex-1 truncate">{o.label}</span>
+            {o.price && <span className="shrink-0 tabular-nums text-muted">{o.price}</span>}
+          </button>
+        ))}
+      </div>
+      {audience !== 'public' && (
+        <input
+          aria-label="Teaser line for non-members (optional)"
+          className="mt-2 h-11 w-full rounded-sm border border-line bg-white px-3 text-[12.5px] text-ink outline-none placeholder:text-muted focus:border-maroon lg:h-9"
+          maxLength={200}
+          value={teaserLine}
+          onChange={(e) => setTeaserLine(e.target.value)}
+          placeholder="Teaser line for non-members (optional)"
+        />
+      )}
+    </div>
+  );
+
   // Full-screen mobile composer (v2): X / you / audience / Post header, borderless canvas
   // with starter chips, and a keyboard-aware bottom toolbar that holds the post types.
   if (variant === 'fullscreen') {
     // Threads need a space the user picked, not the first eligible one.
     const needSpace = thread && !spaceChosen;
     const audienceLabel = needSpace ? 'Choose a space' : (effSpace ? (eligible.find((s) => s.key === effSpace)?.name || 'Space') : 'Main feed');
-    const dirty = !!(title.trim() || body.trim() || photos.length || collaborators.length);
     // Close, Esc: ask before throwing away a draft (the modal does the same via dirtyRef).
     const closeFull = () => { if (dirty && !window.confirm('Discard this draft?')) return; onClose?.(); };
     const me = { display_name: user?.name || user?.first_name || 'You', avatar_url: user?.profile_image || null, role: user?.is_host ? 'host' : 'guest' };
-    const tool = (on) => `grid h-11 w-11 place-items-center rounded-xl ${on ? 'bg-blush text-maroon' : 'text-ink hover:bg-blush/50 hover:text-maroon'}`;
+    const tool = (on) => `grid h-11 w-11 shrink-0 place-items-center rounded-xl ${on ? 'bg-blush text-maroon' : 'text-ink hover:bg-blush/50 hover:text-maroon'}`;
     return (
       <>
         {/* Keyboard that overlays (iOS): shrink the sheet to sit above it, so the
             toolbar rests on the keyboard and the scroll area gives up the space. */}
-        <div ref={fullRef} className="mt-composer-full" role="dialog" aria-modal="true" aria-label={pageHeading} onKeyDown={(e) => (e.key === 'Escape' ? closeFull() : onFullKey(e))}
+        <div ref={fullRef} className="mt-composer-full" role="dialog" aria-modal="true" aria-label={pageHeading} onKeyDown={(e) => { if (e.key !== 'Escape') onFullKey(e); else if (panel) setPanel(null); else closeFull(); }}
           style={kbInset ? { bottom: kbInset } : undefined}>
           <header className="mt-composer-full__head">
             <button type="button" onClick={closeFull} aria-label="Close composer" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ink hover:bg-blush/50"><X size={20} aria-hidden="true" /></button>
@@ -611,12 +863,12 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
 
           <div className="relative">
             {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a composer the user tapped into to write */}
-            <textarea ref={bodyRef} autoFocus rows={4} aria-label={thread ? 'Details' : "What's on your mind?"} placeholder="Share a win, ask about pricing, or swap a playbook…" value={body} onChange={mention.onChange} onKeyDown={mention.onKeyDown} {...mention.aria} className="mt-composer-full__body" />
+            <textarea ref={bodyRef} autoFocus rows={4} onFocus={() => setPanel(null)} aria-label={thread ? 'Details' : "What's on your mind?"} placeholder="Share a win, ask about pricing, or swap a playbook…" value={body} onChange={mention.onChange} onKeyDown={mention.onKeyDown} {...mention.aria} className="mt-composer-full__body" />
             {mention.list}
           </div>
 
           {!body.trim() && (
-            <div className="dash-noscrollbar flex gap-1.5 overflow-x-auto px-4 pb-3">
+            <div className="flex gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {STARTER_PROMPTS.map((p) => (
                 <button key={p.label} type="button" onClick={() => { setBody(p.text); bodyRef.current?.focus(); }} className="shrink-0 rounded-lg bg-cream px-2.5 py-1.5 text-[12px] font-medium text-muted hover:bg-blush/50 hover:text-maroon">
                   {p.label}
@@ -627,8 +879,11 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
 
           {err && <p role="alert" className="mt-hint mt-field--error px-4 pb-2">{err}</p>}
 
+          {/* Was only shown on desktop: a photo that was too big just never appeared. */}
+          {photoErr && <p role="alert" className="mt-hint mt-field--error px-4 pb-2">{photoErr}</p>}
+
           {photos.length > 0 && (
-            <div className="mt-composer-full__photos dash-noscrollbar">
+            <div className="mt-composer-full__photos [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {photos.map((p, i) => (
                 <div key={p.id} className={`mt-composer-full__thumb ${p.busy ? 'is-busy' : ''}`}>
                   {p.preview ? <img src={p.preview} alt={`Photo ${i + 1}`} /> : <ImagePlus size={24} aria-hidden="true" />}
@@ -644,10 +899,13 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
             </div>
           )}
 
+          {attachPanel && <div ref={attachRef} className="px-4 pb-3">{attachPanel}</div>}
+          {extras && <div className="px-4 pb-3">{extras}</div>}
+
           {collabOn && collabOpen && (
             <div ref={collabRef} className="border-t border-line px-4 py-3">
               <span className="mb-2 block text-[13px] font-semibold text-ink">Collaborators <span className="font-normal text-muted">(up to 2)</span></span>
-              <CollaboratorPicker value={collaborators} onChange={setCollaborators} selfId={user?.id} />
+              <CollaboratorPicker value={collaborators} onChange={pickCollaborators} selfId={user?.id} />
             </div>
           )}
           </div>
@@ -686,12 +944,17 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
             </div>
           )}
 
-          <div className="mt-composer-full__toolbar items-center">
-            {/* Icon tools (44px): the post types live here now, not in tabs above the text. */}
-            <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="mt-composer-full__toolbar relative items-center">
+            {gateMenu}
+            {/* Icon tools (44px): the post types live here now, not in tabs above the text.
+                On a narrow phone the row scrolls sideways; the fade at its edge says so. */}
+            <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto pr-6 [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button type="button" onClick={() => fileRef.current?.click()} aria-label="Add photo" className={tool(false)}><Image size={20} aria-hidden="true" /></button>
               <button type="button" onClick={toggleTitle} aria-pressed={thread} aria-label={thread ? 'Remove title' : 'Add title (makes a thread)'} className={tool(thread)}><Type size={20} aria-hidden="true" /></button>
               <button type="button" onClick={() => toggleFormat('question')} aria-pressed={!thread && format === 'question'} aria-label="Ask as a question" className={tool(!thread && format === 'question')}><CircleHelp size={20} aria-hidden="true" /></button>
+              {attachTools.map(({ mode, label, Icon }) => (
+                <button key={mode} type="button" onClick={() => toggleAttach(mode)} aria-pressed={attachMode === mode} aria-label={label} className={tool(attachMode === mode)}><Icon size={20} aria-hidden="true" /></button>
+              ))}
               {isOfficial(member) && (
                 <button type="button" onClick={() => toggleFormat('announcement')} aria-pressed={!thread && format === 'announcement'} aria-label="Post as announcement" className={tool(!thread && format === 'announcement')}><Megaphone size={20} aria-hidden="true" /></button>
               )}
@@ -705,8 +968,11 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                 </button>
               )}
             </div>
+            {/* Outside the scrolling row, so it is never hidden past the edge. */}
+            {gateButton(tool)}
             <span aria-live="polite" className={`shrink-0 pr-2 text-[12px] tabular-nums ${body.length > max ? 'mt-counter--over font-semibold text-error-fg' : 'text-muted'}`}>
-              {fmtCount(body.length)} / {fmtCount(max)}
+              {/* Nothing to count yet: leave the room to the tools. */}
+              {body.length > 0 && `${fmtCount(body.length)} / ${fmtCount(max)}`}
             </span>
             <input ref={fileRef} type="file" accept={TYPES.join(',')} multiple hidden onChange={(e) => addFiles(e.target.files)} />
           </div>
@@ -785,6 +1051,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
               onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false); }}
               onDrop={onDropFiles}
+              onKeyDown={(e) => { if (e.key === 'Escape') setPanel(null); }}
               className={`flex h-full w-full flex-col overflow-hidden rounded-3xl border bg-white transition-colors ${
                 dragging ? 'border-maroon ring-2 ring-rose/30' : 'border-line'
               }`}
@@ -835,8 +1102,8 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
 
               {/* Pure Borderless Writing Canvas — optional + Add title above, counter tucked bottom-right */}
               <div
-                className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-6 py-3"
-                onClick={() => { setSpaceOpen(false); }}
+                className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 py-3"
+                onClick={() => { setPanel((p) => (p === 'space' || p === 'gate' ? null : p)); }}
               >
                 {(thread || titleOpen) ? (
                   <div className="flex shrink-0 items-center gap-2 border-b border-line pb-2.5">
@@ -871,7 +1138,9 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   </button>
                 )}
 
-                <div className="relative flex min-h-0 flex-1 flex-col">
+                {/* Never shorter than a few lines: the canvas scrolls instead. Squashed, the
+                    text ran under the photos. */}
+                <div className="relative flex min-h-[140px] flex-1 shrink-0 flex-col">
                   <textarea
                     id="composer-body"
                     aria-label={thread ? 'Details' : "What's on your mind?"}
@@ -879,6 +1148,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                     aria-invalid={!!err || undefined}
                     value={body}
                     placeholder="Share your thoughts…"
+                    onFocus={() => setPanel(null)}
                     className="min-h-0 w-full flex-1 resize-none border-0 bg-transparent p-0 pb-6 text-[16px] leading-relaxed text-ink outline-none placeholder:text-muted/75 focus:ring-0"
                     {...bodyProps}
                   />
@@ -965,179 +1235,13 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                         Done
                       </button>
                     </div>
-                    <CollaboratorPicker value={collaborators} onChange={setCollaborators} selfId={user?.id} />
+                    <CollaboratorPicker value={collaborators} onChange={pickCollaborators} selfId={user?.id} />
                   </div>
                 )}
 
-                {/* Inline Poll Builder */}
-                {attachMode === 'poll' && (
-                  <div className="flex flex-col gap-2 rounded-2xl border border-line bg-cream p-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[12.5px] font-semibold text-ink">Poll options</span>
-                      <button type="button" onClick={() => setAttachMode('none')} className="text-[12px] font-semibold text-muted hover:text-maroon">Remove</button>
-                    </div>
-                    {pollOptions.map((opt, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          maxLength={80}
-                          value={opt}
-                          onChange={(e) => setPollOptions((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))}
-                          placeholder={`Choice ${idx + 1}`}
-                          className="h-9 flex-1 rounded-xl border border-line bg-white px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-maroon"
-                        />
-                        {pollOptions.length > 2 && (
-                          <button
-                            type="button"
-                            aria-label={`Remove choice ${idx + 1}`}
-                            onClick={() => setPollOptions((prev) => prev.filter((_, i) => i !== idx))}
-                            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-blush hover:text-maroon"
-                          >
-                            <X size={15} aria-hidden="true" />
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      {pollOptions.length < 4 ? (
-                        <button
-                          type="button"
-                          onClick={() => setPollOptions((prev) => [...prev, ''])}
-                          className="inline-flex h-7 items-center gap-1 rounded-lg bg-white px-2.5 text-[12px] font-semibold text-maroon hover:bg-blush"
-                        >
-                          <Plus size={13} aria-hidden="true" />Add choice
-                        </button>
-                      ) : <span />}
-                      <div className="inline-flex items-center gap-1">
-                        {[[24, '1 day'], [72, '3 days'], [168, '7 days']].map(([h, lbl]) => (
-                          <button
-                            key={h}
-                            type="button"
-                            onClick={() => setPollDuration(h)}
-                            className={`h-7 rounded-lg px-2.5 text-[11.5px] font-semibold transition-colors ${
-                              pollDuration === h ? 'bg-maroon text-white' : 'bg-white text-muted hover:text-ink'
-                            }`}
-                          >
-                            {lbl}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
+                {attachPanel && <div className="shrink-0">{attachPanel}</div>}
 
-                {/* Inline Service / Slot Drop Picker (hosts) */}
-                {(attachMode === 'service' || attachMode === 'slot_drop') && (
-                  <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-cream p-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[12.5px] font-semibold text-ink">
-                        {attachMode === 'slot_drop' ? 'Drop open time slots' : 'Attach a service'}
-                      </span>
-                      <button type="button" onClick={() => setAttachMode('none')} className="text-[12px] font-semibold text-muted hover:text-maroon">Remove</button>
-                    </div>
-
-                    {myServices.length === 0 ? (
-                      <p className="text-[12.5px] text-muted">No published services found yet. Add a service in your dashboard first.</p>
-                    ) : (
-                      <div className="flex flex-wrap gap-1.5">
-                        {myServices.map((s) => (
-                          <button
-                            key={s.id}
-                            type="button"
-                            onClick={() => setSelectedServiceId(s.id)}
-                            className={`h-8 rounded-lg px-3 text-[12px] font-semibold transition-colors ${
-                              selectedServiceId === s.id ? 'bg-blush text-maroon' : 'bg-white text-ink hover:bg-blush/50'
-                            }`}
-                          >
-                            {s.title}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {attachMode === 'slot_drop' && myServices.length > 0 && (
-                      <div className="flex flex-col gap-2 border-t border-line pt-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <label htmlFor="slot-drop-date" className="text-[12px] font-semibold text-muted">Date</label>
-                            <input
-                              id="slot-drop-date"
-                              type="date"
-                              min={new Date().toISOString().slice(0, 10)}
-                              value={slotDate}
-                              onChange={(e) => setSlotDate(e.target.value)}
-                              className="h-8 rounded-lg border border-line bg-white px-2.5 text-[12.5px] text-ink outline-none focus:border-maroon"
-                            />
-                          </div>
-                          <span className="text-[12px] font-medium text-muted tabular-nums">
-                            {slotTimes.length} / {MAX_SLOTS} selected
-                          </span>
-                        </div>
-
-                        {slotsLoading ? (
-                          <p className="text-[12px] text-muted">Checking your open slots…</p>
-                        ) : availSlots.length === 0 ? (
-                          <p className="text-[12px] text-muted">No open slots on this date — try another day.</p>
-                        ) : (
-                          <div className="flex flex-wrap gap-1.5">
-                            {availSlots.map((tm) => {
-                              const picked = slotTimes.includes(tm);
-                              const maxed = !picked && slotTimes.length >= MAX_SLOTS;
-                              return (
-                                <button
-                                  key={tm}
-                                  type="button"
-                                  disabled={maxed}
-                                  aria-pressed={picked}
-                                  onClick={() => toggleSlotTime(tm)}
-                                  className={`h-8 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-40 ${
-                                    picked
-                                      ? 'border-pink-300 mt-c-open-tint text-ink'
-                                      : 'border-line bg-white text-ink hover:border-maroon/40 hover:bg-blush/30'
-                                  }`}
-                                >
-                                  {fmtHHMM(tm)}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {canGate && (
-                  <div className="flex flex-col gap-2 rounded-2xl bg-cream p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <label className="text-[12.5px] font-semibold text-ink" htmlFor="composer-audience">Who can see this?</label>
-                      <MeetDropdown
-                        id="composer-audience"
-                        size="sm"
-                        placement="top-end"
-                        ariaLabel="Who can see this?"
-                        value={audience === 'tier' ? audienceTierId : audience}
-                        onChange={pickAudience}
-                        options={[
-                          { value: 'public', label: 'Everyone' },
-                          ...(hasLiveFree ? [{ value: 'free_subscribers', label: 'Free subscribers' }] : []),
-                          ...liveTiers.filter((t) => t.type === 'paid').map((t) => ({
-                            value: t.id, label: `${t.name} (${formatInr(t.price_inr)}/mo)`,
-                          })),
-                        ]}
-                      />
-                    </div>
-                    {audience !== 'public' && (
-                      <input
-                        className="h-9 w-full rounded-xl border border-line bg-white px-3 text-[12.5px] text-ink outline-none placeholder:text-muted focus:border-maroon"
-                        maxLength={200}
-                        value={teaserLine}
-                        onChange={(e) => setTeaserLine(e.target.value)}
-                        placeholder="Teaser line for non-members (optional)"
-                      />
-                    )}
-                  </div>
-                )}
+                {extras}
               </div>
 
               {/* Inline Mascot Creative Card Swatch Picker (≤ 140 chars, text-only) */}
@@ -1187,7 +1291,8 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
               )}
 
               {/* Single Unified Bottom Bar: Photo · Question · Poll · Service · Slot drop · Aa Creative · Collaborators left · Space + Post CTA right */}
-              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line px-5 py-3.5">
+              <div className="relative flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line px-5 py-3.5">
+                {gateMenu}
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -1212,49 +1317,22 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   >
                     <CircleHelp size={19} aria-hidden="true" />
                   </button>
-                  <button
-                    type="button"
-                    aria-pressed={attachMode === 'poll'}
-                    onClick={() => setAttachMode((m) => (m === 'poll' ? 'none' : 'poll'))}
-                    title="Create a poll"
-                    aria-label="Create a poll"
-                    style={{ minHeight: 0 }}
-                    className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
-                      attachMode === 'poll' ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
-                    }`}
-                  >
-                    <BarChart2 size={19} aria-hidden="true" />
-                  </button>
-                  {user?.is_host && (
-                    <>
-                      <button
-                        type="button"
-                        aria-pressed={attachMode === 'service'}
-                        onClick={() => setAttachMode((m) => (m === 'service' ? 'none' : 'service'))}
-                        title="Tag a service"
-                        aria-label="Tag a service"
-                        style={{ minHeight: 0 }}
-                        className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
-                          attachMode === 'service' ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
-                        }`}
-                      >
-                        <Briefcase size={18} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={attachMode === 'slot_drop'}
-                        onClick={() => setAttachMode((m) => (m === 'slot_drop' ? 'none' : 'slot_drop'))}
-                        title="Drop open slots"
-                        aria-label="Drop open slots"
-                        style={{ minHeight: 0 }}
-                        className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
-                          attachMode === 'slot_drop' ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
-                        }`}
-                      >
-                        <CalendarClock size={18} aria-hidden="true" />
-                      </button>
-                    </>
-                  )}
+                  {attachTools.map(({ mode, label, Icon }) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={attachMode === mode}
+                      onClick={() => toggleAttach(mode)}
+                      title={label}
+                      aria-label={label}
+                      style={{ minHeight: 0 }}
+                      className={`grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+                        attachMode === mode ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
+                      }`}
+                    >
+                      <Icon size={mode === 'poll' ? 19 : 18} aria-hidden="true" />
+                    </button>
+                  ))}
                   <button
                     type="button"
                     disabled={!canCreative}
@@ -1286,7 +1364,11 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
                   <input ref={fileRef} type="file" accept={TYPES.join(',')} multiple hidden onChange={(e) => addFiles(e.target.files)} />
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="ml-auto flex shrink-0 items-center gap-2">
+                  {/* Who sees it, next to where it goes. */}
+                  {gateButton((on) => `grid h-9 w-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+                    on ? 'bg-blush text-maroon' : 'text-muted hover:bg-cream hover:text-maroon'
+                  }`)}
                   {/* Single destination dropdown next to Post button: Main feed or a Space (opens upward cleanly) */}
                   <div className="relative">
                     <button

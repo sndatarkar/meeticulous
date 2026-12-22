@@ -12,7 +12,7 @@ const { normalizeSlug } = require('../utils/slugNormalize');
 // Every first path-segment the app owns today (client App.jsx + server root routes).
 const ROUTES = [
   'login', 'logout', 'signin', 'signup', 'register', 'forgot-password', 'reset-password',
-  'help', 'about', 'privacy', 'terms', 'refund', 'unsubscribe', 'support', 'explore', 'how-it-works',
+  'help', 'about', 'privacy', 'terms', 'refund', 'unsubscribe', 'support', 'explore', 'find', 'how-it-works',
   'guest-terms', 'host-agreement', 'host-fees', // legal document set
   'become-a-host', 'login-as-vendor', 'vendor', 'vendor-register', 'auth',
   'backstage', 'super-dashboard', 'admin', 'dashboard', 'user', 'review', 'manage-booking', 'lp', 'for',
@@ -26,6 +26,7 @@ const ROUTES = [
   'earnings-calculator',
   'tools', // free calculators hub — client /tools + /tools/* routes
   'glossary', 'press', 'stats', // client /glossary(+/:slug), /press, /stats routes
+  'newsletter', // client /newsletter sign-up page
   'templates', // client /templates hub
   'solutions', 'compare', // SEO discovery hubs — client /solutions + /compare routes
   'appointment-booking-software', // SEO landing — client /appointment-booking-software route
@@ -54,6 +55,7 @@ const FUTURE = [
   'learn', 'academy', 'courses', 'partners', 'affiliates', 'developers', 'developer',
   'api-docs', 'enterprise', 'teams', 'team', 'org', 'orgs', 'organization', 'organizations',
   'workspace', 'workspaces', 'community', 'communities', 'marketplace', 'store', 'shop', 'market',
+  'course', 'membership', 'memberships', // Explore hub short links; add to the client list only when each redirect ships
   'leaderboard', 'leaderboards', 'karma', 'lists', // karma leaderboards (pages/leaderboard/) + weekly lists (pages/lists/)
 ];
 

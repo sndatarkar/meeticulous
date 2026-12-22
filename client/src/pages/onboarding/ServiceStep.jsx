@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 import { ArrowLeft, ArrowRight, Clock, Loader2, Repeat, MapPin, Sparkles, Video } from 'lucide-react';
 import {
   activateFreePlan,
@@ -26,6 +27,8 @@ import MeetDropdown from '../../components/ui/MeetDropdown';
 // dashboard. Kept tiny on purpose: this screen exists to get ONE bookable
 // service live, not to be the full ServiceForm.
 const DURATIONS = [15, 30, 45, 60];
+// Tap-to-set starting prices ('' = free). The field below still takes any amount.
+const PRICES = ['', '499', '999', '1999'];
 
 const MODES = [
   { id: 'online_only',  label: 'Online',    Icon: Video },
@@ -126,7 +129,8 @@ const ServiceStep = () => {
     } catch (error) {
       const status = error.response?.status;
       const msg = error.response?.data?.message;
-      if (status === 429) toast.error(msg || "You've used your AI writing for now — your title works fine on its own.");
+      if (error.response?.data?.upgrade_required) toastError(error); // AI writes quota: links to Pro
+      else if (status === 429) toast.error(msg || "You've used your AI writing for now — your title works fine on its own.");
       else if (status === 503) toast.error('AI writing is unavailable right now — your title works fine on its own.');
       else toast.error(msg || 'Tithi could not write that — try a clearer title.');
     } finally {
@@ -344,9 +348,16 @@ const ServiceStep = () => {
               ) : (
                 <div>
                   <label htmlFor="svc-price" className="text-xs font-semibold uppercase tracking-wider text-muted">Price</label>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {PRICES.map((p) => (
+                      <button key={p || 'free'} type="button" onClick={() => { setPrice(p); bump(); }} className={pillCls((price || '') === p)}>
+                        {p ? `₹${Number(p).toLocaleString('en-IN')}` : 'Free'}
+                      </button>
+                    ))}
+                  </div>
                   <div className="relative mt-2.5">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">₹</span>
-                    <input id="svc-price" type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="1999" className={`${fieldCls} pl-7`} />
+                    <input id="svc-price" type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Or type any amount" className={`${fieldCls} pl-7`} />
                   </div>
                 </div>
               )}

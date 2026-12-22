@@ -10,22 +10,19 @@ import { billingView, formatInr } from '../../utils/membershipPricing';
 import { ArrowRight } from 'lucide-react';
 import { BillingToggle, PerkList } from './MembershipUi';
 import PassArt from '../membership/PassArt';
-import Odometer from '../membership/Odometer';
+import MembershipPrice from '../membership/Odometer';
 import { STAMP_ICONS } from '../../utils/braille';
 
 import { passStyleFor } from '../../utils/passStyles';
 import '../../styles/pass-tokens.css';
 import { useAuth } from '../../context/AuthContext';
 import FaqAccordion from '../FaqAccordion';
-import MembershipJoinSheet from './MembershipJoinSheet';
 import { coursePath, tierAnchors } from '../../utils/seo';
 import { toastError } from '../../utils/toastError';
-import { relTime } from '../../utils/relTime';
 import {
   ExpandCta,
   MetricCount,
   MtArrowRight,
-  MtCheck,
   MtClock,
   MtLayers,
   MtLearner,
@@ -35,6 +32,8 @@ import {
   RatingPill,
   formatInrPrice,
 } from './ProfileIcons';
+
+const updateMonth = new Intl.DateTimeFormat('en', { month: 'short' });
 
 // Card note under the switch: only the yearly deal, nothing about cards or AutoPay.
 function cardNote(view) {
@@ -316,7 +315,6 @@ export const ProfileMembership = ({ data, onReload }) => {
   const username = data?.host?.username || profileSlug || routeUser;
   const [joining, setJoining] = useState(null);
   // Tier whose quick-join sheet is open (guest, or a ?join= deep link from Community).
-  const [sheetTier, setSheetTier] = useState(null);
   const [billingById, setBillingById] = useState({});
   const [searchParams, setSearchParams] = useSearchParams();
   // DEV only: ?pass=<family>&shift=<n> previews every colourway on this page.
@@ -330,12 +328,12 @@ export const ProfileMembership = ({ data, onReload }) => {
   const heldTier = mine ? tiers.find((x) => x.id === mine.tier_id) : null;
   const heldPrice = heldTier && heldTier.type !== 'free' ? Number(heldTier.price_inr) || 0 : 0;
 
-  // `asUser` is the viewer the sheet just signed in: the auth context has not
-  // re-rendered with them yet when the sheet hands over.
-  const join = async (tier, asUser = user) => {
-    if (!asUser) {
-      // Guests join in place (phone code, then pay) instead of the /login wall.
-      setSheetTier(tier);
+  // A guest's join goes to the tier's checkout (the shared checkout frame: details,
+  // code, then join or pay). A signed-in member's free join stays one tap, here.
+  const checkoutOf = (tier) => `${base}/${anchors[tiers.indexOf(tier)] || tier.id}/checkout`;
+  const join = async (tier) => {
+    if (!user) {
+      navigate(checkoutOf(tier));
       return;
     }
     setJoining(tier.id);
@@ -344,7 +342,7 @@ export const ProfileMembership = ({ data, onReload }) => {
         tier,
         billing: 'monthly',
         programName: program?.name,
-        user: asUser,
+        user,
         onPaid: async ({ upgraded }) => {
           toast.success(upgraded ? `You're on ${tier.name}` : `Membership active — ${tier.name}`);
           await onReload();
@@ -377,13 +375,13 @@ export const ProfileMembership = ({ data, onReload }) => {
     const next = new URLSearchParams(searchParams);
     next.delete('join');
     setSearchParams(next, { replace: true });
-    if (tier && mine?.tier_id !== tier.id) setSheetTier(tier);
+    if (tier && mine?.tier_id !== tier.id) navigate(checkoutOf(tier), { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joinParam, tiers.length]);
 
   const scrollToTiers = () => {
-    const el = document.getElementById('offerings');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const el = stackRef.current;
+    if (el) el.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' });
   };
   // A stacked card's lip brings that card back into full view.
   const reduceMotion = typeof window !== 'undefined'
@@ -398,7 +396,6 @@ export const ProfileMembership = ({ data, onReload }) => {
   useLayoutEffect(() => {
     const stack = stackRef.current;
     if (!stack || typeof ResizeObserver === 'undefined') return undefined;
-    const GAP = 16;  // the visual gap between cards in normal flow
     const align = () => {
       const cards = [...stack.querySelectorAll(':scope > .mp-card')];
       const pouch = stack.querySelector(':scope > .mp-pouch');
@@ -406,8 +403,16 @@ export const ProfileMembership = ({ data, onReload }) => {
       [...cards, pouch].forEach((el) => { el.style.marginBottom = ''; });
       pouch.style.minHeight = '';
       [...stack.children].forEach((el) => { el.style.marginTop = ''; });
+      stack.classList.remove('mp-stack--flow');
       if (getComputedStyle(pouch).position !== 'sticky') return;
       const top = (el) => parseFloat(getComputedStyle(el).top) || 0;
+      // If a pinned card would hide its actions behind mobile navigation,
+      // let the entire list scroll normally until the cards fit again.
+      if (window.innerWidth <= 767 && cards.some(el => top(el) + el.offsetHeight > window.innerHeight - 80)) {
+        stack.classList.add('mp-stack--flow');
+        return;
+      }
+
       // Each item lets go when the stack's end passes its own bottom edge (stuck
       // top + height + margin). Line every edge up on the lowest one (on a phone a
       // tall card can sit lower than the pouch), so all release on the same scroll;
@@ -429,7 +434,7 @@ export const ProfileMembership = ({ data, onReload }) => {
         // next item's negative top margin gives back all but the visual gap.
         el.style.marginBottom = `${extra}px`;
         const next = el.nextElementSibling;
-        if (next) next.style.marginTop = `${(el === pouch ? 0 : GAP) - extra}px`;
+        if (next) next.style.marginTop = el === pouch ? `${-extra}px` : `calc(var(--space-5) - ${extra}px)`;
       });
     };
     align();
@@ -446,7 +451,6 @@ export const ProfileMembership = ({ data, onReload }) => {
 
   return (
     <div>
-      {/* No heading, no pills: the first pass card starts flush with the profile card. */}
       <div className="mp-stack" ref={stackRef} style={{ '--n': tiers.length }}>
         {tiers.map((t, i) => {
           const view = billingView(t, billingById[t.id]);
@@ -493,7 +497,7 @@ export const ProfileMembership = ({ data, onReload }) => {
                   </h3>
                   <div className="mp-lip-price">
                     {/* Always the monthly rate; on yearly that is the yearly price ÷ 12. */}
-                    <strong><Odometer value={view.free ? 'Free' : formatInr(view.perMonth)} /></strong>
+                    <strong><MembershipPrice value={view.free ? 'Free' : formatInr(view.perMonth)} /></strong>
                     <span>{view.free ? view.unit : '/ month'}</span>
                   </div>
                 </div>
@@ -614,80 +618,50 @@ export const ProfileMembership = ({ data, onReload }) => {
 
       {/* Member updates */}
       {posts.length > 0 && (
-        <div className="hp-section-block">
-          <h2 className="hp-section-title" style={{ marginBottom: 14 }}>Recent member updates</h2>
-          {/* At most a 2×2 grid of square cards — the newest four. */}
-          <div className="hp-member-updates-list mp-updates">
-            {posts.slice(0, 4).map((mp) => {
-              const locked = !!mp.locked;
-              const tierChip =
-                mp.lock?.audience === 'free_subscribers'
-                  ? 'Free subscribers'
-                  : mp.lock?.tier_name || 'Members only';
-              const excerpt = mp.teaser || mp.body || '';
-              const dateLabel = mp.created_at ? relTime(mp.created_at) : '';
+        <section className="hp-section-block" aria-labelledby="member-updates-heading">
+          <h2 id="member-updates-heading" className="hp-section-title">Recent member updates</h2>
+          <ul className="mp-updates">
+            {posts.slice(0, 4).map((post) => {
+              const date = post.created_at ? new Date(post.created_at) : null;
+              const tier = post.lock?.audience === 'free_subscribers'
+                ? 'Free subscribers'
+                : post.lock?.tier_name || 'Members only';
+              const preview = (post.teaser || post.body || '').trim();
+              const excerpt = /^[.\u2026\s]*$/.test(preview) ? '' : preview;
+              const title = post.title || excerpt;
+              const label = title || (post.locked ? 'View tiers' : post.url ? 'Read update' : 'Member update');
               return (
-                <article
-                  key={mp.id}
-                  className="hp-card hp-card-interactive hp-member-update-card"
-                >
-                  <div className="hp-member-update-top">
-                    <span className={`hp-pill ${locked ? 'hp-pill-lock' : 'hp-pill-public'}`}>
-                      {locked ? (
-                        <>
-                          <MtLock size={13} />
-                          <span>{tierChip}</span>
-                        </>
-                      ) : (
-                        <>
-                          <MtCheck size={12} />
-                          <span>Public preview</span>
-                        </>
-                      )}
-                    </span>
-                    {dateLabel && <span className="hp-member-update-date">{dateLabel}</span>}
-                  </div>
-                  {mp.title && <h4 className="hp-member-update-title">{mp.title}</h4>}
-                  {excerpt && <p className="hp-member-update-excerpt">{excerpt}</p>}
-                  <div className="hp-member-update-foot">
-                    {locked ? (
-                      <button
-                        type="button"
-                        onClick={scrollToTiers}
-                        className="hp-member-update-cta"
-                      >
-                        <span>
-                          {mp.lock?.tier_name
-                            ? `Unlock with ${mp.lock.tier_name}`
-                            : 'Unlock with membership'}
-                        </span>
-                        <MtArrowRight size={14} />
+                <li key={post.id} className="mp-update">
+                  {date && !Number.isNaN(date.getTime()) && (
+                    <time className="mp-update-date" dateTime={post.created_at}
+                      aria-label={date.toLocaleDateString('en', { dateStyle: 'long' })}>
+                      <span>{updateMonth.format(date)}</span>
+                      <strong>{date.getDate()}</strong>
+                    </time>
+                  )}
+                  <div className="mp-update-copy">
+                    {post.locked && <span className="mp-update-tier"><MtLock size={16} />{tier}</span>}
+                    {post.locked ? (
+                      <button type="button" className="mp-update-action" onClick={scrollToTiers}>
+                        <span>{label}</span>
+                        <span className="sr-only"> View membership tiers</span>
+                        <MtArrowRight size={20} />
                       </button>
-                    ) : mp.url ? (
-                      <Link to={mp.url} className="hp-member-update-cta">
-                        <span>Read update</span>
-                        <MtArrowRight size={14} />
+                    ) : post.url ? (
+                      <Link to={post.url} className="mp-update-action">
+                        <span>{label}</span>
+                        <MtArrowRight size={20} />
                       </Link>
-                    ) : null}
+                    ) : <p className="mp-update-text">{label}</p>}
+                    {post.title && excerpt && excerpt !== post.title && (
+                      <p className="mp-update-excerpt">{excerpt}</p>
+                    )}
                   </div>
-                </article>
+                </li>
               );
             })}
-          </div>
-        </div>
-      )}
-      {sheetTier && (
-        <MembershipJoinSheet
-          tier={sheetTier}
-          programName={program?.name}
-          onClose={() => setSheetTier(null)}
-          onConfirm={async (who) => {
-            setSheetTier(null);
-            await join(sheetTier, who);
-            // A guest who just signed in now sees their own membership state.
-            if (!user) await onReload();
-          }}
-        />
+          </ul>
+        </section>
       )}
     </div>
   );

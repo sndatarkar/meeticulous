@@ -49,6 +49,7 @@ import {
 import Reveal from '../../components/home/Reveal';
 import { Scale as ScaleArt } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
@@ -57,11 +58,11 @@ import {
 } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
-import OperatorCredit from '../../components/common/OperatorCredit';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
+import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';        // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -105,8 +106,8 @@ const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'WhatsApp Automation', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },
   { name: 'Razorpay', logo: razorpayLogo, sub: 'Online payments and refunds' },
-  { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
-  { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Booking confirmation emails, automatic' },
+  { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg', sub: 'UPI payments, through Razorpay' },
+  { name: 'Email', logo: '/images/logos/email.svg', sub: 'Booking confirmation emails, automatic' },
   { name: 'Client Records', logo: '/favicon.svg', sub: 'Every client, note and history in one place' },
 ];
 
@@ -156,33 +157,6 @@ const FAQ = [
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
-const FOOTER_COLS = [
-  { title: 'Product', links: [
-    { label: 'Features', href: '#features' },
-    { label: 'Pricing', to: '/pricing' },
-    { label: 'Integrations', href: '#features' },
-    { label: "What's New", to: '/changelog' },
-  ] },
-  { title: 'For Professionals', links: [
-    { label: 'Advocates & Law Firms', to: '/for/lawyers' },
-    { label: 'Chartered Accountants', to: '/for/chartered-accountants' },
-    { label: 'Consultants', to: '/for/business-consultant' },
-    { label: 'Doctors', to: '/for/doctors' },
-    { label: 'More professions', to: '/solutions' },
-  ] },
-  { title: 'Resources', links: [
-    { label: 'Blog', to: '/blog' },
-    { label: 'Help Centre', to: '/help' },
-    { label: 'FAQs', href: '#faq' },
-    { label: 'How It Works', href: '#how' },
-  ] },
-  { title: 'Company', links: [
-    { label: 'About', to: '/about' },
-    { label: 'Contact', to: '/contact' },
-    { label: 'Privacy', to: '/privacy' },
-    { label: 'Terms', to: '/terms' },
-  ] },
-];
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
@@ -341,6 +315,7 @@ export default function LawyersPage() {
         themeColor="#7F1D1D"
         ogTitle={seo.ogTitle}
         ogDescription={seo.ogDescription}
+        image={ogCard('for-lawyers')}
         jsonLd={jsonLd}
       />
 
@@ -477,7 +452,7 @@ export default function LawyersPage() {
           <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-[16px] border bg-white shadow-[0_20px_50px_-34px_rgba(31,19,21,0.4)]" style={{ borderColor: 'rgba(127,29,29,0.18)' }}>
             <div className="flex items-center justify-between px-6 py-4 text-white" style={{ background: 'var(--ca-primary)' }}>
               <span className="font-heading text-sm font-bold tracking-wide">The Schedule — Connected Tools</span>
-              <span className="hidden text-xs text-white/70 sm:inline">Six integrations, no setup fee</span>
+              <span className="hidden text-xs text-white/70 sm:inline">No setup fee</span>
             </div>
             <div className="grid gap-px sm:grid-cols-2 lg:grid-cols-3" style={{ background: 'rgba(127,29,29,0.12)' }}>
               {TOOLS.map((t) => (
@@ -741,7 +716,8 @@ export default function LawyersPage() {
       </section>
 
       {/* ═══════════════ 12 · FINAL CTA (burgundy + gold mix-blend glow) ═══════════════ */}
-      <section className="relative overflow-hidden px-5 py-24 text-center sm:px-8" style={{ background: 'radial-gradient(120% 120% at 50% 0%, #9B2A2A 0%, #7F1D1D 45%, #5F1414 100%)' }}>
+      <section className="ft-fade-pad relative overflow-hidden px-5 py-24 text-center sm:px-8" style={{ background: 'radial-gradient(120% 120% at 50% 0%, #9B2A2A 0%, #7F1D1D 45%, #5F1414 100%)' }}>
+        <FooterFade />
         <div aria-hidden className="pointer-events-none absolute -top-16 left-1/2 h-64 w-[44rem] -translate-x-1/2 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(194,137,26,0.5), transparent)' }} />
         <div className="relative mx-auto w-full lg:w-[70%]">
           <Reveal className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl" style={{ backgroundColor: 'rgba(194,137,26,0.18)' }}>
@@ -754,45 +730,11 @@ export default function LawyersPage() {
             Set up your booking page today and give your clients a simpler way to meet with you.
           </Reveal>
           <Reveal delay={0.14} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            <Link to={START} className="inline-flex items-center justify-center gap-2 rounded-full px-8 py-4 text-sm font-bold transition-all hover:brightness-105 hover:no-underline" style={{ background: 'var(--ca-accent)', color: 'var(--ca-ink)' }}>
-              Claim Your Booking Link <ArrowRight size={16} />
-            </Link>
-            <Link to="/team/book-a-demo-for-meeticulous" className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/30 px-6 py-4 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:no-underline">
-              Book A Demo
-            </Link>
           </Reveal>
           <Reveal as="p" delay={0.18} className="mt-5 text-xs text-white/60">No credit card required · Free forever · 0% commission on Pro</Reveal>
         </div>
       </section>
 
-      {/* ═══════════════ 13 · FOOTER (shared shell) ═══════════════ */}
-      <footer className="border-t border-black/5 px-5 py-16 sm:px-8" style={{ background: "var(--mt-white)" }}>
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-            <div>
-              <div className="font-heading text-lg font-extrabold text-[color:var(--ca-ink)]">Meeticulous</div>
-              <p className="mt-2 max-w-xs text-sm text-neutral-500">The simpler way to manage your practice&apos;s consultations.</p>
-              <CtaButton to={START} className="mt-5">Create Your Page — Free <ArrowRight size={15} /></CtaButton>
-            </div>
-            {FOOTER_COLS.map((col) => (
-              <div key={col.title}>
-                <div className="text-xs font-bold uppercase tracking-wide text-neutral-600">{col.title}</div>
-                <ul className="mt-4 space-y-2.5">
-                  {col.links.map((l) => (
-                    <li key={l.label}>
-                      <NavLink item={l} className="text-sm text-neutral-600 transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline" />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-black/5 pt-6 text-center sm:flex-row sm:text-left">
-            <p className="text-xs text-neutral-500">© 2026 Meeticulous. <OperatorCredit /></p>
-            <p className="text-xs text-neutral-500">Made for India&apos;s advocates &amp; law firms</p>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

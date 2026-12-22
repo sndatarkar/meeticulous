@@ -17,6 +17,7 @@ const data = {
   service_name: 'Career Direction Consultation', vendor_name: 'Aastha Rao', user_name: 'Naman',
   guest_first_name: 'Naman', reviewer_first_name: 'Riya',
   plan_name: 'Pro', expiry_date: '1 Mar 2026', end_date: '1 Mar 2026', taste_ends_on: '1 Mar 2026',
+  commission_pct: 9, crm_limit: 50,
   badge_name: 'Top Pick', badge_description: 'Awarded for consistently great sessions.',
   milestone_value: '10', verification_status: 'approved', status_label: 'Reviewing',
   feedback_subject: 'Dark mode please', admin_response: 'It is on our roadmap for January.',

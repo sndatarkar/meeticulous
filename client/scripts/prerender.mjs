@@ -23,6 +23,7 @@ import { RELEASES } from '../src/data/changelog.js';
 import { GLOSSARY_SLUGS } from '../src/data/glossaryData.js';
 import { capHostService } from './lib/capHostService.mjs';
 import { hoistSeoTags } from './lib/hoistSeoTags.mjs';
+import { retryWhenBusy } from './lib/retryWhenBusy.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = join(__dirname, '..', 'dist');
@@ -49,7 +50,8 @@ if (process.env.VERCEL && process.env.VERCEL_ENV !== 'production') {
 const PORT = 4173;
 const ORIGIN = `http://localhost:${PORT}`;
 
-const DEFAULT_TITLE = 'Meeticulous — booked & paid at 0% commission';
+// The title every route starts with: read from the built shell so the wait below can't go stale.
+const DEFAULT_TITLE = readFileSync(join(DIST, 'spa-shell.html'), 'utf8').match(/<title>([^<]*)<\/title>/)?.[1] || '';
 
 // 15s was enough locally and timed out on a cold Vercel builder. A first pass at
 // 30s runs 4-wide; anything that misses is retried serially at 60s on a now-idle
@@ -161,10 +163,15 @@ const PRERENDER_ROUTES = [
   '/tools/gst-calculator',
   '/templates',
   '/explore',
+  '/explore/services',
+  '/explore/hosts',
+  '/explore/courses',
+  '/explore/products',
   '/opening',
   '/inaugurators',
   '/press',
   '/stats',
+  '/newsletter',
   '/wall-of-love',
   '/careers',
   // KEEP IN SYNC with careersContent.js `jobs` slugs (it imports lucide-react,
@@ -492,7 +499,7 @@ async function prerender() {
   const fetchApi = (url) => {
     if (!apiCache.has(url)) {
       const t0 = Date.now();
-      const p = fetch(url, {
+      const p = retryWhenBusy(() => fetch(url, {
         signal: AbortSignal.timeout(API_FETCH_TIMEOUT_MS),
         headers: {
           Accept: 'application/json',
@@ -500,7 +507,7 @@ async function prerender() {
           // the burst (server/middleware/ipGuard.js isPrerenderBuild).
           ...(PRERENDER_TOKEN ? { 'x-prerender-token': PRERENDER_TOKEN } : {}),
         },
-      }).then(async (r) => {
+      })).then(async (r) => {
         const out = { status: r.status, contentType: r.headers.get('content-type') || 'application/json', body: Buffer.from(await r.arrayBuffer()) };
         if (!r.ok) apiCache.delete(url);
         // Diagnostics: the 2026-10-10 builds stalled on API-backed pages only on
@@ -537,6 +544,7 @@ async function prerender() {
       // #__bas_data so the page's first client render has its data (see
       // src/services/prerenderData.js). Live-only data (slots/availability) skipped.
       const served = {};
+      const refused = new Set(); // API paths still answering 429 after the retries
       page.on('requestfinished', (req) => {
         // Any single request this slow is a third party stalling the build — name it.
         const ms = Date.now() - (inFlight.get(req) || Date.now());
@@ -585,6 +593,7 @@ async function prerender() {
           try {
             const r = await fetchApi(url);
             const path = url.slice(API_BASE.length);
+            if (r.status === 429) refused.add(path); else refused.delete(path);
             if (r.status === 200 && r.contentType.includes('json') && !LIVE_ONLY_API.test(path)) {
               try { served[path] = JSON.parse(r.body.toString('utf-8')); } catch { /* not JSON after all */ }
             }
@@ -658,8 +667,19 @@ async function prerender() {
       // serial pass (a transient build-fetch blip usually clears on the idle
       // retry); a persistent one is handled after the loop — the poisoned file is
       // never written either way, so the route serves its live fallback, not a 500.
-      if (/class="[^"]*\bbas-error\b/.test(html)) {
-        const e = new Error('rendered the branded ErrorPage (build-time data fetch failed) — not baking a 500');
+      // The Explore pages show their own "couldn't load" box (CardGrid LoadError): same rule.
+      if (/class="[^"]*\bbas-error\b|\bdata-load-error\b/.test(html)) {
+        const e = new Error('rendered an error state (build-time data fetch failed) — not baking a 500');
+        e.errorBake = true;
+        throw e;
+      }
+
+      // Still refused (429) after the retries: the page may be showing "not found" for
+      // something that exists, in its own words, which the check above can't recognise.
+      // Same rule: try again in the serial pass, and never save it like this. Only 429,
+      // not 5xx: one broken minor endpoint must not leave every page unsaved.
+      if (refused.size > 0) {
+        const e = new Error(`the API refused ${[...refused].join(', ')} (429) — not saving a page without its data`);
         e.errorBake = true;
         throw e;
       }

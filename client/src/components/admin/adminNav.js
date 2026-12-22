@@ -82,11 +82,11 @@ export const PATH_LABELS = {
   settings:'General Settings', payment:'Payment Settings', plans:'Subscription Plans', addons:'Addons',
   providers:'Hosts', active:'Active', suspended:'Suspended', host360:'Host 360°', guest360:'Guest 360°',
   referrals:'Refer & Earn', 'invite-links':'Invite Links',
-  professions:'Professions', explore:'Explore Page', insights:'Marketing Insights', activation:'Host Activation',
+  professions:'Professions', search:'Guest Search', listings:'Listings', queries:'Searches', try:'Try a Search', pins:'Pins', hidden:'Hidden', insights:'Marketing Insights', activation:'Host Activation',
   kyc:'KYC', approved:'Approved', rejected:'Rejected',
   finance:'Finance', journal:'Journal', ledger:'Ledger', transactions:'Transactions', payouts:'Payouts', earnings:'Host Earnings', refunds:'Refunds',
   gst:'GST', invoices:'Invoices', issues:'Action Center', reconciliation:'Reconciliation', itc:'ITC', returns:'Returns', exports:'CA Exports',
-  seo:'SEO', profiles:'Profiles', network:'Link Network', fixes:'Fixes', 'search-console':'Search Console',
+  seo:'SEO', profiles:'Profiles', products:'Products', courses:'Courses', memberships:'Memberships', network:'Link Network', fixes:'Fixes', 'search-console':'Search Console',
   content:'Content', pages:'Pages', blogs:'Blogs', newsletter:'Newsletter',
   faq:'FAQ', testimonials:'Testimonials',
   support:'Support', tickets:'Tickets', disputes:'Disputes', reviews:'Reviews', community:'Community', feedback:'Host Feedback',
@@ -139,9 +139,14 @@ export const NAV = [
     { label:'Services',           icon:'layers',    to:'/admin/services', perm:'services.view' },
     { label:'Service Categories', icon:'layers',    to:'/admin/services/categories', perm:'services.view' },
     { label:'Professions',        icon:'layers',    to:'/admin/professions', perm:'settings.manage' },
-    // Explore Page merchandising is deferred (v2.9_explore.sql not applied in prod);
-    // route stays in App.jsx, hidden from nav until the Explore foundation ships.
-    // { label:'Explore Page',    icon:'search',    to:'/admin/explore', perm:'settings.manage' },
+    { key:'search-console-mod', label:'Guest Search', icon:'search', children:[
+      { label:'Overview',         to:'/admin/search', exact:true, perm:'search.view' },
+      { label:'Searches',         to:'/admin/search/queries', perm:'search.view' },
+      { label:'Listings',         to:'/admin/search/listings', perm:'search.view' },
+      { label:'Try a Search',     to:'/admin/search/try', perm:'search.view' },
+      { label:'Pins',             to:'/admin/search/pins', perm:'search.view' },
+      { label:'Hidden',           to:'/admin/search/hidden', perm:'search.view' },
+    ]},
     // Placeholder pages (no feature behind them yet) are hidden from nav; their
     // routes stay in App.jsx. Startup audit 2026-12-11: Addons, Transactions,
     // Blog posts, Newsletter, Pages, Menu/Footer builder, FAQ, Tickets.
@@ -221,6 +226,9 @@ export const NAV = [
     { label:'Dashboard',          icon:'grid',      to:'/admin/seo', exact:true, perm:'seo.manage' },
     { label:'Services',           icon:'layers',    to:'/admin/seo/services', perm:'seo.manage' },
     { label:'Profiles',           icon:'users',     to:'/admin/seo/profiles', perm:'seo.manage' },
+    { label:'Products',           icon:'file',      to:'/admin/seo/products', perm:'seo.manage' },
+    { label:'Courses',            icon:'layers',    to:'/admin/seo/courses', perm:'seo.manage' },
+    { label:'Memberships',        icon:'users',     to:'/admin/seo/memberships', perm:'seo.manage' },
     { label:'Blog',               icon:'news',      to:'/admin/seo/blogs', perm:'seo.manage' },
     { label:'Pages',              icon:'file',      to:'/admin/seo/pages', perm:'seo.manage' },
     { label:'Link Network',       icon:'affiliate', to:'/admin/seo/network', perm:'seo.manage' },

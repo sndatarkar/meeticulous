@@ -35,6 +35,7 @@ vi.mock('../../../services/api', () => ({
     { id: 'p1', url: 'https://meeticulous.com/asha/career-coaching', title: 'Career Coaching', page_type: 'service', indexable: true, http_status: 200, seo_score: 86, geo_score: 72, issue_count: 1, opportunities_count: 3, query_count: 4, gsc: { clicks: 5, impressions: 100, ctr: 0.05, position: 7.2, position_change: 1.3 }, seo_caps: 0, geo_caps: 0 },
   ] } })),
   adminSeoPage: vi.fn(() => Promise.resolve({ data: { page: PAGE_DETAIL } })),
+  adminSeoLinkGraph: vi.fn(() => Promise.resolve({ data: { nodes: [], edges: [] } })),
   adminSeoIssues: vi.fn(() => Promise.resolve({ data: { issues: [] } })),
   adminSeoFixes: vi.fn(() => Promise.resolve({ data: { fixes: [
     { id: 'f1', approval_level: 'AUTO', rule_key: 'technical.missing_canonical', url: 'https://meeticulous.com/pricing', target: 'meta_builder', evidence_maturity: 'DEVELOPING', old_value: null, new_value: 'https://meeticulous.com/pricing', context: {} },
@@ -70,6 +71,12 @@ describe('AdminSeo control center', () => {
     expect(screen.getByText(/low CTR/i)).toBeTruthy();
   });
 
+  it.each([['products', 'product,product_list'], ['courses', 'course,course_list'], ['memberships', 'membership']])('%s has its own list', async (view, type) => {
+    renderAt(view);
+    await waitFor(() => expect(api.adminSeoList).toHaveBeenLastCalledWith(expect.objectContaining({ type })));
+    expect(await screen.findByText('Career Coaching')).toBeTruthy();
+  });
+
   it('services list renders a page row and opens the inspector with a "why not 100" breakdown', async () => {
     renderAt('services');
     await waitFor(() => expect(screen.getByText('Career Coaching')).toBeTruthy());
@@ -98,5 +105,34 @@ describe('AdminSeo control center', () => {
     await waitFor(() => expect(screen.getByText('82')).toBeTruthy());
     fireEvent.click(screen.getByText('Run crawl + sync'));
     await waitFor(() => expect(api.adminSeoRunCrawl).toHaveBeenCalled());
+  });
+
+  // 2026-12-17: a cut-off reply showed "No pages in the latest crawl" although the data was there.
+  it('a list that fails to load says so and offers a retry, never "No pages"', async () => {
+    api.adminSeoList.mockRejectedValueOnce(new Error('cut off'));
+    renderAt('products');
+    expect(await screen.findByText(/products list didn’t load/i)).toBeTruthy();
+    expect(screen.queryByText(/No pages/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Try again/ }));
+    expect(await screen.findByText('Career Coaching')).toBeTruthy();
+  });
+
+  it.each([
+    ['dashboard', 'adminSeoDashboard', 'Loading the SEO overview'], ['products', 'adminSeoList', 'Loading products'],
+    ['network', 'adminSeoLinkGraph', 'Drawing the link network'], ['issues', 'adminSeoIssues', 'Loading issues'],
+    ['fixes', 'adminSeoFixes', 'Loading fixes'], ['search-console', 'adminSeoGsc', 'Loading Search Console data'],
+  ])('%s announces what is loading', async (view, call, label) => {
+    api[call].mockReturnValueOnce(new Promise(() => {}));
+    renderAt(view);
+    expect((await screen.findAllByRole('status')).some((el) => el.textContent.includes(label))).toBe(true);
+  });
+
+  it('sorting keeps the rows on screen while the new order loads', async () => {
+    renderAt('services');
+    await screen.findByText('Career Coaching');
+    api.adminSeoList.mockReturnValueOnce(new Promise(() => {}));
+    fireEvent.click(screen.getByRole('button', { name: 'GEO' }));
+    expect(await screen.findByText('Updating')).toBeTruthy();
+    expect(screen.getByText('Career Coaching')).toBeTruthy();
   });
 });

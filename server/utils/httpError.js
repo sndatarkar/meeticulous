@@ -13,7 +13,9 @@ const safeError = (
   status = 500,
   clientMessage = 'Something went wrong. Please try again.',
 ) => {
-  if (err) console.error('[api error]', err?.message || err);
+  // A broken database reply can carry the whole body as its message (1 MB, 2026-12-17).
+  const cause = err?.message || err;
+  if (err) console.error('[api error]', typeof cause === 'string' ? cause.slice(0, 2000) : cause);
   return res.status(status).json({ message: clientMessage });
 };
 

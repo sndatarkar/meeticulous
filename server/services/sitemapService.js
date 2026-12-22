@@ -20,6 +20,7 @@ const communityStore = require('./community/store');
 const { spaceIndexable } = require('./community/indexable');
 const { MIN_REAL_HOSTS_TO_INDEX_PROFESSION, realHostCountsByProfession } = require('../lib/professionIndexing');
 const { logger } = require('../utils/logger');
+const { fetchAll } = require('../lib/fetchAll');
 
 // ── Pure helpers ─────────────────────────────────────────────────────────────
 
@@ -51,10 +52,10 @@ const FEATURE_SLUGS = [
 const HELP_DOC_SLUGS = [
   'booking-a-service', 'signing-in-with-your-phone', 'otp-problems',
   'is-my-booking-confirmed', 'reschedule-or-cancel', 'refunds-and-failed-payments',
-  'leaving-a-review', 'buying-digital-products', 'your-profile-and-email-preferences',
+  'leaving-a-review', 'buying-digital-products', 'buying-video-courses', 'your-profile-and-email-preferences',
   'becoming-a-host', 'creating-and-managing-services', 'availability-and-google-calendar',
   'getting-paid', 'plans-and-upgrading', 'why-am-i-not-getting-bookings',
-  'your-username-and-booking-link', 'branding-and-theme-colours', 'selling-digital-products',
+  'your-username-and-booking-link', 'branding-and-theme-colours', 'selling-digital-products', 'selling-video-courses',
   'reminders-notifications-and-badges', 'kyc-and-verification',
   'what-is-meeticulous', 'pricing-and-commission',
   'is-my-payment-and-data-safe', 'whats-not-supported-yet',
@@ -86,9 +87,25 @@ const MOMENT_SLUGS = ['diwali-2026'];
 // KEEP IN SYNC with RELEASES[].version/date in client/src/data/changelog.js (ESM
 // data file, mirrored here by hand like above).
 const CHANGELOG_DATES = {
-  '2.2.0': '2026-12-11', '2.1.0': '2026-12-08', '2.0.0': '2026-11-25', '1.7.0': '2026-11-23', '1.6.0': '2026-11-19',
-  '1.5.0': '2026-11-17', '1.4.0': '2026-11-14', '1.3.0': '2026-11-11', '1.2.1': '2026-11-09',
-  '1.2.0': '2026-11-05', '1.1.0': '2026-11-02', '1.0.0': '2026-11-01',
+  '1.3.3': '2026-12-19',
+  '1.3.2': '2026-12-18',
+  '1.3.1': '2026-12-17',
+  '1.3.0': '2026-12-16',
+  '1.2.3': '2026-12-12',
+  '1.2.2': '2026-12-10',
+  '1.2.1': '2026-12-09',
+  '1.2.0': '2026-12-08',
+  '1.1.6': '2026-11-28',
+  '1.1.5': '2026-11-27',
+  '1.1.4': '2026-11-26',
+  '1.1.3': '2026-11-25',
+  '1.1.2': '2026-11-21',
+  '1.1.1': '2026-11-19',
+  '1.1.0': '2026-11-18',
+  '1.0.3': '2026-11-15',
+  '1.0.2': '2026-11-12',
+  '1.0.1': '2026-11-04',
+  '1.0.0': '2026-11-01',
 };
 const CHANGELOG_VERSIONS = Object.keys(CHANGELOG_DATES);
 
@@ -96,6 +113,10 @@ const CHANGELOG_VERSIONS = Object.keys(CHANGELOG_DATES);
 const STATIC_ROUTES = [
   { path: '/',                         changefreq: 'daily',   priority: '1.0' },
   { path: '/explore',                  changefreq: 'daily',   priority: '0.9' },
+  { path: '/explore/services',         changefreq: 'daily',   priority: '0.9' },
+  { path: '/explore/hosts',            changefreq: 'daily',   priority: '0.8' },
+  { path: '/explore/courses',          changefreq: 'daily',   priority: '0.8' },
+  { path: '/explore/products',         changefreq: 'daily',   priority: '0.8' },
   { path: '/become-a-host',               changefreq: 'weekly',  priority: '0.8' },
   { path: '/pricing',                  changefreq: 'monthly', priority: '0.7' },
   { path: '/appointment-booking-software', changefreq: 'monthly', priority: '0.8' },
@@ -128,6 +149,7 @@ const STATIC_ROUTES = [
   ...GLOSSARY_SLUGS.map((s) => ({ path: `/glossary/${s}`, changefreq: 'monthly', priority: '0.4' })),
   { path: '/press',                    changefreq: 'monthly', priority: '0.4' },
   { path: '/stats',                    changefreq: 'monthly', priority: '0.4' },
+  { path: '/newsletter',               changefreq: 'monthly', priority: '0.4' },
   { path: '/wall-of-love',             changefreq: 'weekly',  priority: '0.5' },
   { path: '/moments',                  changefreq: 'weekly',  priority: '0.5' },
   ...MOMENT_SLUGS.map((s) => ({ path: `/moments/${s}`, changefreq: 'monthly', priority: '0.5' })),
@@ -428,10 +450,11 @@ const fetchServices = async () => {
 // below the threshold the page is noindex, so listing it would sitemap a noindex URL.
 const fetchProfessions = async () => {
   const [sc, prof, realHosts] = await Promise.all([
-    supabaseAdmin
+    fetchAll(() => supabaseAdmin // over 1,000 rows: a plain select silently loses professions
       .from('service_categories')
       .select('primary_category, updated_at')
-      .eq('is_active', true),
+      .eq('is_active', true)
+      .order('id')),
     supabaseAdmin
       .from('categories')
       .select('slug')
@@ -484,6 +507,16 @@ const listEntries = (rows, siteUrl) => {
   ];
 };
 
+// Public badge pages (/badges/<slug>): only the ones with enough holders to index.
+// Never rethrows: a badge read must not 500 the host/service/blog sitemaps.
+const fetchBadgePaths = async () => {
+  try { return await require('./badgeDirectory').indexableBadgePaths(); } catch (e) {
+    logger.error({ event: 'sitemap.badges_error', message: e.message });
+    return [];
+  }
+};
+const badgeEntries = (paths, siteUrl) => paths.map((p) => ({ loc: `${trimSlash(siteUrl)}${p}`, changefreq: 'weekly', priority: '0.5' }));
+
 const fetchCommunity = async () => {
   if (!(await isFeatureEnabled('community').catch(() => false))) return [];
   try {
@@ -512,7 +545,7 @@ const fetchCommunity = async () => {
 
 module.exports = {
   // pure
-  trimSlash, hostUrl, serviceUrl, toLastmod, STATIC_ROUTES, staticEntries, hostEntries, hostTabEntries, catalogItemEntries, serviceEntries, professionEntries, blogEntries, communityEntries, listEntries,
+  trimSlash, hostUrl, serviceUrl, toLastmod, STATIC_ROUTES, staticEntries, hostEntries, hostTabEntries, catalogItemEntries, serviceEntries, professionEntries, blogEntries, communityEntries, listEntries, badgeEntries,
   // db
-  fetchHosts, fetchHostTabs, fetchCatalogItems, fetchServices, fetchProfessions, fetchBlogs, fetchCommunity, fetchLists,
+  fetchHosts, fetchHostTabs, fetchCatalogItems, fetchServices, fetchProfessions, fetchBlogs, fetchCommunity, fetchLists, fetchBadgePaths,
 };

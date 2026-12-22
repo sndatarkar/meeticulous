@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getVendorBadges, getVendorBadgeDetail } from '../services/api';
 import Seo from '../components/common/Seo';
+import { ogCard } from '../config/ogImages';
 import { SITE_URL } from '../utils/seo';
 import { EeStroke, SlotPulse } from '../components/loaders/MeeticulousLoader';
 import ErrorPage from './ErrorPage';
@@ -86,6 +87,7 @@ const BadgeShowcase = () => {
         title={`${vendor.name} — Badges | Meeticulous`}
         description={`Badges and achievements earned by ${vendor.name} on Meeticulous.`}
         canonical={`${SITE_URL}/${username}/badges`}
+        image={ogCard('badges-default')}
         robots="noindex,follow"
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">

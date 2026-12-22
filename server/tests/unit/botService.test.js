@@ -529,3 +529,65 @@ describe('pricingReply — 2026-12-09 routing fixes', () => {
     expect(pricingReply('starter vs pro price')).toMatch(/Two plans/);
   });
 });
+
+// 2026-12-18 sample-question set (docs/tithi/sample-questions-courses-products.md):
+// changing an item's price, or making an item free, is a how-to for the help docs —
+// the plans overview answered "Can I change my course price?" with plan prices.
+describe('pricingReply — item price changes and free items go to the docs', () => {
+  test.each([
+    'Can I change the price of my course after publishing it?',
+    'Edit course price?',
+    'Course ka price baad mein badal sakte hain kya?',
+    'Course publish karne ke baad price change kar sakta hoon?',
+    'Product ki price kaise change karun?',
+    'Is it possible to change the price of a digital product after it has been published?',
+    'Is it possible to offer a course free of charge?',
+    'Is it possible to offer a digital product free of charge?',
+  ])('%s → null', (q) => {
+    expect(pricingReply(q)).toBeNull();
+  });
+  test('commission and plan questions about goods stay deterministic', () => {
+    expect(pricingReply('How much commission does Meeticulous take on course sales?')).toMatch(/12%/);
+    expect(pricingReply('Digital product bechne pe Meeticulous kitna commission leta hai?')).toMatch(/12%/);
+    expect(pricingReply('Does the buyer pay any extra fee on a digital product?')).toMatch(/no Platform Fee/);
+    expect(pricingReply('is starter free of charge')).toMatch(/₹0, free forever/);
+  });
+});
+
+describe('the AI is down (no credits)', () => {
+  const { AI_DOWN_HANDOFF } = require('../../services/botService');
+  const doc = chunk({ source_file: 'docs/help/deleting-your-account.md', heading: 'Deleting your account', content: '## Deleting your account\nOur team removes it for you.' });
+  let quiet;
+  beforeEach(() => {
+    quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    client.__create.mockRejectedValue(new Error('credit balance is too low'));
+    client.__stream.mockImplementation(() => { throw new Error('credit balance is too low'); });
+  });
+  afterEach(() => quiet.mockRestore());
+
+  test('a matching article is the answer, in both the plain and the streaming path', async () => {
+    sb.__rpc.mockResolvedValue({ data: [doc], error: null });
+    const out = await askBot({ question: 'how to delete my host account' });
+    expect(out).toMatchObject({ escalate: false, source: 'docs', cited_sources: [{ source_file: doc.source_file, heading: doc.heading }] });
+    expect(out.answer).toContain('[Deleting your account](/help/docs/deleting-your-account)');
+    let streamed = '';
+    const live = await askBotStream({ question: 'how to delete my host account', onDelta: (t) => { streamed += t; } });
+    expect(live).toMatchObject({ escalate: false, source: 'docs' });
+    expect(streamed).toBe(out.answer);
+  });
+
+  test('no match: a person, and an honest reason', async () => {
+    sb.__rpc.mockResolvedValue({ data: [chunk()], error: null });
+    const out = await askBot({ question: 'can you show my schedule tomorrow' });
+    expect(out).toMatchObject({ escalate: true, aiDown: true, answer: AI_DOWN_HANDOFF });
+    const live = await askBotStream({ question: 'can you show my schedule tomorrow', onDelta: () => {} });
+    expect(live).toMatchObject({ escalate: true, escalateReason: 'ai_unavailable', answer: AI_DOWN_HANDOFF });
+  });
+
+  test('an account or money question still reaches a person, with the article', async () => {
+    sb.__rpc.mockResolvedValue({ data: [doc], error: null });
+    const out = await askBot({ question: 'delete my account' });
+    expect(out).toMatchObject({ escalate: true, source: 'escalation' });
+    expect(out.answer).toContain('/help/docs/deleting-your-account');
+  });
+});

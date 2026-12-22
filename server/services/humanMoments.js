@@ -26,6 +26,7 @@
  * caps, and the dedupe check on notification_logs. A failing check is
  * logged and skipped, never thrown.
  */
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const notificationEngine = require('./notificationEngine');
@@ -39,7 +40,7 @@ function withinQuietHours(now = new Date()) {
   return istHour >= 9 && istHour < 20;
 }
 
-const firstName = (full) => (full || '').trim().split(/\s+/)[0] || 'there';
+const firstName = (full) => firstNameOf(full, 'there');
 
 async function alreadySent(event, destination, days) {
   if (!destination) return true;

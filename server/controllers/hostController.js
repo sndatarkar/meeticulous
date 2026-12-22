@@ -4,7 +4,6 @@ const { safeError } = require('../utils/httpError');
 const { setPublicCache } = require('../utils/httpCache');
 const responseCache = require('../services/responseCache');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
-const { sanitizeLikeTerm } = require("../utils/searchSanitize");
 
 // Server-side read-through cache TTL for the assembled public host profile.
 const HOST_PROFILE_CACHE_MS = Number(process.env.HOST_PROFILE_CACHE_MS) || 120_000;
@@ -16,6 +15,7 @@ const planService = require('../services/planService');
 const { validateCategorySelection } = require('../lib/categoryRules');
 const { resolveAndValidateCategory, clearHostServiceCategories } = require('../lib/serviceCategory');
 const { canActivateMore, canAddFreeService } = require('../middleware/planMiddleware');
+const { resolveCancellationPolicy } = require('../lib/cancellationPolicy');
 const { isBackgroundKey } = require('../config/backgroundKeys');
 const cleanBackgroundKey = (v) => (isBackgroundKey(v) ? v : null);
 
@@ -556,15 +556,20 @@ const updateProfile = async (req, res) => {
       await cleanupReplacedImage(existingProfile?.cover_image, updates.cover_image);
     }
 
-    res.json(result.data);
+    // The client merges this row into the session user: send the EFFECTIVE plan, as
+    // serializeProfile does, or saving the page would put an expired Pro back on Pro
+    // screens (audit F6). billing_plan keeps the raw value for the billing screens.
+    res.json({ ...result.data, plan: planService.resolveVendorPlan(result.data), billing_plan: result.data.plan || 'free' });
   } catch (error) {
     safeError(res, error);
   }
 };
 
-// GET /api/host/categories — current host's primary + categories
+// GET /api/host/categories — current host's primary + categories, plus the plan's
+// category limit (0 locked, N, -1 unlimited) so the dashboard needs no slug list.
 const getMyCategories = async (req, res) => {
   try {
+    const limit = await planService.getLimit(req.vendorPlan || planService.FREE_PLAN, 'categories');
     const { data, error } = await supabaseAdmin
       .from('profiles')
       .select('primary_category, categories')
@@ -574,6 +579,7 @@ const getMyCategories = async (req, res) => {
     res.json({
       primary_category: data?.primary_category || null,
       categories: Array.isArray(data?.categories) ? data.categories : [],
+      limit,
     });
   } catch (error) {
     safeError(res, error);
@@ -920,8 +926,12 @@ const getServiceBySlug = async (req, res) => {
       .single();
 
     if (!host) return res.status(404).json({ message: "Host not found" });
-    // Read only to decide the "Powered by" badge; never sent to the client.
+    // Read only to decide the "Powered by" badge, fee waiver, and the cancellation
+    // policy below; never sent to the client.
     host.show_branding = planService.showsBranding(host);
+    const hostEffectivePlan = planService.resolveVendorPlan(host);
+    const hostIsPro = !planService.isFreeSlug(hostEffectivePlan);
+    const hostWaivesFee = typeof planService.waivesPlatformFee === "function" && planService.waivesPlatformFee(hostEffectivePlan);
     delete host.plan_expires_at;
 
     const { data: service } = await supabaseAdmin
@@ -933,6 +943,12 @@ const getServiceBySlug = async (req, res) => {
       .single();
 
     if (!service) return res.status(404).json({ message: "Service not found" });
+
+    // Audit B / F15: checkout shows the policy the booking will snapshot (same
+    // resolver as createBooking), not the stored row — while the flag is OFF, or
+    // for a host no longer on Pro, that is the default tiers.
+    const cancelFlagOn = await require("../services/featureFlags").isFeatureEnabled("pro_cancellation_policy");
+    service.cancellation_policy = resolveCancellationPolicy({ service, isPro: hostIsPro, flagOn: cancelFlagOn });
 
     const { data: availability } = await supabaseAdmin
       .from("availability")
@@ -948,57 +964,23 @@ const getServiceBySlug = async (req, res) => {
     try {
       let feeSetting;
       ({ platformFee: feeSetting, gstRate } = await getPlatformConfig());
-      // Same ₹300 floor as checkout. A ₹0 service keeps the fee figure here (the
-      // client shows it only under fee-only mode, which charges it).
-      const price = Number(service.price) || 0;
-      const gross = calculatePlatformFee(price, { platformFee: Number(feeSetting) || 0, chargeFeeOnFree: price === 0 });
-      ({ gross: bookingFee, taxable: platformFee } = splitInclusiveFee(gross, { gstRate }));
+      if (!hostWaivesFee) {
+        // Same ₹300 floor as checkout. A ₹0 service keeps the fee figure here (the
+        // client shows it only under fee-only mode, which charges it).
+        const price = Number(service.price) || 0;
+        const gross = calculatePlatformFee(price, { platformFee: Number(feeSetting) || 0, chargeFeeOnFree: price === 0 });
+        ({ gross: bookingFee, taxable: platformFee } = splitInclusiveFee(gross, { gstRate }));
+      }
     } catch (_) { bookingFee = 0; platformFee = 0; }
 
     // P3-7: return feeOnly so the booking page's step list matches reality (the
     // client otherwise defaults it true, showing a "Pay" step for a free booking).
-    let feeOnly = true;
-    try { feeOnly = await require("../services/paidMode").feeOnlyForHost(host.id); } catch (_) { feeOnly = true; }
+    let feeOnly = !hostWaivesFee;
+    if (!hostWaivesFee) {
+      try { feeOnly = await require("../services/paidMode").feeOnlyForHost(host.id); } catch (_) { feeOnly = true; }
+    }
 
     res.json({ host, service, availability, bookingFee, platformFee, gstRate, feeOnly });
-  } catch (error) {
-    safeError(res, error);
-  }
-};
-
-// GET /api/host/search?q= -- Task 11: search vendors and services
-const duplicateSearchVendors = async (req, res) => {
-  try {
-    const { q = "" } = req.query;
-    if (!q.trim()) return res.json({ vendors: [], services: [] });
-
-    const safe = sanitizeLikeTerm(q);
-    if (!safe) return res.json({ vendors: [], services: [] });
-    const term = `%${safe}%`;
-
-    // Search vendor profiles
-    const { data: vendors } = await supabaseAdmin
-      .from("profiles")
-      .select(
-        "id, name, username, profession, tagline, bio, profile_image, is_verified",
-      )
-      .eq("role", "host")
-      .or(
-        `name.ilike.${term},profession.ilike.${term},tagline.ilike.${term},bio.ilike.${term}`,
-      )
-      .limit(10);
-
-    // Search services
-    const { data: services } = await supabaseAdmin
-      .from("services")
-      .select(
-        "id, title, description, price, duration, slug, thumbnail_url, profiles!services_host_id_fkey(name, username, profile_image)",
-      )
-      .eq("is_active", true)
-      .or(`title.ilike.${term},description.ilike.${term}`)
-      .limit(10);
-
-    res.json({ vendors: vendors || [], services: services || [] });
   } catch (error) {
     safeError(res, error);
   }
@@ -1015,43 +997,6 @@ const getAvailability = async (req, res) => {
     if (error && error.code !== "PGRST116")
       return safeError(res, error);
     res.json(data || null);
-  } catch (error) {
-    safeError(res, error);
-  }
-};
-
-// Duplicate legacy block below is kept inert by using distinct names.
-
-// GET /api/host/search?q= -- Task 11
-const searchVendors = async (req, res) => {
-  try {
-    const { q = "" } = req.query;
-    if (!q.trim()) return res.json({ vendors: [], services: [] });
-    const safe = sanitizeLikeTerm(q);
-    if (!safe) return res.json({ vendors: [], services: [] });
-    const term = `%${safe}%`;
-
-    const { data: vendors } = await supabaseAdmin
-      .from("profiles")
-      .select(
-        "id, name, username, profession, tagline, bio, profile_image, is_verified",
-      )
-      .eq("role", "host")
-      .or(
-        `name.ilike.${term},profession.ilike.${term},tagline.ilike.${term},bio.ilike.${term}`,
-      )
-      .limit(10);
-
-    const { data: services } = await supabaseAdmin
-      .from("services")
-      .select(
-        "id, title, description, price, duration, slug, thumbnail_url, profiles!services_host_id_fkey(name, username, profile_image)",
-      )
-      .eq("is_active", true)
-      .or(`title.ilike.${term},description.ilike.${term}`)
-      .limit(10);
-
-    res.json({ vendors: vendors || [], services: services || [] });
   } catch (error) {
     safeError(res, error);
   }
@@ -1093,7 +1038,6 @@ module.exports = {
   setAvailability,
   getAvailability,
   getServiceBySlug,
-  searchVendors,
   validateWeeklySchedule, // exported for unit testing (P1-10)
   cleanBackgroundKey, // exported for unit testing
   cleanImageUrl, // exported for unit testing (audit H1)

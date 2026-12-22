@@ -1,3 +1,4 @@
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin, signInWithPassword, mintSessionForEmail } = require("../config/supabase");
 const { safeError } = require('../utils/httpError');
 const {
@@ -19,13 +20,11 @@ const planService = require("../services/planService");
 const inviteService = require("../services/inviteService");
 const { SAFETY_KEYS } = require("../config/featureRegistry");
 
-// Meeticulous is India-first: a Google Calendar left on its default UTC is not
-// a real location signal, and seeding it makes the host's slots render in UTC so
-// guests see times that look hours in the past ("old times" bug). Treat UTC/GMT
-// (or no value) as "no signal" and fall back to the platform default IST; a
-// genuine non-UTC Google timezone is still honoured for hosts truly elsewhere.
-const normalizeSeedTimezone = (googleTz) =>
-  (!googleTz || /^(Etc\/)?(UTC|GMT)$/i.test(googleTz)) ? "Asia/Kolkata" : googleTz;
+// Every new host starts on IST (founder, 2026-12-19). Google Calendar and browser
+// time zones are not trusted for the seed: a calendar left on New York or UTC put a
+// Nagpur host's slots in EST, so guests saw times hours off. Hosts elsewhere change
+// it on their availability page. Kept as one function so every seed path agrees.
+const normalizeSeedTimezone = () => "Asia/Kolkata";
 
 // Browser-reported IANA timezone from the sign-in URL: accept only a string of
 // <=64 chars that Intl recognises (query parsing can hand us arrays/objects).
@@ -155,7 +154,12 @@ const serializeProfile = async (profile, session) => {
   is_host:                  !!profile.is_host,
   // Signup timestamp — the cohort key for analytics identify (client analytics/person.js).
   created_at:               profile.created_at || null,
-  plan:                     profile.plan || 'free',
+  // `plan` is the EFFECTIVE plan, the one the server enforces: an expired Pro reads
+  // `free`, so every client gate (`user.plan`) matches what the API allows (audit F6).
+  // `billing_plan` is the raw row value, for the billing screens only (renewal price,
+  // "Renew Pro"); never gate a feature on it.
+  plan:                     planService.resolveVendorPlan(profile),
+  billing_plan:             profile.plan || 'free',
   plan_expires_at:          profile.plan_expires_at || null,
   billing_cadence:          profile.billing_cadence || null,
   subscription_status:      profile.subscription_status || null,
@@ -244,7 +248,7 @@ const ensureGuestProfile = async (email, name = "Guest") => {
   // 1. Profile already exists → done.
   const { data: existing } = await supabaseAdmin
     .from("profiles")
-    .select("id, name, email, role, username")
+    .select("id, name, email, role, username, is_host")
     .eq("email", normalizedEmail)
     .maybeSingle();
   if (existing) return existing;
@@ -292,7 +296,7 @@ const ensureGuestProfile = async (email, name = "Guest") => {
           email: normalizedEmail,
           name: profile.name,
           emailUser: { name: profile.name, email: normalizedEmail, username: profile.username },
-          emailData: { first_name: profile.first_name || (profile.name || "").split(" ")[0] || "there" },
+          emailData: { first_name: profile.first_name || firstNameOf(profile.name, "there") },
           recipientUserId: profile.id,
         },
       });
@@ -303,7 +307,7 @@ const ensureGuestProfile = async (email, name = "Guest") => {
   } catch (_) {
     const { data: again } = await supabaseAdmin
       .from("profiles")
-      .select("id, name, email, role, username")
+      .select("id, name, email, role, username, is_host")
       .eq("id", userId)
       .maybeSingle();
     return again || null;
@@ -421,7 +425,7 @@ const registerVendor = async (req, res) => {
           email: profile.email,
           name: profile.name,
           emailUser: { name: profile.name, email: profile.email, username: profile.username },
-          emailData: { first_name: profile.first_name || (profile.name || "").split(" ")[0] || "there" },
+          emailData: { first_name: profile.first_name || firstNameOf(profile.name, "there") },
           recipientUserId: profile.id,
         },
       });
@@ -479,10 +483,15 @@ const googleVendorAuth = (req, res) => {
   const att = require("../services/crm/attributionInput").cleanAttribution(req.query || {});
   // Browser timezone: fallback seed when Google Calendar can't supply one.
   const tz = validTz(req.query.tz);
+  // Signup v2: the page the host built before sign-in rides in the signed state,
+  // so it survives an in-app browser handing them to Chrome. Validated twice:
+  // here (decodeDraft) and again before it is stored.
+  const od = require("../utils/onboardingDraft").decodeDraft(req.query.draft);
   const state = jwt.sign(
-    { flow: "vendor_auth", intent, ...(invite ? { invite } : {}), ...(att ? { att } : {}), ...(tz ? { tz } : {}) },
+    { flow: "vendor_auth", intent, ...(invite ? { invite } : {}), ...(att ? { att } : {}), ...(tz ? { tz } : {}), ...(od ? { od } : {}) },
     OAUTH_STATE_SECRET,
-    { expiresIn: "15m" },
+    // 30 min with a draft: they may linger on Google's screen after building.
+    { expiresIn: od ? "30m" : "15m" },
   );
   // Never force the consent prompt on the public vendor flow — for signup OR login.
   // Google shows consent to a GENUINELY new user on their first grant anyway (it's
@@ -721,7 +730,7 @@ const onNewHostCreated = async ({ profile, email, method, statePayload, req }) =
         email,
         name: profile.name,
         emailUser: { name: profile.name, email, username: profile.username },
-        emailData: { first_name: profile.first_name || (profile.name || "").split(" ")[0] || "there" },
+        emailData: { first_name: profile.first_name || firstNameOf(profile.name, "there") },
         recipientUserId: profileId,
       },
     });
@@ -846,6 +855,16 @@ const googleCallback = async (req, res) => {
         await onNewHostCreated({ profile, email: googleEmail, method: "google", statePayload, req });
       }
 
+      // Signup v2: store the answers given before sign-in. Never overwrites a
+      // host whose page is already live (storeOnboardingDraft checks). Non-fatal.
+      if (statePayload?.od && profileId) {
+        try {
+          await require("./vendorOnboardingController").storeOnboardingDraft(profileId, statePayload.od);
+        } catch (e) {
+          console.error("storeOnboardingDraft (non-fatal):", e.message);
+        }
+      }
+
       // Re-attach Google tokens only when there's something to (re)store: a
       // brand-new host, a customer upgrading to host, an existing host who isn't
       // calendar-connected, or Google actually issued a fresh token this round.
@@ -898,7 +917,9 @@ const googleCallback = async (req, res) => {
       trackServer(profileId, "auth_completed", { method: "google", new: newFlag }, { req });
       return res.redirect(
         `${clientUrl}/auth/google/done#access_token=${encodeURIComponent(session.access_token)}` +
-        `&refresh_token=${encodeURIComponent(session.refresh_token)}&new=${newFlag}`,
+        `&refresh_token=${encodeURIComponent(session.refresh_token)}&new=${newFlag}` +
+        // Signup v2: tell the client a pre-sign-in page is waiting to be published.
+        (statePayload?.od ? "&draft=1" : ""),
       );
     }
 
@@ -994,7 +1015,7 @@ const registerUser = async (req, res) => {
           email: profile.email,
           name: profile.name,
           emailUser: { name: profile.name, email: profile.email, username: profile.username },
-          emailData: { first_name: profile.first_name || (profile.name || "").split(" ")[0] || "there" },
+          emailData: { first_name: profile.first_name || firstNameOf(profile.name, "there") },
           recipientUserId: profile.id,
         },
       });
@@ -1027,10 +1048,29 @@ const normalizePhone = (p) => {
 };
 const otpIdentifier = ({ email, phone }) => normalizePhone(phone) || (email || "").toLowerCase().trim();
 
+// Course sign-in proves only the mailbox. Never resolve or link the contact
+// phone from checkout, and never accept a booking code as a login code.
+const courseMailbox = body => {
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  if (body.phone || !require('validator/lib/isEmail')(email) ||
+      require('../services/email/placeholderEmail').isPlaceholderEmail(email)) return null;
+  return email;
+};
+
 // POST /api/auth/send-otp — sends OTP to guest's phone (WhatsApp) + email
 const sendOtp = async (req, res) => {
   try {
     const { email, name, phone, purpose } = req.body;
+    if (purpose === 'course_email') {
+      const mailbox = courseMailbox(req.body);
+      if (!mailbox) return res.status(400).json({ message: 'Enter a valid email address.' });
+      const otp = otpStore.generate();
+      const stored = await otpStore.set(mailbox, otp, 'login');
+      if (!stored?.ok) return res.status(429).json({ message: stored?.reason || 'Please try again later.' });
+      const sent = await sendOtpNotification({ email: mailbox, otp });
+      if (!sent?.emailSent) return res.status(503).json({ message: 'Could not send the email code. Please try again.' });
+      return res.json({ message: 'Verification code sent', channels: { email: true, whatsapp: false } });
+    }
     const normalizedPhone = normalizePhone(phone);
     // Login mints a full session (verifyOtpLogin) and is a phone/WhatsApp flow:
     // key the code on the phone, deliver it ONLY to the phone, and store it under
@@ -1306,6 +1346,19 @@ const loginWithPhone = async (req, res) => {
 // session so the user is logged in.
 const verifyOtpLogin = async (req, res) => {
   try {
+    if (req.body.purpose === 'course_email') {
+      const mailbox = courseMailbox(req.body);
+      if (!mailbox || typeof req.body.otp !== 'string' || !/^\d{6}$/.test(req.body.otp))
+        return res.status(400).json({ message: 'Enter your email and six-digit code.' });
+      const result = await otpStore.verify(mailbox, req.body.otp, 'login');
+      if (!result.valid) return res.status(400).json({ message: result.reason });
+      const profile = await ensureGuestProfile(mailbox, String(req.body.name || 'Guest').trim().slice(0, 100));
+      if (!profile || profile.role !== 'guest' || profile.is_host || profile.email !== mailbox)
+        return res.status(409).json({ message: 'Please sign in with your existing account before enrolling.' });
+      const session = await mintSessionForEmail(mailbox);
+      if (session.user?.id !== profile.id) return res.status(403).json({ message: 'Unable to verify this account.' });
+      return res.json(await serializeProfile(profile, session));
+    }
     const { phone, otp } = req.body;
     const normalized = normalizePhone(phone);
     if (!normalized || !otp)

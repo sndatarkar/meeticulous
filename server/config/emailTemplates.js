@@ -382,6 +382,23 @@ const TEMPLATES = [
     cta_label: 'Review and resubmit', cta_url: '{{dashboard_url}}/kyc',
   },
 
+  // Sent once by services/hostWebhooks.js when a webhook has had no success for 3 days.
+  // webhook_host is the address's host name only: the full URL's path is often a secret.
+  {
+    event_key: 'HOST_WEBHOOK_PAUSED', sender_key: 'account', audience: 'vendor', category: 'Profile',
+    name: 'Webhook Paused', subject: 'We paused one of your webhooks',
+    preview_text: 'Your bookings are not affected. Fix the address and turn it back on.',
+    email_category: 'Action Needed',
+    email_reason: 'You received this email because a webhook on your Meeticulous account was paused.',
+    html_content:
+      design({ family: 'transactional', status: 'pending', label: 'Action required' }) +
+      hero('We paused your webhook, {{first_name}}.', '{{#webhook_host}}{{webhook_host}}{{/webhook_host}}{{^webhook_host}}Your webhook address{{/webhook_host}} has not accepted our booking updates for 3 days, so we stopped sending to it.') +
+      D.EmailNotice({ title: 'Your bookings are not affected', body: 'Guests can still book and pay as usual. Only the messages to your address have stopped, and bookings made while it is paused will not be sent later.' }) +
+      '<!--cta-->' +
+      D.EmailParagraph('Fix the address, then turn the webhook back on in Settings, under Integrations.', { muted: true, size: 13 }),
+    cta_label: 'Open settings', cta_url: '{{dashboard_url}}/settings/integrations',
+  },
+
   // ── Badge ────────────────────────────────────────────────────────────────────
 
   {
@@ -420,15 +437,15 @@ const TEMPLATES = [
     // announced here, in Shubham's voice. ENDING and ENDED keep their own emails.
     event_key: 'MILESTONE_FIRST_BOOKING', audience: 'all', category: 'Badge', sender_key: 'shubham',
     name: 'Milestone — First Booking', subject: 'Your first booking on Meeticulous!',
-    preview_text: 'A note from Shubham, and Pro reminders are on us for 60 days.',
+    preview_text: 'A note from Shubham, and Pro reminders are on us for 14 days.',
     email_category: 'Achievement Unlocked',
     email_reason: 'You received this email because you reached a booking milestone on Meeticulous.',
     html_content:
       life() + top('Your first booking is in, {{first_name}}', 'This is the start of something. Someone found you on Meeticulous, and they chose you. That matters.') +
-      mascot('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, cheering', 'On us for 60 days', 'From today your guests get WhatsApp reminders and you both get reschedule alerts. That is Pro, on us.') +
+      mascot('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, cheering', 'On us for 14 days', 'From today your guests get WhatsApp reminders and you both get reschedule alerts. That is Pro, on us.') +
       para('After that they switch to email unless you go Pro.') + CTA +
       para('Nothing to do right now. Go run the booking. Hit reply any time, I read these.') + C.signOff('Shubham', 'Founder, Meeticulous'),
-    cta_label: 'See my bookings', cta_url: '{{dashboard_url}}/bookings',
+    cta_label: 'Keep WhatsApp reminders with Pro', cta_url: '{{dashboard_url}}/upgrade?src=first_booking',
   },
 
   {
@@ -489,16 +506,18 @@ const TEMPLATES = [
 
   {
     event_key: 'SUBSCRIPTION_EXPIRING', audience: 'all', category: 'Subscription', sender_key: 'payments',
-    name: 'Premium Expiring', subject: 'Your {{plan_name}} plan renews on {{expiry_date}}',
-    preview_text: 'Stay on {{plan_name}} to keep 0% commission on appointments.',
+    // Sent only when the plan will NOT renew (no active mandate). Starter's terms come
+    // from the free plan row: commission_pct, crm_limit (subscriptionExpiry.js).
+    name: 'Premium Expiring', subject: 'Your {{plan_name}} plan ends on {{expiry_date}}',
+    preview_text: 'Renew to keep 0% commission on appointments.',
     email_category: 'Action Needed',
-    email_reason: 'You received this email because your Meeticulous subscription is due to renew soon.',
+    email_reason: 'You received this email because your Meeticulous plan ends soon and is not set to renew.',
     html_content:
-      design({ family: 'transactional', status: 'pending', label: 'Renews soon' }) +
-      hero('Your {{plan_name}} plan renews on {{expiry_date}}', 'Hi {{first_name}}, stay on {{plan_name}} and you keep 0% commission on appointments.') +
-      D.EmailDetails([['Plan', '{{plan_name}}'], ['Renews on', '{{expiry_date}}']]) +
+      design({ family: 'transactional', status: 'pending', label: 'Ends soon' }) +
+      hero('Your {{plan_name}} plan ends on {{expiry_date}}.', 'Hi {{first_name}}, it is not set to renew. After that, appointments carry {{commission_pct}}% commission, the client list shows your {{crm_limit}} most recent clients with phone numbers masked, and Day-21 rebook stops.') +
+      D.EmailDetails([['Plan', '{{plan_name}}'], ['Ends on', '{{expiry_date}}']]) +
       '<!--cta-->' +
-      D.EmailNotice({ tone: 'warning', title: 'What if it lapses?', body: 'You move to Starter, and its commission on appointments comes back. Your services, bookings and clients stay exactly as they are.' }),
+      D.EmailNotice({ tone: 'warning', title: 'Nothing is deleted', body: 'Your services, bookings and clients stay exactly as they are. Renew any time to get the Pro tools back.' }),
     cta_label: 'Renew {{plan_name}}', cta_url: '{{renew_url}}',
   },
 
@@ -694,6 +713,25 @@ const TEMPLATES = [
   },
 
   // ── Payout / settlement lifecycle (host-facing) ──────────────────────────
+  // A product sale or free download, to the host (product checkout, founder 2026-12-18). One
+  // template for both: utils/productEmail.js fills status / status_label / headline /
+  // action / price_note / list_noun / is_paid, so a free download is never called a sale.
+  {
+    event_key: 'PRODUCT_SOLD_VENDOR', audience: 'all', category: 'Products', sender_key: 'payments',
+    name: 'Product — New Sale or Download', subject: '{{buyer_name}} {{action}} {{product_title}}',
+    preview_text: 'The download link is already in their inbox.',
+    email_category: 'New Sale',
+    email_reason: 'You received this email because someone got your product on Meeticulous.',
+    html_content:
+      design({ family: 'transactional', status: '{{status}}', label: '{{status_label}}' }) +
+      hero('{{headline}}, {{first_name}}.', '{{buyer_name}} just {{action}} {{product_title}}{{price_note}}. The download link is already in their inbox.') +
+      `{{#is_paid}}${D.EmailPaymentSummary({ amount: '{{amount}}', status: 'paid', statusLabel: 'Paid', rows: [['Product', '{{product_title}}'], ['Buyer', '{{buyer_name}}']] })}{{/is_paid}}` +
+      `{{^is_paid}}${D.EmailDetails([['Product', '{{product_title}}'], ['Buyer', '{{buyer_name}}'], ['Price', 'Free']])}{{/is_paid}}` +
+      '<!--cta-->' +
+      small('Every {{list_noun}} is listed in your dashboard.'),
+    cta_label: 'Open your dashboard', cta_url: '{{dashboard_url}}',
+  },
+
   {
     event_key: 'PAYOUT_SENT', audience: 'all', category: 'Payments', sender_key: 'payments',
     name: 'Payout — On The Way', subject: '{{payout_amount}} is on its way to your bank',
@@ -896,18 +934,18 @@ const TEMPLATES = [
     cta_label: 'Finish KYC', cta_url: '{{link}}',
   },
 
-  // ── 60-day Pro taste (sent by services/proTasteNudges.js) ───────────────────────
-  // Free hosts get WhatsApp reminders + reschedule alerts for 60 days from their
-  // first booking. {{link}} is the dashboard / upgrade URL for each stage.
+  // ── 14-day Pro taste (sent by services/proTasteNudges.js) ───────────────────────
+  // Free hosts get WhatsApp reminders + reschedule alerts for 14 days from their
+  // first booking (60 for hosts grandfathered in; see services/proTaste.js). {{link}} is the dashboard / upgrade URL for each stage.
 
   {
     event_key: 'PRO_TASTE_STARTED', audience: 'vendor', category: 'Upgrade', sender_key: 'tithi',
     name: 'Pro Taste — Started', subject: 'Your first booking is in, {{first_name}}',
-    preview_text: 'WhatsApp reminders are on for 60 days.',
+    preview_text: 'WhatsApp reminders are on for 14 days.',
     email_category: 'Your plan',
     email_reason: 'You received this because you are a Meeticulous host on the free plan.',
     html_content:
-      life('Your plan', 'gift') + top('Your first booking is in, {{first_name}}', 'For the next 60 days your guests get WhatsApp reminders, and you both get reschedule alerts. That is Pro, on us.') +
+      life('Your plan', 'gift') + top('Your first booking is in, {{first_name}}', 'For the next 14 days your guests get WhatsApp reminders, and you both get reschedule alerts. That is Pro, on us.') +
       mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'After {{taste_ends_on}}', 'They switch to email unless you go Pro.') + CTA + C.signOff('Tithi', 'Meeticulous team. Just reply with any question.'),
     cta_label: 'See my bookings', cta_url: '{{link}}',
   },
@@ -974,7 +1012,7 @@ const TEMPLATES = [
       life('Meeticulous Pro', 'users') + top('Fewer no-shows. More regulars.', 'Three things change the day you switch, {{first_name}}.') +
       D.EmailFeatureSteps({ steps: [
         { title: 'Every client, full history', description: 'Starter shows your 50 most recent clients with phone numbers masked. Pro keeps everyone, with notes, history and export.' },
-        { title: 'WhatsApp reminders on every booking', description: 'Starter sends them for your first 60 days, then email. Pro keeps WhatsApp on for good, so fewer people forget.' },
+        { title: 'WhatsApp reminders on every booking', description: 'Starter sends them for your first 14 days, then email. Pro keeps WhatsApp on for good, so fewer people forget.' },
         { title: 'A day-21 rebook nudge', description: 'On top of the day-3 follow-up, Pro reminds a guest to book again three weeks later. Guests can also reschedule themselves, and you get a WhatsApp alert.' },
       ] }) +
       mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'Also in Pro', '0% Meeticulous platform commission on appointments, unlimited AI service writing, and Creator Intelligence for your forecast and win-backs.') +

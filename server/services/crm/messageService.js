@@ -12,6 +12,7 @@
  * AiSensy / Resend and enforce the send gate). This file owns: templating, the
  * crm_messages lifecycle, retry backoff, and timeline writes.
  */
+const firstNameOf = require('../../utils/firstName');
 const { supabaseAdmin } = require('../../config/supabase');
 const whatsapp = require('./whatsappService');
 const email = require('./emailService');
@@ -47,7 +48,7 @@ function msToNextIstMorning(now = Date.now()) {
 /** Render {{var}} tokens from a lead. Unknown tokens collapse to ''. */
 function renderVars(str, lead, extra = {}) {
   if (!str) return str;
-  const first = (lead.name || '').trim().split(/\s+/)[0] || 'there';
+  const first = firstNameOf(lead.name, 'there');
   const map = {
     first_name: first,
     name: lead.name || 'there',

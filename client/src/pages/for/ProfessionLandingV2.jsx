@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import useLenis from '../../hooks/useLenis';
 import Seo from '../../components/common/Seo';
-import ForPageFooter from './ForPageFooter';
+import { ogCard } from '../../config/ogImages';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import { SITE_URL, faqJsonLd } from '../../utils/seo';
@@ -45,6 +45,7 @@ import CoachSections, { GoalTrackerMock } from './coachSkin';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
+import FooterFade from '../../components/common/footer/FooterFade';
 
 const ROUTE_START = '/become-a-host';
 const NAV = [
@@ -296,7 +297,7 @@ export default function ProfessionLandingV2() {
       <Seo
         title={seo.title} description={seo.description} keywords={seo.keywords} canonical={canonical}
         robots="index, follow, max-image-preview:large, max-snippet:-1" siteName="Meeticulous" locale="en_IN"
-        themeColor={design.ink} ogTitle={seo.ogTitle} ogDescription={seo.ogDescription} image={seo.ogImage} jsonLd={jsonLd}
+        themeColor={design.ink} ogTitle={seo.ogTitle} ogDescription={seo.ogDescription} image={seo.ogImage || ogCard(`for-${data.slug}`)} jsonLd={jsonLd}
       />
 
       {/* ── Header ── */}
@@ -504,20 +505,16 @@ export default function ProfessionLandingV2() {
           </section>
 
           {/* ════════ FINAL CTA ════════ */}
-          <section>
+          <section className="relative overflow-hidden ft-fade-pad">
+        <FooterFade />
             <div className="mx-auto w-full overflow-hidden px-6 py-16 text-center shadow-[0_30px_70px_-30px_rgba(23,21,58,0.5)] sm:px-10" style={{ background: 'linear-gradient(135deg, var(--v2-accent), var(--v2-accent-ink))' }}>
               <h2 className="font-heading text-[clamp(1.8rem,3.6vw,2.6rem)] font-extrabold text-white mx-auto w-full lg:w-[70%]">{finalCta.headline}</h2>
               <p className="mx-auto mt-4 text-[15px] leading-relaxed text-white/85 w-full lg:w-[70%]">{finalCta.subline}</p>
-              <Link to={ROUTE_START} className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold transition-transform hover:-translate-y-0.5 hover:no-underline" style={{ color: 'var(--v2-accent-ink)' }}>
-                {finalCta.ctaText} <ArrowRight size={16} />
-              </Link>
             </div>
           </section>
         </>
       )}
 
-      {/* ── Footer ── */}
-      <ForPageFooter madeFor={madeFor || `India's ${label}`} label={label} />
     </div>
   );
 }

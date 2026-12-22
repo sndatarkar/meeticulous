@@ -9,19 +9,22 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Ic from '../Ic';
 import { IC } from '../adminNav';
-import { Card, Skeleton, Btn } from '../ui';
+import { Card, Btn } from '../ui';
+import { NetworkLoading, LoadFailed } from './SeoLoading';
 import { adminSeoLinkGraph } from '../../../services/api';
 import SeoInspector from './SeoInspector';
 import MeetDropdown from '../../ui/MeetDropdown';
 
 // Muted categorical hues — distinct but restrained so the graph stays airy on both themes.
 const TYPE_COLOR = { static: '#8fa0b8', blog: '#2fb39b', service: '#5b8def', host: '#FF9FB0', unknown: '#b6bfca', other: '#b6bfca' };
-const TYPE_LABEL = { static: 'Static & landing', blog: 'Blog post', service: 'Service page', host: 'Host profile', unknown: 'Other', other: 'Other' };
-const TYPE_ORDER = ['static', 'blog', 'service', 'host', 'other'];
+const TYPE_LABEL = { static: 'Static & landing', blog: 'Blog post', service: 'Service page', host: 'Host profile', product: 'Product', product_list: 'Product list', course: 'Course', course_list: 'Course list', membership: 'Membership', unknown: 'Other', other: 'Other' };
+const TYPE_ORDER = ['static', 'blog', 'service', 'host', 'product', 'product_list', 'course', 'course_list', 'membership', 'other'];
 // Page-type priority for the anchored layout — which pages earn the 8 outer slots.
 const TYPE_PRIORITY = { static: 1, blog: 2, service: 3, host: 4, unknown: 5, other: 5 };
 const ORPHAN = '#e0a458', ERRC = '#e5534b';
-const typeColor = (t) => TYPE_COLOR[t] || TYPE_COLOR.other;
+// A host's products, courses and memberships share the profile colour.
+const HOST_PAGES = new Set(['product', 'product_list', 'course', 'course_list', 'membership']);
+const typeColor = (t) => TYPE_COLOR[HOST_PAGES.has(t) ? 'host' : t] || TYPE_COLOR.other;
 const typeLabel = (t) => TYPE_LABEL[t] || 'Other';
 
 // Physics (spring-electrical); forces scale by a cooling alpha so the graph settles.
@@ -65,7 +68,7 @@ export default function SeoNetwork() {
   useEffect(() => { load(); }, [load]);
 
   const presentTypes = useMemo(() => {
-    const set = new Set((state.data?.nodes || []).map((n) => (TYPE_COLOR[n.page_type] ? n.page_type : 'other')));
+    const set = new Set((state.data?.nodes || []).map((n) => (TYPE_LABEL[n.page_type] ? n.page_type : 'other')));
     return TYPE_ORDER.filter((t) => set.has(t));
   }, [state.data]);
 
@@ -208,7 +211,7 @@ export default function SeoNetwork() {
     const th = themeRef.current;
     const rgba = (c, al) => `rgba(${c[0]},${c[1]},${c[2]},${al})`;
     const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
-    const dim = (t) => cat && (TYPE_COLOR[t] ? t : 'other') !== cat;
+    const dim = (t) => cat && (TYPE_LABEL[t] ? t : 'other') !== cat;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -438,15 +441,8 @@ export default function SeoNetwork() {
   }, [state.data]);
 
   // ── Render ──────────────────────────────────────────────────────────────────
-  if (state.loading) return <Skeleton className="h-[70vh]" />;
-  if (state.error) {
-    return (
-      <Card className="text-sm">
-        <p className="adm-t2 mb-3">{state.error}</p>
-        <Btn size="sm" variant="outline" icon="refresh" onClick={load}>Retry</Btn>
-      </Card>
-    );
-  }
+  if (state.loading) return <NetworkLoading />;
+  if (state.error) return <LoadFailed what="The link network" onRetry={load} />;
   if (!state.data?.nodes?.length) {
     return (
       <Card className="text-center py-10">

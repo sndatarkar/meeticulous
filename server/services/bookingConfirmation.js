@@ -20,6 +20,7 @@
  * additionally self-guards on an already-present meeting_link.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const { createCalendarEvent } = require('../config/google');
@@ -31,6 +32,7 @@ const { hostOf } = require('../utils/hostOf');
 const { inAppNotify } = require('../utils/inAppNotify');
 const { htmlEscape } = require('./email/placeholderResolver');
 const { bookingFields } = require('./email/bookingFields');
+const { runInBackground } = require('../utils/background');
 
 // Pre-built "GST tax invoice is ready" line for the customer confirmation's
 // raw-HTML {{invoice_block}} token. Only the paid path has an invoice, so only it
@@ -116,6 +118,13 @@ async function sendBookingConfirmation({ bookingId, invoiceRef = null }) {
     }
     // Never again silent: log + admin alert + host reconnect nudge.
     if (noLinkReason) await reportMissingMeetLink({ bookingId, host, reason: noLinkReason });
+  }
+
+  // Host webhook: the meeting link is saved (or the calendar step failed/was skipped).
+  // Only a paid, live booking: resend_confirmation can reach here for an unpaid hold.
+  if (booking.payment_status === 'paid' && booking.status !== 'cancelled') {
+    runInBackground('bookingConfirmation:host-webhook', () =>
+      require('./hostWebhooks').enqueueBookingEvent('booking.confirmed', bookingId));
   }
 
   // 2) BOOKING_CONFIRMED to guest + host (email + WhatsApp).
@@ -206,7 +215,7 @@ async function sendBookingConfirmation({ bookingId, invoiceRef = null }) {
       data: {
         email: host.email, phone: host.phone, name: host.name,
         emailUser: { name: host.name, email: host.email, username: host.username },
-        emailData: { ...emailData, first_name: (host.name || '').split(' ')[0] || 'there' },
+        emailData: { ...emailData, first_name: firstNameOf(host.name, 'there') },
         recipientUserId: booking.host_id, bookingId: booking.id,
       },
     });

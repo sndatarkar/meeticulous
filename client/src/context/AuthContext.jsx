@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { clearAllDrafts } from '../utils/formDrafts';
 import { analytics, EVENTS } from '../services/analytics';
 import { personProps } from '../services/analytics/person';
 import { registerUser, loginUser, loginUnified as apiLoginUnified, loginWithPhone as apiLoginWithPhone, verifyOtpLogin as apiVerifyOtpLogin, setUserPassword, getGoogleAuthUrl, getVendorGoogleUrl, recordInviteVisit, getMe, becomeHost as apiBecomeHost, cancelHosting as apiCancelHosting } from '../services/api';
@@ -195,8 +196,10 @@ export const AuthProvider = ({ children }) => {
 
   // Phone OTP login. The server returns a fully serialized profile WITH session
   // tokens, so we can persist it directly (no /me round-trip needed).
-  const loginWithOtp = async (phone, otp) => {
-    const { data } = await apiVerifyOtpLogin({ phone, otp });
+  const loginWithOtp = (phone, otp) => verifyLogin({ phone, otp });
+  const loginWithCourseEmail = (email, otp, name) => verifyLogin({ email, otp, name, purpose: 'course_email' });
+  const verifyLogin = async (credentials) => {
+    const { data } = await apiVerifyOtpLogin(credentials);
     localStorage.setItem('user', JSON.stringify(data));
     setUser(data);
     return data;
@@ -223,7 +226,8 @@ export const AuthProvider = ({ children }) => {
 
   // Vendor Google auth: signup/login with one consent screen (identity +
   // calendar). The callback lands on /auth/google/done with session tokens.
-  const startVendorGoogleAuth = async (intent = 'login') => {
+  // `draft` (signup v2): the base64url page the host built before sign-in.
+  const startVendorGoogleAuth = async (intent = 'login', draft) => {
     // signup_started = the TRUE top of the signup funnel: the host clicked
     // "Continue with Google" to CREATE an account. Fire before the redirect so the
     // drop-off at Google's own screen is captured. Login clicks aren't signups, so
@@ -231,7 +235,7 @@ export const AuthProvider = ({ children }) => {
     // i.e. AFTER OAuth already succeeded — missing every pre-OAuth abandon.)
     if (intent === 'signup') analytics.track(EVENTS.SIGNUP_STARTED, {});
     // A live invite stash rides along; the server stamps it only on a brand-new profile.
-    const { data } = await getVendorGoogleUrl(intent, readInvite() || undefined);
+    const { data } = await getVendorGoogleUrl(intent, readInvite() || undefined, draft || undefined);
     window.location.href = data.url;
   };
 
@@ -347,6 +351,7 @@ export const AuthProvider = ({ children }) => {
     }
     // The next sign-in is a new session: the booking-alerts prompt may show again.
     try { sessionStorage.removeItem('mt_push_prompt_dismissed'); } catch { /* private mode */ }
+    clearAllDrafts(); // half-filled forms don't stay behind on a shared computer
     await clearSession();
     window.location.assign(opts.to || (!isPrivate ? pathname + search : wasHost ? '/login?as=host' : '/'));
   };
@@ -367,7 +372,7 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider value={{
       user, loading, login, loginUnified,
       mode, setMode,
-      loginWithPhone, loginWithOtp, setPassword,
+      loginWithPhone, loginWithOtp, loginWithCourseEmail, setPassword,
       registerAsUser,
       connectGoogleCalendar,
       startVendorGoogleAuth, startLinkedinHostAuth, connectLinkedin, adoptSession,

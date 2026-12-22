@@ -107,3 +107,42 @@ describe('apiLimiter skips public SEO GET reads (blogs + host/service detail)', 
     }
   });
 });
+
+// The build asks for ~140 API paths in a few minutes from one IP. Past 100 a minute
+// it got 429s, and saved real product and course pages as "not found" (2026-12-17).
+describe('limits for the website build runner', () => {
+  const TOKEN = 'build-secret-abc123';
+  const req = (over = {}) => ({ method: 'GET', path: '/api/courses/p/host/slug', url: '/api/courses/p/host/slug', headers: { 'x-prerender-token': TOKEN }, ...over });
+
+  test('its GETs are not limited', () => {
+    const { isTrustedBuildGet } = loadSecurity({ PRERENDER_BUILD_TOKEN: TOKEN });
+    expect(isTrustedBuildGet(req())).toBe(true);
+  });
+
+  test('a build-sized burst gets every answer, while anyone else is cut off at 100', async () => {
+    const security = loadSecurity({ PRERENDER_BUILD_TOKEN: TOKEN, CLIENT_IP_HEADER: '' });
+    const app = express();
+    app.use(security.apiLimiter, (_req, res) => res.json({ ok: true }));
+    const burst = async (headers) => {
+      let refused = 0;
+      for (let i = 0; i < 130; i += 1) refused += (await request(app).get('/api/courses/p/h/s').set(headers)).status === 429;
+      return refused;
+    };
+    expect(await burst({ 'x-prerender-token': TOKEN })).toBe(0);
+    expect(await burst({})).toBeGreaterThan(0);
+  });
+
+  test.each([
+    ['a write', { method: 'POST' }],
+    ['a wrong token', { headers: { 'x-prerender-token': 'nope' } }],
+    ['no token', { headers: {} }],
+  ])('%s is still limited', (_, over) => {
+    const { isTrustedBuildGet } = loadSecurity({ PRERENDER_BUILD_TOKEN: TOKEN });
+    expect(isTrustedBuildGet(req(over))).toBe(false);
+  });
+
+  test('nobody is exempt while the token is not set on the server', () => {
+    const { isTrustedBuildGet } = loadSecurity({ PRERENDER_BUILD_TOKEN: '' });
+    expect(isTrustedBuildGet(req())).toBe(false);
+  });
+});

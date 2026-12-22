@@ -26,7 +26,7 @@ it('breakEven rounds up, so the claim is never optimistic', () => {
 
 describe('offerFor', () => {
   it.each([
-    ['social', 'social'], ['theme', 'theme'], ['crm_cap', 'clients'], ['booking_caps', 'caps'],
+    ['social', 'commission'], ['theme', 'theme'], ['crm_cap', 'clients'], ['booking_caps', 'caps'],
     ['category', 'categories'], ['insights_demand', 'insights'], ['intel-moves', 'insights'],
     ['commission', 'commission'], ['direct', 'commission'], [undefined, 'commission'],
     ['constructor', 'commission'],
@@ -43,7 +43,8 @@ describe('offerFor', () => {
 
 it('only sells real differences', () => {
   const labels = PLAN_DIFFERENCES.map((r) => r.label);
-  expect(labels).toContain('Social links');
+  expect(labels).toContain('Page colours');
+  expect(labels).not.toContain('Social links'); // free on every plan (2026-12-18)
   expect(labels).not.toContain('24-hour and 1-hour reminders');
   expect(labels.some((l) => /price/i.test(l))).toBe(false);
   expect(Object.values(BENEFITS).some((b) => /1-hour/i.test(b))).toBe(false);

@@ -80,7 +80,7 @@ export function catalogFaqs({ kind, host = {}, items = [], item = null, program 
     return [
       { q: `What digital products does ${name} sell?`, a: `${name} sells ${list.length} digital product${list.length === 1 ? '' : 's'}: ${listOf(list, (i) => `${i.title} (${priceOf(i.price)})`)}.` },
       { q: 'How do I get my download after paying?', a: DOWNLOAD_A },
-      { q: 'How do I pay?', a: `Pay securely online with UPI, card or wallet${p.length ? `; prices start at ${inr(Math.min(...p))}` : ''}. Free products only need a one-time code sent to your WhatsApp.` },
+      { q: 'How do I pay?', a: `Pay securely online with UPI, card or wallet${p.length ? `; prices start at ${inr(Math.min(...p))}` : ''}. Free products only need a one-time code sent to your email.` },
     ];
   }
   if (kind === 'courses') {
@@ -115,16 +115,20 @@ export function catalogFaqs({ kind, host = {}, items = [], item = null, program 
     return [
       { q: `What's included in ${t}?`, a: `${t} is a ${String(item.type || 'digital product').replace(/_/g, ' ')} by ${name}.${desc ? ` ${String(desc).trim()}` : ''}${inc.length ? ` Includes: ${inc.join(', ')}.` : ''}` },
       { q: 'How do I get access after paying?', a: DOWNLOAD_A },
-      { q: `How much does ${t} cost?`, a: Number(item.price) > 0 ? `${t} costs ${inr(item.price)}. Any platform fee and GST are shown before you pay.` : `${t} is free. Verify with a one-time code sent to your WhatsApp to download it.` },
+      { q: `How much does ${t} cost?`, a: Number(item.price) > 0 ? `${t} costs ${inr(item.price)}. Any platform fee and GST are shown before you pay.` : `${t} is free. Verify with a one-time code sent to your email to download it.` },
     ];
   }
   if (kind === 'course' && item) {
+    const custom = item.public_details?.faqs;
+    if (custom?.length) return custom.map(({ question, answer }) => ({ q: question, a: answer }));
     const t = item.title || 'This course';
     const lessons = (item.course_lessons || []).map((l) => l && l.title).filter(Boolean);
     const n = Number(item.lesson_count ?? lessons.length) || 0;
     return [
       { q: `What's included in ${t}?`, a: `${n} ${isOnline(item) ? 'part' : 'video lesson'}${n === 1 ? '' : 's'}${lessons.length ? `: ${lessons.slice(0, 5).join(', ')}${lessons.length > 5 ? ' and more' : ''}` : ''}${isOnline(item) ? ' in a shared Google Drive folder' : ''}.` },
-      { q: 'How do I get access after paying?', a: isOnline(item) ? COURSE_ONLINE_A(name) : COURSE_A },
+      Number(item.price) > 0
+        ? { q: 'How do I get access after paying?', a: isOnline(item) ? COURSE_ONLINE_A(name) : COURSE_A }
+        : { q: 'How do I get access after enrolling?', a: isOnline(item) ? 'Your host shares the Google Drive folder with your Google email.' : 'Enroll for free to watch the lessons here or open them from My courses.' },
       { q: `How much does ${t} cost?`, a: Number(item.price) > 0 ? `${t} costs ${inr(item.price)}, paid once for lifetime access. Any platform fee and GST are shown before you pay.` : `${t} is free. Log in to unlock it.` },
     ];
   }
@@ -153,8 +157,8 @@ export function latestUpdate(rows = []) {
 const an = (w) => (/^[aeiou]/i.test(String(w || '')) ? 'an' : 'a');
 const TYPE_WORD = { pdf: 'PDF', template: 'template', ebook: 'eBook', prompt_pack: 'prompt pack', resource: 'resource', other: 'digital product' };
 const DOWNLOAD_STEPS = (paid) => [
-  'Enter your name, email and WhatsApp number.',
-  'Verify with the one-time code sent to your WhatsApp.',
+  'Enter your name, email and state.',
+  'Verify with the one-time code sent to your email.',
   ...(paid ? ['Pay securely with UPI, card or wallet through Razorpay.'] : []),
   'Download straight away: the secure link shows on screen and arrives by email.',
   'Each link works for 24 hours and up to 3 downloads, and you can request a fresh one from the product page.',
@@ -164,13 +168,13 @@ const isOnline = (item) => item && item.delivery_mode === 'online';
 const COURSE_ONLINE_A = (name) => `After you pay, ${name} shares the course's Google Drive folder with the Google email you give at checkout. Open it any time from Your courses.`;
 const COURSE_ONLINE_STEPS = (paid, name) => [
   'Enter your details and the Google email to share the folder with.',
-  'Verify with the one-time code sent to your WhatsApp.',
+  'If you are signed out, verify your email with the code we send.',
   paid ? 'Pay securely with UPI, card or netbanking through Razorpay.' : 'Unlock the course for free.',
   `${name} shares the Drive folder with that Google email.`,
   'Open it any time from Your courses.',
 ];
 const COURSE_STEPS = (paid) => [
-  'Log in to your Meeticulous account.',
+  'Sign in or verify your email at checkout.',
   paid ? 'Buy the course once, paying securely through Razorpay.' : 'Unlock the course for free.',
   'Every lesson unlocks on the course page straight away.',
   'The course stays in your account under My courses, so you can watch it anytime.',
@@ -308,11 +312,11 @@ const formatProductBytes = (bytes) => {
     const paid = Number(item.price) > 0;
     const creator = creatorSection(host);
     return [
-      ...(lessons.length || item.description ? [{
+      ...(lessons.length || item.description || item.public_details?.outcomes?.length ? [{
         key: 'learn',
         heading: "What you'll learn",
         paras: item.description ? [String(item.description).trim()] : [],
-        steps: lessons,
+        steps: item.public_details?.outcomes?.length ? item.public_details.outcomes : lessons,
       }] : []),
       ...(creator ? [creator] : []),
       { key: 'access', heading: 'How access works', steps: isOnline(item) ? COURSE_ONLINE_STEPS(paid, name) : COURSE_STEPS(paid) },

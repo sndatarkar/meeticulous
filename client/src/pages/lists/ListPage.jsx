@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CalendarCheck, ChevronDown, Repeat, ShieldCheck } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import { SITE_URL, organizationJsonLd } from '../../utils/seo';
 import { getList } from '../../services/api';
 import Medallion from '../grow/badges/Medallion';
@@ -198,7 +199,7 @@ export default function ListPage() {
 
   return (
     <div className="ls-page min-h-dvh">
-      <Seo title={list.title} description={list.description} canonical={url}
+      <Seo title={list.title} description={list.description} canonical={url} image={ogCard('lists-default')}
         robots={list.indexable ? 'index,follow' : 'noindex,follow'} jsonLd={jsonLd} />
 
       <header className="ls-hero">

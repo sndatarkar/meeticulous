@@ -14,16 +14,14 @@ import { ArrowRight, Check, Lock, Landmark, ShieldCheck, BadgePercent } from 'lu
 import { FREE_PLAN, PREMIUM_PLAN, PREMIUM_YEARLY_PER_MONTH, PREMIUM_ANNUAL_SAVE_PCT } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
-import outlookLogo from '../enterprise-v2/assets/logo/outlook.svg';
 
 // REAL Meeticulous integrations only — same list as the bespoke /for pages.
 const TOOLS = [
   { name: 'Google Calendar', icon: 'google-calendar', sub: 'Busy times blocked, bookings added to your calendar' },
   { name: 'Google Meet', logo: '/images/logos/google-meet.svg', sub: 'Auto-add a video link to every booking' },
-  { name: 'Outlook', logo: outlookLogo, sub: 'Sync bookings to your Outlook calendar' },
   { name: 'Razorpay', logo: razorpayLogo, sub: 'Payments and refunds' },
-  { name: 'PhonePe', logo: '/images/logos/phonepe.svg', sub: 'Accept instant UPI payments' },
-  { name: 'Gmail', logo: '/images/logos/gmail.svg', sub: 'Reminder emails, sent automatically' },
+  { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg', sub: 'UPI payments, through Razorpay' },
+  { name: 'Email', logo: '/images/logos/email.svg', sub: 'Reminder emails, sent automatically' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },
   { name: 'Client CRM', logo: '/favicon.svg', sub: 'Every client, note and history in one place' },
 ];

@@ -30,6 +30,7 @@ beforeEach(() => {
   mockThrow = false;
   mockBudget = { allowed: true };
   mockCreateSpy.mockClear();
+  gate._resetSilenced();
 });
 
 describe('looksLikeQuestion (Tier 0, free)', () => {
@@ -47,6 +48,21 @@ describe('looksLikeQuestion (Tier 0, free)', () => {
 });
 
 describe('decide (Tier 0 → Tier 1)', () => {
+  test('a post judged not for us is not re-classified on the next sweep', async () => {
+    mockTriage = { answerable: false, route: 'not_for_us' };
+    const body = 'what a lovely week this is';
+    const silent = { act: false, route: 'not_for_us', reason: 'not_for_us' };
+    expect(await gate.decide({ body })).toEqual(silent);
+    expect(await gate.decide({ body })).toEqual(silent);
+    expect(mockCreateSpy).toHaveBeenCalledTimes(1);
+  });
+  test('a classifier failure is not remembered', async () => {
+    mockThrow = true;
+    const body = 'how do refunds work?';
+    expect((await gate.decide({ body })).reason).toBe('classify_unavailable');
+    mockThrow = false;
+    expect((await gate.decide({ body })).act).toBe(true);
+  });
   test('a non-question short-circuits WITHOUT any model call', async () => {
     const res = await gate.decide({ body: 'Just shipped my page!' });
     expect(res).toEqual({ act: false, route: 'not_for_us', reason: 'not_a_question' });

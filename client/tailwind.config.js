@@ -99,5 +99,9 @@ export default {
 
     },
   },
-  plugins: [],
+  plugins: [
+    // A real mouse: hovers AND points precisely (same test as hoverOnlyWhenSupported).
+    // For layouts that only make sense with hover, e.g. the About team tiles.
+    ({ addVariant }) => addVariant("mouse", "@media (hover: hover) and (pointer: fine)"),
+  ],
 };

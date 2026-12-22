@@ -155,6 +155,22 @@ describe('googleVendorAuth', () => {
     expect(decoded.intent).toBe('signup');
   });
 
+  test('signup v2: a valid draft rides in the signed state; junk is dropped', () => {
+    const { encodeDraft } = require('../../utils/onboardingDraft');
+    const draft = { profession: 'life-coach', goal: 'first_clients', service: { title: 'Free discovery call', duration: 30, price: 0 }, target: 3 };
+    const r1 = res();
+    googleVendorAuth({ query: { intent: 'signup', draft: encodeDraft(draft) } }, r1);
+    const s1 = jwt.verify(r1.json.mock.calls[0][0].url.split('state=')[1], 'test-oauth-secret');
+    expect(s1.od).toEqual(draft);
+    expect(s1.exp - s1.iat).toBe(30 * 60);
+
+    const r2 = res();
+    googleVendorAuth({ query: { intent: 'signup', draft: 'garbage' } }, r2);
+    const s2 = jwt.verify(r2.json.mock.calls[0][0].url.split('state=')[1], 'test-oauth-secret');
+    expect(s2.od).toBeUndefined();
+    expect(s2.exp - s2.iat).toBe(15 * 60);
+  });
+
   test('defaults unknown intent to login', () => {
     const r = res();
     googleVendorAuth({ query: {} }, r);
@@ -174,6 +190,17 @@ describe('googleCallback — vendor signup (new)', () => {
     expect(target).toContain('https://app.test/auth/google/done#access_token=sess-at');
     expect(target).toContain('refresh_token=sess-rt');
     expect(target).toContain('new=1');
+  });
+
+  test('signup v2: stores the pre-sign-in draft on the new host; a store failure never blocks sign-in', async () => {
+    const onb = require('../../controllers/vendorOnboardingController');
+    const draft = { profession: 'life-coach', goal: 'first_clients', service: { title: 'Free discovery call', duration: 30, price: 0 }, target: 3 };
+    const spy = jest.spyOn(onb, 'storeOnboardingDraft').mockRejectedValueOnce(new Error('db down'));
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'signup', od: draft }) } }, r);
+    expect(spy).toHaveBeenCalledWith('p-1', draft);
+    expect(r.redirect.mock.calls[0][0]).toContain('/auth/google/done#access_token=sess-at');
+    spy.mockRestore();
   });
 
   test('emails the founder a new-host alert', async () => {
@@ -485,10 +512,10 @@ describe('browser timezone fallback', () => {
     expect(stateTz(bad).tz).toBeUndefined();
   });
 
-  test('signup without calendar scopes and state tz Asia/Dubai → availability timezone Asia/Dubai', async () => {
+  test('signup without calendar scopes and state tz Asia/Dubai → still seeds Asia/Kolkata (IST always)', async () => {
     getTokensFromCode.mockResolvedValue(NO_CAL);
     await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'signup', tz: 'Asia/Dubai' }) } }, res());
-    expect(availUpserts()).toContainEqual(expect.objectContaining({ host_id: 'p-1', timezone: 'Asia/Dubai' }));
+    expect(availUpserts()).toContainEqual(expect.objectContaining({ host_id: 'p-1', timezone: 'Asia/Kolkata' }));
   });
 
   test('signup without calendar scopes and no tz → Asia/Kolkata', async () => {
@@ -500,7 +527,7 @@ describe('browser timezone fallback', () => {
   test.each(['UTC', 'GMT', 'Etc/UTC'])('Google reporting %s does not beat the browser tz', async (g) => {
     getCalendarTimezone.mockResolvedValueOnce(g);
     await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'signup', tz: 'Asia/Dubai' }) } }, res());
-    expect(availUpserts()).toContainEqual(expect.objectContaining({ timezone: 'Asia/Dubai' }));
+    expect(availUpserts()).toContainEqual(expect.objectContaining({ timezone: 'Asia/Kolkata' }));
   });
 
   test('availability read error → no upsert (never overwrite a chosen timezone)', async () => {
@@ -522,11 +549,11 @@ describe('browser timezone fallback', () => {
     expect(availUpserts()).toContainEqual(expect.objectContaining({ timezone: 'Asia/Kolkata' }));
   });
 
-  test('calendar granted but Google settings call fails → falls back to state tz', async () => {
+  test('calendar granted but Google settings call fails → still seeds IST', async () => {
     require('../../config/google').getCalendarTimezone.mockRejectedValueOnce(new Error('boom'));
     const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'signup', tz: 'Asia/Dubai' }) } }, res());
-    expect(availUpserts()).toContainEqual(expect.objectContaining({ timezone: 'Asia/Dubai' }));
+    expect(availUpserts()).toContainEqual(expect.objectContaining({ timezone: 'Asia/Kolkata' }));
     errSpy.mockRestore();
   });
 

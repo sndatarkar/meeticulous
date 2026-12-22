@@ -17,6 +17,7 @@ jest.mock('../../services/razorpaySubscriptions', () => ({
   getClient: jest.fn(() => Promise.resolve({ payments: { fetch: jest.fn(() => Promise.resolve({ fee: 2360, tax: 360 })) } })),
   fetchPayment: jest.fn(() => Promise.resolve({ fee: 2360, tax: 360 })),
   fetchSubscriptionInvoices: jest.fn(() => Promise.resolve([])),
+  fetchSubscription: jest.fn(() => Promise.resolve({ status: 'halted' })),
 }));
 jest.mock('../../services/ledger/journalTemplates', () => ({ subscriptionPaymentEntry: jest.fn(() => ({ lines: [] })) }));
 jest.mock('../../services/ledger/postingService', () => ({ postSafe: jest.fn(() => Promise.resolve()) }));
@@ -41,7 +42,10 @@ const RZP_SUB = {
 
 // Build a per-table mock. priorPayment toggles the idempotency branch.
 const wireSupabase = ({ priorPayment = null, priorCount = 0 } = {}) => {
-  const profileUpdate = jest.fn(() => ({ eq: jest.fn(() => Promise.resolve({ data: null, error: null })) }));
+  const profileUpdate = jest.fn(() => {
+    const chain = { eq: jest.fn(() => chain), then: (resolve) => resolve({ data: null, error: null }) };
+    return chain;
+  });
   const insert = jest.fn(() => ({ select: () => ({ single: () => Promise.resolve({ data: { id: 'pay-row-1' }, error: null }) }) }));
 
   supabaseAdmin.from.mockImplementation((table) => {
@@ -97,8 +101,9 @@ describe('activateFromSubscription', () => {
     expect(update.billing_cadence).toBe('monthly');
     expect(update.subscription_status).toBe('active');
     expect(update.razorpay_subscription_id).toBe('sub_123');
-    // current_period_end mirrors the access gate
-    expect(update.current_period_end).toBe(update.plan_expires_at);
+    // F5: access runs RENEWAL_GRACE_DAYS past the cycle end so a renewal retry
+    // never drops a paying host; current_period_end stays the real cycle end.
+    expect(new Date(update.plan_expires_at) - new Date(update.current_period_end)).toBe(3 * 86400000);
 
     const row = insert.mock.calls[0][0];
     expect(row.kind).toBe('initial');
@@ -140,15 +145,43 @@ describe('activateFromSubscription', () => {
     expect(alert).toBeTruthy();
   });
 
-  test('UPI mandate-auth token charge (amount << plan price) grants access but books no charge', async () => {
-    const { profileUpdate, insert } = wireSupabase({ priorPayment: null, priorCount: 0 });
-    // amount is in paise: ₹1.18 auth token, well below the ₹99 monthly plan price.
+  // F1: a mandate that is only authorised (or a ₹1–5 UPI auth token) is not a
+  // payment. Record the mandate so the reconciler can follow it, grant nothing.
+  test('authenticated mandate (no charge yet) records the sub but grants nothing', async () => {
+    const { profileUpdate, insert } = wireSupabase();
+    const r = await svc.activateFromSubscription({ rzpSub: { ...RZP_SUB, status: 'authenticated', current_end: null } });
+    expect(r).toEqual({ activated: false, reason: 'awaiting first charge' });
+    const patch = profileUpdate.mock.calls[0][0];
+    expect(patch).toMatchObject({ razorpay_subscription_id: 'sub_123', subscription_status: 'authenticated' });
+    expect(patch).not.toHaveProperty('plan');
+    expect(patch).not.toHaveProperty('plan_expires_at');
+    expect(patch).not.toHaveProperty('current_period_end');
+    expect(insert).not.toHaveBeenCalled();
+    expect(notifySend).not.toHaveBeenCalled();
+  });
+
+  test('UPI auth-token payment (₹1.18) grants nothing', async () => {
+    const { profileUpdate, insert } = wireSupabase();
     const r = await svc.activateFromSubscription({ rzpSub: RZP_SUB, rzpPayment: { id: 'pay_auth', amount: 118 } });
-    expect(r.activated).toBe(true);
-    expect(profileUpdate).toHaveBeenCalled();
+    expect(r.activated).toBe(false);
+    expect(profileUpdate.mock.calls[0][0]).not.toHaveProperty('plan');
     expect(insert).not.toHaveBeenCalled();   // no phantom plan-price row from a ₹1 token
   });
 
+  test('active sub with a real charge still activates', async () => {
+    const { profileUpdate } = wireSupabase();
+    const r = await svc.activateFromSubscription({ rzpSub: RZP_SUB, rzpPayment: { id: 'pay_1', amount: 19900 } });
+    expect(r.activated).toBe(true);
+    expect(profileUpdate.mock.calls.at(-1)[0].plan).toBe('creator');
+  });
+
+  test('ACTIVE_STATES is active only; authenticated is a pending-auth state', () => {
+    expect(svc.ACTIVE_STATES).toEqual(['active']);
+    expect(svc.PENDING_AUTH_STATES).toEqual(['authenticated']);
+  });
+
+  // subscription.activated fires after the first charge (status active), so a
+  // missing payment entity on an ACTIVE sub still grants access.
   test('activation without a payment entity grants access but records no charge', async () => {
     const { profileUpdate, insert } = wireSupabase({ priorPayment: null, priorCount: 0 });
     const r = await svc.activateFromSubscription({ rzpSub: RZP_SUB }); // no rzpPayment
@@ -235,12 +268,110 @@ describe('activateFromSubscription — gifted Pro (charge now, gift ends)', () =
     planGiftService.endOnPaid.mockResolvedValueOnce({ id: 'g1', status: 'converted', ends_at: GIFT_END });
     await svc.activateFromSubscription({ rzpSub: RZP_SUB, rzpPayment: { id: 'pay_gift_1' } });
     expect(planGiftService.endOnPaid).toHaveBeenCalledWith('vendor-1');
-    expect(profileUpdate.mock.calls[0][0]).toMatchObject({ plan_expires_at: PAID_END, current_period_end: PAID_END });
+    // The gift end is not carried; the paid period (+ the renewal grace) is.
+    expect(profileUpdate.mock.calls[0][0]).toMatchObject({ plan_expires_at: '2025-02-04T00:00:00.000Z', current_period_end: PAID_END });
   });
 
   test('without a gift, a later stored expiry (switch credit) is still never shrunk', async () => {
     const { profileUpdate } = withStoredExpiry(GIFT_END);
     await svc.activateFromSubscription({ rzpSub: RZP_SUB, rzpPayment: { id: 'pay_switch_1' } });
-    expect(profileUpdate.mock.calls[0][0]).toMatchObject({ plan_expires_at: GIFT_END });
+    expect(profileUpdate.mock.calls[0][0]).toMatchObject({ plan_expires_at: GIFT_END, current_period_end: PAID_END });
+  });
+});
+
+// ── F5: 3-day renewal grace for a live mandate; none after cancel or halt ─────
+describe('renewal grace', () => {
+  test('RENEWAL_GRACE_DAYS is 3 (founder decision 2026-12-18)', () => {
+    expect(svc.RENEWAL_GRACE_DAYS).toBe(3);
+  });
+
+  test('activation stores the cycle end and a 3-day grace', async () => {
+    const { profileUpdate } = wireSupabase();
+    await svc.activateFromSubscription({ rzpSub: RZP_SUB, rzpPayment: { id: 'p1', amount: 19900 } });
+    const patch = profileUpdate.mock.calls.at(-1)[0];
+    expect(patch.current_period_end).toBe('2025-02-01T00:00:00.000Z');
+    expect(patch.plan_expires_at).toBe('2025-02-04T00:00:00.000Z');
+  });
+
+  // Lifecycle writes read the mandate's profile first, then update it.
+  const wireLifecycle = (row) => {
+    const updates = [];
+    const reads = [];
+    supabaseAdmin.from.mockImplementation(() => {
+      const c = {};
+      c.select = jest.fn(() => c);
+      c.eq = jest.fn((col, val) => { reads.push([col, val]); return c; });
+      c.maybeSingle = jest.fn(() => Promise.resolve({ data: row, error: null }));
+      c.update = jest.fn((patch) => {
+        const u = { eq: jest.fn((col, val) => { updates.push({ patch, col, val }); return u; }),
+          select: jest.fn(() => Promise.resolve({ data: row ? [{ ...row, name: 'V', email: 'v@x.com', plan: 'premium' }] : [], error: null })),
+          then: (r) => r({ data: null, error: null }) };
+        return u;
+      });
+      return c;
+    });
+    return { updates, reads };
+  };
+  const ROW = { id: 'vendor-1', current_period_end: '2025-02-01T00:00:00.000Z', plan_expires_at: '2025-02-04T00:00:00.000Z' };
+
+  test('cancel removes the grace', async () => {
+    const { updates } = wireLifecycle(ROW);
+    await svc.markCancelled({ id: 'sub_123' });
+    const u = updates.find((x) => x.patch.subscription_status === 'cancelled');
+    expect(u.patch.plan_expires_at).toBe(ROW.current_period_end);
+    expect(u).toMatchObject({ col: 'razorpay_subscription_id', val: 'sub_123' });
+  });
+
+  test('halted ends access now', async () => {
+    const { updates } = wireLifecycle({ ...ROW, plan_expires_at: new Date(Date.now() + 3 * 86400000).toISOString() });
+    await svc.markHalted({ id: 'sub_123' });
+    const u = updates.find((x) => x.patch.subscription_status === 'halted');
+    expect(new Date(u.patch.plan_expires_at).getTime()).toBeLessThanOrEqual(Date.now());
+  });
+
+  test('halted never moves an already-past end later', async () => {
+    const past = '2025-01-01T00:00:00.000Z';
+    const { updates } = wireLifecycle({ ...ROW, plan_expires_at: past });
+    await svc.markHalted({ id: 'sub_123' });
+    expect(updates.find((x) => x.patch.subscription_status === 'halted').patch.plan_expires_at).toBe(past);
+  });
+
+  // Review fix: Razorpay redelivers a halt we 500'd on; if the host paid in the
+  // meantime the live subscription is active again and the stale halt must not
+  // end the access they just paid for.
+  test('a stale halt (live subscription active again) changes nothing', async () => {
+    require('../../services/razorpaySubscriptions').fetchSubscription.mockResolvedValueOnce({ status: 'active' });
+    const { updates } = wireLifecycle({ ...ROW, plan_expires_at: new Date(Date.now() + 30 * 86400000).toISOString() });
+    await svc.markHalted({ id: 'sub_123' });
+    expect(updates).toHaveLength(0);
+  });
+
+  // Review fix: cancel removes only the grace this code adds. A longer end set
+  // elsewhere (an admin comp, a gift, a stale cycle end) is never cut to a date.
+  test('cancel leaves an end further out than cycle end + grace alone', async () => {
+    const far = '2031-01-01T00:00:00.000Z';
+    const { updates } = wireLifecycle({ ...ROW, plan_expires_at: far });
+    await svc.markCancelled({ id: 'sub_123' });
+    expect(updates.find((x) => x.patch.subscription_status === 'cancelled').patch).not.toHaveProperty('plan_expires_at');
+  });
+
+  test('pending only marks status', async () => {
+    const { updates } = wireLifecycle(ROW);
+    await svc.markPending({ id: 'sub_123' });
+    expect(updates).toHaveLength(1);
+    expect(updates[0].patch).toEqual({ subscription_status: 'pending', updated_at: expect.any(String) });
+    expect(updates[0]).toMatchObject({ col: 'razorpay_subscription_id', val: 'sub_123' });
+  });
+
+  // Review focus 3: a gifted host has no mandate (every gift write requires
+  // razorpay_subscription_id IS NULL), and every lifecycle write is scoped to the
+  // mandate id, so a cancel/halt webhook can never reach a gift's end date.
+  test('a cancel for a mandate no profile holds writes nothing to plan_expires_at', async () => {
+    const { updates } = wireLifecycle(null);
+    await svc.markCancelled({ id: 'sub_other' });
+    updates.forEach((u) => {
+      expect(u.patch).not.toHaveProperty('plan_expires_at');
+      expect(u).toMatchObject({ col: 'razorpay_subscription_id', val: 'sub_other' });
+    });
   });
 });

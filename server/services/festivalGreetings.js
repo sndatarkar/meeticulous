@@ -24,6 +24,7 @@
  * governor (future PR). On collision today the governor's 48h cap wins
  * and the lower-priority mail defers naturally.
  */
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const notificationEngine = require('./notificationEngine');
@@ -92,7 +93,7 @@ async function runFestivalGreetings({ dateOverride } = {}) {
     const recipients = await recipientsFor(filter);
     for (const p of recipients) {
       if (await alreadySent(row.event_key, p.email)) { skipped++; continue; }
-      const firstName = (p.name || '').trim().split(/\s+/)[0] || 'there';
+      const firstName = firstNameOf(p.name, 'there');
       await notificationEngine.send({
         event: row.event_key,
         data: {

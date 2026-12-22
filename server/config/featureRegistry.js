@@ -106,9 +106,13 @@ const REGISTRY = [
   // Gates every Route transfer for product / course / membership sales: the payout
   // reconciler is live, so without this a deploy would start moving sale money.
   { key: 'route_sale_payouts', label: 'Route Payouts for Sales', category: 'Payments', scope: 'vendor', enabled: false, description: 'Pay hosts their product, course and membership sales through the same held Razorpay Route transfer as bookings (held until paid + clearing days, then released by the payout reconciler). Off = no transfer is created or released for any sale; sale earnings stay owed. Bookings are unaffected either way. Needs migration v3.248 applied first.' },
+  // Opt-in (ships OFF; fail-closed in featureFlags.js). Pro hosts' signed booking webhooks.
+  { key: 'host_webhooks', label: 'Host Booking Webhooks', category: 'Integrations', scope: 'vendor', enabled: false, description: 'Pro hosts receive signed booking events (confirmed, rescheduled, cancelled) at URLs they choose. Off = no webhook is sent and the settings page is hidden. Needs migration v3.263 applied first.' },
   // Opt-in (ships OFF — seeded disabled in v3.204, and enabled:false here so the registry
   // upsert creates it OFF even before the migration runs).
   { key: 'coupons',              label: 'Coupons',              category: 'Payments', scope: 'both',     enabled: false, description: 'Host discount codes applied at checkout. Off = codes are rejected and no discount is applied.' },
+  // Opt-in (ships OFF; also fail-closed in featureFlags). Changes the order guests see.
+  { key: 'explore_ranker_v2',    label: 'New Explore Ranking',  category: 'Operations', scope: 'both',    enabled: false, description: 'Order Explore by how well a listing matches the search (75 points) and how trusted it is (25 points), and correct typing errors. Off = the old order. Compare both in Guest Search → Try a Search before switching.' },
   { key: 'review_submission',    label: 'Review Submission',    category: 'Engagement', scope: 'both', description: 'Guests and hosts review each other after a completed booking. Off = all new reviews blocked (both directions).' },
   { key: 'customer_bookings',    label: 'Customer Booking History', category: 'Engagement', scope: 'customer', description: 'Guest "my bookings" dashboard. Off = page hidden.' },
 
@@ -208,6 +212,7 @@ const SAFETY_KEYS = [
   // to mean everyone, including plans that bypass kill switches. Analytics
   // degrades; bookings never do.
   'analytics_ingest',
+  'host_webhooks',      // sends guest name, email and phone to outside tools: off means off for every plan
 ];
 
 module.exports = { REGISTRY, KEYS, SAFETY_KEYS };

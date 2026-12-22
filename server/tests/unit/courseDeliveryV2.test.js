@@ -31,7 +31,22 @@ const req = (body = {}, params = {}, user = { id: 'host-1' }) => ({ body, params
 
 beforeEach(() => jest.clearAllMocks());
 
+const reviewQuery = () => {
+  const query = {
+    select: () => query,
+    eq: () => query,
+    neq: (column, value) => {
+      expect([column, value]).toEqual(['status', 'hidden']);
+      return query;
+    },
+    order: () => query,
+    limit: () => ({ data: [{ id: 'r1', rating: 5 }] }),
+  };
+  return query;
+};
+
 const wireHost = () => supabaseAdmin.from.mockImplementation((table) => {
+  if (table === 'reviews') return reviewQuery();
   if (table === 'profiles') return { select: () => ({ eq: () => ({ single: () => ({ data: { id: 'host-1' } }) }) }) };
   return {};
 });
@@ -237,6 +252,7 @@ describe('legacy fallbacks and payload hygiene', () => {
     resolveCatalogItem.mockImplementation(jest.requireActual('../../services/catalogSlug').resolveCatalogItem);
     const cols = [];
     supabaseAdmin.from.mockImplementation((table) => {
+      if (table === 'reviews') return reviewQuery();
       if (table === 'profiles') return { select: () => ({ eq: () => ({ single: () => ({ data: { id: 'host-1' } }) }) }) };
       return { select: (c) => {
         cols.push(c);
@@ -247,6 +263,7 @@ describe('legacy fallbacks and payload hygiene', () => {
     const r = res();
     await getCoursePublic(req({}, { username: 'u', slug: 's' }), r);
     expect(cols).toHaveLength(2);
+    expect(r.json.mock.calls[0][0].reviews).toEqual([{ id: 'r1', rating: 5 }]);
     expect(r.json.mock.calls[0][0].delivery_mode).toBe('watch');
   });
 
@@ -313,9 +330,9 @@ describe('orders, free enroll, buyers', () => {
   test('create-order puts google_email, buyer_name, buyer_email, buyer_phone in order notes', async () => {
     wireCheckout(COURSE);
     const r = res();
-    await createCourseOrder({ body: { course_id: 'c1', google_email: ' Me@Gmail.com ', buyer_name: 'A'.repeat(150), buyer_email: 'B@X.com' }, user }, r);
+    await createCourseOrder({ body: { course_id: 'c1', google_email: ' Me@Gmail.com ', buyer_name: 'A'.repeat(150), buyer_email: 'B@X.com', buyer_gstin: '27abcde1234f1z5' }, user }, r);
     expect(mockOrdersCreate.mock.calls[0][0].notes).toMatchObject({
-      google_email: 'me@gmail.com', buyer_name: 'A'.repeat(100), buyer_email: 'b@x.com', buyer_phone: '+919999900000',
+      buyer_gstin: '27ABCDE1234F1Z5', google_email: 'me@gmail.com', buyer_name: 'A'.repeat(100), buyer_email: 'b@x.com', buyer_phone: '+919999900000',
     });
   });
 
@@ -366,8 +383,8 @@ describe('orders, free enroll, buyers', () => {
     const inserts = [];
     wireCheckout({ ...COURSE, price: 0, delivery_mode: 'watch' }, { inserts });
     const r = res();
-    await enrollFreeCourse({ body: { course_id: 'c1', buyer_name: 'Ann' }, user }, r);
-    expect(inserts[0]).toMatchObject({ course_id: 'c1', host_id: 'h1', buyer_id: 'buyer-1', buyer_name: 'Ann', buyer_phone: '+919999900000', amount_paid: 0, platform_fee: 0, payment_status: 'paid' });
+    await enrollFreeCourse({ body: { course_id: 'c1', buyer_name: 'Ann', buyer_phone: '9876543210', buyer_state: 'Maharashtra' }, user }, r);
+    expect(inserts[0]).toMatchObject({ course_id: 'c1', host_id: 'h1', buyer_id: 'buyer-1', buyer_name: 'Ann', buyer_phone: '+919876543210', buyer_state: 'Maharashtra', amount_paid: 0, platform_fee: 0, payment_status: 'paid' });
     expect(supabaseAdmin.rpc).toHaveBeenCalledWith('increment_course_purchase_count', { row_id: 'c1' });
     expect(r.json).toHaveBeenCalledWith({ course_id: 'c1' });
   });
@@ -426,6 +443,15 @@ describe('getPurchasedCourses', () => {
       return q;
     },
   }));
+
+  test('includes the buyer review and purchase ID for editing', async () => {
+    wirePurchases([{ data: [{ id: 'p', courses: { id: 'c' }, reviews: [
+      { id: 'r', reviewer_id: 'buyer-1', rating: 5 },
+    ] }] }], []);
+    const r = res();
+    await getPurchasedCourses(req({}, {}, { id: 'buyer-1' }), r);
+    expect(r.json.mock.calls[0][0][0]).toMatchObject({ purchase_id: 'p', reviews_available: true, review: { id: 'r' } });
+  });
 
   test('returns delivery mode, folder link and google email, scoped to the buyer', async () => {
     const eqs = [];

@@ -59,6 +59,12 @@ Weights sum to 100 per column. **Page experience / Core Web Vitals is intentiona
 absent** — we do not yet ingest CrUX/PSI field data, so scoring it would be fake
 precision. Wiring CWV is a documented future dimension (see "Not yet measured").
 
+**Products, courses and memberships** (added 2026-12-17) use the Service column; the two list pages
+(`product_list`, `course_list`) use the Profile column. The crawler reads the HTML our own page
+builder serves to search engines (`prerenderController.catalogBody`), so it sees what Google sees.
+Only profiles, services and products can show reviews, so the other types have no review points to
+lose in GEO "Evidence".
+
 ### Sub-score rules (summary; see `signals.js` for exact thresholds)
 
 - **Indexability**: 100 if 200 + indexable + Googlebot-allowed. 0 on non-200 or

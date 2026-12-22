@@ -143,6 +143,23 @@ describe('updateProfile', () => {
     expect(usernameService.createInitialUsername).not.toHaveBeenCalled();
   });
 
+  // Audit F6 follow-up: the client merges this reply into the session user, so it must
+  // carry the EFFECTIVE plan like serializeProfile, or saving the page undoes it.
+  test('replies with the effective plan and billing_plan, never the raw plan', async () => {
+    const expired = { ...HOST, plan: 'premium', plan_expires_at: '2020-01-01T00:00:00Z' };
+    supabaseAdmin.from.mockReturnValue({
+      select:  jest.fn().mockReturnThis(),
+      update:  jest.fn().mockImplementation(() => ({ eq: jest.fn().mockReturnThis(), select: jest.fn().mockReturnThis(), single: jest.fn().mockResolvedValue({ data: expired, error: null }) })),
+      eq:      jest.fn().mockReturnThis(),
+      neq:     jest.fn().mockReturnThis(),
+      single:  jest.fn().mockResolvedValue({ data: { username: 'jane-v' }, error: null }),
+      maybeSingle: jest.fn().mockResolvedValue({ data: null }),
+    });
+    const r = res();
+    await updateProfile(req({}, { name: 'Jane Vendor' }), r);
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ plan: 'free', billing_plan: 'premium' }));
+  });
+
   test('auto-assigns a username only when the account has none', async () => {
     let capturedUpdates;
     supabaseAdmin.from.mockReturnValue({

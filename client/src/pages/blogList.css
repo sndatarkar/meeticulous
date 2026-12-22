@@ -1,0 +1,14 @@
+/* /blog list page (approved pitch, 2026-12-17). Tokens only. */
+/* One short band: headline beside search, topics in one row. The first card starts 24px under it
+   (the sections below overlap the band by 72px). */
+.bl-hero{background:var(--mt-maroon);padding:28px 0 90px}
+.bl-hero h1{font-size:clamp(30px,4.4vw,52px);line-height:1.05;letter-spacing:-.04em}
+/* On a phone the row scrolls sideways and runs off the edge, so it never stacks. The 6px keeps focus rings whole. */
+.bl-topics{display:flex;gap:10px;margin:10px -20px 0;padding:6px 20px;overflow-x:auto;scrollbar-width:none}
+.bl-topics::-webkit-scrollbar{display:none}
+@media (min-width:1024px){.bl-hero{padding-top:40px}.bl-topics{margin-top:18px}}
+/* Cards never lift on hover (founder, 2026-12-18): the title turning maroon is the hover sign. */
+.bl-tint{transition:background-color var(--dur-fast) ease}
+.bl-press:active{transform:translateY(1px)}
+/* Chrome draws its own blue clear cross; "Show everything" already clears the search. */
+.bl-hero input::-webkit-search-cancel-button{display:none}

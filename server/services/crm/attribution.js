@@ -14,6 +14,7 @@
  * Revenue is stored in paise (integer minor units) to avoid float drift.
  */
 const { supabaseAdmin } = require('../../config/supabase');
+const { platformNetFromBooking } = require('../../lib/pricingEngine');
 const { normalizePhone } = require('../aisensyService');
 const contactsService = require('../contactsService');
 const rules = require('./lifecycleRules');
@@ -49,7 +50,7 @@ function computeRevenuePaise({ subs = [], bookings = [] } = {}) {
   }
   for (const b of bookings) {
     if (b.status && DEAD_BOOKING.has(String(b.status).toLowerCase())) continue;
-    paise += toPaise(b.platform_fee_amount);
+    paise += toPaise(platformNetFromBooking(b)); // platform fee + commission, both ex-GST
   }
   return { paise, subTimes };
 }
@@ -115,28 +116,48 @@ async function loadProfileIndex() {
   return { byPhone, byEmail };
 }
 
-// Pass 1 — stitch unlinked leads to profiles.
+// Keys per request, so the `or=(...)` filter stays well inside URL limits.
+const MATCH_CHUNK = 40;
+const quoted = (v) => `"${String(v).replace(/[\\"]/g, '\\$&')}"`;
+const chunk = (xs, n) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
+
+// Unlinked leads that could belong to one of these accounts. The phone test is loose
+// (trigram-indexed substring); the caller applies the exact rule. Reads everything
+// BEFORE any update: linking removes rows from this filter, which would shift pages.
+async function loadMatchingLeads({ byPhone, byEmail }) {
+  const filters = [
+    ...chunk([...byPhone.keys()], MATCH_CHUNK).map((ks) => ks.map((k) => `phone.ilike.*${k}*`).join(',')),
+    ...chunk([...byEmail.keys()], MATCH_CHUNK).map((ks) => `email.in.(${ks.map(quoted).join(',')})`),
+  ];
+  const found = new Map();
+  // A handful of accounts fits in one request; otherwise one request per chunk.
+  const requests = filters.length === 2 ? [filters.join(',')] : filters;
+  for (const filter of requests) {
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await supabaseAdmin.from('leads')
+        .select('id, phone, email').is('profile_id', null).or(filter).order('id')
+        .range(from, from + PAGE - 1);
+      if (error) throw new Error(`leads to link: ${error.message}`);
+      for (const l of data || []) found.set(l.id, l);
+      if (!data || data.length < PAGE) break;
+    }
+  }
+  return [...found.values()];
+}
+
+// Pass 1 — stitch unlinked leads to profiles. Asks the DB which leads match the few
+// accounts instead of downloading every unlinked lead (~11k rows, ~1 MB) each hour.
 async function linkLeadsToProfiles() {
-  let linked = 0, from = 0;
+  let linked = 0;
   const { byPhone, byEmail } = await loadProfileIndex();
   if (!byPhone.size && !byEmail.size) return 0;
-  for (;;) {
-    const { data: leads } = await supabaseAdmin.from('leads')
-      .select('id, phone, email').is('profile_id', null)
-      .range(from, from + PAGE - 1);
-    if (!leads?.length) break;
-
-    for (const l of leads) {
-      // Exact last-10 phone match first (same rule as matchByPhone), then exact email.
-      const last10 = (normalizePhone(l.phone) || '').slice(-10);
-      const profile = (last10 && byPhone.get(last10)) || (l.email && byEmail.get(l.email)) || null;
-      if (profile) {
-        await supabaseAdmin.from('leads').update({ profile_id: profile.id, updated_at: new Date().toISOString() }).eq('id', l.id);
-        linked++;
-      }
-    }
-    if (leads.length < PAGE) break;
-    from += PAGE;
+  for (const l of await loadMatchingLeads({ byPhone, byEmail })) {
+    // Exact last-10 phone match first (same rule as matchByPhone), then exact email.
+    const last10 = (normalizePhone(l.phone) || '').slice(-10);
+    const profile = (last10 && byPhone.get(last10)) || (l.email && byEmail.get(l.email)) || null;
+    if (!profile) continue;
+    await supabaseAdmin.from('leads').update({ profile_id: profile.id, updated_at: new Date().toISOString() }).eq('id', l.id);
+    linked++;
   }
   return linked;
 }
@@ -153,7 +174,7 @@ async function refreshRevenue() {
     for (const l of leads) {
       const [{ data: subs }, { data: bks }, { data: profile }] = await Promise.all([
         supabaseAdmin.from('subscription_payments').select('total_charged, paid_at, status').eq('vendor_id', l.profile_id),
-        supabaseAdmin.from('bookings').select('platform_fee_amount, status').eq('host_id', l.profile_id).eq('payment_status', 'paid'),
+        supabaseAdmin.from('bookings').select('platform_fee_amount, commission_applied, commission_gst, status').eq('host_id', l.profile_id).eq('payment_status', 'paid'),
         supabaseAdmin.from('profiles').select('plan, razorpay_subscription_id, plan_activated_at').eq('id', l.profile_id).maybeSingle(),
       ]);
 
@@ -186,7 +207,7 @@ async function run() {
   // Mirror email-bearing leads into the marketing contacts table so campaigns
   // can reach them. Best-effort — never let it fail the attribution pass.
   let contacts = { upserted: 0, linked: 0 };
-  try { contacts = await contactsService.syncLeads(); }
+  try { contacts = await contactsService.syncChangedLeads(); }
   catch (e) { console.error('[crm] leads→contacts sync failed:', e.message); }
   return { linked, updated, contactsUpserted: contacts.upserted, contactsLinked: contacts.linked };
 }

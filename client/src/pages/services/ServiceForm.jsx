@@ -1,13 +1,16 @@
+import { overviewText } from '../../utils/productOverview';
+import { RichEditor, TagInput, FAQBuilder } from '../../components/dashboard/ListingFields';
 /**
  * ServiceForm — shared component for Add and Edit service pages.
  * Handles: basic info, thumbnail crop/zoom, rich text, inclusions/exclusions, FAQ builder, notes.
  */
-import { useState, useRef, useCallback, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useState, useCallback, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, Plus, MapPin, AlertTriangle } from 'lucide-react';
+import { ChevronLeft, MapPin, AlertTriangle } from 'lucide-react';
 import { svcCreate, svcUpdate, uploadImage, hostGetCategories, listServiceCategories, hostSuggestServiceCategory, aiGenerateListing, updateProfile, getPriceBenchmark } from '../../services/api';
 import toast from 'react-hot-toast';
+import { toastError } from '../../utils/toastError';
 import { TrendingUp } from 'lucide-react';
 import FeatureGate from '../../components/common/FeatureGate';
 import ThumbnailCropper from '../../components/common/ThumbnailCropper';
@@ -17,8 +20,11 @@ import { useAuth } from '../../context/AuthContext';
 import { normalizePlan } from '../../utils/themeUtils';
 import CancellationPolicyField from '../../components/services/CancellationPolicyField';
 import { fieldError } from '../../utils/apiError';
+import { useFeature } from '../../context/FeatureContext';
 import useFeatureFlags from '../../hooks/useFeatureFlags';
 import { formatInr } from '../../utils/membershipPricing';
+import useFormDraft from '../../hooks/useFormDraft';
+import { DraftNotice } from '../catalog/KeptKit';
 
 // Card shells. Kept (dashboard_v2): a borderless white 24px card on cream; the
 // legacy look keeps the bordered Card. Module-level so a re-render never swaps
@@ -124,181 +130,6 @@ const empty = () => ({
 
 const fieldLabel = "mb-1 block text-sm font-medium text-neutral-700";
 
-// ─── Tiny Rich Text Editor ────────────────────────────────────────────────────
-
-const RichEditor = ({ value, onChange }) => {
-  const ref = useRef(null);
-  const isComposing = useRef(false);
-
-  // Re-sync on external value changes (e.g. Write-with-Bolt fills long_description
-  // async after mount). The innerHTML !== value guard skips during normal typing —
-  // onChange already set innerHTML to value, so they're equal and the caret is left
-  // alone; it only fires when value is changed from outside the editor.
-  useEffect(() => {
-    if (isComposing.current) return;
-    if (ref.current && ref.current.innerHTML !== value) {
-      ref.current.innerHTML = value || '';
-    }
-  }, [value]);
-
-  const exec = (cmd, val = null) => {
-    document.execCommand(cmd, false, val);
-    ref.current?.focus();
-    onChange(ref.current?.innerHTML || '');
-  };
-
-  const tools = [
-    { icon: '<b>B</b>',  title: 'Bold',          cmd: 'bold' },
-    { icon: '<i>I</i>',  title: 'Italic',        cmd: 'italic' },
-    { icon: '<u>U</u>',  title: 'Underline',     cmd: 'underline' },
-    { icon: 'H2',        title: 'Heading 2',     cmd: 'formatBlock', val: 'h2' },
-    { icon: 'H3',        title: 'Heading 3',     cmd: 'formatBlock', val: 'h3' },
-    { icon: '¶',         title: 'Paragraph',     cmd: 'formatBlock', val: 'p' },
-    { icon: '≡',         title: 'Bullet List',   cmd: 'insertUnorderedList' },
-    { icon: '1.',        title: 'Ordered List',  cmd: 'insertOrderedList' },
-  ];
-
-  const handleLink = () => {
-    const sel = window.getSelection()?.toString();
-    if (!sel) { toast('Select some text first'); return; }
-    const url = window.prompt('URL:');
-    if (url) exec('createLink', url);
-  };
-
-  return (
-    <div className="overflow-hidden rounded-xl border border-neutral-200 focus-within:ring-2 focus-within:ring-primary/30">
-      {/* Toolbar */}
-      <div className="flex flex-wrap gap-1 border-b border-neutral-200 bg-neutral-50 p-2">
-        {tools.map(t => (
-          <button key={t.cmd + (t.val||'')} type="button" title={t.title}
-            onMouseDown={e => { e.preventDefault(); exec(t.cmd, t.val || null); }}
-            className="rounded px-2 py-1 text-xs font-medium text-neutral-600 transition-all hover:bg-white hover:shadow-sm"
-            dangerouslySetInnerHTML={{ __html: t.icon }}/>
-        ))}
-        <button type="button" title="Link" onMouseDown={e => { e.preventDefault(); handleLink(); }}
-          className="rounded px-2 py-1 text-xs font-medium text-neutral-600 transition-all hover:bg-white hover:shadow-sm">
-          🔗
-        </button>
-      </div>
-      {/* Editable area */}
-      <div
-        ref={ref}
-        contentEditable
-        suppressContentEditableWarning
-        onCompositionStart={() => { isComposing.current = true; }}
-        onCompositionEnd={() => { isComposing.current = false; onChange(ref.current?.innerHTML || ''); }}
-        onInput={() => { if (!isComposing.current) onChange(ref.current?.innerHTML || ''); }}
-        className="prose prose-sm min-h-[200px] max-w-none p-4 text-sm text-neutral-700 focus:outline-none"
-        style={{ lineHeight: 1.7 }}
-        data-placeholder="Write a detailed overview of your service…"
-      />
-      <style>{`[contenteditable]:empty:before{content:attr(data-placeholder);color:#B39A96;pointer-events:none;}`}</style>
-    </div>
-  );
-};
-
-// ─── Tag Input (inclusions / exclusions) ─────────────────────────────────────
-
-const TagInput = ({ value, onChange, placeholder, color = 'green' }) => {
-  const [input, setInput] = useState('');
-  const inputRef = useRef(null);
-  // Brand: inclusions read positive (blush + maroon, the warm brand pair),
-  // exclusions read muted/omitted (neutral) — not an off-palette green/red.
-  const colors = {
-    green: 'bg-blush text-maroon border-maroon/20',
-    red:   'bg-neutral-100 text-neutral-600 border-neutral-300',
-  };
-
-  const add = (raw) => {
-    const tag = raw.trim();
-    if (tag && !value.includes(tag)) onChange([...value, tag]);
-    setInput('');
-  };
-
-  const remove = (tag) => onChange(value.filter(t => t !== tag));
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(input); }
-    if (e.key === 'Backspace' && !input && value.length) remove(value[value.length - 1]);
-  };
-
-  return (
-    <div className="flex min-h-[48px] cursor-text flex-wrap gap-1.5 rounded-xl border border-neutral-200 bg-white p-2 focus-within:ring-2 focus-within:ring-primary/30"
-      onClick={() => inputRef.current?.focus()}>
-      {value.map(tag => (
-        <span key={tag} className={cn('inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium', colors[color])}>
-          {tag}
-          <button type="button" onClick={() => remove(tag)} className="hover:opacity-70">×</button>
-        </span>
-      ))}
-      <input
-        ref={inputRef}
-        value={input}
-        onChange={e => setInput(e.target.value)}
-        onKeyDown={handleKeyDown}
-        onBlur={() => { if (input.trim()) add(input); }}
-        placeholder={value.length === 0 ? placeholder : ''}
-        className="min-w-[120px] flex-1 bg-transparent text-sm text-neutral-700 outline-none placeholder-neutral-400"
-      />
-    </div>
-  );
-};
-
-// ─── FAQ Builder ──────────────────────────────────────────────────────────────
-
-const FAQBuilder = ({ value, onChange }) => {
-  const add = () => onChange([...value, { question: '', answer: '' }]);
-  const remove = (i) => onChange(value.filter((_, idx) => idx !== i));
-  const update = (i, key, val) => {
-    const next = [...value];
-    next[i] = { ...next[i], [key]: val };
-    onChange(next);
-  };
-  const moveUp = (i) => {
-    if (i === 0) return;
-    const next = [...value];
-    [next[i-1], next[i]] = [next[i], next[i-1]];
-    onChange(next);
-  };
-  const moveDown = (i) => {
-    if (i === value.length - 1) return;
-    const next = [...value];
-    [next[i], next[i+1]] = [next[i+1], next[i]];
-    onChange(next);
-  };
-
-  return (
-    <div className="space-y-3">
-      {value.map((faq, i) => (
-        <div key={i} className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-500">FAQ {i + 1}</span>
-            <div className="flex gap-1">
-              <button type="button" onClick={() => moveUp(i)} disabled={i === 0}
-                className="rounded p-1 text-neutral-400 transition-colors hover:bg-white hover:text-neutral-700 disabled:opacity-30">
-                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7"/></svg>
-              </button>
-              <button type="button" onClick={() => moveDown(i)} disabled={i === value.length - 1}
-                className="rounded p-1 text-neutral-400 transition-colors hover:bg-white hover:text-neutral-700 disabled:opacity-30">
-                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/></svg>
-              </button>
-              <button type="button" onClick={() => remove(i)}
-                className="rounded p-1 text-red-400 transition-colors hover:bg-red-50 hover:text-red-600">
-                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>
-              </button>
-            </div>
-          </div>
-          <Input type="text" value={faq.question} onChange={e => update(i, 'question', e.target.value)} placeholder="Question" className="mb-2 bg-white" />
-          <Textarea rows={3} value={faq.answer} onChange={e => update(i, 'answer', e.target.value)} placeholder="Answer" className="bg-white" />
-        </div>
-      ))}
-      <button type="button" onClick={add} className="mt-1 flex items-center gap-2 text-sm font-medium text-primary transition-opacity hover:opacity-80">
-        <Plus className="h-4 w-4" /> Add FAQ
-      </button>
-    </div>
-  );
-};
-
 const SuggestSubcategoryModal = ({ primary, onClose }) => {
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
@@ -345,6 +176,10 @@ export default function ServiceForm({ initialData, serviceId }) {
   // Kept editor (dashboard_v2): same fields, same save; new shell. A pushed
   // screen with Save pinned on a phone, form + live card preview on desktop.
   const { flags } = useFeatureFlags();
+  const showThumbnail = useFeature('service_thumbnail');
+  const showOverview = useFeature('service_rich_overview');
+  const showInclusions = useFeature('service_inclusions');
+  const showFaqs = useFeature('service_faqs');
   const kept = !!flags?.dashboard_v2;
   const Box = kept ? KeptBox : LegacyBox;
   const h2 = kept ? 'font-display text-[18px] font-bold tracking-[-0.02em] text-ink sm:text-[20px]' : 'text-base font-display font-extrabold text-maroon';
@@ -384,6 +219,16 @@ export default function ServiceForm({ initialData, serviceId }) {
     }
     return empty();
   });
+  const [opened] = useState(form); // the form before anything was typed
+  const draft = useFormDraft({
+    name: isEdit ? `service:edit:${serviceId}` : 'service:new',
+    base: { ...opened, map_link: user?.map_link || '' },
+    value: { ...form, map_link: mapLink },
+    // The category picks itself once the list loads (below): not something they typed.
+    ignore: ['category'],
+    restore: ({ map_link, ...f }) => { setForm((now) => ({ ...f, category: f.category || now.category })); setMapLink(map_link); },
+  });
+  const cancel = () => { draft.clear(); navigate(backTo); };
 
   const [saving, setSaving] = useState(false);
   const [svcCats, setSvcCats] = useState([]);   // [{ id, name, slug }] for the host's profession
@@ -426,11 +271,12 @@ export default function ServiceForm({ initialData, serviceId }) {
   const [aiFields, setAiFields]   = useState(() => new Set());
   const [aiSession, setAiSession] = useState(null);
   const [aiError, setAiError]     = useState('');
+  const [aiUpgrade, setAiUpgrade] = useState(false); // the AI writes quota is a plan limit
   const [aiTweak, setAiTweak]     = useState('');
 
   const runBolt = async (regenerate = false) => {
     if (!BOLT_ENABLED || !form.title.trim() || aiLoading) return;
-    setAiLoading(true); setAiError('');
+    setAiLoading(true); setAiError(''); setAiUpgrade(false);
     try {
       const body = { title: form.title, category: form.category || undefined, price: form.price || undefined, duration: form.duration || undefined };
       if (regenerate && aiSession) { body.session_id = aiSession; if (aiTweak.trim()) body.tweak = aiTweak.trim(); }
@@ -440,6 +286,7 @@ export default function ServiceForm({ initialData, serviceId }) {
       setAiSession(data.session_id);
     } catch (e) {
       setAiError(e?.response?.data?.message || 'AI writing failed. You can fill the form manually.');
+      setAiUpgrade(e?.response?.data?.upgrade_required === true);
     } finally { setAiLoading(false); }
   };
 
@@ -461,10 +308,16 @@ export default function ServiceForm({ initialData, serviceId }) {
       toast.error(`Paid services must be at least ₹${MIN_SERVICE_PRICE}. Set a higher price, or make it free (₹0).`);
       return;
     }
-    // Thumbnail is OPTIONAL — a missing image falls back to the Meeticulous
-    // service card (see seo.js / prerenderController + ServiceCard / ServiceDetail).
-    // Requiring it here was the main add-service drop-off point.
-    if (!effectiveDuration || effectiveDuration < 1) { toast.error('Duration is required'); return; }
+    if (!form.service_type) return toast.error('Select a service type.');
+    if (svcCats.length && !svcCats.some(c => c.slug === form.category)) return toast.error('Select a category.');
+    if (!effectiveDuration || effectiveDuration < 5 || effectiveDuration > 480) return toast.error('Enter a duration of 5–480 minutes.');
+    if (showThumbnail && !form.thumbnail_url.trim()) return toast.error('Upload and save a thumbnail.');
+    if (showOverview && !/[^\s\u200B-\u200D\uFEFF]/u.test(overviewText(form.long_description))) return toast.error('Enter a service overview.');
+    if (showInclusions && !form.included_items.some(item => item?.trim())) return toast.error("Add at least one item to What's Included.");
+    if (showInclusions && !form.excluded_items.some(item => item?.trim())) return toast.error('Add at least one item to Not Included.');
+    if (showFaqs && (!form.faqs.length || form.faqs.some(f => !f.question?.trim() || !f.answer?.trim()))) {
+      return toast.error('Add at least one FAQ and complete every question and answer.');
+    }
     const isOffline = form.service_type === 'offline';
     if (isOffline && !mapLink.trim()) {
       toast.error('Add a venue map link — it’s required for in-person (offline) services.');
@@ -508,12 +361,15 @@ export default function ServiceForm({ initialData, serviceId }) {
         await svcCreate(payload);
         toast.success('Service created!');
       }
+      draft.clear();
       navigate(backTo);
     } catch (err) {
       // Surface the first field-level validation error instead of the generic
       // "Validation failed", so a save that trips a field cap tells the host
       // which field + why. (shared helper — see utils/apiError.js)
-      toast.error(fieldError(err, 'Failed to save'));
+      // A plan limit gets the toast with the "See Pro" link (audit F16).
+      if (err?.response?.data?.upgrade_required) toastError(err, 'Failed to save');
+      else toast.error(fieldError(err, 'Failed to save'));
     } finally {
       setSaving(false);
     }
@@ -543,7 +399,7 @@ export default function ServiceForm({ initialData, serviceId }) {
             </div>
             {/* Desktop: Save + Cancel in the header (the form runs full width). */}
             <div className="hidden shrink-0 items-center gap-2 lg:flex">
-              <Button type="button" variant="secondary" onClick={() => navigate(backTo)}>Cancel</Button>
+              <Button type="button" variant="secondary" onClick={cancel}>Cancel</Button>
               <Button type="submit" disabled={saving} className="min-w-[140px]">
                 {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Publish service'}
               </Button>
@@ -562,6 +418,8 @@ export default function ServiceForm({ initialData, serviceId }) {
           />
         </>
       )}
+
+      {draft.restored && <div className="mb-6"><DraftNotice draft={draft} /></div>}
 
       {/* ── ABOVE THE FOLD: Basic info ── */}
       <Box className="mb-6 p-6">
@@ -588,7 +446,7 @@ export default function ServiceForm({ initialData, serviceId }) {
                 </div>
               </div>
               <Input type="text" value={form.title} maxLength={60} required onChange={e => set('title', e.target.value)} placeholder="e.g. SEO Consultancy by Shubham Datarkar" />
-              {aiError && <p className="mt-1 text-xs text-red-500">{aiError}</p>}
+              {aiError && <p className="mt-1 text-xs text-red-500">{aiError}{aiUpgrade && <> <Link to="/dashboard/upgrade?src=limit" className="font-semibold text-maroon underline">See Pro</Link></>}</p>}
               {aiFields.size > 0 && !aiError && !aiLoading && (
                 <p className="mt-1 text-xs text-maroon">
                   ✨ Tithi filled {aiFields.size} field{aiFields.size === 1 ? '' : 's'} — review and edit before saving.
@@ -621,7 +479,7 @@ export default function ServiceForm({ initialData, serviceId }) {
             <div className="flex flex-col gap-5 sm:flex-row sm:gap-4">
               <FeatureGate flag="service_offline_type">
                 <div className="flex-1">
-                  <label className={fieldLabel}>Service Type</label>
+                  <label className={fieldLabel}>Service Type <span className="text-red-500">*</span></label>
                   <Select value={form.service_type} onChange={e => set('service_type', e.target.value)}>
                     <option value="online">🌐 Online</option>
                     <option value="offline">📍 Offline</option>
@@ -652,7 +510,7 @@ export default function ServiceForm({ initialData, serviceId }) {
                 Required: an offline listing can't be saved without a venue. Saved
                 to the host's profile (shared by all their offline services). */}
             {form.service_type === 'offline' && (
-              <div className="rounded-xl border-2 border-maroon/20 bg-maroon/[0.04] p-4">
+              <div className="rounded-xl bg-maroon/[0.04] p-4">
                 <div className="mb-1.5 flex items-center gap-1.5">
                   <MapPin className="h-4 w-4 text-maroon" />
                   <label className="text-sm font-semibold text-neutral-800">Venue map link <span className="text-red-500">*</span></label>
@@ -665,6 +523,7 @@ export default function ServiceForm({ initialData, serviceId }) {
                 <Input
                   type="url"
                   inputMode="url"
+                  className="!border !border-neutral-200 !bg-white"
                   value={mapLink}
                   onChange={e => setMapLink(e.target.value)}
                   placeholder="https://maps.app.goo.gl/…"
@@ -684,7 +543,7 @@ export default function ServiceForm({ initialData, serviceId }) {
 
             {/* Price */}
             <div>
-              <label className={fieldLabel}>Price</label>
+              <label className={fieldLabel}>Price{!feeOnly && !form.price_on_request && <span className="text-red-500"> *</span>}</label>
               {feeOnly ? (
                 <div className="rounded-xl border-2 border-neutral-100 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-500">
                   Paid pricing is currently unavailable. Your service is listed as{' '}
@@ -697,25 +556,27 @@ export default function ServiceForm({ initialData, serviceId }) {
                   <Input type="number" min={0} step={1} required={!form.price_on_request} disabled={form.price_on_request} value={form.price} onChange={e => set('price', e.target.value)} placeholder="1999" className="pl-7" />
                 </div>
               )}
-              {!feeOnly && !form.price_on_request && (
-                <PriceBenchmark category={form.category || undefined} onPick={(v) => set('price', String(v))} />
-              )}
-
               {/* Price on request — hide the fee publicly; guests book a no-payment
                   enquiry and the host quotes offline. For professionals who can't
                   advertise fees (e.g. Chartered Accountants under ICAI rules). */}
-              <label className="mt-2 flex cursor-pointer items-start gap-2">
+              <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 py-1">
                 <input
                   type="checkbox"
-                  className="mt-0.5 h-4 w-4 rounded border-neutral-300"
+                  aria-describedby="price-request-help"
+                  className="!m-0 !h-4 !min-h-0 !w-4 shrink-0 rounded border-neutral-300"
                   checked={form.price_on_request}
                   onChange={e => set('price_on_request', e.target.checked)}
                 />
-                <span className="text-xs text-neutral-500">
-                  <span className="font-medium text-neutral-700">Price on request</span> — hide the fee on your public
-                  page. Guests book without paying and you discuss the price with them directly.
-                </span>
+                <span className="text-xs font-medium text-neutral-700">Price on request</span>
               </label>
+              <p id="price-request-help" className="pl-6 text-xs text-neutral-500">
+                {form.price_on_request
+                  ? 'Guests book without paying. You discuss the price with them directly.'
+                  : 'Select this to hide your price and let guests request a quote.'}
+              </p>
+              {!feeOnly && !form.price_on_request && (
+                <PriceBenchmark category={form.category || undefined} onPick={(v) => set('price', String(v))} />
+              )}
             </div>
           </div>
 
@@ -728,27 +589,31 @@ export default function ServiceForm({ initialData, serviceId }) {
                 {DURATIONS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
               </Select>
               {form.duration === 0 && (
-                <Input type="number" min={1} max={480} value={form.custom_duration} onChange={e => set('custom_duration', e.target.value)} placeholder="Enter minutes e.g. 75" className="mt-2" />
+                <Input type="number" required min={5} max={480} value={form.custom_duration} onChange={e => set('custom_duration', e.target.value)} placeholder="Enter minutes e.g. 75" className="mt-2" />
               )}
             </div>
 
             {/* Grace Period */}
             <FeatureGate flag="service_grace_period">
               <div>
-                <label className={fieldLabel}>Grace Period (buffer before/after)</label>
+                <label className={fieldLabel}>Grace Period (buffer before/after) <span className="text-red-500">*</span></label>
                 <Select value={form.grace_period} onChange={e => set('grace_period', parseInt(e.target.value))}>
                   {GRACE_PERIODS.map(g => <option key={g.value} value={g.value}>{g.label}</option>)}
                 </Select>
               </div>
             </FeatureGate>
 
-            {/* Cancellation policy (P4) — paid services only; free bookings cancel any time. */}
+            {/* Cancellation policy (P4) — paid services only; free bookings cancel any time.
+                Hidden while pro_cancellation_policy is off: every booking then uses the
+                default tiers, so a preset picked here would not be what guests get. */}
             {!feeOnly && (form.price_on_request || (parseFloat(form.price) || 0) > 0) && (
-              <CancellationPolicyField
-                value={form.cancellation_preset}
-                onChange={(v) => set('cancellation_preset', v)}
-                isFree={normalizePlan(user?.plan) === 'free'}
-              />
+              <FeatureGate flag="pro_cancellation_policy">
+                <CancellationPolicyField
+                  value={form.cancellation_preset}
+                  onChange={(v) => set('cancellation_preset', v)}
+                  isFree={normalizePlan(user?.plan) === 'free'}
+                />
+              </FeatureGate>
             )}
 
             {/* Thumbnail */}
@@ -757,7 +622,7 @@ export default function ServiceForm({ initialData, serviceId }) {
                 value={form.thumbnail_url}
                 onChange={url => set('thumbnail_url', url)}
                 folder="services"
-                label={<label className={fieldLabel}>Thumbnail <span className="text-neutral-400 text-xs font-normal">(optional — we'll use a Meeticulous card if you skip)</span></label>}
+                label={<label className={fieldLabel}>Thumbnail <span className="text-red-500">*</span></label>}
               />
             </FeatureGate>
           </div>
@@ -771,7 +636,7 @@ export default function ServiceForm({ initialData, serviceId }) {
         <div className="flex flex-col gap-6">
           <FeatureGate flag="service_rich_overview">
             <Box className="p-6">
-              <h2 className={cn('mb-1', h2)}>Overview</h2>
+              <h2 className={cn('mb-1', h2)}>Overview <span className="text-red-500">*</span></h2>
               <p className="mb-4 text-xs text-neutral-400">Shown on the Overview tab of your public service page</p>
               <RichEditor value={form.long_description} onChange={v => set('long_description', v)}/>
               {/* Parity with the server cap (serviceWriteRules long_description = 20000);
@@ -785,8 +650,8 @@ export default function ServiceForm({ initialData, serviceId }) {
           {/* FAQ — directly below Overview */}
           <FeatureGate flag="service_faqs">
             <Box className="p-6">
-              <h2 className={cn('mb-1', h2)}>FAQs</h2>
-              <p className="mb-4 text-xs text-neutral-400">Optional · Add as many as you need</p>
+              <h2 className={cn('mb-1', h2)}>FAQs <span className="text-red-500">*</span></h2>
+              <p className="mb-4 text-xs text-neutral-400">Add at least one question and answer.</p>
               <FAQBuilder value={form.faqs} onChange={v => set('faqs', v)}/>
             </Box>
           </FeatureGate>
@@ -796,7 +661,7 @@ export default function ServiceForm({ initialData, serviceId }) {
         <div className="flex flex-col gap-6">
           <FeatureGate flag="service_inclusions">
             <Box className="p-6">
-              <h2 className={cn('mb-1', h2)}>What's Included</h2>
+              <h2 className={cn('mb-1', h2)}>What's Included <span className="text-red-500">*</span></h2>
               <p className="mb-3 text-xs text-neutral-400">Press Enter or comma after each item</p>
               <TagInput value={form.included_items} onChange={v => set('included_items', v)} placeholder="Type and press Enter…" color="green"/>
             </Box>
@@ -804,7 +669,7 @@ export default function ServiceForm({ initialData, serviceId }) {
 
           <FeatureGate flag="service_inclusions">
             <Box className="p-6">
-              <h2 className={cn('mb-1', h2)}>Not Included</h2>
+              <h2 className={cn('mb-1', h2)}>Not Included <span className="text-red-500">*</span></h2>
               <p className="mb-3 text-xs text-neutral-400">Press Enter or comma after each item</p>
               <TagInput value={form.excluded_items} onChange={v => set('excluded_items', v)} placeholder="Type and press Enter…" color="red"/>
             </Box>
@@ -822,19 +687,19 @@ export default function ServiceForm({ initialData, serviceId }) {
       {/* Submit bar */}
       {!kept && (
         <div className="sticky bottom-0 z-20 -mx-4 flex items-center justify-between gap-4 border-t border-neutral-200 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6">
-          <Button type="button" variant="secondary" onClick={() => navigate('/dashboard/services')}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={cancel}>Cancel</Button>
           <Button type="submit" disabled={saving} className="min-w-[140px]">
             {saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Publish Service'}
           </Button>
         </div>
       )}
 
-      {/* Kept phone + tablet: Save pinned in the thumb zone above the tab bar,
-          clear of its raised centre button. Portalled, since transformed shell wrappers would otherwise
+      {/* Kept phone + tablet: Save pinned in the thumb zone, on the tab bar (or on
+          the keyboard while it is up). Portalled, since transformed shell wrappers would otherwise
           pin it to themselves; the form attribute keeps the button submitting
           this form from outside it. */}
       {kept && createPortal(
-        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-30 flex gap-2 bg-cream/90 px-4 pb-9 pt-2 backdrop-blur-md lg:hidden">
+        <div className="fixed inset-x-0 bottom-[var(--dock-bottom)] z-30 flex gap-2 bg-cream/90 px-4 pb-3 pt-2 backdrop-blur-md lg:hidden">
           <button type="submit" form="service-form" disabled={saving}
             className={cn('flex h-12 flex-1 items-center justify-center rounded-[12px] bg-maroon text-[15px] font-semibold text-white active:bg-maroon-dark disabled:opacity-60', KEPT_PRESS)}>
             {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Publish service'}

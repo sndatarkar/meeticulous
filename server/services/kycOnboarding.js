@@ -15,6 +15,7 @@
  */
 'use strict';
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const { inAppNotify, resolveInApp } = require('../utils/inAppNotify');
@@ -41,7 +42,7 @@ function onKycApproved({ userId, email, fullName, reviewNote } = {}) {
       email,
       name: fullName,
       emailData: {
-        first_name: (fullName || '').split(' ')[0],
+        first_name: firstNameOf(fullName),
         review_note: reviewNote || 'Please review the requirements and resubmit.',
         support_email: 'team@meeticulous.com',
       },

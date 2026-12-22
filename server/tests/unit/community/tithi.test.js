@@ -6,9 +6,11 @@
 // test opts the model IN by setting mockAiConfigured and the text it should return.
 let mockAiConfigured = false;
 let mockAiResponse = '';
+let mockAiCalls = 0;
+process.env.AI_EXTRAS_ENABLED = 'true'; // these features are off by default (lib/aiExtras.js)
 jest.mock('../../../services/ai/anthropicClient', () => ({
   isConfigured: () => mockAiConfigured,
-  getClient: () => ({ messages: { create: async () => ({ content: [{ type: 'text', text: mockAiResponse }] }) } }),
+  getClient: () => ({ messages: { create: async () => { mockAiCalls += 1; return { content: [{ type: 'text', text: mockAiResponse }] }; } } }),
   MODELS: { generate: 'haiku', listing: 'sonnet' },
 }));
 jest.mock('../../../lib/botBudget', () => ({ tryConsume: async () => ({ allowed: true }) }));
@@ -24,7 +26,7 @@ jest.mock('../../../services/community/store', () => ({
   countRepliesByAuthor: jest.fn(),
   insertComment: jest.fn(),
 }));
-jest.mock('../../../services/botService', () => ({ askBot: jest.fn() }));
+jest.mock('../../../services/botService', () => ({ askBot: jest.fn(), answerWithoutAi: jest.fn() }));
 jest.mock('../../../services/community/replyGate', () => ({ decide: jest.fn(), classify: jest.fn(), appendCta: jest.fn((a) => a) }));
 jest.mock('../../../services/bot/escalationService', () => ({ recordAndNotify: jest.fn() }));
 jest.mock('../../../services/community/notify', () => ({ onMentions: jest.fn() }));
@@ -48,6 +50,58 @@ beforeEach(() => {
   isFeatureEnabled.mockResolvedValue(true);
   mockAiConfigured = false;
   mockAiResponse = '';
+  mockAiCalls = 0;
+  tithi._resetNoteMemory();
+});
+
+// The poll re-offers every PR merged in the last 24h on each 5-minute tick. On 2026-12-16
+// that was ~1,300 Sonnet calls for ~10 posts, and it emptied the Anthropic credits.
+describe('the 5-minute poll does not pay twice for the same PR', () => {
+  beforeEach(() => {
+    mockAiConfigured = true;
+    store.getPostBySlug.mockResolvedValue(null);
+    store.getSpaceByKey.mockResolvedValue({ id: 'space-1' });
+    store.insertPost.mockResolvedValue({ id: 'post-1' });
+  });
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  test('already posted -> duplicate with no model call', async () => {
+    mockAiResponse = 'Headline\n\nBody.';
+    store.getPostBySlug.mockResolvedValue({ id: 'existing' });
+    expect(await tithi.publishReleaseNote({ pr: PR, release: '2026-11' })).toEqual({ skipped: 'duplicate' });
+    expect(mockAiCalls).toBe(0);
+  });
+
+  test('judged not live -> asked once, then remembered', async () => {
+    mockAiResponse = '[[SKIP]]';
+    for (let i = 0; i < 3; i += 1) {
+      expect(await tithi.publishReleaseNote({ pr: PR, release: '2026-11' })).toEqual({ skipped: 'not_live' });
+    }
+    expect(mockAiCalls).toBe(1);
+  });
+
+  test('editing the PR (e.g. adding a Community line) asks again', async () => {
+    mockAiResponse = '[[SKIP]]';
+    await tithi.publishReleaseNote({ pr: PR, release: '2026-11' });
+    const res = await tithi.publishReleaseNote({ pr: PR_B, release: '2026-11' });
+    expect(res.posted).toBe(true);
+    expect(mockAiCalls).toBe(2);
+  });
+
+  test('a failed write waits an hour before it is retried', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const t0 = Date.now();
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(t0);
+    mockAiResponse = ''; // empty reply -> no safe copy
+    expect((await tithi.publishReleaseNote({ pr: PR, release: '2026-11' })).needsReview).toBe(true);
+    expect(await tithi.publishReleaseNote({ pr: PR, release: '2026-11' })).toEqual({ skipped: 'retry_later' });
+    expect(mockAiCalls).toBe(1);
+
+    clock.mockReturnValue(t0 + 60 * 60 * 1000 + 1);
+    mockAiResponse = 'Headline\n\nBody.';
+    expect((await tithi.publishReleaseNote({ pr: PR, release: '2026-11' })).posted).toBe(true);
+    expect(mockAiCalls).toBe(2);
+  });
 });
 
 describe('[[SKIP]] — model declines a not-live change instead of posting the hedge', () => {
@@ -548,5 +602,37 @@ describe('personalizeLinks', () => {
   });
   test('a real path is never rewritten', () => {
     expect(tithi.personalizeLinks('meeticulous.com/pricing', { username: 'aastha' })).toBe('meeticulous.com/pricing');
+  });
+});
+
+describe('when the AI cannot be reached', () => {
+  const Q = { id: 'p9', author_id: 'm1', body: 'how to delete my host account', slug: 's', status: 'visible', comment_count: 0 };
+  beforeEach(() => {
+    store.countCommentsByAuthorOnPost.mockResolvedValue(0);
+    store.getProfile.mockResolvedValue({ is_host: true });
+    store.insertComment.mockResolvedValue({ id: 'cm9' });
+    replyGate.decide.mockResolvedValue({ act: false, route: 'not_for_us', reason: 'classify_unavailable' });
+  });
+
+  test('a question with a matching article is answered from it', async () => {
+    botService.answerWithoutAi.mockResolvedValue('Here: meeticulous.com/help/docs/deleting-your-account');
+    expect(await tithi.replyToPost({ post: Q })).toMatchObject({ replied: true, escalated: false, tagged: false });
+    expect(botService.askBot).not.toHaveBeenCalled();
+  });
+
+  test('without one she stays quiet and tags nobody', async () => {
+    botService.answerWithoutAi.mockResolvedValue(null);
+    expect(await tithi.replyToPost({ post: Q })).toEqual({ skipped: 'gate', reason: 'classify_unavailable' });
+    replyGate.decide.mockResolvedValue({ act: true, route: 'support' });
+    botService.askBot.mockResolvedValue({ answer: 'x', escalate: true, aiDown: true });
+    expect(await tithi.replyToPost({ post: Q })).toEqual({ skipped: 'ai_unavailable' });
+    expect(store.insertComment).not.toHaveBeenCalled();
+    expect(escalationService.recordAndNotify).not.toHaveBeenCalled();
+  });
+
+  test('a post judged "not for us" never triggers the free lookup', async () => {
+    replyGate.decide.mockResolvedValue({ act: false, route: 'not_for_us', reason: 'not_for_us' });
+    expect(await tithi.replyToPost({ post: Q })).toMatchObject({ skipped: 'gate' });
+    expect(botService.answerWithoutAi).not.toHaveBeenCalled();
   });
 });

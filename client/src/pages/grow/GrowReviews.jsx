@@ -1,17 +1,14 @@
 // Grow → Reviews (formerly Social proof). Two kinds of proof, kept apart because
 // they are different things: reviews guests left after a booking (read-only here,
 // from GET /reviews/received — the verified rating) and quotes the host collected
-// elsewhere (testimonials CRUD, unchanged: same API calls, same free-plan cap,
-// the server's 409 is still the real enforcement).
+// elsewhere (testimonials CRUD). Quotes are unlimited on every plan (founder
+// ruling 2026-12-18, matching /pricing and the server).
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Lock, Plus, Quote, Star } from 'lucide-react';
+import { Plus, Quote, Star } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuth } from '../../context/AuthContext';
 import {
   createTestimonial, deleteTestimonial, getMyTestimonials, getReceivedReviews, updateTestimonial,
 } from '../../services/api';
-import { isFreePlan } from '../../utils/themeUtils';
 import { ErrorState, Skeleton } from '../../components/dashboard/ui';
 import { useRegisterRefresh } from '../../components/dashboard/ui/refreshContext';
 import { Avatar, Tile, cn, relDay } from '../../components/dashboard/ui/v2';
@@ -20,8 +17,6 @@ import GrowShell, {
 } from './GrowShell';
 import { reviewsSentence } from './growModel';
 
-// Keep in sync with testimonialController.FREE_CAP (server is the source of truth).
-export const FREE_CAP = 3;
 const EMPTY = { quote: '', author_name: '', author_role: '', author_image_url: '' };
 
 const Stars = ({ n }) => (
@@ -53,8 +48,6 @@ const ReviewRow = ({ r }) => {
 };
 
 export default function GrowReviews() {
-  const { user } = useAuth();
-  const isFree = isFreePlan(user?.plan);
   const isDesktop = useIsDesktop();
   const [reviews, setReviews] = useState(undefined); // undefined = loading, null = failed
   const [quotes, setQuotes] = useState(undefined);
@@ -73,7 +66,6 @@ export default function GrowReviews() {
   useEffect(() => { load(); }, [load]);
   useRegisterRefresh(load);
 
-  const atCap = isFree && (quotes?.length || 0) >= FREE_CAP;
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const openNew = () => { setForm(EMPTY); setEditing('new'); };
   const openEdit = (t) => {
@@ -133,8 +125,7 @@ export default function GrowReviews() {
             : reviews.count ? <Tile label="Guest rating" value={`${reviews.avg.toFixed(1)}★`} hint={`${reviews.count} ${reviews.count === 1 ? 'review' : 'reviews'}`} />
               : <Tile label="Guest rating" value={null} note="No ratings yet" hint="After a completed booking" />}
           {quotes === null ? <Tile label="Quotes on your page" value={null} note="Could not load your quotes" />
-            : <Tile label="Quotes on your page" value={quotes.length}
-              hint={isFree ? `${Math.min(quotes.length, FREE_CAP)} of ${FREE_CAP} on Starter` : 'No limit on Pro'} />}
+            : <Tile label="Quotes on your page" value={quotes.length} hint="No limit" />}
         </div>
       )}
 
@@ -158,7 +149,7 @@ export default function GrowReviews() {
         <section aria-labelledby="rv-quotes" className={cn(card, 'overflow-hidden')}>
           <CardHead id="rv-quotes" title="Quotes you collected"
             sub="Praise from WhatsApp, DMs or email. Shown on your page, never counted in your rating."
-            action={isDesktop && quotes?.length > 0 && !atCap ? addBtn() : null} />
+            action={isDesktop && quotes?.length > 0 ? addBtn() : null} />
           <div className="mt-3 border-t border-neutral-200">
             {quotes === undefined && <div className="flex flex-col gap-3 p-5">{[0, 1].map((i) => <Skeleton key={i} className="h-16 rounded-[16px]" />)}</div>}
             {quotes === null && <div className="p-5"><ErrorState message="Couldn't load your quotes." onRetry={loadQuotes} /></div>}
@@ -183,24 +174,13 @@ export default function GrowReviews() {
                 ))}
               </ul>
             )}
-            {atCap && (
-              // Pro-locked: a ghost row, never a fake entry or a zero.
-              <Link to="/dashboard/upgrade?src=testimonials" className={cn(rowBase, 'border-t border-neutral-200 bg-cream/60')}>
-                <Lock className="h-4 w-4 shrink-0 text-maroon" strokeWidth={2.2} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14.5px] font-semibold text-ink">Starter shows {FREE_CAP} quotes</span>
-                  <span className="block truncate text-[12.5px] text-muted">Pro shows every one you add</span>
-                </span>
-                <span className="shrink-0 rounded-[8px] bg-pink-100 px-2 py-0.5 text-[12px] font-semibold text-maroon">Pro</span>
-              </Link>
-            )}
           </div>
         </section>
       </div>
 
       {/* Phone: the one action in the thumb zone. */}
-      {!isDesktop && quotes && !atCap && <PinnedBar>{addBtn('w-full')}</PinnedBar>}
-      {!isDesktop && quotes && !atCap && <div aria-hidden="true" className="h-14" />}
+      {!isDesktop && quotes && <PinnedBar>{addBtn('w-full')}</PinnedBar>}
+      {!isDesktop && quotes && <div aria-hidden="true" className="h-14" />}
 
       <Sheet open={!!editing} onClose={close} width="sm:w-[480px]"
         title={confirmDel ? 'Remove this quote?' : editing === 'new' ? 'Add a quote' : 'Edit quote'}

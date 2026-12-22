@@ -118,10 +118,15 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
       status: 'active', razorpay_subscription_id: rzpSub.id, current_period_end: periodEnd,
       billing_cadence: cadence,
     });
+    let alreadyAnnounced = false;
     // A free-tier row for the same (member,host) blocks the partial unique index. Upgrade it:
     // flip the existing current row onto this paid subscription.
     if (error) {
       if (error.code === '23505') {
+        // Or Razorpay's 'activated' and 'charged' arrived together and the other one won:
+        // then the row already carries this subscription and the host has been told.
+        const { data: own } = await subs().select('id').eq('razorpay_subscription_id', rzpSub.id).maybeSingle();
+        alreadyAnnounced = !!own;
         const { error: upErr } = await withoutCadence(
           (row) => subs().update(row)
             .eq('member_id', notes.member_id).eq('host_id', notes.host_id).in('status', ['active', 'past_due']),
@@ -132,7 +137,7 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
     }
     const { data: row } = await subs().select('id').eq('razorpay_subscription_id', rzpSub.id).maybeSingle();
     await assignPass({ hostId: notes.host_id, memberId: notes.member_id, subId: row?.id });
-    membershipNotify.newMember({ // first paid activation = new member
+    if (!alreadyAnnounced) membershipNotify.newMember({ // first paid activation = new member
       hostId: notes.host_id, memberId: notes.member_id, tierId: notes.tier_id, cadence, joinKey: rzpSub.id,
     });
   }

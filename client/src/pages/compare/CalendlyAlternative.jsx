@@ -382,7 +382,6 @@ export default function CalendlyAlternative() {
           <h2 id="table-title" className={`${H2} ${INK}`}>How much does Calendly cost <span className="text-primary-cta">in India?</span></h2>
           <p className={`mt-5 max-w-2xl text-base leading-relaxed ${MUTED}`}>
             Calendly publishes its prices in {C.currency}. Paid plans start at {C.paidFrom}, and the free plan covers {CAL_FREE}. Here it is line by line against Meeticulous, which bills in rupees.
-            {' '}<Link to="/blog/calendly-pricing-india" className="font-semibold text-primary-cta underline underline-offset-4">Calendly pricing in India, worked out in rupees</Link>.
           </p>
           <p className={`mt-8 ${KICKER} ${FAINT}`}>Last checked {CHECKED_LABEL}</p>
           <div className={`mt-3 overflow-x-auto rounded-[16px] border ${RULE}`}>
@@ -464,7 +463,6 @@ export default function CalendlyAlternative() {
           <h2 id="checkouts-title" className={`mt-3 ${H2} ${PAPER_TXT}`}>Can clients pay by UPI <span className="text-primary">on Calendly?</span></h2>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-cream/75">
             No, not with the options Calendly lists. On Calendly Standard your client pays through Stripe or PayPal, and on the free plan there&rsquo;s no payment step. On Meeticulous they pay by UPI or card while booking. Here&rsquo;s one 30-minute booking on each.
-            {' '}<Link to="/blog/calendly-upi-payments" className="font-semibold text-cream underline decoration-white/30 underline-offset-4 hover:decoration-white">Calendly UPI workarounds, compared</Link>.
           </p>
           <TwoCheckouts />
           <p className="mt-6 text-xs text-cream/60">Illustration of what a client sees. Calendly steps are based on its pricing page; amounts are an example.</p>

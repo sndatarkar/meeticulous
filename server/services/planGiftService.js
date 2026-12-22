@@ -22,6 +22,7 @@
  * grants fail with GIFTS_UNAVAILABLE and the cron is a no-op.
  */
 
+const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const planService = require('./planService');
 const NotificationEngine = require('./notificationEngine');
@@ -174,7 +175,7 @@ async function notify(event, profile, gift, { inApp, emailData = {} }) {
       email: profile.email, name: profile.name, recipientUserId: profile.id,
       emailUser: { name: profile.name, email: profile.email },
       emailData: {
-        first_name: (profile.name || '').split(' ')[0] || 'there',
+        first_name: firstNameOf(profile.name, 'there'),
         tenure: tenureLabel((gift.months || 0) + (gift.extended_months || 0)),
         end_date: fmtDate(gift.ends_at),
         gift_note: gift.note || '',
@@ -504,7 +505,7 @@ async function redeemForward(hostId, rawCode) {
   if (!claimed) return { redeemed: false, reason: 'already used' };
 
   const giver = await loadProfile(source.host_id);
-  const giverFirst = (giver?.name || '').split(' ')[0] || 'A friend';
+  const giverFirst = firstNameOf(giver?.name, 'A friend');
   const out = await grantGift(SYSTEM_REQ, {
     hostIds: [hostId], months: FORWARD_MONTHS, campaign: 'pay-it-forward',
     reason: `Pay-it-forward from gift ${source.id}`, forwardedFrom: source.id,

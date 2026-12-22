@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, LogIn, Plus } from 'lucide-react';
+import { ChevronLeft, LogIn, Plus } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import ErrorPage from '../ErrorPage';
 import { acceptAnswer, deleteComment, deleteItem, getComments, getItem, updateComment, updateItem } from '../../services/communityApi';
 import { analytics, EVENTS } from '../../services/analytics';
@@ -216,7 +217,7 @@ export default function CommunityItem() {
         description={flat(item.body).slice(0, 155) || headlineOf(item)}
         canonical={`${SITE_URL}${item.url}`}
         robots={item.is_indexable ? 'index,follow' : 'noindex,follow'}
-        image={item.media?.[0]?.url}
+        image={item.media?.[0]?.url || ogCard('community-default')}
         ogType="article"
         jsonLd={[
           // Google: a Q&A page uses QAPage instead of (not alongside) DiscussionForumPosting.
@@ -225,20 +226,13 @@ export default function CommunityItem() {
         ]}
       />
 
-      {/* Phones get a back arrow to the parent (the space, else the feed), and every crumb
-          is a full 44px tap target — the bare text links were ~20px tall. */}
-      <nav aria-label="Breadcrumb" className="-my-2 flex items-center gap-1 text-sm text-muted">
+      {/* Phones get a back arrow to the parent (the space, else the feed), 44px tap target.
+          No "Community > Space" text trail on post pages (founder 2026-12-20). */}
+      <nav aria-label="Back" className="-my-2 flex items-center lg:hidden">
         <Link to={space ? `/community/s/${space.key}` : '/community'} aria-label={`Back to ${space ? space.name : 'Community'}`}
-          className="-ml-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink no-underline hover:bg-pink-100 lg:hidden">
+          className="-ml-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink no-underline hover:bg-pink-100">
           <ChevronLeft size={20} aria-hidden="true" />
         </Link>
-        <Link to="/community" className="inline-flex min-h-11 items-center text-muted no-underline hover:text-maroon hover:underline">Community</Link>
-        {space && (
-          <>
-            <ChevronRight size={16} aria-hidden="true" className="shrink-0" />
-            <Link to={`/community/s/${space.key}`} className="inline-flex min-h-11 min-w-0 items-center truncate text-muted no-underline hover:text-maroon hover:underline">{space.name}</Link>
-          </>
-        )}
       </nav>
 
       {!item.title && <h1 className="sr-only">{headlineOf(item)}</h1>}
