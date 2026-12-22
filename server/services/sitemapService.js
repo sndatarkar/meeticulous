@@ -44,7 +44,7 @@ const toLastmod = (ts) => {
 const FEATURE_SLUGS = [
   'online-scheduling', 'payments', 'google-calendar', 'notifications',
   'booking-pages', 'digital-products', 'reviews', 'availability',
-  'analytics', 'client-management',
+  'analytics', 'client-management', 'courses', 'memberships',
 ];
 
 // Help-center articles (/help/docs/:slug). KEEP IN SYNC with

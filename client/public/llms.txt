@@ -70,6 +70,8 @@ Popular answered questions:
 - [Email + WhatsApp notifications](https://meeticulous.com/features/notifications)
 - [Booking pages](https://meeticulous.com/features/booking-pages)
 - [Digital products](https://meeticulous.com/features/digital-products)
+- [Courses](https://meeticulous.com/features/courses)
+- [Memberships](https://meeticulous.com/features/memberships)
 - [Reviews](https://meeticulous.com/features/reviews)
 - [Availability management](https://meeticulous.com/features/availability)
 - [Analytics](https://meeticulous.com/features/analytics)

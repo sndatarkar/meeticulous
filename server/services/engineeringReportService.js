@@ -107,7 +107,7 @@ async function buildEngineeringReport({ now = new Date() } = {}) {
       crm: 'crm_messages; stuck = processing for over 30 min (the sweep marks these failed)',
       campaigns: 'campaign_recipients; sending = claimed mid-send',
       payouts: 'bookings.transfer_status: creating = Route transfer claim in flight, failed = needs retry/attention, pending = held at Razorpay',
-      contacts: 'contacts table size + consent counts. Above 1,000 rows the pre-ASH-35 sync reset opt-outs, so watch opted_out/suppressed for unexpected drops',
+      contacts: 'contacts table size + consent counts. email_opted_out counts everyone without a recorded opt-in (the default since 2026-12-23), not people who left; email_suppressed is the opt-out and bounce count. Above 1,000 rows the pre-ASH-35 sync reset opt-outs, so watch opted_out/suppressed for unexpected drops',
       null: 'table or column not present on this DB',
     },
     jobs: runs === null ? null : aggregateJobs(runs, locks, now),

@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { fbcFrom } from '../attribution';
+import { describe, it, expect, vi } from 'vitest';
+import { fbcFrom, captureAttribution } from '../attribution';
+import { setConsent, consentCookie } from '../../services/analytics/consent';
 import { firstTouch } from '../../services/analytics/person';
 
 describe('fbcFrom', () => {
@@ -28,5 +29,27 @@ describe('firstTouch', () => {
   });
   it('is empty without attribution', () => {
     expect(firstTouch(null)).toEqual({});
+  });
+});
+
+describe('_fbc waits for Marketing consent', () => {
+  it('is written only after Marketing is allowed, and removed when it is withdrawn', () => {
+    localStorage.clear();
+    window.history.replaceState(null, '', '/?fbclid=CLICK1');
+    const set = vi.spyOn(document, 'cookie', 'set');
+    const fbc = () => set.mock.calls.map(([c]) => c).filter((c) => c.startsWith('_fbc='));
+    captureAttribution();
+    setConsent(false);
+    setConsent({ analytics: true, marketing: false });
+    expect(fbc().filter((c) => c.includes('CLICK1'))).toEqual([]);
+    window.history.replaceState(null, '', '/pricing'); // the visitor has moved on
+    setConsent(true);
+    expect(fbc().at(-1)).toContain('CLICK1');
+    setConsent(false);
+    expect(fbc().at(-1)).toContain('max-age=0');
+    set.mockRestore();
+  });
+  it('the choice travels to the server as two flags only', () => {
+    expect(consentCookie({ analytics: true, marketing: false })).toMatch(/^mt_consent=a1m0;/);
   });
 });
