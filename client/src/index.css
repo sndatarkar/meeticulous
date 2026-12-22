@@ -887,6 +887,7 @@ input:where([type='checkbox'], [type='radio']) {
   padding-bottom: calc(var(--ee-w) * 200 / 400 + 5px + 1.5rem);
 }
 .home-hero-h1 { font-size: clamp(2.4rem, 6.5vw, 4.25rem); max-width: 17ch; }
+.home-hero-h1--long { font-size: clamp(2rem, 4.4vw, 3.25rem); max-width: 21ch; } /* long search headline */
 .home-hero-sub { font-size: 1rem; }
 @media (min-width: 640px) {
   .home-hero { --ee-w: 260px; }

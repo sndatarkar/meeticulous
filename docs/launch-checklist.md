@@ -74,6 +74,9 @@ real transactions, so close them out first. Never write keys or secrets in this 
 ### Before 1 Jan 2027 — fresh start
 - [ ] **Agree the exact list of tables to clear.** Proposed: clear bookings, payments, purchases, invoices and ledger
       entries; keep hosts, services, blogs, settings and approved KYC.
+      `blogs` must stay: it holds the paid-booking pillar (#822) and the eight AI-visibility posts (#847), which
+      exist only as live rows until the next main build. If it is ever cleared, re-seed just those slugs with
+      `seedBlogs.js --only=…` (never a full seed).
 - [ ] **Take a full backup** and check it can be restored. Delete nothing until the founder approves the list.
 - [ ] **Restart the invoice number series** with the founder-CA's sign-off.
 - [ ] **Switch accounts in one go** — Razorpay keys, webhook and secret, and `SELLER_*` on Render, all to Meeticulous's own company.

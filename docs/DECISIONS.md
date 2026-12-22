@@ -1,5 +1,7 @@
 # Architectural Decisions — Meeticulous
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 Key decisions with context and rationale. Read this before making changes to foundational parts of the system.
 
 ---
