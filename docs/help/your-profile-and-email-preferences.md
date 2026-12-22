@@ -160,7 +160,7 @@ Yes. Published services appear on your profile for customers to browse and book.
 
 ## Does my profile show my Digital Products?
 
-Yes, if your plan supports Digital Products and you've published them.
+Yes. Digital products are on every plan, so any product you've added and not disabled shows on your page.
 
 ## Can customers book directly from my profile?
 
@@ -360,7 +360,7 @@ Yes. It serves as a professional page where customers learn about you and book.
 
 ## Can customers purchase Digital Products from my profile?
 
-Yes, if your plan includes Digital Products and you've published them.
+Yes. Digital products are on every plan, so any product you've added and not disabled shows on your page.
 
 ## Can customers view all my services from one place?
 

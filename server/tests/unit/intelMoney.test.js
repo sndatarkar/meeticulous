@@ -12,13 +12,13 @@ const money = require('../../services/intel/money');
 // ₹1,000 service on Starter (5% commission), with the real gateway fee:
 //   gross            1000.00
 //   − commission       50.00   (5%)
-//   − commission GST    9.00   (18% of 50)
+//     (its 18% GST, ₹7.63, is INSIDE the 50: commission is GST-inclusive)
 //   − razorpay fee     20.24
 //   − razorpay tax      3.64
 //   − TDS                7.00   ← deliberately NOT a statutory rate
 //   − TCS               13.00   ← see note below
 //   ─────────────────────────
-//   net               897.12
+//   net               906.12
 //
 // CA ruling 2026-11-17 (Q4): the withholding values here are ₹7 and ₹13, which
 // correspond to no rate in force. This fixture tests ARITHMETIC — that the
@@ -30,10 +30,10 @@ const PAID = {
   id: 'b1', payment_status: 'paid', status: 'completed',
   created_at: '2026-10-05T10:00:00Z', paid_at: '2026-10-05T10:02:00Z',
   customer_total: 1000, platform_fee_amount: 0, platform_fee_gst: 0,
-  commission_applied: 50, commission_gst: 9,
+  commission_applied: 50, commission_gst: 7.63,
   razorpay_fee_actual: 20.24, razorpay_tax_actual: 3.64,
   tds_amount: 7, tcs_amount: 13, refunded_amount: 0,
-  vendor_amount: 897.12, settlement_status: 'settled', settled_at: '2026-10-07T00:00:00Z',
+  vendor_amount: 906.12, settlement_status: 'settled', settled_at: '2026-10-07T00:00:00Z',
   client_id: 'g1', guest_name: 'Meera', services: { title: 'Consult' },
 };
 
@@ -45,13 +45,13 @@ describe('net is the snapshot, not a recomputation', () => {
     // this file recomputed instead, a later pricing change would silently
     // restate history and last quarter would stop matching last quarter's
     // payouts.
-    expect(money.netOf(PAID)).toEqual({ net: 897.12, derived: false });
+    expect(money.netOf(PAID)).toEqual({ net: 906.12, derived: false });
   });
 
   it('derives net only when the snapshot is missing, and says that it did', () => {
     const { vendor_amount, ...noSnapshot } = PAID;
     const r = money.netOf(noSnapshot);
-    expect(r.net).toBe(897.12);
+    expect(r.net).toBe(906.12);
     expect(r.derived).toBe(true);
   });
 });
@@ -60,8 +60,8 @@ describe('summarise', () => {
   it('ties to the hand reconciliation above', () => {
     const s = money.summarise([PAID]);
     expect(s).toMatchObject({
-      bookings: 1, gross: 1000, commission: 50, commissionGst: 9,
-      razorpayFee: 23.88, tds: 7, tcs: 13, net: 897.12, aov: 1000,
+      bookings: 1, gross: 1000, commission: 50, commissionGst: 7.63,
+      razorpayFee: 23.88, tds: 7, tcs: 13, net: 906.12, aov: 1000,
     });
   });
 
@@ -78,7 +78,7 @@ describe('summarise', () => {
     const s = money.summarise([refunded]);
     expect(s.gross).toBe(1000);
     expect(s.refunded).toBe(1000);
-    expect(s.net).toBe(-102.88); // the fees were still paid
+    expect(s.net).toBe(-93.88); // the fees were still paid
   });
 
   it('reports how many rows had no snapshot', () => {
@@ -94,7 +94,7 @@ describe('summarise', () => {
 describe('settlement', () => {
   it('separates what has left our hands from what has not', () => {
     const pending = { ...PAID, id: 'b4', settlement_status: null, settled_at: null };
-    expect(money.settlement([PAID, pending])).toEqual({ settled: 897.12, pending: 897.12 });
+    expect(money.settlement([PAID, pending])).toEqual({ settled: 906.12, pending: 906.12 });
   });
 });
 

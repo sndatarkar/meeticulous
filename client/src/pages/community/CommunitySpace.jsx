@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { MessageSquarePlus } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import ErrorPage from '../ErrorPage';
 import { useInfiniteScroll } from '../../components/dashboard/ui/useInfiniteScroll';
 import { getSpaceThreads } from '../../services/communityApi';
@@ -55,6 +56,7 @@ export default function CommunitySpace() {
           title={`${space.name}${TITLE_SUFFIX}`}
           description={description}
           canonical={`${SITE_URL}/community/s/${space.key}`}
+          image={ogCard('community-default')}
           robots={spaceRobots(list.items)}
           jsonLd={[
             collectionPageJsonLd({

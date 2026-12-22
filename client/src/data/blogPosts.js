@@ -361,6 +361,1060 @@ export const BLOG_POSTS = [
   ]
 },
 {
+  "slug": "paid-appointment-booking-apps-india",
+  "title": "Paid Appointment Booking Apps in India: 11 Compared in ₹ (2027)",
+  "date": "Dec 20, 2026",
+  "icons": [
+    "wallet",
+    "scale",
+    "calendar"
+  ],
+  "author": "Shubham N Datarkar",
+  "readMins": 18,
+  "category": "Comparison",
+  "image": null,
+  "ogImage": "https://meeticulous.com/og/blog-paid-appointment-booking-apps-india.jpg",
+  "excerpt": "Apps where clients pay by UPI when they book, compared in ₹ for Indian independent professionals: free-to-start plans, commission, GST and reminders.",
+  "summary": [
+    "“Paid appointment” means your client pays when booking, not that you pay for the app. Meeticulous Starter and Topmate are free to start and charge only when a client pays.",
+    "If your clients pay in rupees, pick an app where they pay by UPI inside the booking. Only five of the eleven apps here can do that.",
+    "At 50 paid bookings of ₹1,000 a month, those five cost between ₹1,280 (Meeticulous Pro) and ₹7,080 (Topmate) a month. Commission is what makes the gap, not the subscription.",
+    "Calendly, Cal.com, Setmore, Picktime and Appointy cannot take UPI at booking, and SimplyBook.me does not say it can. With those, you add a separate payment link, and clients can book without paying.",
+    "None of the apps we checked issues a GST invoice to your client for your fee. If you are GST-registered, you still raise that invoice yourself."
+  ],
+  "body": [
+    {
+      "p": "<b>What “paid appointment” means here:</b> an appointment your client pays for when they book. You do not have to pay to use these apps. Several, including Meeticulous, are free to start and charge only when a client pays you."
+    },
+    {
+      "p": "<b>Short answer:</b> if you are an independent professional in India and your clients pay in rupees, choose an appointment scheduling app that takes advance payment: the client pays by UPI inside the booking. Of the eleven apps below, five do that: Meeticulous, Topmate and SuperProfile with UPI built in, and Zoho Bookings and DaySchedule through your own Razorpay account. That is paid appointment booking for Indians: rupee prices, UPI at booking, and a client who has paid before you block the hour."
+    },
+    {
+      "p": "The deciding factor is how your clients pay. Rupees by UPI points to the Indian tools. Dollars by card, from clients abroad, points to Calendly or Cal.com. After that, the cheapest choice depends on how many paid bookings you take each month, because commission grows with your bookings and a subscription does not."
+    },
+    {
+      "info": {
+        "title": "How we compared",
+        "text": "Prices were checked on each vendor’s own pricing and help pages on 20 December 2026 and re-checked on publishing. Every ₹ figure includes 18% GST. Dollar and euro prices use the [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) of 18 December 2026 (US$1 = ₹92.31, €1 = ₹98.81), plus a 3.5% + GST card forex markup (what SBI Card and ICICI charge; some cards charge less). The gateway charge is [Razorpay’s standard 2% + GST](https://razorpay.com/pricing/); SuperProfile does not publish its rate, so we assume the same. Fees your client pays on top (such as Meeticulous’s or Topmate’s ₹10) and TDS/TCS are left out, because neither is a cost to you. Where a vendor does not publish a fact, the table says “Not stated”. Disclosure: Meeticulous is our product. We wrote its section to the same standard, limits included. Last updated: 20 December 2026."
+      }
+    },
+    {
+      "itemList": {
+        "name": "The 11 apps compared",
+        "items": [
+          {
+            "name": "Meeticulous",
+            "anchor": "meeticulous-paid-booking-for-independent-professionals"
+          },
+          {
+            "name": "Topmate",
+            "anchor": "topmate-commission-only-with-a-marketplace"
+          },
+          {
+            "name": "SuperProfile",
+            "anchor": "superprofile-bookings-inside-a-creator-store"
+          },
+          {
+            "name": "Zoho Bookings",
+            "anchor": "zoho-bookings-pricing-in-india-and-razorpay"
+          },
+          {
+            "name": "DaySchedule",
+            "anchor": "dayschedule-razorpay-or-cashfree-plus-whatsapp"
+          },
+          {
+            "name": "Calendly",
+            "anchor": "calendly-price-in-rupees-and-why-there-is-no-upi"
+          },
+          {
+            "name": "Cal.com",
+            "anchor": "cal-com-india-pricing-free-plan-with-payments"
+          },
+          {
+            "name": "Setmore",
+            "anchor": "setmore-free-plan-no-indian-gateway"
+          },
+          {
+            "name": "Picktime",
+            "anchor": "picktime-free-and-unlimited-but-paypal-only"
+          },
+          {
+            "name": "Appointy",
+            "anchor": "appointy-100-free-bookings-usd-plans"
+          },
+          {
+            "name": "SimplyBook.me",
+            "anchor": "simplybook-me-eur-pricing-and-whatsapp-credits"
+          }
+        ]
+      }
+    },
+    {
+      "h2": "Paid appointment booking apps in India compared"
+    },
+    {
+      "p": "The table shows the cheapest plan on which each app takes paid bookings, in rupees with GST. “UPI at booking” means the client can pay by UPI inside the booking flow, without leaving it for a separate link."
+    },
+    {
+      "table": {
+        "head": [
+          "App",
+          "Cheapest plan for paid bookings (₹/month, incl. GST)",
+          "UPI at booking",
+          "Commission per booking",
+          "WhatsApp reminders",
+          "GST invoice to your client",
+          "Free to start with paid bookings"
+        ],
+        "rows": [
+          [
+            "Meeticulous",
+            "₹0 (Starter) or ₹199; ₹1,199 a year for Pro",
+            "Yes, built in (Razorpay)",
+            "9% on Starter, 0% on Pro (GST included)",
+            "Yes: every booking on Pro, the first 60 days of bookings on Starter",
+            "No; GST invoice for its own commission",
+            "Yes"
+          ],
+          [
+            "Topmate",
+            "₹0, no subscription",
+            "Yes, built in",
+            "10% on your own link, 20% for marketplace buyers, + 18% GST; about 2% transaction charge",
+            "WhatsApp booking confirmation; reminders not stated",
+            "Not stated",
+            "Yes"
+          ],
+          [
+            "SuperProfile",
+            "₹417 (₹4,999 a year) or ₹499 monthly, GST included",
+            "Yes, built in",
+            "5% + GST",
+            "Not stated; email reminders",
+            "Not stated",
+            "No"
+          ],
+          [
+            "Zoho Bookings",
+            "₹637 (Premium, yearly) or ₹850 monthly",
+            "Through your own Razorpay account",
+            "0%",
+            "Premium, with your own WhatsApp Business account",
+            "Not stated",
+            "No"
+          ],
+          [
+            "DaySchedule",
+            "₹825 (Professional)",
+            "Through your own Razorpay or Cashfree account",
+            "0%",
+            "Yes, on paid plans",
+            "Not stated",
+            "No"
+          ],
+          [
+            "Calendly",
+            "₹1,134 (Standard, yearly, billed in US$)",
+            "No",
+            "0% (Stripe or PayPal fees apply)",
+            "No; email and SMS, WhatsApp only through add-ons",
+            "Not stated",
+            "No"
+          ],
+          [
+            "Cal.com",
+            "₹0",
+            "No",
+            "0% on Stripe and PayPal",
+            "Workflow messages with fixed text",
+            "Not stated",
+            "Card only (Stripe, PayPal), in practice clients abroad"
+          ],
+          [
+            "Setmore",
+            "₹0; Pro ₹567 a user (yearly)",
+            "No",
+            "0%",
+            "No; SMS not sent to +91 numbers",
+            "Not stated",
+            "Card only (Square, Stripe, PayPal), in practice clients abroad"
+          ],
+          [
+            "Picktime",
+            "₹0; Starter ₹340 a user (yearly)",
+            "No",
+            "0.5% on PayPal (Free, Starter), per its FAQ",
+            "No",
+            "Invoices, but GST fields not stated",
+            "PayPal only, which cannot take payments within India"
+          ],
+          [
+            "Appointy",
+            "₹0 up to 100 bookings; Growth ₹2,267 (yearly)",
+            "No",
+            "Not stated",
+            "No; email and paid SMS",
+            "Tax by %, GST fields not stated",
+            "Square only, which does not operate in India"
+          ],
+          [
+            "SimplyBook.me",
+            "₹1,445 (Basic, yearly, billed in €)",
+            "Not stated",
+            "0%",
+            "Yes, paid credits (US$8 per 100)",
+            "Tax-rate invoices, GST fields not stated",
+            "No (10 bookings a month, no payments)"
+          ]
+        ]
+      }
+    },
+    {
+      "p": "Sources: each app’s own pricing page, linked in its section below. Meeticulous figures are from our [pricing page](/pricing) and the [host fee schedule](/host-fees)."
+    },
+    {
+      "h2": "What each app really costs at 20, 50 and 100 paid bookings"
+    },
+    {
+      "p": "A subscription price tells you very little on its own. What matters is the total you pay each month: subscription, GST, commission, the gateway charge and, for tools billed in dollars or euros, your card’s forex markup. Here is that total for a practice charging ₹1,000 a session. The percentage is how much of your bookings the app and gateway take together."
+    },
+    {
+      "table": {
+        "head": [
+          "App (plan)",
+          "20 bookings (₹20,000)",
+          "50 bookings (₹50,000)",
+          "100 bookings (₹1,00,000)"
+        ],
+        "rows": [
+          [
+            "Meeticulous (Pro, yearly)",
+            "₹572 (2.9%)",
+            "₹1,280 (2.6%)",
+            "₹2,460 (2.5%)"
+          ],
+          [
+            "Meeticulous (Starter, free)",
+            "₹2,272 (11.4%)",
+            "₹5,680 (11.4%)",
+            "₹11,360 (11.4%)"
+          ],
+          [
+            "Topmate (own link)",
+            "₹2,832 (14.2%)",
+            "₹7,080 (14.2%)",
+            "₹14,160 (14.2%)"
+          ],
+          [
+            "SuperProfile (Basic, yearly)",
+            "₹2,069 (10.3%)",
+            "₹4,547 (9.1%)",
+            "₹8,677 (8.7%)"
+          ],
+          [
+            "Zoho Bookings (Premium, yearly)",
+            "₹1,109 (5.5%)",
+            "₹1,817 (3.6%)",
+            "₹2,997 (3.0%)"
+          ],
+          [
+            "DaySchedule (Professional)",
+            "₹1,297 (6.5%)",
+            "₹2,005 (4.0%)",
+            "₹3,185 (3.2%)"
+          ],
+          [
+            "Cal.com (Free + Razorpay link)",
+            "₹472 (2.4%)",
+            "₹1,180 (2.4%)",
+            "₹2,360 (2.4%)"
+          ],
+          [
+            "Setmore (Free + Razorpay link)",
+            "₹472 (2.4%)",
+            "₹1,180 (2.4%)",
+            "₹2,360 (2.4%)"
+          ],
+          [
+            "Picktime (Free + Razorpay link)",
+            "₹472 (2.4%)",
+            "₹1,180 (2.4%)",
+            "₹2,360 (2.4%)"
+          ],
+          [
+            "Appointy (Free + Razorpay link)",
+            "₹472 (2.4%)",
+            "₹1,180 (2.4%)",
+            "₹2,360 (2.4%)"
+          ],
+          [
+            "Calendly (Free + Razorpay link)",
+            "₹472 (2.4%)",
+            "₹1,180 (2.4%)",
+            "₹2,360 (2.4%)"
+          ],
+          [
+            "SimplyBook.me (Basic, yearly + link)",
+            "₹1,917 (9.6%)",
+            "₹2,625 (5.2%)",
+            "₹3,805 (3.8%)"
+          ]
+        ]
+      }
+    },
+    {
+      "p": "Three things stand out. Commission-only apps are cheap to start and expensive to grow: Topmate takes the same 14.2% at every volume. Flat-fee apps get cheaper per booking as you grow. And the six tools at the bottom look cheapest only because the payment happens outside the booking, which is the problem this article is about. For them we assume the cheapest plan that handles your volume plus a separate Razorpay payment link."
+    },
+    {
+      "p": "Apps that collect the money for you also withhold tax from payouts: on Meeticulous, TDS of 0.1% (with PAN) and TCS of 0.5% (only if GST-registered). You claim it back in your returns, so it is not a cost, but each payout is smaller. Apps paying into your own Razorpay account withhold nothing."
+    },
+    {
+      "calc": "paid-booking-cost"
+    },
+    {
+      "h2": "How the client pays: booking-to-payment flow"
+    },
+    {
+      "p": "For a paid appointment, the order of events matters more than the price. If the slot is confirmed before money arrives, you are back to chasing payments over WhatsApp. UPI carries a huge share of everyday payments: NPCI recorded about 2,472 crore UPI transactions in November 2026 alone ([NPCI UPI statistics](https://www.npci.org.in/product/upi/product-statistics)). A client on a phone should be able to pay by UPI without typing a card number."
+    },
+    {
+      "table": {
+        "head": [
+          "App",
+          "Paid before the slot is confirmed",
+          "UPI on mobile without a card",
+          "Where the money goes"
+        ],
+        "rows": [
+          [
+            "Meeticulous",
+            "Yes. A paid booking stays pending until the payment is verified",
+            "Yes",
+            "Razorpay Route to your linked account, released about 24 hours after the session"
+          ],
+          [
+            "Topmate",
+            "Yes, the client pays when booking",
+            "Yes",
+            "Your Topmate balance; withdrawals processed within 7 days"
+          ],
+          [
+            "SuperProfile",
+            "Yes, paid upfront",
+            "Yes",
+            "SuperProfile’s checkout, settled T+1 after KYC"
+          ],
+          [
+            "DaySchedule",
+            "Yes, confirmed when the payment succeeds",
+            "Yes, through your Razorpay or Cashfree",
+            "Your own gateway account"
+          ],
+          [
+            "Zoho Bookings",
+            "Payment is taken in the booking (Premium); confirmation rule not stated",
+            "Yes, through your Razorpay",
+            "Your own gateway account"
+          ],
+          [
+            "Calendly, Cal.com, Setmore, Picktime, Appointy",
+            "Card payment at booking, through Stripe, PayPal or Square; in practice only from clients abroad",
+            "No",
+            "Your Stripe, PayPal or Square account"
+          ],
+          [
+            "SimplyBook.me",
+            "Deposits or full payment on paid plans",
+            "Not stated",
+            "Your own processor (CCAvenue is among its India options)"
+          ]
+        ]
+      }
+    },
+    {
+      "p": "One detail catches many Indian professionals out. [Stripe’s India support page](https://support.stripe.com/questions/supported-payment-methods-currencies-and-businesses-for-stripe-accounts-in-india) says it does not support UPI, netbanking or EMIs for India-based accounts, and new Stripe India accounts are by invitation only. Square does not take card payments in India, and PayPal stopped payments within India in April 2021. So “card payments” on a foreign tool usually means clients abroad, not your clients in Pune."
+    },
+    {
+      "p": "<b>Razorpay fees on UPI and cards:</b> on Razorpay’s standard plan, UPI, Indian cards and netbanking all cost 2% + 18% GST (2.36%), international cards up to 3%, and money settles in two working days (T+2). UPI carries no MDR by RBI policy, but Razorpay still charges its 2% platform fee."
+    },
+    {
+      "h2": "No-show math: what paying at booking changes"
+    },
+    {
+      "p": "This is an illustration, not a study. We found no published figure for no-show rates across private practices in India, so treat the 10% below as an assumption and replace it with your own."
+    },
+    {
+      "ul": [
+        "A therapist takes 40 bookings a month at ₹1,500 each.",
+        "If 4 of them (10%) do not turn up and nothing was paid in advance, that is ₹6,000 of empty time a month, or ₹72,000 a year.",
+        "If every client pays by UPI when booking and your policy keeps the fee for a no-show, those 4 slots are paid. If you allow a free reschedule instead, the slot is at least kept by someone committed to coming."
+      ]
+    },
+    {
+      "p": "Reminders help, but they do not pay you for the hour. [Work out what no-shows cost your practice](/tools/no-show-cost-calculator) with your own numbers."
+    },
+    {
+      "h2": "Meeticulous: paid booking for independent professionals"
+    },
+    {
+      "p": "<b>Who it is for:</b> paid appointment booking for independent professionals in India: therapists, coaches, consultants, tutors, doctors and CAs who want clients to pay by UPI when they book. Meeticulous is our product."
+    },
+    {
+      "p": "<b>Price in ₹:</b> Starter is free and charges 9% commission per paid appointment. Pro is ₹199 a month or ₹1,199 a year and charges 0% Meeticulous platform commission on appointments. Both prices include GST, and a founding offer of ₹899 a year for the first 100 Pro hosts was open when we checked. The client pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more. You pay the actual gateway charge, passed through at cost. Full details are on the [host fee schedule](/host-fees)."
+    },
+    {
+      "p": "<b>How payment at booking works:</b> the client picks a slot and pays by UPI, card or netbanking on Razorpay’s checkout. The booking is confirmed only after the payment is verified. Your payout goes to your Razorpay linked account about 24 hours after the session. See [how UPI payments at booking work](/features/payments)."
+    },
+    {
+      "p": "<b>Strengths:</b> pay-at-booking by UPI without opening your own gateway account; 0% platform commission on Pro; WhatsApp and email reminders 24 hours and 1 hour before (WhatsApp on every booking on Pro, for your first 60 days of bookings on Starter); TDS and TCS worked out for you and shown on your dashboard."
+    },
+    {
+      "p": "<b>Limits:</b> payouts wait until your KYC is complete. Meeticulous issues a GST invoice for its own commission, not for your fee to your client. It is single-host (no multi-staff or round-robin), syncs with Google Calendar only (no Outlook or iCloud), has no mobile app, Zapier or public API, and is built for clients paying in India. It is also a young product with no marketplace audience of the size Topmate has. Full list: [what Meeticulous does not do yet](/help/docs/whats-not-supported-yet)."
+    },
+    {
+      "p": "<b>Choose it if</b> your clients pay in rupees. Stay on Starter until your paid bookings pass about ₹1,111 a month (Pro yearly) or ₹2,212 a month (Pro monthly); above that, Pro costs less than the 9%."
+    },
+    {
+      "h2": "Topmate: commission-only with a marketplace"
+    },
+    {
+      "p": "<b>Who it is for:</b> creators, mentors and coaches who want a page that works on day one and may find clients through Topmate’s marketplace."
+    },
+    {
+      "p": "<b>Price in ₹:</b> no subscription. Per the [Topmate fees page](https://topmate.io/fees), it takes 10% through your own link and 20% when a new buyer finds you through its marketplace, plus 18% GST on that fee, and a transaction charge of at least 2% (+ GST). On a ₹1,000 session through your own link, Topmate’s example leaves you ₹880 before GST. The buyer pays up to ₹10 extra."
+    },
+    {
+      "p": "<b>Payment at booking:</b> yes, by UPI or card; Topmate collects the money and processes INR withdrawals within 7 days of your request."
+    },
+    {
+      "p": "<b>Strengths:</b> nothing to pay until you earn; UPI built in; WhatsApp booking confirmation; pages for therapists, astrologers, CAs and tutors, and a marketplace that can send you new clients."
+    },
+    {
+      "p": "<b>Limits:</b> the cost grows with every booking. At 50 bookings of ₹1,000 a month you pay about ₹7,080. It is Google Calendar only. It issues a monthly tax invoice for its own fee to creators with a GSTIN, but not, as far as its pages say, a GST invoice to your client."
+    },
+    {
+      "p": "<b>Choose it if</b> you are testing paid sessions with a few bookings a month, or the marketplace is a real source of clients for you. More in our [Topmate alternative comparison](/compare/topmate-alternative)."
+    },
+    {
+      "h2": "SuperProfile: bookings inside a creator store"
+    },
+    {
+      "p": "<b>Who it is for:</b> creators who sell on Instagram and want bookings next to their link-in-bio store and DM automation. SuperProfile is run by Cosmofeed Technologies, so Cosmofeed sign-ups now land here, and we have not listed Cosmofeed separately."
+    },
+    {
+      "p": "<b>Price in ₹:</b> the free plan cannot publish paid sessions. Basic is ₹499 a month (₹99 for the first month) or ₹4,999 a year, GST included, per [SuperProfile’s India pricing](https://superprofile.bio/in/pricing). Indian accounts pay a 5% platform fee on sales, plus GST on that fee."
+    },
+    {
+      "p": "<b>Payment at booking:</b> yes, through SuperProfile’s own checkout (UPI, cards, netbanking) after KYC, settled T+1. It does not publish its gateway rate."
+    },
+    {
+      "p": "<b>Strengths:</b> bookings, a link-in-bio store and Instagram DM automation in one place; UPI checkout without your own gateway; T+1 payouts."
+    },
+    {
+      "p": "<b>Limits:</b> reminders are by email; WhatsApp reminders are not mentioned. There is no free trial and subscriptions are not refundable."
+    },
+    {
+      "p": "<b>Choose it if</b> bookings are one part of an Instagram-led creator business and you already use its store."
+    },
+    {
+      "h2": "Zoho Bookings: pricing in India and Razorpay"
+    },
+    {
+      "p": "<b>Who it is for:</b> clinics and small teams, especially if you already use Zoho products."
+    },
+    {
+      "p": "<b>Price in ₹:</b> Zoho shows Indian visitors rupee prices. The plan that takes payments is Premium: ₹540 a user a month billed yearly, or ₹720 monthly, plus GST, per [Zoho Bookings pricing](https://www.zoho.com/bookings/pricing.html). That is ₹637 or ₹850 with GST. Basic (₹360 yearly) has no payments. The free plan is one user and one event type, without payments."
+    },
+    {
+      "p": "<b>Payment at booking:</b> through your own Razorpay account (UPI comes from Razorpay’s checkout), Stripe, PayPal and others, one gateway at a time. Zoho takes no transaction fee."
+    },
+    {
+      "p": "<b>Strengths:</b> no commission, rupee billing, native WhatsApp notifications on Premium (up to three reminders), and per-user pricing that suits a clinic with a front desk. A 15-day Premium trial."
+    },
+    {
+      "p": "<b>Limits:</b> WhatsApp needs your own WhatsApp Business account, a verified Meta Business Manager and approved templates. You open and run your own Razorpay account, with its own KYC. Refunds are handled in the gateway. More in our [Zoho Bookings alternative comparison](/compare/zoho-bookings-alternative)."
+    },
+    {
+      "p": "<b>Choose it if</b> you run a multi-staff practice and can set up Razorpay and WhatsApp Business yourself. Against Calendly in India, Zoho Bookings costs less for paid bookings (₹637 vs ₹1,134 a month) and is the one of the two that can take UPI."
+    },
+    {
+      "h2": "DaySchedule: Razorpay or Cashfree, plus WhatsApp"
+    },
+    {
+      "p": "<b>Who it is for:</b> professionals who want a Calendly-style scheduler with Indian payments and are happy to run their own gateway account."
+    },
+    {
+      "p": "<b>Price in ₹:</b> Professional is ₹699 a user a month plus 18% GST (₹825), per [DaySchedule pricing](https://dayschedule.com/pricing). The free plan has no payments or reminders. Paid plans come with a 7-day trial."
+    },
+    {
+      "p": "<b>Payment at booking:</b> through your own Razorpay or Cashfree account; the booking is confirmed when the payment succeeds. DaySchedule takes 0% and never holds the money."
+    },
+    {
+      "p": "<b>Strengths:</b> native WhatsApp reminders on paid plans, from DaySchedule’s number or your own (through the WhatsApp Cloud API, Wati or AiSensy); no commission."
+    },
+    {
+      "p": "<b>Limits:</b> refunds are manual in your gateway dashboard; cancelling a booking does not refund it. Cancelling the subscription deletes your bookings and data."
+    },
+    {
+      "p": "<b>Choose it if</b> WhatsApp reminders matter most to you and you already have, or are happy to open, a Razorpay account."
+    },
+    {
+      "h2": "Calendly price in rupees, and why there is no UPI"
+    },
+    {
+      "p": "<b>Who it is for:</b> consultants whose clients are mostly abroad and pay by card in dollars."
+    },
+    {
+      "p": "<b>Price in ₹:</b> payments need the Standard plan, US$10 a seat a month billed yearly, per [Calendly pricing](https://calendly.com/pricing). With GST and a 3.5% + GST card markup that is about ₹1,134 a month. Calendly bills Indian cards in US dollars; the free plan has one event type and no payments."
+    },
+    {
+      "p": "<b>Payment at booking:</b> Stripe or PayPal only, and Stripe on Calendly does not take INR. Calendly’s community team confirmed in December 2025 that it does not support UPI. The usual workaround is a Razorpay link on the confirmation page, which means a client can book without paying. For that workaround the free plan is enough, since Standard is only needed for payments inside Calendly."
+    },
+    {
+      "p": "<b>Strengths:</b> the most polished scheduling experience here, with wide integrations; the free plan is enough for one discovery-call link."
+    },
+    {
+      "p": "<b>Limits:</b> no native WhatsApp reminders; refunds are processed by hand in Stripe or PayPal. See our [Calendly alternative for India](/compare/calendly-alternative) for the rupee side."
+    },
+    {
+      "p": "<b>Choose it if</b> your clients pay in dollars and you never need UPI."
+    },
+    {
+      "h2": "Cal.com India pricing: free plan with payments"
+    },
+    {
+      "p": "<b>Who it is for:</b> professionals with clients abroad who want a free, open-source scheduler they can also self-host."
+    },
+    {
+      "p": "<b>Price in ₹:</b> the Individuals plan is free forever, with unlimited event types and Stripe or PayPal payments, per [Cal.com pricing](https://cal.com/pricing). Teams is US$12 a user a month billed yearly (US$16 monthly)."
+    },
+    {
+      "p": "<b>Strengths:</b> unlimited event types and payments on the free plan, open source, and a self-hosting option."
+    },
+    {
+      "p": "<b>Payment at booking:</b> card only, through Stripe, PayPal or Cal Pay. No Razorpay, Cashfree or UPI. With Stripe you can save a card and charge a no-show fee later, which is useful for clients abroad."
+    },
+    {
+      "p": "<b>Limits:</b> WhatsApp workflow messages exist but use fixed text. For rupee clients you would add a separate payment link."
+    },
+    {
+      "p": "<b>Choose it if</b> you want the best free scheduler for clients who pay by card, or you can self-host."
+    },
+    {
+      "h2": "Setmore: free plan, no Indian gateway"
+    },
+    {
+      "p": "<b>Who it is for:</b> small teams who want a free shared calendar and take payment some other way."
+    },
+    {
+      "p": "<b>Price in ₹:</b> free for up to 4 users with unlimited appointments and card payments; Pro is US$5 a user a month billed yearly (about ₹567 with GST and forex), per [Setmore pricing](https://www.setmore.com/pricing). Setmore takes no commission."
+    },
+    {
+      "p": "<b>Payment at booking:</b> by card through Square, Stripe, PayPal or LawPay, with no UPI and, in practice, nothing an Indian client can use."
+    },
+    {
+      "p": "<b>Strengths:</b> four users and unlimited appointments free; deposits on Pro."
+    },
+    {
+      "p": "<b>Limits:</b> Setmore’s SMS policy lists India (+91) among the countries its text reminders cannot reach, so Indian clients get email only."
+    },
+    {
+      "p": "<b>Choose it if</b> you need a free shared calendar for a small team and collect payment some other way."
+    },
+    {
+      "h2": "Picktime: free and unlimited, but PayPal only"
+    },
+    {
+      "p": "<b>Who it is for:</b> class-based teachers and small teams on a tight budget."
+    },
+    {
+      "p": "<b>Price in ₹:</b> free forever with unlimited appointments for up to 3 users. Starter is US$3 a user a month billed yearly (about ₹340), per [Picktime pricing](https://www.picktime.com/pricing). No trial, because the free plan is the trial."
+    },
+    {
+      "p": "<b>Payment at booking:</b> PayPal on the free plan; Stripe and Square from Starter. Picktime lists UPI under its Stripe connector, but Stripe does not offer UPI to India-based accounts. Its FAQ says Picktime keeps 0.5% of PayPal payments on Free and Starter, while other Picktime pages say it keeps nothing; we report the higher figure."
+    },
+    {
+      "p": "<b>Strengths:</b> unlimited appointments free, classes and resources, invoices on any plan."
+    },
+    {
+      "p": "<b>Limits:</b> PayPal, its only free-plan option, cannot take payments within India; no WhatsApp reminders."
+    },
+    {
+      "p": "<b>Choose it if</b> you run classes or a small team on a tight budget and take fees outside the booking."
+    },
+    {
+      "h2": "Appointy: 100 free bookings, USD plans"
+    },
+    {
+      "p": "<b>Who it is for:</b> salons, spas and studios with several staff or locations and clients who pay by card."
+    },
+    {
+      "p": "<b>Price in ₹:</b> the free plan covers 1 staff member, 5 services and 100 appointments a month, with Square payments. Growth is US$19.99 a month billed yearly (about ₹2,267 with GST and forex), per [Appointy pricing](https://www.appointy.com/pricing/). Its terms say prices exclude taxes. A 14-day trial on paid plans."
+    },
+    {
+      "p": "<b>Payment at booking:</b> full prepayment, a fixed fee or a percentage, through Square, Stripe, PayPal or Authorize.Net. No UPI, and Square does not operate in India."
+    },
+    {
+      "p": "<b>Strengths:</b> multi-staff and multi-location plans, deposits and in-app Stripe refunds."
+    },
+    {
+      "p": "<b>Limits:</b> no Indian gateway. Reminders are email and pay-per-credit SMS. You can add a tax percentage, but GST invoice fields are not described."
+    },
+    {
+      "p": "<b>Choose it if</b> you take under 100 bookings a month and your clients can pay by card."
+    },
+    {
+      "h2": "SimplyBook.me: EUR pricing and WhatsApp credits"
+    },
+    {
+      "p": "<b>Who it is for:</b> clinics and salons that want a full booking website with deposits."
+    },
+    {
+      "p": "<b>Price in ₹:</b> the free plan allows 10 bookings a month with no online payments. Basic is €11.90 a month billed yearly for 100 bookings (about ₹1,445 with GST and forex), per [SimplyBook.me pricing](https://simplybook.me/en/pricing). It charges no transaction fee. A 7-day trial."
+    },
+    {
+      "p": "<b>Payment at booking:</b> on paid plans, through processors SimplyBook.me lists for India, such as PayPal and CCAvenue. It does not say whether UPI works. Deposits can be kept on a no-show."
+    },
+    {
+      "p": "<b>Strengths:</b> native WhatsApp messages at US$8 per 100, and invoices with tax rates. GST-specific fields (GSTIN, SAC, CGST/SGST split) are not described."
+    },
+    {
+      "p": "<b>Limits:</b> euro pricing, no Razorpay, UPI not confirmed, and only 10 bookings a month on the free plan."
+    },
+    {
+      "p": "<b>Choose it if</b> you want a full-featured booking site with deposits and are fine paying in euros."
+    },
+    {
+      "h2": "Best paid booking app by profession"
+    },
+    {
+      "p": "Picks assume a solo professional with clients in India who should pay before the session. A clinic, a team or clients abroad change the answer, and the runner-up says how. There is more for [therapists](/for/therapists) and [coaches](/for/coaches), plus guides on [getting coaching clients](/blog/how-to-get-coaching-clients) and [starting yoga classes online](/blog/how-to-start-online-yoga-classes)."
+    },
+    {
+      "table": {
+        "head": [
+          "Profession",
+          "Our pick",
+          "Runner-up",
+          "Why"
+        ],
+        "rows": [
+          [
+            "Therapists and psychologists",
+            "Meeticulous Pro",
+            "Topmate",
+            "Paid by UPI before the session, no platform commission on Pro, payout after the session. Topmate if you want its marketplace and accept 10–20%."
+          ],
+          [
+            "Coaches and consultants",
+            "Meeticulous Pro",
+            "Calendly",
+            "Rupee clients pay at booking. Calendly only if most clients pay in dollars by card."
+          ],
+          [
+            "Doctors and clinics",
+            "Zoho Bookings",
+            "Meeticulous Pro",
+            "Zoho for a multi-staff clinic that can run its own Razorpay and WhatsApp Business; Meeticulous for a solo doctor taking paid online consultations."
+          ],
+          [
+            "Tutors",
+            "DaySchedule",
+            "Meeticulous Pro",
+            "DaySchedule’s WhatsApp reminders and no commission suit regular sessions; Meeticulous if you would rather not run your own gateway."
+          ],
+          [
+            "Yoga and fitness",
+            "Meeticulous Pro",
+            "Picktime",
+            "Paid sessions by UPI. Picktime if you mostly need a free class timetable and collect fees separately."
+          ],
+          [
+            "Fitness trainers",
+            "Meeticulous Pro",
+            "DaySchedule",
+            "Paid sessions by UPI; DaySchedule if WhatsApp reminders on your own number matter most."
+          ],
+          [
+            "Astrologers",
+            "Topmate",
+            "Meeticulous Pro",
+            "Topmate has an astrologer page and a marketplace for new clients; Meeticulous once repeat clients make 10–20% commission costly."
+          ],
+          [
+            "Lawyers and CAs",
+            "Meeticulous Pro",
+            "Zoho Bookings",
+            "A paid consultation by UPI from your own link, with no marketplace listing (the Bar Council and ICAI restrict soliciting work); Zoho for a firm with several partners."
+          ],
+          [
+            "Creators",
+            "Topmate",
+            "SuperProfile",
+            "Topmate’s marketplace can bring buyers; SuperProfile if your sales start in Instagram DMs."
+          ]
+        ]
+      }
+    },
+    {
+      "h2": "Free appointment booking apps in India: what free really includes"
+    },
+    {
+      "p": "“Free” rarely means free paid bookings. Here is what each free plan lets you charge for:"
+    },
+    {
+      "ul": [
+        "Takes UPI at booking on the free plan: Meeticulous Starter (9% commission) and Topmate (10–20% commission + GST). You pay per booking instead of per month.",
+        "Takes card payments only, and in practice only from clients abroad: Cal.com, Setmore, Picktime (PayPal) and Appointy (Square, up to 100 bookings a month). Square does not operate in India and PayPal stopped payments within India in 2021.",
+        "No payments on the free plan: Zoho Bookings, DaySchedule, Calendly, SimplyBook.me (also capped at 10 bookings a month) and SuperProfile (cannot publish paid sessions)."
+      ]
+    },
+    {
+      "p": "For a practice that is just starting, a commission-only free plan is the safest way to test paid sessions. Once bookings are regular, a flat monthly fee costs less."
+    },
+    {
+      "h2": "GST invoices for consultations and 18% GST on SaaS"
+    },
+    {
+      "p": "Two different GST questions get mixed up here."
+    },
+    {
+      "p": "<b>Your invoice to your client.</b> If your turnover from services crosses ₹20 lakh a year (₹10 lakh in some states), you must register for GST and issue tax invoices for your fees. Health care by an authorised medical practitioner is exempt from GST, so many doctors never need to register; check with your CA. None of the eleven apps says it issues a GST invoice to your client on your behalf. Meeticulous, Topmate and DaySchedule invoice you for their own fees, and if you are registered you can claim the GST on those invoices as input tax credit; Picktime, Appointy and SimplyBook.me can generate invoices with a tax rate, but do not describe GST fields. Our [GST calculator](/tools/gst-calculator) works out the tax on a fee."
+    },
+    {
+      "p": "<b>GST on the software you buy.</b> Indian vendors add 18% GST to your subscription (Zoho and DaySchedule show prices before GST; SuperProfile and Meeticulous include it). For foreign tools billed in dollars or euros, a GST-registered buyer pays GST under reverse charge, as the [GST Council’s OIDAR guide](https://www.gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/51_GST_Flyer_Chapter42.pdf) explains. Your card may also add a forex markup on every foreign-currency charge."
+    },
+    {
+      "h2": "Where Meeticulous fits, and where it doesn’t"
+    },
+    {
+      "p": "Meeticulous is built for one job: paid appointment booking for independent professionals in India. Your client sees your rupee price, pays by UPI inside the booking, and you are paid after the session. On Pro, Meeticulous takes no platform commission on appointments."
+    },
+    {
+      "p": "It is not the right choice for everyone:"
+    },
+    {
+      "ul": [
+        "If most of your clients pay in dollars from abroad, Calendly or Cal.com fit better.",
+        "If you want a marketplace to bring you clients, Topmate has a far larger one.",
+        "If you run a clinic with several staff sharing one calendar, Zoho Bookings is built for that.",
+        "If you need a mobile app, Zapier, a public API or Outlook sync, Meeticulous does not have them yet.",
+        "If you need a GST invoice to your client generated for you, no app here does that, including ours."
+      ]
+    },
+    {
+      "p": "If it does fit, you can see the full [Meeticulous pricing](/pricing) and the [appointment reminders](/features/notifications) that go out today."
+    },
+    {
+      "faqTitle": "Paid appointment booking in India: FAQ",
+      "faq": [
+        {
+          "q": "Do I have to pay to use a paid appointment booking app?",
+          "a": "No. “Paid appointment” means your client pays when booking, not that you pay for the app. Meeticulous Starter and Topmate are free to start and take a commission only when a client pays. A monthly plan, such as Meeticulous Pro at ₹199, makes sense once that commission costs you more."
+        },
+        {
+          "q": "Which appointment booking app takes UPI payments at booking in India?",
+          "a": "Of the eleven apps we checked, Meeticulous, Topmate and SuperProfile take UPI inside the booking with no gateway account of your own. Zoho Bookings (Premium) and DaySchedule take UPI through your own Razorpay or Cashfree account. Calendly, Cal.com, Setmore, Picktime and Appointy do not offer UPI."
+        },
+        {
+          "q": "Can I collect UPI payments with Calendly in India?",
+          "a": "Not inside Calendly. Its payments run through Stripe or PayPal on the paid Standard plan, and Stripe on Calendly does not take INR. Calendly’s community team confirmed in December 2025 that UPI is not supported. The workaround is a separate Razorpay link, which lets clients book without paying."
+        },
+        {
+          "q": "Is Zoho Bookings cheaper than Calendly in India?",
+          "a": "Yes, for paid bookings. Zoho Bookings Premium, the plan that takes payments, is ₹540 a user a month billed yearly plus GST, about ₹637. Calendly Standard is US$10 billed yearly, about ₹1,134 with GST and a typical card forex markup. Zoho also connects to Razorpay for UPI; Calendly does not."
+        },
+        {
+          "q": "What commission does Topmate charge?",
+          "a": "Topmate takes 10% of each sale through your own page or link and 20% when a new buyer finds you through its marketplace, plus 18% GST on that fee. A transaction charge of at least 2% plus GST also comes out of your earnings. There is no monthly subscription."
+        },
+        {
+          "q": "Is there a free appointment booking app in India that takes payments?",
+          "a": "Yes, if you accept commission instead of a monthly fee. Meeticulous Starter (9% per paid appointment) and Topmate (10–20% plus GST) take UPI on a free plan. Cal.com, Setmore, Picktime and Appointy have free plans with card payments only, which in practice work for clients abroad, not by UPI."
+        },
+        {
+          "q": "Do booking apps send WhatsApp appointment reminders?",
+          "a": "DaySchedule sends WhatsApp reminders on paid plans, Zoho Bookings on Premium with your own WhatsApp Business account, and SimplyBook.me through paid credits. Topmate sends a WhatsApp booking confirmation. Meeticulous sends WhatsApp and email reminders 24 hours and 1 hour before: on every booking on Pro, and for your first 60 days of bookings on Starter."
+        },
+        {
+          "q": "Do I need to issue a GST invoice for online consultations?",
+          "a": "Only if you are GST-registered, which is required once your turnover from services passes ₹20 lakh a year (₹10 lakh in some states). Then you issue your own tax invoice to each client. None of the booking apps we compared issues that invoice on your behalf."
+        },
+        {
+          "q": "How do refunds and no-shows work when clients pay at booking?",
+          "a": "You set the policy. Meeticulous’s standard policy refunds 100% if the client cancels 24 hours or more ahead, 50% at 6 to 24 hours, and nothing later or for a no-show. On Topmate you can keep the fee for no-shows on non-refundable sessions. DaySchedule refunds are manual in Razorpay."
+        },
+        {
+          "q": "When do I get paid?",
+          "a": "It depends on who holds the money. Meeticulous releases your payout to your Razorpay linked account about 24 hours after the session, once KYC is complete. Topmate processes INR withdrawals within 7 days of your request. SuperProfile settles T+1. Apps that use your own Razorpay account follow Razorpay’s T+2 cycle."
+        }
+      ]
+    },
+    {
+      "cta": {
+        "title": "Take paid bookings by UPI",
+        "text": "Set up a Meeticulous booking page free. Clients pay by UPI when they book, and Pro charges 0% Meeticulous platform commission on appointments.",
+        "href": "/become-a-host",
+        "label": "Start free"
+      }
+    }
+  ]
+},
+{
+  "slug": "checkout-redesign-case-study",
+  "title": "Checkout Redesign: How We Rebuilt All 5 Meeticulous Checkouts",
+  "date": "Dec 18, 2026",
+  "icons": [
+    "wallet",
+    "layers",
+    "check"
+  ],
+  "author": "Shubham Datarkar",
+  "readMins": 9,
+  "category": "Product",
+  "image": null,
+  "excerpt": "Why we rebuilt every Meeticulous checkout on one shared frame: what changed for bookings, products, courses, memberships and Pro, with before and after shots.",
+  "summary": [
+    "Meeticulous had five checkouts built at different times. On 18 December 2026 all five moved onto one shared checkout frame.",
+    "On a computer, each step fits one screen: the step on the left, the price and the main button on the right. On a phone, the main button stays pinned at the bottom.",
+    "Every charge now sits on its own line, and the total says \"Inclusive of all taxes\". No fee appears for the first time at the payment window.",
+    "Razorpay opens by itself only when the server's total matches the total the guest was shown. Otherwise the guest sees the new total first."
+  ],
+  "body": [
+    {
+      "p": "A checkout redesign is worth doing when the same buyer sees a different form, a different price layout and a different button every time they pay. That was Meeticulous until this week. On 18 December 2026 we moved all five of our checkouts onto one shared frame: booking a service, buying a digital product, enrolling in a course, joining a membership, and a host upgrading to Pro. Same top bar, same fields, same summary, same way to pay."
+    },
+    {
+      "p": "I am Shubham, the founder of Meeticulous. This post explains what was wrong, what we changed, why we made each call, and how we built it in one day without touching the money logic. Every screenshot below was taken on the live site, before and after the release."
+    },
+    {
+      "img": {
+        "src": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog/checkout-rebuild-service-desktop-43eb4de8.webp",
+        "alt": "Meeticulous service booking checkout on a computer, before and after the redesign",
+        "caption": "Service booking on a computer. Before: site menu on top, one combined price line. After: a checkout top bar, the step on the left, every charge on the right."
+      }
+    },
+    {
+      "h2": "Why did we redesign our checkout?"
+    },
+    {
+      "p": "We redesigned our checkout because five checkouts had grown up separately, and a guest could not tell they were on the same platform. Service booking had its own calendar and price card. Product checkout said \"Complete your purchase\" with boxed fields and a GST toggle. Course checkout said \"Your details\" with a coupon box in the left column. Membership checkout sat inside the host's profile page with the site's big sign-up banner underneath it. The host plan used a pop-up sheet."
+    },
+    {
+      "p": "Each one worked. Together they made buyers learn checkout again every time, and they made every fix five fixes. When one checkout got a better state field or clearer fee line, the other four did not."
+    },
+    {
+      "p": "The research agrees that this kind of friction costs money. Baymard Institute puts the average online cart abandonment rate at about 70%, and in its survey 17% of shoppers who left did so because the checkout was too long or complicated ([Baymard Institute](https://baymard.com/blog/cart-abandonment-rate)). The largest checkout-related reason was extra costs shown too late. Both were things we could fix."
+    },
+    {
+      "info": {
+        "title": "The goal we set",
+        "text": "On a computer, as much as possible above the fold: no step should need a scroll on a 1440×800 or 1366×650 screen. On a phone, it should feel like an app, not a web page."
+      }
+    },
+    {
+      "h2": "What changed in the new checkout?"
+    },
+    {
+      "p": "The new checkout changed the frame, the fields, the price summary and the payment step. Here is the short version for all five checkouts."
+    },
+    {
+      "table": {
+        "head": [
+          "Part",
+          "Before",
+          "After"
+        ],
+        "rows": [
+          [
+            "Top of the page",
+            "Full site menu, or the host's profile header",
+            "A checkout bar: Back, \"Services by <host>\", Secure checkout, and a progress line"
+          ],
+          [
+            "Layout on a computer",
+            "Different on every checkout",
+            "The step on the left, the summary and main button on the right"
+          ],
+          [
+            "Layout on a phone",
+            "Long scrolling page",
+            "Price button in the corner opens the summary; main button pinned at the bottom"
+          ],
+          [
+            "Fields",
+            "Boxed fields, a separate first and last name in places",
+            "Underlined fields, one name field, errors under the field"
+          ],
+          [
+            "State for the invoice",
+            "A dropdown or free text",
+            "A search that picks the state after 3 letters when only one matches"
+          ],
+          [
+            "Price",
+            "One line, such as \"₹999 service + ₹10 Platform Fee\"",
+            "Every charge on its own line, then a total marked \"Inclusive of all taxes\""
+          ],
+          [
+            "Sign-in code",
+            "\"Send OTP\", email only on some checkouts",
+            "\"Send my code\": a 6-digit code, the same step everywhere"
+          ],
+          [
+            "Payment",
+            "A separate pay screen after the code",
+            "Razorpay opens by itself once the server agrees on the total"
+          ],
+          [
+            "Site footer",
+            "Shown on most checkouts",
+            "Hidden on every checkout"
+          ]
+        ]
+      }
+    },
+    {
+      "img": {
+        "src": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog/checkout-rebuild-service-phone-157890c0.webp",
+        "alt": "Meeticulous service booking on a phone, before and after: a month grid became a row of swipeable days",
+        "caption": "Service booking on a phone. The month grid became a row of days you swipe, with the full month one tap away. The main button now stays at the bottom."
+      }
+    },
+    {
+      "h2": "Why underlines instead of boxes?"
+    },
+    {
+      "p": "We use underlined fields instead of boxed fields because a form made of boxes looks like work before you type a word. An underline says \"write here\" and nothing more. Our design system already said fields should be calm, and the boxed checkout fields were the loudest thing on the page."
+    },
+    {
+      "quote": "We are not doing boxes. We are just doing underlines.",
+      "cite": "Shubham Datarkar, founder, during the checkout review"
+    },
+    {
+      "p": "The same rule removed glows and shadows from the checkout. Buttons, days and time slots are flat. A picked day is a solid square in our maroon, which reads instantly on a small screen. Cards that sit side by side have equal height, and they never stretch to fill empty space."
+    },
+    {
+      "p": "Each field asks for the least we need. Google's web.dev guide on payment forms makes the same point: use the right autofill values, and do not show billing fields most people never need ([web.dev](https://web.dev/articles/payment-and-address-form-best-practices)). That is why GSTIN and the billing address now sit behind \"+ Add GSTIN for your invoice\", and free products and courses ask for no state at all."
+    },
+    {
+      "h2": "Why show every charge on its own line?"
+    },
+    {
+      "p": "We show every charge on its own line because a fee that appears for the first time in the payment window feels like a trick, even when it was always there. The old service checkout said \"₹999 service + ₹10 Platform Fee (incl. GST)\" in small grey text. The new summary lists the service at ₹999, the Platform Fee at ₹8.47 and the GST on that fee at ₹1.53, then the total of ₹1,009, \"Inclusive of all taxes\"."
+    },
+    {
+      "p": "Nothing about the price changed. Only how plainly we say it. Baymard's survey found that extra costs at checkout were the top reason shoppers left a purchase ([Baymard Institute](https://baymard.com/blog/cart-abandonment-rate)). If you sell on Meeticulous, the price your guest sees before they type anything is the price they pay. You can see how the fee works on our [pricing page](/pricing)."
+    },
+    {
+      "img": {
+        "src": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog/checkout-rebuild-product-desktop-36ba271c.webp",
+        "alt": "Meeticulous digital product checkout on a computer, before and after the redesign",
+        "caption": "Product checkout. The GST toggle and boxed fields are gone. The summary, coupon and \"Send my code\" button sit together on the right."
+      }
+    },
+    {
+      "h2": "How does paying work now?"
+    },
+    {
+      "p": "Paying now takes one step fewer. After the guest enters the 6-digit code, Razorpay opens by itself. There is no separate \"pay now\" screen to tap through first."
+    },
+    {
+      "p": "There is one safety rule behind that. The checkout opens Razorpay on its own only when the total the server calculated is exactly the total the guest was shown. If the two differ, because a coupon expired or a price changed, the guest sees the new total and presses Pay themselves. Nobody is ever charged a figure they did not see. Pricing is always worked out on our server, never in the browser."
+    },
+    {
+      "ul": [
+        "<b>Payment not finished:</b> if the guest closes Razorpay, they land on a calm screen with Rupy, our mascot, and a Pay button. Nothing is lost.",
+        "<b>Swipe to pay on phones:</b> a swipe is harder to trigger by accident than a tap while scrolling.",
+        "<b>Confirming:</b> while we check the payment with Razorpay, the guest sees our four-mascot crew instead of a spinner.",
+        "<b>Done:</b> each checkout ends on its own short line: \"You're booked.\", \"It's yours.\", \"You're enrolled.\", \"You're in.\" or \"You're on Pro.\""
+      ]
+    },
+    {
+      "img": {
+        "src": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog/checkout-rebuild-course-phone-6b4d3882.webp",
+        "alt": "Meeticulous course checkout on a phone, before and after the redesign",
+        "caption": "Course checkout on a phone. The code now arrives on WhatsApp, with email as the fallback, and the main button stays pinned at the bottom."
+      }
+    },
+    {
+      "h2": "What is different for each of the five checkouts?"
+    },
+    {
+      "p": "All five share the frame, but each kept what only it needs."
+    },
+    {
+      "ol": [
+        "<b>Service booking:</b> days swipe sideways with the full month in a sheet, and times are split into morning and afternoon. The booked screen has the meeting link, the receipt, change or cancel, and Add to Google Calendar.",
+        "<b>Digital products:</b> \"Already bought it? Get your link again\" is its own small flow, so a buyer who lost the download link never pays twice. Free products skip payment entirely. Read more about [selling digital products online](/blog/how-to-sell-digital-products-online).",
+        "<b>Courses:</b> the code goes to WhatsApp first, with email as the fallback. The success page shows the course as a ticket in the host's colour, and a course you already own says \"It's already yours.\"",
+        "<b>Memberships:</b> the member pass fills in the guest's name as they type. Monthly and yearly are two cards. Upgrades show the amount up front, and the checkout stops on \"Check the new total\" if our server's figure differs.",
+        "<b>Host plan (Pro):</b> Pro yearly comes first and is already picked, with the monthly price shown to the paisa (₹74.92). Starter's button during sign-up reads \"Go live free\"."
+      ]
+    },
+    {
+      "img": {
+        "src": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog/checkout-rebuild-membership-desktop-782b11d1.webp",
+        "alt": "Meeticulous membership checkout on a computer, before and after the redesign",
+        "caption": "Membership checkout. Before, it sat inside the profile page above a big sign-up banner. After, it uses the same frame as every other checkout."
+      }
+    },
+    {
+      "h2": "How did we build it in one day?"
+    },
+    {
+      "p": "We built it in one day by agreeing on screens before writing code, and by doing one checkout properly before copying it four times."
+    },
+    {
+      "steps": [
+        "<b>Mock it up first.</b> We drew one checkout as a clickable mockup and argued over it: underlines, no glow, square days, where the price goes on a phone.",
+        "<b>Build the service checkout on its own.</b> It has the hardest parts (a calendar, time slots, refunds), so its frame became the shared one.",
+        "<b>Screenshot before building the rest.</b> For product, course, membership and Pro, each got a screens-first review showing every step on a computer and a phone. Nothing was built until the screens were approved.",
+        "<b>Build four in parallel.</b> Each checkout was its own change, reusing the shared frame, the field, the summary and the confirming screen.",
+        "<b>Leave the money logic alone.</b> Pricing, orders, payment checks, coupons, invoices and tax handling were not rewritten. Only the screens around them changed.",
+        "<b>Ship together, then test.</b> All five went live in one release, followed by a test plan for our team to run on real iPhones and Android phones."
+      ]
+    },
+    {
+      "p": "We fixed two old bugs on the way. On service booking, the time list reloaded when the host's reviews finished loading, so a slot you had just tapped could vanish. On memberships, a page refresh right after a successful payment could turn \"You're in\" into \"Cancel your current tier first\". Both are gone."
+    },
+    {
+      "h2": "What we still have to prove"
+    },
+    {
+      "p": "We have not measured the effect yet. The redesign went live on 18 December 2026, and a fair comparison needs a few weeks of real bookings. We will publish the numbers: how many guests who start a checkout finish it, on a computer and on a phone."
+    },
+    {
+      "p": "If you host on Meeticulous, you do not need to do anything. Every service, product, course and membership you sell now uses the new checkout. If you are thinking about selling your time or your work online, you can [set up your page for free](/become-a-host), or start with our [getting started guide](/blog/get-started-with-meeticulous)."
+    },
+    {
+      "faqTitle": "Questions about the checkout redesign",
+      "faq": [
+        {
+          "q": "What makes a good checkout flow?",
+          "a": "A good checkout flow asks only for what it needs, shows the full price before the buyer types anything, keeps the main button in the same place on every step, and never charges a figure the buyer did not see. Baymard Institute's research suggests most checkouts can be far shorter than they are."
+        },
+        {
+          "q": "Why does the Meeticulous checkout hide the site menu and footer?",
+          "a": "The Meeticulous checkout hides the site menu and footer so the buyer sees only the purchase. Links that lead away from the checkout are a distraction at the moment someone is about to pay."
+        },
+        {
+          "q": "Did the price of anything change with the redesign?",
+          "a": "No. The Meeticulous checkout redesign changed how prices are shown, not what they are. Each charge, including the Platform Fee and the GST on it, now sits on its own line above the total."
+        },
+        {
+          "q": "Why does Razorpay open by itself?",
+          "a": "Razorpay opens by itself after the code because the guest has already seen and agreed to the total. It only does this when the server's total matches the total on screen; otherwise the guest sees the new total and presses Pay."
+        },
+        {
+          "q": "Do hosts need to change anything after the checkout redesign?",
+          "a": "No. Every Meeticulous service, product, course and membership moved to the new checkout automatically on 18 December 2026. Prices, coupons and payouts work as before."
+        }
+      ]
+    }
+  ]
+},
+{
   "slug": "get-started-with-meeticulous",
   "title": "Get Started with Meeticulous: A Beginner's Setup Guide",
   "date": "Dec 10, 2026",
@@ -1069,7 +2123,7 @@ export const BLOG_POSTS = [
       "h2": "How to reply to a Google review"
     },
     {
-      "p": "A Google review reply is public. You are writing to the reviewer and to every stranger reading your profile before they book. Google's own guidance on [managing customer reviews](https://support.google.com/business/answer/3474050?hl=en) asks owners to keep replies personal and constructive, never share the reviewer's private details, and invite an unhappy reviewer to contact you directly. Reviews and replies sit on your Business Profile, the same place a [booking button on Google Business Profile](/blog/book-button-google-business-profile) goes."
+      "p": "A Google review reply is public. You are writing to the reviewer and to every stranger reading your profile before they book. Google's own guidance on [managing customer reviews](https://support.google.com/business/answer/3474050?hl=en) asks owners to keep replies personal and constructive, never share the reviewer's private details, and invite an unhappy reviewer to contact you directly. Reviews and replies sit on your Business Profile, the same place your booking link goes."
     },
     {
       "ul": [
@@ -1099,7 +2153,7 @@ export const BLOG_POSTS = [
       "h2": "How to thank a client after the first session"
     },
     {
-      "p": "The first session is when a new client decides if they will come back. A short note that evening, with one detail from the session, does more than any discount. If you already send a booking confirmation, this is the natural message after it. The [appointment confirmation message](/blog/appointment-confirmation-message) guide covers the one that comes before."
+      "p": "The first session is when a new client decides if they will come back. A short note that evening, with one detail from the session, does more than any discount. If you already send a booking confirmation, this is the natural message after it. These [appointment confirmation messages](/templates#confirmations) cover the one that comes before."
     },
     {
       "ul": [
@@ -1255,7 +2309,7 @@ export const BLOG_POSTS = [
       "p": "Show the inside of the product, not the cover. A carousel of three real pages from your planner sells better than a mock-up of the planner on a marble table."
     },
     {
-      "p": "Post the problem the product solves, in your client's words. \"Board exam in 40 days and no revision plan?\" is a better first line than \"New launch\". Then send people to one link in your bio that takes UPI. If you are setting that up, here is how to put a [booking link in your Instagram bio](/blog/booking-link-instagram-bio) that handles both sessions and products."
+      "p": "Post the problem the product solves, in your client's words. \"Board exam in 40 days and no revision plan?\" is a better first line than \"New launch\". Then send people to one link in your bio that takes UPI. If you are setting that up, here is how to put a [booking link in your Instagram bio](/features/booking-pages) that handles both sessions and products."
     },
     {
       "p": "Instagram's job here is to fill your WhatsApp list. Every post should end with the free checklist, not the paid product."
@@ -1795,7 +2849,7 @@ export const BLOG_POSTS = [
       "p": "Life coaching is personal, so the first clients come through trust, not ads. Talk about your niche in the places that group already gathers: a parents' WhatsApp group, a corporate alumni network, a yoga studio community. Share one useful idea a week. When someone replies with their own situation, offer a short call."
     },
     {
-      "p": "If you are still deciding what to charge, read our guide on [how to price coaching services in India](/blog/how-to-price-coaching-services-india) before your first call, so the number does not come out of your mouth as a nervous guess. Life coaches can also see how a [booking page for life coaches](/for/life-coaches) handles slots and payment."
+      "p": "If you are still deciding what to charge, try our [earnings calculator](/earnings-calculator) before your first call, so the number does not come out of your mouth as a nervous guess. Life coaches can also see how a [booking page for life coaches](/for/life-coaches) handles slots and payment."
     },
     {
       "h2": "Free 20-minute discovery call or paid first session?"
@@ -1890,7 +2944,7 @@ export const BLOG_POSTS = [
       "p": "Once someone says yes, do not lose them in \"which time suits you?\" messages and a UPI screenshot hunt. Send one link where they pick a slot and pay. That is what [Meeticulous for business consultants](/for/business-consultant) and coaches does: the client books, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 6% on products, courses and memberships, everything included. Clients pay a ₹10 Platform Fee, GST included."
     },
     {
-      "p": "If one-on-one sessions are your plan, our guide on [how to become a paid mentor](/blog/how-to-become-paid-mentor) covers setting up mentoring as a service."
+      "p": "If one-on-one sessions are your plan, our [setup guide](/blog/get-started-with-meeticulous) covers publishing your first service."
     },
     {
       "faq": [
@@ -2067,10 +3121,10 @@ export const BLOG_POSTS = [
       "p": "Two free channels do most of the work for local professionals: Google Business Profile and Instagram."
     },
     {
-      "p": "<b>Google Business Profile.</b> When someone searches \"physiotherapist near me\" or \"CA in Wakad\", Google shows a map with a short list of businesses. Google says [businesses with complete and accurate information are easier to match with the right searches](https://support.google.com/business/answer/7091?hl=en), and that review count and score count towards local ranking. So fill every field, pick the right category, add photos, and collect reviews steadily. Then add a booking button so the searcher can book without calling: see [how to add a booking button on Google Business Profile](/blog/book-button-google-business-profile)."
+      "p": "<b>Google Business Profile.</b> When someone searches \"physiotherapist near me\" or \"CA in Wakad\", Google shows a map with a short list of businesses. Google says [businesses with complete and accurate information are easier to match with the right searches](https://support.google.com/business/answer/7091?hl=en), and that review count and score count towards local ranking. So fill every field, pick the right category, add photos, and collect reviews steadily. Then add your [booking page](/features/booking-pages) link so the searcher can book without calling."
     },
     {
-      "p": "<b>Instagram.</b> Instagram works when people can see your work: fitness, makeup, design, coaching. Post what a client gets, not what you did. Then fix the bio. Most profiles lose clients at \"DM for details\". Put a [booking link in your Instagram bio](/blog/booking-link-instagram-bio) so a follower can go from a Reel to a paid slot in two taps."
+      "p": "<b>Instagram.</b> Instagram works when people can see your work: fitness, makeup, design, coaching. Post what a client gets, not what you did. Then fix the bio. Most profiles lose clients at \"DM for details\". Put a [booking link in your Instagram bio](/features/booking-pages) so a follower can go from a Reel to a paid slot in two taps."
     },
     {
       "h2": "How do you get clients through LinkedIn?"
@@ -2416,7 +3470,7 @@ export const BLOG_POSTS = [
       "p": "A digital marketer who works for \"any business that wants to grow\" has the same trouble as the businesses they pitch to. Nobody remembers someone who markets to everyone."
     },
     {
-      "p": "This guide is for Indian freelance digital marketers and small agencies who want paying clients, not for businesses looking for a marketing plan (for that, read [digital marketing for startups](/blog/digital-marketing-for-startups)). The short answer: pick one niche, open every conversation with a free audit, make a paid strategy call your first sale, and show proof from your own work. It sits inside our wider guide on [how to get clients](/blog/how-to-get-clients) for any service business."
+      "p": "This guide is for Indian freelance digital marketers and small agencies who want paying clients, not for businesses looking for a marketing plan. The short answer: pick one niche, open every conversation with a free audit, make a paid strategy call your first sale, and show proof from your own work. It sits inside our wider guide on [how to get clients](/blog/how-to-get-clients) for any service business."
     },
     {
       "h2": "How do you get clients for digital marketing when you are just starting?"
@@ -2479,7 +3533,7 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "Watch the rules before you pick. CAs and lawyers have strict limits on advertising, so your offer there is a clean website and search presence, not loud ads. If you are new to any of these, our playbooks for [dentists](/blog/digital-marketing-for-dentists) and [restaurants](/blog/digital-marketing-for-restaurants) show what the owner already expects."
+      "p": "Watch the rules before you pick. CAs and lawyers have strict limits on advertising, so your offer there is a clean website and search presence, not loud ads. If you are new to any of these, our playbooks for [architects](/blog/digital-marketing-for-architects) and [law firms](/blog/seo-marketing-for-law-firms) show how the work changes by trade."
     },
     {
       "h2": "Why does a free audit work as the opener?"
@@ -2579,7 +3633,7 @@ export const BLOG_POSTS = [
       "p": "Charge for scope, not for hours, and write the scope down. A local SEO retainer might cover a profile setup, a set number of posts per month and review replies. An ads retainer usually separates your fee from the ad spend, which the client pays to Meta or Google directly."
     },
     {
-      "p": "Take an advance before the month starts. Monthly work billed at the end of the month is how freelancers end up chasing four clients for three invoices. Our guide on [collecting payments from clients in India](/blog/collect-payments-from-clients-india) covers the UPI and invoice side."
+      "p": "Take an advance before the month starts. Monthly work billed at the end of the month is how freelancers end up chasing four clients for three invoices. See how [payments at booking](/features/payments) work with UPI and cards."
     },
     {
       "h2": "Where does Meeticulous fit?"
@@ -2966,7 +4020,7 @@ export const BLOG_POSTS = [
       "p": "Ask for 30% to 50% before you start, paid by UPI or card through a payment link, with the balance due on delivery. Put this in your first message about price, not after the work is done."
     },
     {
-      "p": "Most Indian clients accept an advance if you ask plainly and early. What causes trouble is asking late. \"Sir, payment kab tak?\" after delivery is a much weaker position than \"Advance of ₹3,000 confirms your slot\" before you start. Our guide on [advance payment for appointments](/blog/advance-payment-for-appointments) covers the exact wording, and if a balance is already pending, use these scripts on [how to ask a client for payment politely](/blog/how-to-ask-client-for-payment-politely)."
+      "p": "Most Indian clients accept an advance if you ask plainly and early. What causes trouble is asking late. \"Sir, payment kab tak?\" after delivery is a much weaker position than \"Advance of ₹3,000 confirms your slot\" before you start. You can also [take payment at booking](/features/payments), and if a balance is already pending, use these [payment reminder messages](/templates#payment-reminders)."
     },
     {
       "info": {
@@ -3324,7 +4378,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "While you are in the profile, check that clients can book from it too. The guide to adding a [booking button on Google Business Profile](/blog/book-button-google-business-profile) shows how, so a stranger who reads your reviews can book in the same place."
+      "p": "While you are in the profile, check that clients can book from it too. Add your [booking page](/features/booking-pages) link there, so a stranger who reads your reviews can book in the same place."
     },
     {
       "h2": "How do you ask for testimonials for your website?"
@@ -3570,7 +4624,7 @@ export const BLOG_POSTS = [
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "The best moment to ask is right after a session, which is usually when you are already starting the next one. On Meeticulous, clients get [appointment confirmation messages](/blog/appointment-confirmation-message) and reminders on WhatsApp and email, and only a guest who actually booked can leave a [review](/features/reviews) for that booking, which then shows on your public profile. Starter is free with a 9% platform commission. Pro is ₹199 a month or ₹1,199 a year, with 0% commission on appointments."
+      "p": "The best moment to ask is right after a session, which is usually when you are already starting the next one. On Meeticulous, clients get [appointment confirmation messages](/features/notifications) and reminders on WhatsApp and email, and only a guest who actually booked can leave a [review](/features/reviews) for that booking, which then shows on your public profile. Starter is free with a 9% platform commission. Pro is ₹199 a month or ₹1,199 a year, with 0% commission on appointments."
     },
     {
       "faq": [
@@ -11320,7 +12374,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "The trainers who fill their calendar fastest remove friction. A curious lead who has to text, wait, negotiate a time, and figure out payment often just... doesn't. Make [booking an appointment online](/blog/how-to-book-an-appointment-online) a two-tap job and more of them stick. The same logic turns any skill into income — see [how to become a paid mentor](/blog/how-to-become-paid-mentor)."
+      "p": "The trainers who fill their calendar fastest remove friction. A curious lead who has to text, wait, negotiate a time, and figure out payment often just... doesn't. Make [booking an appointment online](/features/online-scheduling) a two-tap job and more of them stick. The same logic turns any skill into income — see [how to get coaching clients](/blog/how-to-get-coaching-clients)."
     },
     {
       "h2": "How to get clients as a fitness trainer and keep them past month one"
@@ -11386,13 +12440,13 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "Price to your city and your niche, not to the cheapest trainer nearby. For a baseline, [most personal trainers earn between about $19 and $33 an hour](https://nfpt.com/how-much-do-personal-trainers-make/), with specialists and online coaches well above that — in India, convert that logic to a per-session rate that fits your market, then set your package discount on top. One rule: never discount so hard that a package earns you less per hour than a single session. A discount should reward commitment, not punish you. For Indian rates, see [how much personal trainers charge in India](/blog/personal-trainer-charges-india)."
+      "p": "Price to your city and your niche, not to the cheapest trainer nearby. For a baseline, [most personal trainers earn between about $19 and $33 an hour](https://nfpt.com/how-much-do-personal-trainers-make/), with specialists and online coaches well above that — in India, convert that logic to a per-session rate that fits your market, then set your package discount on top. One rule: never discount so hard that a package earns you less per hour than a single session. A discount should reward commitment, not punish you. To test a rate, try the [earnings calculator](/earnings-calculator)."
     },
     {
       "h2": "How to take fitness bookings online"
     },
     {
-      "p": "Take fitness bookings online with a single link that shows your open slots, collects payment, and sends the reminders for you. This is the difference between a hobby and a business. When your calendar runs itself, you coach more and admin less. Add a short health and goals form as well; these [intake questions for trainers](/blog/client-intake-form-questions) are a good start."
+      "p": "Take fitness bookings online with a single link that shows your open slots, collects payment, and sends the reminders for you. This is the difference between a hobby and a business. When your calendar runs itself, you coach more and admin less. Add a short health and goals form as well; these [intake questions for trainers](/templates#intake-questions) are a good start."
     },
     {
       "p": "A good setup does four things without you touching it:"
@@ -11411,7 +12465,7 @@ export const BLOG_POSTS = [
     {
       "info": {
         "title": "The quiet win: you stop asking to be paid",
-        "text": "When payment is built into the booking, the most awkward conversation in the job disappears — chasing the fee. If you still bill by hand, here is [how to ask a client for payment politely](/blog/how-to-ask-client-for-payment-politely). But the calmer fix is to collect at booking so the ask never happens."
+        "text": "When payment is built into the booking, the most awkward conversation in the job disappears — chasing the fee. If you still bill by hand, here are [polite payment reminder messages](/templates#payment-reminders). But the calmer fix is to collect at booking so the ask never happens."
       }
     },
     {
@@ -11421,7 +12475,7 @@ export const BLOG_POSTS = [
       "p": "The moment you have more than a handful of clients, the admin compounds. Reschedules, package tracking, invoices, chasing payment, remembering who is due. This is the point where good trainers quietly burn out — not from the training, but from the machinery around it."
     },
     {
-      "p": "Coaching people is the job. Chasing bookings should not be. Put your slots online, let clients book and pay themselves, and protect the hours that actually make you money. Start with [how to book an appointment online](/blog/how-to-book-an-appointment-online), then see [Meeticulous's plans](/pricing) to run the whole thing from one link."
+      "p": "Coaching people is the job. Chasing bookings should not be. Put your slots online, let clients book and pay themselves, and protect the hours that actually make you money. Start with [how online scheduling works](/features/online-scheduling), then see [Meeticulous's plans](/pricing) to run the whole thing from one link."
     },
     {
       "faq": [
@@ -11435,7 +12489,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "How do I get my first clients with no reputation?",
-          "a": "Start with your own network and offer a low-risk taster session. Ask every early client for one referral, and make your booking link visible everywhere — bio, WhatsApp, a poster QR code — so interested people can act immediately. Start with a [booking link in your Instagram bio](/blog/booking-link-instagram-bio)."
+          "a": "Start with your own network and offer a low-risk taster session. Ask every early client for one referral, and make your booking link visible everywhere — bio, WhatsApp, a poster QR code — so interested people can act immediately. Start with a [booking link in your Instagram bio](/features/booking-pages)."
         },
         {
           "q": "What is the easiest way to take bookings and payment?",
@@ -14417,7 +15471,7 @@ export const BLOG_POSTS = [
       "h2": "How much to charge for an online yoga class in India"
     },
     {
-      "p": "There is no official fee scale for yoga teachers, and rates differ by city, experience and the kind of class. Instead of copying a number, build your price from four inputs: the income you want, the hours you can teach, the batch size you can manage, and what similar teachers charge. For a nearby benchmark, see [how much personal trainers charge in India](/blog/personal-trainer-charges-india)."
+      "p": "There is no official fee scale for yoga teachers, and rates differ by city, experience and the kind of class. Instead of copying a number, build your price from four inputs: the income you want, the hours you can teach, the batch size you can manage, and what similar teachers charge. To test a price, try the [earnings calculator](/earnings-calculator)."
     },
     {
       "steps": [
@@ -14492,13 +15546,13 @@ export const BLOG_POSTS = [
       "cite": "Monthly fee notice (Hinglish)"
     },
     {
-      "p": "For polite reminder wording when someone pays late, see our [payment reminder messages](/blog/payment-reminder-message)."
+      "p": "For polite reminder wording when someone pays late, see our [payment reminder messages](/templates#payment-reminders)."
     },
     {
       "h2": "Sharing Zoom and Meet links on WhatsApp safely"
     },
     {
-      "p": "Class links get forwarded. A link that reaches non-paying people fills your gallery with strangers and makes paying students feel cheated. If WhatsApp is also where students book, see this guide to [managing class bookings on WhatsApp](/blog/manage-appointments-on-whatsapp)."
+      "p": "Class links get forwarded. A link that reaches non-paying people fills your gallery with strangers and makes paying students feel cheated. If WhatsApp is also where students book, see how [WhatsApp reminders](/features/notifications) work."
     },
     {
       "ul": [
@@ -14513,7 +15567,7 @@ export const BLOG_POSTS = [
       "h2": "Health intake: ask before the first class"
     },
     {
-      "p": "Online students cannot be adjusted by hand, so you need to know their health history before they start. Keep the form short and ask about recent surgery, back or knee injuries, blood pressure, pregnancy, and any condition a doctor has asked them to watch. Advise anyone with a medical condition to check with their doctor first. Our list of [client intake form questions](/blog/client-intake-form-questions) has a ready set you can adapt."
+      "p": "Online students cannot be adjusted by hand, so you need to know their health history before they start. Keep the form short and ask about recent surgery, back or knee injuries, blood pressure, pregnancy, and any condition a doctor has asked them to watch. Advise anyone with a medical condition to check with their doctor first. Our list of [client intake questions](/templates#intake-questions) has a ready set you can adapt."
     },
     {
       "h2": "How to promote online yoga classes with Instagram and WhatsApp"
@@ -14532,7 +15586,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "Our guide to [putting a booking link in your Instagram bio](/blog/booking-link-instagram-bio) shows how to send profile visitors straight to a trial-class slot."
+      "p": "Put your [booking page](/features/booking-pages) link in your Instagram bio to send profile visitors straight to a trial-class slot."
     },
     {
       "h2": "How to get yoga clients after your first batch fills"
@@ -14559,7 +15613,7 @@ export const BLOG_POSTS = [
       "h2": "Yoga teacher income in India: a quick way to estimate yours"
     },
     {
-      "p": "Income depends on how full your batches are. A simple estimate: (students per batch x monthly fee x number of batches) plus (1:1 sessions x session fee), minus platform, payment and software costs. With the example above, one full batch of 10 at ₹1,500 plus eight 1:1 sessions at ₹900 comes to ₹22,200 before costs. A second full batch roughly doubles the group income without doubling your preparation. Teaching online is one of several ways to [make money from home in India](/blog/how-to-make-money-from-home-india)."
+      "p": "Income depends on how full your batches are. A simple estimate: (students per batch x monthly fee x number of batches) plus (1:1 sessions x session fee), minus platform, payment and software costs. With the example above, one full batch of 10 at ₹1,500 plus eight 1:1 sessions at ₹900 comes to ₹22,200 before costs. A second full batch roughly doubles the group income without doubling your preparation. Teaching online is one of several ways to earn from home; [digital products](/blog/digital-products) are another."
     },
     {
       "h2": "Where Meeticulous fits"
@@ -16168,7 +17222,7 @@ export const BLOG_POSTS = [
       "p": "A digital product is anything you make once, deliver as a file or a login, and sell again and again without shipping a box. E-books, online courses, Notion templates, Lightroom presets, Excel models, stock photos and paid memberships all count. Physical retail pays for manufacturing, storage and delivery on every unit. A digital product pays for those once."
     },
     {
-      "p": "One honest catch: files are easy to copy. Expiring download links, watermarks and a buyer check at checkout are a cost of doing business here, not extras. On Meeticulous, each buyer confirms a [WhatsApp one-time code](/blog/product-otp-and-verification-badges) before the download."
+      "p": "One honest catch: files are easy to copy. Expiring download links, watermarks and a buyer check at checkout are a cost of doing business here, not extras. On Meeticulous, each buyer confirms a WhatsApp one-time code before the download."
     },
     {
       "h2": "Which type of digital product should you make first?"
@@ -16248,7 +17302,7 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "The maths is simple. A percentage cut is cheaper while sales are small and uneven. A monthly fee gets cheaper as volume grows. We compare Gumroad, Etsy, Shopify and Meeticulous fee by fee, in rupees, in [the best platform to sell digital products in India](/blog/best-platform-to-sell-digital-products-india). For one worked commission example, see [what Topmate keeps per ₹1,000](/blog/topmate-commission)."
+      "p": "The maths is simple. A percentage cut is cheaper while sales are small and uneven. A monthly fee gets cheaper as volume grows. We compare Gumroad, Etsy, Shopify and Meeticulous fee by fee, in rupees, in [the best platform to sell digital products in India](/blog/best-platform-to-sell-digital-products-india). For one comparison, see [Topmate and Meeticulous side by side](/compare/topmate-alternative)."
     },
     {
       "h2": "How should you price a digital product?"
@@ -16330,7 +17384,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "How do I deliver digital products to customers?",
-          "a": "Use automatic delivery: the file or login goes out the moment payment succeeds. Use expiring download links so files are not passed around, and send a follow-up message with access instructions and a contact for help. Meeticulous added [downloadable products](/blog/homepage-emails-and-downloadable-products) so the file goes out from the same page clients book you on."
+          "a": "Use automatic delivery: the file or login goes out the moment payment succeeds. Use expiring download links so files are not passed around, and send a follow-up message with access instructions and a contact for help. Meeticulous has [downloadable products](/features/digital-products), so the file goes out from the same page clients book you on."
         }
       ]
     }
@@ -19382,7 +20436,7 @@ export const BLOG_POSTS = [
       "h2": "Advertising limits Indian advocates must respect"
     },
     {
-      "p": "In India, your channel choice is also an ethics choice: advocates may not advertise or solicit, so organic, informational visibility is the compliant path. [Rule 36 of the Bar Council of India rules bars advocates from soliciting work or advertising](https://ksandk.com/regulatory/indian-lawyers-no-ads-allowed-per-bar-council-rules/), directly or indirectly; a 2008 amendment permits only a passive website listing name, contact details, qualifications, and areas of practice. That pushes Indian lawyers toward SEO and educational content — [and away from aggressive paid solicitation](/blog/marketing-for-banking-services). When in doubt, confirm with your state bar council. To see what a plain consultation listing looks like in practice, here are some [online family lawyer consultation listings](/blog/family-lawyer-architect-financial-advisor-consultation-online)."
+      "p": "In India, your channel choice is also an ethics choice: advocates may not advertise or solicit, so organic, informational visibility is the compliant path. [Rule 36 of the Bar Council of India rules bars advocates from soliciting work or advertising](https://ksandk.com/regulatory/indian-lawyers-no-ads-allowed-per-bar-council-rules/), directly or indirectly; a 2008 amendment permits only a passive website listing name, contact details, qualifications, and areas of practice. That pushes Indian lawyers toward SEO and educational content — and away from aggressive paid solicitation. When in doubt, confirm with your state bar council. To see what a plain consultation listing can look like, see [booking pages for lawyers](/for/lawyers)."
     },
     {
       "h2": "How to get clients as a lawyer in India without breaking Rule 36"
@@ -19408,13 +20462,13 @@ export const BLOG_POSTS = [
       "h2": "Practice-area pages and local SEO win the searches that convert"
     },
     {
-      "p": "The two highest-leverage SEO assets for any firm are dedicated practice-area landing pages and a fully optimized Google Business Profile, because they capture the two ways clients search: by problem and by place. A page built around one service and one city — \"child custody lawyer in Pune\" — matches commercial intent far better than a generic homepage. Meanwhile, a complete Google Business Profile with accurate categories, photos, and consistent name-address-phone citations is what surfaces you in the local map pack for \"near me\" searches. Reviews are decisive here; most clients read them before they ever call, so a steady, ethical review habit lifts conversions directly. A [Google Business Profile booking button](/blog/book-button-google-business-profile) also lets a client request a consultation from the listing itself."
+      "p": "The two highest-leverage SEO assets for any firm are dedicated practice-area landing pages and a fully optimized Google Business Profile, because they capture the two ways clients search: by problem and by place. A page built around one service and one city — \"child custody lawyer in Pune\" — matches commercial intent far better than a generic homepage. Meanwhile, a complete Google Business Profile with accurate categories, photos, and consistent name-address-phone citations is what surfaces you in the local map pack for \"near me\" searches. Reviews are decisive here; most clients read them before they ever call, so a steady, ethical review habit lifts conversions directly. A booking link on your Google Business Profile also lets a client request a consultation from the listing itself."
     },
     {
       "h2": "Marketing for criminal defense lawyers"
     },
     {
-      "p": "Marketing for criminal defense lawyers rewards urgency and locality above all — prospects search on a phone, often after hours, and hire quickly, so mobile-ready pages, click-to-call buttons, and near-instant response matter more than polish. Criminal defense also carries some of the lowest paid-search costs in legal (see the CPC table below), which makes strong local SEO [paired with fast intake](/become-a-host) an efficient combination. The firm that answers in minutes usually wins the case the firm that answers tomorrow never hears about. If enquiries land on WhatsApp after hours, an [away message for your business](/blog/whatsapp-business-away-message) holds the lead until you reply."
+      "p": "Marketing for criminal defense lawyers rewards urgency and locality above all — prospects search on a phone, often after hours, and hire quickly, so mobile-ready pages, click-to-call buttons, and near-instant response matter more than polish. Criminal defense also carries some of the lowest paid-search costs in legal (see the CPC table below), which makes strong local SEO [paired with fast intake](/become-a-host) an efficient combination. The firm that answers in minutes usually wins the case the firm that answers tomorrow never hears about. If enquiries land on WhatsApp after hours, an [away message for your business](/templates#away-messages) holds the lead until you reply."
     },
     {
       "h2": "PPC marketing for lawyers: know the economics before you bid"
@@ -19487,7 +20541,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "Because AEO is educational and passive, [it also sits comfortably inside India's advertising rules](/blog/digital-marketing-for-doctors) — making it one of the few high-growth levers Indian advocates can pursue without ethics risk."
+      "p": "Because AEO is educational and passive, it also sits comfortably inside India's advertising rules — making it one of the few high-growth levers Indian advocates can pursue without ethics risk."
     },
     {
       "h2": "Conclusion: start local, publish answers, get cited"
@@ -19550,10 +20604,10 @@ export const BLOG_POSTS = [
         "h2": "Why marketing for architects works differently"
       },
       {
-        "p": "Marketing for architects is about proof, not persuasion. A new home or office fit-out is a large, infrequent, emotional purchase, so [clients research for weeks and shortlist firms whose past projects look like the outcome they want](/blog/digital-marketing-for-real-estate-companies). That makes your marketing job narrow: get discovered by people already in a buying window, then show enough finished work to earn the enquiry."
+        "p": "Marketing for architects is about proof, not persuasion. A new home or office fit-out is a large, infrequent, emotional purchase, so clients research for weeks and shortlist firms whose past projects look like the outcome they want. That makes your marketing job narrow: get discovered by people already in a buying window, then show enough finished work to earn the enquiry."
       },
       {
-        "p": "Referrals still matter, but they are unpredictable and cap you at your existing network's reach. Digital marketing does not replace referrals. It makes you findable to the referred prospect who Googles your name, and to the stranger who never would have heard it. Some architects also sell a paid first session, like the [online plot feasibility consultation](/blog/family-lawyer-architect-financial-advisor-consultation-online) one Nagpur architect lists on Meeticulous."
+        "p": "Referrals still matter, but they are unpredictable and cap you at your existing network's reach. Digital marketing does not replace referrals. It makes you findable to the referred prospect who Googles your name, and to the stranger who never would have heard it. Some architects also sell a paid first session, such as an online plot feasibility consultation."
       },
       {
         "h2": "Digital marketing for interior designers: the same visual logic"
@@ -19568,7 +20622,7 @@ export const BLOG_POSTS = [
         "h2": "Turn your portfolio into case-study pages that convert"
       },
       {
-        "p": "[Your strongest marketing asset is a set of project pages, not a homepage slideshow](/blog/content-marketing-for-brand-awareness). One analysis of over 2,300 architecture firm websites [found that 87% of homepages carried fewer than 500 words](https://www.archmark.co/marketing-for-architects-the-ultimate-guide) — beautiful, but invisible to search and thin on the detail buyers want. A gallery says you can design. A case study proves you can manage a brief, a budget, and a build."
+        "p": "Your strongest marketing asset is a set of project pages, not a homepage slideshow. One analysis of over 2,300 architecture firm websites [found that 87% of homepages carried fewer than 500 words](https://www.archmark.co/marketing-for-architects-the-ultimate-guide) — beautiful, but invisible to search and thin on the detail buyers want. A gallery says you can design. A case study proves you can manage a brief, a budget, and a build."
       },
       {
         "p": "Give each signature project its own indexable page and structure it the same way every time:"
@@ -19588,16 +20642,16 @@ export const BLOG_POSTS = [
         "h2": "Show your work on Instagram, Pinterest and Houzz"
       },
       {
-        "p": "[Visual platforms are your top-of-funnel](/blog/digital-marketing-for-travel-and-tourism), and Instagram is the anchor for both architects and designers. Post finished projects, process and detail shots consistently, and treat the grid as a curated portfolio rather than a diary. Reels of a walkthrough or a build sequence travel further than static images and reach people outside your follower count."
+        "p": "Visual platforms are your top-of-funnel, and Instagram is the anchor for both architects and designers. Post finished projects, process and detail shots consistently, and treat the grid as a curated portfolio rather than a diary. Reels of a walkthrough or a build sequence travel further than static images and reach people outside your follower count."
       },
       {
-        "p": "Match the platform to intent. Instagram builds brand and recognition. Pinterest and Houzz catch homeowners mid-research who are actively collecting ideas and shortlisting professionals. Cross-post the same shoot to all three, and always link back to the full case-study page so browsing turns into an enquiry. If you take paid consultations, a [booking link in your Instagram bio](/blog/booking-link-instagram-bio) turns a profile visit into a scheduled call."
+        "p": "Match the platform to intent. Instagram builds brand and recognition. Pinterest and Houzz catch homeowners mid-research who are actively collecting ideas and shortlisting professionals. Cross-post the same shoot to all three, and always link back to the full case-study page so browsing turns into an enquiry. If you take paid consultations, a [booking link in your Instagram bio](/features/booking-pages) turns a profile visit into a scheduled call."
       },
       {
         "h2": "Get found locally: SEO and Google Business Profile"
       },
       {
-        "p": "Local search is where high-intent enquiries actually convert, because most projects are geographically bound. Optimize your [Google Business Profile](/blog/book-button-google-business-profile) first: complete every field, add your service area, and post fresh project photos regularly. Reviews are the lever most firms underuse — one local-SEO guide for architects notes that [studios often need only 10 to 30 reviews to rank competitively on Google Maps](https://tinyhousedigital.com/studio-notes/google-business-profile-for-architects/) in their city. Ask every satisfied client, on a schedule."
+        "p": "Local search is where high-intent enquiries actually convert, because most projects are geographically bound. Optimize your Google Business Profile first: complete every field, add your service area, and post fresh project photos regularly. Reviews are the lever most firms underuse — one local-SEO guide for architects notes that [studios often need only 10 to 30 reviews to rank competitively on Google Maps](https://tinyhousedigital.com/studio-notes/google-business-profile-for-architects/) in their city. Ask every satisfied client, on a schedule."
       },
       {
         "p": "On the website side, target city and service keywords such as \"architects in [city]\" or \"interior designer in [city]\" across your service and location pages. Be patient: search-optimized content [typically takes three to six months to gain traction](https://archmarketing.org/digital-marketing-for-architects/), so start now rather than when the pipeline runs dry. Keep your name, address, and phone number identical across every directory and listing."
@@ -19863,16 +20917,16 @@ export const BLOG_POSTS = [
         "h2": "Why content marketing matters for financial advisors"
       },
       {
-        "p": "Content marketing works for advisors because it converts complex, high-stakes decisions into confidence — and confidence is what makes someone hand you their savings. Financial services sit squarely in [Google's \"Your Money or Your Life\" category](/blog/marketing-for-banking-services), where demonstrated expertise decides who gets seen. The upside is measurable: content creation generates [about $6,500 in revenue per new client on average, according to 2024 Kitces research](https://smartasset.com/advisor-resources/wealth-management-content-marketing), more than referrals. Yet [80% of financial advisors have no defined marketing strategy](https://www.assetmark.com/resources/blog/financial-advisor-marketing-strategies/), which means consistent, useful content is still a genuine edge rather than table stakes."
+        "p": "Content marketing works for advisors because it converts complex, high-stakes decisions into confidence — and confidence is what makes someone hand you their savings. Financial services sit squarely in Google's \"Your Money or Your Life\" category, where demonstrated expertise decides who gets seen. The upside is measurable: content creation generates [about $6,500 in revenue per new client on average, according to 2024 Kitces research](https://smartasset.com/advisor-resources/wealth-management-content-marketing), more than referrals. Yet [80% of financial advisors have no defined marketing strategy](https://www.assetmark.com/resources/blog/financial-advisor-marketing-strategies/), which means consistent, useful content is still a genuine edge rather than table stakes."
       },
       {
-        "p": "The catch is time. Strong niches usually take a few years of steady publishing to gain momentum, so treat content as a compounding asset, not a campaign. Pick one audience — business owners near retirement, salaried NRIs, first-generation equity investors — and speak only to them. To see niche advisors taking paid calls, look at this [financial advisor consultation online](/blog/family-lawyer-architect-financial-advisor-consultation-online)."
+        "p": "The catch is time. Strong niches usually take a few years of steady publishing to gain momentum, so treat content as a compounding asset, not a campaign. Pick one audience — business owners near retirement, salaried NRIs, first-generation equity investors — and speak only to them. To set up paid calls of your own, start with a [booking page](/features/booking-pages)."
       },
       {
         "h2": "What content to create — and in what format"
       },
       {
-        "p": "The highest-return formats for advisors are educational blogs, an email newsletter, and [short video](/blog/content-marketing-for-brand-awareness), because each turns a complicated money question into a plain-language answer. Email newsletters and blogs are the formats most advisors already lean on, and search remains the engine that brings strangers to them. Video is the fastest-growing lever: [89% of people say a video has convinced them to buy a product or service](https://www.savvywealth.com/blog-posts/content-marketing-financial-advisors-playbook), and a two-minute explainer on \"how STP works\" or \"should I prepay my home loan\" often outperforms a 1,500-word post for a busy prospect."
+        "p": "The highest-return formats for advisors are educational blogs, an email newsletter, and short video, because each turns a complicated money question into a plain-language answer. Email newsletters and blogs are the formats most advisors already lean on, and search remains the engine that brings strangers to them. Video is the fastest-growing lever: [89% of people say a video has convinced them to buy a product or service](https://www.savvywealth.com/blog-posts/content-marketing-financial-advisors-playbook), and a two-minute explainer on \"how STP works\" or \"should I prepay my home loan\" often outperforms a 1,500-word post for a busy prospect."
       },
       {
         "p": "A simple content stack to run:"
@@ -19880,7 +20934,7 @@ export const BLOG_POSTS = [
       {
         "ol": [
           "Explainers — evergreen posts that translate one concept (SIP vs. lump sum, LTCG, Section 80C) into a client-friendly answer.",
-          "Newsletter — a fortnightly digest that keeps you top-of-mind through a long decision cycle; [email remains one of the highest-ROI channels in marketing](/blog/email-marketing-for-customer-acquisition).",
+          "Newsletter — a fortnightly digest that keeps you top-of-mind through a long decision cycle; it reaches people who already chose to hear from you.",
           "Lead magnets — a checklist or calculator that trades genuine value for a contact detail and starts the nurture sequence."
         ]
       },
@@ -19891,7 +20945,7 @@ export const BLOG_POSTS = [
         "p": "Content marketing for accountants follows the same trust-led logic, and the payoff is comparable: one agency found its accounting clients averaged [107% more conversions year on year](https://www.practiceweb.co.uk/guides/complete-guide-content-marketing-accountants/) after committing to consistent content. The demand signal is broad — [92% of online marketers are shifting focus toward content marketing](https://oneims.com/blog/content-marketing-accountants-simple-steps) — but accountants have an unfair advantage: recurring, high-anxiety questions. Tax deadlines, GST filings, new-vs-old regime maths, and audit thresholds repeat every year and every client."
       },
       {
-        "p": "Build a library around those predictable questions. A CA firm that owns \"how to file ITR for freelance income\" or \"GST registration for a small business\" earns qualified traffic long after the post is written — and positions the partner as the obvious person to call. When that call comes, price it with our guide to [consultation fees in India](/blog/consultation-fees-india)."
+        "p": "Build a library around those predictable questions. A CA firm that owns \"how to file ITR for freelance income\" or \"GST registration for a small business\" earns qualified traffic long after the post is written — and positions the partner as the obvious person to call. When that call comes, price it with our [earnings calculator](/earnings-calculator)."
       },
       {
         "h2": "Working inside India's compliance limits"
@@ -19963,7 +21017,7 @@ export const BLOG_POSTS = [
         }
       },
       {
-        "p": "For accountants and advisors, this is a rare opening. General finance sites chase broad keywords; you can own narrow, high-intent questions — \"tax on NRI mutual funds\" or \"advance tax due dates\" — with content precise enough for an AI to cite verbatim. As more prospects ask a chatbot before they ask a person, being the cited source is the new front page. Niche [recruitment agencies win AI shortlists](/blog/marketing-for-recruitment-agencies) the same way. The India context makes this even more valuable. With [over 53 million Indians investing through mutual funds and demat accounts past 150 million](https://www.iconixlive.com/post/digital-marketing-for-financial-advisors-and-wealth-managers-in-india-2025-building-a-client-pipeli), a flood of first-time investors is asking basic questions in plain language — exactly the queries AEO-optimized explainers answer."
+        "p": "For accountants and advisors, this is a rare opening. General finance sites chase broad keywords; you can own narrow, high-intent questions — \"tax on NRI mutual funds\" or \"advance tax due dates\" — with content precise enough for an AI to cite verbatim. As more prospects ask a chatbot before they ask a person, being the cited source is the new front page. Other niche service firms win AI shortlists the same way. The India context makes this even more valuable. With [over 53 million Indians investing through mutual funds and demat accounts past 150 million](https://www.iconixlive.com/post/digital-marketing-for-financial-advisors-and-wealth-managers-in-india-2025-building-a-client-pipeli), a flood of first-time investors is asking basic questions in plain language — exactly the queries AEO-optimized explainers answer."
       },
       {
         "h2": "The bottom line"
@@ -19988,7 +21042,7 @@ export const BLOG_POSTS = [
         "faq": [
           {
             "q": "How do financial advisors do content marketing?",
-            "a": "Start with a defined niche, then publish educational explainers, an email newsletter, and short video answering your clients' real questions. Keep it consistent — content is a compounding asset that pays off over years, not weeks. If you are starting from scratch, set up the paid offer with [this online consultation business guide](/blog/start-online-consultation-practice-india)."
+            "a": "Start with a defined niche, then publish educational explainers, an email newsletter, and short video answering your clients' real questions. Keep it consistent — content is a compounding asset that pays off over years, not weeks. If you are starting from scratch, set up the paid offer with [this beginner's setup guide](/blog/get-started-with-meeticulous)."
           },
           {
             "q": "Can financial advisors advertise in India?",
@@ -22292,7 +23346,7 @@ export const BLOG_POSTS = [
         "h2": "What he actually bought"
       },
       {
-        "p": "The honest answer is: a booking page, and, because he is on Pro, 0% platform commission on every appointment he takes. We do not take a cut of Atish's counselling fees. If he books ₹40,000 of sessions this month, ₹40,000 reaches Atish. We already charged him for the year, and charging twice for the same thing is how you end up with a [pricing model you have to defend in a thread](/blog/zero-commission-bet)."
+        "p": "The honest answer is: a booking page, and, because he is on Pro, 0% platform commission on every appointment he takes. We do not take a cut of Atish's counselling fees. If he books ₹40,000 of sessions this month, our commission on it is ₹0; only the payment gateway fee and statutory TDS/TCS come off. We already charged him for the year, and charging twice for the same thing is how you end up with a [pricing model you have to defend in a thread](/blog/zero-commission-bet)."
       },
       {
         "p": "He also bought the boring things. [GST invoices](/blog/gst-invoices-host-verification-mobile) that his accountant will not send back. [Payments that reconcile](/blog/the-ledger-nobody-asked-for). Reminders that reach the parent, not just the student. None of it is exciting. All of it is the difference between a booking page and a business."
@@ -24150,7 +25204,7 @@ export const BLOG_POSTS = [
         "p": "Publish a service with a price, share your page, and the ordering above is the default: real availability, payment in the flow, automatic confirmation, WhatsApp reminder, GST invoice. Bookings arrive paid. There is no screenshot."
       },
       {
-        "p": "You keep the whole fee, because we do not take [a commission](/blog/zero-commission-bet) on your work."
+        "p": "On Pro we take [0% platform commission](/blog/zero-commission-bet) on your appointments. The free Starter plan takes 9%, only when you get paid. The gateway fee and TDS/TCS apply on both plans."
       },
       {
         "faq": [

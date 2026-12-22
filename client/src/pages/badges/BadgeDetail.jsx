@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import TransientError from '../../components/error/TransientError';
 import ErrorPage from '../ErrorPage';
 import { getBadgePage } from '../../services/api';
@@ -108,7 +109,7 @@ export default function BadgeDetail() {
 
   return (
     <div className="bdp">
-      <Seo title={seo.title} description={seo.description} canonical={seo.canonical} robots={seo.robots}
+      <Seo title={seo.title} description={seo.description} canonical={seo.canonical} image={ogCard('badges-default')} robots={seo.robots}
         jsonLd={[seo.collection, seo.faq, seo.breadcrumb]} />
       <header className="bdp-hero bdp-hero--one">
         <div className="bdp-wrap">

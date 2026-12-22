@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Pencil, MapPin, Camera, Check, Lock } from "lucide-react";
+import { SOCIAL_PLATFORMS } from "../utils/socialLinks";
 import { useAuth } from "../context/AuthContext";
 import { updateProfile } from "../services/api";
 import ImageCropper from "../components/common/ImageCropper";
@@ -19,7 +20,6 @@ import {
   FREE_COLORS,
   CREATOR_COLORS,
   planLabel,
-  isFreePlan,
   DEFAULT_COVER_IMAGE,
 } from "../utils/themeUtils";
 import {
@@ -59,28 +59,9 @@ const LiveChip = ({ children }) => (
 );
 
 // ─── Social platform config ──────────────────────────────────────────────────
-// Each platform takes just the handle; we prefill the rest. `prefix` is the grey
-// label shown before the input, `base` is the full URL we store (public pages
-// render the stored value as an href). `plain` platforms take a full value
-// (website URL / email). `pro` platforms are gated to paid plans.
-export const SOCIAL_PLATFORMS = [
-  { key: 'instagram', label: 'Instagram',    prefix: 'instagram.com/',    base: 'https://instagram.com/',    ph: 'yourhandle' },
-  { key: 'facebook',  label: 'Facebook',     prefix: 'facebook.com/',     base: 'https://facebook.com/',     ph: 'yourpage' },
-  { key: 'linkedin',  label: 'LinkedIn',     prefix: 'linkedin.com/in/',  base: 'https://linkedin.com/in/',  ph: 'you' },
-  { key: 'email',     label: 'Public Email', type: 'email', plain: true,  ph: 'hello@you.com' },
-  // Pro-only platforms
-  { key: 'youtube',   label: 'YouTube',      prefix: 'youtube.com/@',     base: 'https://youtube.com/@',     ph: 'yourchannel', pro: true },
-  { key: 'twitter',   label: 'X (Twitter)',  prefix: 'x.com/',            base: 'https://x.com/',            ph: 'yourhandle', pro: true },
-  { key: 'whatsapp',  label: 'WhatsApp',     prefix: 'wa.me/',            base: 'https://wa.me/',            ph: '919876543210', pro: true },
-  { key: 'github',    label: 'GitHub',       prefix: 'github.com/',       base: 'https://github.com/',       ph: 'you', pro: true },
-  { key: 'website',   label: 'Website',      type: 'url',   plain: true,  ph: 'https://yourwebsite.com', pro: true },
-  { key: 'tiktok',    label: 'TikTok',       prefix: 'tiktok.com/@',      base: 'https://tiktok.com/@',      ph: 'yourhandle', pro: true },
-  { key: 'threads',   label: 'Threads',      prefix: 'threads.net/@',     base: 'https://threads.net/@',     ph: 'yourhandle', pro: true },
-  { key: 'pinterest', label: 'Pinterest',    prefix: 'pinterest.com/',    base: 'https://pinterest.com/',    ph: 'yourhandle', pro: true },
-  { key: 'telegram',  label: 'Telegram',     prefix: 't.me/',             base: 'https://t.me/',             ph: 'yourhandle', pro: true },
-  { key: 'snapchat',  label: 'Snapchat',     prefix: 'snapchat.com/add/', base: 'https://snapchat.com/add/', ph: 'yourhandle', pro: true },
-  { key: 'dribbble',  label: 'Dribbble',     prefix: 'dribbble.com/',     base: 'https://dribbble.com/',     ph: 'yourhandle', pro: true },
-];
+// The list lives in utils/socialLinks.js (public pages read it too); re-exported
+// here for the dashboard pages that already import it from this file.
+export { SOCIAL_PLATFORMS };
 
 // Stored value (full URL) → the handle shown in the input.
 export const handleFromUrl = (p, url = '') => {
@@ -281,7 +262,6 @@ const ProfileSetup = ({ embedded = false } = {}) => {
   const plan = user?.plan || 'explorer';
   const availableColors = getColorsForPlan(plan);
   const customHexAllowed = canUseCustomHex(plan);
-  const isPro = !isFreePlan(plan); // Pro-gated social platforms
   // Extra colours a free host can't pick yet — shown locked under an Upgrade overlay.
   const lockedColors = CREATOR_COLORS.filter(c => !availableColors.some(a => a.hex === c.hex));
 
@@ -545,7 +525,6 @@ const ProfileSetup = ({ embedded = false } = {}) => {
               <div className="space-y-4">
                 <FormField label="Category" className="mb-0">
                   <CategoriesSection
-                    plan={plan}
                     onSaved={(data) => updateUser({ ...user, primary_category: data.primary_category, categories: data.categories })}
                   />
                 </FormField>
@@ -575,17 +554,6 @@ const ProfileSetup = ({ embedded = false } = {}) => {
             <FeatureGate flag="social_links" fallback={<p className="text-sm text-neutral-400">Social links are currently disabled.</p>}>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {SOCIAL_PLATFORMS.map((p) => {
-                  // Pro-gated platform on a free plan — show a locked, upgrade row.
-                  if (p.pro && !isPro) {
-                    return (
-                      <div key={p.key} className="flex items-center justify-between gap-2 rounded-md border-2 border-dashed border-neutral-200 bg-neutral-50/60 px-3 py-2.5">
-                        <span className="inline-flex items-center gap-1.5 text-sm text-neutral-400">
-                          <Lock className="h-3.5 w-3.5" strokeWidth={2.25} /> {p.label}
-                        </span>
-                        <Link to="/dashboard/upgrade?src=social" className="shrink-0 text-xs font-semibold text-maroon underline">Upgrade</Link>
-                      </div>
-                    );
-                  }
                   // WhatsApp is a public "message me" link — a DIFFERENT thing from the
                   // number verified during onboarding for booking alerts. When that number
                   // is already verified, explain the split and offer a one-tap fill so the
@@ -661,7 +629,7 @@ const ProfileSetup = ({ embedded = false } = {}) => {
                       <Swatch key={color.hex} color={color} selected={form.theme_color === color.hex} onClick={handleColorSelect} />
                     ))}
                     {/* Locked Pro colours, inline to the right of the brand swatches. */}
-                    {!customHexAllowed && plan !== 'creator' && lockedColors.length > 0 && (
+                    {!customHexAllowed && lockedColors.length > 0 && (
                       <div className="relative ml-1">
                         <div className="pointer-events-none flex select-none gap-2.5 opacity-50 blur-[1.5px]" aria-hidden="true">
                           {lockedColors.slice(0, 6).map(color => (
@@ -702,8 +670,6 @@ const ProfileSetup = ({ embedded = false } = {}) => {
                         </div>
                       </div>
                     </FeatureGate>
-                  ) : plan === 'creator' ? (
-                    <p className="mt-3 text-xs text-neutral-400">16 colours available on your plan.</p>
                   ) : null}
                 </Card>
               </FeatureGate>

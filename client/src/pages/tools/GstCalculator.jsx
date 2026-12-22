@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Receipt, ArrowRight } from "lucide-react";
 import Seo from "../../components/common/Seo";
+import { ogCard } from "../../config/ogImages";
 import { SITE_URL, toolAppJsonLd } from "../../utils/seo";
 import { gstBreakdown, GST_RATES } from "../../lib/gstCalc";
 
@@ -52,6 +53,7 @@ const GstCalculator = () => {
         title="GST Calculator for Services (India) — Add or Extract GST"
         description="Free GST calculator for Indian professionals: enter a service fee, pick the slab (5/12/18/28%), and see the base, GST, CGST/SGST split and total. Inclusive or exclusive."
         canonical={CANONICAL}
+        image={ogCard("tools-gst-calculator")}
         jsonLd={toolAppJsonLd({
           canonical: CANONICAL,
           name: "GST Calculator for Services",

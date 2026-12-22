@@ -147,17 +147,17 @@
     },
     {
       "source": "/blog/best-appointment-booking-apps-india",
-      "destination": "/blog",
+      "destination": "/blog/paid-appointment-booking-apps-india",
       "statusCode": 301
     },
     {
       "source": "/blog/calendly-pricing-india",
-      "destination": "/blog",
+      "destination": "/blog/paid-appointment-booking-apps-india",
       "statusCode": 301
     },
     {
       "source": "/blog/calendly-upi-payments",
-      "destination": "/blog",
+      "destination": "/blog/paid-appointment-booking-apps-india",
       "statusCode": 301
     },
     {
@@ -167,6 +167,36 @@
     },
     {
       "source": "/blog/topmate-commission",
+      "destination": "/blog/paid-appointment-booking-apps-india",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/how-to-avoid-double-booking-appointments",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/start-private-practice-psychologist-india",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/doctor-consultation-fee-india",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/iim-resume-template",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/meeting-notice-format",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/welcome-message-new-employee",
       "destination": "/blog",
       "statusCode": 301
     },
@@ -784,6 +814,15 @@
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://*.clarity.ms https://us-assets.i.posthog.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://*.supabase.co https://api.razorpay.com https://meeticulous-api.onrender.com https://api.meeticulous.com https://*.i.posthog.com https://*.posthog.com https://www.google-analytics.com https://*.google-analytics.com https://*.clarity.ms https://*.facebook.com https://static.cloudflareinsights.com https://cloudflareinsights.com; frame-src 'self' https://*.razorpay.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; object-src 'none'; base-uri 'self'; frame-ancestors *"
+        }
+      ]
+    },
+    {
+      "source": "/og/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
         }
       ]
     },

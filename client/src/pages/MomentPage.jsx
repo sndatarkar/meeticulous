@@ -5,6 +5,7 @@ import { useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from 
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Seo from '../components/common/Seo';
+import { ogCard } from '../config/ogImages';
 import { MOMENTS, getMoment } from '../data/moments';
 
 // Indian tricolour palette for the Diwali celebration: saffron, white, green,
@@ -253,7 +254,7 @@ export default function MomentPage() {
         title={`${moment.title} — Moments · Meeticulous`}
         ogTitle={moment.title}
         description={moment.excerpt}
-        image={moment.image}
+        image={ogCard(moment.slug === 'diwali-2026' ? 'moments-diwali-2026' : 'moments')}
         ogType="article"
         articlePublishedTime={new Date(moment.date).toISOString()}
         canonical={`https://meeticulous.com/moments/${moment.slug}`}

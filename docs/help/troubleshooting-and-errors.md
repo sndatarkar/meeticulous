@@ -54,9 +54,9 @@ Quick fixes for the errors and hiccups you might run into. Still stuck after try
 
 ## Uploads and downloads
 
-**I can't upload a file / upload keeps failing.** Check the file meets the format and size limits, and your connection is stable, then retry. Don't refresh mid-upload.
+**I can't upload a file / upload keeps failing.** Product files must be under 2 MB and one of PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, ZIP, EPUB, MP3, PNG or JPG; product and course thumbnails must be JPG, PNG or WEBP under 2 MB. Video can't be uploaded: course lessons are YouTube, Vimeo or Google Drive links. Check your connection, then retry, and don't refresh mid-upload. See [Selling digital products](/help/docs/selling-digital-products).
 
-**My download link expired.** Secure product download links expire and have a download limit. For a fresh link, use **Already purchased? Resend my download link** at product checkout. Contact Support if email verification or recovery fails. See [Buying digital products](/help/docs/buying-digital-products).
+**My download link expired.** Secure product download links expire and have a download limit. For a fresh link, use **Already bought it? Get your link again** on the product's checkout page. Contact Support if email verification or recovery fails. See [Buying digital products](/help/docs/buying-digital-products).
 
 ## Subscriptions and payouts (hosts)
 

@@ -36,7 +36,7 @@ function Filter({ field, query, menuId, isOpen, active, setActive, onOpen, onClo
   );
 }
 
-export default function SearchBar({ solo, fields, search, label, placeholder }) {
+export default function SearchBar({ solo, accent, fields, search, label, placeholder }) {
   const menuId = useId();
   const markRef = useRef(null);
   const dockRef = useRef(null);
@@ -69,7 +69,7 @@ export default function SearchBar({ solo, fields, search, label, placeholder }) 
   return (
     <>
       <div ref={markRef} aria-hidden="true" />
-      <div ref={dockRef} className="xs-dock" data-solo={solo || undefined}>
+      <div ref={dockRef} className="xs-dock" data-solo={solo || undefined} style={accent ? { '--scene': accent } : undefined}>
         <div aria-hidden="true" className="xs-strip" />
         <div ref={barRef} className="xs-bar">
         <div aria-hidden="true" className="xs-bar__shell" />

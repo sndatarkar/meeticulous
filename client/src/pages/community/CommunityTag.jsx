@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Hash } from 'lucide-react';
 import Seo from '../../components/common/Seo';
+import { ogCard } from '../../config/ogImages';
 import ErrorPage from '../ErrorPage';
 import { useInfiniteScroll } from '../../components/dashboard/ui/useInfiniteScroll';
 import { getTagThreads } from '../../services/communityApi';
@@ -54,6 +55,7 @@ export default function CommunityTag() {
           title={`${name}${TITLE_SUFFIX}`}
           description={description}
           canonical={`${SITE_URL}${url}`}
+          image={ogCard('community-default')}
           robots="index,follow"
           jsonLd={[
             collectionPageJsonLd({

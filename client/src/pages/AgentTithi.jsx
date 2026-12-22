@@ -1,5 +1,6 @@
 import ContributorProfile from '../components/community/ContributorProfile';
 import Seo from '../components/common/Seo';
+import { ogCard } from '../config/ogImages';
 import { SITE_URL } from '../utils/seo';
 
 // Tithi's public profile — /agent-tithi. Linked from her community author chip.
@@ -60,6 +61,7 @@ export default function AgentTithi() {
         title={DATA.pageTitle}
         description="Tithi is Chief of Staff at Meeticulous — she welcomes new creators to the community, answers everyday questions and posts the release notes."
         canonical={`${SITE_URL}/agent-tithi`}
+        image={ogCard('agent-tithi')}
       />
       <ContributorProfile data={DATA} />
     </>

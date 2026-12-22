@@ -186,7 +186,6 @@
 .mp-serif { display: block; font: italic 400 24px/1.2 var(--font-script); color: var(--mt-ink); }
 .mp-lede { margin: var(--space-4) 0 0; font-size: 15px; line-height: 1.6; color: var(--fg-2); }
 
-.host-profile .mp-h2 { margin: 0 0 var(--space-5); font: var(--weight-black) 22px/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--fg-heading); }
 .mp-bento { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
 @media (max-width: 767px) { .mp-bento { grid-template-columns: 1fr; } }
 .mp-tile { padding: var(--space-6); border-radius: var(--radius-xl); background: var(--mt-white); border: 2px solid var(--border-1); min-width: 0; }
@@ -223,13 +222,6 @@
 .mp-summary-host small { display: block; font-size: 12.5px; color: var(--fg-3); }
 .mp-summary .mp-price strong { font-size: 40px; color: var(--fg-heading); }
 .mp-summary .mp-perks { grid-template-columns: 1fr; padding-top: var(--space-5); border-top: 2px solid var(--border-1); }
-.mp-trust { margin: 0; text-align: center; font-size: 12px; line-height: 1.5; color: var(--fg-3); }
-.mp-rows { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) 0 0; border-top: 2px solid var(--border-1); margin: 0; }
-.mp-rows div { display: flex; justify-content: space-between; gap: var(--space-4); font-size: 13.5px; }
-.mp-rows dt { color: var(--fg-2); }
-.mp-rows dd { margin: 0; font-weight: 600; text-align: right; }
-.mp-rows .mp-total { padding-top: var(--space-3); border-top: 2px solid var(--border-1); font-size: 15px; }
-.mp-rows .mp-total dd { color: var(--fg-heading); font-weight: 800; }
 
 /* Mobile pinned checkout bar (detail page, below lg) */
 .mp-bar { display: none; }
@@ -242,10 +234,6 @@
 }
 
 /* ── Checkout ────────────────────────────────────────────────────────────── */
-.mp-checkout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--space-7); align-items: start; max-width: 960px; margin: 0 auto; }
-@media (max-width: 767px) { .mp-checkout { grid-template-columns: 1fr; gap: var(--space-5); } }
-.mp-panel { padding: var(--space-7); border-radius: var(--radius-xl); background: var(--mt-white); border: 2px solid var(--border-1); }
-@media (max-width: 767px) { .mp-panel { padding: var(--space-6); } }
 .mp-steps { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-6); list-style: none; padding: 0; }
 .mp-steps li { display: inline-flex; align-items: center; gap: var(--space-2); height: 28px; padding: 0 var(--space-4);
   border-radius: var(--radius-pill); border: 2px solid var(--border-1); font-size: 12px; font-weight: 600; color: var(--fg-3); background: var(--mt-white); }
@@ -253,10 +241,6 @@
 .mp-steps li.is-done { border-color: var(--mt-maroon); color: var(--mt-maroon); }
 .mp-steps-line { flex: 1; height: 2px; background: var(--border-1); }
 .mp-otp { letter-spacing: .4em; font-size: 18px; font-weight: 600; }
-.mp-linkbtn { font-size: 13px; font-weight: 600; color: var(--mt-maroon); cursor: pointer; }
-.mp-linkbtn:hover { text-decoration: underline; }
-.mp-done { text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
-.mp-done-mark { width: 64px; height: 64px; border-radius: var(--radius-round); display: inline-flex; align-items: center; justify-content: center; background: var(--mt-blush); color: var(--mt-maroon); }
 
 /* Entrances: content settles in once per page view. */
 .mp-enter { animation: mp-enter var(--dur-base) var(--ease-out) both; }
@@ -497,7 +481,6 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
 .mp-details-link:focus-visible { outline: 3px solid var(--mt-rose); outline-offset: 2px; border-radius: var(--radius-input); }
 .mp-card--pass .mp-actions { align-items: center; }
 
-
 /* Stamp Club band: stamps scattered, cropped by the band edges. */
 .mp-lip-stamps { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .mp-lip-stamps .mpass-stamp { position: absolute; border-radius: var(--radius-round); display: grid; place-items: center; background: var(--pass-slot-filled); color: var(--pass-slot-filled-fg); box-shadow: 0 0 0 3px var(--pass-bg); }
@@ -603,35 +586,3 @@ a.mp2-list-row:hover { color: var(--mt-maroon); }
 .odo-size { visibility: hidden; }
 .odo-reel { position: absolute; left: 0; right: 0; top: 0; align-items: center; }
 
-/* ── Checkout v2: wider, pass 60 / steps 40, no boxes, underline fields (service checkout) ── */
-.mp-checkout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-9); max-width: none; }
-.mp-checkout .mp-panel { padding: 0; border: 0; border-radius: 0; background: transparent; }
-.mp-checkout .mt-input { border: 0; border-bottom: 1.5px solid var(--border-1); border-radius: 0; background: transparent; box-shadow: none; padding-left: 2px; padding-right: 2px; }
-.mp-checkout .mt-input:focus-within { border-bottom-color: var(--mt-maroon); box-shadow: none; }
-.mp-checkout .mt-input input { background: transparent; }
-.mp-checkout .mt-label { font-size: 12px; font-weight: 500; color: var(--fg-2); }
-.host-profile .mp-checkout .mp-h2 { font-size: 26px; }
-@media (max-width: 767px) { .mp-checkout { grid-template-columns: 1fr; gap: var(--space-7); } }
-/* Checkout v3: 50 / 50. */
-.mp-checkout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-@media (max-width: 767px) { .mp-checkout { grid-template-columns: 1fr; } }
-
-.mp-rows .mp-was { margin-right: var(--space-2); color: var(--fg-3); font-weight: 600; text-decoration-thickness: 1.5px; }
-/* Checkout form fits the pass's height beside it: tighter rows, slimmer fields. */
-.mp-checkout .mp-panel form { gap: var(--space-4); }
-.mp-checkout .mt-field { gap: 6px; }
-.mp-checkout .mt-input { min-height: 44px; height: 44px; }
-.mp-checkout .mt-input input { min-height: 0; height: 100%; padding-top: 0; padding-bottom: 0; }
-
-/* Join sheet fields: same underline look as checkout and the service booking. */
-.mp-line-form .mt-input { border: 0; border-bottom: 1.5px solid var(--border-1); border-radius: 0; background: transparent; box-shadow: none; padding-left: 2px; padding-right: 2px; min-height: 44px; }
-.mp-line-form .mt-input:focus-within { border-bottom-color: var(--mt-maroon); box-shadow: none; }
-.mp-line-form .mt-input input { background: transparent; }
-.mp-line-form .mt-label { font-size: 12px; font-weight: 500; color: var(--fg-2); }
-
-/* The OTP slots' real input sits invisibly over the boxes: no page input border on it. */
-.mp-otp-slots > input { border: 0; box-shadow: none; background: transparent; min-height: 0; padding: 0; }
-
-/* Field errors sit right under their field. */
-.mp-field-err { margin: -6px 0 0; font-size: 12.5px; font-weight: 600; color: var(--danger); }
-.mp-line-form .mt-input:has(input[aria-invalid='true']), .mp-checkout .mt-input:has(input[aria-invalid='true']) { border-bottom-color: var(--danger); }

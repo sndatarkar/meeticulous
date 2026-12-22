@@ -33,8 +33,8 @@ const booking = (i, days, svc, extra = {}) => {
     created_at: at(days - 4), paid_at: s.price ? at(days - 4) : null,
     status: days < 0 ? 'completed' : 'confirmed',
     payment_status: s.price ? 'paid' : 'free',
-    customer_total: s.price, amount: s.price, vendor_amount: Math.round(s.price * 0.95),
-    commission_applied: Math.round(s.price * 0.05), commission_gst: 0,
+    customer_total: s.price, amount: s.price, vendor_amount: Math.round(s.price * 0.91),
+    commission_applied: Math.round(s.price * 0.09), commission_gst: 0,
     source: 'platform', meeting_link: 'https://meet.google.com/abc-defg-hij', notes: '',
     service_id: s.id, services: { ...s },
     profiles: { id: `g-${i % 7}`, name: GUESTS[i % GUESTS.length], email: `guest${i}@example.com`, phone: '+910000000000', profile_image: '' },
@@ -70,10 +70,10 @@ const ME = {
 
 const OVERVIEW = (pro) => ({
   asOf: new Date().toISOString(), freshness: 'live', range: 'all', locked: !pro,
-  headline: { netRevenue: 11865.5, paidBookings: 13, profileViews: pro ? 465 : null, viewToBook: pro ? 2.8 : null },
+  headline: { netRevenue: 11365.9, paidBookings: 13, profileViews: pro ? 465 : null, viewToBook: pro ? 2.8 : null },
   commissionLeak: {
-    commissionPaid: 624.5, proCost: 999, stillToBreakEven: 374.5, aheadBy: 0,
-    projectedYear: 5323.62, window: 'trailing_12_months', basis: 'Projected from 43 days of bookings.',
+    commissionPaid: 1124.1, proCost: 1199, stillToBreakEven: 74.9, aheadBy: 0,
+    projectedYear: 9582.52, window: 'trailing_12_months', basis: 'Projected from 43 days of bookings.',
   },
   forecast: pro
     ? { confirmedUnpaid: { value: 1499, bookings: 1 }, projectedMonth: 6400, basis: 'From your last 43 days.' }
@@ -90,17 +90,17 @@ const OVERVIEW = (pro) => ({
 
 const MONEY = {
   asOf: new Date().toISOString(), freshness: 'live', range: 'all', locked: false,
-  summary: { bookings: 13, gross: 12490, net: 11865.5, aov: 960.77, netAov: 912.73, commission: 624.5, commissionGst: 0, platformFee: 0, platformFeeGst: 0, razorpayFee: 0, refunded: 0, tds: 0, tcs: 0, derivedLeads: false, derivedRows: 0, derivedValue: 0 },
-  settlement: { settled: 10441.45, pending: 1424.05 },
+  summary: { bookings: 13, gross: 12490, net: 11365.9, aov: 960.77, netAov: 874.3, commission: 1124.1, commissionGst: 0, platformFee: 0, platformFeeGst: 0, razorpayFee: 0, refunded: 0, tds: 0, tcs: 0, derivedLeads: false, derivedRows: 0, derivedValue: 0 },
+  settlement: { settled: 10001.81, pending: 1364.09 },
   upcoming: { bookings: 1, value: 1499 },
   byMonth: [
-    { month: '2026-09', bookings: 2, gross: 1998, net: 1898 },
-    { month: '2026-10', bookings: 5, gross: 5995, net: 5695.25 },
-    { month: '2026-11', bookings: 6, gross: 4497, net: 4272.25 },
+    { month: '2026-09', bookings: 2, gross: 1998, net: 1818.18 },
+    { month: '2026-10', bookings: 5, gross: 5995, net: 5455.45 },
+    { month: '2026-11', bookings: 6, gross: 4497, net: 4092.27 },
   ],
   byService: [
-    { label: 'Funnel Teardown', bookings: 5, gross: 7495, net: 7120.25 },
-    { label: 'Growth Sprint Workshop', bookings: 5, gross: 4995, net: 4745.25 },
+    { label: 'Funnel Teardown', bookings: 5, gross: 7495, net: 6820.45 },
+    { label: 'Growth Sprint Workshop', bookings: 5, gross: 4995, net: 4545.45 },
     { label: 'SEO Consultation', bookings: 2, gross: 0, net: 0 },
   ],
   concentration: { guests: 7, share: 60, topN: 3 },
@@ -167,7 +167,7 @@ const EMPTY = (pro) => ({
   '/bookings/host': [],
   '/vendor/intelligence/overview': {
     ...OVERVIEW(pro), headline: { netRevenue: 0, paidBookings: 0, profileViews: null, viewToBook: null },
-    commissionLeak: { commissionPaid: 0, proCost: 999, stillToBreakEven: 999, aheadBy: 0, projectedYear: null, window: 'trailing_12_months', basis: 'Not enough history yet to project a year.' },
+    commissionLeak: { commissionPaid: 0, proCost: 1199, stillToBreakEven: 1199, aheadBy: 0, projectedYear: null, window: 'trailing_12_months', basis: 'Not enough history yet to project a year.' },
     ...(pro ? { forecast: { confirmedUnpaid: { value: 0, bookings: 0 }, projectedMonth: null, basis: 'Fewer than 5 paid bookings in the window — too little to project from.' }, winBack: { staleDays: 60, atStake: 0, guests: [] } } : {}),
   },
   '/vendor/intelligence/money': {

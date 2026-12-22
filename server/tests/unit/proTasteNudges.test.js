@@ -31,7 +31,8 @@ const NotificationEngine = require('../../services/notificationEngine');
 const { processProTasteNudges, stageFor } = require('../../services/proTasteNudges');
 
 const DAY = 86400000;
-const NOW = Date.parse('2027-03-01T06:00:00Z');
+// Hosts here first booked before the 1 Jan 2027 cutover (60-day taste); a 14-day host has its own test.
+const NOW = Date.parse('2026-12-01T06:00:00Z') + 60 * DAY;
 
 beforeEach(() => {
   mockState.hosts = [{ id: 'h1', name: 'Asha Rao', email: 'a@x.in', phone: '9', plan: 'free' }];
@@ -40,17 +41,28 @@ beforeEach(() => {
   NotificationEngine.send.mockClear();
 });
 
-test('stageFor maps days to stages', () => {
-  expect(stageFor(0)[0]).toBe('started');
-  expect(stageFor(44)[0]).toBe('started');
-  expect(stageFor(45)[0]).toBe('day45');
-  expect(stageFor(57)[0]).toBe('ending');
-  expect(stageFor(60)[0]).toBe('ended');
-  expect(stageFor(80)).toBeNull();
+const key = (d, len) => { const st = stageFor(d, len); return st && st[0]; };
+
+test('stageFor, 60-day taste: windows unchanged (every boundary)', () => {
+  const want = { 0: 'started', 44: 'started', 45: 'day45', 54: 'day45', 55: 'ending', 59: 'ending', 60: 'ended', 74: 'ended', 75: null };
+  for (const [d, k] of Object.entries(want)) expect(key(Number(d), 60)).toBe(k);
+  expect(key(0)).toBe('started'); // default length = 60
+  expect(stageFor(57)[3]).toBe('PRO_TASTE_ENDING');
+});
+
+test('stageFor, 14-day taste: started 0-6, day45 7-10, ending 11-13, ended 14-28', () => {
+  const want = { 0: 'started', 6: 'started', 7: 'day45', 10: 'day45', 11: 'ending', 13: 'ending', 14: 'ended', 28: 'ended', 29: null };
+  for (const [d, k] of Object.entries(want)) expect(key(Number(d), 14)).toBe(k);
+});
+
+test('bellFor states the host\'s real length', () => {
+  const { bellFor } = require('../../services/proTasteNudges');
+  expect(bellFor('started', { endsOn: '1 Feb', tasteDays: 14 }).title).toBe('WhatsApp reminders are on for 14 days');
+  expect(bellFor('started', { endsOn: '1 Feb', tasteDays: 60 }).title).toBe('WhatsApp reminders are on for 60 days');
 });
 
 test('ending stage: bell + email/WhatsApp once, then deduped', async () => {
-  mockState.firstAt = new Date(NOW - 56 * DAY).toISOString();
+  mockState.firstAt = new Date(NOW - 56 * DAY).toISOString(); // pre-cutover → 60-day host
   await processProTasteNudges({ now: NOW });
   expect(mockState.inserts).toHaveLength(1);
   expect(mockState.inserts[0].dedupe_key).toBe('pro_taste:ending');
@@ -77,4 +89,12 @@ test('day45 stage is bell-only; paid and not-yet-booked hosts get nothing', asyn
   mockState.firstAt = null;
   await processProTasteNudges({ now: NOW });
   expect(mockState.inserts).toHaveLength(0);
+});
+
+test('14-day host: ending stage fires on day 12 with a real-length bell + email', async () => {
+  const first = Date.parse('2027-02-01T06:00:00Z');
+  mockState.firstAt = new Date(first).toISOString();
+  await processProTasteNudges({ now: first + 12 * DAY });
+  expect(mockState.inserts[0].dedupe_key).toBe('pro_taste:ending');
+  expect(NotificationEngine.send.mock.calls[0][0].data.emailData.days_left).toBe('2');
 });

@@ -9,13 +9,10 @@
 .bp-hero{position:relative;z-index:1;max-width:896px;margin:-112px auto 0}
 .bp-hero__card{padding:8px;border-radius:32px;background:var(--mt-white);box-shadow:var(--shadow-lg);transition:opacity 480ms var(--ease-out),transform 480ms var(--ease-out)}
 .bp-hero__card>div{overflow:hidden;border-radius:24px}
-.bp-hero__card img{display:block;transition:transform 480ms var(--ease-out)}
+.bp-hero__card img{display:block}
 /* At the very top the image only peeks over the seam; the first scroll brings it in. */
 .bp-hero__card.is-peek{opacity:.34;transform:translateY(20px) scale(.98);-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.45) 55%,rgba(0,0,0,.08));mask-image:linear-gradient(#000,rgba(0,0,0,.45) 55%,rgba(0,0,0,.08))}
-@media (hover:hover) and (pointer:fine){
-  .bp-hero__card:not(.is-peek):hover{transform:translateY(-10px) scale(1.012)}
-  .bp-hero__card:not(.is-peek):hover img{transform:scale(1.04)}
-}
+/* No hover lift or zoom on the hero card (founder, 2026-12-18). */
 
 .bp-sum__body{position:relative;overflow:hidden;transition:height 440ms var(--ease-out)}
 .bp-sum__body::after{content:"";position:absolute;inset:auto 0 0;height:26px;background:linear-gradient(rgba(255,255,255,0),var(--mt-white));pointer-events:none;transition:opacity 360ms var(--ease-out)}
@@ -34,6 +31,10 @@
 .bp-toc a{display:block;padding:6px 8px 6px 14px;font-size:13px;line-height:18px;color:var(--fg-2);border-radius:var(--radius-input);transition:color 140ms ease}
 .bp-toc a:hover,.bp-toc a[aria-current]{color:var(--fg-brand)}
 .bp-toc a[aria-current]{font-weight:600}
+.bp-toc__clip{display:block;overflow:hidden;transition:height var(--dur-base) var(--ease-out)}
+.bp-toc__text{display:block}
+/* One line with an ellipsis. Wrapping stays on, so opening only adds lines below; line 1 never reflows. */
+.bp-toc__text.is-cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
 .bp-toc__mark{position:absolute;left:-.5px;top:7px;width:3px;height:16px;border-radius:999px;background:var(--mt-maroon);transition:transform 300ms var(--ease-out)}
 .bp-prose [id]{scroll-margin-top:88px}
 
@@ -95,5 +96,5 @@ input.bp-slider:focus-visible{border:0;outline:none;border-radius:999px;box-shad
 @media (prefers-reduced-motion:reduce){
   .bp-hero__card,.bp-hero__card.is-peek,.bp-hero__card:hover,.bp-hero__card:hover img{opacity:1;transform:none!important;-webkit-mask-image:none;mask-image:none}
   .bp-inad:active{transform:none}
-  .bp-hero__card,.bp-hero__card img,.bp-sum__body,.bp-toc__mark,.bp-link{transition:none;animation:none}
+  .bp-hero__card,.bp-hero__card img,.bp-sum__body,.bp-toc__mark,.bp-toc__clip,.bp-link{transition:none;animation:none}
 }

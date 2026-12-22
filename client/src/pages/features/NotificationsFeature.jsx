@@ -24,8 +24,8 @@
 //   - Reminder windows: planService.reminderWindowsForPlan (reminder_flows):
 //     Starter = 24h, Pro = 24h + 1h. Catch-up send for last-minute
 //     bookings: bookingController.fireDueReminders.
-//   - Free WhatsApp reminders: bookingController.whatsappRemindersAllowed, 60 days
-//     from signup (anchored no earlier than 1 Oct 2026), then email-only.
+//   - Free WhatsApp reminders: bookingController.whatsappRemindersAllowed, 14 days
+//     from the first booking (60 if grandfathered; services/proTaste.js), then email-only.
 //     Confirmations/cancellations are NOT gated by it.
 //   - Reschedule email/WhatsApp: planService.rescheduleNotifyForPlan (Pro
 //     only); Starter still gets the in-app notice.

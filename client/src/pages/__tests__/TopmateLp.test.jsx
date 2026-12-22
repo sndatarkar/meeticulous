@@ -40,7 +40,11 @@ describe("TopmateVsMeeticulous (Topmate-style rebuild)", () => {
     const signup = screen.getByRole("link", { name: "Get started for free" });
     expect(footer.contains(signup)).toBe(true);
     expect(signup.getAttribute("href")).toBe("/become-a-host");
-    expect(document.querySelectorAll('a[href="/become-a-host"]')).toHaveLength(1);
+    // Every sign-up link lives in the site footer (its CTA band + Help column);
+    // the page itself draws none.
+    const signups = [...document.querySelectorAll('a[href="/become-a-host"]')];
+    expect(signups.length).toBeGreaterThan(0);
+    signups.forEach((a) => expect(footer.contains(a)).toBe(true));
   });
 
   it("renders the creators showcase block", () => {

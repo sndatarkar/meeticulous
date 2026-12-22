@@ -1,46 +1,47 @@
-import OtpVerification, { useOtpCooldown } from "../components/ui/OtpVerification";
-import GstInvoiceDetails, { billingAddressText } from "../components/ui/GstInvoiceDetails";
 /**
- * CourseCheckout — /:username/courses/:slug/checkout (noindex).
- * Left: order summary + promo code. Right: details form (service-checkout styling, no boxes).
- * Guest email verification signs the buyer in so the course
- * lands in Your courses. A signed-in buyer skips the code. Free → enroll-free, paid →
- * Razorpay → verify. Every success (and already owned) → /enrolled with the receipt in router state.
+ * CourseCheckout — /:username/courses/:slug/checkout (noindex), on the shared checkout
+ * frame (components/checkout/CheckoutFrame.jsx, founder 2026-12-17).
+ *
+ *   Guest:      1 your details → 2 the 6-digit email code → Razorpay opens by itself
+ *   Signed in:  your details → pay (no code)
+ *   Free:       the same, ending in enroll-free instead of Razorpay
+ *
+ * Guest email verification signs the buyer in so the course lands in My courses.
+ * Every success runs the mascot crew (CheckoutCrew) and lands on /enrolled with the
+ * receipt in router state; already owned → /enrolled with none.
+ * Money: the server prices everything (createCourseOrder / verifyCoursePayment /
+ * enrollFreeCourse); the client only shows its numbers.
  */
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ListVideo, UserRound } from "lucide-react";
+import { ListVideo, Lock } from "lucide-react";
 import toast from "react-hot-toast";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
-import { HostPhoto } from "../components/common/HostAvatar";
 import Seo from "../components/common/Seo";
+import OtpSlots from "../components/common/OtpSlots";
+import { useOtpCooldown } from "../components/ui/OtpVerification";
+import BillingStateInput from "../components/ui/BillingStateInput";
+import CheckoutFrame, { CheckoutButton, useCheckoutWide } from "../components/checkout/CheckoutFrame";
+import CheckoutCrew, { CheckoutField as Field } from "../components/checkout/CheckoutCrew";
+import SwipeToPay from "../components/checkout/SwipeToPay";
 import {
   getCoursePublic, getCourseContent, sendOtp, createCourseOrder, verifyCoursePayment, enrollFreeCourse,
-  validateCourseCoupon,
+  validateCourseCoupon, updateMe,
 } from "../services/api";
 import { useAuth } from "../context/AuthContext";
-import { useMinimalFooter } from "../context/ChromeContext";
-import BillingStateInput from "../components/ui/BillingStateInput";
 import loadRazorpay from "../utils/loadRazorpay";
 import { toastError } from "../utils/toastError";
-import { isValidHex, DEFAULT_THEME_COLOR, shadeHex, getContrastRatio } from "../utils/themeUtils";
+import { isValidHex, DEFAULT_THEME_COLOR, applyProfileTheme } from "../utils/themeUtils";
 import { SITE_URL, coursePath } from "../utils/seo";
 
 // Server wording for a refused code ("This code has been fully used", "Promo codes aren't available", coupon reasons).
 const isCodeError = (err) => err?.response?.status === 400 && /code|promo|coupon/i.test(err.response.data?.message || "");
-const rupees = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+const rupees = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const digits = (v) => String(v || "").replace(/\D/g, "");
+// Phone-only accounts carry a placeholder address that receives nothing: never show or send it.
+const realEmail = (v) => (/@users\.meeticulous\.app$/i.test(String(v || "")) ? "" : String(v || ""));
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
-const MODE_LABEL = { watch: "Watch on Meeticulous", online: "Online access" };
-
-// Same borderless, bottom-line fields as the service checkout (ServiceBooking .bk-page .fb-input).
-const CHECKOUT_CSS = `
-  .cc-page #course-state { width: 100%; padding: 0; color: inherit; }
-  .cc-page .fb-input { width: 100%; padding: 0.5rem 0.125rem; }
-  .cc-page .fb-input, .cc-page .mt-input { border: 0; border-bottom: 1.5px solid var(--color-line); border-radius: 0; background: transparent; box-shadow: none; min-height: 44px; }
-  .cc-page .fb-input:focus, .cc-page .mt-input:focus-within { border-bottom-color: var(--border-brand); box-shadow: none; }
-  .cc-page .mt-input input { background: transparent; }
-`;
+const MODE_LABEL = { watch: "Watch on Meeticulous", online: "Google Drive folder" };
 
 // Indian mobile: digits only, a pasted +91 / 0 prefix dropped, capped at 10.
 const cleanPhone = (v) => {
@@ -50,44 +51,44 @@ const cleanPhone = (v) => {
   return d.slice(0, 10);
 };
 
-function Field({ label, hint, error, affix, ...input }) {
-  return (
-    <label className={`mt-field${error ? " mt-field--error" : ""}`}>
-      <span className="mt-label">{label}{input.required && <span aria-hidden="true" className="text-red-500"> *</span>}</span>
-      <span className="mt-input">
-        {affix && <span className="mt-affix">{affix}</span>}
-        <input aria-label={label} aria-invalid={error ? true : undefined} {...input} />
-      </span>
-      {(error || hint) && <span className="mt-hint">{error || hint}</span>}
-    </label>
-  );
-}
+// The confirming screen: one slot per mascot (BRAND_RULES roles).
+const crewJobs = ({ paid, online, parts }) => [
+  ...(paid ? [{ agent: "rupy", doing: "Rupy is checking your payment", done: "Payment received" }] : []),
+  { agent: "pal", doing: "Pal is adding it to My courses", done: "Added to My courses" },
+  { agent: "ankur", doing: "Ankur is sending the course link to your WhatsApp and email", done: "Sent on WhatsApp and email" },
+  online
+    ? { agent: "tara", doing: "Tara is asking for your Drive folder", done: "Folder request sent" }
+    : { agent: "tara", doing: "Tara is unlocking every part", done: parts > 0 ? `${parts} ${parts === 1 ? "part" : "parts"} unlocked` : "Every part unlocked" },
+];
 
 export default function CourseCheckout() {
   const { username, slug } = useParams();
-  const { user, loginWithCourseEmail, setMode } = useAuth();
+  const { user, loginWithCourseEmail, loginWithOtp, setMode } = useAuth();
   const navigate = useNavigate();
-  useMinimalFooter(true);
+  const wide = useCheckoutWide();
 
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [step, setStep] = useState("details"); // details | code
-  const [me, setMe] = useState(user || null);
-  const [form, setForm] = useState({ name: user?.name || "", phone: cleanPhone(user?.phone || ""), email: user?.email || "", google: "", gstin: "" });
-  const [buyerAddress, setBuyerAddress] = useState({});
-  const [showGst, setShowGst] = useState(false);
+  const [step, setStep] = useState("details"); // details | code | payment
+  const [payState, setPayState] = useState(null); // opening | null (closed / failed)
+  const [form, setForm] = useState({ name: user?.name || "", phone: cleanPhone(user?.phone || ""), email: realEmail(user?.email), google: "" });
   const [buyerState, setBuyerState] = useState({ name: "", code: "" });
   const [errors, setErrors] = useState({});
   const [otp, setOtp] = useState("");
+  const [via, setVia] = useState("whatsapp"); // where the code went: whatsapp | email
   const [busy, setBusy] = useState(false);
+  const [promoOpen, setPromoOpen] = useState(false);
   const [promoCode, setPromoCode] = useState("");
   const [promoMsg, setPromoMsg] = useState("");
   const [promoBusy, setPromoBusy] = useState(false);
   const [coupon, setCoupon] = useState(null); // { code, discount, total } once the server accepts it
   const [resendIn, setResendIn] = useOtpCooldown();
   const [verifying, setVerifying] = useState(false);
+  const [finalize, setFinalize] = useState(null); // { task, receipt } while the crew runs
+  const [payError, setPayError] = useState(false);
 
   const promoReq = useRef(0); // bumped on remove / course change so a late validate reply is ignored
+  const autoTried = useRef(""); // last code auto-submitted: a failed code doesn't re-fire
 
   // Per course only (not per user): a guest who signs in mid-checkout keeps their code.
   useEffect(() => {
@@ -103,7 +104,7 @@ export default function CourseCheckout() {
         if (!live) return;
         setCourse(data);
         // A buyer who already owns it never sees the form (the host is handled below).
-        if (user?.id && user.id !== data.host_id) {
+        if (user?.id && user.id !== data.host_id && step === "details") {
           try {
             await getCourseContent(data.id);
             if (live) navigate(`${coursePath(username, data.slug || slug)}/enrolled`, { replace: true });
@@ -117,22 +118,23 @@ export default function CourseCheckout() {
       }
     })();
     return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [username, slug, user?.id]);
 
-  const verifyEmail = async () => {
-    if (otp.length !== 6 || verifying || busy) return;
-    setVerifying(true);
-    try {
-      const data = await loginWithCourseEmail(form.email.trim(), otp, form.name.trim());
-      setMode?.("traveling");
-      setMe(data);
-    } catch (err) {
-      toastError(err, "That code did not work");
-      setOtp("");
-    } finally {
-      setVerifying(false);
+  // The host's colour for the whole flow (--profile-accent*).
+  const themeColor = course?.profiles?.theme_color;
+  useEffect(() => {
+    if (course) applyProfileTheme(document.documentElement, isValidHex(themeColor) ? themeColor : DEFAULT_THEME_COLOR);
+  }, [course, themeColor]);
+
+  // The code checks itself the moment all six digits land.
+  useEffect(() => {
+    if (step === "code" && otp.length === 6 && autoTried.current !== otp) {
+      autoTried.current = otp;
+      verifyCode();
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [otp, step]);
 
   if (loading) return <div className="py-20 text-center text-muted">Loading…</div>;
   if (!course) {
@@ -148,21 +150,17 @@ export default function CourseCheckout() {
   const path = coursePath(username, course.slug || slug);
   const online = course.delivery_mode === "online";
   const basePrice = Number(course.total ?? course.price ?? 0);
-  const compare = Number(course.compare_price) > basePrice ? Number(course.compare_price) : null;
-  const total = coupon ? Number(coupon.total) : basePrice;
   const coursePrice = Number(course.price ?? basePrice);
-  const discountedPrice = Math.max(0, coursePrice - (coupon?.discount || 0));
-  const feeWithGst = Math.max(0, Math.round((total - discountedPrice) * 100) / 100);
+  const compare = Number(course.compare_price) > coursePrice ? Number(course.compare_price) : null;
+  const total = coupon ? Number(coupon.total) : basePrice;
+  const fee = Number(course.platform_fee || 0);
+  const feeGst = Number(course.platform_fee_gst || 0);
   const free = total <= 0;
-  const collectGst = !free && showGst;
   const price = free ? "Free" : rupees(total);
-  const payLabel = free ? "Get it free" : `Pay ${rupees(total)}`;
   const isHost = !!user?.id && user.id === course.host_id;
   const guest = !user;
-  const accent = isValidHex(host.theme_color) ? host.theme_color : DEFAULT_THEME_COLOR;
-  const tint = shadeHex(accent, 0.88);
-  const ink = getContrastRatio(accent, tint) >= 4.5 ? accent : shadeHex(accent, -0.6);
   const parts = course.lesson_count ?? course.course_lessons?.length;
+  const facts = [parts > 0 && `${parts} ${parts === 1 ? "part" : "parts"}`, MODE_LABEL[online ? "online" : "watch"]].filter(Boolean).join(" · ");
   const set = (k) => (e) => {
     const v = k === "phone" ? cleanPhone(e.target.value) : e.target.value;
     setForm((f) => ({ ...f, [k]: v }));
@@ -173,11 +171,8 @@ export default function CourseCheckout() {
     const e = {};
     if (!form.name.trim()) e.name = "Enter your name";
     if (!/^[6-9]\d{9}$/.test(form.phone)) e.phone = form.phone ? "Enter a 10-digit mobile number" : "Enter your mobile number";
-    if (!buyerState.code) e.state = "Select your state";
-    if ((guest || form.email.trim()) && !isEmail(form.email)) e.email = "Check this email";
-    if (collectGst && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(form.gstin)) {
-      e.gstin = "Enter a valid 15-character GSTIN";
-    }
+    if (!free && !buyerState.code) e.state = "Choose your state";
+    if ((guest || form.email.trim()) && !isEmail(form.email)) e.email = form.email ? "Check this email" : "Enter your email";
     if (online && !isEmail(form.google)) e.google = "Enter the Google email to share the folder with";
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -203,86 +198,127 @@ export default function CourseCheckout() {
       if (req === promoReq.current) setPromoBusy(false);
     }
   };
-  const removePromo = () => { promoReq.current += 1; setCoupon(null); setPromoCode(""); setPromoMsg(""); setPromoBusy(false); };
+  const removePromo = () => { promoReq.current += 1; setCoupon(null); setPromoCode(""); setPromoMsg(""); setPromoBusy(false); setPromoOpen(false); };
   // The server refused the code at order time: drop the discount so the price shown is one it will honour.
   const rejectPromo = (err) => {
     const msg = err?.response?.data?.message || "This code can't be used";
-    setCoupon(null); setPromoMsg(msg);
+    setCoupon(null); setPromoMsg(msg); setPromoOpen(true);
     toast.error(msg);
   };
 
+  const body = (who) => ({
+    course_id: course.id,
+    google_email: online ? form.google.trim() : undefined,
+    buyer_phone: form.phone,
+    buyer_state: buyerState.name || undefined,
+    buyer_name: form.name.trim() || who?.name,
+    buyer_email: form.email.trim() || realEmail(who?.email) || undefined,
+    coupon_code: coupon?.code,
+  });
+  const receipt = (b, amount, discount) => ({
+    amount_paid: amount, discount, code: coupon?.code || null,
+    paid_at: new Date().toISOString(), receipt_email: b.buyer_email || null,
+    receipt_phone: form.phone ? `+91 ${form.phone.slice(0, 5)} ${form.phone.slice(5)}` : null,
+  });
+  const enrollFree = (b, discount) => setFinalize({
+    paid: false, receipt: receipt(b, 0, discount),
+    task: enrollFreeCourse(b).then(() => ({ ok: true }), (err) => ({ ok: false, err })),
+  });
+
   const buy = async (who) => {
-    const body = {
-      course_id: course.id,
-      google_email: online ? form.google.trim() : undefined,
-      buyer_phone: form.phone,
-      buyer_state: buyerState.name,
-      ...(collectGst && { buyer_gstin: form.gstin }),
-      buyer_name: form.name.trim() || who?.name,
-      buyer_email: form.email.trim() || who?.email || undefined,
-      coupon_code: coupon?.code,
-    };
-    const receipt = (amount, discount) => ({
-      amount_paid: amount, discount, code: coupon?.code || null,
-      paid_at: new Date().toISOString(), receipt_email: body.buyer_email || null,
-    });
+    const b = body(who);
     setBusy(true);
     try {
-      if (free) {
-        await enrollFreeCourse(body);
-        owned(receipt(0, coupon?.discount || 0));
-        return;
-      }
+      if (free) { enrollFree(b, coupon?.discount || 0); return; }
+      setStep("payment"); setPayState("opening");
       if (!(await loadRazorpay())) {
+        setPayState(null);
         toast.error("Payment gateway failed to load");
         return;
       }
-      const { data: order } = await createCourseOrder(body);
+      const { data: order } = await createCourseOrder(b);
       const rzp = new window.Razorpay({
         key: order.key, amount: order.amount, currency: order.currency,
         name: "Meeticulous", description: course.title, order_id: order.razorpay_order_id,
-        handler: async (resp) => {
-          try {
-            await verifyCoursePayment({
-              course_id: course.id,
-              razorpay_payment_id: resp.razorpay_payment_id,
-              razorpay_order_id: resp.razorpay_order_id,
-              razorpay_signature: resp.razorpay_signature,
-              ...(collectGst && { buyer_address: billingAddressText(buyerAddress) }),
-            });
-            // Server numbers (the order), not the client's: amount is in paise.
-            owned(receipt(Number(order.total ?? order.amount / 100), Number(order.discount ?? coupon?.discount ?? 0)));
-          } catch {
-            toast.error("Payment verification failed. Contact support.");
-          }
-        },
-        prefill: { name: body.buyer_name, email: body.buyer_email, contact: form.phone || who?.phone },
-        theme: { color: accent },
-        modal: { ondismiss: () => toast("Payment cancelled.") },
+        handler: (resp) => setFinalize({
+          paid: true,
+          // Server numbers (the order), not the client's: amount is in paise.
+          receipt: receipt(b, Number(order.total ?? order.amount / 100), Number(order.discount ?? coupon?.discount ?? 0)),
+          task: verifyCoursePayment({
+            course_id: course.id,
+            razorpay_payment_id: resp.razorpay_payment_id,
+            razorpay_order_id: resp.razorpay_order_id,
+            razorpay_signature: resp.razorpay_signature,
+          }).then(() => ({ ok: true }), (err) => ({ ok: false, err })),
+        }),
+        prefill: { name: b.buyer_name, email: b.buyer_email, contact: form.phone || who?.phone },
+        theme: { color: isValidHex(host.theme_color) ? host.theme_color : DEFAULT_THEME_COLOR },
+        modal: { ondismiss: () => setPayState(null) },
       });
-      rzp.on("payment.failed", (r) => toast.error(r?.error?.description || "Payment failed."));
+      rzp.on("payment.failed", (r) => { setPayState(null); toast.error(r?.error?.description || "Payment failed."); });
       rzp.open();
     } catch (err) {
+      setPayState(null);
       if (err?.response?.data?.already_owned) owned();
-      else if (err?.response?.data?.free_with_code) {
-        // The code took the total to 0: no Razorpay, enroll straight away.
-        try { await enrollFreeCourse(body); owned(receipt(0, basePrice)); } catch (e2) {
-          if (coupon && isCodeError(e2)) rejectPromo(e2);
-          else toastError(e2, "Could not start the checkout");
-        }
-      } else if (coupon && isCodeError(err)) rejectPromo(err);
-      else toastError(err, "Could not start the checkout");
+      else if (err?.response?.data?.free_with_code) enrollFree(b, basePrice); // the code took the total to 0: no Razorpay
+      else {
+        setStep("details");
+        if (coupon && isCodeError(err)) rejectPromo(err);
+        else toastError(err, "Could not start the checkout");
+      }
     } finally {
       setBusy(false);
     }
   };
 
+  // The crew has finished and the server has answered.
+  const finished = ({ ok, err }) => {
+    const f = finalize;
+    if (ok) { owned(f.receipt); return; }
+    setFinalize(null);
+    if (!f.paid) {
+      if (err?.response?.data?.already_owned) owned();
+      else if (coupon && isCodeError(err)) { setStep("details"); rejectPromo(err); }
+      else toastError(err, "Could not enrol you");
+      return;
+    }
+    setPayError(true); // paid but the check failed: never ask to pay again
+  };
+
+  async function verifyCode() {
+    if (otp.length !== 6 || verifying || busy) return;
+    setVerifying(true);
+    try {
+      // WhatsApp: the code signs in the account of this mobile number (the /login door).
+      // Email (when WhatsApp can't deliver): the course-email sign-in, as before.
+      let data = via === "whatsapp"
+        ? await loginWithOtp(`+91${form.phone}`, otp)
+        : await loginWithCourseEmail(form.email.trim(), otp, form.name.trim());
+      if (via === "whatsapp" && !data?.name && form.name.trim()) {
+        try { await updateMe({ name: form.name.trim() }); data = { ...data, name: form.name.trim() }; } catch { /* keep going */ }
+      }
+      setMode?.("traveling");
+      await buy(data);
+    } catch (err) {
+      toastError(err, "That code did not work");
+    } finally {
+      setVerifying(false);
+    }
+  }
+
   const sendCode = async () => {
     setBusy(true);
     try {
-      await sendOtp({ email: form.email.trim(), purpose: "course_email" });
+      // WhatsApp first, like service booking. The server says whether WhatsApp can deliver;
+      // when it can't (no live provider), the code goes to the email instead.
+      const { data } = await sendOtp({ phone: `+91${form.phone}`, purpose: "login" });
+      if (data?.channels?.whatsapp) setVia("whatsapp");
+      else {
+        await sendOtp({ email: form.email.trim(), purpose: "course_email" });
+        setVia("email");
+      }
       setResendIn(30);
-      setOtp("");
+      setOtp(""); autoTried.current = "";
       setStep("code");
     } catch (err) {
       toastError(err, "Could not send the code");
@@ -291,167 +327,200 @@ export default function CourseCheckout() {
     }
   };
 
-  const onContinue = (e) => {
-    e.preventDefault();
+  const onContinue = () => {
     if (busy || !validate()) return;
     if (guest) sendCode();
     else buy(user);
   };
 
-  return (
-    <div className="cc-page min-h-screen bg-cream px-4 py-6 text-ink sm:py-9" style={{ "--course-ink": ink, "--course-tint": tint }}>
-      <Seo
-        title={`Checkout · ${course.title}`}
-        description={`Get ${course.title} by ${hostName}.`}
-        canonical={`${SITE_URL}${path}`}
-        robots="noindex"
-      />
-      <style>{CHECKOUT_CSS}</style>
-      <main className="mx-auto grid max-w-[65rem] items-start gap-4 md:grid-cols-[minmax(14rem,32%)_minmax(0,1fr)]">
-        <aside className="min-w-0 overflow-hidden rounded-2xl border border-maroon-200 bg-white">
-          <div className="relative aspect-video max-h-40 w-full md:max-h-32 bg-[var(--course-tint)]">
-            <img src={course.thumbnail_url || "/service-og-default.jpg"} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            <Link to={path} aria-label="Back to the course" className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-neutral-700 shadow-sm hover:bg-white hover:no-underline">
-              <ArrowLeft size={15} aria-hidden="true" /> Back
-            </Link>
-          </div>
-          <div className="flex flex-col gap-2 p-4 md:gap-1.5 md:py-3">
-            <h2 className="break-words font-heading text-lg font-bold !text-[color:var(--course-ink)]">{course.title}</h2>
-            <p className="flex flex-wrap items-center gap-1 text-xs text-muted">
-              <ListVideo size={15} aria-hidden="true" />
-              {parts > 0 && <span>{parts} {parts === 1 ? "part" : "parts"} · </span>}
-              {MODE_LABEL[online ? "online" : "watch"]}
-            </p>
-            {course.description && (
-              <div>
-                <p className="line-clamp-2 break-words text-xs leading-snug text-muted">{course.description}</p>
-                <Link to={path} className="inline-flex items-center gap-1 text-xs font-semibold text-[color:var(--course-ink)]">
-                  Read more <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              </div>
-            )}
-            <Link to={`/${username}`} className="flex items-center gap-2 border-t border-maroon-100 pt-2 text-xs text-neutral-700">
-              <HostPhoto src={host.profile_image} className="h-6 w-6 rounded-full object-cover" fallback={<UserRound size={17} aria-hidden="true" />} />
-              <span className="break-words">By <strong>{hostName}</strong></span>
-            </Link>
-            <dl className="space-y-1.5 rounded-xl bg-[var(--course-tint)] p-2.5 text-[13px] tabular-nums">
-              <div className="flex flex-wrap justify-between gap-1">
-                <dt>Course price</dt>
-                <dd className="flex items-baseline gap-2">
-                  {compare && <s className="text-muted">{rupees(compare)}</s>}
-                  <span>{coursePrice <= 0 ? "Free" : rupees(coursePrice)}</span>
-                </dd>
-              </div>
-              {coupon && (
-                <div className="flex flex-wrap justify-between gap-1 break-all">
-                  <dt>Promo ({coupon.code})</dt>
-                  <dd className="font-semibold text-success-fg">−{rupees(coupon.discount)}</dd>
-                </div>
-              )}
-              <div className="flex items-baseline justify-between border-t border-maroon-200 pt-2 text-[color:var(--course-ink)]">
-                <dt className="font-bold">Total</dt>
-                <dd className="font-bold">{price}</dd>
-              </div>
-            </dl>
-            {!free && (
-              <p className="text-xs leading-relaxed text-muted">
-                {rupees(discountedPrice)} course + {rupees(feeWithGst)} Platform Fee (incl. GST)
-              </p>
-            )}
-            {basePrice > 0 && !isHost && (
-              coupon ? (
-                <button type="button" onClick={removePromo} className="self-start text-[13px] font-semibold text-maroon hover:underline">Remove promo code</button>
-              ) : (
-                <form className="border-t border-maroon-100 pt-2" onSubmit={e => { e.preventDefault(); applyPromo(); }}>
-                  <div className="flex items-center gap-2">
-                    <input
-                      aria-label="Coupon code" placeholder="Coupon code" autoComplete="off"
-                      value={promoCode} disabled={promoBusy} aria-invalid={!!promoMsg}
-                      aria-describedby={promoMsg ? "coupon-error" : undefined}
-                      onChange={e => { setPromoCode(e.target.value); setPromoMsg(""); }}
-                      className="h-11 min-w-0 flex-1 rounded-2xl border-2 border-maroon-100 bg-white px-3 text-sm text-ink placeholder:text-neutral-400 focus:border-maroon focus:outline-none"
-                    />
-                    <button type="submit" disabled={promoBusy || !promoCode.trim()}
-                      className="h-11 shrink-0 rounded-full border-2 border-maroon bg-white px-4 text-sm font-semibold text-maroon transition-colors enabled:hover:bg-blush disabled:cursor-not-allowed disabled:opacity-40">
-                      {promoBusy ? "…" : "Apply"}
-                    </button>
-                  </div>
-                  {promoMsg && <p id="coupon-error" role="alert" className="mt-1 text-xs text-error-fg">{promoMsg}</p>}
-                </form>
-              )
-            )}
-            <p className="text-xs leading-snug text-muted">
-              {online
-                ? "The Drive folder is shared with your Google email. You can open it from Your courses."
-                : "Watch all parts here after enrollment."}
-            </p>
-          </div>
-        </aside>
-
-        <section className={step === "code" && !me ? "min-w-0" : "flex min-w-0 flex-col gap-6 rounded-3xl border border-maroon-200 bg-white p-5 sm:p-6"}>
-          {isHost ? (
-            <>
-              <h1 className="font-heading text-2xl font-bold !text-[color:var(--course-ink)]">This is your course.</h1>
-              <p className="text-[15px] leading-relaxed">Buyers check out here. You already have every part.</p>
-              <Link to={path} className="mt-btn mt-btn--block">Back to the course</Link>
-            </>
-          ) : (
-            <>
-              {step === "details" && (
-                <form onSubmit={onContinue} noValidate className="flex flex-col gap-5">
-                  <h1 className="font-heading text-2xl font-bold !text-[color:var(--course-ink)]">Your details</h1>
-                  <p className="-mt-3 text-sm leading-relaxed text-muted">
-                    {guest ? "Verify your email to enroll" : "Confirm your details to enroll"}{free ? " for free." : " and continue to payment."}
-                  </p>
-                  <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-                    <Field label="Name" required value={form.name} onChange={set("name")} autoComplete="name" placeholder="Riya Sharma" error={errors.name} />
-                    <Field label="Email" required={guest} type="email" autoComplete="email" value={form.email} onChange={set("email")} placeholder="riya@example.com" hint={guest ? "We’ll email your OTP here" : "Your receipt goes here"} error={errors.email} />
-                    <Field label="Mobile number" required affix="+91" type="tel" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={set("phone")} placeholder="98765 43210" error={errors.phone} />
-                    <div className="mt-field">
-                      <label className="mt-label" htmlFor="course-state">State <span aria-hidden="true" className="text-red-500">*</span></label>
-                      <BillingStateInput id="course-state" required value={buyerState.name} onChange={(name, code) => {
-                        setBuyerState({ name, code });
-                        if (code) setErrors(prev => ({ ...prev, state: undefined }));
-                      }} />
-                      {errors.state && <span role="alert" className="mt-hint text-error-fg">{errors.state}</span>}
-                    </div>
-                  </div>
-                  {online && (
-                    <Field label="Google email to share the course folder with" required type="email" value={form.google} onChange={set("google")} placeholder="riya@gmail.com" hint="The Drive folder opens only for this account" error={errors.google} />
-                  )}
-                  {!free && (
-                    <GstInvoiceDetails prefix="course" showGstDetails={showGst} setShowGstDetails={setShowGst}
-                      accent={accent} ink={ink} gstin={form.gstin} error={errors.gstin}
-                      setGstin={gstin => {
-                        setForm(prev => ({ ...prev, gstin: gstin.trim() }));
-                        setErrors(prev => ({ ...prev, gstin: undefined }));
-                      }}
-                      buyerAddress={buyerAddress} setBuyerAddress={setBuyerAddress} />
-                  )}
-                  <button type="submit" disabled={busy} className="mt-btn mt-btn--block">
-                    {busy ? "One moment…" : guest ? "Send OTP" : payLabel}
-                  </button>
-                </form>
-              )}
-
-              {step === "code" && (me ? (
-                <div className="flex flex-col gap-5">
-                  <h1 className="font-heading text-2xl font-bold">Email verified</h1>
-                  <p className="break-words text-sm">Signed in as {me.email || form.email}</p>
-                  <button type="button" disabled={busy} onClick={() => buy(me)} className="mt-btn mt-btn--block">
-                    {busy ? "Opening…" : payLabel}
-                  </button>
-                </div>
-              ) : (
-                <OtpVerification emailPrompt="Enter the 6-digit OTP we sent to" tc={ink} email={form.email.trim()} otp={otp} setOtp={setOtp}
-                  verifying={verifying} otpSending={busy} resendIn={resendIn}
-                  onBack={() => { if (!verifying && !busy) { setOtp(""); setStep("details"); } }}
-                  onVerify={verifyEmail} onResend={sendCode} verifyLabel="Verify email OTP" />
-              ))}
-            </>
+  // ── The summary: what is being bought and every charge on its own line ──
+  const summary = (
+    <>
+      <div className="ck-what">
+        <div className="ck-what__head">
+          {wide && (
+            <div className="ck-thumb">
+              {course.thumbnail_url ? <img src={course.thumbnail_url} alt="" /> : <ListVideo size={26} strokeWidth={2} className="text-[color:var(--ck-ink)]" aria-hidden="true" />}
+            </div>
           )}
-        </section>
-      </main>
-    </div>
+          <div>
+            {wide ? <h1>{course.title}</h1> : <p>{course.title}</p>}
+            <p>{facts}</p>
+          </div>
+        </div>
+        {course.description && <p className="ck-desc">{course.description}</p>}
+        {step === "details" && <Link to={path} className="ck-link ck-link--plain">Read more</Link>}
+      </div>
+      <div className="ck-lines">
+        {coursePrice > 0 && (
+          <>
+            <div>
+              <span>Course</span>
+              <span>{compare && <s className="mr-2 text-[color:var(--fg-3)]">{rupees(compare)}</s>}{rupees(coursePrice)}</span>
+            </div>
+            {fee > 0 && <div><span>Platform Fee</span><span>{rupees(fee)}</span></div>}
+            {feeGst > 0 && <div><span>GST on Platform Fee ({Math.round(Number(course.gst_rate || 0.18) * 100)}%)</span><span>{rupees(feeGst)}</span></div>}
+            {coupon && (
+              <div className="ck-good"><span>Discount ({coupon.code})</span><span>−{rupees(coupon.discount)}</span></div>
+            )}
+          </>
+        )}
+        {coursePrice > 0 && !isHost && !finalize && step !== "payment" && (
+          coupon ? (
+            <button type="button" className="ck-link ck-link--plain" onClick={removePromo}>Remove promo code</button>
+          ) : promoOpen ? (
+            <form className={`ck-field${promoMsg ? " ck-field--bad" : ""}`} onSubmit={(e) => { e.preventDefault(); applyPromo(); }}>
+              <div className="ck-coupon">
+                <div className="ck-line">
+                  <input value={promoCode} disabled={promoBusy} aria-label="Promo code" placeholder="Promo code" autoComplete="off" autoFocus
+                    aria-invalid={!!promoMsg} aria-describedby={promoMsg ? "promo-error" : undefined}
+                    onChange={(e) => { setPromoCode(e.target.value); setPromoMsg(""); }} />
+                </div>
+                <button type="submit" className="ck-link" disabled={promoBusy || !promoCode.trim()}>{promoBusy ? "Checking…" : "Apply"}</button>
+              </div>
+              {promoMsg && <p id="promo-error" role="alert" className="ck-hint">{promoMsg}</p>}
+            </form>
+          ) : (
+            <button type="button" className="ck-link ck-link--plain" onClick={() => setPromoOpen(true)}>Add a promo code</button>
+          )
+        )}
+      </div>
+      <div className="ck-sumtotal">
+        <span>Total{!free && <small>Inclusive of all taxes</small>}</span>
+        <b>{price}</b>
+      </div>
+    </>
+  );
+
+  // ── What each step shows, and its one main button ──
+  const FLOW = ["details", ...(guest ? ["code"] : [])];
+  const stepNo = step === "payment" ? FLOW.length : FLOW.indexOf(step) + 1;
+  const count = FLOW.length > 1 && stepNo > 0 && <p className="ck-count">Step {stepNo} of {FLOW.length}</p>;
+  const secure = !free && <p className="ck-next"><Lock size={13} strokeWidth={2.2} aria-hidden="true" /> Secure payment via <b>Razorpay</b></p>;
+  const swipe = (label, onConfirm, isBusy) => (!wide ? <SwipeToPay label={label} onConfirm={onConfirm} busy={isBusy} /> : null);
+  const after = online ? "The host shares the Drive folder with your Google email." : `Watch all ${parts > 0 ? `${parts} parts` : "of it"} here, right after.`;
+  let screen, action = null, note = null, dockAction, dockInfo = null;
+
+  if (isHost) {
+    screen = (
+      <div className="ck-mid">
+        <h2>This is your course</h2>
+        <p className="ck-sub">Buyers check out here. You already have every part.</p>
+      </div>
+    );
+    action = <Link to={path} className="ck-go">Back to the course</Link>;
+  } else if (finalize) {
+    screen = <CheckoutCrew title="Getting your course ready" jobs={crewJobs({ paid: finalize.paid, online, parts })} task={finalize.task} onDone={finished} doneText="All done. Opening your course…" />;
+  } else if (payError) {
+    screen = (
+      <div className="ck-mid" role="alert">
+        <h2>We couldn&rsquo;t confirm your payment</h2>
+        <p className="ck-sub">If money left your account, please <b>don&rsquo;t pay again</b>. Contact us and we&rsquo;ll sort it out right away. Your course will show in My courses once it&rsquo;s confirmed.</p>
+      </div>
+    );
+    action = <a className="ck-go" href="mailto:team@meeticulous.com">Contact support</a>;
+  } else if (step === "details") {
+    screen = (
+      <>
+        {count}
+        <h2>Your details</h2>
+        <p className="ck-sub">{guest ? "We’ll send a code to your WhatsApp to sign you in, so the course stays in My courses." : `Signed in as ${realEmail(user.email) || user.phone || user.name}.`}</p>
+        <form className="ck-form" noValidate onSubmit={(e) => { e.preventDefault(); onContinue(); }}>
+          <Field id="cc-name" label="Your name" error={errors.name} ok={!!form.name.trim()} wideRow>
+            <input id="cc-name" autoComplete="name" placeholder="e.g. Riya Sharma" value={form.name} onChange={set("name")} />
+          </Field>
+          <Field id="cc-email" label="Email" error={errors.email} hint={errors.email ? null : "Your confirmation"} ok={isEmail(form.email)}>
+            <input id="cc-email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={set("email")} />
+          </Field>
+          <Field id="cc-phone" label="WhatsApp number" error={errors.phone} hint={errors.phone ? null : "Your code and course link"} ok={/^[6-9]\d{9}$/.test(form.phone)}>
+            <span className="text-[15px] text-[color:var(--fg-2)]">+91</span>
+            <input id="cc-phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" value={form.phone} onChange={set("phone")} />
+          </Field>
+          {online && (
+            <Field id="cc-google" label="Google email for the course folder" error={errors.google} hint="The Drive folder opens only for this account." ok={isEmail(form.google)} wideRow>
+              <input id="cc-google" type="email" inputMode="email" autoComplete="off" placeholder="you@gmail.com" value={form.google} onChange={set("google")} />
+            </Field>
+          )}
+          {/* State = place of supply, kept on the purchase for tax records. No
+              Meeticulous invoice comes with a course (no Platform Fee on goods). */}
+          {!free && (
+            <Field id="cc-state" label="State" error={errors.state} hint="For tax records." ok={!!buyerState.code} wideRow>
+              <BillingStateInput id="cc-state" value={buyerState.name} required invalid={!!errors.state} describedBy="cc-state-hint"
+                onChange={(name, code) => { setBuyerState({ name, code }); if (code) setErrors((er) => ({ ...er, state: undefined })); }} />
+            </Field>
+          )}
+          {/* Enter in any field submits; the visible button lives in the frame. */}
+          <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
+        </form>
+      </>
+    );
+    action = (
+      <CheckoutButton busy={busy} onClick={onContinue}>
+        {busy ? "Please wait…" : guest ? "Send my code" : free ? "Get it free" : `Pay ${price}`}
+      </CheckoutButton>
+    );
+    if (!guest && !free) dockAction = swipe(`Pay ${price}`, onContinue, busy);
+    note = guest ? <p className="ck-next">Next: a <b>6-digit code</b> on WhatsApp{free ? "" : ", then payment"}</p> : free ? <p className="ck-next">{after}</p> : secure;
+  } else if (step === "code") {
+    screen = (
+      <div className="ck-mid">
+        {count}
+        <h2>Enter the code</h2>
+        <p className="ck-sub">{via === "whatsapp"
+          ? <>Sent on WhatsApp to <b>+91 {form.phone.slice(0, 5)} {form.phone.slice(5)}</b></>
+          : <>Sent to <b>{form.email.trim()}</b>. Not there in a minute? Check your spam folder.</>}</p>
+        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={verifying}
+          onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+        <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>
+        <button type="button" className="ck-link" disabled={resendIn > 0 || busy || verifying} onClick={sendCode}>
+          {resendIn > 0 ? `Send it again in 0:${String(resendIn).padStart(2, "0")}` : "Send it again"}
+        </button>
+        <button type="button" className="ck-link" disabled={verifying} onClick={() => { setOtp(""); setStep("details"); }}>{via === "whatsapp" ? "Change number" : "Change email"}</button>
+      </div>
+    );
+    action = (
+      <CheckoutButton busy={verifying} disabled={otp.length !== 6 || busy} onClick={verifyCode}>
+        {verifying ? "Checking…" : free ? "Verify and get it free" : `Verify and pay ${price}`}
+      </CheckoutButton>
+    );
+    note = secure || <p className="ck-next">{after}</p>;
+  } else if (step === "payment") {
+    // No separate review screen: Razorpay opens by itself over this one. This is what
+    // the buyer sees when that window is closed, fails, or can't open.
+    const opening = payState === "opening";
+    screen = (
+      <div className="ck-mid" aria-live="polite">
+        {/* Rupy looks after money (BRAND_RULES mascots). */}
+        <img className="ck-mascot" src="/about/mascot-rupy.png" alt="" width="96" height="96" />
+        {count}
+        <h2>{opening ? "Opening payment" : "Payment not finished"}</h2>
+        <p className="ck-sub">{opening ? "Razorpay will open in a moment." : "You’re not enrolled until you pay. Your details are saved, so you can pay now."}</p>
+      </div>
+    );
+    action = <CheckoutButton busy={busy || opening} onClick={() => buy(user)}>{opening ? "Opening payment…" : `Pay ${price}`}</CheckoutButton>;
+    dockAction = swipe(`Pay ${price}`, () => buy(user), busy || opening);
+    note = secure;
+  }
+
+  if (!wide && step === "details" && !finalize && !payError && !isHost) {
+    dockInfo = <><b>{course.title}</b><span>{price}</span></>;
+  }
+
+  const back = finalize ? null
+    : step === "code" ? { onClick: () => { if (!verifying) { setOtp(""); setStep("details"); } } }
+    : step === "payment" && !payError ? { onClick: () => setStep("details") }
+    : { to: path };
+  const progress = finalize || payError ? 1 : (FLOW.indexOf(step === "payment" ? FLOW[FLOW.length - 1] : step) + 1) / (FLOW.length + 1);
+
+  return (
+    <>
+      <Seo title={`Checkout · ${course.title}`} description={`Get ${course.title} by ${hostName}.`} canonical={`${SITE_URL}${path}`} robots="noindex" />
+      <CheckoutFrame byline="Courses by" host={{ ...host, name: hostName }} back={back}
+        progress={progress} total={price} sheetTitle="Your course"
+        stepKey={finalize ? "finalizing" : payError ? "pay-error" : step}
+        summary={summary} action={action} dockAction={dockAction} note={note} dockInfo={dockInfo}>
+        {screen}
+      </CheckoutFrame>
+    </>
   );
 }
