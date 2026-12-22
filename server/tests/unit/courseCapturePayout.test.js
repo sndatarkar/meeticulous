@@ -18,6 +18,7 @@ jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn() })
 jest.mock('../../services/ledger/postingService', () => ({ postSafe: jest.fn() }));
 jest.mock('../../services/routeAutoPayoutService', () => ({ createHeldTransferForSale: jest.fn() }));
 jest.mock('../../services/courseEmails', () => ({ sendCourseEnrolled: jest.fn() }));
+jest.mock('../../services/saleEvents', () => ({ trackSale: jest.fn() }));
 jest.mock('../../utils/logger', () => ({ auditLog: jest.fn(), securityLog: jest.fn() }));
 jest.mock('../../services/commissionInvoice', () => ({ generateCommissionInvoice: jest.fn(() => Promise.resolve({ id: 'inv-1' })) }));
 
@@ -74,6 +75,18 @@ test('the buyer is emailed once: on the new purchase, not when the webhook finds
   st.existing = { id: 'cp-1' };
   await buy(); await flush();
   expect(sendCourseEnrolled).toHaveBeenCalledTimes(1);
+});
+
+test('the sale is reported once, at what the buyer paid; not when the webhook finds it again', async () => {
+  const { trackSale } = require('../../services/saleEvents');
+  const req = { headers: {}, body: { ga_client_id: '1.2' } };
+  await buy({ req, notes: { course_price: 1000, discount_amount: 100, platform_fee: 10, platform_fee_gst: 1.8, commission_pct: 5, gst_rate: 0.18, buyer_id: 'b1' } });
+  expect(trackSale).toHaveBeenCalledWith(expect.objectContaining({
+    userId: 'b1', event: 'course_purchased', props: { course_id: 'c1', host_id: 'h1' }, amount: 911.8, paymentId: 'pay_1', req,
+  }));
+  st.existing = { id: 'cp-1' };
+  await buy();
+  expect(trackSale).toHaveBeenCalledTimes(1);
 });
 
 describe('withholding (tds_tcs_v2 engine)', () => {
