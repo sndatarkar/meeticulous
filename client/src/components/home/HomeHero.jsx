@@ -25,7 +25,8 @@ const EE_PATH =
   "C50,175 95,195 140,170 C170,150 200,110 225,95 C255,72 265,40 235,35 " +
   "C200,30 172,75 178,120 C185,170 230,195 280,175 C320,160 360,150 400,150 L4000,150";
 const RIBBON = "var(--mt-pink)"; // the pink ee from the app icon
-export default function HomeHero() {
+// `long` = a headline with many words (/appointment-booking-software): smaller type, same design.
+export default function HomeHero({ title, accent, sub, cta, long = false }) {
   const [slug, setSlug] = useState("");
   const navigate = useNavigate();
 
@@ -98,16 +99,15 @@ export default function HomeHero() {
 
       <div className="home-hero-grid relative z-10 mx-auto w-full max-w-6xl">
         <div>
-          <Reveal instant as="h1" delay={0.05} className="home-hero-h1 font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-white">
-            Appointment booking software{" "}
+          <Reveal instant as="h1" delay={0.05} className={`home-hero-h1 ${long ? "home-hero-h1--long " : ""}font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-white`}>
+            {title}{" "}
             <span className="font-serif font-normal italic tracking-[-0.02em]" style={{ color: RIBBON }}>
-              for creators, pros &amp; bros.
+              {accent}
             </span>
           </Reveal>
 
-          <Reveal instant as="p" delay={0.12} className="home-hero-sub mt-6 max-w-[34rem] leading-relaxed text-[var(--fg-on-brand-2)]">
-            Get booked, paid and reminded — without the admin. One link turns your time, skills
-            and services into paid bookings, with UPI checkout and WhatsApp reminders built in.
+          <Reveal instant as="p" delay={0.12} className="home-hero-sub mt-6 max-w-[32rem] leading-relaxed text-[var(--fg-on-brand-2)]">
+            {sub}
           </Reveal>
 
           {/* Claim my link → Google sign-up (same flow as /become-a-host) */}
@@ -133,7 +133,7 @@ export default function HomeHero() {
                 type="submit"
                 className="btn inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
               >
-                Claim my link
+                {cta}
                 <ArrowRight size={16} />
               </button>
             </form>
