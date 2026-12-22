@@ -147,17 +147,17 @@
     },
     {
       "source": "/blog/best-appointment-booking-apps-india",
-      "destination": "/blog",
+      "destination": "/blog/paid-appointment-booking-apps-india",
       "statusCode": 301
     },
     {
       "source": "/blog/calendly-pricing-india",
-      "destination": "/blog",
+      "destination": "/blog/paid-appointment-booking-apps-india",
       "statusCode": 301
     },
     {
       "source": "/blog/calendly-upi-payments",
-      "destination": "/blog",
+      "destination": "/blog/paid-appointment-booking-apps-india",
       "statusCode": 301
     },
     {
@@ -167,7 +167,7 @@
     },
     {
       "source": "/blog/topmate-commission",
-      "destination": "/blog",
+      "destination": "/blog/paid-appointment-booking-apps-india",
       "statusCode": 301
     },
     {
