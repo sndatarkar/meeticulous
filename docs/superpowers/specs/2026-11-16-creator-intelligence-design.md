@@ -1,5 +1,7 @@
 # Meeticulous Creator Intelligence — design
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 **Date:** 2026-11-16 · **Status:** awaiting founder approval · **Branch:** `feat/creator-intelligence`
 **Research:** [`2026-11-16-creator-intelligence-research.md`](2026-11-16-creator-intelligence-research.md)
 **Absorbs:** `docs/future/pro-insights-suite.md` (that file is retired by this one)

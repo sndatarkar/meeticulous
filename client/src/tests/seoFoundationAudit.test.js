@@ -150,7 +150,8 @@ describe('Middleware & internal-link hygiene', () => {
     for (const p of pages) {
       const txt = read(path.join(CLIENT, p));
       const seoBlock = txt.match(/<Seo\b[\s\S]*?\/>/)?.[0] || '';
-      const desc = seoBlock.match(/\bdescription=["']([^"']+)["']/)?.[1];
+      // A page on HomeLayout passes its meta as `seo: { description: "…" }`.
+      const desc = (seoBlock.match(/\bdescription=["']([^"']+)["']/) || txt.match(/\bseo: \{[\s\S]*?\bdescription: "([^"]+)"/))?.[1];
       expect(desc, `${p} missing static description`).toBeTruthy();
       expect(desc.length, `${p} description too long (${desc.length}c)`).toBeLessThanOrEqual(160);
     }

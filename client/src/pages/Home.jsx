@@ -52,7 +52,8 @@ import AudienceCarousel from "../components/home/AudienceCarousel";
 import IntegrationsMarquee from "../components/home/IntegrationsMarquee";
 import HomeHero from "../components/home/HomeHero";
 import ProblemGlyph from "../components/home/ProblemGlyph";
-import { TESTIMONIALS } from "../data/testimonials";
+import { pickTestimonials } from "../data/testimonials";
+import { PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
 import Seo from "../components/common/Seo";
 import PageByline from "../components/common/PageByline";
@@ -70,6 +71,11 @@ const ROUTE_LOGIN = "/login?as=host";
 /* ── Homepage SEO ──────────────────────────────────────────────────────────
    OG/Twitter image comes from config/ogImages (1200×630). */
 const SITE_URL = "https://meeticulous.com";
+const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
+const PRO_YEAR = inr(PREMIUM_PLAN.yearly);
+const PRO_MONTH = inr(PREMIUM_PLAN.monthly);
+// Monthly bookings above which yearly Pro costs less than Starter's commission (₹1,110).
+const BREAK_EVEN = Math.floor(PREMIUM_PLAN.yearly / 12 / (STARTER_COMMISSION_PCT / 100) / 10) * 10;
 const OG_IMAGE = ogCard('home');
 
 // Hero slot-grid composition (design-system slot states: empty · open · booked · busy).
@@ -92,7 +98,7 @@ const HOME_JSONLD = [
     operatingSystem: "Web",
     url: SITE_URL,
     description:
-      "Meeticulous is appointment booking software for creators, professionals and independent coaches who sell their time — a booking page, online scheduling, upfront UPI payments and WhatsApp & email appointment reminders in one link.",
+      "Meeticulous is paid appointment booking for independent professionals in India. Clients book on your page, pay upfront by UPI and get reminded.",
     offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
     // No aggregateRating. The /wall-of-love host stories are approved quotes, not
     // star ratings, so they must not be counted as reviews. Add one only when it
@@ -106,7 +112,7 @@ const HOME_JSONLD = [
     "@type": "WebSite",
     name: "Meeticulous",
     url: SITE_URL,
-    description: "Appointment booking software for creators, pros & bros — scheduling, booking and payment, and appointment reminders in one link.",
+    description: "Paid appointment booking for independent professionals in India.",
     potentialAction: {
       "@type": "SearchAction",
       target: `${SITE_URL}/explore?q={search_term_string}`,
@@ -216,88 +222,58 @@ export const STATS = [
    Rendered by components/home/AudienceCarousel. `learnMore` must point at a
    /for/<slug> page that exists (bespoke route or professionLandingData) —
    an unknown /for/<slug> 404s. */
-const AUDIENCES = [
-  // The five industry archetypes from the navbar's Industries menu (same
-  // groups, real /for/* routes). Each slide has its own hue (owner request: a
-  // multi-colour section); all are dark enough to carry white pill text.
+export const AUDIENCES = [
+  // Five groups of independent professionals with repeat clients (positioning,
+  // 2026-12-20). Each slide has its own hue (owner request: a multi-colour
+  // section); all are dark enough to carry white pill text.
   {
-    key: "professional",
+    key: "consultants",
     icon: Briefcase,
-    title: "Professional Services",
-    tagline: "Bill for your expertise, not your admin.",
-    desc: "Chartered accountants, lawyers, consultants and architects sell consults that are paid before they start and sync with Google Calendar.",
-    who: [
-      { label: "Chartered Accountants", href: "/for/chartered-accountants" },
-      { label: "Lawyers", href: "/for/lawyers" },
-      { label: "Business Consultants", href: "/for/business-consultant" },
-      { label: "Architects", href: "/for/architects" },
-    ],
-    points: ["Paid consults, upfront", "Google Calendar + Meet links", "Clear GST on fees"],
+    title: "Consultants",
+    desc: "Charge for your advice, not just the project after it. Every call is paid for before you join.",
+    who: [{ label: "Business" }, { label: "Marketing" }, { label: "Technology" }, { label: "Career" }],
+    points: ["Paid advisory calls", "Google Calendar + Meet links", "Gaps between meetings"],
     learnMore: "/for/business-consultant",
     color: "#2563EB",
   },
   {
-    key: "medical",
-    icon: Stethoscope,
-    title: "Medical Specialists",
-    tagline: "Fill your clinic, skip the phone tag.",
-    desc: "Dentists, dermatologists and other specialists let patients book visits around the clock, with WhatsApp reminders so the chair is never empty.",
-    who: [
-      { label: "Dentists", href: "/for/dentists" },
-      { label: "Dermatologists", href: "/for/dermatologists" },
-      { label: "Pediatricians", href: "/for/pediatricians" },
-      { label: "ENT Specialists", href: "/for/ent-specialists" },
-    ],
-    points: ["Online booking, 24/7", "WhatsApp + email reminders", "Patients book without an account"],
-    learnMore: "/for/dentists",
+    key: "advisors",
+    icon: Building2,
+    title: "CAs, Lawyers & Architects",
+    desc: "Get paid for the first consultation, not only for the work that follows it.",
+    who: [{ label: "Chartered Accountants" }, { label: "Lawyers" }, { label: "Architects" }],
+    points: ["Paid first consultations", "Refund rules shown before payment", "Online or in person"],
+    learnMore: "/for/chartered-accountants",
     color: "#0E7490",
   },
   {
     key: "wellness",
     icon: HeartPulse,
-    title: "Health & Wellness",
-    tagline: "A calm, private way to book.",
-    desc: "Physiotherapists, nutritionists, spas and life coaches let clients book and pay privately, with notes and history kept in one place.",
-    who: [
-      { label: "Physiotherapists", href: "/for/physiotherapists" },
-      { label: "Nutritionists", href: "/for/nutritionists" },
-      { label: "Spas", href: "/for/spa" },
-      { label: "Life Coaches", href: "/for/life-coaches" },
-    ],
-    points: ["Private 1:1 bookings", "Client notes & history", "WhatsApp + email reminders"],
-    learnMore: "/for/physiotherapists",
+    title: "Nutritionists & Physiotherapists",
+    desc: "A reminder before each visit and a nudge for the next one, so clients keep coming back.",
+    who: [{ label: "Nutritionists" }, { label: "Dietitians" }, { label: "Physiotherapists" }],
+    points: ["Reminders before every visit", "Client history in one place", "Online or in person"],
+    learnMore: "/for/nutritionists",
     color: "#047857",
   },
   {
-    key: "creators",
-    icon: Camera,
-    title: "Creators",
-    tagline: "Turn followers into paying clients.",
-    desc: "Put one link in your bio and let people book 1:1 calls, lessons and paid sessions — or buy a digital download — without a single DM.",
-    who: [
-      { label: "Content Creators", href: "/for/content-creators" },
-      { label: "Coaches", href: "/for/coaches" },
-      { label: "Educators", href: "/for/educators" },
-      { label: "Musicians", href: "/for/musicians" },
-    ],
-    points: ["Link-in-bio booking page", "Paid sessions & digital products", "UPI checkout at booking"],
-    learnMore: "/for/content-creators",
+    key: "coaches",
+    icon: Target,
+    title: "Coaches & Mentors",
+    desc: "Put one link in your bio. People pick a time and pay, without a single DM.",
+    who: [{ label: "Life Coaches" }, { label: "Fitness Coaches" }, { label: "Mentors" }],
+    points: ["Paid before the call", "UPI checkout at booking", "A nudge for the next session"],
+    learnMore: "/for/coaches",
     color: "#BE185D",
   },
   {
-    key: "venues",
-    icon: Building2,
-    title: "Venues & Experiences",
-    tagline: "Rent your space by the hour.",
-    desc: "Turfs, studios, halls and coworking spaces take hourly bookings online, paid by UPI before anyone walks in.",
-    who: [
-      { label: "Sports Arenas", href: "/for/sports-turf" },
-      { label: "Photo Studios", href: "/for/photo-studios" },
-      { label: "Conference Halls", href: "/for/conference-halls" },
-      { label: "Coworking Spaces", href: "/for/coworking-spaces" },
-    ],
-    points: ["Hourly slots, booked online", "UPI checkout at booking", "Reminders before every booking"],
-    learnMore: "/for/sports-turf",
+    key: "teachers",
+    icon: Users,
+    title: "Teachers & Tutors",
+    desc: "Lessons booked and paid without chasing students or parents.",
+    who: [{ label: "Tutors" }, { label: "Language Teachers" }, { label: "Music Teachers" }],
+    points: ["Lessons paid upfront", "One link for every student", "Reminders before class"],
+    learnMore: "/for/tutors",
     color: "#C2410C",
   },
 ];
@@ -309,10 +285,10 @@ const AUDIENCES = [
    `band` is the card's header background: the dark (-900) shade of the tile hue.
    `glyph` names the board-style icon in components/home/ProblemGlyph, drawn in
    `pastel` (the -200 tint of the same hue) with no tile behind it. ── */
-const PROBLEMS = [
+export const PROBLEMS = [
   {
-    title: "Endless DMs to fix one time",
-    fixes: ["Clients see your open slots and book one themselves.", "Busy times from Google Calendar never show up."],
+    title: "“Are you free Thursday?”",
+    fixes: ["Clients see your open slots and pick one.", "No long chat just to fix one time."],
     icon: CalendarCheck,
     tile: "bg-blue-100 text-blue-500",
     band: "bg-blue-900",
@@ -321,8 +297,8 @@ const PROBLEMS = [
     link: { to: "/features/online-scheduling", label: "Online scheduling" },
   },
   {
-    title: "Chasing payments after the call",
-    fixes: ["Clients pay upfront by UPI, card or netbanking.", "Payments run through Razorpay at checkout."],
+    title: "“I've paid, check the screenshot.”",
+    fixes: ["A paid slot is confirmed only after the payment goes through.", "UPI, card or netbanking, through Razorpay."],
     icon: Wallet,
     tile: "bg-emerald-100 text-emerald-500",
     band: "bg-emerald-900",
@@ -331,8 +307,8 @@ const PROBLEMS = [
     link: { to: "/features/payments", label: "Payments" },
   },
   {
-    title: "No-shows that cost you an hour",
-    fixes: ["Automatic WhatsApp and email reminders before every session.", "A confirmation goes out the moment they book."],
+    title: "You kept the hour free. Nobody came.",
+    fixes: ["They have already paid.", "Reminders go out 24 hours and 1 hour before."],
     icon: Bell,
     tile: "bg-amber-100 text-amber-500",
     band: "bg-amber-900",
@@ -341,8 +317,8 @@ const PROBLEMS = [
     link: { to: "/features/notifications", label: "Notifications" },
   },
   {
-    title: "Making invoices by hand",
-    fixes: ["Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.", "All your invoices live in one dashboard."],
+    title: "“I should have checked in with her.”",
+    fixes: ["A nudge invites the client to book again.", "Your client list builds itself from bookings."],
     icon: Users,
     tile: "bg-red-100 text-red-500",
     band: "bg-red-900",
@@ -351,8 +327,8 @@ const PROBLEMS = [
     link: { to: "/features/client-management", label: "Client management" },
   },
   {
-    title: "Double bookings and calendar chaos",
-    fixes: ["Two-way Google Calendar sync keeps one source of truth.", "Bookings land on your calendar with a Meet link."],
+    title: "Two clients, one slot",
+    fixes: ["Times you are busy on Google Calendar stay hidden.", "Bookings land on your calendar with a Meet link."],
     icon: CalendarCheck,
     tile: "bg-pink-100 text-pink-500",
     band: "bg-pink-900",
@@ -361,7 +337,7 @@ const PROBLEMS = [
     link: { to: "/features/google-calendar", label: "Google Calendar" },
   },
   {
-    title: "Back-and-forth to reschedule",
+    title: "“Can we move it to Friday?”",
     fixes: ["Reschedule from your dashboard; the client confirms by link.", "Clients can cancel from their own booking link."],
     icon: LayoutDashboard,
     tile: "bg-lime-100 text-lime-500",
@@ -371,8 +347,8 @@ const PROBLEMS = [
     link: { to: "/features/booking-pages", label: "Booking pages" },
   },
   {
-    title: "Back-to-back, no breathing room",
-    fixes: ["Add buffers between sessions automatically.", "Set weekly hours and block out days off."],
+    title: "Five sessions, no lunch",
+    fixes: ["Gaps between sessions are added for you.", "Set weekly hours and block days off."],
     icon: Clock,
     tile: "bg-violet-100 text-violet-500",
     band: "bg-violet-900",
@@ -381,8 +357,8 @@ const PROBLEMS = [
     link: { to: "/features/availability", label: "Availability" },
   },
   {
-    title: "Fees that eat into every booking",
-    fixes: ["Starter is free: we take 9% Meeticulous platform commission only when you get paid.", "Pro charges 0% Meeticulous platform commission on paid appointments."],
+    title: "A cut from clients you found",
+    fixes: ["At ₹40,000 a month, a 10% platform takes ₹48,000 a year.", `Pro is a flat ${PRO_YEAR} a year, with 0% platform commission on your appointments.`],
     icon: IndianRupee,
     tile: "bg-cyan-100 text-cyan-500",
     band: "bg-cyan-900",
@@ -396,32 +372,28 @@ const PROBLEMS = [
 
 /* ── FAQ ── */
 const FAQS = [
-  { q: "What is appointment booking software?", a: "It's a tool that lets clients book time with you on their own — they see your open slots, pick one and confirm, without messaging back and forth. Meeticulous adds the parts around the booking too: upfront payment, reminders, invoices and a client list." },
-  { q: "Who is Meeticulous for?", a: "Anyone who sells their time or skills: creators like photographers, artists and influencers; pros like consultants, coaches, freelancers and designers; and independents like fitness trainers, gaming coaches and mentors. If you get paid per session, it fits." },
-  { q: "Is Meeticulous really free?", a: "Yes. Starter costs nothing and has no time limit — unlimited services and bookings. We take 9% on paid appointments (12% on products, courses and memberships) only when you actually get paid. Pro charges 0% Meeticulous platform commission on paid appointments for ₹1,199 a year (~₹3.28 a day) or ₹199 a month — paying for itself above ₹1,111/month (annual) or ₹2,212/month (monthly) in paid bookings." },
-  { q: "Do you charge commission?", a: "On Pro, 0% on appointments, however much you earn, and 6% on products, courses and memberships. Starter (the free plan) charges 9% on appointments and 12% on products, courses and memberships — and nothing when you have no bookings. The product, course and membership rates are everything included: gateway fees and taxes are on us, and your invoice shows the full breakdown." },
-  { q: "Can clients pay while booking?", a: "Yes — that's the whole point. Clients pay via UPI, card or netbanking at checkout. You get paid before the session starts." },
-  { q: "Do clients need an account?", a: "No. Clients book and pay without creating an account." },
-  { q: "Can I connect Google Calendar?", a: "Yes. Two-way sync — your availability updates automatically and bookings appear in your calendar in real time." },
+  { q: "What is Meeticulous?", a: "Paid appointment booking for independent professionals in India. Clients book on your page, pay upfront and get reminded." },
+  { q: "Is it really free?", a: `Yes. Starter has no monthly fee and no time limit. We take ${STARTER_COMMISSION_PCT}% of an appointment only when you get paid.` },
+  { q: "What do I pay on Pro?", a: `${PRO_YEAR} a year or ${PRO_MONTH} a month, GST included. Our commission on appointments is 0% on Pro. The payment gateway fee and any statutory taxes still apply.` },
+  { q: "Does my client pay anything extra?", a: "A ₹10 Platform Fee, GST included, on appointments of ₹300 or more. There is none on cheaper appointments or free services." },
+  { q: "Do my clients need to install an app or sign up first?", a: "No. They book from your link in a browser and confirm with a one-time code." },
+  { q: "Can AI write my service page?", a: "Yes. Type the name of your service and AI writes the description, what's included and the common questions. You check it, set your price and publish." },
+  { q: "I already have clients on WhatsApp. How do I move them?", a: "You don't have to move them. Keep chatting on WhatsApp and send your booking link when they ask for a time." },
   { q: "What Google permissions does Meeticulous request?", a: "Only the minimum needed for scheduling: create and manage booking events on your calendar, read your free/busy times so booked slots stay hidden, and read your calendar timezone once. Google data is used solely to provide these features — never for ads, never sold — and you can revoke access anytime from your Google Account settings." },
-  { q: "Can I sell more than live sessions?", a: "Yes. Alongside 1:1 sessions you can list digital products — guides, templates or downloads — on the same booking page." },
-  { q: "Is GST handled?", a: "Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
-  { q: "Will reminders reduce my no-shows?", a: "They help. Automatic email and WhatsApp reminders go out before every session, and because clients pay upfront, they're far more likely to turn up." },
-  { q: "Can I cancel anytime?", a: "Yes. No contracts, no lock-in. Cancel from your dashboard whenever you like." },
-  { q: "Can I move from another platform?", a: "Yes. Set up your services and share your new link — you can be live the same day." },
+  { q: "Can I leave whenever I want?", a: "Yes. There is no contract. If you stop Pro, you go back to Starter and your page, clients and bookings stay." },
 ];
 
-/* FAQPage schema — derived from FAQS so the markup can never drift from the
-   answers actually rendered on the page. */
-const FAQ_JSONLD = {
+/* FAQPage schema — derived from the list the page renders so the markup can never
+   drift from the answers shown. */
+export const faqJsonLd = (faqs) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({
+  mainEntity: faqs.map((f) => ({
     "@type": "Question",
     name: f.q,
     acceptedAnswer: { "@type": "Answer", text: f.a },
   })),
-};
+});
 
 /* ── Google integration — keep aligned with the consent screen scopes in
    server/config/google.js (3 sensitive scopes, nothing more). Shown in the
@@ -433,7 +405,7 @@ const GOOGLE_SCOPES = [
 ];
 
 /* ── Trust & security badges ── */
-const TRUST = [
+export const TRUST = [
   { icon: Lock, title: "Secure payments", desc: "Processed by Razorpay, India's trusted gateway.", tile: "bg-blue-100 text-blue-600" },
   { icon: ShieldCheck, title: "SSL encrypted", desc: "Every page and payment is encrypted end to end.", tile: "bg-emerald-100 text-emerald-600" },
   { icon: Eye, title: "Privacy-first", desc: "Your data is yours. Never sold, never shared.", tile: "bg-violet-100 text-violet-600" },
@@ -444,11 +416,16 @@ const TRUST = [
 /* ════════════════════════════════════════════════════════════
    PAGE
    ════════════════════════════════════════════════════════════ */
-const Home = () => {
+/* One design, two pages. `/` (brand copy, below) and /appointment-booking-software
+   (search copy, its own file) both render this layout and differ only in `content`
+   (founder, 2026-12-23: same design, different words). Put copy in the content
+   objects, never in this markup. */
+export const HomeLayout = ({ content }) => {
+  const { seo, hero, audience, problems, flow, extra, testimonials, pricing, trust, faq } = content;
   useLenis();
   const { startVendorGoogleAuth } = useAuth();
 
-  const faqs = FAQS;
+  const faqs = faq.items;
 
   // ── Google-only host funnel — same entry as /become-a-host ──
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -469,7 +446,8 @@ const Home = () => {
   //    scrollLeft — so we translate, not scroll). List is tripled; the auto-advance
   //    walks FORWARD forever and, on reaching the 3rd copy, jumps back one copy with
   //    animation OFF (identical frame) → seamless, never scrolls back. ──
-  const N_T = TESTIMONIALS.length;
+  const T_ITEMS = testimonials.items;
+  const N_T = T_ITEMS.length;
   const T_GAP = 20; // px gap between cards
   const [activeT, setActiveT] = useState(N_T); // start in the middle copy
   const [tAnim, setTAnim] = useState(false); // transition on? (off on mount + during the seamless jump)
@@ -522,18 +500,9 @@ const Home = () => {
   return (
     <div id="top" className="home-wide overflow-x-clip bg-white text-ink">
       <Seo
-        title="Appointment Booking Software with UPI Payments — Meeticulous"
-        description="Appointment booking software for Indian professionals. One booking page handles scheduling, upfront UPI payments and WhatsApp reminders. Free to start."
-        keywords="appointment booking software, online booking system, booking software for creators, booking app for coaches, booking software for fitness trainers, appointment scheduling software, take payments for appointments, booking page, UPI booking, India"
-        canonical={`${SITE_URL}/`}
-        robots="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+        {...seo}
         siteName="Meeticulous"
         locale="en_IN"
-        themeColor={DEFAULT_THEME_COLOR}
-        ogTitle="Appointment booking software with UPI payments"
-        ogDescription="Appointment booking software for Indian professionals. One booking page handles scheduling, upfront UPI payments and WhatsApp reminders. Free to start."
-        image={OG_IMAGE}
-        jsonLd={[...HOME_JSONLD, FAQ_JSONLD, marketingEntityJsonLd("/")]}
       />
       {/* ponytail: no BrandPreloader on the homepage — it was a fixed full-screen
           overlay gated on a post-hydration useEffect (fonts.ready + hero decode),
@@ -543,7 +512,7 @@ const Home = () => {
 
       {/* ════════════════ HERO ════════════════ Aastha's HomeHero
          (claim-my-link box + sample booking card) — replaces the DS slot-grid hero. */}
-      <HomeHero />
+      <HomeHero {...hero} />
 
       {/* Company logo trust strip (Apple, Google… marquee) removed
          2026-12-10: unverifiable social proof (search readiness P0, founder decision). */}
@@ -557,15 +526,16 @@ const Home = () => {
       >
         <div className="mx-auto max-w-7xl">
           <Reveal as="h2" delay={0.05} className="mx-auto max-w-[780px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
-            If you sell your time, <span className="text-rose">it's bookable.</span>
+            {audience.title} <span className="text-rose">{audience.accent}</span>
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-[640px] text-center text-base text-muted">
-            Sessions, shoots, consults, coaching or a downloadable guide. One page, paid before you start.
+            {audience.sub}
           </Reveal>
 
           <Reveal delay={0.12} className="mt-12 lg:mt-14">
-            <AudienceCarousel audiences={AUDIENCES} />
+            <AudienceCarousel audiences={audience.items} />
           </Reveal>
+          {audience.links}
         </div>
       </section>
 
@@ -578,11 +548,10 @@ const Home = () => {
           <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <Reveal as="h2" delay={0.05} className="text-4xl font-extrabold leading-tight text-ink sm:text-5xl">
-                Selling your time shouldn't feel like <span className="text-primary-cta">a second job.</span>
+                {problems.title} <span className="text-primary-cta">{problems.accent}</span>
               </Reveal>
               <Reveal as="p" delay={0.1} className="mt-5 max-w-md text-base leading-relaxed text-neutral-600 sm:text-lg">
-                Most people who sell sessions run them on DMs, payment screenshots and memory.
-                Meeticulous replaces that admin with one link that does it for you.
+                {problems.sub}
               </Reveal>
               <Reveal delay={0.15} className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <button
@@ -602,7 +571,7 @@ const Home = () => {
             </div>
 
             <ul className="grid gap-5 sm:grid-cols-2">
-              {PROBLEMS.map((p, i) => (
+              {problems.cards.map((p, i) => (
                 <Reveal as="li" key={p.title} delay={(i % 2) * 0.08}>
                   <div className="flex h-full flex-col overflow-hidden rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(26,26,26,0.04)] transition-shadow duration-300 hover:shadow-[0_24px_60px_-28px_rgba(26,26,26,0.25)]">
                     {/* Dark header band — only the part above the first divider,
@@ -641,11 +610,10 @@ const Home = () => {
       <section id="how-it-works" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-7xl">
           <Reveal as="h2" delay={0.05} className="mx-auto max-w-[750px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
-            Everything around the appointment, <span className="text-rose">automated.</span>
+            {flow.title} <span className="text-rose">{flow.accent}</span>
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-[680px] text-center text-base leading-relaxed text-muted sm:text-lg">
-            Sessions are how you earn, but the admin around them eats your day. Meeticulous handles
-            everything before, during and after each booking, so you can focus on the work itself.
+            {flow.sub}
           </Reveal>
           <Reveal delay={0.15} className="mt-8 flex justify-center">
             <button
@@ -664,6 +632,8 @@ const Home = () => {
       </section>
 
 
+      {extra}
+
       {/* ════════════════ INTEGRATIONS (dark panel, two moving logo rows) ════════════════ */}
       <section id="integrations" className="px-3 py-10 sm:px-5 lg:px-8 lg:py-14">
         <IntegrationsMarquee onStart={startGoogle} loading={googleLoading} />
@@ -673,10 +643,10 @@ const Home = () => {
       <section id="collective" className="overflow-hidden px-5 pb-20 pt-20 sm:px-8 lg:pb-28 lg:pt-28">
         <div className="mx-auto max-w-3xl text-center">
           <Reveal as="h2" delay={0.05} className="text-4xl font-extrabold leading-[1.05] tracking-tight text-maroon sm:text-5xl">
-            Don't take our word for it.
+            {testimonials.title}
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-[750px] text-base text-muted">
-            Coaches, consultants, creators and mentors already getting booked and paid.
+            {testimonials.sub}
           </Reveal>
         </div>
 
@@ -742,7 +712,7 @@ const Home = () => {
               style={{ transform: `translate3d(${tOffset + dragDX}px, 0, 0)`, columnGap: `${T_GAP}px` }}
             >
               {tW > 0 &&
-                [...TESTIMONIALS, ...TESTIMONIALS, ...TESTIMONIALS].map((t, i) => {
+                [...T_ITEMS, ...T_ITEMS, ...T_ITEMS].map((t, i) => {
                   const isActive = i === activeT;
                   return (
                     <figure
@@ -798,10 +768,10 @@ const Home = () => {
       <section id="pricing" className="px-5 pb-12 pt-20 sm:px-8 lg:pb-16 lg:pt-28">
         <div className="mx-auto max-w-6xl">
           <Reveal as="h2" className="text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
-            Simple pricing. <span className="text-rose">No surprises.</span>
+            {pricing.title} <span className="text-rose">{pricing.accent}</span>
           </Reveal>
           <Reveal as="p" delay={0.06} className="mx-auto mt-4 max-w-[750px] text-center text-muted">
-            Start free — 9% platform commission only when you get paid. Go Pro for 0% Meeticulous platform commission on paid appointments.
+            {pricing.sub}
           </Reveal>
 
           <Reveal delay={0.12} className="mt-8">
@@ -823,14 +793,14 @@ const Home = () => {
       <section id="trust" className="px-5 py-16 sm:px-8 lg:py-12">
         <div className="mx-auto max-w-6xl">
           <Reveal as="h2" delay={0.05} className="mx-auto max-w-[750px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
-            Your money and data, <span className="text-rose">handled carefully.</span>
+            {trust.title} <span className="text-rose">{trust.accent}</span>
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-[750px] text-center text-base text-muted">
-            Payments, privacy and your data — the unsexy-but-important stuff, done right.
+            {trust.sub}
           </Reveal>
 
           <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-5 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
-            {TRUST.map((t, i) => (
+            {trust.cards.map((t, i) => (
               <Reveal key={t.title} delay={(i % 5) * 0.06}>
                 <div className="flex h-full flex-col items-center rounded-[6px] border border-black/5 bg-white px-5 py-6 text-center shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
                   <span className={`flex h-12 w-12 items-center justify-center rounded-[6px] ${t.tile}`}>
@@ -845,6 +815,7 @@ const Home = () => {
 
           {/* How we use Google — plain-language version of the OAuth consent
               screen, for hosts (and Google's verification reviewers). */}
+          {trust.google && <>
           <Reveal delay={0.1} className="mt-6">
             <div id="how-google" className="mx-auto max-w-6xl scroll-mt-24 rounded-[6px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgba(26,26,26,0.04)] sm:p-8">
               <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
@@ -900,6 +871,7 @@ const Home = () => {
           <p className="mx-auto mt-6 max-w-[750px] text-center text-sm font-medium text-ink">
             Meeticulous does not sell or share your data with third parties. <span className="text-maroon">Ever.</span>
           </p>
+          </>}
         </div>
       </section>
 
@@ -914,7 +886,7 @@ const Home = () => {
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Reveal as="h2" delay={0.05} className="text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
-              Questions, <span className="text-rose">answered.</span>
+              {faq.title} <span className="text-rose">{faq.accent}</span>
             </Reveal>
             <Reveal as="p" delay={0.1} className="mt-5 max-w-sm text-base leading-relaxed text-muted">
               Still stuck? Write to us at{" "}
@@ -978,4 +950,61 @@ const Home = () => {
   );
 };
 
-export default Home;
+const HOME_CONTENT = {
+  seo: {
+    title: "Meeticulous: Paid Appointment Booking for India",
+    description: "Clients pick a time and pay upfront by UPI. Meeticulous confirms the booking, updates your calendar and sends the reminders for you. Free to start.",
+    canonical: `${SITE_URL}/`,
+    robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+    themeColor: DEFAULT_THEME_COLOR,
+    ogTitle: "Appointment booking that gets you paid",
+    ogDescription: "Share one link. Clients pick a time and pay upfront by UPI. Free to start.",
+    image: OG_IMAGE,
+    jsonLd: [...HOME_JSONLD, faqJsonLd(FAQS), marketingEntityJsonLd("/")],
+  },
+  hero: {
+    title: "Appointment booking",
+    accent: "that gets\u00a0you\u00a0paid.",
+    sub: "Share one link. Clients pick a time and pay upfront by UPI. You turn up to a session that is already paid for. Free to start, and AI writes your first service page.",
+    cta: "Claim my link",
+  },
+  audience: {
+    title: "Built for people",
+    accent: "whose clients come back.",
+    sub: "If you work for yourself and get paid by the session, this is for you.",
+    items: AUDIENCES,
+  },
+  problems: {
+    title: "You didn't go independent",
+    accent: "to check payment screenshots.",
+    sub: "Most practices run on DMs, UPI screenshots and memory. It works until someone forgets to pay, forgets to come, or you forget to follow up.",
+    cards: PROBLEMS,
+  },
+  flow: {
+    title: "One link.",
+    accent: "The rest runs itself.",
+    sub: "Your client books, pays and gets reminded. After the session, a follow-up invites them to book the next one.",
+  },
+  testimonials: {
+    title: "No more awkward money talk.",
+    sub: "Independent professionals already getting booked and paid.",
+    items: pickTestimonials(["Salesforce Developer", "Physiotherapist", "Architect", "DevOps Engineer"], 4),
+  },
+  pricing: {
+    title: "Start free.",
+    accent: "Go Pro when it costs you less.",
+    sub: `Starter has no monthly fee; we take ${STARTER_COMMISSION_PCT}% when you get paid for an appointment. Once you take more than about ${inr(BREAK_EVEN)} a month in bookings, yearly Pro is the cheaper plan.`,
+  },
+  trust: {
+    title: "Your clients. Your calendar.",
+    accent: "Handled with care.",
+    sub: "How we look after payments, privacy and your data.",
+    cards: TRUST,
+    google: true,
+  },
+  faq: { title: "Questions,", accent: "answered.", items: FAQS },
+};
+
+export default function Home() {
+  return <HomeLayout content={HOME_CONTENT} />;
+}
