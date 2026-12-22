@@ -256,7 +256,6 @@ const OverviewTopbar = ({
           triggerClassName="relative grid h-10 w-10 place-items-center rounded-full border border-neutral-200 bg-white text-neutral-500 transition hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
           badgeClassName="absolute right-1 top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold leading-none text-white"
           iconClassName="h-[18px] w-[18px]"
-          minBadge={1}
         />
 
         <ProfileMenu

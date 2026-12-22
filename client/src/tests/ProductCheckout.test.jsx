@@ -59,9 +59,9 @@ beforeEach(() => {
 });
 afterAll(() => { delete window.Razorpay; });
 
-test('frame: "Products by", Step 1 of 2, one main button', async () => {
+test('frame: offering and host, Step 1 of 2, one main button', async () => {
   renderAt(PAID);
-  expect(await screen.findByText('Products by')).toBeTruthy();
+  expect((await screen.findByRole('banner')).textContent).toContain('Brand kitby');
   expect(screen.getByText('Step 1 of 2')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Send my code' })).toBeTruthy();
 });

@@ -140,12 +140,11 @@ describe('ServiceBooking — loading/error', () => {
 // ── The frame: host bar, title, price sheet ──────────────────────────────────
 
 describe('ServiceBooking — checkout frame', () => {
-  test('the top bar says "Services by <name>" and Back goes to the profile', async () => {
+  test('the top bar names the service and host, and Back goes to the profile', async () => {
     serve();
     renderAt();
     await screen.findByText('When works for you?');
-    expect(screen.getByText('Services by')).toBeTruthy();
-    expect(screen.getByText('Jane Vendor')).toBeTruthy();
+    expect(screen.getByRole('banner').textContent).toContain('Consultationby Jane Vendor');
     expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/jane-vendor');
   });
 

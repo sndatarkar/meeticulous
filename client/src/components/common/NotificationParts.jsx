@@ -67,20 +67,20 @@ export const AttentionList = ({ items, onGo }) => (
         const Icon = KIND_ICON[a.kind] || AlertTriangle;
         const [word, cls] = URGENCY[a.urgency] || URGENCY.this_week;
         return (
-          <li key={a.id} className="flex items-center gap-3 rounded-md bg-cream p-3">
+          <li key={a.id} className="grid grid-cols-[36px_minmax(0,1fr)_36px] items-center gap-2 rounded-md bg-cream p-3 sm:flex sm:gap-3">
             <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-blush text-maroon"><Icon className="h-[18px] w-[18px]" strokeWidth={2} /></span>
-            <div className="min-w-0 flex-1">
+            <div className="contents sm:block sm:min-w-0 sm:flex-1">
               <p className="mb-0 flex flex-wrap items-center gap-x-2 text-[14px] font-semibold text-ink">
                 {a.title} <span className={cn('rounded-xs px-1.5 text-[12px] font-semibold', cls)}>{word}</span>
               </p>
-              <p className="mb-0 mt-0.5 text-[13px] text-muted">{a.detail}</p>
+              <p className="col-span-full mb-0 text-[13px] text-muted sm:mt-0.5">{a.detail}</p>
             </div>
             <button type="button" onClick={() => onGo(a.to)}
-              className="min-h-[36px] shrink-0 rounded-sm bg-maroon px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-700 active:bg-maroon-800 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
+              className="col-span-full min-h-[44px] shrink-0 rounded-sm bg-maroon px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-700 active:bg-maroon-800 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose sm:min-h-[36px]">
               {a.cta}
             </button>
             <button type="button" onClick={() => markHandled(a.id)} aria-label={`Mark handled: ${a.title}`} title="Mark handled"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-sm text-muted transition-colors hover:bg-blush hover:text-maroon focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
+              className="col-start-3 row-start-1 grid h-9 w-9 shrink-0 place-items-center rounded-sm text-muted transition-colors hover:bg-blush hover:text-maroon focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
               <X className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
             </button>
           </li>

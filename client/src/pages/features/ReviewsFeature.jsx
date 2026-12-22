@@ -327,8 +327,8 @@ export default function ReviewsFeature() {
       />
 
       {/* ═══════════════ 1 + 2 · HERO + PROOF ROW ═══════════════ */}
-      <div className="relative overflow-hidden text-white" style={{ background: PLUM }}>
-        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(42,22,12,0.80) 0%, rgba(42,22,12,0.72) 45%, rgba(42,22,12,0.92) 100%)' }} />
+      <div className="relative nav-bleed text-white" style={{ background: PLUM }}>
+        <div aria-hidden className="nav-bleed__art pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(42,22,12,0.80) 0%, rgba(42,22,12,0.72) 45%, rgba(42,22,12,0.92) 100%)' }} />
         <div aria-hidden className="pointer-events-none absolute -left-40 top-10 h-[34rem] w-[34rem] rounded-full blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(232,119,46,0.28), transparent)' }} />
 
         <section className="relative px-5 pb-16 pt-8 sm:px-8 lg:pb-20 lg:pt-6 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center">
