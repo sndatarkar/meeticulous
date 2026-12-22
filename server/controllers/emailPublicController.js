@@ -87,6 +87,7 @@ async function subscribeEmail(email, { source = 'newsletter', attribution, metaR
       email,
       contact_type: 'guest',
       email_opt_in: true,
+      whatsapp_opt_in: false, // they asked for email; the column defaults to true
       email_suppressed: false,
       source,
       attributes: { newsletter: true },
