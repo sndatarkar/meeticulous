@@ -122,7 +122,7 @@ const BALANCE = {
     title: 'What you gain',
     rows: [
       { fig: '24/7', label: 'Client bookings, day or night' },
-      { fig: 'GST', label: 'Invoices raised automatically' },
+      { fig: 'GST', label: 'Clear on fees; you invoice your own service' },
       { fig: '100%', label: 'Of every fee stays yours' },
     ],
   },
@@ -152,7 +152,7 @@ const FAQ = [
   { q: 'Is Meeticulous suitable for CA firms?', a: 'Yes. Whether you are an individual Chartered Accountant or a firm with a team, Meeticulous manages your appointments, services, availability, client bookings and communication from one place — so both solo CAs and larger practices can run client meetings without the manual coordination. It is a scheduling and payment tool, not an accounting or tax-advice system.' },
   { q: 'Can clients book appointments online?', a: 'Yes. Clients open your booking link, choose a service such as a tax or GST consultation, pick a convenient time slot and confirm — no calls or waiting for a reply from your office.' },
   { q: 'Can I share my booking link on WhatsApp?', a: 'Yes. Your booking link works anywhere — share it on WhatsApp, in your email signature, on your website or on social media. One link handles all your appointment requests.' },
-  { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each appointment, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first two months on the Starter plan).' },
+  { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each appointment, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first 14 days of bookings on the Starter plan, then reminders go by email).' },
   { q: 'Can I accept online payments?', a: 'Yes. Collect your consultation fee upfront through Razorpay — UPI, cards or netbanking — before the meeting.' },
   { q: 'Can I manage multiple services?', a: 'Yes. Create and manage as many services as you need — tax consultation, GST filing, audit meetings, advisory calls and more — each with its own duration, price and availability.' },
   { q: 'Can I use Meeticulous for virtual consultations?', a: 'Yes. Offer online consultations with automatic Google Meet links, or mark services as in-person at your office — or both. Clients pick the mode that suits them.' },

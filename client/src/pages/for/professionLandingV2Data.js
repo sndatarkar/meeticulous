@@ -161,7 +161,7 @@ export const V2_LANDING = {
       items: [
         { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any lesson fee. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your learners are yours', desc: 'Learner and booking data stays private to your school — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
       ],
     },
@@ -316,7 +316,7 @@ export const V2_LANDING = {
       items: [
         { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any hall booking. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your clients are yours', desc: 'Organiser and booking data stays private to your venue — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
       ],
     },
@@ -466,7 +466,7 @@ export const V2_LANDING = {
       items: [
         { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any shoot. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your clients are yours', desc: 'Client and booking data stays private to your studio — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
       ],
     },
@@ -623,7 +623,7 @@ export const V2_LANDING = {
       items: [
         { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any session. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your clients are yours', desc: 'Client and session data stays private to your practice — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
       ],
     },
@@ -782,7 +782,7 @@ export const V2_LANDING = {
       items: [
         { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any paid call. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your audience is yours', desc: 'Client and booking data stays private to you — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page before your next upload. No developer, no lock-in.' },
       ],
     },
@@ -942,7 +942,7 @@ export const V2_LANDING = {
       items: [
         { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any class fee. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your students are yours', desc: 'Student and booking data stays private to you — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your class page the same evening. No developer, no lock-in.' },
       ],
     },
@@ -1098,7 +1098,7 @@ export const V2_LANDING = {
       items: [
         { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any lesson and gig advance. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your students are yours', desc: 'Student, organiser and booking data stays private to you — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page before your next rehearsal. No developer, no lock-in.' },
       ],
     },
@@ -1257,7 +1257,7 @@ export const V2_LANDING = {
       items: [
         { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any lesson. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your learners are yours', desc: 'Learner and booking data stays private to you — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your lesson page the same evening. No developer, no lock-in.' },
       ],
     },
@@ -1412,7 +1412,7 @@ export const V2_LANDING = {
       items: [
         { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any booking. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your members are yours', desc: 'Member and booking data stays private to your space — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
       ],
     },
@@ -1517,7 +1517,7 @@ export const V2_LANDING = {
     // ── Services (what you get) ───────────────────────────────────────────────
     whatYouGet: {
       title: 'Everything a freelancer needs.',
-      lead: 'One link runs calls, advances and invoices — not just a calendar.',
+      lead: 'One link runs calls, advances and reminders — not just a calendar.',
       items: [
         { title: 'Advance payments', desc: 'Collect an advance or the full fee at booking via UPI, card or netbanking.' },
         { title: 'Time-zone aware slots', desc: 'Clients see your real free slots in their own time zone — no maths, no back-and-forth.' },
