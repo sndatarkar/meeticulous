@@ -12,13 +12,13 @@ const REVIEW_LIST_MAX = 500;
 
 const DIRECTIONS = ["guest_to_host", "host_to_guest"];
 
-// POST /api/reviews — submit a review for a completed booking OR a paid product purchase
+// POST /api/reviews — submit a review for a completed booking or a verified purchase
 const createReview = async (req, res) => {
   try {
-    const { booking_id, product_purchase_id, rating, comment } = req.body;
+    const { booking_id, product_purchase_id, course_purchase_id, rating, comment } = req.body;
     const direction = req.body.direction || "guest_to_host";
-    if ((!booking_id && !product_purchase_id) || !rating)
-      return res.status(400).json({ message: "booking_id (or product_purchase_id) and rating are required" });
+    if ([booking_id, product_purchase_id, course_purchase_id].filter(Boolean).length !== 1 || !rating)
+      return res.status(400).json({ message: "Provide one booking or purchase and a rating" });
     // Strict integer 1–5. The old `rating < 1 || rating > 5` let a non-numeric
     // value (NaN → both comparisons false) or a fractional one through, which
     // then poisons the reduce()-computed host average.
@@ -27,69 +27,10 @@ const createReview = async (req, res) => {
     if (!DIRECTIONS.includes(direction))
       return res.status(400).json({ message: "Invalid review direction" });
 
-    // ── Verified Product Purchase Review (guest -> host only) ─────────────────
-    if (product_purchase_id && !booking_id) {
-      if (direction !== "guest_to_host")
-        return res.status(400).json({ message: "Product reviews are buyer-to-host only" });
-
-      const { data: purchase, error: pErr } = await supabaseAdmin
-        .from("product_purchases")
-        .select("id, buyer_id, host_id, product_id, payment_status")
-        .eq("id", product_purchase_id)
-        .single();
-
-      if (pErr || !purchase) return res.status(404).json({ message: "Purchase not found" });
-      if (purchase.payment_status !== "paid")
-        return res.status(400).json({ message: "You can only review a completed purchase" });
-      if (!purchase.buyer_id || req.user.id !== purchase.buyer_id)
-        return res.status(403).json({ message: "Only the verified buyer can review this product" });
-      if (req.user.id === purchase.host_id)
-        return res.status(400).json({ message: "You cannot review your own product" });
-
-      const { data: existing } = await supabaseAdmin
-        .from("reviews")
-        .select("id")
-        .eq("product_purchase_id", product_purchase_id)
-        .eq("reviewer_id", req.user.id)
-        .maybeSingle();
-      if (existing) return res.status(400).json({ message: "You have already reviewed this purchase" });
-
-      const { data: review, error } = await supabaseAdmin
-        .from("reviews")
-        .insert({
-          product_purchase_id,
-          product_id: purchase.product_id,
-          reviewer_id: req.user.id,
-          host_id: purchase.host_id,
-          subject_id: purchase.host_id,
-          direction: "guest_to_host",
-          rating: Number(rating),
-          comment,
-        })
-        .select()
-        .single();
-
-      if (error) {
-        if (/Could not find the|column.*does not exist/i.test(error.message || "")) {
-          return res.status(409).json({ message: "Product reviews require migration v3.256." });
-        }
-        return safeError(res, error);
-      }
-
-      require("../services/badgeEngine")
-        .evaluate({ vendorIds: [purchase.host_id] })
-        .catch((e) => console.error("Badge evaluation error:", e.message));
-
-      inAppNotify({
-        userId: purchase.host_id,
-        role: "host",
-        type: "REVIEW_RECEIVED",
-        title: "New product review received",
-        body: `${Number(rating)}★`,
-        link: "/dashboard/products",
-      });
-
-      return res.status(201).json(review);
+    if (product_purchase_id || course_purchase_id) {
+      if (direction !== "guest_to_host") return res.status(400).json({ message: "Buyer reviews only" });
+      return await savePurchaseReview(req, res, course_purchase_id ? "course" : "product",
+        course_purchase_id || product_purchase_id, false);
     }
 
     const { data: booking, error: bErr } = await supabaseAdmin
@@ -231,23 +172,41 @@ const getHostReviews = async (req, res) => {
   try {
     const { data: host } = await supabaseAdmin
       .from("profiles")
-      .select("id")
+      .select("id, name")
       .eq("username", req.params.username)
       .single();
 
     if (!host) return res.status(404).json({ message: "Host not found" });
 
-    const { data: reviews, error } = await supabaseAdmin
+    const paged = req.query?.page !== undefined;
+    const page = Number(req.query?.page ?? 0);
+    if (!Number.isSafeInteger(page) || page < 0 || page > 1000000) {
+      return res.status(400).json({ message: "Invalid page" });
+    }
+    const query = fields => supabaseAdmin
       .from("reviews")
-      .select("id, rating, comment, created_at, profiles!reviews_reviewer_id_fkey(name, profile_image)")
+      .select("id, rating, comment, created_at, profiles!reviews_reviewer_id_fkey(name, profile_image)" + fields)
       .eq("host_id", host.id)
       .eq("direction", "guest_to_host")
       .neq("status", "hidden")   // admin-hidden reviews are excluded from public reads
-      .limit(REVIEW_LIST_MAX)
       .order("created_at", { ascending: false });
+    const start = page * REVIEW_LIST_MAX;
+    const read = fields => query(fields).order("id").range(start, start + REVIEW_LIST_MAX);
+    let result = paged ? await read(", product_id, course_id") : await query("").limit(REVIEW_LIST_MAX);
+    if (paged && schemaMissing(result.error)) result = await read(", product_id");
+    const { data: reviews, error } = result;
 
     if (error) return safeError(res, error);
 
+    if (paged) {
+      return res.json({
+        name: host.name,
+        hasMore: reviews.length > REVIEW_LIST_MAX,
+        reviews: reviews.slice(0, REVIEW_LIST_MAX).map(({ product_id, course_id, ...review }) => ({
+          ...review, kind: course_id ? "Course" : product_id ? "Product" : "Service",
+        })),
+      });
+    }
     const count = reviews?.length || 0;
     const avg = count > 0
       ? Math.round((reviews.reduce((s, r) => s + r.rating, 0) / count) * 10) / 10
@@ -317,41 +276,85 @@ const getProductPurchaseReview = async (req, res) => {
   }
 };
 
-// PUT /api/reviews/product-purchase/:id — buyer updates their review for a product purchase
-const updateProductPurchaseReview = async (req, res) => {
-  try {
-    const { rating, comment } = req.body;
-    if (rating != null && (!Number.isInteger(Number(rating)) || Number(rating) < 1 || Number(rating) > 5))
+const schemaMissing = error => ["42703", "PGRST200", "PGRST204"].includes(error?.code);
+
+// kind is selected by the route, never taken from a client-supplied table name.
+async function savePurchaseReview(req, res, kind, id, editing) {
+  const { rating, comment } = req.body;
+  const key = kind + "_purchase_id";
+  const item = kind + "_id";
+  const { data: purchase, error: readError } = await supabaseAdmin.from(kind + "_purchases")
+    .select("id, buyer_id, host_id, payment_status, " + item).eq("id", id).maybeSingle();
+  if (readError) return safeError(res, readError);
+  if (!purchase) return res.status(404).json({ message: "Purchase not found" });
+  if (purchase.buyer_id !== req.user.id || purchase.host_id === req.user.id)
+    return res.status(403).json({ message: "Only the verified buyer can review this purchase" });
+  if (purchase.payment_status !== "paid")
+    return res.status(400).json({ message: "Only completed purchases can be reviewed" });
+
+  const patch = {};
+  if (rating != null) {
+    if (!["number", "string"].includes(typeof rating) || !Number.isInteger(Number(rating)) || Number(rating) < 1 || Number(rating) > 5)
       return res.status(400).json({ message: "Rating must be an integer between 1 and 5" });
+    patch.rating = Number(rating);
+  }
+  if (comment !== undefined) {
+    if (comment !== null && typeof comment !== "string")
+      return res.status(400).json({ message: "Invalid comment" });
+    patch.comment = comment;
+  }
+  if (!Object.keys(patch).length) return res.status(400).json({ message: "Nothing to update" });
 
-    const { data: existing, error: exErr } = await supabaseAdmin
-      .from("reviews")
-      .select("id, reviewer_id, host_id")
-      .eq("product_purchase_id", req.params.id)
-      .eq("reviewer_id", req.user.id)
-      .maybeSingle();
-    if (exErr && /Could not find the|column.*does not exist/i.test(exErr.message || "")) {
-      return res.status(409).json({ message: "Product reviews require migration v3.256." });
-    }
-    if (!existing) return res.status(404).json({ message: "No review to edit" });
+  const table = supabaseAdmin.from("reviews");
+  const write = editing
+    ? table.update(patch).eq(key, id).eq("reviewer_id", req.user.id).eq("direction", "guest_to_host")
+    : table.insert({
+        ...patch, [key]: id, [item]: purchase[item], reviewer_id: req.user.id,
+        host_id: purchase.host_id, subject_id: purchase.host_id, direction: "guest_to_host",
+      });
+  const { data, error } = await write.select("id, rating, comment, created_at").maybeSingle();
+  if (error?.code === "23505") return res.status(409).json({ message: "You have already reviewed this purchase" });
+  if (schemaMissing(error)) return res.status(409).json({ message: "Reviews are not yet available for this purchase" });
+  if (error) return safeError(res, error);
+  if (!data) return res.status(404).json({ message: "No review to edit" });
 
-    const patch = {};
-    if (rating != null) patch.rating = Number(rating);
-    if (comment !== undefined) patch.comment = comment;
+  require("../services/badgeEngine").evaluate({ vendorIds: [purchase.host_id] })
+    .catch(e => console.error("Badge evaluation error:", e.message));
+  if (!editing) inAppNotify({
+    userId: purchase.host_id, role: "host", type: "REVIEW_RECEIVED",
+    title: "New " + kind + " review received", body: data.rating + "\u2605", link: "/dashboard/" + kind + "s",
+  });
+  return res.status(editing ? 200 : 201).json(data);
+}
 
-    const { data: review, error } = await supabaseAdmin
-      .from("reviews").update(patch).eq("id", existing.id).select().single();
-    if (error) return safeError(res, error);
+const updatePurchaseReview = kind => async (req, res) => {
+  try {
+    return await savePurchaseReview(req, res, kind, req.params.id, true);
+  } catch (error) { safeError(res, error); }
+};
 
-    require("../services/badgeEngine")
-      .evaluate({ vendorIds: [existing.host_id] })
-      .catch((e) => console.error("Badge evaluation error:", e.message));
-
-    res.json(review);
+// Include moderated reviews for their author only. Edits preserve moderation status.
+const getSubmittedReviews = async (req, res) => {
+  try {
+    const page = Number(req.query.page ?? 0);
+    if (!Number.isSafeInteger(page) || page < 0 || page > 1000000)
+      return res.status(400).json({ message: "Invalid page" });
+    const start = page * REVIEW_LIST_MAX;
+    const read = withCourses => supabaseAdmin.from("reviews")
+      .select("id, rating, comment, created_at, status, booking_id, bookings(services(title)), product_purchase_id, products(title)" +
+        (withCourses ? ", course_purchase_id, courses(title)" : ""))
+      .eq("reviewer_id", req.user.id).eq("direction", "guest_to_host")
+      .order("created_at", { ascending: false }).order("id").range(start, start + REVIEW_LIST_MAX);
+    let result = await read(true);
+    if (schemaMissing(result.error)) result = await read(false);
+    if (result.error) return safeError(res, result.error);
+    res.json({ reviews: result.data.slice(0, REVIEW_LIST_MAX), hasMore: result.data.length > REVIEW_LIST_MAX });
   } catch (error) { safeError(res, error); }
 };
 
 module.exports = {
   createReview, updateReview, getReceivedReviews, getHostReviews, getBookingReview,
-  getProductPurchaseReview, updateProductPurchaseReview,
+  getProductPurchaseReview, getSubmittedReviews,
+  updateProductPurchaseReview: updatePurchaseReview("product"),
+  updateCoursePurchaseReview: updatePurchaseReview("course"),
 };

@@ -1,21 +1,26 @@
 // Add / edit a membership tier on its own route:
 //   /dashboard/memberships/tier/add-new     /dashboard/memberships/tier/edit/:id
-// A tier = cover image, name, price per month, a description and a perks
+// A tier = card design, name, price per month, a description and a perks
 // checklist. Rules (server enforces the same): at most 3 tiers, at most 2 paid,
 // at most 1 free — so a 3rd tier can only be the free one. A tier's type is
 // fixed once created (the API never changes it).
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Plus, X } from 'lucide-react';
+import { ArrowLeft, Plus, X } from 'lucide-react';
 import {
   getMyMembership, addMembershipTier, updateMembershipTier, deleteMembershipTier,
 } from '../../services/api';
 import { useFeature } from '../../context/FeatureContext';
-import ThumbnailCropper from '../../components/common/ThumbnailCropper';
+import PassHero from '../../components/membership/PassHero';
+import { formatInr } from '../../utils/membershipPricing';
+import { passView } from '../../utils/memberPass';
+import { PASS_FAMILIES, passStyleFor } from '../../utils/passStyles';
+import { useAuth } from '../../context/AuthContext';
 import { FormField, Input, Textarea, ConfirmSheet, cn } from '../../components/dashboard/ui';
 import { EditorPage, EditorSection, KeptError, KeptSkeleton, IconAction, quietBtn } from './KeptKit';
 import useFormDraft from '../../hooks/useFormDraft';
+import { Toggle } from '../../components/dashboard/ui/v2';
 import SellerKycNotice from '../../components/dashboard/SellerKycNotice';
 
 export const MAX_TIERS = 3;
@@ -30,11 +35,12 @@ export function tierSlots(tiers = [], { maxTiers = MAX_TIERS, maxPaidTiers = MAX
   return { paid: room && paid < maxPaidTiers, free: room && free < 1 };
 }
 
-const emptyForm = (type) => ({ name: '', type, price_inr: '', price_inr_yearly: '', description: '', cover_url: '', perks: [''] });
+const emptyForm = (type) => ({ name: '', type, status: 'draft', max_members: '', price_inr: '', price_inr_yearly: '', description: '', perks: [''] });
 const fromTier = (t) => ({
+  status: t.status, max_members: t.max_members ?? '',
   name: t.name, type: t.type, price_inr: t.price_inr == null ? '' : String(t.price_inr),
   price_inr_yearly: t.price_inr_yearly == null ? '' : String(t.price_inr_yearly),
-  description: t.description || '', cover_url: t.cover_url || '',
+  description: t.description || '',
   perks: Array.isArray(t.perks) && t.perks.length ? [...t.perks] : [''],
 });
 
@@ -42,7 +48,7 @@ const fromTier = (t) => ({
 function yearlyHint({ price_inr: m, price_inr_yearly: y }) {
   const mo = Number(m) || 0;
   const yr = Number(y) || 0;
-  if (!yr || !mo) return 'Adds a Monthly / Yearly switch on the tier. Leave empty to bill monthly only.';
+  if (!yr || !mo) return 'Leave blank for monthly billing only.';
   const save = mo * 12 - yr;
   if (save <= 0) return `Must be under ₹${(mo * 12).toLocaleString('en-IN')} (12 × monthly).`;
   return `Members save ₹${save.toLocaleString('en-IN')} a year (${Math.round((save / (mo * 12)) * 100)}% off).`;
@@ -51,11 +57,15 @@ function yearlyHint({ price_inr: m, price_inr_yearly: y }) {
 export default function TierEditor() {
   const { id } = useParams();
   const isEdit = !!id;
+  const [params] = useSearchParams();
+  const previewOnly = import.meta.env.DEV && !isEdit && params.get('preview') === '1';
   const navigate = useNavigate();
   const on = useFeature('community_memberships');
   const back = '/dashboard/memberships';
 
   const [form, setForm] = useState(null);
+  const { user } = useAuth() || {};
+  const [programData, setProgramData] = useState(null);
   const [base, setBase] = useState(null); // the form as it opened
   const [slots, setSlots] = useState({ paid: false, free: false });
   const [status, setStatus] = useState('loading'); // loading | ready | missing | full | noProgram | error
@@ -68,13 +78,14 @@ export default function TierEditor() {
       .then(({ data }) => {
         const program = data?.program;
         if (!program) { setStatus('noProgram'); return; }
+        setProgramData(program);
         const tiers = program.tiers || [];
         if (isEdit) {
           const hit = tiers.find((t) => String(t.id) === String(id));
           if (!hit) { setStatus('missing'); return; }
           setForm(fromTier(hit)); setBase(fromTier(hit)); setStatus('ready'); return;
         }
-        const s = tierSlots(tiers, {
+        const s = previewOnly ? { paid: true, free: true } : tierSlots(tiers, {
           maxTiers: Number(data?.max_tiers) || MAX_TIERS,
           maxPaidTiers: Number(data?.max_paid_tiers) || MAX_PAID_TIERS,
         });
@@ -85,12 +96,12 @@ export default function TierEditor() {
       })
       .catch(() => setStatus('error'));
   };
-  useEffect(() => { if (on) load(); }, [on, id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (on) load(); }, [on, id, previewOnly]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const draft = useFormDraft({
-    name: `tier:${isEdit ? `edit:${id}` : 'new'}`, base, value: form, restore: setForm, ready: status === 'ready',
+    name: `tier:${isEdit ? `edit:${id}` : 'new'}`, base, value: form, restore: setForm, ready: !previewOnly && status === 'ready',
   });
-  const cancel = () => { draft.clear(); navigate(back); };
+  const cancel = () => { if (!previewOnly) draft.clear(); navigate(back); };
 
   if (!on || status === 'noProgram' || status === 'full') return <Navigate to={back} replace />;
 
@@ -101,17 +112,22 @@ export default function TierEditor() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (previewOnly) return;
     const payload = {
       name: form.name.trim(),
+      status: form.status ?? current?.status ?? 'draft',
+      max_members: form.max_members === '' ? null : Number(form.max_members ?? current?.max_members) || null,
       price_inr: form.type === 'paid' ? Number(form.price_inr) : null,
       // Optional. Empty = monthly only; members then see no Monthly/Yearly toggle.
       ...(form.type === 'paid' ? { price_inr_yearly: form.price_inr_yearly === '' ? null : Number(form.price_inr_yearly) } : {}),
       perks: form.perks.map((p) => p.trim()).filter(Boolean),
       description: form.description.trim() || null,
-      cover_url: form.cover_url || null,
+      ...(!isEdit && { pass_colourway: selected }),
     };
     if (!payload.name) { toast.error('Give the tier a name'); return; }
     if (form.type === 'paid' && !(payload.price_inr > 0)) { toast.error('Set a monthly price for the paid tier'); return; }
+    if (!payload.description) { toast.error('Add a tier description.'); return; }
+    if (!payload.perks.length) { toast.error('Add at least one perk.'); return; }
     if (payload.price_inr_yearly != null && !(payload.price_inr_yearly > payload.price_inr && payload.price_inr_yearly < payload.price_inr * 12)) {
       toast.error(`Yearly price must be between one month and 12 months (under ₹${(payload.price_inr * 12).toLocaleString('en-IN')})`);
       return;
@@ -120,7 +136,7 @@ export default function TierEditor() {
     try {
       if (isEdit) await updateMembershipTier(id, payload);
       else await addMembershipTier({ ...payload, type: form.type });
-      toast.success(isEdit ? 'Tier saved' : 'Tier added. Turn it on when you are ready.');
+      toast.success(isEdit ? 'Tier saved' : payload.status === 'live' ? 'Tier added' : 'Tier saved as draft');
       draft.clear();
       navigate(back);
     } catch (err) {
@@ -138,9 +154,9 @@ export default function TierEditor() {
   const page = (body) => (
     <EditorPage back={back} backLabel="Memberships"
       title={isEdit ? (form?.name.trim() || 'Edit tier') : 'New tier'}
-      sub={isEdit ? 'Members see changes as soon as you save.' : 'Members pick a tier when they join. Up to 2 paid tiers, plus 1 free.'}
-      formId="tier-form" saving={saving} saveLabel={isEdit ? 'Save changes' : 'Add tier'}
-      draft={draft} onCancel={cancel} onDelete={isEdit && status === 'ready' ? () => setConfirmDelete(true) : undefined}
+      sub={previewOnly ? 'Preview only. Try the form without creating a tier.' : isEdit ? 'Members see changes as soon as you save.' : 'Members pick a tier when they join. Up to 2 paid tiers, plus 1 free.'}
+      formId="tier-form" saveDisabled={previewOnly} saving={saving} saveLabel={isEdit ? 'Save changes' : 'Add tier'}
+      draft={previewOnly ? null : draft} onCancel={cancel} onDelete={isEdit && status === 'ready' ? () => setConfirmDelete(true) : undefined}
       deleteLabel="Delete tier">
       {body}
     </EditorPage>
@@ -150,71 +166,115 @@ export default function TierEditor() {
   if (status === 'error') return page(<KeptError what="membership" onRetry={load} />);
   if (status === 'missing') return page(<KeptError what="tier (it may have been deleted)" onRetry={() => navigate(back)} />);
 
+  const current = programData.tiers?.find(t => String(t.id) === id);
+  const tiers = programData.tiers || [];
+  const position = current?.position ?? tiers.length;
+  const [family, original] = passStyleFor(programData.pass_family, current?.pass_colourway, position).split('-');
+  const designs = PASS_FAMILIES.find(item => item.id === family);
+  const choices = designs.colourways.slice(0, MAX_TIERS);
+  const used = new Set();
+  tiers.forEach((tier, index) => {
+    if (tier === current) return;
+    const colour = passStyleFor(family, tier.pass_colourway, tier.position ?? index).split('-')[1];
+    used.add(colour);
+  });
+  const preferred = form.type === 'free' ? choices : [...choices.slice(1), choices[0]];
+  // Use the saved design on edits, even when restoring an older form draft.
+  const selected = isEdit ? original : previewOnly ? preferred[0] : preferred.find(colour => !used.has(colour));
+  const preview = passView({
+    program: programData,
+    host: { name: user?.name || user?.first_name || programData.name, avatar_url: user?.profile_image },
+    tier: { ...form, name: form.name.trim() || 'Tier name', position, pass_colourway: selected,
+      perks: form.perks.map(p => p.trim()).filter(Boolean) },
+  });
   const typeBtn = (t, label, enabled) => (
     <button type="button" disabled={!enabled} aria-pressed={form.type === t} onClick={() => set('type', t)}
-      className={cn('h-11 flex-1 rounded-[12px] px-4 text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none',
+      className={cn('h-11 flex-1 rounded-full px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none',
         form.type === t ? 'bg-maroon text-white' : 'bg-cream text-muted hover:bg-blush hover:text-maroon')}>
       {label}
     </button>
   );
 
   return page(<>
-    <form id="tier-form" onSubmit={handleSubmit} className="flex flex-col gap-6">
+    <form id="tier-form" onSubmit={handleSubmit} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(360px,1.25fr)]">
       <EditorSection title="Tier">
         {!isEdit && (
           <div>
-            <p className="mb-2 text-[13.5px] font-semibold text-ink">Type</p>
+            <p className="mb-2 text-sm font-semibold text-ink">Type</p>
             <div className="flex gap-2">
               {typeBtn('paid', 'Paid', slots.paid)}
               {typeBtn('free', 'Free', slots.free)}
             </div>
             {(!slots.paid || !slots.free) && (
-              <p className="mb-0 mt-2 text-[13px] text-muted">
+              <p className="mb-0 mt-2 text-sm text-muted">
                 {!slots.paid ? 'You already have 2 paid tiers, so this one is free.' : 'You already have a free tier.'}
               </p>
             )}
           </div>
         )}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <FormField label="Name" htmlFor="tier-name" className="mb-0">
+          <FormField required label="Name" htmlFor="tier-name" className="mb-0">
             <Input id="tier-name" required maxLength={80} placeholder="e.g. Inner circle" value={form.name} onChange={(e) => set('name', e.target.value)} />
           </FormField>
           {form.type === 'paid' ? (
-            <FormField label="Price (₹ / month)" htmlFor="tier-price" className="mb-0">
+            <FormField required label="Price (₹ / month)" htmlFor="tier-price" className="mb-0">
               <Input id="tier-price" type="number" inputMode="numeric" min={1} required value={form.price_inr} onChange={(e) => set('price_inr', e.target.value)} />
             </FormField>
           ) : (
             <div>
-              <p className="mb-1 text-[13.5px] font-semibold text-ink">Price</p>
-              <p className="mb-0 text-[14px] text-muted">Free. Anyone signed in can join.</p>
+              <p className="mb-1 text-sm font-semibold text-ink">Price</p>
+              <p className="mb-0 text-sm text-muted">Free. Anyone signed in can join.</p>
             </div>
           )}
           {form.type === 'paid' && (
             <FormField
-              label="Yearly price (₹ / year, optional)"
+              label="Yearly price (₹, optional)"
               htmlFor="tier-price-yearly"
               hint={yearlyHint(form)}
-              className="mb-0 md:col-start-2"
+              className="mb-0 md:col-start-1"
             >
-              <Input id="tier-price-yearly" type="number" inputMode="numeric" min={1} placeholder="Leave empty for monthly only" value={form.price_inr_yearly} onChange={(e) => set('price_inr_yearly', e.target.value)} />
+              <Input id="tier-price-yearly" type="number" inputMode="numeric" min={1} placeholder="e.g. 4999" value={form.price_inr_yearly} onChange={(e) => set('price_inr_yearly', e.target.value)} />
             </FormField>
           )}
+          <FormField label="Maximum members (optional)" htmlFor="tier-cap" hint="Leave blank for unlimited members."
+            className={cn('mb-0', form.type === 'free' && 'md:col-span-2')}>
+            <Input id="tier-cap" type="number" inputMode="numeric" min={1} step={1} placeholder="Unlimited"
+              value={form.max_members ?? current?.max_members ?? ''} onChange={e => set('max_members', e.target.value)} />
+          </FormField>
         </div>
         <SellerKycNotice paid={form.type === 'paid'} />
-        <FormField label="Description" htmlFor="tier-desc" hint="Who this tier is for, in a sentence or two." className="mb-0">
-          <Textarea id="tier-desc" rows={3} maxLength={600} value={form.description} onChange={(e) => set('description', e.target.value)} />
+        <FormField required label="Description" htmlFor="tier-desc" hint="Who this tier is for, in a sentence or two." className="mb-0">
+          <Textarea required id="tier-desc" rows={3} maxLength={600} value={form.description} onChange={(e) => set('description', e.target.value)} />
         </FormField>
       </EditorSection>
 
-      <EditorSection title="Cover image" sub="16:9. Shown at the top of the tier's card.">
-        <ThumbnailCropper value={form.cover_url} onChange={(url) => set('cover_url', url)} folder="covers" />
-      </EditorSection>
+      <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+        <EditorSection title="Live preview">
+          <div className="tier-preview [overflow-wrap:anywhere]">
+            <PassHero view={preview} headingId="tier-preview-name"
+              description={form.description.trim() || programData.blurb}
+              crumb={<span className="ph-crumb-link"><ArrowLeft size={16} /> All memberships / <b>{preview.tierName}</b></span>}
+              buy={<>
+                <div className="ph-buy-price">
+                  <strong>{form.type === 'free' ? 'Free' : Number(form.price_inr) > 0 ? formatInr(form.price_inr) : 'Set price'}</strong>
+                  <span>{form.type === 'free' ? '/ forever' : '/ month'}</span>
+                </div>
+                <p className="ph-buy-note">
+                  {form.type === 'free' ? 'No card needed' : Number(form.price_inr_yearly) > 0
+                    ? `Monthly or ${formatInr(form.price_inr_yearly)}/year` : 'Billed monthly'}
+                </p>
+                <span className="ph-join" style={{ cursor: 'default' }}>{form.type === 'free' ? 'Join free' : 'Subscribe'}</span>
+              </>}
+            />
+          </div>
+        </EditorSection>
+      </aside>
 
-      <EditorSection title="Perks" sub="What members of this tier get. Shown as a checklist.">
+      <EditorSection title="Perks *" sub="Add at least one perk.">
         <ul className="flex flex-col gap-2">
           {form.perks.map((p, i) => (
             <li key={i} className="flex items-center gap-1">
-              <Input aria-label={`Perk ${i + 1}`} maxLength={200} placeholder="e.g. Monthly group call" value={p} onChange={(e) => setPerk(i, e.target.value)} />
+              <Input required={i === 0 && !form.perks.some(perk => perk.trim())} aria-label={`Perk ${i + 1}`} maxLength={200} placeholder="e.g. Monthly group call" value={p} onChange={(e) => setPerk(i, e.target.value)} />
               <IconAction icon={X} label={`Remove perk ${i + 1}`} onClick={() => removePerk(i)} />
             </li>
           ))}
@@ -223,6 +283,11 @@ export default function TierEditor() {
           <button type="button" onClick={addPerk} className={quietBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add perk</button>
         )}
       </EditorSection>
+      <section className="flex items-center justify-between gap-4 rounded-xl bg-white p-5 sm:p-6">
+        <h2 className="mb-0 font-display text-lg font-bold text-ink sm:text-xl">Visibility</h2>
+        <Toggle label="Visibility" checked={(form.status ?? current?.status) === 'live'}
+          onChange={visible => set('status', visible ? 'live' : 'draft')} />
+      </section>
     </form>
     <ConfirmSheet open={confirmDelete} danger title="Delete tier?"
       message={`"${form.name}" will be removed.`} confirmLabel="Delete" onConfirm={doDelete} onClose={() => setConfirmDelete(false)} />

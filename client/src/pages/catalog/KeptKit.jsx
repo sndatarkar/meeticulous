@@ -52,7 +52,7 @@ export const pinnedBtn = cn(control, 'flex h-12 flex-1 items-center justify-cent
 export const KeptBand = ({ eyebrow, title, human, sub, mascot, action }) => (
   <InsightBand compact mascot={mascot} className="sm:py-7" eyebrow={eyebrow}
     title={<>{title} {human && <em className={serif}>{human}</em>}</>}
-    sub={sub} actions={action ? <button type="button" onClick={action.onClick} className={bandBtn}>{action.icon}{action.label}</button> : null} />
+    sub={sub} actions={action ? <button type="button" onClick={action.onClick} aria-haspopup={action.hasPopup} className={bandBtn}>{action.icon}{action.label}</button> : null} />
 );
 
 /* ── Rows ──────────────────────────────────────────────────────────────── */
@@ -193,9 +193,9 @@ export const DraftNotice = ({ draft }) => (draft.restored ? (
  *  back link, big title, the form as full-width white cards. Save and Cancel
  *  sit in the header on desktop and in the thumb zone on a phone; Save submits
  *  the form by id, so it works from outside it. Delete (edit only) is last. */
-export const EditorPage = ({ back, backLabel, title, sub, formId, saving, saveLabel, onCancel, onDelete, deleteLabel = 'Delete', draft, children }) => {
+export const EditorPage = ({ back, backLabel, title, sub, formId, saving, saveDisabled = false, saveLabel, onCancel, onDelete, deleteLabel = 'Delete', draft, children }) => {
   const save = (cls) => (
-    <button type="submit" form={formId} disabled={saving} className={cls}>{saving ? 'Saving…' : saveLabel}</button>
+    <button type="submit" form={formId} disabled={saving || saveDisabled} className={cls}>{saving ? 'Saving…' : saveLabel}</button>
   );
   return (
     <div className="flex flex-col gap-6 pb-28 sm:pb-0">

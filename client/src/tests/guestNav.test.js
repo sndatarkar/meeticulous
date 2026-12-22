@@ -8,7 +8,7 @@ import { resolveActive, isLeafSection } from '../components/common/ConsoleSideba
 import { GUEST_SECTIONS, GUEST_GROUPS, GUEST_TAB_BAR, GUEST_MENU_LINKS } from '../components/common/guestNav';
 
 const GUEST_PAGES = [
-  '/user', '/user/my-bookings', '/user/courses', '/user/memberships', '/user/invoices',
+  '/user', '/user/my-bookings', '/user/courses', '/user/products', '/user/memberships', '/user/invoices',
   '/user/reviews', '/user/loyalty', '/user/profile', '/user/chat',
 ];
 
@@ -23,6 +23,7 @@ describe('guest nav', () => {
   it('lights Library on both of its pages, as a leaf row', () => {
     const lib = GUEST_SECTIONS.find((s) => s.id === 'library');
     expect(isLeafSection(lib)).toBe(true);
+    expect(resolveActive('/user/products', GUEST_SECTIONS).sectionId).toBe('library');
     expect(resolveActive('/user/courses', GUEST_SECTIONS).sectionId).toBe('library');
     expect(resolveActive('/user/memberships', GUEST_SECTIONS).sectionId).toBe('library');
   });
