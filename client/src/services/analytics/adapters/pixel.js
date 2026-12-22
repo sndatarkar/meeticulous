@@ -6,6 +6,12 @@
 //
 // Event-name mapping: Meta has a fixed standard-event vocabulary. Our internal
 // names map to the nearest standard event; unmapped names go as trackCustom.
+//
+// The pixel always sends the full address and offers no way to change it, so it stays
+// silent on host, booking and token pages (isCleanLocation). Bookings and purchases
+// made there are reported by the server, with consent.
+import { isCleanLocation } from '../cleanLocation';
+
 const PIXEL_ID = import.meta.env.VITE_FB_PIXEL_ID;
 
 const STANDARD = {
@@ -51,12 +57,16 @@ export default {
       t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
       document,'script','https://connect.facebook.net/en_US/fbevents.js');
     /* eslint-enable */
+    // Ours are the only events: no automatic page views on navigation, and no automatic
+    // collection of button text and page details.
+    window.fbq.disablePushState = true;
+    window.fbq('set', 'autoConfig', false, PIXEL_ID);
     window.fbq('init', PIXEL_ID);
-    window.fbq('track', 'PageView');
+    if (isCleanLocation()) window.fbq('track', 'PageView');
   },
   identify() { /* Meta matches via cookie/_fbp; advanced matching is server-side (CAPI) */ },
   track(event, props = {}) {
-    if (!window.fbq) return;
+    if (!window.fbq || !isCleanLocation()) return;
     const std = STANDARD[event];
     // event_id lets Meta de-dupe this browser hit against the server CAPI hit.
     const opts = props.event_id ? { eventID: props.event_id } : undefined;
@@ -64,7 +74,7 @@ export default {
     else if (CUSTOM_ALLOW.has(event)) window.fbq('trackCustom', event, props, opts);
   },
   page() {
-    if (!window.fbq) return;
+    if (!window.fbq || !isCleanLocation()) return;
     window.fbq('track', 'PageView');
   },
 };
