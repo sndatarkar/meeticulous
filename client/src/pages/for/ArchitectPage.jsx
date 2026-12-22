@@ -135,7 +135,7 @@ const TRUST_STRIP = [
 
 const ABOUT_FEATURES = [
   { icon: Sparkles, title: 'Built for studios', desc: 'A booking page and diary shaped around how a design practice works.' },
-  { icon: BadgePercent, title: 'Honest pricing', desc: 'A free forever plan and 0% commission on Pro — no hidden fees, ever.' },
+  { icon: BadgePercent, title: 'Honest pricing', desc: 'A free forever Starter plan, and 0% appointment commission on Pro. Every fee is listed.' },
   { icon: MessageCircle, title: 'Real support', desc: 'A team in India by your side, from setup to your first booking.' },
 ];
 

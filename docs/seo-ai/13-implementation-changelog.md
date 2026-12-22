@@ -1,0 +1,26 @@
+# 13: SEO & AI visibility changelog
+
+## 2026-12-22: Foundation pass, re-applied on release/2026-12
+
+The first pass was written on a checkout 502 commits behind `main`. Every item was re-checked against `release/2026-12`; only what still held was applied.
+
+### Applied
+1. **Sitemap:** 5 live help docs added to `HELP_DOC_SLUGS` (`online-appointments-and-the-meeting-link`, `custom-domain`, `feature-overview`, `gst-invoices`, `deleting-your-account`).
+2. **robots.txt:** AI search crawlers and model-training crawlers are now separate groups with the same rules. `anthropic-ai` added, matching `AI_BOT_RE` in `client/middleware.js`. Training stays allowed on public pages (founder, 2026-12-22).
+3. **Noindex:** `ServiceBooking.jsx` and `AdminLogin.jsx` now set a title and `noindex,nofollow`.
+4. **Attribution:** first touch now recognises organic search and AI referrers when there is no UTM or click id. Google counts only from the search host; the first version also matched `accounts.google.com`, which would have labelled direct signups that use Google sign-in as organic search.
+5. **Copy:** Pro's 0% is qualified as appointment commission on the Topmate, Press, Stats and Architects pages. Descriptions shortened on Pricing, Press, Appointment booking software and the GST calculator.
+6. **AI manifests:** missing hub pages in `llms.txt`; `llms-full.txt` in `ai-catalog.json` and `ard.json`.
+7. **Guard:** `client/src/tests/seoFoundationAudit.test.js`.
+
+### Not applied, and why
+- **Extra robots.txt Disallows** (`/manage-booking/`, `/embed/`, `/invite/`, checkouts and others): those pages rely on noindex, and a Disallow hides it from Google. Commit 08797c64 removed two of these for that reason.
+- **`DEFAULT_TITLE` sync:** the release already reads the title from the built shell.
+- **Redirect-hop links on /compare pages:** already fixed on the release.
+- **QR design playground:** unrelated to SEO.
+- **"Thoughtfully bringing people together":** not an approved brand line (founder, 2026-12-22).
+- **`route-inventory.csv`:** described the old route set.
+
+### Live checks, 2026-12-22 (production, before this change shipped)
+- 35 of 35 requests returned 200: Googlebot, bingbot, OAI-SearchBot, Claude-SearchBot and PerplexityBot user agents on `/`, `/pricing`, `/appointment-booking-software`, `/llms.txt`, `/llms-full.txt`, `/robots.txt` and `/sitemap.xml`. These were spoofed user agents from one Indian IP, so rules keyed on the crawlers' real IP ranges are not covered.
+- `npm run og:check`: 106 cards and 2 fallbacks OK.

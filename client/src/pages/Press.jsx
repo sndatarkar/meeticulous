@@ -36,7 +36,7 @@ const Press = () => (
   <div className="min-h-dvh bg-canvas text-ink">
     <Seo
       title="Press & Media Kit — Meeticulous"
-      description="Meeticulous press kit: company boilerplate, fast facts, brand assets and media contact. India-first booking & payments platform for professionals, with 0% platform commission on Pro."
+      description="Meeticulous press kit: company boilerplate, fast facts, brand assets and media contact. India-first booking & UPI payments, 0% appointment commission on Pro."
       canonical={CANONICAL}
       image={ogCard("press")}
       jsonLd={[

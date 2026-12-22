@@ -51,7 +51,7 @@ const GstCalculator = () => {
     <div className="min-h-dvh bg-canvas text-ink">
       <Seo
         title="GST Calculator for Services (India) — Add or Extract GST"
-        description="Free GST calculator for Indian professionals: enter a service fee, pick the slab (5/12/18/28%), and see the base, GST, CGST/SGST split and total. Inclusive or exclusive."
+        description="Free GST calculator for Indian professionals: enter a fee, pick the slab (5/12/18/28%), and see base, GST, CGST/SGST split and total. Inclusive or exclusive."
         canonical={CANONICAL}
         image={ogCard("tools-gst-calculator")}
         jsonLd={toolAppJsonLd({

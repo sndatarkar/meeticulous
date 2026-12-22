@@ -144,7 +144,7 @@ export default function Pricing() {
     <div className="bg-canvas">
       <Seo
         title={feeOnly ? "Pricing — Meeticulous | Pro for creators & professionals" : "Pricing — Meeticulous | Start free. Go Pro as you grow."}
-        description={feeOnly ? "Simple, honest pricing for your booking page — scheduling, reminders and automation. Pro is ₹1,199 a year, GST included." : "Two plans, that's it. Starter is free forever — put your business online and start taking bookings. Pro turns those bookings into a business system. All prices include GST."}
+        description={feeOnly ? "Simple, honest pricing for your booking page — scheduling, reminders and automation. Pro is ₹1,199 a year, GST included." : "Two plans, GST included. Starter is free forever (9% on paid appointments). Pro is ₹199/mo or ₹1,199/yr with 0% appointment commission and full automation."}
         image={ogCard('pricing')}
         canonical={`${SITE_URL}/pricing`}
         jsonLd={[JSON_LD, marketingEntityJsonLd("/pricing")]}

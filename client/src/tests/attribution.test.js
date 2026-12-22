@@ -51,4 +51,39 @@ describe('attribution capture', () => {
     expect(() => captureAttribution()).not.toThrow();
     spy.mockRestore();
   });
+
+  test('captures AI referral arrivals (e.g. chatgpt.com) without UTMs', () => {
+    const refSpy = vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://chatgpt.com/');
+    setUrl('');
+    captureAttribution();
+    expect(getAttribution()).toMatchObject({
+      utm_source: 'chatgpt',
+      utm_medium: 'ai_referral',
+      referrer: 'https://chatgpt.com/',
+      landing_page: '/land',
+    });
+    refSpy.mockRestore();
+  });
+
+  test('captures organic search arrivals (e.g. google.co.in) without UTMs', () => {
+    const refSpy = vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://www.google.co.in/');
+    setUrl('');
+    captureAttribution();
+    expect(getAttribution()).toMatchObject({
+      utm_source: 'google',
+      utm_medium: 'organic',
+      referrer: 'https://www.google.co.in/',
+    });
+    refSpy.mockRestore();
+  });
+
+  // accounts.google.com is the referrer when Google sign-in returns to us: counting
+  // it as search would label every direct signup "google / organic".
+  test.each(['https://accounts.google.com/', 'https://mail.google.com/', 'https://calendar.google.com/', 'https://google.com.evil.example/', 'https://example.com/'])('does not count %s as search', (ref) => {
+    const refSpy = vi.spyOn(document, 'referrer', 'get').mockReturnValue(ref);
+    setUrl('');
+    captureAttribution();
+    expect(getAttribution()).toBeNull();
+    refSpy.mockRestore();
+  });
 });
