@@ -561,7 +561,7 @@ export const FEATURES = [
       { icon: "Mail", title: "Email confirmations", body: "Branded confirmation and receipt emails go out the moment payment clears, with no follow-up needed." },
       { icon: "Repeat", title: "Automated follow-ups", body: "After a session ends, clients get a review request or rebooking nudge on your schedule." },
       { icon: "BellRing", title: "Reschedule and cancel alerts", body: "Any change to a booking notifies both sides immediately, so nobody shows up to an empty slot." },
-      { icon: "Clock", title: "Custom reminder timing", body: "Choose how far ahead reminders fire, an hour before a call or a day before a workshop." },
+      { icon: "Clock", title: "Two reminders, every booking", body: "Reminders go out 24 hours and 1 hour before every booking, on both plans." },
       { icon: "ShieldCheck", title: "Email fallback", body: "If a client's number is unreachable, the email confirmation still goes out, so the record is never lost." },
     ],
     product: {

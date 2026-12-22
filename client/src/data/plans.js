@@ -111,6 +111,19 @@ export const PREMIUM_PLAN = {
  */
 export const FOUNDING = { limit: 100, yearly: 899, nextYearly: 1199 };
 
+/* ── Shared site facts: read these, do not retype them ─────────────────────── */
+
+/** Shown under the yearly Pro price on the home page and /pricing. */
+export const FOUNDING_PRICE_LINE = `Founding price: ₹${FOUNDING.yearly} a year for the first ${FOUNDING.limit} Pro customers. After that, ₹${FOUNDING.nextYearly.toLocaleString("en-IN")} a year. GST included.`;
+
+/** Both plans, every booking (server planService REMINDER_WINDOWS; reminder_flows 2 / -1). */
+export const REMINDER_TIMES = "24 hours and 1 hour before";
+
+/** Meeticulous invoices only its own fees. It never invoices the host's service. */
+export const GST_INVOICE_LINE = "Meeticulous issues GST invoices only for its own fees: your subscription, the guest Platform Fee and commission. You invoice your own service.";
+
+export const BUILT_IN_CITY = "Nagpur";
+
 /** Array form — several surfaces index into this ([0] / [length-1]). */
 export const PAID_PLANS = [PREMIUM_PLAN];
 

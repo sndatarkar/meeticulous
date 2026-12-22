@@ -41,7 +41,7 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, REMINDER_TIMES } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -125,7 +125,7 @@ const FAQ = [
   { q: 'Can I keep a gap between sessions?', a: 'Yes. Set a buffer of 5, 10, 15 or 30 minutes, or an hour, in your availability settings. It is added after every booking before the next slot opens.' },
   { q: 'Can I offer sessions of different lengths?', a: 'Yes. Every service has its own duration: 15, 30, 45, 60, 90 or 120 minutes, or a custom length. Your page works out the slots for each one.' },
   { q: 'What time zone do clients see?', a: 'Slots are shown in the time zone you set in your availability settings, and the zone (for example IST) is labelled on every time, at every step of booking.' },
-  { q: 'Do clients get reminders?', a: `Yes. On ${FREE_PLAN.name}, clients get a reminder 24 hours before. ${PREMIUM_PLAN.name} adds 1-hour reminders and reschedule alerts.` },
+  { q: 'Do clients get reminders?', a: `Yes. Clients get reminders ${REMINDER_TIMES} every booking, on both plans. ${PREMIUM_PLAN.name} adds reschedule alerts.` },
 ];
 
 /* ─────────────────────────────  PIECES  ────────────────────────────── */

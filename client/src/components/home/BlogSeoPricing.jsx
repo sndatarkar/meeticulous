@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, animate, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 import {
+  FOUNDING_PRICE_LINE,
   FREE_PLAN,
   PREMIUM_PLAN,
   PREMIUM_ANNUAL_SAVING,
@@ -162,6 +163,7 @@ function PlanCard({
   locale,
   suffix,
   note,
+  offer,
   cta,
   ctaTo,
   yearly,
@@ -217,6 +219,7 @@ function PlanCard({
             <span className="text-left text-sm font-semibold leading-tight text-muted">{suffix}</span>
           </p>
           <p className="mt-2 text-sm text-muted" aria-live={onToggle ? "polite" : undefined}>{note}</p>
+          {offer && <p className="mt-3 text-sm font-semibold text-maroon">{offer}</p>}
 
           <Link
             to={ctaTo}
@@ -262,6 +265,7 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free", head
         locale={locale}
         suffix={`/ ${period}`}
         note={proNote}
+        offer={yearly && !intl ? FOUNDING_PRICE_LINE : undefined}
         cta={intl ? "Get early access" : "Start on Pro"}
         ctaTo={intl ? "/contact" : `${ROUTE_START}?plan=premium`}
         yearly={yearly}

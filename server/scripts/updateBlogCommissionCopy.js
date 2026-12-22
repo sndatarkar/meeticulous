@@ -5,8 +5,7 @@
  * appointments (6% on products, courses and memberships), and Starter's WhatsApp
  * reminders run for the first 14 days of bookings, not 60.
  *
- * Only paid-appointment-booking-apps-india is listed: on 2026-12-22 it was the one live
- * row (of 27) with these claims; the other posts edited in the file are not live.
+ * Only live rows are listed (27 on 2026-12-23); the other posts edited in the file are not live.
  * Never re-seeds a post (live rows differ from the file). Each edit is an exact
  * find/replace on blogs.excerpt or blogs.body, matched by slug; a row where a find
  * is not found exactly once (and its replacement is not already there) is REFUSED.
@@ -29,6 +28,13 @@ const EDITS = [
      "Paid by UPI before the session, no platform commission on Pro appointments, payout after the session"],
     ["0% platform commission on Pro; WhatsApp",
      "0% platform commission on Pro appointments; WhatsApp"],
+  ] },
+  // Website facts, 2026-12-23: Meeticulous never invoices the host's own service.
+  { slug: 'how-to-become-freelance-personal-trainer', edits: [
+    ["Sends the invoice automatically. In India that means a proper GST invoice, not a screenshot.",
+     "Records every payment against its booking, so your own GST invoice is quick to raise."],
+    ["UPI and Razorpay for money in, auto GST invoices, Google Calendar",
+     "UPI and Razorpay for money in, Google Calendar"],
   ] },
 ];
 
