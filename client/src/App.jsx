@@ -358,6 +358,8 @@ const GoogleCalendarFeature   = lazy(() => import('./pages/features/GoogleCalend
 const NotificationsFeature    = lazy(() => import('./pages/features/NotificationsFeature'));
 const ClientManagementFeature = lazy(() => import('./pages/features/ClientManagementFeature'));
 const DigitalProductsFeature  = lazy(() => import('./pages/features/DigitalProductsFeature'));
+const CoursesFeature         = lazy(() => import('./pages/features/CoursesFeature'));
+const MembershipsFeature     = lazy(() => import('./pages/features/MembershipsFeature'));
 const ReviewsFeature          = lazy(() => import('./pages/features/ReviewsFeature'));
 const AnalyticsFeature        = lazy(() => import('./pages/features/AnalyticsFeature'));
 
@@ -1207,6 +1209,8 @@ function App() {
           <Route path="/features/notifications" element={<NotificationsFeature />} />
           <Route path="/features/client-management" element={<ClientManagementFeature />} />
           <Route path="/features/digital-products" element={<DigitalProductsFeature />} />
+          <Route path="/features/courses" element={<CoursesFeature />} />
+          <Route path="/features/memberships" element={<MembershipsFeature />} />
           <Route path="/features/reviews" element={<ReviewsFeature />} />
           <Route path="/features/analytics" element={<AnalyticsFeature />} />
 

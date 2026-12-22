@@ -49,3 +49,9 @@ The first pass was written on a checkout 502 commits behind `main`. Every item w
 
 - `/tools/gst-calculator` now offers 0%, 5%, 18% and 40%. The 56th GST Council meeting replaced the 5/12/18/28 slabs with 5% and 18% plus a 40% special rate from 22 September 2025 (PIB release 2163555, its FAQ 2163560). The 57th meeting (8 October 2026, PIB 2320934) changed no slabs.
 - The FAQ and meta description name the new rates; `gstCalc.test.js` pins them.
+
+## 2026-12-22: /features/courses and /features/memberships
+
+- Two bespoke feature pages, each with a live demo: a course page that unlocks on enrolment, and the real member pass driven by a sample tier. Shared pieces (plan maths, quotes, FAQ, closing CTA) live in `goodsFeatureKit.jsx`. Tokens only; the brand-debt test passes with no raise.
+- Every claim was checked in code and against live feature flags on 2026-12-22 (all on: course_purchase, community_memberships, membership_purchase, coupons, review_submission, route_sale_payouts). The file headers list the evidence and what is deliberately not claimed (progress tracking, certificates, video protection, members-only spaces, service discounts, listing on Explore).
+- Registered in routes, `featureData.js` (prerender and OG stamping), sitemap, `llms.txt`, share cards and the Products menu ("Video courses", "Memberships").
