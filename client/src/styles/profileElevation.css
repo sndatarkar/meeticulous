@@ -2267,6 +2267,7 @@
    Pin visibility here, at the same 1024px line as Tailwind `lg`. */
 @media (min-width: 1024px) {
   .hp-mobile-host-trigger,
+  .hp-mobile-section-tabs,
   .hp-mobile-bottom-tabs,
   .hp-sheet-backdrop {
     display: none;
