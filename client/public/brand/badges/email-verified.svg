@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <defs>
+    <clipPath id="evEnv"><rect x="29" y="108" width="270" height="176" rx="18"/></clipPath>
+    <clipPath id="evCir"><circle cx="164" cy="95" r="62"/></clipPath>
+  </defs>
+  <g transform="translate(-15.95 -1.29) scale(1.3178)">
+<path d="M251.0 21.0 V49.0 M237.0 35.0 H265.0" stroke="#F75B14" stroke-width="8.0" stroke-linecap="round"/>
+  <circle cx="66" cy="56" r="6.5" fill="#F89A2E"/>
+  <circle cx="274" cy="68" r="5" fill="#3B82D6"/>
+
+  <!-- Envelope body -->
+  <g clip-path="url(#evEnv)">
+    <rect x="29" y="108" width="270" height="176" fill="#06B4C4"/>
+    <!-- Left blue shadow strip -->
+    <rect x="29" y="108" width="25" height="176" fill="#2176D8"/>
+    <!-- Bottom flap darker teal -->
+    <path d="M29 284 L164 176 L299 284 Z" fill="#059BAE"/>
+    <!-- Top orange V-flap -->
+    <path d="M25 108 L164 218 L303 108 Z" fill="#F75914"/>
+    <path d="M48 108 L164 200 L280 108 Z" fill="#FF7C24"/>
+  </g>
+  <!-- Envelope fold lines -->
+  <g fill="none" stroke="#191D2B" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="29" y="108" width="270" height="176" rx="18"/>
+    <path d="M35 113 L154 208 Q164 216 174 208 L293 113"/>
+    <path d="M37 277 L82 238 M104 219 L136 192"/>
+    <path d="M291 277 L192 192"/>
+  </g>
+
+  <!-- Green check circle -->
+  <circle cx="164" cy="95" r="62" fill="#2EC263"/>
+  <g clip-path="url(#evCir)">
+    <path d="M198 35 A62 62 0 0 1 130 154 A58 58 0 0 0 198 35Z" fill="#20A34E"/>
+  </g>
+  <circle cx="164" cy="95" r="62" fill="none" stroke="#191D2B" stroke-width="9.5"/>
+  <!-- White checkmark with dark outline -->
+  <path d="M137 97 L155 115 L193 77" fill="none" stroke="#191D2B" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M137 97 L155 115 L193 77" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
