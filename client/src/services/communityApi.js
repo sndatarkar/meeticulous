@@ -9,6 +9,7 @@ const page = (cursor) => (cursor ? { cursor } : {});
 // Reads (optional auth; 404 = community gate closed for this viewer)
 export const getSpaces = () => body(API.get('/community/spaces'));
 export const getFeed = ({ tab = 'everyone', cursor } = {}) => body(API.get('/community/feed', { params: { tab, ...page(cursor) } }));
+export const searchPosts = ({ q, cursor } = {}) => body(API.get('/community/search', { params: { q, ...page(cursor) } }));
 export const getSpaceThreads = ({ key, cursor } = {}) => body(API.get(`/community/spaces/${encodeURIComponent(key)}/threads`, { params: page(cursor) }));
 export const getTags = () => body(API.get('/community/tags'));
 export const getMentions = ({ cursor } = {}) => body(API.get('/community/mentions', { params: page(cursor) }));

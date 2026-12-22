@@ -1,4 +1,4 @@
-import { Suspense, useState, useMemo, useEffect } from 'react';
+import { Suspense, useState, useMemo, useEffect, useLayoutEffect } from 'react';
 import { Routes, Route, useLocation, useParams, Navigate, Outlet } from 'react-router-dom';
 import ChromeContext from './context/ChromeContext';
 import toast from 'react-hot-toast';
@@ -7,6 +7,8 @@ import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import PageGuides, { GUIDES_IN_PAGE } from './components/common/PageGuides';
 import useFeatureFlags from './hooks/useFeatureFlags';
+import useIsMobile from './hooks/useIsMobile';
+import KycNudgeStrip from './components/dashboard/KycNudgeStrip';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import HostRoute from './components/common/HostRoute';
 import GuestRoute from './components/common/GuestRoute';
@@ -423,11 +425,17 @@ const Presentation = lazy(() => import('./pages/presentation/Presentation'));
 const Agents = lazy(() => import('./pages/agents/Agents'));
 
 // ── Fallback shown while a route chunk downloads ──────────────────────────────
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-cream">
-    <SlotPeekaboo label="Loading page" />
-  </div>
-);
+const PageLoader = ({ onLoadingChange }) => {
+  useLayoutEffect(() => {
+    onLoadingChange(true);
+    return () => onLoadingChange(false);
+  }, [onLoadingChange]);
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-cream">
+      <SlotPeekaboo label="Loading page" />
+    </div>
+  );
+};
 
 // Refer & Earn attribution: a host who arrived via ?ref=<username> had it stashed
 // in localStorage (AuthContext). Once they're an authed host, POST it once — the
@@ -603,16 +611,17 @@ function FeedbackRoute() {
 }
 
 function DashboardWrapper({ children }) {
+  const phone = useIsMobile('(max-width: 1023px)');
   useReferralCapture();
   useGiftRedeem();
   const { pathname } = useLocation();
   const { flags } = useFeatureFlags();
-  // dashboard_v2 (ships OFF): the Host Lab shell adopted as the real layout. One
-  // flat/compact rail for EVERY host page, Overview included — so it bypasses
-  // OverviewLayout too. Fails closed: an unknown/undefined flag is falsy, so the
-  // current chrome is served until the flag is explicitly flipped on.
-  if (flags.dashboard_v2) {
-    return <HostRoute><DashboardLayoutV2>{children}</DashboardLayoutV2></HostRoute>;
+  // Phones share the host navigation while page content still follows its rollout.
+  if (phone || flags.dashboard_v2) {
+    return <HostRoute><DashboardLayoutV2>
+      {!flags.dashboard_v2 && pathname !== '/dashboard' && <KycNudgeStrip />}
+      {children}
+    </DashboardLayoutV2></HostRoute>;
   }
   // The Overview page ships the reference chrome (207px single-column sidebar +
   // toolbar). Every other host page keeps the existing rail/panel DashboardLayout.
@@ -691,6 +700,7 @@ function App() {
   // global Navbar + Footer drop — even the catch-all 404, whose URL is unknown
   // ahead of time and so can't be matched by a pathname prefix.
   const [chromeHiddenState, setChromeHidden] = useState(false);
+  const [routeLoading, setRouteLoading] = useState(false);
   // Website widget (/embed/*) runs inside a host's own site: no Navbar, footer,
   // consent banner or bot — the same full-bleed rules as error pages.
   const chromeHidden = chromeHiddenState || location.pathname.startsWith('/embed/');
@@ -731,7 +741,6 @@ function App() {
     location.pathname.startsWith('/vendor-register') ||
     location.pathname.startsWith('/start') ||
     location.pathname.startsWith('/lp') ||
-    location.pathname.startsWith('/for/') ||
     location.pathname === '/become-a-host' ||
     // Auth doors are full-bleed (brand panel + card, no global chrome).
     location.pathname === '/login' ||
@@ -750,10 +759,7 @@ function App() {
   // Signed-in users get the footer on public pages too: every app shell
   // (/dashboard, /user, /admin, /vendor-register, community shell…) is already
   // covered by hideNavbar, so a session alone is no reason to drop it.
-  // Profession pages (/for/*) draw their own navbar but use the site footer
-  // (footer redesign 2026-12-18): their final section fades into it.
-  const isForPage = location.pathname.startsWith('/for/');
-  const hideFooter = (hideNavbar && !isForPage) || isAuthPage;
+  const hideFooter = hideNavbar || isAuthPage;
   // Pages a guest reaches through a host get the compact footer (cream, guest
   // legal links, "Powered by"): service, product and course pages and a host's
   // badge page. Host profiles render it themselves (HostProfile.jsx).
@@ -792,12 +798,12 @@ function App() {
       {!chromeHidden && (
         <ConsentBanner variant={location.pathname.startsWith('/lp') || isBookingPage ? 'slim' : 'full'} />
       )}
-      {!hideNavbar && <Navbar compact={serviceChrome} />}
+      {!hideNavbar && !routeLoading && <Navbar compact={serviceChrome} />}
       {/* The ONE <main> landmark for every route (pages and shells render <div>s);
           the Navbar's skip link targets it. Always rendered, never swapped by
           route, so the route tree never remounts when the chrome changes. */}
       <main id="content" tabIndex={-1} className="outline-none">
-      <Suspense fallback={<PageLoader />}>
+      <Suspense fallback={<PageLoader onLoadingChange={setRouteLoading} />}>
         <Routes>
           {/* Public */}
           <Route path="/" element={<Home />} />

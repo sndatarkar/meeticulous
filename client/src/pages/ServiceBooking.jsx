@@ -1483,7 +1483,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
           This creator is pending admin verification. Bookings may be subject to confirmation.
         </p>
       )}
-      <CheckoutFrame byline="Services by" host={host} back={back} embedded={embedded}
+      <CheckoutFrame byline="Services by" host={host} offeringTitle={service?.title} back={back} embedded={embedded}
         progress={(STEPS.indexOf(step) + 1) / STEPS.length} total={totalText}
         stepKey={finalizing ? "finalizing" : payError ? "pay-error" : step}
         summary={summary} action={action} dockAction={dockAction} note={note} sheetNote={policyNote} dockInfo={dockInfo}>

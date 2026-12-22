@@ -57,7 +57,7 @@
 .solutions-hero-visual__call-tools span:last-child { background: #b44555; }
 .solutions-hero :is(a, button):focus-visible { outline: 3px solid var(--mt-maroon); outline-offset: 3px; }
 @media (min-width: 1024px) {
-  .solutions-hero { display: flex; align-items: center; min-height: min(620px, calc(100svh - 57px)); }
+  .solutions-hero { display: flex; align-items: center; min-height: min(620px, calc(100svh - var(--public-nav-h))); }
   .solutions-hero__layout { grid-template-columns: 1.04fr .96fr; width: 100%; }
 }
 @media (max-width: 639px) {

@@ -36,7 +36,6 @@
 // roster tablist / accordion / billing switch, AA-contrast palette, visible focus,
 // NO hover uplift, Reveal guards its own motion.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -66,18 +65,9 @@ import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';        // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const LOGIN = '/login?as=host';   // host login (Google-only door)
 const ART_ICON = ScaleArt; // stands in for the removed mascot art
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Practice Areas', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Features', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian practices'];
 
@@ -319,11 +309,8 @@ export default function LawyersPage() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
-
       {/* ═══════════════ 2 · HERO (framed editorial portrait) ═══════════════ */}
-      <section className="relative flex flex-col overflow-hidden bg-white lg:min-h-[calc(100svh_-_69px)]">
+      <section className="relative flex flex-col overflow-hidden bg-white lg:min-h-[calc(100svh_-_var(--public-nav-h))]">
         {/* HERO BAND — full-width wide scene as the background; the photo's white
             left half holds the text, and the hero fills the fold. */}
         <div className="relative lg:flex lg:flex-1 lg:flex-col">
