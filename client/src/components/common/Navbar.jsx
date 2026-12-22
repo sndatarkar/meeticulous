@@ -1,4 +1,4 @@
-import { backdropAt, isDarkColor } from '../../utils/navBackdrop';
+import { backdropAt } from '../../utils/navBackdrop';
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import DashboardAccount from './DashboardAccount';
 import { createPortal } from 'react-dom';
@@ -669,10 +669,11 @@ export const PublicCenterNav = () => {
         Pricing
       </Link>
 
-      {/* The notch cut into the bar's bottom edge, filled with whatever is behind the bar. */}
+      {/* The notch cut into the bar's bottom edge, filled with whatever is behind the bar.
+          No stroke and no bar shadow: the open tab runs straight into the gap and the card, with no line under the bar. */}
       <svg aria-hidden="true" viewBox="0 0 46 12" data-open={!!activeKey} style={{ left: box.notch, color: behind }}
         className="mt-mega-notch">
-        <path d="M0 12 C12 12 16 1 23 1 C30 1 34 12 46 12" fill="currentColor" stroke="var(--border-1)" strokeWidth={isDarkColor(behind) ? 0 : 1} />
+        <path d="M0 12 C12 12 16 1 23 1 C30 1 34 12 46 12" fill="currentColor" />
       </svg>
       <div data-navmenu ref={card} data-open={!!activeKey} className="mt-mega mt-nav-overlay"
         style={{ width: `min(${PUBLIC_MENUS[lastKey].width}px, 100%)`, height: box.height || undefined }}
@@ -881,7 +882,7 @@ const Navbar = ({ compact = false }) => {
       Skip to content
     </a>
     <nav
-      className={`${publicBar ? 'relative mx-[10px] max-w-[1360px] rounded-b-3xl bg-white sm:mx-auto' : 'border-b-2 border-[var(--border-1)] bg-white'} ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : ''} transition-shadow duration-200 ${publicBar ? 'mt-nav-public-shadow' : navScrolled ? 'mt-nav-scrolled' : ''}`}
+      className={`${publicBar ? 'relative mx-[10px] max-w-[1360px] rounded-b-3xl bg-white sm:mx-auto' : 'border-b-2 border-[var(--border-1)] bg-white'} ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : ''} transition-shadow duration-200 ${!publicBar && navScrolled ? 'mt-nav-scrolled' : ''}`}
       data-scrolled={(onExplore && navScrolled) || undefined}
       aria-label="Main navigation"
     >

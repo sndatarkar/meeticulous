@@ -76,6 +76,14 @@ export const EVENTS = Object.freeze({
   BOOKING_PAID:       'booking_paid',
   PRODUCT_PURCHASED:  'product_purchased',
   SUBSCRIPTION_STARTED:'subscription_started',
+  // Server-emitted only (services/saleEvents.js), one per booked payment. Renewals stay
+  // out of Meta and GA4.
+  SUBSCRIPTION_PURCHASED:'subscription_purchased',
+  SUBSCRIPTION_RENEWED:'subscription_renewed',
+  COURSE_PURCHASED:   'course_purchased',
+  MEMBERSHIP_PURCHASED:'membership_purchased',
+  MEMBERSHIP_UPGRADED:'membership_upgraded',
+  MEMBERSHIP_RENEWED: 'membership_renewed',
   USER_REGISTERED:    'user_registered',
 
   // ── Enterprise landing page (/enterprise) — client-only ──
