@@ -251,7 +251,7 @@ export default function AppointmentBookingSoftware() {
     <div className="overflow-x-clip bg-white">
       <Seo
         title="Appointment Booking Software for Clinics & Salons | Meeticulous"
-        description="Appointment booking software for Indian doctors, salons, spas, gyms, tutors and consultants. Online scheduling, upfront UPI payments and WhatsApp reminders in one link. Free to start."
+        description="Appointment booking software for Indian doctors, clinics, coaches, salons & consultants. Scheduling, upfront UPI payments and WhatsApp reminders. Free to start."
         keywords="appointment booking software, online appointment booking software, free appointment booking software, doctor appointment booking software, salon appointment booking software, best appointment booking software"
         canonical={CANONICAL}
         robots="index, follow, max-image-preview:large, max-snippet:-1"

@@ -30,7 +30,7 @@ import { useHideChrome } from "../../context/ChromeContext";
 const SLUG = "topmate-vs-meeticulous";
 const CANONICAL = `${SITE_URL}/compare/topmate-alternative`;
 const TITLE = "Topmate Alternative: 0% Commission on Pro | Meeticulous";
-const DESCRIPTION = `Meeticulous is a Topmate alternative for Indian creators: 0% commission on ${PREMIUM_PLAN.name} (${PRICE_LINE}) and UPI at booking. Compare the fees.`;
+const DESCRIPTION = `Meeticulous is a Topmate alternative for Indian creators: 0% appointment commission on ${PREMIUM_PLAN.name} (${PRICE_LINE}) and UPI at booking.`;
 
 const TopmateVsMeeticulous = () => {
   useHideChrome();
@@ -67,7 +67,7 @@ const TopmateVsMeeticulous = () => {
               Meeticulous
             </span>
             <span className="hidden rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary sm:inline">
-              0% commission on Pro
+              0% appointment commission on Pro
             </span>
           </div>
         </div>
