@@ -12,7 +12,7 @@ Last updated: 2026-12-22. "Fixed" means in the code on release/2026-12, not yet 
 | SEO-06 | Pricing description too long | P1 | Fixed | None |
 | SEO-07 | Hub pages missing from llms.txt and manifests | P1 | Fixed | None |
 | SEO-08 | No Cal.com or TidyCal comparison | P1 | Fixed | "RidyCal" in the first draft: no such product found, ridycal.com does not resolve |
-| SEO-09 | 119 of 125 retired /blog redirects go to /blog | P2 | Open | Needs Search Console data |
+| SEO-09 | 119 of 125 retired /blog redirects go to /blog | P2 | Fixed | Search Console (29 Oct to 20 Dec 2026, the whole history it holds): only 2 retired URLs had impressions (6 in total, 0 clicks); both now point at closer pages. The other 117 stay on /blog |
 | SEO-10 | Crawler access in production | P1 | Checked: 35 of 35 returned 200 | Confirm real crawler IPs in Vercel logs and Search Console |
 | SEO-11 | 5 help docs missing from the sitemap | P0 | Fixed | None |
 | SEO-12 | Redirect-hop links on /compare pages | P0 | Already fixed on release | None |
