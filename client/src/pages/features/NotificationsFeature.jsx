@@ -22,7 +22,7 @@
 //     whatsapp_enabled + email_enabled = true. Each event has a _CUSTOMER and a
 //     _VENDOR send, so client AND host are notified.
 //   - Reminder windows: planService.reminderWindowsForPlan (reminder_flows):
-//     Starter = 24h, Pro = 24h + 1h. Catch-up send for last-minute
+//     24h + 1h on both plans (v3.230). Catch-up send for last-minute
 //     bookings: bookingController.fireDueReminders.
 //   - Free WhatsApp reminders: bookingController.whatsappRemindersAllowed, 14 days
 //     from the first booking (60 if grandfathered; services/proTaste.js), then email-only.
@@ -48,7 +48,7 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, REMINDER_TIMES } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -92,7 +92,7 @@ const MOMENTS = [
 const PROOF = [
   { n: '01', big: 'WhatsApp + email', small: 'Every booking confirmation goes out on both channels.' },
   { n: '02', big: '24 hours', small: `A reminder before every session, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}.` },
-  { n: '03', big: '1 hour', small: `A second, last-call reminder on ${PREMIUM_PLAN.name}.` },
+  { n: '03', big: '1 hour', small: `A second, last-call reminder, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}.` },
   { n: '04', big: 'Both sides', small: 'Your client gets reminded, and so do you.' },
 ];
 
@@ -113,7 +113,7 @@ const AUTOMATED = [
 const STEPS = [
   { title: 'Your client books', desc: 'They pick a slot on your booking page and verify their phone with an OTP. That number is where WhatsApp messages go.' },
   { title: 'Both of you get a confirmation', desc: 'A WhatsApp message and an email go to your client, and a new-booking notice comes to you. With Google Calendar connected, online sessions get a Meet link.' },
-  { title: 'Reminders fire on schedule', desc: `24 hours before the session, for both of you, with the Meet link or your directions. ${PREMIUM_PLAN.name} adds a reminder 1 hour before.` },
+  { title: 'Reminders fire on schedule', desc: `${REMINDER_TIMES} the session, on both plans, for both of you, with the Meet link or your directions.` },
   { title: 'The thank-you follows', desc: `After the session your client gets a thank-you with a link to review you. On ${PREMIUM_PLAN.name}, rebook nudges by email follow on day 3 and day 21.` },
 ];
 
@@ -321,7 +321,7 @@ export default function NotificationsFeature() {
   const canonical = `${SITE_URL}/features/notifications`;
   const seo = {
     title: 'Automated Appointment Reminder System for India | Meeticulous',
-    description: 'Automatic WhatsApp and email booking confirmations and reminders for you and your clients, 24 hours before every session, plus 1 hour before on Pro. Start free.',
+    description: `Automatic WhatsApp and email booking confirmations and reminders for you and your clients, ${REMINDER_TIMES} every session. Start free.`,
   };
   const jsonLd = professionGraphJsonLd({
     canonical,
@@ -539,7 +539,7 @@ export default function NotificationsFeature() {
               Flip the plan. <span style={{ color: GREEN }}>See what fires.</span>
             </Reveal>
             <Reveal as="p" delay={0.05} className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-cream/70">
-              {FREE_PLAN.name} covers the essentials for free. {PREMIUM_PLAN.name} adds the last-call reminder, reschedule alerts and rebook nudges.
+              {FREE_PLAN.name} covers the essentials for free. {PREMIUM_PLAN.name} adds WhatsApp reminders on every booking, reschedule alerts and rebook nudges.
             </Reveal>
           </div>
           <PlanToggle />

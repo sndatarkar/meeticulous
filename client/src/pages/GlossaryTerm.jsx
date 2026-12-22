@@ -82,8 +82,8 @@ const GlossaryTerm = () => {
 
         <div className="mt-10 rounded-[16px] border border-black/10 bg-white p-6">
           <p className="text-neutral-600">
-            Meeticulous turns these into one link: a booking page with upfront payment over UPI, GST
-            invoices and automatic reminders.
+            Meeticulous turns these into one link: a booking page with upfront payment over UPI and
+            automatic reminders.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link to="/become-a-host" className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 font-semibold text-white hover:no-underline">

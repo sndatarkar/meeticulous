@@ -115,7 +115,7 @@ const IMPACT_STATS = [
   { value: '0%', label: 'Appointment commission on Pro', desc: 'No Meeticulous platform commission on your consultation fees.', icon: BadgePercent },
   { value: '< 5 min', label: 'To go live', desc: 'Set up your services and share your booking page.', icon: Compass },
   { value: '24/7', label: 'Online booking', desc: 'Clients book any time — no email tag, no calls.', icon: CalendarCheck },
-  { value: 'GST', label: 'Auto invoices', desc: 'Generated for every paid booking, automatically.', icon: FileText },
+  { value: 'GST', label: 'Clear on fees', desc: 'Meeticulous issues GST invoices only for its own fees; you invoice your own service.', icon: FileText },
 ];
 
 // Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.

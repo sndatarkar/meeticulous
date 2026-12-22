@@ -42,6 +42,9 @@ const RULES = [
   { why: 'not an integration: we send email, we do not connect to Gmail', re: /name: ['"]Gmail['"]/ },
   { why: 'not built: SMS reminders', re: /\b(SMS (and|\+) (email|WhatsApp)|(email|WhatsApp),? (and|\+) SMS) reminders|automatic SMS/i },
   { why: 'only invoice to a guest is for the ₹10 Platform Fee', re: /GST invoice (generated |is generated )?(automatically|for every (payment|booking|appointment))|(handles|generates) GST invoic|Automatic GST invoices|keep what (they|you) earn/i },
+  { why: 'only invoice to a guest is for the Platform Fee (website facts 2026-12-23)', re: /invoices raised automatically|auto(matic)?,? (GST )?(tax )?invoices|invoice on every paid booking|every paid booking gets an invoice/i },
+  { why: 'both plans send the 24-hour and the 1-hour reminder', re: /1 hour before on Pro|Pro adds (a |an )?(second |extra )?(reminder 1 hour|1-hour)|extra 1-hour reminder on Pro|PREMIUM_PLAN\.name\} adds (a reminder 1 hour|1-hour|the last-call)|1-hour reminders on (Pro|\$\{PREMIUM_PLAN)/i },
+  { why: 'Meeticulous is built in Nagpur', re: /built in Odisha/i },
   { why: 'not built: deposits / partial payment', re: /pay a deposit|deposits? (paid|collected) upfront|or a deposit|deposit-based/i },
   // Search readiness P0 (2026-12-10): one bookable calendar per account; no staff assignment, routing or class capacity.
   { why: 'not built: multi-staff calendars / team routing (one calendar per account)', re: /(multiple|several) (doctors|stylists|therapists|trainers|surgeons|dentists|team members|staff)[^']*',\s*a:\s*'Yes|routes? each (lead|client|booking) to the right person|whole team shares one booking page|give every trainer their own/i },

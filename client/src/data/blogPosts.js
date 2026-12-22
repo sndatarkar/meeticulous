@@ -6098,7 +6098,7 @@ export const BLOG_POSTS = [
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "Meeticulous gives doctors a booking page at meeticulous.com/yourname with fixed fees per service, such as new consult, follow-up and video consult, so the fee is shown before the patient books. [Patients pay up-front by UPI](/blog/advance-payment-for-appointments), card or netbanking and the booking confirms on payment. Video consults get auto-generated Google Meet links, and email and WhatsApp reminders go out automatically. GST invoices are generated for payments. It is a booking and payments tool, not an EMR, so keep prescriptions and records in your own system. See the [Meeticulous page for doctors](/for/doctors)."
+      "p": "Meeticulous gives doctors a booking page at meeticulous.com/yourname with fixed fees per service, such as new consult, follow-up and video consult, so the fee is shown before the patient books. [Patients pay up-front by UPI](/blog/advance-payment-for-appointments), card or netbanking and the booking confirms on payment. Video consults get auto-generated Google Meet links, and email and WhatsApp reminders go out automatically. It is a booking and payments tool, not an EMR, so keep prescriptions and records in your own system. See the [Meeticulous page for doctors](/for/doctors)."
     },
     {
       "h2": "Doctor consultation fee FAQs"
@@ -6905,7 +6905,7 @@ export const BLOG_POSTS = [
       "h2": "2. Meeticulous: best for solo professionals paid by UPI"
     },
     {
-      "p": "Meeticulous is an India-first booking page for coaches, therapists, tutors, trainers, consultants, doctors and salons. Clients pick a slot, verify by phone OTP and pay upfront by UPI, card or netbanking through Razorpay; the booking confirms on payment. Email and WhatsApp confirmations and reminders, two-way Google Calendar sync, Google Meet links and GST invoices are included. The free plan has no subscription and takes a 9% Meeticulous platform commission per paid booking; Pro is ₹199 a month or ₹1,199 a year, GST included, with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies to appointments on both plans. Limits: no multi-staff calendars, rupee payments only, and no recurring or subscription billing."
+      "p": "Meeticulous is an India-first booking page for coaches, therapists, tutors, trainers, consultants, doctors and salons. Clients pick a slot, verify by phone OTP and pay upfront by UPI, card or netbanking through Razorpay; the booking confirms on payment. Email and WhatsApp confirmations and reminders, two-way Google Calendar sync and Google Meet links are included. The free plan has no subscription and takes a 9% Meeticulous platform commission per paid booking; Pro is ₹199 a month or ₹1,199 a year, GST included, with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies to appointments on both plans. Limits: no multi-staff calendars, rupee payments only, and no recurring or subscription billing."
     },
     {
       "h2": "3. Calendly: best free scheduler for meetings and global clients"
@@ -7292,7 +7292,7 @@ export const BLOG_POSTS = [
     {
       "info": {
         "title": "How it works on Meeticulous",
-        "text": "When a guest books a paid service, payment is collected at that moment through a licensed aggregator and UPI, and a GST invoice is generated automatically. The host never configures a gateway, net worth, or merchant account — they only see the money land and the slot fill."
+        "text": "When a guest books a paid service, payment is collected at that moment through a licensed aggregator and UPI, and Meeticulous issues a GST invoice for its own Platform Fee. The host never configures a gateway, net worth, or merchant account — they only see the money land and the slot fill."
       }
     },
     {
@@ -8126,7 +8126,7 @@ export const BLOG_POSTS = [
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "Meeticulous is a booking page for Indian professionals who already have clients and want to keep more of each fee. Clients book at meeticulous.com/yourname and pay upfront by UPI, card or netbanking through Razorpay, and the booking confirms on payment. You get email and WhatsApp confirmations and reminders, two-way Google Calendar sync, Google Meet links and GST invoices. The free plan takes a 9% Meeticulous platform commission per paid booking with no subscription; Pro is ₹199 a month or ₹1,199 a year, GST included, with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies to appointments on both plans. It is India-focused (rupee payments only) and has no multi-staff calendars. See [pricing](/pricing) or the full [Topmate vs Meeticulous](/compare/topmate-alternative) comparison, and our [best appointment booking apps in India](/blog/best-appointment-booking-apps-india) list for other options."
+      "p": "Meeticulous is a booking page for Indian professionals who already have clients and want to keep more of each fee. Clients book at meeticulous.com/yourname and pay upfront by UPI, card or netbanking through Razorpay, and the booking confirms on payment. You get email and WhatsApp confirmations and reminders, two-way Google Calendar sync and Google Meet links. The free plan takes a 9% Meeticulous platform commission per paid booking with no subscription; Pro is ₹199 a month or ₹1,199 a year, GST included, with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies to appointments on both plans. It is India-focused (rupee payments only) and has no multi-staff calendars. See [pricing](/pricing) or the full [Topmate vs Meeticulous](/compare/topmate-alternative) comparison, and our [best appointment booking apps in India](/blog/best-appointment-booking-apps-india) list for other options."
     },
     {
       "faq": [
@@ -10589,7 +10589,7 @@ export const BLOG_POSTS = [
       "h2": "How Meeticulous fits a WhatsApp-first practice"
     },
     {
-      "p": "Meeticulous is the booking-link option. Clients book on your page at meeticulous.com/yourname with a phone OTP and no app download, pay up-front by UPI, card or netbanking through Razorpay, and the booking confirms on payment. Email and WhatsApp confirmations go out instantly, a 24-hour reminder is included on the free plan, clients can reschedule or cancel from the link, and two-way Google Calendar sync prevents [double-booking](/glossary/double-booking). It is not a WhatsApp chatbot; you keep chatting with clients yourself."
+      "p": "Meeticulous is the booking-link option. Clients book on your page at meeticulous.com/yourname with a phone OTP and no app download, pay up-front by UPI, card or netbanking through Razorpay, and the booking confirms on payment. Email and WhatsApp confirmations go out instantly, 24-hour and 1-hour reminders are included on both plans, clients can reschedule or cancel from the link, and two-way Google Calendar sync prevents [double-booking](/glossary/double-booking). It is not a WhatsApp chatbot; you keep chatting with clients yourself."
     },
     {
       "p": "See how [WhatsApp and email notifications](/features/notifications) work, or how to set up your [booking page](/features/booking-pages)."
@@ -10884,7 +10884,7 @@ export const BLOG_POSTS = [
       "h2": "Collecting payment at booking with Meeticulous"
     },
     {
-      "p": "Meeticulous is built for the pay-at-booking model. You get a booking page at meeticulous.com/yourname with fixed-price services. Clients pay up-front through Razorpay by UPI, card or netbanking, and the booking confirms automatically once the payment succeeds. Confirmations and reminders go out on email and WhatsApp, and GST invoices are generated for you. You can read how it works on the [payments feature page](/features/payments)."
+      "p": "Meeticulous is built for the pay-at-booking model. You get a booking page at meeticulous.com/yourname with fixed-price services. Clients pay up-front through Razorpay by UPI, card or netbanking, and the booking confirms automatically once the payment succeeds. Confirmations and reminders go out on email and WhatsApp. You can read how it works on the [payments feature page](/features/payments)."
     },
     {
       "p": "The free Starter plan takes a 9% platform commission only on paid bookings. Pro costs ₹199 a month or ₹1,199 a year with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies to appointments on both plans. Compare the two on the [pricing page](/pricing). A [payment gateway](/glossary/payment-gateway) fee is unavoidable for automatic confirmation, so the real choice is how much of the admin you want to keep doing yourself."
@@ -11048,7 +11048,7 @@ export const BLOG_POSTS = [
       "p": "Once your 30 minute call has a link, an agenda, and reminders, you have built a small product: a bookable, repeatable slot. That is the calm way to sell your time."
     },
     {
-      "p": "Stop the \"when are you free?\" thread — set up a bookable 30-min slot people pay for. With [Meeticulous](/become-a-host), one link books the call, collects payment over UPI or Razorpay, and sends the invoice, so the half hour is the only thing you have to show up for. See [how to book an appointment online](/blog/how-to-book-an-appointment-online) to get the slot live. The craft is yours. The machinery is ours."
+      "p": "Stop the \"when are you free?\" thread — set up a bookable 30-min slot people pay for. With [Meeticulous](/become-a-host), one link books the call, collects payment over UPI or Razorpay, and sends the reminders, so the half hour is the only thing you have to show up for. See [how to book an appointment online](/blog/how-to-book-an-appointment-online) to get the slot live. The craft is yours. The machinery is ours."
     },
     {
       "faq": [
@@ -11545,7 +11545,7 @@ export const BLOG_POSTS = [
       "h2": "How Meeticulous helps reduce no-shows"
     },
     {
-      "p": "Meeticulous was built around the two fixes with the strongest case: payment at booking and reminders. Clients book from your page at meeticulous.com/yourname, pay up-front by UPI, card or netbanking through Razorpay, and the booking confirms on payment. Confirmations and a 24-hour reminder go out by email and WhatsApp, and clients can reschedule or cancel from the link instead of disappearing. See how [booking notifications and reminders](/features/notifications) work."
+      "p": "Meeticulous was built around the two fixes with the strongest case: payment at booking and reminders. Clients book from your page at meeticulous.com/yourname, pay up-front by UPI, card or netbanking through Razorpay, and the booking confirms on payment. Confirmations and 24-hour and 1-hour reminders go out by email and WhatsApp, and clients can reschedule or cancel from the link instead of disappearing. See how [booking notifications and reminders](/features/notifications) work."
     },
     {
       "p": "The free Starter plan takes a 9% platform commission only on paid bookings; Pro is ₹199 a month with 0% commission on appointments. Razorpay's gateway fee of about 2.4% applies to appointments on both plans. Details are on the [pricing page](/pricing)."
@@ -12455,12 +12455,12 @@ export const BLOG_POSTS = [
       "ul": [
         "Shows only your real availability, synced to your calendar.",
         "Takes payment at the moment of booking — UPI, cards, whatever your client uses.",
-        "Sends the invoice automatically. In India that means a proper GST invoice, not a screenshot.",
+        "Records every payment against its booking, so your own GST invoice is quick to raise.",
         "Reminds the client by email and WhatsApp so no-shows drop — [text reminders alone cut no-shows by around 38% in one study](https://www.klara.com/blog/text-message-appointment-reminders-reduce-no-shows-by-38-study-finds)."
       ]
     },
     {
-      "p": "That is exactly what [Meeticulous](/become-a-host) does: one link books the slot, collects the payment, and fires the reminders. UPI and Razorpay for money in, auto GST invoices, Google Calendar and Meet built in, and 0% platform commission on Pro appointments. The craft is yours. The machinery is ours."
+      "p": "That is exactly what [Meeticulous](/become-a-host) does: one link books the slot, collects the payment, and fires the reminders. UPI and Razorpay for money in, Google Calendar and Meet built in, and 0% platform commission on Pro appointments. The craft is yours. The machinery is ours."
     },
     {
       "info": {
@@ -13593,7 +13593,7 @@ export const BLOG_POSTS = [
       "h2": "How Meeticulous applies your policy automatically"
     },
     {
-      "p": "On Meeticulous, clients pay up-front through Razorpay (UPI, cards or netbanking) when they book, and the booking confirms on payment. Confirmations and a 24-hour reminder go out on email and WhatsApp, and clients use the built-in reschedule and cancel flow instead of messaging you. Because the money is already collected, your cancellation policy is something you apply, not something you chase. See how [payments at booking](/features/payments) work."
+      "p": "On Meeticulous, clients pay up-front through Razorpay (UPI, cards or netbanking) when they book, and the booking confirms on payment. Confirmations and 24-hour and 1-hour reminders go out on email and WhatsApp, and clients use the built-in reschedule and cancel flow instead of messaging you. Because the money is already collected, your cancellation policy is something you apply, not something you chase. See how [payments at booking](/features/payments) work."
     },
     {
       "faq": [
@@ -14612,7 +14612,7 @@ export const BLOG_POSTS = [
       "p": "A clean booking does four things: it shows the expert's real open slots so you are not negotiating times; it collects payment at booking, so the session is committed on both sides; it sends the meeting link and reminders automatically; and it keeps a record — an invoice, a receipt — so it is a real transaction."
     },
     {
-      "p": "This is exactly what [Meeticulous](/) gives the expert's side: [one link that books the slot and collects payment](/features/online-scheduling), UPI and Razorpay, auto GST invoices for Indian experts, Google Meet built in, and email plus WhatsApp reminders. If the expert you want does not have a link like this yet, that is fine — but the smoothest ones already do. Choosing between platforms? This [Topmate alternative breakdown](/compare/topmate-alternative) covers what to look for. Paying also changes the relationship: when you make a fair exchange for their time, you both treat the session as real work. Free advice gets free effort."
+      "p": "This is exactly what [Meeticulous](/) gives the expert's side: [one link that books the slot and collects payment](/features/online-scheduling), UPI and Razorpay, Google Meet built in, and email plus WhatsApp reminders. If the expert you want does not have a link like this yet, that is fine — but the smoothest ones already do. Choosing between platforms? This [Topmate alternative breakdown](/compare/topmate-alternative) covers what to look for. Paying also changes the relationship: when you make a fair exchange for their time, you both treat the session as real work. Free advice gets free effort."
     },
     {
       "h2": "The calm way to do this"
@@ -15304,7 +15304,7 @@ export const BLOG_POSTS = [
       "h2": "Sending appointment reminders automatically with Meeticulous"
     },
     {
-      "p": "Copying templates every evening works until a busy week. On Meeticulous, clients book and pay up front from your page, and each booking gets an email and WhatsApp confirmation plus a [WhatsApp reminder](/glossary/whatsapp-reminder), with a 24-hour reminder included on the free plan. Reschedule and cancel links come with every booking, and online sessions get an auto-generated Google Meet link. See how [booking notifications](/features/notifications) work. The free Starter plan takes a 9% platform commission per paid booking only; Pro is ₹199 a month with 0% commission on appointments."
+      "p": "Copying templates every evening works until a busy week. On Meeticulous, clients book and pay up front from your page, and each booking gets an email and WhatsApp confirmation plus a [WhatsApp reminder](/glossary/whatsapp-reminder), with 24-hour and 1-hour reminders on both plans. Reschedule and cancel links come with every booking, and online sessions get an auto-generated Google Meet link. See how [booking notifications](/features/notifications) work. The free Starter plan takes a 9% platform commission per paid booking only; Pro is ₹199 a month with 0% commission on appointments."
     },
     {
       "faq": [
@@ -17831,7 +17831,7 @@ export const BLOG_POSTS = [
       "p": "Here's the trap. The moment you start mentoring, a second job appears: chasing payments, sending reminders, making invoices, juggling time zones and reschedules. That's the part that turns a mentor into an administrator. It's the reason so many people quit before they've really started."
     },
     {
-      "p": "That's what [Meeticulous](/) removes. One link books the session and collects the payment at the same time — over UPI, with a GST invoice generated automatically and reminders going out over email and WhatsApp so you don't chase anyone. And if a payment ever does slip, [how to ask a client for payment politely](/blog/how-to-ask-client-for-payment-politely) has the scripts. But mostly, you won't need them, because the money arrives when the booking does."
+      "p": "That's what [Meeticulous](/) removes. One link books the session and collects the payment at the same time — over UPI, with reminders going out over email and WhatsApp so you don't chase anyone. And if a payment ever does slip, [how to ask a client for payment politely](/blog/how-to-ask-client-for-payment-politely) has the scripts. But mostly, you won't need them, because the money arrives when the booking does."
     },
     {
       "p": "The craft is yours. The machinery is ours. Set your price, share your link, and let people pay for the time they're already asking for."
@@ -18053,7 +18053,7 @@ export const BLOG_POSTS = [
       "p": "The biggest fix is to collect payment when the client books, not weeks after the work, so there is no invoice to chase. If money changes hands before your calendar does, the awkward email never gets written. Our guide on [how to collect payments from clients in India](/blog/collect-payments-from-clients-india) compares UPI, payment links and pay-at-booking."
     },
     {
-      "p": "That is the idea behind Meeticulous. You share one booking link, the client picks a slot and pays up-front through Razorpay by UPI, card or netbanking, and the booking confirms automatically. GST invoices are generated for you, and confirmations and reminders go out on email and WhatsApp. It suits anything you would otherwise invoice afterwards, such as a 30-minute consulting call, a tutoring session or a coaching package. See how it works on the [payments feature page](/features/payments)."
+      "p": "That is the idea behind Meeticulous. You share one booking link, the client picks a slot and pays up-front through Razorpay by UPI, card or netbanking, and the booking confirms automatically, and confirmations and reminders go out on email and WhatsApp. It suits anything you would otherwise invoice afterwards, such as a 30-minute consulting call, a tutoring session or a coaching package. See how it works on the [payments feature page](/features/payments)."
     },
     {
       "h2": "Chase less, get paid faster"
@@ -18219,7 +18219,7 @@ export const BLOG_POSTS = [
       "p": "The fastest way to start taking bookings is a tool that bundles the page, calendar, payments, and reminders into one setup — so you're live in about five minutes, not an afternoon of connecting plugins. That's what I built [Meeticulous](/) to do."
     },
     {
-      "p": "You add your service and price, connect Google Calendar, and share one link. Clients pick a slot and pay by UPI or Razorpay on the spot, you get an auto GST invoice, and email plus WhatsApp reminders go out on their own. Google Meet links are generated automatically for video calls. No front desk, no plugins, no chasing."
+      "p": "You add your service and price, connect Google Calendar, and share one link. Clients pick a slot and pay by UPI or Razorpay on the spot, and email plus WhatsApp reminders go out on their own. Google Meet links are generated automatically for video calls. No front desk, no plugins, no chasing."
     },
     {
       "p": "It fits pretty much anyone selling time — a consultant taking a bookable 30-minute call, a tutor booking sessions, a therapist or CA managing a full calendar. If you're comparing options, here's [how it stacks up against Topmate and Calendly](/compare/topmate-alternative) for Indian professionals specifically. Or see [eight appointment scheduling apps compared in rupees](/blog/best-appointment-booking-apps-india)."
@@ -21851,7 +21851,7 @@ export const BLOG_POSTS = [
           },
           {
             "q": "What does the paid plan (Pro) actually remove?",
-            "a": "The commission. Free hosts pay 9% as they earn; Pro charges 0% commission on appointments, plus unlock reminders, custom branding and more. The dashboard shows what commission you have paid so the upgrade is a calculation, not a guess."
+            "a": "The commission. Free hosts pay 9% as they earn; Pro charges 0% commission on appointments, plus WhatsApp reminders on every booking, custom branding and more. The dashboard shows what commission you have paid so the upgrade is a calculation, not a guess."
           },
           {
             "q": "Is the free plan a limited trial?",
@@ -23371,7 +23371,7 @@ export const BLOG_POSTS = [
           },
           {
             "q": "What does the Pro plan include?",
-            "a": "A booking page, 0% commission on appointments, GST invoices, WhatsApp reminders and calendar sync. Pro replaced Host+ when the lineup went to two plans. Full breakdown on the [pricing page](/pricing)."
+            "a": "A booking page, 0% commission on appointments, WhatsApp reminders and calendar sync. Pro replaced Host+ when the lineup went to two plans. Full breakdown on the [pricing page](/pricing)."
           },
           {
             "q": "Can I pay annually?",
@@ -25201,7 +25201,7 @@ export const BLOG_POSTS = [
         "h2": "Doing this on Meeticulous"
       },
       {
-        "p": "Publish a service with a price, share your page, and the ordering above is the default: real availability, payment in the flow, automatic confirmation, WhatsApp reminder, GST invoice. Bookings arrive paid. There is no screenshot."
+        "p": "Publish a service with a price, share your page, and the ordering above is the default: real availability, payment in the flow, automatic confirmation, WhatsApp reminder. Bookings arrive paid. There is no screenshot."
       },
       {
         "p": "On Pro we take [0% platform commission](/blog/zero-commission-bet) on your appointments. The free Starter plan takes 9%, only when you get paid. The gateway fee and TDS/TCS apply on both plans."

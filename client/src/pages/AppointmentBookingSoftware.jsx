@@ -53,7 +53,7 @@ const FEATURES = [
 // Supporting keyword → the /for/* landing that already ranks for it, so this
 // page also passes internal-link equity to the profession pages.
 const PROFESSIONS = [
-  { slug: "doctors", icon: Stethoscope, kw: "Doctor & clinic appointment booking software", to: "/for/doctors", desc: "Medical, dental and hospital scheduling with patient reminders, upfront consultation fees and GST receipts." },
+  { slug: "doctors", icon: Stethoscope, kw: "Doctor & clinic appointment booking software", to: "/for/doctors", desc: "Medical, dental and hospital scheduling with patient reminders and upfront consultation fees." },
   { slug: "salon", icon: Scissors, kw: "Salon & spa appointment booking software", to: "/for/salon", desc: "Hair salon and spa bookings paid upfront, with service menus and automatic reminders — the best fit for beauty & wellness." },
   { slug: "fitness", icon: Dumbbell, kw: "Gym & fitness appointment booking software", to: "/for/fitness", desc: "Personal-training slots, paid upfront, with reminders that keep members turning up." },
   { slug: "consultant", icon: BarChart3, kw: "Consultant appointment booking software", to: "/for/business-consultant", desc: "Advisory and coaching calls booked and paid before they start, with automatic follow-ups." },
@@ -353,7 +353,7 @@ export default function AppointmentBookingSoftware() {
             <Reveal as="p" delay={0.08} className="mt-4 text-neutral-600">
               Appointment booking software lets your clients see when you're free and book a slot
               online, instead of messaging back and forth. Good software also takes the payment
-              upfront, sends automatic reminders, syncs your calendar and issues an invoice — so
+              upfront, sends automatic reminders and syncs your calendar — so
               an appointment is booked, paid and confirmed without you lifting a finger.
               Meeticulous does all of that from a single shareable link.
             </Reveal>
@@ -526,7 +526,7 @@ export default function AppointmentBookingSoftware() {
             {[
               { icon: Zap, t: "Live in minutes", d: "Claim a link, add services, share it." },
               { icon: ShieldCheck, t: "No-show proof", d: "Fees paid before the slot is held." },
-              { icon: Sparkles, t: "Runs itself", d: "Reminders and invoices, automatic." },
+              { icon: Sparkles, t: "Runs itself", d: "Confirmations and reminders, automatic." },
               { icon: Clock, t: "Any device", d: "Works on every phone and browser." },
             ].map((c) => (
               <div key={c.t} className="rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_8px_30px_rgba(26,26,26,0.04)]">

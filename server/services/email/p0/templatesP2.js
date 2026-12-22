@@ -792,7 +792,7 @@ const P2_TEMPLATES = [
           preset: 'rupy-proud',
           alt: 'Rupy showcasing native UPI checkout and reminders',
           eyebrow: 'One calm system instead of four tabs',
-          caption: 'Calendar slots, Razorpay/UPI checkout, GST-ready invoices, and automated reminders — all under one link.',
+          caption: 'Calendar slots, Razorpay/UPI checkout, and automated reminders — all under one link.',
         }) +
         EmailAction({
           label: 'See the full comparison',
@@ -817,7 +817,7 @@ const P2_TEMPLATES = [
       return [
         'Great calendar tools exist. Most were not built for UPI and WhatsApp.',
         '',
-        `Hi ${d.first_name}, Meeticulous combines calendar slots, Razorpay/UPI checkout, GST-ready invoices, and automated reminders in one link.`,
+        `Hi ${d.first_name}, Meeticulous combines calendar slots, Razorpay/UPI checkout, and automated reminders in one link.`,
         `See comparison: ${d.compare_url}`,
         `Try Meeticulous: ${d.signup_url}`,
         `Unsubscribe: ${d.unsubscribe_url}`,
@@ -885,7 +885,7 @@ const P2_TEMPLATES = [
             {
               number: '2',
               state: 'todo',
-              title: 'Automatic GST tax invoices & clean refund rules',
+              title: 'Clear refund rules',
               description: 'Clear cancellation windows so you never argue over last-minute cancellations.',
             },
             {
@@ -920,7 +920,7 @@ const P2_TEMPLATES = [
         'Nobody enjoys saying "please share the payment screenshot."',
         '',
         '1. Native UPI, cards, and netbanking via Razorpay.',
-        '2. Automatic GST invoices and clear refund rules.',
+        '2. Clear refund rules.',
         '3. WhatsApp + email reminders.',
         '',
         `See how it works: ${d.how_it_works_url}`,

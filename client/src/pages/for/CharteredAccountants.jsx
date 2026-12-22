@@ -122,7 +122,7 @@ const BALANCE = {
     title: 'What you gain',
     rows: [
       { fig: '24/7', label: 'Client bookings, day or night' },
-      { fig: 'GST', label: 'Invoices raised automatically' },
+      { fig: 'GST', label: 'Clear on fees; you invoice your own service' },
       { fig: '100%', label: 'Of every fee stays yours' },
     ],
   },
