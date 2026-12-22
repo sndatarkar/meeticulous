@@ -31,7 +31,6 @@
 // focus, NO hover uplift, all motion guarded by prefers-reduced-motion, Reveal guards
 // its own.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -62,17 +61,8 @@ const WHATSAPP_LOGO = '/for/astrologers/whatsapp.svg'; // green WhatsApp mark (p
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const LOGIN = '/login?as=host'; // host login (Google-only door)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Services', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Features', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian astrologers'];
 
@@ -135,7 +125,7 @@ const WHY = [
 
 // Honest trust strip — verifiable facts only, NOT fabricated reading counts.
 const TRUST_STRIP = [
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
   { icon: Receipt, value: 'Clear GST', label: 'GST invoice for the Meeticulous platform fee' },
   { icon: Lock, value: 'UPI + Cards', label: 'Razorpay signature-verified payments' },
   { icon: MapPin, value: 'Made in India', label: 'Encrypted in transit and at rest · DPDP Act 2023' },
@@ -145,7 +135,7 @@ const FAQ = [
   { q: 'Is Meeticulous suitable for astrologers and tarot readers?', a: 'Yes. Whether you read birth charts, tarot or numbers, Meeticulous manages your services, availability, client bookings, payments and reminders from one place — so solo astrologers and larger practices can run sessions without the manual coordination. It is a scheduling and payment tool.' },
   { q: 'Can seekers book a reading online?', a: 'Yes. Clients open your booking link, choose a service such as a horoscope reading or a Vastu consultation, pick a convenient slot and confirm — no DMs or waiting for a reply.' },
   { q: 'Can I share my booking link on Instagram and WhatsApp?', a: 'Yes. Your booking link works anywhere — put it in your Instagram bio, share it on WhatsApp status, in your email signature or on your website. One link handles every booking request.' },
-  { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each session, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first two months on the Starter plan).' },
+  { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each session, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first 14 days of bookings on the Starter plan, then reminders go by email).' },
   { q: 'Can I collect the consultation fee upfront?', a: 'Yes. Collect your fee before the session through Razorpay — UPI, cards or netbanking. Upfront payment ends no-shows for every paid booking.' },
   { q: 'Can I offer readings online and in person?', a: 'Yes. Offer online sessions with automatic Google Meet links, or mark a service as in-person at your space — or both. Seekers pick the mode that suits them.' },
   { q: 'Can I manage multiple services?', a: 'Yes. Create as many services as you need — horoscope readings, love and career guidance, Vastu, numerology, puja and remedies — each with its own duration, price and availability.' },
@@ -322,7 +312,7 @@ export default function Astrologers() {
   const canonical = `${SITE_URL}/for/astrologers`;
   const seo = {
     title: 'Appointment Booking Software for Astrologers | Meeticulous',
-    description: 'Appointment booking software for astrologers and tarot readers in India. Seekers book readings online, fees upfront. 0% commission on Pro. Start free.',
+    description: 'Appointment booking software for astrologers and tarot readers in India. Seekers book readings online, fees upfront. 0% appointment commission on Pro.',
     keywords: 'appointment booking software for astrologers, astrology consultation booking, book astrology reading online, tarot booking software, numerology appointment scheduling, Vedic astrologer booking page India, astrologer scheduling software',
     ogTitle: 'Your astrology practice runs on readings. Let Meeticulous run the bookings.',
     ogDescription: 'Seekers book readings, pay upfront and get WhatsApp reminders — automatically. The booking page every astrologer in India should already have.',
@@ -403,14 +393,11 @@ export default function Astrologers() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
-
       {/* ═══════════════ 2 · HERO (celestial circular image + constellation) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden bg-white">
+      <section id="top" className="relative nav-bleed bg-white">
         {/* HERO BAND — full-width wide scene as the background; the photo's white
             left half holds the text, and the band fills the fold. */}
-        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]">
+        <div className="relative lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]">
           {/* DESKTOP — background photo (kept sharp) */}
           <img
             src="/images/hero/astro-hero-wide.webp"
@@ -666,7 +653,7 @@ export default function Astrologers() {
         <div className="mx-auto max-w-4xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Start free. Upgrade to Pro for <span style={{ color: 'var(--ca-primary)' }}>0% commission</span> when you are ready.
+              Start free. Upgrade to Pro for <span style={{ color: 'var(--ca-primary)' }}>0% appointment commission</span> when you are ready.
             </Reveal>
             <Reveal as="p" delay={0.06} className="mx-auto mt-4 max-w-xl text-base text-slate-500">Choose a plan that fits your practice today. Upgrade when you need more.</Reveal>
           </div>
@@ -707,7 +694,7 @@ export default function Astrologers() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'var(--ca-accent)', color: '#3d2a00' }}><Star size={10} style={{ fill: '#3d2a00' }} /> Recommended</span>
                 </div>
-                <p className="relative mt-1 text-sm text-white/75">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                <p className="relative mt-1 text-sm text-white/75">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="relative mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-accent)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-accent)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

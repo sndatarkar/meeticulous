@@ -88,7 +88,7 @@ export const V2_LANDING = {
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
       { to: 24, suffix: '/7', label: 'Lesson slots bookable, even after the office shuts' },
-      { to: 0, suffix: '%', label: 'Commission on Pro — every lesson fee is yours' },
+      { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your school online' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
     ],
@@ -159,9 +159,9 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian driving schools run.',
       items: [
-        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any lesson fee. Gateway charges and TDS/TCS apply separately.' },
+        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any lesson fee. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your learners are yours', desc: 'Learner and booking data stays private to your school — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
       ],
     },
@@ -243,7 +243,7 @@ export const V2_LANDING = {
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
       { to: 24, suffix: '/7', label: 'Dates held, even when the sales desk is closed' },
-      { to: 0, suffix: '%', label: 'Commission on Pro — every booking is yours' },
+      { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your venue online' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
     ],
@@ -314,9 +314,9 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian venues run.',
       items: [
-        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any hall booking. Gateway charges and TDS/TCS apply separately.' },
+        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any hall booking. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your clients are yours', desc: 'Organiser and booking data stays private to your venue — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
       ],
     },
@@ -398,7 +398,7 @@ export const V2_LANDING = {
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
       { to: 24, suffix: '/7', label: 'Shoots booked, even while you are mid-session' },
-      { to: 0, suffix: '%', label: 'Commission on Pro — every booking is yours' },
+      { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your studio online' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
     ],
@@ -464,9 +464,9 @@ export const V2_LANDING = {
     whyUs: {
       title: 'Built for how Indian studios work.',
       items: [
-        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any shoot. Gateway charges and TDS/TCS apply separately.' },
+        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any shoot. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your clients are yours', desc: 'Client and booking data stays private to your studio — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
       ],
     },
@@ -550,7 +550,7 @@ export const V2_LANDING = {
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
       { to: 24, suffix: '/7', label: 'Sessions booked, even while you are with a client' },
-      { to: 0, suffix: '%', label: 'Commission on Pro — every session fee is yours' },
+      { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your practice online' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
     ],
@@ -621,9 +621,9 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian coaches work.',
       items: [
-        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any session. Gateway charges and TDS/TCS apply separately.' },
+        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any session. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your clients are yours', desc: 'Client and session data stays private to your practice — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
       ],
     },
@@ -780,9 +780,9 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian creators earn.',
       items: [
-        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any paid call. Gateway charges and TDS/TCS apply separately.' },
+        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any paid call. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your audience is yours', desc: 'Client and booking data stays private to you — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page before your next upload. No developer, no lock-in.' },
       ],
     },
@@ -869,7 +869,7 @@ export const V2_LANDING = {
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
       { to: 24, suffix: '/7', label: 'Class slots booked, even while you are mid-lesson' },
-      { to: 0, suffix: '%', label: 'Commission on Pro — every fee is yours' },
+      { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your classes online' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
     ],
@@ -940,9 +940,9 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian educators teach.',
       items: [
-        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any class fee. Gateway charges and TDS/TCS apply separately.' },
+        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any class fee. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your students are yours', desc: 'Student and booking data stays private to you — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your class page the same evening. No developer, no lock-in.' },
       ],
     },
@@ -1025,7 +1025,7 @@ export const V2_LANDING = {
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
       { to: 24, suffix: '/7', label: 'Lessons and gigs booked, even mid-soundcheck' },
-      { to: 0, suffix: '%', label: 'Commission on Pro — every fee and advance is yours' },
+      { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your music online' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
     ],
@@ -1096,9 +1096,9 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian musicians work.',
       items: [
-        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any lesson and gig advance. Gateway charges and TDS/TCS apply separately.' },
+        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any lesson and gig advance. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your students are yours', desc: 'Student, organiser and booking data stays private to you — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page before your next rehearsal. No developer, no lock-in.' },
       ],
     },
@@ -1184,7 +1184,7 @@ export const V2_LANDING = {
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
       { to: 24, suffix: '/7', label: 'Lessons booked, even while you are mid-class' },
-      { to: 0, suffix: '%', label: 'Commission on Pro — every lesson fee is yours' },
+      { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your lessons online' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
     ],
@@ -1255,9 +1255,9 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian tutors teach.',
       items: [
-        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any lesson. Gateway charges and TDS/TCS apply separately.' },
+        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any lesson. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your learners are yours', desc: 'Learner and booking data stays private to you — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your lesson page the same evening. No developer, no lock-in.' },
       ],
     },
@@ -1339,7 +1339,7 @@ export const V2_LANDING = {
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
       { to: 24, suffix: '/7', label: 'Desks booked, even after the front desk clocks off' },
-      { to: 0, suffix: '%', label: 'Commission on Pro — every booking is yours' },
+      { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your space online' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
     ],
@@ -1410,9 +1410,9 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian spaces run.',
       items: [
-        { title: '0% commission on Pro', desc: 'No Meeticulous platform commission on any booking. Gateway charges and TDS/TCS apply separately.' },
+        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any booking. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your members are yours', desc: 'Member and booking data stays private to your space — encrypted, never sold.' },
-        { title: 'UPI, GST & WhatsApp', desc: 'Payments, invoices and reminders built for India, not bolted on.' },
+        { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
       ],
     },
@@ -1499,7 +1499,7 @@ export const V2_LANDING = {
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
       { to: 24, suffix: '/7', label: 'Calls booked, across any client time zone' },
-      { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro' },
+      { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
     ],
@@ -1517,7 +1517,7 @@ export const V2_LANDING = {
     // ── Services (what you get) ───────────────────────────────────────────────
     whatYouGet: {
       title: 'Everything a freelancer needs.',
-      lead: 'One link runs calls, advances and invoices — not just a calendar.',
+      lead: 'One link runs calls, advances and reminders — not just a calendar.',
       items: [
         { title: 'Advance payments', desc: 'Collect an advance or the full fee at booking via UPI, card or netbanking.' },
         { title: 'Time-zone aware slots', desc: 'Clients see your real free slots in their own time zone — no maths, no back-and-forth.' },

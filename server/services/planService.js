@@ -201,6 +201,14 @@ const isFreeSlug = (slug) => FREE_SLUGS.has(String(slug || '').toLowerCase().tri
 const COMPED_SLUGS = new Set(['supreme']);
 const isCompedSlug = (slug) => COMPED_SLUGS.has(String(slug || '').toLowerCase().trim());
 
+/** Comped/internal tiers (Supreme) waive the guest platform fee on appointments
+ *  so neither the team host nor their guest pays Meeticulous. */
+const waivesPlatformFee = (slugOrPlan) => {
+  if (!slugOrPlan) return false;
+  const slug = typeof slugOrPlan === 'string' ? slugOrPlan : slugOrPlan.slug;
+  return isCompedSlug(slug);
+};
+
 /**
  * May a host put this plan through self-serve checkout?
  *
@@ -220,4 +228,4 @@ const isSelfServable = (plan) => !!plan && plan.active !== false;
  *  on a paid plan RIGHT NOW (an expired Pro shows it again). Needs plan + plan_expires_at. */
 const showsBranding = (profile) => isFreeSlug(resolveVendorPlan(profile || {}));
 
-module.exports = { showsBranding, loadPlans, getPlan, getLimit, getRate, hostRate, appointmentRateFor, reminderWindowsForPlan, rescheduleNotifyForPlan, resolveVendorPlan, normalizeSlug, isFreeSlug, isCompedSlug, isSelfServable, clearCache, FALLBACK_PLANS, REMINDER_WINDOWS, FREE_PLAN };
+module.exports = { showsBranding, loadPlans, getPlan, getLimit, getRate, hostRate, appointmentRateFor, reminderWindowsForPlan, rescheduleNotifyForPlan, resolveVendorPlan, normalizeSlug, isFreeSlug, isCompedSlug, waivesPlatformFee, isSelfServable, clearCache, FALLBACK_PLANS, REMINDER_WINDOWS, FREE_PLAN };

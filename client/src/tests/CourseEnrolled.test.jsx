@@ -10,6 +10,7 @@ vi.mock('../services/api', () => ({
   getCoursePublic: vi.fn(),
   getCourseContent: vi.fn(),
   getPurchasedCourses: vi.fn(),
+  getFeatureFlags: vi.fn().mockResolvedValue({ data: { review_submission: true } }),
 }));
 const auth = vi.hoisted(() => ({ user: null, loading: false }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => auth }));

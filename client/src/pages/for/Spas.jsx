@@ -26,7 +26,6 @@
 // billing switch + accordion, AA-contrast palette (primary ~6:1 on white), visible
 // focus, NO hover uplift anywhere, Reveal guards its own motion.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { Flower2 as Flower2Icon } from 'lucide-react';
 import IconArt from '../../components/common/IconArt';
@@ -57,17 +56,8 @@ import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const LOGIN = '/login?as=host'; // host login (Google-only door)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Treatments', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Features', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
 
 const SLOT_ICON = Flower2Icon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian spas'];
@@ -113,7 +103,7 @@ const TOOLS = [
 // Light-weight numeral impact band.
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night' },
-  { v: '0%', l: 'Commission on Pro' },
+  { v: '0%', l: 'Appointment commission on Pro' },
   { v: '₹0', l: 'To get started' },
   { v: 'GST', l: 'Clear on fees' },
 ];
@@ -142,7 +132,7 @@ const TRUST = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -224,7 +214,7 @@ export default function Spas() {
   const canonical = `${SITE_URL}/for/spa`;
   const seo = {
     title: 'Appointment Booking for Spas & Wellness | Meeticulous',
-    description: 'Appointment booking software for spas and wellness centres in India. Guests book massages and treatments online, advance payments. 0% commission on Pro.',
+    description: 'Appointment booking software for spas and wellness centres in India. Guests book massages and treatments online, advance payments. Free to start.',
     keywords: 'spa appointment booking software, wellness centre booking system india, book spa treatment online, massage booking software, spa scheduling app india, wellness spa booking page',
     ogTitle: 'The calm you sell — starting at your spa booking page.',
     ogDescription: 'Guests book massages, facials and spa journeys, pay an advance and get WhatsApp reminders — automatically. A serene booking page for spas and wellness centres in India. Free forever, no card required.',
@@ -273,11 +263,8 @@ export default function Spas() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
-
       {/* ═══════════════ 2 · HERO (framed wide scene + text over white left half) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]" style={{ background: "linear-gradient(135deg, #F1F5F2 0%, #F7FAF8 45%, var(--mt-white) 72%)" }}>
+      <section id="top" className="relative nav-bleed lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]" style={{ background: "linear-gradient(135deg, #F1F5F2 0%, #F7FAF8 45%, var(--mt-white) 72%)" }}>
         {/* DESKTOP — wide scene as the hero background; the photo's white left half holds the text. */}
         <img
           src="/images/hero/spa-hero-wide.webp"
@@ -543,7 +530,7 @@ export default function Spas() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

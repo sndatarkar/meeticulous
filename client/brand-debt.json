@@ -154,15 +154,12 @@
     "shadow": 2
   },
   "components/common/DashboardLayoutV2.jsx": {
-    "radius": 10,
-    "shadow": 3
+    "radius": 7,
+    "shadow": 2
   },
   "components/common/Footer.jsx": {
     "colour": 1,
     "lowContrast": 1
-  },
-  "components/common/GuestLayout.jsx": {
-    "radius": 1
   },
   "components/common/HostAvatar.jsx": {
     "radius": 1
@@ -196,16 +193,13 @@
     "shadow": 1
   },
   "components/common/Navbar.jsx": {
-    "colour": 2,
-    "offPalette": 116,
-    "radius": 1,
-    "shadow": 4
+    "offPalette": 100
   },
   "components/common/NotificationParts.jsx": {
     "radius": 3
   },
   "components/common/NotificationsDrawer.jsx": {
-    "radius": 5
+    "radius": 4
   },
   "components/common/OverviewLayout.jsx": {
     "shadow": 1
@@ -449,11 +443,6 @@
   "dev/dashPreviewProfile.js": {
     "colour": 1
   },
-  "pages/AppointmentBookingSoftware.jsx": {
-    "radius": 9,
-    "shadow": 7,
-    "lowContrast": 1
-  },
   "pages/AvailabilityV2.jsx": {
     "radius": 27,
     "shadow": 1
@@ -546,7 +535,7 @@
     "offPalette": 11
   },
   "pages/Home.jsx": {
-    "colour": 4,
+    "colour": 9,
     "offPalette": 34,
     "radius": 9,
     "shadow": 4,
@@ -577,7 +566,7 @@
     "offPalette": 25
   },
   "pages/Memberships.jsx": {
-    "radius": 4,
+    "radius": 3,
     "rawErrorToast": 2
   },
   "pages/MomentPage.jsx": {
@@ -602,7 +591,7 @@
   },
   "pages/Pricing.jsx": {
     "colour": 3,
-    "radius": 7
+    "radius": 6
   },
   "pages/Privacy.jsx": {
     "offPalette": 3
@@ -623,8 +612,8 @@
     "rawErrorToast": 1
   },
   "pages/ServiceDetail.jsx": {
-    "colour": 9,
-    "offPalette": 39
+    "colour": 3,
+    "offPalette": 27
   },
   "pages/Stats.jsx": {
     "radius": 2
@@ -978,7 +967,6 @@
     "radius": 2
   },
   "pages/catalog/TierEditor.jsx": {
-    "radius": 1,
     "rawErrorToast": 2
   },
   "pages/community/CommunityActivity.jsx": {
@@ -1161,10 +1149,6 @@
     "radius": 12,
     "shadow": 2
   },
-  "pages/for/IndustryNavbar.jsx": {
-    "radius": 1,
-    "shadow": 1
-  },
   "pages/for/LawyersPage.jsx": {
     "colour": 32,
     "radius": 9,
@@ -1314,8 +1298,8 @@
     "shadow": 1
   },
   "pages/grow/YourPage.jsx": {
-    "colour": 6,
-    "radius": 12,
+    "colour": 2,
+    "radius": 4,
     "shadow": 1
   },
   "pages/guest/GuestKit.jsx": {

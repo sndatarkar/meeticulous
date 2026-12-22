@@ -12,33 +12,37 @@ import PageByline from '../components/common/PageByline';
 import { ogCard } from '../config/ogImages';
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, marketingEntityJsonLd } from '../utils/seo';
 import { COMPETITOR_LIST, CHECKED_LABEL } from '../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../data/plans';
 
 const TITLE = 'Meeticulous vs the alternatives | Compare';
 const DESCRIPTION =
-  'How Meeticulous compares to Calendly, Acuity, Setmore, SimplyBook, Zoho Bookings, Topmate and Book A Sloth: free plans, prices, commission, UPI and WhatsApp reminders, side by side.';
+  'How Meeticulous compares to Calendly, Acuity, Setmore, SimplyBook, Zoho Bookings, Cal.com, TidyCal, Topmate and Book A Sloth: free plans, prices, commission, UPI and WhatsApp reminders, side by side.';
 
 const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
-const commission = PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === 'Commission on appointments');
+const commission = { free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISSION_PCT}%` };
 
 // One honest line per competitor: what they do, then what's different here.
+// Each line names the competitor first: an AI summary attached Setmore's
+// "Square, Stripe or PayPal" to Meeticulous when the subject was left out (2026-12-22).
 // Every competitor fact in these lines is backed by data/competitors.js.
 const VERDICT = {
-  calendly: 'Takes cards through Stripe or PayPal on paid plans. Meeticulous takes UPI too and bills in rupees.',
-  acuity: 'No free plan, billed in USD. Meeticulous is free to start and takes UPI at booking.',
-  setmore: 'A generous free plan, with payments through Square, Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
-  simplybook: 'Its free plan stops at 50 bookings a month, and plans bill in euros. Meeticulous’s free plan has no booking cap.',
-  zoho: 'Bills per user in USD and connects to Razorpay. Meeticulous includes UPI payments on its free plan, priced in rupees.',
+  calendly: 'Calendly takes cards through Stripe or PayPal on paid plans. Meeticulous takes UPI too and bills in rupees.',
+  acuity: 'Acuity has no free plan and bills in USD. Meeticulous is free to start and takes UPI at booking.',
+  setmore: 'Setmore has a generous free plan and takes payments through Square, Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
+  simplybook: 'SimplyBook.me’s free plan stops at 10 bookings a month, and plans bill in euros. Meeticulous’s free plan has no booking cap.',
+  zoho: 'Zoho Bookings bills per user in USD and connects to Razorpay. Meeticulous includes UPI payments on its free plan, priced in rupees.',
   bookasloth: 'Both offer UPI and unlimited bookings. Meeticulous Pro has a lower monthly and yearly subscription price than Sloth Active.',
-  topmate: `Takes a cut of every sale. ${PREMIUM_PLAN.name} takes ${commission.premium} commission for a flat ${inr(PREMIUM_PLAN.monthly)} a month.`,
+  calcom: 'Cal.com is free for one person and takes payments through Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
+  tidycal: 'TidyCal sells one-time lifetime plans in USD and takes payments through Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
+  topmate: `Topmate takes a cut of every sale. ${PREMIUM_PLAN.name} takes ${commission.premium} commission on appointments for a flat ${inr(PREMIUM_PLAN.monthly)} a month.`,
 };
 
 // Matrix rows: [label, Meeticulous value, competitor field].
 const ROWS = [
-  ['Free plan', `Yes: unlimited bookings, ${commission.free} commission`, 'freePlan'],
+  ['Free plan', `Yes: unlimited bookings, ${commission.free} commission on appointments`, 'freePlan'],
   ['Paid plan from', `${inr(PREMIUM_PLAN.monthly)} / month (${inr(PREMIUM_PLAN.yearly)} / year)`, 'paidFrom'],
   ['Billing currency', 'INR, GST included', 'currency'],
-  ['Commission', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, 'commission'],
+  ['Commission on appointments', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, 'commission'],
   ['Taking payments', 'UPI and cards, through Razorpay', 'payments'],
   ['UPI at booking', true, 'upi'],
   ['WhatsApp reminders', `Limited on ${FREE_PLAN.name}, included on ${PREMIUM_PLAN.name}`, 'whatsapp'],
@@ -46,6 +50,7 @@ const ROWS = [
 
 // Guides people read while comparing, answered in ₹.
 const GUIDES = [
+  { title: 'Paid appointment booking apps in India, compared in ₹', href: '/blog/paid-appointment-booking-apps-india' },
   { title: 'How to get set up on Meeticulous', href: '/blog/get-started-with-meeticulous' },
   { title: 'How to get clients: 7 channels ranked', href: '/blog/how-to-get-clients' },
   { title: 'Platforms for selling digital products in India', href: '/blog/best-platform-to-sell-digital-products-india' },
@@ -148,7 +153,7 @@ export default function Compare() {
             &ldquo;Not listed&rdquo; means the company&rsquo;s pricing page doesn&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
           </p>
           <div className="mt-10 overflow-x-auto rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
-            <table className="w-full min-w-[960px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[1240px] border-collapse text-left text-sm">
               <caption className="sr-only">Meeticulous compared with other booking tools</caption>
               <thead>
                 <tr className="border-b border-black/5">

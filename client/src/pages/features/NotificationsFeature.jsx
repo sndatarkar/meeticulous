@@ -22,7 +22,7 @@
 //     whatsapp_enabled + email_enabled = true. Each event has a _CUSTOMER and a
 //     _VENDOR send, so client AND host are notified.
 //   - Reminder windows: planService.reminderWindowsForPlan (reminder_flows):
-//     Starter = 24h, Pro = 24h + 1h. Catch-up send for last-minute
+//     24h + 1h on both plans (v3.230). Catch-up send for last-minute
 //     bookings: bookingController.fireDueReminders.
 //   - Free WhatsApp reminders: bookingController.whatsappRemindersAllowed, 14 days
 //     from the first booking (60 if grandfathered; services/proTaste.js), then email-only.
@@ -48,7 +48,7 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, REMINDER_TIMES } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -92,7 +92,7 @@ const MOMENTS = [
 const PROOF = [
   { n: '01', big: 'WhatsApp + email', small: 'Every booking confirmation goes out on both channels.' },
   { n: '02', big: '24 hours', small: `A reminder before every session, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}.` },
-  { n: '03', big: '1 hour', small: `A second, last-call reminder on ${PREMIUM_PLAN.name}.` },
+  { n: '03', big: '1 hour', small: `A second, last-call reminder, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}.` },
   { n: '04', big: 'Both sides', small: 'Your client gets reminded, and so do you.' },
 ];
 
@@ -113,7 +113,7 @@ const AUTOMATED = [
 const STEPS = [
   { title: 'Your client books', desc: 'They pick a slot on your booking page and verify their phone with an OTP. That number is where WhatsApp messages go.' },
   { title: 'Both of you get a confirmation', desc: 'A WhatsApp message and an email go to your client, and a new-booking notice comes to you. With Google Calendar connected, online sessions get a Meet link.' },
-  { title: 'Reminders fire on schedule', desc: `24 hours before the session, for both of you, with the Meet link or your directions. ${PREMIUM_PLAN.name} adds a reminder 1 hour before.` },
+  { title: 'Reminders fire on schedule', desc: `${REMINDER_TIMES} the session, on both plans, for both of you, with the Meet link or your directions.` },
   { title: 'The thank-you follows', desc: `After the session your client gets a thank-you with a link to review you. On ${PREMIUM_PLAN.name}, rebook nudges by email follow on day 3 and day 21.` },
 ];
 
@@ -138,8 +138,8 @@ const EXTRAS = [
 // Plan toggle: which messages fire on each plan.
 const FLOW = [
   { k: 'confirm', label: 'Booking confirmation', when: 'The moment they book', free: 'on', note: null },
-  { k: '24h', label: '24-hour reminder', when: 'A day before', free: 'on', note: 'WhatsApp for your first 2 months, then by email' },
-  { k: '1h', label: '1-hour reminder', when: 'An hour before', free: 'on', note: 'WhatsApp for your first 2 months, then by email' },
+  { k: '24h', label: '24-hour reminder', when: 'A day before', free: 'on', note: 'WhatsApp for your first 14 days of bookings, then by email' },
+  { k: '1h', label: '1-hour reminder', when: 'An hour before', free: 'on', note: 'WhatsApp for your first 14 days of bookings, then by email' },
   { k: 'resched', label: 'Reschedule on WhatsApp + email', when: 'When a time changes', free: 'off', note: 'Starter shows an in-app notice instead' },
   { k: 'cancel', label: 'Cancellation notice', when: 'When a booking is cancelled', free: 'on', note: null },
   { k: 'thanks', label: 'Thank-you + review link', when: 'After the session', free: 'on', note: null },
@@ -150,8 +150,8 @@ const PICKED = ['Dr. Yukta Bawankar', 'Mukesh Tidke', 'Ar. Pranav Kadoo'];
 const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).filter(Boolean);
 
 const FAQ = [
-  { q: 'Does Meeticulous send automatic appointment reminders on WhatsApp?', a: `Yes. Every booking gets reminders 24 hours and 1 hour before the session, sent to your client and to you on WhatsApp and email. On ${FREE_PLAN.name}, WhatsApp reminders run for your first 2 months, then go by email.` },
-  { q: `Are WhatsApp reminders free on ${FREE_PLAN.name}?`, a: `For your first 2 months, yes. After that, ${FREE_PLAN.name} reminders go out by email only. Hosts who joined before 1 October 2026 get their 2 months from that date. On ${PREMIUM_PLAN.name}, reminders stay on WhatsApp for as long as you subscribe. Booking confirmations and cancellations go out on WhatsApp on both plans.` },
+  { q: 'Does Meeticulous send automatic appointment reminders on WhatsApp?', a: `Yes. Every booking gets reminders 24 hours and 1 hour before the session, sent to your client and to you on WhatsApp and email. On ${FREE_PLAN.name}, WhatsApp reminders run for your first 14 days of bookings, then go by email.` },
+  { q: `Are WhatsApp reminders free on ${FREE_PLAN.name}?`, a: `For your first 14 days of bookings, yes. After that, ${FREE_PLAN.name} reminders go out by email only. Hosts whose first booking came before 1 January 2027 keep 60 days. On ${PREMIUM_PLAN.name}, reminders stay on WhatsApp for as long as you subscribe. Booking confirmations and cancellations go out on WhatsApp on both plans.` },
   { q: 'What happens if a client books at the last minute?', a: 'If the session is already inside the reminder window when they book, a reminder goes out straight after the confirmation, so no one is skipped.' },
   { q: 'Do I get notified too?', a: 'Yes. You get your own confirmation for every new booking, the same reminders before each session, and notices when a booking is cancelled. They also appear in your dashboard.' },
   { q: 'What happens when a booking is rescheduled or cancelled?', a: `Cancellations notify both of you on WhatsApp and email on every plan. Reschedules go out on WhatsApp and email on ${PREMIUM_PLAN.name}. On ${FREE_PLAN.name}, a reschedule shows up as an in-app notice instead.` },
@@ -252,7 +252,7 @@ function Cell({ v }) {
     return (
       <span className="flex items-start gap-1.5">
         <Check size={16} className="mt-0.5 shrink-0 text-[#8E5BC7]" aria-hidden />
-        <span className="text-[12px] leading-snug text-neutral-500">{FREE_PLAN.name}: first 2 months, then email</span>
+        <span className="text-[12px] leading-snug text-neutral-500">{FREE_PLAN.name}: first 14 days of bookings, then email</span>
       </span>
     );
   }
@@ -321,7 +321,7 @@ export default function NotificationsFeature() {
   const canonical = `${SITE_URL}/features/notifications`;
   const seo = {
     title: 'Automated Appointment Reminder System for India | Meeticulous',
-    description: 'Automatic WhatsApp and email booking confirmations and reminders for you and your clients, 24 hours before every session, plus 1 hour before on Pro. Start free.',
+    description: `Automatic WhatsApp and email booking confirmations and reminders for you and your clients, ${REMINDER_TIMES} every session. Start free.`,
   };
   const jsonLd = professionGraphJsonLd({
     canonical,
@@ -355,7 +355,7 @@ export default function NotificationsFeature() {
       />
 
       {/* ═══════════════ 1 · HERO (bold display + phone chat demo) ═══════════════ */}
-      <section className="relative overflow-hidden px-5 pb-20 pt-8 sm:px-8 lg:pb-28 lg:pt-6 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center">
+      <section className="relative nav-bleed px-5 pb-20 pt-8 sm:px-8 lg:pb-28 lg:pt-6 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center">
         <div aria-hidden className="pointer-events-none absolute -left-40 top-10 h-[28rem] w-[28rem] rounded-full blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(142,91,199,0.12), transparent)' }} />
         <div className="relative mx-auto grid w-full max-w-6xl items-start gap-10 lg:items-center lg:gap-14 lg:grid-cols-[1fr_1fr]">
           <div>
@@ -539,7 +539,7 @@ export default function NotificationsFeature() {
               Flip the plan. <span style={{ color: GREEN }}>See what fires.</span>
             </Reveal>
             <Reveal as="p" delay={0.05} className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-cream/70">
-              {FREE_PLAN.name} covers the essentials for free. {PREMIUM_PLAN.name} adds the last-call reminder, reschedule alerts and rebook nudges.
+              {FREE_PLAN.name} covers the essentials for free. {PREMIUM_PLAN.name} adds WhatsApp reminders on every booking, reschedule alerts and rebook nudges.
             </Reveal>
           </div>
           <PlanToggle />

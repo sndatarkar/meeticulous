@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { adminLoginUser, adminChangePassword, admin2faSetup, admin2faConfirm, admin2faVerify } from "../services/api";
 import toast from "react-hot-toast";
 import { toastError } from '../utils/toastError';
+import Seo from '../components/common/Seo';
 
 // SECURITY: Isolated admin login with TOTP 2FA.
 // Phase 1 — password:  POST /admin-auth/login
@@ -388,6 +389,7 @@ const AdminLogin = () => {
 
   return (
     <div className="h-[100dvh] overflow-hidden bg-ink flex items-center justify-center px-4">
+      <Seo title="Backstage | Meeticulous" robots="noindex,nofollow" />
       <div className="w-full max-w-sm max-h-full overflow-y-auto py-6">
 
         {/* Header */}

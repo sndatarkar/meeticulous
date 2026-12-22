@@ -27,7 +27,7 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 // paid-plan feature set — only perks the server actually gates; Starter already has
 // unlimited services and bookings). Kept short so the whole case reads at a glance.
 const UPGRADE_REASONS = [
-  { Icon: Wallet,        title: "0% platform commission on Pro", body: "Drop to 0% Meeticulous platform commission on paid appointments." },
+  { Icon: Wallet,        title: "0% appointment commission on Pro", body: "Drop to 0% Meeticulous platform commission on paid appointments." },
   { Icon: MessageCircle, title: "WhatsApp reminders, always", body: "Every guest gets a WhatsApp reminder — not just for your first 14 days." },
   { Icon: BellRing,      title: "Guests reschedule themselves", body: "They pick a new time, and you get an alert when a booking moves." },
   { Icon: Users,         title: "Your full client list", body: "Every client with notes and history, plus automatic rebook follow-ups." },

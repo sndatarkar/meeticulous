@@ -8,14 +8,14 @@
 
    PROFILES + COHORTS use real testimonial hosts (data/testimonials.js).
    ════════════════════════════════════════════════════════════════════ */
-import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from "../../data/plans";
+import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, GST_INVOICE_LINE } from "../../data/plans";
 import { COMPETITORS, CHECKED_LABEL } from "../../data/competitors";
 
 const CDN = "/images/testimonials";
 const TM = COMPETITORS.topmate;
 const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
 const ROW = (label) => PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === label);
-const COMMISSION = ROW("Commission on appointments");
+const COMMISSION = { free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISSION_PCT}%` }; // on appointments
 const PRODUCT_COMMISSION = ROW("Commission on products, courses & memberships");
 // Free-plan limits as plans.js words them, e.g. "2 free services".
 const FREE_SERVICES = ROW("Free (₹0) services").free.tip.split(" — ")[0];
@@ -93,12 +93,12 @@ export const TESTIMONIALS = [
 
 /* ─── Block 6: bento grid ("What you get") ─── */
 export const BENTO = [
-  { big: COMMISSION.premium, label: `commission on ${PREMIUM_PLAN.name}`, sub: `A flat ${PRICE_LINE}, ${PER_DAY_LINE}.`, color: "c-pink", span: false },
+  { big: COMMISSION.premium, label: `appointment commission on ${PREMIUM_PLAN.name}`, sub: `A flat ${PRICE_LINE}, ${PER_DAY_LINE}.`, color: "c-pink", span: false },
   { big: COMMISSION.free, label: `on the free ${FREE_PLAN.name} plan`, sub: `Move to ${PREMIUM_PLAN.name} whenever it pays off.`, color: "c-violet", span: false },
   { big: "UPI", label: "and cards at booking", sub: "Razorpay checkout, settled to your Indian bank after a one-time KYC.", color: "c-blue", span: false },
-  { big: "GST", label: "invoice on every paid booking", sub: "Sent automatically on both plans. No separate billing tool.", color: "c-emerald", span: false },
+  { big: "GST", label: "invoices for our own fees", sub: GST_INVOICE_LINE, color: "c-emerald", span: false },
   { big: "1 link", label: "for everything you sell", sub: "Sign in with Google, claim your page, add services and share it.", color: "c-amber", span: false },
-  { big: "24h", label: "reminders before each booking", sub: `Email on ${FREE_PLAN.name}. WhatsApp and 1-hour reminders on ${PREMIUM_PLAN.name}.`, color: "c-cyan", span: false },
+  { big: "24h + 1h", label: "reminders before each booking", sub: `Both reminders on both plans. WhatsApp on every booking on ${PREMIUM_PLAN.name}.`, color: "c-cyan", span: false },
 ];
 
 /* ─── Block: Meeticulous vs Topmate comparison table ─────────────────
@@ -134,5 +134,5 @@ export const FAQ = [
   { q: "Do I get GST invoices automatically?", a: `Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.` },
   { q: "How do payouts work?", a: "Clients pay upfront when they book. Meeticulous settles your earnings to your bank account after the session, once your one-time KYC is done. Topmate advertises instant payouts, so if same-day money matters most to you, that is a real difference." },
   { q: "How do I switch from Topmate?", a: "Sign in with Google, add your services and availability, then share your new booking page link. You can keep your Topmate page running while your clients move over." },
-  { q: "Is Topmate better than Meeticulous for anything?", a: `Yes. Topmate has a larger creator marketplace today and advertises instant payouts, and it charges no subscription, which can suit you if you sell very little each month. Meeticulous suits you once commission starts to add up: ${COMMISSION.premium} commission for a flat ${PRICE_LINE} and WhatsApp reminders on ${PREMIUM_PLAN.name}.` },
+  { q: "Is Topmate better than Meeticulous for anything?", a: `Yes. Topmate has a larger creator marketplace today and advertises instant payouts, and it charges no subscription, which can suit you if you sell very little each month. Meeticulous suits you once commission starts to add up: ${COMMISSION.premium} commission on appointments for a flat ${PRICE_LINE} and WhatsApp reminders on ${PREMIUM_PLAN.name}.` },
 ];

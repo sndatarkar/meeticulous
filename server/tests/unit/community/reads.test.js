@@ -317,3 +317,53 @@ test('service embed also selects the service slug', async () => {
   await store.getOwnedService(ME, 'svc-1');
   expect(callsOn('services').at(-1).ops.find((o) => o[0] === 'select')[1]).toMatch(/, slug$/);
 });
+
+describe('GET /search', () => {
+  const HOST = 'aaaaaaaa-0000-4000-8000-000000000002';
+  const postOps = () => callsOn('community_posts').flatMap((c) => c.ops);
+  const ors = () => postOps().filter((o) => o[0] === 'or').map((o) => o[1]);
+
+  test('matches title and body of visible, PUBLIC posts only (gated text must not be probeable)', async () => {
+    setup({ posts: [row(1)] });
+    const r = await call(ctrl.search, { query: { q: 'pricing' } });
+    expect(r.body.items.map((i) => i.id)).toEqual([uuid(1)]);
+    expect(postOps()).toEqual(expect.arrayContaining([['eq', 'status', 'visible'], ['eq', 'audience', 'public']]));
+    expect(ors()).toContain('title.ilike.%pricing%,body.ilike.%pricing%');
+  });
+
+  test('a host name match adds that host\'s posts; only hosts are looked up by name', async () => {
+    setup({ posts: [row(1)] });
+    let lookup;
+    db.on('profiles', (ops) => {
+      if (ops.some((o) => o[0] === 'or')) { lookup = ops; return { data: [{ id: HOST }], error: null }; }
+      return { data: [], error: null };
+    });
+    await call(ctrl.search, { query: { q: 'asha' } });
+    expect(lookup).toEqual(expect.arrayContaining([['eq', 'is_host', true], ['eq', 'is_banned', false]]));
+    expect(ors()).toContain(`title.ilike.%asha%,body.ilike.%asha%,author_id.in.(${HOST})`);
+  });
+
+  test('filter syntax in the query is stripped and LIKE wildcards are escaped', async () => {
+    setup();
+    await call(ctrl.search, { query: { q: 'a_b%),status.eq.hidden,(*"\\' } });
+    const [filter] = ors();
+    expect(filter).toBe('title.ilike.%a\\_b status.eq.hidden%,body.ilike.%a\\_b status.eq.hidden%');
+  });
+
+  test('too short or missing -> empty, without touching posts', async () => {
+    setup({ posts: [row(1)] });
+    expect((await call(ctrl.search, { query: { q: ' a ' } })).body).toEqual({ items: [], next_cursor: null });
+    expect((await call(ctrl.search)).body.items).toEqual([]);
+    expect((await call(ctrl.search, { query: { q: ['x', 'y'] } })).status).toBe(200);
+    expect(callsOn('community_posts')).toHaveLength(0);
+  });
+
+  test('banned authors are dropped, pages use the keyset cursor, bad cursor -> 400', async () => {
+    setup({ posts: [row(1), row(2, { author_id: BAD })], banned: [BAD] });
+    const cursor = encodeCursor(row(1).created_at, uuid(1));
+    const r = await call(ctrl.search, { query: { q: 'pricing', cursor } });
+    expect(r.body.items.map((i) => i.id)).toEqual([uuid(1)]);
+    expect(ors().some((o) => o.startsWith('created_at.lt.'))).toBe(true);
+    expect((await call(ctrl.search, { query: { q: 'pricing', cursor: 'x' } })).body.code).toBe('BAD_CURSOR');
+  });
+});

@@ -2,7 +2,10 @@
  * gstCalc.js — pure GST math for the /tools/gst-calculator page.
  *
  * India GST on most professional/booking services is 18%; the picker also offers
- * the other statutory slabs (0/5/12/18/28). Handles both directions — add GST to a
+ * the other general rates (0/5/18/40). The 56th GST Council meeting replaced the
+ * 5/12/18/28 slabs with 5% and 18% plus a 40% special rate from 22 Sep 2025
+ * (PIB release 2163555); 12% and 28% survive only for some tobacco goods until
+ * the compensation cess ends, so the calculator no longer offers them. Handles both directions — add GST to a
  * net fee (exclusive) or extract GST already inside a gross fee (inclusive) — and
  * the intra-state CGST/SGST half-split. No DB, no side effects; unit-testable.
  */
@@ -12,7 +15,7 @@ const num = (v) => {
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
 
-export const GST_RATES = [0, 5, 12, 18, 28];
+export const GST_RATES = [0, 5, 18, 40];
 
 /**
  * @param {object} i

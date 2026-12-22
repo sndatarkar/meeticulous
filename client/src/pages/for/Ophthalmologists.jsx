@@ -35,7 +35,6 @@
 // accordion + billing toggle, AA-contrast palette (primary is dark → white text
 // on it, dark text on amber), visible focus, NO hover uplift, Reveal guards motion.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { Eye as EyeIcon } from 'lucide-react';
 import IconArt from '../../components/common/IconArt';
@@ -66,17 +65,8 @@ import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const LOGIN = '/login?as=host'; // host login (Google-only door)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Services', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Features', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
 
 const SLOT_ICON = EyeIcon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian clinics'];
@@ -112,7 +102,7 @@ const TOOLS = [
 // Snellen-chart impact metrics (rendered big → small).
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night' },
-  { v: '0%', l: 'Commission on Pro' },
+  { v: '0%', l: 'Appointment commission on Pro' },
   { v: '₹0', l: 'To get started' },
   { v: 'GST', l: 'Clear on fees' },
 ];
@@ -149,7 +139,7 @@ const TRUST_FACTS = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -231,7 +221,7 @@ export default function Ophthalmologists() {
   const canonical = `${SITE_URL}/for/ophthalmologists`;
   const seo = {
     title: 'Appointment Booking for Eye Clinics | Meeticulous',
-    description: 'Appointment booking software for ophthalmologists and eye clinics in India. Patients book eye exams and consultations online. 0% commission on Pro. Start free.',
+    description: 'Appointment booking software for ophthalmologists and eye clinics in India. Patients book eye exams and consultations online. 0% appointment commission on Pro.',
     keywords: 'appointment booking software for ophthalmologists, eye clinic scheduling software india, book eye exam online, eye hospital appointment booking, ophthalmology booking page, cataract consultation scheduling',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
     ogDescription: 'Patients book eye exams and consultations, pay upfront and get WhatsApp reminders — automatically. A clean booking page for eye clinics in India.',
@@ -288,11 +278,8 @@ export default function Ophthalmologists() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
-
       {/* ═══════════════ 2 · HERO (framed wide scene + text over white left half) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]" style={{ background: "linear-gradient(135deg, #E0F2FE 0%, #F0F9FF 45%, var(--mt-white) 100%)" }}>
+      <section id="top" className="relative nav-bleed lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]" style={{ background: "linear-gradient(135deg, #E0F2FE 0%, #F0F9FF 45%, var(--mt-white) 100%)" }}>
         {/* DESKTOP — wide scene as the hero background; the photo's white left half holds the text. */}
         <img
           src="/images/hero/ophthalmologist-hero-wide.webp"
@@ -582,7 +569,7 @@ export default function Ophthalmologists() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[color:var(--ca-ink)]" style={{ background: 'color-mix(in srgb, var(--ca-accent) 24%, transparent)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-5 flex items-end gap-1">
                   <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

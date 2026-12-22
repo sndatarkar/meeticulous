@@ -10,8 +10,8 @@ Meeticulous has two plans: **Starter** and **Pro**. See the [pricing](/pricing) 
 
 ## The plans
 
-- **Starter** — free forever. Unlimited services, bookings and digital products, your booking page, online payments, 24-hour and 1-hour booking reminders, video courses, coupons, GST invoices, all 15 social links on your page and unlimited testimonials. We take **9%** of appointments (**12%** of products, courses and memberships, everything included) when you actually get paid, and nothing when you don't.
-- **Pro** — **₹199 a month**, or **₹1,199 a year** (about ₹3 a day — pay for six months, get twelve). Appointment commission drops to **0%**, with no monthly limit, and products, courses and memberships to **6%**, everything included. You also get the full Client CRM, guest self-reschedule and reschedule alerts, day-21 rebook automation, Creator Intelligence, booking caps, all 18 page colours, unlimited AI service writing, and priority support.
+- **Starter** — free forever. Unlimited services, bookings and digital products, your booking page, online payments, 24-hour and 1-hour booking reminders, video courses, coupons, GST invoices for our own fees, all 15 social links on your page and unlimited testimonials. We take **9%** of appointments (**12%** of products, courses and memberships, everything included) when you actually get paid, and nothing when you don't.
+- **Pro** — **₹199 a month**, or **₹899 a year** for the first 100 Pro customers, then **₹1,199 a year**, GST included (₹1,199 is about ₹3 a day — pay for six months, get twelve). Appointment commission drops to **0%**, with no monthly limit, and products, courses and memberships to **6%**, everything included. You also get the full Client CRM, guest self-reschedule and reschedule alerts, day-21 rebook automation, Creator Intelligence, booking caps, all 18 page colours, unlimited AI service writing, and priority support.
 
 All prices include GST. Exact figures and the full comparison live on the [pricing](/pricing) page.
 
@@ -137,7 +137,7 @@ You start on Starter automatically — there's no plan to pick during setup. Upg
 
 ## Can I use Meeticulous without paying?
 
-Yes, indefinitely. Starter is a complete booking business — page, payments, reminders, invoices — with a 9% commission on appointments you're paid for.
+Yes, indefinitely. Starter is a complete booking business — page, payments, reminders — with a 9% commission on appointments you're paid for.
 
 ## Is my subscription linked to my account?
 

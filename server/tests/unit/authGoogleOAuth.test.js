@@ -46,7 +46,7 @@ jest.mock('../../utils/cryptoTokens', () => ({
   isEncrypted: (v) => typeof v === 'string' && v.startsWith('enc:'),
 }));
 
-jest.mock('../../utils/trackServer', () => ({ trackServer: jest.fn() }));
+jest.mock('../../utils/trackServer', () => ({ ...jest.requireActual('../../utils/trackServer'), trackServer: jest.fn() }));
 jest.mock('../../utils/sendEmail', () => jest.fn().mockResolvedValue(true));
 jest.mock('../../utils/notify', () => ({ sendOtpNotification: jest.fn().mockResolvedValue({ emailSent: true }) }));
 jest.mock('../../utils/otpStore', () => ({ set: jest.fn(), verify: jest.fn(), generate: jest.fn(() => '123456') }));
@@ -145,6 +145,17 @@ beforeEach(() => {
 });
 
 describe('googleVendorAuth', () => {
+  test('carries the cookie choice in the signed state; none or junk is left out', () => {
+    const cc = (cookie) => {
+      const r = { json: jest.fn(), status: jest.fn().mockReturnThis() };
+      googleVendorAuth({ query: { intent: 'signup' }, headers: { cookie } }, r);
+      return jwt.verify(r.json.mock.calls[0][0].url.split('state=')[1], 'test-oauth-secret').cc;
+    };
+    expect(cc('x=1; mt_consent=a1m0')).toBe('a1m0');
+    expect(cc('mt_consent=admin')).toBeUndefined();
+    expect(cc(undefined)).toBeUndefined();
+  });
+
   test('signup intent returns a consent URL carrying signed state', () => {
     const r = res();
     googleVendorAuth({ query: { intent: 'signup' } }, r);
