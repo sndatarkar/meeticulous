@@ -1647,7 +1647,7 @@ PROFESSION_LANDING.therapists = {
     {
       icon: BellRing,
       title: 'Reminders and Meet links, sent for you',
-      desc: 'Email and WhatsApp reminders go out 24 hours before each session, plus 1 hour before on Pro. Online sessions get a Google Meet link automatically.',
+      desc: 'Email and WhatsApp reminders go out 24 hours and 1 hour before each session, on both plans. Online sessions get a Google Meet link automatically.',
     },
   ],
 
@@ -1828,7 +1828,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
     {
       icon: BellRing,
       title: 'Reminders and Meet links',
-      desc: 'Email and WhatsApp reminders 24 hours before class, plus 1 hour before on Pro. Online classes get a Google Meet link automatically.',
+      desc: 'Email and WhatsApp reminders 24 hours and 1 hour before class, on both plans. Online classes get a Google Meet link automatically.',
     },
     {
       icon: Users,
@@ -1872,7 +1872,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
     },
     {
       q: 'Do students get WhatsApp reminders?',
-      a: 'Yes. Reminders go to you and the student 24 hours before class on every plan, and Pro adds a reminder 1 hour before. On the free plan, WhatsApp reminders run for the first 14 days after your first booking and then continue by email.',
+      a: 'Yes. Reminders go to you and the student 24 hours and 1 hour before class, on both plans. On the free plan, WhatsApp reminders run for the first 14 days after your first booking and then continue by email.',
     },
     {
       q: 'How much does it cost?',

@@ -29,6 +29,8 @@ plan, so renewals never change.
    - Founding copy in `config/emailTemplates.js` (`PRO_TASTE_ENDING`, `FOUNDING_SPOTS_LOW`) and
      `client/src/lib/hostNudges.js` mentions "₹999/yr, locked for life" — switch to
      "₹1,769/yr". `FoundingNote` hides itself once `open` is false.
+     `FOUNDING_PRICE_LINE` in `plans.js` does NOT: remove it from `BlogSeoPricing.jsx`, `Home.jsx` and
+     `Pricing.jsx`, and drop the ₹899 mentions in the `/pricing` meta and `llms.txt`.
 4. **Verify:** open `/pricing` and `/dashboard/upgrade` as a free test host — ₹1,769/yr and no
    founding line. Check one existing founding host's profile still shows `premium_founding`.
 

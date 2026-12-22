@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <defs><clipPath id="gClip"><path d="M255.8 69.7 A131.0 131.0 0 1 0 288.4 133.0 H164 V185.0 H230.3 A75.0 75.0 0 1 1 214.9 107.9 Z"/></clipPath></defs>
+  <g transform="translate(-4.94 -1.4) scale(1.2318)">
+<path d="M34.0 262.0 V288.0 M21.0 275.0 H47.0" stroke="#F75A14" stroke-width="8.0" stroke-linecap="round"/><path d="M286.0 83.0 V105.0 M275.0 94.0 H297.0" stroke="#E62668" stroke-width="7.5" stroke-linecap="round"/><path d="M293.0 268.5 V289.5 M282.5 279.0 H303.5" stroke="#139A92" stroke-width="7.0" stroke-linecap="round"/><path d="M46.0 26.5 V41.5 M38.5 34.0 H53.5" stroke="#F89C2E" stroke-width="5.5" stroke-linecap="round"/><circle cx="311" cy="246" r="5" fill="#FBB91C"/><circle cx="289" cy="58" r="5" fill="#139A92"/><circle cx="69" cy="299" r="5" fill="#E62668"/>
+  <g clip-path="url(#gClip)">
+    <!-- Red-orange top -->
+    <path d="M160.0 159.0 L320 0 H0 L42.1 85.3 Z" fill="#F75914"/>
+    <!-- Yellow left -->
+    <path d="M160.0 159.0 L42.1 85.3 L0 160 L44.8 236.7 Z" fill="#FFC014"/>
+    <!-- Green bottom -->
+    <path d="M160.0 159.0 L44.8 236.7 L40 330 H290 L260.0 255.6 Z" fill="#28BE5E"/>
+    <!-- Blue right & crossbar -->
+    <path d="M155 125 H320 V290 L260.0 255.6 L160.0 159.0 Z" fill="#3B88EC"/>
+    <!-- Subtle inner depth ring -->
+    <circle cx="160.0" cy="159.0" r="128.0" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="10"/>
+    <!-- Sector divider strokes -->
+    <line x1="103.2" y1="123.5" x2="42.1" y2="85.3" stroke="#191D2B" stroke-width="9"/>
+    <line x1="104.5" y1="196.5" x2="44.8" y2="236.7" stroke="#191D2B" stroke-width="9"/>
+    <line x1="208.2" y1="205.5" x2="260.0" y2="255.6" stroke="#191D2B" stroke-width="9"/>
+  </g>
+  <path d="M255.8 69.7 A131.0 131.0 0 1 0 288.4 133.0 H164 V185.0 H230.3 A75.0 75.0 0 1 1 214.9 107.9 Z" fill="none" stroke="#191D2B" stroke-width="9.5" stroke-linejoin="round"/>
+  </g>
+</svg>

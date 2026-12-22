@@ -20,7 +20,7 @@ Beyond email and WhatsApp, Meeticulous shows notifications in-app on a **bell ic
 
 Automated reminders go out before a session to cut down no-shows. **Both plans send a 24-hour and a 1-hour reminder.**
 
-- **Starter** (the free plan) — email reminders always; WhatsApp reminders (and reschedule alerts) are free for 60 days from your first confirmed booking.
+- **Starter** (the free plan) — email reminders always; WhatsApp reminders are free for 14 days from your first confirmed booking (60 days if that booking came before 1 January 2027).
 - **Pro** — WhatsApp reminders always on, plus WhatsApp reschedule alerts.
 
 See the [pricing](/pricing) page for exactly what each plan includes.
@@ -35,7 +35,7 @@ If a badge you expected hasn't appeared, give it some time first. For verificati
 
 **What notifications does Meeticulous send?** Booking confirmations, reschedules, cancellations, payment confirmations, refund updates, and session reminders — over **email, WhatsApp, and the in-app bell**. Both guests and hosts get the ones relevant to them. They're triggered automatically when the related action happens.
 
-**Do reminders go out for every booking?** Confirmations do, always. Reminders do too — 24 hours and 1 hour before, on both plans. On Starter, WhatsApp reminders are free for 60 days from the first confirmed booking (email keeps going after that); on Pro they're always on, plus reschedule alerts. See [pricing](/pricing).
+**Do reminders go out for every booking?** Confirmations do, always. Reminders do too — 24 hours and 1 hour before, on both plans. On Starter, WhatsApp reminders are free for 14 days from the first confirmed booking, or 60 days if it came before 1 January 2027 (email keeps going after that); on Pro they're always on, plus reschedule alerts. See [pricing](/pricing).
 
 **Do free bookings still get notifications?** Yes. A ₹0 booking gets the same confirmation as a paid one.
 
