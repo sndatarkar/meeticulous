@@ -670,14 +670,22 @@ const buildPublicServiceByProfileAndSlug = async (profileSlug, serviceSlug) => {
   // Default true so the guest checkout fails safe toward charging the fee.
   let feeOnly = true;
   try {
-    const { platformFee, gstRate, feeOnlyMode } = await getPlatformConfig();
-    feeOnly = feeOnlyMode;
-    // Same ₹300 floor as checkout; a ₹0 service keeps the figure for fee-only mode.
-    const price = Number(service.price) || 0;
-    const split = splitInclusiveFee(
-      calculatePlatformFee(price, { platformFee: Number(platformFee) || 0, chargeFeeOnFree: price === 0 }), { gstRate });
-    bookingFee = split.gross;
-    bookingFeeBreakdown = { platformFee: split.taxable, tax: split.gst };
+    const { platformFee, gstRate } = await getPlatformConfig();
+    const { data: planRow } = await supabaseAdmin
+      .from('profiles').select('plan, plan_expires_at').eq('id', vendor.id).maybeSingle();
+    const hostWaivesFee = typeof planService.waivesPlatformFee === 'function'
+      && planService.waivesPlatformFee(planService.resolveVendorPlan(planRow || {}));
+    if (hostWaivesFee) {
+      feeOnly = false;
+    } else {
+      feeOnly = await require('../services/paidMode').feeOnlyForHost(vendor.id);
+      // Same ₹300 floor as checkout; a ₹0 service keeps the figure for fee-only mode.
+      const price = Number(service.price) || 0;
+      const split = splitInclusiveFee(
+        calculatePlatformFee(price, { platformFee: Number(platformFee) || 0, chargeFeeOnFree: price === 0 }), { gstRate });
+      bookingFee = split.gross;
+      bookingFeeBreakdown = { platformFee: split.taxable, tax: split.gst };
+    }
   } catch (_) { bookingFee = 0; bookingFeeBreakdown = { platformFee: 0, tax: 0 }; }
 
   // Embed the host's appearance (enabled backgrounds + default) so the service
