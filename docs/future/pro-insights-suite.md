@@ -1,5 +1,7 @@
 # Pro Insights Suite — host intelligence that sells Pro
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 _Spec'd 2026-11-16. A set of Pro-gated, host-facing analytics + action tools. The point is
 NOT vanity stats ("who viewed") — it's insight that touches **money** and tells the host
 what to **do**. Free hosts see each insight blurred with the headline number teased;
