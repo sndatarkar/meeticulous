@@ -293,8 +293,21 @@ const getCoursePublic = async (req, res) => {
         if (l.is_preview && /^https?:\/\//i.test(l.video_url || '')) out.video_url = l.video_url;
         return out;
       });
+    // Public course payload never includes purchase IDs or hidden reviews.
+    let reviews = [];
+    try {
+      const result = await supabaseAdmin.from('reviews')
+        .select('id, rating, comment, created_at, profiles!reviews_reviewer_id_fkey(name, profile_image)')
+        .eq('course_id', data.id).eq('direction', 'guest_to_host').neq('status', 'hidden')
+        .order('created_at', { ascending: false }).limit(30);
+      if (result.error && !isMissingCol(result.error)) throw result.error;
+      reviews = result.data || [];
+    } catch (err) {
+      // Review availability must not block course access.
+      console.warn('Course reviews unavailable', err.code || err.name);
+    }
     res.json({
-      ...data, delivery_mode: data.delivery_mode === 'online' ? 'online' : 'watch', course_lessons: lessons, lesson_count: lessons.length,
+      ...data, reviews, delivery_mode: data.delivery_mode === 'online' ? 'online' : 'watch', course_lessons: lessons, lesson_count: lessons.length,
       // The checkout's "Powered by Meeticulous" pill, as on the host page: Pro hides it.
       ...(data.profiles && { profiles: { ...data.profiles, show_branding: planService.showsBranding(host) } }),
       compare_price: sanitizeCompare(data.compare_price, price),
@@ -377,10 +390,13 @@ const getCourseContent = async (req, res) => {
 const getPurchasedCourses = async (req, res) => {
   try {
     const load = (purchaseCols, courseCols) => supabaseAdmin.from('course_purchases')
-      .select(`course_id, created_at${purchaseCols}, courses(id, title, thumbnail_url, slug${courseCols}, profiles!courses_host_id_fkey(name, username))`)
+      .select(`id, course_id, created_at${purchaseCols}, courses(id, title, thumbnail_url, slug${courseCols}, profiles!courses_host_id_fkey(name, username))`)
       .eq('buyer_id', req.user.id).eq('payment_status', 'paid')
       .order('created_at', { ascending: false });
-    let { data, error } = await load(', buyer_google_email', ', delivery_mode, access_url');
+    let { data, error } = await load(', buyer_google_email, reviews(id,rating,comment,reviewer_id)', ', delivery_mode, access_url');
+    if (error?.code === 'PGRST200') {
+      ({ data, error } = await load(', buyer_google_email', ', delivery_mode, access_url'));
+    }
     if (isMissingCol(error)) ({ data, error } = await load('', '')); // v3.247 not applied
     if (error) {
       if (isMissingTable(error)) return res.json([]);
@@ -388,6 +404,9 @@ const getPurchasedCourses = async (req, res) => {
     }
     res.json((data || []).filter((r) => r.courses).map((r) => ({
       ...r.courses,
+      purchase_id: r.id,
+      reviews_available: r.reviews !== undefined,
+      review: [r.reviews].flat().find(review => review?.reviewer_id === req.user.id) || null,
       delivery_mode: r.courses.delivery_mode === 'online' ? 'online' : 'watch',
       access_url: r.courses.access_url || null,
       google_email: r.buyer_google_email || null,

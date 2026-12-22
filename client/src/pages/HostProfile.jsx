@@ -809,7 +809,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const [reviewData, setReviewData] = useState(
     () => (seed && prerendered(`/reviews/${profileSlug}`)) || { reviews: [], count: 0, avg: 0 },
   );
-  const [showReviews, setShowReviews] = useState(false);
   const [products, setProducts] = useState(
     () => (seed && prerendered(`/products/host/${profileSlug}`)) || [],
   );
@@ -1413,11 +1412,11 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 ) : (
                   <MembershipDetail
                     key={memberTier.id}
+                    services={services}
                     host={{ ...host, username: host.username || profileSlug }}
                     data={membership}
                     tier={memberTier}
                     tierSlug={tierSlug}
-                    services={services}
                   />
                 ))
               ) : (
@@ -1495,28 +1494,19 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                       <CatalogSections sections={restSections} />
                     </>
                   ) : tab === 'membership' ? (
-                    /* ── TAB 4: Membership (no top banner; bottom SEO H1) ── */
                     membership && (
                       <>
+                        <header className="mp-intro">
+                          {tabUpdated && <time className="mp-intro-meta" dateTime={tabUpdatedTs || undefined}>{tabUpdated}</time>}
+                          <h1>{membership.program?.name || 'Membership'}</h1>
+                          <p>{membership.program?.blurb || 'Choose a tier to see member updates and perks.'}</p>
+                        </header>
                         <ProfileMembership
                           username={profileSlug}
                           data={membership}
                           onReload={reloadMembership}
                         />
-                        <TabAboutSection
-                          heading={
-                            membership.program?.name
-                              ? `${membership.program.name} — Membership by ${host.name}`
-                              : `Membership by ${host.name}`
-                          }
-                          body={
-                            membership.program?.blurb ||
-                            `Join ${host.name}'s membership for ongoing member updates and perks — cancel or switch tiers anytime.`
-                          }
-                          updated={tabUpdated}
-                          updatedTs={tabUpdatedTs}
-                          extra={introSec?.paras}
-                        />
+                        {introSec?.paras?.length > 0 && <CatalogSections sections={[introSec]} />}
                         <CatalogSections sections={restSections} />
                       </>
                     )
@@ -1569,28 +1559,16 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                               >
                                 {Number(reviewData.avg).toFixed(1)} average across{' '}
                                 {reviewData.count}{' '}
-                                {reviewData.count === 1 ? 'completed booking' : 'completed bookings'}
+                                {reviewData.count === 1 ? 'review' : 'reviews'}
                               </div>
                             </div>
-                            {reviewData.reviews.length > 2 && (
-                              <button
-                                type="button"
-                                onClick={() => setShowReviews((v) => !v)}
-                                className="text-xs font-bold"
-                                style={{ color: 'var(--profile-accent-ink, var(--mt-maroon))' }}
-                              >
-                                {showReviews
-                                  ? 'Show less'
-                                  : `See all ${reviewData.reviews.length}`}
-                              </button>
-                            )}
+                            <Link to={`/${profileSlug}/review`} className="text-xs font-bold text-maroon">
+                              View all
+                            </Link>
                           </div>
                           {reviewData.reviews.length > 0 && (
                             <div className="hp-offerings-grid">
-                              {(showReviews
-                                ? reviewData.reviews
-                                : reviewData.reviews.slice(0, 2)
-                              ).map((r) => (
+                              {reviewData.reviews.slice(0, 2).map((r) => (
                                 <article key={r.id} className="hp-card hp-review-card">
                                   <div className="flex items-center justify-between gap-2 mb-2.5">
                                     <div className="flex items-center gap-2.5 min-w-0">
@@ -1622,8 +1600,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                                       </div>
                                     </div>
                                     <span className="hp-pill hp-pill-success">
-                                      <MtCheck size={12} />
-                                      <span>Verified</span>
+                                      <MtCheck size={16} /><span>Verified</span>
                                     </span>
                                   </div>
                                   {r.comment && (

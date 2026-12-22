@@ -205,3 +205,72 @@ describe('GET /api/reviews/received', () => {
     expect(res.body.avg).toBe(4); // (5+3)/2 = 4.0
   });
 });
+
+jest.mock('../../utils/inAppNotify', () => ({ inAppNotify: jest.fn() }));
+
+describe.each(['product', 'course'])('%s buyer reviews', kind => {
+  const key = kind + '_purchase_id';
+  const purchase = { id: 'p', buyer_id: 'user-uuid', host_id: 'host', payment_status: 'paid', [kind + '_id']: 'item' };
+  const post = () => request(app).post('/api/reviews').send({ [key]: 'p', rating: 5, comment: 'Good' });
+  const put = () => request(app).put('/api/reviews/' + kind + '-purchase/p').send({ rating: 4, comment: 'Updated' });
+
+  test('creates with server-derived owner and listing IDs', async () => {
+    const write = chain({ data: { id: 'r', rating: 5 } });
+    supabaseAdmin.from.mockReturnValueOnce(chain({ data: purchase })).mockReturnValueOnce(write);
+    expect((await post()).status).toBe(201);
+    expect(write.insert).toHaveBeenCalledWith(expect.objectContaining({
+      [key]: 'p', [kind + '_id']: 'item', reviewer_id: 'user-uuid', subject_id: 'host', direction: 'guest_to_host',
+    }));
+  });
+
+  test.each([[{ buyer_id: 'other' }, 403], [{ payment_status: 'pending' }, 400], [{ host_id: 'user-uuid' }, 403]])(
+    'rejects ineligible writes %j', async (change, status) => {
+      for (const submit of [post, put]) {
+        supabaseAdmin.from.mockReturnValueOnce(chain({ data: { ...purchase, ...change } }));
+        expect((await submit()).status).toBe(status);
+      }
+    });
+
+  test('edits only the current buyer review without changing moderation', async () => {
+    const write = chain({ data: { id: 'r', rating: 4 } });
+    supabaseAdmin.from.mockReturnValueOnce(chain({ data: purchase })).mockReturnValueOnce(write);
+    expect((await put()).status).toBe(200);
+    expect(write.eq).toHaveBeenCalledWith('reviewer_id', 'user-uuid');
+    expect(write.eq).toHaveBeenCalledWith(key, 'p');
+    expect(write.update).toHaveBeenCalledWith({ rating: 4, comment: 'Updated' });
+  });
+
+  test('reports the unique constraint conflict', async () => {
+    supabaseAdmin.from.mockReturnValueOnce(chain({ data: purchase })).mockReturnValueOnce(chain({ error: { code: '23505' } }));
+    expect((await post()).status).toBe(409);
+  });
+});
+
+test('submitted reviews are scoped to the signed-in buyer', async () => {
+  const read = chain({});
+  read.range = jest.fn().mockResolvedValue({ data: [{ id: 'mine' }] });
+  supabaseAdmin.from.mockReturnValueOnce(read);
+  const response = await request(app).get('/api/reviews/mine/submitted');
+  expect(response.body).toEqual({ reviews: [{ id: 'mine' }], hasMore: false });
+  expect(read.eq).toHaveBeenCalledWith('reviewer_id', 'user-uuid');
+  expect(read.eq).toHaveBeenCalledWith('direction', 'guest_to_host');
+});
+
+test('product library keeps separate purchases and only attaches the signed-in buyer review', async () => {
+  const { getPurchasedProducts } = require('../../controllers/productController');
+  const products = { id: 'listing', title: 'Guide' };
+  const read = chain({});
+  read.order.mockResolvedValue({ data: [
+    { id: 'p1', products, reviews: [{ id: 'r', reviewer_id: 'user-uuid', rating: 5 }] },
+    { id: 'p2', products, reviews: [{ id: 'someone-else', reviewer_id: 'other' }] },
+  ] });
+  supabaseAdmin.from.mockReturnValueOnce(read);
+  const res = { json: jest.fn(), status: jest.fn().mockReturnThis() };
+  await getPurchasedProducts({ query: { view: 'reviews' }, user: { id: 'user-uuid' } }, res);
+  expect(read.eq).toHaveBeenCalledWith('buyer_id', 'user-uuid');
+  expect(read.eq).toHaveBeenCalledWith('payment_status', 'paid');
+  expect(res.json).toHaveBeenCalledWith([
+    expect.objectContaining({ purchase_id: 'p1', review: expect.objectContaining({ id: 'r' }) }),
+    expect.objectContaining({ purchase_id: 'p2', review: null }),
+  ]);
+});

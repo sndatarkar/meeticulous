@@ -2,6 +2,7 @@
 // card, in the tier's pass colourway. Text sits on the flat card ground (left);
 // the family's art fills a panel on the right, with the purchase block (billing
 // switch, price, Join) set into it on a solid chip. Colours: pass tokens only.
+import { useState } from 'react';
 import PassArt from './PassArt';
 import { brailleCells, STAMP_ICONS, STAMP_INITIALS } from '../../utils/braille';
 import { Check } from 'lucide-react';
@@ -12,6 +13,7 @@ import '../../styles/passHero.css';
 // `buyTop`: sits on the price card's first row, right of the ee (the billing switch).
 export default function PassHero({ view, description, badges = [], buy, buyTop = null, headingId, crumb = null }) {
   const [family, colourway] = view.styleKey.split('-');
+  const [failedAvatar, setFailedAvatar] = useState(null);
   const [Fill, Alt] = STAMP_ICONS[colourway] || STAMP_ICONS.emerald;
 
   return (
@@ -28,7 +30,9 @@ export default function PassHero({ view, description, badges = [], buy, buyTop =
           const inner = (
             <>
               <span className="ph-av" aria-hidden="true">
-                {view.avatarUrl ? <img src={view.avatarUrl} alt="" width={28} height={28} /> : view.initials}
+                {view.avatarUrl && view.avatarUrl !== failedAvatar
+                  ? <img src={view.avatarUrl} onError={() => setFailedAvatar(view.avatarUrl)} alt="" width={28} height={28} />
+                  : view.initials}
               </span>
               by {view.hostName}
             </>

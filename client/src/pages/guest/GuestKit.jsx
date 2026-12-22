@@ -12,8 +12,8 @@ import { fmtWhen, hostOf, shortId, svcOf } from './guestModel';
 /* Library = one rail row; its two real routes are tabs here. */
 export const LibraryHead = () => (
   <div className="flex flex-col gap-4">
-    <PageHeading title="Library" sub="Courses and memberships you've bought." />
-    <SubNav items={[{ to: '/user/courses', label: 'Courses' }, { to: '/user/memberships', label: 'Memberships' }]} />
+    <PageHeading title="Library" sub="Your courses, products and memberships." />
+    <SubNav items={[{ to: '/user/courses', label: 'Courses' }, { to: '/user/products', label: 'Products' }, { to: '/user/memberships', label: 'Memberships' }]} />
   </div>
 );
 
