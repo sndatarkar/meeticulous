@@ -26,7 +26,7 @@ import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
 import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
@@ -37,7 +37,7 @@ const CANONICAL = `${SITE_URL}${SB.path}`;
 /* ─────────────────────────────  FACTS (derived, never typed)  ───────────────────────────── */
 
 const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
-const commission = PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === 'Commission on appointments');
+const commission = { free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISSION_PCT}%` };
 const FREE = FREE_PLAN.name;
 const PREM = PREMIUM_PLAN.name;
 const MONTHLY = inr(PREMIUM_PLAN.monthly);
@@ -107,7 +107,7 @@ const DIFFERENT = [
   },
   {
     icon: GaugeIcon, title: 'No booking cap on either plan',
-    body: `Unlimited services and bookings on ${FREE} and ${PREM}. ${FREE} is free with ${commission.free} commission per paid booking; ${PREM} takes ${commission.premium}.`,
+    body: `Unlimited services and bookings on ${FREE} and ${PREM}. ${FREE} is free with ${commission.free} commission per paid booking; ${PREM} takes ${commission.premium} on appointments.`,
   },
   {
     icon: Wallet, title: 'Every fee, written down',
@@ -139,11 +139,11 @@ export const FAQ = [
   },
   {
     q: "What is SimplyBook.me's free plan limit?",
-    a: `SimplyBook.me's free plan is limited to ${SB_FREE}. Once you go past ${CAP} bookings in a month you would need a paid plan, which starts at ${SB.paidFrom}. Meeticulous has no monthly booking cap on either plan: ${FREE} is free with ${commission.free} commission, and ${PREM} costs ${MONTHLY} a month with ${commission.premium} commission.`,
+    a: `SimplyBook.me's free plan is limited to ${SB_FREE}. Once you go past ${CAP} bookings in a month you would need a paid plan, which starts at ${SB.paidFrom}. Meeticulous has no monthly booking cap on either plan: ${FREE} is free with ${commission.free} commission, and ${PREM} costs ${MONTHLY} a month with ${commission.premium} commission on appointments.`,
   },
   {
     q: 'How much does SimplyBook.me cost in India?',
-    a: `SimplyBook.me publishes its prices in euros, from ${SB.paidFrom}. SMS and WhatsApp reminders are ${SB.sms.toLowerCase()}. Meeticulous bills in rupees with GST included: ${FREE} is ₹0 a month with ${commission.free} commission per paid booking, and ${PREM} is ${MONTHLY} a month or ${YEARLY} a year with ${commission.premium} Meeticulous platform commission. Clients pay a ₹10 Platform Fee (GST included, appointments of ₹300+) on each paid booking.`,
+    a: `SimplyBook.me publishes its prices in euros, from ${SB.paidFrom}. SMS and WhatsApp reminders are ${SB.sms.toLowerCase()}. Meeticulous bills in rupees with GST included: ${FREE} is ₹0 a month with ${commission.free} commission per paid booking, and ${PREM} is ${MONTHLY} a month or ${YEARLY} a year with ${commission.premium} Meeticulous platform commission on appointments. Clients pay a ₹10 Platform Fee (GST included, appointments of ₹300+) on each paid booking.`,
   },
   {
     q: 'Does SimplyBook.me support UPI payments?',
@@ -155,7 +155,7 @@ export const FAQ = [
   },
   {
     q: "What's the cheapest SimplyBook.me alternative in India?",
-    a: `Meeticulous's ${FREE} plan costs ₹0 a month, with no booking cap and ${commission.free} commission per paid booking. If you take a lot of paid bookings, ${PREM} at ${MONTHLY} a month with ${commission.premium} Meeticulous platform commission can cost less than the ${commission.free} would. Either way, clients pay a ₹10 Platform Fee (GST included, appointments of ₹300+) on each paid booking.`,
+    a: `Meeticulous's ${FREE} plan costs ₹0 a month, with no booking cap and ${commission.free} commission per paid booking. If you take a lot of paid bookings, ${PREM} at ${MONTHLY} a month with ${commission.premium} Meeticulous platform commission on appointments can cost less than the ${commission.free} would. Either way, clients pay a ₹10 Platform Fee (GST included, appointments of ₹300+) on each paid booking.`,
   },
   {
     q: 'Do I need my own payment gateway account with Meeticulous?',
@@ -272,7 +272,7 @@ function BookingMeter() {
           <p className="mt-4 inline-flex rounded-full bg-[color:var(--sky)] px-3 py-1 text-xs font-semibold text-[color:var(--navy)]">Free plan covers it</p>
           <p className="mt-3 text-[15px] leading-relaxed text-[color:var(--navy-soft)]">
             {FREE} has no booking cap, so {n} bookings stay on the free plan at {commission.free} commission per paid booking.
-            Or move to {PREM} at {MONTHLY} a month for {commission.premium} commission.
+            Or move to {PREM} at {MONTHLY} a month for {commission.premium} commission on appointments.
           </p>
         </div>
         <p className="flex items-start gap-2 text-xs leading-relaxed text-[color:var(--navy-soft)]">
@@ -331,7 +331,7 @@ const SimplybookAlternative = () => {
               Meeticulous is a SimplyBook.me alternative built for India. Its free {FREE} plan has no monthly
               booking cap (SimplyBook.me&rsquo;s free plan covers {CAP}), takes UPI and cards at booking, sends GST
               invoices and bills in rupees. You pay {commission.free} per paid booking, or {MONTHLY} a month
-              on {PREM} for {commission.premium} commission.
+              on {PREM} for {commission.premium} commission on appointments.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a href="#side-by-side" className="inline-flex min-h-[44px] items-center rounded-full border border-[color:var(--sky-deep)] bg-white px-4 py-3 text-sm font-semibold text-[color:var(--navy)] hover:text-[color:var(--navy)] hover:no-underline hover:opacity-90">

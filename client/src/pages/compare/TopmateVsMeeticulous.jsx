@@ -29,7 +29,7 @@ import { useHideChrome } from "../../context/ChromeContext";
 // Analytics slug kept from the old /lp URL so LP_VIEWED / LP_CTA_CLICKED history stays continuous.
 const SLUG = "topmate-vs-meeticulous";
 const CANONICAL = `${SITE_URL}/compare/topmate-alternative`;
-const TITLE = "Topmate Alternative: 0% Commission on Pro | Meeticulous";
+const TITLE = "Topmate Alternative: 0% Commission on Pro Appointments";
 const DESCRIPTION = `Meeticulous is a Topmate alternative for Indian creators: 0% appointment commission on ${PREMIUM_PLAN.name} (${PRICE_LINE}) and UPI at booking.`;
 
 const TopmateVsMeeticulous = () => {
@@ -53,7 +53,7 @@ const TopmateVsMeeticulous = () => {
         canonical={CANONICAL}
         jsonLd={comparisonGraphJsonLd({
           canonical: CANONICAL,
-          name: "Topmate Alternative: 0% Commission on Pro",
+          name: "Topmate Alternative: 0% Commission on Pro Appointments",
           description: DESCRIPTION,
           breadcrumbName: "Topmate Alternative",
           faqs: TOPMATE_FAQ,

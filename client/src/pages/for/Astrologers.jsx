@@ -135,7 +135,7 @@ const WHY = [
 
 // Honest trust strip — verifiable facts only, NOT fabricated reading counts.
 const TRUST_STRIP = [
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
   { icon: Receipt, value: 'Clear GST', label: 'GST invoice for the Meeticulous platform fee' },
   { icon: Lock, value: 'UPI + Cards', label: 'Razorpay signature-verified payments' },
   { icon: MapPin, value: 'Made in India', label: 'Encrypted in transit and at rest · DPDP Act 2023' },
@@ -322,7 +322,7 @@ export default function Astrologers() {
   const canonical = `${SITE_URL}/for/astrologers`;
   const seo = {
     title: 'Appointment Booking Software for Astrologers | Meeticulous',
-    description: 'Appointment booking software for astrologers and tarot readers in India. Seekers book readings online, fees upfront. 0% commission on Pro. Start free.',
+    description: 'Appointment booking software for astrologers and tarot readers in India. Seekers book readings online, fees upfront. 0% appointment commission on Pro.',
     keywords: 'appointment booking software for astrologers, astrology consultation booking, book astrology reading online, tarot booking software, numerology appointment scheduling, Vedic astrologer booking page India, astrologer scheduling software',
     ogTitle: 'Your astrology practice runs on readings. Let Meeticulous run the bookings.',
     ogDescription: 'Seekers book readings, pay upfront and get WhatsApp reminders — automatically. The booking page every astrologer in India should already have.',
@@ -666,7 +666,7 @@ export default function Astrologers() {
         <div className="mx-auto max-w-4xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Start free. Upgrade to Pro for <span style={{ color: 'var(--ca-primary)' }}>0% commission</span> when you are ready.
+              Start free. Upgrade to Pro for <span style={{ color: 'var(--ca-primary)' }}>0% appointment commission</span> when you are ready.
             </Reveal>
             <Reveal as="p" delay={0.06} className="mx-auto mt-4 max-w-xl text-base text-slate-500">Choose a plan that fits your practice today. Upgrade when you need more.</Reveal>
           </div>
@@ -707,7 +707,7 @@ export default function Astrologers() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'var(--ca-accent)', color: '#3d2a00' }}><Star size={10} style={{ fill: '#3d2a00' }} /> Recommended</span>
                 </div>
-                <p className="relative mt-1 text-sm text-white/75">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                <p className="relative mt-1 text-sm text-white/75">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="relative mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-accent)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-accent)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

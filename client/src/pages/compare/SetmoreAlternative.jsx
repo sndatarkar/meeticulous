@@ -28,7 +28,7 @@ import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
 const SLUG = 'setmore-alternative';
@@ -38,7 +38,7 @@ const S = COMPETITORS.setmore;
 
 const MATRIX = PLAN_MATRIX.flatMap((g) => g.rows);
 const row = (label) => MATRIX.find((r) => r.label === label);
-const commission = row('Commission on appointments');
+const commission = { free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISSION_PCT}%` };
 const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const orList = (s) => s.replace(/, (?=[^,]*$)/, ' or ');
@@ -101,7 +101,7 @@ const ROWS = [
   ['Free plan', `Yes: unlimited bookings, ${commission.free} commission on paid bookings`, S.freePlan],
   ['Paid plan from', `${inr(PREMIUM_PLAN.monthly)} / month (${inr(PREMIUM_PLAN.yearly)} / year), ${PREMIUM_PLAN.name}`, S.paidFrom],
   ['Billing currency', 'INR, GST included', S.currency],
-  ['Commission', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, S.commission],
+  ['Commission on appointments', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, S.commission],
   ['Taking payments', 'UPI and cards, through Razorpay', S.payments],
   ['UPI at booking', true, S.upi],
   ['WhatsApp reminders', `On ${PREMIUM_PLAN.name}; ${FREE_PLAN.name} gets them for the first 14 days of bookings, then email`, S.whatsapp],
@@ -164,7 +164,7 @@ const RECEIPTS = {
     total: ['Monthly price', inr(FREE_PLAN.monthly)],
     notes: [
       'Clients pay a flat ₹10 Platform Fee (GST included, appointments of ₹300+) per paid booking. The indicative gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) come off your payout.',
-      `${PREMIUM_PLAN.name}: ${inr(PREMIUM_PLAN.monthly)} / month, ${commission.premium} Meeticulous platform commission.`,
+      `${PREMIUM_PLAN.name}: ${inr(PREMIUM_PLAN.monthly)} / month, ${commission.premium} Meeticulous platform commission on appointments.`,
     ],
   },
 };
@@ -194,7 +194,7 @@ export const FAQ = [
   },
   {
     q: 'What is a free Setmore alternative with UPI?',
-    a: `Meeticulous's ${FREE_PLAN.name} plan costs ${inr(FREE_PLAN.monthly)} a month and takes UPI at booking. You pay a ${commission.free} commission on paid bookings, plus the indicative gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) on payouts. Clients pay a ₹10 Platform Fee (GST included, appointments of ₹300+). ${PREMIUM_PLAN.name} at ${inr(PREMIUM_PLAN.monthly)} a month drops the Meeticulous platform commission to ${commission.premium}.`,
+    a: `Meeticulous's ${FREE_PLAN.name} plan costs ${inr(FREE_PLAN.monthly)} a month and takes UPI at booking. You pay a ${commission.free} commission on paid bookings, plus the indicative gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) on payouts. Clients pay a ₹10 Platform Fee (GST included, appointments of ₹300+). ${PREMIUM_PLAN.name} at ${inr(PREMIUM_PLAN.monthly)} a month drops the Meeticulous platform commission on appointments to ${commission.premium}.`,
   },
   {
     q: 'Can I move from Setmore to Meeticulous?',
@@ -210,7 +210,7 @@ export const FAQ = [
   },
   {
     q: 'How much does Meeticulous cost?',
-    a: `${FREE_PLAN.name} is ${inr(FREE_PLAN.monthly)} a month with ${commission.free} commission on paid bookings. ${PREMIUM_PLAN.name} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included, with ${commission.premium} Meeticulous platform commission. On each paid booking the client pays a ₹10 Platform Fee (GST included, appointments of ₹300+), and the indicative gateway charge (~2%) plus statutory TDS 0.1% (plus 0.5% TCS if GST-registered) come out of your payout.`,
+    a: `${FREE_PLAN.name} is ${inr(FREE_PLAN.monthly)} a month with ${commission.free} commission on paid bookings. ${PREMIUM_PLAN.name} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included, with ${commission.premium} Meeticulous platform commission on appointments. On each paid booking the client pays a ₹10 Platform Fee (GST included, appointments of ₹300+), and the indicative gateway charge (~2%) plus statutory TDS 0.1% (plus 0.5% TCS if GST-registered) come out of your payout.`,
   },
 ];
 

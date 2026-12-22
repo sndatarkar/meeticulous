@@ -290,7 +290,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
       <>
         {count(1)}
         <h2>{onboarding ? 'Go live on Pro' : 'Choose how you pay for Pro'}</h2>
-        <p className="ck-sub">0% commission on Pro. Pays for itself at {rupees(breakEven(yearly.total, 'annual'))} a month in bookings.</p>
+        <p className="ck-sub">0% appointment commission on Pro. Pays for itself at {rupees(breakEven(yearly.total, 'annual'))} a month in bookings.</p>
         <div className="ck-opts" role="radiogroup" aria-label="Plan">
           {tiles.map((o) => pick(o))}
           {starter && pick(starter, 'ck-opt ck-opt--free')}
@@ -373,7 +373,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
             <div><small>Plan</small><b>Pro</b><span>{lines?.discount > 0 ? 'Founding price, locked for life' : 'All Pro tools'}</span></div>
             <div><small>Renews</small><b>{renews.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</b><span>{renews.getFullYear()} · {rupees(lines?.total)}</span></div>
           </div>
-          <p className="ck-ticket__what">0% commission on Pro, starting with your next booking</p>
+          <p className="ck-ticket__what">0% appointment commission on Pro, starting with your next booking</p>
         </div>
         <div className="ck-boxes">
           <div className="ck-box"><ReceiptText {...icon} /><b>GST invoice</b><span>{rupees(lines?.total)} paid · in your Invoices</span><Link className="ck-link ck-link--plain" to="/dashboard/invoices">View invoice</Link></div>
@@ -381,7 +381,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
         </div>
         <ul className="ck-after">
           <li><b>Now:</b> Pro tools are on. Your GST invoice is in Invoices.</li>
-          <li><b>Next booking:</b> 0% commission on Pro, and a WhatsApp reminder to your guest.</li>
+          <li><b>Next booking:</b> 0% appointment commission on Pro, and a WhatsApp reminder to your guest.</li>
           <li><b>{fmtDay(renews)}:</b> renews by itself. Cancel before then in Plan &amp; billing.</li>
         </ul>
       </>

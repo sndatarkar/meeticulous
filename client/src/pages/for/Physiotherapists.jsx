@@ -107,7 +107,7 @@ const TOOLS = [
 // Bento impact metrics.
 const METRICS = [
   { v: '24/7', l: 'Sessions, day or night', note: 'Your booking page never sleeps — patients reserve sessions any time.' },
-  { v: '0%', l: 'Platform commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
+  { v: '0%', l: 'Appointment commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
@@ -136,7 +136,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -221,7 +221,7 @@ export default function Physiotherapists() {
   const canonical = `${SITE_URL}/for/physiotherapists`;
   const seo = {
     title: 'Appointment Booking for Physiotherapists | Meeticulous',
-    description: 'Appointment booking software for physiotherapists and rehab centres in India. Patients book sessions online, fees upfront. 0% commission on Pro. Start free.',
+    description: 'Appointment booking software for physiotherapists and rehab centres in India. Patients book sessions online, fees upfront. 0% appointment commission on Pro.',
     keywords: 'appointment booking software for physiotherapists, physiotherapy clinic scheduling software india, book physio session online, rehab centre appointment booking, physiotherapist booking page, tele-rehab scheduling',
     ogTitle: 'Keep Patients Moving — Booking Software for Physiotherapists',
     ogDescription: 'Patients book physiotherapy sessions, pay upfront over UPI and get WhatsApp reminders — automatically. A clean booking page for physiotherapists and rehab centres in India. Free forever, no card required.',
@@ -623,7 +623,7 @@ export default function Physiotherapists() {
                     <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                     <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[color:var(--ca-ink)]" style={{ background: 'var(--ca-lime)' }}>Recommended</span>
                   </div>
-                  <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                  <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                   <div className="mt-3 flex items-end gap-1">
                     <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                     <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
@@ -727,7 +727,7 @@ export default function Physiotherapists() {
           <Reveal delay={0.14} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
           </Reveal>
           <Reveal delay={0.18} className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            {['No credit card required', 'Free forever plan', '0% commission on Pro'].map((t) => (
+            {['No credit card required', 'Free forever plan', '0% appointment commission on Pro'].map((t) => (
               <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70">
                 <Check size={14} style={{ color: 'var(--ca-lime)' }} /> {t}
               </span>

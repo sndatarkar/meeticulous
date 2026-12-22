@@ -546,7 +546,7 @@ export default function AppointmentBookingSoftware() {
             Simple pricing for booking software
           </Reveal>
           <Reveal as="p" delay={0.05} className="mx-auto mb-10 mt-3 max-w-[620px] text-center text-neutral-500">
-            Free to start. 0% commission when you go Pro. All prices include GST.
+            Free to start. 0% commission on appointments when you go Pro. All prices include GST.
           </Reveal>
           <PricingCards />
           <p className="mt-8 text-center">
