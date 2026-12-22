@@ -3,9 +3,22 @@
 // Server-side conversions ALSO go to GA4 via Measurement Protocol (server/utils/
 // trackServer) so paid events survive ad-blockers/ITP — the browser hit here is
 // the best-effort counterpart, GA4 de-dupes on the shared event + client params.
+import { cleanPath, cleanUrl } from '../cleanLocation';
+
 const MEASUREMENT_ID = import.meta.env.VITE_GA4_MEASUREMENT_ID;
 
 let loaded = false;
+
+// gtag reads the address bar and title by itself unless told otherwise. Host pages
+// report their route pattern as the title: the real one names the service.
+function setPage() {
+  const path = cleanPath(window.location.pathname);
+  window.gtag('set', {
+    page_location: cleanUrl(window.location.href),
+    page_referrer: cleanUrl(document.referrer),
+    page_title: path === window.location.pathname ? document.title : path,
+  });
+}
 
 export default {
   name: 'ga4',
@@ -20,6 +33,7 @@ export default {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function gtag() { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
+    setPage();
     // send_page_view:false — we drive page views explicitly via page() so SPA
     // route changes are counted (gtag's auto pageview only fires once on load).
     window.gtag('config', MEASUREMENT_ID, { send_page_view: false });
@@ -32,10 +46,12 @@ export default {
   },
   track(event, props) {
     if (!window.gtag) return;
+    setPage();
     window.gtag('event', event, props);
   },
   page(props) {
     if (!window.gtag) return;
+    setPage();
     window.gtag('event', 'page_view', props);
   },
 };
