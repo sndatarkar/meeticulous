@@ -128,7 +128,7 @@ export const focusBooking = (bookings, now = new Date()) => {
   return next ? { booking: next, phase: 'next' } : null;
 };
 
-const bandBtn = 'inline-flex h-11 items-center gap-2 rounded-[12px] px-5 text-[14px] font-semibold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-pink';
+const bandBtn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] px-3 text-[13px] font-semibold transition max-sm:w-full sm:px-5 sm:text-[14px] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-pink';
 const BandPrimary = ({ children, ...p }) => <button type="button" className={cn(bandBtn, 'bg-white text-maroon hover:bg-pink-100')} {...p}>{children}</button>;
 const BandGhost = ({ children, href, ...p }) => (href
   ? <a href={href} target="_blank" rel="noreferrer" className={cn(bandBtn, 'bg-maroon-700 text-white ring-2 ring-inset ring-white/35 hover:ring-white/60')}>{children}</a>
@@ -146,7 +146,7 @@ const BookingBand = ({ focus, onOpen }) => {
     ? `On now · until ${fmtTime(endOf(b).toISOString())}`
     : `Next booking · ${isToday ? 'today' : whenWord(b.scheduled_at)}`;
   return (
-    <InsightBand mascot="pal" compact className="sm:py-5" eyebrow={eyebrow}
+    <InsightBand mascot="pal" compact mobileStack className="sm:py-5" eyebrow={eyebrow}
       title={<>{b.guest_name || 'Guest'} <em className={serif}>at {fmtTime(b.scheduled_at)}</em></>}
       sub={(
         <span className="mt-1 flex flex-wrap gap-1.5">
@@ -175,7 +175,7 @@ const ProAdBand = ({ proPlan, go }) => {
   // Same display rule as the upgrade page: GST-inclusive (server is authoritative).
   const price = monthly ? `${inr(Math.round(monthly * 1.18))}/month` : annual ? `${inr(Math.round(annual * 1.18))}/year` : null;
   return (
-    <InsightBand mascot="tara" compact className="sm:py-5" eyebrow="Meeticulous Pro"
+    <InsightBand mascot="tara" compact mobileStack className="sm:py-5" eyebrow="Meeticulous Pro"
       title={<>Your calendar is open. <em className={serif}>Fill it faster.</em></>}
       sub={(
         <span className="mt-1 flex flex-col gap-1">
@@ -197,7 +197,7 @@ const GrowBand = ({ username, views, onCopy, isNew }) => {
   const url = username ? `${window.location.origin}/${username}` : null;
   const share = url ? `https://wa.me/?text=${encodeURIComponent(`Book a session with me: ${url}`)}` : null;
   return (
-    <InsightBand mascot="ankur" compact className="sm:py-5" eyebrow={isNew ? 'Your page is live' : 'Your calendar is open'}
+    <InsightBand mascot="ankur" compact mobileStack className="sm:py-5" eyebrow={isNew ? 'Your page is live' : 'Your calendar is open'}
       title={isNew ? 'Send your booking link to five people.' : <>Nothing booked yet. <em className={serif}>Let&apos;s change that.</em></>}
       sub={isNew ? 'Start with people who already know your work. One message each is enough.' : views ? `${views.toLocaleString('en-IN')} people have seen your page. Put your link where your audience already is.` : 'Put your link where your audience already is: bio, WhatsApp status, email signature.'}
       actions={(
@@ -624,9 +624,9 @@ const TodayV2 = () => {
   // between groups.
   const sk = (h) => <Skeleton className={cn(h, 'rounded-[24px]')} />;
   return (
-    <div className="flex flex-col gap-8 lg:gap-10">
+    <div className="flex min-w-0 flex-col gap-4 sm:gap-8 lg:gap-10">
 
-      <section aria-label="Today" className="grid grid-cols-1 gap-4 lg:min-h-[251px] lg:grid-cols-[1.4fr_1fr] lg:gap-5">
+      <section aria-label="Today" className="grid grid-cols-1 gap-3 sm:gap-4 lg:min-h-[251px] lg:grid-cols-[1.4fr_1fr] lg:gap-5">
         {loading ? sk('h-[220px]') : <TodayBand bookings={bookings} isFree={isFree} proPlan={proPlan} username={user?.username} views={views} onOpen={setOpenId} onCopy={copyLink} go={go} />}
         {loading ? sk('h-[220px]') : <TodaySchedule todays={todays} onOpen={setOpenId} go={go} />}
       </section>
@@ -634,7 +634,7 @@ const TodayV2 = () => {
       {!loading && onbDone && bookings.length === 0 && <GoalTip goal={onb?.goal} category={onb?.primaryCategory} go={go} onCopy={copyLink} />}
 
       <section aria-label="Your week and numbers" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
-        {!loading && bookings.length === 0 ? <div className="lg:col-span-2"><NewHostNumbers views={views} onOpen={() => go(pageTo)} /></div> : <>
+        {!loading && bookings.length === 0 ? <div className="max-lg:grid lg:col-span-2"><NewHostNumbers views={views} onOpen={() => go(pageTo)} /></div> : <>
         {loading ? sk('h-[260px]') : <WeekPanel bookings={bookings} go={go} />}
         {/* One tile per row on phones: two-up at 375px left each tile ~170px, so the
             mascot sat on the figure and every label truncated to "Waitin…". */}
