@@ -76,6 +76,15 @@ test('preserves existing suppression / opt-out flags', async () => {
   expect(g.whatsapp_opt_in).toBe(false);
 });
 
+test('a new contact starts as not opted in; a recorded opt-in is kept', async () => {
+  mockExisting.push({ id: 'c-in', email: 'buyer@x.test', email_opt_in: true, whatsapp_opt_in: false });
+  await contactsService.sync();
+  const by = Object.fromEntries(upserted.map((c) => [c.email, c]));
+  expect(by['walkin@x.test']).toMatchObject({ email_opt_in: false, whatsapp_opt_in: false });
+  expect(by['vendor@x.test']).toMatchObject({ email_opt_in: false, whatsapp_opt_in: false });
+  expect(by['buyer@x.test']).toMatchObject({ email_opt_in: true, whatsapp_opt_in: false });
+});
+
 test('preserves opt-outs for contacts past the 1,000-row read cap', async () => {
   // 1,500 filler contacts first, so the opted-out guest sits on the second page.
   mockExisting = Array.from({ length: 1500 }, (_, i) => ({ id: `f${i}`, email: `filler${i}@x.test` }));
