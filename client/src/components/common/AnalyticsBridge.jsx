@@ -7,8 +7,8 @@
 // mobile load window and cost ~400ms TBT on the homepage. Visitors who bounce
 // without interacting still get boot via the 4s timer, so Pixel PageView and
 // retargeting audiences keep filling. Page views fired before boot are queued by
-// the PostHog adapter and flushed once it loads, so nothing is lost there.
-import { useEffect } from 'react';
+// the bus (consented GA4 / Pixel) and the PostHog adapter, and sent once they load.
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { analytics, initAnalytics } from '../../services/analytics';
 import { EVENTS } from '../../services/analytics/events';
@@ -19,6 +19,7 @@ const LISTEN = { passive: true, capture: true };
 
 export default function AnalyticsBridge() {
   const { pathname, search } = useLocation();
+  const lastPath = useRef(null);
 
   useEffect(() => {
     let timer;
@@ -38,6 +39,8 @@ export default function AnalyticsBridge() {
 
   useEffect(() => {
     const path = pathname + search;
+    if (lastPath.current === path) return; // StrictMode runs effects twice in dev
+    lastPath.current = path;
     analytics.page({ path });
     analytics.track(EVENTS.PAGE_VIEWED, { path });
     analytics.syncReplay(pathname);

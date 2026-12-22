@@ -11,13 +11,21 @@ let loaded = false;
 
 // gtag reads the address bar and title by itself unless told otherwise. Host pages
 // report their route pattern as the title: the real one names the service.
-function setPage() {
+function currentPage() {
   const path = cleanPath(window.location.pathname);
-  window.gtag('set', {
+  return {
     page_location: cleanUrl(window.location.href),
     page_referrer: cleanUrl(document.referrer),
     page_title: path === window.location.pathname ? document.title : path,
-  });
+  };
+}
+
+// `at` is the page an event queued before boot happened on. It goes on that one event,
+// so it overrides the current page without changing it for later events.
+function send(event, props, at) {
+  if (!window.gtag) return;
+  window.gtag('set', currentPage());
+  window.gtag('event', event, at ? { ...props, ...at } : props);
 }
 
 export default {
@@ -33,7 +41,7 @@ export default {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function gtag() { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    setPage();
+    window.gtag('set', currentPage());
     // send_page_view:false — we drive page views explicitly via page() so SPA
     // route changes are counted (gtag's auto pageview only fires once on load).
     window.gtag('config', MEASUREMENT_ID, { send_page_view: false });
@@ -44,14 +52,7 @@ export default {
     // now re-runs whenever a person property changes.
     window.gtag('set', { user_id: String(id) });
   },
-  track(event, props) {
-    if (!window.gtag) return;
-    setPage();
-    window.gtag('event', event, props);
-  },
-  page(props) {
-    if (!window.gtag) return;
-    setPage();
-    window.gtag('event', 'page_view', props);
-  },
+  snapshot: currentPage,
+  track(event, props, at) { send(event, props, at); },
+  page(props, at) { send('page_view', props, at); },
 };
