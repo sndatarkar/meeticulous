@@ -18,6 +18,7 @@ import { analytics, EVENTS } from '../services/analytics';
 import { EeStroke, AgentDuty } from '../components/loaders/MeeticulousLoader';
 import { useHideChrome } from '../context/ChromeContext';
 import { useAuth } from '../context/AuthContext';
+import PublicAccountMenu from '../components/common/PublicAccountMenu';
 import Footer from '../components/common/Footer';
 import Seo from '../components/common/Seo';
 import ErrorPage from './ErrorPage';
@@ -87,7 +88,6 @@ import {
   MessageCircle,
   Package,
   PlayCircle,
-  User,
   X,
 } from 'lucide-react';
 import '../styles/profileElevation.css';
@@ -955,15 +955,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     setServices(view.services);
   };
 
-  const accountHref = user
-    ? user.role === 'superadmin'
-      ? '/super-dashboard'
-      : user.is_host || user.role === 'host'
-        ? '/dashboard'
-        : '/user'
-    : '/login';
-  const accountLabel = user ? 'Account' : 'Sign in';
-
   const tc = host && isValidHex(host.theme_color) ? host.theme_color : DEFAULT_THEME_COLOR;
   const social = host?.social_links || {};
   const badges = badgeList;
@@ -1100,7 +1091,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
       key: 'service',
       label: 'Services',
       icon: LayoutGrid,
-      show: true,
+      show: services.length > 0 || tab === 'services',
       active: activeKey === 'services',
       onClick: () => goServicesView('all'),
     },
@@ -1132,11 +1123,12 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
       key: 'feed',
       label: 'Community',
       icon: MessageCircle,
-      show: true,
+      show: communityStats.posts > 0 || activeKey === 'feed',
       active: activeKey === 'feed',
       onClick: () => goServicesView('feed'),
     },
   ].filter((s) => s.show);
+  const showSectionTabs = SECTIONS.length > 1;
 
   // 3-cell contextual stats strip (zero star icons, zero '/5' text — rating tooltip on hover/focus)
   const hasRealRating = Number(reviewData?.avg) > 0;
@@ -1236,7 +1228,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                     decoding="async"
                   />
                 </span>
-                <span className="hp-header-name">{host.name}</span>
+                <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span><span className="hp-header-profession">{host.profession || host.primary_category_label}</span></span>
                 {host.is_verified && (
                   <span className="hp-verified-icon" role="img" aria-label="Verified">
                     <MtVerified size={16} />
@@ -1274,7 +1266,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
               </button>
 
               {/* Desktop centered text-only rail */}
-              <nav
+              {showSectionTabs && <nav
                 className="hidden lg:flex hp-header-tabs"
                 role="tablist"
                 aria-label={`${host.name} profile sections`}
@@ -1291,25 +1283,18 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                     {s.label}
                   </button>
                 ))}
-              </nav>
+              </nav>}
 
               {/* Right actions — single clean circular Profile icon button */}
               <div className="hp-header-actions">
-                <Link
-                  to={accountHref}
-                  className="hp-icon-btn"
-                  title={accountLabel}
-                  aria-label={accountLabel}
-                >
-                  <User size={16} strokeWidth={2} />
-                </Link>
+                <PublicAccountMenu />
               </div>
             </div>
           </header>
 
-          {/* ══ Mobile fixed 60px bottom tab bar (below lg) ══ */}
-          {!membershipPage && (
-          <nav className="lg:hidden hp-mobile-bottom-tabs" aria-label="Sections">
+          {/* Mobile offering sections sit directly below the host's header. */}
+          {!membershipPage && showSectionTabs && (
+          <nav className="lg:hidden hp-mobile-section-tabs" aria-label="Sections">
             {SECTIONS.map((s) => {
               const Icon = s.icon;
               return (
@@ -1318,7 +1303,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                   type="button"
                   onClick={s.onClick}
                   aria-current={s.active ? 'true' : undefined}
-                  className={`hp-mobile-bottom-tab ${s.active ? 'is-active' : ''} ${tabsHidden}`}
+                  className={`hp-mobile-section-tab ${s.active ? 'is-active' : ''} ${tabsHidden}`}
                 >
                   <Icon className="w-[21px] h-[21px]" strokeWidth={s.active ? 2.3 : 1.9} />
                   <span>{s.label}</span>
