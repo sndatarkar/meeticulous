@@ -19,7 +19,8 @@ Last updated: 2026-12-22. "Fixed" means in the code on release/2026-12, not yet 
 | SEO-13 | anthropic-ai missing from robots.txt | P1 | Fixed | None |
 | SEO-14 | Organic and AI referrals not attributed | P1 | Fixed | Watch the first week of lead sources |
 | SEO-15 | Long descriptions | P2 | Fixed | None |
-| SEO-16 | "0% commission on Pro" without "appointments" on other pages (/for pages, landing data, share card titles) | P1 | Open | Copy pass of its own |
+| SEO-16 | "0% commission on Pro" without "appointments" on other pages (/for pages, landing data, share card titles) | P1 | Fixed | Blog posts still carry it: their live rows are edited through the blog pipeline |
 | SEO-17 | First AI visibility baseline (36 prompts, 5 engines) | P2 | Open | Needs signed-in ChatGPT, Gemini and Copilot |
 | SEO-18 | /compare said SimplyBook's free plan stops at 50 bookings; its pricing page says 10 | P1 | Fixed | None |
 | SEO-19 | Five comparison pages, the reminders page and the home pricing card said Starter gets 2 months (60 days) of WhatsApp reminders | P1 | Fixed: 14 days, as in plans.js and proTaste.js | The booking-apps blog post still says 60 days in blogPosts.js; its live row needs the same edit |
+| SEO-20 | Seven compare pages printed "0%, no monthly limit commission" because they reused a pricing-table cell | P1 | Fixed | None |

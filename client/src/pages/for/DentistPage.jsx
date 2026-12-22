@@ -102,7 +102,7 @@ const TOOLS = [
 
 // Impact — verifiable, admin-focused. No clinical/outcome claims.
 const METRICS = [
-  { value: '0%', label: 'Commission on Pro', desc: 'No Meeticulous platform commission on your consult fees.', icon: BadgePercent },
+  { value: '0%', label: 'Appointment commission on Pro', desc: 'No Meeticulous platform commission on your consult fees.', icon: BadgePercent },
   { value: '< 5 min', label: 'To go live', desc: 'Set up your services and share a booking page.', icon: Sparkles },
   { value: '24/7', label: 'Always open to book', desc: 'Patients book or reschedule any time — no calls.', icon: CalendarCheck },
 ];
@@ -124,7 +124,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -258,7 +258,7 @@ export default function DentistPage() {
   const canonical = `${SITE_URL}/for/dentists`;
   const seo = {
     title: 'Appointment Booking for Dental Clinics | Meeticulous',
-    description: 'Appointment booking software for dentists and dental clinics in India. Patients book and reschedule online, with WhatsApp reminders. 0% commission on Pro.',
+    description: 'Appointment booking software for dentists and dental clinics in India. Patients book and reschedule online, with WhatsApp reminders. Free to start.',
     keywords: 'dental clinic appointment software, dentist booking software india, dental practice scheduling, patient appointment booking, dental clinic management booking',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
     ogDescription: 'Patients book and reschedule online, get WhatsApp reminders, and your front desk spends less time on the phone. A calm scheduling page for dental clinics in India.',
@@ -617,7 +617,7 @@ export default function DentistPage() {
                     <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                     <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">Recommended</span>
                   </div>
-                  <p className="mt-1 text-sm text-white/80">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                  <p className="mt-1 text-sm text-white/80">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                   <div className="mt-5 flex items-end gap-1 pb-6">
                     <span className="pb-1 text-xl font-bold">₹</span>
                     <span className="font-heading text-4xl font-extrabold tracking-tight">{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

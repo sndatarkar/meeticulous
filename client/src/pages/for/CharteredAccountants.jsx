@@ -113,7 +113,7 @@ const BALANCE = {
   left: {
     title: 'What you stop losing',
     rows: [
-      { fig: '0%', label: 'Commission on Pro' },
+      { fig: '0%', label: 'Appointment commission on Pro' },
       { fig: '₹0', label: 'To get started — free forever' },
       { fig: 'Zero', label: 'Double bookings or clashes' },
     ],
@@ -145,7 +145,7 @@ const TRUST = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro' },
+  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -157,7 +157,7 @@ const FAQ = [
   { q: 'Can I manage multiple services?', a: 'Yes. Create and manage as many services as you need — tax consultation, GST filing, audit meetings, advisory calls and more — each with its own duration, price and availability.' },
   { q: 'Can I use Meeticulous for virtual consultations?', a: 'Yes. Offer online consultations with automatic Google Meet links, or mark services as in-person at your office — or both. Clients pick the mode that suits them.' },
   { q: 'Do I need technical knowledge?', a: 'No. Setup takes minutes and requires no technical skills. You add your services and availability, and your booking page is ready to share — your clients need nothing more than the link.' },
-  { q: 'Can I upgrade my plan later?', a: 'Yes. Start free on the Starter plan and upgrade to Pro whenever your practice needs 0% commission, WhatsApp automation, a full client CRM and advanced tools. You can change plans anytime.' },
+  { q: 'Can I upgrade my plan later?', a: 'Yes. Start free on the Starter plan and upgrade to Pro whenever your practice needs 0% appointment commission, WhatsApp automation, a full client CRM and advanced tools. You can change plans anytime.' },
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds automation and growth tools.' },
 ];
 
@@ -270,7 +270,7 @@ export default function CharteredAccountants() {
   const canonical = `${SITE_URL}/for/chartered-accountants`;
   const seo = {
     title: 'Appointment Booking for Chartered Accountants | Meeticulous',
-    description: 'Appointment booking software for Chartered Accountants in India. Clients book tax, GST and advisory calls online. 0% commission on Pro. Start free.',
+    description: 'Appointment booking software for Chartered Accountants in India. Clients book tax, GST and advisory calls online. 0% appointment commission on Pro. Start free.',
     keywords: 'appointment booking software for chartered accountants, CA appointment software, book CA consultation online, tax consultation booking, GST consultation scheduling, CA firm scheduling software India, accountant booking page',
     ogTitle: 'Your CA practice runs on client meetings. Let Meeticulous run them.',
     ogDescription: 'Clients book tax & GST consultations, pay upfront, and get WhatsApp reminders — automatically. The booking page every CA practice in India should already have.',
@@ -484,7 +484,7 @@ export default function CharteredAccountants() {
             </div>
             <div className="flex flex-col gap-1 border-t-2 border-black/[0.08] px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4" style={{ background: 'var(--ca-grey)' }}>
               <span className="font-heading text-sm font-bold text-[color:var(--ca-ink)]">Net result</span>
-              <span className="text-sm font-medium text-slate-600">More booked time, less admin, zero commission on Pro.</span>
+              <span className="text-sm font-medium text-slate-600">More booked time, less admin, zero appointment commission on Pro.</span>
             </div>
           </Reveal>
 
@@ -624,7 +624,7 @@ export default function CharteredAccountants() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>

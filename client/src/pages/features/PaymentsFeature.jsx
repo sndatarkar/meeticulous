@@ -273,7 +273,7 @@ export default function PaymentsFeature() {
   const canonical = `${SITE_URL}/features/payments`;
   const seo = {
     title: 'Online Payments for Freelancers in India | Meeticulous',
-    description: 'Collect payment before every session over UPI, cards and netbanking, with payouts to your bank. 0% commission on Pro. Start free.',
+    description: 'Collect payment before every session over UPI, cards and netbanking, with payouts to your bank. 0% appointment commission on Pro. Start free.',
   };
   const jsonLd = professionGraphJsonLd({
     canonical,
