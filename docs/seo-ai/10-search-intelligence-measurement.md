@@ -35,7 +35,10 @@ Run all 36 prompts in `docs/seo-ai/ai-visibility-prompt-bank.json` monthly (fres
 - **Bing / Microsoft Copilot**
 
 ### Metrics Recorded per Run (CSV / Sheet Schema)
-`run_date, engine, prompt_id, category, intent, brand_mentioned (bool), citation_present (bool), recommendation_position (1-N or null), cited_urls, competitors_mentioned, description_accuracy (1-3), pricing_accuracy (accurate|partial|wrong|omitted), notes`
+`run_date, engine, model, prompt_id, category, intent, target_page, brand_mentioned (bool), citation_present (bool), target_cited (bool or blank), recommendation_position (1-N or blank), cited_urls, competitors_mentioned, description_accuracy (1-3), pricing_accuracy (accurate|partial|wrong|omitted), wrong_facts, notes`
+
+### Running it
+From `server/`: `node scripts/aiVisibilityRun.js` (add `--dry` first to see what will run). It asks every prompt to each engine that has a key in `server/.env` (`ANTHROPIC_API_KEY` = Claude, `OPENAI_API_KEY` = ChatGPT, `GEMINI_API_KEY` = Gemini), appends rows to `docs/seo-ai/baseline/YYYY-MM.csv`, keeps full answers in `YYYY-MM.answers.jsonl`, and scores answers that name Meeticulous against `docs/seo-ai/brand-facts.json`. It is resumable: rerun it after a failure and only missing rows run. Google AI Overviews and Copilot have no API, so add those rows by hand (engine `google-aio` / `copilot`). The run ends with the most-cited outside domains; copy the useful ones into `docs/seo-ai/outreach.csv`. Keep `brand-facts.json` in step with `client/src/data/plans.js`.
 
 ### Organic Conversion Funnel Metrics (Privacy-Conscious)
 `Discovery (Search / AI Referral)` → `Landing Page View` → `CTA Click (/become-a-host)` → `Host Signup` → `Profile Completed` → `First Active Service Published` → `First Paid Booking` → `Pro Subscription Conversion`
