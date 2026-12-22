@@ -127,6 +127,9 @@ describe('every page emitting the byline schema renders it', () => {
   });
 
   it.each(files.map((f) => [f.slice(pagesDir.length + 1)]))('%s', (rel) => {
-    expect(readFileSync(join(pagesDir, rel), 'utf8')).toMatch(/<PageByline\b/);
+    const src = readFileSync(join(pagesDir, rel), 'utf8');
+    // A page on the homepage's shared HomeLayout gets the byline from there (Home.jsx).
+    const rendered = /<HomeLayout\b/.test(src) ? readFileSync(join(pagesDir, 'Home.jsx'), 'utf8') : src;
+    expect(rendered).toMatch(/<PageByline\b/);
   });
 });
