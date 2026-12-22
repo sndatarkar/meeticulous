@@ -62,7 +62,7 @@ export default function LpHero() {
           <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-ink sm:text-[3.4rem] lg:text-[4rem]">
             The Topmate alternative
             <br />
-            with <span className="text-primary">0% appointment commission on Pro</span>
+            with <span className="text-primary">0% on Pro appointments</span>
           </h1>
 
           <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed text-neutral-700 lg:mx-0">
