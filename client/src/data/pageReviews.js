@@ -1,8 +1,8 @@
 // Who reviews the marketing pages, and when each one was last checked (audit M-1).
 //
-// Every /features, /compare, /for, /glossary and /help page shows "Reviewed by
-// Shubham Datarkar, Founder · Updated <date>" and carries the same facts in its
-// JSON-LD (author / reviewedBy / dateModified + a Person node). A named,
+// Every /features, /compare, /for, /glossary and /help page carries the founder
+// as reviewer in its JSON-LD (the visible "Reviewed by … · Updated <date>" line
+// was removed from every page by the founder on 2026-12-22; PageByline.jsx) (author / reviewedBy / dateModified + a Person node). A named,
 // accountable reviewer and a real date are what answer engines look for, and
 // comparison/pricing claims go stale — so the date is a promise, not decoration.
 //

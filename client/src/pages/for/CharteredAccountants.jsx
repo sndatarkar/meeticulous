@@ -28,7 +28,6 @@
 // menu / accordion / pricing toggle, AA-contrast navy+gold palette, visible focus,
 // NO hover uplift (shadow/border/tint only), Reveal guards its own motion.
 
-import IndustryNavbar, { NavLink } from './IndustryNavbar';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -60,18 +59,9 @@ import FooterFade from '../../components/common/footer/FooterFade';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const LOGIN = '/login?as=host'; // host login (Google-only door)
 const ART_ICON = CalculatorArt; // stands in for the removed mascot art
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
-
-const NAV = [
-  { label: 'Services', href: '#usecases' },
-  { label: 'How It Works', href: '#how' },
-  { label: 'Integrations', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-];
 
 
 // SERVICES — rendered as a two-page ledger of account entries (not cards).
@@ -329,11 +319,8 @@ export default function CharteredAccountants() {
         jsonLd={jsonLd}
       />
 
-      {/* ═══════════════ 1 · NAV (shared shell) ═══════════════ */}
-      <IndustryNavbar items={NAV} startTo={START} loginTo={LOGIN} />
-
       {/* ═══════════════ 2 · HERO (framed image + navy mix-blend blob + floating stat cards) ═══════════════ */}
-      <section id="top" className="relative overflow-hidden lg:flex lg:flex-col lg:min-h-[calc(100svh_-_69px)]" style={{ background: "linear-gradient(135deg, #E2E8F0 0%, #F1F5F9 45%, var(--mt-white) 100%)" }}>
+      <section id="top" className="relative nav-bleed lg:flex lg:flex-col lg:min-h-[calc(100svh_-_var(--public-nav-h))]" style={{ background: "linear-gradient(135deg, #E2E8F0 0%, #F1F5F9 45%, var(--mt-white) 100%)" }}>
         {/* DESKTOP — wide scene as the hero background; the photo's white left half
             holds the text. The square crop below is used when the layout stacks. */}
         <img

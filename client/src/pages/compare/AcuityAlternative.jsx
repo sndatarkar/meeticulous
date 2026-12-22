@@ -309,7 +309,7 @@ export default function AcuityAlternative() {
       />
 
       {/* ═══════════ 1 · HERO ═══════════ */}
-      <section className="relative overflow-hidden px-5 pb-16 pt-6 sm:px-8 sm:pt-10 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center lg:py-10">
+      <section className="relative nav-bleed px-5 pb-16 pt-6 sm:px-8 sm:pt-10 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center lg:py-10">
         <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(42,128,119,0.16), transparent)' }} />
         <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
           <div>
