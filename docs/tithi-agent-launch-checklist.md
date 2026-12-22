@@ -1,5 +1,7 @@
 # Tithi — launch checklist
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 The sequence to take today's Tithi work from `release/2026-11` to live. Everything ships
 **OFF behind flags**, so merging/deploying changes nothing until a flag is flipped. Do the
 steps in order; each flag is independent, so you can flip them one at a time.

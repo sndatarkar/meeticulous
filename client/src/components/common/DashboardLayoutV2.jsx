@@ -19,12 +19,15 @@
 // No command-palette search here: the lab's was mock-backed, and there is no
 // /host/search endpoint yet. ponytail: add search when that endpoint lands.
 // ─────────────────────────────────────────────────────────────────────────────
+import UpgradeWallet from './UpgradeWallet';
+import DashboardAccount from './DashboardAccount';
+import useIsMobile from '../../hooks/useIsMobile';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Home, CalendarDays, Users, MessagesSquare, Package, CalendarRange,
-  CreditCard, TrendingUp, Settings, ChevronRight, PanelLeft,
-  LifeBuoy, Plus,
+  CreditCard, TrendingUp, Settings, ChevronRight, PanelLeft, ChartColumn,
+  LifeBuoy, Plus, CircleHelp,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useSupportUnread from '../../hooks/useSupportUnread';
@@ -47,8 +50,8 @@ import '../dashboard/ui/tokens.css';
 import firstNameOf from '../../utils/firstName';
 import WhatsNew from './WhatsNew';
 
-const RAIL = 232;      // expanded (Kept: 13.5px rows, compact enough for 768px-tall screens)
-const RAIL_MIN = 64;   // icon only
+const RAIL = 224;      // prototype Pro host rail
+const RAIL_MIN = 60;   // compact icon-only rail
 const RAIL_KEY = 'dashboard:rail';
 const ring = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose';
 
@@ -57,7 +60,13 @@ const ring = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring
 const ICONS = {
   home: Home, bookings: CalendarDays, clients: Users, messages: MessagesSquare,
   catalog: Package, schedule: CalendarRange, money: CreditCard, grow: TrendingUp,
+  intelligence: ChartColumn, community: MessagesSquare,
   settings: Settings,
+};
+const APP_ICON_FILES = {
+  home: 'app-home.svg', bookings: 'app-bookings.svg', clients: 'app-clients.svg',
+  catalog: 'app-catalog.svg', schedule: 'app-schedule.svg', intelligence: 'app-insights.svg',
+  money: 'app-money.svg', grow: 'app-grow.svg', community: 'app-chat.svg', settings: 'app-settings.svg',
 };
 
 /** Collapse state, remembered per viewer. Storage can throw / be cleared, so it
@@ -74,12 +83,13 @@ const useRailState = () => {
 };
 
 const Icon = ({ id, className, strokeWidth = 2.2, icons = ICONS }) => {
+  if (icons === ICONS && APP_ICON_FILES[id]) return <img src={`/nav/app/${APP_ICON_FILES[id]}`} alt="" aria-hidden="true" className={cn('h-[14px] w-[14px] shrink-0', className)} />;
   const El = icons[id] || Home;
   return <El className={className} strokeWidth={strokeWidth} />;
 };
 
 const Badge = ({ n, on }) => (
-  <span className={cn('ml-auto grid min-h-[16px] min-w-[16px] place-items-center rounded-full px-1 text-[9.5px] font-bold leading-none', on ? 'bg-white text-maroon' : 'bg-rose text-white')}>
+  <span className={cn('ml-auto grid min-h-[16px] min-w-[16px] place-items-center rounded-full px-1 text-[10px] font-bold leading-none', on ? 'bg-white text-maroon' : 'bg-rose text-white')}>
     {n > 99 ? '99+' : n}
   </span>
 );
@@ -103,12 +113,12 @@ const NavRow = ({ section, plan, badges, activeTo, expanded, onToggle, onNavigat
           className={cn('relative mx-auto grid h-9 w-9 place-items-center rounded-[10px] transition', ring,
             sectionActive ? 'bg-white text-maroon shadow-[var(--shadow-sm)]' : 'text-muted hover:bg-white/70 hover:text-ink')}
         >
-          <Icon id={section.id} icons={icons} className="h-[18px] w-[18px]" />
+          <Icon id={section.id} icons={icons} className="h-5 w-5" />
           {attention && <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-rose" />}
         </NavLink>
         <div className="pointer-events-none absolute left-full top-0 z-50 hidden pl-1.5 group-hover/row:block group-focus-within/row:block">
           <div className="pointer-events-auto min-w-[150px] overflow-hidden rounded-sm border-2 border-neutral-200 bg-white py-1 dash-elev-3">
-            <p className="px-2.5 py-1 text-[11.5px] font-bold text-ink">{section.label}</p>
+            <p className="px-2.5 py-1 text-[12px] font-bold text-ink">{section.label}</p>
             {multi && (
               <ul className="border-t-2 border-neutral-200 pt-1">
                 {section.items.filter((pg) => !pg.railHidden).map((pg) => (
@@ -116,7 +126,7 @@ const NavRow = ({ section, plan, badges, activeTo, expanded, onToggle, onNavigat
                     <NavLink
                       to={isLocked(pg, plan) ? '#' : pg.to}
                       onClick={isLocked(pg, plan) ? (e) => e.preventDefault() : onNavigate}
-                      className={cn('block px-2.5 py-1 text-[11.5px] transition', ring,
+                      className={cn('block px-2.5 py-1 text-[12px] transition', ring,
                         pg.to === activeTo ? 'bg-blush font-semibold text-maroon' : 'font-medium text-ink/55 hover:bg-cream hover:text-ink')}
                     >
                       {pg.label}
@@ -136,17 +146,24 @@ const NavRow = ({ section, plan, badges, activeTo, expanded, onToggle, onNavigat
       <div className="relative">
         <NavLink
           to={landing || '#'}
-          onClick={onNavigate}
-          className={cn('flex h-[34px] items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] font-medium transition', ring,
+          onClick={multi && !icons ? (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            onToggle(section.id);
+          } : onNavigate}
+          aria-expanded={multi && !icons ? expanded : undefined}
+          className={cn('flex h-[33px] items-center gap-2 rounded-sm px-2 text-[12.5px] font-medium transition', ring,
             multi && 'pr-9',
             // Kept: the active row is a white pill with maroon text — never a solid
             // maroon block, which was the loudest thing on every page.
             sectionActive ? 'bg-white font-semibold text-maroon shadow-[var(--shadow-sm)]' : 'text-ink hover:bg-white/70')}
         >
-          <Icon id={section.id} icons={icons} className={cn('h-[18px] w-[18px] shrink-0', sectionActive ? 'text-maroon' : 'text-muted')} />
+          <span className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-xs border', sectionActive ? 'border-pink bg-blush' : 'border-pink-200 bg-pink-50')}>
+            <Icon id={section.id} icons={icons} className="h-[14px] w-[14px]" />
+          </span>
           <span className="flex-1 truncate">{section.label}</span>
           {/* isNew: a section being promoted (Community, 2026-11-26). Kept badge: 8px, a word. */}
-          {section.isNew && <span className="shrink-0 rounded-[8px] bg-maroon px-1.5 py-px text-[12px] font-semibold leading-4 text-white">New</span>}
+          {section.isNew && <span className="shrink-0 rounded-xs bg-blush px-1.5 py-px text-[12px] font-semibold leading-4 text-maroon">New</span>}
           {attention && <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-rose" />}
         </NavLink>
         {multi && (
@@ -157,13 +174,13 @@ const NavRow = ({ section, plan, badges, activeTo, expanded, onToggle, onNavigat
             aria-label={`${expanded ? 'Collapse' : 'Expand'} ${section.label}`}
             className={cn('absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-[10px] text-faint transition hover:text-ink', ring)}
           >
-            <ChevronRight className={cn('h-3.5 w-3.5 transition-transform', expanded && 'rotate-90')} strokeWidth={2.6} />
+            <ChevronRight className={cn('h-3.5 w-3.5 transition-transform', expanded ? '-rotate-90' : 'rotate-90')} strokeWidth={2} />
           </button>
         )}
       </div>
 
       {multi && expanded && (
-        <ul className="mb-0.5 ml-[19px] mt-0.5 flex flex-col gap-px border-l-2 border-neutral-200 pl-2.5">
+        <ul className="mb-0.5 ml-7 flex flex-col">
           {section.items.filter((pg) => !pg.railHidden).map((pg) => {
             const locked = isLocked(pg, plan);
             const count = pg.badgeKey ? badges[pg.badgeKey] || 0 : 0;
@@ -172,13 +189,13 @@ const NavRow = ({ section, plan, badges, activeTo, expanded, onToggle, onNavigat
                 <NavLink
                   to={locked ? '#' : pg.to}
                   onClick={locked ? (e) => e.preventDefault() : onNavigate}
-                  className={cn('flex h-7 items-center rounded-[8px] px-2.5 text-[13px] transition', ring,
+                  className={cn('flex h-6 items-center rounded-xs px-2 text-[12px] transition', ring,
                     pg.addTo && !locked && 'pr-8',
                     pg.to === activeTo ? 'font-semibold text-maroon' : 'text-muted hover:bg-white/70 hover:text-ink',
                     locked && 'cursor-default text-ink/30 hover:bg-transparent')}
                 >
                   <span className="truncate">{pg.label}</span>
-                  {locked && <span className="ml-auto rounded-[6px] bg-blush px-2 text-[11px] font-semibold text-maroon">Pro</span>}
+                  {locked && <span className="ml-auto rounded-[6px] bg-blush px-2 text-[12px] font-semibold text-maroon">Pro</span>}
                   {count > 0 && <Badge n={count} />}
                 </NavLink>
                 {/* Optional "add new" shortcut (e.g. Catalog types): shows on row hover or
@@ -198,16 +215,22 @@ const NavRow = ({ section, plan, badges, activeTo, expanded, onToggle, onNavigat
   );
 };
 
-const SidebarBody = ({ sections, plan, badges, activeTo, onNavigate, collapsed = false, groups = GROUPS, icons }) => {
-  const active = resolveActive(useLocation().pathname, sections);
+const SidebarBody = ({ sections, plan, badges, activeTo, onNavigate, collapsed = false, groups = GROUPS, icons, host }) => {
+  const location = useLocation();
+  const active = resolveActive(location.pathname, sections);
+  const [newsOpen, setNewsOpen] = useState(false);
   const [open, setOpen] = useState(() => active.sectionId || null);
+  const [upgradeOpen, setUpgradeOpen] = useState(true);
+  const openSection = open ? sections.find((section) => section.id === open) : null;
+  const accordionOpen = !!openSection && !isLeafSection(openSection);
   useEffect(() => { if (active.sectionId) setOpen(active.sectionId); }, [active.sectionId]);
 
   const byId = (id) => sections.find((s) => s.id === id);
 
   return (
     <>
-      <nav aria-label="Dashboard sections" className="dash-noscrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-1.5">
+      <div className="dash-noscrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-1">
+      <nav aria-label="Dashboard sections" className={cn('flex flex-1 flex-col gap-2', host && !accordionOpen && !collapsed && plan === 'free' && upgradeOpen && !newsOpen && 'host-wallet-nav')}>
         {groups.map((group, i) => {
           const rows = group.ids.map(byId).filter(Boolean);
           if (rows.length === 0) return null;
@@ -215,8 +238,8 @@ const SidebarBody = ({ sections, plan, badges, activeTo, onNavigate, collapsed =
             <div key={group.label}>
               {collapsed
                 ? i > 0 && <div className="mx-auto mb-1.5 h-px w-6 bg-neutral-200" />
-                : <p className="mb-0 px-2.5 pb-1 text-[11.5px] font-medium text-faint">{group.label}</p>}
-              <ul className="flex flex-col gap-0.5">
+                : <p className="mb-0 px-2 pb-1 text-[12px] font-medium text-muted">{group.label}</p>}
+              <ul className="flex flex-col gap-px">
                 {rows.map((section) => (
                   <NavRow
                     key={section.id}
@@ -237,9 +260,13 @@ const SidebarBody = ({ sections, plan, badges, activeTo, onNavigate, collapsed =
         })}
       </nav>
 
-      <div className="shrink-0 border-t-2 border-neutral-200 px-2 py-1.5">
-        <WhatsNew collapsed={collapsed} ring={ring} />
-        {!collapsed && <p className="px-1.5 pt-0.5 text-[9.5px] font-medium text-ink/30">© {new Date().getFullYear()} Meeticulous</p>}
+      {host && plan === 'free' && !collapsed && !accordionOpen && upgradeOpen && !newsOpen && (
+        <UpgradeWallet onNavigate={onNavigate} onDismiss={() => setUpgradeOpen(false)} />
+      )}
+      </div>
+
+      <div className="shrink-0 border-t border-neutral-200 px-2 py-1.5">
+        <WhatsNew collapsed={collapsed} ring={ring} onOpenChange={setNewsOpen} />
       </div>
     </>
   );
@@ -251,8 +278,13 @@ const greetingFor = (h = new Date().getHours()) => (h < 12 ? 'Good morning' : h 
 
 // Same 56px height as the rail header, so the logo, the greeting and the profile
 // card sit on one line (founder pick, 2026-11-25).
-const TopbarV2 = ({ user, plan, planStyle, initial, logout, onHome, home = '/dashboard', helpTo = '/dashboard/chat', showBell = true, accountMenu = null }) => (
-  <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 bg-cream/90 px-4 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md sm:px-6 lg:px-8">
+const TopbarV2 = ({ user, plan, planStyle, initial, logout, onHome, home = '/dashboard', helpTo = '/dashboard/chat', showBell = true, accountMenu = null, railCollapsed, toggleRail }) => (
+  <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 border-b border-neutral-200 bg-cream px-4 pt-[env(safe-area-inset-top,0px)] sm:px-6 lg:px-8">
+    {/* The rail toggle sits in the topbar on both consoles, so it never covers the rail. */}
+    <button type="button" aria-label={railCollapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={toggleRail}
+      className={cn('dash-v2 hidden h-8 w-8 !min-h-0 shrink-0 place-items-center rounded-sm bg-white text-muted transition-colors hover:text-maroon lg:grid', ring)}>
+      <PanelLeft size={16} />
+    </button>
     {/* Mobile: the logo still goes home; Today also has its own tab now (founder, 2026-11-25). */}
     <Link to={home} title="Meeticulous — Home" aria-label="Meeticulous — Home"
       className="group/home grid justify-items-center gap-1 rounded-[12px] p-1 transition active:scale-95 lg:hidden">
@@ -274,7 +306,7 @@ const TopbarV2 = ({ user, plan, planStyle, initial, logout, onHome, home = '/das
     <div className="ml-auto flex shrink-0 items-center gap-2">
       {/* Kept: the lifebuoy opens the dashboard's Help hub (founder, 2026-11-26). */}
       <Link to={helpTo} title="Help" aria-label="Help"
-        className="grid h-10 w-10 place-items-center rounded-[12px] bg-white text-muted transition-colors hover:text-maroon">
+        className={cn('grid h-10 w-10 place-items-center rounded-[12px] bg-white text-muted transition-colors hover:text-maroon', ring)}>
         <LifeBuoy className="h-[19px] w-[19px]" strokeWidth={1.8} />
       </Link>
       {showBell && <NotificationsDrawer />}
@@ -319,7 +351,13 @@ const DashboardLayoutV2 = ({ children, config = null }) => {
   const home = config?.home || '/dashboard';
   const chatUnread = useSupportUnread();
   const badges = { ...computeBadges(user), chatUnread };
-  const activeTo = resolveActive(pathname, sections).to;
+  const { to: activeTo, sectionId } = resolveActive(pathname, sections);
+  const phone = useIsMobile('(max-width: 1023px)');
+  const hostMobile = phone && !config;
+  const section = sections.find(s => s.id === sectionId);
+  const page = section?.items.find(item => item.to === activeTo);
+  const mobileTitle = pathname === '/dashboard/chat' ? 'Help' :
+    pathname === '/dashboard/notifications' ? 'Notifications' : section?.label || 'Today';
 
   return (
     <RefreshProvider>
@@ -331,38 +369,57 @@ const DashboardLayoutV2 = ({ children, config = null }) => {
         <style>{`
           .dash-v2 button { min-height: 0; }
           .dash-v2 input, .dash-v2 select { min-height: 0; }
+          @media (max-height: 716px) {
+            .host-wallet-nav { gap: 3px; }
+            .host-wallet-nav > div > ul { gap: 0; }
+            .host-wallet-nav > div > p { padding-bottom: 0; line-height: 16px; }
+            .host-wallet-nav + div { padding-top: 0; padding-bottom: 0; }
+            .host-wallet-nav li > div > a { height: 27px; }
+          }
         `}</style>
 
         {/* Desktop rail */}
         <aside
-          className="dash-v2 group/rail fixed bottom-0 left-0 top-0 z-40 hidden flex-col bg-neutral-100 transition-[width] duration-200 lg:flex"
+          className="dash-v2 group/rail fixed bottom-0 left-0 top-0 z-40 hidden flex-col border-r border-neutral-200 bg-neutral-100 transition-[width] duration-200 lg:flex"
           style={{ width: railCollapsed ? RAIL_MIN : RAIL }}
         >
-          <div className={cn('flex h-14 shrink-0 items-center', railCollapsed ? 'justify-center px-0' : 'gap-2.5 px-4')}>
+          <div className={cn('flex h-12 shrink-0 items-center', railCollapsed ? 'justify-center px-0' : 'gap-2.5 px-4')}>
             <Link to={home} aria-label="Meeticulous — Home" className={cn('grid shrink-0 place-items-center rounded-xs', ring)}>
               <img src="/brand/meeticulous-icon.svg" alt="" aria-hidden="true" className="h-7 w-7 object-contain" />
             </Link>
             {!railCollapsed && <span className="flex-1 truncate font-display text-[17px] font-extrabold tracking-[-0.02em] text-maroon">Meeticulous</span>}
-            <button
-              type="button"
-              onClick={toggleRail}
-              aria-label={railCollapsed ? 'Expand navigation' : 'Collapse navigation'}
-              title={railCollapsed ? 'Expand' : 'Collapse'}
-              className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-xs text-ink/35 transition hover:bg-blush hover:text-maroon', ring,
-                railCollapsed ? 'absolute -right-3 top-5 bg-white shadow-[var(--shadow-sm)]' : 'opacity-0 group-hover/rail:opacity-100 focus-visible:opacity-100')}
-            >
-              <PanelLeft className="h-3.5 w-3.5" strokeWidth={2.2} />
-            </button>
           </div>
-          <SidebarBody sections={sections} plan={plan} badges={badges} activeTo={activeTo} collapsed={railCollapsed} groups={config?.groups} icons={config?.icons} />
+          <SidebarBody host={!config} sections={sections} plan={plan} badges={badges} activeTo={activeTo} collapsed={railCollapsed} groups={config?.groups} icons={config?.icons} />
         </aside>
 
 
         {/* Content — offset by the fixed rail on lg+. */}
-        <div className={cn('transition-[padding] duration-200', railCollapsed ? 'lg:pl-[64px]' : 'lg:pl-[232px]')}>
+        <div className={cn('transition-[padding] duration-200', railCollapsed ? 'lg:pl-[60px]' : 'lg:pl-[224px]')}>
+          {hostMobile ? (
+            <header className="sticky top-0 z-30 flex shrink-0 items-center gap-2 bg-cream px-4 pb-[7px] pt-[calc(7px+env(safe-area-inset-top,0px))] lg:hidden">
+              {pathname === home && <img src="/brand/meeticulous-icon.svg" alt="" width="26" height="26" />}
+              <span className="mr-auto text-[17px] font-bold tracking-tight text-ink">{mobileTitle}</span>
+              <NotificationsDrawer compact />
+            </header>
+          ) : !config ? (
+            <header className="dash-v2 sticky top-0 z-30 flex h-12 items-center gap-2.5 border-b border-neutral-200 bg-cream px-4">
+              <button type="button" aria-label={railCollapsed ? 'Expand navigation' : 'Collapse navigation'}
+                onClick={toggleRail} className="grid h-8 w-8 place-items-center rounded-sm bg-white text-muted">
+                <PanelLeft size={16} />
+              </button>
+              <span className="text-sm font-bold text-maroon">{section?.label || mobileTitle}</span>
+              {page && !page.railHidden && !isLeafSection(section) && (
+                <span className="truncate text-sm text-ink"><span className="mr-2 text-faint">/</span>{page.label}</span>
+              )}
+              <Link to="/dashboard/chat" aria-label="Help" className="ml-auto grid h-8 w-8 place-items-center rounded-sm bg-white text-muted"><CircleHelp size={16} /></Link>
+              <NotificationsDrawer />
+              <DashboardAccount guest={false} signOutTo="/" />
+            </header>
+          ) : (
           <TopbarV2 user={user} plan={plan} initial={initial} logout={logout} onHome={pathname === home} home={home}
-            helpTo={config?.helpTo} showBell={config?.showBell ?? true} accountMenu={config?.AccountMenu ? <config.AccountMenu /> : null} />
-          <div className="min-h-[calc(100dvh-44px)]">
+            helpTo={config?.helpTo} showBell={config?.showBell ?? true} accountMenu={config?.AccountMenu ? <config.AccountMenu /> : null} railCollapsed={railCollapsed} toggleRail={toggleRail} />
+          )}
+          <div className="min-h-[calc(100dvh-48px)]">
             {/* No scrollerRef: the window scrolls here. Passing <main> made scrollTop read 0
                 on every drag, so scrolling back UP on a phone was hijacked into a refresh. */}
             <PullToRefresh>
@@ -378,7 +435,7 @@ const DashboardLayoutV2 = ({ children, config = null }) => {
           </div>
         </div>
 
-        <KeptTabBar config={config?.tabBar} />
+        <KeptTabBar config={config?.tabBar} hostMobile={hostMobile} />
         {!pathname.startsWith('/dashboard/product/') && <InstallPrompt />}
       </div>
     </RefreshProvider>

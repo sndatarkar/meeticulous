@@ -43,6 +43,23 @@ const CONVERSIONS = {
   host_first_booking:    { ga4: 'host_first_booking', meta: 'HostFirstBooking' },
 };
 
+// ── Consent ──────────────────────────────────────────────────────────────────
+// The banner's choice arrives as the first-party cookie mt_consent=a<0|1>m<0|1>
+// (client services/analytics/consent.js). GA4 needs Analytics, Meta needs Marketing.
+// Unknown = no: a webhook, reconciler or cron has no visitor to ask, so it sends
+// nothing to either (founder, 2026-12-23). PostHog is not covered by this gate.
+const CONSENT_RE = /^a([01])m([01])$/;
+function parseConsent(value) {
+  const m = CONSENT_RE.exec(String(value || ''));
+  return { analytics: m?.[1] === '1', marketing: m?.[2] === '1' };
+}
+// The raw flag value, for carrying through a signed OAuth state (the callback lands on
+// the API host, where our site's cookies are not sent). undefined when absent or junk.
+function consentValue(req) {
+  const v = readCookie(req, 'mt_consent');
+  return CONSENT_RE.test(v || '') ? v : undefined;
+}
+
 const sha256 = (v) =>
   v ? crypto.createHash('sha256').update(String(v).trim().toLowerCase()).digest('hex') : undefined;
 
@@ -69,11 +86,15 @@ function ga4ClientId(distinctId, gaClientId) {
   return `${parseInt(h.slice(0, 8), 16)}.${parseInt(h.slice(8, 16), 16)}`;
 }
 
-function sendGA4(distinctId, map, { value, currency = 'INR', gaClientId, eventId }) {
+function sendGA4(distinctId, map, { value, currency = 'INR', gaClientId, eventId, consent }) {
   if (!GA4_ID || !GA4_SECRET || !canFetch) return;
   const body = {
     client_id: ga4ClientId(distinctId, gaClientId),
     user_id: distinctId ? String(distinctId) : undefined,
+    consent: {
+      ad_user_data: consent.marketing ? 'GRANTED' : 'DENIED',
+      ad_personalization: consent.marketing ? 'GRANTED' : 'DENIED',
+    },
     events: [{
       name: map.ga4,
       params: {
@@ -180,11 +201,14 @@ function sendMetaCapi(map, { value, currency = 'INR', eventId, ...match }) {
 //     supplied for money/acquisition events so GA4 MP + Meta CAPI get amount + match keys.
 //     eventId should be stable+unique per conversion (e.g. razorpay_payment_id) so the
 //     browser pixel and this server hit de-dupe into one conversion.
+//     Pass req (its cookie holds the visitor's consent) or its raw value as `consent`; without
+//     either, nothing goes to GA4 or Meta.
 function trackServer(distinctId, event, properties = {}, conversion = {}) {
   phCapture(distinctId, event, properties); // PostHog — unchanged behaviour
   if (isTest) return;
   const map = CONVERSIONS[event];
   if (!map) return;
+  const consent = parseConsent(conversion.consent || consentValue(conversion.req));
   // Enrich with Meta match keys: IP/UA/fbp/fbc from the browser req (conversion.req,
   // present only on genuine browser call sites) + external_id from the distinctId we
   // already have. GA4/Meta senders destructure named fields, so `req` is never
@@ -193,9 +217,10 @@ function trackServer(distinctId, event, properties = {}, conversion = {}) {
     ...conversion,
     ...metaMatchFromReq(conversion.req),
     externalId: distinctId ? String(distinctId) : undefined,
+    consent,
   };
-  try { sendGA4(distinctId, map, enriched); } catch (e) { console.error('ga4 fanout error:', e.message); }
-  try { sendMetaCapi(map, enriched); } catch (e) { console.error('meta fanout error:', e.message); }
+  if (consent.analytics) try { sendGA4(distinctId, map, enriched); } catch (e) { console.error('ga4 fanout error:', e.message); }
+  if (consent.marketing) try { sendMetaCapi(map, enriched); } catch (e) { console.error('meta fanout error:', e.message); }
 }
 
 // ── CRM Lead offline events (Meta "CRM implementation guide") ────────────────
@@ -238,9 +263,11 @@ function buildCrmLeadPayload({ email, phone, leadId, eventName = 'Lead', eventId
 }
 
 // Fire-and-forget CRM Lead → Meta CAPI. OFF until FB creds set; never throws.
-// Skips the network hit entirely when there's nothing to match on.
+// Skips the network hit entirely when there's nothing to match on, or when the request
+// carries no Marketing consent (imports and webhooks have no request, so never send).
 function sendMetaCrmLead(opts = {}) {
   if (isTest || !FB_PIXEL || !FB_TOKEN || !canFetch) return;
+  if (!parseConsent(consentValue(opts.req)).marketing) return;
   const payload = buildCrmLeadPayload(opts);
   const ud = payload.data[0].user_data;
   if (!ud.em && !ud.ph && ud.lead_id == null) return; // no identifiers → un-matchable
@@ -248,6 +275,6 @@ function sendMetaCrmLead(opts = {}) {
 }
 
 module.exports = {
-  trackServer, CONVERSIONS, sendMetaCrmLead,
+  trackServer, CONVERSIONS, sendMetaCrmLead, parseConsent, consentValue,
   _internal: { sha256, nameKeys, buildMetaUserData, normPhone, ga4ClientId, metaMatchFromReq, buildCrmLeadPayload },
 };

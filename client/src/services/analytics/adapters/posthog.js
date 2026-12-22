@@ -8,6 +8,8 @@
 //
 // Identity is driven through the bus (AuthContext → analytics.identify/reset),
 // matching the "never call posthog directly in a component" rule.
+import { cleanPosthogEvent } from '../cleanLocation';
+
 let ph = null;        // posthog-js singleton, once loaded
 let loading = null;   // in-flight import promise — makes init() idempotent
 const queue = [];     // calls made before the SDK is ready
@@ -72,6 +74,11 @@ export default {
             maskAllInputs: true,                 // every input/textarea/select, incl. KYC + bank fields
             maskTextSelector: '[data-ph-mask]',  // opt-in masking for displayed PII (PAN, phone, amounts)
           },
+          // Booking tokens and service names sit in addresses, titles, link targets and
+          // button text; none of it leaves the browser (see cleanLocation.js).
+          before_send: (e) => cleanPosthogEvent(e),
+          mask_all_text: true,
+          mask_all_element_attributes: true,
           disable_surveys: true,
           capture_dead_clicks: false,
           capture_performance: { web_vitals: false },

@@ -1,5 +1,7 @@
 # Financial Ledger — Phase 1 (Ledger Core) Design
 
+> **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
+
 **Date:** 2026-06-13
 **Source PRD:** PRD_Marketplace_Financial_Ledger.md v2.0 (full system; this spec covers Phase 1 only)
 **Status:** Approved in brainstorming; pending spec review

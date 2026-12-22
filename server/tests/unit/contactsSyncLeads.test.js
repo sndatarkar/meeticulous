@@ -6,13 +6,14 @@ jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: () => ({}) } 
 const { buildLeadContactRow } = require('../../services/contactsService');
 const NOW = '2025-06-01T00:00:00.000Z';
 
-test('new lead → contactable crm_lead contact, opted in, not suppressed', () => {
+test('new lead → crm_lead contact, NOT opted in without a recorded opt-in', () => {
   const r = buildLeadContactRow({ email: 'A@X.com', name: 'Ada', phone: '9', status: 'new' }, {}, NOW);
   expect(r.email).toBe('a@x.com');            // normalised
   expect(r.contact_type).toBe('guest');
   expect(r.attributes).toMatchObject({ crm_lead: true, lead_status: 'new' });
   expect(r.source).toBe('crm_lead');
-  expect(r.email_opt_in).toBe(true);
+  expect(r.email_opt_in).toBe(false);
+  expect(r.whatsapp_opt_in).toBe(false);
   expect(r.email_suppressed).toBe(false);
   // New contact carries a generated uuid: a mixed insert/update batch fails the
   // NOT NULL id if some rows omit it (PostgREST fills explicit NULL, beating the
@@ -55,6 +56,21 @@ test('cold import lead → prospect type + tags/profession/grade mirrored onto t
     {}, NOW);
   expect(r.contact_type).toBe('prospect');
   expect(r.attributes).toMatchObject({ crm_lead: true, tags: ['topmate', 'coach', 'grade-a'], profession: 'coach', grade: 'A', source_dataset: 'topmate' });
+});
+
+test.each(['import', 'cold_outreach', 'cold_call', 'some-bought-list'])('lead from %s → prospect, never opted in', (source) => {
+  const r = buildLeadContactRow({ email: 'c@x.com', status: 'new', source }, {}, NOW);
+  expect(r).toMatchObject({ contact_type: 'prospect', email_opt_in: false, whatsapp_opt_in: false });
+});
+
+test.each(['website', 'newsletter', 'host_signup', 'enterprise_page', 'manual', 'meta'])('person who came to us (%s) → guest', (source) => {
+  expect(buildLeadContactRow({ email: 'c@x.com', status: 'new', source }, {}, NOW).contact_type).toBe('guest');
+});
+
+test('a recorded opt-in survives a later lead sync', () => {
+  const r = buildLeadContactRow({ email: 'n@x.com', status: 'new', source: 'newsletter' }, { email_opt_in: true, whatsapp_opt_in: false }, NOW);
+  expect(r.email_opt_in).toBe(true);
+  expect(r.whatsapp_opt_in).toBe(false);
 });
 
 test('cold prospect never demotes an existing real guest', () => {

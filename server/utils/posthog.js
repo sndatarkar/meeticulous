@@ -2,12 +2,13 @@
 //
 // distinct_id MUST match the frontend (client/src/context/AuthContext.jsx calls
 // posthog.identify(user.id)), so server events for a logged-in user join that
-// same person. Anonymous OTP guests have no account id → we key on their email,
-// which creates a standalone person (it will not stitch to their browser's
-// anonymous session, an accepted limitation).
+// same person. Anonymous OTP guests have no account id → we key on an opaque id made
+// from their email (it will not stitch to their browser's anonymous session, an
+// accepted limitation).
 //
 // Disabled (no-op) when POSTHOG_PROJECT_TOKEN is unset, so local/dev and test
 // runs without the key never error or send data.
+const crypto = require('crypto');
 const { PostHog } = require('posthog-node');
 
 const KEY  = process.env.POSTHOG_PROJECT_TOKEN;
@@ -25,10 +26,20 @@ if (KEY && process.env.NODE_ENV !== 'test') {
   client.on('error', (err) => console.error('posthog background error (non-fatal):', err?.message || err));
 }
 
-// Resolve a stable distinct_id from a booking/guest shape. Logged-in user id
-// first (joins frontend identity), else the booking email, else null (skip).
-const resolveGuestId = ({ guestId, guestEmail } = {}) =>
-  guestId || (guestEmail ? String(guestEmail).toLowerCase().trim() : null);
+// Keyed hash, so the id is stable per guest but cannot be turned back into, or matched
+// against a list of, email addresses. Same secret chain as unsubscribeToken.js; with no
+// secret the event is skipped rather than sent under a guessable id.
+function opaqueGuestId(email) {
+  const secret = process.env.SUPER_ADMIN_JWT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const e = String(email || '').toLowerCase().trim();
+  if (!e || !secret) return null;
+  return `g_${crypto.createHmac('sha256', secret).update(`analytics-guest:${e}`).digest('hex').slice(0, 32)}`;
+}
+
+// Resolve a stable distinct_id from a booking/guest shape. Logged-in user id first
+// (joins frontend identity), else an opaque id, else null (skip). NEVER the email
+// itself: this id is also GA4's user_id, where Google forbids personal data.
+const resolveGuestId = ({ guestId, guestEmail } = {}) => guestId || opaqueGuestId(guestEmail);
 
 // Fire-and-forget capture. Never throws — analytics must not break a money path.
 function capture(distinctId, event, properties = {}) {
