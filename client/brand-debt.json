@@ -324,19 +324,13 @@
     "shadow": 1
   },
   "components/home/HomeHero.jsx": {
-    "colour": 2,
-    "radius": 2,
-    "lowContrast": 1
+    "colour": 2
   },
   "components/home/HowItWorks.jsx": {
     "colour": 2,
     "radius": 1,
     "shadow": 6,
     "lowContrast": 1
-  },
-  "components/home/IntegrationsMarquee.jsx": {
-    "radius": 5,
-    "shadow": 1
   },
   "components/loaders/ServerRoomMascot.jsx": {
     "colour": 31
@@ -443,11 +437,6 @@
   "dev/dashPreviewProfile.js": {
     "colour": 1
   },
-  "pages/AppointmentBookingSoftware.jsx": {
-    "radius": 9,
-    "shadow": 7,
-    "lowContrast": 1
-  },
   "pages/AvailabilityV2.jsx": {
     "radius": 27,
     "shadow": 1
@@ -538,13 +527,6 @@
   "pages/HelpDocs.jsx": {
     "colour": 1,
     "offPalette": 11
-  },
-  "pages/Home.jsx": {
-    "colour": 4,
-    "offPalette": 34,
-    "radius": 9,
-    "shadow": 4,
-    "rawErrorToast": 1
   },
   "pages/HostAgreement.jsx": {
     "offPalette": 4

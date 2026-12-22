@@ -1,86 +1,36 @@
+import { useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { useState, useRef, useEffect } from "react";
-import {
-  motion,
-  useInView,
-  AnimatePresence,
-  useReducedMotion,
-} from "framer-motion";
-import {
-  CalendarCheck,
-  Wallet,
-  Users,
-  IndianRupee,
-  ArrowRight,
-  Check,
-  Link2,
-  ShieldCheck,
-  Code2,
-  Palette,
-  BellRing,
-  BarChart3,
-  Calendar,
-  Webcam,
-  Cpu,
-  Target,
-  HeartPulse,
-  Stethoscope,
-  Briefcase,
-  Plus,
-  TrendingUp,
-  Smile,
-  FolderKanban,
-  Zap,
-  Lock,
-  Download,
-  FileCheck,
-  Eye,
-  Camera,
-  Building2,
-  Gamepad2,
-  Bell,
-  Clock,
-  LayoutDashboard,
-} from "lucide-react";
-import { useAuth } from "../context/AuthContext";
-import toast from "react-hot-toast";
+import { ArrowRight, Briefcase, CalendarCheck, GraduationCap, HeartPulse, MessagesSquare, Repeat, Scale, Smile, Users, Wallet } from "lucide-react";
 import useLenis from "../hooks/useLenis";
-import { HostAvatar } from "../components/common/HostAvatar";
 import Reveal from "../components/home/Reveal";
+import HomeHero from "../components/home/HomeHero";
 import AppointmentFlow from "../components/home/AppointmentFlow";
 import AudienceCarousel from "../components/home/AudienceCarousel";
-import IntegrationsMarquee from "../components/home/IntegrationsMarquee";
-import HomeHero from "../components/home/HomeHero";
-import ProblemGlyph from "../components/home/ProblemGlyph";
-import { TESTIMONIALS } from "../data/testimonials";
-import BlogSeoPricing from "../components/home/BlogSeoPricing";
+import TestimonialCarousel from "../components/home/TestimonialCarousel";
+import {
+  AiDraft, BuiltInStrip, CloseBand, CostBars, FaqSection, PricingSection, Section, SectionHead,
+  StickyCards, TrustSection, faqJsonLd,
+} from "../components/landing/sections";
+import { pickTestimonials } from "../data/testimonials";
+import { PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
 import Seo from "../components/common/Seo";
-import PageByline from "../components/common/PageByline";
 import { marketingEntityJsonLd } from "../utils/seo";
 import { ogCard } from "../config/ogImages";
-import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
+import { DEFAULT_THEME_COLOR } from "../utils/themeUtils";
 
-/* Hero headline is a single static line now — the old cycling-word typewriter
-   ("Calmer / Smoother / …") was retired with the copy reposition. */
+/* Homepage = the brand page. It is for people who typed our name or were sent a
+   link, so it sells paid appointment booking (positioning, 2026-12-20). Search
+   content for "appointment booking software" lives on
+   /appointment-booking-software, which has the same design and different words
+   (founder, 2026-12-23). Don't add search copy here. */
 
-/* Real funnel routes — do not point CTAs anywhere else. */
-const ROUTE_START = "/become-a-host";
-const ROUTE_LOGIN = "/login?as=host";
-
-/* ── Homepage SEO ──────────────────────────────────────────────────────────
-   OG/Twitter image comes from config/ogImages (1200×630). */
 const SITE_URL = "https://meeticulous.com";
-const OG_IMAGE = ogCard('home');
-
-// Hero slot-grid composition (design-system slot states: empty · open · booked · busy).
-const HERO_SLOTS = [
-  { state: "booked", time: "09:30", label: "Paid ₹1,200" },
-  { state: "open", time: "11:00", label: "Open" },
-  { state: "busy", time: "12:30" },
-  { time: "14:00" },
-  { state: "booked", time: "15:30", label: "Paid ₹800" },
-  { state: "open", time: "17:00", label: "Open", selected: true },
-];
+const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
+const PRO_YEAR = inr(PREMIUM_PLAN.yearly);
+const PRO_MONTH = inr(PREMIUM_PLAN.monthly);
+// Monthly bookings above which yearly Pro costs less than Starter's commission.
+const BREAK_EVEN = Math.floor(PREMIUM_PLAN.yearly / 12 / (STARTER_COMMISSION_PCT / 100) / 10) * 10;
 
 const HOME_JSONLD = [
   {
@@ -92,21 +42,18 @@ const HOME_JSONLD = [
     operatingSystem: "Web",
     url: SITE_URL,
     description:
-      "Meeticulous is appointment booking software for creators, professionals and independent coaches who sell their time — a booking page, online scheduling, upfront UPI payments and WhatsApp & email appointment reminders in one link.",
+      "Meeticulous is paid appointment booking for independent professionals in India. Clients book on your page, pay upfront by UPI and get reminded.",
     offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
-    // No aggregateRating. The /wall-of-love host stories are approved quotes, not
-    // star ratings, so they must not be counted as reviews. Add one only when it
-    // can be computed from real verified reviews (platform_reviews, rating +
-    // consent) — never hardcoded or inferred from testimonials.
+    // No aggregateRating: approved quotes are not star ratings. Add one only when
+    // it can be computed from real verified reviews (platform_reviews).
   },
-  // Organization: the canonical node (legal name, logo, contact, sameAs) comes from
-  // marketingEntityJsonLd("/") in the Seo jsonLd below — never hand-roll a second one here.
+  // Organization comes from marketingEntityJsonLd("/") below; never hand-roll a second one.
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Meeticulous",
     url: SITE_URL,
-    description: "Appointment booking software for creators, pros & bros — scheduling, booking and payment, and appointment reminders in one link.",
+    description: "Paid appointment booking for independent professionals in India.",
     potentialAction: {
       "@type": "SearchAction",
       target: `${SITE_URL}/explore?q={search_term_string}`,
@@ -115,24 +62,12 @@ const HOME_JSONLD = [
   },
 ];
 
-const EASE = [0.22, 1, 0.36, 1];
-
-/* Google "G" mark — matches the button on /become-a-host. */
-const GoogleIcon = () => (
-  <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z" />
-    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0012 23z" />
-    <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 010-4.2V7.06H2.18a11 11 0 000 9.88l3.66-2.84z" />
-    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0012 1 11 11 0 002.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z" />
-  </svg>
-);
-
 /* ════════════════════════════════════════════════════════════
-   ODOMETER — mechanical rolling-digit stat. Each numeric character rides a
-   0–9 column that rolls up to its target digit on scroll-in (staggered, so the
-   digits cascade like a real odometer). Non-digits (₹, /, +, K, spaces) stay
-   put. Honours prefers-reduced-motion (jumps straight to the final value).
+   ODOMETER + STATS — used by /invite (InviteLanding), not by this page.
+   Each digit rides a 0–9 column that rolls up on scroll-in. Honours
+   prefers-reduced-motion (jumps straight to the final value).
    ════════════════════════════════════════════════════════════ */
+const EASE = [0.22, 1, 0.36, 1];
 const OdometerDigit = ({ digit, delay, inView }) => {
   const reduce = useReducedMotion();
   const show = reduce || inView;
@@ -167,7 +102,7 @@ export const Odometer = ({ value, className }) => {
             return <OdometerDigit key={i} digit={parseInt(c, 10)} delay={delay} inView={inView} />;
           }
           return (
-            <span key={i} className="inline-block">{c === " " ? " " : c}</span>
+            <span key={i} className="inline-block">{c === " " ? " " : c}</span>
           );
         })}
       </span>
@@ -175,35 +110,6 @@ export const Odometer = ({ value, className }) => {
   );
 };
 
-
-/* ════════════════════════════════════════════════════════════
-   TESTIMONIAL marquee row
-   ════════════════════════════════════════════════════════════ */
-/* Avatar with graceful initials fallback (CDN image may be unset during setup). */
-const TAvatar = ({ src, name }) => {
-  const [err, setErr] = useState(false);
-  if (err || !src) {
-    return (
-      <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">
-        {name?.charAt(0) || "★"}
-      </div>
-    );
-  }
-  return (
-    <img
-      src={src}
-      onError={() => setErr(true)}
-      alt={name}
-      loading="lazy"
-      width={44}
-      height={44}
-      className="h-11 w-11 flex-shrink-0 rounded-xl object-cover"
-    />
-  );
-};
-
-
-/* ── Stats strip — live launch numbers ── */
 export const STATS = [
   { icon: Users, value: "70+", label: "Professionals already on Meeticulous" },
   { icon: CalendarCheck, value: "150+", label: "Sessions booked" },
@@ -211,771 +117,155 @@ export const STATS = [
   { icon: Smile, value: "5 / 5", label: "Platform rating by hosts" },
 ];
 
-
-/* ── Audience segmentation — Creators / Pros / Bros ──
-   Rendered by components/home/AudienceCarousel. `learnMore` must point at a
-   /for/<slug> page that exists (bespoke route or professionLandingData) —
-   an unknown /for/<slug> 404s. */
-const AUDIENCES = [
-  // The five industry archetypes from the navbar's Industries menu (same
-  // groups, real /for/* routes). Each slide has its own hue (owner request: a
-  // multi-colour section); all are dark enough to carry white pill text.
-  {
-    key: "professional",
-    icon: Briefcase,
-    title: "Professional Services",
-    tagline: "Bill for your expertise, not your admin.",
-    desc: "Chartered accountants, lawyers, consultants and architects sell consults that are paid before they start and sync with Google Calendar.",
-    who: [
-      { label: "Chartered Accountants", href: "/for/chartered-accountants" },
-      { label: "Lawyers", href: "/for/lawyers" },
-      { label: "Business Consultants", href: "/for/business-consultant" },
-      { label: "Architects", href: "/for/architects" },
-    ],
-    points: ["Paid consults, upfront", "Google Calendar + Meet links", "Clear GST on fees"],
-    learnMore: "/for/business-consultant",
-    color: "#2563EB",
-  },
-  {
-    key: "medical",
-    icon: Stethoscope,
-    title: "Medical Specialists",
-    tagline: "Fill your clinic, skip the phone tag.",
-    desc: "Dentists, dermatologists and other specialists let patients book visits around the clock, with WhatsApp reminders so the chair is never empty.",
-    who: [
-      { label: "Dentists", href: "/for/dentists" },
-      { label: "Dermatologists", href: "/for/dermatologists" },
-      { label: "Pediatricians", href: "/for/pediatricians" },
-      { label: "ENT Specialists", href: "/for/ent-specialists" },
-    ],
-    points: ["Online booking, 24/7", "WhatsApp + email reminders", "Patients book without an account"],
-    learnMore: "/for/dentists",
-    color: "#0E7490",
-  },
-  {
-    key: "wellness",
-    icon: HeartPulse,
-    title: "Health & Wellness",
-    tagline: "A calm, private way to book.",
-    desc: "Physiotherapists, nutritionists, spas and life coaches let clients book and pay privately, with notes and history kept in one place.",
-    who: [
-      { label: "Physiotherapists", href: "/for/physiotherapists" },
-      { label: "Nutritionists", href: "/for/nutritionists" },
-      { label: "Spas", href: "/for/spa" },
-      { label: "Life Coaches", href: "/for/life-coaches" },
-    ],
-    points: ["Private 1:1 bookings", "Client notes & history", "WhatsApp + email reminders"],
-    learnMore: "/for/physiotherapists",
-    color: "#047857",
-  },
-  {
-    key: "creators",
-    icon: Camera,
-    title: "Creators",
-    tagline: "Turn followers into paying clients.",
-    desc: "Put one link in your bio and let people book 1:1 calls, lessons and paid sessions — or buy a digital download — without a single DM.",
-    who: [
-      { label: "Content Creators", href: "/for/content-creators" },
-      { label: "Coaches", href: "/for/coaches" },
-      { label: "Educators", href: "/for/educators" },
-      { label: "Musicians", href: "/for/musicians" },
-    ],
-    points: ["Link-in-bio booking page", "Paid sessions & digital products", "UPI checkout at booking"],
-    learnMore: "/for/content-creators",
-    color: "#BE185D",
-  },
-  {
-    key: "venues",
-    icon: Building2,
-    title: "Venues & Experiences",
-    tagline: "Rent your space by the hour.",
-    desc: "Turfs, studios, halls and coworking spaces take hourly bookings online, paid by UPI before anyone walks in.",
-    who: [
-      { label: "Sports Arenas", href: "/for/sports-turf" },
-      { label: "Photo Studios", href: "/for/photo-studios" },
-      { label: "Conference Halls", href: "/for/conference-halls" },
-      { label: "Coworking Spaces", href: "/for/coworking-spaces" },
-    ],
-    points: ["Hourly slots, booked online", "UPI checkout at booking", "Reminders before every booking"],
-    learnMore: "/for/sports-turf",
-    color: "#C2410C",
-  },
-];
-
-/* ── Problems → fixes. Each card: a real pain, two fixes that are shipped
-   capabilities (verified in server/), and a link to an existing route.
-   `icon` + `tile` mirror the matching Navbar Features menu item (same glyph,
-   same TILE_MAP tint); cards with no direct menu item use the closest one.
-   `band` is the card's header background: the dark (-900) shade of the tile hue.
-   `glyph` names the board-style icon in components/home/ProblemGlyph, drawn in
-   `pastel` (the -200 tint of the same hue) with no tile behind it. ── */
 const PROBLEMS = [
+  { glyph: "dms", title: "“Are you free Thursday?”", body: "Eleven messages later, still no time. With Meeticulous, clients see your open slots and pick one." },
+  { glyph: "wallet", title: "“I've paid, check the screenshot.”", body: "No more checking. A paid slot is confirmed only after the payment goes through." },
+  { glyph: "bell", title: "You kept the hour free. Nobody came.", body: "They have already paid, and reminders go out before the session." },
+  { glyph: "reschedule", title: "“I should have checked in with her last month.”", body: "A nudge invites the client to book again, so you don't have to remember." },
+];
+
+/* `learnMore` must be a /for/<slug> page that exists. Colours are the carousel's
+   existing hues. */
+const AUDIENCES = [
   {
-    title: "Endless DMs to fix one time",
-    fixes: ["Clients see your open slots and book one themselves.", "Busy times from Google Calendar never show up."],
-    icon: CalendarCheck,
-    tile: "bg-blue-100 text-blue-500",
-    band: "bg-blue-900",
-    glyph: "dms",
-    pastel: "text-blue-200",
-    link: { to: "/features/online-scheduling", label: "Online scheduling" },
+    key: "coaches", icon: MessagesSquare, title: "Coaches",
+    desc: "Every call is paid for before you join it.",
+    who: [{ label: "Life coaches" }, { label: "Career coaches" }, { label: "Mentors" }],
+    points: ["Paid before the call", "Google Meet link added", "A nudge for the next session"],
+    learnMore: "/for/coaches", color: "var(--c-pink)",
   },
   {
-    title: "Chasing payments after the call",
-    fixes: ["Clients pay upfront by UPI, card or netbanking.", "Payments run through Razorpay at checkout."],
-    icon: Wallet,
-    tile: "bg-emerald-100 text-emerald-500",
-    band: "bg-emerald-900",
-    glyph: "wallet",
-    pastel: "text-emerald-200",
-    link: { to: "/features/payments", label: "Payments" },
+    key: "consultants", icon: Briefcase, title: "Consultants",
+    desc: "Charge for your advice, not just the project after it.",
+    who: [{ label: "Business" }, { label: "Marketing" }, { label: "Technology" }],
+    points: ["Paid advisory calls", "Synced with Google Calendar", "Gaps between meetings"],
+    learnMore: "/for/business-consultant", color: "var(--c-blue)",
   },
   {
-    title: "No-shows that cost you an hour",
-    fixes: ["Automatic WhatsApp and email reminders before every session.", "A confirmation goes out the moment they book."],
-    icon: Bell,
-    tile: "bg-amber-100 text-amber-500",
-    band: "bg-amber-900",
-    glyph: "bell",
-    pastel: "text-amber-200",
-    link: { to: "/features/notifications", label: "Notifications" },
+    key: "health", icon: HeartPulse, title: "Nutritionists and physiotherapists",
+    desc: "Reminders before each visit. A nudge for the next one.",
+    who: [{ label: "Nutritionists" }, { label: "Dietitians" }, { label: "Physiotherapists" }],
+    points: ["Online or in person", "Reminders before each visit", "Client history in one place"],
+    learnMore: "/for/nutritionists", color: "var(--c-emerald)",
   },
   {
-    title: "Making invoices by hand",
-    fixes: ["Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.", "All your invoices live in one dashboard."],
-    icon: Users,
-    tile: "bg-red-100 text-red-500",
-    band: "bg-red-900",
-    glyph: "receipt",
-    pastel: "text-red-200",
-    link: { to: "/features/client-management", label: "Client management" },
+    key: "teachers", icon: GraduationCap, title: "Teachers and tutors",
+    desc: "Lessons booked and paid without chasing anyone.",
+    who: [{ label: "Tutors" }, { label: "Language teachers" }, { label: "Music teachers" }],
+    points: ["Lessons paid upfront", "One link for every student", "Reminders before class"],
+    learnMore: "/for/tutors", color: "var(--mt-maroon-dark)",
   },
   {
-    title: "Double bookings and calendar chaos",
-    fixes: ["Two-way Google Calendar sync keeps one source of truth.", "Bookings land on your calendar with a Meet link."],
-    icon: CalendarCheck,
-    tile: "bg-pink-100 text-pink-500",
-    band: "bg-pink-900",
-    glyph: "clash",
-    pastel: "text-pink-200",
-    link: { to: "/features/google-calendar", label: "Google Calendar" },
-  },
-  {
-    title: "Back-and-forth to reschedule",
-    fixes: ["Reschedule from your dashboard; the client confirms by link.", "Clients can cancel from their own booking link."],
-    icon: LayoutDashboard,
-    tile: "bg-lime-100 text-lime-500",
-    band: "bg-lime-900",
-    glyph: "reschedule",
-    pastel: "text-lime-200",
-    link: { to: "/features/booking-pages", label: "Booking pages" },
-  },
-  {
-    title: "Back-to-back, no breathing room",
-    fixes: ["Add buffers between sessions automatically.", "Set weekly hours and block out days off."],
-    icon: Clock,
-    tile: "bg-violet-100 text-violet-500",
-    band: "bg-violet-900",
-    glyph: "break",
-    pastel: "text-violet-200",
-    link: { to: "/features/availability", label: "Availability" },
-  },
-  {
-    title: "Fees that eat into every booking",
-    fixes: ["Starter is free: we take 9% Meeticulous platform commission only when you get paid.", "Pro charges 0% Meeticulous platform commission on paid appointments."],
-    icon: IndianRupee,
-    tile: "bg-cyan-100 text-cyan-500",
-    band: "bg-cyan-900",
-    glyph: "fees",
-    pastel: "text-cyan-200",
-    link: { to: "/pricing", label: "Pricing" },
+    key: "advisors", icon: Scale, title: "CAs, lawyers and architects",
+    desc: "Charge for the first consultation, not just the work after it.",
+    who: [{ label: "Chartered accountants" }, { label: "Lawyers" }, { label: "Architects" }],
+    points: ["Paid first consultations", "Clear refund rules", "Gaps between meetings"],
+    learnMore: "/for/chartered-accountants", color: "var(--mt-ink)",
   },
 ];
 
-
-
-/* ── FAQ ── */
 const FAQS = [
-  { q: "What is appointment booking software?", a: "It's a tool that lets clients book time with you on their own — they see your open slots, pick one and confirm, without messaging back and forth. Meeticulous adds the parts around the booking too: upfront payment, reminders, invoices and a client list." },
-  { q: "Who is Meeticulous for?", a: "Anyone who sells their time or skills: creators like photographers, artists and influencers; pros like consultants, coaches, freelancers and designers; and independents like fitness trainers, gaming coaches and mentors. If you get paid per session, it fits." },
-  { q: "Is Meeticulous really free?", a: "Yes. Starter costs nothing and has no time limit — unlimited services and bookings. We take 9% on paid appointments (12% on products, courses and memberships) only when you actually get paid. Pro charges 0% Meeticulous platform commission on paid appointments for ₹1,199 a year (~₹3.28 a day) or ₹199 a month — paying for itself above ₹1,111/month (annual) or ₹2,212/month (monthly) in paid bookings." },
-  { q: "Do you charge commission?", a: "On Pro, 0% on appointments, however much you earn, and 6% on products, courses and memberships. Starter (the free plan) charges 9% on appointments and 12% on products, courses and memberships — and nothing when you have no bookings. The product, course and membership rates are everything included: gateway fees and taxes are on us, and your invoice shows the full breakdown." },
-  { q: "Can clients pay while booking?", a: "Yes — that's the whole point. Clients pay via UPI, card or netbanking at checkout. You get paid before the session starts." },
-  { q: "Do clients need an account?", a: "No. Clients book and pay without creating an account." },
-  { q: "Can I connect Google Calendar?", a: "Yes. Two-way sync — your availability updates automatically and bookings appear in your calendar in real time." },
-  { q: "What Google permissions does Meeticulous request?", a: "Only the minimum needed for scheduling: create and manage booking events on your calendar, read your free/busy times so booked slots stay hidden, and read your calendar timezone once. Google data is used solely to provide these features — never for ads, never sold — and you can revoke access anytime from your Google Account settings." },
-  { q: "Can I sell more than live sessions?", a: "Yes. Alongside 1:1 sessions you can list digital products — guides, templates or downloads — on the same booking page." },
-  { q: "Is GST handled?", a: "Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
-  { q: "Will reminders reduce my no-shows?", a: "They help. Automatic email and WhatsApp reminders go out before every session, and because clients pay upfront, they're far more likely to turn up." },
-  { q: "Can I cancel anytime?", a: "Yes. No contracts, no lock-in. Cancel from your dashboard whenever you like." },
-  { q: "Can I move from another platform?", a: "Yes. Set up your services and share your new link — you can be live the same day." },
+  { q: "What is Meeticulous?", a: "Paid appointment booking for independent professionals in India. Clients book on your page, pay upfront and get reminded." },
+  { q: "Is it really free?", a: `Yes. Starter has no monthly fee and no time limit. We take ${STARTER_COMMISSION_PCT}% of an appointment only when you get paid.` },
+  { q: "What do I pay on Pro?", a: `${PRO_YEAR} a year or ${PRO_MONTH} a month, GST included. Our commission on appointments is 0% on Pro. The payment gateway fee and any statutory taxes still apply.` },
+  { q: "Does my client pay anything extra?", a: "A ₹10 Platform Fee, GST included, on appointments of ₹300 or more. There is none on cheaper appointments or free services." },
+  { q: "Do my clients need to install an app or sign up first?", a: "No. They book from your link in a browser and confirm with a one-time code." },
+  { q: "I already have clients on WhatsApp. How do I move them?", a: "You don't have to move them. Keep chatting on WhatsApp and send your booking link when they ask for a time." },
+  { q: "Can I leave whenever I want?", a: "Yes. There is no contract. If you stop Pro, you go back to Starter and your page, clients and bookings stay." },
 ];
 
-/* FAQPage schema — derived from FAQS so the markup can never drift from the
-   answers actually rendered on the page. */
-const FAQ_JSONLD = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
+const HOSTS = pickTestimonials(["Salesforce Developer", "Physiotherapist", "Architect", "DevOps Engineer"], 4);
 
-/* ── Google integration — keep aligned with the consent screen scopes in
-   server/config/google.js (3 sensitive scopes, nothing more). Shown in the
-   Trust & security section; also part of the Google OAuth verification story. */
-const GOOGLE_SCOPES = [
-  { name: "Calendar events", scope: "calendar.events", desc: "Creates, reschedules and cancels booking events on your calendar — with Google Meet links attached." },
-  { name: "Free/busy times", scope: "calendar.freebusy", desc: "Reads when you're busy so already-taken slots are hidden from your public booking page." },
-  { name: "Calendar settings", scope: "calendar.settings.readonly", desc: "Reads your calendar's timezone once, to set your availability correctly." },
-];
-
-/* ── Trust & security badges ── */
-const TRUST = [
-  { icon: Lock, title: "Secure payments", desc: "Processed by Razorpay, India's trusted gateway.", tile: "bg-blue-100 text-blue-600" },
-  { icon: ShieldCheck, title: "SSL encrypted", desc: "Every page and payment is encrypted end to end.", tile: "bg-emerald-100 text-emerald-600" },
-  { icon: Eye, title: "Privacy-first", desc: "Your data is yours. Never sold, never shared.", tile: "bg-violet-100 text-violet-600" },
-  { icon: FileCheck, title: "You own your data", desc: "Clients, bookings and earnings always belong to you.", tile: "bg-cyan-100 text-cyan-600" },
-  { icon: Download, title: "Export anytime", desc: "Download your data whenever you want to.", tile: "bg-amber-100 text-amber-500" },
-];
-
-/* ════════════════════════════════════════════════════════════
-   PAGE
-   ════════════════════════════════════════════════════════════ */
-const Home = () => {
+export default function Home() {
   useLenis();
-  const { startVendorGoogleAuth } = useAuth();
-
-  const faqs = FAQS;
-
-  // ── Google-only host funnel — same entry as /become-a-host ──
-  const [googleLoading, setGoogleLoading] = useState(false);
-  const startGoogle = async () => {
-    setGoogleLoading(true);
-    try {
-      await startVendorGoogleAuth("signup");
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Could not start Google sign-up");
-      setGoogleLoading(false);
-    }
-  };
-
-  const [openFaq, setOpenFaq] = useState(null); // FAQ: single-open accordion
-
-  // ── Testimonials carousel: centred active card fills the 28%→72% middle cell.
-  //    Transform-based track (the page runs Lenis smooth-scroll, which blocks inner
-  //    scrollLeft — so we translate, not scroll). List is tripled; the auto-advance
-  //    walks FORWARD forever and, on reaching the 3rd copy, jumps back one copy with
-  //    animation OFF (identical frame) → seamless, never scrolls back. ──
-  const N_T = TESTIMONIALS.length;
-  const T_GAP = 20; // px gap between cards
-  const [activeT, setActiveT] = useState(N_T); // start in the middle copy
-  const [tAnim, setTAnim] = useState(false); // transition on? (off on mount + during the seamless jump)
-  const [tW, setTW] = useState(0);
-  const tWrapRef = useRef(null);
-  const tPausedRef = useRef(false);
-  // Drag-to-navigate (pointer): follow the finger live, snap to nearest card on release.
-  const [dragDX, setDragDX] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const dragRef = useRef({ active: false, startX: 0 });
-  useEffect(() => {
-    const el = tWrapRef.current;
-    if (!el) return;
-    const measure = () => setTW(el.clientWidth);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  // Enable the transition a frame AFTER the offset has applied instantly (covers first
-  // paint and the post-jump frame) so the track never animates in from the left.
-  useEffect(() => {
-    if (tAnim || !tW) return;
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => setTAnim(true)));
-    return () => cancelAnimationFrame(id);
-  }, [tAnim, tW]);
-  useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => {
-      if (!tPausedRef.current) setActiveT((a) => a + 1);
-    }, 2500);
-    return () => clearInterval(id);
-  }, []);
-  useEffect(() => {
-    if (activeT < 2 * N_T) return;
-    const id = setTimeout(() => { setTAnim(false); setActiveT((a) => a - N_T); }, 700);
-    return () => clearTimeout(id);
-  }, [activeT, N_T]);
-  // Mirror reset for backward (drag) travel — keep activeT in the middle copy.
-  useEffect(() => {
-    if (activeT >= N_T) return;
-    const id = setTimeout(() => { setTAnim(false); setActiveT((a) => a + N_T); }, 700);
-    return () => clearTimeout(id);
-  }, [activeT, N_T]);
-
-  const tFrac = tW >= 1024 ? 0.44 : tW >= 640 ? 0.6 : 0.84;
-  const tCardW = tW ? tW * tFrac : 0;
-  const tOffset = tW ? (tW - tCardW) / 2 - activeT * (tCardW + T_GAP) : 0;
-
   return (
-    <div id="top" className="home-wide overflow-x-clip bg-white text-ink">
+    <div className="bg-white">
       <Seo
-        title="Appointment Booking Software with UPI Payments — Meeticulous"
-        description="Appointment booking software for Indian professionals. One booking page handles scheduling, upfront UPI payments and WhatsApp reminders. Free to start."
-        keywords="appointment booking software, online booking system, booking software for creators, booking app for coaches, booking software for fitness trainers, appointment scheduling software, take payments for appointments, booking page, UPI booking, India"
+        title="Meeticulous: Paid Appointment Booking for India"
+        description="Clients pick a time and pay upfront by UPI. Meeticulous confirms the booking, updates your calendar and sends the reminders for you. Free to start."
         canonical={`${SITE_URL}/`}
         robots="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
         siteName="Meeticulous"
         locale="en_IN"
         themeColor={DEFAULT_THEME_COLOR}
-        ogTitle="Appointment booking software with UPI payments"
-        ogDescription="Appointment booking software for Indian professionals. One booking page handles scheduling, upfront UPI payments and WhatsApp reminders. Free to start."
-        image={OG_IMAGE}
-        jsonLd={[...HOME_JSONLD, FAQ_JSONLD, marketingEntityJsonLd("/")]}
+        ogTitle="Appointment booking that gets you paid"
+        ogDescription="Share one link. Clients pick a time and pay upfront by UPI. Free to start."
+        image={ogCard("home")}
+        jsonLd={[...HOME_JSONLD, faqJsonLd(FAQS), marketingEntityJsonLd("/")]}
       />
-      {/* ponytail: no BrandPreloader on the homepage — it was a fixed full-screen
-          overlay gated on a post-hydration useEffect (fonts.ready + hero decode),
-          which hid the already-prerendered hero until the JS bundle booted. On
-          slow mobile that WAS the LCP (~6-10s). The hero is server-rendered, so
-          it now paints immediately. Intro kept on profile pages. */}
 
-      {/* ════════════════ HERO ════════════════ Aastha's HomeHero
-         (claim-my-link box + sample booking card) — replaces the DS slot-grid hero. */}
-      <HomeHero />
+      <HomeHero
+        label="Paid appointment booking for India"
+        title="Appointment booking"
+        accent="that gets you paid."
+        sub="Share one link. Clients pick a time and pay upfront by UPI. You turn up to a session that is already paid for."
+        cta="Start taking paid bookings free"
+        note="Free to start. No monthly fee, no card. AI writes your first service page."
+        more={{ href: "#cost", label: "See what a commission costs you" }}
+      />
+      <BuiltInStrip extra="Rebooking nudges" />
 
-      {/* Company logo trust strip (Apple, Google… marquee) removed
-         2026-12-10: unverifiable social proof (search readiness P0, founder decision). */}
+      <StickyCards
+        title="You didn't go independent"
+        accent="to check payment screenshots."
+        body={["Most practices run on DMs, UPI screenshots and memory. It works until someone forgets to pay, forgets to come, or you forget to follow up."]}
+        cards={PROBLEMS}
+      />
 
-      {/* ════════════════ WHO IT'S FOR — Creators / Pros / Bros ════════════════
-         Audience carousel on a plain white band: the active audience sits
-         centred and white, its neighbours faded either side (HubSpot-style). */}
-      <section
-        id="who-its-for"
-        className="scroll-mt-24 overflow-hidden px-5 py-20 sm:px-8 lg:py-28"
-      >
-        <div className="mx-auto max-w-7xl">
-          <Reveal as="h2" delay={0.05} className="mx-auto max-w-[780px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
-            If you sell your time, <span className="text-rose">it's bookable.</span>
-          </Reveal>
-          <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-[640px] text-center text-base text-muted">
-            Sessions, shoots, consults, coaching or a downloadable guide. One page, paid before you start.
-          </Reveal>
+      <Section id="how-it-works" tone="cream">
+        <SectionHead title="One link." accent="The rest runs itself.">
+          Your client books, pays and gets reminded. You turn up and do the work.
+        </SectionHead>
+        <Reveal delay={0.08} className="mt-10"><AppointmentFlow /></Reveal>
+        <p className="mx-auto mt-8 flex max-w-4xl items-start justify-center gap-3 text-base leading-relaxed text-ink">
+          <Repeat size={20} className="mt-1 flex-shrink-0 text-maroon" aria-hidden />
+          <span><b className="font-semibold">Then they come back.</b> After the session, a follow-up invites them to book the next one.</span>
+        </p>
+        <AiDraft
+          title="Type a service name."
+          accent="AI writes the page."
+          body="You get the description, what's included and the common questions. Check it, set your price and publish."
+        />
+      </Section>
 
-          <Reveal delay={0.12} className="mt-12 lg:mt-14">
-            <AudienceCarousel audiences={AUDIENCES} />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ════════════════ PROBLEMS → FIXES ════════════════
-         Names the pain before the product (HubSpot-style problem→solution
-         bridge): the left column stays sticky (lg+) while the problem cards
-         scroll past on the right. Every fix line is a shipped capability. */}
-      <section className="border-y border-black/5 px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <Reveal as="h2" delay={0.05} className="text-4xl font-extrabold leading-tight text-ink sm:text-5xl">
-                Selling your time shouldn't feel like <span className="text-primary-cta">a second job.</span>
-              </Reveal>
-              <Reveal as="p" delay={0.1} className="mt-5 max-w-md text-base leading-relaxed text-neutral-600 sm:text-lg">
-                Most people who sell sessions run them on DMs, payment screenshots and memory.
-                Meeticulous replaces that admin with one link that does it for you.
-              </Reveal>
-              <Reveal delay={0.15} className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <button
-                  onClick={startGoogle}
-                  disabled={googleLoading}
-                  className="btn inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-                >
-                  {googleLoading ? "Opening Google…" : "Get Started - Free"}
-                </button>
-                <Link
-                  to="/pricing"
-                  className="inline-flex items-center justify-center rounded-full border border-primary/40 bg-white px-6 py-3.5 text-sm font-semibold text-primary-cta transition-colors hover:border-primary hover:no-underline"
-                >
-                  See pricing
-                </Link>
-              </Reveal>
-            </div>
-
-            <ul className="grid gap-5 sm:grid-cols-2">
-              {PROBLEMS.map((p, i) => (
-                <Reveal as="li" key={p.title} delay={(i % 2) * 0.08}>
-                  <div className="flex h-full flex-col overflow-hidden rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(26,26,26,0.04)] transition-shadow duration-300 hover:shadow-[0_24px_60px_-28px_rgba(26,26,26,0.25)]">
-                    {/* Dark header band — only the part above the first divider,
-                        tinted with the dark (-900) shade of the card's icon colour */}
-                    <h3 className={`flex items-center gap-3 ${p.band} px-6 py-5 font-heading text-lg font-bold leading-snug text-white sm:px-7`}>
-                      <ProblemGlyph name={p.glyph} size={30} className={`flex-shrink-0 ${p.pastel}`} />
-                      {p.title}
-                    </h3>
-                    <div className="flex flex-1 flex-col px-6 pb-6 sm:px-7">
-                    <ul className="flex-1 space-y-3 pt-5">
-                      {p.fixes.map((f) => (
-                        <li key={f} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-neutral-600">
-                          <Check size={16} className="mt-1 flex-shrink-0 text-primary" />
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
-                    <Link
-                      to={p.link.to}
-                      className="group mt-5 inline-flex items-center gap-1.5 border-t border-black/5 pt-5 text-sm font-semibold text-ink hover:text-primary-cta hover:no-underline"
-                    >
-                      {p.link.label} <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5" />
-                    </Link>
-                    </div>
-                  </div>
-                </Reveal>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-
-
-      {/* ════════════════ HOW THE CALM WORKS ════════════════ */}
-      <section id="how-it-works" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-7xl">
-          <Reveal as="h2" delay={0.05} className="mx-auto max-w-[750px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
-            Everything around the appointment, <span className="text-rose">automated.</span>
-          </Reveal>
-          <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-[680px] text-center text-base leading-relaxed text-muted sm:text-lg">
-            Sessions are how you earn, but the admin around them eats your day. Meeticulous handles
-            everything before, during and after each booking, so you can focus on the work itself.
-          </Reveal>
-          <Reveal delay={0.15} className="mt-8 flex justify-center">
-            <button
-              onClick={startGoogle}
-              disabled={googleLoading}
-              className="mt-btn"
-            >
-              {googleLoading ? "Opening Google…" : "Get Started - Free"} <ArrowRight size={16} />
-            </button>
-          </Reveal>
-
-          <Reveal delay={0.1} className="mt-12 lg:mt-14">
-            <AppointmentFlow />
-          </Reveal>
-        </div>
-      </section>
-
-
-      {/* ════════════════ INTEGRATIONS (dark panel, two moving logo rows) ════════════════ */}
-      <section id="integrations" className="px-3 py-10 sm:px-5 lg:px-8 lg:py-14">
-        <IntegrationsMarquee onStart={startGoogle} loading={googleLoading} />
-      </section>
-
-      {/* ════════════════ TESTIMONIALS (CENTERED CAROUSEL) ════════════════ */}
-      <section id="collective" className="overflow-hidden px-5 pb-20 pt-20 sm:px-8 lg:pb-28 lg:pt-28">
-        <div className="mx-auto max-w-3xl text-center">
-          <Reveal as="h2" delay={0.05} className="text-4xl font-extrabold leading-[1.05] tracking-tight text-maroon sm:text-5xl">
-            Don't take our word for it.
-          </Reveal>
-          <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-[750px] text-base text-muted">
-            Coaches, consultants, creators and mentors already getting booked and paid.
-          </Reveal>
-        </div>
-
-        <div className="relative mt-8">
-          {/* Blueprint guide lines (desktop) — at 28%/72% = the active card's edges */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-12 top-12 z-0 hidden lg:block">
-            <div className="absolute inset-x-0 top-0 border-t border-dashed border-neutral-200" />
-            <div className="absolute inset-x-0 bottom-0 border-t border-dashed border-neutral-200" />
-            <div className="absolute inset-y-0 left-[28%] border-l border-dashed border-neutral-200" />
-            <div className="absolute inset-y-0 left-[72%] border-l border-dashed border-neutral-200" />
-          </div>
-
-          {/* Transform track — Lenis blocks inner scrollLeft, so we translate.
-              Loops forward forever (tripled list, animation-off seamless reset). */}
-          <div
-            ref={tWrapRef}
-            role="region"
-            aria-roledescription="carousel"
-            aria-label="What our customers say — use the arrow keys to browse"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") { e.preventDefault(); setActiveT((a) => a + 1); }
-              else if (e.key === "ArrowLeft") { e.preventDefault(); setActiveT((a) => a - 1); }
-            }}
-            onMouseEnter={() => { tPausedRef.current = true; }}
-            onMouseLeave={() => { tPausedRef.current = false; }}
-            onPointerDown={(e) => {
-              dragRef.current = { active: true, startX: e.clientX };
-              setDragging(true);
-              tPausedRef.current = true;
-              e.currentTarget.setPointerCapture?.(e.pointerId);
-            }}
-            onPointerMove={(e) => {
-              if (!dragRef.current.active) return;
-              setDragDX(e.clientX - dragRef.current.startX);
-            }}
-            onPointerUp={(e) => {
-              if (!dragRef.current.active) return;
-              const dx = e.clientX - dragRef.current.startX;
-              const step = tCardW + T_GAP;
-              let moved = step ? Math.round(-dx / step) : 0;
-              // A short flick (under half a card) still advances one in its direction.
-              if (moved === 0 && Math.abs(dx) > 48) moved = dx < 0 ? 1 : -1;
-              const lim = N_T - 1;
-              moved = Math.max(-lim, Math.min(lim, moved));
-              dragRef.current.active = false;
-              setDragging(false);
-              setDragDX(0);
-              if (moved !== 0) setActiveT((a) => a + moved);
-              tPausedRef.current = false;
-              e.currentTarget.releasePointerCapture?.(e.pointerId);
-            }}
-            onPointerCancel={() => {
-              dragRef.current.active = false;
-              setDragging(false);
-              setDragDX(0);
-              tPausedRef.current = false;
-            }}
-            className="relative z-10 cursor-grab touch-pan-y select-none overflow-hidden rounded-[16px] py-12 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:cursor-grabbing"
-          >
-            <div
-              className={`flex ${tAnim && !dragging ? "transition-transform duration-700 ease-out motion-reduce:transition-none" : ""}`}
-              style={{ transform: `translate3d(${tOffset + dragDX}px, 0, 0)`, columnGap: `${T_GAP}px` }}
-            >
-              {tW > 0 &&
-                [...TESTIMONIALS, ...TESTIMONIALS, ...TESTIMONIALS].map((t, i) => {
-                  const isActive = i === activeT;
-                  return (
-                    <figure
-                      key={i}
-                      // Inactive/duplicate slides are dimmed to opacity-40 (fails
-                      // Lighthouse contrast) and the list is triplicated for the
-                      // infinite loop — hide all but the active one from the a11y
-                      // tree. Fixes the contrast audit AND stops screen readers
-                      // reading every testimonial 3×. Purely visual otherwise.
-                      aria-hidden={!isActive}
-                      style={{ width: `${tCardW}px` }}
-                      className={`relative flex h-[14rem] flex-shrink-0 flex-col justify-between overflow-hidden rounded-[24px] p-7 text-left transition-[opacity,border-color] duration-500 sm:p-9 ${
-                        isActive
-                          ? "border-2 border-neutral-200 bg-white opacity-100"
-                          : "border border-transparent bg-transparent opacity-40"
-                      }`}
-                    >
-                      {/* Quote — top-left, full width (font ~50% of before) */}
-                      <blockquote className="text-[15px] font-semibold leading-snug text-ink sm:text-[18px]">
-                        “{t.quote}”
-                      </blockquote>
-                      {/* Photo · name · profession — bottom-left (size unchanged) */}
-                      <figcaption className="flex items-center gap-3">
-                        <TAvatar src={t.avatar} name={t.name} />
-                        <div>
-                          <div className="text-sm font-semibold text-ink">{t.name}</div>
-                          <div className="text-xs text-muted">{t.role}</div>
-                        </div>
-                      </figcaption>
-                    </figure>
-                  );
-                })}
-            </div>
-          </div>
-
-          {/* Blueprint crosshairs (desktop) — at the middle cell's corners */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-12 top-12 z-20 hidden lg:block">
-            {[
-              "left-[28%] top-0 -translate-x-1/2 -translate-y-1/2",
-              "left-[72%] top-0 -translate-x-1/2 -translate-y-1/2",
-              "left-[28%] bottom-0 -translate-x-1/2 translate-y-1/2",
-              "left-[72%] bottom-0 -translate-x-1/2 translate-y-1/2",
-            ].map((pos) => (
-              <Plus key={pos} size={18} className={`absolute ${pos} text-neutral-300`} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-
-      {/* ════════════ PRICING (home-only notebook cards — Starter + Pro) ════════════
-         /pricing and the other pages keep the shared PricingCards. */}
-      <section id="pricing" className="px-5 pb-12 pt-20 sm:px-8 lg:pb-16 lg:pt-28">
-        <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" className="text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
-            Simple pricing. <span className="text-rose">No surprises.</span>
-          </Reveal>
-          <Reveal as="p" delay={0.06} className="mx-auto mt-4 max-w-[750px] text-center text-muted">
-            Start free — 9% platform commission only when you get paid. Go Pro for 0% Meeticulous platform commission on paid appointments.
-          </Reveal>
-
-          <Reveal delay={0.12} className="mt-8">
-            <BlogSeoPricing startLabel="Get Started - Free" />
-          </Reveal>
-
-          <p className="mt-8 text-center">
-            <Link to="/pricing" className="text-sm font-semibold text-primary-cta hover:text-primary-dark hover:underline">
-              Compare all plans &amp; features →
+      <Section id="cost">
+        <SectionHead title="You found the client." accent="Why pay a cut every time they come back?">
+          A platform that takes 10% takes it from your oldest client too. Pro is a flat yearly price, with 0% platform commission on your appointments.
+        </SectionHead>
+        <div className="mt-10 rounded-3xl bg-blush px-4 pb-8 pt-1 sm:px-8">
+          <CostBars monthly={40000} ratePct={10} planYearly={PREMIUM_PLAN.yearly} />
+          <p className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-ink">
+            Compares platform commission and plan price only. Payment gateway charges and any statutory taxes are separate. Pro takes 6% on products, courses and memberships.
+          </p>
+          <p className="mx-auto mt-4 max-w-3xl">
+            <Link to="/earnings-calculator" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-cta">
+              Work out your own number <ArrowRight size={15} aria-hidden />
             </Link>
           </p>
-          <p className="mt-3 text-center text-xs text-muted">
-            0% Meeticulous platform commission on Pro appointments · All prices include GST · Guest Platform Fee (₹10 incl. GST on appointments ₹300+); on appointments, payment gateway charges &amp; statutory TDS/TCS apply separately · Products, courses &amp; memberships: 12% / 6%, everything included · Cancel anytime
-          </p>
         </div>
+      </Section>
+
+      <section id="who-its-for" className="scroll-mt-24 overflow-hidden px-5 py-16 sm:px-8 lg:py-24">
+        <SectionHead title="Built for people" accent="whose clients come back.">
+          If you work for yourself and get paid by the session, this is for you.
+        </SectionHead>
+        <Reveal delay={0.08} className="mx-auto mt-10 max-w-7xl"><AudienceCarousel audiences={AUDIENCES} /></Reveal>
       </section>
 
-      {/* ════════════════ TRUST & SECURITY ════════════════ */}
-      <section id="trust" className="px-5 py-16 sm:px-8 lg:py-12">
-        <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" delay={0.05} className="mx-auto max-w-[750px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
-            Your money and data, <span className="text-rose">handled carefully.</span>
-          </Reveal>
-          <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-[750px] text-center text-base text-muted">
-            Payments, privacy and your data — the unsexy-but-important stuff, done right.
-          </Reveal>
-
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-5 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
-            {TRUST.map((t, i) => (
-              <Reveal key={t.title} delay={(i % 5) * 0.06}>
-                <div className="flex h-full flex-col items-center rounded-[6px] border border-black/5 bg-white px-5 py-6 text-center shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
-                  <span className={`flex h-12 w-12 items-center justify-center rounded-[6px] ${t.tile}`}>
-                    <t.icon size={22} />
-                  </span>
-                  <h3 className="mt-4 font-heading text-base font-semibold text-ink">{t.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{t.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          {/* How we use Google — plain-language version of the OAuth consent
-              screen, for hosts (and Google's verification reviewers). */}
-          <Reveal delay={0.1} className="mt-6">
-            <div id="how-google" className="mx-auto max-w-6xl scroll-mt-24 rounded-[6px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgba(26,26,26,0.04)] sm:p-8">
-              <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-                {/* LEFT — icon + headline + intro */}
-                <div className="flex items-start gap-4">
-                  <span
-                    className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-[6px] bg-red-50 text-red-500 sm:flex"
-                  >
-                    <Calendar size={22} />
-                  </span>
-                  <div>
-                    <h3 className="font-heading text-xl font-semibold text-ink">How Meeticulous uses Google</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted">
-                      Hosts sign in with Google — no passwords to remember or leak. With your permission,
-                      Meeticulous connects to your Google Calendar so your availability and bookings stay
-                      in sync. We request only the minimum permissions needed:
-                    </p>
-                  </div>
-                </div>
-
-                {/* RIGHT — the permissions (bullet points) */}
-                <ul className="space-y-3">
-                  {GOOGLE_SCOPES.map((s) => (
-                    <li key={s.scope} className="flex items-start gap-2.5">
-                      <Check size={16} className="mt-0.5 shrink-0 text-red-500" />
-                      <p className="text-sm leading-relaxed text-muted">
-                        <span className="font-semibold text-ink">{s.name}</span>{" "}
-                        <span className="rounded-[4px] border border-black/5 bg-black/[0.03] px-1.5 py-0.5 font-mono text-[11px] text-muted">{s.scope}</span>{" "}
-                        — {s.desc}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* BOTTOM — full-width policy / revoke note */}
-              <p className="mt-6 border-t border-black/10 pt-5 text-sm leading-relaxed text-muted">
-                Your Google data is used only to provide these scheduling features — never for advertising,
-                never sold. You can revoke access at any time from your{" "}
-                <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer" className="font-medium text-primary-cta hover:underline">
-                  Google Account settings
-                </a>
-                . Meeticulous's use of information received from Google APIs adheres to the{" "}
-                <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" className="font-medium text-primary-cta hover:underline">
-                  Google API Services User Data Policy
-                </a>
-                , including the Limited Use requirements. Read more in our{" "}
-                <Link to="/privacy" className="font-medium text-primary-cta hover:underline">Privacy Policy</Link>.
-              </p>
-            </div>
-          </Reveal>
-
-          <p className="mx-auto mt-6 max-w-[750px] text-center text-sm font-medium text-ink">
-            Meeticulous does not sell or share your data with third parties. <span className="text-maroon">Ever.</span>
-          </p>
-        </div>
+      <section id="collective" className="overflow-hidden px-5 py-16 sm:px-8 lg:py-24">
+        <SectionHead title="No more" accent="awkward money talk." />
+        <TestimonialCarousel items={HOSTS} />
       </section>
 
-      <PageByline className="" />
+      <PricingSection
+        title="Start free."
+        accent="Go Pro when it costs you less."
+        body={`Starter has no monthly fee; we take ${STARTER_COMMISSION_PCT}% when you get paid for an appointment. Once you take more than about ${inr(BREAK_EVEN)} a month in bookings, yearly Pro is the cheaper plan.`}
+      />
 
-      {/* ════════════════ FAQ ════════════════ */}
-      {/* Split view: heading column sticky on lg+, questions scroll with the
-          page. Answers stay mounted and open via the grid-rows 0fr→1fr trick,
-          so height animates smoothly with no layout jump (instant under
-          prefers-reduced-motion). Single-open, same FAQS/FAQ_JSONLD as before. */}
-      <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <Reveal as="h2" delay={0.05} className="text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
-              Questions, <span className="text-rose">answered.</span>
-            </Reveal>
-            <Reveal as="p" delay={0.1} className="mt-5 max-w-sm text-base leading-relaxed text-muted">
-              Still stuck? Write to us at{" "}
-              <a href="mailto:team@meeticulous.com" className="font-semibold text-primary-cta hover:no-underline">team@meeticulous.com</a>{" "}
-              — we reply fast.
-            </Reveal>
-            <Reveal delay={0.15} className="mt-6">
-              <Link
-                to="/contact"
-                className="group inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-primary-cta hover:no-underline"
-              >
-                Still have questions? Contact us
-                <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5" />
-              </Link>
-            </Reveal>
-          </div>
-
-          <Reveal delay={0.05}>
-            <ul className="border-t-2 border-ink">
-              {faqs.map((f, i) => {
-                const open = openFaq === i;
-                return (
-                  <li key={f.q} className="border-b-2 border-neutral-200">
-                    <button
-                      type="button"
-                      id={`faq-q-${i}`}
-                      onClick={() => setOpenFaq(open ? null : i)}
-                      aria-expanded={open}
-                      aria-controls={`faq-a-${i}`}
-                      className="flex w-full cursor-pointer items-center justify-between gap-6 rounded-[16px] py-5 text-left font-sans text-base font-semibold text-ink transition-colors hover:text-maroon focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose/40 sm:text-lg"
-                    >
-                      {f.q}
-                      <Plus
-                        size={20}
-                        className={`flex-shrink-0 text-primary transition-transform duration-300 ease-out motion-reduce:transition-none ${open ? "rotate-45" : ""}`}
-                      />
-                    </button>
-                    <div
-                      id={`faq-a-${i}`}
-                      role="region"
-                      aria-labelledby={`faq-q-${i}`}
-                      aria-hidden={!open}
-                      inert={open ? undefined : ""}
-                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
-                        open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <p className="pb-6 pr-10 text-[15px] leading-relaxed text-muted">{f.a}</p>
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </Reveal>
-        </div>
-      </section>
-
+      <TrustSection />
+      <FaqSection title="Questions," accent="answered." faqs={FAQS} />
+      <CloseBand title="Get booked. Get paid. Bring them back." body="Your link is one name away." cta="Claim my link" />
     </div>
   );
-};
-
-export default Home;
+}
