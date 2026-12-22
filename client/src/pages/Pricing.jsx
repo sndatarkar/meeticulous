@@ -23,6 +23,7 @@ import {
   PREMIUM_PER_DAY,
   PREMIUM_ANNUAL_SAVE_PCT,
   PREMIUM_YEARLY_MONTHLY_EQUIV,
+  FOUNDING_PRICE_LINE,
   PREMIUM_PLAN,
   FREE_PLAN,
   PREMIUM_PLAN_USD,
@@ -87,7 +88,7 @@ const JSON_LD = {
   offers: [
     { "@type": "Offer", name: FREE_PLAN.name, price: String(FREE_PLAN.monthly), priceCurrency: "INR", availability: "https://schema.org/InStock" },
     { "@type": "Offer", name: `${PREMIUM_PLAN.name} (monthly)`, price: String(PREMIUM_PLAN.monthly), priceCurrency: "INR", availability: "https://schema.org/InStock" },
-    { "@type": "Offer", name: `${PREMIUM_PLAN.name} (yearly)`, price: String(PREMIUM_PLAN.yearly), priceCurrency: "INR", availability: "https://schema.org/InStock" },
+    { "@type": "Offer", name: `${PREMIUM_PLAN.name} (yearly)`, description: FOUNDING_PRICE_LINE, price: String(PREMIUM_PLAN.yearly), priceCurrency: "INR", availability: "https://schema.org/InStock" },
   ],
   // No aggregateRating: Google penalises self-serving ratings that aren't
   // backed by real, verifiable reviews. Re-add (with an on-page badge) only
@@ -144,7 +145,7 @@ export default function Pricing() {
     <div className="bg-canvas">
       <Seo
         title={feeOnly ? "Pricing — Meeticulous | Pro for creators & professionals" : "Pricing — Meeticulous | Start free. Go Pro as you grow."}
-        description={feeOnly ? "Simple, honest pricing for your booking page — scheduling, reminders and automation. Pro is ₹1,199 a year, GST included." : "Two plans, GST included. Starter is free forever (9% on paid appointments). Pro is ₹199/mo or ₹1,199/yr with 0% appointment commission and full automation."}
+        description={feeOnly ? "Simple, honest pricing for your booking page — scheduling, reminders and automation. Pro is ₹899 a year for the first 100 customers, then ₹1,199, GST included." : "Two plans, GST included. Starter is free forever (9% on paid appointments). Pro is ₹199/mo, or ₹899/yr for the first 100 customers, then ₹1,199, with 0% appointment commission."}
         image={ogCard('pricing')}
         canonical={`${SITE_URL}/pricing`}
         jsonLd={[JSON_LD, marketingEntityJsonLd("/pricing")]}
@@ -290,7 +291,7 @@ const STAGES = [
   {
     tag: "Getting busy",
     lead: "Bookings coming in regularly",
-    body: "Automation starts saving you time. 1-hour reminders, reschedule alerts and follow-ups keep customers showing up.",
+    body: "Automation starts saving you time. WhatsApp reminders on every booking, reschedule alerts and follow-ups keep customers showing up.",
     accent: "#C43A59",
     plan: "Pro",
     icon: Zap,

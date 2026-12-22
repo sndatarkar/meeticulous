@@ -53,7 +53,7 @@ import IntegrationsMarquee from "../components/home/IntegrationsMarquee";
 import HomeHero from "../components/home/HomeHero";
 import ProblemGlyph from "../components/home/ProblemGlyph";
 import { pickTestimonials } from "../data/testimonials";
-import { PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
+import { FOUNDING_PRICE_LINE, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
 import Seo from "../components/common/Seo";
 import PageByline from "../components/common/PageByline";
@@ -374,7 +374,7 @@ export const PROBLEMS = [
 const FAQS = [
   { q: "What is Meeticulous?", a: "Paid appointment booking for independent professionals in India. Clients book on your page, pay upfront and get reminded." },
   { q: "Is it really free?", a: `Yes. Starter has no monthly fee and no time limit. We take ${STARTER_COMMISSION_PCT}% of an appointment only when you get paid.` },
-  { q: "What do I pay on Pro?", a: `${PRO_YEAR} a year or ${PRO_MONTH} a month, GST included. Our commission on appointments is 0% on Pro. The payment gateway fee and any statutory taxes still apply.` },
+  { q: "What do I pay on Pro?", a: `${PRO_YEAR} a year or ${PRO_MONTH} a month, GST included. ${FOUNDING_PRICE_LINE} Our commission on appointments is 0% on Pro. The payment gateway fee and any statutory taxes still apply.` },
   { q: "Does my client pay anything extra?", a: "A ₹10 Platform Fee, GST included, on appointments of ₹300 or more. There is none on cheaper appointments or free services." },
   { q: "Do my clients need to install an app or sign up first?", a: "No. They book from your link in a browser and confirm with a one-time code." },
   { q: "Can AI write my service page?", a: "Yes. Type the name of your service and AI writes the description, what's included and the common questions. You check it, set your price and publish." },

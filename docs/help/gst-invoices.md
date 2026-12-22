@@ -6,7 +6,7 @@ product_area: invoices
 
 # GST invoices
 
-Yes — Meeticulous issues proper GST tax invoices. Here's what's on them and where to find yours.
+Yes — Meeticulous issues proper GST tax invoices for its own fees. The host invoices their own service. Here's what's on them and where to find yours.
 
 ## What you get
 
@@ -19,7 +19,7 @@ A GST tax invoice, not just a payment receipt. Each invoice carries:
 ## What gets an invoice
 
 - Your **Pro subscription** payments.
-- Your **bookings** where tax applies (the Platform Fee).
+- The **Platform Fee** a guest pays on a booking (not the host's price for the session).
 - For hosts: a **commission invoice** for the Meeticulous commission on your sales.
 
 Digital products, video courses and memberships don't come with a Meeticulous GST invoice for the buyer today: there's no Meeticulous fee on them, so the confirmation email and Razorpay's payment receipt are the buyer's record.
