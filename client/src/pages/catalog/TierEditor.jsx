@@ -23,11 +23,11 @@ export const MAX_PAID_TIERS = 2;
 const MAX_PERKS = 12; // server sanitizePerks cap
 
 /** What a new tier may be, given the tiers that exist. */
-export function tierSlots(tiers = []) {
+export function tierSlots(tiers = [], { maxTiers = MAX_TIERS, maxPaidTiers = MAX_PAID_TIERS } = {}) {
   const paid = tiers.filter((t) => t.type === 'paid').length;
   const free = tiers.filter((t) => t.type === 'free').length;
-  const room = tiers.length < MAX_TIERS;
-  return { paid: room && paid < MAX_PAID_TIERS, free: room && free < 1 };
+  const room = tiers.length < maxTiers;
+  return { paid: room && paid < maxPaidTiers, free: room && free < 1 };
 }
 
 const emptyForm = (type) => ({ name: '', type, price_inr: '', price_inr_yearly: '', description: '', cover_url: '', perks: [''] });
@@ -74,7 +74,10 @@ export default function TierEditor() {
           if (!hit) { setStatus('missing'); return; }
           setForm(fromTier(hit)); setBase(fromTier(hit)); setStatus('ready'); return;
         }
-        const s = tierSlots(tiers);
+        const s = tierSlots(tiers, {
+          maxTiers: Number(data?.max_tiers) || MAX_TIERS,
+          maxPaidTiers: Number(data?.max_paid_tiers) || MAX_PAID_TIERS,
+        });
         setSlots(s);
         if (!s.paid && !s.free) { setStatus('full'); return; }
         const empty = emptyForm(s.paid ? 'paid' : 'free');
