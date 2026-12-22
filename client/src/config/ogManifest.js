@@ -273,6 +273,22 @@ export const OG_CARDS = {
     asset: 'features/online schedule.png',
     assetWidth: 510,
   },
+  'lp-cal-com-alternative': {
+    archetype: 'gallery',
+    kicker: 'Cal.com Alternative · India',
+    line1: 'Paid by UPI',
+    line2: 'when they book.',
+    asset: 'features/payment.png',
+    assetWidth: 510,
+  },
+  'lp-tidycal-alternative': {
+    archetype: 'gallery',
+    kicker: 'TidyCal Alternative · India',
+    line1: 'Take UPI,',
+    line2: 'priced in rupees.',
+    asset: 'features/scheduling.png',
+    assetWidth: 520,
+  },
 
   // ── Category 4: Profession Hubs & All 36 /for/* Pages (Archetype: studio) ─
   solutions: {
@@ -1038,6 +1054,16 @@ const EXACT_ROUTES = {
     card: 'lp-zoho-bookings-alternative',
     title: 'Zoho Bookings Alternative for Independent Pros | Meeticulous',
     description: 'Standalone booking, UPI payments and WhatsApp reminders without needing an enterprise suite.',
+  },
+  '/compare/cal-com-alternative': {
+    card: 'lp-cal-com-alternative',
+    title: 'Cal.com Alternative for India | Meeticulous',
+    description: 'Compare Cal.com and Meeticulous on price, commission, UPI payments and WhatsApp reminders.',
+  },
+  '/compare/tidycal-alternative': {
+    card: 'lp-tidycal-alternative',
+    title: 'TidyCal Alternative for India | Meeticulous',
+    description: 'Compare TidyCal and Meeticulous on lifetime and monthly pricing, commission, UPI payments and WhatsApp reminders.',
   },
   '/tools': {
     card: 'tools',

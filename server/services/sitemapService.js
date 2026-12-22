@@ -163,6 +163,8 @@ const STATIC_ROUTES = [
   { path: '/compare/acuity-alternative',    changefreq: 'monthly', priority: '0.7' },
   { path: '/compare/simplybook-alternative', changefreq: 'monthly', priority: '0.7' },
   { path: '/compare/zoho-bookings-alternative', changefreq: 'monthly', priority: '0.7' },
+  { path: '/compare/cal-com-alternative', changefreq: 'monthly', priority: '0.7' },
+  { path: '/compare/tidycal-alternative', changefreq: 'monthly', priority: '0.7' },
   // These 5 are live, prerendered /for pages (client/scripts/prerender.mjs)
   // that were missing from the sitemap — crawlable only via internal links.
   { path: '/for/astrologers',          changefreq: 'monthly', priority: '0.8' },

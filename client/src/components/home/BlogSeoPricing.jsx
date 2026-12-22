@@ -127,7 +127,7 @@ const compactLists = {
     "Unlimited services & bookings",
     "Booking page & UPI payments",
     "24h and 1h reminders",
-    "WhatsApp reminders (60 days)",
+    "WhatsApp reminders (14 days)",
     "Online & in-person sessions",
     "Unlimited digital products",
     "Unlimited video courses",
