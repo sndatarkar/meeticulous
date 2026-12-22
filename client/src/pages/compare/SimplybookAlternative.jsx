@@ -328,8 +328,8 @@ const SimplybookAlternative = () => {
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[color:var(--navy-soft)] sm:text-[17px]">
               Meeticulous is a SimplyBook.me alternative built for India. Its free {FREE} plan has no monthly
-              booking cap (SimplyBook.me&rsquo;s free plan covers {CAP}), takes UPI and cards at booking, sends GST
-              invoices and bills in rupees. You pay {commission.free} per paid booking, or {MONTHLY} a month
+              booking cap (SimplyBook.me&rsquo;s free plan covers {CAP}), takes UPI and cards at booking
+              and bills in rupees. You pay {commission.free} per paid booking, or {MONTHLY} a month
               on {PREM} for {commission.premium} commission on appointments.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
