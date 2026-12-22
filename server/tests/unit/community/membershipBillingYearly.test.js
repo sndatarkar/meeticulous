@@ -65,6 +65,13 @@ describe('startPaidSubscription', () => {
       planId: 'plan_new', cadence: 'annual', notes: expect.objectContaining({ cadence: 'annual', tier_id: 't1' }),
     }));
   });
+  test('the cookie choice rides in the notes, and only when there is one', async () => {
+    await billing.startPaidSubscription({ tier, memberId: 'm1', hostId: 'h1', consent: 'a1m0' });
+    expect(rail.createSubscription.mock.calls.at(-1)[0].notes.cc).toBe('a1m0');
+    await billing.startPaidSubscription({ tier, memberId: 'm1', hostId: 'h1' });
+    expect(rail.createSubscription.mock.calls.at(-1)[0].notes).not.toHaveProperty('cc');
+  });
+
   test('no cadence stays monthly', async () => {
     await billing.startPaidSubscription({ tier, memberId: 'm1', hostId: 'h1' });
     expect(rail.createSubscription).toHaveBeenCalledWith(expect.objectContaining({ planId: 'plan_m', cadence: 'monthly' }));
