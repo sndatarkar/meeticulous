@@ -958,13 +958,13 @@ const humanizeSlug = (s) =>
 const EXACT_ROUTES = {
   '/': {
     card: 'home',
-    title: 'Appointment Booking Software for India — UPI Ready | Meeticulous',
-    description: 'You sell your time — Meeticulous handles booking, UPI payments, Google Calendar sync and WhatsApp reminders in one calm link. Free to start.',
+    title: 'Meeticulous: Paid Appointment Booking for India',
+    description: 'Clients pick a time and pay upfront by UPI. Meeticulous confirms the booking, updates your calendar and sends the reminders for you. Free to start.',
   },
   '/appointment-booking-software': {
     card: 'appointment-booking-software',
-    title: 'Appointment Booking Software Built for India | Meeticulous',
-    description: 'Online appointment booking software with native Razorpay UPI checkout, two-way Google Calendar sync, and automatic WhatsApp & email reminders.',
+    title: 'AI-Powered Free Appointment Booking Software | Meeticulous',
+    description: 'Appointment booking software for professionals in India. Clients book online and pay by UPI, with automatic reminders and Google Calendar sync. Free plan.',
   },
   '/pricing': {
     card: 'pricing',
