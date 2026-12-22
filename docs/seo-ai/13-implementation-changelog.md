@@ -68,3 +68,4 @@ The first pass was written on a checkout 502 commits behind `main`. Every item w
 - Unbranded questions: Meeticulous appears in 0 of 33 on Google and 1 of 33 on Bing. Branded questions: named in all 3 on both engines.
 - Wrong answers found: Google quotes a stale 4% goods rate and doesn't recognise the brand on DIG-03; Bing attaches Setmore's "Square, Stripe or PayPal" to Meeticulous.
 - ChatGPT, Gemini and Claude were not run (sign-in needed, or the page stopped responding); add them on the next run.
+- 23 Dec: added Gemini (all 36, temporary chats; branded 3 of 3 accurate, unbranded 0 of 33) and Claude (2 of 36, incognito; the tab then froze). ChatGPT not recorded: signed-in answers carried the account's own instructions.
