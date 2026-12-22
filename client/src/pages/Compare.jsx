@@ -22,17 +22,19 @@ const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
 const commission = { free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISSION_PCT}%` };
 
 // One honest line per competitor: what they do, then what's different here.
+// Each line names the competitor first: an AI summary attached Setmore's
+// "Square, Stripe or PayPal" to Meeticulous when the subject was left out (2026-12-22).
 // Every competitor fact in these lines is backed by data/competitors.js.
 const VERDICT = {
-  calendly: 'Takes cards through Stripe or PayPal on paid plans. Meeticulous takes UPI too and bills in rupees.',
-  acuity: 'No free plan, billed in USD. Meeticulous is free to start and takes UPI at booking.',
-  setmore: 'A generous free plan, with payments through Square, Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
-  simplybook: 'Its free plan stops at 10 bookings a month, and plans bill in euros. Meeticulous’s free plan has no booking cap.',
-  zoho: 'Bills per user in USD and connects to Razorpay. Meeticulous includes UPI payments on its free plan, priced in rupees.',
+  calendly: 'Calendly takes cards through Stripe or PayPal on paid plans. Meeticulous takes UPI too and bills in rupees.',
+  acuity: 'Acuity has no free plan and bills in USD. Meeticulous is free to start and takes UPI at booking.',
+  setmore: 'Setmore has a generous free plan and takes payments through Square, Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
+  simplybook: 'SimplyBook.me’s free plan stops at 10 bookings a month, and plans bill in euros. Meeticulous’s free plan has no booking cap.',
+  zoho: 'Zoho Bookings bills per user in USD and connects to Razorpay. Meeticulous includes UPI payments on its free plan, priced in rupees.',
   bookasloth: 'Both offer UPI and unlimited bookings. Meeticulous Pro has a lower monthly and yearly subscription price than Sloth Active.',
-  calcom: 'Free for one person, with payments through Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
-  tidycal: 'Sells one-time lifetime plans in USD, with payments through Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
-  topmate: `Takes a cut of every sale. ${PREMIUM_PLAN.name} takes ${commission.premium} commission on appointments for a flat ${inr(PREMIUM_PLAN.monthly)} a month.`,
+  calcom: 'Cal.com is free for one person and takes payments through Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
+  tidycal: 'TidyCal sells one-time lifetime plans in USD and takes payments through Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
+  topmate: `Topmate takes a cut of every sale. ${PREMIUM_PLAN.name} takes ${commission.premium} commission on appointments for a flat ${inr(PREMIUM_PLAN.monthly)} a month.`,
 };
 
 // Matrix rows: [label, Meeticulous value, competitor field].
