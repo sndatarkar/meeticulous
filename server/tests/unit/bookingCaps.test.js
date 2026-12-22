@@ -114,3 +114,50 @@ describe('checkBookingCaps (DB-gated)', () => {
     expect(r.allowed).toBe(true);
   });
 });
+
+// Audit B / F10: the per-guest cap means "at a time" — only UPCOMING bookings
+// count — and a reschedule must not count the booking being moved.
+describe('checkBookingCaps — upcoming-only guest cap, excludeBookingId', () => {
+  // Records the filters each count query applies; the count it returns depends on them.
+  const recording = (countFor) => {
+    const queries = [];
+    return {
+      queries,
+      from: () => ({
+        select: () => {
+          const q = { filters: [] };
+          queries.push(q);
+          const chain = {
+            eq(k, v) { q.filters.push(['eq', k, v]); return chain; },
+            neq(k, v) { q.filters.push(['neq', k, v]); return chain; },
+            gte(k, v) { q.filters.push(['gte', k, v]); return chain; },
+            lt(k, v) { q.filters.push(['lt', k, v]); return chain; },
+            ilike(k, v) { q.filters.push(['ilike', k, v]); return chain; },
+            then: (res) => Promise.resolve({ count: countFor(q.filters) }).then(res),
+          };
+          return chain;
+        },
+      }),
+    };
+  };
+
+  test('per-guest cap 1 with one completed PAST booking → allowed', async () => {
+    // The only booking is in the past: a query that limits to upcoming sees 0.
+    const sb = recording((f) => (f.some(([op, k]) => op === 'gte' && k === 'scheduled_at') ? 0 : 1));
+    const r = await checkBookingCaps({
+      supabaseAdmin: sb, hostId: 'h1', hostProfile: { plan: 'pro' },
+      avail: { cap_per_guest: 1 }, scheduledAt: '2099-01-01T06:00:00Z', guestId: 'g1',
+    });
+    expect(r.allowed).toBe(true);
+  });
+
+  test('excludeBookingId is left out of the day / week counts', async () => {
+    const sb = recording((f) => (f.some(([op, k, v]) => op === 'neq' && k === 'id' && v === 'b1') ? 0 : 1));
+    const r = await checkBookingCaps({
+      supabaseAdmin: sb, hostId: 'h1', hostProfile: { plan: 'pro' },
+      avail: { cap_per_day: 1, cap_per_week: 1, timezone: 'Asia/Kolkata' },
+      scheduledAt: '2099-01-01T06:00:00Z', excludeBookingId: 'b1',
+    });
+    expect(r.allowed).toBe(true);
+  });
+});

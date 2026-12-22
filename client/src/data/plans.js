@@ -24,11 +24,40 @@
 
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils.js';
 
+/**
+ * Commission rates, the ONE client copy. The authority is
+ * subscription_plans.commission_rates, read by server planService.getRate;
+ * __tests__/commissionRates.test.js fails if these differ from it, or if public
+ * copy states any other rate. Goods = products, courses and memberships, all-in:
+ * Meeticulous covers the gateway fee and TDS/TCS (founder 2026-12-11).
+ */
+export const STARTER_COMMISSION_PCT = 9;
+export const PRO_COMMISSION_PCT = 0;
+export const STARTER_GOODS_COMMISSION_PCT = 12;
+export const PRO_GOODS_COMMISSION_PCT = 6;
+export const STARTER_COMMISSION_RATE = STARTER_COMMISSION_PCT / 100;
+export const PRO_COMMISSION_RATE = PRO_COMMISSION_PCT / 100;
+
+/**
+ * Commission lines for a plan row from GET /api/plans, at the rates checkout
+ * charges. A row without a map falls back to the scalar, like getRate does.
+ */
+export const commissionLines = (plan) => {
+  const rates = plan?.commission_rates || {};
+  const appointments = Number(rates.appointments ?? plan?.commission_percentage) || 0;
+  const goods = ['products', 'courses', 'memberships'].filter((k) => rates[k] != null);
+  const same = goods.length === 3 && goods.every((k) => Number(rates[k]) === Number(rates.products));
+  return [
+    `${appointments}% commission on appointments`,
+    ...(same ? [`${Number(rates.products)}% on products, courses & memberships`] : goods.map((k) => `${Number(rates[k])}% on ${k}`)),
+  ];
+};
+
 export const FREE_PLAN = {
   name: "Starter",
   slug: "free",
   tagline: "Everything you need to get booked.",
-  badge: "9% per booking",
+  badge: `${STARTER_COMMISSION_PCT}% per booking`,
   accent: "#7A0A28", // --mt-maroon-dark (design system: no green brand accent)
   icon: "Sprout",
   persona: { title: "Just starting out", blurb: "Your booking page, your first customers, at zero cost." },
@@ -38,7 +67,7 @@ export const FREE_PLAN = {
     "Unlimited services & bookings",
     "Booking page + UPI payments",
     "24-hour and 1-hour reminders",
-    "WhatsApp reminders for your first 60 days of bookings",
+    "WhatsApp reminders for your first 14 days of bookings",
     "Online & in-person appointments",
     "Unlimited digital products, video courses & coupons",
     "Day-3 rebook automation",
@@ -58,16 +87,16 @@ export const PREMIUM_PLAN = {
   icon: "Rocket",
   // ₹1,199 ÷ 12 ÷ 9% = ₹1,110/month of bookings: past that, Pro yearly costs less
   // than Starter's commission (spec §2.2 — ₹13,322 a year, about 2 bookings a month).
-  persona: { title: "Booked and growing", blurb: "Taking over ₹1,110 a month in bookings? Pro already costs less than the 9%." },
+  persona: { title: "Booked and growing", blurb: `Taking over ₹1,110 a month in bookings? Pro already costs less than the ${STARTER_COMMISSION_PCT}%.` },
   intro: "Everything in Starter, plus:",
   features: [
-    "0% commission on appointments — no monthly limit", // Pro card only
-    "6% on products, courses & memberships, everything included",
+    `${PRO_COMMISSION_PCT}% commission on appointments — no monthly limit`, // Pro card only
+    `${PRO_GOODS_COMMISSION_PCT}% on products, courses & memberships, everything included`,
     "WhatsApp reminders on every booking",
     "Guests reschedule themselves + reschedule alerts",
     "Client CRM: every client, full history & export",
     "Day-21 rebook automation",
-    "Creator Intelligence: forecast, win-back, benchmarks",
+    "Creator Intelligence: forecast, win-back, audience & demand",
     "Booking caps per day, week and guest",
     "Unlimited AI service writing",
     "Priority support",
@@ -101,12 +130,6 @@ export const PREMIUM_YEARLY_PER_MONTH = Math.floor(PREMIUM_PLAN.yearly / 12); //
 /** Annual saving vs 12 × monthly — kept here so no surface recomputes it wrong. */
 export const PREMIUM_ANNUAL_SAVING = PREMIUM_PLAN.monthly * 12 - PREMIUM_PLAN.yearly; // ₹1,189
 export const PREMIUM_ANNUAL_SAVE_PCT = Math.round((PREMIUM_ANNUAL_SAVING / (PREMIUM_PLAN.monthly * 12)) * 100); // 50
-
-/** Canonical Starter & Pro appointment platform commission rates. */
-export const STARTER_COMMISSION_RATE = 0.09;
-export const STARTER_COMMISSION_PCT = 9;
-export const PRO_COMMISSION_RATE = 0;
-export const PRO_COMMISSION_PCT = 0;
 
 /** Exact un-floored monthly equivalent for Pro Annual (₹1,199 / 12 = ₹99.92/mo). */
 export const PREMIUM_YEARLY_MONTHLY_EQUIV = Number((PREMIUM_PLAN.yearly / 12).toFixed(2)); // 99.92
@@ -147,11 +170,15 @@ export const PREMIUM_USD_ANNUAL_SAVE_PCT = Math.round((1 - PREMIUM_PLAN_USD.year
  * Honesty rule — never list what the server doesn't enforce. Each row maps to a
  * real gate: commission_rates · the ₹300 fee floor (pricingEngine) ·
  * limits.free_services · limits.categories · limits.reminder_flows ·
- * WhatsApp reminders (60-day taste, services/proTaste.js) · guest self-reschedule
+ * WhatsApp reminders (14-day taste, services/proTaste.js) · guest self-reschedule
  * + reschedule alerts (bookingController) · limits.crm (free = 50 most recent,
  * phones masked to the last 4 digits) · limits.followup_flows (day-3 / day-21) ·
  * contactVisibility (15-min window) · theme palettes (hostController) · booking
  * caps (lib/bookingCaps) · limits.ai_generations · limits.insights · support_type.
+ *
+ * Equal on both plans, so no row (founder 2026-12-18): social links (all 15 on
+ * every plan). Peer benchmarks are not built and stay off this page until there
+ * are enough hosts per profession; tests/planMatrixHonesty.test.js guards both.
  *
  * Deliberately ABSENT (spec §6): calendar integrations (limits.calendar_integrations
  * is read by no server code), support response times, custom cancellation presets
@@ -179,8 +206,8 @@ export const PLAN_MATRIX = [
     rows: [
       { label: "Monthly price", free: "₹0", premium: "₹199" },
       { label: "Yearly price", free: "₹0", premium: "₹1,199" },
-      { label: "Commission on appointments", free: "9%", premium: "0%, no monthly limit" },
-      { label: "Commission on products, courses & memberships", free: "12%", premium: "6%" },
+      { label: "Commission on appointments", free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISSION_PCT}%, no monthly limit` },
+      { label: "Commission on products, courses & memberships", free: `${STARTER_GOODS_COMMISSION_PCT}%`, premium: `${PRO_GOODS_COMMISSION_PCT}%` },
       // All-in (founder 2026-12-11): goods commission covers the gateway fee and TDS/TCS.
       { label: "Gateway fee & TDS/TCS on products, courses & memberships", free: "Included, on us", premium: "Included, on us" },
       { label: "Platform Fee your guest pays", free: BOOKING_FEE, premium: BOOKING_FEE },
@@ -213,7 +240,7 @@ export const PLAN_MATRIX = [
     rows: [
       { label: "Confirmations & cancellation notices (email + WhatsApp)", free: true, premium: true },
       { label: "24-hour and 1-hour reminders", free: true, premium: true },
-      { label: "WhatsApp reminders", free: limited("Free for 60 days from your first booking, then email reminders"), premium: "Always" },
+      { label: "WhatsApp reminders", free: limited("Free for 14 days from your first booking, then email reminders"), premium: "Always" },
       { label: "You can reschedule a booking", free: true, premium: true },
       { label: "Guests reschedule themselves", free: false, premium: true },
       { label: "Guest gets the new time by email", free: true, premium: true },
@@ -229,7 +256,7 @@ export const PLAN_MATRIX = [
       { label: "Day-21 rebook automation", free: false, premium: true },
       { label: "Booking caps per day, week & guest", free: false, premium: true },
       { label: "AI service writing", free: limited("10 generations a month"), premium: "Unlimited" },
-      { label: "Creator Intelligence — forecast, win-back, benchmarks, audience, cohorts, moves", free: false, premium: true },
+      { label: "Creator Intelligence — forecast, win-back, audience, demand, cohorts, moves", free: false, premium: true },
     ],
   },
   {
@@ -237,7 +264,6 @@ export const PLAN_MATRIX = [
     rows: [
       { label: "Testimonials & guest reviews", free: "Unlimited", premium: "Unlimited" },
       { label: "Page colours", free: limited("4 brand colours"), premium: "18 colours" },
-      { label: "Social links", free: limited("4 — Instagram, Facebook, LinkedIn, email"), premium: "All 15" },
       { label: "Community forum + Tithi", free: true, premium: true },
       { label: "Support", free: "Email", premium: "Priority queue" },
     ],

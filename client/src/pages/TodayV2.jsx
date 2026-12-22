@@ -20,7 +20,8 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { getPayoutBalance, getHostBookings, getMyProfileViews, getMyKyc, getMyServices, getAvailability, getPublicPlans, markLinkShared } from '../services/api';
+import { getPayoutBalance, getHostBookings, getMyProfileViews, getMyKyc, getMyServices, getAvailability, getPublicPlans, markLinkShared, getOnboardingStatus } from '../services/api';
+import { personaForSlug } from './onboarding/personas';
 import { isFreePlan } from '../utils/themeUtils';
 import SetupGuide, { buildSetupSteps } from '../components/dashboard/SetupGuide';
 import BookingDetail, { BookingDetailFooter } from '../components/dashboard/BookingDetail';
@@ -192,13 +193,13 @@ const ProAdBand = ({ proPlan, go }) => {
   );
 };
 
-const GrowBand = ({ username, views, onCopy }) => {
+const GrowBand = ({ username, views, onCopy, isNew }) => {
   const url = username ? `${window.location.origin}/${username}` : null;
   const share = url ? `https://wa.me/?text=${encodeURIComponent(`Book a session with me: ${url}`)}` : null;
   return (
-    <InsightBand mascot="ankur" compact className="sm:py-5" eyebrow="Your calendar is open"
-      title={<>Nothing booked yet. <em className={serif}>Let&apos;s change that.</em></>}
-      sub={views ? `${views.toLocaleString('en-IN')} people have seen your page. Put your link where your audience already is.` : 'Put your link where your audience already is: bio, WhatsApp status, email signature.'}
+    <InsightBand mascot="ankur" compact className="sm:py-5" eyebrow={isNew ? 'Your page is live' : 'Your calendar is open'}
+      title={isNew ? 'Send your booking link to five people.' : <>Nothing booked yet. <em className={serif}>Let&apos;s change that.</em></>}
+      sub={isNew ? 'Start with people who already know your work. One message each is enough.' : views ? `${views.toLocaleString('en-IN')} people have seen your page. Put your link where your audience already is.` : 'Put your link where your audience already is: bio, WhatsApp status, email signature.'}
       actions={(
         <>
           <BandPrimary onClick={onCopy}><Copy className="h-4 w-4" strokeWidth={2.4} /> Copy booking link</BandPrimary>
@@ -211,8 +212,10 @@ const GrowBand = ({ username, views, onCopy }) => {
 export const TodayBand = ({ bookings, isFree, proPlan, username, views, onOpen, onCopy, go }) => {
   const focus = focusBooking(bookings);
   if (focus) return <BookingBand focus={focus} onOpen={onOpen} />;
-  if (isFree) return <ProAdBand proPlan={proPlan} go={go} />;
-  return <GrowBand username={username} views={views} onCopy={onCopy} />;
+  // New host = zero bookings ever (the host bookings list is every status): share first, Pro ad after the first booking.
+  const isNew = bookings.length === 0;
+  if (isFree && !isNew) return <ProAdBand proPlan={proPlan} go={go} />;
+  return <GrowBand username={username} views={views} onCopy={onCopy} isNew={isNew} />;
 };
 
 // -my-2: the app-wide button floor makes this 40px tall; pulled up so its text sits on
@@ -444,6 +447,30 @@ const TodaySchedule = ({ todays, onOpen, go }) => {
   );
 };
 
+/* ── New host (zero bookings ever): no 0 / ₹0 tiles. One quiet card until traffic
+ * arrives; with page views, only that figure. ───────────────────────────────── */
+export const NewHostNumbers = ({ views, onOpen }) => (views > 0
+  ? <Tile label="Page views" value={views.toLocaleString('en-IN')} hint="page views so far" onClick={onOpen} />
+  : <Panel title="Your numbers"><p className="mb-0 text-[14px] text-muted">Views, bookings and earnings show up here once people start visiting your page.</p></Panel>);
+
+/* ── New host: one tip, chosen by the goal they picked at /start. ─────────── */
+const GOAL_TIPS = {
+  first_clients: { text: 'Add the paid session people book after the free call.', cta: 'Add a paid session', to: '/dashboard/services' },
+  no_back_and_forth: { text: 'Put your booking link in your WhatsApp Business quick reply.', cta: 'Copy booking link', copy: true },
+  paid_upfront: { text: 'Verify payouts so paid bookings reach your bank.', cta: 'Verify now', to: '/dashboard/kyc' },
+  fuller_week: { text: 'Add a photo and a one-line intro so new people pick you.', cta: 'Edit your page', to: '/dashboard/profile' },
+};
+export const GoalTip = ({ goal, category, go, onCopy }) => {
+  const tip = GOAL_TIPS[goal] || GOAL_TIPS.first_clients; // missing goal = first_clients
+  const plural = personaForSlug(category)?.plural;
+  return (
+    <Panel title={plural ? `For ${plural}` : 'For you'}>
+      <p className="mb-3 text-[14px] text-ink">{tip.text}</p>
+      <button type="button" onClick={tip.copy ? onCopy : () => go(tip.to)} className={linkBtn}>{tip.cta} <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></button>
+    </Panel>
+  );
+};
+
 /* ── Recent bookings — latest four, status as a word. ─────────────────────── */
 const RecentBookings = ({ bookings, onOpen, go }) => {
   // Up to eight, newest first (founder call, 2026-11-25).
@@ -491,6 +518,8 @@ const TodayV2 = () => {
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [openId, setOpenId] = useState(null);
   const [proPlan, setProPlan] = useState(null);
+  const [onb, setOnb] = useState(null);
+  const [onbDone, setOnbDone] = useState(false);
   const isFree = isFreePlan(user?.plan);
 
   const load = useCallback(() => {
@@ -516,6 +545,11 @@ const TodayV2 = () => {
       .catch(() => setStatus('error'));
   }, []);
   useEffect(() => { load(); }, [load]);
+  // Only a host with zero bookings ever sees the tip, so only they fetch the goal.
+  useEffect(() => {
+    if (status !== 'ready' || bookings.length > 0) return;
+    getOnboardingStatus().then((r) => setOnb(r?.data ?? null)).catch(() => {}).finally(() => setOnbDone(true));
+  }, [status, bookings.length]);
 
   const series = useMemo(() => revenueSeries(bookings), [bookings]);
   const thisMonth = series.at(-1)?.revenue || 0;
@@ -597,17 +631,20 @@ const TodayV2 = () => {
         {loading ? sk('h-[220px]') : <TodaySchedule todays={todays} onOpen={setOpenId} go={go} />}
       </section>
 
+      {!loading && onbDone && bookings.length === 0 && <GoalTip goal={onb?.goal} category={onb?.primaryCategory} go={go} onCopy={copyLink} />}
+
       <section aria-label="Your week and numbers" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+        {!loading && bookings.length === 0 ? <div className="lg:col-span-2"><NewHostNumbers views={views} onOpen={() => go(pageTo)} /></div> : <>
         {loading ? sk('h-[260px]') : <WeekPanel bookings={bookings} go={go} />}
         {/* One tile per row on phones: two-up at 375px left each tile ~170px, so the
             mascot sat on the figure and every label truncated to "Waitin…". */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:h-full lg:grid-rows-2 lg:gap-4">
           {loading ? [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[124px] rounded-[20px]" />) : metrics}
-        </div>
+        </div></>}
       </section>
 
       {/* Wait for the data: an empty state before it lands is a false one (Kept audit). */}
-      {loading ? sk('h-[360px]') : <RecentBookings bookings={bookings} onOpen={setOpenId} go={go} />}
+      {loading ? sk('h-[360px]') : bookings.length === 0 ? null : <RecentBookings bookings={bookings} onOpen={setOpenId} go={go} />}
 
       {!loading && setupOpen && <SetupGuide steps={setupSteps} onGo={go} onCopy={copyLink} />}
 

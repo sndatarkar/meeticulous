@@ -143,7 +143,7 @@ describe('new host', () => {
     const u = writes('profiles', 'update');
     expect(u).toContainEqual(expect.objectContaining({ onboarding_step_completed: 1, onboarding_completed: false, calendar_skipped: false, onboarding_slug: 'li-host-ab12' }));
     expect(u).toContainEqual(expect.objectContaining({ linkedin_sub: 'li-sub-1', linkedin_verified_at: expect.any(String) }));
-    expect(writes('availability', 'upsert')).toContainEqual(expect.objectContaining({ host_id: 'u-1', timezone: 'Asia/Dubai' }));
+    expect(writes('availability', 'upsert')).toContainEqual(expect.objectContaining({ host_id: 'u-1', timezone: 'Asia/Kolkata' }));
 
     // Shared new-host side effects ran with method linkedin + body-derived state.
     expect(stampInviteSlug).toHaveBeenCalledWith('u-1', 'myinvite');

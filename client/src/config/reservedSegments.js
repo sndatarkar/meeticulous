@@ -21,12 +21,13 @@ export const RESERVED_FIRST_SEGMENTS = [
   'glossary', // booking & scheduling glossary (pages/Glossary.jsx + /glossary/:slug)
   'templates', // message & policy templates hub (pages/TemplatesIndex.jsx)
   'press', // press / media kit (pages/Press.jsx)
+  'newsletter', // newsletter sign-up (pages/Newsletter.jsx), linked from the site footer
   'stats', // "by the numbers" fast-facts page (pages/Stats.jsx)
   'lists', // weekly "Best <profession> in <city>" lists (pages/lists/) — server HTML for crawlers
   'badges', // every host badge and who earned it first (pages/badges/) — server HTML for crawlers
   'leaderboard', // public karma leaderboards (pages/leaderboard/) — /leaderboard/:profession/:city
   'appointment-booking-software', // SEO landing (pages/AppointmentBookingSoftware.jsx)
-  'become-a-host', 'login-as-vendor', 'vendor', 'vendor-register', 'auth',
+  'become-a-host', 'login-as-vendor', 'vendor', 'vendor-register', 'start', 'auth',
   'backstage', 'super-dashboard', 'admin', 'dashboard', 'user', 'review', 'manage-booking', 'lp', 'for', 'invite', 'embed',
   'host-lab', // host-dashboard redesign prototype (pages/hostlab/) — sample data only, but it owns a top-level route
   'preview', // guest-console restyle prototype (/preview/guest) — reuses the guest rail with a base prop

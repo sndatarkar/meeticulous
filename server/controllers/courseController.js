@@ -234,8 +234,15 @@ const updateCourse = async (req, res) => {
 };
 
 // ── DELETE /api/courses/:id ───────────────────────────────────
+// A sold course is never deleted: course_purchases is ON DELETE CASCADE, so it
+// would take buyer access and the sale rows payouts/ledger/withholding read.
 const deleteCourse = async (req, res) => {
   try {
+    const { count, error: soldErr } = await supabaseAdmin.from('course_purchases')
+      .select('id', { count: 'exact', head: true })
+      .eq('course_id', req.params.id).in('payment_status', ['paid', 'refunded']);
+    if (soldErr) return safeError(res, soldErr); // fail closed: unsure = keep it
+    if (count > 0) return res.status(409).json({ message: 'People have bought this. Hide it instead so they keep access.' });
     const { error } = await supabaseAdmin.from('courses')
       .delete().eq('id', req.params.id).eq('host_id', req.user.id);
     if (error) return safeError(res, error);
@@ -260,8 +267,9 @@ const PUBLIC_COLS = `compare_price, ${V247_PUBLIC_COLS}`;
 const getCoursePublic = async (req, res) => {
   try {
     const { username, slug } = req.params;
+    // plan + plan_expires_at only decide show_branding; they never leave the server.
     const { data: host } = await supabaseAdmin
-      .from('profiles').select('id').eq('username', username).single();
+      .from('profiles').select('id, plan, plan_expires_at').eq('username', username).single();
     if (!host) return res.status(404).json({ message: 'Course not found' });
 
     // slug → id → legacy slug (v3.229); the payload's slug is the canonical one.
@@ -287,6 +295,8 @@ const getCoursePublic = async (req, res) => {
       });
     res.json({
       ...data, delivery_mode: data.delivery_mode === 'online' ? 'online' : 'watch', course_lessons: lessons, lesson_count: lessons.length,
+      // The checkout's "Powered by Meeticulous" pill, as on the host page: Pro hides it.
+      ...(data.profiles && { profiles: { ...data.profiles, show_branding: planService.showsBranding(host) } }),
       compare_price: sanitizeCompare(data.compare_price, price),
       platform_fee: 0, platform_fee_gst: 0, gst_rate: cfg.gstRate,
       total: round2(price),
@@ -607,8 +617,17 @@ const materializeCoursePurchase = async ({ course, notes, orderId, paymentId }) 
     } catch (e) { console.warn('Course coupon claim failed:', e.message); }
   }
   await payCourseSale(purchase, paymentId);
+  // Commission tax invoice to the host (BAS-COM), from the snapshot this sale was
+  // charged at (payoutRow — the row may predate those columns). Best-effort: never
+  // blocks access; skips itself when there is no commission.
+  try {
+    await require('../services/commissionInvoice').generateCommissionInvoice({
+      id: purchase.id, host_id: course.host_id, razorpay_payment_id: paymentId,
+      paid_at: purchase.created_at, commission_taxable: payoutRow.commission_taxable, commission_gst: payoutRow.commission_gst,
+    }, 'commission_course');
+  } catch (e) { securityLog('course_commission_invoice_failed', { purchase_id: purchase.id, reason: e.message }); }
   runInBackground('course:enrolled-email', () => sendCourseEnrolled({
-    courseId: course.id, email: notes.buyer_email, name: notes.buyer_name, buyerId: notes.buyer_id,
+    courseId: course.id, email: notes.buyer_email, phone: notes.buyer_phone, name: notes.buyer_name, buyerId: notes.buyer_id,
     amountInr: courseOrderTotals(notes).expectedPaise / 100, // what the buyer was charged
   }));
   return { reused: false, purchase };
@@ -790,7 +809,7 @@ const enrollFreeCourse = async (req, res) => {
     }
     await supabaseAdmin.rpc('increment_course_purchase_count', { row_id: course_id });
     runInBackground('course:enrolled-email', () => sendCourseEnrolled({
-      courseId: course_id, email: row.buyer_email, name: row.buyer_name, buyerId: req.user.id,
+      courseId: course_id, email: row.buyer_email, phone: row.buyer_phone, name: row.buyer_name, buyerId: req.user.id,
     }));
     auditLog('COURSE_ENROLLED_FREE', req.user.id, { course_id, coupon_id: coupon?.id || null });
     res.json({ course_id });

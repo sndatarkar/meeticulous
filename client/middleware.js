@@ -24,6 +24,7 @@
 
 import { RESERVED_FIRST_SEGMENTS } from './src/config/reservedSegments.js';
 import { VANITY_SLUGS, VANITY_TARGET } from './src/config/vanityRedirects.js';
+import { resolveStaticOgMeta, buildStaticOgHtml } from './src/config/ogManifest.js';
 
 const API_ORIGIN = process.env.API_ORIGIN || 'https://meeticulous-api.onrender.com';
 
@@ -191,6 +192,26 @@ async function route(request) {
   const ai = AI_BOT_RE.test(ua);
   const bot = !ai && BOT_UA_RE.test(ua); // social scrapers: meta-shell (Applebot-Extended is AI)
   const crawler = bot || ai || SEARCH_BOT_RE.test(ua);
+
+  // ── Social link scrapers on static & category routes (zero-prerender OG) ───
+  // WhatsApp, LinkedIn, X/Twitter, Facebook, Slack, Discord and Telegram do not
+  // run JS. Serve an instant <head> shell from ogManifest.js so every shared
+  // link renders its bespoke 1200x630 /og/<card>.jpg even without Puppeteer
+  // prerendering. /blog/:slug returns null so blog posts keep their Supabase
+  // editorial card; human, Googlebot and AI-crawler traffic is untouched.
+  if (bot && !hostPath) {
+    const meta = resolveStaticOgMeta(url.pathname, url.origin);
+    if (meta) {
+      return new Response(buildStaticOgHtml(meta), {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'public, max-age=300, s-maxage=3600',
+          'X-Og-Shell': 'static',
+        },
+      });
+    }
+  }
 
   // ── Old catalog URLs → the canonical slug URL in ONE hop ──────────────────
   // /:username/product|course/:key (key = slug, old id or legacy slug; username

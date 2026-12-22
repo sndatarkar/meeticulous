@@ -39,7 +39,7 @@ const PREMIUM_LIMITS = { services: -1, free_services: -1, bookings_per_year: -1,
 // a map; every other row falls back to its commission_percentage scalar.
 const STARTER_RATES = { appointments: 9, products: 12, courses: 12, memberships: 12, appointment_band_inr: null, appointment_rate_above_band: null };
 // No appointment band (founder ruling 2026-11-28, v3.232): 0% however much the host earns.
-// Goods 6% all-in (founder 2026-12-11, v3.252 — NOT APPLIED until ship day; the live row stays 4% until then).
+// Goods 6% all-in (founder 2026-12-11, v3.252, applied 2026-12-12).
 const PRO_RATES = { appointments: 0, products: 6, courses: 6, memberships: 6, appointment_band_inr: null, appointment_rate_above_band: null };
 
 const FALLBACK_PLANS = {
@@ -201,6 +201,14 @@ const isFreeSlug = (slug) => FREE_SLUGS.has(String(slug || '').toLowerCase().tri
 const COMPED_SLUGS = new Set(['supreme']);
 const isCompedSlug = (slug) => COMPED_SLUGS.has(String(slug || '').toLowerCase().trim());
 
+/** Comped/internal tiers (Supreme) waive the guest platform fee on appointments
+ *  so neither the team host nor their guest pays Meeticulous. */
+const waivesPlatformFee = (slugOrPlan) => {
+  if (!slugOrPlan) return false;
+  const slug = typeof slugOrPlan === 'string' ? slugOrPlan : slugOrPlan.slug;
+  return isCompedSlug(slug);
+};
+
 /**
  * May a host put this plan through self-serve checkout?
  *
@@ -220,4 +228,4 @@ const isSelfServable = (plan) => !!plan && plan.active !== false;
  *  on a paid plan RIGHT NOW (an expired Pro shows it again). Needs plan + plan_expires_at. */
 const showsBranding = (profile) => isFreeSlug(resolveVendorPlan(profile || {}));
 
-module.exports = { showsBranding, loadPlans, getPlan, getLimit, getRate, hostRate, appointmentRateFor, reminderWindowsForPlan, rescheduleNotifyForPlan, resolveVendorPlan, normalizeSlug, isFreeSlug, isCompedSlug, isSelfServable, clearCache, FALLBACK_PLANS, REMINDER_WINDOWS, FREE_PLAN };
+module.exports = { showsBranding, loadPlans, getPlan, getLimit, getRate, hostRate, appointmentRateFor, reminderWindowsForPlan, rescheduleNotifyForPlan, resolveVendorPlan, normalizeSlug, isFreeSlug, isCompedSlug, waivesPlatformFee, isSelfServable, clearCache, FALLBACK_PLANS, REMINDER_WINDOWS, FREE_PLAN };

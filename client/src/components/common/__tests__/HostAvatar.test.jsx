@@ -19,14 +19,14 @@ describe('HostAvatar', () => {
     expect(container.querySelector('img').getAttribute('loading')).toBe('eager');
   });
 
-  it('falls back to initials (no network) when src is empty', () => {
+  it('falls back to the local mascot (no network) when src is empty', () => {
     const { container } = render(<HostAvatar src="" name="Bhola" />);
-    expect(container.querySelector('img')).toBeNull();
-    expect(container.textContent).toBe('B');
+    expect(container.querySelector('img').getAttribute('src')).toBe('/about/mascot-ankur.png');
   });
 
-  it('uses "?" when no name and empty src', () => {
+  it('falls back to initials ("?" with no name) only if the mascot fails too', () => {
     const { container } = render(<HostAvatar src="" name="" />);
+    fireEvent.error(container.querySelector('img'));
     expect(container.textContent).toBe('?');
   });
 

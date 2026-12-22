@@ -1,3 +1,4 @@
+import GoalPlan from './v2/GoalPlan';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -64,10 +65,16 @@ const LiveStep = () => {
   const [copied, setCopied] = useState(false);
   const [waOpen, setWaOpen] = useState(false);
   const [waDone, setWaDone] = useState(!!user?.whatsapp_verified);
+  // Signup v2: the goal picked before sign-in → their plan + client dial.
+  const [goal, setGoal] = useState(null);
 
   useEffect(() => {
     let alive = true;
-    getOnboardingStatus().then(({ data }) => { if (alive && data?.name) setName(data.name); }).catch(() => {});
+    getOnboardingStatus().then(({ data }) => {
+      if (!alive) return;
+      if (data?.name) setName(data.name);
+      if (data?.goal) setGoal({ goal: data.goal, target: data.monthlyTarget });
+    }).catch(() => {});
     return () => { alive = false; };
   }, []);
 
@@ -128,6 +135,7 @@ const LiveStep = () => {
   }
 
   const firstName = firstNameOf(name);
+  const calDone = !!user?.google_calendar_connected;
   const tasks = [
     {
       key: 'page',
@@ -136,7 +144,15 @@ const LiveStep = () => {
       sub: published ? `Guests can book ${serviceTitle || 'you'} now` : 'Guests can’t book until your page has one',
       action: !published && { label: 'Add service', onClick: () => navigate('/dashboard/services') },
     },
-    { key: 'cal', done: true, title: 'Google Calendar connected', sub: 'Bookings land on your calendar, no double-booking' },
+    {
+      key: 'cal',
+      // Real state, not assumed: LinkedIn hosts and hosts who untick calendar
+      // access on Google's consent screen are not connected.
+      done: calDone,
+      title: calDone ? 'Google Calendar connected' : 'Connect Google Calendar',
+      sub: 'Bookings land on your calendar, no double-booking',
+      action: !calDone && { label: 'Connect', onClick: () => navigate('/dashboard/availability') },
+    },
     {
       key: 'wa',
       done: waDone,
@@ -206,6 +222,8 @@ const LiveStep = () => {
             <ShareIcon label="More ways to share" onClick={handleShare}><Share2 className="h-[18px] w-[18px]" /></ShareIcon>
           </div>
         </section>
+
+        {goal && <GoalPlan goal={goal.goal} initialTarget={goal.target} />}
 
         {/* Optional upgrades — WhatsApp OTP lives here now, off the critical path. */}
         <section className={`${card} onb-rise px-5 py-2`}>

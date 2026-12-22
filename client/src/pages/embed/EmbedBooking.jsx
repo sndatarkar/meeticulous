@@ -192,5 +192,5 @@ export function EmbedList() {
 }
 
 export function EmbedService() {
-  return <EmbedShell>{(props) => <ServiceBooking {...props} />}</EmbedShell>;
+  return <EmbedShell>{(props) => <ServiceBooking {...props} embedded />}</EmbedShell>;
 }

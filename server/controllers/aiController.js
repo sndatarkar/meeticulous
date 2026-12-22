@@ -17,10 +17,10 @@ const WINDOW_DAYS = { free: 30, premium: 0, starter: 30, starter_legacy: 30, cre
 const DEFAULT_WINDOW_DAYS = 30; // unlisted slugs (e.g. `explorer`) read the free row → same monthly window
 const TABLE = 'ai_listing_generations';
 
-// Regenerate skips the generate quota by design (free within an owned
-// session) — this bounds how many times one session can call the pricier
-// regenerate model (MODELS.regenerate) before the host has to save the draft
-// or start a new one.
+// On unlimited plans a regenerate within an owned session is free; on capped
+// plans it counts against the quota like a generate. Either way this bounds how
+// many times one session can call the model before the host has to save the
+// draft or start a new one.
 const MAX_REGENERATIONS_PER_SESSION = 8;
 
 // Missing-table degradation detector — same regex as planService.js's
@@ -33,6 +33,8 @@ const MAX_REGENERATIONS_PER_SESSION = 8;
 const _isMissingSchema = (error) =>
   error && /Could not find the|does not exist|relation .* does not exist/i.test(error.message || '');
 
+// Every AI write in the window — generates AND regenerates. Only capped plans read
+// this (audit B / F11: a regenerate is a full AI write, so on Starter it counts).
 async function countGeneratesInWindow(hostId, windowDays) {
   const since = new Date(Date.now() - windowDays * 864e5).toISOString();
   try {
@@ -40,7 +42,6 @@ async function countGeneratesInWindow(hostId, windowDays) {
       .from(TABLE)
       .select('id', { count: 'exact', head: true })
       .eq('host_id', hostId)
-      .eq('kind', 'generate')
       .gte('created_at', since);
     if (error) throw error;
     return count || 0;
@@ -106,8 +107,29 @@ async function countRegeneratesInSession(hostId, sessionId) {
   }
 }
 
+// Reserve one usage row; returns its id, or null when the insert failed (e.g. the
+// table is not migrated yet). Failures are logged, not thrown: the row is the
+// quota record, but a logging hiccup must not block the host's write.
 async function logUsage(row) {
-  try { await supabaseAdmin.from(TABLE).insert(row); } catch (_) { /* audit only; non-fatal */ }
+  try {
+    const { data, error } = await supabaseAdmin.from(TABLE).insert(row).select('id').single();
+    if (error) throw error;
+    return data?.id || null;
+  } catch (e) {
+    console.error('aiController.logUsage: could not record AI usage:', e?.message || e);
+    return null;
+  }
+}
+
+// Give a reserved write back when the AI call failed.
+async function releaseUsage(id) {
+  if (!id) return;
+  try {
+    const { error } = await supabaseAdmin.from(TABLE).delete().eq('id', id);
+    if (error) throw error;
+  } catch (e) {
+    console.error('aiController.releaseUsage: could not release AI usage row:', e?.message || e);
+  }
 }
 
 // v1: allowedCategorySlugs is always []. resolveAndValidateCategory
@@ -144,24 +166,27 @@ async function generateAiListing(req, res) {
 
     const isRegenerate = session_id ? await isOwnedGenerateSession(hostId, session_id) : false;
 
-    if (!isRegenerate) {
-      // Quota gate — generate only.
-      const limit = await planService.getLimit(plan, 'ai_generations');
-      if (limit !== -1) {
-        const windowDays = WINDOW_DAYS[plan] ?? DEFAULT_WINDOW_DAYS;
-        const used = await countGeneratesInWindow(hostId, windowDays);
-        if (used >= limit) {
-          const unlockAt = new Date(Date.now() + windowDays * 864e5).toISOString();
-          return res.status(429).json({
-            message: `You've used your ${limit} AI generation${limit === 1 ? '' : 's'} for the ${plan} plan.`,
-            current_plan: plan, limit, unlock_at: unlockAt,
-          });
-        }
+    // Quota gate. On a capped plan every AI write counts — a regenerate is a full
+    // AI call too (audit B / F11). Unlimited plans (-1) skip it, and keep free
+    // regenerates within an owned session.
+    const limit = await planService.getLimit(plan, 'ai_generations');
+    if (limit !== -1) {
+      const windowDays = WINDOW_DAYS[plan] ?? DEFAULT_WINDOW_DAYS;
+      const used = await countGeneratesInWindow(hostId, windowDays);
+      if (used >= limit) {
+        const unlockAt = new Date(Date.now() + windowDays * 864e5).toISOString();
+        return res.status(429).json({
+          message: `You've used your ${limit} AI generation${limit === 1 ? '' : 's'} for the ${plan} plan.`,
+          current_plan: plan, limit, unlock_at: unlockAt,
+          // A plan limit (Pro writes without a cap): the client toast links to Pro.
+          upgrade_required: true,
+        });
       }
-    } else {
-      // Regenerating within an owned session is free of the generate quota,
-      // but capped so a session can't call the pricier regenerate model
-      // unbounded.
+    }
+    const isComped = typeof planService.isCompedSlug === 'function' && planService.isCompedSlug(plan);
+    if (isRegenerate && !isComped) {
+      // Per-session cap so one draft can't call the model unbounded.
+      // Comped/internal tiers (Supreme) are exempt.
       const regenCount = await countRegeneratesInSession(hostId, session_id);
       if (regenCount >= MAX_REGENERATIONS_PER_SESSION) {
         return res.status(429).json({
@@ -169,6 +194,20 @@ async function generateAiListing(req, res) {
         });
       }
     }
+
+    // Only carry the caller's session_id forward when it was verified above as
+    // an owned regenerate — an unowned/forged one is never reused.
+    const sid = isRegenerate ? session_id : crypto.randomUUID();
+    // Reserve the write BEFORE the AI call, so parallel requests can't all pass
+    // the count above; any failure below gives it back.
+    // ponytail: count→reserve is still not atomic; a burst of parallel calls can
+    // overshoot by the burst size. A DB function would close it if that matters.
+    const listingModel = String(anthropicClient.MODELS?.listing || 'claude-sonnet-5');
+    const usageId = await logUsage({
+      host_id: hostId, session_id: sid, plan_slug: plan,
+      model: listingModel.includes('haiku') ? 'haiku' : 'sonnet',
+      kind: isRegenerate ? 'regenerate' : 'generate',
+    });
 
     let result;
     try {
@@ -178,6 +217,7 @@ async function generateAiListing(req, res) {
         allowedCategorySlugs: allowedCategorySlugsFor(),
       });
     } catch (e) {
+      await releaseUsage(usageId);
       if (e.message === 'AI_UNAVAILABLE') {
         return res.status(503).json({ message: 'AI writing is temporarily unavailable. Please fill the form manually.', ai_unavailable: true });
       }
@@ -189,15 +229,6 @@ async function generateAiListing(req, res) {
       console.error('generateAiListing: unmapped error from generateListing:', e);
       return res.status(502).json({ message: 'AI writing failed. Please try again in a moment.' });
     }
-
-    // Only carry the caller's session_id forward when it was verified above as
-    // an owned regenerate — an unowned/forged one is never reused.
-    const sid = isRegenerate ? session_id : crypto.randomUUID();
-    await logUsage({
-      host_id: hostId, session_id: sid, plan_slug: plan,
-      model: result.model.includes('sonnet') ? 'sonnet' : 'haiku',
-      kind: isRegenerate ? 'regenerate' : 'generate',
-    });
 
     return res.status(200).json({ fields: result.fields, session_id: sid, ai_generated: true, model: result.model });
   } catch (e) {

@@ -331,7 +331,7 @@ export const BookingDetailModal = ({ booking, onClose, onAction, review, onRevie
               </div>
               <InfoRow icon={CreditCard} label="Amount" value={isFree ? "Free" : formatInr(booking.services?.price)} />
               {booking.vendor_amount != null && <InfoRow icon={CreditCard} label="Your earnings" value={formatInr(booking.vendor_amount)} />}
-              {/* Contextual upgrade nudge: a free host just paid 5% on this booking.
+              {/* Contextual upgrade nudge: a free host just paid commission on this booking.
                   Reads the per-booking commission_applied snapshot (v1.7) — no new data. */}
               {isFreePlan(user?.plan) && Number(booking.commission_applied) > 0 && (
                 <Link
@@ -339,7 +339,7 @@ export const BookingDetailModal = ({ booking, onClose, onAction, review, onRevie
                   className="mt-1 flex items-center justify-between gap-3 rounded-xl border border-maroon/20 bg-maroon/5 px-3 py-2.5 transition-colors hover:bg-maroon/10"
                 >
                   <span className="text-sm text-ink/70">
-                    <span className="font-semibold text-maroon">{formatInr(Math.round(Number(booking.commission_applied)))}</span> went to platform commission (9%). Pro charges 0% Meeticulous platform commission.
+                    <span className="font-semibold text-maroon">{formatInr(Math.round(Number(booking.commission_applied)))}</span> went to platform commission{booking.commission_percentage != null && ` (${Number(booking.commission_percentage)}%)`}. Pro charges 0% Meeticulous platform commission on appointments.
                   </span>
                   <span className="shrink-0 whitespace-nowrap text-xs font-bold text-maroon">Upgrade →</span>
                 </Link>
