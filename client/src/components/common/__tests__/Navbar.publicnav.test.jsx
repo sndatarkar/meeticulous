@@ -1,7 +1,9 @@
 import { describe, test, expect, afterEach } from 'vitest';
+import { existsSync } from 'node:fs';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { PublicCenterNav } from '../Navbar';
+import { PublicCenterNav, PUBLIC_MENUS } from '../Navbar';
+import { editorialLabels, editorialIconFiles } from '../NavbarEditorialIcons';
 
 afterEach(cleanup);
 
@@ -9,11 +11,15 @@ const renderNav = () => render(<MemoryRouter><PublicCenterNav /></MemoryRouter>)
 const openCount = (c) => [...c.querySelectorAll('[role="menu"]')].filter((m) => m.getAttribute('aria-hidden') === 'false').length;
 
 describe('<PublicCenterNav> mega-menus', () => {
-  test('renders the three mega-menu triggers + Pricing', () => {
+  test('every public menu item has a dedicated editorial glyph', () => {
+    const items = Object.values(PUBLIC_MENUS).flatMap(menu => menu.columns.flatMap(column => column.items));
+    expect(items.length).toBeGreaterThan(35);
+    expect(items.filter(item => !editorialLabels.has(item.label)).map(item => item.label)).toEqual([]);
+    expect(items.filter(item => !existsSync(`public/nav/editorial/${editorialIconFiles[item.label]}`)).map(item => item.label)).toEqual([]);
+  });
+  test('renders the four mega-menu triggers + Pricing', () => {
     renderNav();
-    // Crimson nav redesign: Product→Features, "Who it's for"→Industries, and the
-    // Compare menu was dropped (see the crawlability note below).
-    ['Features', 'Industries', 'Resources'].forEach((name) =>
+    ['Product', "Who it's for", 'Resources', 'Company'].forEach((name) =>
       expect(screen.getByRole('button', { name: new RegExp(name, 'i') })).toBeTruthy());
     expect(screen.getByRole('link', { name: 'Pricing' }).getAttribute('href')).toBe('/pricing');
   });
@@ -38,19 +44,38 @@ describe('<PublicCenterNav> mega-menus', () => {
   test('hovering a trigger opens exactly one panel', () => {
     const { container } = renderNav();
     const wrappers = container.querySelectorAll('[data-navmenu]');
-    fireEvent.mouseEnter(wrappers[0]); // Features
+    fireEvent.mouseEnter(wrappers[0]); // Product
     expect(openCount(container)).toBe(1);
   });
 
   test('switching triggers hands off — never two panels open at once', () => {
     const { container } = renderNav();
     const wrappers = container.querySelectorAll('[data-navmenu]');
-    fireEvent.mouseEnter(wrappers[0]); // Features
+    fireEvent.mouseEnter(wrappers[0]); // Product
     fireEvent.mouseEnter(wrappers[2]); // Resources — opening this must close Features
     expect(openCount(container)).toBe(1);
     // and it is Resources, not Product, that is open
     const panels = [...container.querySelectorAll('[role="menu"]')];
     const openPanel = panels.find((p) => p.getAttribute('aria-hidden') === 'false');
-    expect(openPanel.textContent).toMatch(/Get started/i);
+    expect(openPanel.textContent).toMatch(/Free Tools/i);
+  });
+
+  test('closed menus are out of the keyboard order; the open one is not', () => {
+    const { container } = renderNav();
+    const panels = [...container.querySelectorAll('[role="menu"]')];
+    expect(panels.every((p) => p.hasAttribute('inert'))).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Company' }));
+    expect(panels.filter((p) => !p.hasAttribute('inert')).map((p) => p.getAttribute('aria-label'))).toEqual(['Company']);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(openCount(container)).toBe(0);
+  });
+
+  test('Resources links the YouTube channel in a new tab', () => {
+    renderNav();
+    const links = screen.getAllByRole('menuitem', { name: 'YouTube Channel', hidden: true });
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe('https://www.youtube.com/@Meeticulous');
+    expect(links[0].getAttribute('target')).toBe('_blank');
+    expect(links[0].closest('[role="menu"]').getAttribute('aria-label')).toBe('Resources');
   });
 });
