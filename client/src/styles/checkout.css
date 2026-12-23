@@ -82,7 +82,20 @@
 .ck-day[disabled] em { color: inherit; }
 /* The times column takes the calendar's height and scrolls inside it, so a long day never makes the card taller. */
 .ck-timecol { display: flex; flex-direction: column; height: 0; min-height: 100%; }
-.ck-times { flex: 1; min-height: 0; margin: 0 -8px; padding: 2px 8px; overflow-y: auto; }
+.ck-times { flex: 1; min-height: 0; margin: 0 -8px; padding: 2px 2px 2px 8px; overflow-y: auto; scroll-behavior: smooth; }
+/* A slim bar in the host's colour that fades in while the pointer or the keyboard is in
+   the list. The colour goes through a variable on the list: Chrome does not repaint the bar
+   for ".ck-times:hover::-webkit-scrollbar-thumb". */
+@property --ck-bar { syntax: '<color>'; inherits: true; initial-value: transparent; }
+.ck-times { --ck-bar: transparent; transition: --ck-bar var(--dur-base) var(--ease-out); }
+.ck-times:is(:hover, :focus-within) { --ck-bar: color-mix(in srgb, var(--ck) 40%, var(--mt-white)); }
+.ck-times::-webkit-scrollbar { width: 6px; }
+.ck-times::-webkit-scrollbar-button { display: none; }
+.ck-times::-webkit-scrollbar-track { background: transparent; }
+.ck-times::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--ck-bar); }
+@supports not selector(::-webkit-scrollbar) {
+  .ck-times { scrollbar-width: thin; scrollbar-color: var(--ck-bar) transparent; }
+}
 .ck-part { margin: 14px 0 8px !important; color: var(--fg-2); font-size: 13px; font-weight: 500; }
 .ck-part:first-child { margin-top: 0 !important; }
 .ck-slots { display: grid; grid-template-columns: repeat(2, max-content); gap: 8px; }
@@ -360,7 +373,7 @@
   .ck-card.ck-step { min-height: 0; padding: 0; border-radius: 0; background: none; }
   .ck-pick { display: block; margin-top: 14px; }
   .ck-timecol { height: auto; min-height: 0; }
-  .ck-times { overflow: visible; }
+  .ck-times { overflow: visible; padding-right: 8px; }
   .ck-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ck-slot { height: 54px; min-width: 0; padding: 0; border-radius: 16px; background: var(--bg-surface); font-size: 15px; }
   .ck-form { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
@@ -421,5 +434,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ck *, .ck-sheet { animation: none !important; transition: none !important; }
+  .ck *, .ck-sheet { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
