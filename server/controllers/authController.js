@@ -67,8 +67,6 @@ const { runInBackground } = require("../utils/background");
 const usernameService = require("../services/usernameService");
 const featureFlags = require("../services/featureFlags");
 const { trackServer, consentValue } = require("../utils/trackServer");
-const { isReserved } = require("../utils/reservedUsernames");
-const { normalizeSlug } = require("../utils/slugNormalize");
 
 // ─── Per-account login lockout constants ───────────────────────────────────
 const LOGIN_MAX_FAILED = 5;
@@ -1233,10 +1231,8 @@ const findOrCreateProfileByPhone = async (normalizedPhone) => {
     }
   }
 
-  // 3. Brand-new phone account. Username is derived from the (unique) phone, so
-  // no slug-uniqueness round-trip is needed.
+  // 3. Brand-new phone account.
   const email = syntheticPhoneEmail(normalizedPhone);
-  const digits = String(normalizedPhone).replace(/\D/g, "");
   const { data: created } = await supabaseAdmin.auth.admin.createUser({
     email,
     password: throwawayPassword(),
@@ -1246,12 +1242,10 @@ const findOrCreateProfileByPhone = async (normalizedPhone) => {
   const userId = created?.user?.id;
   if (!userId) throw new Error("Could not create account");
 
-  // Phone-derived username, run through the SAME reserved guard as every other
-  // write point — closes the prior bypass where `user-<digits>` was written with
-  // no check. In practice user-<digits> is never reserved; the fallback only
-  // triggers for the degenerate empty-digits case (normalizes to bare "user").
-  let username = normalizeSlug(`user-${digits}`);
-  if (isReserved(username)) username = await usernameService.createInitialUsername();
+  // Usernames are public, so this one is random and never built from the phone.
+  // 8 hex characters: short enough that it cannot look like a phone number, and
+  // no uniqueness round-trip is needed (the unique index is the backstop).
+  const username = `user-${crypto.randomBytes(4).toString("hex")}`;
 
   const { data: profile } = await supabaseAdmin
     .from("profiles")
@@ -1270,7 +1264,7 @@ const findOrCreateProfileByPhone = async (normalizedPhone) => {
     )
     .select("*")
     .single();
-  // Record the phone-derived username as the initial alias (non-reuse + history).
+  // Record it as the initial alias (non-reuse + history).
   if (profile?.username) await usernameService.recordInitialUsername(userId, profile.username);
   return profile;
 };

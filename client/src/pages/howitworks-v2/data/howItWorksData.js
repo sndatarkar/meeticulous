@@ -30,7 +30,7 @@ export const processSteps = [
     {
         icon: 'manage',
         title: 'Manage everything',
-        desc: 'Track bookings, customers, payments, staff, and schedules from one dashboard.'
+        desc: 'Track bookings, customers, payments and your schedule from one dashboard.'
     }
 ];
 
@@ -105,12 +105,12 @@ export const faqs = [
     { question: 'How long does it take to set up Meeticulous?', answer: 'Most businesses can set up their page in one sitting. Sign up, pick your booking URL, add your business details, and share your link—no technical skills required.' },
     { question: 'Do I need a website?', answer: 'No. Meeticulous gives you a professional, ready-made booking page you can share anywhere. If you do have a website, you can embed or link to your booking page too.' },
     { question: 'Can I collect payments during booking?', answer: 'Yes. You can take full payment upfront or keep bookings free. Payments are processed securely through Razorpay.' },
-    { question: 'Can customers reschedule their appointments?', answer: 'Yes. Customers can reschedule or cancel from their confirmation link, subject to the cancellation rules you set for each service.' },
+    { question: 'Can customers reschedule their appointments?', answer: 'Customers can cancel from their confirmation link. The refund is full 24 hours or more before the session, half from 6 to 24 hours before, and none under 6 hours. You can move any booking from your dashboard, and on Pro your customers can also reschedule themselves.' },
     { question: 'Can I manage multiple staff members?', answer: 'Not yet. Each Meeticulous account is one bookable calendar, so staff scheduling is not available today. Each person who takes bookings can run their own account.' },
     { question: 'Does it prevent double bookings?', answer: 'Yes. Real-time availability means a slot is locked the moment someone books it, so double bookings are impossible.' },
     { question: 'Can I use Meeticulous for online appointments?', answer: 'Yes. Set any service to online or offline. For online appointments, customers get your meeting link automatically after booking.' },
-    { question: 'Can I customize my booking page?', answer: 'Yes. Add your logo, brand colors, cover image, bio, social links, and even your own domain for a fully branded experience.' },
-    { question: 'Will customers receive reminders?', answer: 'Yes. Automated WhatsApp and email reminders are sent before each appointment to reduce no-shows, and you can control reminder timing.' },
+    { question: 'Can I customize my booking page?', answer: 'Yes. Add your photo, cover image, bio, social links and a page colour. Your page lives at meeticulous.com/yourname. Custom domains are not available today.' },
+    { question: 'Will customers receive reminders?', answer: 'Yes. Reminders go out 24 hours and 1 hour before each appointment. Email reminders are on both plans. WhatsApp reminders run on every booking with Pro, and for your first 14 days of bookings on Starter.' },
     { question: 'Can I use it on mobile?', answer: 'Yes. Customers get a mobile-first booking experience, and you can manage your dashboard, view bookings, and send updates from any device.' }
 ];
 

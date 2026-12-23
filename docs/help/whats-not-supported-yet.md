@@ -18,6 +18,14 @@ Meeticulous is built India-first: payments run through Razorpay (UPI, cards, net
 
 Not yet — Meeticulous is single-host today: one person's services, calendar, and payouts. Multi-staff scheduling (several team members, round-robin assignment) isn't available. If you run a studio or clinic with several practitioners, it's on the roadmap but not shipped yet.
 
+## Can several people book the same slot, or can I sell session packages?
+
+Not yet. Each slot takes one booking, so there are no group batches, shared seats or class capacity. There are also no session packages or repeating bookings: each session is booked and paid for on its own.
+
+## Can I take a part payment or ask custom questions at booking?
+
+Not yet. Guests pay the full price when they book. To take only an advance, list a service priced at the advance and collect the rest later. There are no custom question fields, but guests can add a note when they book, so list what you need in the service description.
+
 ## Do you sync with Outlook or iCloud, or pull in my other calendars?
 
 Google Calendar is fully two-way: confirmed bookings are pushed to your Google Calendar (and updated or removed when they change), and your existing Google busy times are read back in so you're never double-booked. The limitation is other providers — Meeticulous doesn't yet sync with Outlook, iCloud, or non-Google calendars.

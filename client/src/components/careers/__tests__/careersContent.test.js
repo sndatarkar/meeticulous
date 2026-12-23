@@ -26,8 +26,7 @@ describe('careersContent', () => {
   });
 
   it('getOpenJobs returns only open roles', () => {
-    expect(getOpenJobs().length).toBeGreaterThan(0);
-    expect(getOpenJobs().every((j) => j.status === 'open')).toBe(true);
+    expect(getOpenJobs()).toEqual(jobs.filter((j) => j.status === 'open'));
   });
 
   it('getJobBySlug finds a role or returns undefined', () => {
