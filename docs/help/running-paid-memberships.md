@@ -38,7 +38,7 @@ Yes. You pick one pass style for your whole membership, and a colour for each ti
 **When does it lock?** So a member's card never changes:
 
 - The style locks once anyone has ever joined your membership.
-- A tier's colour locks once anyone has ever held that tier, or has asked to move to it.
+- A tier's colour locks once someone is on that tier or has asked to move to it, and stays locked if a membership ended on it. If everyone on it moved to another tier, you can change it again.
 
 Memberships that have ended count too. You can still pick the colour of a new tier, and still change everything else: names, prices and benefits.
 
