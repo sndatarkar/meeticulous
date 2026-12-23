@@ -1,0 +1,69 @@
+---
+last_verified: 2026-12-23
+verified_against: server/controllers/membershipController.js, server/services/membershipBillingService.js, server/services/community/entitlement.js, server/services/community/membershipNotify.js, client/src/components/profile/MembershipCheckout.jsx, client/src/components/profile/MembershipDetail.jsx, client/src/pages/MyMemberships.jsx, client/src/pages/Refund.jsx
+product_area: memberships
+---
+
+# Joining and cancelling a membership
+
+Some hosts run a membership: you join from their page, pay every month (or every year, if they offer it), and unlock the community posts they make for members. Some hosts also have a free tier you can join without paying. Each membership comes with a member pass and your own member number.
+
+## How do I join a membership?
+
+1. Open the host's page and go to the **Membership** tab, or follow the link they shared.
+2. Open a tier to see what it includes. If it has a yearly price, pick **Monthly** or **Yearly**.
+3. Choose **Subscribe** (or **Join free** for a free tier).
+4. If you aren't signed in, enter your name and mobile number and choose **Send my code**. We send a 6-digit code to your WhatsApp. The code signs you in, so you don't create a separate account.
+5. For a paid tier, pay through Razorpay. Your membership then renews automatically by UPI AutoPay or card.
+
+When you see **You're in**, your pass is active and the members-only posts are open to you.
+
+If a tier says **Full**, the host has limited its places and none are free right now.
+
+## Where do I find my memberships?
+
+Sign in with the same mobile number you joined with and open **Your memberships** ([/user/memberships](/user/memberships)). It lists each membership with its tier, price, renewal date and status. Your pass, with your member number, is on the tier's page on the host's profile.
+
+## What do I get as a member?
+
+Access to the posts the host makes for your tier, and to posts for any cheaper tiers, plus the perks the host lists on the tier. Perks are the host's own promises, so ask the host about anything a perk doesn't make clear. A membership doesn't include one-to-one sessions: book those separately from the host's page.
+
+## Is there any extra fee?
+
+No. You pay the price shown for the tier, with no Platform Fee on memberships. Prices are in rupees.
+
+## How do renewals work?
+
+Your membership renews on the same date every month (or every year) until you cancel. Your bank or UPI app tells you before each charge, and we send you a note when it renews.
+
+## My renewal payment failed
+
+We tell you by notification and email. Razorpay tries the payment again on its own, and your access stays open for 3 days after your paid period ends, so a successful retry keeps everything as it was. Make sure your UPI AutoPay or card is still active and has funds.
+
+If the payments stop and your access ends, you can join again from the host's page. There's no button on Meeticulous to change your card or UPI app yet; if you need to, reach us from the [Help](/help) page.
+
+## How do I cancel?
+
+Open **Your memberships** ([/user/memberships](/user/memberships)), choose **Cancel** on the membership, then **Cancel membership**.
+
+- **Paid membership:** it stops renewing. You keep access until the end of the period you've paid for, and nothing more is charged.
+- **Free membership:** it ends straight away, and members-only posts close for you.
+
+To come back after cancelling, join again once your current period has ended.
+
+## Can I get a refund?
+
+Cancelling stops future charges, but the current period isn't refunded automatically. If something went wrong with a charge, reach us from the [Help](/help) page and we'll look at it. See [Refunds and failed payments](/help/docs/refunds-and-failed-payments).
+
+## Can I change my tier or switch to yearly?
+
+- **To a dearer tier:** open that tier and choose **Subscribe**. You pay the difference for the rest of your current period now, and the new price from your next renewal.
+- **To a cheaper tier, or between monthly and yearly:** cancel your current membership, then join the one you want after your current period ends.
+
+## How many emails will I get?
+
+You get a note when your membership renews and if a payment fails. When the host posts for members, you get a notification in your account, and at most one email a day for each host.
+
+## Can I join from outside India?
+
+Not today. Joining needs an Indian mobile number for the sign-in code, and payment is in rupees through Razorpay.
