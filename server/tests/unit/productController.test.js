@@ -178,3 +178,40 @@ describe('updateProduct — v2.9 link fields', () => {
     expect(calls[1].title).toBe('New');
   });
 });
+
+describe('file_url — a link into our storage must be the host\'s own upload', () => {
+  const HOST = '11111111-2222-3333-4444-555555555555';
+  const OTHER = '99999999-8888-7777-6666-555555555555';
+  const ours = 'https://x.supabase.co/storage/v1/object/public/products/';
+  const bad = [
+    `${ours}products/${OTHER}/a.pdf`, `${ours}../kyc/a.pdf`, `${ours}demo/a.pdf`, `${ours}products/${HOST}/%2e%2e/a.pdf`,
+    'https://elsewhere.example/object/public/products/../../kyc/a.pdf',
+  ];
+
+  test.each(bad)('create refuses %s before any database call', async (file_url) => {
+    const r = res();
+    await createProduct(req({ title: 'Guide', price: 0, file_url }, {}, { id: HOST }), r);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(supabaseAdmin.from).not.toHaveBeenCalled();
+  });
+
+  test.each(bad)('update refuses %s before any database call', async (file_url) => {
+    const r = res();
+    await updateProduct(req({ file_url }, { id: 'p1' }, { id: HOST }), r);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(supabaseAdmin.from).not.toHaveBeenCalled();
+  });
+
+  test.each([`${ours}products/${HOST}/1_a.pdf`, `${ours}${HOST}/a.pdf`, 'https://drive.google.com/file/d/abc/view?usp=sharing'])(
+    'update keeps %s', async (file_url) => {
+      const save = jest.fn().mockReturnThis();
+      supabaseAdmin.from.mockReturnValue({
+        update: save, eq: jest.fn().mockReturnThis(), select: jest.fn().mockReturnThis(),
+        single: jest.fn().mockResolvedValue({ data: { id: 'p1' }, error: null }),
+      });
+      const r = res();
+      await updateProduct(req({ file_url }, { id: 'p1' }, { id: HOST }), r);
+      expect(save).toHaveBeenCalledWith(expect.objectContaining({ file_url }));
+    },
+  );
+});
