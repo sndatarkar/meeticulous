@@ -55,6 +55,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -67,7 +68,7 @@ const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Pay upfront,
 // Signature #2 — white service cards, filled-teal icon circle + coral tag.
 const SERVICES = [
   { icon: Stethoscope, label: 'Vet Consultation', desc: 'General check-ups and health consultations.', tag: 'Consult' },
-  { icon: Syringe, label: 'Vaccination', desc: 'Book shots and keep the schedule on track.', tag: 'Preventive' },
+  { icon: Syringe, label: 'Vaccination', desc: 'Book vaccination visits in a clear slot.', tag: 'Preventive' },
   { icon: Scissors, label: 'Grooming', desc: 'Grooming, bathing and nail-care sessions.', tag: 'Care' },
   { icon: Bone, label: 'Dental & Nutrition', desc: 'Dental care and diet consultations.', tag: 'Wellness' },
   { icon: Heart, label: 'Surgery Consultation', desc: 'Pre- and post-operative consultations.', tag: 'Consult' },
@@ -108,16 +109,16 @@ const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 4);
 // Two-card comparison — manual reception vs an automated clinic workflow.
 const OLD_WAY = [
   { title: 'Phone tag for every appointment', desc: 'The desk calls pet parents back to fix visit times.' },
-  { title: 'Missed vaccinations', desc: 'No reminders means the next shot slips through.' },
+  { title: 'Forgotten visits', desc: 'No reminder means a booked visit slips through.' },
   { title: 'Chasing consultation fees', desc: 'Payment is collected at the desk, or not at all.' },
   { title: 'A paper appointment book', desc: 'Visits scattered across a register and phone notes.' },
   { title: 'Double-booked slots', desc: 'Two pets booked into the same slot by hand.' },
 ];
 const NEW_WAY = [
   { title: 'One friendly booking link', desc: 'Pet parents pick a slot themselves, 24/7 — no calls needed.' },
-  { title: 'Automatic vaccine reminders', desc: 'WhatsApp reminders keep vaccinations on schedule.' },
+  { title: 'Automatic visit reminders', desc: 'Reminders 24 hours and 1 hour before every booked visit.' },
   { title: 'Fees collected upfront', desc: 'Consultation fee taken at booking, over UPI or card.' },
-  { title: 'One clean clinic calendar', desc: 'Every appointment and vet in a single view.' },
+  { title: 'One clean clinic calendar', desc: 'Every appointment in a single view.' },
   { title: 'Conflict-free slots', desc: 'Availability stays accurate — no double-booked appointments.' },
 ];
 
@@ -130,13 +131,14 @@ const TRUST_STRIP = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for veterinarians and pet clinics?', a: 'Yes. Whether you are a solo vet or a pet clinic with a team, Meeticulous manages your services, availability, appointments and communication from one place — so pet parents can book without calling and your reception stays calm. It is a scheduling and payment tool, not a medical-records system.' },
+  { q: 'Is Meeticulous suitable for veterinarians and pet clinics?', a: 'Yes, for one vet’s calendar per account. If your clinic has several vets, each one runs their own account and link for now. Meeticulous manages your services, availability, appointments and communication from one place — so pet parents can book without calling and your reception stays calm. It is a scheduling and payment tool, not a medical-records system.' },
   { q: 'Can pet parents book appointments online?', a: 'Yes. A pet parent opens your booking link, chooses a service such as a consultation or vaccination, picks a convenient time and confirms — in under a minute, no calls needed.' },
-  { q: 'Can I send vaccination reminders?', a: 'Yes. Meeticulous sends automatic WhatsApp and email reminders before every appointment, which helps pet parents keep their pet’s vaccination schedule on track.' },
+  { q: 'Can I send vaccination reminders?', a: 'Meeticulous reminds pet parents 24 hours and 1 hour before a booked visit, by email and WhatsApp (WhatsApp on every Pro booking, and for your first 14 days of bookings on Starter). It does not track when the next dose is due.' },
   { q: 'Can I offer grooming, dental and online consultations?', a: 'Yes. Create as many services as you need — consultation, vaccination, grooming, dental care — and offer online consults with automatic Google Meet links for quick follow-ups.' },
   { q: 'Can I collect the consultation fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the appointment.' },
   { q: 'Is our clinic and client information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and clinic hours, and your booking page is ready to share — pet parents need nothing more than the link.' },
+  { q: 'Can I manage multiple vets?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two vets cannot be booked for the same slot, and bookings are not assigned to a team member. Until team scheduling ships, each vet can run their own account and booking link.' },
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
@@ -250,7 +252,7 @@ export default function Veterinarians() {
   const seo = {
     title: 'Appointment Booking for Vet & Pet Clinics | Meeticulous',
     description: 'Appointment booking software for veterinarians and pet clinics in India. Pet parents book consultations and vaccinations online. Free to start.',
-    keywords: 'appointment booking software for veterinarians, pet clinic scheduling software india, book vet appointment online, pet vaccination booking, pet vaccination reminder software, veterinary appointment app india, veterinary clinic booking page, animal clinic appointment system',
+    keywords: 'appointment booking software for veterinarians, pet clinic scheduling software india, book vet appointment online, pet vaccination booking, veterinary appointment app india, veterinary clinic booking page, animal clinic appointment system',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
     ogDescription: 'Pet parents book consultations and vaccinations, pay upfront and get WhatsApp reminders — automatically. A friendly booking page for vets and pet clinics in India.',
   };
@@ -431,7 +433,7 @@ export default function Veterinarians() {
             Google Calendar busy-time blocking, auto Google Meet links, WhatsApp reminders, and Razorpay payments.
           </Reveal>
           <Reveal delay={0.12} className="mt-8 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -624,7 +626,7 @@ export default function Veterinarians() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> Access to all features with no hidden fees</span>
+            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

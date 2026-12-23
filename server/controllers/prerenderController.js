@@ -248,7 +248,7 @@ const orgNode = (site) => ({
   '@type': 'Organization', '@id': `${site}/#organization`, name: 'Meeticulous',
   legalName: 'Rajmudra Media LLP', url: `${site}/`,
   logo: { '@type': 'ImageObject', '@id': `${site}/#logo`, url: LOGO_URL(site), contentUrl: LOGO_URL(site), width: 512, height: 512 },
-  description: 'Online booking and appointment scheduling platform for coaches, consultants, therapists, and small businesses.',
+  description: 'Meeticulous is appointment booking infrastructure for coaches, clinics, consultants and independent professionals in India. Take appointments and sell products, courses and memberships from one page.',
   contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'team@meeticulous.com', availableLanguage: ['en', 'hi'] },
   ...(ORG_SAME_AS.length ? { sameAs: ORG_SAME_AS } : {}),
 });
