@@ -24,8 +24,8 @@ blue look (`--look-*`); delete those tokens when the last one is done.
 ## Sequence
 | # | Component | Reference pattern | Status |
 |---|---|---|---|
-| 1 | Hero: copy, two actions, icon switcher, before/after divider | Homepage hero | In review |
-| 2 | Comparison introduction ("The short answer") | Centred intro + linked cards | To do |
+| 1 | Hero: copy, two actions, icon switcher, before/after divider | Homepage hero | Approved |
+| 2 | Comparison introduction ("The short answer") | Centred intro + linked cards | In review |
 | 3 | Comparison table | Pricing page, "Compare features" | To do |
 | 4a | Two checkouts | Tinted panel with product cards | To do |
 | 4b | What's different | Feature list beside a square picture panel | To do |
