@@ -112,6 +112,7 @@ export default function PassGallery({ folder, origin, actions, onClose, animate 
   const onPointerMove = (e) => {
     const d = drag.current;
     if (!d || e.pointerId !== d.id) return;
+    if (e.buttons === 0) { endDrag(e); return; } // let go where we could not hear it
     d.dy = e.clientY - d.y;
     if (!d.on) {
       if (Math.abs(d.dy) < DRAG_START) return;
@@ -119,11 +120,13 @@ export default function PassGallery({ folder, origin, actions, onClose, animate 
       ref.current.dataset.dragging = '';
       ref.current.setPointerCapture?.(d.id);
       d.el.style.transitionDelay = '';
+      d.el.dataset.lifted = '';
     }
     // Up is not a way out: it gives a little, then holds.
     d.el.style.transform = `translateY(${d.dy > 0 ? d.dy : d.dy * 0.15}px)`;
     fade(String(Math.max(0.35, 1 - Math.max(0, d.dy) / 480)));
   };
+  // Only a real release can close; a cancelled or lost pointer settles back.
   const endDrag = (e) => {
     const d = drag.current;
     if (!d || e.pointerId !== d.id) return;
@@ -136,13 +139,17 @@ export default function PassGallery({ folder, origin, actions, onClose, animate 
     if (e.type === 'pointerup' && (d.dy > CLOSE_AT || d.dy / (Date.now() - d.at) > FLICK)) { close(); return; }
     d.el.style.transform = '';
     fade('');
+    // It stays on top until it is back in place, unless it has been picked up again by then.
+    Promise.allSettled((d.el.getAnimations?.() || []).map((a) => a.finished)).then(() => {
+      if (!(drag.current?.on && drag.current.el === d.el)) delete d.el.dataset.lifted;
+    });
   };
   const onClickCapture = (e) => { if (dragged.current) { e.preventDefault(); e.stopPropagation(); } };
   const onClick = (e) => { if (!e.target.closest('.pgal-item,.pgal-bar')) close(); };
 
   return createPortal(
     <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className="dash pgal"
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
       onClickCapture={onClickCapture} onClick={onClick} onDragStart={(e) => e.preventDefault()}>
       <div className="pgal-scrim pgal-fade" aria-hidden="true" />
       <div ref={panelRef} className="pgal-panel">

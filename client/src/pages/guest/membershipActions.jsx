@@ -12,7 +12,7 @@ import { isLive, priceOf } from '../../utils/passFolders';
 import { toastError } from '../../utils/toastError';
 import { btnQuiet } from './GuestKit';
 
-export const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null);
+export const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : null);
 export { priceOf };
 
 // One line for what happens next, in the order it matters.

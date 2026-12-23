@@ -1,7 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import { isLive, subPass, passFolders } from '../passFolders';
 
-const NOW = new Date('2026-12-11T10:00:00+05:30');
 const paidTier = { name: 'Pro', type: 'paid', price_inr: 499, price_inr_yearly: 4990 };
 const freeTier = { name: 'Friends', type: 'free', price_inr: null };
 let n = 0;
@@ -14,7 +13,7 @@ const sub = (o) => {
   };
 };
 const free = (o) => sub({ tier: freeTier, paid: false, current_period_end: null, ...o });
-const folder = (subs, id) => passFolders(subs, NOW).find((f) => f.id === id);
+const folder = (subs, id) => passFolders(subs).find((f) => f.id === id);
 const ids = (subs, id) => (folder(subs, id)?.subs || []).map((s) => s.id);
 
 describe('isLive', () => {
@@ -34,8 +33,8 @@ describe('passFolders — which folder', () => {
     expect(ids([sub({ id: 'c', status: 'canceled' }), sub({ id: 'e', status: 'expired' })], 'past')).toEqual(['c', 'e']);
   });
   test('three folders always show, past only when it holds a pass', () => {
-    expect(passFolders([], NOW).map((f) => f.id)).toEqual(['free', 'monthly', 'yearly']);
-    expect(passFolders([sub({ status: 'expired' })], NOW).map((f) => f.id)).toEqual(['free', 'monthly', 'yearly', 'past']);
+    expect(passFolders([]).map((f) => f.id)).toEqual(['free', 'monthly', 'yearly']);
+    expect(passFolders([sub({ status: 'expired' })]).map((f) => f.id)).toEqual(['free', 'monthly', 'yearly', 'past']);
   });
   test('an ended row is dropped when the same host has a live one', () => {
     const subs = [sub({ id: 'old', host_id: 'h', status: 'canceled' }), sub({ id: 'now', host_id: 'h' })];
@@ -51,7 +50,7 @@ describe('passFolders — which folder', () => {
     expect(ids(subs, 'past')).toEqual(['b']);
   });
   test('titles and captions', () => {
-    expect(passFolders([sub({ status: 'expired' })], NOW).map((f) => [f.title, f.caption])).toEqual([
+    expect(passFolders([sub({ status: 'expired' })]).map((f) => [f.title, f.caption])).toEqual([
       ['Free', 'Free for as long as you stay.'],
       ['Monthly', 'Billed every month.'],
       ['Yearly', 'Billed once a year.'],
@@ -106,21 +105,25 @@ describe('passFolders — badge', () => {
 
 describe('subPass', () => {
   test('shows what the member pays, not the price today', () => {
-    expect(subPass(sub({ renewal_inr: 399 }), NOW).price).toBe('₹399/mo');
+    expect(subPass(sub({ renewal_inr: 399 })).price).toBe('₹399/mo');
   });
   test('yearly without an own price shows the tier yearly price', () => {
-    expect(subPass(sub({ billing_cadence: 'annual' }), NOW).price).toBe('₹4,990/yr');
+    expect(subPass(sub({ billing_cadence: 'annual' })).price).toBe('₹4,990/yr');
   });
-  test('free tier', () => expect(subPass(free(), NOW).price).toBe('Free'));
+  test('free tier', () => expect(subPass(free()).price).toBe('Free'));
   test('member number and seat pass through', () => {
-    const v = subPass(sub({ member_no: '0042', seat_no: 7, tier: { ...paidTier, max_members: 50 } }), NOW);
+    const v = subPass(sub({ member_no: '0042', seat_no: 7, tier: { ...paidTier, max_members: 50 } }));
     expect(v.numberLine).toBe('No. 0042 · 11/26');
     expect(v.seat).toBe('Seat 07 of 50');
   });
-  test('no tier → titled Membership', () => {
-    expect(subPass(sub({ tier: null, host: null }), NOW).tierName).toBe('Membership');
+  test('a short joined line, so it fits beside the price', () => {
+    expect(subPass(sub()).fact).toBe('Since Nov 2026');
+    expect(subPass(sub({ started_at: null })).fact).toBe('Member');
   });
-  test('passes `now` on: ended early never names a future date', () => {
-    expect(subPass(sub({ status: 'canceled' }), NOW).expiry).toBe('Ended');
+  test('no tier → titled Membership', () => {
+    expect(subPass(sub({ tier: null, host: null })).tierName).toBe('Membership');
+  });
+  test('ended early never names a future date', () => {
+    expect(subPass(sub({ status: 'canceled' })).expiry).toBe('Ended');
   });
 });
