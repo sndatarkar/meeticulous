@@ -11,7 +11,7 @@ const JSON_LD = {
   '@type': 'WebPage',
   name: 'Careers at Meeticulous',
   url: 'https://meeticulous.com/careers',
-  description: 'Open roles at Meeticulous — build the calm way to get booked.',
+  description: 'How we work at Meeticulous, and any open roles.',
 };
 
 export default function Careers() {
@@ -24,7 +24,7 @@ export default function Careers() {
     <div className="bg-canvas">
       <Seo
         title="Careers at Meeticulous — build the calm way to get booked"
-        description="Join Meeticulous. Open roles across marketing, engineering, and sales. Remote-first, creators-first."
+        description="Careers at Meeticulous: how we work, what we value and any open roles. A small, remote-first team in India."
         image={ogCard('careers')}
         canonical="https://meeticulous.com/careers"
         jsonLd={JSON_LD}

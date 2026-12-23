@@ -98,6 +98,14 @@ const LinkedinAuthDone = () => {
         // The server must create/upgrade the profile BEFORE adoptSession, whose
         // /auth/me needs that profile to exist.
         const { data } = await linkedinHostAuth(stash, token);
+        // The first proof of an older account's email ends all its sessions, this one
+        // too; the server then sends a new one.
+        if (data?.session) {
+          token = data.session.token;
+          refresh = data.session.refresh_token;
+          const { error } = await sb.auth.setSession({ access_token: token, refresh_token: refresh });
+          if (error) throw error;
+        }
         await adoptSession({ token, refresh_token: refresh });
 
         const newFlag = data?.new; // '1' new host · 'upgrade' customer→host · '0' returning
