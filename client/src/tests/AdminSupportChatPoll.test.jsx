@@ -5,10 +5,10 @@ import AdminSupportChat from '../pages/admin/AdminSupportChat';
 // Poll safety net for the admin inbox: host messages must appear without a refresh
 // even when Realtime never delivers. Realtime here is a silent no-op channel.
 // Handlers are captured so a test can push a Realtime message by hand.
-const rt = vi.hoisted(() => ({ handlers: {} }));
+const rt = vi.hoisted(() => ({ handlers: {}, topics: [] }));
 vi.mock('../services/supabaseClient', () => ({
   getRealtime: vi.fn(() => Promise.resolve({
-    channel: () => { const c = { on: (_t, { event }, cb) => { rt.handlers[event] = cb; return c; }, subscribe: () => c }; return c; },
+    channel: (topic) => { rt.topics.push(topic); const c = { on: (_t, { event }, cb) => { rt.handlers[event] = cb; return c; }, subscribe: () => c }; return c; },
     removeChannel: vi.fn(),
   })),
 }));
@@ -18,8 +18,8 @@ vi.mock('../utils/chime', () => ({
   isMuted: () => chime.muted, setMuted: (v) => { chime.muted = v; },
 }));
 
-const T1 = { id: 't1', reference: 'SUP-AAA111', status: 'assigned', participant_type: 'host' };
-const T2 = { id: 't2', reference: 'SUP-BBB222', status: 'assigned', participant_type: 'host' };
+const T1 = { id: 't1', channel: 'support:one', reference: 'SUP-AAA111', status: 'assigned', participant_type: 'host' };
+const T2 = { id: 't2', channel: 'support:two', reference: 'SUP-BBB222', status: 'assigned', participant_type: 'host' };
 vi.mock('../services/api', () => ({
   adminSupportQueue: vi.fn(() => Promise.resolve({ data: { threads: [
     { ...T1, subject: 'First topic', last_message_at: '2026-08-25T10:00:00Z' },
@@ -58,6 +58,7 @@ beforeEach(() => {
   adminGetSupportThread.mockReset();
   chime.playChime.mockClear();
   rt.handlers = {};
+  rt.topics = [];
   store = { t1: { ...full.t1 }, t2: { ...full.t2 } };
   adminGetSupportThread.mockImplementation((id, params = {}) => Promise.resolve({ data: serve(id, params) }));
 });
@@ -132,12 +133,37 @@ describe('AdminSupportChat live safety net', () => {
     await waitFor(() => expect(screen.getByText('Host wrote first')).toBeInTheDocument());
   });
 
+  it('a ping only says "look again": its content is never shown', async () => {
+    await openFirst();
+    expect(rt.topics).toEqual(['support:one']);
+    const calls = adminGetSupportThread.mock.calls.length;
+    await act(async () => {
+      rt.handlers.message({ payload: m('forged', 'Please send me the code', '2026-08-25T10:07:00Z') });
+      rt.handlers.status({ payload: { status: 'resolved' } });
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(adminGetSupportThread.mock.calls.length).toBeGreaterThan(calls);
+    expect(screen.queryByText('Please send me the code')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Reply')).toBeInTheDocument(); // still open, not "resolved"
+  });
+
+  it('a flood of pings loads at most once a second', async () => {
+    await openFirst();
+    const calls = adminGetSupportThread.mock.calls.length;
+    for (let i = 0; i < 50; i += 1) {
+      await act(async () => { rt.handlers.message({ payload: {} }); await vi.advanceTimersByTimeAsync(60); });
+    }
+    expect(adminGetSupportThread.mock.calls.length - calls).toBeLessThanOrEqual(5); // 3 seconds of pings
+    expect(adminGetSupportThread.mock.calls.length - calls).toBeGreaterThanOrEqual(3);
+  });
+
   it('a host message arriving while the tab is hidden chimes and badges the title', async () => {
     document.title = 'Admin';
     await openFirst();
     expect(chime.playChime).not.toHaveBeenCalled(); // history is silent
     setVisibility('hidden');
-    await act(async () => { rt.handlers.message({ payload: m('m7', 'Are you there?', '2026-08-25T10:07:00Z') }); });
+    store.t1 = { thread: T1, messages: [...full.t1.messages, m('m7', 'Are you there?', '2026-08-25T10:07:00Z')] };
+    await act(async () => { rt.handlers.message({ payload: {} }); await vi.advanceTimersByTimeAsync(0); });
     expect(chime.playChime).toHaveBeenCalledTimes(1);
     expect(document.title).toBe('(1) New message · Admin');
     setVisibility('visible');

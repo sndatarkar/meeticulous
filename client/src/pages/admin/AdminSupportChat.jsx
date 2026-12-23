@@ -1,7 +1,7 @@
 // Support Chat inbox — the human side of the host/guest ↔ Bolt → human handoff.
 // List (waiting / mine / all) → transcript detail with a live-updating composer.
-// Reuses the same per-thread Supabase Realtime broadcast channel the guest/host
-// SupportChat panel publishes to (`support:thread:<id>`); REST history is truth.
+// Shares the thread's Supabase Realtime channel with the guest/host SupportChat panel.
+// A ping there only says "look again"; every message shown comes from the REST history.
 import { useEffect, useRef, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { toastError } from '../../utils/toastError';
@@ -83,6 +83,7 @@ const Row = ({ k, children }) => (
 // Human templates in our tone, not AI.
 const THREAD_POLL_MS = 5000;  // open thread, until Realtime proves itself
 const QUEUE_POLL_MS = 30000;  // queue, and the open thread once Realtime delivers
+const PING_GAP_MS = 1000; // pings load at most this often: anyone on the thread can send them
 // The thread pane auto-scrolls to every new message, so the agent is always "at the
 // bottom": an open-thread chime only plays when the tab is hidden.
 const ALWAYS_AT_BOTTOM = { current: true };
@@ -390,19 +391,22 @@ export default function AdminSupportChat() {
   const transferTo = (adminId) => adminId && reassign(() => adminTransferSupport(sel.thread.id, adminId), 'Could not transfer');
   const unassign = () => reassign(() => adminUnassignSupport(sel.thread.id), 'Could not unassign');
 
-  // Live updates for the open thread only.
+  // Live updates for the open thread only. A ping has no content, and anything in it is
+  // ignored: it only triggers a load from the server.
+  const pullRef = useRef(null);
+  const channel = sel?.thread?.channel;
   useEffect(() => {
-    const id = sel?.thread?.id;
-    if (!id) return undefined;
+    if (!channel) return undefined;
     let cancelled = false;
     let chan = null;
+    const onPing = () => { rtHealthyRef.current = true; pullRef.current?.(); };
     (async () => {
       const sb = await getRealtime();
       if (cancelled) return;
       chan = sb
-        .channel(`support:thread:${id}`)
-        .on('broadcast', { event: 'message' }, ({ payload }) => { rtHealthyRef.current = true; append(payload); })
-        .on('broadcast', { event: 'status' }, ({ payload }) => setSel((s) => (s ? { ...s, thread: { ...s.thread, ...payload } } : s)))
+        .channel(channel)
+        .on('broadcast', { event: 'message' }, onPing)
+        .on('broadcast', { event: 'status' }, onPing)
         .subscribe((status, err) => {
           // A failed join is otherwise silent — the poll hides it. Surface it.
           if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('[support realtime]', status, err?.message || '');
@@ -413,7 +417,7 @@ export default function AdminSupportChat() {
       // Remove THIS effect's channel.
       if (chan) getRealtime().then((sb) => sb.removeChannel(chan)).catch(() => {});
     };
-  }, [sel?.thread?.id, append]);
+  }, [channel]);
 
   // Poll the open thread: every 5s, or 30s once Realtime has proven it delivers.
   // Full refetch merged by id — a time cursor would skip a customer message that
@@ -423,8 +427,16 @@ export default function AdminSupportChat() {
     if (!id) return undefined;
     let timer;
     let stopped = false;
+    let inFlight = false; // one loop only: a ping mid-request must not start a second
+    let pinged = false;   // a ping that has not been answered by a load yet
+    let lastLoad = 0;
+    const pingWait = () => Math.max(0, lastLoad + PING_GAP_MS - Date.now());
     const tick = async () => {
-      if (document.visibilityState === 'visible') {
+      inFlight = true;
+      lastLoad = Date.now();
+      const live = pinged; // a ping loads in a hidden tab too: the chime and title badge need it
+      pinged = false;
+      if (live || document.visibilityState === 'visible') {
         try {
           const { data } = await adminGetSupportThread(id);
           setSel((s) => {
@@ -434,11 +446,19 @@ export default function AdminSupportChat() {
           });
         } catch { /* next tick retries */ }
       }
+      inFlight = false;
       if (stopped) return; // agent left this thread while the request was in flight
-      timer = setTimeout(tick, rtHealthyRef.current ? QUEUE_POLL_MS : THREAD_POLL_MS);
+      timer = setTimeout(tick, pinged ? pingWait() : rtHealthyRef.current ? QUEUE_POLL_MS : THREAD_POLL_MS);
     };
     timer = setTimeout(tick, rtHealthyRef.current ? QUEUE_POLL_MS : THREAD_POLL_MS);
-    return () => { stopped = true; clearTimeout(timer); };
+    const pull = () => {
+      pinged = true;
+      if (inFlight) return; // the running load may be too early; tick goes again after it
+      clearTimeout(timer);
+      timer = setTimeout(tick, pingWait());
+    };
+    pullRef.current = pull;
+    return () => { stopped = true; clearTimeout(timer); if (pullRef.current === pull) pullRef.current = null; };
   }, [sel?.thread?.id]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [sel?.messages]);

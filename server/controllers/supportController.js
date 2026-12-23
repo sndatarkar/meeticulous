@@ -7,6 +7,7 @@
 const { safeError } = require('../utils/httpError');
 const supportHours = require('../utils/supportHours');
 const chat = require('../services/supportChatService');
+const { supportThreadTopic } = require('../utils/notifChannel');
 const SUPPORT_CATEGORIES = require('../config/supportCategories');
 const bot = require('../services/botService');
 const supportActions = require('../services/supportActions');
@@ -117,11 +118,12 @@ async function resolveParticipantType(userId) {
   } catch (_) { return 'guest'; }
 }
 
-// The agent's AI brief is internal — never sent to the host's panel.
+// The agent's AI brief is internal — never sent to the host's panel. `channel` is the
+// secret live topic of the thread: only ever send it to the thread's owner.
 const hostView = (t) => {
   if (!t) return t;
   const { ai_brief, ai_brief_at, ...rest } = t; // eslint-disable-line no-unused-vars
-  return rest;
+  return { ...rest, channel: supportThreadTopic(t.id) };
 };
 
 // A participant owns a thread if the user_id matches, or (guest, no profile) the phone.
@@ -320,10 +322,11 @@ const hours = (req, res) => res.json({
 });
 
 // GET /api/support/unread — the caller's unread reply count for a sidebar/tab
-// badge. Read-only: never creates a thread. { count, thread_id }.
+// badge. Read-only: never creates a thread. { count, thread_id, channel }.
 const unread = async (req, res) => {
   try {
-    res.json(await chat.unreadSummary({ userId: req.user?.id, guestPhone: req.user?.phone }));
+    const summary = await chat.unreadSummary({ userId: req.user?.id, guestPhone: req.user?.phone });
+    res.json({ ...summary, channel: summary.thread_id ? supportThreadTopic(summary.thread_id) : null });
   } catch (e) { safeError(res, e); }
 };
 

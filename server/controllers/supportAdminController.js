@@ -6,6 +6,7 @@
 const firstNameOf = require('../utils/firstName');
 const { safeError } = require('../utils/httpError');
 const chat = require('../services/supportChatService');
+const { supportThreadTopic, supportStationTopic } = require('../utils/notifChannel');
 const context = require('../services/supportContextService');
 const { personaFor, introMessage } = require('../config/supportAgents');
 const { REASONS, isManualReason } = require('../config/supportReasons');
@@ -29,13 +30,19 @@ const queue = async (req, res) => {
   } catch (e) { safeError(res, e); }
 };
 
+// GET /api/admin/support/channel — the live topic that rings on a new escalation.
+const channel = (_req, res) => res.json({ topic: supportStationTopic() });
+
 // GET /api/admin/support/thread/:id
 const getThread = async (req, res) => {
   try {
     const thread = await chat.getThread(req.params.id);
     if (!thread) return res.status(404).json({ message: 'Thread not found' });
     await chat.markRead(thread.id, 'admin');
-    res.json({ thread, messages: await chat.listMessages(thread.id, { includeNotes: true }) });
+    res.json({
+      thread: { ...thread, channel: supportThreadTopic(thread.id) },
+      messages: await chat.listMessages(thread.id, { includeNotes: true }),
+    });
   } catch (e) { safeError(res, e); }
 };
 
@@ -226,4 +233,4 @@ const insights = async (req, res) => {
 // GET /api/admin/support/reasons — the taxonomy for the resolve/close picker.
 const reasons = (_req, res) => res.json({ reasons: REASONS.filter((r) => r.type !== 'auto') });
 
-module.exports = { queue, getThread, threadContext, reply, note, assign, transfer, unassign, agents, resolve, insights, reasons };
+module.exports = { channel, queue, getThread, threadContext, reply, note, assign, transfer, unassign, agents, resolve, insights, reasons };
