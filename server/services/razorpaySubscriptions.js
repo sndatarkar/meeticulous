@@ -151,6 +151,21 @@ async function fetchSubscription(subscriptionId) {
 }
 
 /** All invoices for a subscription (each paid invoice carries its payment_id). */
+// Rupees each cycle of this mandate charges, from its own Razorpay plan: the tier's price may
+// have moved since. A mandate's plan never changes, so it is remembered. Null = could not tell.
+const amounts = new Map();
+async function mandateAmount(subscriptionId) {
+  if (amounts.has(subscriptionId)) return amounts.get(subscriptionId);
+  try {
+    const client = await razorpayConfig.getClient();
+    const { plan_id: planId } = await client.subscriptions.fetch(subscriptionId);
+    const inr = Number((await client.plans.fetch(planId))?.item?.amount) / 100;
+    if (!(inr > 0)) return null;
+    amounts.set(subscriptionId, inr);
+    return inr;
+  } catch (_) { return null; }
+}
+
 async function fetchSubscriptionInvoices(subscriptionId) {
   const razorpay = await razorpayConfig.getClient();
   const res = await razorpay.invoices.all({ subscription_id: subscriptionId, count: 100 });
@@ -173,5 +188,6 @@ module.exports = {
   cancelSubscription,
   fetchSubscription,
   fetchSubscriptionInvoices,
+  mandateAmount,
   fetchPayment,
 };
