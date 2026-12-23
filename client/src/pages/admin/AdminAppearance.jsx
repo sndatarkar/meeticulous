@@ -148,7 +148,7 @@ const AdminAppearance = () => {
                 <p className="text-sm font-medium adm-t1">{label}</p>
                 <p className="text-xs adm-t3">{note}</p>
               </div>
-              <label className="btn btn--outline px-3 py-2 text-sm font-medium adm-t2 adm-hoverable cursor-pointer whitespace-nowrap">
+              <label className="adm-card rounded px-3 py-2 text-sm font-semibold adm-t1 adm-hoverable cursor-pointer whitespace-nowrap">
                 {uploading === field ? "Uploading…" : "Upload"}
                 <input
                   type="file"
