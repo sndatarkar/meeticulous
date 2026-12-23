@@ -10,6 +10,11 @@ const { fetchSubscription } = require('../services/razorpaySubscriptions');
 const billing = require('../services/membershipBillingService');
 const membershipNotify = require('../services/community/membershipNotify');
 const planChange = require('../services/membershipPlanChange');
+const { isFeatureEnabled } = require('../services/featureFlags');
+const { MEMBERSHIP_TERMS_VERSION } = require('../config/membershipTerms');
+const {
+  ENTITLEMENTS, cleanBenefits, cleanFaqs, canSell, publicPerks, benefitsOf, benefitList,
+} = require('../lib/membershipBenefits');
 const { auditLog, securityLog } = require('../utils/logger');
 const { normCadence, tierPriceFor, yearlyPriceError } = require('../lib/membershipCadence');
 const {
@@ -48,7 +53,8 @@ async function tierLimitsForHost(hostId) {
 const publicTier = (t) => ({
   id: t.id, name: t.name, type: t.type, price_inr: t.price_inr,
   price_inr_yearly: t.type === 'paid' ? (t.price_inr_yearly || null) : null,
-  billing_period: t.billing_period, perks: Array.isArray(t.perks) ? t.perks : [],
+  billing_period: t.billing_period, perks: publicPerks(t),
+  benefits: benefitList(t), opening_soon: !canSell(t),
   cover_url: t.cover_url || null, description: t.description || null,
   // Member pass (v3.255): absent columns read as "not set".
   badge: t.badge || null, pass_colourway: t.pass_colourway || null,
@@ -82,11 +88,15 @@ const isUniqueViolation = (err) => err && (err.code === '23505' || /duplicate ke
 const TIER_V228_COLS = [
   'cover_url', 'description', 'price_inr_yearly', 'razorpay_plan_id_annual',
   'badge', 'max_members', 'pass_colourway',
+  'benefits', // v3.273
 ];
 const MISSING_COL_RE = /column .* does not exist|Could not find the '.*' column/i;
+const BENEFITS_PENDING = { message: 'Benefits are not available yet. Nothing was saved.' }; // v3.273 not applied
 const writeTier = async (run, row) => {
   const first = await run(row);
   if (!first.error || !MISSING_COL_RE.test(first.error.message || '')) return first;
+  // Benefits replace the plain perks, so saving without them would empty the tier. Save nothing.
+  if (row.benefits?.length && /benefits/.test(first.error.message)) return { error: BENEFITS_PENDING };
   const slim = { ...row };
   TIER_V228_COLS.forEach((c) => delete slim[c]);
   return run(slim);
@@ -133,7 +143,7 @@ const getMyMembership = async (req, res) => {
     }
     if (program?.tiers) program.tiers.sort((a, b) => (a.position || 0) - (b.position || 0));
     const { maxTiers, maxPaidTiers } = await tierLimitsForHost(req.user.id);
-    res.json({ program: program || null, max_tiers: maxTiers, max_paid_tiers: maxPaidTiers });
+    res.json({ program: program || null, max_tiers: maxTiers, max_paid_tiers: maxPaidTiers, entitlements: ENTITLEMENTS });
   } catch (error) { safeError(res, error); }
 };
 
@@ -156,14 +166,20 @@ const upsertProgram = async (req, res) => {
       if (fam === undefined) return res.status(400).json({ message: 'Unknown pass style.' });
       row.pass_family = fam;
     }
+    if (req.body.tagline !== undefined) row.tagline = String(req.body.tagline || '').trim().slice(0, 160) || null;
+    if (req.body.faqs !== undefined) {
+      const { faqs, error: faqErr } = cleanFaqs(req.body.faqs);
+      if (faqErr) return res.status(400).json({ message: faqErr });
+      row.faqs = faqs;
+    }
     const run = (r) => supabaseAdmin
       .from('community_membership_programs')
       .upsert(r, { onConflict: 'host_id' })
       .select('*, tiers:community_membership_tiers(*)')
       .single();
     let { data, error } = await run(row);
-    if (error && 'pass_family' in row && MISSING_COL_RE.test(error.message || '')) {
-      const { pass_family, ...slim } = row; // eslint-disable-line no-unused-vars
+    if (error && MISSING_COL_RE.test(error.message || '')) { // v3.255 / v3.273 not applied yet
+      const { pass_family, tagline, faqs, ...slim } = row; // eslint-disable-line no-unused-vars
       ({ data, error } = await run(slim));
     }
     if (error) {
@@ -199,6 +215,8 @@ const addTier = async (req, res) => {
     if (capErr) return res.status(400).json({ message: capErr });
     const colourway = cleanColourway(req.body.pass_colourway);
     if (colourway === undefined) return res.status(400).json({ message: 'Unknown pass colour.' });
+    const { benefits, error: benefitErr } = cleanBenefits(req.body.benefits ?? []);
+    if (benefitErr) return res.status(400).json({ message: benefitErr });
 
     // Caps: <=maxTiers per program (default 3: 2 paid + 1 free; Supreme 4: 3 paid + 1 free).
     // The one-free-tier rule is the uq_membership_free_tier index (handled below).
@@ -212,9 +230,11 @@ const addTier = async (req, res) => {
       badge: cleanBadge(req.body.badge),
       max_members: req.body.max_members == null || req.body.max_members === '' ? null : Number(req.body.max_members),
       pass_colourway: colourway,
+      ...(benefits.length ? { benefits } : {}),
       cover_url: cleanUrl(cover_url), description: cleanDescription(description),
     });
     if (error) {
+      if (error === BENEFITS_PENDING) return res.status(503).json(BENEFITS_PENDING);
       if (isUniqueViolation(error)) return res.status(400).json({ message: 'You can have only one free tier.' });
       if (isMissingTable(error)) return res.status(503).json({ message: 'Memberships are not available yet.' });
       return safeError(res, error);
@@ -269,6 +289,11 @@ const updateTier = async (req, res) => {
       if (patch.price_inr_yearly !== (owned.price_inr_yearly ?? null)) patch.razorpay_plan_id_annual = null;
     }
     if (perks != null) patch.perks = sanitizePerks(perks);
+    if (req.body.benefits !== undefined) {
+      const { benefits, error: benefitErr } = cleanBenefits(req.body.benefits);
+      if (benefitErr) return res.status(400).json({ message: benefitErr });
+      patch.benefits = benefits;
+    }
     if (status && ['draft', 'live', 'archived'].includes(status)) patch.status = status;
     if (owned.status === 'archived' && patch.status && patch.status !== 'archived') {
       const { limit } = await tierLimitReached(req.user.id, owned.program_id, owned.type);
@@ -293,6 +318,7 @@ const updateTier = async (req, res) => {
       (row) => supabaseAdmin.from('community_membership_tiers').update(row).eq('id', req.params.id).select().single(),
       patch,
     );
+    if (error === BENEFITS_PENDING) return res.status(503).json(BENEFITS_PENDING);
     if (error?.code === '23514' && patch.status === 'archived') { // v3.272 not applied yet
       return res.status(503).json({ message: 'Archiving is not available yet. Unpublish the tier instead.' });
     }
@@ -442,7 +468,10 @@ const getPublicSpace = async (req, res) => {
         name: program.name, blurb: program.blurb, cover_url: program.cover_url,
         created_at: program.created_at || null, updated_at: program.updated_at || null,
         pass_family: program.pass_family || null,
+        tagline: program.tagline || null, faqs: Array.isArray(program.faqs) ? program.faqs : [],
       },
+      // Which page to show, sent with its data so it never flashes the other one first.
+      storefront_v2: await isFeatureEnabled('membership_storefront_v2').catch(() => false),
       tiers, posts, viewer_membership: viewerMembership,
     });
   } catch (error) { safeError(res, error); }
@@ -481,6 +510,12 @@ const joinFree = async (req, res) => {
     }
     await assignPassNumbers({ hostId, memberId: req.user.id, subId: sub?.id });
     membershipNotify.newMember({ hostId, memberId: req.user.id, tierId: tier.id, tierName: tier.name, joinKey: sub?.id });
+    membershipNotify.welcome({ hostId, memberId: req.user.id, tierId: tier.id, joinKey: sub?.id });
+    // The join button says that joining accepts the terms. Best-effort: columns from v3.273.
+    if (sub?.id && req.body.terms_version === MEMBERSHIP_TERMS_VERSION) {
+      await supabaseAdmin.from('community_membership_subscriptions')
+        .update({ terms_version: MEMBERSHIP_TERMS_VERSION, terms_accepted_at: new Date().toISOString() }).eq('id', sub.id);
+    }
     res.status(201).json({ subscription: sub });
   } catch (error) { safeError(res, error); }
 };
@@ -501,6 +536,10 @@ const loadJoinablePaidTier = async (req, res, tierId) => {
     res.status(400).json({ message: 'This tier is not open to join.' }); return null;
   }
   if (tier.program.host_id === req.user.id) { res.status(400).json({ message: 'You cannot join your own membership.' }); return null; }
+  // Everything this tier adds is still coming, so there is nothing to charge for yet.
+  if (!canSell(tier)) {
+    res.status(409).json({ message: `${tier.name} is opening soon. You can't join it yet.`, code: 'opening_soon' }); return null;
+  }
   // New paid joins + upgrades need the host's approved KYC (PAN) + GSTIN if registered
   // (founder 2026-12-11). Renewals of existing subscriptions never pass through here.
   if (!(await payoutEligibility.sellerReadiness(tier.program.host_id)).ready) {
@@ -548,8 +587,8 @@ const REFUSED = {
 };
 
 // Open a plan change and answer with what the browser needs to show and approve it.
-const answerPlanChange = async (req, res, { current, tier, cadence, hostId }) => {
-  const r = await planChange.startPlanChange({ current, tier, cadence, memberId: req.user.id, hostId, consent: consentValue(req) });
+const answerPlanChange = async (req, res, { current, tier, cadence, hostId, termsVersion }) => {
+  const r = await planChange.startPlanChange({ current, tier, cadence, memberId: req.user.id, hostId, termsVersion, consent: consentValue(req) });
   if (r.refused) {
     const [code, message] = REFUSED[r.refused];
     return res.status(code).json({ message, refused: r.refused });
@@ -581,6 +620,11 @@ const createPaidSubscription = async (req, res) => {
     if (!tier) return;
     const price = tierPriceFor(tier, cadence);
     if (!price) return res.status(400).json({ message: 'Yearly billing is not offered on this tier.' });
+    // Asked for only while the page that shows the terms is on.
+    const termsVersion = req.body?.terms_version === MEMBERSHIP_TERMS_VERSION ? MEMBERSHIP_TERMS_VERSION : undefined;
+    if (!termsVersion && await isFeatureEnabled('membership_storefront_v2')) {
+      return res.status(400).json({ message: 'Please accept the membership terms to continue.', code: 'terms_required' });
+    }
     const hostId = tier.program.host_id;
 
     let current = await loadCurrentMembership(req.user.id, hostId);
@@ -595,11 +639,11 @@ const createPaidSubscription = async (req, res) => {
       if (current.tier_id === tier.id && (normCadence(current.billing_cadence) || 'monthly') === cadence) {
         return res.status(409).json({ message: 'You are already on this tier.' });
       }
-      await answerPlanChange(req, res, { current, tier, cadence, hostId });
+      await answerPlanChange(req, res, { current, tier, cadence, hostId, termsVersion });
       return;
     }
 
-    const sub = await billing.startPaidSubscription({ tier, memberId: req.user.id, hostId, cadence, consent: consentValue(req) });
+    const sub = await billing.startPaidSubscription({ tier, memberId: req.user.id, hostId, cadence, termsVersion, consent: consentValue(req) });
     res.status(201).json({ subscription_id: sub.id, key: await razorpayConfig.getKeyId(), cadence, price_inr: price });
   } catch (error) { safeError(res, error); }
 };
@@ -704,6 +748,29 @@ const getHostMembers = async (req, res) => {
   } catch (error) { safeError(res, error); }
 };
 
+// One membership as its member sees it: the pass, the dates, and what is about to change.
+const memberView = (s, { host, program, memberNo, tierNames = {}, renewsAt = null }) => ({
+  renewal_inr: renewsAt, // what their own AutoPay charges; null = unknown, show the tier's price
+  id: s.id, host_id: s.host_id, status: s.status,
+  current_period_end: s.current_period_end, started_at: s.started_at,
+  paid: !!s.razorpay_subscription_id,
+  billing_cadence: s.billing_cadence || 'monthly',
+  cancel_at_period_end: !!s.cancel_at_period_end,
+  // Approved and waiting for the period end (v3.272).
+  scheduled_change: s.pending_approved_at ? { tier_name: tierNames[s.pending_tier_id] || null, billing_cadence: s.pending_cadence || 'monthly' } : null,
+  seat_no: s.seat_no || null,
+  member_no: formatMemberNo(memberNo),
+  pass_id: passId({ hostUsername: host?.username, tierName: s.tier?.name, memberNo }),
+  host: host ? { name: host.name || host.username || 'Host', username: host.username, avatar_url: host.profile_image || null } : null,
+  program: program ? { name: program.name, pass_family: program.pass_family || null } : null,
+  tier: s.tier ? publicTier(s.tier) : null,
+});
+
+// A host can change a tier's price; a member keeps the one they approved. Only for a running
+// membership, and never a reason for the page to fail.
+const ownPrice = async (s) => (s.razorpay_subscription_id && ['active', 'past_due'].includes(s.status)
+  ? (await require('../services/razorpaySubscriptions').mandateAmount?.(s.razorpay_subscription_id)) ?? null : null);
+
 // ── GET /api/memberships/my-subscriptions ─────────────────────
 // Member surface: my memberships across hosts (tier, renewal, status) + cancel target.
 const getMySubscriptions = async (req, res) => {
@@ -739,32 +806,89 @@ const getMySubscriptions = async (req, res) => {
       const { data: next } = await supabaseAdmin.from('community_membership_tiers').select('id, name').in('id', waiting);
       (next || []).forEach((t) => { tierNames[t.id] = t.name; });
     }
-    const subscriptions = (subs || []).map((s) => {
-      const h = profiles[s.host_id];
-      const prog = programs[s.host_id];
-      const no = numbers[s.host_id] || null;
-      return {
-        id: s.id, host_id: s.host_id, status: s.status,
-        current_period_end: s.current_period_end, started_at: s.started_at,
-        paid: !!s.razorpay_subscription_id,
-        billing_cadence: s.billing_cadence || 'monthly',
-        cancel_at_period_end: !!s.cancel_at_period_end,
-        // Approved and waiting for the period end (v3.272).
-        scheduled_change: s.pending_approved_at ? { tier_name: tierNames[s.pending_tier_id] || null, billing_cadence: s.pending_cadence || 'monthly' } : null,
-        seat_no: s.seat_no || null,
-        member_no: formatMemberNo(no),
-        pass_id: passId({ hostUsername: h?.username, tierName: s.tier?.name, memberNo: no }),
-        host: h ? { name: h.name || h.username || 'Host', username: h.username, avatar_url: h.profile_image || null } : null,
-        program: prog ? { name: prog.name, pass_family: prog.pass_family || null } : null,
-        tier: s.tier ? publicTier(s.tier) : null,
-      };
-    });
+    const amounts = await Promise.all((subs || []).map(ownPrice));
+    const subscriptions = (subs || []).map((s, i) => memberView(s, {
+      renewsAt: amounts[i], host: profiles[s.host_id], program: programs[s.host_id], memberNo: numbers[s.host_id] || null, tierNames,
+    }));
     res.json({ subscriptions });
+  } catch (error) { safeError(res, error); }
+};
+
+// What a member may see of their own charge. Built field by field: the row also holds the
+// host's commission, tax and payout.
+const receiptView = (c, { host, tier }) => ({
+  id: c.id, number: `MR-${String(c.id).slice(0, 8).toUpperCase()}`,
+  paid_at: c.paid_at, amount: Number(c.customer_total) || 0, status: c.payment_status,
+  kind: c.kind, tier_name: tier?.name || null, payment_id: c.razorpay_payment_id || null,
+  billing_cadence: c.billing_cadence || null, period_start: c.period_start || null, period_end: c.period_end || null,
+  collected_by: c.collected_by || null,
+  host: host ? { name: host.name || host.username || 'Host', username: host.username } : null,
+});
+
+// ── GET /api/memberships/my/:username ─────────────────────────
+// One membership, for its member: where they stand, what they have, their posts and receipts.
+const getMyMembershipWith = async (req, res) => {
+  try {
+    const { data: host, error } = await supabaseAdmin.from('profiles').select('id, name, username, profile_image')
+      .eq('username', String(req.params.username || '').toLowerCase().trim()).maybeSingle();
+    if (error) return safeError(res, error);
+    const none = () => res.status(404).json({ message: 'You have no membership with this host.' });
+    if (!host) return none();
+    const { data: subs, error: subErr } = await supabaseAdmin.from('community_membership_subscriptions')
+      .select('*, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(*)')
+      .eq('member_id', req.user.id).eq('host_id', host.id).order('started_at', { ascending: false });
+    if (subErr) return safeError(res, subErr);
+    const sub = (subs || []).find((s) => ['active', 'past_due'].includes(s.status)) || subs?.[0];
+    if (!sub) return none();
+
+    const { data: program } = await supabaseAdmin.from('community_membership_programs')
+      .select('*, tiers:community_membership_tiers(*)').eq('host_id', host.id).maybeSingle();
+    const tiers = program?.tiers || [];
+    const open = ['active', 'past_due'].includes(sub.status) && hasAccessNow(sub);
+    let posts = [];
+    if (open) {
+      try {
+        const rows = await store.listAuthorPosts({ authorId: host.id, limit: 20 });
+        posts = (await store.hydrateItems(rows, req.user.id))
+          .filter((p) => p.audience && p.audience !== 'public' && !p.locked).slice(0, 5)
+          .map((p) => ({ id: p.id, title: p.title || null, body: String(p.body || '').slice(0, 160), url: p.url, created_at: p.created_at }));
+      } catch (_) { posts = []; }
+    }
+    const { data: charges, error: chargeErr } = await supabaseAdmin.from('membership_charges').select('*')
+      .eq('member_id', req.user.id).eq('host_id', host.id).order('paid_at', { ascending: false }).limit(60);
+    if (chargeErr && !isMissingTable(chargeErr)) return safeError(res, chargeErr);
+
+    res.json({
+      subscription: memberView(sub, {
+        renewsAt: await ownPrice(sub), host, program, memberNo: await memberNumber(host.id, req.user.id),
+        tierNames: Object.fromEntries(tiers.map((t) => [t.id, t.name])),
+      }),
+      open,
+      benefits: open ? benefitsOf(tiers, sub.tier_id) : [],
+      posts,
+      receipts: (charges || []).map((c) => receiptView(c, { host, tier: tiers.find((t) => t.id === c.tier_id) })),
+    });
+  } catch (error) { safeError(res, error); }
+};
+
+// ── GET /api/memberships/receipts/:id ─────────────────────────
+const getReceipt = async (req, res) => {
+  try {
+    const { data: c, error } = await supabaseAdmin.from('membership_charges').select('*')
+      .eq('id', req.params.id).eq('member_id', req.user.id).maybeSingle();
+    if (error && error.code !== '22P02') return safeError(res, error); // 22P02 = not a uuid
+    if (!c) return res.status(404).json({ message: 'Receipt not found.' });
+    const [{ data: host }, { data: tier }] = await Promise.all([
+      supabaseAdmin.from('profiles').select('name, username').eq('id', c.host_id).maybeSingle(),
+      supabaseAdmin.from('community_membership_tiers').select('name').eq('id', c.tier_id).maybeSingle(),
+    ]);
+    res.set?.('Cache-Control', 'private, no-store');
+    res.json({ receipt: receiptView(c, { host, tier }) });
   } catch (error) { safeError(res, error); }
 };
 
 module.exports = {
   getMyMembership, upsertProgram, addTier, updateTier, deleteTier, setPublished,
   getPublicSpace, joinFree, createPaidSubscription, syncPaidSubscription, cancelSubscription,
-  renewMandate, getHostMembers, getMySubscriptions,
+  renewMandate, getHostMembers, getMySubscriptions, getMyMembershipWith, getReceipt,
 };

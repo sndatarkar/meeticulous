@@ -11,7 +11,7 @@ jest.mock('../../../services/razorpaySubscriptions', () => ({
 }));
 jest.mock('../../../services/razorpayConfig', () => ({ getClient: jest.fn() }));
 jest.mock('../../../services/membershipCharges', () => ({ recordSubscriptionCharge: jest.fn(async () => ({})), recordUpgradeCharge: jest.fn(async () => ({})) }));
-jest.mock('../../../services/community/membershipNotify', () => ({ newMember: jest.fn(), renewed: jest.fn(), paymentFailed: jest.fn() }));
+jest.mock('../../../services/community/membershipNotify', () => ({ newMember: jest.fn(), renewed: jest.fn(), paymentFailed: jest.fn(), welcome: jest.fn(), confirmed: jest.fn(), planChanged: jest.fn(), cancelled: jest.fn(), ended: jest.fn(), renewalReminder: jest.fn() }));
 jest.mock('../../../utils/adminAlert', () => ({ adminAlert: jest.fn(async () => {}) }));
 jest.mock('../../../utils/logger', () => ({ ...jest.requireActual('../../../utils/logger'), securityLog: jest.fn(), auditLog: jest.fn() }));
 

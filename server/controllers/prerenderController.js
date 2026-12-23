@@ -643,6 +643,18 @@ function buildMembershipGraph({ host = {}, program = {}, tiers = [], site, name,
       itemListElement: live.map((t, i) => {
         const tierUrl = `${url}#${anchors[i]}`;
         const price = t.type === 'free' ? 0 : Number(t.price_inr) || 0;
+        const yearly = price > 0 ? Number(t.price_inr_yearly) || 0 : 0;
+        // A tier that cannot be bought yet is not "in stock".
+        const offer = (amount, billingDuration, unitCode) => ({
+          '@type': 'Offer', price: String(amount), priceCurrency: 'INR', availability: t.opening_soon ? 'https://schema.org/PreOrder' : IN_STOCK, url: tierUrl,
+          seller: { '@id': `${hostUrl}#person` },
+          ...(amount > 0 ? {
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification', price: String(amount), priceCurrency: 'INR',
+              billingDuration, unitCode,
+            },
+          } : {}),
+        });
         const perks = (Array.isArray(t.perks) ? t.perks : []).filter(Boolean);
         return {
           '@type': 'ListItem', position: i + 1,
@@ -650,16 +662,7 @@ function buildMembershipGraph({ host = {}, program = {}, tiers = [], site, name,
             '@type': 'Product', '@id': tierUrl, name: `${prog} — ${t.name}`, url: tierUrl,
             ...(t.description || perks.length ? { description: t.description || perks.join('; ') } : {}),
             ...(t.cover_url ? { image: t.cover_url } : {}),
-            offers: {
-              '@type': 'Offer', price: String(price), priceCurrency: 'INR', availability: IN_STOCK, url: tierUrl,
-              seller: { '@id': `${hostUrl}#person` },
-              ...(price > 0 ? {
-                priceSpecification: {
-                  '@type': 'UnitPriceSpecification', price: String(price), priceCurrency: 'INR',
-                  billingDuration: 'P1M', unitCode: 'MON',
-                },
-              } : {}),
-            },
+            offers: yearly > 0 ? [offer(price, 'P1M', 'MON'), offer(yearly, 'P1Y', 'ANN')] : offer(price, 'P1M', 'MON'),
           },
         };
       }),
@@ -685,8 +688,10 @@ async function loadTabItems(hostId, tab) {
         .select('*, tiers:community_membership_tiers(*)')
         .eq('host_id', hostId).eq('status', 'live').maybeSingle();
       if (!data) return { items: [] };
-      const tiers = (data.tiers || []).filter((t) => t.status === 'live').sort((a, b) => (a.position || 0) - (b.position || 0));
-      return { items: tiers, program: { name: data.name, blurb: data.blurb, cover_url: data.cover_url, created_at: data.created_at || null, updated_at: data.updated_at || null } };
+      const { publicPerks, canSell } = require('../lib/membershipBenefits');
+      const tiers = (data.tiers || []).filter((t) => t.status === 'live').sort((a, b) => (a.position || 0) - (b.position || 0))
+        .map((t) => ({ ...t, perks: publicPerks(t), opening_soon: !canSell(t) })); // as GET /memberships/space answers
+      return { items: tiers, program: { name: data.name, blurb: data.blurb, cover_url: data.cover_url, created_at: data.created_at || null, updated_at: data.updated_at || null, tagline: data.tagline || null, faqs: data.faqs || [] } };
     }
     const { applyHostOrder } = require('../services/catalogOrder');
     const cols = tab === 'courses'
@@ -749,12 +754,14 @@ function tabBody(m) {
     const prog = (m.program && m.program.name) || '';
     out.push(`<h1>${esc(prog ? `${prog} — membership by ${name}` : `Membership by ${name}`)}</h1>`);
     if (updated) out.push(`<p>${esc(updated)}</p>`);
+    if (m.program && m.program.tagline) out.push(`<p>${esc(m.program.tagline)}</p>`);
     if (m.program && m.program.blurb) out.push(`<p>${esc(m.program.blurb)}</p>`);
     const anchors = tierAnchors(m.items);
     m.items.forEach((t, i) => {
-      const price = t.type === 'free' || !(Number(t.price_inr) > 0) ? 'Free' : `${inr(t.price_inr)}/month`;
+      const price = t.type === 'free' || !(Number(t.price_inr) > 0) ? 'Free' : `${inr(t.price_inr)}/month${Number(t.price_inr_yearly) > 0 ? ` or ${inr(t.price_inr_yearly)}/year` : ''}${t.opening_soon ? ' · opening soon' : ''}`;
+      const coming = (Array.isArray(t.benefits) ? t.benefits : []).filter((b) => b.status === 'coming').map((b) => b.text);
       const perks = (Array.isArray(t.perks) ? t.perks : []).filter(Boolean);
-      out.push(`<section id="${esc(anchors[i])}"><h3>${esc(t.name)}</h3><p>${esc(price)}</p>${t.description ? `<p>${esc(t.description)}</p>` : ''}${perks.length ? `<ul>${perks.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}</section>`);
+      out.push(`<section id="${esc(anchors[i])}"><h3>${esc(t.name)}</h3><p>${esc(price)}</p>${t.description ? `<p>${esc(t.description)}</p>` : ''}${perks.length ? `<ul>${perks.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}${coming.length ? `<p>Coming: ${esc(coming.join(', '))}</p>` : ''}</section>`);
     });
     out.push(sectionsHtml(sections));
   } else {
