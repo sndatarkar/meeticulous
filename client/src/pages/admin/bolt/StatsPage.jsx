@@ -28,13 +28,13 @@ export default function StatsPage() {
   const p = stats.pct;
   const cards = [
     { label: 'Total Answers', value: stats.answered,          sub: 'last 30 days',           icon: 'chat',   iconColor: 'bg-maroon' },
-    { label: 'Solved without AI', value: `${p.deflected}%`,   sub: 'greetings + FAQs + reused', icon: 'zap',  iconColor: 'bg-emerald-500' },
-    { label: 'Used AI', value: `${p.ai}%`,                    sub: 'the goal: shrink this',  icon: 'star',   iconColor: 'bg-violet-500' },
-    { label: 'Reused Answers', value: `${p.cache}%`,          sub: `${stats.cacheSize} saved`, icon: 'refresh', iconColor: 'bg-sky-500' },
-    { label: 'Via FAQs', value: `${p.faq}%`,                  sub: `${stats.liveFaqs} live FAQs`, icon: 'help', iconColor: 'bg-teal-500' },
-    { label: 'Sent to Human', value: `${p.escalation}%`,      sub: `${stats.openGaps} open`, icon: 'alert',  iconColor: 'bg-amber-500' },
-    { label: 'Greetings', value: `${p.smalltalk}%`,           sub: 'hi, thanks, etc.',       icon: 'msgSq',  iconColor: 'bg-gray-400' },
-    { label: 'Open Gaps', value: stats.openGaps,              sub: 'awaiting an answer',     icon: 'clock',  iconColor: 'bg-rose-500' },
+    { label: 'Solved without AI', value: `${p.deflected}%`,   sub: 'greetings + FAQs + reused', icon: 'zap',  iconColor: 'green' },
+    { label: 'Used AI', value: `${p.ai}%`,                    sub: 'the goal: shrink this',  icon: 'star',   iconColor: 'bg-maroon' },
+    { label: 'Reused Answers', value: `${p.cache}%`,          sub: `${stats.cacheSize} saved`, icon: 'refresh', iconColor: 'bg-maroon' },
+    { label: 'Via FAQs', value: `${p.faq}%`,                  sub: `${stats.liveFaqs} live FAQs`, icon: 'help', iconColor: 'green' },
+    { label: 'Sent to Human', value: `${p.escalation}%`,      sub: `${stats.openGaps} open`, icon: 'alert',  iconColor: 'amber' },
+    { label: 'Greetings', value: `${p.smalltalk}%`,           sub: 'hi, thanks, etc.',       icon: 'msgSq',  iconColor: 'neutral' },
+    { label: 'Open Gaps', value: stats.openGaps,              sub: 'awaiting an answer',     icon: 'clock',  iconColor: 'bg-maroon' },
   ];
 
   return (
@@ -52,9 +52,9 @@ export default function StatsPage() {
               const name = d.source_file.replace(/^docs\/help\//, '');
               return (
                 <div key={d.source_file} className="flex items-center gap-2">
-                  <div className="w-48 shrink-0 truncate text-xs adm-t2" title={d.source_file}>{name}</div>
-                  <div className="h-4 flex-1 rounded bg-ink/5">
-                    <div className="h-4 rounded bg-maroon" style={{ width: `${Math.round((d.answers / max) * 100)}%` }} />
+                  <div className="w-32 shrink-0 sm:w-48 truncate text-xs adm-t2" title={d.source_file}>{name}</div>
+                  <div className="h-4 flex-1 rounded-full bg-[var(--adm-hover)]">
+                    <div className="h-4 rounded-full bg-[var(--adm-accent)]" style={{ width: `${Math.round((d.answers / max) * 100)}%` }} />
                   </div>
                   <div className="w-10 shrink-0 text-right text-xs font-semibold adm-t2">{d.answers}</div>
                 </div>

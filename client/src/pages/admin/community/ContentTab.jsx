@@ -6,7 +6,7 @@ import { Badge, Btn, Card, Skeleton } from '../../../components/admin/ui';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
 import { askNote, canModerate, errMsg } from './shared';
 
-const fld = 'border adm-border rounded-lg px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-maroon/30';
+const fld = 'adm-card adm-t1 rounded-sm px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-maroon/30';
 const TONE = { visible: 'ok', hidden: 'warn', removed: 'danger', deleted: 'neutral' };
 
 export default function ContentTab() {
@@ -55,10 +55,10 @@ export default function ContentTab() {
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <Badge tone={TONE[it.status]}>{it.status}</Badge>
                 {it.is_pinned && <Badge tone="info">pinned</Badge>}
-                <span className="text-[11px] adm-t3">{it.author.display_name} · {new Date(it.created_at).toLocaleDateString('en-IN')}</span>
+                <span className="text-[12px] adm-t3">{it.author.display_name} · {new Date(it.created_at).toLocaleDateString('en-IN')}</span>
               </div>
               <p className="text-[13px] adm-t1 break-words">{it.title ? <strong>{it.title}: </strong> : null}{it.body}</p>
-              {it.admin_note && <p className="text-[11px] adm-t3 mt-1">Note: {it.admin_note}</p>}
+              {it.admin_note && <p className="text-[12px] adm-t3 mt-1">Note: {it.admin_note}</p>}
               {can && (
                 <div className="flex flex-wrap gap-2 mt-2">
                   {it.status === 'visible' && <Btn size="sm" variant="outline" disabled={busy} onClick={() => moderate(it, 'hide')}>Hide</Btn>}

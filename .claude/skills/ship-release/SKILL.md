@@ -94,6 +94,11 @@ curl -s -H "Authorization: Bearer $RENDER_API_KEY" \
   5.6 KB SPA shell (crawlers see nothing). A redeploy with the API warm baked all 233 in 19 min.
   So: **when the ship touches `server/`, wait for Render `live` first; then judge Vercel's
   pre-render report below and redeploy once if it ran out of budget.**
+- **The founder approves the deploy.** Since PR "protected deploy keys" both jobs with production
+  keys ("Deploy to Vercel (production)" and "Reseed Tithi KB") wait in the GitHub environment
+  `production` (run status `waiting`). Right after the merge, give the founder the link of each
+  waiting run and ask them to press **Review deployments → Approve**. Never approve it yourself,
+  also not through the API. A waiting run is not a failure; nothing deploys until the approval.
 - **Vercel** (GH Actions workflow "Deploy to Vercel (production)"). **The Action's `success` only
   means the remote build was QUEUED** (`vercel deploy --prod --no-wait`) — the site is unchanged
   until the Vercel deployment itself is `READY` (~20–35 min incl. pre-render; up to ~1h50 on slow

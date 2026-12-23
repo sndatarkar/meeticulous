@@ -56,7 +56,7 @@ export default function ColdCallUpload({ lists, onClose, onImported }) {
                 </label>
               ))}
             </div>
-            {!hasPhone && <div className="text-[13px] text-red-600">Pick which column is the phone number.</div>}
+            {!hasPhone && <div className="text-[13px] text-[color:var(--adm-danger)]">Pick which column is the phone number.</div>}
             <div className="text-[13px] adm-t2">{rows.length} of {grid.length - 1} rows ready.</div>
             <div className="flex flex-wrap items-center gap-2 text-[13px]">
               <span className="adm-t3">Into:</span>

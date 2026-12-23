@@ -12,6 +12,9 @@ const { purgeUserStorage } = require('../utils/purgeUserStorage');
 const { isValidBookingTransition } = require('./bookingController');
 const { runInBackground } = require('../utils/background');
 const { platformNetFromBooking } = require('../lib/pricingEngine');
+const { hasPermission } = require('../lib/adminPermissions');
+const { isPlaceholderEmail } = require('../services/email/placeholderEmail');
+const { throwawayPassword } = require('../utils/throwawayPassword');
 
 // Admin-managed SEO fields (v3.19) — shared whitelist for service + profile SEO.
 // Builds a sanitised update payload from the request body; only provided keys
@@ -199,10 +202,24 @@ const getUserById = async (req, res) => {
 // internal role) is rejected so a crafted body can't escalate a profile.
 const ASSIGNABLE_USER_ROLES = ['guest', 'host'];
 
+// Tell the old address. Whoever holds the new one can sign in from now on, so the owner
+// must hear about it.
+const notifyEmailChanged = async (oldEmail, name) => {
+  if (!oldEmail || isPlaceholderEmail(oldEmail)) return;
+  await require('../services/notificationEngine').send({
+    event: 'SECURITY_EMAIL_CHANGED',
+    data: { email: oldEmail, emailUser: { email: oldEmail, name } },
+  });
+};
+
 const updateUser = async (req, res) => {
   try {
     const { role, is_verified, is_banned, admin_notes, name, email } = req.body;
     const updates = { updated_at: new Date().toISOString() };
+    const { data: current, error: readErr } = await supabaseAdmin.from('profiles')
+      .select('email, name, role, is_verified, is_banned').eq('id', req.params.id).single();
+    if (readErr && readErr.code !== 'PGRST116') return safeError(res, readErr);
+    if (!current) return res.status(404).json({ message: 'User not found' });
     if (role !== undefined) {
       if (!ASSIGNABLE_USER_ROLES.includes(role))
         return res.status(400).json({ message: `Invalid role: ${role}` });
@@ -218,10 +235,25 @@ const updateUser = async (req, res) => {
     // Verifying/unverifying/banning a host changes who appears in the sitemap.
     const visibilityChanged = is_verified !== undefined || is_banned !== undefined;
     if (name !== undefined) updates.name = name;
-    if (email !== undefined) {
-      updates.email = email;
-      // BUG-07 fixed: sync email to Supabase Auth so the user can still log in
-      await supabaseAdmin.auth.admin.updateUserById(req.params.id, { email });
+    // A new sign-in email hands the account to whoever holds that mailbox, so only the
+    // super admin may set one. The edit form always sends the field: the same address
+    // is no change.
+    const newEmail = email === undefined ? null : String(email ?? '').trim().toLowerCase();
+    const emailChanges = newEmail !== null && newEmail !== String(current.email || '').trim().toLowerCase();
+    if (emailChanges) {
+      if (!hasPermission(req.admin?.permissions, 'users.email'))
+        return res.status(403).json({ message: 'Only the super admin can change a sign-in email.' });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail))
+        return res.status(400).json({ message: 'Enter a valid email address.' });
+      // Supabase Auth first (BUG-07: the user signs in with this one). It also refuses
+      // an address that another account has. The password goes too: it belonged to the
+      // old holder, and changing it is what makes Supabase end every open session.
+      const { error: authErr } = await supabaseAdmin.auth.admin
+        .updateUserById(req.params.id, { email: newEmail, password: throwawayPassword() });
+      if (authErr) return res.status(409).json({ message: `The sign-in email was not changed: ${authErr.message}` });
+      updates.email = newEmail;
+      updates.password_set = false;
+      updates.sessions_valid_after = new Date().toISOString();
     }
 
     const { data, error } = await supabaseAdmin
@@ -231,9 +263,16 @@ const updateUser = async (req, res) => {
       .select()
       .single();
 
-    if (error) return safeError(res, error);
+    if (error) {
+      // Keep the two in step: without the profile change, the old sign-in email stays.
+      if (emailChanges) await supabaseAdmin.auth.admin.updateUserById(req.params.id, { email: current.email });
+      return safeError(res, error);
+    }
+    if (emailChanges) runInBackground('admin:email-changed-notice', () => notifyEmailChanged(current.email, current.name));
     if (visibilityChanged) bustSitemapCache();
     await audit(req, { action: 'user.update', resource_type: 'profile', resource_id: req.params.id,
+      before: { role: current.role, is_verified: current.is_verified, is_banned: current.is_banned,
+        name: current.name, email: current.email },
       after: { role: updates.role, is_verified: updates.is_verified, is_banned: updates.is_banned,
         name: updates.name, email: updates.email } });
     res.json(data);

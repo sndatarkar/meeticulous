@@ -22,12 +22,12 @@ export function InlineText({ value, onSave, placeholder = '—', mono = false })
         onChange={(e) => setV(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') { setV(value ?? ''); setEditing(false); } }}
-        className={`w-full bg-white border border-maroon/40 rounded px-1.5 py-0.5 text-[13px] outline-none ${mono ? 'font-mono' : ''}`} />
+        className={`w-full adm-canvas adm-t1 border border-maroon/40 rounded px-1.5 py-0.5 text-[13px] outline-none ${mono ? 'font-mono' : ''}`} />
     );
   }
   return (
     <span onClick={(e) => { e.stopPropagation(); setV(value ?? ''); setEditing(true); }}
-      className={`block truncate cursor-text rounded px-1.5 py-0.5 -mx-1.5 hover:bg-black/[0.04] ${value ? '' : 'adm-t3'} ${mono ? 'font-mono' : ''}`}
+      className={`block truncate cursor-text rounded px-1.5 py-0.5 -mx-1.5 adm-hoverable ${value ? '' : 'adm-t3'} ${mono ? 'font-mono' : ''}`}
       title="Click to edit">
       {value || placeholder}
     </span>
@@ -62,16 +62,17 @@ export function InlineStatus({ value, onSave }) {
               <button key={s} type="button"
                 onClick={() => { setOpen(false); if (s !== value) onSave(s); }}
                 className={`w-full text-left px-2.5 py-1.5 text-[12px] adm-hoverable flex items-center gap-2 ${s === value ? 'font-semibold' : ''}`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${TONE_DOT[STATUS_TONE[s]] || 'bg-gray-400'}`} />
+                <span className={`w-1.5 h-1.5 rounded-full ${TONE_DOT[STATUS_TONE[s]] || 'bg-[var(--adm-text-3)]'}`} />
                 {STATUS_LABEL[s]}
               </button>
             ))}
           </div>
         </>,
-        document.body,
+        // Inside the shell, or the admin tokens (and dark mode) do not reach the menu.
+        btnRef.current?.closest('.admin-shell') || document.body,
       )}
     </div>
   );
 }
 
-const TONE_DOT = { ok: 'bg-emerald-500', danger: 'bg-rose-500', warn: 'bg-amber-500', info: 'bg-blue-500', neutral: 'bg-gray-400' };
+const TONE_DOT = { ok: 'bg-[var(--adm-ok)]', danger: 'bg-[var(--adm-danger)]', warn: 'bg-[var(--adm-warn)]', info: 'bg-[var(--adm-info)]', neutral: 'bg-[var(--adm-text-3)]' };

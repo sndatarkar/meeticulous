@@ -27,7 +27,7 @@ const allow = new Set(); // ip(string)
 // decision; the resulting ban itself is persisted in the DB).
 const rlOffenses = new Map(); // ip -> { count, windowStart(ms) }
 const adminFails = new Map(); // ip -> { count, windowStart(ms) }
-const attackHits = new Map(); // ip -> { count, windowStart(ms) } (non-immediate attack strikes)
+const attackHits = new Map(); // ip -> { count, windowStart(ms) } (attack strikes)
 
 const normalizeIp = (ip) => String(ip == null ? '' : ip).trim();
 
@@ -280,25 +280,19 @@ async function recordAdminLoginFailure(ip) {
 /** A successful admin login clears that IP's failure counter. */
 function resetAdminLoginFailures(ip) { adminFails.delete(normalizeIp(ip)); }
 
-// immediate (default) bans on the first hit — for unambiguous signatures (URL path
-// traversal, a classified bot threat). immediate:false counts a strike instead and
-// bans only after config.attack.max hits in config.attack.windowMs — for the
-// SQLi/XSS text patterns, which a real user can trip by typing ordinary prose into
-// a note/profile field (and on a shared office/carrier-NAT IP one ban hits many).
-async function recordAttack(ip, detail, { immediate = true } = {}) {
+// One attack strike. Bans only after config.attack.max of them in config.attack.windowMs,
+// never on the first: a real user can trip a pattern by typing ordinary prose, a
+// classifier can be wrong, and on a shared office/carrier-NAT IP one ban hits many.
+async function recordAttack(ip, detail) {
   if (!config.enabled) return;
   const k = normalizeIp(ip);
-  if (!k || allow.has(k)) return;
-  if (!immediate) {
-    if (bans.has(k)) return; // already banned
-    const count = bump(attackHits, k, config.attack.windowMs);
-    if (count < config.attack.max) return;
-    attackHits.delete(k);
-    detail = `${detail || 'pattern'} x${count}`;
-  }
+  if (!k || allow.has(k) || bans.has(k)) return; // trusted or already banned
+  const count = bump(attackHits, k, config.attack.windowMs);
+  if (count < config.attack.max) return;
+  attackHits.delete(k);
   try {
     await addBan(k, {
-      reason: `Auto-ban: suspicious request${detail ? ` (${detail})` : ''}`,
+      reason: `Auto-ban: suspicious request (${detail || 'pattern'} x${count})`,
       source: 'auto_attack',
       ttlMs: config.attack.ttlMs,
     });
