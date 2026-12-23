@@ -123,6 +123,8 @@ export default function TierEditor() {
   const addPerk = () => setForm((s) => ({ ...s, perks: [...s.perks, ''] }));
   const removePerk = (i) => setForm((s) => ({ ...s, perks: s.perks.length > 1 ? s.perks.filter((_, idx) => idx !== i) : [''] }));
 
+  const dropPickedColour = () => setForm(({ pass_colourway, ...rest }) => rest); // eslint-disable-line no-unused-vars
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (previewOnly) return;
@@ -159,10 +161,14 @@ export default function TierEditor() {
       toast.error(err?.response?.data?.message || 'Could not save tier');
       // Someone joined while the form was open: put the saved colour back and show the lock.
       if (err?.response?.data?.style_locked) {
-        setForm(({ pass_colourway, ...rest }) => rest); // eslint-disable-line no-unused-vars
+        dropPickedColour();
+        setStyleLock((known) => ({ ...known, tiers: [...(known?.tiers || []), current.id] })); // holds if the reload fails
         getMyMembership()
-          .then(({ data }) => { if (data?.program) setProgramData(data.program); setStyleLock(data?.style_lock || null); })
-          .catch(() => setStyleLock(null)); // unread counts as locked
+          .then(({ data }) => {
+            if (data?.program) setProgramData(data.program);
+            setStyleLock((known) => data?.style_lock || known);
+          })
+          .catch(() => {});
       }
     } finally {
       setSaving(false);
@@ -253,8 +259,9 @@ export default function TierEditor() {
             )}
           </div>
         )}
-        <ColourPicker family={family} value={selected} locked={colourLocked} usedBy={usedBy}
-          onChange={(colour) => set('pass_colourway', colour)} />
+        {/* Back on the starting colour is no change at all, so no draft is kept for it. */}
+        <ColourPicker family={family} value={selected} locked={colourLocked} unread={!styleLock} usedBy={usedBy}
+          onChange={(colour) => (colour === startsOn ? dropPickedColour() : set('pass_colourway', colour))} />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <FormField required label="Name" htmlFor="tier-name" className="mb-0">
             <Input id="tier-name" required maxLength={80} placeholder="e.g. Inner circle" value={form.name} onChange={(e) => set('name', e.target.value)} />

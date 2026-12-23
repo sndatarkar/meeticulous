@@ -35,6 +35,8 @@ const program = {
 };
 const open = { family: false, tiers: [] };
 const serve = (style_lock = open) => getMyMembership.mockResolvedValue({ data: { program, style_lock } });
+const LOCKED = /Locked, because someone has joined/;
+const UNREAD = /couldn't check if anyone has joined/;
 const refusal = (message) => ({ response: { status: 409, data: { message, style_locked: true } } });
 
 const manage = async () => {
@@ -42,9 +44,12 @@ const manage = async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Manage program' }));
   return view;
 };
-const editTier = async () => {
-  const view = render(<MemoryRouter initialEntries={['/edit/t1']}>
-    <Routes><Route path="/edit/:id" element={<TierEditor />} /><Route path="*" element={<p>elsewhere</p>} /></Routes>
+const editTier = async (path = '/edit/t1') => {
+  const view = render(<MemoryRouter initialEntries={[path]}>
+    <Routes>
+      <Route path="/edit/:id" element={<TierEditor />} /><Route path="/new" element={<TierEditor />} />
+      <Route path="*" element={<p>elsewhere</p>} />
+    </Routes>
   </MemoryRouter>);
   await screen.findByRole('group', { name: 'Pass colour' });
   return view;
@@ -80,11 +85,57 @@ describe('pass style (program form)', () => {
     expect(saveMembership.mock.calls[0][0]).not.toHaveProperty('pass_family');
   });
 
-  it('is locked when the lock could not be read', async () => {
+  it('is locked, without claiming anyone joined, when the lock could not be read', async () => {
     serve(null);
     await manage();
     expect(group('Pass style').queryAllByRole('button')).toHaveLength(0);
-    expect(screen.getByText(/Locked, because someone has joined/)).toBeInTheDocument();
+    expect(screen.getByText(UNREAD)).toBeInTheDocument();
+    expect(screen.queryByText(LOCKED)).toBeNull();
+  });
+
+  it('keeps no draft after picking another style and then the saved one', async () => {
+    serve();
+    await manage();
+    const pick = (name) => fireEvent.click(group('Pass style').getByRole('button', { name }));
+    pick(/Mascot Squad/);
+    expect(localStorage.getItem('mt_draft:host-1:membership')).not.toBeNull();
+    pick(/Stamp Club/);
+    expect(localStorage.getItem('mt_draft:host-1:membership')).toBeNull();
+
+    // The same after a save, when the picked style has become the saved one.
+    saveMembership.mockResolvedValueOnce({ data: { program: { ...program, pass_family: 'mascot' } } });
+    pick(/Mascot Squad/);
+    fireEvent.click(screen.getByRole('button', { name: 'Save program' }));
+    await screen.findByText(/Saved/);
+    pick(/Groovy Pop/);
+    pick(/Mascot Squad/);
+    expect(localStorage.getItem('mt_draft:host-1:membership')).toBeNull();
+  });
+
+  it('never sends a family restored from a draft once the program is locked', async () => {
+    serve();
+    const first = await manage();
+    fireEvent.click(group('Pass style').getByRole('button', { name: /Groovy Pop/ }));
+    first.unmount();
+
+    serve({ family: true, tiers: [] });
+    await manage();
+    await screen.findByRole('button', { name: 'Start fresh' });
+    expect(group('Pass style').getByText('Stamp Club')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Save program' }));
+    await waitFor(() => expect(saveMembership).toHaveBeenCalled());
+    expect(saveMembership.mock.calls[0][0]).not.toHaveProperty('pass_family');
+  });
+
+  it('after a 409, stays locked with the normal text even if the reload fails', async () => {
+    serve();
+    await manage();
+    fireEvent.click(group('Pass style').getByRole('button', { name: /Groovy Pop/ }));
+    getMyMembership.mockRejectedValueOnce(new Error('offline'));
+    saveMembership.mockRejectedValueOnce(refusal('Your pass style is locked because someone has joined.'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save program' }));
+    expect(await screen.findByText(LOCKED)).toBeInTheDocument();
+    expect(group('Pass style').queryAllByRole('button')).toHaveLength(0);
   });
 
   it('on a style_locked 409 shows the message, restores the style and keeps the name', async () => {
@@ -112,6 +163,57 @@ describe('pass colour (tier editor)', () => {
     save();
     await waitFor(() => expect(updateMembershipTier).toHaveBeenCalled());
     expect(sent().pass_colourway).toBe('vip');
+  });
+
+  it('keeps no draft after picking another colour and then the saved one', async () => {
+    serve();
+    await editTier();
+    fireEvent.click(group('Pass colour').getByRole('button', { name: /VIP/ }));
+    fireEvent.click(group('Pass colour').getByRole('button', { name: /Emerald/ }));
+    expect(localStorage.getItem('mt_draft:host-1:tier:edit:t1')).toBeNull();
+  });
+
+  it('saves other fields of a tier with no stored colour without sending one', async () => {
+    getMyMembership.mockResolvedValue({ data: {
+      program: { ...program, tiers: [tier({ id: 't1', name: 'Basic', position: 0, pass_colourway: null })] },
+      style_lock: { family: true, tiers: ['t1'] },
+    } });
+    await editTier();
+    fireEvent.change(document.getElementById('tier-name'), { target: { value: 'Gold' } });
+    save();
+    await waitFor(() => expect(updateMembershipTier).toHaveBeenCalled());
+    expect(sent().name).toBe('Gold');
+    expect(sent()).not.toHaveProperty('pass_colourway');
+  });
+
+  // Archived tiers hold their colour but no slot, so all four can be taken.
+  it.each([
+    ['the usual one when free', ['emerald'], 'stamp-mustard'],
+    ['the fourth when the usual three are taken', ['emerald', 'mustard', 'cobalt'], 'stamp-vip'],
+    ['the first when all four are taken', ['emerald', 'mustard', 'cobalt', 'vip'], 'stamp-emerald'],
+  ])('starts a new tier on %s', async (_, taken, expected) => {
+    getMyMembership.mockResolvedValue({ data: { style_lock: open, program: { ...program,
+      tiers: taken.map((c, i) => tier({ id: c, name: c, position: i, pass_colourway: c, status: 'archived' })) } } });
+    await editTier('/new');
+    expect(card().dataset.pass).toBe(expected);
+  });
+
+  it('does not claim anyone joined when the lock could not be read', async () => {
+    serve(null);
+    await editTier();
+    expect(group('Pass colour').queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getByText(UNREAD)).toBeInTheDocument();
+  });
+
+  it('after a 409, stays locked with the normal text even if the reload fails', async () => {
+    serve();
+    await editTier();
+    fireEvent.click(group('Pass colour').getByRole('button', { name: /VIP/ }));
+    getMyMembership.mockRejectedValueOnce(new Error('offline'));
+    updateMembershipTier.mockRejectedValueOnce(refusal('locked'));
+    save();
+    expect(await screen.findByText(LOCKED)).toBeInTheDocument();
+    expect(group('Pass colour').queryAllByRole('button')).toHaveLength(0);
   });
 
   it('says which tier already uses a colour, and still lets it be picked', async () => {
