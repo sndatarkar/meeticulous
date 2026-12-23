@@ -3,10 +3,10 @@ import { ArrowRight, ChevronLeft, ChevronRight, ShieldCheck, CalendarCheck, Lock
 import './whyMeeticulous.css';
 
 const FEATURES = [
-  { title: 'Verified experts', eyebrow: 'Trusted experts', body: 'Real professionals, real experience. Discover verified hosts, explore their services, and find the right person for your next step.', tags: ['Public profiles', 'Clear service details', 'Book online'], mascot: 'rupy', icon: ShieldCheck, badge: 'Verified hosts', next: 'Flexible scheduling' },
-  { title: 'Flexible scheduling', eyebrow: 'Your time, your terms', body: 'Choose an available slot that fits your day. Book directly from a professional’s page without the back-and-forth.', tags: ['Live availability', 'Book your own slot', 'Automatic reminders'], mascot: 'tara', icon: CalendarCheck, badge: 'Your time', next: 'Secure payments' },
-  { title: 'Secure payments', eyebrow: 'Simple, secure bookings', body: 'See the price before you book, pay online with UPI or card, and keep your booking confirmation in one place.', tags: ['UPI & cards', 'Upfront prices', 'Booking confirmation'], mascot: 'pal', icon: LockKeyhole, badge: 'Pay securely', next: 'For every goal' },
-  { title: 'For every goal', eyebrow: 'A little help goes a long way', body: 'Learn a skill, get advice, or make your next move. Find professionals across work, learning, creativity and wellbeing.', tags: ['Learn something new', 'Get expert advice', 'Make progress'], mascot: 'ankur', icon: Heart, badge: 'Keep growing', next: 'Verified experts' },
+  { title: 'Your own page', eyebrow: 'One link, all yours', body: 'List your services with their time and price on a page that carries your name. Put the link in your bio, on WhatsApp or on your website.', tags: ['Your photo and colours', 'Clear prices', 'One link'], mascot: 'rupy', icon: ShieldCheck, badge: 'Your page', next: 'Flexible scheduling' },
+  { title: 'Flexible scheduling', eyebrow: 'Your time, your terms', body: 'Set the hours you want to work. Clients pick a free slot and book it themselves, and your Google Calendar stays in step.', tags: ['Live availability', 'Google Calendar', 'Automatic reminders'], mascot: 'tara', icon: CalendarCheck, badge: 'Your time', next: 'Secure payments' },
+  { title: 'Secure payments', eyebrow: 'Paid before the session', body: 'Clients pay by UPI or card when they book. Your payout is released about 24 hours after the session, once your KYC is done.', tags: ['UPI & cards', 'Paid upfront', 'Payout to your bank'], mascot: 'pal', icon: LockKeyhole, badge: 'Get paid', next: 'More than sessions' },
+  { title: 'More than sessions', eyebrow: 'Everything you sell', body: 'Sell digital products, courses and memberships from the same page as your appointments. Start free, and move to Pro when you grow.', tags: ['Products', 'Courses', 'Memberships'], mascot: 'ankur', icon: Heart, badge: 'Keep growing', next: 'Your own page' },
 ];
 
 export default function WhyMeeticulous() {

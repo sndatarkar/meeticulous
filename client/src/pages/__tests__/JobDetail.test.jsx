@@ -1,7 +1,8 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import JobDetail from '../JobDetail';
+import { getJobBySlug } from '../../components/careers/careersContent';
 
 // ErrorPage (the unknown-slug 404) lazy-imports analytics in a useEffect. Unmocked and
 // un-awaited, that import could land after jsdom teardown (EnvironmentTeardownError).
@@ -19,6 +20,11 @@ const renderAt = (path) =>
   );
 
 describe('JobDetail page', () => {
+  // Every role is closed today; open one to test the page itself.
+  const role = getJobBySlug('digital-marketeer');
+  beforeEach(() => { role.status = 'open'; });
+  afterEach(() => { role.status = 'closed'; });
+
   it('renders a known role with its meta + apply mailto', () => {
     renderAt('/careers/digital-marketeer');
     expect(screen.getByRole('heading', { name: /digital marketeer/i })).toBeInTheDocument();
@@ -50,5 +56,12 @@ describe('JobDetail page', () => {
     expect(screen.getByRole('button', { name: /back to careers/i })).toBeInTheDocument();
     // Let the lazy analytics import settle inside the test, not after teardown.
     await waitFor(() => expect(track).toHaveBeenCalledWith('error_page_viewed', expect.objectContaining({ code: '404' })));
+  });
+
+  it('shows the same page for a closed role', async () => {
+    role.status = 'closed';
+    renderAt('/careers/digital-marketeer');
+    expect(screen.getByText(/role.*no longer.*available/i)).toBeInTheDocument();
+    await waitFor(() => expect(track).toHaveBeenCalled());
   });
 });

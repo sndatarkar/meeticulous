@@ -1,16 +1,16 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within, act } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import Solutions from '../Solutions';
 
 const renderPage = () => render(<MemoryRouter><Solutions /></MemoryRouter>);
 
 describe('Solutions profession browser', () => {
-  it('shows the discover, schedule and meet hero preview with a working guide link', () => {
+  it('shows the share, get booked and meet hero preview with a working guide link', () => {
     renderPage();
-    expect(screen.getByRole('img', { name: 'Discover an expert, schedule a session, and meet online' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Share your page, get booked, and meet online' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'See how it works' }).getAttribute('href')).toBe('/how-it-works');
-    expect(screen.getByPlaceholderText('Search by profession, skill, or industry...')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Your profession')).toBeTruthy();
   });
 
   it('gives every profession its own illustration and crawlable destination', () => {
@@ -36,6 +36,26 @@ describe('Solutions profession browser', () => {
     expect(screen.getByRole('tab', { name: 'Finance & Law' }).getAttribute('aria-selected')).toBe('true');
     fireEvent.click(screen.getByRole('tab', { name: 'All' }));
     expect(within(browser).getAllByRole('link')).toHaveLength(26);
+  });
+
+  it('links every /for page, including the ones without an illustrated card', () => {
+    const { container } = renderPage();
+    const linked = new Set([...container.querySelectorAll('a[href^="/for/"]')].map((a) => a.getAttribute('href')));
+    expect(linked.size).toBe(36);
+  });
+
+  it('takes a typed profession to its page', () => {
+    render(
+      <MemoryRouter initialEntries={['/solutions']}>
+        <Routes>
+          <Route path="/solutions" element={<Solutions />} />
+          <Route path="/for/veterinarians" element={<p>vet page</p>} />
+        </Routes>
+      </MemoryRouter>
+    );
+    fireEvent.change(screen.getByLabelText('What do you do?'), { target: { value: 'Vet' } });
+    fireEvent.submit(screen.getByRole('search'));
+    expect(screen.getByText('vet page')).toBeTruthy();
   });
 
   it('supports keyboard navigation between category tabs', () => {

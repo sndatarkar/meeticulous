@@ -143,7 +143,7 @@ export function SeatingChartMock({ mock }) {
         <div className="flex items-center gap-3">
           <span className="whitespace-nowrap text-[15px] font-extrabold text-[color:var(--v2-ink)]">{L.svc?.price}</span>
           <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-2 text-[12px] font-semibold text-white" style={{ background: 'var(--v2-accent-cta)' }}>
-            Hold date <ArrowRight size={13} />
+            Book slot <ArrowRight size={13} />
           </span>
         </div>
       </div>
