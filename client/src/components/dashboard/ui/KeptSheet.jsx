@@ -34,6 +34,18 @@ export default function KeptSheet({
   const latestClose = useRef(onClose);
   useEffect(() => { latestClose.current = onClose; });
 
+  // Focus goes back to whatever opened the sheet, unless the page has already moved it.
+  // Keep this effect first: it must see the opener before the next one moves focus.
+  useEffect(() => {
+    if (!open) return undefined;
+    const opener = document.activeElement;
+    return () => {
+      const at = document.activeElement;
+      const free = !at || at === document.body || ref.current?.contains(at);
+      if (free && opener?.isConnected && opener !== document.body) opener.focus?.();
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
@@ -52,19 +64,9 @@ export default function KeptSheet({
     const prev = root.style.overflow;
     root.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey);
-    const t = setTimeout(() => (ref.current?.querySelector('[data-autofocus]') || ref.current)?.focus(), 60);
-    return () => { clearTimeout(t); root.style.overflow = prev; document.removeEventListener('keydown', onKey); };
-  }, [open]);
-
-  // Focus goes back to whatever opened the sheet, unless the page has already moved it.
-  useEffect(() => {
-    if (!open) return undefined;
-    const opener = document.activeElement;
-    return () => {
-      const at = document.activeElement;
-      const free = !at || at === document.body || ref.current?.contains(at);
-      if (free && opener?.isConnected && opener !== document.body) opener.focus?.();
-    };
+    // At once, not after a delay: a late focus() pulled the cursor out of wherever it had gone since.
+    (ref.current?.querySelector('[data-autofocus]') || ref.current)?.focus({ preventScroll: true });
+    return () => { root.style.overflow = prev; document.removeEventListener('keydown', onKey); };
   }, [open]);
 
   const motionProps = phone
