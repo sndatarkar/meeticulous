@@ -47,8 +47,11 @@ describe('bulk stage change', () => {
     crmListLeads.mockResolvedValue({ data: { rows: ['new', 'qualified'].map((status, i) => ({ id: `B${i}`, name: `Lead ${i}`, status, created_at: '2025-01-01', tags: [] })), total: 2 } });
     render(<MemoryRouter><SalesLeads /></MemoryRouter>);
     await screen.findAllByText('Lead 1');
-    fireEvent.click(screen.getAllByRole('checkbox')[0]);   // select all
-    await screen.findByText('2 selected');
+    // New rows clear the selection just after they render, which can undo a click made at once: select all until it holds.
+    await waitFor(() => {
+      if (!screen.queryByText('2 selected')) fireEvent.click(screen.getAllByRole('checkbox')[0]);
+      expect(screen.getByText('2 selected')).toBeTruthy();
+    });
     fireEvent.click(screen.getByLabelText('Set stage'));
     fireEvent.click(await screen.findByRole('option', { name: stage }));
   };

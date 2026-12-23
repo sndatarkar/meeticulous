@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { clearAllDrafts } from '../utils/formDrafts';
 import { analytics, EVENTS } from '../services/analytics';
 import { personProps } from '../services/analytics/person';
-import { registerUser, loginUser, loginUnified as apiLoginUnified, loginWithPhone as apiLoginWithPhone, verifyOtpLogin as apiVerifyOtpLogin, setUserPassword, getGoogleAuthUrl, getVendorGoogleUrl, recordInviteVisit, getMe, becomeHost as apiBecomeHost, cancelHosting as apiCancelHosting } from '../services/api';
+import { loginUser, loginUnified as apiLoginUnified, loginWithPhone as apiLoginWithPhone, verifyOtpLogin as apiVerifyOtpLogin, setUserPassword, getGoogleAuthUrl, getVendorGoogleUrl, recordInviteVisit, getMe, becomeHost as apiBecomeHost, cancelHosting as apiCancelHosting } from '../services/api';
 import { readInvite, stashInvite, inviteCodeFromUrl } from '../utils/inviteStash';
 import { getSupabase } from '../services/supabaseClient';
 import { getAttribution } from '../utils/attribution';
@@ -211,13 +211,6 @@ export const AuthProvider = ({ children }) => {
     updateUser({ password_set: true });
   };
 
-  const registerAsUser = async (name, email, password) => {
-    const { data } = await registerUser({ name, email, password });
-    localStorage.setItem('user', JSON.stringify(data));
-    setUser(data);
-    return data;
-  };
-
   const connectGoogleCalendar = async (returnPath) => {
     // Some callers use this as an onClick handler (event arg) — only a string is a path.
     const { data } = await getGoogleAuthUrl(typeof returnPath === 'string' ? returnPath : undefined);
@@ -373,7 +366,6 @@ export const AuthProvider = ({ children }) => {
       user, loading, login, loginUnified,
       mode, setMode,
       loginWithPhone, loginWithOtp, loginWithCourseEmail, setPassword,
-      registerAsUser,
       connectGoogleCalendar,
       startVendorGoogleAuth, startLinkedinHostAuth, connectLinkedin, adoptSession,
       becomeHost, cancelHosting,

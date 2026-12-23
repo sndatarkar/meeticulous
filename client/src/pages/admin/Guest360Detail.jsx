@@ -28,22 +28,18 @@ const FLAG_LABEL = {
 };
 
 const STATUS_TONE = {
-  completed: 'bg-emerald-50 text-emerald-700',
-  confirmed: 'bg-blue-50 text-blue-700',
-  pending: 'bg-amber-50 text-amber-700',
-  cancelled: 'bg-red-50 text-red-600',
-  no_show: 'bg-red-50 text-red-600',
+  completed: 'ok', confirmed: 'info', pending: 'warn', cancelled: 'danger', no_show: 'danger',
 };
 
 const Stat = ({ label, value, tone }) => (
-  <Card className="rounded-2xl p-4">
+  <Card className="!p-4">
     <p className={`text-2xl font-bold ${tone || 'adm-t1'}`}>{value}</p>
-    <p className="text-[11px] adm-t3 mt-1">{label}</p>
+    <p className="text-[12px] adm-t3 mt-1">{label}</p>
   </Card>
 );
 
 const Section = ({ title, count, children }) => (
-  <Card className="rounded-2xl p-4">
+  <Card className="!p-4">
     <h3 className="text-[13px] font-semibold adm-t1 mb-3">{title}{count != null ? ` · ${count}` : ''}</h3>
     {children}
   </Card>
@@ -120,19 +116,19 @@ const Guest360Detail = () => {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white text-lg font-bold bg-emerald-500">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white text-lg font-bold flex-shrink-0 bg-maroon">
             {(guest.name || '?')[0].toUpperCase()}
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-semibold adm-t1">{guest.name}</h1>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h1 className="!mb-0 text-[26px] leading-[32px] adm-t1">{guest.name}</h1>
               {guest.has_account
-                ? <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-emerald-50 text-emerald-700">Registered</span>
-                : <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-gray-100 text-gray-500">Guest</span>}
+                ? <Badge tone="ok">Registered</Badge>
+                : <Badge>Guest</Badge>}
             </div>
-            <p className="text-[13px] adm-t3">{fmtPhone(guest.phone) || guest.email || '—'}{guest.phone && guest.email ? ` · ${guest.email}` : ''}</p>
+            <p className="text-[13px] adm-t3 break-words">{fmtPhone(guest.phone) || guest.email || '—'}{guest.phone && guest.email ? ` · ${guest.email}` : ''}</p>
           </div>
         </div>
         <Btn size="sm" variant="outline" onClick={() => navigate('/admin/guest360')}>← All guests</Btn>
@@ -141,7 +137,7 @@ const Guest360Detail = () => {
       {red_flags.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {red_flags.map((f) => (
-            <span key={f} className="text-[11px] px-2.5 py-1 rounded-full font-medium bg-red-50 text-red-600">⚠ {FLAG_LABEL[f] || f}</span>
+            <Badge key={f} tone="danger">{FLAG_LABEL[f] || f}</Badge>
           ))}
         </div>
       )}
@@ -152,7 +148,7 @@ const Guest360Detail = () => {
           title={guest.email ? '' : 'No email on file for this guest'}>Email guest</Btn>
         {guest.phone && (
           <a href={`https://wa.me/91${guest.phone}`} target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center rounded-lg border adm-border px-3 py-1.5 text-[13px] adm-t2 hover:border-emerald-500 hover:text-emerald-600 transition">WhatsApp</a>
+            className="inline-flex items-center rounded-sm adm-card px-3 py-1.5 min-h-[40px] text-[13px] font-semibold adm-t1 adm-hoverable transition-colors">WhatsApp</a>
         )}
         {guest.has_account && (
           <Btn size="sm" variant="outline" onClick={() => toggleSuspend(true)} disabled={busy}>Suspend account</Btn>
@@ -163,10 +159,10 @@ const Guest360Detail = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
         <Stat label="Bookings" value={guest.bookings} />
         <Stat label="Spent" value={inr(guest.spent)} />
-        <Stat label="Completed" value={guest.completed} tone="text-emerald-600" />
-        <Stat label="Cancelled" value={guest.cancelled} tone={guest.cancelled ? 'text-red-600' : 'adm-t1'} />
-        <Stat label="No-shows" value={guest.no_show} tone={guest.no_show ? 'text-red-600' : 'adm-t1'} />
-        <Stat label="Refunded" value={guest.refunded} tone={guest.refunded ? 'text-amber-600' : 'adm-t1'} />
+        <Stat label="Completed" value={guest.completed} tone="text-[color:var(--adm-ok)]" />
+        <Stat label="Cancelled" value={guest.cancelled} tone={guest.cancelled ? 'text-[color:var(--adm-danger)]' : 'adm-t1'} />
+        <Stat label="No-shows" value={guest.no_show} tone={guest.no_show ? 'text-[color:var(--adm-danger)]' : 'adm-t1'} />
+        <Stat label="Refunded" value={guest.refunded} tone={guest.refunded ? 'text-[color:var(--adm-warn)]' : 'adm-t1'} />
       </div>
 
       <AdminKarmaCard karma={data.karma} subject="guest" profileId={guest.guest_ids?.[0]} threads={support}
@@ -181,14 +177,14 @@ const Guest360Detail = () => {
                 <div key={b.id} className="flex items-center justify-between gap-2 border-b adm-border pb-2 last:border-0 last:pb-0">
                   <div className="min-w-0">
                     <p className="text-[13px] adm-t1 truncate">{b.service?.title || 'Service'}</p>
-                    <p className="text-[11px] adm-t3">
+                    <p className="text-[12px] adm-t3">
                       {fmtDate(b.scheduled_at)}
                       {b.host?.id && <> · with <Link to={`/admin/host360/${b.host.id}`} className="text-maroon hover:underline">{b.host.name || 'host'}</Link></>}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-[12px] adm-t2 font-medium">{inr(b.customer_total)}</p>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${STATUS_TONE[b.status] || 'bg-gray-100 text-gray-500'}`}>{b.status}</span>
+                    <Badge tone={STATUS_TONE[b.status]}>{b.status}</Badge>
                   </div>
                 </div>
               ))}
@@ -231,9 +227,9 @@ const Guest360Detail = () => {
             {marketing ? (
               <>
                 <div className="flex items-center gap-2"><span className="adm-t3 w-28">Contact type</span><span className="adm-t1">{marketing.contact_type || '—'}</span></div>
-                <div className="flex items-center gap-2"><span className="adm-t3 w-28">Email</span>{marketing.email_suppressed ? <Badge tone="red">Suppressed</Badge> : <span className="adm-t1">OK</span>}</div>
-                <div className="flex items-center gap-2"><span className="adm-t3 w-28">WhatsApp</span>{marketing.whatsapp_suppressed ? <Badge tone="red">Suppressed</Badge> : <span className="adm-t1">OK</span>}</div>
-                <div className="flex items-center gap-2"><span className="adm-t3 w-28">Do not contact</span>{marketing.do_not_contact ? <Badge tone="red">Yes</Badge> : <span className="adm-t1">No</span>}</div>
+                <div className="flex items-center gap-2"><span className="adm-t3 w-28">Email</span>{marketing.email_suppressed ? <Badge tone="danger">Suppressed</Badge> : <span className="adm-t1">OK</span>}</div>
+                <div className="flex items-center gap-2"><span className="adm-t3 w-28">WhatsApp</span>{marketing.whatsapp_suppressed ? <Badge tone="danger">Suppressed</Badge> : <span className="adm-t1">OK</span>}</div>
+                <div className="flex items-center gap-2"><span className="adm-t3 w-28">Do not contact</span>{marketing.do_not_contact ? <Badge tone="danger">Yes</Badge> : <span className="adm-t1">No</span>}</div>
               </>
             ) : <p className="adm-t3">Not in the marketing contacts list.</p>}
             <div className="flex items-center gap-2 pt-1 border-t adm-border mt-2">
@@ -270,9 +266,9 @@ const Guest360Detail = () => {
               <div key={n.id} className="flex items-start justify-between gap-3 border-b adm-border pb-2 last:border-0 last:pb-0">
                 <div className="min-w-0">
                   <p className="text-[13px] adm-t1 whitespace-pre-wrap break-words">{n.body}</p>
-                  <p className="text-[11px] adm-t3 mt-0.5">{n.admin_email || 'admin'} · {fmtDateTime(n.created_at)}</p>
+                  <p className="text-[12px] adm-t3 mt-0.5">{n.admin_email || 'admin'} · {fmtDateTime(n.created_at)}</p>
                 </div>
-                <button onClick={() => delNote(n.id)} className="text-[12px] text-red-500 shrink-0 hover:underline">Delete</button>
+                <button onClick={() => delNote(n.id)} className="text-[12px] text-maroon shrink-0 hover:underline">Delete</button>
               </div>
             ))}
           </div>
