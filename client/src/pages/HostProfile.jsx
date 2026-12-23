@@ -78,16 +78,12 @@ import {
   MtSheet,
   MtVerified,
   Price,
+  ProfileTabIcon,
   RatingPill,
   formatInrPrice,
 } from '../components/profile/ProfileIcons';
 import {
   ChevronDown,
-  Crown,
-  LayoutGrid,
-  MessageCircle,
-  Package,
-  PlayCircle,
   X,
 } from 'lucide-react';
 import '../styles/profileElevation.css';
@@ -832,18 +828,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   );
   const [badgeInfo, setBadgeInfo] = useState(null);
   const [communityStats, setCommunityStats] = useState({ posts: 0, likes: 0, karma: null });
-  const sectionTabsRef = useRef(null);
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const row = sectionTabsRef.current;
-      const active = row?.querySelector('.hp-mobile-section-tab.is-active');
-      if (row && active && window.matchMedia('(max-width: 1023px)').matches) {
-        const target = active.offsetLeft - ((row.clientWidth - active.offsetWidth) / 2);
-        row.scrollTo({ left: Math.max(0, Math.min(target, row.scrollWidth - row.clientWidth)), behavior: 'smooth' });
-      }
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [tab, filter]);
 
   useEffect(() => {
     if (isVanity) return;
@@ -1101,7 +1085,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     {
       key: 'service',
       label: 'Services',
-      icon: LayoutGrid,
       show: services.length > 0 || tab === 'services',
       active: activeKey === 'services',
       onClick: () => goServicesView('all'),
@@ -1109,7 +1092,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     {
       key: 'product',
       label: 'Products',
-      icon: Package,
       show: hasProducts || tab === 'products',
       active: activeKey === 'products',
       onClick: () => goTab('products'),
@@ -1117,7 +1099,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     {
       key: 'course',
       label: 'Courses',
-      icon: PlayCircle,
       show: hasCourses || tab === 'courses',
       active: activeKey === 'courses',
       onClick: () => goTab('courses'),
@@ -1125,7 +1106,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     {
       key: 'membership',
       label: 'Membership',
-      icon: Crown,
       show: hasMembership || tab === 'membership',
       active: activeKey === 'membership',
       onClick: () => goTab('membership'),
@@ -1133,7 +1113,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     {
       key: 'feed',
       label: 'Community',
-      icon: MessageCircle,
       show: communityStats.posts > 0 || activeKey === 'feed',
       active: activeKey === 'feed',
       onClick: () => goServicesView('feed'),
@@ -1292,22 +1271,21 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
             </div>
           </header>
 
-          {/* Mobile offering sections sit directly below the host's header. */}
+          {/* ══ Mobile fixed 60px bottom tab bar (below lg) ══ */}
           {!membershipPage && showSectionTabs && (
-          <nav ref={sectionTabsRef} className="lg:hidden hp-mobile-section-tabs" aria-label="Sections">
-            {SECTIONS.map((s) => {
-              return (
-                <button
-                  key={s.key}
-                  type="button"
-                  onClick={s.onClick}
-                  aria-current={s.active ? 'true' : undefined}
-                  className={`hp-mobile-section-tab ${s.active ? 'is-active' : ''} ${tabsHidden}`}
-                >
-                  <span>{s.label}</span>
-                </button>
-              );
-            })}
+          <nav className="lg:hidden hp-mobile-bottom-tabs" aria-label="Sections">
+            {SECTIONS.map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                onClick={s.onClick}
+                aria-current={s.active ? 'true' : undefined}
+                className={`hp-mobile-bottom-tab ${s.active ? 'is-active' : ''} ${tabsHidden}`}
+              >
+                <ProfileTabIcon name={s.key} active={s.active} />
+                <span>{s.label}</span>
+              </button>
+            ))}
           </nav>
           )}
 
@@ -1347,7 +1325,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
             </div>
           )}
 
-          <div id="top" className={`hp-main ${(!showSectionTabs || membershipPage) ? 'hp-main--no-tabs' : ''}`}>
+          <div id="top" className="hp-main">
             <div className="hp-container">
               {isDemo && (
                 <div className="hp-card mb-5 flex flex-wrap items-center gap-2 p-2.5">
