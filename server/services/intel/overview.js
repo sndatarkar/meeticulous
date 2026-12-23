@@ -70,16 +70,16 @@ function commissionLeak(bookings = [], { proYearly = 1199, now = Date.now() } = 
   };
 }
 
-/** Headline tiles. Money live; views come from the rollup and may be absent. */
+/** Headline tiles. Money live; views are the profile counter (all time) and may be absent. */
 function headline(bookings = [], { views = null } = {}) {
   const s = summarise(bookings);
   return {
     netRevenue: s.net,
     paidBookings: s.bookings,
-    // Null rather than 0 when the event store has nothing yet: 0 views is a
-    // claim about the host's page, "not tracked yet" is the truth.
+    // Null (unreadable) is not 0 (nobody has visited).
     profileViews: views,
-    viewToBook: views ? round2((s.bookings / views) * 100) : null,
+    // Bookings from before the counter can outnumber the views; no percentage then.
+    viewToBook: views && s.bookings <= views ? round2((s.bookings / views) * 100) : null,
   };
 }
 
