@@ -237,6 +237,7 @@ export default function SupportChat({ frame } = {}) {
     const tick = async () => {
       inFlight = true;
       lastLoad = Date.now();
+      let failed = false;
       const live = pinged; // a ping loads in a hidden tab too: the chime and title badge need it
       pinged = false;
       if (live || document.visibilityState === 'visible') {
@@ -247,11 +248,11 @@ export default function SupportChat({ frame } = {}) {
           if (data.thread) setThread((t) => (t?.id === data.thread.id ? { ...t, ...data.thread } : t));
           // Loading the thread marks it read server-side — clear the nav badge.
           if (live) window.dispatchEvent(new Event('support:unread-changed'));
-        } catch { /* next tick retries */ }
+        } catch { failed = live; pinged = pinged || live; /* next tick retries */ }
       }
       inFlight = false;
       clearTimeout(timer);
-      if (!cancelled) timer = setTimeout(tick, pinged ? pingWait() : delay());
+      if (!cancelled) timer = setTimeout(tick, failed ? POLL_IDLE_MS : pinged ? pingWait() : delay());
     };
     timer = setTimeout(tick, delay());
 

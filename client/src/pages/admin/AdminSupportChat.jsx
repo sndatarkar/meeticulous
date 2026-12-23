@@ -83,7 +83,7 @@ const Row = ({ k, children }) => (
 // Human templates in our tone, not AI.
 const THREAD_POLL_MS = 5000;  // open thread, until Realtime proves itself
 const QUEUE_POLL_MS = 30000;  // queue, and the open thread once Realtime delivers
-const PING_GAP_MS = 1000; // pings load at most this often: anyone on the thread can send them
+const PING_GAP_MS = 3000; // pings load at most this often: the customer can send them too
 // The thread pane auto-scrolls to every new message, so the agent is always "at the
 // bottom": an open-thread chime only plays when the tab is hidden.
 const ALWAYS_AT_BOTTOM = { current: true };
@@ -434,21 +434,23 @@ export default function AdminSupportChat() {
     const tick = async () => {
       inFlight = true;
       lastLoad = Date.now();
+      let failed = false;
       const live = pinged; // a ping loads in a hidden tab too: the chime and title badge need it
       pinged = false;
       if (live || document.visibilityState === 'visible') {
         try {
-          const { data } = await adminGetSupportThread(id);
+          const hidden = document.visibilityState !== 'visible';
+          const { data } = await adminGetSupportThread(id, hidden ? { peek: 1 } : undefined);
           setSel((s) => {
             if (!s || s.thread.id !== id) return s;
             // Merge by id; a held signed attachment url is refreshed before it expires.
             return { ...s, thread: { ...s.thread, ...data.thread }, messages: mergeMessages(s.messages, data.messages) };
           });
-        } catch { /* next tick retries */ }
+        } catch { failed = live; pinged = pinged || live; /* next tick retries */ }
       }
       inFlight = false;
       if (stopped) return; // agent left this thread while the request was in flight
-      timer = setTimeout(tick, pinged ? pingWait() : rtHealthyRef.current ? QUEUE_POLL_MS : THREAD_POLL_MS);
+      timer = setTimeout(tick, failed ? THREAD_POLL_MS : pinged ? pingWait() : rtHealthyRef.current ? QUEUE_POLL_MS : THREAD_POLL_MS);
     };
     timer = setTimeout(tick, rtHealthyRef.current ? QUEUE_POLL_MS : THREAD_POLL_MS);
     const pull = () => {

@@ -147,14 +147,34 @@ describe('AdminSupportChat live safety net', () => {
     expect(screen.getByLabelText('Reply')).toBeInTheDocument(); // still open, not "resolved"
   });
 
-  it('a flood of pings loads at most once a second', async () => {
+  it('a flood of pings loads at most once in three seconds', async () => {
     await openFirst();
     const calls = adminGetSupportThread.mock.calls.length;
-    for (let i = 0; i < 50; i += 1) {
+    for (let i = 0; i < 150; i += 1) {
       await act(async () => { rt.handlers.message({ payload: {} }); await vi.advanceTimersByTimeAsync(60); });
     }
-    expect(adminGetSupportThread.mock.calls.length - calls).toBeLessThanOrEqual(5); // 3 seconds of pings
+    expect(adminGetSupportThread.mock.calls.length - calls).toBeLessThanOrEqual(5); // 9 seconds of pings
     expect(adminGetSupportThread.mock.calls.length - calls).toBeGreaterThanOrEqual(3);
+  });
+
+  it('a load that fails after a ping is tried again soon', async () => {
+    await openFirst();
+    adminGetSupportThread.mockImplementationOnce(() => Promise.reject(new Error('503')));
+    store.t1 = { thread: T1, messages: [...full.t1.messages, m('m8', 'Second try', '2026-08-25T10:08:00Z')] };
+    await act(async () => { rt.handlers.message({ payload: {} }); await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.queryByText('Second try')).not.toBeInTheDocument();
+    await act(async () => { await vi.advanceTimersByTimeAsync(5100); });
+    expect(await screen.findByText('Second try')).toBeInTheDocument();
+  });
+
+  it('a load in a hidden tab does not mark the thread read for the team', async () => {
+    await openFirst();
+    setVisibility('hidden');
+    await act(async () => { rt.handlers.message({ payload: {} }); await vi.advanceTimersByTimeAsync(0); });
+    expect(adminGetSupportThread).toHaveBeenLastCalledWith('t1', { peek: 1 });
+    setVisibility('visible');
+    await act(async () => { await vi.advanceTimersByTimeAsync(30100); });
+    expect(adminGetSupportThread).toHaveBeenLastCalledWith('t1', undefined);
   });
 
   it('a host message arriving while the tab is hidden chimes and badges the title', async () => {
