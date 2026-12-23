@@ -28,7 +28,9 @@ export const MAX_PAID_TIERS = 2;
 const MAX_PERKS = 12; // server sanitizePerks cap
 
 /** What a new tier may be, given the tiers that exist. */
-export function tierSlots(tiers = [], { maxTiers = MAX_TIERS, maxPaidTiers = MAX_PAID_TIERS } = {}) {
+// Archived tiers are closed to new members and do not use a slot (the server counts the same way).
+export function tierSlots(allTiers = [], { maxTiers = MAX_TIERS, maxPaidTiers = MAX_PAID_TIERS } = {}) {
+  const tiers = allTiers.filter((t) => t.status !== 'archived');
   const paid = tiers.filter((t) => t.type === 'paid').length;
   const free = tiers.filter((t) => t.type === 'free').length;
   const room = tiers.length < maxTiers;
@@ -71,6 +73,7 @@ export default function TierEditor() {
   const [status, setStatus] = useState('loading'); // loading | ready | missing | full | noProgram | error
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [offerArchive, setOfferArchive] = useState(null); // the server's reason a delete is not possible
 
   const load = () => {
     setStatus('loading');
@@ -148,7 +151,16 @@ export default function TierEditor() {
 
   const doDelete = async () => {
     try { await deleteMembershipTier(id); draft.clear(); toast.success('Tier deleted'); navigate(back); }
-    catch (err) { toast.error(err?.response?.data?.message || 'Could not delete'); }
+    catch (err) {
+      const d = err?.response?.data;
+      if (d?.archive) setOfferArchive(d.message); // people or posts depend on it
+      else toast.error(d?.message || 'Could not delete');
+    }
+  };
+  const doArchive = async () => {
+    setOfferArchive(null);
+    try { await updateMembershipTier(id, { status: 'archived' }); draft.clear(); toast.success('Tier archived'); navigate(back); }
+    catch (err) { toast.error(err?.response?.data?.message || 'Could not archive'); }
   };
 
   const page = (body) => (
@@ -291,5 +303,7 @@ export default function TierEditor() {
     </form>
     <ConfirmSheet open={confirmDelete} danger title="Delete tier?"
       message={`"${form.name}" will be removed.`} confirmLabel="Delete" onConfirm={doDelete} onClose={() => setConfirmDelete(false)} />
+    <ConfirmSheet open={!!offerArchive} title="Archive it instead?"
+      message={offerArchive || ''} confirmLabel="Archive tier" onConfirm={doArchive} onClose={() => setOfferArchive(null)} />
   </>);
 }

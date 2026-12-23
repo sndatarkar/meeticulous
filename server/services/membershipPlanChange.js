@@ -28,6 +28,7 @@ const APPROVED = ['authenticated', 'active'];
 const NO_PENDING = { pending_subscription_id: null, pending_tier_id: null, pending_cadence: null, pending_approved_at: null };
 
 const subs = () => supabaseAdmin.from('community_membership_subscriptions');
+const GONE = /does not exist|not found|the id provided/i; // unknown to this Razorpay account
 const errText = (e) => e?.error?.description || e?.message || '';
 
 /**
@@ -45,7 +46,7 @@ async function cancelNow(subscriptionId) {
       const now = await razorpay.fetchSubscription(subscriptionId);
       if (['cancelled', 'completed', 'expired'].includes(now?.status)) return true;
     } catch (f) {
-      if (/does not exist|not found|the id provided/i.test(errText(f))) return true;
+      if (GONE.test(errText(f))) return true;
     }
     securityLog('MEMBERSHIP_MANDATE_NOT_CANCELLED', { subscription_id: subscriptionId, error: errText(e) });
     return false;
@@ -96,12 +97,20 @@ async function dropPending(row) {
  */
 async function startPlanChange({ current, tier, cadence, memberId, hostId, consent }) {
   if (!('pending_subscription_id' in current)) return { refused: 'unavailable' };
-  if (current.pending_subscription_id && current.pending_approved_at) return { refused: 'scheduled' };
+  if (current.pending_subscription_id && current.pending_approved_at) {
+    // Its first charge failed: that change is dead, and what they want now is to pay.
+    if (current.status !== 'past_due') return { refused: 'scheduled' };
+    if (!(await dropPending(current))) return { refused: 'wait' };
+    current = { ...current, ...NO_PENDING }; // eslint-disable-line no-param-reassign
+  }
   const change = planChange({ current, tier, cadence });
   if (change.kind === 'wait') return { refused: 'wait' };
 
   if (current.pending_subscription_id) { // an earlier checkout: finished, or walked away from?
-    const earlier = await razorpay.fetchSubscription(current.pending_subscription_id).catch(() => null);
+    let earlier = null;
+    try { earlier = await razorpay.fetchSubscription(current.pending_subscription_id); } catch (e) {
+      if (!GONE.test(errText(e))) return { refused: 'wait' }; // it may have been paid
+    }
     if (earlier && APPROVED.includes(earlier.status)) {
       const s = await settlePlanChange({ rzpSub: earlier });
       return { refused: s.settled ? 'settled' : 'wait' };
@@ -144,6 +153,21 @@ async function upfrontInvoice(rzpSub, duePaise) {
 async function settlePlanChange({ rzpSub, req }) {
   const notes = rzpSub?.notes || {};
   if (notes.kind !== 'membership' || !['upgrade', 'period_end'].includes(notes.change)) return { settled: false, reason: 'not_a_change' };
+  if (['cancelled', 'expired', 'completed'].includes(rzpSub.status)) {
+    // Called off (another tab, a cancel, the hourly clean-up) at the very moment it was paid.
+    const late = notes.change === 'upgrade' ? await upfrontInvoice(rzpSub, Number(notes.due_paise)) : null;
+    if (late) {
+      const { data: done } = await subs().select('id').eq('razorpay_subscription_id', rzpSub.id).limit(1);
+      if (!done?.length) {
+        adminAlert({
+          key: `membership_upgrade_late:${rzpSub.id}`,
+          subject: 'Membership upgrade paid after it was cancelled',
+          lines: [`Refund payment ${late.payment_id} (₹${Number(notes.due_paise) / 100}).`, `Subscription ${rzpSub.id} was already cancelled, so the tier did not change.`, `Member ${notes.member_id}, host ${notes.host_id}`],
+        });
+      }
+    }
+    return { settled: false, reason: 'cancelled' };
+  }
   if (!APPROVED.includes(rzpSub.status)) return { settled: false, pending: true };
 
   const { data: row, error } = await subs().select('*').eq('pending_subscription_id', rzpSub.id).maybeSingle();

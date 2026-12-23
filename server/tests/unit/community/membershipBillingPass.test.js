@@ -54,7 +54,7 @@ test('a paid cancel marks cancel_at_period_end and keeps access', async () => {
   mockMaybe = [{ id: 's1', razorpay_subscription_id: 'sub_1' }];
   const r = await billing.cancelForMember({ memberId: 'm1', hostId: 'h1' });
   expect(r.canceled).toBe(true);
-  expect(rail.cancelSubscription).toHaveBeenCalledWith('sub_1', true);
+  expect(rail.cancelSubscription).toHaveBeenCalledWith('sub_1', false) /* stopped now; the paid days are kept by our own date */;
   const upd = mockCalls.find((c) => c.op === 'update');
   expect(upd.patch).toMatchObject({ cancel_at_period_end: true });
   expect(upd.patch.status).toBeUndefined();

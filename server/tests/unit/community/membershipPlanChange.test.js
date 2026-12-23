@@ -226,7 +226,7 @@ describe('charges and endings around a change', () => {
     expect(rows().filter(live)).toEqual([expect.objectContaining({ tier_id: 't_free', member_id: 'm1' })]);
   });
   test('cancelled by hand after a full refund ends now, paid days or not', async () => {
-    mockHolder.db.tables.membership_charges.push({ id: 'c1', subscription_row_id: 'r1', payment_status: 'refunded', paid_at: inDays(-2) });
+    mockHolder.db.tables.membership_charges.push({ id: 'c1', kind: 'subscription', subscription_row_id: 'r1', payment_status: 'refunded', paid_at: inDays(-2) });
     await billing.markCancelled({ id: 'sub_old', notes: {} });
     expect(rows().find((r) => r.id === 'r1').status).toBe('canceled');
   });
@@ -285,4 +285,112 @@ describe('cancelNow trusts Razorpay’s record, not the wording of an error', ()
   test('still active: not cancelled', async () => { rail.fetchSubscription.mockResolvedValue({ status: 'active' }); expect(await change.cancelNow('s')).toBe(false); });
   test('already cancelled: done', async () => { rail.fetchSubscription.mockResolvedValue({ status: 'cancelled' }); expect(await change.cancelNow('s')).toBe(true); });
   test('unknown to this account: done', async () => { rail.fetchSubscription.mockRejectedValue(new Error('The id provided does not exist')); expect(await change.cancelNow('s')).toBe(true); });
+});
+
+// Found in review, 2026-12-23. Razorpay refuses more than the happy path does, so these use
+// its real answers: a cancel at cycle end fails before the first charge, and a cancelled
+// subscription cannot be cancelled again.
+describe('when Razorpay says no', () => {
+  const alreadyCancelled = () => {
+    rail.cancelSubscription.mockRejectedValue(new Error('Subscription is not cancellable in cancelled status.'));
+    rail.fetchSubscription.mockResolvedValue({ status: 'cancelled' });
+  };
+  test('cancelling right after an upgrade, before its first full charge, keeps the paid days', async () => {
+    rail.cancelSubscription.mockImplementation(async (_id, atCycleEnd) => { if (atCycleEnd) throw new Error('no billing cycle is going on'); });
+    expect((await billing.cancelForMember({ memberId: 'm1', hostId: 'h1' })).canceled).toBe(true);
+    expect(rows()[0]).toMatchObject({ status: 'active', cancel_at_period_end: true });
+  });
+  test('cancel fails for real: the member is not told it worked', async () => {
+    rail.cancelSubscription.mockRejectedValue(new Error('rzp down')); rail.fetchSubscription.mockResolvedValue({ status: 'active' });
+    await expect(billing.cancelForMember({ memberId: 'm1', hostId: 'h1' })).rejects.toThrow();
+    expect(rows()[0].cancel_at_period_end).toBe(false);
+  });
+  test('rejoining works when the old mandate is already gone', async () => {
+    alreadyCancelled();
+    await billing.endLapsedMembership(rows()[0]);
+    expect(rows()[0].status).toBe('canceled');
+  });
+  test('a full refund ends access when the old mandate is already gone', async () => {
+    alreadyCancelled();
+    expect((await billing.cancelForRefund({ subscription_row_id: 'r1' })).canceled).toBe(true);
+    expect(rows()[0].status).toBe('canceled');
+  });
+  test('an earlier checkout that cannot be read is not assumed abandoned', async () => {
+    setup(row({ pending_subscription_id: 'sub_p1' }));
+    rail.fetchSubscription.mockRejectedValue(new Error('timeout'));
+    expect(await change.startPlanChange({ current: cur(rows()[0]), tier: T.pro, cadence: 'monthly', memberId: 'm1', hostId: 'h1' })).toEqual({ refused: 'wait' });
+    expect(rail.cancelSubscription).not.toHaveBeenCalled();
+  });
+  test('an upgrade paid just as it was called off: a human is told to refund', async () => {
+    rail.fetchSubscriptionInvoices.mockResolvedValue([{ status: 'paid', amount: 20000, payment_id: 'pay_u' }]);
+    const r = await change.settlePlanChange({ rzpSub: { id: 'sub_new', status: 'cancelled', notes: notes({ change: 'upgrade', tier_id: 't_pro', due_paise: 20000 }) } });
+    expect(r).toMatchObject({ settled: false, reason: 'cancelled' });
+    expect(adminAlert.mock.calls[0][0].lines.join()).toContain('pay_u');
+  });
+});
+
+describe('after a scheduled change fails to charge', () => {
+  test('"Pay now" starts afresh instead of being refused', async () => {
+    setup(row({ status: 'past_due', current_period_end: inDays(-1), pending_subscription_id: 'sub_p', pending_approved_at: inDays(-9) }));
+    const r = await change.startPlanChange({ current: cur(rows()[0]), tier: T.insider, cadence: 'monthly', memberId: 'm1', hostId: 'h1' });
+    expect(r.change.kind).toBe('restart');
+    expect(rail.cancelSubscription).toHaveBeenCalledWith('sub_p', false);
+    expect(rows()[0]).toMatchObject({ pending_subscription_id: 'sub_new', pending_approved_at: null });
+  });
+});
+
+describe('events that arrive late or twice', () => {
+  const end = (d) => Math.floor(Date.parse(inDays(d)) / 1000);
+  const ev = (id, d, n) => ({ rzpSub: { id, status: 'active', current_end: end(d), notes: notes(n) }, rzpPayment: { id: 'pay_x', amount: 9900 } });
+  test('a replay of the current mandate leaves a newer scheduled change and a cancel alone', async () => {
+    setup(row({ cancel_at_period_end: true, pending_subscription_id: 'sub_p', pending_approved_at: inDays(-1) }));
+    await billing.activateFromSubscription(ev('sub_old', 15, { change: 'period_end', from_sub: 'sub_older', tier_id: 't_in' }));
+    expect(rows()[0]).toMatchObject({ pending_subscription_id: 'sub_p', cancel_at_period_end: true });
+  });
+  test('a replay does not bring back an ended membership', async () => {
+    setup(row({ status: 'canceled' }));
+    expect((await billing.activateFromSubscription(ev('sub_old', 15, { from_sub: undefined, tier_id: 't_in' }))).activated).toBe(false);
+    expect(rows()[0].status).toBe('canceled');
+  });
+  test('a genuinely new period does, in place of the free membership', async () => {
+    setup(row({ status: 'canceled', current_period_end: inDays(-2) }));
+    mockHolder.db.tables.community_membership_subscriptions.push(row({ id: 'r2', tier_id: 't_free', razorpay_subscription_id: null, current_period_end: null }));
+    expect((await billing.activateFromSubscription(ev('sub_old', 28, { from_sub: undefined, tier_id: 't_in' }))).activated).toBe(true);
+    expect(rows().filter(live).map((r) => r.id)).toEqual(['r1']);
+  });
+  test('a replayed charge from a replaced mandate raises no false refund alert', async () => {
+    setup(row({ razorpay_subscription_id: 'sub_new' }));
+    charges.recordSubscriptionCharge.mockResolvedValueOnce({ recorded: false, duplicate: true });
+    await billing.activateFromSubscription(ev('sub_old', 15, { from_sub: undefined, tier_id: 't_in' }));
+    expect(adminAlert).not.toHaveBeenCalled();
+  });
+  test('a late "payment pending" does not undo a renewal that went through', async () => {
+    rail.fetchSubscription.mockResolvedValue({ status: 'active' });
+    await billing.markPending({ id: 'sub_old', status: 'pending', notes: {} });
+    expect(rows()[0].status).toBe('active');
+  });
+  test('the old mandate and its replacement both charged: kept once, and a human refunds', async () => {
+    setup(row({ current_period_end: inDays(29), pending_subscription_id: 'sub_new' })); // the retry on sub_old succeeded
+    const r = await billing.activateFromSubscription(ev('sub_new', 30, { change: 'restart', tier_id: 't_in' }));
+    expect(r.activated).toBe(false);
+    expect(rows()[0]).toMatchObject({ razorpay_subscription_id: 'sub_old', pending_subscription_id: null });
+    expect(rail.cancelSubscription).toHaveBeenCalledWith('sub_new', false);
+    expect(adminAlert).toHaveBeenCalled();
+  });
+});
+
+describe('refunds are recognised however the charge was linked', () => {
+  test('by subscription id when the charge has no membership link', async () => {
+    mockHolder.db.tables.membership_charges.push({ id: 'c', kind: 'subscription', subscription_row_id: null, razorpay_subscription_id: 'sub_old', payment_status: 'refunded', paid_at: inDays(-1) });
+    await billing.markCancelled({ id: 'sub_old', notes: {} });
+    expect(rows()[0].status).toBe('canceled');
+  });
+  test('and the refund itself ends the membership', async () => {
+    expect((await billing.cancelForRefund({ subscription_row_id: null, razorpay_subscription_id: 'sub_old' })).canceled).toBe(true);
+  });
+  test('a refunded upgrade difference does not take the paid days', async () => {
+    mockHolder.db.tables.membership_charges.push({ id: 'c', kind: 'upgrade', subscription_row_id: 'r1', payment_status: 'refunded', paid_at: inDays(-1) });
+    await billing.markCancelled({ id: 'sub_old', notes: {} });
+    expect(rows()[0]).toMatchObject({ status: 'active', cancel_at_period_end: true });
+  });
 });
