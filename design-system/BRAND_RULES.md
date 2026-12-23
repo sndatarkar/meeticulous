@@ -18,17 +18,19 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 ### Colour roles (2026-12-15): one job per colour
 | Role | Token | Never used for |
 |---|---|---|
-| Brand + primary action | `--mt-maroon` / `--action-primary` / `--fg-brand` | errors, destructive actions, every heading |
+| Brand + every action button, delete included | `--mt-maroon` / `--action-primary` / `--fg-brand` | errors, every heading |
 | Headings + body (product UI) | `--fg-heading` / `--fg-1` (ink) | — |
 | Secondary + meta text | `--fg-2` (7.1:1) · `--fg-3` (≥5:1 on white and cream) | anything under 4.5:1 |
-| Error + destructive | `--danger` (red-600 #C4320A, vermilion), `--danger-bg`, `--danger-hover` / `--danger-strong` (red-700) | brand, decoration, topic pills |
+| Error | `--danger` (red-600 #C4320A, vermilion), `--danger-bg`, `--danger-hover` / `--danger-strong` (red-700) | buttons, brand, decoration, topic pills |
 | Text on a maroon hero | `--fg-on-brand` (white) · `--fg-on-brand-2` (blush, 7.3:1) | pink (4.5:1 bare, 3.4:1 over the ee), white at partial opacity |
 
 - **Crimson is for brand and primary actions, not for errors or every heading.** In product pages (service,
   product, course, membership, checkout) section and page titles are ink (`--fg-heading`); prices are ink.
   Maroon stays on the brand hero bands, buttons, links, active states and marketing display headlines.
-- **Red means error or destroy, and nothing else.** Inline errors, error toasts, destructive buttons and
-  danger badges use `--danger*` (Tailwind `error-fg` / `error-bg` / `red-*`, which are repointed to the
+- **Destructive buttons are maroon** (founder call 2026-12-23): vermilion on a button reads as orange, which is
+  not our colour. The words carry the warning ("Delete", "Cancel booking"), with a bin icon on Delete, and a
+  confirm dialog (`ConfirmSheet`: centred on desktop, bottom sheet on a phone) comes before anything is lost.
+- **Red means error, and nothing else.** Inline errors, error toasts and danger badges use `--danger*` (Tailwind `error-fg` / `error-bg` / `red-*`, which are repointed to the
   same ramp). `--danger` is a vermilion pulled away from maroon (ΔE76 38, was 27 with #B42318) so an error
   can never be mistaken for a brand heading.
 - **Decoration behind hero text** (the ee, slot pattern, swirl artwork) stays at ≤0.12–0.15 opacity so the
@@ -183,7 +185,7 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
 - [ ] Open slots in soft rose/blush (`--status-open*`); marigold only as a rare highlight / attention
 - [ ] All corners rounded per the radius scale
 - [ ] Contrast ≥4.5:1 for body text (≥3:1 for large text), including text over hero decoration
-- [ ] Maroon only for brand + actions; errors/destructive use `--danger*`; product section titles ink
+- [ ] Maroon only for brand + actions (delete included); errors use `--danger*`; product section titles ink
 - [ ] Focus ring visible on every interactive element (checkboxes and radios: underlined label, no ring)
 - [ ] Official logo files used, untouched
 - [ ] Visit is called what the customer calls it (appointment / session / booking)
