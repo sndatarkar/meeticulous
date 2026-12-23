@@ -6,14 +6,15 @@
 // booking fee, ~2% gateway pass-through, TDS 0.1% (plus 0.5% TCS if GST-registered) and the ₹978.80-on-₹1,000
 // payout are the published /host-fees figures. Quotes are real (data/testimonials.js).
 //
-// Design system "Ledger": warm paper + deep navy ink, ruled lines, one orange
-// accent. Page mechanic: "Same booking, two checkouts" (Calendly free / Standard
-// toggle vs Meeticulous). Global Navbar + Footer come from App.jsx. No images
-// except competitor favicons, no scroll animations, no hover uplift.
+// Look: two products, two colours. Everything Calendly sits in Calendly's navy and
+// blue (data-rival="calendly", styles/rival-tokens.css); everything Meeticulous, and
+// the page itself, is Loop & Slot. Page mechanic: "Same booking, two checkouts"
+// (Calendly free / Standard toggle vs Meeticulous). Global Navbar + Footer come from
+// App.jsx. No images except competitor favicons, no scroll animations.
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, X, Minus, Receipt, Landmark, MessageCircle, IndianRupee } from 'lucide-react';
+import { ArrowRight, Check, X, Minus, Plus, Receipt, Landmark, MessageCircle, IndianRupee } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
@@ -23,6 +24,7 @@ import { analytics, EVENTS } from '../../services/analytics';
 import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
+import '../../styles/rival-tokens.css';
 
 const SLUG = 'calendly-alternative';
 const C = COMPETITORS.calendly;
@@ -44,20 +46,37 @@ const EXAMPLE_PRICE = 1000;
 const EXAMPLE_TOTAL = EXAMPLE_PRICE + BOOKING_FEE;
 const EXAMPLE_PAYOUT = '₹978.80';
 
-const PALETTE = {
-  '--lg-paper': '#FBF8F2',
-  '--lg-ink': '#14213D',
-  '--lg-muted': '#4D5873',
-  '--lg-faint': '#626C86',
-  '--lg-rule': 'rgba(20,33,61,0.12)',
+const ROUTE_START = '/become-a-host';
+
+const LINE = 'border-neutral-200';
+const H2 = 'font-display text-[clamp(1.85rem,4vw,2.75rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-maroon';
+const KICKER = 'text-[11px] font-semibold uppercase tracking-[0.14em]';
+const SECTION = 'px-5 py-14 sm:px-8 lg:py-24';
+const TEXT_LINK = 'font-semibold text-maroon underline underline-offset-4';
+
+// The two sides of every comparison on this page.
+const SIDES = {
+  cal: {
+    attrs: { 'data-rival': 'calendly' },
+    head: 'bg-[color:var(--rival-ink)] text-[color:var(--rival-on-ink)]',
+    line: 'border-[color:var(--rival-line)]',
+    tint: 'bg-[color:var(--rival-tint)]',
+    title: 'text-[color:var(--rival-ink)]',
+    body: 'text-[color:var(--rival-muted)]',
+    icon: 'text-[color:var(--rival-accent)]',
+    chosen: 'border-[color:var(--rival-accent)] bg-[color:var(--rival-tint)] text-[color:var(--rival-ink)]',
+  },
+  mt: {
+    attrs: {},
+    head: 'bg-maroon text-white',
+    line: 'border-pink-300',
+    tint: 'bg-blush',
+    title: 'text-ink',
+    body: 'text-neutral-700',
+    icon: 'text-maroon',
+    chosen: 'border-maroon bg-blush text-maroon',
+  },
 };
-const INK = 'text-[color:var(--lg-ink)]';
-const MUTED = 'text-[color:var(--lg-muted)]';
-const FAINT = 'text-[color:var(--lg-faint)]';
-const RULE = 'border-[color:var(--lg-rule)]';
-const PAPER_TXT = 'text-cream';
-const H2 = 'font-heading text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl';
-const KICKER = 'text-[11px] font-bold uppercase tracking-[0.18em]';
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
@@ -126,176 +145,219 @@ export const FAQ = [
 
 /* ─────────────────────────────  PIECES  ────────────────────────────── */
 
-function Cell({ value }) {
-  if (value === true) return <span className="inline-flex items-center gap-1.5 font-semibold"><Check size={15} className="text-emerald-700" aria-hidden />Yes</span>;
-  if (value === false) return <span className="inline-flex items-center gap-1.5"><X size={15} aria-hidden />No</span>;
-  if (value == null) return <span className={FAINT}>Not listed</span>;
+function Cell({ value, side }) {
+  if (value === true) return <span className="inline-flex items-center gap-1.5 font-semibold"><Check size={16} className={side.icon} aria-hidden />Yes</span>;
+  if (value === false) return <span className="inline-flex items-center gap-1.5 font-semibold"><X size={16} aria-hidden />No</span>;
+  if (value == null) return <span>Not listed</span>;
   return <span>{value}</span>;
 }
 
-/* Hero visual: a ledger slip, four rows from the data files. */
-function HeroLedger() {
-  const rows = [
+function CalendlyMark() {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white">
+        <img src={favicon(C.domain)} alt="" width="16" height="16" loading="lazy" className="h-4 w-4" />
+      </span>
+      {C.name}
+    </span>
+  );
+}
+
+function StartFree() {
+  return <Link to={ROUTE_START} className="mt-btn mt-btn--l hover:no-underline">Start free</Link>;
+}
+
+/* Hero visual: the four facts that decide it, one coloured column per product. */
+function HeroFacts() {
+  const facts = [
     ['Billed in', C.currency, 'INR (₹)'],
     ['UPI at booking', C.upi ? 'Yes' : 'No', 'Yes'],
     ['Free plan', CAL_FREE, 'Unlimited bookings'],
     ['Commission on appointments', C.commission, `${COMMISSION.free} or ${COMMISSION.premium}`],
   ];
+  const columns = [[SIDES.cal, <CalendlyMark key="cal" />, 1], [SIDES.mt, 'Meeticulous', 2]];
   return (
-    <figure className={`relative mx-auto w-full max-w-md rounded-[16px] border ${RULE} bg-white py-5 pl-12 pr-5 shadow-[0_8px_30px_rgba(20,33,61,0.06)]`}>
-      <span aria-hidden className="absolute inset-y-0 left-8 w-px bg-primary/40" />
-      <div className={`flex items-baseline justify-between border-b ${RULE} pb-3 ${KICKER} ${FAINT}`}>
-        <span>At a glance</span>
-        <span>Checked {CHECKED_LABEL}</span>
-      </div>
-      <div aria-hidden className={`grid grid-cols-[1fr_1fr_1fr] gap-3 pt-3 ${KICKER} ${FAINT}`}>
-        <span />
-        <span>Calendly</span>
-        <span className="text-primary-cta">Meeticulous</span>
-      </div>
-      <dl>
-        {rows.map(([label, cal, bas]) => (
-          <div key={label} className={`grid grid-cols-[1fr_1fr_1fr] gap-3 border-b ${RULE} py-3 text-[13px] last:border-0`}>
-            <dt className={`font-semibold ${INK}`}>{label}</dt>
-            <dd className={MUTED}><span className="sr-only">Calendly: </span>{cal}</dd>
-            <dd className={`font-semibold ${INK}`}><span className="sr-only">Meeticulous: </span>{bas}</dd>
+    <figure className="mx-auto w-full max-w-lg">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+        {columns.map(([side, name, col]) => (
+          <div key={col} {...side.attrs} className={`flex flex-col overflow-hidden rounded-xl ${side.tint}`}>
+            <p className={`flex min-h-[52px] items-center px-4 text-sm font-semibold sm:px-5 sm:text-base ${side.head}`}>{name}</p>
+            <dl className="grid flex-1 grid-rows-4 px-4 sm:px-5">
+              {facts.map((f) => (
+                <div key={f[0]} className={`border-b-2 py-3.5 last:border-0 ${side.line}`}>
+                  <dt className={`text-xs ${side.body}`}>{f[0]}</dt>
+                  <dd className={`mt-0.5 text-[15px] font-semibold leading-snug sm:text-base ${side.title}`}>{f[col]}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         ))}
-      </dl>
-      <figcaption className={`mt-3 text-[11px] ${FAINT}`}>From each pricing page, as published.</figcaption>
+      </div>
+      <figcaption className="mt-3 text-xs text-muted">From each pricing page, as published. Checked {CHECKED_LABEL}.</figcaption>
     </figure>
   );
 }
 
 /* Mechanic: one 30-minute booking, checked out on Calendly and on Meeticulous. */
-function StepRow({ n, title, state = 'done', children }) {
+function StepRow({ side, n, title, state = 'done', children }) {
   const mark = {
     done: <Check size={13} aria-hidden />,
     skip: <Minus size={13} aria-hidden />,
     pay: <span className="text-[11px] font-bold">{n}</span>,
   }[state];
   return (
-    <li className={`flex gap-3 border-b ${RULE} py-3 last:border-0`}>
-      <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${state === 'skip' ? 'border border-dashed border-[color:var(--lg-faint)] text-[color:var(--lg-faint)]' : 'bg-[color:var(--lg-ink)] text-white'}`}>{mark}</span>
+    <li className={`flex gap-3 border-b-2 py-3 last:border-0 ${side.line}`}>
+      <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${state === 'skip' ? `border-2 border-dashed ${side.line} ${side.body}` : side.head}`}>{mark}</span>
       <div className="min-w-0 flex-1">
-        <div className={`text-sm font-semibold ${state === 'skip' ? FAINT : INK}`}>{title}</div>
-        {children && <div className={`mt-1 text-[13px] ${MUTED}`}>{children}</div>}
+        <div className={`text-sm font-semibold ${state === 'skip' ? side.body : side.title}`}>{title}</div>
+        {children && <div className={`mt-1 text-[13px] ${side.body}`}>{children}</div>}
       </div>
     </li>
   );
 }
 
-function PayTiles({ options }) {
+function PayTiles({ side, options }) {
   return (
     <div className="mt-2 flex flex-wrap gap-1.5">
       {options.map(([label, on]) => (
-        <span key={label} className={`rounded-[5px] border px-2.5 py-1 text-xs font-semibold ${on ? 'border-primary-cta bg-primary-light text-primary-cta' : `${RULE} ${INK}`}`}>{label}</span>
+        <span key={label} className={`rounded-full border-2 px-3 py-1 text-xs font-semibold ${on ? side.chosen : `${side.line} ${side.body}`}`}>{label}</span>
       ))}
     </div>
   );
 }
-
-const NOTE = `border-t ${RULE} pt-3 pb-1 text-xs ${FAINT}`;
 
 const CAL_PLANS = [
   { key: 'free', label: 'Calendly free plan' },
   { key: 'standard', label: 'Calendly Standard' },
 ];
 
-function CardHead({ children, note }) {
+function CheckoutCard({ side, name, above, id, children }) {
   return (
-    <div className={`flex items-center gap-2 border-b ${RULE} px-5 py-3.5`}>
-      {children}
-      <span className={`ml-auto text-[11px] ${FAINT}`}>{note}</span>
+    <div {...side.attrs}>
+      <div className="mb-3 flex min-h-[52px] items-center">{above}</div>
+      <div id={id} className={`overflow-hidden rounded-xl border-2 bg-white ${side.line}`}>
+        <div className={`flex min-h-[52px] flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-5 py-2.5 ${side.head}`}>
+          <span className="text-base font-semibold">{name}</span>
+          <span className="text-xs">30-min consultation · Thu, 4:30 PM</span>
+        </div>
+        {children}
+      </div>
     </div>
   );
 }
 
 function TwoCheckouts() {
   const [plan, setPlan] = useState('standard'); // deterministic first paint (prerender-safe)
-  const card = `overflow-hidden rounded-[16px] bg-[color:var(--lg-paper)] ${INK} shadow-[0_30px_70px_-30px_rgba(0,0,0,0.5)]`;
+  const { cal, mt } = SIDES;
+  const note = (side) => `border-t-2 pb-2 pt-3 text-xs leading-relaxed ${side.line} ${side.body}`;
   return (
-    <div className="mt-12 grid gap-8 md:grid-cols-2 md:gap-6">
-      <div>
-        <div role="group" aria-label="Which Calendly plan to show" className="mb-3 flex gap-2">
-          {CAL_PLANS.map((p) => (
-            <button
-              key={p.key}
-              type="button"
-              aria-pressed={plan === p.key}
-              aria-controls="cal-checkout"
-              onClick={() => setPlan(p.key)}
-              className={`min-h-[44px] flex-1 rounded-[16px] border px-3 text-xs font-semibold transition-colors sm:text-sm ${plan === p.key ? `border-transparent bg-cream ${INK}` : `border-white/20 bg-transparent ${PAPER_TXT} hover:bg-white/5`}`}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-        <div id="cal-checkout" className={card}>
-          <CardHead note="30-min consultation · Thu, 4:30 PM">
-            <img src={favicon(C.domain)} alt="" width="16" height="16" loading="lazy" className="h-4 w-4" />
-            <span className="font-heading text-sm font-bold">Calendly</span>
-          </CardHead>
-          {/* Both panels share one grid cell, so switching never changes the card height. */}
-          <div className="grid px-5 py-2" aria-live="polite">
-            <div className={`[grid-area:1/1] ${plan === 'free' ? '' : 'invisible'}`} aria-hidden={plan !== 'free'}>
-              <ol>
-                <StepRow title="Pick a time">Thu, 4:30 PM</StepRow>
-                <StepRow title="Your details">Name and contact details</StepRow>
-                <StepRow title="Payment" state="skip">No payment step. Calendly lists payments on paid plans only.</StepRow>
-                <StepRow title="Booking confirmed">Unpaid. Any fee has to be collected outside Calendly.</StepRow>
-              </ol>
-              <p className={NOTE}>Free plan: {CAL_FREE}.</p>
-            </div>
-            <div className={`[grid-area:1/1] ${plan === 'standard' ? '' : 'invisible'}`} aria-hidden={plan !== 'standard'}>
-              <ol>
-                <StepRow title="Pick a time">Thu, 4:30 PM</StepRow>
-                <StepRow title="Your details">Name and contact details</StepRow>
-                <StepRow n={3} title="Pay" state="pay">
-                  <PayTiles options={[['Card via Stripe', true], ['PayPal', false]]} />
-                  <div className={`mt-2 text-xs ${FAINT}`}>UPI: not an option</div>
-                </StepRow>
-                <StepRow title="Booking confirmed" />
-              </ol>
-              <p className={NOTE}>Paid plans from {C.paidFrom}. Billed in {C.currency}.</p>
-            </div>
+    <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-6 lg:mt-10">
+      <CheckoutCard
+        side={cal}
+        id="cal-checkout"
+        name={<CalendlyMark />}
+        above={(
+          <div role="group" aria-label="Which Calendly plan to show" className={`flex w-full gap-1 rounded-full border-2 bg-white p-0.5 ${cal.line}`}>
+            {CAL_PLANS.map((p) => (
+              <button
+                key={p.key}
+                type="button"
+                aria-pressed={plan === p.key}
+                aria-controls="cal-checkout"
+                onClick={() => setPlan(p.key)}
+                className={`min-h-[44px] flex-1 rounded-full px-3 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose sm:text-sm ${plan === p.key ? cal.head : `${cal.title} hover:bg-[color:var(--rival-tint)]`}`}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
-        </div>
-      </div>
-
-      <div>
-        <div className={`mb-3 flex min-h-[44px] items-center text-sm font-semibold ${PAPER_TXT}`}>
-          Meeticulous, on {FREE_PLAN.name} or {PREMIUM_PLAN.name}
-        </div>
-        <div className={card}>
-          <CardHead note="30-min consultation · Thu, 4:30 PM">
-            <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-primary" />
-            <span className="font-heading text-sm font-bold">Meeticulous</span>
-          </CardHead>
-          <div className="px-5 py-2">
+        )}
+      >
+        {/* Both panels share one grid cell, so switching never changes the card height. */}
+        <div className="grid px-5 py-2" aria-live="polite">
+          <div className={`[grid-area:1/1] ${plan === 'free' ? '' : 'invisible'}`} aria-hidden={plan !== 'free'}>
             <ol>
-              <StepRow title="Pick a time">Thu, 4:30 PM</StepRow>
-              <StepRow title="Your details">Name and contact details</StepRow>
-              <StepRow n={3} title={`Pay ${inr(EXAMPLE_TOTAL, 2)}`} state="pay">
-                <PayTiles options={[['UPI', true], ['Card', false]]} />
-                <div className="mt-2 text-xs">{inr(EXAMPLE_PRICE)} session + {inr(BOOKING_FEE, 2)} Platform Fee, GST included</div>
-              </StepRow>
-              <StepRow title="Payment confirmed">
-                <div className={`mt-1 rounded-[16px] border border-dashed ${RULE} bg-white p-2.5 text-xs`}>
-                  <div className={`mb-1 flex items-center gap-1.5 font-semibold ${INK}`}><Receipt size={13} aria-hidden /> Payment summary</div>
-                  <div className="flex justify-between"><span>Session</span><span className="tabular-nums">{inr(EXAMPLE_PRICE, 2)}</span></div>
-                  <div className="flex justify-between"><span>Platform Fee (ex-GST)</span><span className="tabular-nums">{inr(BOOKING_FEE_TAXABLE, 2)}</span></div>
-                  <div className="flex justify-between"><span>GST on Platform Fee (18%, incl.)</span><span className="tabular-nums">{inr(BOOKING_FEE_GST, 2)}</span></div>
-                  <div className={`mt-1 flex justify-between border-t ${RULE} pt-1 font-semibold ${INK}`}><span>Paid in total</span><span className="tabular-nums">{inr(EXAMPLE_TOTAL, 2)}</span></div>
-                </div>
-              </StepRow>
+              <StepRow side={cal} title="Pick a time">Thu, 4:30 PM</StepRow>
+              <StepRow side={cal} title="Your details">Name and contact details</StepRow>
+              <StepRow side={cal} title="Payment" state="skip">No payment step. Calendly lists payments on paid plans only.</StepRow>
+              <StepRow side={cal} title="Booking confirmed">Unpaid. Any fee has to be collected outside Calendly.</StepRow>
             </ol>
-            <p className={NOTE}>
-              On {PREMIUM_PLAN.name} you receive {EXAMPLE_PAYOUT} of the {inr(EXAMPLE_PRICE)}, after the ~2% gateway charge and TDS 0.1% (plus 0.5% TCS if GST-registered).
-            </p>
+            <p className={note(cal)}>Free plan: {CAL_FREE}.</p>
+          </div>
+          <div className={`[grid-area:1/1] ${plan === 'standard' ? '' : 'invisible'}`} aria-hidden={plan !== 'standard'}>
+            <ol>
+              <StepRow side={cal} title="Pick a time">Thu, 4:30 PM</StepRow>
+              <StepRow side={cal} title="Your details">Name and contact details</StepRow>
+              <StepRow side={cal} n={3} title="Pay" state="pay">
+                <PayTiles side={cal} options={[['Card via Stripe', true], ['PayPal', false]]} />
+                <div className="mt-2 text-xs">UPI: not an option</div>
+              </StepRow>
+              <StepRow side={cal} title="Booking confirmed" />
+            </ol>
+            <p className={note(cal)}>Paid plans from {C.paidFrom}. Billed in {C.currency}.</p>
           </div>
         </div>
-      </div>
+      </CheckoutCard>
+
+      <CheckoutCard
+        side={mt}
+        name="Meeticulous"
+        above={<p className="text-sm font-semibold text-ink">On {FREE_PLAN.name} or {PREMIUM_PLAN.name}</p>}
+      >
+        <div className="px-5 py-2">
+          <ol>
+            <StepRow side={mt} title="Pick a time">Thu, 4:30 PM</StepRow>
+            <StepRow side={mt} title="Your details">Name and contact details</StepRow>
+            <StepRow side={mt} n={3} title={`Pay ${inr(EXAMPLE_TOTAL, 2)}`} state="pay">
+              <PayTiles side={mt} options={[['UPI', true], ['Card', false]]} />
+              <div className="mt-2 text-xs">{inr(EXAMPLE_PRICE)} session + {inr(BOOKING_FEE, 2)} Platform Fee, GST included</div>
+            </StepRow>
+            <StepRow side={mt} title="Payment confirmed">
+              <div className="mt-1 rounded-md bg-cream p-3 text-xs">
+                <div className="mb-1 flex items-center gap-1.5 font-semibold text-ink"><Receipt size={14} aria-hidden /> Payment summary</div>
+                <div className="flex justify-between gap-3"><span>Session</span><span className="tabular-nums">{inr(EXAMPLE_PRICE, 2)}</span></div>
+                <div className="flex justify-between gap-3"><span>Platform Fee (ex-GST)</span><span className="tabular-nums">{inr(BOOKING_FEE_TAXABLE, 2)}</span></div>
+                <div className="flex justify-between gap-3"><span>GST on Platform Fee (18%, incl.)</span><span className="tabular-nums">{inr(BOOKING_FEE_GST, 2)}</span></div>
+                <div className={`mt-1 flex justify-between gap-3 border-t-2 pt-1 font-semibold text-ink ${LINE}`}><span>Paid in total</span><span className="tabular-nums">{inr(EXAMPLE_TOTAL, 2)}</span></div>
+              </div>
+            </StepRow>
+          </ol>
+          <p className={note(mt)}>
+            On {PREMIUM_PLAN.name} you receive {EXAMPLE_PAYOUT} of the {inr(EXAMPLE_PRICE)}, after the ~2% gateway charge and TDS 0.1% (plus 0.5% TCS if GST-registered).
+          </p>
+        </div>
+      </CheckoutCard>
+    </div>
+  );
+}
+
+/* One table for every width. On a phone each row stacks: the label, then the two
+   answers side by side, so nothing hides behind a sideways scroll. The explicit
+   roles keep it a table for screen readers once `display` changes. */
+function PriceTable() {
+  const { cal, mt } = SIDES;
+  const row = 'grid grid-cols-2 md:table-row';
+  return (
+    <div className={`mt-3 overflow-hidden rounded-xl border-2 bg-white ${LINE}`}>
+      <table role="table" className="block w-full border-collapse text-left text-sm md:table">
+        <caption className="sr-only">Calendly compared with Meeticulous, checked {CHECKED_LABEL}</caption>
+        <thead role="rowgroup" className="block md:table-header-group">
+          <tr role="row" className={row}>
+            <th role="columnheader" scope="col" className="sr-only md:not-sr-only md:w-[26%] md:p-4"><span className="sr-only">Feature</span></th>
+            <th role="columnheader" scope="col" {...cal.attrs} className={`px-4 py-3.5 text-base font-semibold md:w-[37%] ${cal.head}`}><CalendlyMark /></th>
+            <th role="columnheader" scope="col" className={`px-4 py-3.5 text-base font-semibold ${mt.head}`}>Meeticulous</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup" className="block md:table-row-group">
+          {ROWS.map(([label, calValue, mtValue]) => (
+            <tr role="row" key={label} className={`${row} align-top md:border-b-2 md:last:border-0 ${LINE}`}>
+              <th role="rowheader" scope="row" className="col-span-2 px-4 pb-1.5 pt-3.5 font-semibold text-ink md:p-4">{label}</th>
+              <td role="cell" {...cal.attrs} className={`px-4 py-3 md:p-4 ${cal.tint} ${cal.title}`}><Cell value={calValue} side={cal} /></td>
+              <td role="cell" className={`px-4 py-3 md:p-4 ${mt.tint} ${mt.title}`}><Cell value={mtValue} side={mt} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -313,7 +375,7 @@ export default function CalendlyAlternative() {
   }, []);
 
   return (
-    <div className={`overflow-x-clip bg-[color:var(--lg-paper)] ${INK}`} style={PALETTE}>
+    <div className="overflow-x-clip bg-cream text-ink">
       <Seo
         title={SEO_TITLE}
         description={SEO_DESC}
@@ -323,50 +385,48 @@ export default function CalendlyAlternative() {
       />
 
       {/* ═══════════ 1 · HERO ═══════════ */}
-      <section className="px-5 pb-16 pt-8 sm:px-8 lg:flex lg:min-h-[calc(100svh-57px)] lg:flex-col lg:justify-center lg:py-10">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+      <section className="px-5 pb-14 pt-8 sm:px-8 lg:pb-20 lg:pt-14">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div>
-            <nav aria-label="Breadcrumb" className={`text-xs ${FAINT}`}>
-              <Link to="/" className={`${FAINT} hover:no-underline hover:opacity-80`}>Home</Link>
+            <nav aria-label="Breadcrumb" className="text-xs text-muted">
+              <Link to="/" className="text-muted hover:text-maroon">Home</Link>
               <span aria-hidden className="mx-2">›</span>
-              <Link to="/compare" className={`${FAINT} hover:no-underline hover:opacity-80`}>Compare</Link>
+              <Link to="/compare" className="text-muted hover:text-maroon">Compare</Link>
               <span aria-hidden className="mx-2">›</span>
-              <span aria-current="page" className={INK}>Calendly</span>
+              <span aria-current="page" className="text-ink">Calendly</span>
             </nav>
-            <h1 className={`mt-4 font-heading text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold leading-[1.05] tracking-[-0.03em] ${INK}`}>
-              Calendly alternative for India, <span className="text-primary-cta">with UPI</span>
+            <h1 className="mt-4 font-display text-[clamp(2.35rem,5vw,3.75rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-maroon">
+              Calendly alternative for India, with UPI
             </h1>
-            <p className={`mt-4 max-w-xl text-[15px] leading-relaxed sm:text-base lg:text-[17px] ${MUTED}`}>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-700 lg:text-[17px]">
               Meeticulous is a Calendly alternative built for India. Clients pay by UPI or card when they book, and plans are billed in rupees. Calendly&rsquo;s free plan has no payment step, and its paid plans collect through Stripe or PayPal, priced in {C.currency}.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a href="#side-by-side" className={`inline-flex min-h-[44px] items-center justify-center rounded-full border ${RULE} bg-white px-6 py-3 text-sm font-semibold ${INK} hover:no-underline hover:opacity-90`}>
-                Compare side by side
-              </a>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <StartFree />
+              <a href="#side-by-side" className="mt-btn mt-btn--l mt-btn--secondary hover:no-underline">Compare side by side</a>
             </div>
-            <p className={`mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] ${MUTED}`}>
+            <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-neutral-700">
               {[`${FREE_PLAN.name} plan is ₹0`, 'Sign in with Google', 'UPI + cards via Razorpay'].map((t) => (
-                <span key={t} className="inline-flex items-center gap-1.5"><Check size={14} className="text-primary-cta" aria-hidden />{t}</span>
+                <span key={t} className="inline-flex items-center gap-1.5"><Check size={14} className="text-maroon" aria-hidden />{t}</span>
               ))}
             </p>
           </div>
-          <HeroLedger />
+          <HeroFacts />
         </div>
       </section>
 
       {/* ═══════════ 2 · THE SHORT ANSWER ═══════════ */}
-      <section id="short-answer" aria-labelledby="short-answer-title" className="px-5 pb-20 sm:px-8 lg:pb-28">
-        <div className={`relative mx-auto max-w-3xl rounded-[16px] border ${RULE} bg-white py-8 pl-10 pr-6 shadow-[0_8px_30px_rgba(20,33,61,0.04)] sm:py-10 sm:pl-14 sm:pr-10`}>
-          <span aria-hidden className="absolute inset-y-0 left-6 w-px bg-primary/40 sm:left-9" />
-          <h2 id="short-answer-title" className={`font-heading text-2xl font-extrabold sm:text-3xl ${INK}`}>The short <span className="text-primary-cta">answer</span></h2>
-          <p className={`mt-4 font-heading text-lg font-bold leading-snug sm:text-xl ${INK}`}>{SHORT_ANSWER}</p>
-          <div className={`mt-8 grid gap-8 border-t ${RULE} pt-6 sm:grid-cols-2`}>
-            {[[`Pick ${C.name} if…`, PICK_CAL, false], ['Pick Meeticulous if…', PICK_BAS, true]].map(([title, items, ours]) => (
-              <div key={title}>
-                <h3 className={`font-heading text-base font-bold ${INK}`}>{title}</h3>
-                <ul className={`mt-3 space-y-2 text-sm ${MUTED}`}>
+      <section id="short-answer" aria-labelledby="short-answer-title" className={`bg-white ${SECTION}`}>
+        <div className="mx-auto max-w-5xl">
+          <h2 id="short-answer-title" className={H2}>The short answer</h2>
+          <p className="mt-4 max-w-3xl text-lg font-semibold leading-snug text-ink sm:text-xl">{SHORT_ANSWER}</p>
+          <div className="mt-8 grid gap-4 md:grid-cols-2 md:gap-6">
+            {[[`Pick ${C.name} if…`, PICK_CAL, SIDES.cal], ['Pick Meeticulous if…', PICK_BAS, SIDES.mt]].map(([title, items, side]) => (
+              <div key={title} {...side.attrs} className={`rounded-xl p-6 sm:p-8 ${side.tint}`}>
+                <h3 className={`text-lg font-semibold ${side.title}`}>{title}</h3>
+                <ul className={`mt-4 space-y-2.5 text-[15px] ${side.title}`}>
                   {items.map((t) => (
-                    <li key={t} className="flex gap-2"><Check size={15} className={`mt-0.5 shrink-0 ${ours ? 'text-primary-cta' : FAINT}`} aria-hidden />{t}</li>
+                    <li key={t} className="flex gap-2.5"><Check size={18} className={`mt-0.5 shrink-0 ${side.icon}`} aria-hidden />{t}</li>
                   ))}
                 </ul>
               </div>
@@ -375,131 +435,113 @@ export default function CalendlyAlternative() {
         </div>
       </section>
 
-      {/* ═══════════ 3 · SIDE BY SIDE ═══════════ */}
-      <section id="side-by-side" aria-labelledby="table-title" className={`scroll-mt-20 border-y ${RULE} bg-white px-5 py-20 sm:px-8 lg:py-28`}>
+      {/* ═══════════ 3 · SAME BOOKING, TWO CHECKOUTS ═══════════ */}
+      <section aria-labelledby="checkouts-title" className={SECTION}>
         <div className="mx-auto max-w-5xl">
-          <h2 id="table-title" className={`${H2} ${INK}`}>How much does Calendly cost <span className="text-primary-cta">in India?</span></h2>
-          <p className={`mt-5 max-w-2xl text-base leading-relaxed ${MUTED}`}>
+          <p className={`${KICKER} text-muted`}>Same booking, two checkouts</p>
+          <h2 id="checkouts-title" className={`mt-3 ${H2}`}>Can clients pay by UPI on Calendly?</h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-neutral-700">
+            No, not with the options Calendly lists. On Calendly Standard your client pays through Stripe or PayPal, and on the free plan there&rsquo;s no payment step. On Meeticulous they pay by UPI or card while booking. Here&rsquo;s one 30-minute booking on each.
+          </p>
+          <TwoCheckouts />
+          <p className="mt-5 text-xs text-muted">Illustration of what a client sees. Calendly steps are based on its pricing page; amounts are an example.</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <StartFree />
+            <p className="text-sm text-neutral-700">Take UPI on the {FREE_PLAN.name} plan, at ₹0 a month.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════ 4 · SIDE BY SIDE ═══════════ */}
+      <section id="side-by-side" aria-labelledby="table-title" className={`scroll-mt-20 bg-white ${SECTION}`}>
+        <div className="mx-auto max-w-5xl">
+          <h2 id="table-title" className={H2}>How much does Calendly cost in India?</h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-neutral-700">
             Calendly publishes its prices in {C.currency}. Paid plans start at {C.paidFrom}, and the free plan covers {CAL_FREE}. Here it is line by line against Meeticulous, which bills in rupees.
           </p>
-          <p className={`mt-8 ${KICKER} ${FAINT}`}>Last checked {CHECKED_LABEL}</p>
-          <div className={`mt-3 overflow-x-auto rounded-[16px] border ${RULE}`}>
-            <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-              <caption className="sr-only">Calendly compared with Meeticulous, checked {CHECKED_LABEL}</caption>
-              <thead>
-                <tr className={`border-b ${RULE}`}>
-                  <th scope="col" className="w-[28%] p-4"><span className="sr-only">Feature</span></th>
-                  <th scope="col" className={`p-4 font-heading font-bold ${INK}`}>
-                    <span className="inline-flex items-center gap-2">
-                      <img src={favicon(C.domain)} alt="" width="16" height="16" loading="lazy" className="h-4 w-4" />
-                      {C.name}
-                    </span>
-                  </th>
-                  <th scope="col" className={`bg-primary-light p-4 font-heading font-bold ${INK}`}>Meeticulous</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ROWS.map(([label, cal, bas]) => (
-                  <tr key={label} className={`border-b ${RULE} align-top last:border-0`}>
-                    <th scope="row" className={`p-4 font-semibold ${INK}`}>{label}</th>
-                    <td className={`p-4 ${MUTED}`}><Cell value={cal} /></td>
-                    <td className={`bg-primary-light/50 p-4 ${INK}`}><Cell value={bas} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className={`mt-5 text-xs leading-relaxed ${FAINT}`}>
+          <p className="mt-8 text-[13px] text-muted">Last checked {CHECKED_LABEL}</p>
+          <PriceTable />
+          <p className="mt-5 max-w-3xl text-xs leading-relaxed text-muted">
             Checked against {C.name}&rsquo;s pricing page in {CHECKED_LABEL}. Prices as published, in their currency.
             {' '}&ldquo;Not listed&rdquo; means their pricing page doesn&rsquo;t say.{' '}
-            <a href={C.source} target="_blank" rel="noopener noreferrer nofollow" className={`${FAINT} underline underline-offset-2`}>View {C.name}&rsquo;s pricing page</a>.
+            <a href={C.source} target="_blank" rel="noopener noreferrer nofollow" className="text-muted underline underline-offset-2">View {C.name}&rsquo;s pricing page</a>.
             {' '}{C.name} is a trademark of its owner. Meeticulous isn&rsquo;t affiliated with {C.name}.
-            {' '}Meeticulous&rsquo;s plans are on our <Link to="/pricing" className={`${FAINT} underline underline-offset-2`}>pricing page</Link>.
+            {' '}Meeticulous&rsquo;s plans are on our <Link to="/pricing" className="text-muted underline underline-offset-2">pricing page</Link>.
           </p>
         </div>
       </section>
 
-      {/* ═══════════ 4 · WHAT'S DIFFERENT ═══════════ */}
-      <section aria-labelledby="different-title" className="px-5 py-20 sm:px-8 lg:py-28">
+      {/* ═══════════ 5 · WHAT'S DIFFERENT ═══════════ */}
+      <section aria-labelledby="different-title" className={SECTION}>
         <div className="mx-auto max-w-5xl">
-          <h2 id="different-title" className={`${H2} ${INK}`}>What&rsquo;s different for hosts <span className="text-primary-cta">in India?</span></h2>
-          <ol className={`mt-12 border-t ${RULE}`}>
-            {DIFFERENT.map((d, i) => (
-              <li key={d.title} className={`grid gap-3 border-b ${RULE} py-7 sm:grid-cols-[4rem_1fr_1.4fr] sm:gap-8`}>
-                <span className="font-heading text-sm font-extrabold tabular-nums text-primary-cta">No. {String(i + 1).padStart(2, '0')}</span>
-                <h3 className={`flex items-start gap-2 font-heading text-lg font-bold ${INK}`}><d.icon size={19} className="mt-1 shrink-0 text-primary-cta" aria-hidden />{d.title}</h3>
-                <p className={`text-[15px] leading-relaxed ${MUTED}`}>{d.body}</p>
+          <h2 id="different-title" className={H2}>What&rsquo;s different for hosts in India?</h2>
+          <ul className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2 lg:mt-10 lg:gap-y-10">
+            {DIFFERENT.map((d) => (
+              <li key={d.title} className="flex gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-maroon"><d.icon size={20} aria-hidden /></span>
+                <div>
+                  <h3 className="text-lg font-semibold leading-snug text-ink">{d.title}</h3>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-neutral-700">{d.body}</p>
+                </div>
               </li>
             ))}
-          </ol>
-          <p className={`mt-8 max-w-3xl text-sm leading-relaxed ${MUTED}`}>
-            <span className={`font-semibold ${INK}`}>Every fee, in plain numbers:</span> clients pay {inr(BOOKING_FEE)} per paid appointment of ₹300+, GST included, the gateway charge (about 2%) is passed through at cost, and TDS 0.1% (plus 0.5% TCS if GST-registered) is deducted on payout. On {inr(EXAMPLE_PRICE)} on {PREMIUM_PLAN.name} you receive {EXAMPLE_PAYOUT}.
-            {' '}<Link to="/host-fees" className="font-semibold text-primary-cta underline underline-offset-4">See every host fee</Link> or read <Link to="/features/payments" className="font-semibold text-primary-cta underline underline-offset-4">how payments work</Link>.
+          </ul>
+          <p className={`mt-10 max-w-3xl border-t-2 pt-6 text-sm leading-relaxed text-neutral-700 ${LINE}`}>
+            <span className="font-semibold text-ink">Every fee, in plain numbers:</span> clients pay {inr(BOOKING_FEE)} per paid appointment of ₹300+, GST included, the gateway charge (about 2%) is passed through at cost, and TDS 0.1% (plus 0.5% TCS if GST-registered) is deducted on payout. On {inr(EXAMPLE_PRICE)} on {PREMIUM_PLAN.name} you receive {EXAMPLE_PAYOUT}.
+            {' '}<Link to="/host-fees" className={TEXT_LINK}>See every host fee</Link> or read <Link to="/features/payments" className={TEXT_LINK}>how payments work</Link>.
           </p>
         </div>
       </section>
 
-      {/* ═══════════ 5 · WHERE CALENDLY IS THE BETTER CHOICE ═══════════ */}
-      <section aria-labelledby="better-title" className={`border-t ${RULE} bg-white px-5 py-20 sm:px-8 lg:py-28`}>
+      {/* ═══════════ 6 · WHERE CALENDLY IS THE BETTER CHOICE ═══════════ */}
+      <section aria-labelledby="better-title" className={`bg-white ${SECTION}`}>
         <div className="mx-auto max-w-5xl">
-          <h2 id="better-title" className={`${H2} ${INK}`}>When is Calendly <span className="text-primary-cta">the better choice?</span></h2>
-          <p className={`mt-5 max-w-2xl text-base leading-relaxed ${MUTED}`}>No tool fits everyone. Calendly is the better pick when:</p>
-          <div className="mt-12 grid gap-5 sm:gap-6 md:grid-cols-3">
+          <h2 id="better-title" className={H2}>When is Calendly the better choice?</h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-neutral-700">No tool fits everyone. Calendly is the better pick when:</p>
+          <div {...SIDES.cal.attrs} className={`mt-8 grid rounded-xl px-6 md:grid-cols-3 md:gap-8 md:p-8 ${SIDES.cal.tint}`}>
             {BETTER.map((b) => (
-              <div key={b.title} className={`rounded-[24px] border ${RULE} bg-[color:var(--lg-paper)] p-6`}>
-                <h3 className={`font-heading text-lg font-bold ${INK}`}>{b.title}</h3>
-                <p className={`mt-2 text-[15px] leading-relaxed ${MUTED}`}>{b.body}</p>
+              <div key={b.title} className={`border-b-2 py-5 last:border-0 md:border-0 md:py-0 ${SIDES.cal.line}`}>
+                <h3 className={`text-lg font-semibold leading-snug ${SIDES.cal.title}`}>{b.title}</h3>
+                <p className={`mt-2 text-[15px] leading-relaxed ${SIDES.cal.body}`}>{b.body}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ═══════════ 6 · SAME BOOKING, TWO CHECKOUTS ═══════════ */}
-      <section aria-labelledby="checkouts-title" className={`bg-[color:var(--lg-ink)] px-5 py-20 sm:px-8 lg:py-28 ${PAPER_TXT}`}>
-        <div className="mx-auto max-w-5xl">
-          <p className={`${KICKER} text-primary`}>Same booking, two checkouts</p>
-          <h2 id="checkouts-title" className={`mt-3 ${H2} ${PAPER_TXT}`}>Can clients pay by UPI <span className="text-primary">on Calendly?</span></h2>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-cream/75">
-            No, not with the options Calendly lists. On Calendly Standard your client pays through Stripe or PayPal, and on the free plan there&rsquo;s no payment step. On Meeticulous they pay by UPI or card while booking. Here&rsquo;s one 30-minute booking on each.
-          </p>
-          <TwoCheckouts />
-          <p className="mt-6 text-xs text-cream/60">Illustration of what a client sees. Calendly steps are based on its pricing page; amounts are an example.</p>
-        </div>
-      </section>
-
       {/* ═══════════ 7 · SWITCH IN 3 STEPS ═══════════ */}
-      <section aria-labelledby="switch-title" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section aria-labelledby="switch-title" className={SECTION}>
         <div className="mx-auto max-w-5xl">
-          <h2 id="switch-title" className={`${H2} ${INK}`}>How do you switch <span className="text-primary-cta">from Calendly?</span></h2>
-          <ol className="mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
+          <h2 id="switch-title" className={H2}>How do you switch from Calendly?</h2>
+          <ol className="mt-8 grid gap-6 md:grid-cols-3 lg:mt-10">
             {STEPS.map((s, i) => (
-              <li key={s.title} className={`border-t ${RULE} pt-5`}>
-                <span className="font-heading text-sm font-extrabold tabular-nums text-primary-cta">Step {String(i + 1).padStart(2, '0')}</span>
-                <h3 className={`mt-2 font-heading text-xl font-bold ${INK}`}>{s.title}</h3>
-                <p className={`mt-2 text-[15px] leading-relaxed ${MUTED}`}>{s.body}</p>
+              <li key={s.title} className="border-t-2 border-maroon pt-4">
+                <span className="text-sm font-semibold tabular-nums text-maroon">Step {i + 1}</span>
+                <h3 className="mt-1.5 text-lg font-semibold leading-snug text-ink">{s.title}</h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-neutral-700">{s.body}</p>
               </li>
             ))}
           </ol>
+          <div className="mt-8 lg:mt-10"><StartFree /></div>
         </div>
       </section>
 
       {/* ═══════════ 8 · TESTIMONIALS ═══════════ */}
       {QUOTES.length > 0 && (
-        <section aria-labelledby="quotes-title" className={`border-y ${RULE} bg-white px-5 py-20 sm:px-8 lg:py-28`}>
-          <div className="mx-auto max-w-6xl">
-            <h2 id="quotes-title" className={`${H2} ${INK}`}>What hosts say about <span className="text-primary-cta">getting paid</span></h2>
-            <div className="mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
+        <section aria-labelledby="quotes-title" className={`bg-white ${SECTION}`}>
+          <div className="mx-auto max-w-5xl">
+            <h2 id="quotes-title" className={H2}>What hosts say about getting paid</h2>
+            <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-6 lg:mt-10">
               {QUOTES.map((t) => (
-                <figure key={t.name} className={`flex flex-col border-t ${RULE} pt-6`}>
-                  <blockquote className={`flex-1 font-heading text-lg font-semibold leading-snug ${INK}`}>&ldquo;{t.quote}&rdquo;</blockquote>
+                <figure key={t.name} className="flex flex-col rounded-xl bg-cream p-6">
+                  <blockquote className="flex-1 text-base font-medium leading-relaxed text-ink">&ldquo;{t.quote}&rdquo;</blockquote>
                   <figcaption className="mt-5 flex items-center gap-3">
-                    <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-light font-heading text-sm font-bold text-primary-cta">
+                    <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-blush text-sm font-semibold text-maroon">
                       {t.name.replace(/^(Ar|Dr)\.\s*/, '').charAt(0)}
                     </span>
                     <span>
-                      <span className={`block text-sm font-semibold ${INK}`}>{t.name}</span>
-                      <span className={`block text-xs ${FAINT}`}>{t.role}</span>
+                      <span className="block text-sm font-semibold text-ink">{t.name}</span>
+                      <span className="block text-xs text-muted">{t.role}</span>
                     </span>
                   </figcaption>
                 </figure>
@@ -511,18 +553,17 @@ export default function CalendlyAlternative() {
 
       {/* ═══════════ 9 · FAQ ═══════════ */}
       <PageByline className="" />
-      <section id="faq" aria-labelledby="faq-title" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="faq" aria-labelledby="faq-title" className={SECTION}>
         <div className="mx-auto max-w-3xl">
-          <h2 id="faq-title" className={`${H2} ${INK}`}>Calendly alternative <span className="text-primary-cta">questions</span></h2>
-          <div className={`mt-10 border-t ${RULE}`}>
+          <h2 id="faq-title" className={H2}>Calendly alternative questions</h2>
+          <div className={`mt-8 border-t-2 ${LINE}`}>
             {FAQ.map((f, i) => (
-              <details key={f.q} className={`group border-b ${RULE}`} open={i === 0}>
-                <summary className="flex min-h-[44px] cursor-pointer list-none items-start gap-4 py-5 [&::-webkit-details-marker]:hidden">
-                  <span className="pt-0.5 font-heading text-sm font-extrabold tabular-nums text-primary-cta">{String(i + 1).padStart(2, '0')}</span>
-                  <h3 className={`flex-1 font-heading text-[17px] font-bold ${INK}`}>{f.q}</h3>
-                  <span aria-hidden className={`pt-0.5 text-xl leading-none ${FAINT} transition-transform group-open:rotate-45`}>+</span>
+              <details key={f.q} className={`group border-b-2 ${LINE}`} open={i === 0}>
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-start gap-4 rounded-sm py-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose [&::-webkit-details-marker]:hidden">
+                  <h3 className="flex-1 text-[17px] font-semibold leading-snug text-ink">{f.q}</h3>
+                  <Plus size={20} aria-hidden className="mt-0.5 shrink-0 text-maroon transition-transform duration-150 group-open:rotate-45 motion-reduce:transition-none" />
                 </summary>
-                <p className={`pb-6 pl-9 pr-6 text-[15px] leading-relaxed ${MUTED}`}>{f.a}</p>
+                <p className="pb-5 pr-9 text-[15px] leading-relaxed text-neutral-700">{f.a}</p>
               </details>
             ))}
           </div>
@@ -530,26 +571,24 @@ export default function CalendlyAlternative() {
       </section>
 
       {/* ═══════════ 10 · RELATED ═══════════ */}
-      <section aria-labelledby="related-title" className={`border-t ${RULE} px-5 py-16 sm:px-8`}>
-        <div className="mx-auto max-w-6xl">
-          <div>
-            <h2 id="related-title" className={`font-heading text-2xl font-extrabold ${INK}`}>More comparisons</h2>
-            <ul className="mt-5 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
-              {others.map((c) => (
-                <li key={c.key}>
-                  <Link to={c.path} className={`flex min-h-[44px] items-center gap-2.5 border-b ${RULE} py-2 text-sm font-semibold ${INK} hover:text-primary-cta hover:no-underline`}>
-                    <img src={favicon(c.domain)} alt="" width="16" height="16" loading="lazy" className="h-4 w-4" />
-                    Meeticulous vs {c.name}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link to="/compare" className={`flex min-h-[44px] items-center gap-2 border-b ${RULE} py-2 text-sm font-semibold text-primary-cta hover:no-underline`}>
-                  All comparisons <ArrowRight size={14} aria-hidden />
+      <section aria-labelledby="related-title" className="bg-white px-5 py-12 sm:px-8 lg:py-16">
+        <div className="mx-auto max-w-5xl">
+          <h2 id="related-title" className="font-display text-2xl font-extrabold tracking-[-0.025em] text-maroon">More comparisons</h2>
+          <ul className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+            {others.map((c) => (
+              <li key={c.key}>
+                <Link to={c.path} className={`flex min-h-[48px] items-center gap-2.5 border-b-2 py-2 text-sm font-semibold text-ink hover:text-maroon hover:no-underline ${LINE}`}>
+                  <img src={favicon(c.domain)} alt="" width="16" height="16" loading="lazy" className="h-4 w-4" />
+                  Meeticulous vs {c.name}
                 </Link>
               </li>
-            </ul>
-          </div>
+            ))}
+            <li>
+              <Link to="/compare" className={`flex min-h-[48px] items-center gap-2 border-b-2 py-2 text-sm font-semibold text-maroon hover:no-underline ${LINE}`}>
+                All comparisons <ArrowRight size={16} aria-hidden />
+              </Link>
+            </li>
+          </ul>
         </div>
       </section>
     </div>

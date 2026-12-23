@@ -1,0 +1,30 @@
+/* Mirror of design-system/tokens/rivals.css — keep identical (rivalTokens.test.js checks). */
+/* ============================================================
+   Rival colours: /compare/* pages only (2026-12-23, pending design owner sign-off)
+   ------------------------------------------------------------
+   On a comparison page the other product is shown in ITS colours and
+   Meeticulous in ours, so a reader can tell the two sides apart at a glance.
+
+   ONLY on the rival's side: its column, its card, its checkout. Never on the
+   page ground, a page heading, a button of ours or anything Meeticulous.
+   Apply with  data-rival="<key>"  (key = data/competitors.js) on that element.
+
+   Roles
+     --rival-ink      card header ground, headings on its side
+     --rival-on-ink   text on --rival-ink
+     --rival-accent   ticks and the selected option (icons + borders, not text)
+     --rival-muted    body text on its side
+     --rival-tint     its column / card ground
+     --rival-line     2px borders and rules on its side
+
+   Text pairs are held at WCAG AA by client/src/tests/rivalTokens.test.js.
+   Mirrored by hand in client/src/styles/rival-tokens.css.
+   ============================================================ */
+[data-rival="calendly"]{
+  --rival-ink:#071A31;
+  --rival-on-ink:#FFFFFF;
+  --rival-accent:#006BFF;
+  --rival-muted:#3F5B78;
+  --rival-tint:#EFF5FD;
+  --rival-line:#CFDDEE;
+}
