@@ -8,6 +8,7 @@ const { computeIndexable } = require('./indexable');
 const { bustSitemapCache } = require('../../utils/sitemapCache');
 const { serializeItem, serializeComment } = require('./serialize');
 const { tierRank, requiredRank, postToTeaser, hasAccessNow } = require('./entitlement');
+const { signItems } = require('./privateMedia');
 
 const MISSING = /relation .* does not exist|Could not find the table/i;
 const PROFILE_COLS = 'id, is_host, is_verified, created_at, username, name, first_name, profile_image, cover_image, profession, location, theme_color, is_banned';
@@ -102,8 +103,9 @@ async function listMentions(userId, limit = 30) {
   const cmap = new Map(comments.map((c) => [c.id, c]));
   const postIds = uniq(rows.map((r) => r.post_id || cmap.get(r.comment_id)?.post_id));
   const posts = postIds.length
-    ? (await run(db('community_posts').select('id, slug, kind, title, status, author_id').in('id', postIds))) || [] : [];
+    ? (await run(db('community_posts').select('id, slug, kind, title, status, author_id, audience, audience_tier_id').in('id', postIds))) || [] : [];
   const pmap = new Map(posts.map((p) => [p.id, p]));
+  const open = await unlockedPostIds(posts, userId); // a title can be the secret; mentions outlive a membership
   const { profiles } = await loadAuthors([...posts.map((p) => p.author_id), ...comments.map((c) => c.author_id)]);
   return rows.map((r) => {
     const c = r.comment_id ? cmap.get(r.comment_id) : null;
@@ -112,7 +114,7 @@ async function listMentions(userId, limit = 30) {
     return {
       id: r.id, created_at: r.created_at, source: c ? 'comment' : 'post',
       post: !p || ['deleted', 'removed'].includes(p.status) ? null
-        : { id: p.id, slug: p.slug, title: p.title ?? null, url: `/community/${p.kind === 'thread' ? 't' : 'p'}/${p.slug}` },
+        : { id: p.id, slug: p.slug, title: open.has(p.id) ? p.title ?? null : null, url: `/community/${p.kind === 'thread' ? 't' : 'p'}/${p.slug}` },
       author: a ? { id: a.id, display_name: a.first_name || a.name || a.username || 'Member', username: a.username } : null,
     };
   });
@@ -398,7 +400,7 @@ async function listAuthorComments({ authorId, cur, limit }) {
 async function postContexts(postIds) {
   const ids = uniq(postIds);
   if (!ids.length) return new Map();
-  const rows = (await run(db('community_posts').select('id, slug, kind, title, status').in('id', ids))) || [];
+  const rows = (await run(db('community_posts').select('id, slug, kind, title, status, author_id, audience, audience_tier_id').in('id', ids))) || [];
   return new Map(rows.map((r) => [r.id, r]));
 }
 
@@ -661,49 +663,62 @@ async function hydrateItems(rows, viewerId) {
     viewer: { liked: liked.has(r.id), saved: saved.has(r.id) },
     dual: dualIds.has(r.author_id),
   }));
-  return gateItems(items, viewerId);
+  return signItems(await gateItems(items, viewerId));
+}
+
+// What each gated post asks for and what this viewer holds, per host. One read for a whole page.
+// `refs` = [{ audience, audience_tier_id, authorId }]. Throws on a failed read: callers lock.
+async function loadGate(refs, viewerId) {
+  const tierIds = uniq(refs.map((r) => r.audience_tier_id));
+  const hostIds = uniq(refs.map((r) => r.authorId));
+  const tierRows = tierIds.length
+    ? (await run(db('community_membership_tiers').select('id, name, type, price_inr').in('id', tierIds))) || []
+    : [];
+  const tierById = Object.fromEntries(tierRows.map((t) => [t.id, t]));
+  const rankByHost = {};
+  if (viewerId && hostIds.length) {
+    const subs = (await run(db('community_membership_subscriptions')
+      .select('host_id, current_period_end, cancel_at_period_end, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(type, price_inr)')
+      .eq('member_id', viewerId).in('host_id', hostIds).in('status', ['active', 'past_due']))) || [];
+    for (const s of subs) {
+      if (!hasAccessNow(s)) continue; // the paid period (and any grace) is over
+      const r = tierRank(s.tier);
+      if (r > (rankByHost[s.host_id] || 0)) rankByHost[s.host_id] = r;
+    }
+  }
+  return { tierById, opens: (ref) => (rankByHost[ref.authorId] || 0) >= requiredRank(ref, tierById) };
+}
+const isGated = (row) => !!row.audience && row.audience !== 'public';
+
+// Ids of the posts this viewer may open: public, their own, or covered by their membership.
+// THE check for anything that touches a post without hydrating it (reply, like, save, vote,
+// profile activity, crawler replies, mentions). `rows` = raw community_posts rows. Fails closed.
+async function unlockedPostIds(rows, viewerId) {
+  const own = (r) => !!viewerId && r.author_id === viewerId;
+  const open = new Set(rows.filter((r) => !isGated(r) || own(r)).map((r) => r.id));
+  const rest = rows.filter((r) => !open.has(r.id));
+  if (!rest.length || !viewerId) return open;
+  const ref = (r) => ({ audience: r.audience, audience_tier_id: r.audience_tier_id, authorId: r.author_id });
+  try {
+    const gate = await loadGate(rest.map(ref), viewerId);
+    rest.forEach((r) => { if (gate.opens(ref(r))) open.add(r.id); });
+  } catch (e) { console.error('[community] entitlement read failed:', e.message); }
+  return open;
 }
 
 // Membership gate (M4): turn every post the viewer isn't entitled to into a locked
 // teaser BEFORE it leaves the server. Runs on any hydrated list (feed/space/detail).
 // Fail CLOSED — on any error, gated posts are withheld, never leaked (brief §4/§10).
 async function gateItems(items, viewerId) {
-  const gated = items.filter((it) => it.audience && it.audience !== 'public');
+  const ref = (it) => ({ audience: it.audience, audience_tier_id: it.audience_tier_id, authorId: it.author?.id });
+  const locked = (it) => isGated(it) && !(viewerId && it.author?.id === viewerId); // the author always sees their own
+  const gated = items.filter(locked);
   if (!gated.length) return items;
-  try {
-    const tierIds = [...new Set(gated.map((it) => it.audience_tier_id).filter(Boolean))];
-    const hostIds = [...new Set(gated.map((it) => it.author?.id).filter(Boolean))];
-    const tierRows = tierIds.length
-      ? (await run(db('community_membership_tiers').select('id, name, type, price_inr').in('id', tierIds))) || []
-      : [];
-    const tierById = Object.fromEntries(tierRows.map((t) => [t.id, t]));
-
-    const rankByHost = {};
-    if (viewerId && hostIds.length) {
-      const subs = (await run(db('community_membership_subscriptions')
-        .select('host_id, current_period_end, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(type, price_inr)')
-        .eq('member_id', viewerId).in('host_id', hostIds).in('status', ['active', 'past_due']))) || [];
-      for (const s of subs) {
-        if (!hasAccessNow(s)) continue; // renewal failed and grace is over
-        const r = tierRank(s.tier);
-        if (r > (rankByHost[s.host_id] || 0)) rankByHost[s.host_id] = r;
-      }
-    }
-
-    return items.map((it) => {
-      if (!it.audience || it.audience === 'public') return it;
-      if (viewerId && it.author?.id === viewerId) return it; // the author always sees their own
-      const req = requiredRank({ audience: it.audience, audience_tier_id: it.audience_tier_id }, tierById);
-      if ((rankByHost[it.author?.id] || 0) >= req) return it;
-      return postToTeaser(it, { requiredTier: tierById[it.audience_tier_id] || null, teaserLine: it.teaser_line });
-    });
-  } catch (e) {
-    // Fail closed: if we can't prove entitlement, teaser every gated post.
-    return items.map((it) =>
-      (it.audience && it.audience !== 'public' && !(viewerId && it.author?.id === viewerId))
-        ? postToTeaser(it, { teaserLine: it.teaser_line })
-        : it);
-  }
+  let gate;
+  try { gate = await loadGate(gated.map(ref), viewerId); } catch (e) { gate = { tierById: {}, opens: () => false }; }
+  return items.map((it) => (locked(it) && !gate.opens(ref(it))
+    ? postToTeaser(it, { requiredTier: gate.tierById[it.audience_tier_id] || null, teaserLine: it.teaser_line })
+    : it));
 }
 
 async function hydrateComments(rows, viewerId) {
@@ -720,7 +735,7 @@ async function hydrateComments(rows, viewerId) {
 // (a ban doesn't recompute is_indexable). ponytail: one query, capped by PostgREST max-rows;
 // page with .range() once the community outgrows a single sitemap fetch.
 const listIndexableRows = async () => (await run(db('community_posts')
-  .select('kind, slug, author_id, space_id, last_activity_at').eq('status', 'visible').eq('is_indexable', true)
+  .select('kind, slug, author_id, space_id, last_activity_at').eq('status', 'visible').eq('is_indexable', true).eq('audience', 'public')
   .order('last_activity_at', { ascending: false }))) || [];
 
 // Topic tags with their use_count, most-used first. Soft-fails to [] if the
@@ -741,7 +756,7 @@ async function listTagRows({ cur, limit, tag, sortCol = 'last_activity_at' }) {
 }
 
 module.exports = {
-  hydrateItems, hydrateComments, gateItems, listIndexableRows, listTags, listTagRows,
+  hydrateItems, hydrateComments, gateItems, unlockedPostIds, listIndexableRows, listTags, listTagRows,
   listSpaces, bannedAuthorIds, listFeedRows, searchTerm, searchPostRows, listPinned, getPostBySlug, listCommentRows,
   listAuthorPosts, listAuthorComments, postContexts,
   loadAuthors, loadMediaByPost, likedIds, resetReadCaches,
