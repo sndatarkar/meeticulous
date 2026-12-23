@@ -63,6 +63,7 @@ const LEAD = `text-base leading-relaxed lg:text-lg ${MUTED}`;
 const KICKER = `text-xs font-semibold uppercase tracking-[0.1em] ${INK}`;
 const SECTION = 'px-5 py-14 sm:px-8 sm:py-20 lg:py-28';
 const INSET = 'mx-2 rounded-3xl sm:mx-6';
+const DS = '/brand/ds';
 
 // "$10 per seat / month (…)" → ["$10", "per seat / month (…)"], for the big price figure.
 const [CAL_PRICE, CAL_PRICE_NOTE] = C.paidFrom.split(/\s(.+)/);
@@ -183,9 +184,8 @@ function CalendlyMark() {
 const BTN = 'inline-flex min-h-[52px] items-center justify-center rounded-md px-6 text-base font-medium transition duration-150 hover:no-underline active:translate-y-px focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 
 function StartFree({ onBrand = false }) {
-  return (
-    <Link to={ROUTE_START} className={`${BTN} ${onBrand ? `bg-white hover:bg-[color:var(--look-panel)] ${INK}` : 'bg-[color:var(--look-ink)] text-white hover:bg-[color:var(--look-ink-hover)] hover:text-white'}`}>Start free</Link>
-  );
+  if (onBrand) return <Link to={ROUTE_START} className="mt-btn mt-btn--l mt-btn--onbrand hover:no-underline">Start free</Link>;
+  return <Link to={ROUTE_START} className={`${BTN} bg-[color:var(--look-ink)] text-white hover:bg-[color:var(--look-ink-hover)] hover:text-white`}>Start free</Link>;
 }
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
@@ -228,20 +228,20 @@ function BeforeAfter() {
     move(next);
   };
   const pill = 'absolute top-4 whitespace-nowrap rounded-full border-2 px-3 py-1.5 text-xs font-semibold sm:top-5 sm:px-4 sm:text-sm';
-  const foot = 'absolute bottom-0 border-t-2 py-4 sm:py-5';
-  const figureText = 'font-sans text-[clamp(1.6rem,3vw,2.25rem)] font-medium leading-none tracking-[-0.035em] tabular-nums';
+  const foot = 'absolute bottom-0 border-t-2 py-3.5';
+  const figureText = 'font-display text-[clamp(1.6rem,3vw,2rem)] font-extrabold leading-none tracking-[-0.03em] tabular-nums';
   return (
     <figure className="w-full">
       <div
         ref={box}
-        className="relative h-[560px] cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-3xl bg-blush sm:h-[540px]"
+        className="relative h-[510px] cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-3xl bg-blush sm:h-[448px]"
         onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture?.(e.pointerId); follow(e); }}
         onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture?.(e.pointerId)) follow(e); }}
       >
         {/* After: Meeticulous, underneath and always complete. */}
         <div className="absolute inset-0">
           <p className={`${pill} right-4 border-maroon text-maroon sm:right-5`}>With Meeticulous</p>
-          <div className="absolute left-[6%] top-[19%] w-[36%]">
+          <div className="absolute left-[6%] top-[17%] w-[36%]">
             <p className="text-xs font-semibold text-maroon sm:text-sm">Pick a time</p>
             <ul className="mt-3 space-y-2">
               {['10:00 AM', '11:30 AM', '2:00 PM', '4:30 PM'].map((t) => (
@@ -251,15 +251,15 @@ function BeforeAfter() {
               ))}
             </ul>
           </div>
-          <div className="absolute right-0 top-[14%] w-1/2 sm:top-[17%] pl-8 pr-3 sm:pl-10 sm:pr-5">
-            <div className="rounded-xl bg-white p-3 sm:p-4">
+          <div className="absolute right-0 top-[13%] w-1/2 pl-8 sm:top-[15%] pr-3 sm:pl-10 sm:pr-5">
+            <div className="rounded-xl bg-white p-3 sm:px-4">
               <p className="flex flex-wrap items-center justify-between gap-1.5 text-sm font-semibold text-ink sm:text-base">One link<span className="mt-badge mt-badge--success"><Check size={12} aria-hidden />Paid</span></p>
-              <p className="mt-2 text-xs text-neutral-700 sm:text-sm">{inr(EXAMPLE_PRICE)} session, by UPI</p>
+              <p className="mt-1 text-xs text-neutral-700 sm:text-sm">{inr(EXAMPLE_PRICE)} session, by UPI</p>
             </div>
-            <div aria-hidden className="mx-auto h-5 w-0.5 bg-maroon" />
-            <ul className="space-y-2">
+            <div aria-hidden className="mx-auto h-4 w-0.5 bg-maroon" />
+            <ul className="space-y-1.5">
               {ONE_LINK.map((t) => (
-                <li key={t} className="flex min-h-[40px] items-center justify-between gap-2 rounded-md bg-white px-3 text-xs font-semibold leading-tight text-ink sm:min-h-[44px] sm:px-4 sm:text-sm">
+                <li key={t} className="flex min-h-[40px] items-center justify-between gap-2 rounded-md bg-white px-3 text-xs font-semibold leading-tight text-ink sm:px-4 sm:text-sm">
                   {t}
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-maroon text-white"><Check size={12} strokeWidth={3} aria-hidden /></span>
                 </li>
@@ -312,7 +312,7 @@ function BeforeAfter() {
           </div>
         </div>
       </div>
-      <figcaption className="mt-3 text-center text-xs text-[color:var(--look-muted)]">Drag to compare. Example of collecting UPI yourself around a Calendly link.</figcaption>
+      <figcaption className="mt-3 text-center text-xs text-neutral-700">Drag to compare. Example of collecting UPI yourself around a Calendly link.</figcaption>
     </figure>
   );
 }
@@ -320,13 +320,13 @@ function BeforeAfter() {
 /* Two answers to one question, Calendly's and ours. */
 function Versus({ cal, mt }) {
   return (
-    <div className="flex h-full flex-col justify-center gap-3 rounded-2xl bg-[color:var(--look-panel)] p-4 sm:p-8">
+    <div className="flex h-full flex-col justify-center gap-3 rounded-3xl bg-blush p-3 sm:p-8">
       {[[SIDES.cal, <CalendlyMark key="c" />, cal], [SIDES.mt, 'Meeticulous', mt]].map(([side, name, [figure, note]]) => {
         const ours = side === SIDES.mt;
         return (
-          <div key={ours ? 'mt' : 'cal'} {...side.attrs} className={`rounded-2xl p-5 sm:p-7 ${ours ? 'bg-maroon text-white' : `border-2 bg-white ${side.line} ${side.title}`}`}>
+          <div key={ours ? 'mt' : 'cal'} {...side.attrs} className={`rounded-2xl p-5 sm:px-7 sm:py-6 ${ours ? 'bg-maroon text-white' : `bg-white ${side.title}`}`}>
             <p className="text-sm font-semibold">{name}</p>
-            <p className={`mt-3 ${HEAD} text-[clamp(1.9rem,4vw,3rem)] leading-none tabular-nums`}>{figure}</p>
+            <p className="mt-2.5 font-display text-[clamp(1.9rem,4vw,2.9rem)] font-extrabold leading-none tracking-[-0.035em] tabular-nums">{figure}</p>
             <p className={`mt-2.5 text-sm leading-relaxed ${ours ? 'text-blush' : side.body}`}>{note}</p>
           </div>
         );
@@ -335,11 +335,11 @@ function Versus({ cal, mt }) {
   );
 }
 
-/* Hero switcher: icon tabs over one white card. Every card stays in the HTML. */
+/* Hero switcher: icon tabs joined to one white card. Every card stays in the HTML. */
 const HERO_TABS = [
-  { key: 'upi', icon: Smartphone, label: 'Payments', title: 'UPI, without the chasing', body: 'Clients pay while they book. No UPI ID on chat, no payment screenshots, no fee sheet.' },
-  { key: 'price', icon: IndianRupee, label: 'Pricing', title: 'One flat price, in rupees', body: `${PREMIUM_PLAN.name} is priced per account with GST included. Calendly is priced per seat, in ${C.currency}.` },
-  { key: 'free', icon: Gift, label: 'Free plan', title: 'A free plan that gets you paid', body: `${FREE_PLAN.name} costs ₹0 a month and takes UPI too. Commission applies only to paid bookings.` },
+  { key: 'upi', icon: Smartphone, label: 'Payments', title: 'UPI, without the chasing', body: `Clients pay while they book. Calendly's free plan has no payment step, and its paid plans collect through Stripe or PayPal, priced in ${C.currency}.`, link: ['#checkouts', 'See both checkouts'] },
+  { key: 'price', icon: IndianRupee, label: 'Pricing', title: 'One flat price, in rupees', body: `${PREMIUM_PLAN.name} is priced per account with GST included. Calendly is priced per seat, in ${C.currency}.`, link: ['#side-by-side', 'See every price'] },
+  { key: 'free', icon: Gift, label: 'Free plan', title: 'A free plan that gets you paid', body: `${FREE_PLAN.name} costs ₹0 a month and takes UPI too. Commission applies only to paid bookings.`, link: ['#side-by-side', 'See both free plans'] },
 ];
 
 function HeroVisual({ kind }) {
@@ -355,38 +355,40 @@ function HeroVisual({ kind }) {
 function HeroSwitcher() {
   const [at, setAt] = useState(0); // deterministic first paint (prerender-safe)
   const step = (d) => setAt((i) => (i + d + HERO_TABS.length) % HERO_TABS.length);
-  const arrow = `flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors duration-150 hover:bg-white/20 ${FOCUS}`;
+  const arrow = `mb-4 flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors duration-150 hover:bg-white/20 ${FOCUS}`;
   return (
-    <div className="mx-auto mt-10 max-w-5xl lg:mt-14">
-      <div className="flex items-center justify-center gap-1 sm:gap-2">
+    <div className="mx-auto mt-10 max-w-5xl lg:mt-12">
+      <div className="flex items-center justify-center gap-1">
         <button type="button" aria-label="Previous" onClick={() => step(-1)} className={arrow}><ChevronLeft size={24} aria-hidden /></button>
-        <div role="group" aria-label="Why hosts switch" className="flex gap-2 sm:gap-3">
+        <div role="group" aria-label="Why hosts switch" className="flex gap-2">
           {HERO_TABS.map((t, i) => {
             const on = i === at;
             const Icon = t.icon;
             return (
-              <button key={t.key} type="button" aria-label={t.label} aria-pressed={on} aria-controls={`hero-${t.key}`} onClick={() => setAt(i)} className={`relative mb-4 flex h-16 w-16 items-center justify-center rounded-lg border-4 transition-colors duration-200 motion-reduce:transition-none ${FOCUS} ${on ? 'border-white bg-maroon text-white' : 'border-white/40 bg-white/20 text-white hover:bg-white/30'}`}>
-                <Icon size={28} aria-hidden />
-                {on && <span aria-hidden className="absolute left-1/2 top-full h-6 w-3 -translate-x-1/2 bg-white" />}
+              <button key={t.key} type="button" aria-label={t.label} aria-pressed={on} aria-controls={`hero-${t.key}`} onClick={() => setAt(i)} className={`relative mb-4 flex h-14 w-14 items-center justify-center rounded-lg border-4 transition-colors duration-200 motion-reduce:transition-none ${FOCUS} ${on ? 'border-white bg-pink text-maroon-dark' : 'border-white/40 bg-white/20 text-white hover:bg-white/30'}`}>
+                <Icon size={24} aria-hidden />
+                {/* The flared neck that joins the open tab to the card. */}
+                {on && <svg aria-hidden viewBox="0 0 32 18" className="absolute left-1/2 top-full mt-[3px] h-[18px] w-8 -translate-x-1/2 fill-white"><path d="M10 0h12c0 9 2 15 10 18H0C8 15 10 9 10 0Z" /></svg>}
               </button>
             );
           })}
         </div>
         <button type="button" aria-label="Next" onClick={() => step(1)} className={arrow}><ChevronRight size={24} aria-hidden /></button>
       </div>
-      <div className="rounded-3xl bg-white p-2 text-left sm:p-6 lg:p-8">
+      <div className="relative rounded-3xl bg-white p-2 text-left sm:p-8 lg:p-10">
         {HERO_TABS.map((t, i) => {
           const Icon = t.icon;
+          const [href, linkText] = t.link;
           return (
             <div key={t.key} id={`hero-${t.key}`} hidden={i !== at}>
-              <div className="grid gap-6 lg:min-h-[572px] lg:grid-cols-[0.62fr_1fr] lg:gap-10">
-                <div className="px-3 pt-5 sm:px-0 sm:pt-0 lg:self-center">
-                  <p className={`flex items-center gap-2 text-sm font-medium ${INK}`}>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-maroon text-white"><Icon size={16} aria-hidden /></span>{t.label}
+              <div className="grid gap-6 sm:gap-8 lg:min-h-[476px] lg:grid-cols-[320px_1fr] lg:gap-12">
+                <div className="px-4 pt-6 sm:p-0 lg:self-center">
+                  <p className="flex items-center gap-2 text-base font-medium text-ink">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blush text-maroon"><Icon size={16} aria-hidden /></span>{t.label}
                   </p>
-                  <h2 className={`mt-4 ${HEAD} text-[clamp(1.75rem,3vw,2.4rem)] leading-[1.12] ${INK}`}>{t.title}</h2>
-                  <p className={`mt-4 text-base leading-relaxed ${MUTED}`}>{t.body}</p>
-                  <a href="#side-by-side" className={`mt-5 inline-flex min-h-[44px] items-center gap-2 border-b-2 text-sm font-medium hover:no-underline ${RULE} ${INK}`}>Compare side by side <ArrowRight size={16} aria-hidden /></a>
+                  <h2 className="mb-0 mt-4 font-display text-[clamp(1.75rem,3vw,2.35rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-maroon">{t.title}</h2>
+                  <p className="mt-4 text-base leading-relaxed text-neutral-700">{t.body}</p>
+                  <a href={href} className="group mt-4 inline-flex min-h-[44px] items-center gap-2 border-b-2 border-maroon text-[15px] font-semibold text-maroon hover:no-underline">{linkText} <ArrowRight size={16} aria-hidden className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" /></a>
                 </div>
                 <HeroVisual kind={t.key} />
               </div>
@@ -758,24 +760,43 @@ export default function CalendlyAlternative() {
       />
 
       {/* ═══════════ 1 · HERO ═══════════ */}
-      <section className={`px-2 pb-12 pt-8 text-center text-white [background:var(--look-sky)] sm:px-8 sm:pb-16 lg:pb-24 lg:pt-12 ${INSET}`}>
-        <nav aria-label="Breadcrumb" className="text-xs text-white">
-          <Link to="/" className="-my-3.5 inline-block py-3.5 text-white hover:text-white">Home</Link>
-          <span aria-hidden className="mx-2">›</span>
-          <Link to="/compare" className="-my-3.5 inline-block py-3.5 text-white hover:text-white">Compare</Link>
-          <span aria-hidden className="mx-2">›</span>
-          <span aria-current="page">Calendly</span>
-        </nav>
-        <h1 className={`mx-auto mt-8 max-w-4xl px-2 ${HEAD} text-[clamp(2.6rem,6.4vw,4.75rem)] leading-[1.08] text-white lg:mt-12`}>
-          Calendly alternative for India,{' '}
-          <span className="whitespace-nowrap font-serif text-[1.08em] font-normal italic tracking-[-0.02em]">with UPI</span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-2xl px-3 text-base leading-relaxed text-white lg:text-lg">
-          Meeticulous is a Calendly alternative built for India. Clients pay by UPI or card when they book, and plans are billed in rupees. Calendly&rsquo;s free plan has no payment step, and its paid plans collect through Stripe or PayPal, priced in {C.currency}.
-        </p>
-        <div className="mt-8"><StartFree onBrand /></div>
-        <p className="mt-5 text-[13px] font-medium text-white">{FREE_PLAN.name} plan is ₹0 • Sign in with Google</p>
-        <HeroSwitcher />
+      <section className={`relative overflow-hidden px-2 pt-7 text-center text-white [background:var(--look-dusk)] sm:px-8 lg:pt-10 ${INSET}`}>
+        {/* Official loop pattern, tone on tone, faded out before it reaches the copy. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-repeat opacity-10 [background-size:150px] [mask-image:radial-gradient(60%_70%_at_50%_40%,transparent_55%,black_100%)]"
+          style={{ backgroundImage: `url(${DS}/03-patterns/mt-pattern-loop-rose.svg)` }}
+        />
+        <div className="relative">
+          <nav aria-label="Breadcrumb" className="text-xs text-blush">
+            <Link to="/" className="-my-3.5 inline-block py-3.5 text-blush hover:text-white">Home</Link>
+            <span aria-hidden className="mx-2">›</span>
+            <Link to="/compare" className="-my-3.5 inline-block py-3.5 text-blush hover:text-white">Compare</Link>
+            <span aria-hidden className="mx-2">›</span>
+            <span aria-current="page" className="text-white">Calendly</span>
+          </nav>
+          <h1 className="mx-auto mb-0 mt-8 max-w-[720px] px-2 font-display text-[clamp(2.6rem,6.2vw,4.75rem)] font-extrabold leading-[1.02] tracking-[-0.04em] text-white lg:mt-12">
+            Calendly alternative for India,{' '}
+            <span className="whitespace-nowrap font-serif text-[1.08em] font-normal italic tracking-[-0.02em]">with UPI</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-[600px] px-3 text-base leading-relaxed text-white [text-wrap:balance] lg:text-lg lg:leading-relaxed">
+            Meeticulous is a Calendly alternative built for India. Clients pay by UPI or card when they book, and plans are billed in rupees.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <StartFree onBrand />
+            <a href="#side-by-side" className="mt-btn mt-btn--l [--_bd:var(--fg-on-brand-2)] hover:no-underline">Compare side by side</a>
+          </div>
+          <p className="mt-5 text-[13px] font-medium text-white">{FREE_PLAN.name} plan is ₹0 • Sign in with Google</p>
+          <HeroSwitcher />
+        </div>
+        {/* The page's one ee thread, at its drawn size; the plain lines carry it to both edges. */}
+        <div aria-hidden className="relative h-24 sm:h-36">
+          <div className="absolute left-1/2 top-1/2 w-[600px] -translate-x-1/2 -translate-y-1/2 sm:w-[820px]">
+            <svg viewBox="0 3 100 101" preserveAspectRatio="none" className="absolute right-[97%] top-0 h-full w-screen stroke-white"><path d="M0 63H100" strokeWidth="19" /></svg>
+            <img src={`${DS}/02-ee/mt-ee-thread-white.svg`} alt="" width="820" height="101" className="relative block h-auto w-full max-w-none" />
+            <svg viewBox="0 3 100 101" preserveAspectRatio="none" className="absolute left-[97%] top-0 h-full w-screen stroke-white"><path d="M0 63H100" strokeWidth="19" /></svg>
+          </div>
+        </div>
       </section>
 
       {/* ═══════════ 2 · THE SHORT ANSWER ═══════════ */}
@@ -807,7 +828,7 @@ export default function CalendlyAlternative() {
       </section>
 
       {/* ═══════════ 3 · SAME BOOKING, TWO CHECKOUTS ═══════════ */}
-      <section aria-labelledby="checkouts-title" className={`px-3 py-14 sm:px-8 sm:py-20 lg:py-24 ${PANEL} ${INSET}`}>
+      <section id="checkouts" aria-labelledby="checkouts-title" className={`scroll-mt-20 px-3 py-14 sm:px-8 sm:py-20 lg:py-24 ${PANEL} ${INSET}`}>
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-3xl text-center">
             <p className={KICKER}>Same booking, two checkouts</p>
