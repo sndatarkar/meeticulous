@@ -171,7 +171,12 @@ const updateProduct = async (req, res) => {
       product_url, file_name, file_size_bytes,
       short_description, long_description, included_items, preview_images, faqs, important_note,
     } = req.body;
-    if (isForeignFile(file_url, req.user.id)) return res.status(400).json({ message: FOREIGN_FILE, field: 'file_url' });
+    if (isForeignFile(file_url, req.user.id)) {
+      // The editor sends the saved link back with every edit; an older one may stay.
+      const { data: saved } = await supabaseAdmin
+        .from('products').select('file_url').eq('id', req.params.id).eq('host_id', req.user.id).maybeSingle();
+      if (saved?.file_url !== file_url) return res.status(400).json({ message: FOREIGN_FILE, field: 'file_url' });
+    }
     // P1-1: activating a product (is_active false→true) must respect the plan's
     // active-product cap. Only gate on a real transition so editing an
     // already-active product (which re-sends is_active:true) isn't blocked.
