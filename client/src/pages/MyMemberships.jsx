@@ -24,12 +24,13 @@ export default function MyMemberships() {
   useRegisterRefresh(load);
 
   const doCancel = async () => {
-    const s = confirmCancel; setConfirmCancel(null);
+    const s = confirmCancel;
     try {
       await cancelMembership(s.host_id);
       toast.success(s.paid ? "Cancels at the end of your billing period." : "Membership ended.");
       await load();
     } catch (e) { toast.error(e?.response?.data?.message || "Could not cancel"); }
+    finally { setConfirmCancel(null); }
   };
 
   return (

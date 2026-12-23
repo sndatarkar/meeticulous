@@ -24,7 +24,7 @@ export function ContextMenu({ items = [], trigger, title, openOnClick = false })
               onClick={() => { setOpen(false); it.onSelect?.(); }}
               className={cn(
                 'flex items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors hover:bg-neutral-50',
-                it.danger ? 'text-red-600' : 'text-neutral-800',
+                it.danger ? 'text-maroon' : 'text-neutral-800',
               )}
             >
               {it.icon && <it.icon className="h-5 w-5" />}
