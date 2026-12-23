@@ -27,10 +27,12 @@ concurrency:
 jobs:
   smoke:
     # Only successful deploys with a reachable URL. Vercel sets environment to
-    # "Preview" or "Production"; skip anything else (e.g. a failed build).
+    # "Preview" or "Production"; skip anything else (e.g. a failed build). A job in our
+    # GitHub environment "production" also reports a deployment; its URL is a run page.
     if: >-
       github.event.deployment_status.state == 'success' &&
-      github.event.deployment_status.target_url != ''
+      github.event.deployment_status.target_url != '' &&
+      !startsWith(github.event.deployment_status.target_url, 'https://github.com/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
