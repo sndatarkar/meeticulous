@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, test, expect, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -28,6 +28,7 @@ vi.mock('../services/api', () => ({
 vi.mock('../pages/admin/sales/LeadDrawer', () => ({ default: () => null }));
 
 import SalesLeads from '../pages/admin/sales/SalesLeads';
+import { crmBulk, crmListLeads } from '../services/api';
 
 test('renders a lead row without crashing (StageBadge defined)', async () => {
   render(<MemoryRouter><SalesLeads /></MemoryRouter>);
@@ -37,4 +38,39 @@ test('renders a lead row without crashing (StageBadge defined)', async () => {
   expect(cells.length).toBeGreaterThan(0);
   // StageBadge renders the status label.
   expect(screen.getAllByText('Qualified').length).toBeGreaterThan(0);
+});
+
+// The server skips a backward, exit or first-paid move without a reason, so the page asks once for the batch.
+describe('bulk stage change', () => {
+  const pick = async (stage) => {
+    crmBulk.mockReset().mockResolvedValue({ data: { done: 2, total: 2 } });
+    crmListLeads.mockResolvedValue({ data: { rows: ['new', 'qualified'].map((status, i) => ({ id: `B${i}`, name: `Lead ${i}`, status, created_at: '2025-01-01', tags: [] })), total: 2 } });
+    render(<MemoryRouter><SalesLeads /></MemoryRouter>);
+    await screen.findAllByText('Lead 1');
+    fireEvent.click(screen.getAllByRole('checkbox')[0]);   // select all
+    await screen.findByText('2 selected');
+    fireEvent.click(screen.getByLabelText('Set stage'));
+    fireEvent.click(await screen.findByRole('option', { name: stage }));
+  };
+
+  test('asks once and sends the reason', async () => {
+    window.prompt = vi.fn(() => '  Chose another tool ');
+    await pick('Lost');
+    await waitFor(() => expect(crmBulk).toHaveBeenCalledWith({ ids: ['B0', 'B1'], action: 'status', value: 'lost', payload: { reason: 'Chose another tool' } }));
+    expect(window.prompt).toHaveBeenCalledTimes(1);
+  });
+
+  test('cancelling the prompt moves nothing', async () => {
+    window.prompt = vi.fn(() => null);
+    await pick('Contacted');   // backward for the qualified lead only
+    expect(window.prompt.mock.calls[0][0]).toMatch('1 of the 2');
+    expect(crmBulk).not.toHaveBeenCalled();
+  });
+
+  test('a forward move does not ask', async () => {
+    window.prompt = vi.fn();
+    await pick('Demo');
+    await waitFor(() => expect(crmBulk).toHaveBeenCalledWith({ ids: ['B0', 'B1'], action: 'status', value: 'demo', payload: undefined }));
+    expect(window.prompt).not.toHaveBeenCalled();
+  });
 });

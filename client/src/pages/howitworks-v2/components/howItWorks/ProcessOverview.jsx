@@ -51,7 +51,7 @@ const steps = [
     {
         icon: LayoutDashboard,
         title: 'Manage everything',
-        desc: 'Track bookings, customers, payments, staff, and schedules from one dashboard.',
+        desc: 'Track bookings, customers, payments and your schedule from one dashboard.',
         color: '#10B981',
         softColor: '#EBFFF8',
     },
