@@ -16,7 +16,7 @@ export function Chips({ options, value, onChange, label }) {
         const on = o.value === value;
         return (
           <button key={o.value} type="button" role="tab" aria-selected={on} onClick={() => onChange(o.value)}
-            className={`!min-h-0 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold transition-colors ${on ? 'adm-card adm-t1 shadow-sm' : 'adm-t3 hover:adm-t1'}`}>
+            className={`!min-h-0 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold transition-colors ${on ? 'adm-card adm-t1 shadow-sm' : 'adm-t3 hover:text-[color:var(--adm-text-1)]'}`}>
             {o.label}{o.count != null && <span className="ml-1 adm-t3 font-medium">{o.count}</span>}
           </button>
         );
@@ -33,7 +33,7 @@ export function TabBar({ tabs, value, onChange }) {
         const on = t.value === value;
         return (
           <button key={t.value} type="button" role="tab" aria-selected={on} onClick={() => onChange(t.value)}
-            className={`!min-h-0 -mb-px py-2 text-[13px] font-semibold border-b-2 transition-colors ${on ? 'border-maroon text-maroon' : 'border-transparent adm-t3 hover:adm-t1'}`}>
+            className={`!min-h-0 -mb-px py-2 text-[13px] font-semibold border-b-2 transition-colors ${on ? 'border-[color:var(--adm-accent)] text-maroon' : 'border-transparent adm-t3 hover:text-[color:var(--adm-text-1)]'}`}>
             {t.label}
           </button>
         );
@@ -45,7 +45,7 @@ export function TabBar({ tabs, value, onChange }) {
 export function SectionTitle({ children, right }) {
   return (
     <div className="flex items-center justify-between gap-3 mb-3">
-      <h2 className="text-[15px] font-bold adm-t1" style={HEADING}>{children}</h2>
+      <h2 className="!mb-0 text-[15px] font-bold adm-t1" style={HEADING}>{children}</h2>
       {right}
     </div>
   );
@@ -54,16 +54,16 @@ export function SectionTitle({ children, right }) {
 // KPI card from the mockups: soft orange icon tile, big value, label, optional delta.
 export function Kpi({ icon, value, label, sub, delta, tone = 'orange' }) {
   const tile = {
-    orange: 'bg-maroon/10 text-maroon', red: 'bg-red-500/10 text-red-600', green: 'bg-emerald-500/10 text-emerald-600',
-    blue: 'bg-blue-500/10 text-blue-600', gray: 'adm-chip adm-t2', amber: 'bg-amber-500/10 text-amber-600',
+    orange: 'adm-badge-info', red: 'adm-badge-danger', green: 'adm-badge-ok',
+    blue: 'adm-badge-info', gray: 'adm-chip adm-t2', amber: 'adm-badge-warn',
   }[tone];
   return (
     <div className="adm-card rounded-2xl px-4 py-3.5 flex items-center gap-3 min-w-0">
       <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tile}`}><Ic d={IC[icon] || IC.grid} size={18} /></span>
       <div className="min-w-0">
         <div className="text-[22px] leading-6 font-extrabold adm-t1" style={HEADING}>{value}</div>
-        <div className="text-[12.5px] adm-t2 truncate">{label}</div>
-        {(delta || sub) && <div className="text-[11px] mt-0.5 truncate">{delta && <span className={delta.startsWith('↓') ? 'text-red-600 font-semibold' : 'text-emerald-600 font-semibold'}>{delta} </span>}<span className="adm-t3">{sub}</span></div>}
+        <div className="text-[12.5px] adm-t2">{label}</div>
+        {(delta || sub) && <div className="text-[12px] mt-0.5">{delta && <span className={delta.startsWith('↓') ? 'text-[color:var(--adm-danger)] font-semibold' : 'text-[color:var(--adm-ok)] font-semibold'}>{delta} </span>}<span className="adm-t3">{sub}</span></div>}
       </div>
     </div>
   );
@@ -82,7 +82,7 @@ export function TodayStrip({ today, totals, compact = false }) {
   return (
     <div className={`flex items-center gap-4 rounded-xl border adm-border ${compact ? 'px-3 py-1.5' : 'px-4 py-2'}`}>
       {cells.map(([l, v]) => (
-        <div key={l} className="leading-tight"><div className="text-[11px] adm-t3">{l}</div><div className="text-[14px] font-bold adm-t1" style={HEADING}>{v}</div></div>
+        <div key={l} className="leading-tight"><div className="text-[12px] adm-t3">{l}</div><div className="text-[14px] font-bold adm-t1" style={HEADING}>{v}</div></div>
       ))}
     </div>
   );
