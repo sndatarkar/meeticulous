@@ -14,6 +14,7 @@ import { courseDuration } from "../utils/courseDuration";
 import { sampleCourse } from "./catalog/sampleCourse";
 import { useAuth } from "../context/AuthContext";
 import { useServiceChrome } from "../context/ChromeContext";
+import HostHeader from "../components/profile/HostHeader";
 import toast from "react-hot-toast";
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
@@ -203,6 +204,7 @@ const CoursePage = () => {
 
   return (
     <div className={`cd-page min-h-screen bg-canvas${heroInView ? "" : " is-scrolled"}`}>
+      <HostHeader host={host} username={username} />
       <Seo
         title={meta.title}
         description={meta.description}

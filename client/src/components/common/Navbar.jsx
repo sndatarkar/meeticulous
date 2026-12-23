@@ -693,7 +693,7 @@ export const PublicCenterNav = () => {
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-const Navbar = ({ compact = false }) => {
+const Navbar = () => {
   const { user, logout, mode, setMode } = useAuth();
   const appearance = useAppearance();
   const location = useLocation();
@@ -708,7 +708,6 @@ const Navbar = ({ compact = false }) => {
     window.addEventListener('scroll', updateShadow, { passive: true });
     return () => window.removeEventListener('scroll', updateShadow);
   }, []);
-  const compactNavbar = compact || /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
 
   const [menuOpen,    setMenuOpen]    = useState(false);
   const [mobileSection, setMobileSection] = useState(null);
@@ -737,9 +736,9 @@ const Navbar = ({ compact = false }) => {
   // A logged-in visitor on the homepage still gets the marketing nav, plus an
   // "Open App" button into their space (the old HomeGate auto-redirect is gone).
   const onHome        = location.pathname === '/';
-  const loggedOutPublic = !user && !onExplore && !compactNavbar && !onCommunity;
-  const hostPublic = hostingView && !onExplore && !compactNavbar && !onCommunity && !location.pathname.startsWith('/dashboard');
-  const guestPublic = Boolean(user) && !hostingView && !onExplore && !compactNavbar && !onCommunity && !location.pathname.startsWith('/user');
+  const loggedOutPublic = !user && !onExplore && !onCommunity;
+  const hostPublic = hostingView && !onExplore && !onCommunity && !location.pathname.startsWith('/dashboard');
+  const guestPublic = Boolean(user) && !hostingView && !onExplore && !onCommunity && !location.pathname.startsWith('/user');
   const publicBar = loggedOutPublic || hostPublic || guestPublic;
   const showPublicNav = !onCommunity && (!user || onHome || hostPublic || guestPublic);
   // The public bar ends at its curves; beside it the page shows through. Scrolled, the
@@ -917,7 +916,7 @@ const Navbar = ({ compact = false }) => {
 
           {/* Center nav (desktop only) */}
           <div className={`navbar-center-links hidden items-stretch flex-1 justify-start ${publicBar ? 'lg:flex' : 'md:flex'}`}>
-            {compactNavbar || onExplore ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
+            {onExplore ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
               const active = isActive(item);
               const Icon   = item.icon;
               return (
@@ -1102,24 +1101,6 @@ const Navbar = ({ compact = false }) => {
                   <DashboardAccount guest={!hostingView} onOpenChange={onAccountOpen} panelClassName={publicBar ? 'max-lg:-right-12' : ''} />
                 )}
               </>
-            ) : compactNavbar ? (
-              <>
-                <Link
-                  to="/login"
-                  aria-label="Sign in to view notifications"
-                  className="rounded-full p-2.5 text-gray-500 hover:bg-primary/5 hover:text-primary"
-                >
-                  <Bell size={19} strokeWidth={1.7} />
-                </Link>
-                <Link
-                  to="/login"
-                  aria-label="Sign in to your account"
-                  className="flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2 hover:bg-gray-100"
-                >
-                  <BrandAvatar appearance={appearance} className="h-8 w-8" />
-                  <ChevronDown size={13} strokeWidth={2.5} className="text-gray-400" />
-                </Link>
-              </>
             ) : onExplore ? null : (
               /* Public CTAs */
               <>
@@ -1134,7 +1115,7 @@ const Navbar = ({ compact = false }) => {
             )}
 
             {/* Mobile hamburger */}
-            {!compactNavbar && <button
+            <button
               className={`${publicBar ? 'lg:hidden' : 'md:hidden'} ${publicBar ? `grid h-10 w-10 place-items-center p-0 hover:bg-blush ${menuOpen ? 'bg-blush' : 'bg-cream'}` : 'p-2.5 hover:bg-cream'} ml-1 rounded-sm text-ink transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose`}
               onClick={() => { setMenuOpen(o => !o); setMobileSection(null); setNotifOpen(false); setSignInOpen(false); }}
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -1146,7 +1127,7 @@ const Navbar = ({ compact = false }) => {
                 <path d="M3 10h11" className={`transition-opacity duration-200 ${menuOpen ? 'opacity-0' : ''}`} />
                 <path d="M3 15h14" className={`origin-center transition-transform duration-200 ${menuOpen ? '-translate-y-[5px] -rotate-45' : ''}`} />
               </svg> : menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>}
+            </button>
           </div>
         </div>
 
@@ -1154,7 +1135,7 @@ const Navbar = ({ compact = false }) => {
         {/* Portaled to <body>: the nav's backdrop-blur makes it a containing block
             for fixed descendants, which would otherwise clamp the drawer to the
             56px bar height. Portaling resolves `fixed` against the viewport. */}
-        {!compactNavbar && menuOpen && createPortal(
+        {menuOpen && createPortal(
           <>
             {publicBar ? (
               <>

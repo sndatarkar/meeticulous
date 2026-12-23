@@ -18,7 +18,7 @@ import { analytics, EVENTS } from '../services/analytics';
 import { EeStroke, AgentDuty } from '../components/loaders/MeeticulousLoader';
 import { useHideChrome } from '../context/ChromeContext';
 import { useAuth } from '../context/AuthContext';
-import PublicAccountMenu from '../components/common/PublicAccountMenu';
+import HostHeader, { HostAvatar } from '../components/profile/HostHeader';
 import Footer from '../components/common/Footer';
 import Seo from '../components/common/Seo';
 import ErrorPage from './ErrorPage';
@@ -1195,8 +1195,9 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
           {/* ══ Top Header — Desktop (lg+) & Mobile Native App Header (<lg) ══
               "Start Your Page — Free" CTA intentionally removed from header;
               acquisition lives in the bottom-right Ankur dock + brand Footer. */}
-          <header className="hp-header">
-            <div className="hp-header-inner">
+          <HostHeader
+            host={host}
+            identity={<>
               {/* Desktop host identity trigger */}
               <a
                 href={`/${host.username}`}
@@ -1209,16 +1210,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 className="hidden lg:inline-flex hp-header-identity"
                 aria-label={`${host.name} — profile`}
               >
-                <span className="hp-avatar-circle hp-header-avatar" style={{ width: 32, height: 32, fontSize: 14 }}>
-                  <img
-                    src={host.profile_image || DEFAULT_AVATAR_IMAGE}
-                    alt={hostAlt}
-                    width={32}
-                    height={32}
-                    decoding="async"
-                  />
-                  {host.is_verified && <span className="hp-header-verified-dot" title="Verified" />}
-                </span>
+                <HostAvatar host={host} alt={hostAlt} />
                 <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span></span>
               </a>
 
@@ -1231,19 +1223,11 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 aria-controls="profile-drawer"
                 className="lg:hidden hp-mobile-host-trigger"
               >
-                <span className="hp-avatar-circle hp-header-avatar" style={{ width: 32, height: 32, fontSize: 12 }}>
-                  <img
-                    src={host.profile_image || DEFAULT_AVATAR_IMAGE}
-                    alt={hostAlt}
-                    width={32}
-                    height={32}
-                    decoding="async"
-                  />
-                  {host.is_verified && <span className="hp-header-verified-dot" title="Verified" />}
-                </span>
+                <HostAvatar host={host} alt={hostAlt} />
                 <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span></span>
               </button>
-
+            </>}
+          >
               {/* Desktop centered text-only rail */}
               {showSectionTabs && <nav
                 className="hidden lg:flex hp-header-tabs"
@@ -1263,13 +1247,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                   </button>
                 ))}
               </nav>}
-
-              {/* Right actions — single clean circular Profile icon button */}
-              <div className="hp-header-actions">
-                <PublicAccountMenu />
-              </div>
-            </div>
-          </header>
+          </HostHeader>
 
           {/* ══ Mobile fixed 60px bottom tab bar (below lg) ══ */}
           {!membershipPage && showSectionTabs && (
