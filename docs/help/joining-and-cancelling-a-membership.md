@@ -26,7 +26,7 @@ If a tier says **Full**, the host has limited its places and none are free right
 
 Sign in with the same mobile number you joined with and open **Your memberships** ([/user/memberships](/user/memberships)). Your member passes are kept in folders: **Free**, **Monthly** and **Yearly**. A **Past** folder appears once a membership has ended; it keeps the last pass for each host you are no longer a member with, with a **Join again** button.
 
-Open a folder to see its passes. **Change plan**, **Payment method** and **Cancel** are under each pass. Choose **Details** on a pass for that membership's own page: your pass, what you have, what is coming, the latest members-only posts and a receipt for every payment. A receipt shows what you paid; it is not a tax invoice.
+Open a folder to see its passes. The buttons under a pass are what you can do with it: on a paid membership that is renewing, they are **Change plan**, **Payment method** and **Cancel**. Choose **Details** on a pass for that membership's own page: your pass, what you have, what is coming, the latest members-only posts and a receipt for every payment. A receipt shows what you paid; it is not a tax invoice.
 
 ## What do I get as a member?
 
