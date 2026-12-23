@@ -4,8 +4,9 @@ import { Loader2, Calendar, Clock, Video, MapPin, CheckCircle2, XCircle, AlertTr
 import toast from "react-hot-toast";
 import { getManageBooking, cancelManageBooking, payManageBooking, verifyPayment } from "../services/api";
 import loadRazorpay from "../utils/loadRazorpay";
-import { SlotPulse } from "../components/loaders/MeeticulousLoader";
+import { EeStroke } from "../components/loaders/MeeticulousLoader";
 import Seo from "../components/common/Seo";
+import { ConfirmSheet } from "../components/dashboard/ui/ConfirmSheet";
 import { toastError } from '../utils/toastError';
 
 // /manage-booking/:token — public, token-authorized self-service for anonymous
@@ -35,6 +36,7 @@ export default function ManageBooking() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState(false);
+  const [askCancel, setAskCancel] = useState(false);
   const [paying, setPaying] = useState(false);
 
   useEffect(() => {
@@ -109,11 +111,11 @@ export default function ManageBooking() {
   };
 
   const onCancel = async () => {
-    if (!window.confirm("Cancel this booking? This can't be undone.")) return;
     setCancelling(true);
     try {
       const { data } = await cancelManageBooking(token);
       setBooking(data);
+      setAskCancel(false);
       toast.success("Booking cancelled");
     } catch (err) {
       toastError(err, "Could not cancel. Please try again or contact support.");
@@ -129,7 +131,7 @@ export default function ManageBooking() {
 
       {loading ? (
         <div className="py-16 flex justify-center">
-          <SlotPulse size={48} label="Loading booking" />
+          <EeStroke label="Loading booking" />
         </div>
       ) : error ? (
         <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
@@ -194,9 +196,10 @@ export default function ManageBooking() {
                 </div>
               )}
               <button
-                onClick={onCancel}
+                type="button"
+                onClick={() => setAskCancel(true)}
                 disabled={cancelling}
-                className="btn w-full rounded-xl border border-red-200 bg-red-50 py-3 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:opacity-60"
+                className="btn w-full rounded-xl border border-pink-300 bg-white py-3 text-sm font-semibold text-maroon hover:bg-pink-100 disabled:opacity-60"
               >
                 {cancelling ? "Cancelling…" : "Cancel this booking"}
               </button>
@@ -219,6 +222,9 @@ export default function ManageBooking() {
           )}
         </div>
       )}
+
+      <ConfirmSheet open={askCancel} danger title="Cancel this booking?" message="This can't be undone."
+        confirmLabel="Cancel booking" cancelLabel="Keep it" onConfirm={onCancel} onClose={() => setAskCancel(false)} />
     </div>
   );
 }

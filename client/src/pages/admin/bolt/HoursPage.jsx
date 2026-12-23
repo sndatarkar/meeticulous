@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { toastError } from '../../../utils/toastError';
 import { adminSupportHolidays, adminAddSupportHoliday, adminDeleteSupportHoliday } from '../../../services/api';
 import { Skeleton } from '../../../components/admin/ui';
+import { confirmDialog } from '../../../components/admin/ui/ConfirmDialog';
 
 const fmt = (ymd) => {
   const [y, m, d] = ymd.split('-').map(Number);
@@ -39,7 +40,7 @@ export default function HoursPage() {
 
   const remove = async (h) => {
     if (removing) return;
-    if (!window.confirm(`Remove ${h.label || h.date} (${fmt(h.date)}) from holidays?`)) return;
+    if (!await confirmDialog(`Remove ${h.label || h.date} (${fmt(h.date)}) from holidays?`)) return;
     setRemoving(h.date);
     try { await adminDeleteSupportHoliday(h.date); await load(); }
     catch (err) { toastError(err, 'Could not remove holiday'); }

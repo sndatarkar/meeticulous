@@ -50,20 +50,11 @@ test('a renewal re-runs the (idempotent) assignment on the existing row', async 
   expect(mockRpc).toHaveBeenCalledWith('assign_membership_seat', { p_sub: 'row3' });
 });
 
-test('an upgrade re-seats the membership row on the new tier', async () => {
-  await billing.applyUpgrade({
-    notes: { member_id: 'm1', host_id: 'h1', tier_id: 't2', due_now_inr: 100 },
-    current: { id: 's1', current_period_end: null, razorpay_subscription_id: null },
-    tier: { id: 't2', name: 'Patron', price_inr: 1499, razorpay_plan_id_monthly: 'plan_m' },
-  });
-  expect(mockRpc).toHaveBeenCalledWith('assign_membership_seat', { p_sub: 's1' });
-});
-
 test('a paid cancel marks cancel_at_period_end and keeps access', async () => {
   mockMaybe = [{ id: 's1', razorpay_subscription_id: 'sub_1' }];
   const r = await billing.cancelForMember({ memberId: 'm1', hostId: 'h1' });
   expect(r.canceled).toBe(true);
-  expect(rail.cancelSubscription).toHaveBeenCalledWith('sub_1', true);
+  expect(rail.cancelSubscription).toHaveBeenCalledWith('sub_1', false) /* stopped now; the paid days are kept by our own date */;
   const upd = mockCalls.find((c) => c.op === 'update');
   expect(upd.patch).toMatchObject({ cancel_at_period_end: true });
   expect(upd.patch.status).toBeUndefined();

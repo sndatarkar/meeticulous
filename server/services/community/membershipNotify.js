@@ -10,7 +10,7 @@ const { alreadyNotified, claimOnce } = require('../../utils/notificationDedupe')
 const { tierPriceFor, normCadence } = require('../../lib/membershipCadence');
 const { formatInr } = require('../../utils/bookingEmailExtras');
 
-const NEW_POST_FANOUT_CAP = 200; // ponytail: cap the per-post fan-out; move to a queue if programs grow large.
+const NEW_POST_PAGE = 500; // ponytail: one process walks the pages; move to a queue if a programme reaches many thousands.
 
 const BASE = () => process.env.CLIENT_URL || 'https://meeticulous.com';
 const safe = (p) => Promise.resolve(p).catch(() => {});
@@ -129,15 +129,22 @@ async function newPost(post) {
     const tier = await loadTier(post.audience_tier_id); // for requiredRank and the tier's name
     const req = requiredRank({ audience: post.audience, audience_tier_id: post.audience_tier_id }, tier ? { [tier.id]: tier } : {});
 
-    const { data: subs } = await supabaseAdmin
+    const page = async (from) => (await supabaseAdmin
       .from('community_membership_subscriptions')
-      .select('member_id, current_period_end, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(type, price_inr)')
-      .eq('host_id', post.author_id).in('status', ['active', 'past_due']).limit(NEW_POST_FANOUT_CAP);
+      .select('member_id, current_period_end, cancel_at_period_end, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(type, price_inr)')
+      .eq('host_id', post.author_id).in('status', ['active', 'past_due'])
+      .order('id').range(from, from + NEW_POST_PAGE - 1)).data || [];
+    const subs = [];
+    for (let from = 0, rows; ; from += NEW_POST_PAGE) {
+      rows = await page(from);
+      subs.push(...rows);
+      if (rows.length < NEW_POST_PAGE) break;
+    }
 
     const host = await loadPerson(post.author_id).catch(() => null);
     const link = `/community/${post.kind === 'thread' ? 't' : 'p'}/${post.slug}`;
     const istDay = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
-    for (const s of (subs || [])) {
+    for (const s of subs) {
       if (tierRank(s.tier) < req || !hasAccessNow(s)) continue; // only entitled members
       await notifyOnce({
         event: 'MEMBERSHIP_NEW_POST', recipientUserId: s.member_id, audience: 'customer',

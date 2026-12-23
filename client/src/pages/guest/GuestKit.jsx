@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { cancelBooking, getGuestBookings, guestCompleteBooking, guestReportProblem } from '../../services/api';
+import { ConfirmSheet } from '../../components/dashboard/ui/ConfirmSheet';
+import { FieldStyle, Textarea } from '../../components/dashboard/ui/Form';
 import { useRegisterRefresh } from '../../components/dashboard/ui/refreshContext';
 import { downloadReceipt } from '../../utils/receipt';
 import { PageHeading, SubNav, cn } from '../../components/dashboard/ui/v2';
@@ -25,7 +27,7 @@ const btn = 'inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded
 export const btnPrimary = cn(btn, 'bg-maroon text-white hover:bg-maroon-dark hover:no-underline', ring);
 export const btnSoft = cn(btn, 'bg-pink-50 text-maroon hover:bg-pink-100 hover:no-underline', ring);
 export const btnQuiet = cn(btn, 'text-muted hover:bg-pink-50 hover:text-maroon hover:no-underline', ring);
-export const btnDanger = cn(btn, 'text-error-fg hover:bg-error-bg', ring);
+export const btnDanger = cn(btn, 'text-maroon hover:bg-pink-100', ring);
 
 /* Band buttons — same as the host band (BookingsV2). */
 const bandBtn = 'inline-flex h-11 items-center gap-2 rounded-[12px] px-4 sm:px-5 text-[14px] font-semibold transition hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-pink';
@@ -63,9 +65,12 @@ export const useGuestBookings = () => {
 };
 
 /* Confirm / report / cancel — one place, so the list and the detail page behave
- * the same. Prompts and toasts are the ones the old bookings page used. */
+ * the same. Report and cancel ask first: render `dialog` once on the page. It stays open
+ * when the request fails, so nothing typed is lost. */
 export const useBookingActions = (setBookings) => {
   const [busyId, setBusyId] = useState(null);
+  const [ask, setAsk] = useState(null); // { kind: 'report' | 'cancel', b }
+  const [reason, setReason] = useState('');
   const patch = (id, fields) => setBookings((bs) => bs.map((b) => (b.id === id ? { ...b, ...fields } : b)));
   const run = async (id, fn) => { setBusyId(id); try { await fn(); } finally { setBusyId(null); } };
 
@@ -77,32 +82,45 @@ export const useBookingActions = (setBookings) => {
     } catch (err) { toast.error(err.response?.data?.message || 'Could not confirm'); }
   });
 
-  const report = (b) => {
-    const reason = window.prompt("What went wrong? (e.g. host didn't show up)");
-    if (reason == null) return undefined;
-    return run(b.id, async () => {
-      try {
-        await guestReportProblem(b.id, reason);
-        toast.success("Reported — we've put the payout on hold and our team will look into it.");
-      } catch (err) { toast.error(err.response?.data?.message || 'Could not report'); }
-    });
-  };
+  const sendReport = (b) => run(b.id, async () => {
+    try {
+      await guestReportProblem(b.id, reason);
+      setAsk(null);
+      toast.success("Reported — we've put the payout on hold and our team will look into it.");
+    } catch (err) { toast.error(err.response?.data?.message || 'Could not report'); }
+  });
 
-  const cancel = (b) => {
-    const msg = b?.payment_status === 'paid'
-      ? 'Cancel this paid booking? Cancellations are generally non-refundable — refunds apply only in limited cases (see our Refund Policy at /refund). This cannot be undone.'
-      : 'Cancel this booking? This cannot be undone.';
-    if (!window.confirm(msg)) return undefined;
-    return run(b.id, async () => {
-      try {
-        await cancelBooking(b.id);
-        toast.success('Booking cancelled');
-        patch(b.id, { status: 'cancelled' });
-      } catch (err) { toast.error(err.response?.data?.message || 'Could not cancel'); }
-    });
-  };
+  const sendCancel = (b) => run(b.id, async () => {
+    try {
+      await cancelBooking(b.id);
+      setAsk(null);
+      toast.success('Booking cancelled');
+      patch(b.id, { status: 'cancelled' });
+    } catch (err) { toast.error(err.response?.data?.message || 'Could not cancel'); }
+  });
 
-  return { busyId, confirm, report, cancel, patch };
+  const report = (b) => { setReason(''); setAsk({ kind: 'report', b }); };
+  const cancel = (b) => setAsk({ kind: 'cancel', b });
+  const paid = ask?.b.payment_status === 'paid';
+  const dialog = (
+    <>
+      <ConfirmSheet open={ask?.kind === 'cancel'} danger title={paid ? 'Cancel this paid booking?' : 'Cancel this booking?'}
+        message={paid
+          ? 'Cancellations are generally non-refundable. Refunds apply only in limited cases (see our Refund Policy at /refund). This cannot be undone.'
+          : 'This cannot be undone.'}
+        confirmLabel="Cancel booking" cancelLabel="Keep it" onConfirm={() => sendCancel(ask.b)} onClose={() => setAsk(null)} />
+      <ConfirmSheet open={ask?.kind === 'report'} title="Report a problem" confirmLabel="Send report"
+        onConfirm={() => sendReport(ask.b)} onClose={() => setAsk(null)}>
+        <label htmlFor="report-reason" className="mb-2 block text-sm font-medium text-ink">What went wrong?</label>
+        <FieldStyle.Provider value="filled">
+          <Textarea id="report-reason" data-autofocus rows={3} value={reason} onChange={(e) => setReason(e.target.value)}
+            placeholder="For example, the host didn't show up" />
+        </FieldStyle.Provider>
+      </ConfirmSheet>
+    </>
+  );
+
+  return { busyId, confirm, report, cancel, patch, dialog };
 };
 
 /* "Did your session happen?" — the ended-session prompt (founder, 2026-11-27).

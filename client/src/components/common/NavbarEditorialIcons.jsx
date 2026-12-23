@@ -5,7 +5,7 @@ export const editorialIconFiles = {
   'Digital Products': 'icon-digital-products.svg',
   Courses: 'icon-courses.svg',
   Memberships: 'icon-memberships.svg',
-  'UPI & Cards (0% Pro)': 'icon-upi-payments.svg',
+  'UPI & Cards': 'icon-upi-payments.svg',
   'WhatsApp Reminders': 'icon-whatsapp-reminders.svg',
   'Google Calendar': 'icon-google-calendar.svg',
   'Availability Rules': 'icon-availability-rules.svg',

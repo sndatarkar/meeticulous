@@ -29,6 +29,8 @@ The public, user-facing release notes live in `client/src/data/changelog.js` (re
 
 | Version | Name | Prod date | Old public version(s) |
 |---|---|---|---|
+| 1.3.5 | Dhanush | 2026-12-23 | — |
+| 1.3.4 | Dhanush | 2026-12-20 | — |
 | 1.3.3 | Dhanush | 2026-12-19 | 2.6.0 |
 | 1.3.2 | Dhanush | 2026-12-18 | 2.6.0 (part) |
 | 1.3.1 | Dhanush | 2026-12-17 | 2.5.0 |
@@ -71,13 +73,67 @@ Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.
 
 > Drafted from the PR history (778 merged PRs, Oct 29 – Dec 19 2026). "Flag OFF" remarks inside these notes reflect the flag at merge time; the live flag dates above decide where a feature appears publicly. Wording in `changelog.js` is the final public wording.
 
-### Unreleased · Not yet in production (merged to release after #806)
-- New hosts start on India time (IST) <!-- #808 -->
-- Community feed rail with pinned topics and audience filter — behind `community_v2`, do not announce <!-- #807 -->
-
 ### Built, not live · Built, not live (do not announce)
 - Explore relevance + trust ranking (`explore_ranker_v2` OFF) <!-- #737 -->
 - Host webhooks for Pro (`host_webhooks` OFF) <!-- #740 -->
+- Host signup that builds the page before sign-in (`onboarding_v2` not switched on) <!-- #819 #821 -->
+
+### 1.3.5 — Dhanush · Dec 23 (#857, and the follow-up ship the same day)
+**New**
+- Added reviews to service, product and course pages, including reviews from enrolled course buyers <!-- #826 -->
+- Added search to the Community, with topics and an audience filter in the new top bar <!-- #835 -->
+- Added new menus across the public site, and phone navigation with a More sheet for hosts <!-- #835 #851 -->
+- Added feature pages for courses and memberships, each with a demo <!-- #840 -->
+- Added comparison pages for Cal.com and TidyCal <!-- #836 -->
+- Added eight blog guides <!-- #847 -->
+- Members can switch tier or billing period, change how they pay, or undo a cancellation <!-- The Collective PR, v3.272 -->
+- Added two membership help articles, for hosts and members <!-- #873 -->
+**Improved**
+- Redesigned the Your page editor: live preview, LinkedIn connect, sheets on phones <!-- #827 -->
+- Redesigned the homepage <!-- #850 --> and the Memberships page in the dashboard <!-- #826 -->
+- Host pages have a compact header, and the bottom bar on phones has new icons <!-- #835 #861 #863 -->
+- Service, product and course pages carry the host's own header <!-- #874 -->
+- A host's badges page shows their profile card beside the badges <!-- #877 -->
+- Redesigned the footer on host pages, in the host's colour <!-- #866 -->
+- New loading animation (the ee line) across the site, in the host's colour on host pages; item pages keep the host's header while loading <!-- #881 -->
+- Confirmation pop-ups: centred on desktop, bottom sheet on phones; destructive buttons in maroon <!-- #878 #879 -->
+- Community posts with collaborators show each photo (two, then +N) and a clearer byline <!-- #872 -->
+- The booking page has a bigger calendar and a shorter summary; the service name opens its page <!-- #862 -->
+- Membership tiers can be published as live from the editor <!-- #826 -->
+- Moving up a tier costs only the difference for the days left; hosts can archive a tier <!-- The Collective PR, v3.272 -->
+- Public pages and blog posts say Pro's 0% commission is on appointments <!-- #837 #838 -->
+- Updated 16 badge icons (v3.271 applied 2026-12-23) <!-- #856 #859 -->
+**Fixed**
+- Fixed the GST calculator offering old rates <!-- #839 -->
+- Fixed public pages disagreeing on reminder times, the free WhatsApp reminder period, GST invoices and the founding price <!-- #836 #854 -->
+- Fixed Intelligence page views always showing as not tracked <!-- #869 -->
+- Fixed setup reminders not reaching hosts without a saved phone number <!-- #868 -->
+- Fixed a membership tier being deletable while it still had members <!-- #875 -->
+- Fixed the row action icons in the Services, Products and Courses lists shrinking or vanishing on laptops <!-- #880 -->
+**Security**
+- Google Analytics, Meta, Clarity and PostHog load only after consent; privacy page updated <!-- #848 #858 -->
+**Internal, not in the public notes**
+- Small fixes: course facts strip <!-- #864 --> · shorter menu text <!-- #865 --> · booking time-list scrollbar <!-- #867 --> · What's new panel height <!-- #870 --> · menu notch colour <!-- #871 --> · floating "Want a page like this?" pill removed <!-- #876 -->
+- Contact opt-in default <!-- #849 --> · sale events counted once <!-- #852 --> · GA4 landing page <!-- #853 -->
+- Internal team plan <!-- #828 --> · Claude token logging <!-- #832 --> · AI-visibility runner and baseline <!-- #843 #845 -->
+- Search: sitemap, crawler groups, redirects, back-links, verdict wording, "Reviewed by" line removed <!-- #825 #834 #841 #842 #844 -->
+- Docs <!-- #831 #833 #846 #855 --> · dependency updates <!-- #766 #804 -->
+
+### 1.3.4 — Dhanush · Dec 20 (#824)
+**New**
+- Added a QR kit for hosts: three QR styles, countertop and visiting cards, SVG, PNG and print-ready PDF <!-- #820 -->
+- Added topic tabs you can pin in the Community, with an audience filter (`community_v2` ON since Nov 17) <!-- #807 -->
+- Added the road-trip changelog with release names, a What's new panel and an RSS feed <!-- #811 #814 #817 #818 -->
+**Improved**
+- New hosts see how to share their booking link first on Today, without empty number tiles <!-- #821 -->
+- Added quick price choices for the first service <!-- #812 -->
+- New hosts start on India time (IST) <!-- #808 -->
+- Updated the app icon <!-- #809 -->
+**Fixed**
+- Fixed onboarding saying Google Calendar was connected when it was not <!-- #812 -->
+**Internal, not in the public notes**
+- Push campaign Pro conversions <!-- #810 #813 --> · Community trail removed on post pages <!-- #815 -->
+- Free reminder trial is 14 days for a first booking from 1 Jan 2027, 60 before that <!-- #823 --> · paid booking apps article, dated 1 Jan 2027 <!-- #822 -->
 
 ### 1.3.3 — Dhanush · Dec 19 (#798, #803, #806)
 **Improved**

@@ -1,4 +1,3 @@
-import { ReviewStar } from "../components/ListingReviews";
 import DetailSummary from "../components/common/DetailSummary";
 /**
  * CoursePage — public course page at /:username/courses/:slug (v2, on the ServiceDetail
@@ -8,13 +7,15 @@ import DetailSummary from "../components/common/DetailSummary";
  */
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams, useLocation, Link, useNavigate, Navigate } from "react-router-dom";
-import { CalendarDays, Clock, FolderOpen, ListVideo, MonitorPlay } from "lucide-react";
+import { CalendarDays, Clock, FolderOpen, ListVideo, MonitorPlay, Star } from "lucide-react";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import { getCoursePublic, getCourseContent, getHostCourses } from "../services/api";
 import { courseDuration } from "../utils/courseDuration";
 import { sampleCourse } from "./catalog/sampleCourse";
 import { useAuth } from "../context/AuthContext";
-import { useServiceChrome } from "../context/ChromeContext";
+import { useServiceChrome, useHostFooterColor } from "../context/ChromeContext";
+import HostHeader from "../components/profile/HostHeader";
+import { hostSeed, hostSeedColor, rememberHost } from "../utils/hostSeed";
 import toast from "react-hot-toast";
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
@@ -28,7 +29,7 @@ import { catalogFaqs, catalogSections } from "../utils/profileFaqs";
 import "../styles/service-detail-upgrade.css";
 import "../styles/course-detail.css";
 import { toEmbedUrl } from "../utils/embedUrl";
-import { SlotPulse } from "../components/loaders/MeeticulousLoader";
+import { EeStroke } from "../components/loaders/MeeticulousLoader";
 
 // Only http(s) links are safe to embed / open.
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || "")) ? u : null);
@@ -70,6 +71,8 @@ const CoursePage = () => {
   const [motionOK, setMotionOK] = useState(true);
   const endCardRef = useRef(null);
   useServiceChrome(!!course);
+  useHostFooterColor(course?.profiles?.theme_color);
+  useEffect(() => { rememberHost(username, course?.profiles); }, [username, course]);
 
   useEffect(() => {
     if (!loading && content && state?.startWatching && (content.delivery_mode || course?.delivery_mode) !== "online") {
@@ -142,8 +145,9 @@ const CoursePage = () => {
     endCardRef.current?.querySelector(".cd-end-buy .cd-ctas"),
   ], [course, loading, content]);
 
-  if (loading) return <div className="min-h-[60vh] flex items-center justify-center"><SlotPulse size={48} label="Loading course" /></div>;
-  if (!course) return <RenamedHostRedirect username={username}><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
+  // Loading and not-found keep the host's bar (the site bar is off on course URLs).
+  if (loading) return <><HostHeader host={hostSeed(username)} username={username} /><div className="min-h-[60vh] flex items-center justify-center"><EeStroke color={hostSeedColor(username)} label="Loading course" /></div></>;
+  if (!course) return <RenamedHostRedirect username={username}><HostHeader host={hostSeed(username)} username={username} /><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
 
   // An id or legacy slug in the URL → the canonical slug URL.
   if (course.slug && (course.slug !== slug || legacyPath)) return <Navigate to={coursePath(username, course.slug)} replace />;
@@ -163,6 +167,7 @@ const CoursePage = () => {
   const updated = updatedMonth(course.updated_at);
   const reviews = course.reviews || [];
   const reviewCount = reviews.length || Number(course.rating_count ?? course.review_count) || 0;
+  const reviewsText = `${reviewCount ? reviewCount.toLocaleString("en-IN") : "No"} ${reviewCount === 1 ? "review" : "reviews"}`;
   const stripRating = reviews.length
     ? courseRating({ avg_rating: reviews.reduce((sum, r) => sum + Number(r.rating), 0) / reviews.length, rating_count: reviews.length })
     : courseRating(course);
@@ -203,6 +208,7 @@ const CoursePage = () => {
 
   return (
     <div className={`cd-page min-h-screen bg-canvas${heroInView ? "" : " is-scrolled"}`}>
+      <HostHeader host={host} username={username} />
       <Seo
         title={meta.title}
         description={meta.description}
@@ -250,27 +256,30 @@ const CoursePage = () => {
 
         <div className="cd-body">
           <div className="cd-strip-wrap"><div className="cd-strip">
-            {online ? (
-              <div className="cd-strip-mode">
-                <FolderOpen size={26} aria-hidden="true" />
-                <span>{mode.strip}</span>
+            {/* Three equal cells: one Lucide icon on top, at most two words under it. */}
+            <div className="cd-strip-facts">
+              {online ? (
+                <div className="cd-strip-cell cd-strip-mode">
+                  <FolderOpen size={24} aria-hidden="true" />
+                  <span>{mode.strip}</span>
+                </div>
+              ) : (
+                <button type="button" className="cd-strip-cell cd-strip-mode" aria-haspopup="dialog"
+                  onClick={showPlayer}>
+                  <MonitorPlay size={24} aria-hidden="true" />
+                  <span>{mode.strip}</span>
+                </button>
+              )}
+              <a href="#reviews" className="cd-strip-cell"
+                aria-label={stripRating ? `Rated ${stripRating.avg.toFixed(1)} out of 5, ${reviewsText}` : undefined}>
+                <Star size={24} aria-hidden="true" />
+                <span>{stripRating ? `${stripRating.avg.toFixed(1)} (${reviewCount.toLocaleString("en-IN")})` : reviewsText}</span>
+              </a>
+              <div className="cd-strip-cell">
+                <Clock size={24} aria-hidden="true" />
+                {/* No lesson lengths from the host: recorded parts are watched at the buyer's own pace. */}
+                <span>{duration ? courseDuration(duration).replace(/ hr (\d+) min/, "h $1m") : "Your pace"}</span>
               </div>
-            ) : (
-              <button type="button" className="cd-strip-mode" aria-haspopup="dialog"
-                onClick={showPlayer}>
-                <MonitorPlay size={26} aria-hidden="true" />
-                <span>{mode.strip}</span>
-              </button>
-            )}
-            <a href="#reviews" className="cd-strip-cell cd-strip-reviews">
-              <span>{reviewCount ? reviewCount.toLocaleString("en-IN") : "No"} {reviewCount === 1 ? "review" : "reviews"}</span>
-              <ReviewStar size={20} className="text-maroon" />
-              {stripRating && <strong>{stripRating.avg.toFixed(1)}/5</strong>}
-            </a>
-            <div className="cd-strip-cell">
-              <Clock size={20} aria-hidden="true" />
-              <span className="lg:sr-only">Duration</span>
-              {duration ? <strong>{courseDuration(duration)}</strong> : <span><span className="hidden lg:inline">Duration </span>not listed</span>}
             </div>
             <p className="cd-strip-line">{mode.line}</p>
           </div></div>

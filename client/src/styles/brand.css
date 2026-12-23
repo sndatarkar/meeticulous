@@ -52,7 +52,7 @@
   --mt-cat-offer-bg:#FFF0C8;   --mt-cat-offer-fg:#CA8A04;
   /* ── Feedback ───────────────────────────────────── */
   --green-100:#E3F4EA; --green-600:#1F7A4D; --green-700:#17603C;
-  /* Red = errors + destructive actions ONLY (never brand). A warm vermilion, pulled
+  /* Red = errors ONLY (never brand, never a button). A warm vermilion, pulled
      away from maroon so an error never reads as a brand heading: ΔE76 38 vs
      --mt-maroon (was 27). 500+ clear 4.5:1 on white; 600 clears 4.5:1 on red-100. */
   --red-50:#FEF3F1; --red-100:#FDE8E6; --red-200:#F9CFC9; --red-300:#F2A79C; --red-400:#E86A4F;
@@ -97,7 +97,7 @@
   /* ── Semantic: feedback ─────────────────────────── */
   --success:var(--green-600); --success-bg:var(--green-100);
   --warning:var(--marigold-600); --warning-bg:var(--marigold-100);
-  --danger:var(--red-600); --danger-bg:var(--red-100);   /* errors, inline field errors, destructive buttons + badges */
+  --danger:var(--red-600); --danger-bg:var(--red-100);   /* errors, inline field errors, danger badges */
   --danger-hover:var(--red-700); --danger-strong:var(--red-700); /* hover/press · text on --danger-bg */
   --info:var(--blue-600); --info-bg:var(--blue-100);
   /* ── Interaction ────────────────────────────────── */
@@ -222,8 +222,7 @@
 .mt-btn--onbrand{--_bg:var(--action-on-brand);--_fg:var(--mt-maroon-dark)}
 .mt-btn--onbrand:hover{--_bg:var(--action-on-brand-hover)}
 .mt-btn--onbrand:active{--_bg:var(--pink-200)}
-.mt-btn--danger{--_bg:var(--danger)}
-.mt-btn--danger:hover{--_bg:var(--danger-hover)}
+/* .mt-btn--danger = the primary maroon (founder call 2026-12-23). The class stays as the hook for destructive buttons. */
 .mt-iconbtn{padding:0;width:var(--control-m)}
 .mt-iconbtn.mt-btn--s{width:var(--control-s)}.mt-iconbtn.mt-btn--l{width:var(--control-l)}
 
@@ -460,8 +459,8 @@ button.mt-slot:focus-visible{box-shadow:var(--focus-ring)}
 .mt-more{position:relative;display:inline-flex}
 .mt-more .mt-menu{right:0;top:calc(100% + var(--space-2));z-index:var(--z-dropdown)}
 .mt-more .mt-menu--up{top:auto;bottom:calc(100% + var(--space-2))}
-.mt-menu__item--danger{color:var(--danger)}
-.mt-menu__item--danger:hover{background:var(--danger-bg)}
+.mt-menu__item--danger{color:var(--fg-brand)}
+.mt-menu__item--danger:hover{background:var(--action-secondary-hover)}
 .mt-menu--touch .mt-menu__item{min-height:var(--control-m);align-items:center}
 .mt-fab{position:fixed;left:var(--space-5);bottom:var(--space-5);z-index:var(--z-sticky);box-shadow:var(--shadow-md)}
 /* In-flow room at the end of a page that shows a floating action button, so its last row scrolls clear of it */
@@ -532,14 +531,31 @@ a.mt-post__chip:hover{border-color:var(--border-brand);color:var(--fg-brand)}
 .mt-identity__name{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;font-weight:var(--weight-semibold);line-height:1.35;color:var(--fg-1);text-decoration:none}
 a.mt-identity__name:hover{color:var(--fg-brand);text-decoration:underline}
 .mt-identity__seal{display:inline-flex;align-items:center;flex-shrink:0}
-/* With collaborators the row wraps instead of truncating: it must never cut the author to keep a co-author whole. */
-.mt-identity--wrap{flex-wrap:wrap;row-gap:var(--space-1)}
-.mt-identity--wrap .mt-identity__name{white-space:normal;overflow:visible}
-.mt-identity__collab{font-size:15px;line-height:1.35;color:var(--fg-2)}
 .mt-identity__handle{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--text-caption);font-weight:var(--weight-medium);line-height:1.35;color:var(--fg-2)}
 .mt-identity__time{flex-shrink:0;white-space:nowrap;font-size:var(--text-caption);font-weight:var(--weight-medium);line-height:1.35;color:var(--fg-2)}
 .mt-identity__time::before{content:"·";margin-right:var(--space-3);color:var(--fg-3)}
 @media (max-width:480px){.mt-identity__handle{display:none}}
+/* Collaboration header (AuthorChip with collaborators). Avatars sit in one row: the author in
+   front and fully visible, the first co-author tucked beside, then a "+N" disc. Text is up to three lines:
+   author + seal (+ card menu), headline, then "with" co-author(s) + time. Every line truncates.
+   The seal and menu keep their 44px touch target but never add height to line 1. */
+.mt-avatar-row{display:flex;flex-shrink:0;align-items:center}
+.mt-avatar-row .mt-avatar{position:relative;outline:var(--stroke-ui) solid var(--bg-surface)}
+.mt-avatar-row .mt-avatar:first-child{z-index:2}
+.mt-avatar-row .mt-avatar:nth-child(2){z-index:1}
+.mt-avatar-row .mt-avatar--s{margin-left:calc(var(--space-3) * -1)}
+.mt-avatar-row .mt-avatar--s:not(:has(img)){padding-left:var(--space-2)}
+.mt-identity-stack{display:flex;flex:1;min-width:0;flex-direction:column;gap:var(--space-1)}
+.mt-identity-stack .mt-identity__seal,.mt-identity__action{margin-block:calc(var(--space-4) * -1)}
+.mt-identity__action{flex-shrink:0;margin-left:auto}
+.mt-identity__headline{margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--text-caption);line-height:1.35;color:var(--fg-2)}
+.mt-identity__line2{position:relative;display:flex;align-items:baseline;gap:0 0.3em;min-width:0;margin:0;font-size:var(--text-caption);font-weight:var(--weight-medium);line-height:1.35;color:var(--fg-2);white-space:nowrap}
+.mt-identity__with{flex-shrink:0}
+.mt-identity__coname{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:var(--weight-semibold);color:var(--fg-1);text-decoration:none}
+a.mt-identity__coname:focus-visible{outline:none;border-radius:var(--radius-xs);box-shadow:var(--focus-ring)}
+@media (hover:hover) and (pointer:fine){a.mt-identity__coname:hover{color:var(--fg-brand);text-decoration:underline}}
+.mt-identity__line2 .mt-identity__time{margin-left:0.15em}
+.mt-identity__line2 .mt-identity__time::before{margin-right:0.45em}
 
 /* Topic pills: solid, fluid, multicoloured. Every tone is an existing kit token — the
    brand ramps plus the feedback ramps (green/blue/marigold) the kit already carries — so
@@ -627,8 +643,7 @@ a.mt-identity__name:hover{color:var(--fg-brand);text-decoration:underline}
      identical buttons are never visible at once.
    - While it is mounted the app root (#root) reserves its height at the bottom,
      so the bar never covers the last content or the footer.
-   - 70px tall (12 + 44 control + 12 + 2 rule) + the safe-area inset: it stays under
-     the 74px line a bottom-right floating dock (AnkurDock) rests on.
+   - 70px tall (12 + 44 control + 12 + 2 rule) + the safe-area inset.
    - z 40: above page content, below the site header's mobile drawer (z 50) and
      dialogs (--z-modal). */
 .mt-buybar{display:none}

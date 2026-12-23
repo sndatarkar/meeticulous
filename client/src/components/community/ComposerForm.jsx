@@ -14,6 +14,7 @@ import { errCode, errorCopy, fmtCount } from './communityErrors';
 import ItemCard, { SpaceIcon } from './ItemCard';
 import { Avatar } from './AuthorChip';
 import CollaboratorPicker from './CollaboratorPicker';
+import { DiscardDraft } from './Dialog';
 import { CREATIVE_MAX_CHARS, CREATIVE_THEMES } from './PostEmbeds';
 import { formatInr } from '../../utils/membershipPricing';
 
@@ -306,6 +307,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
   // The modal wrapper reads this to ask before discarding a draft on Esc / backdrop / Close.
   const dirty = !!(title.trim() || body.trim() || photos.length || collaborators.length || cleanPollOpts.length || slotTimes.length);
   if (dirtyRef) dirtyRef.current = dirty;
+  const [askDiscard, setAskDiscard] = useState(false); // full-screen composer: closing with a draft
 
   const addFiles = async (list) => {
     setPhotoErr('');
@@ -822,7 +824,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
     const needSpace = thread && !spaceChosen;
     const audienceLabel = needSpace ? 'Choose a space' : (effSpace ? (eligible.find((s) => s.key === effSpace)?.name || 'Space') : 'Main feed');
     // Close, Esc: ask before throwing away a draft (the modal does the same via dirtyRef).
-    const closeFull = () => { if (dirty && !window.confirm('Discard this draft?')) return; onClose?.(); };
+    const closeFull = () => { if (dirty) setAskDiscard(true); else onClose?.(); };
     const me = { display_name: user?.name || user?.first_name || 'You', avatar_url: user?.profile_image || null, role: user?.is_host ? 'host' : 'guest' };
     const tool = (on) => `grid h-11 w-11 shrink-0 place-items-center rounded-xl ${on ? 'bg-blush text-maroon' : 'text-ink hover:bg-blush/50 hover:text-maroon'}`;
     return (
@@ -978,6 +980,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
           </div>
         </div>
         {termsDialog}
+        {askDiscard && <DiscardDraft onConfirm={() => onClose?.()} onClose={() => setAskDiscard(false)} />}
       </>
     );
   }

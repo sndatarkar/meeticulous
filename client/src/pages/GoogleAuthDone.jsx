@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { getSupabase } from '../services/supabaseClient';
 import Seo from '../components/common/Seo';
-import { SlotPeekaboo } from '../components/loaders/MeeticulousLoader';
+import { EeStroke } from '../components/loaders/MeeticulousLoader';
 import { isInternalPath } from '../utils/safePath';
 import { readDraft } from '../utils/onboardingDraft';
 
@@ -79,7 +79,7 @@ const GoogleAuthDone = () => {
     <div className="h-[calc(100dvh-57px)] overflow-hidden flex items-center justify-center bg-cream">
       <Seo title="Signing you in — Meeticulous" robots="noindex,nofollow" />
       <div className="text-center">
-        <div className="mb-3 flex justify-center"><SlotPeekaboo label="Setting up your account" /></div>
+        <div className="mb-3 flex justify-center"><EeStroke label="Setting up your account" /></div>
         <p className="text-sm text-muted">Setting up your account…</p>
       </div>
     </div>

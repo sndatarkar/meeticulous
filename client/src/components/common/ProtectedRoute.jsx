@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { SlotPeekaboo } from '../loaders/MeeticulousLoader';
+import { EeStroke } from '../loaders/MeeticulousLoader';
 import { isHost } from '../../utils/roleRoutes';
 import { RESUME } from '../../pages/onboarding/useOnboardingGuard';
 import { peekPlanIntent, upgradePath } from '../../utils/planIntent';
@@ -49,7 +49,7 @@ const ProtectedRoute = ({ children }) => {
   }, [user, loading, isHostEntry]);
 
   if (loading || statusLoading) {
-    return <div className="grid min-h-[50vh] place-items-center"><SlotPeekaboo label="Checking session" /></div>;
+    return <div className="grid min-h-[50vh] place-items-center"><EeStroke label="Checking session" /></div>;
   }
 
   if (!user) {

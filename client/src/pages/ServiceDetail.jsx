@@ -5,7 +5,8 @@ import MobileActionBar from "../components/common/MobileActionBar";
  * Sections: Hero · scrolling sections (Overview, Deliverables, Host, FAQ, Important Notes, Reviews) · Sticky sidebar
  */
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
+import { ChevronLeft } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { svcGetPublicByProfile, getAvailableSlots } from '../services/api';
 import { applyProfileTheme, isValidHex, DEFAULT_THEME_COLOR } from '../utils/themeUtils';
@@ -14,10 +15,12 @@ import RenamedHostRedirect from '../components/common/RenamedHostRedirect';
 import ErrorPage from './ErrorPage';
 import TransientError from '../components/error/TransientError';
 import { isNotFoundError } from '../utils/fetchError';
-import { useMinimalFooter, useServiceChrome } from '../context/ChromeContext';
+import { useMinimalFooter, useServiceChrome, useHostFooterColor } from '../context/ChromeContext';
+import HostHeader from '../components/profile/HostHeader';
+import { hostSeed, hostSeedColor, rememberHost } from '../utils/hostSeed';
 import { resolveServiceSeo, serviceGraphJsonLd, serviceSummary, SITE_URL } from '../utils/seo';
 import { serviceFaqs } from '../utils/serviceFaqs';
-import { SlotPulse } from '../components/loaders/MeeticulousLoader';
+import { EeStroke } from '../components/loaders/MeeticulousLoader';
 import { prerendered } from '../services/prerenderData';
 import DetailHostCard from '../components/common/DetailHostCard';
 import DetailSectionNav from '../components/common/DetailSectionNav';
@@ -716,6 +719,7 @@ const MobileBookingScreen = ({
 export default function ServiceDetail() {
   const { profileSlug, serviceSlug } = useParams();
   const navigate  = useNavigate();
+  const fromBooking = useLocation().state?.fromBooking === true;
   // Build-time copy baked into the prerendered HTML → real content on the first
   // frame; the fetch below refreshes it (slots are never baked — always live).
   const seedPath = `/services/public/${profileSlug}/${serviceSlug}`;
@@ -725,6 +729,8 @@ export default function ServiceDetail() {
   // Not-found state gets the stripped minimal footer, header kept.
   useMinimalFooter(!loading && (!!error || !data));
   useServiceChrome(loading || (!error && !!data));
+  useHostFooterColor(data?.vendor?.theme_color);
+  useEffect(() => { rememberHost(profileSlug, data?.vendor); }, [profileSlug, data]);
   const [activeSection, setActiveSection] = useState('');
   const scrollspyPauseUntilRef = useRef(0);
   const mobileBookingRef = useRef(null);
@@ -834,9 +840,12 @@ export default function ServiceDetail() {
   }, [data, loading]);
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center bg-cream">
-      <SlotPulse size={48} label="Loading service" />
-    </div>
+    <>
+      <HostHeader host={hostSeed(profileSlug)} username={profileSlug} />
+      <div className="min-h-screen flex items-center justify-center bg-cream">
+        <EeStroke color={hostSeedColor(profileSlug)} label="Loading service" />
+      </div>
+    </>
   );
 
   // A transient failure must NOT noindex a live, prerendered service page — use the
@@ -935,6 +944,7 @@ export default function ServiceDetail() {
   return (
     <div className="min-h-screen bg-canvas relative">
       <Seo {...seo} jsonLd={jsonLd} />
+      <HostHeader host={vendor} username={vendor?.username || profileSlug} />
       {/* ── Above-the-fold backdrop — flat brand-maroon field with a tone-on-tone
            slot pattern (open = marigold, booked = maroon + pink dot) and one ee
            thread bleeding off the bottom-right. Host theme colour stays off the
@@ -975,6 +985,13 @@ export default function ServiceDetail() {
 
       {/* ── HERO + Content — single container so sidebar starts under h1 ── */}
       <div className="app-container sd-page-container pb-8 relative z-10">
+        {/* Opened from the checkout: a way back to picking a time. */}
+        {fromBooking && (
+          <Link to={`/${vendor?.username || profileSlug}/booking/${service.slug || serviceSlug}`}
+            className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-white hover:underline">
+            <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />Back to booking
+          </Link>
+        )}
         {/* Breadcrumb */}
         <nav className="sd-breadcrumb text-xs text-blush font-medium" aria-label="Breadcrumb">
           <Link to="/" className="text-blush hover:text-white transition-colors">home</Link>

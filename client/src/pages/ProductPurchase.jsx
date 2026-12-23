@@ -1,6 +1,8 @@
 import ListingReviews from '../components/ListingReviews';
 import { overviewHtml, overviewText } from '../utils/productOverview';
 import '../styles/listing-overview.css';
+import HostHeader from '../components/profile/HostHeader';
+import { hostSeed, hostSeedColor, rememberHost } from '../utils/hostSeed';
 import DetailSummary from "../components/common/DetailSummary";
 import DetailHostCard from '../components/common/DetailHostCard';
 import { HostPhoto } from '../components/common/HostAvatar';
@@ -13,14 +15,14 @@ import {
   downloadProduct,
 } from "../services/api";
 import { applyProfileTheme, DEFAULT_THEME_COLOR, getContrastRatio, isValidHex, shadeHex } from "../utils/themeUtils";
-import { useMinimalFooter } from "../context/ChromeContext";
+import { useMinimalFooter, useHostFooterColor } from "../context/ChromeContext";
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import ProductHeroArtwork from "../components/booking/ProductHeroArtwork";
 import { SITE_URL, productGraphJsonLd, productMeta, productPath as productPathFor, catalogRobots } from "../utils/seo";
 import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
-import { SlotPulse } from "../components/loaders/MeeticulousLoader";
+import { EeStroke } from "../components/loaders/MeeticulousLoader";
 import toast from "react-hot-toast";
 import { toastError } from "../utils/toastError";
 import StickyBuyBar from "../components/common/StickyBuyBar";
@@ -161,6 +163,8 @@ const ProductPurchase = () => {
   }, [product]);
   // Not-found state gets the stripped minimal footer, header kept.
   useMinimalFooter(!loading && !product);
+  useHostFooterColor(product?.profiles?.theme_color);
+  useEffect(() => { rememberHost(username, product?.profiles); }, [username, product]);
 
   // 'details' (the page) | 'done' (the download step, from the email link)
   const [step, setStep] = useState("details");
@@ -226,15 +230,20 @@ const ProductPurchase = () => {
   };
 
 
+  // Loading and not-found keep the host's bar (the site bar is off on product URLs).
   if (loading)
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <SlotPulse size={48} label="Loading product" />
-      </div>
+      <>
+        <HostHeader host={hostSeed(username)} username={username} />
+        <div className="min-h-[60vh] flex items-center justify-center">
+          <EeStroke color={hostSeedColor(username)} label="Loading product" />
+        </div>
+      </>
     );
   if (!product)
     return (
       <RenamedHostRedirect username={username}>
+        <HostHeader host={hostSeed(username)} username={username} />
         <div className="text-center py-20 text-muted">Product not found</div>
       </RenamedHostRedirect>
     );
@@ -270,6 +279,7 @@ const ProductPurchase = () => {
 
   return (
     <div ref={pageRef} className={`pp-page ${heroHidden ? "is-scrolled" : ""} relative isolate min-h-screen text-ink bg-canvas lg:bg-pink-100`}>
+      <HostHeader host={host} username={username} />
       {/* Minimalist purchase fields: label above (already in the markup) + a clean
           bottom border instead of the heavy fb-input outline. Same colours; focus
           underlines in the product's accent. */}

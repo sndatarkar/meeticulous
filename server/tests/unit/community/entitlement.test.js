@@ -72,9 +72,10 @@ describe('postToTeaser withholds gated content', () => {
     expect(t.lock.tier_name).toBe('Premium');
     expect(t.teaser).toBe('Join to read');
   });
-  test('falls back to first 140 chars when no teaser line', () => {
+  test('no teaser line: says so, and shows none of the body', () => {
     const t2 = postToTeaser(item, { requiredTier: { name: 'Premium' } });
-    expect(t2.teaser).toBe(item.body.slice(0, 140));
+    expect(t2.teaser).toBe('Members-only post');
+    expect(JSON.stringify(t2)).not.toContain(item.body.slice(0, 20));
   });
 });
 

@@ -3,7 +3,7 @@
 //   analytics — GA4 + Clarity: which pages get read, session replay.
 //   marketing — Meta Pixel + GTM: ad measurement and retargeting audiences.
 //
-// Nothing in either category loads until the visitor allows it. PostHog and the
+// Nothing in either category loads until the visitor allows it. Only the
 // first-party counter (adapters with no `consent` category) are always on — the
 // banner says so under "Necessary". This module only persists the decision and
 // notifies subscribers; the bus (index.js) lazy-loads the adapters a category unlocks.

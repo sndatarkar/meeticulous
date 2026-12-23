@@ -2,13 +2,13 @@
 // Loading and failed states for every SEO view. Each skeleton has the shape of what is
 // coming (same cards, same columns), with a moving loader that says what is loading.
 import { Card, Skeleton, Table, Btn } from '../ui';
-import { SlotPulse } from '../../loaders/MeeticulousLoader';
+import { EeStroke } from '../../loaders/MeeticulousLoader';
 
 function Loading({ label, children }) {
   return (
     <div role="status" aria-busy="true">
       <div className="mb-3 flex items-center gap-2.5 text-[13px] font-medium adm-t2">
-        <div aria-hidden="true"><SlotPulse size={22} /></div>{label}
+        <div aria-hidden="true"><EeStroke size={32} showWordmark={false} /></div>{label}
       </div>
       <div aria-hidden="true">{children}</div>
     </div>

@@ -6,7 +6,7 @@ const VARIANTS = {
   primary: 'bg-maroon text-white hover:bg-maroon-700 active:translate-y-px',
   outline: 'adm-card adm-t2 adm-hoverable',
   ghost:   'adm-t2 adm-hoverable',
-  danger:  'bg-[var(--red-600)] text-white hover:bg-[var(--red-700)] active:translate-y-px',
+  danger:  'bg-maroon text-white hover:bg-maroon-700 active:bg-maroon-800 active:translate-y-px', // maroon, not error red
 };
 
 const Btn = ({ variant = 'primary', size = 'md', icon, children, className = '', ...rest }) => (

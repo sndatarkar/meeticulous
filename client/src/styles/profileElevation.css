@@ -9,7 +9,6 @@
 .host-profile {
   --hp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --hp-ease-mac: cubic-bezier(0.32, 0.72, 0, 1);
-  --hp-shadow-mac: 0 18px 48px -12px rgba(43, 10, 20, 0.22), 0 2px 8px -2px rgba(43, 10, 20, 0.08);
   --hp-shadow-dock: 0 8px 24px -6px rgba(43, 10, 20, 0.2), 0 1px 3px rgba(43, 10, 20, 0.08);
   background: var(--mt-cream, #FBF5F3);
   color: var(--mt-ink, #2B0A14);
@@ -48,45 +47,11 @@
   }
 }
 
-/* ── Top Header (Desktop + Native Mobile App Bar) ──────────────────────────── */
-.hp-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  width: 100%;
-  padding-inline: 16px;
-  background: var(--mt-cream);
-}
-
-.hp-header-inner {
-  box-sizing: border-box;
-  max-width: 1328px;
-  background: var(--mt-white);
-  border: 1px solid var(--border-1);
-  border-top: 0;
-  border-radius: 0 0 24px 24px;
-  margin: 0 auto;
-  padding: 0 24px;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
+/* Bar shell, avatar and sign-in button: styles/hostHeader.css (shared with item pages). */
 @media (max-width: 1023px) {
-  .host-profile .hp-main { padding-top: 40px; }
   .host-profile .hp-main { position: relative; z-index: 0; }
-  .hp-header {
-    padding-inline: 10px;
-  }
-  .hp-header-inner {
-    padding: 0 16px;
-  }
   .hp-mobile-host-trigger .hp-header-avatar { width: 32px !important; height: 32px !important; }
-  .hp-header .hp-signin { background: var(--mt-cream); }
   .hp-mobile-host-trigger .hp-header-copy { flex-direction: column; align-items: flex-start; gap: 1px; }
-  .hp-mobile-host-trigger .hp-header-profession { font-size: 12px; }
 }
 
 .hp-header-identity {
@@ -112,61 +77,6 @@
 .hp-mobile-host-trigger:hover {
   background: var(--mt-blush) !important;
 }
-
-.hp-avatar-circle {
-  border-radius: 50%;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background: var(--profile-accent-light, var(--mt-blush, #FFE4EA));
-  color: var(--profile-accent-ink, var(--mt-maroon, #960D32));
-  font-family: var(--font-display, 'Bricolage Grotesque', sans-serif);
-  font-weight: 800;
-}
-
-.hp-avatar-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.hp-header-avatar { position: relative; overflow: visible; }
-.hp-header-avatar img { border-radius: 50%; }
-.hp-header-verified-dot { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border: 2px solid var(--mt-white); border-radius: 50%; background: var(--mt-pink); }
-
-.hp-header-name {
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 14px;
-  letter-spacing: 0;
-  color: var(--mt-ink, #2B0A14);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hp-header-copy { display: flex; flex-direction: column; min-width: 0; }
-.hp-header-profession { color: var(--fg-2); font-size: 12px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hp-account-photo { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.hp-signin { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--border-1); border-radius: var(--radius-pill); color: var(--fg-1); font-size: 13px; font-weight: 500; text-decoration: none; }
-.hp-signin:hover { background: var(--bg-blush); }
-.hp-mobile-section-tabs {
-  position: sticky;
-  top: 56px;
-  z-index: 39;
-  display: flex;
-  gap: 6px;
-  width: 100%;
-  overflow-x: auto;
-  padding: 10px 10px 8px;
-  background: var(--mt-cream);
-  scrollbar-width: none;
-}
-.hp-mobile-section-tabs::-webkit-scrollbar { display: none; }
-.host-profile .hp-mobile-section-tab.invisible { visibility: visible; }
-.host-profile .hp-mobile-section-tab { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; border: 1px solid var(--border-1); border-radius: var(--radius-pill); background: var(--mt-white); color: var(--fg-2); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
-.host-profile .hp-mobile-section-tab.is-active { border-color: var(--mt-maroon) !important; background: var(--mt-maroon) !important; color: var(--mt-white) !important; }
-.host-profile .hp-mobile-section-tab:hover { background: var(--mt-blush); }
 
 .hp-verified-icon {
   display: inline-flex;
@@ -252,12 +162,19 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Five sections on the narrowest phones: 64px each. */
+@media (max-width: 359px) {
+  .host-profile .hp-mobile-bottom-tab { font-size: 10px; letter-spacing: -0.02em; }
+}
+
 /* The bar is fixed, so the footer must leave room for it or its last lines can
    never scroll clear (60px tabs + 2px border + 16px gap). */
 @media (max-width: 1023px) {
   .host-profile:has(> .hp-mobile-bottom-tabs) > footer {
     padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
   }
+  /* The cookie banner and toasts rest above the bar, as they do above a checkout's button. */
+  :root:has(.hp-mobile-bottom-tabs) { --page-dock: calc(62px + env(safe-area-inset-bottom, 0px)); }
 }
 
 .hp-mobile-bottom-tab {
@@ -269,7 +186,8 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  font-size: 10.5px;
+  min-width: 0;
+  font-size: 11px;
   font-weight: 500;
   /* neutral-600: neutral-500 on white is ~4.4:1, under AA's 4.5:1 for 10.5px text
      (Lighthouse contrast, profile pages on mobile, 2026-12-12). */
@@ -763,6 +681,71 @@
 
 .hp-badge-link:hover {
   text-decoration: underline;
+}
+
+/* Badge cards on /:username/badges */
+.hp-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 767px) {
+  .hp-badge-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Scoped: the profile page's button reset would strip the card's fill and border. */
+.host-profile .hp-badge-card {
+  background: var(--mt-white);
+  border: 2px solid var(--neutral-200);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .host-profile .hp-badge-card:hover {
+    border-color: var(--neutral-300);
+  }
+}
+
+.hp-badge-card:active {
+  transform: translateY(1px);
+}
+
+.hp-badge-card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.hp-badge-card-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+}
+
+.hp-badge-card-name {
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--mt-ink);
+}
+
+.hp-badge-card-team {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--profile-accent-ink, var(--mt-maroon));
 }
 
 /* ── Profile Card Dark Mode (Default — warm Loop & Slot ink palette) ───────── */
@@ -2005,150 +1988,7 @@
   padding: 20px;
 }
 
-/* ── Floating Bottom-Right macOS Ankur Dock ────────────────────────────────── */
-.hp-mac-dock {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 48;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-  will-change: bottom;
-}
-
-@media (max-width: 1023px) {
-  .hp-mac-dock {
-    right: 12px;
-    bottom: 74px;
-  }
-}
-
-.hp-mac-pill {
-  height: 42px;
-  min-height: 0 !important;
-  padding: 4px !important;
-  border-radius: 9999px !important;
-  background: var(--mt-white, #FFFFFF) !important;
-  border: 1.5px solid var(--neutral-300, #D9C4C0) !important;
-  box-shadow: var(--hp-shadow-dock);
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-  overflow: hidden;
-  cursor: pointer;
-  transition: padding 260ms var(--hp-ease-mac), gap 260ms var(--hp-ease-mac), border-color 160ms var(--hp-ease-out), background-color 160ms var(--hp-ease-out) !important;
-}
-
-@media (hover: hover) and (min-width: 1024px) {
-  .hp-mac-pill:hover,
-  .hp-mac-pill:focus-visible,
-  .hp-mac-pill.is-open {
-    padding: 4px 14px 4px 4px !important;
-    gap: 9px;
-    border-color: var(--mt-maroon, #960D32) !important;
-  }
-}
-
-.hp-mac-icon-ring {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--mt-blush, #FFE4EA);
-  border: 1.5px solid var(--mt-pink, #FF9FB0);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  flex-shrink: 0;
-}
-
-.hp-mac-icon-ring img {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-
-.hp-mac-dot {
-  position: absolute;
-  right: -1px;
-  bottom: -1px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--mt-pink, #FF9FB0);
-  border: 2px solid var(--mt-white, #FFFFFF);
-}
-
-.hp-mac-pill-label {
-  max-width: 0;
-  opacity: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-align: left;
-  transition: max-width 280ms var(--hp-ease-mac), opacity 200ms var(--hp-ease-out);
-}
-
-@media (hover: hover) and (min-width: 1024px) {
-  .hp-mac-pill:hover .hp-mac-pill-label,
-  .hp-mac-pill:focus-visible .hp-mac-pill-label,
-  .hp-mac-pill.is-open .hp-mac-pill-label {
-    max-width: 190px;
-    opacity: 1;
-  }
-}
-
-@media (max-width: 1023px) {
-  .hp-mac-pill-label {
-    display: none;
-  }
-}
-
-.hp-mac-pill-title {
-  display: block;
-  font-family: var(--font-display, 'Bricolage Grotesque', sans-serif);
-  font-weight: 800;
-  font-size: 12.5px;
-  line-height: 1.1;
-  color: var(--mt-maroon, #960D32);
-}
-
-.hp-mac-pill-sub {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 500;
-  color: var(--neutral-500, #8C716D);
-  margin-top: 1px;
-}
-
-.hp-mac-window {
-  width: 324px;
-  max-width: calc(100vw - 24px);
-  border-radius: 22px;
-  background: var(--mt-white, #FFFFFF);
-  border: 1.5px solid var(--neutral-200, #EBDCD9);
-  box-shadow: var(--hp-shadow-mac);
-  overflow: hidden;
-  transform-origin: bottom right;
-  animation: hpMacPop 200ms var(--hp-ease-mac);
-}
-
-@keyframes hpMacPop {
-  from { opacity: 0; transform: scale(0.95) translateY(6px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-.hp-mac-titlebar {
-  height: 40px;
-  padding: 0 14px;
-  background: var(--mt-cream, #FBF5F3);
-  border-bottom: 1.5px solid var(--neutral-200, #EBDCD9);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
+/* ── Round dialog close button (badge dialog) ──────────────────────────────── */
 .hp-mac-close {
   width: 24px;
   height: 24px;
@@ -2167,117 +2007,11 @@
   color: var(--mt-maroon, #960D32);
 }
 
-.hp-mac-body {
-  padding: 18px 18px 16px;
-}
-
-.hp-mac-chat-bubble {
-  display: flex;
-  align-items: flex-start;
-  gap: 11px;
-}
-
-.hp-mac-bubble-text {
-  background: var(--mt-cream, #FBF5F3);
-  border: 1.5px solid var(--neutral-200, #EBDCD9);
-  border-radius: 16px 16px 16px 6px;
-  padding: 12px 14px;
-  flex: 1;
-}
-
-.hp-serif-beat {
-  font-family: var(--font-script, 'Instrument Serif', Georgia, serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.08em;
-}
-
-.hp-handle-claim-box {
-  display: flex;
-  align-items: center;
-  border: 2px solid var(--neutral-200, #EBDCD9);
-  border-radius: 8px;
-  background: var(--mt-cream, #FBF5F3);
-  padding: 0 11px;
-  height: 42px;
-  margin-top: 14px;
-  transition: border-color 140ms var(--hp-ease-out), background-color 140ms var(--hp-ease-out), box-shadow 140ms var(--hp-ease-out);
-}
-
-.hp-handle-claim-box:focus-within {
-  border-color: var(--mt-rose, #E0506F);
-  background: var(--mt-white, #FFFFFF);
-  box-shadow: var(--focus-ring);
-}
-
-.hp-handle-prefix {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--neutral-500, #8C716D);
-  white-space: nowrap;
-}
-
-.hp-handle-claim-box input {
-  border: 0 !important;
-  background: transparent !important;
-  outline: none !important;
-  box-shadow: none !important;
-  min-height: 0 !important;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--mt-maroon, #960D32);
-  width: 100%;
-  padding: 0 0 0 2px !important;
-}
-
-.hp-handle-claim-btn {
-  margin-top: 10px;
-  width: 100%;
-  height: 40px;
-  border-radius: 9999px !important;
-  background: var(--mt-maroon, #960D32) !important;
-  color: var(--mt-white, #FFFFFF) !important;
-  font-size: 13.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.hp-handle-claim-btn:hover {
-  background: var(--mt-maroon-dark, #7A0A28) !important;
-}
-
-.hp-mac-foot {
-  padding: 11px 18px;
-  background: var(--mt-cream, #FBF5F3);
-  border-top: 1.5px solid var(--neutral-100, #F5ECEA);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11.5px;
-  color: var(--neutral-500, #8C716D);
-}
-
-.hp-mac-signin {
-  font-weight: 600;
-  color: var(--mt-maroon, #960D32);
-}
-
-.hp-mac-signin:hover {
-  text-decoration: underline;
-}
-
 /* ── Reduced Motion ────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .hp-flood-dot,
   .hp-expand-cta,
   .hp-expand-cta-label,
-  .hp-mac-pill,
-  .hp-mac-pill-label,
-  .hp-mac-window,
   .hp-profile-sheet {
     transition: none !important;
     animation: none !important;
@@ -2291,15 +2025,14 @@
    Pin visibility here, at the same 1024px line as Tailwind `lg`. */
 @media (min-width: 1024px) {
   .host-profile .hp-mobile-host-trigger,
-  .host-profile .hp-mobile-section-tabs,
   .hp-mobile-bottom-tabs,
   .hp-sheet-backdrop {
     display: none;
   }
 }
 @media (max-width: 1023px) {
-  .hp-header-identity,
-  .hp-header-tabs {
+  .host-profile .hp-header-identity,
+  .host-profile .hp-header-tabs {
     display: none;
   }
 }
@@ -2360,18 +2093,6 @@
   align-items: center;
   gap: 3px;
   max-width: 100%;
-}
-.hp-community-author-names .hp-community-author-name a {
-  color: inherit;
-  text-decoration: none;
-}
-.hp-community-author-names .hp-community-author-name a:hover {
-  text-decoration: underline;
-}
-.hp-community-author-and {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--neutral-500, #8C716D);
 }
 .hp-community-author > .hp-community-author-sub {
   margin-left: auto;

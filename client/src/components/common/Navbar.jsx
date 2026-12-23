@@ -149,7 +149,7 @@ export const PUBLIC_MENUS = {
       { label: 'Memberships', href: '/community' },
     ] },
     { header: 'Payments & Automation', items: [
-      { label: 'UPI & Cards (0% Pro)', href: '/features/payments', icon: Wallet },
+      { label: 'UPI & Cards', href: '/features/payments', icon: Wallet },
       { label: 'WhatsApp Reminders', href: '/features/notifications', icon: MessageCircle },
       { label: 'Google Calendar', href: '/features/google-calendar', icon: CalendarCheck },
       { label: 'Availability Rules', href: '/features/availability', icon: Clock },
@@ -160,7 +160,7 @@ export const PUBLIC_MENUS = {
       { label: 'Reviews & Ratings', href: '/features/reviews', icon: Star },
       { label: 'Analytics', href: '/features/analytics', icon: TrendingUp },
     ] },
-  ], featured: { label: 'See how your booking page works', href: '/how-it-works', eyebrow: '3-MINUTE SETUP', illo: 'illo-product-booking-preview.svg' } },
+  ], featured: { label: 'See how your booking page works', href: '/how-it-works', illo: 'illo-product-booking-preview.svg' } },
   solutions: { width: 1120, columns: [
     { header: 'Healthcare & Clinics', items: [
       { label: 'Dentists', href: '/for/dentists', icon: Smile }, { label: 'Doctors', href: '/for/doctors', icon: Stethoscope },
@@ -188,7 +188,7 @@ export const PUBLIC_MENUS = {
       { label: 'No-Show Cost Calculator', href: '/tools/no-show-cost-calculator', icon: Calculator }, { label: 'Earnings Calculator', href: '/earnings-calculator', icon: TrendingUp },
       { label: 'GST Calculator', href: '/tools/gst-calculator', icon: Calculator }, { label: 'Message Templates', href: '/templates', icon: MessageCircle },
     ] },
-  ], featured: { label: 'See what missed slots cost you yearly', href: '/tools/no-show-cost-calculator', eyebrow: 'FREE CALCULATOR', illo: 'illo-resources-savings-calculator.svg' } },
+  ], featured: { label: 'See what missed slots cost you yearly', href: '/tools/no-show-cost-calculator', illo: 'illo-resources-savings-calculator.svg' } },
   company: { width: 960, columns: [
     { header: 'Our Company', items: [
       { label: 'About', href: '/about', icon: Info }, { label: 'Careers', href: '/careers', icon: Briefcase },
@@ -199,7 +199,7 @@ export const PUBLIC_MENUS = {
       { label: 'Help & Support', href: '/support', icon: Headset }, { label: 'FAQ', href: '/#faq', icon: HelpCircle },
     ] },
     { header: 'Socials', items: SOCIALS.map(([label, href]) => ({ label, href })) },
-  ], featured: { label: 'See how we compare to Calendly, Topmate & more', href: '/compare', eyebrow: 'COMPARE MEETICULOUS', illo: 'illo-company-compare-meeticulous.svg' } },
+  ], featured: { label: 'See how we compare to Calendly, Topmate & more', href: '/compare', illo: 'illo-company-compare-meeticulous.svg' } },
 };
 
 // The mobile sheet is curated for a phone, as in the public navbar prototype.
@@ -210,7 +210,7 @@ const PUBLIC_MOBILE_MENUS = {
       ['Courses', '/features/booking-pages'], ['Memberships', '/community'],
     ] },
     { title: 'Built-in', items: [
-      ['UPI & Cards (0% Pro)', '/features/payments'], ['WhatsApp Reminders', '/features/notifications'],
+      ['UPI & Cards', '/features/payments'], ['WhatsApp Reminders', '/features/notifications'],
       ['Google Calendar', '/features/google-calendar'],
     ] },
   ],
@@ -587,9 +587,7 @@ const PublicMegaMenu = ({ menu }) => (
     ))}
     {menu.featured && <Link to={menu.featured.href} role="menuitem" className="flex w-[236px] shrink-0 flex-col rounded-lg bg-cream p-4 text-ink transition-colors hover:bg-blush hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-rose">
       <img src={`/nav/illustrations/${menu.featured.illo}`} alt="" aria-hidden="true" loading="lazy" className="mb-3 block h-auto w-full rounded-sm" />
-      <span className="mb-1.5 block text-[10.5px] font-semibold tracking-[0.08em] text-primary">{menu.featured.eyebrow}</span>
       <span className="block text-[13.5px] font-medium leading-snug">{menu.featured.label}</span>
-      <span className="mt-auto flex items-center gap-1 pt-3 text-[12.5px] font-medium text-primary">Explore <ChevronRight size={13} aria-hidden="true" /></span>
     </Link>}
   </div>
 );
@@ -608,7 +606,7 @@ export const PublicCenterNav = () => {
   const [activeKey, setActiveKey] = useState(null);
   const [lastKey, setLastKey] = useState('product'); // keeps the card's shape while it fades out
   const [box, setBox] = useState({ height: 0, notch: 0 });
-  const [behind, setBehind] = useState('var(--mt-white)'); // the section colour showing under the bar
+  const [behind, setBehind] = useState('var(--mt-white)'); // the colour showing under the notch
   const timer = useRef(null);
   const card = useRef(null);
   const { pathname } = useLocation();
@@ -636,7 +634,8 @@ export const PublicCenterNav = () => {
     };
     const tint = () => {
       const bar = card.current?.offsetParent;
-      const found = bar && backdropAt(bar.getBoundingClientRect().bottom + 2);
+      const t = document.querySelector(`[data-navtrigger="${activeKey}"]`)?.getBoundingClientRect();
+      const found = bar && t && backdropAt(bar.getBoundingClientRect().bottom + 2, t.left + t.width / 2);
       if (found) setBehind(found.color);
     };
     measure();
@@ -695,7 +694,7 @@ export const PublicCenterNav = () => {
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-const Navbar = ({ compact = false }) => {
+const Navbar = () => {
   const { user, logout, mode, setMode } = useAuth();
   const appearance = useAppearance();
   const location = useLocation();
@@ -710,7 +709,6 @@ const Navbar = ({ compact = false }) => {
     window.addEventListener('scroll', updateShadow, { passive: true });
     return () => window.removeEventListener('scroll', updateShadow);
   }, []);
-  const compactNavbar = compact || /^\/[^/]+\/products?\/[^/]+(?:\/checkout)?\/*$/i.test(location.pathname);
 
   const [menuOpen,    setMenuOpen]    = useState(false);
   const [mobileSection, setMobileSection] = useState(null);
@@ -739,9 +737,9 @@ const Navbar = ({ compact = false }) => {
   // A logged-in visitor on the homepage still gets the marketing nav, plus an
   // "Open App" button into their space (the old HomeGate auto-redirect is gone).
   const onHome        = location.pathname === '/';
-  const loggedOutPublic = !user && !onExplore && !compactNavbar && !onCommunity;
-  const hostPublic = hostingView && !onExplore && !compactNavbar && !onCommunity && !location.pathname.startsWith('/dashboard');
-  const guestPublic = Boolean(user) && !hostingView && !onExplore && !compactNavbar && !onCommunity && !location.pathname.startsWith('/user');
+  const loggedOutPublic = !user && !onExplore && !onCommunity;
+  const hostPublic = hostingView && !onExplore && !onCommunity && !location.pathname.startsWith('/dashboard');
+  const guestPublic = Boolean(user) && !hostingView && !onExplore && !onCommunity && !location.pathname.startsWith('/user');
   const publicBar = loggedOutPublic || hostPublic || guestPublic;
   const showPublicNav = !onCommunity && (!user || onHome || hostPublic || guestPublic);
   // The public bar ends at its curves; beside it the page shows through. Scrolled, the
@@ -919,7 +917,7 @@ const Navbar = ({ compact = false }) => {
 
           {/* Center nav (desktop only) */}
           <div className={`navbar-center-links hidden items-stretch flex-1 justify-start ${publicBar ? 'lg:flex' : 'md:flex'}`}>
-            {compactNavbar || onExplore ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
+            {onExplore ? null : showPublicNav ? <PublicCenterNav /> : navItems.map((item) => {
               const active = isActive(item);
               const Icon   = item.icon;
               return (
@@ -1104,24 +1102,6 @@ const Navbar = ({ compact = false }) => {
                   <DashboardAccount guest={!hostingView} onOpenChange={onAccountOpen} panelClassName={publicBar ? 'max-lg:-right-12' : ''} />
                 )}
               </>
-            ) : compactNavbar ? (
-              <>
-                <Link
-                  to="/login"
-                  aria-label="Sign in to view notifications"
-                  className="rounded-full p-2.5 text-gray-500 hover:bg-primary/5 hover:text-primary"
-                >
-                  <Bell size={19} strokeWidth={1.7} />
-                </Link>
-                <Link
-                  to="/login"
-                  aria-label="Sign in to your account"
-                  className="flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2 hover:bg-gray-100"
-                >
-                  <BrandAvatar appearance={appearance} className="h-8 w-8" />
-                  <ChevronDown size={13} strokeWidth={2.5} className="text-gray-400" />
-                </Link>
-              </>
             ) : onExplore ? null : (
               /* Public CTAs */
               <>
@@ -1136,7 +1116,7 @@ const Navbar = ({ compact = false }) => {
             )}
 
             {/* Mobile hamburger */}
-            {!compactNavbar && <button
+            <button
               className={`${publicBar ? 'lg:hidden' : 'md:hidden'} ${publicBar ? `grid h-10 w-10 place-items-center p-0 hover:bg-blush ${menuOpen ? 'bg-blush' : 'bg-cream'}` : 'p-2.5 hover:bg-cream'} ml-1 rounded-sm text-ink transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose`}
               onClick={() => { setMenuOpen(o => !o); setMobileSection(null); setNotifOpen(false); setSignInOpen(false); }}
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -1148,7 +1128,7 @@ const Navbar = ({ compact = false }) => {
                 <path d="M3 10h11" className={`transition-opacity duration-200 ${menuOpen ? 'opacity-0' : ''}`} />
                 <path d="M3 15h14" className={`origin-center transition-transform duration-200 ${menuOpen ? '-translate-y-[5px] -rotate-45' : ''}`} />
               </svg> : menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>}
+            </button>
           </div>
         </div>
 
@@ -1156,7 +1136,7 @@ const Navbar = ({ compact = false }) => {
         {/* Portaled to <body>: the nav's backdrop-blur makes it a containing block
             for fixed descendants, which would otherwise clamp the drawer to the
             56px bar height. Portaling resolves `fixed` against the viewport. */}
-        {!compactNavbar && menuOpen && createPortal(
+        {menuOpen && createPortal(
           <>
             {publicBar ? (
               <>
