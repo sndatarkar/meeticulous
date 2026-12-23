@@ -18,7 +18,8 @@ import ScrollToTop from './components/common/ScrollToTop';
 import ToExplore from './components/explore/ToExplore';
 import ForHeroFit from './components/common/ForHeroFit';
 import RouteErrorBoundary from './components/common/RouteErrorBoundary';
-import { SlotPeekaboo } from './components/loaders/MeeticulousLoader';
+import { EeStroke } from './components/loaders/MeeticulousLoader';
+import { hostSeedColor } from './utils/hostSeed';
 import { useAuth } from './context/AuthContext';
 import { useFeature, useFeatures } from './context/FeatureContext';
 import { syncPushSubscription } from './utils/push';
@@ -430,13 +431,15 @@ const Agents = lazy(() => import('./pages/agents/Agents'));
 
 // ── Fallback shown while a route chunk downloads ──────────────────────────────
 const PageLoader = ({ onLoadingChange }) => {
+  // On a host's URL (/:username/…) the loader takes the host's colour once we have seen it.
+  const firstSegment = useLocation().pathname.split('/')[1];
   useLayoutEffect(() => {
     onLoadingChange(true);
     return () => onLoadingChange(false);
   }, [onLoadingChange]);
   return (
     <div className="min-h-screen flex items-center justify-center bg-cream">
-      <SlotPeekaboo label="Loading page" />
+      <EeStroke color={hostSeedColor(firstSegment)} label="Loading page" />
     </div>
   );
 };

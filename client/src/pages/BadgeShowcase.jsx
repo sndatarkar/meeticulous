@@ -4,7 +4,8 @@ import { getVendorBadges, getVendorBadgeDetail } from '../services/api';
 import Seo from '../components/common/Seo';
 import { ogCard } from '../config/ogImages';
 import { SITE_URL } from '../utils/seo';
-import { EeStroke, SlotPulse } from '../components/loaders/MeeticulousLoader';
+import { EeStroke } from '../components/loaders/MeeticulousLoader';
+import { hostSeedColor } from '../utils/hostSeed';
 import { useHostFooterColor } from '../context/ChromeContext';
 import ErrorPage from './ErrorPage';
 import TransientError from '../components/error/TransientError';
@@ -73,7 +74,7 @@ const BadgeShowcase = () => {
 
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center bg-canvas">
-      <EeStroke label="Loading badges" />
+      <EeStroke color={hostSeedColor(username)} label="Loading badges" />
     </div>
   );
 
@@ -142,7 +143,7 @@ const BadgeShowcase = () => {
             <h2 className="text-xl font-extrabold text-gray-900">{modal.name}</h2>
             {modal.is_bas_team && <p className="text-[10px] font-bold text-maroon uppercase tracking-widest mt-1">Meeticulous Team Endorsement</p>}
             {modalLoading ? (
-              <div className="mt-3"><SlotPulse size={28} label="Loading badge" /></div>
+              <div className="mt-3"><EeStroke size={48} showWordmark={false} color={hostSeedColor(username)} label="Loading badge" /></div>
             ) : (
               <>
                 {modal.rank && <p className="text-sm font-bold text-gray-700 mt-2">Unlock rank #{modal.rank}</p>}

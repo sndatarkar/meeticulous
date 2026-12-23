@@ -15,6 +15,7 @@ import { sampleCourse } from "./catalog/sampleCourse";
 import { useAuth } from "../context/AuthContext";
 import { useServiceChrome, useHostFooterColor } from "../context/ChromeContext";
 import HostHeader from "../components/profile/HostHeader";
+import { hostSeed, hostSeedColor, rememberHost } from "../utils/hostSeed";
 import toast from "react-hot-toast";
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
@@ -28,7 +29,7 @@ import { catalogFaqs, catalogSections } from "../utils/profileFaqs";
 import "../styles/service-detail-upgrade.css";
 import "../styles/course-detail.css";
 import { toEmbedUrl } from "../utils/embedUrl";
-import { SlotPulse } from "../components/loaders/MeeticulousLoader";
+import { EeStroke } from "../components/loaders/MeeticulousLoader";
 
 // Only http(s) links are safe to embed / open.
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || "")) ? u : null);
@@ -71,6 +72,7 @@ const CoursePage = () => {
   const endCardRef = useRef(null);
   useServiceChrome(!!course);
   useHostFooterColor(course?.profiles?.theme_color);
+  useEffect(() => { rememberHost(username, course?.profiles); }, [username, course]);
 
   useEffect(() => {
     if (!loading && content && state?.startWatching && (content.delivery_mode || course?.delivery_mode) !== "online") {
@@ -143,8 +145,9 @@ const CoursePage = () => {
     endCardRef.current?.querySelector(".cd-end-buy .cd-ctas"),
   ], [course, loading, content]);
 
-  if (loading) return <div className="min-h-[60vh] flex items-center justify-center"><SlotPulse size={48} label="Loading course" /></div>;
-  if (!course) return <RenamedHostRedirect username={username}><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
+  // Loading and not-found keep the host's bar (the site bar is off on course URLs).
+  if (loading) return <><HostHeader host={hostSeed(username)} username={username} /><div className="min-h-[60vh] flex items-center justify-center"><EeStroke color={hostSeedColor(username)} label="Loading course" /></div></>;
+  if (!course) return <RenamedHostRedirect username={username}><HostHeader host={hostSeed(username)} username={username} /><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
 
   // An id or legacy slug in the URL → the canonical slug URL.
   if (course.slug && (course.slug !== slug || legacyPath)) return <Navigate to={coursePath(username, course.slug)} replace />;

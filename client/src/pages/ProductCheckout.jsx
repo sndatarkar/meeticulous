@@ -25,7 +25,8 @@ import { productPath as productPathFor } from "../utils/seo";
 import Seo from "../components/common/Seo";
 import OtpSlots from "../components/common/OtpSlots";
 import BillingStateInput from "../components/ui/BillingStateInput";
-import { SlotPulse } from "../components/loaders/MeeticulousLoader";
+import { EeStroke } from "../components/loaders/MeeticulousLoader";
+import { hostSeedColor } from "../utils/hostSeed";
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from "../components/checkout/CheckoutFrame";
 import CheckoutCrew, { CheckoutField as Field } from "../components/checkout/CheckoutCrew";
 import SwipeToPay from "../components/checkout/SwipeToPay";
@@ -106,7 +107,7 @@ export default function ProductCheckout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [otp, step]);
 
-  if (loading) return <div className="grid min-h-dvh place-items-center"><SlotPulse size={56} label="Opening checkout" /></div>;
+  if (loading) return <div className="grid min-h-dvh place-items-center"><EeStroke color={hostSeedColor(username)} label="Opening checkout" /></div>;
   if (!product) return <div className="py-20 text-center text-muted">Product not found</div>;
   if (product.slug && product.slug !== key) return <Navigate to={`${productPathFor(username, product.slug)}/checkout`} replace />;
 
