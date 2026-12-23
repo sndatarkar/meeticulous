@@ -71,11 +71,12 @@ describe('<Footer>', () => {
     });
   });
 
-  test('badges: Products + Courses (New), Changelog (New), Careers (Hiring), Membership + Marketplace (Soon)', () => {
+  test('badges: Products + Courses (New), Changelog (New), Membership + Marketplace (Soon)', () => {
     renderFooter();
     // Plain words in blush, not pink pills (one colour on the maroon).
     expect(screen.getAllByText('· New')).toHaveLength(3);
-    expect(screen.getAllByText('· Hiring')).toHaveLength(1);
+    // No open roles today, so no Hiring badge on Careers.
+    expect(screen.queryByText('· Hiring')).toBeNull();
     expect(screen.getAllByText('· Soon')).toHaveLength(2);
     screen.getAllByText(/^· /).forEach((el) => expect(el.className).not.toMatch(/bg-pink|rounded-full/));
   });
