@@ -101,7 +101,7 @@ export default function AdminGstIssues() {
                     <tr key={rowKey} className="border-b adm-border last:border-0">
                       <td className="px-4 py-3"><Badge tone={SEV_TONE[i.severity]}>{i.severity}</Badge></td>
                       <td className="px-4 py-3 whitespace-nowrap font-medium">{i.type}</td>
-                      <td className="px-4 py-3 adm-t2 max-w-[320px]">{i.message}</td>
+                      <td className="min-w-52 px-4 py-3 adm-t2 max-w-[320px]">{i.message}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{i.amount != null ? inr(i.amount) : '—'}</td>
                       <td className="px-4 py-3 adm-t3 whitespace-nowrap">{i.sourceType} · {String(i.sourceId).slice(0, 8)}…</td>
                       <td className="px-4 py-3"><Badge tone={STATUS_TONE[i.status] || 'neutral'}>{(i.status || 'open').replace('_', ' ')}</Badge></td>
