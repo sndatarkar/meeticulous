@@ -14,7 +14,9 @@ jest.mock('../../../config/supabase', () => {
       in: () => q,
       maybeSingle: async () => ({ data: mockState.tier, error: null }),
       delete: () => { mockState.deleted.push(table); return q; },
-      then: (resolve) => resolve(q._head ? { count: mockState.members, error: null } : { data: null, error: null }),
+      then: (resolve) => resolve(q._head
+        ? { count: mockState.countError ? null : mockState.members, error: mockState.countError || null }
+        : { data: null, error: null }),
     };
     return q;
   };
@@ -56,6 +58,21 @@ test('deletes a tier with no members', async () => {
   expect(res.statusCode).toBe(200);
   expect(res.body).toEqual({ ok: true });
   expect(mockState.deleted).toEqual(['community_membership_tiers']);
+});
+
+test('fails closed when the member count cannot be read', async () => {
+  mockState.countError = { message: 'timeout' };
+  const res = await run();
+  expect(res.statusCode).toBe(503);
+  expect(res.body.message).toMatch(/try again/i);
+  expect(mockState.deleted).toEqual([]);
+});
+
+test('fails closed when the count comes back empty', async () => {
+  mockState.members = null;
+  const res = await run();
+  expect(res.statusCode).toBe(503);
+  expect(mockState.deleted).toEqual([]);
 });
 
 test('still 404s a tier the host does not own', async () => {

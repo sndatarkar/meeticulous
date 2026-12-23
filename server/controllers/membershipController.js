@@ -293,8 +293,15 @@ const deleteTier = async (req, res) => {
     // Members still holding the tier (active/past_due, incl. a paid cancel running
     // to period end) block the delete: their subscription rows would cascade away
     // while their Razorpay subscriptions kept charging with no access. Draft stops
-    // new joins without touching them.
-    const members = await tierSeatsTaken(req.params.id);
+    // new joins without touching them. Counted here, not via tierSeatsTaken (which
+    // reads 0 on a failed query): a count we can't read refuses the delete.
+    const { count: members, error: countError } = await supabaseAdmin
+      .from('community_membership_subscriptions')
+      .select('id', { count: 'exact', head: true })
+      .eq('tier_id', req.params.id).in('status', ['active', 'past_due']);
+    if (countError || typeof members !== 'number') {
+      return res.status(503).json({ message: "Couldn't check this tier's members. Nothing was deleted; please try again." });
+    }
     if (members > 0) {
       return res.status(409).json({
         message: `This tier has ${members} member${members === 1 ? '' : 's'}, so it can't be deleted. Switch it to Draft to stop new joins; current members keep their access.`,
