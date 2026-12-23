@@ -92,6 +92,7 @@ const Glossary = lazy(() => import('./pages/Glossary'));
 const GlossaryTerm = lazy(() => import('./pages/GlossaryTerm'));
 const Press = lazy(() => import('./pages/Press'));
 const Newsletter = lazy(() => import('./pages/Newsletter'));
+const Links = lazy(() => import('./pages/links/Links'));
 const Stats = lazy(() => import('./pages/Stats'));
 const Unsubscribe    = lazy(() => import('./pages/Unsubscribe'));
 const About          = lazy(() => import('./pages/About'));
@@ -733,8 +734,12 @@ function App() {
   // live in its refund policy sheet.
   const isBookingPage = /^\/[^/]+\/(?:booking\/[^/]+|products\/[^/]+\/checkout|courses?\/[^/]+\/(?:checkout|enrolled)|membership\/[^/]+\/checkout)\/?$/.test(location.pathname);
 
+  // Link-in-bio page: its own top bar and footer, nothing floating over the links.
+  const isLinksPage = /^\/links\/?$/.test(location.pathname);
+
   const hideNavbar =
     chromeHidden ||
+    isLinksPage ||
     isBookingPage ||
     isProfilePath ||
     (communityV2 && inCommunityShell(location.pathname)) ||
@@ -779,6 +784,7 @@ function App() {
   // auth, or the stripped error/offline chrome.
   const hideBot =
     chromeHidden ||
+    isLinksPage ||
     isAuthPage ||
     location.pathname.startsWith('/admin') ||
     location.pathname.startsWith('/super-dashboard') ||
@@ -804,7 +810,7 @@ function App() {
       {/* Keep error / offline pages a clean single card — consent is still
           surfaced on every normal page. */}
       {!chromeHidden && (
-        <ConsentBanner variant={location.pathname.startsWith('/lp') || isBookingPage ? 'slim' : 'full'} />
+        <ConsentBanner variant={location.pathname.startsWith('/lp') || isBookingPage || isLinksPage ? 'slim' : 'full'} />
       )}
       {/* Service, product and course pages carry the host's own bar (HostHeader), not the site's. */}
       {!hideNavbar && !routeLoading && !serviceChrome && !isProductPage && <Navbar />}
@@ -891,6 +897,7 @@ function App() {
           <Route path="/glossary/:slug" element={<GlossaryTerm />} />
           <Route path="/press" element={<Press />} />
           <Route path="/newsletter" element={<Newsletter />} />
+          <Route path="/links" element={<Links />} />
           <Route path="/stats" element={<Stats />} />
           {/* Public leaderboards (flag `leaderboard`; the API 404s while off). "all" = every profession. */}
           <Route path="/leaderboard" element={<Leaderboard />} />

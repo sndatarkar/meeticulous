@@ -411,3 +411,17 @@ Founder rulings (2026-12-17): places go to whoever earned the badge first; hosts
 - **Free course:** no State, no GSTIN. Paid: State required, GSTIN + one billing-address line optional.
 - `getCoursePublic` sends `profiles.show_branding` (plan read server-side, never sent) for the "Powered by" pill.
 
+
+## 24. Link in bio: `/links`, 2026-12-23
+
+Meeticulous's own page for the Instagram, LinkedIn and YouTube bios. Design: `designs/link-in-bio/HANDOFF.md` (local prototype).
+
+| Piece | File |
+|---|---|
+| Page (own top bar and footer: App.jsx `isLinksPage` drops the site's navbar, footer and bot) | `client/src/pages/links/Links.jsx` |
+| Every link, tile and social URL | `client/src/pages/links/linksData.js` |
+| Live times, today and tomorrow, for one service (`username` + `slug` props) | `SlotCard.jsx`, `slotDays.js` in the same folder |
+
+- Reserve opens the normal booking page with `?slot=`; there is no second booking flow.
+- To show real posts, add tiles with `href` to `FEEDS`. Guide tiles must be live `/blog` slugs (`linksPage.test.jsx`).
+- Not built: the host version (`/:username/links`). It needs a place to store a host's links and posts.
