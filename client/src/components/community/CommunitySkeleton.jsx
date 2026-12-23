@@ -1,5 +1,5 @@
 // Loading skeletons shaped like the real community card (avatar + header + body lines +
-// the equal-cell action row between its hairlines), so the loading state mirrors the
+// the action row under its hairline), so the loading state mirrors the
 // design instead of a blank block and nothing shifts when the real card replaces it.
 // Decorative — aria-hidden; the caller owns the aria-busy/live region.
 
@@ -24,9 +24,10 @@ export function CardSkeleton() {
         <Bar w="w-2/3" />
       </div>
       <div className="mt-actionrow">
-        {['w-10', 'w-10', 'w-14', 'w-10'].map((w, i) => (
-          <span key={w + i} className="mt-actionrow__cell justify-center py-2"><Bar w={w} /></span>
-        ))}
+        <div className="mt-actionrow__group">
+          {[0, 1, 2].map((i) => <span key={i} className="flex h-11 w-11 items-center"><Bar w="w-8" /></span>)}
+        </div>
+        <span className="flex h-11 items-center"><Bar w="w-8" /></span>
       </div>
     </div>
   );
