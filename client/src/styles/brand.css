@@ -52,7 +52,7 @@
   --mt-cat-offer-bg:#FFF0C8;   --mt-cat-offer-fg:#CA8A04;
   /* ── Feedback ───────────────────────────────────── */
   --green-100:#E3F4EA; --green-600:#1F7A4D; --green-700:#17603C;
-  /* Red = errors + destructive actions ONLY (never brand). A warm vermilion, pulled
+  /* Red = errors ONLY (never brand, never a button). A warm vermilion, pulled
      away from maroon so an error never reads as a brand heading: ΔE76 38 vs
      --mt-maroon (was 27). 500+ clear 4.5:1 on white; 600 clears 4.5:1 on red-100. */
   --red-50:#FEF3F1; --red-100:#FDE8E6; --red-200:#F9CFC9; --red-300:#F2A79C; --red-400:#E86A4F;
@@ -97,7 +97,7 @@
   /* ── Semantic: feedback ─────────────────────────── */
   --success:var(--green-600); --success-bg:var(--green-100);
   --warning:var(--marigold-600); --warning-bg:var(--marigold-100);
-  --danger:var(--red-600); --danger-bg:var(--red-100);   /* errors, inline field errors, destructive buttons + badges */
+  --danger:var(--red-600); --danger-bg:var(--red-100);   /* errors, inline field errors, danger badges */
   --danger-hover:var(--red-700); --danger-strong:var(--red-700); /* hover/press · text on --danger-bg */
   --info:var(--blue-600); --info-bg:var(--blue-100);
   /* ── Interaction ────────────────────────────────── */
@@ -222,8 +222,7 @@
 .mt-btn--onbrand{--_bg:var(--action-on-brand);--_fg:var(--mt-maroon-dark)}
 .mt-btn--onbrand:hover{--_bg:var(--action-on-brand-hover)}
 .mt-btn--onbrand:active{--_bg:var(--pink-200)}
-.mt-btn--danger{--_bg:var(--danger)}
-.mt-btn--danger:hover{--_bg:var(--danger-hover)}
+/* .mt-btn--danger = the primary maroon (founder call 2026-12-23). The class stays as the hook for destructive buttons. */
 .mt-iconbtn{padding:0;width:var(--control-m)}
 .mt-iconbtn.mt-btn--s{width:var(--control-s)}.mt-iconbtn.mt-btn--l{width:var(--control-l)}
 
@@ -460,8 +459,8 @@ button.mt-slot:focus-visible{box-shadow:var(--focus-ring)}
 .mt-more{position:relative;display:inline-flex}
 .mt-more .mt-menu{right:0;top:calc(100% + var(--space-2));z-index:var(--z-dropdown)}
 .mt-more .mt-menu--up{top:auto;bottom:calc(100% + var(--space-2))}
-.mt-menu__item--danger{color:var(--danger)}
-.mt-menu__item--danger:hover{background:var(--danger-bg)}
+.mt-menu__item--danger{color:var(--fg-brand)}
+.mt-menu__item--danger:hover{background:var(--action-secondary-hover)}
 .mt-menu--touch .mt-menu__item{min-height:var(--control-m);align-items:center}
 .mt-fab{position:fixed;left:var(--space-5);bottom:var(--space-5);z-index:var(--z-sticky);box-shadow:var(--shadow-md)}
 /* In-flow room at the end of a page that shows a floating action button, so its last row scrolls clear of it */
