@@ -33,12 +33,12 @@ export default function SalesSequences({
   useEffect(() => { setLoading(true); load(); }, [audience]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="p-6 max-w-4xl">
+    <div className="max-w-4xl">
       <PageHeader title={title} subtitle={subtitle}
         actions={<Btn size="sm" onClick={() => setShowNew(true)}>+ New sequence</Btn>} />
 
       {loading ? <SkeletonRows /> : sequences.length === 0 ? (
-        <Card className="rounded-2xl p-10 text-center">
+        <Card className="rounded-2xl !p-10 text-center">
           <p className="adm-t1 font-semibold mb-1">No sequences yet</p>
           <p className="adm-t3 text-sm mb-4">Build a nurture journey once; enrol {audience === 'lead' ? 'leads' : 'hosts'} into it from the lead panel.</p>
           <Btn size="sm" onClick={() => setShowNew(true)}>+ New sequence</Btn>
@@ -71,7 +71,7 @@ function SequenceCard({ seq, open, onToggle }) {
             </div>
             {seq.description && <p className="text-[12px] adm-t3 mt-0.5">{seq.description}</p>}
           </div>
-          <div className="text-[11px] adm-t3 text-right shrink-0">
+          <div className="text-[12px] adm-t3 text-right shrink-0">
             {steps.length} step{steps.length === 1 ? '' : 's'} · {channels.join(', ') || '—'}
             <div className="mt-0.5">{open ? 'Hide flow' : 'View flow'}</div>
           </div>
@@ -86,12 +86,12 @@ function SequenceCard({ seq, open, onToggle }) {
         <>
           <div className="flex flex-wrap gap-1.5 mt-2">
             {steps.map((st) => (
-              <span key={st.id || st.step_no} className="text-[10px] px-2 py-0.5 rounded-md bg-gray-500/8 adm-t2">
+              <span key={st.id || st.step_no} className="text-[12px] px-2 py-0.5 rounded-md adm-badge-neutral">
                 {st.step_no}. {st.channel} · +{st.delay_hours}h {st.channel === 'whatsapp' ? (st.template_key || '') : (st.subject || '')}
               </span>
             ))}
           </div>
-          <p className="text-[10px] adm-t3 mt-2">
+          <p className="text-[12px] adm-t3 mt-2">
             Stops on: {[seq.stop_on_reply && 'reply', seq.stop_on_convert && 'convert'].filter(Boolean).join(', ') || 'never'}
           </p>
         </>
@@ -158,16 +158,16 @@ function NewSequenceModal({ audience, onClose, onCreated }) {
             </div>
 
             <div className="space-y-2">
-              <p className="text-[11px] font-medium adm-t2">Steps (fire in order; delay is from the previous step)</p>
+              <p className="text-[12px] font-medium adm-t2">Steps (fire in order; delay is from the previous step)</p>
               {steps.map((s, i) => (
-                <div key={i} className="rounded-xl border border-gray-200 p-3 space-y-2">
+                <div key={i} className="rounded-xl border adm-border p-3 space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold adm-t3">Step {i + 1}</span>
+                    <span className="text-[12px] font-semibold adm-t3">Step {i + 1}</span>
                     <MeetDropdown size="sm" className="w-28" value={s.channel} onChange={(v) => setStep(i, 'channel', v)} ariaLabel={`Step ${i + 1} channel`} options={CHANNELS} />
-                    <label className="text-[11px] adm-t3 flex items-center gap-1">wait
+                    <label className="text-[12px] adm-t3 flex items-center gap-1">wait
                       <input type="number" min="0" className="fb-input text-xs !py-1 w-16" value={s.delay_hours} onChange={(e) => setStep(i, 'delay_hours', e.target.value)} /> h
                     </label>
-                    {steps.length > 1 && <button type="button" className="ml-auto text-[11px] text-red-500" onClick={() => removeStep(i)}>Remove</button>}
+                    {steps.length > 1 && <button type="button" className="ml-auto text-[12px] text-[color:var(--adm-danger)]" onClick={() => removeStep(i)}>Remove</button>}
                   </div>
                   {s.channel === 'whatsapp' ? (
                     <MeetDropdown value={s.template_key} onChange={(v) => setStep(i, 'template_key', v)} placeholder="Pick an approved WhatsApp template…" ariaLabel={`Step ${i + 1} WhatsApp template`} options={waTemplates.map((t) => ({ value: t.name, label: `${t.label} (${t.name})` }))} />
@@ -180,7 +180,7 @@ function NewSequenceModal({ audience, onClose, onCreated }) {
                 </div>
               ))}
               <button type="button" className="text-[12px] text-maroon" onClick={addStep}>+ Add step</button>
-              <p className="text-[10px] adm-t3">WhatsApp steps send with no variables (template-only). Personalise with email steps.</p>
+              <p className="text-[12px] adm-t3">WhatsApp steps send with no variables (template-only). Personalise with email steps.</p>
             </div>
 
             <div className="flex justify-end gap-2 pt-1">

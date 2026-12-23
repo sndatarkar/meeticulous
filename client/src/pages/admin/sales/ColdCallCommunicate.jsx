@@ -23,8 +23,8 @@ const MailIcon = () => (
 );
 
 function Pill({ tone, children, onClick, open }) {
-  const cls = { ok: 'bg-emerald-500/10 text-emerald-700', warn: 'bg-amber-500/10 text-amber-700', off: 'adm-chip adm-t3' }[tone];
-  const dot = { ok: 'bg-emerald-500', warn: 'bg-amber-500', off: 'bg-gray-400' }[tone];
+  const cls = { ok: 'adm-badge-ok', warn: 'adm-badge-warn', off: 'adm-chip adm-t3' }[tone];
+  const dot = { ok: 'bg-[var(--adm-ok)]', warn: 'bg-[var(--adm-warn)]', off: 'bg-[var(--adm-text-3)]' }[tone];
   return (
     <button type="button" onClick={onClick} aria-expanded={open} title="Show the message"
       className={`!min-h-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap ${cls}`}>
@@ -113,7 +113,7 @@ export default function ColdCallCommunicate({ lead, templates, initialCategory, 
             <h2 className="text-[22px] font-bold adm-t1" style={HEADING}>Send follow-up to this lead</h2>
             <p className="text-[13.5px] adm-t3">Choose a template and send it via WhatsApp or Email.</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="!min-h-0 text-[22px] adm-t3 hover:adm-t1 leading-none">✕</button>
+          <button type="button" onClick={onClose} aria-label="Close" className="!min-h-0 text-[22px] adm-t3 hover:text-[color:var(--adm-text-1)] leading-none">✕</button>
         </div>
 
         <div className="rounded-2xl adm-chip p-4 flex items-center gap-4">
@@ -122,7 +122,7 @@ export default function ColdCallCommunicate({ lead, templates, initialCategory, 
             <div className="text-[17px] font-bold adm-t1 truncate" style={HEADING}>{business || 'This lead'}</div>
             <div className="text-[13px] adm-t3 truncate">{formatPhone(lead.phone)}{toEmail ? ` · ${toEmail}` : ''}</div>
           </div>
-          {savedOutcome && <span className="shrink-0 rounded-xl border border-maroon/40 bg-maroon/10 text-action-dark px-3 py-1.5 text-[13px] font-semibold">{outcomeLabel(savedOutcome)}</span>}
+          {savedOutcome && <span className="shrink-0 rounded-xl border border-maroon/40 bg-maroon/10 text-maroon px-3 py-1.5 text-[13px] font-semibold">{outcomeLabel(savedOutcome)}</span>}
         </div>
 
         <label className="block">
@@ -153,7 +153,7 @@ export default function ColdCallCommunicate({ lead, templates, initialCategory, 
           {waTpl && !waTpl.is_active && (
             <div className="text-[12px] adm-t3 mt-2">WhatsApp sends once Meta approves this template. Approved already? <button type="button" className="!min-h-0 font-semibold text-maroon" onClick={approve}>Mark approved</button></div>
           )}
-          {preview && <div className={`mt-3 rounded-xl p-3 text-[13px] leading-relaxed whitespace-pre-wrap max-h-56 overflow-y-auto ${open === 'whatsapp' ? 'bg-[#e7f8e1] text-[#111827]' : 'border adm-border adm-t2'}`}>{preview}</div>}
+          {preview && <div className={`mt-3 rounded-xl p-3 text-[13px] leading-relaxed whitespace-pre-wrap max-h-56 overflow-y-auto ${open === 'whatsapp' ? 'bg-[var(--adm-ok-bg)] adm-t1' : 'border adm-border adm-t2'}`}>{preview}</div>}
         </div>
 
         <div className="flex flex-wrap items-center gap-4 pt-4 border-t adm-border">
