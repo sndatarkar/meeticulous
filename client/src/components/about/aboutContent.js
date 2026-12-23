@@ -8,13 +8,15 @@
 //   claim "0% commission" unqualified, and never hardcode the % here.
 // - Testimonials must come from real hosts — never from team members.
 
+import { DEFINITION } from '../../utils/seo';
+
 // Shared CTA destination — matches homepage ROUTE_START.
 export const ROUTE_START = "/become-a-host";
 
 export const hero = {
   title: "Your time is the product.",
   titleAccent: "We make it bookable.",
-  sub: "Meeticulous is an online booking platform for creators, pros & bros — the people who sell sessions, shoots, lessons and expertise. One page to list your services, take bookings, collect payment upfront and send the reminders, so the admin stops eating into the work.",
+  sub: `${DEFINITION} One page to list your services, take bookings, collect payment upfront and send the reminders, so the admin stops eating into the work.`,
   ctaPrimary: "Create your booking page, free",
   ctaPrimaryHref: ROUTE_START,
   ctaGhost: "More about us",
@@ -179,7 +181,7 @@ export const faq = {
   items: [
     {
       q: "What is Meeticulous?",
-      a: "Meeticulous is appointment booking software for creators, pros & bros. You publish your services on your own booking page; clients pick a time, pay upfront and get reminders automatically.",
+      a: `${DEFINITION} You publish your services on your own booking page; clients pick a time, pay upfront and get reminders automatically. You can also sell products, courses and memberships from the same page.`,
     },
     {
       q: "Who is Meeticulous for?",

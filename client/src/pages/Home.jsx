@@ -57,7 +57,7 @@ import { FOUNDING_PRICE_LINE, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../da
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
 import Seo from "../components/common/Seo";
 import PageByline from "../components/common/PageByline";
-import { marketingEntityJsonLd } from "../utils/seo";
+import { DEFINITION, marketingEntityJsonLd } from "../utils/seo";
 import { ogCard } from "../config/ogImages";
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 
@@ -98,7 +98,7 @@ const HOME_JSONLD = [
     operatingSystem: "Web",
     url: SITE_URL,
     description:
-      "Meeticulous is paid appointment booking for independent professionals in India. Clients book on your page, pay upfront by UPI and get reminded.",
+      `${DEFINITION} Clients book on your page, pay upfront by UPI and get reminded.`,
     offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
     // No aggregateRating. The /wall-of-love host stories are approved quotes, not
     // star ratings, so they must not be counted as reviews. Add one only when it
@@ -112,7 +112,7 @@ const HOME_JSONLD = [
     "@type": "WebSite",
     name: "Meeticulous",
     url: SITE_URL,
-    description: "Paid appointment booking for independent professionals in India.",
+    description: DEFINITION,
     potentialAction: {
       "@type": "SearchAction",
       target: `${SITE_URL}/explore?q={search_term_string}`,
