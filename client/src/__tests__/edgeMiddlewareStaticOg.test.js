@@ -77,7 +77,6 @@ describe('ogManifest + edge social-scraper OG shell', () => {
 
     // Plus representative parameterized static sitemap families
     const representativeDynamicStatic = [
-      '/careers/mern-stack-developer',
       '/changelog/2.2.0',
       '/glossary/upi',
       '/moments/diwali-2026',

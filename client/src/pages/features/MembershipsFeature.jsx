@@ -78,7 +78,7 @@ const FAQ = [
   { q: 'What happens if a payment fails?', a: 'The membership shows Payment due and the member keeps access for three days past the end of the period.' },
   { q: 'How much commission do you take?', a: `${STARTER_GOODS_COMMISSION_PCT}% on ${FREE_PLAN.name} and ${PRO_GOODS_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, everything included. The gateway fee and TDS/TCS are on us, and members pay exactly your tier price with no Platform Fee.` },
   { q: 'Do I need KYC?', a: 'For paid tiers, yes: approved KYC with your PAN, plus your GSTIN if you are GST registered. Free tiers work without it.' },
-  { q: 'Can a member get a refund?', a: 'Membership refunds cover cases such as a double charge or a charge after a cancellation took effect, as set out in our refund policy.' },
+  { q: 'Can a member get a refund?', a: 'No, memberships are not refundable. A member can cancel at any time and keeps access until the period they paid for ends. A charge made by mistake, such as a double charge or one after a cancellation took effect, is returned, as set out in our refund policy.' },
 ];
 
 /* Hero demo: pick a tier and a billing period; the real member pass updates. */
