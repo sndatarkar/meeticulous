@@ -14,6 +14,10 @@ test('host and badge', () => {
   const a = serializeAuthor({ id: 'h', name: ' Asha R ', username: 'asha', is_host: true, profile_image: 'i.png', phone: '1' }, { badge: 'official' });
   expect(a).toEqual({ id: 'h', display_name: 'Asha R', avatar_url: 'i.png', role: 'host', badge: 'official', profile_url: '/asha' });
 });
+test('headline is the profession, for hosts only', () => {
+  expect(serializeAuthor({ id: 'h', name: 'A', is_host: true, profession: ' Career Coach ' }).headline).toBe('Career Coach');
+  expect(serializeAuthor({ ...guest, profession: 'Teacher' })).not.toHaveProperty('headline');
+});
 test('null profile', () => {
   expect(serializeAuthor(null).display_name).toBe('Deleted account');
   expect(serializeAuthor(null).role).toBe('deleted');
