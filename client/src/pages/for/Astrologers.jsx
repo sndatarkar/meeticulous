@@ -56,6 +56,7 @@ import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import firstNameOf from '../../utils/firstName';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const WHATSAPP_LOGO = '/for/astrologers/whatsapp.svg'; // green WhatsApp mark (public asset)
 
@@ -113,7 +114,7 @@ const TESTIMONIALS = pickTestimonials(['Performance Marketer', 'Salesforce Devel
 
 // Sunrise comparison — night (without) → dawn (with).
 const WITHOUT = ['Endless DMs just to fix a time', 'No-shows quietly waste your day', 'Chasing the fee after the reading', 'Reminders sent by hand, one by one'];
-const WITH_BAS = ['Seekers pick a slot themselves', 'Paid upfront — no more no-shows', 'Fee collected before you begin', 'Automatic WhatsApp reminders'];
+const WITH_BAS = ['Seekers pick a slot themselves', 'Paid upfront — fewer no-shows', 'Fee collected before you begin', 'Automatic WhatsApp reminders'];
 
 // Why choose — supporting points in the About section.
 const WHY = [
@@ -132,14 +133,15 @@ const TRUST_STRIP = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for astrologers and tarot readers?', a: 'Yes. Whether you read birth charts, tarot or numbers, Meeticulous manages your services, availability, client bookings, payments and reminders from one place — so solo astrologers and larger practices can run sessions without the manual coordination. It is a scheduling and payment tool.' },
+  { q: 'Is Meeticulous suitable for astrologers and tarot readers?', a: 'Yes. Whether you read birth charts, tarot or numbers, Meeticulous manages your services, availability, client bookings, payments and reminders from one place — so you can run sessions without the manual coordination. It works for one astrologer’s calendar per account. It is a scheduling and payment tool.' },
   { q: 'Can seekers book a reading online?', a: 'Yes. Clients open your booking link, choose a service such as a horoscope reading or a Vastu consultation, pick a convenient slot and confirm — no DMs or waiting for a reply.' },
   { q: 'Can I share my booking link on Instagram and WhatsApp?', a: 'Yes. Your booking link works anywhere — put it in your Instagram bio, share it on WhatsApp status, in your email signature or on your website. One link handles every booking request.' },
   { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each session, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first 14 days of bookings on the Starter plan, then reminders go by email).' },
-  { q: 'Can I collect the consultation fee upfront?', a: 'Yes. Collect your fee before the session through Razorpay — UPI, cards or netbanking. Upfront payment ends no-shows for every paid booking.' },
+  { q: 'Can I collect the consultation fee upfront?', a: 'Yes. Collect your fee before the session through Razorpay — UPI, cards or netbanking. Upfront payment cuts no-shows.' },
   { q: 'Can I offer readings online and in person?', a: 'Yes. Offer online sessions with automatic Google Meet links, or mark a service as in-person at your space — or both. Seekers pick the mode that suits them.' },
   { q: 'Can I manage multiple services?', a: 'Yes. Create as many services as you need — horoscope readings, love and career guidance, Vastu, numerology, puja and remedies — each with its own duration, price and availability.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and hours, and your booking page is ready to share — your clients need nothing more than the link.' },
+  { q: 'Can I manage more than one astrologer?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two astrologers cannot be booked for the same slot, and bookings are not assigned to a team member. Until team scheduling ships, each astrologer can run their own account and booking link.' },
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
@@ -556,7 +558,7 @@ export default function Astrologers() {
             </div>
           </Reveal>
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -713,6 +715,7 @@ export default function Astrologers() {
             </Reveal>
           </div>
           <Reveal delay={0.12} className="mt-8 text-center">
+            <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
             <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">Compare every feature on the full pricing page</Link>
           </Reveal>
         </div>

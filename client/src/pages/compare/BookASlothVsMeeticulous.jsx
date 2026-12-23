@@ -23,7 +23,12 @@ const sectionHeading = 'font-[family-name:var(--font-display)] text-3xl font-ext
 const headingAccent = 'text-[color:var(--maroon-600)]';
 const sectionSpacing = 'mt-10 scroll-mt-24 pt-8 sm:mt-16 sm:pt-12';
 const exampleRevenue = 10000;
-const exampleCommission = inr(exampleRevenue * Number.parseFloat(commission.free) / 100);
+const starterRate = Number.parseFloat(commission.free);
+const slothRate = Number.parseFloat(sloth.commission); // "5% on Sloth, …"
+const exampleCommission = inr(exampleRevenue * starterRate / 100);
+const slothExampleCommission = inr(exampleRevenue * slothRate / 100);
+// Monthly bookings at which Pro's flat price equals a commission rate, to the nearest ₹100.
+const proBreakEven = (rate) => inr(Math.round(PREMIUM_PLAN.monthly / rate) * 100);
 const heroTestimonial = TESTIMONIALS.find(({ name }) => name === 'Vishal Chaware');
 const hostTestimonials = TESTIMONIALS.filter(({ name }) => [
   'Ar. Pranav Kadoo', 'Dr. Yukta Bawankar', 'Tushar Malvi',
@@ -46,7 +51,7 @@ const rows = [
   ['Paid subscription', `${PREMIUM_PLAN.name}: ${inr(PREMIUM_PLAN.monthly)} / month or ${inr(PREMIUM_PLAN.yearly)} / year`, sloth.paidFrom],
   ['Billing currency', 'INR, GST included', sloth.currency],
   ['Commission on appointments', `${commission.free} on ${FREE_PLAN.name}, ${proAppointmentRate} on ${PREMIUM_PLAN.name}`, sloth.commission],
-  ['Commission on products, courses & memberships', `${goodsCommission.free} on ${FREE_PLAN.name}, ${goodsCommission.premium} on ${PREMIUM_PLAN.name}`, 'See Book A Sloth pricing'],
+  ['Commission on products, courses & memberships', `${goodsCommission.free} on ${FREE_PLAN.name}, ${goodsCommission.premium} on ${PREMIUM_PLAN.name}`, 'Not listed'],
   ['Booking payments', 'UPI and cards via Razorpay', sloth.payments],
   ['WhatsApp reminders', `First 14 days of bookings on ${FREE_PLAN.name}; every booking on ${PREMIUM_PLAN.name}`, sloth.whatsapp],
   ['GST invoices', 'For the Meeticulous platform fee; you invoice your own service', 'Available on both plans'],
@@ -232,9 +237,10 @@ export default function BookASlothVsMeeticulous() {
           </div>
           <div className="mt-card mt-5">
             <h3 className="text-lg font-bold text-[color:var(--fg-brand)]">At {inr(exampleRevenue)} in monthly paid bookings</h3>
-            <dl className="grid gap-3 sm:grid-cols-3">
+            <dl className="grid gap-3 sm:grid-cols-2">
               {[
                 [`Meeticulous ${FREE_PLAN.name} at ${commission.free} appointment commission`, exampleCommission],
+                [`Book A Sloth free plan at ${slothRate}% commission`, slothExampleCommission],
                 [`Meeticulous ${PREMIUM_PLAN.name}`, inr(PREMIUM_PLAN.monthly)],
                 ['Sloth Active', sloth.monthlyPrice],
               ].map(([label, cost]) => (
@@ -244,6 +250,10 @@ export default function BookASlothVsMeeticulous() {
                 </div>
               ))}
             </dl>
+            <p className="text-sm">
+              Staying on a free plan? Theirs takes {slothRate}%, ours {starterRate}%. Past about {proBreakEven(starterRate)} a month,
+              our {PREMIUM_PLAN.name} at {inr(PREMIUM_PLAN.monthly)} costs less than our {starterRate}%. Past about {proBreakEven(slothRate)}, it costs less than their {slothRate}%.
+            </p>
             <p className="text-sm">Example assumes appointment bookings, monthly billing, and excludes payment gateway fees.</p>
             <Link to="/earnings-calculator" className="self-start font-semibold text-[color:var(--fg-brand)] underline underline-offset-2">
               Estimate your Meeticulous fees

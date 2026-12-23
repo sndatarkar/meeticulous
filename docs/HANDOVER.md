@@ -12,7 +12,7 @@ _Prepared 2026-10-27. Covers the whole `appointment-booking` repository: what it
 
 A SaaS appointment-booking platform. **Hosts** (creators, coaches, consultants, salons, clinics) sign up, publish services with prices and availability, and get a public page. **Guests** book those services — either with a one-time phone/email OTP or logged in — and pay through **Razorpay**. The platform takes a cut (platform fee + commission on the free tier) and runs the money, notifications, and payouts around it.
 
-One-line positioning the team settled on: *"the calm way to sell your time."*
+What we say Meeticulous is (founder, 2026-12-23): *"Meeticulous is appointment booking infrastructure for coaches, clinics, consultants and independent professionals in India."* Use "appointment booking software" on `/appointment-booking-software`, and "appointment booking app" only for the browser app, since there is no store app. Tagline: *"the calm way to sell your time."*
 
 ## The shape of the product today
 
