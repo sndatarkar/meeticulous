@@ -408,7 +408,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
         {isScheduled && (
           <p className="ck-explain">
             Nothing to pay today. You keep {heldTier?.name} until {renewsOn}, the date you have paid for. Then {tier.name} starts
-            at {view.label} a {view.billing === 'yearly' ? 'year' : 'month'}. Your bank may take a small check amount and return it.
+            at {view.label} a {view.billing === 'yearly' ? 'year' : 'month'}. Razorpay takes a ₹5 check payment and returns it.
           </p>
         )}
       </>
