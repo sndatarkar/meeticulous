@@ -1,6 +1,7 @@
 // Shared pieces of the membership pages (listing, tier detail, checkout):
 // the Monthly/Yearly toggle, the digital member pass, the perks list, and the
 // per-tier surface. Styles: styles/membership.css.
+import { Link } from 'react-router-dom';
 import { Check, Clock } from 'lucide-react';
 
 /** In-card Monthly / Yearly switch. Renders nothing for a tier with no yearly price. */
@@ -43,8 +44,8 @@ export function PerkList({ perks = [], className = '' }) {
 }
 
 /** A tier's own benefits, the ready ones first. What is still coming says so. A long list stops
- *  at `max` and points at the full table below (#ms-compare). */
-export function BenefitList({ benefits = [], max = 6 }) {
+ *  at `max` and links to the tier's own page (`moreHref`), which has them all. */
+export function BenefitList({ benefits = [], max = 6, moreHref }) {
   const ordered = [...benefits.filter((b) => b.status === 'active'), ...benefits.filter((b) => b.status !== 'active')];
   const shown = ordered.length > max + 1 ? ordered.slice(0, max) : ordered;
   const rest = ordered.length - shown.length;
@@ -58,7 +59,7 @@ export function BenefitList({ benefits = [], max = 6 }) {
           <span>{b.text}{b.status !== 'active' && ' (coming)'}{max === Infinity && b.note && <small className="mp-note-line">{b.note}</small>}</span>
         </li>
       ))}
-      {rest > 0 && <li><a href="#ms-compare" className="ms-more">See all {ordered.length}</a></li>}
+      {rest > 0 && <li><Link to={moreHref} className="ms-more">See all {ordered.length}</Link></li>}
     </ul>
   );
 }

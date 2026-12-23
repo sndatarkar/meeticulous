@@ -334,7 +334,8 @@ export const ProfileMembership = ({ data, onReload, billing: pageBilling = null 
   // code, then join or pay). A signed-in member's free join stays one tap, here.
   const checkoutOf = (tier) => `${base}/${anchors[tiers.indexOf(tier)] || tier.id}/checkout`;
   const join = async (tier) => {
-    if (!user) {
+    // The new page shows the terms at checkout, so everyone goes through it.
+    if (!user || data.storefront_v2) {
       navigate(checkoutOf(tier));
       return;
     }
@@ -513,7 +514,7 @@ export const ProfileMembership = ({ data, onReload, billing: pageBilling = null 
                       </div>
                     )}
                     {t.description && <p className="mp-desc">{t.description}</p>}
-                    {pageBilling && t.benefits?.length ? <BenefitList benefits={t.benefits} /> : <PerkList perks={t.perks || []} />}
+                    {pageBilling && t.benefits?.length ? <BenefitList benefits={t.benefits} moreHref={detailHref} /> : <PerkList perks={t.perks || []} />}
                     {!t.description && !(t.perks || []).length && (
                       <p className="mp-desc">Member updates from {data.host?.name || 'the host'}, as they post them.</p>
                     )}

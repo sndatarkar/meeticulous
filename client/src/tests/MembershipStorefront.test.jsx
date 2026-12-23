@@ -14,7 +14,7 @@ vi.mock('../services/api', () => ({
 vi.mock('../utils/loadRazorpay', () => ({ default: vi.fn().mockResolvedValue(true) }));
 
 import { createMembershipSubscription, getMyMembershipWith, getMembershipReceipt } from '../services/api';
-import { compareRows, cellFor } from '../utils/membershipCompare';
+import { compareRows } from '../utils/membershipCompare';
 import { MEMBERSHIP_TERMS_VERSION } from '../config/membershipTerms';
 import MembershipStorefront from '../components/profile/MembershipStorefront';
 import MembershipCheckout from '../components/profile/MembershipCheckout';
@@ -38,8 +38,12 @@ describe('comparison', () => {
   test('a benefit starts at its tier and carries on up; coming stays coming', () => {
     const rows = compareRows(TIERS);
     expect(rows.map((r) => r.text)).toEqual(['Public discussions', 'Exclusive articles', 'Resource library', 'Monthly workshop', 'Mastermind']);
-    expect([0, 1, 2, 3].map((i) => cellFor(rows[1], i))).toEqual(['no', 'yes', 'yes', 'yes']);
-    expect([0, 1, 2, 3].map((i) => cellFor(rows[2], i))).toEqual(['no', 'coming', 'coming', 'coming']);
+    expect(rows[1].cells).toEqual(['no', 'yes', 'yes', 'yes']);
+    expect(rows[2].cells).toEqual(['no', 'coming', 'coming', 'coming']);
+  });
+  test('two tiers at the same price do not include each other', () => {
+    const rows = compareRows([{ ...TIERS[1], price_inr: 99 }, { ...TIERS[2], price_inr: 99 }]);
+    expect(rows.find((r) => r.text === 'Exclusive articles').cells).toEqual(['yes', 'no']);
   });
   test('the table says it in words, not only with ticks', () => {
     page(<MembershipStorefront data={data()} host={{ name: 'Shubham', username: 'snd' }} />);
@@ -72,7 +76,7 @@ describe('storefront', () => {
     const items = within(screen.getByRole('article', { name: /Insider/ })).getAllByRole('listitem');
     expect(items).toHaveLength(7);
     expect(items[0].textContent).toBe('Ready one');
-    expect(items[6].querySelector('a').getAttribute('href')).toBe('#ms-compare');
+    expect(items[6].querySelector('a').getAttribute('href')).toBe('/snd/membership/insider');
   });
   test('a tier page lists every benefit with its limits', () => {
     page(<MembershipDetail data={data()} host={{ name: 'Shubham', username: 'snd' }} tier={TIERS[2]} tierSlug="pro" />);
@@ -131,6 +135,12 @@ describe('the member’s own page', () => {
     expect(await screen.findByRole('link', { name: /Join again/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /MR-1/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  });
+  test('shows the price they approved, not a newer one', async () => {
+    const m = mine(); m.data.subscription.renewal_inr = 399;
+    getMyMembershipWith.mockResolvedValue(m);
+    page(<MyMembership />, '/user/memberships/snd');
+    expect(await screen.findByText('₹399/mo')).toBeTruthy();
   });
   test('a failed load can be tried again', async () => {
     getMyMembershipWith.mockRejectedValue(new Error('x'));

@@ -27,8 +27,8 @@ test('no paid tier can be bought until the host says something is ready', () => 
 });
 test('running it again keeps what the host has edited', async () => {
   const db = make(); await run(db, true);
-  byName(db).Pro.benefits = [{ text: 'Mine', status: 'active' }]; await run(db, true);
-  expect(byName(db).Pro.benefits).toEqual([{ text: 'Mine', status: 'active' }]);
+  Object.assign(byName(db).Pro, { benefits: [{ text: 'Mine', status: 'active' }], status: 'draft' }); await run(db, true);
+  expect(byName(db).Pro).toMatchObject({ benefits: [{ text: 'Mine', status: 'active' }], status: 'draft' });
   expect(db.tables.community_membership_tiers).toHaveLength(5);
 });
 test('stops, having changed nothing, while the test membership still renews', async () => {
@@ -38,5 +38,9 @@ test('stops, having changed nothing, while the test membership still renews', as
 test('stops rather than reprice people who are paying', async () => {
   const db = make({ subs: [{ id: 'x', host_id: 'h', tier_id: '3', status: 'active', razorpay_subscription_id: 'sub' }] });
   await expect(run(db, true)).rejects.toThrow(/paying members/);
+});
+test('stops if a tier it should turn into another is not there', async () => {
+  const db = make({ tiers: [T('1', 'Friends', 0), T('2', 'Premium plus', 499), T('3', 'Founding', 1499)] }); const before = JSON.stringify(db.tables);
+  await expect(run(db, true)).rejects.toThrow(/no tier called Premium/); expect(JSON.stringify(db.tables)).toBe(before);
 });
 test('stops before the migration', async () => { const db = make(); delete db.tables.community_membership_programs[0].tagline; await expect(run(db, true)).rejects.toThrow(/v3.273/); });

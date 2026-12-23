@@ -53,7 +53,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
   const base = `/${host.username}/membership`;
   const held = mine?.tier_id === tier.id;
   const ordered = inOrder(tiers);
-  const below = ordered[ordered.findIndex((t) => t.id === tier.id) - 1];
+  const below = ordered.filter((t) => t.type === 'free' ? tier.type !== 'free' : Number(t.price_inr) < Number(tier.price_inr)).pop();
   // The tier's pass: the viewer's own (active state, numbers) or a preview.
   const pass = passView({
     tier, program, host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },

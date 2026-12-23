@@ -84,7 +84,10 @@ async function reconcile() {
   for (const row of soon || []) {
     if (row.cancel_at_period_end) continue;
     const days = row.billing_cadence === 'annual' ? 7 : 3;
-    if (Date.parse(row.current_period_end) - now <= days * 864e5) membershipNotify.renewalReminder(row);
+    if (Date.parse(row.current_period_end) - now > days * 864e5) continue;
+    // Say what their AutoPay will really charge. If that is unknown, ask again next hour.
+    const amountInr = await razorpay.mandateAmount((row.pending_approved_at && row.pending_subscription_id) || row.razorpay_subscription_id);
+    if (amountInr) membershipNotify.renewalReminder(row, amountInr);
   }
   return out;
 }
