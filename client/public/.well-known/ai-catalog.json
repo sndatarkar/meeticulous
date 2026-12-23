@@ -34,7 +34,7 @@
     {
       "identifier": "urn:air:meeticulous:site:home",
       "displayName": "Meeticulous — Booking Platform",
-      "description": "India-first appointment-booking platform. Hosts publish services and share one booking link; guests book in seconds via OTP or a free account, paying up front through Razorpay (UPI, cards, netbanking).",
+      "description": "Meeticulous is appointment booking infrastructure for coaches, clinics, consultants and independent professionals in India. Hosts publish services and share one booking link; guests book in seconds via OTP or a free account, paying up front through Razorpay (UPI, cards, netbanking).",
       "type": "text/html",
       "url": "https://meeticulous.com/",
       "tags": ["appointment-booking", "scheduling", "payments", "india", "creators"],

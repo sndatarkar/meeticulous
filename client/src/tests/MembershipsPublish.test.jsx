@@ -5,7 +5,7 @@
  * Guards: one publish call per click burst, no reversing action in Go live's
  * place, Move to draft confirmed first, and inline Saved / error on the card.
  */
-import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act, cleanup } from '@testing-library/react';
 import { vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -84,6 +84,35 @@ describe('Memberships — Go live', () => {
     await renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'Go live' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/at least one tier/);
+  });
+});
+
+// 2026-12-23: a host turned a tier on, saw "Live" on it, and thought the membership
+// was public. The program was still a draft and nothing on the page said so.
+describe('Memberships — not live yet notice', () => {
+  const NOTICE = "Your membership isn't live yet";
+  const open = async (program) => {
+    getMyMembership.mockResolvedValue({ data: { program } });
+    render(<MemoryRouter><Memberships /></MemoryRouter>);
+    await screen.findByRole('button', { name: 'Manage program' });
+  };
+
+  test('a draft program with a tier on says so, and Go live publishes it', async () => {
+    publishMembership.mockResolvedValue({ data: { program: { status: 'live' } } });
+    await open(draftProgram);
+    expect(screen.getByText(NOTICE)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Go live' }));
+    await waitFor(() => expect(screen.queryByText(NOTICE)).toBeNull());
+    expect(publishMembership).toHaveBeenCalledTimes(1);
+    expect(publishMembership).toHaveBeenCalledWith(true);
+  });
+
+  test('stays away when the program is live, or when no tier is on', async () => {
+    await open({ ...draftProgram, status: 'live' });
+    expect(screen.queryByText(NOTICE)).toBeNull();
+    cleanup();
+    await open({ ...draftProgram, tiers: [{ ...draftProgram.tiers[0], status: 'draft' }] });
+    expect(screen.queryByText(NOTICE)).toBeNull();
   });
 });
 

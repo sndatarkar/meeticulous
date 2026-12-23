@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Play, Search, Check, Mic, Video, Phone, ArrowRight } from 'lucide-react';
+import { Play, Link2, Check, Mic, Video, Phone, ArrowRight } from 'lucide-react';
 import './solutionsHero.css';
 
 export default function SolutionsHeroVisual() {
@@ -8,10 +8,10 @@ export default function SolutionsHeroVisual() {
       <Link to="/how-it-works" aria-label="See how it works" className="solutions-hero-visual__guide">
         <span><Play size={11} fill="currentColor" aria-hidden="true" /></span> How it works
       </Link>
-      <div role="img" aria-label="Discover an expert, schedule a session, and meet online" className="solutions-hero-visual__scene">
+      <div role="img" aria-label="Share your page, get booked, and meet online" className="solutions-hero-visual__scene">
         <div className="solutions-hero-visual__browser" aria-hidden="true">
           <div className="solutions-hero-visual__chrome"><i /><i /><i /><span /><small>Preview</small></div>
-          <div className="solutions-hero-visual__steps"><span>1. Discover</span><ArrowRight size={12} /><span>2. Schedule</span><ArrowRight size={12} /><span>3. Meet</span></div>
+          <div className="solutions-hero-visual__steps"><span>1. Share</span><ArrowRight size={12} /><span>2. Get booked</span><ArrowRight size={12} /><span>3. Meet</span></div>
         </div>
         <svg className="solutions-hero-visual__path" viewBox="0 0 500 430" fill="none" aria-hidden="true">
           <path d="M116 230 V310 Q116 324 132 324 H227 M268 172 H384 Q400 172 400 188 V236" stroke="#c8bcb8" strokeWidth="1.5" strokeDasharray="3 4" />
@@ -20,8 +20,8 @@ export default function SolutionsHeroVisual() {
 
         <div className="solutions-hero-visual__discover" aria-hidden="true">
           <div className="solutions-hero-visual__mascot"><img src="/about/mascot-tara.png" alt="" width="256" height="256" /></div>
-          <strong>Find your expert</strong>
-          <span className="solutions-hero-visual__tiny-search"><Search size={10} /> Architects & designers</span>
+          <strong>Share your link</strong>
+          <span className="solutions-hero-visual__tiny-search"><Link2 size={10} /> meeticulous.com/meera</span>
         </div>
 
         <div className="solutions-hero-visual__schedule" aria-hidden="true">
