@@ -310,6 +310,9 @@ const deleteTier = async (req, res) => {
     const uses = await Promise.all([
       supabaseAdmin.from('community_membership_subscriptions').select('id').eq('tier_id', req.params.id).limit(1),
       supabaseAdmin.from('community_posts').select('id').eq('audience_tier_id', req.params.id).limit(1),
+      // Someone moving here at the end of their period, or paying for it right now.
+      supabaseAdmin.from('community_membership_subscriptions').select('id').eq('pending_tier_id', req.params.id).limit(1)
+        .then((r) => (MISSING_COL_RE.test(r.error?.message || '') ? { data: [] } : r)), // v3.272 not applied: no changes exist
     ]);
     const failed = uses.find((u) => u.error);
     if (failed) return safeError(res, failed.error); // unknown is not "unused"

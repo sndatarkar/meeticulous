@@ -118,7 +118,7 @@ describe('cancelForRefund', () => {
   test('Razorpay cancel fails: throws and leaves the row untouched', async () => {
     mockExisting = { id: 'row1', razorpay_subscription_id: 'sub_1', status: 'past_due' };
     cancelSubscription.mockRejectedValueOnce(new Error('rzp down'));
-    await expect(billing.cancelForRefund(charge)).rejects.toThrow('rzp down');
+    await expect(billing.cancelForRefund(charge)).rejects.toThrow(/cancel/);
     expect(mockCalls.some((c) => c.op === 'update')).toBe(false);
   });
 
@@ -161,7 +161,7 @@ describe('endLapsedMembership (rejoin after a lapse)', () => {
 
   test('cancel failure throws and leaves the row untouched', async () => {
     rzp.cancelSubscription.mockRejectedValueOnce(new Error('rzp down'));
-    await expect(billing.endLapsedMembership(lapsed)).rejects.toThrow('rzp down');
+    await expect(billing.endLapsedMembership(lapsed)).rejects.toThrow(/cancel/);
     expect(mockCalls.some((c) => c.op === 'update')).toBe(false);
   });
 });

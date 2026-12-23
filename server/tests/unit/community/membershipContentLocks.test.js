@@ -144,6 +144,15 @@ describe('photos on a members-only post', () => {
     bucket.copy.mockResolvedValue({ error: { message: 'Bucket not found' } });
     await expect(privateMedia.copyToPrivate([{ url: `${PUBLIC}${HOST}_1.jpg` }], HOST)).rejects.toMatchObject({ code: 'PRIVATE_MEDIA_UNAVAILABLE' });
   });
+  test('a copy made by an earlier try is reused, so a retry can finish', async () => {
+    bucket.copy.mockResolvedValue({ error: { message: 'The resource already exists', statusCode: '409' } });
+    expect(await privateMedia.copyToPrivate([{ url: `${PUBLIC}${HOST}_1.jpg` }], HOST)).toHaveLength(1);
+  });
+  test('a photo also used in a public post is not taken from it', async () => {
+    db.tables.community_media = [{ id: 'm', post_id: PUB, url: `${PUBLIC}${HOST}_1.jpg` }];
+    await privateMedia.removePublic([{ url: `${PUBLIC}${HOST}_1.jpg` }, { url: `${PUBLIC}${HOST}_2.jpg` }]);
+    expect(bucket.remove).toHaveBeenCalledWith([`community/${HOST}_2.jpg`]);
+  });
   test('open posts get a signed link; a link that cannot be signed is dropped', async () => {
     const items = () => [{ media: [{ url: 'private:community/a.jpg', alt: 'a' }, { url: 'https://x/pub.jpg' }] }, { media: [] }];
     expect((await privateMedia.signItems(items()))[0].media.map((m) => m.url)).toEqual(['signed:community/a.jpg', 'https://x/pub.jpg']);
@@ -169,7 +178,7 @@ describe('moving photos of posts that were already gated', () => {
   test('apply moves only the public photos of gated posts', async () => {
     expect(await main({ apply: true, log: () => {} })).toMatchObject({ found: 1, moved: 1, failed: 0 });
     expect(db.tables.community_media.map((m) => m.url)).toEqual([`private:community/${HOST}_1.jpg`, url, 'private:community/done.jpg']);
-    expect(bucket.remove).toHaveBeenCalledTimes(1);
+    expect(bucket.remove).not.toHaveBeenCalled(); // the public post still uses that file
   });
   test('a failed copy leaves the photo where it was', async () => {
     bucket.copy.mockResolvedValue({ error: { message: 'no bucket' } });

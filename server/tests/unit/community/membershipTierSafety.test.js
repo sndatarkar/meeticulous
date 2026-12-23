@@ -15,6 +15,7 @@ const tiers = () => mockHolder.db.tables.community_membership_tiers;
 
 test.each([
   ['a member, even a past one', { community_membership_subscriptions: [{ id: 's', tier_id: 't1', status: 'canceled' }] }],
+  ['someone moving to it at period end', { community_membership_subscriptions: [{ id: 's', tier_id: 't9', status: 'active', pending_tier_id: 't1' }] }],
   ['a post', { community_posts: [{ id: 'x', audience_tier_id: 't1' }] }],
 ])('a tier with %s cannot be deleted', async (_n, extra) => {
   setup(extra);

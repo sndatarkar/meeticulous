@@ -23,16 +23,24 @@ async function copyToPrivate(rows, uploaderId) {
   const done = await Promise.all(rows.map(async (r) => {
     const path = pathOf(r.url);
     const { error } = await supabaseAdmin.storage.from('images').copy(path, path, { destinationBucket: BUCKET });
-    if (error) throw refuse('PRIVATE_MEDIA_UNAVAILABLE', error.message);
+    // Already there = an earlier try got this far. Names are random and per uploader, so it is this photo.
+    if (error && !/already exists|duplicate/i.test(error.message || '')) throw refuse('PRIVATE_MEDIA_UNAVAILABLE', error.message);
     return { ...r, url: `${PREFIX}${path}` };
   }));
   return done;
 }
 
-/** Remove the public copies once the post is saved. A leftover is logged: its old link still works. */
+/**
+ * Remove the public copies once the post is saved, except any that another (public) post shows.
+ * A leftover is logged: its old link still works.
+ */
 async function removePublic(rows) {
   if (!rows.length) return;
-  const paths = rows.map((r) => pathOf(r.url));
+  const { data: used, error: readErr } = await supabaseAdmin.from('community_media').select('url').in('url', rows.map((r) => r.url));
+  const inUse = new Set((used || []).map((u) => u.url));
+  const paths = readErr ? [] : rows.filter((r) => !inUse.has(r.url)).map((r) => pathOf(r.url));
+  if (readErr) securityLog('COMMUNITY_PUBLIC_COPY_LEFT', { error: readErr.message });
+  if (!paths.length) return;
   const { error } = await supabaseAdmin.storage.from('images').remove(paths).catch((e) => ({ error: e }));
   if (error) securityLog('COMMUNITY_PUBLIC_COPY_LEFT', { paths, error: error.message });
 }

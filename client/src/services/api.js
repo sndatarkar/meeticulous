@@ -654,8 +654,8 @@ export const createMembershipSubscription = (tierId, cadence = 'monthly') => API
 export const syncMembershipSubscription   = (subId) => API.post('/memberships/subscription/sync', { subscription_id: subId });
 // Tier upgrade: /subscribe answers { upgrade: true, ... } when the member already
 // holds a cheaper paid tier; this confirms the prorated payment and moves them.
-export const verifyMembershipUpgrade = (p)    => API.post('/memberships/upgrade/verify', p);
-export const cancelMembership   = (hostId)    => API.post('/memberships/cancel', { host_id: hostId });
+export const renewMembershipMandate = (hostId) => API.post('/memberships/renew-mandate', { host_id: hostId });
+export const cancelMembership   = (hostId, opts) => API.post('/memberships/cancel', { host_id: hostId, ...opts });
 export const getHostMembers     = ()          => API.get('/memberships/members');
 export const getMySubscriptions = ()          => API.get('/memberships/my-subscriptions');
 

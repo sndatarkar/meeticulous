@@ -197,7 +197,7 @@ export default function Memberships() {
 
   const removeTier = async () => {
     try { await deleteMembershipTier(confirmDelete.id); setConfirmDelete(null); await fetchProgram(); }
-    catch (e) { toast.error(e?.response?.data?.message || "Could not delete"); }
+    catch (e) { setConfirmDelete(null); toast.error(e?.response?.data?.message || "Could not delete"); }
   };
 
   if (kept) {
@@ -264,6 +264,7 @@ export default function Memberships() {
                   : `${active.toLocaleString("en-IN")} active ${active === 1 ? "member" : "members"}`}
                 sub={[
                   !memberError && members?.mrr != null && `${formatInr(members.mrr)} monthly recurring revenue`,
+                  !memberError && members?.ending_mrr > 0 && `${formatInr(members.ending_mrr)} ending`,
                   `${liveTiers} ${isLive ? "live" : "enabled"} ${liveTiers === 1 ? "tier" : "tiers"}`,
                 ].filter(Boolean).join(" · ")}
                 action={{ label: "Manage program", icon: <Settings size={16} />, onClick: () => setEditorOpen(true), hasPopup: "dialog" }}
@@ -490,7 +491,7 @@ function TierCard({ tier, family, onEdit, onToggle }) {
         </span>
       </button>
       <div className="mx-4 flex items-center justify-between border-t border-neutral-200 py-2">
-        <CardSwitch checked={live} onChange={onToggle} word={live ? "Live" : "Draft"}
+        <CardSwitch checked={live} onChange={onToggle} word={live ? "Live" : tier.status === "archived" ? "Archived" : "Draft"}
           label={`${live ? "Move" : "Publish"} ${tier.name}${live ? " to draft" : ""}`} />
         <button type="button" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-maroon hover:bg-blush" onClick={onEdit}>
           <Pencil size={16} /> Edit

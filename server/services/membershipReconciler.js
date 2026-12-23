@@ -10,6 +10,7 @@ const razorpay = require('./razorpaySubscriptions');
 const razorpayConfig = require('./razorpayConfig');
 const billing = require('./membershipBillingService');
 const planChange = require('./membershipPlanChange');
+const { hasAccessNow } = require('./community/entitlement');
 
 const ABANDONED_MS = 2 * 60 * 60 * 1000;
 const LOOK_BACK_DAYS = 30; // past this a lapsed row is history; access already ended at read time
@@ -44,7 +45,12 @@ async function reconcile() {
       if (r.settled && !row.pending_approved_at) out.healed += 1;
       return;
     }
-    if (['cancelled', 'expired', 'completed'].includes(s.status)) { await billing.markCancelled(s); return; }
+    if (['cancelled', 'expired', 'completed'].includes(s.status)) {
+      await planChange.settlePlanChange({ rzpSub: s }); // tells a human if it had been paid
+      await billing.markCancelled(s);
+      return;
+    }
+    if (s.status === 'halted' && !hasAccessNow(row)) { await billing.endLapsedMembership(row, { keepFree: true }); return; }
     if (s.status === 'created' && Date.now() - Date.parse(row.updated_at) > ABANDONED_MS) { await planChange.dropPending(row); out.dropped += 1; }
   });
 
@@ -56,6 +62,8 @@ async function reconcile() {
     const s = await razorpay.fetchSubscription(row.razorpay_subscription_id);
     if (s.status === 'active' && s.current_end * 1000 > Date.parse(row.current_period_end) + 60000) { if ((await activate(s)).activated) out.healed += 1; }
     else if (['cancelled', 'completed', 'expired'].includes(s.status)) await billing.markCancelled(s);
+    // Razorpay has given up and the grace is over: end it, and keep them on the free tier.
+    else if (s.status === 'halted' && !hasAccessNow(row)) await billing.endLapsedMembership(row, { keepFree: true });
     else if (['halted', 'pending'].includes(s.status) && row.status === 'active') await billing.markHalted(s);
   });
 

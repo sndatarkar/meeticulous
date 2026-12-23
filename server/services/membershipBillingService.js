@@ -10,7 +10,7 @@
 // path in a follow-up. Member-side billing (charge, entitlement, cancel, dunning) is complete.
 const { supabaseAdmin } = require('../config/supabase');
 const razorpayConfig = require('./razorpayConfig');
-const { planStillExists, createSubscription, cancelSubscription } = require('./razorpaySubscriptions');
+const { planStillExists, createSubscription, fetchSubscription } = require('./razorpaySubscriptions');
 const membershipNotify = require('./community/membershipNotify');
 const membershipCharges = require('./membershipCharges');
 const { normCadence, tierPriceFor, cycleDays } = require('../lib/membershipCadence');
@@ -92,16 +92,16 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
     const r = await planChange().settlePlanChange({ rzpSub });
     return { activated: !!r.settled, reason: r.reason };
   }
-  // Rows that come from a change also clear what was waiting on them (columns from v3.272,
-  // which exist by the time any change does).
-  const cleared = notes.change ? { ...planChange().NO_PENDING, cancel_at_period_end: false } : {};
+  // The row this subscription was waiting on also drops the waiting. Only that one: a replay of
+  // an older change must not wipe a newer one, or a cancel. (Columns from v3.272.)
+  const cleared = (row) => (row?.pending_subscription_id === rzpSub.id ? { ...planChange().NO_PENDING, cancel_at_period_end: false } : {});
   const cadence = normCadence(notes.cadence) || 'monthly';
   const periodEnd = unixToIso(rzpSub.current_end)
     || new Date(Date.now() + cycleDays(cadence) * 24 * 3600 * 1000).toISOString();
   const nowIso = new Date().toISOString();
 
   const { data: existing, error: selErr } = await supabaseAdmin
-    .from('community_membership_subscriptions').select('id, current_period_end, started_at')
+    .from('community_membership_subscriptions').select('*')
     .eq('razorpay_subscription_id', rzpSub.id).maybeSingle();
   if (selErr) throw selErr; // let Razorpay retry rather than half-process
 
@@ -109,12 +109,35 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
   // entity. It is idempotent on the payment id and never throws, so it cannot cost
   // the member the access they paid for — but a charge recorded with no entitlement
   // is recoverable, where entitlement with no record is money we cannot pay out.
-  await membershipCharges.recordSubscriptionCharge({ rzpSub, rzpPayment, subscriptionRow: existing });
+  const charge = await membershipCharges.recordSubscriptionCharge({ rzpSub, rzpPayment, subscriptionRow: existing });
 
   const subs = () => supabaseAdmin.from('community_membership_subscriptions');
+  const currentRow = async () => (await subs().select('*')
+    .eq('member_id', notes.member_id).eq('host_id', notes.host_id).in('status', ['active', 'past_due']).maybeSingle()).data;
+  // Money on a mandate that is not the member's live one. The membership must not move: stop the
+  // mandate, and ask a human to refund, unless this is only a replay of a charge already booked.
+  const refuseCharge = async (liveId) => {
+    await planChange().cancelNow(rzpSub.id);
+    if (rzpPayment?.id && !charge?.duplicate) {
+      adminAlert({
+        key: `membership_double_mandate:${rzpSub.id}`,
+        subject: 'Membership charged twice',
+        lines: [`Refund payment ${rzpPayment.id} on subscription ${rzpSub.id}.`, `The member's live subscription is ${liveId || 'none (the membership had ended)'}.`, `Member ${notes.member_id}, host ${notes.host_id}`],
+      });
+    }
+    return { activated: false, reason: 'another mandate is live' };
+  };
+
+  if (existing && ['canceled', 'expired'].includes(existing.status)) {
+    // Ended here. A replay changes nothing; only a new paid period brings it back.
+    if (!(Date.parse(periodEnd) - Date.parse(existing.current_period_end) > 24 * 3600 * 1000)) return { activated: false, reason: 'ended' };
+    const cur = await currentRow();
+    if (cur?.razorpay_subscription_id) return refuseCharge(cur.razorpay_subscription_id);
+    if (cur) await subs().update({ status: 'canceled', updated_at: nowIso }).eq('id', cur.id); // the free row gives up the slot
+  }
   if (existing) {
     const { error } = await withoutCadence((row) => subs().update(row).eq('id', existing.id),
-      { ...cleared, status: 'active', tier_id: notes.tier_id, current_period_end: periodEnd, updated_at: nowIso, billing_cadence: cadence });
+      { ...cleared(existing), status: 'active', tier_id: notes.tier_id, current_period_end: periodEnd, updated_at: nowIso, billing_cadence: cadence });
     if (error) throw error;
     await assignPass({ hostId: notes.host_id, memberId: notes.member_id, subId: existing.id });
     // Razorpay sends both 'activated' and 'charged' for the FIRST payment, so an existing row
@@ -133,6 +156,7 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
       billing_cadence: cadence,
     });
     let alreadyAnnounced = false;
+    let moving = null; // the row this subscription takes over
     // A free-tier row for the same (member,host) blocks the partial unique index. Upgrade it:
     // flip the existing current row onto this paid subscription.
     if (error) {
@@ -142,24 +166,22 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
         const { data: own } = await subs().select('id').eq('razorpay_subscription_id', rzpSub.id).maybeSingle();
         alreadyAnnounced = !!own;
         // Or another live mandate holds the slot: this one was replaced and should have been
-        // cancelled, or two checkouts were both paid. The charge is recorded above; the
-        // membership must not move. Stop this mandate and let a human refund it.
-        const { data: cur } = own ? { data: null } : await subs().select('*')
-          .eq('member_id', notes.member_id).eq('host_id', notes.host_id).in('status', ['active', 'past_due']).maybeSingle();
+        // cancelled, or two checkouts were both paid.
+        const cur = own ? null : await currentRow();
         const heldBy = cur?.razorpay_subscription_id;
-        if (heldBy && heldBy !== rzpSub.id && heldBy !== notes.from_sub && cur.pending_subscription_id !== rzpSub.id) {
-          await planChange().cancelNow(rzpSub.id);
-          adminAlert({
-            key: `membership_double_mandate:${rzpSub.id}`,
-            subject: 'Membership charged twice',
-            lines: [`Refund payment ${rzpPayment?.id || '(see Razorpay)'} on subscription ${rzpSub.id}.`, `The member's live subscription is ${heldBy}.`, `Member ${notes.member_id}, host ${notes.host_id}`],
-          });
-          return { activated: false, reason: 'another mandate is live' };
+        const expected = cur?.pending_subscription_id === rzpSub.id || heldBy === notes.from_sub;
+        if (heldBy && heldBy !== rzpSub.id && !expected) return refuseCharge(heldBy);
+        // "Pay now" after a failed renewal, but the old mandate's retry got there first.
+        if (notes.change === 'restart' && cur?.status === 'active' && Date.parse(cur.current_period_end) > Date.now()) {
+          const r = await refuseCharge(heldBy);
+          await subs().update(planChange().NO_PENDING).eq('id', cur.id).eq('pending_subscription_id', rzpSub.id);
+          return r;
         }
+        moving = cur;
         const { error: upErr } = await withoutCadence(
           (row) => subs().update(row)
             .eq('member_id', notes.member_id).eq('host_id', notes.host_id).in('status', ['active', 'past_due']),
-          { ...cleared, tier_id: notes.tier_id, status: 'active', razorpay_subscription_id: rzpSub.id, current_period_end: periodEnd, updated_at: nowIso, billing_cadence: cadence },
+          { ...cleared(moving), tier_id: notes.tier_id, status: 'active', razorpay_subscription_id: rzpSub.id, current_period_end: periodEnd, updated_at: nowIso, billing_cadence: cadence },
         );
         if (upErr) throw upErr;
       } else throw error;
@@ -179,6 +201,11 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
 // access only until current_period_end + MEMBERSHIP_GRACE_DAYS (entitlement.hasAccessNow);
 // a successful retry fires subscription.charged, which sets active + a new period end.
 async function markHalted(rzpSub) {
+  // Events can arrive late. If the charge has since gone through, past_due would be wrong and
+  // the member would be asked to pay again.
+  try {
+    if ((await fetchSubscription(rzpSub.id))?.status === 'active') return;
+  } catch (_) { /* cannot tell: believe the event */ }
   await supabaseAdmin.from('community_membership_subscriptions')
     .update({ status: 'past_due', updated_at: new Date().toISOString() })
     .eq('razorpay_subscription_id', rzpSub.id);
@@ -188,6 +215,13 @@ async function markHalted(rzpSub) {
     .update({ status: 'past_due', updated_at: new Date().toISOString() })
     .eq('pending_subscription_id', rzpSub.id);
   membershipNotify.paymentFailed({ memberId: rzpSub?.notes?.member_id, rzpSub });
+}
+
+// Everything that could still charge for this row, stopped. Throws if anything may be alive, so
+// the caller never closes a membership that keeps billing.
+async function stopMandates(row) {
+  if (!(await planChange().dropPending(row))) throw new Error('could not cancel the scheduled change at Razorpay');
+  if (!(await planChange().cancelNow(row.razorpay_subscription_id))) throw new Error('could not cancel at Razorpay');
 }
 
 // Paid access is over. Close the row, then keep them as a free member if the host has a free
@@ -205,10 +239,13 @@ async function endMembership(row) {
 }
 
 // The money behind the current period was given back, so no paid days are owed.
-async function lastChargeRefunded(rowId) {
-  const { data } = await supabaseAdmin.from('membership_charges').select('payment_status')
-    .eq('subscription_row_id', rowId).order('paid_at', { ascending: false }).limit(1).maybeSingle();
-  return data?.payment_status === 'refunded';
+// Looked up both ways, because a charge that arrived before its membership row has no link to
+// it. An upgrade difference is not the period: refunding one keeps the membership.
+async function lastChargeRefunded(row) {
+  const last = async (col, val) => (await supabaseAdmin.from('membership_charges').select('payment_status')
+    .eq(col, val).eq('kind', 'subscription').order('paid_at', { ascending: false }).limit(1).maybeSingle()).data;
+  const found = await Promise.all([last('subscription_row_id', row.id), last('razorpay_subscription_id', row.razorpay_subscription_id)]);
+  return found.some((c) => c?.payment_status === 'refunded');
 }
 
 // subscription.cancelled. Fires at the period end for an ordinary cancel, but also when a
@@ -221,7 +258,7 @@ async function markCancelled(rzpSub) {
   if (error) throw error;
   if (row) {
     if (row.pending_approved_at) return; // the approved change takes over at the period end
-    if (Date.parse(row.current_period_end) > Date.now() && !(await lastChargeRefunded(row.id))) {
+    if (Date.parse(row.current_period_end) > Date.now() && !(await lastChargeRefunded(row))) {
       const { error: e } = await subs().update({ cancel_at_period_end: true, updated_at: new Date().toISOString() }).eq('id', row.id);
       if (e) throw e;
       return;
@@ -243,9 +280,11 @@ async function markCancelled(rzpSub) {
 // immediately (same call the upgrade path uses), then close the row, so a new
 // subscription never bills alongside the old one. A cancel failure throws before the
 // row is touched and the caller must not start anything new.
-async function endLapsedMembership(row) {
-  if (!(await planChange().dropPending(row))) throw new Error('could not cancel the scheduled change');
-  if (row.razorpay_subscription_id) await cancelSubscription(row.razorpay_subscription_id, false);
+// keepFree: the hourly check ends it for good, so they fall back to the free tier; a rejoin
+// does not, because the new membership is about to take the slot.
+async function endLapsedMembership(row, { keepFree = false } = {}) {
+  await stopMandates(row);
+  if (keepFree) { await endMembership(row); return; }
   const { error } = await supabaseAdmin.from('community_membership_subscriptions')
     .update({ status: 'canceled', updated_at: new Date().toISOString() })
     .eq('id', row.id);
@@ -262,14 +301,14 @@ async function cancelForMember({ memberId, hostId, now = false }) {
     .eq('member_id', memberId).eq('host_id', hostId).in('status', ['active', 'past_due']).maybeSingle();
   if (!sub) return { canceled: false, reason: 'no active membership' };
   if (sub.razorpay_subscription_id) {
-    const scheduled = !!sub.pending_approved_at; // then the old mandate is already stopped
-    if (sub.pending_subscription_id && !(await planChange().dropPending(sub))) throw new Error('could not cancel the scheduled change');
+    // Stopped at Razorpay now, not "at cycle end": that is refused before a subscription's first
+    // full charge (right after an upgrade). The paid days are ours to keep, by current_period_end;
+    // the hourly check closes the row when they run out.
+    await stopMandates(sub);
     if (now || sub.status === 'past_due') {
-      if (!(await planChange().cancelNow(sub.razorpay_subscription_id))) throw new Error('could not cancel at Razorpay');
       await endMembership(sub);
       return { canceled: true, ended: true };
     }
-    if (!scheduled && !sub.cancel_at_period_end) await cancelSubscription(sub.razorpay_subscription_id, true);
     // Access runs to the period end; the pass shows "Cancels on …" until then.
     const { error } = await supabaseAdmin.from('community_membership_subscriptions')
       .update({ cancel_at_period_end: true, updated_at: new Date().toISOString() }).eq('id', sub.id);
@@ -288,13 +327,14 @@ async function cancelForMember({ memberId, hostId, now = false }) {
 // Razorpay cancel fails the row is left as is: access then ends when an admin
 // cancels by hand and the subscription.cancelled webhook runs markCancelled.
 async function cancelForRefund(charge) {
-  if (!charge?.subscription_row_id) return { canceled: false, reason: 'no membership linked to the charge' };
+  const [col, val] = charge?.subscription_row_id
+    ? ['id', charge.subscription_row_id] : ['razorpay_subscription_id', charge?.razorpay_subscription_id];
+  if (!val) return { canceled: false, reason: 'no membership linked to the charge' };
   const { data: sub, error } = await supabaseAdmin.from('community_membership_subscriptions')
-    .select('*').eq('id', charge.subscription_row_id).maybeSingle();
+    .select('*').eq(col, val).maybeSingle();
   if (error) throw error;
   if (!sub || !['active', 'past_due'].includes(sub.status)) return { canceled: false, reason: 'already ended' };
-  if (!(await planChange().dropPending(sub))) throw new Error('could not cancel the scheduled change');
-  if (sub.razorpay_subscription_id) await cancelSubscription(sub.razorpay_subscription_id, false); // immediate
+  await stopMandates(sub);
   await endMembership(sub);
   return { canceled: true, subscriptionId: sub.razorpay_subscription_id || null };
 }

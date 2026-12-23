@@ -5,7 +5,7 @@ jest.mock('../../../config/supabase', () => ({ supabaseAdmin: { from: (t) => moc
 jest.mock('../../../services/razorpaySubscriptions', () => ({ fetchSubscription: jest.fn(), fetchSubscriptionInvoices: jest.fn(async () => []), fetchPayment: jest.fn(), cancelSubscription: jest.fn(async () => ({})) }));
 const mockAll = jest.fn(async () => ({ items: [] }));
 jest.mock('../../../services/razorpayConfig', () => ({ getClient: async () => ({ subscriptions: { all: mockAll } }) }));
-jest.mock('../../../services/membershipBillingService', () => ({ activateFromSubscription: jest.fn(async () => ({ activated: true })), markCancelled: jest.fn(), markHalted: jest.fn() }));
+jest.mock('../../../services/membershipBillingService', () => ({ activateFromSubscription: jest.fn(async () => ({ activated: true })), markCancelled: jest.fn(), markHalted: jest.fn(), endLapsedMembership: jest.fn() }));
 jest.mock('../../../services/membershipPlanChange', () => ({ settlePlanChange: jest.fn(async () => ({ settled: true })), dropPending: jest.fn() }));
 
 const fakeDb = require('../../helpers/fakeDb');
@@ -65,4 +65,15 @@ test('one unreadable subscription does not stop the rest', async () => {
   rail.fetchSubscription.mockRejectedValueOnce(new Error('does not exist')).mockResolvedValueOnce({ id: 'sub_2', status: 'cancelled' });
   await reconcile();
   expect(billing.markCancelled).toHaveBeenCalledTimes(1);
+});
+test.each([['the membership itself', row({ status: 'past_due', current_period_end: iso(-5) })], ['a scheduled change', row({ status: 'past_due', current_period_end: iso(-5), pending_subscription_id: 'sub_p', pending_approved_at: iso(-20) })]])('retries used up and grace over (%s): ended, back to the free tier', async (_n, r) => {
+  setup(r);
+  rail.fetchSubscription.mockImplementation(async (id) => ({ id, status: id === 'sub_1' && r.pending_subscription_id ? 'cancelled' : 'halted' }));
+  await reconcile();
+  expect(billing.endLapsedMembership).toHaveBeenCalledWith(expect.objectContaining({ id: 'r1' }), { keepFree: true });
+});
+test('still inside grace: left to be paid', async () => {
+  setup(row({ status: 'past_due', current_period_end: iso(-1) })); rail.fetchSubscription.mockResolvedValue({ id: 'sub_1', status: 'halted' });
+  await reconcile();
+  expect(billing.endLapsedMembership).not.toHaveBeenCalled();
 });

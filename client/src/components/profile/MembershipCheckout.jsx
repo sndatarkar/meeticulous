@@ -47,7 +47,8 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   const { user, loginWithOtp, setMode, logout } = useAuth();
   const wide = useCheckoutWide();
   const [params, setParams] = useSearchParams();
-  const [billing, setBillingState] = useState(normBilling(params.get('billing')));
+  // Someone already paying this host starts on the cycle they have; a link can say otherwise.
+  const [billing, setBillingState] = useState(normBilling(params.get('billing') || data.viewer_membership?.billing_cadence));
   const [me, setMe] = useState(user || null);
   const [step, setStep] = useState(user ? 'confirm' : 'details'); // details | code | confirm | payment | crew | done
   const [name, setName] = useState('');
@@ -57,7 +58,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   const [otp, setOtp] = useState('');
   const [otpVia, setOtpVia] = useState('whatsapp');
   const [busy, setBusy] = useState(false);
-  const [payState, setPayState] = useState(null); // opening | closed | review
+  const [payState, setPayState] = useState(null); // opening | closed | review | confirming
   const [reviewDue, setReviewDue] = useState(null);
   const [task, setTask] = useState(null);
   const verifying = useRef(false);
@@ -76,18 +77,22 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   const hostFirst = firstName(host.name) || 'Your host';
   const held = !settled && mine?.tier_id === tier.id;
   const heldTier = mine ? tiers.find((t) => t.id === mine.tier_id) : null;
-  const heldPrice = heldTier && heldTier.type !== 'free' ? Number(heldTier.price_inr) || 0 : 0;
-  const price = view.free ? 0 : Number(tier.price_inr) || 0;
-  const isUpgrade = !!mine && !held && heldPrice > 0 && price > heldPrice;
-  const isDowngrade = !!mine && !held && heldPrice > 0 && price <= heldPrice;
+  // A paying member is changing plan, not joining. The same rules as the server
+  // (services/membershipPlanChange.js planChange): dearer on the same cycle moves today for the
+  // difference; anything else moves when the paid period ends, with nothing to pay now; after a
+  // failed renewal it is simply a new first payment.
+  const heldView = heldTier && heldTier.type !== 'free' ? billingView(heldTier, mine.billing_cadence) : null;
+  const changing = !!heldView && !held && !view.free;
+  const isRestart = changing && mine.status === 'past_due';
+  const isUpgrade = changing && !isRestart && view.billing === heldView.billing && view.amount > heldView.amount;
+  const isScheduled = changing && !isRestart && !isUpgrade;
   const quote = isUpgrade
-    ? previewUpgrade({ currentPriceInr: heldPrice, newPriceInr: price, periodEndIso: mine.current_period_end })
+    ? previewUpgrade({ currentPriceInr: heldView.amount, newPriceInr: view.amount, periodEndIso: mine.current_period_end, cycleDays: view.billing === 'yearly' ? 365 : 30 })
     : null;
-  const due = view.free ? 0 : quote ? (reviewDue ?? quote.dueNowInr) : view.amount;
+  const due = view.free || isScheduled ? 0 : quote ? (reviewDue ?? quote.dueNowInr) : view.amount;
   const totalText = view.free ? 'Free' : rupees(due);
-  const renewsOn = isUpgrade && mine?.current_period_end ? fmtDate(mine.current_period_end) : fmtDate(nextRenewal(view.billing));
-  // Billing can be switched only on a fresh join: an upgrade keeps the cycle already paid.
-  const canSwitch = !view.free && view.hasYearly && !isUpgrade && (step === 'details' || step === 'confirm');
+  const renewsOn = (isUpgrade || isScheduled) && mine?.current_period_end ? fmtDate(mine.current_period_end) : fmtDate(nextRenewal(view.billing));
+  const canSwitch = !view.free && view.hasYearly && (step === 'details' || step === 'confirm');
 
   // Host colour for the frame, as the booking page does.
   useEffect(() => {
@@ -136,7 +141,18 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     }
   };
 
-  const finish = () => {
+  const finish = ({ pending = false } = {}) => {
+    if (pending) { // approved, but no money seen yet: claim nothing
+      setBusy(false);
+      setPayState('confirming');
+      return;
+    }
+    if (isScheduled) { // nothing opens today, so there is nothing to set up
+      Promise.resolve(onReload?.()).catch(() => {});
+      setBusy(false);
+      setStep('done');
+      return;
+    }
     setTask(Promise.resolve(onReload?.()).catch(() => {}));
     setStep('crew');
     setBusy(false);
@@ -153,14 +169,8 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
         billing: view.billing,
         programName: program?.name,
         user: who,
-        expectDueInr: quote ? due : undefined,
-        onPaid: async () => finish(),
-        onUnverified: async (err) => {
-          toastError(err, "Payment taken, but the upgrade did not apply. We're on it.");
-          setBusy(false);
-          setPayState('closed');
-          await onReload?.();
-        },
+        expectDueInr: changing ? due : undefined,
+        onPaid: async (r) => finish(r),
         onDismiss: () => { setBusy(false); setPayState('closed'); },
       });
       if (r.joined) finish();
@@ -215,7 +225,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
       <div className="ck-when">
         <CalendarClock size={20} strokeWidth={2} aria-hidden="true" />
         <div>
-          <b>{view.free ? 'Free forever' : isUpgrade ? `Renews ${renewsOn}` : `Next charge ${renewsOn}`}</b>
+          <b>{view.free ? 'Free forever' : isScheduled ? `Starts ${renewsOn}` : isUpgrade ? `Renews ${renewsOn}` : `Next charge ${renewsOn}`}</b>
           <span>{view.free ? 'No card needed' : `${cycle} by AutoPay · cancel any time`}</span>
         </div>
       </div>
@@ -224,16 +234,16 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
           <span>{tier.name}{view.free ? '' : `, ${cycle.toLowerCase()}`}{view.billing === 'yearly' && view.savingsInr > 0 && !isUpgrade && <small>{rupees(view.perMonth)} a month · saves {rupees(view.savingsInr)}</small>}</span>
           <span>{view.free ? 'Free' : rupees(view.amount)}</span>
         </div>
-        {quote && quote.creditInr > 0 && (
+        {quote && (
           <div className="ck-good">
-            <span>Credit: {quote.remainingDays} days left on {heldTier?.name}</span>
-            <span>−{rupees(Math.max(0, view.amount - due))}</span>
+            <span>Today: only the difference for {quote.remainingDays} {quote.remainingDays === 1 ? 'day' : 'days'}</span>
+            <span>{rupees(due)}</span>
           </div>
         )}
         {!view.free && <div><span>Platform Fee</span><span>₹0</span></div>}
       </div>
       <div className="ck-sumtotal">
-        <span>{settled ? (view.free ? 'Joined' : 'Paid') : 'Due today'}{!view.free && <small>Inclusive of all taxes</small>}</span>
+        <span>{settled && !isScheduled ? (view.free ? 'Joined' : 'Paid') : 'Due today'}{!view.free && <small>Inclusive of all taxes</small>}</span>
         <b>{totalText}</b>
       </div>
       {!view.free && <p className="ck-renew">Then {view.label} every {view.billing === 'yearly' ? 'year' : 'month'} from {renewsOn}.</p>}
@@ -250,14 +260,14 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
       view={passView({
         tier, program,
         host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
-        membership: settled ? { status: 'active', started_at: new Date().toISOString(), billing_cadence: view.billing === 'yearly' ? 'annual' : 'monthly' } : null,
+        membership: settled && !isScheduled ? { status: 'active', started_at: new Date().toISOString(), billing_cadence: view.billing === 'yearly' ? 'annual' : 'monthly' } : null,
         billing: view.billing,
       })}
       foot={(
         <div className="mpass-foot">
           <span className="mpass-meta">
             <span className="ck-holder">{holder || 'Your name here'}</span>
-            <span className="mpass-exp">{settled ? (view.free ? 'Member · free forever' : `Member · renews ${renewsOn}`) : view.free ? 'Free forever' : `${view.label} ${view.billing === 'yearly' ? 'a year' : 'a month'} · cancel anytime`}</span>
+            <span className="mpass-exp">{settled && !isScheduled ? (view.free ? 'Member · free forever' : `Member · renews ${renewsOn}`) : view.free ? 'Free forever' : `${view.label} ${view.billing === 'yearly' ? 'a year' : 'a month'} · cancel anytime`}</span>
           </span>
         </div>
       )}
@@ -311,7 +321,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   const FLOW = user || me ? ['confirm'] : ['details', 'code'];
   const stepNo = FLOW.indexOf(step) + 1;
   const count = FLOW.length > 1 && stepNo > 0 && <p className="ck-count">Step {stepNo} of {FLOW.length}</p>;
-  const payWord = isUpgrade ? `Pay ${totalText}` : view.free ? 'Join free' : `Pay ${totalText}`;
+  const payWord = view.free ? 'Join free' : isScheduled ? 'Approve AutoPay' : `Pay ${totalText}`;
 
   if (held) {
     screen = (
@@ -322,14 +332,6 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
       </div>
     );
     action = <Link className="ck-go" to={passHref}>Open your pass</Link>;
-  } else if (isDowngrade) {
-    screen = (
-      <div className="ck-mid">
-        <h2>Move to {tier.name}</h2>
-        <p className="ck-sub">Cancel {heldTier?.name} first. It stays active until the period you have paid for ends; then you can join {tier.name}.</p>
-      </div>
-    );
-    action = <Link className="ck-go" to="/user/memberships">Your memberships</Link>;
   } else if (step === 'details') {
     screen = (
       <>
@@ -382,7 +384,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     screen = (
       <>
         {hero()}
-        <h2>{isUpgrade ? `Move up to ${tier.name}` : view.free ? `Join ${program?.name || tier.name}` : 'Confirm your membership'}</h2>
+        <h2>{isUpgrade ? `Move up to ${tier.name}` : isScheduled ? `Move to ${tier.name}` : view.free ? `Join ${program?.name || tier.name}` : 'Confirm your membership'}</h2>
         <p className="ck-sub">
           Signed in as <b>{who?.name || who?.phone || who?.email}</b>.{' '}
           <button type="button" className="ck-inline" onClick={() => logout?.()}>Not you?</button>
@@ -399,36 +401,56 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
         )}
         {isUpgrade && (
           <p className="ck-explain">
-            Your {heldTier?.name} pass moves to {tier.name} today. You pay <b>{totalText}</b> now: {tier.name}&rsquo;s price less
-            what is left of {heldTier?.name} ({quote.remainingDays} days). From {renewsOn} it&rsquo;s {view.label} a month.
+            Your {heldTier?.name} pass moves to {tier.name} today. You pay <b>{totalText}</b> now: the difference between
+            the two for the {quote.remainingDays} {quote.remainingDays === 1 ? 'day' : 'days'} left. From {renewsOn} it&rsquo;s {view.label} a {view.billing === 'yearly' ? 'year' : 'month'}.
+          </p>
+        )}
+        {isScheduled && (
+          <p className="ck-explain">
+            Nothing to pay today. You keep {heldTier?.name} until {renewsOn}, the date you have paid for. Then {tier.name} starts
+            at {view.label} a {view.billing === 'yearly' ? 'year' : 'month'}. Your bank may take a small check amount and return it.
           </p>
         )}
       </>
     );
     action = <CheckoutButton busy={busy} onClick={() => pay()}>{busy ? 'Opening…' : payWord}</CheckoutButton>;
-    if (!view.free) dockAction = swipe(payWord, () => pay());
+    if (!view.free && !isScheduled) dockAction = swipe(payWord, () => pay());
     note = <>{secure}{cancelNote}</>;
   } else if (step === 'payment') {
     screen = (
       <div className="ck-mid" aria-live="polite">
         <img className="ck-mascot" src="/about/mascot-rupy.png" alt="" width="96" height="96" />
-        <h2>{{ opening: 'Opening payment', review: 'Check the new total' }[payState] || 'Payment not finished'}</h2>
+        <h2>{{ opening: 'Opening payment', review: 'Check the new total', confirming: 'Confirming your payment' }[payState] || 'Payment not finished'}</h2>
         <p className="ck-sub">
           {{
             opening: 'Razorpay will open in a moment.',
+            confirming: <>Your bank has not confirmed it yet. This usually takes a minute. You can close this page: your membership updates by itself, and you won&rsquo;t be charged twice.</>,
             review: <>Today&rsquo;s amount is now <b>{totalText}</b>. Nothing has been charged.</>,
           }[payState] || <>Your membership starts once you pay. Nothing has been charged.</>}
         </p>
       </div>
     );
-    action = <CheckoutButton busy={busy} onClick={() => pay()}>{busy ? 'Opening payment…' : `Pay ${totalText}`}</CheckoutButton>;
-    dockAction = swipe(`Pay ${totalText}`, () => pay());
+    if (payState === 'confirming') { // paying again here would be a second payment
+      action = <Link className="ck-go" to="/user/memberships">Your memberships</Link>;
+    } else {
+      action = <CheckoutButton busy={busy} onClick={() => pay()}>{busy ? 'Opening payment…' : payWord}</CheckoutButton>;
+      dockAction = isScheduled ? undefined : swipe(payWord, () => pay());
+    }
     note = <>{secure}{cancelNote}</>;
   } else if (step === 'crew') {
     screen = (
       <CheckoutCrew title="Setting up your membership" jobs={crewJobs(!view.free, hostFirst)} task={task}
         doneText="All done. Opening your pass…" onDone={() => setStep('done')} />
     );
+  } else if (isScheduled) {
+    screen = (
+      <div className="ck-mid">
+        <span className="ck-tick ck-tick--mid" aria-hidden="true"><Check size={22} strokeWidth={3} /></span>
+        <h2>Change booked.</h2>
+        <p className="ck-sub">You stay on {heldTier?.name} until {renewsOn}. Then {tier.name} starts at {view.label} a {view.billing === 'yearly' ? 'year' : 'month'}.</p>
+      </div>
+    );
+    action = <Link className="ck-go" to="/user/memberships">Your memberships</Link>;
   } else {
     const who = me || user;
     screen = (
