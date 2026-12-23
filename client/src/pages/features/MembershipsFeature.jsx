@@ -352,7 +352,7 @@ export default function MembershipsFeature() {
       <FinalCta
         title="Your regulars, as members."
         body="Start free, set up a free tier and a paid one, and go live when you are ready."
-        related={[['/features/courses', 'Courses'], ['/features/digital-products', 'Digital products'], ['/community', 'Community']]}
+        related={[['/features/courses', 'Courses'], ['/features/digital-products', 'Digital products'], ['/community', 'Community'], ['/help/docs/running-paid-memberships', 'Running paid memberships (help)']]}
       />
     </div>
   );

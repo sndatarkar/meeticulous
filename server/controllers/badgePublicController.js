@@ -13,7 +13,7 @@ const { safeError } = require('../utils/httpError');
 const resolveVendor = async (username) => {
   const { data } = await supabaseAdmin
     .from('profiles')
-    .select('id, name, username, profile_image')
+    .select('id, name, username, profile_image, theme_color')
     .eq('username', (username || '').toLowerCase().trim())
     .eq('role', 'host')
     .maybeSingle();
@@ -38,7 +38,7 @@ const getPublicBadges = async (req, res) => {
 
     res.set('Cache-Control', 'public, max-age=60');
     res.json({
-      vendor: { name: vendor.name, username: vendor.username, profile_image: vendor.profile_image },
+      vendor: { name: vendor.name, username: vendor.username, profile_image: vendor.profile_image, theme_color: vendor.theme_color },
       total: (data || []).length,
       badges: (data || []).map((vb) => ({
         id: vb.badges.id,
