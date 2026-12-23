@@ -17,9 +17,10 @@ import TransientError from '../components/error/TransientError';
 import { isNotFoundError } from '../utils/fetchError';
 import { useMinimalFooter, useServiceChrome, useHostFooterColor } from '../context/ChromeContext';
 import HostHeader from '../components/profile/HostHeader';
+import { hostSeed, hostSeedColor, rememberHost } from '../utils/hostSeed';
 import { resolveServiceSeo, serviceGraphJsonLd, serviceSummary, SITE_URL } from '../utils/seo';
 import { serviceFaqs } from '../utils/serviceFaqs';
-import { SlotPulse } from '../components/loaders/MeeticulousLoader';
+import { EeStroke } from '../components/loaders/MeeticulousLoader';
 import { prerendered } from '../services/prerenderData';
 import DetailHostCard from '../components/common/DetailHostCard';
 import DetailSectionNav from '../components/common/DetailSectionNav';
@@ -729,6 +730,7 @@ export default function ServiceDetail() {
   useMinimalFooter(!loading && (!!error || !data));
   useServiceChrome(loading || (!error && !!data));
   useHostFooterColor(data?.vendor?.theme_color);
+  useEffect(() => { rememberHost(profileSlug, data?.vendor); }, [profileSlug, data]);
   const [activeSection, setActiveSection] = useState('');
   const scrollspyPauseUntilRef = useRef(0);
   const mobileBookingRef = useRef(null);
@@ -838,9 +840,12 @@ export default function ServiceDetail() {
   }, [data, loading]);
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center bg-cream">
-      <SlotPulse size={48} label="Loading service" />
-    </div>
+    <>
+      <HostHeader host={hostSeed(profileSlug)} username={profileSlug} />
+      <div className="min-h-screen flex items-center justify-center bg-cream">
+        <EeStroke color={hostSeedColor(profileSlug)} label="Loading service" />
+      </div>
+    </>
   );
 
   // A transient failure must NOT noindex a live, prerendered service page — use the

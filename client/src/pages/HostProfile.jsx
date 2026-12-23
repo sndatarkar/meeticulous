@@ -20,6 +20,7 @@ import { EeStroke, AgentDuty } from '../components/loaders/MeeticulousLoader';
 import { useHideChrome } from '../context/ChromeContext';
 import { useAuth } from '../context/AuthContext';
 import HostHeader, { HostAvatar } from '../components/profile/HostHeader';
+import { hostSeedColor, rememberHost } from '../utils/hostSeed';
 import Footer from '../components/common/Footer';
 import Seo from '../components/common/Seo';
 import ErrorPage from './ErrorPage';
@@ -939,11 +940,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     if (!host || !pageRef.current) return;
     const color = isValidHex(host.theme_color) ? host.theme_color : DEFAULT_THEME_COLOR;
     applyProfileTheme(pageRef.current, color);
-    try {
-      sessionStorage.setItem(`bas_theme:${profileSlug}`, color);
-    } catch {
-      /* private mode */
-    }
+    rememberHost(profileSlug, host);
   }, [host, profileSlug]);
 
   // Close mobile profile sheet or badge modal on Escape
@@ -968,7 +965,8 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     setServices(view.services);
   };
 
-  const tc = host && isValidHex(host.theme_color) ? host.theme_color : DEFAULT_THEME_COLOR;
+  // Before the host loads, the colour remembered from an earlier visit this tab (utils/hostSeed).
+  const tc = host && isValidHex(host.theme_color) ? host.theme_color : (hostSeedColor(profileSlug) || DEFAULT_THEME_COLOR);
   const social = host?.social_links || {};
   const badges = badgeList;
   const onBadges = tab === 'badges';
