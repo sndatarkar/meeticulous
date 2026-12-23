@@ -1,8 +1,8 @@
 /* ════════════════════════════════════════════════════════════════════
    lpData.js — single source of content for /compare/topmate-alternative.
 
-   HONESTY: Topmate facts come from data/competitors.js (checked against its
-   pricing page, CHECKED_LABEL). Meeticulous prices/plan names come from
+   HONESTY: Topmate facts come from data/competitors.js (checked against
+   topmate.io, /pricing and /fees, CHECKED_LABEL). Meeticulous prices/plan names come from
    data/plans.js — never type a plan price or commission rate here. Booking fee, gateway and
    TDS/TCS figures mirror /host-fees.
 
@@ -45,7 +45,7 @@ export const COHORTS = [
   { title: "Weekend Coworking Pass", blurb: "Book a cabin in seconds — no more 'is 4pm free?' WhatsApps.", tag: "Coworking · In person", name: "Mukesh Tidke",        img: `${CDN}/mukesh-tidke.webp`        },
   { title: "Site-Visit Bookings",     blurb: "Clients pick a slot and pay upfront — no WhatsApp date juggling.", tag: "1:1 · Design",       name: "Ar. Pranav Kadoo",    img: `${CDN}/pranav-kadoo.webp`       },
   { title: "Salesforce Audit Calls",  blurb: "Link out, slot picked, paid up-front. No money talk.",          tag: "1:1 · 45 min",       name: "Vishal Chaware",      img: `${CDN}/vishal-chaware.webp`     },
-  { title: "Weekend Mentoring",       blurb: "Set it up once. Slots fill, money's already in.",                tag: "Mentoring · Recurring", name: "Sangharata Somkuvar", img: `${CDN}/sangharata-somkuvar.webp`},
+  { title: "Weekend Mentoring",       blurb: "Set it up once. Slots fill, money's already in.",                tag: "1:1 · Mentoring", name: "Sangharata Somkuvar", img: `${CDN}/sangharata-somkuvar.webp`},
   { title: "Recovery Sessions",       blurb: "Reminder texts help patients remember their slot.",              tag: "1:1 · Physio",       name: "Dr. Yukta Bawankar",  img: `${CDN}/yukta-bawankar.webp`     },
   { title: "Brand Power Hours",       blurb: "One link in the Insta bio. No GPay QR after the call.",          tag: "1:1 · Design",       name: "Happy Singh",         img: `${CDN}/happy-singh.webp`        },
 ];
@@ -102,10 +102,10 @@ export const BENTO = [
 ];
 
 /* ─── Block: Meeticulous vs Topmate comparison table ─────────────────
-   Topmate cells say ONLY what Topmate's pricing page says (competitors.js,
-   checked CHECKED_LABEL). `win`: true = Meeticulous advantage · null = parity
-   or a different trade-off · false = Topmate's edge · "unlisted" = Topmate's
-   pricing page doesn't say (rendered neutral, never as an X).
+   Topmate cells say ONLY what topmate.io, /pricing and /fees say
+   (competitors.js, checked CHECKED_LABEL). `win`: true = Meeticulous advantage · null = parity
+   or a different trade-off · false = Topmate's edge · "unlisted" = those
+   pages don't say (rendered neutral, never as an X).
    ──────────────────────────────────────────────────────────────────── */
 export const COMPARE_TM = [
   { f: "Commission on 1:1 sessions", bas: `${COMMISSION.premium} on ${PREMIUM_PLAN.name}, ${COMMISSION.free} on ${FREE_PLAN.name}`, tm: "10% of each sale", win: true },
@@ -113,15 +113,15 @@ export const COMPARE_TM = [
   { f: "Commission on digital products, courses & memberships", bas: `${PRODUCT_COMMISSION.premium} on ${PREMIUM_PLAN.name}, ${PRODUCT_COMMISSION.free} on ${FREE_PLAN.name}`, tm: "10% of each sale", win: null },
   { f: "Marketplace sales to new customers", bas: `Same rates as above`, tm: "20% of each sale", win: true },
   { f: "Pricing model", bas: `Flat ${PRICE_LINE} on ${PREMIUM_PLAN.name}`, tm: "No subscription, a cut of each sale", win: null },
-  { f: "WhatsApp reminders", bas: `Yes, on ${PREMIUM_PLAN.name}`, tm: "Not listed", win: "unlisted" },
+  { f: "WhatsApp reminders", bas: `Every booking on ${PREMIUM_PLAN.name}; first 14 days of bookings on ${FREE_PLAN.name}`, tm: TM.whatsapp, win: null },
   { f: "Payments at booking", bas: "UPI and cards via Razorpay", tm: "Built in", win: null },
-  { f: "Payout timing", bas: "After the session", tm: "Instant payouts", win: false },
+  { f: "Payout timing", bas: "About 24 hours after the session, once KYC is done", tm: "Withdraw on request; within 7 days in India, first withdrawal 7 days after your first sale", win: true },
   { f: "1:1 sessions and digital products", bas: "Yes", tm: "Yes", win: null },
   { f: "Public creator page", bas: "Yes (booking page)", tm: "Yes", win: null },
   { f: "Creator marketplace", bas: "Explore page, growing", tm: "Yes, larger today", win: false },
 ];
 
-export const COMPARE_NOTE = `Checked against Topmate's pricing page in ${CHECKED_LABEL}.`;
+export const COMPARE_NOTE = `Checked against Topmate's homepage, pricing page and fees page in ${CHECKED_LABEL}.`;
 export const COMPARE_SOURCE = TM.source;
 
 /* ─── Block 7: FAQ (answer-first, facts only; feeds the FAQPage JSON-LD) ─── */
@@ -132,7 +132,7 @@ export const FAQ = [
   { q: "Are there any other fees on Meeticulous?", a: `Your client pays a flat ₹10 Platform Fee (GST included, appointments of ₹300+) on each paid booking. Separately, indicative payment gateway charges (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) apply on payout as Indian tax law requires. On a ₹1,000 booking on ${PREMIUM_PLAN.name}, indicative payout is ₹978.80.` },
   { q: "Can my clients pay by UPI, and do I get paid in rupees?", a: "Yes. Clients pay upfront by UPI or card through Razorpay, and your earnings settle to your Indian bank account in rupees after a one-time KYC. There's no foreign-currency conversion." },
   { q: "Do I get GST invoices automatically?", a: `Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.` },
-  { q: "How do payouts work?", a: "Clients pay upfront when they book. Meeticulous settles your earnings to your bank account after the session, once your one-time KYC is done. Topmate advertises instant payouts, so if same-day money matters most to you, that is a real difference." },
+  { q: "How do payouts work?", a: `Clients pay upfront when they book. Meeticulous pays your earnings to your bank account about 24 hours after the session, once your one-time KYC is done. On Topmate you ask for a withdrawal: payouts in India arrive within 7 days, and your first withdrawal opens 7 days after your first sale (checked ${CHECKED_LABEL}).` },
   { q: "How do I switch from Topmate?", a: "Sign in with Google, add your services and availability, then share your new booking page link. You can keep your Topmate page running while your clients move over." },
-  { q: "Is Topmate better than Meeticulous for anything?", a: `Yes. Topmate has a larger creator marketplace today and advertises instant payouts, and it charges no subscription, which can suit you if you sell very little each month. Meeticulous suits you once commission starts to add up: ${COMMISSION.premium} commission on appointments for a flat ${PRICE_LINE} and WhatsApp reminders on ${PREMIUM_PLAN.name}.` },
+  { q: "Is Topmate better than Meeticulous for anything?", a: `Yes. Topmate has a larger creator marketplace today and charges no subscription, which can suit you if you sell very little each month. Meeticulous suits you once commission starts to add up: ${COMMISSION.premium} commission on appointments on ${PREMIUM_PLAN.name} for a flat ${PRICE_LINE}, and payouts about 24 hours after the session.` },
 ];

@@ -51,6 +51,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -68,7 +69,7 @@ const SERVICES = [
   { icon: Sparkles, label: 'Life & Mindset Coaching', desc: 'Clarity, habits and personal growth work.' },
   { icon: Leaf, label: 'Wellness & Wellbeing', desc: 'Stress, balance and lifestyle sessions.' },
   { icon: Sunrise, label: 'Paid Discovery Calls', desc: 'Short paid intro calls that bring serious clients.' },
-  { icon: Users, label: 'Workshops & Courses', desc: 'Sell a recorded course or a digital workbook alongside your 1:1s.' },
+  { icon: Users, label: 'Recorded Courses', desc: 'Sell a recorded course or a digital workbook alongside your 1:1s.' },
 ];
 
 // Rising "journey" milestones.
@@ -124,7 +125,7 @@ const TRUST_STRIP = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for life and wellness coaches?', a: 'Yes. Whether you coach one-on-one or run group programmes, Meeticulous manages your sessions, availability, clients and communication from one place — so you can focus on coaching, not coordination.' },
+  { q: 'Is Meeticulous suitable for life and wellness coaches?', a: 'Yes, for one-to-one sessions, plus courses and digital products. Meeticulous manages your sessions, availability, clients and communication from one place — so you can focus on coaching, not coordination.' },
   { q: 'Can clients book coaching sessions online?', a: 'Yes. A client opens your booking link, chooses a session such as a discovery call or a 1:1, picks a convenient time and confirms — no DMs or waiting for a reply.' },
   { q: 'Can I take a paid discovery call?', a: 'Yes. Create a paid intro or discovery call with its own fee and duration. Clients pay upfront through Razorpay when they book, so you only spend time on committed clients.' },
   { q: 'Can I share my booking link in my Instagram bio?', a: 'Yes. Your link works anywhere — put it in your Instagram or LinkedIn bio, your newsletter or your DMs. One link handles all your booking requests.' },
@@ -423,7 +424,7 @@ export default function LifeCoaches() {
             ))}
           </Reveal>
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -612,7 +613,7 @@ export default function LifeCoaches() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> Access to all features with no hidden fees</span>
+            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
