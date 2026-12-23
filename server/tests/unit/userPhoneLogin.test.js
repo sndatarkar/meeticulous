@@ -28,7 +28,7 @@ jest.mock('../../utils/otpStore',  () => ({
 // exercised; individual tests flip it ON. Mocked so it never hits the DB.
 jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn().mockResolvedValue(false) }));
 
-jest.mock('../../utils/provenEmail', () => ({ PROVEN_EMAIL: { email_proven: true }, claimProvenEmail: jest.fn().mockResolvedValue(false) }));
+jest.mock('../../utils/provenEmail', () => ({ provenMark: (e) => ({ email_proven: e }), claimProvenEmail: jest.fn().mockResolvedValue(false) }));
 
 const { claimProvenEmail } = require('../../utils/provenEmail');
 const supa      = require('../../config/supabase');
@@ -235,6 +235,7 @@ describe('verifyOtpLogin', () => {
     const newProfile = { ...GUEST, id: 'new-uuid', password_set: false };
     queueFrom(
       chain({ data: null }),     // profiles lookup by phone → none
+      chain({ data: null }),     // … and by the number's own email → none
       chain({ data: newProfile, error: null }), // upsertProfile → new profile
     );
     supabaseAdmin.auth.admin.createUser.mockResolvedValue({
@@ -254,7 +255,7 @@ describe('verifyOtpLogin', () => {
     const names = [];
     for (let i = 0; i < 2; i += 1) {
       const save = chain({ data: { ...GUEST, id: 'new-uuid' }, error: null });
-      queueFrom(chain({ data: null }), save);
+      queueFrom(chain({ data: null }), chain({ data: null }), save);
       supabaseAdmin.auth.admin.createUser.mockResolvedValue({ data: { user: { id: 'new-uuid' } }, error: null });
       mintSessionForEmail.mockResolvedValue({ access_token: 'tok', refresh_token: 'ref' });
       await verifyOtpLogin(req({ phone: '+919876543210', otp: '123456' }), res());
@@ -262,6 +263,22 @@ describe('verifyOtpLogin', () => {
     }
     expect(names[0]).toMatch(/^user-[0-9a-f]{8}$/);
     expect(names[1]).not.toBe(names[0]);
+  });
+
+  // Its email is made from the number after a code to that number, so it is the same person.
+  test('a phone account whose number was cleared is found again, not locked out', async () => {
+    otpStore.verify.mockResolvedValue({ valid: true });
+    const cleared = { ...GUEST, phone: null };
+    const save = chain({ data: null, error: null });
+    const byEmail = chain({ data: cleared });
+    queueFrom(chain({ data: null }), byEmail, save);
+    mintSessionForEmail.mockResolvedValue({ access_token: 'tok', refresh_token: 'ref' });
+    const r = res();
+    await verifyOtpLogin(req({ phone: '+919876543210', otp: '123456' }), r);
+    expect(byEmail.eq).toHaveBeenCalledWith('email', GUEST.email);
+    expect(supabaseAdmin.auth.admin.createUser).not.toHaveBeenCalled();
+    expect(save.update).toHaveBeenCalledWith(expect.objectContaining({ phone: '+919876543210' }));
+    expect(r.json.mock.calls[0][0]).toMatchObject({ token: 'tok', phone: '+919876543210' });
   });
 
   // The phone on a booking is whatever the booker typed. It says nothing about who owns
@@ -497,6 +514,6 @@ describe('resetPassword', () => {
     supabaseAdmin.auth.admin.updateUserById.mockResolvedValue({ error: null });
     const r = res();
     await resetPassword(req({ email: 'a@b.com', otp: '123456', newPassword: 'Secret123' }), r);
-    expect(supabaseAdmin.auth.admin.updateUserById).toHaveBeenCalledWith('u1', { password: 'Secret123', app_metadata: { email_proven: true } });
+    expect(supabaseAdmin.auth.admin.updateUserById).toHaveBeenCalledWith('u1', { password: 'Secret123', app_metadata: { email_proven: 'a@b.com' } });
   });
 });

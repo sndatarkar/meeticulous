@@ -12,7 +12,7 @@ jest.mock('../../config/supabase', () => ({
 }));
 const { claimProvenEmail } = require('../../utils/provenEmail');
 
-const user = (over = {}) => ({ data: { user: { id: 'u1', app_metadata: { provider: 'email' }, identities: [{ provider: 'email' }], ...over } }, error: null });
+const user = (over = {}) => ({ data: { user: { id: 'u1', email: 'A@b.com', app_metadata: { provider: 'email' }, identities: [{ provider: 'email' }], ...over } }, error: null });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -27,7 +27,7 @@ test('first proof: new unknown password, all sessions ended, account marked', as
   const [id, patch] = mockAdmin.updateUserById.mock.calls[0];
   expect(id).toBe('u1');
   expect(patch.password.length).toBeGreaterThan(30);
-  expect(patch.app_metadata).toEqual({ email_proven: true });
+  expect(patch.app_metadata).toEqual({ email_proven: 'a@b.com' });
   const [row, key, value] = mockUpdate.mock.calls[0];
   expect([key, value]).toEqual(['id', 'u1']);
   expect(row.password_set).toBe(false);
@@ -44,16 +44,22 @@ test('two accounts never get the same password', async () => {
 });
 
 test('already proven: nothing changes', async () => {
-  mockAdmin.getUserById.mockResolvedValue(user({ app_metadata: { email_proven: true } }));
+  mockAdmin.getUserById.mockResolvedValue(user({ app_metadata: { email_proven: 'a@b.com' } }));
   expect(await claimProvenEmail('u1')).toBe(false);
   expect(mockAdmin.updateUserById).not.toHaveBeenCalled();
   expect(mockUpdate).not.toHaveBeenCalled();
 });
 
+test('proof of an old address does not count for a new one', async () => {
+  mockAdmin.getUserById.mockResolvedValue(user({ email: 'new@b.com', app_metadata: { email_proven: 'a@b.com' } }));
+  expect(await claimProvenEmail('u1')).toBe(true);
+  expect(mockAdmin.updateUserById.mock.calls[0][1].app_metadata).toEqual({ email_proven: 'new@b.com' });
+});
+
 test('an account without a password login is only marked, its session stays', async () => {
   mockAdmin.getUserById.mockResolvedValue(user({ identities: [{ provider: 'linkedin_oidc' }] }));
   expect(await claimProvenEmail('u1')).toBe(false);
-  expect(mockAdmin.updateUserById).toHaveBeenCalledWith('u1', { app_metadata: { email_proven: true } });
+  expect(mockAdmin.updateUserById).toHaveBeenCalledWith('u1', { app_metadata: { email_proven: 'a@b.com' } });
   expect(mockUpdate).not.toHaveBeenCalled();
 });
 

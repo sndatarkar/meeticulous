@@ -16,7 +16,7 @@ const bcrypt = require("bcryptjs");
 const { encrypt: encryptToken, decrypt: decryptToken } = require("../utils/cryptoTokens");
 const profileSecrets = require("../utils/profileSecrets");
 const { throwawayPassword } = require("../utils/throwawayPassword");
-const { PROVEN_EMAIL, claimProvenEmail } = require("../utils/provenEmail");
+const { provenMark, claimProvenEmail } = require("../utils/provenEmail");
 const planService = require("../services/planService");
 const inviteService = require("../services/inviteService");
 const { SAFETY_KEYS } = require("../config/featureRegistry");
@@ -836,7 +836,7 @@ const googleCallback = async (req, res) => {
             email: googleEmail,
             password: throwawayPassword(),
             email_confirm: true,
-            app_metadata: PROVEN_EMAIL,
+            app_metadata: provenMark(googleEmail),
             user_metadata: { name: googleUser.name || googleEmail.split("@")[0] },
           });
         if (createErr || !created?.user?.id) {
@@ -1139,7 +1139,8 @@ const syntheticPhoneEmail = (phone) =>
 
 // Find the guest profile for a phone, creating one if none exists:
 //   1. profiles.phone match
-//   2. create a fresh guest (synthetic email + temp password)
+//   2. the synthetic email of this number: its account, with the phone since cleared
+//   3. create a fresh guest (synthetic email + temp password)
 // A past booking's guest_phone never decides the account: a signed-in booker can type
 // any number there, so it does not show who owns that account. Anonymous bookings on
 // the number are reunited by backfillGuestBookings.
@@ -1150,8 +1151,19 @@ const findOrCreateProfileByPhone = async (normalizedPhone) => {
     .from("profiles").select("*").eq("phone", normalizedPhone).maybeSingle();
   if (byPhone) return byPhone;
 
-  // 2. Brand-new phone account.
+  // 2. Only a code sent to this number ever created an account with this email.
   const email = syntheticPhoneEmail(normalizedPhone);
+  const { data: byEmail } = await supabaseAdmin
+    .from("profiles").select("*").eq("email", email).maybeSingle();
+  if (byEmail) {
+    await supabaseAdmin
+      .from("profiles")
+      .update({ phone: normalizedPhone, updated_at: new Date().toISOString() })
+      .eq("id", byEmail.id);
+    return { ...byEmail, phone: normalizedPhone };
+  }
+
+  // 3. Brand-new phone account.
   const { data: created } = await supabaseAdmin.auth.admin.createUser({
     email,
     password: throwawayPassword(),
@@ -1945,7 +1957,7 @@ const resetPassword = async (req, res) => {
 
     const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(profileForReset.id, {
       password: newPassword,
-      app_metadata: PROVEN_EMAIL, // the emailed code proved the address
+      app_metadata: provenMark(normalizedEmail), // the emailed code proved it
     });
     if (updateError) return res.status(400).json({ message: updateError.message });
 

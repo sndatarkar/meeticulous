@@ -3,8 +3,9 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { throwawayPassword } = require('./throwawayPassword');
 
-// Marker in the auth user's app_metadata. Only the service role can write it.
-const PROVEN_EMAIL = { email_proven: true };
+// Marker in the auth user's app_metadata: the address that was proven, so that it does
+// not cover a later one. Only the service role can write it.
+const provenMark = (email) => ({ email_proven: String(email || '').toLowerCase().trim() });
 
 // Call when someone has just proven the email of an existing account (Google,
 // LinkedIn or a code sent to it) and before a session is made. The account may be
@@ -16,14 +17,15 @@ async function claimProvenEmail(userId) {
   const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
   if (error || !data?.user) throw error || new Error('Auth user not found');
   const user = data.user;
-  if (user.app_metadata?.email_proven) return false;
+  const mark = provenMark(user.email);
+  if (mark.email_proven && user.app_metadata?.email_proven === mark.email_proven) return false;
 
   // Only an 'email' identity can hold a password. Without one there is nothing to replace.
   const hasPasswordLogin = (user.identities || []).some((i) => i.provider === 'email');
   // Supabase ends all of the user's sessions when the admin API changes the password.
   const { error: authErr } = await supabaseAdmin.auth.admin.updateUserById(userId, {
     ...(hasPasswordLogin && { password: throwawayPassword() }),
-    app_metadata: PROVEN_EMAIL,
+    app_metadata: mark,
   });
   if (authErr) throw authErr;
   if (!hasPasswordLogin) return false;
@@ -38,4 +40,4 @@ async function claimProvenEmail(userId) {
   return true;
 }
 
-module.exports = { PROVEN_EMAIL, claimProvenEmail };
+module.exports = { provenMark, claimProvenEmail };

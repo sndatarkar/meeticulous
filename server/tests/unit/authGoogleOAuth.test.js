@@ -108,7 +108,7 @@ jest.mock('../../services/usernameService', () => ({
   changeUsername: jest.fn(),
 }));
 
-jest.mock('../../utils/provenEmail', () => ({ PROVEN_EMAIL: { email_proven: true }, claimProvenEmail: jest.fn().mockResolvedValue(false) }));
+jest.mock('../../utils/provenEmail', () => ({ provenMark: (e) => ({ email_proven: e }), claimProvenEmail: jest.fn().mockResolvedValue(false) }));
 
 const jwt = require('jsonwebtoken');
 const { claimProvenEmail } = require('../../utils/provenEmail');
@@ -320,7 +320,7 @@ describe('googleCallback — first proof of an existing account\'s email', () =>
 
   test('a brand-new account is created as proven', async () => {
     await signIn();
-    expect(supa.supabaseAdmin.auth.admin.createUser).toHaveBeenCalledWith(expect.objectContaining({ app_metadata: { email_proven: true } }));
+    expect(supa.supabaseAdmin.auth.admin.createUser).toHaveBeenCalledWith(expect.objectContaining({ app_metadata: { email_proven: 'new@vendor.com' } }));
     expect(claimProvenEmail).not.toHaveBeenCalled();
   });
 });
