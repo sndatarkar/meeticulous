@@ -86,20 +86,34 @@ Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.
 - Added feature pages for courses and memberships, each with a demo <!-- #840 -->
 - Added comparison pages for Cal.com and TidyCal <!-- #836 -->
 - Added eight blog guides <!-- #847 -->
+- Members can switch tier or billing period, change how they pay, or undo a cancellation <!-- The Collective PR, v3.272 -->
+- Added two membership help articles, for hosts and members <!-- #873 -->
 **Improved**
 - Redesigned the Your page editor: live preview, LinkedIn connect, sheets on phones <!-- #827 -->
 - Redesigned the homepage <!-- #850 --> and the Memberships page in the dashboard <!-- #826 -->
 - Host pages have a compact header, and the bottom bar on phones has new icons <!-- #835 #861 #863 -->
+- Service, product and course pages carry the host's own header <!-- #874 -->
+- A host's badges page shows their profile card beside the badges <!-- #877 -->
+- Redesigned the footer on host pages, in the host's colour <!-- #866 -->
+- New loading animation (the ee line) across the site, in the host's colour on host pages; item pages keep the host's header while loading <!-- #881 -->
+- Confirmation pop-ups: centred on desktop, bottom sheet on phones; destructive buttons in maroon <!-- #878 #879 -->
+- Community posts with collaborators show each photo (two, then +N) and a clearer byline <!-- #872 -->
 - The booking page has a bigger calendar and a shorter summary; the service name opens its page <!-- #862 -->
 - Membership tiers can be published as live from the editor <!-- #826 -->
+- Moving up a tier costs only the difference for the days left; hosts can archive a tier <!-- The Collective PR, v3.272 -->
 - Public pages and blog posts say Pro's 0% commission is on appointments <!-- #837 #838 -->
 - Updated 16 badge icons (v3.271 applied 2026-12-23) <!-- #856 #859 -->
 **Fixed**
 - Fixed the GST calculator offering old rates <!-- #839 -->
 - Fixed public pages disagreeing on reminder times, the free WhatsApp reminder period, GST invoices and the founding price <!-- #836 #854 -->
+- Fixed Intelligence page views always showing as not tracked <!-- #869 -->
+- Fixed setup reminders not reaching hosts without a saved phone number <!-- #868 -->
+- Fixed a membership tier being deletable while it still had members <!-- #875 -->
+- Fixed the row action icons in the Services, Products and Courses lists shrinking or vanishing on laptops <!-- #880 -->
 **Security**
 - Google Analytics, Meta, Clarity and PostHog load only after consent; privacy page updated <!-- #848 #858 -->
 **Internal, not in the public notes**
+- Small fixes: course facts strip <!-- #864 --> · shorter menu text <!-- #865 --> · booking time-list scrollbar <!-- #867 --> · What's new panel height <!-- #870 --> · menu notch colour <!-- #871 --> · floating "Want a page like this?" pill removed <!-- #876 -->
 - Contact opt-in default <!-- #849 --> · sale events counted once <!-- #852 --> · GA4 landing page <!-- #853 -->
 - Internal team plan <!-- #828 --> · Claude token logging <!-- #832 --> · AI-visibility runner and baseline <!-- #843 #845 -->
 - Search: sitemap, crawler groups, redirects, back-links, verdict wording, "Reviewed by" line removed <!-- #825 #834 #841 #842 #844 -->
