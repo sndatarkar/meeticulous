@@ -163,4 +163,78 @@ async function newPost(post) {
   } catch (_) { /* never block a post on notifications */ }
 }
 
-module.exports = { newMember, paymentFailed, renewed, newPost };
+// ── To the member, once each ──────────────────────────────────
+// `key` names the one thing being told. The first caller in this process wins; after a restart
+// the notification log (email) and the bell's own dedupe key stop a repeat.
+function tellMember({ event, memberId, hostId, tierId, key, link = '/user/memberships', bell, fields }) {
+  if (!memberId || !key || !claimOnce(`member:${event}:${key}`)) return;
+  safe((async () => {
+    const [member, host, tier] = await Promise.all([loadPerson(memberId), loadPerson(hostId), loadTier(tierId)]);
+    if (!member || !host || !tier) return;
+    const page = host.username ? `${BASE()}/user/memberships/${host.username}` : `${BASE()}/user/memberships`;
+    const names = { host: displayName(host), tier: tier.name };
+    const extra = await fields({ host, tier, names, page });
+    if (!extra) return;
+    await notifyOnce({
+      event, recipientUserId: memberId, key, audience: 'customer',
+      inApp: { ...bell({ ...names, ...extra }), link: host.username ? `/user/memberships/${host.username}` : link, dedupeKey: `${event}:${key}` },
+      build: async () => ({ to: member, emailData: { host_name: names.host, host_initials: initials(names.host), tier_name: names.tier, action_url: page, ...extra } }),
+    });
+  })());
+}
+const priceWords = (tier, cadence) => { const p = tierPriceFor(tier, cadence); return p ? `${formatInr(p)}/${periodWord(cadence)}` : 'Free'; };
+const receiptUrl = (id) => (id ? `${BASE()}/user/memberships/receipts/${id}` : '');
+
+const welcome = ({ joinKey, ...who }) => tellMember({
+  event: 'MEMBERSHIP_WELCOME', key: joinKey, ...who,
+  bell: ({ host, tier }) => ({ title: `Welcome to ${tier}`, body: `You are now a member of ${host}.` }),
+  fields: () => ({}),
+});
+
+const confirmed = ({ joinKey, cadence, periodEnd, amountInr, chargeId, ...who }) => tellMember({
+  event: 'MEMBERSHIP_CONFIRMED', key: joinKey, ...who,
+  bell: ({ host, tier }) => ({ title: 'Membership confirmed', body: `Your ${tier} membership with ${host} is active.` }),
+  fields: ({ tier }) => ({
+    amount_charged: formatInr(amountInr || tierPriceFor(tier, cadence)), price_label: priceWords(tier, cadence),
+    renews_on: day(periodEnd), receipt_url: receiptUrl(chargeId),
+  }),
+});
+
+// Applied now (an upgrade: paidInr is the difference) or booked for the end of the period.
+const planChanged = ({ key, fromTierId, cadence, paidInr, chargeId, startsOn, ...who }) => tellMember({
+  event: 'MEMBERSHIP_PLAN_CHANGED', key, ...who,
+  bell: ({ tier, starts_on: on }) => (paidInr
+    ? { title: `You are on ${tier}`, body: 'Your new tier is open now.' }
+    : { title: 'Plan change booked', body: `${tier} starts on ${on}.` }),
+  fields: async ({ tier }) => ({
+    from_tier: (await loadTier(fromTierId))?.name || '', starts_on: day(startsOn), price_label: priceWords(tier, cadence),
+    amount_charged: paidInr ? formatInr(paidInr) : '', receipt_url: paidInr ? receiptUrl(chargeId) : '',
+  }),
+});
+
+const cancelled = ({ key, endsOn, ...who }) => tellMember({
+  event: 'MEMBERSHIP_CANCELLED', key, ...who,
+  bell: ({ tier, ends_on: on }) => ({ title: 'Membership cancelled', body: `You keep ${tier} until ${on}.` }),
+  fields: () => ({ ends_on: day(endsOn) }),
+});
+
+const ended = ({ key, freeTierName, ...who }) => tellMember({
+  event: 'MEMBERSHIP_ENDED', key, ...who,
+  bell: ({ host, tier }) => ({ title: 'Membership ended', body: `Your ${tier} membership with ${host} has ended.` }),
+  fields: ({ host }) => ({ free_tier: freeTierName || '', join_url: host.username ? `${BASE()}/${host.username}/membership` : `${BASE()}/explore` }),
+});
+
+// `row` = a subscription row. With an approved change waiting, remind about what will really
+// be charged, not about the plan that is ending.
+const renewalReminder = (row, amountInr) => {
+  const waiting = !!row.pending_approved_at;
+  const cadence = (waiting && row.pending_cadence) || row.billing_cadence || 'monthly';
+  return tellMember({
+    event: 'MEMBERSHIP_RENEWAL_REMINDER', key: `${row.id}:${String(row.current_period_end).slice(0, 10)}`,
+    memberId: row.member_id, hostId: row.host_id, tierId: (waiting && row.pending_tier_id) || row.tier_id,
+    bell: ({ tier, price_label: price, renews_on: on }) => ({ title: `${tier} renews on ${on}`, body: `${price}. Nothing to do if you want to stay.` }),
+    fields: () => ({ price_label: `${formatInr(amountInr)}/${periodWord(cadence)}`, amount_due: formatInr(amountInr), renews_on: day(row.current_period_end) }),
+  });
+};
+
+module.exports = { newMember, paymentFailed, renewed, newPost, welcome, confirmed, planChanged, cancelled, ended, renewalReminder };
