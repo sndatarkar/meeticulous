@@ -67,10 +67,11 @@ describe('passView — owned pass states', () => {
     expect(v.status).toEqual({ tone: 'due', label: 'Payment due' });
     expect(v.expiry).toBe('Payment due');
   });
-  test('ended, past the period end, says when', () => {
+  // current_period_end is the paid-through date, not the day it ended.
+  test('ended never names a date, even past the period end', () => {
     const v = passView({ tier: inner, program, host, membership: { ...m, status: 'canceled', current_period_end: '2026-11-30T00:00:00Z' }, now: NOW });
     expect(v.status).toEqual({ tone: 'ended', label: 'Ended' });
-    expect(v.expiry).toBe('Ended 30 Nov 2026');
+    expect(v.expiry).toBe('Ended');
   });
   test('ended early (paid days left) never names a future date', () => {
     const v = passView({ tier: inner, program, host, membership: { ...m, status: 'canceled' }, now: NOW });

@@ -11,8 +11,8 @@ export const priceOf = (s) => {
   return s.renewal_inr ? `${rupees(s.renewal_inr)}/${s.billing_cadence === 'annual' ? 'yr' : 'mo'}` : billingView(s.tier, s.billing_cadence).short;
 };
 
-export const subPass = (sub, now = new Date()) => ({
-  ...passView({ tier: sub.tier || { name: 'Membership' }, program: sub.program, host: sub.host, membership: sub, now }),
+export const subPass = (sub) => ({
+  ...passView({ tier: sub.tier || { name: 'Membership' }, program: sub.program, host: sub.host, membership: sub }),
   price: priceOf(sub),
 });
 

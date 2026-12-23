@@ -565,7 +565,7 @@
     "radius": 2
   },
   "pages/MyMemberships.jsx": {
-    "radius": 2
+    "radius": 1
   },
   "pages/Offline.jsx": {
     "offPalette": 5

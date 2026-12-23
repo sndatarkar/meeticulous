@@ -1,7 +1,8 @@
 // /user/memberships: the member sees where they really stand and can fix it alone.
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+// Their passes sit in folders (Free, Monthly, Yearly, Past); a folder opens as a gallery.
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { vi } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1', name: 'Riya' } }) }));
 vi.mock('../services/api', () => ({
@@ -14,46 +15,219 @@ import toast from 'react-hot-toast';
 import { getMySubscriptions, cancelMembership, renewMembershipMandate, syncMembershipSubscription } from '../services/api';
 import MyMemberships from '../pages/MyMemberships';
 
-const sub = (o) => ({ id: 's1', host_id: 'h1', status: 'active', paid: true, billing_cadence: 'monthly', cancel_at_period_end: false, scheduled_change: null, current_period_end: '2027-01-20T00:00:00Z', host: { name: 'Shubham', username: 'snd' }, tier: { name: 'Pro', type: 'paid', price_inr: 499, price_inr_yearly: 4990 }, ...o });
-const show = async (o) => { getMySubscriptions.mockResolvedValue({ data: { subscriptions: [sub(o)] } }); render(<MemoryRouter><MyMemberships /></MemoryRouter>); await screen.findByText('Shubham'); };
+const sub = (o) => ({ id: 's1', host_id: 'h1', status: 'active', paid: true, billing_cadence: 'monthly', cancel_at_period_end: false, scheduled_change: null, started_at: '2026-11-02T00:00:00Z', current_period_end: '2027-01-20T00:00:00Z', host: { name: 'Shubham', username: 'snd' }, tier: { name: 'Pro', type: 'paid', price_inr: 499, price_inr_yearly: 4990 }, ...o });
+const free = { paid: false, current_period_end: null, tier: { name: 'Friends', type: 'free' } };
+const Where = () => <output data-testid="path">{useLocation().pathname}</output>;
+const answer = (subs) => getMySubscriptions.mockResolvedValue({ data: { subscriptions: subs } });
+const showAll = async (subs) => {
+  answer(subs);
+  render(<MemoryRouter><MyMemberships /><Where /></MemoryRouter>);
+  await screen.findByText(subs.length ? 'Monthly' : 'No memberships yet');
+};
+const show = (o) => showAll([sub(o)]);
+const folder = (name) => screen.getByRole('button', { name: new RegExp(`^Open ${name} folder`) });
+const openFolder = (name = 'Monthly') => {
+  fireEvent.click(folder(name));
+  return within(screen.getByRole('dialog', { name: `${name} memberships` }));
+};
 let rzp;
 beforeEach(() => { vi.clearAllMocks(); rzp = null; window.Razorpay = vi.fn(function R(o) { rzp = o; this.open = vi.fn(); }); });
 
-test('active: price and renewal date', async () => {
-  await show();
-  expect(screen.getByText(/₹499\/mo/)).toBeTruthy();
-  expect(screen.getByText(/Renews 20 Jan 2027/)).toBeTruthy();
+describe('inside a folder', () => {
+  test('active: price, renewal date and every action', async () => {
+    await show();
+    const g = openFolder();
+    expect(g.getByText(/₹499\/mo/)).toBeTruthy();
+    expect(g.getByText(/Renews 20 Jan 2027/)).toBeTruthy();
+    expect(g.getByRole('link', { name: 'Change plan' }).getAttribute('href')).toBe('/snd/membership');
+    expect(g.getByRole('button', { name: 'Payment method' })).toBeTruthy();
+    expect(g.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+  });
+  test('yearly members see the yearly price', async () => {
+    await show({ billing_cadence: 'annual' });
+    expect(openFolder('Yearly').getByText(/₹4,990\/yr/)).toBeTruthy();
+  });
+  test('cancelled: says when it ends, offers to keep it or end it now, and no second cancel', async () => {
+    await show({ cancel_at_period_end: true });
+    const g = openFolder();
+    expect(g.getByText(/Cancels 20 Jan 2027/)).toBeTruthy();
+    expect(g.queryByText(/Renews/)).toBeNull();
+    expect(g.getByRole('button', { name: 'Keep membership' })).toBeTruthy();
+    expect(g.queryByRole('button', { name: 'Cancel' })).toBeNull();
+    fireEvent.click(g.getByRole('button', { name: 'End now' }));
+    expect(await screen.findByText(/not refunded/i)).toBeTruthy();
+    cancelMembership.mockResolvedValue({ data: { ok: true, ended: true } });
+    fireEvent.click(screen.getByRole('button', { name: 'End membership now' }));
+    await waitFor(() => expect(cancelMembership).toHaveBeenCalledWith('h1', { now: true }));
+  });
+  test('a scheduled change is shown', async () => {
+    await show({ scheduled_change: { tier_name: 'Insider', billing_cadence: 'monthly' } });
+    expect(openFolder().getByText(/Moves to Insider on 20 Jan 2027/)).toBeTruthy();
+  });
+  test('keeping it: approve a new AutoPay, then it is confirmed', async () => {
+    await show({ cancel_at_period_end: true });
+    renewMembershipMandate.mockResolvedValue({ data: { key: 'k', subscription_id: 'sub_9', change: 'period_end' } });
+    syncMembershipSubscription.mockResolvedValue({ data: { pending: false, change: 'period_end' } });
+    fireEvent.click(openFolder().getByRole('button', { name: 'Keep membership' }));
+    await waitFor(() => expect(rzp?.subscription_id).toBe('sub_9'));
+    await rzp.handler({});
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+  });
+  test('Details opens the membership page; without a username there is none', async () => {
+    await showAll([sub(), sub({ id: 's2', host_id: 'h2', host: { name: 'Asha' } })]);
+    const details = openFolder().getAllByRole('button', { name: 'Pro pass details' });
+    expect(details).toHaveLength(1);
+    fireEvent.click(details[0]);
+    expect(screen.getByTestId('path').textContent).toBe('/user/memberships/snd');
+  });
 });
-test('yearly members see the yearly price', async () => {
-  await show({ billing_cadence: 'annual' });
-  expect(screen.getByText(/₹4,990\/yr/)).toBeTruthy();
+
+describe('the folders', () => {
+  test('Free, Monthly and Yearly by default, no Past; an empty one is not a button', async () => {
+    await show();
+    for (const t of ['Free', 'Monthly', 'Yearly']) expect(screen.getByText(t)).toBeTruthy();
+    expect(screen.queryByText('Past')).toBeNull();
+    expect(folder('Monthly').getAttribute('aria-label')).toBe('Open Monthly folder, 1 pass');
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getAllByText('No passes yet')).toHaveLength(2);
+    expect(screen.getAllByText('Empty')).toHaveLength(2);
+  });
+  test('an ended membership adds Past, and Join again leads back to the host', async () => {
+    await showAll([sub(), sub({ id: 's2', host_id: 'h2', status: 'expired', host: { name: 'Asha', username: 'asha' } })]);
+    const g = openFolder('Past');
+    expect(g.getByRole('link', { name: 'Join again' }).getAttribute('href')).toBe('/asha/membership');
+    expect(g.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  });
+  test('says how many are active and when the next one renews', async () => {
+    await showAll([
+      sub(), sub({ id: 's2', host_id: 'h2', current_period_end: '2027-01-11T00:00:00Z' }),
+      // Neither of these renews, though both end sooner.
+      sub({ id: 's3', host_id: 'h3', cancel_at_period_end: true, current_period_end: '2027-01-02T00:00:00Z' }),
+      sub({ id: 's4', host_id: 'h4', status: 'canceled', current_period_end: '2027-01-01T00:00:00Z' }),
+    ]);
+    expect(screen.getByText('3 active · next renewal 11 Jan 2027')).toBeTruthy();
+  });
+  test('nothing renews: only the count', async () => {
+    await show(free);
+    expect(screen.getByText('1 active')).toBeTruthy();
+  });
+  test('a failed payment asks for it before any folder is opened', async () => {
+    await show({ status: 'past_due' });
+    expect(screen.getByText('Your payment to Shubham did not go through.')).toBeTruthy();
+    renewMembershipMandate.mockResolvedValue({ data: { key: 'k', subscription_id: 'sub_9' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Pay now' }));
+    await waitFor(() => expect(rzp?.subscription_id).toBe('sub_9'));
+    const g = openFolder();
+    expect(g.getByText('Last payment failed')).toBeTruthy();
+    expect(g.getByRole('button', { name: 'Pay now' })).toBeTruthy();
+  });
+  test('no memberships', async () => {
+    await showAll([]);
+    expect(screen.queryByText('Monthly')).toBeNull();
+  });
 });
-test('cancelled: says when it ends, offers to keep it or end it now, and no second cancel', async () => {
-  await show({ cancel_at_period_end: true });
-  expect(screen.getByText(/Ends 20 Jan 2027/)).toBeTruthy();
-  expect(screen.queryByText(/Renews/)).toBeNull();
-  expect(screen.getByRole('button', { name: 'Keep membership' })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'End now' }));
-  expect(await screen.findByText(/not refunded/i)).toBeTruthy();
-  cancelMembership.mockResolvedValue({ data: { ok: true, ended: true } });
-  fireEvent.click(screen.getByRole('button', { name: 'End membership now' }));
-  await waitFor(() => expect(cancelMembership).toHaveBeenCalledWith('h1', { now: true }));
+
+describe('the gallery', () => {
+  test('focus moves to Close, stays inside, and goes back to the folder on Esc', async () => {
+    await show();
+    const g = openFolder();
+    const close = g.getByRole('button', { name: 'Close' });
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(g.getByRole('button', { name: 'Cancel' }));
+    fireEvent.keyDown(document.activeElement, { key: 'Tab' });
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(close, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(folder('Monthly'));
+  });
+  test('opened with a pointer: cards leave the folder, land in place, and go back on close', async () => {
+    await show();
+    fireEvent.click(folder('Monthly'), { detail: 1 });
+    const dialog = screen.getByRole('dialog');
+    const card = dialog.querySelector('.pgal-card');
+    expect(card.style.transform).toBe('');
+    expect(card.style.opacity).toBe('');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    expect(card.style.transform).toMatch(/^translate\(/);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(folder('Monthly'));
+  });
+  test('Esc with the confirm sheet open closes only the sheet', async () => {
+    await show();
+    fireEvent.click(openFolder().getByRole('button', { name: 'Cancel' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Cancel membership?' });
+    fireEvent.keyDown(sheet, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Cancel membership?' })).toBeNull());
+    expect(screen.getByRole('dialog', { name: 'Monthly memberships' })).toBeTruthy();
+  });
+  test.each([['moves to Past', [sub({ status: 'canceled' })]], ['is the last membership', []]])(
+    'cancelling the only pass, which %s, closes it and keeps focus on the page', async (_, after) => {
+      await show();
+      fireEvent.click(openFolder().getByRole('button', { name: 'Cancel' }));
+      await screen.findByText(/No more charges/);
+      cancelMembership.mockResolvedValue({ data: { ok: true, ended: true } });
+      answer(after);
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel membership' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(document.activeElement).not.toBe(document.body);
+      expect(document.documentElement.style.overflow).toBe('');
+    },
+  );
+  test('fresh data shows in the open gallery, with focus kept inside', async () => {
+    await show();
+    const g = openFolder();
+    fireEvent.click(g.getByRole('button', { name: 'Cancel' }));
+    await screen.findByText(/No more charges/);
+    cancelMembership.mockResolvedValue({ data: { ok: true } });
+    answer([sub({ cancel_at_period_end: true })]);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel membership' }));
+    expect(await g.findByRole('button', { name: 'Keep membership' })).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(1));
+    expect(document.activeElement).toBe(g.getByRole('button', { name: 'Close' }));
+  });
+  test('a click outside a card closes it, a click on the card does not', async () => {
+    await show();
+    const g = openFolder();
+    fireEvent.click(g.getByRole('article'));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    fireEvent.click(screen.getByRole('dialog'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
 });
-test('a scheduled change is shown', async () => {
-  await show({ scheduled_change: { tier_name: 'Insider', billing_cadence: 'monthly' } });
-  expect(screen.getByText(/Moves to Insider on 20 Jan 2027/)).toBeTruthy();
-});
-test('keeping it: approve a new AutoPay, then it is confirmed', async () => {
-  await show({ cancel_at_period_end: true });
-  renewMembershipMandate.mockResolvedValue({ data: { key: 'k', subscription_id: 'sub_9', change: 'period_end' } });
-  syncMembershipSubscription.mockResolvedValue({ data: { pending: false, change: 'period_end' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Keep membership' }));
-  await waitFor(() => expect(rzp?.subscription_id).toBe('sub_9'));
-  await rzp.handler({});
-  await waitFor(() => expect(toast.success).toHaveBeenCalled());
-});
-test('failed payment: one clear way to fix it', async () => {
-  await show({ status: 'past_due' });
-  expect(screen.getByRole('button', { name: 'Pay now' })).toBeTruthy();
+
+describe('dragging down to close', () => {
+  let now;
+  beforeEach(() => { now = 0; vi.spyOn(Date, 'now').mockImplementation(() => now); });
+  afterEach(() => vi.restoreAllMocks());
+  // Press on `el`, move by `dy` px over `ms`, let go; then the click the browser sends.
+  const drag = (el, dy, ms, pointerType = 'mouse') => {
+    const at = (y) => ({ pointerId: 1, pointerType, button: 0, clientY: y });
+    fireEvent.pointerDown(el, at(100));
+    now += ms;
+    fireEvent.pointerMove(el, at(100 + dy));
+    fireEvent.pointerUp(el, at(100 + dy));
+    fireEvent.click(el);
+  };
+  const closes = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  const staysOpen = async () => { await new Promise((r) => { setTimeout(r, 20); }); expect(screen.getByRole('dialog')).toBeTruthy(); };
+
+  test('a card, past 110px', async () => { await show(); drag(openFolder().getByRole('article'), 120, 5000); await closes(); });
+  test('a quick flick', async () => { await show(); drag(openFolder().getByRole('article'), 40, 100); await closes(); });
+  test('a short, slow one settles back', async () => { await show(); drag(openFolder().getByRole('article'), 60, 2000); await staysOpen(); });
+  test('a shaky click is not a flick', async () => { await show(); drag(openFolder().getByRole('article'), 4, 20); await staysOpen(); });
+  test('touch on a card scrolls, it does not drag', async () => { await show(); drag(openFolder().getByRole('article'), 200, 100, 'touch'); await staysOpen(); });
+  test('touch on the header bar drags', async () => { await show(); drag(openFolder().getByRole('heading', { name: 'Monthly memberships' }), 200, 100, 'touch'); await closes(); });
+  test('a press on a button never drags', async () => { await show(); drag(openFolder().getByRole('button', { name: 'Pro pass details' }), 200, 100); expect(screen.getByTestId('path').textContent).toBe('/user/memberships/snd'); });
+  test('a finished drag never fires a click', async () => {
+    await show();
+    const g = openFolder();
+    const card = g.getByRole('article');
+    fireEvent.pointerDown(card, { pointerId: 1, pointerType: 'mouse', button: 0, clientY: 100 });
+    now += 2000;
+    fireEvent.pointerMove(card, { pointerId: 1, pointerType: 'mouse', clientY: 160 });
+    fireEvent.pointerUp(card, { pointerId: 1, pointerType: 'mouse', clientY: 160 });
+    fireEvent.click(g.getByRole('button', { name: 'Pro pass details' })); // let go over the button
+    expect(screen.getByTestId('path').textContent).toBe('/');
+  });
 });
