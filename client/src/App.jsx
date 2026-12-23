@@ -78,6 +78,7 @@ const Contact        = lazy(() => import('./pages/Contact'));
 const ReportBug      = lazy(() => import('./pages/ReportBug'));
 const Privacy        = lazy(() => import('./pages/Privacy'));
 const Terms          = lazy(() => import('./pages/Terms'));
+const MembershipTerms = lazy(() => import('./pages/MembershipTerms'));
 const Refund         = lazy(() => import('./pages/Refund'));
 const GuestTerms     = lazy(() => import('./pages/GuestTerms'));
 const HostAgreement  = lazy(() => import('./pages/HostAgreement'));
@@ -181,6 +182,8 @@ const ProductEditor = lazy(() => import('./pages/catalog/ProductEditor'));
 const CourseEditor  = lazy(() => import('./pages/catalog/CourseEditor'));
 const TierEditor    = lazy(() => import('./pages/catalog/TierEditor'));
 const MyMemberships = lazy(() => import('./pages/MyMemberships'));
+const MyMembership = lazy(() => import('./pages/MyMembership'));
+const MembershipReceipt = lazy(() => import('./pages/MembershipReceipt'));
 const MyCourses   = lazy(() => import('./pages/MyCourses'));
 const CoursePage  = lazy(() => import('./pages/CoursePage'));
 const CourseCheckout = lazy(() => import('./pages/CourseCheckout'));
@@ -874,6 +877,7 @@ function App() {
           <Route path="/careers/:jobSlug" element={<JobDetail />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/terms/memberships" element={<MembershipTerms />} />
           <Route path="/refund" element={<Refund />} />
           <Route path="/guest-terms" element={<GuestTerms />} />
           <Route path="/host-agreement" element={<HostAgreement />} />
@@ -1297,6 +1301,8 @@ function App() {
             <Route path="/user/products" element={<MyCourses key="products" kind="product" />} />
             <Route path="/user/courses" element={<MyCourses />} />
             <Route path="/user/memberships" element={<MyMemberships />} />
+            <Route path="/user/memberships/receipts/:id" element={<MembershipReceipt />} />
+            <Route path="/user/memberships/:username" element={<MyMembership />} />
             <Route path="/user/invoices" element={<GuestInvoices />} />
             <Route path="/user/profile" element={<CustomerProfile />} />
             <Route path="/user/reviews" element={<CustomerReviews />} />

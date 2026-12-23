@@ -265,7 +265,7 @@ const send = async ({ event, data = {} }) => {
     inAppNotify({
       userId: data.recipientUserId, role, type: event,
       title: data.inApp.title, body: data.inApp.body || null,
-      link: data.inApp.link || null, data: data.inApp.data || {},
+      link: data.inApp.link || null, data: data.inApp.data || {}, dedupeKey: data.inApp.dedupeKey || null,
     });
     results.inApp = { attempted: true, success: true };
     await log({
