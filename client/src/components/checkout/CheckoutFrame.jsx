@@ -122,7 +122,7 @@ export default function CheckoutFrame({
           ) : (
             <div className="ck-top__actions"><button type="button" className="ck-total" onClick={() => setSheetOpen(true)} aria-haspopup="dialog"
               aria-label={`Show summary, total ${total}`}>
-              <Lock size={14} strokeWidth={2} aria-hidden="true" /><span className="ck-total__secure">Secure</span>{total}<ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
+              <Lock size={14} strokeWidth={2} aria-hidden="true" />{total}<ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
             </button>{!host?.meeticulous && user && <PublicAccountMenu />}</div>
           )}
         </div>
