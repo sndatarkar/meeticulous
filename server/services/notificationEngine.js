@@ -28,6 +28,7 @@
 
 const { supabaseAdmin } = require('../config/supabase');
 const aisensy = require('./aisensyService');
+const { isCodeEvent, maskCodes } = require('../utils/codeMask');
 const communicationEngine = require('./email/communicationEngine');
 const { inAppNotify } = require('../utils/inAppNotify');
 const { isLoadTestMode } = require('../config/loadTestMode');
@@ -200,13 +201,17 @@ const send = async ({ event, data = {} }) => {
         templateParams: data.templateParams || [],
         buttonParams: data.buttonParams || [],   // copy-code button (auth/OTP templates)
       };
-      const r = await aisensy.sendCampaign(params);
+      const sent = await aisensy.sendCampaign(params);
+      // Staff can read notification_logs, so a one-time code never goes into it, nor
+      // into an alert or a provider reply that repeats it.
+      const hide = (v) => (isCodeEvent(event) ? maskCodes(v, [...params.templateParams, ...params.buttonParams]) : v);
+      const r = { ...sent, response: hide(sent.response), error: hide(sent.error) };
       results.whatsapp = { attempted: true, ...r };
       await log({
         event, channel: 'whatsapp', destination: data.phone,
         status: r.success ? 'sent' : 'failed',
         response: r.response, error: r.error,
-        payload: { campaignName: evt.campaign_name, userName: data.name, templateParams: data.templateParams || [], buttonParams: data.buttonParams || [] },
+        payload: { campaignName: evt.campaign_name, userName: data.name, templateParams: hide(params.templateParams), buttonParams: hide(params.buttonParams) },
       });
       if (!r.success) {
         // Surface a silent WhatsApp breakage (template-param mismatch, out-of-credits,

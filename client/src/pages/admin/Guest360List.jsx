@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { adminGuest360List } from '../../services/api';
 import toast from 'react-hot-toast';
-import { PageHeader, Btn } from '../../components/admin/ui';
+import { PageHeader, Btn, Badge } from '../../components/admin/ui';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
@@ -16,7 +16,7 @@ const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day:
 const fmtPhone = (p) => (p ? `+91 ${p.slice(0, 5)} ${p.slice(5)}` : null);
 
 const Avatar = ({ name }) => (
-  <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0 bg-emerald-500">
+  <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-[12px] font-bold flex-shrink-0 bg-maroon">
     {(name || '?')[0].toUpperCase()}
   </div>
 );
@@ -72,7 +72,7 @@ const Guest360List = () => {
           />
           {search && (
             <button onClick={() => setSearch('')} aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-gray-700">
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-[color:var(--adm-text-1)]">
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           )}
@@ -87,9 +87,9 @@ const Guest360List = () => {
         <div className="adm-card rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
-              <thead className="bg-gray-50 border-b adm-border">
+              <thead>
                 <tr>{['Guest', 'Contact', 'Bookings', 'Spent', 'Last booking', 'Account', ''].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left text-[10px] font-bold adm-t3r">{h}</th>
+                  <th key={h} className="px-4 py-3 text-left text-[12px] font-semibold adm-t2 whitespace-nowrap">{h}</th>
                 ))}</tr>
               </thead>
               <tbody className="divide-y adm-border">
@@ -104,21 +104,21 @@ const Guest360List = () => {
                     <td className="px-4 py-3">
                       <div className="space-y-0.5">
                         <p className="text-[12px] adm-t2">{fmtPhone(g.phone) || '—'}</p>
-                        <p className="text-[11px] adm-t3">{g.email || '—'}</p>
+                        <p className="text-[12px] adm-t3">{g.email || '—'}</p>
                       </div>
                     </td>
                     <td className="px-4 py-3 text-[13px] adm-t2">
                       {g.bookings}
                       {(g.cancelled + g.no_show) > 0 && (
-                        <span className="text-[11px] adm-t3"> · {g.cancelled + g.no_show} lost</span>
+                        <span className="text-[12px] adm-t3"> · {g.cancelled + g.no_show} lost</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-[13px] adm-t2 font-medium">{inr(g.spent)}</td>
                     <td className="px-4 py-3 text-[12px] adm-t2">{fmtDate(g.last_booking_at)}</td>
                     <td className="px-4 py-3">
                       {g.has_account
-                        ? <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-emerald-50 text-emerald-700">Registered</span>
-                        : <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-gray-100 text-gray-500">Guest</span>}
+                        ? <Badge tone="ok">Registered</Badge>
+                        : <Badge>Guest</Badge>}
                     </td>
                     <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                       <Btn size="sm" variant="outline" icon="external" onClick={() => openDetail(g)}>Open 360°</Btn>
@@ -136,9 +136,9 @@ const Guest360List = () => {
           <p className="text-[12px] adm-t3">Page {page} of {totalPages}</p>
           <div className="flex gap-2">
             <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}
-              className="rounded-lg border adm-border px-3 py-1.5 text-[12px] adm-t2 disabled:opacity-40 hover:bg-gray-50">Prev</button>
+              className="rounded-lg border adm-border px-3 py-1.5 text-[12px] adm-t2 disabled:opacity-40 adm-hoverable">Prev</button>
             <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}
-              className="rounded-lg border adm-border px-3 py-1.5 text-[12px] adm-t2 disabled:opacity-40 hover:bg-gray-50">Next</button>
+              className="rounded-lg border adm-border px-3 py-1.5 text-[12px] adm-t2 disabled:opacity-40 adm-hoverable">Next</button>
           </div>
         </div>
       )}

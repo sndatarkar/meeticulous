@@ -127,6 +127,20 @@ const TEMPLATES = [
   },
 
   {
+    event_key: 'SECURITY_EMAIL_CHANGED', sender_key: 'verify', audience: 'all', category: 'Security',
+    name: 'Sign-in Email Changed', subject: 'The sign-in email of your Meeticulous account was changed',
+    preview_text: 'This address no longer signs in to your account.',
+    email_category: 'Security Alert',
+    email_reason: 'You received this email because this address was the sign-in email of a Meeticulous account.',
+    html_content:
+      design({ family: 'transactional', status: 'security' }) +
+      D.EmailHero({ variant: 'transactional', headline: 'Your sign-in email was changed', subtext: 'Our team changed the email that signs in to your Meeticulous account. This address no longer works, and you are signed out on all devices.' }) +
+      D.EmailDetails([['Old email', '{{email}}']]) +
+      D.EmailNotice({ tone: 'error', title: 'Did you not ask for this?', body: 'Write to {{support_email}} right away, so that we can check it and secure your account.' }),
+    cta_label: '', cta_url: '',
+  },
+
+  {
     event_key: 'SECURITY_LOGIN_ALERT', sender_key: 'verify', audience: 'all', category: 'Security',
     name: 'Login Alert', subject: 'New sign-in to your Meeticulous account',
     preview_text: 'Check that this sign-in was you.',

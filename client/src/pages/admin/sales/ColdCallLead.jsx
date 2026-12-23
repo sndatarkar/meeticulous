@@ -150,12 +150,12 @@ function LeadCall({ initial, plan, queue, reload }) {
           <Btn size="sm" variant="outline" aria-label="Previous lead" disabled={idx <= 0} onClick={() => goTo(plan[idx - 1]?.lead.id)}>‹</Btn>
           <Btn size="sm" variant="outline" aria-label="Next lead" onClick={goNext}>›</Btn>
         </span>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="sm:ml-auto flex flex-wrap items-center gap-3">
           {running && <Badge tone="ok">● On call</Badge>}
           <button type="button" onClick={() => setRunning((x) => !x)} title="Start / stop the call timer (T)"
-            className={`!min-h-0 flex items-center gap-1.5 rounded-lg border px-2.5 py-1 ${running ? 'border-emerald-500/40' : 'adm-border'} adm-hoverable`}>
+            className={`!min-h-0 flex items-center gap-1.5 rounded-lg border px-2.5 py-1 ${running ? 'border-[color:var(--adm-ok)]' : 'adm-border'} adm-hoverable`}>
             <span className="text-[18px] font-extrabold adm-t1 tabular-nums" style={HEADING}>{fmtTimer(elapsed)}</span>
-            <span className="text-[11px] font-semibold adm-t3">{running ? 'Stop' : 'Start'} (T)</span>
+            <span className="text-[12px] font-semibold adm-t3">{running ? 'Stop' : 'Start'} (T)</span>
           </button>
           <TodayStrip today={queue.today} totals={queue.totals} compact />
         </div>
@@ -202,12 +202,12 @@ function LeadCall({ initial, plan, queue, reload }) {
               <Card className="!p-4">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-[14px] font-bold adm-t1" style={HEADING}>Business information</h3>
-                  {dirty ? <Btn size="sm" onClick={saveDetails}>Save details</Btn> : <span className="text-[11.5px] adm-t3">Edit while you talk · saved with the call</span>}
+                  {dirty ? <Btn size="sm" onClick={saveDetails}>Save details</Btn> : <span className="text-[12px] adm-t3">Edit while you talk · saved with the call</span>}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-x-3 gap-y-1.5">
                   {DETAIL_FIELDS.map(([k, label, ph]) => (
                     <label key={k} className="block min-w-0">
-                      <span className="text-[10.5px] font-semibold adm-t3">{label}</span>
+                      <span className="text-[12px] font-semibold adm-t3">{label}</span>
                       <input className="fb-input text-[13px] !w-full !min-h-0 !h-8 !py-1 mt-0.5" value={form[k]} placeholder={ph || ''} onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))} />
                     </label>
                   ))}
@@ -221,7 +221,7 @@ function LeadCall({ initial, plan, queue, reload }) {
                     : history.slice(0, 3).map((h, i) => (
                       <div key={i} className="flex gap-2 py-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-maroon mt-1.5 shrink-0" />
-                        <div className="min-w-0"><div className="text-[12.5px] adm-t1 line-clamp-2">{h.title}{h.body ? ` — ${h.body}` : ''}</div><div className="text-[11px] adm-t3">{when(h.at)}</div></div>
+                        <div className="min-w-0"><div className="text-[12.5px] adm-t1 line-clamp-2">{h.title}{h.body ? ` — ${h.body}` : ''}</div><div className="text-[12px] adm-t3">{when(h.at)}</div></div>
                       </div>
                     ))}
                 </Card>
@@ -281,7 +281,7 @@ function LeadCall({ initial, plan, queue, reload }) {
                   <div key={i} className="py-2 border-b adm-border last:border-0">
                     <div className="text-[13px] adm-t1">{h.title}</div>
                     {h.body && <div className="text-[12.5px] adm-t2 whitespace-pre-wrap">{h.body}</div>}
-                    <div className="text-[11px] adm-t3">{when(h.at)}</div>
+                    <div className="text-[12px] adm-t3">{when(h.at)}</div>
                   </div>
                 ))}
             </Card>
@@ -297,8 +297,8 @@ function LeadCall({ initial, plan, queue, reload }) {
                 const on = outcome === o.key;
                 return (
                   <button key={o.key} type="button" onClick={() => pick(o.key)}
-                    className={`!min-h-0 flex items-center gap-2 h-8 px-2 rounded-lg border text-[12.5px] text-left transition-colors ${o.key === 'wrong_number' ? 'col-span-2' : ''} ${on ? 'border-maroon bg-maroon/[0.08] text-action-dark font-semibold' : 'adm-border adm-t1 adm-hoverable'}`}>
-                    <span className={`w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center shrink-0 ${on ? 'bg-maroon text-white' : 'adm-chip'}`}>{o.hotkey}</span>
+                    className={`!min-h-0 flex items-center gap-2 h-8 px-2 rounded-lg border text-[12.5px] text-left transition-colors ${o.key === 'wrong_number' ? 'col-span-2' : ''} ${on ? 'border-maroon bg-maroon/[0.08] text-maroon font-semibold' : 'adm-border adm-t1 adm-hoverable'}`}>
+                    <span className={`w-5 h-5 rounded-md text-[12px] font-bold flex items-center justify-center shrink-0 ${on ? 'bg-maroon text-white' : 'adm-chip'}`}>{o.hotkey}</span>
                     <span className="truncate">{o.key === 'callback' ? 'Call back' : o.label}</span>
                   </button>
                 );
@@ -307,23 +307,23 @@ function LeadCall({ initial, plan, queue, reload }) {
           </Card>
 
           <Card className="!p-3 space-y-2">
-            <h3 className="text-[13.5px] font-bold adm-t1" style={HEADING}>{isCallback ? 'Call back at' : <>Next follow-up <span className="adm-t3 text-[11.5px] font-medium">(optional)</span></>}</h3>
+            <h3 className="text-[13.5px] font-bold adm-t1" style={HEADING}>{isCallback ? 'Call back at' : <>Next follow-up <span className="adm-t3 text-[12px] font-medium">(optional)</span></>}</h3>
             <div className="flex flex-wrap gap-1">
               {callbackPresets(new Date()).map((p) => (
                 <button key={p.label} type="button" onClick={() => setNextAt(p.at.toISOString())}
-                  className={`!min-h-0 px-1.5 py-0.5 rounded-md text-[11px] font-semibold border ${nextAt && +new Date(nextAt) === +p.at ? 'border-maroon text-action-dark bg-maroon/[0.08]' : 'adm-border adm-t2 adm-hoverable'}`}>{p.label}</button>
+                  className={`!min-h-0 px-1.5 py-0.5 rounded-md text-[12px] font-semibold border ${nextAt && +new Date(nextAt) === +p.at ? 'border-maroon text-maroon bg-maroon/[0.08]' : 'adm-border adm-t2 adm-hoverable'}`}>{p.label}</button>
               ))}
             </div>
             <div className="flex items-center gap-2">
               <input type="datetime-local" className="fb-input text-[12px] !w-full !min-h-0 !h-8 !py-1" aria-label="Follow-up date and time"
                 value={nextAt ? toLocalInput(nextAt) : ''} onChange={(e) => setNextAt(e.target.value ? new Date(e.target.value).toISOString() : null)} />
-              {nextAt && <button type="button" className="!min-h-0 text-[11.5px] adm-t3" onClick={() => setNextAt(null)}>Clear</button>}
+              {nextAt && <button type="button" className="!min-h-0 text-[12px] adm-t3" onClick={() => setNextAt(null)}>Clear</button>}
             </div>
             <textarea className="fb-input text-[13px] !w-full !min-h-0" rows={2} placeholder="Call notes…" aria-label="Call notes" value={note} onChange={(e) => setNote(e.target.value)} />
             <div className="flex gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" aria-label="Quick notes">
               {NOTE_CHIPS.map((c) => (
                 <button key={c} type="button" onClick={() => setNote((n) => addChip(n, c))}
-                  className="!min-h-0 px-1.5 py-0.5 rounded-md text-[11px] font-semibold border adm-border adm-t2 adm-hoverable">+ {c}</button>
+                  className="!min-h-0 px-1.5 py-0.5 rounded-md text-[12px] font-semibold border adm-border adm-t2 adm-hoverable">+ {c}</button>
               ))}
             </div>
           </Card>
@@ -332,7 +332,7 @@ function LeadCall({ initial, plan, queue, reload }) {
             <Btn className="justify-center" onClick={() => save(true)} disabled={!outcome || busy}>{busy ? 'Saving…' : 'Save call →'}</Btn>
             <Btn variant="outline" onClick={() => save(false)} disabled={!outcome || busy}>Save only</Btn>
           </div>
-          <p className="text-[10.5px] adm-t3 text-center leading-snug">Keys 1–7 outcome · Enter save · T timer</p>
+          <p className="text-[12px] adm-t3 text-center leading-snug">Keys 1–7 outcome · Enter save · T timer</p>
         </div>
       </div>
 
@@ -372,7 +372,7 @@ export default function ColdCallLead() {
     prefetched.set(nextId, p);
   }, [nextId, leadId]);
 
-  if (missing) return <Card className="p-10 text-center adm-t3">Lead not found. <Link to={`${BASE}/today`} className="text-maroon font-semibold">Back to today's calls</Link></Card>;
+  if (missing) return <Card className="!p-10 text-center adm-t3">Lead not found. <Link to={`${BASE}/today`} className="text-maroon font-semibold">Back to today's calls</Link></Card>;
   if (!lead) return <Skeleton className="h-96 rounded-2xl" />;
   return <LeadCall key={lead.id} initial={lead} plan={plan} queue={queue} reload={reload} />;
 }
