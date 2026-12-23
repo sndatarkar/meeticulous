@@ -6,7 +6,8 @@ import { PageHeader, Card, Skeleton, Badge, Btn } from '../../../components/admi
 import LeadDrawer from './LeadDrawer';
 import LeadPanel from './LeadPanel';
 import { crmGetDesk, crmSetStatus, crmCreateFollowUp, crmJobStatus, crmRunJob } from '../../../services/api';
-import { relTime } from './salesConstants';
+import { needsReason, relTime } from './salesConstants';
+import ReasonModal from './ReasonModal';
 import { confirmDialog } from '../../../components/admin/ui/ConfirmDialog';
 
 // The Sales Desk: five auto-populated queues the one-person team works top to
@@ -37,20 +38,17 @@ function useWide() {
   return wide;
 }
 
-// Quick actions — all reuse existing endpoints, no per-action backend.
+// Quick actions — all reuse existing endpoints, no per-action backend. `to` = the
+// stage the lead moves to; nurture: the engine re-enrols it into the right sequence.
 const ACTIONS = [
   { key: 'snooze',  label: 'Snooze 2d' },
-  { key: 'nurture', label: 'To nurture' },
-  { key: 'won',     label: 'Won', confirm: 'Mark this lead as Won (paid)?' },
-  { key: 'lost',    label: 'Lost', confirm: 'Mark this lead as Lost?' },
+  { key: 'nurture', label: 'To nurture', to: 'contacted', done: 'Back to nurture' },
+  { key: 'won',     label: 'Won', to: 'paid', done: 'Marked Won', confirm: 'Mark this lead as Won (paid)?' },
+  { key: 'lost',    label: 'Lost', to: 'lost', done: 'Marked Lost', confirm: 'Mark this lead as Lost?' },
 ];
 
 function DeskLeadRow({ lead, selected, busy, onOpen, onAction }) {
   const lastTouch = lead.last_reply_at || lead.last_contacted_at;
-  const fire = async (a) => {
-    if (a.confirm && !await confirmDialog(a.confirm)) return;
-    onAction(lead.id, a.key);
-  };
   return (
     <li className={`rounded-sm border ${selected ? 'border-[var(--adm-accent)] bg-[var(--adm-card-hover)]' : 'adm-border'}`}>
       <button type="button" id={`desk-lead-${lead.id}`} aria-current={selected || undefined} onClick={() => onOpen(lead.id)}
@@ -76,7 +74,7 @@ function DeskLeadRow({ lead, selected, busy, onOpen, onAction }) {
       </button>
       <div className="flex flex-wrap gap-1.5 px-3 pb-3">
         {ACTIONS.map((a) => (
-          <Btn key={a.key} type="button" variant="outline" size="sm" className="!px-2" disabled={busy} onClick={() => fire(a)}>{a.label}</Btn>
+          <Btn key={a.key} type="button" variant="outline" size="sm" className="!px-2" disabled={busy} onClick={() => onAction(lead, a)}>{a.label}</Btn>
         ))}
       </div>
     </li>
@@ -180,6 +178,7 @@ export default function SalesDesk() {
   const [queue, setQueue] = useState(null);
   const [leadId, setLeadId] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [move, setMove] = useState(null);   // a move waiting for its reason: { id, from, to, name, action }
   const loadSeq = useRef(0);
 
   // Later loads refresh in place: the list, the tab and the open lead stay as they are.
@@ -199,31 +198,39 @@ export default function SalesDesk() {
 
   useEffect(() => { load(); }, [load]);
 
-  // Card quick-actions — reuse existing lead endpoints, then refresh the desk.
-  const act = useCallback(async (id, action) => {
+  // Card quick-actions — reuse existing lead endpoints, then refresh the desk. Resolves to whether it worked.
+  const act = useCallback(async (id, action, reason) => {
     setBusyId(id);
     try {
-      if (action === 'snooze') {
+      if (action.to) {
+        await crmSetStatus(id, action.to, reason);
+        toast.success(action.done);
+      } else {
         await crmCreateFollowUp(id, { title: 'Follow up', dueAt: new Date(Date.now() + 2 * 864e5).toISOString(), remind: true });
         toast.success('Snoozed 2 days');
-      } else if (action === 'nurture') {
-        await crmSetStatus(id, 'contacted'); // engine re-enrols into the right sequence
-        toast.success('Back to nurture');
-      } else if (action === 'won') {
-        await crmSetStatus(id, 'paid'); toast.success('Marked Won');
-      } else if (action === 'lost') {
-        await crmSetStatus(id, 'lost'); toast.success('Marked Lost');
       }
       // A new String is a new prop value, so an open LeadPanel refetches in place;
       // a new `key` would blank it and drop half-typed edits.
       setLeadId((cur) => (String(cur) === String(id) ? new String(id) : cur)); // eslint-disable-line no-new-wrappers
       await load();
+      return true;
     } catch (e) {
       toastError(e, 'Action failed');
+      return false;
     } finally {
       setBusyId(null);
     }
   }, [load]);
+
+  // The server refuses a backward, exit or first-paid move without a reason, so ask for it first.
+  const onAction = async (lead, action) => {
+    if (action.to && needsReason(lead.status, action.to)) {
+      setMove({ id: lead.id, from: lead.status, to: action.to, name: lead.business_name || lead.name, action });
+    } else if (!action.confirm || await confirmDialog(action.confirm)) {
+      act(lead.id, action);
+    }
+  };
+  const confirmMove = async (reason) => { if (await act(move.id, move.action, reason)) setMove(null); };
 
   const selectedId = leadId && String(leadId);
   const close = () => {
@@ -268,7 +275,7 @@ export default function SalesDesk() {
         <>
           <QueueTabs data={data} value={queue} onChange={setQueue} />
           <div className="grid grid-cols-1 gap-4 items-start xl:grid-cols-[360px_minmax(0,1fr)] 2xl:grid-cols-[400px_minmax(0,1fr)]">
-            <QueueList key={queue} q={QUEUES.find((q) => q.key === queue)} data={data[queue]} selectedId={selectedId} busyId={busyId} onOpen={setLeadId} onAction={act} />
+            <QueueList key={queue} q={QUEUES.find((q) => q.key === queue)} data={data[queue]} selectedId={selectedId} busyId={busyId} onOpen={setLeadId} onAction={onAction} />
             {wide && (
               <Card role="region" aria-label="Lead details" className="!p-0 xl:max-h-[calc(100dvh-5.5rem)] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--adm-border)_transparent]">
                 {leadId ? (
@@ -295,6 +302,8 @@ export default function SalesDesk() {
       {!wide && leadId && (
         <LeadDrawer leadId={leadId} onClose={close} onChanged={load} />
       )}
+
+      <ReasonModal open={move} busy={!!busyId} onConfirm={confirmMove} onCancel={() => { if (!busyId) setMove(null); }} />
     </div>
   );
 }

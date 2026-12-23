@@ -23,7 +23,7 @@ vi.mock('../pages/admin/sales/LeadPanel', async () => {
 import SalesDesk from '../pages/admin/sales/SalesDesk';
 import { crmGetDesk, crmSetStatus } from '../services/api';
 
-const lead = (id, name) => ({ id, name, score: 50, intent: 'medium', reasons: ['Replied — question'] });
+const lead = (id, name, status = 'replied') => ({ id, name, status, score: 50, intent: 'medium', reasons: ['Replied — question'] });
 const none = { count: 0, leads: [] };
 const desk = (over = {}) => ({ data: {
   needs_attention: none, followups: none, activation: none,
@@ -78,21 +78,54 @@ test('narrow: a lead opens in the drawer only', async () => {
   expect(screen.getAllByTestId('panel')).toHaveLength(1);
 });
 
-test('Won waits for the confirmation, then refetches the open lead without remounting it', async () => {
-  let answer = false;
-  vi.spyOn(window, 'confirm').mockImplementation(() => answer);
+// The server rejects these moves without a reason (lifecycleRules.manualTransition).
+test('Won asks for a reason and sends it, then refetches the open lead without remounting it', async () => {
   render(<SalesDesk />);
   fireEvent.click(await screen.findByText('Reply One'));
   fireEvent.click(screen.getAllByText('Won')[0]);
-  await waitFor(() => expect(window.confirm).toHaveBeenCalledTimes(1));
-  await Promise.resolve();
+  const dialog = await screen.findByRole('textbox');
   expect(crmSetStatus).not.toHaveBeenCalled();
+  expect(screen.getByText('Confirm move').disabled).toBe(true);
 
-  answer = true;
-  fireEvent.click(screen.getAllByText('Won')[0]);
-  await waitFor(() => expect(crmSetStatus).toHaveBeenCalledWith('R1', 'paid'));
+  fireEvent.change(dialog, { target: { value: 'Paid by bank transfer' } });
+  fireEvent.click(screen.getByText('Confirm move'));
+  await waitFor(() => expect(crmSetStatus).toHaveBeenCalledWith('R1', 'paid', 'Paid by bank transfer'));
   await waitFor(() => expect(panel.loads).toBe(2));
   expect(panel.mounts).toBe(1);
+  expect(screen.queryByRole('textbox')).toBeNull();
+});
+
+test('Lost and a backward To nurture ask too, and Cancel moves nothing', async () => {
+  render(<SalesDesk />);
+  await screen.findByText('Reply One');
+  for (const label of ['Lost', 'To nurture']) {
+    fireEvent.click(screen.getAllByText(label)[0]);
+    await screen.findByRole('textbox');
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(screen.queryByRole('textbox')).toBeNull();
+  }
+  expect(crmSetStatus).not.toHaveBeenCalled();
+});
+
+test('a forward move to nurture goes straight through', async () => {
+  crmGetDesk.mockResolvedValue(desk({ replies: { count: 1, leads: [lead('N1', 'New One', 'new')] } }));
+  render(<SalesDesk />);
+  await screen.findByText('New One');
+  fireEvent.click(screen.getByText('To nurture'));
+  await waitFor(() => expect(crmSetStatus).toHaveBeenCalledWith('N1', 'contacted', undefined));
+  expect(screen.queryByRole('textbox')).toBeNull();
+});
+
+test('a failed move keeps the reason so it can be sent again', async () => {
+  crmSetStatus.mockRejectedValueOnce(new Error('down'));
+  render(<SalesDesk />);
+  await screen.findByText('Reply One');
+  fireEvent.click(screen.getAllByText('Lost')[0]);
+  fireEvent.change(await screen.findByRole('textbox'), { target: { value: 'Chose another tool' } });
+  fireEvent.click(screen.getByText('Confirm move'));
+  await waitFor(() => expect(screen.getByText('Confirm move').disabled).toBe(false));
+  expect(crmSetStatus).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('textbox').value).toBe('Chose another tool');
 });
 
 test('a failed refresh keeps the list and offers Retry', async () => {
