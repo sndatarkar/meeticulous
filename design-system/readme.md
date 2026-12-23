@@ -76,6 +76,7 @@ Naming: `mt-<family>-<variant>-<tone|ground>.svg`
 - **Brand symbol:** the camera+calendar icon (`assets/01-logo/icon/`) is the product/UI/favicon symbol. Use the `-small-` file under 24px.
 - **Illustrations:** built from the icon's own parts (rounded body, binder tabs, lens triangle, pink dot) at a 6u stroke on a 240×160 grid. Each comes in light and dark. Spot use only: features, empty states, emails.
 - **Dashboard nav glyphs** (`icons/dashboard/`, 2026-12): the host sidebar, rail and mobile tab bar use their own set in the illustration grammar: rounded bodies, 2px round stroke on 24px, blush-rose details, one pink dot only where the glyph shows something booked/live/now. Four variants: `-inactive` (neutral-500 / -300 / -400, idle rows), `-onbrand` (white, maroon-300, pink; the maroon active row), `-active` (maroon, illo blush-rose `#E9B8C2`, pink; light grounds such as the mobile tab bar) and `-locked` (neutral-300, Pro-gated). Inks are baked in, so they ship as PNGs: edit `gen-svg.mjs`, run it, then `export-png.js` (needs `sharp`).
+- **Host page tab icons** (`client/src/components/profile/ProfileIcons.jsx`, `ProfileTabIcon`, 2026-12): the bottom bar on phones. Idle = the public navbar's editorial outline; active = the same shape filled, details cut in white. Both use `currentColor` (the host's theme); one pink dot.
 - **The pink dot** is a status signal (booked/live), not decoration. Never use more than one decorative dot per composition.
 - **No emoji, no unicode glyphs as icons** (except × in chips and toasts).
 

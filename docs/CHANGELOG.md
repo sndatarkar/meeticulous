@@ -89,7 +89,7 @@ Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.
 **Improved**
 - Redesigned the Your page editor: live preview, LinkedIn connect, sheets on phones <!-- #827 -->
 - Redesigned the homepage <!-- #850 --> and the Memberships page in the dashboard <!-- #826 -->
-- Host pages have a compact header, with section tabs at the top on phones <!-- #835 -->
+- Host pages have a compact header, and the bottom bar on phones has new icons <!-- #835, fix/profile-bottom-bar -->
 - Membership tiers can be published as live from the editor <!-- #826 -->
 - Public pages and blog posts say Pro's 0% commission is on appointments <!-- #837 #838 -->
 - Updated 16 badge icons (v3.271 applied 2026-12-23) <!-- #856 #859 -->

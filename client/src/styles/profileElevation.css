@@ -75,7 +75,6 @@
 }
 
 @media (max-width: 1023px) {
-  .host-profile .hp-main { padding-top: 40px; }
   .host-profile .hp-main { position: relative; z-index: 0; }
   .hp-header {
     padding-inline: 10px;
@@ -148,25 +147,8 @@
 .hp-header-copy { display: flex; flex-direction: column; min-width: 0; }
 .hp-header-profession { color: var(--fg-2); font-size: 12px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hp-account-photo { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.hp-signin { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--border-1); border-radius: var(--radius-pill); color: var(--fg-1); font-size: 13px; font-weight: 500; text-decoration: none; }
+.hp-signin { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border-1); border-radius: var(--radius-pill); color: var(--fg-1); }
 .hp-signin:hover { background: var(--bg-blush); }
-.hp-mobile-section-tabs {
-  position: sticky;
-  top: 56px;
-  z-index: 39;
-  display: flex;
-  gap: 6px;
-  width: 100%;
-  overflow-x: auto;
-  padding: 10px 10px 8px;
-  background: var(--mt-cream);
-  scrollbar-width: none;
-}
-.hp-mobile-section-tabs::-webkit-scrollbar { display: none; }
-.host-profile .hp-mobile-section-tab.invisible { visibility: visible; }
-.host-profile .hp-mobile-section-tab { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; border: 1px solid var(--border-1); border-radius: var(--radius-pill); background: var(--mt-white); color: var(--fg-2); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
-.host-profile .hp-mobile-section-tab.is-active { border-color: var(--mt-maroon) !important; background: var(--mt-maroon) !important; color: var(--mt-white) !important; }
-.host-profile .hp-mobile-section-tab:hover { background: var(--mt-blush); }
 
 .hp-verified-icon {
   display: inline-flex;
@@ -252,12 +234,19 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Five sections on the narrowest phones: 64px each. */
+@media (max-width: 359px) {
+  .host-profile .hp-mobile-bottom-tab { font-size: 10px; letter-spacing: -0.02em; }
+}
+
 /* The bar is fixed, so the footer must leave room for it or its last lines can
    never scroll clear (60px tabs + 2px border + 16px gap). */
 @media (max-width: 1023px) {
   .host-profile:has(> .hp-mobile-bottom-tabs) > footer {
     padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
   }
+  /* The cookie banner and toasts rest above the bar, as they do above a checkout's button. */
+  :root:has(.hp-mobile-bottom-tabs) { --page-dock: calc(62px + env(safe-area-inset-bottom, 0px)); }
 }
 
 .hp-mobile-bottom-tab {
@@ -269,7 +258,8 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  font-size: 10.5px;
+  min-width: 0;
+  font-size: 11px;
   font-weight: 500;
   /* neutral-600: neutral-500 on white is ~4.4:1, under AA's 4.5:1 for 10.5px text
      (Lighthouse contrast, profile pages on mobile, 2026-12-12). */
@@ -2291,7 +2281,6 @@
    Pin visibility here, at the same 1024px line as Tailwind `lg`. */
 @media (min-width: 1024px) {
   .host-profile .hp-mobile-host-trigger,
-  .host-profile .hp-mobile-section-tabs,
   .hp-mobile-bottom-tabs,
   .hp-sheet-backdrop {
     display: none;
