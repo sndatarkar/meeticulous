@@ -644,8 +644,7 @@ a.mt-identity__coname:focus-visible{outline:none;border-radius:var(--radius-xs);
      identical buttons are never visible at once.
    - While it is mounted the app root (#root) reserves its height at the bottom,
      so the bar never covers the last content or the footer.
-   - 70px tall (12 + 44 control + 12 + 2 rule) + the safe-area inset: it stays under
-     the 74px line a bottom-right floating dock (AnkurDock) rests on.
+   - 70px tall (12 + 44 control + 12 + 2 rule) + the safe-area inset.
    - z 40: above page content, below the site header's mobile drawer (z 50) and
      dialogs (--z-modal). */
 .mt-buybar{display:none}
