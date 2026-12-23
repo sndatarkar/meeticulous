@@ -61,7 +61,6 @@ import {
 import ProfileIdentityCard from '../components/profile/ProfileIdentityCard';
 import { ProfileBadges, BadgeDialog } from '../components/profile/ProfileBadges';
 import { ogCard } from '../config/ogImages';
-import AnkurDock from '../components/profile/AnkurDock';
 import {
   CamcalCount,
   ExpandCta,
@@ -1673,14 +1672,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
           </div>
 
           <Footer variant="compact" hostColor={host.theme_color} />
-
-          {/* Floating Bottom-Right macOS Ankur Dock (clamps above Footer, hidden on Pro white-label) */}
-          <AnkurDock
-            firstName={firstName}
-            username={host.username || profileSlug}
-            showBranding={host.show_branding}
-            isPreview={isPreview}
-          />
         </div>
       )}
 
