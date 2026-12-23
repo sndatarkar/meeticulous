@@ -4,7 +4,7 @@ import { PageHeader, Card, StatCard, Table, SkeletonRows } from '../../../compon
 import { Empty, LoadError } from './shared';
 import { Periods, TYPE_LABEL, percent, useSearchReport } from './report';
 
-const LINK = 'text-[13px] font-semibold text-[var(--fg-brand)] hover:underline';
+const LINK = 'text-[13px] font-semibold text-maroon hover:underline';
 const heading = 'text-lg font-bold adm-t1';
 const day = (s) => new Date(`${s}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 

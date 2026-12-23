@@ -30,7 +30,7 @@ export default function SearchListingDetail() {
       <PageHeader title={listing.title} subtitle={`By ${listing.host.name || listing.host.username}`}
         actions={(
           <>
-            {listing.url && <a href={listing.url} target="_blank" rel="noreferrer" className="text-sm adm-t2 underline px-2">Open page</a>}
+            {listing.url && <a href={listing.url} target="_blank" rel="noreferrer" className="text-sm adm-t2 underline px-2 self-center">Open page</a>}
             {canManageSearch() && listing.state === 'live' && (
               <>
                 {!listing.team && <Btn size="sm" variant="outline" icon="bookmark" onClick={() => setDialog('pin')}>Pin</Btn>}
@@ -80,7 +80,7 @@ export default function SearchListingDetail() {
             {score.groups.map((g) => (
               <Card key={g.label} className="rounded-xl p-5">
                 <div className="flex justify-between font-semibold adm-t1 mb-3">
-                  <h3 className="text-[15px]">{g.label}</h3><span className="tabular-nums whitespace-nowrap">{g.points} / {g.max}</span>
+                  <h3 className="text-[15px] adm-t1">{g.label}</h3><span className="tabular-nums whitespace-nowrap">{g.points} / {g.max}</span>
                 </div>
                 <ul className="space-y-2 text-[13px]">
                   {g.items.map((i) => (

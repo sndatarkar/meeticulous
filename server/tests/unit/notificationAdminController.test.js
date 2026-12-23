@@ -133,12 +133,12 @@ describe('retryLog (email)', () => {
     supabaseAdmin.from.mockImplementation((table) =>
       table === 'notification_providers'
         ? terminal({ data: { provider: 'aisensy', api_key: 'k1' } })
-        : terminal({ data: { id: 'n9', channel: 'whatsapp', event_key: 'BOOKING_OTP', destination: '919876543210', payload: { campaignName: 'OTP', templateParams: ['1'] } } }));
+        : terminal({ data: { id: 'n9', channel: 'whatsapp', event_key: 'BOOKING_REMINDER_CUSTOMER', destination: '919876543210', payload: { campaignName: 'REM', templateParams: ['1'] } } }));
 
     const res = mockRes();
     await ctrl.retryLog({ params: { id: 'n9' } }, res);
 
-    expect(aisensy.sendCampaign).toHaveBeenCalledWith(expect.objectContaining({ campaignName: 'OTP', apiKey: 'k1' }));
+    expect(aisensy.sendCampaign).toHaveBeenCalledWith(expect.objectContaining({ campaignName: 'REM', apiKey: 'k1' }));
     expect(NotificationEngine.logResult).toHaveBeenCalled();
     expect(res.json).toHaveBeenCalled();
   });
