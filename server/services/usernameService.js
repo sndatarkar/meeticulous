@@ -43,12 +43,15 @@ async function usernameOwner(slug) {
 //   { userId, currentUsername, isCurrent }
 async function resolve(slug) {
   const s = String(slug || '').toLowerCase();
-  if (!s) return null;
+  // `*` is a wildcard in PostgREST's ilike and cannot be escaped; no username has one.
+  if (!s || s.includes('*')) return null;
+  // ilike only for the letter case: escape its wildcards so one name matches exactly.
+  const exact = s.replace(/[\\%_]/g, '\\$&');
 
   const { data: row } = await supabaseAdmin
     .from('username_history')
     .select('user_id, is_current')
-    .ilike('username', s)
+    .ilike('username', exact)
     .maybeSingle();
   if (!row) {
     // History is written best-effort (see recordInitialUsername) and was never
@@ -60,7 +63,7 @@ async function resolve(slug) {
     const { data: profile } = await supabaseAdmin
       .from('profiles')
       .select('id, username')
-      .ilike('username', s)
+      .ilike('username', exact)
       .maybeSingle();
     if (!profile) return null;
     return { userId: profile.id, currentUsername: profile.username, isCurrent: true };
