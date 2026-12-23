@@ -40,14 +40,14 @@
     <meta name="twitter:title" content="Meeticulous — the calm way to sell your time" />
     <meta name="twitter:description" content="You sell your time. Meeticulous handles booking, payments and reminders around it — one link, built for India." />
     <meta name="twitter:image" content="https://meeticulous.com/og/home.jpg" />
-    <!-- Preconnect to the four cross-origin hosts on the critical path, so the
+    <!-- Preconnect to the three cross-origin hosts on the critical path, so the
          DNS + TLS handshake overlaps the HTML parse instead of stalling the
-         first request to each. Lighthouse measured 660ms (PostHog) / 310ms (API)
-         / 300ms (CDN) of LCP sitting in connection setup. Keep this list at four
+         first request to each. Lighthouse measured 310ms (API) / 300ms (CDN)
+         of LCP sitting in connection setup. PostHog is NOT here on purpose: it may
+         only be contacted after Analytics consent. Keep this list short
          — more preconnects contend for bandwidth and stop paying for themselves.
          Values come from the build env (Vite substitutes %VITE_*% in this file);
          an unset var leaves an unparseable href the browser simply ignores. -->
-    <link rel="preconnect" href="%VITE_POSTHOG_HOST%" crossorigin />
     <link rel="preconnect" href="%VITE_API_URL%" crossorigin />
     <link rel="preconnect" href="https://company-assets.meeticulous.in" crossorigin />
     <!-- Supabase Storage — host cover + profile photos, the LCP image on every
@@ -67,12 +67,11 @@
     <!-- Razorpay Checkout is loaded on demand at checkout (src/utils/loadRazorpay.js),
          not here — it used to render-block every page including public marketing pages. -->
 
-    <!-- Marketing tags (Meta Pixel, GA4, Microsoft Clarity) are loaded by the
+    <!-- Marketing tags (Meta Pixel, GA4, Microsoft Clarity, PostHog) are loaded by the
          consent-gated analytics bus (src/services/analytics/) ONLY after the user
-         grants marketing consent. IDs come from VITE_FB_PIXEL_ID /
+         grants consent for that category. IDs come from VITE_FB_PIXEL_ID /
          VITE_GA4_MEASUREMENT_ID / VITE_CLARITY_PROJECT_ID. Do NOT hardcode tag
-         <script>s here — that fires them before consent and bypasses the banner.
-         PostHog (needsConsent:false) initialises from JS at app boot. -->
+         <script>s here — that fires them before consent and bypasses the banner. -->
 
   </head>
   <body>

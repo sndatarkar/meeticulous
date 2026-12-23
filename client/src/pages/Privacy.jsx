@@ -19,7 +19,7 @@ const USE_ROWS = [
 const Privacy = () => (
   <LegalLayout
     title="Privacy Policy"
-    updated="17 December 2026"
+    updated="23 December 2026"
     current="/privacy"
     description="How Meeticulous collects, uses, and protects your data under India's DPDP Act 2023 and GDPR. Read our full privacy policy."
     intro={
@@ -114,9 +114,9 @@ const Privacy = () => (
             <li><strong>Google</strong> — calendar and meeting links (for Hosts who connect Google).</li>
             <li><strong>Email (SMTP provider)</strong> — transactional and campaign email.</li>
             <li><strong>AiSensy</strong> — WhatsApp notifications and campaigns.</li>
-            <li><strong>Analytics &amp; usability</strong> — PostHog (product analytics), Google Analytics 4 and Google Tag Manager, and Microsoft Clarity, which records anonymised session activity (a &ldquo;session replay&rdquo; of clicks, scrolls, and pages). These load per your consent choices (Section 8), except essential product analytics.</li>
+            <li><strong>Analytics &amp; usability</strong> — PostHog (product analytics), Google Analytics 4 and Google Tag Manager, and Microsoft Clarity, which records anonymised session activity (a &ldquo;session replay&rdquo; of clicks, scrolls, and pages). These load per your consent choices (Section 8). If you do not allow Analytics, our servers may still tell PostHog that a booking, payment or sign-up happened, without anything that identifies you.</li>
             <li><strong>Advertising measurement</strong> — the Meta (Facebook) Pixel and Conversions API and Google Ads. To measure ad campaigns we may send <strong>hashed (irreversible) identifiers</strong>, such as a SHA-256 hash of your email or phone number, to Meta and Google.</li>
-            <li><strong>Error monitoring</strong> — Sentry, to detect and diagnose faults.</li>
+            <li><strong>Error monitoring</strong> — Sentry, to detect and diagnose faults. If a page crashes, we also record the error and the type of page in our own server log, without anything that identifies you.</li>
             <li><strong>AI features</strong> — Anthropic (Claude) powers the &ldquo;Tithi&rdquo; support assistant and AI writing help, and Voyage AI generates search embeddings; text you enter into those features (including support-chat messages and listing content) is processed by them.</li>
           </ul>
         </li>
@@ -165,7 +165,7 @@ const Privacy = () => (
       <ul className="list-disc pl-5 space-y-1.5">
         <li><strong>Keep you signed in</strong> — authentication tokens and session cookies are essential for the Platform to work.</li>
         <li><strong>Remember preferences</strong> — such as theme and settings.</li>
-        <li><strong>Understand usage</strong> — product analytics (PostHog) and, subject to your consent (Analytics), Google Analytics 4.</li>
+        <li><strong>Understand usage</strong> — subject to your consent (Analytics), PostHog and Google Analytics 4. We also keep our own page-view counts under a random number, so Hosts can see how many people visit their page.</li>
         <li><strong>Improve usability</strong> — Microsoft Clarity, subject to your consent (Analytics), records anonymised session activity (a &ldquo;session replay&rdquo; of clicks, scrolls, and page views) to help us find and fix problems. When you are signed in to your dashboard or account area, PostHog may also record a session replay linked to your account, again only with your Analytics consent; everything you type into forms is masked and never recorded.</li>
         <li><strong>Measure advertising</strong> — subject to your consent (Marketing), the Meta Pixel, Google Tag Manager and Google Ads tags; and, on our servers, we may send hashed identifiers to Meta and Google to measure conversions.</li>
       </ul>

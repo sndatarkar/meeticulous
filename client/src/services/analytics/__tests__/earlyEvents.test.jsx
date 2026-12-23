@@ -3,7 +3,7 @@
 import { StrictMode } from 'react';
 import { it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-vi.mock('../adapters/posthog', () => ({ default: { name: 'posthog', consent: null, init: vi.fn(), track: vi.fn(), page: vi.fn(), replay: vi.fn() } }));
+vi.mock('../adapters/posthog', () => ({ default: { name: 'posthog', consent: 'analytics', init: vi.fn(), track: vi.fn(), page: vi.fn(), replay: vi.fn() } }));
 vi.mock('../adapters/firstParty', () => ({ default: { name: 'firstParty', consent: null, init: vi.fn(), track: vi.fn() } }));
 
 const go = (path, title = 'Page') => { window.history.replaceState(null, '', path); document.title = title; };
