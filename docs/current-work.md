@@ -5,6 +5,18 @@
 _Last updated: 2026-12-23_
 
 
+## Tithi reads, answers and chats like a person — 2026-12-23
+
+> **Status: PR to `release/2026-12`.** No migration, no new env. Needs `COMMUNITY_AI_REPLIES_ENABLED=true` (already set on Render).
+
+- **Community check** (`replyGate.js`): its answer was cut at 40 tokens, so every question counted as "not for us" from 2026-12-15. Now 200, and half an answer counts as "could not check".
+- **Whole post and thread** (`tithi.js`, `store.listCommentsBefore`): she gets the title, the post a comment is on, and the last six comments before an `@tithi`.
+- **Our notes** go with the system prompt, no longer inside `<user_question>`.
+- **Refunds and account deletion** (`services/bot/sensitive.js`): a question about the rule is answered from the articles; a real case, a dispute or a hacked account goes to a person. The default is a person.
+- **Signed-in chat** (`runToolLoop`): new `search_help` tool, two look-ups at most, hands over when nothing covers the question. Check it with `node scripts/botToolLoopEval.js`.
+- **Friendly chat**: route `social`, one warm line per member per day. Honest about being AI. Voice: `docs/tithi-voice.md`.
+- **Next:** search with the new question first in the public chat; list upcoming bookings; an article on Audience and Demand.
+
 ## The Collective opens: tiers, page, receipts, emails (release 2) — 2026-12-23
 
 > **Status: in `release/2026-12`.** New page behind `membership_storefront_v2` (OFF). Merged (PR #886). Migration v3.273 applied and verified 2026-12-23.

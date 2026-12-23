@@ -10,8 +10,8 @@
  * (hybrid retrieval → structured model call, no chat history) and marks it resolved only
  * when the model answers from a cited doc. Anything still escalating stays open for a human.
  *
- * Never touched: SENSITIVE questions (refunds, account deletion, hacked accounts — those go
- * to a human by design, a doc does not close them) and 👎 rows with no question text.
+ * Never touched: messages that need a person (their own refund, deleting their account, a hacked
+ * account — a doc does not close them; a question about the refund RULE is checked like any other) and 👎 rows with no question text.
  * Budget-gated per model call, capped per run, one call per distinct question. Fails soft.
  *
  * Runs: before the weekly gap digest (gapDigest.runGapDigest) and after a KB reseed
@@ -61,7 +61,7 @@ async function resolveCoveredGaps({ dryRun = false, limit = MAX_PER_RUN } = {}) 
   const byQ = new Map();
   for (const r of data || []) {
     const q = String(r.question || '').trim();
-    if (!q || bot.SENSITIVE_RE.test(q)) continue;
+    if (!q || bot.needsPerson(q)) continue;
     const k = norm(q);
     if (!k) continue;
     if (!byQ.has(k)) byQ.set(k, { question: q, ids: [] });
