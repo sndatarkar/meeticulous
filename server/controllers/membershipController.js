@@ -290,6 +290,17 @@ const updateTier = async (req, res) => {
 const deleteTier = async (req, res) => {
   try {
     if (!(await ownedTier(req.user.id, req.params.id))) return res.status(404).json({ message: 'Tier not found.' });
+    // Members still holding the tier (active/past_due, incl. a paid cancel running
+    // to period end) block the delete: their subscription rows would cascade away
+    // while their Razorpay subscriptions kept charging with no access. Draft stops
+    // new joins without touching them.
+    const members = await tierSeatsTaken(req.params.id);
+    if (members > 0) {
+      return res.status(409).json({
+        message: `This tier has ${members} member${members === 1 ? '' : 's'}, so it can't be deleted. Switch it to Draft to stop new joins; current members keep their access.`,
+        members,
+      });
+    }
     const { error } = await supabaseAdmin.from('community_membership_tiers').delete().eq('id', req.params.id);
     if (error) return safeError(res, error);
     res.json({ ok: true });
