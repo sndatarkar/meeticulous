@@ -19,7 +19,7 @@ const mem = (n, host, pass_family, o) => ({
   started_at: at(-24 * 30 * n), current_period_end: at(24 * 20), host, program: { pass_family }, ...o,
 });
 
-export const guestFixtures = () => ({
+const fixtures = () => ({
   '/bookings/guest': [
     bk('gb-wait', { scheduled_at: at(-3) }),
     bk('gb-next', { scheduled_at: at(52), meeting_link: 'https://meet.google.com/abc-defg-hij', services: svc('1:1 Career Coaching', 'career', 2500, 45), profiles: HOST2, customer_total: 2950 }),
@@ -54,3 +54,12 @@ export const guestFixtures = () => ({
   '/reviews/booking/gb-done': null,
   '/reviews/booking/gb-old': { rating: 4, comment: 'Clear, practical advice.' },
 });
+
+// …and each membership's own page.
+export const guestFixtures = () => {
+  const all = fixtures();
+  for (const s of all['/memberships/my-subscriptions'].subscriptions) {
+    all[`/memberships/my/${s.host.username}`] = { subscription: s, open: s.status !== 'canceled', benefits: [], posts: [], receipts: [] };
+  }
+  return all;
+};
