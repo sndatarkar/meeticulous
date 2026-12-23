@@ -127,6 +127,7 @@ export default function PassGallery({ folder, origin, actions, onClose, animate 
     fade(String(Math.max(0.35, 1 - Math.max(0, d.dy) / 480)));
   };
   // Only a real release can close; a cancelled or lost pointer settles back.
+  // A finger starts out captured by what it pressed, so losing that capture to the dialog is not an end.
   const endDrag = (e) => {
     const d = drag.current;
     if (!d || e.pointerId !== d.id) return;
@@ -149,7 +150,7 @@ export default function PassGallery({ folder, origin, actions, onClose, animate 
 
   return createPortal(
     <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className="dash pgal"
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={(e) => e.target === e.currentTarget && endDrag(e)}
       onClickCapture={onClickCapture} onClick={onClick} onDragStart={(e) => e.preventDefault()}>
       <div className="pgal-scrim pgal-fade" aria-hidden="true" />
       <div ref={panelRef} className="pgal-panel">

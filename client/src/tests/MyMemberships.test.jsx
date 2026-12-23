@@ -260,10 +260,23 @@ describe('dragging down to close', () => {
   test('a shaky click is not a flick', async () => { await show(); drag(openFolder().getByRole('article'), 4, 20); await staysOpen(); });
   test('touch on a card scrolls, it does not drag', async () => { await show(); drag(openFolder().getByRole('article'), 200, 100, 'touch'); await staysOpen(); });
   test('touch on the header bar drags', async () => { await show(); drag(openFolder().getByRole('heading', { name: 'Monthly memberships' }), 200, 100, 'touch'); await closes(); });
+  // A finger is captured by what it pressed; taking the capture to the dialog must not end the drag.
+  test('touch on the header bar survives the capture moving to the dialog', async () => {
+    await show();
+    const title = openFolder().getByRole('heading', { name: 'Monthly memberships' });
+    const at = (y) => ({ ...mouse(y), pointerType: 'touch' });
+    fireEvent.pointerDown(title, at(100));
+    now += 2000;
+    fireEvent.pointerMove(title, at(150));
+    fireEvent.lostPointerCapture(title, at(150));
+    fireEvent.pointerMove(title, at(300));
+    fireEvent.pointerUp(title, at(300));
+    await closes();
+  });
   test('a press on a button never drags', async () => { await show(); drag(openFolder().getByRole('button', { name: 'Pro pass details' }), 200, 100); expect(screen.getByTestId('path').textContent).toBe('/user/memberships/snd'); });
   test.each([
     ['the browser cancels it', (el) => fireEvent.pointerCancel(el, mouse(300))],
-    ['the capture is lost', (el) => fireEvent.lostPointerCapture(el, mouse(300))],
+    ['the capture is lost', () => fireEvent.lostPointerCapture(screen.getByRole('dialog'), mouse(300))],
     ['the button was let go elsewhere', (el) => fireEvent.pointerMove(el, mouse(400, 0))],
   ])('%s: the card settles back and the drag is over', async (_, end) => {
     await show();
