@@ -2,6 +2,7 @@ import { describe, test, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Footer from '../Footer';
+import { CREATOR_COLORS, DEFAULT_THEME_COLOR, FREE_COLORS, STUDIO_COLORS, getContrastColor, getContrastRatio, themeTint } from '../../../utils/themeUtils';
 
 afterEach(cleanup);
 
@@ -172,7 +173,7 @@ describe('<Footer>', () => {
   });
   test('compact variant (host pages): sign-up strip, icon cards, one line of guest links, no columns', () => {
     const { container } = render(<MemoryRouter><Footer variant="compact" /></MemoryRouter>);
-    ['Secure payment', 'Clear refunds', 'Booking help'].forEach((t) => expect(screen.getByText(t)).toBeTruthy());
+    ['Secure payment', 'Refund rules', 'Booking help'].forEach((t) => expect(screen.getByText(t)).toBeTruthy());
     // Each page is linked once: the cards never repeat the line below them.
     ['/refund', '/guest-terms', '/help'].forEach((h) => expect(container.querySelectorAll(`a[href="${h}"]`)).toHaveLength(1));
     const legal = screen.getByRole('navigation', { name: 'Legal' });
@@ -186,6 +187,29 @@ describe('<Footer>', () => {
     expect(screen.queryByRole('navigation', { name: 'Features' })).toBeNull();
     expect(screen.getByText(/Operated and Hand crafted by the humans of Rajmudra Media LLP/)).toBeTruthy();
   });
+
+  test('compact strip takes the host colour with readable text, and maroon without one', () => {
+    const strip = (hostColor) => {
+      const { unmount } = render(<MemoryRouter><Footer variant="compact" hostColor={hostColor} /></MemoryRouter>);
+      const { style } = screen.getByRole('contentinfo');
+      const out = [style.getPropertyValue('--strip'), style.getPropertyValue('--strip-on')];
+      unmount();
+      return out;
+    };
+    expect(strip('#1D4ED8')).toEqual(['#1D4ED8', '#ffffff']);
+    expect(strip('#FDE047')).toEqual(['#FDE047', '#111827']); // pale colour: dark text
+    expect(strip(undefined)).toEqual([DEFAULT_THEME_COLOR, '#ffffff']);
+    expect(strip('red;}')).toEqual([DEFAULT_THEME_COLOR, '#ffffff']);
+  });
+
+  test.each([...new Set([...FREE_COLORS, ...CREATOR_COLORS, ...STUDIO_COLORS].map((x) => x.hex))])(
+    'every footer text reads on %s, a colour hosts can pick',
+    (hex) => {
+      const { light, ink } = themeTint(hex);
+      const pairs = { strip: [hex, getContrastColor(hex)], icon: [ink, '#FFFFFF'], linkHover: [ink, light], text: ['#2B0A14', light], credit: ['#6B524F', light] };
+      Object.entries(pairs).forEach(([name, [a, b]]) => expect(getContrastRatio(a, b), name).toBeGreaterThanOrEqual(4.5));
+    },
+  );
 
   test('compact variant leaves room for a pinned price bar only when asked', () => {
     const { container, unmount } = render(<MemoryRouter><Footer variant="compact" stickyBar /></MemoryRouter>);
