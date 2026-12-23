@@ -1,4 +1,4 @@
-import { Fragment, useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Navigate, Link } from 'react-router-dom';
 import { isVanitySlug, VANITY_TARGET } from '../config/vanityRedirects';
 import {
@@ -18,7 +18,7 @@ import { analytics, EVENTS } from '../services/analytics';
 import { EeStroke, AgentDuty } from '../components/loaders/MeeticulousLoader';
 import { useHideChrome } from '../context/ChromeContext';
 import { useAuth } from '../context/AuthContext';
-import PublicAccountMenu from '../components/common/PublicAccountMenu';
+import HostHeader, { HostAvatar } from '../components/profile/HostHeader';
 import Footer from '../components/common/Footer';
 import Seo from '../components/common/Seo';
 import ErrorPage from './ErrorPage';
@@ -58,7 +58,6 @@ import {
   applyProfileTheme,
 } from '../utils/themeUtils';
 import ProfileIdentityCard from '../components/profile/ProfileIdentityCard';
-import AnkurDock from '../components/profile/AnkurDock';
 import {
   CamcalCount,
   ExpandCta,
@@ -91,6 +90,7 @@ import '../styles/membership.css';
 import MembershipDetail from '../components/profile/MembershipDetail';
 import MembershipCheckout from '../components/profile/MembershipCheckout';
 import { findTierBySlug } from '../utils/membershipPricing';
+import AuthorChip from '../components/community/AuthorChip';
 import firstNameOf from '../utils/firstName';
 import { DEFAULT_AVATAR_IMAGE } from '../utils/themeUtils';
 
@@ -511,6 +511,11 @@ const ProfileFeed = ({ host, onStatsChange }) => {
           const postBody = post.title ? post.body || post.teaser || '' : post.body || '';
           const postUrl = post.url || '/community';
           const dateText = post.created_at ? relTime(post.created_at) : '';
+          const verifiedSeal = host?.is_verified ? (
+            <span className="hp-verified-icon" role="img" aria-label="Verified">
+              <MtVerified size={13} />
+            </span>
+          ) : null;
 
           return (
             <article key={post.id} className="hp-card hp-card-interactive hp-media-card">
@@ -530,38 +535,31 @@ const ProfileFeed = ({ host, onStatsChange }) => {
 
               <div className="hp-community-body-wrap">
                 <div className="hp-community-author">
-                  <span className="hp-avatar-circle" style={{ width: 30, height: 30, fontSize: 11 }}>
-                    <img src={host?.profile_image || DEFAULT_AVATAR_IMAGE} alt="" aria-hidden="true" />
-                  </span>
-                  {/* One line: name + seal (and each collaborator + seal), time pinned right.
-                      Collab posts use first names so both fit: "Shubham ✓ and Aastha ✓". */}
-                  <div className="hp-community-author-meta">
-                  <div className="hp-community-author-names">
-                    {[{ id: 'host', display_name: host?.name, is_verified: host?.is_verified, profile_url: null }, ...(post.collaborators || [])].map((p, i, all) => {
-                      const first = firstNameOf(p.display_name);
-                      // ALL-CAPS Google names ('AASTHA NIKHARE') read as shouting next to the host's.
-                      const nm = all.length > 1
-                        ? (first === first.toUpperCase() ? first.charAt(0) + first.slice(1).toLowerCase() : first)
-                        : p.display_name;
-                      return (
-                        <Fragment key={p.id || i}>
-                          {i > 0 && <span className="hp-community-author-and">{i === all.length - 1 ? 'and' : ','}</span>}
-                          <span className="hp-community-author-name">
-                            {p.profile_url ? <Link to={p.profile_url}>{nm}</Link> : nm}
-                            {p.is_verified && (
-                              <span className="hp-verified-icon" role="img" aria-label="Verified">
-                                <MtVerified size={13} />
-                              </span>
-                            )}
-                          </span>
-                        </Fragment>
-                      );
-                    })}
-                  </div>
-                  {/* Space (category) under the name; it replaced the pill on the cover. */}
-                  <span className="hp-community-author-space">{spaceName}</span>
-                  </div>
-                  {dateText && <span className="hp-community-author-sub">{dateText}</span>}
+                  {post.collaborators?.length ? (
+                    /* Same collaboration header as the community feed. The host is already the
+                       page's subject, so the headline line carries the space instead. */
+                    <AuthorChip
+                      author={{ display_name: host?.name, avatar_url: host?.profile_image || DEFAULT_AVATAR_IMAGE, role: 'host', headline: spaceName }}
+                      badge={verifiedSeal}
+                      collaborators={post.collaborators}
+                      meta={dateText}
+                    />
+                  ) : (
+                    <>
+                      <span className="hp-avatar-circle" style={{ width: 30, height: 30, fontSize: 11 }}>
+                        <img src={host?.profile_image || DEFAULT_AVATAR_IMAGE} alt="" aria-hidden="true" />
+                      </span>
+                      {/* One line: name + seal, time pinned right. */}
+                      <div className="hp-community-author-meta">
+                        <div className="hp-community-author-names">
+                          <span className="hp-community-author-name">{host?.name}{verifiedSeal}</span>
+                        </div>
+                        {/* Space (category) under the name; it replaced the pill on the cover. */}
+                        <span className="hp-community-author-space">{spaceName}</span>
+                      </div>
+                      {dateText && <span className="hp-community-author-sub">{dateText}</span>}
+                    </>
+                  )}
                 </div>
 
                 <h3 className="hp-community-title">
@@ -1195,8 +1193,9 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
           {/* ══ Top Header — Desktop (lg+) & Mobile Native App Header (<lg) ══
               "Start Your Page — Free" CTA intentionally removed from header;
               acquisition lives in the bottom-right Ankur dock + brand Footer. */}
-          <header className="hp-header">
-            <div className="hp-header-inner">
+          <HostHeader
+            host={host}
+            identity={<>
               {/* Desktop host identity trigger */}
               <a
                 href={`/${host.username}`}
@@ -1209,16 +1208,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 className="hidden lg:inline-flex hp-header-identity"
                 aria-label={`${host.name} — profile`}
               >
-                <span className="hp-avatar-circle hp-header-avatar" style={{ width: 32, height: 32, fontSize: 14 }}>
-                  <img
-                    src={host.profile_image || DEFAULT_AVATAR_IMAGE}
-                    alt={hostAlt}
-                    width={32}
-                    height={32}
-                    decoding="async"
-                  />
-                  {host.is_verified && <span className="hp-header-verified-dot" title="Verified" />}
-                </span>
+                <HostAvatar host={host} alt={hostAlt} />
                 <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span></span>
               </a>
 
@@ -1231,19 +1221,11 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 aria-controls="profile-drawer"
                 className="lg:hidden hp-mobile-host-trigger"
               >
-                <span className="hp-avatar-circle hp-header-avatar" style={{ width: 32, height: 32, fontSize: 12 }}>
-                  <img
-                    src={host.profile_image || DEFAULT_AVATAR_IMAGE}
-                    alt={hostAlt}
-                    width={32}
-                    height={32}
-                    decoding="async"
-                  />
-                  {host.is_verified && <span className="hp-header-verified-dot" title="Verified" />}
-                </span>
+                <HostAvatar host={host} alt={hostAlt} />
                 <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span></span>
               </button>
-
+            </>}
+          >
               {/* Desktop centered text-only rail */}
               {showSectionTabs && <nav
                 className="hidden lg:flex hp-header-tabs"
@@ -1263,13 +1245,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                   </button>
                 ))}
               </nav>}
-
-              {/* Right actions — single clean circular Profile icon button */}
-              <div className="hp-header-actions">
-                <PublicAccountMenu />
-              </div>
-            </div>
-          </header>
+          </HostHeader>
 
           {/* ══ Mobile fixed 60px bottom tab bar (below lg) ══ */}
           {!membershipPage && showSectionTabs && (
@@ -1654,15 +1630,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
             </div>
           </div>
 
-          <Footer variant="compact" />
-
-          {/* Floating Bottom-Right macOS Ankur Dock (clamps above Footer, hidden on Pro white-label) */}
-          <AnkurDock
-            firstName={firstName}
-            username={host.username || profileSlug}
-            showBranding={host.show_branding}
-            isPreview={isPreview}
-          />
+          <Footer variant="compact" hostColor={host.theme_color} />
         </div>
       )}
 

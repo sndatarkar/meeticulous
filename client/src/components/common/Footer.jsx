@@ -4,6 +4,7 @@ import { ArrowUp, ArrowUpRight, ChevronDown, Lock, MessageCircle, RotateCcw } fr
 import OperatorCredit from './OperatorCredit';
 import DoodleWordmark from './footer/DoodleWordmark';
 import { openConsentSettings } from './ConsentBanner';
+import { DEFAULT_THEME_COLOR, getContrastColor, isValidHex, themeTint } from '../../utils/themeUtils';
 
 const EMAIL = 'team@meeticulous.com';
 
@@ -203,14 +204,13 @@ const Socials = ({ only, strong = false }) => (
 );
 
 // Compact footer for pages a guest reaches through a host (profile, service,
-// product, course, membership, host badges). Cream + maroon only, so it never
-// fights the host's own colours; no sign-up band. It answers what a paying guest
-// checks — is payment safe, what are the refund rules, where do I get help —
-// then signs off quietly (founder-approved 2026-12-18).
+// product, course, membership, host badges). Top to bottom (founder's mix,
+// 2026-12-23), all in the host's own colour (maroon without one): the sign-up strip, three icon cards, then one line of links and credit. The cards carry no
+// links to pages the line already has.
 const TRUST = [
-  { Icon: Lock, title: 'Secure payment', body: <>UPI, cards and net banking via Razorpay</> },
-  { Icon: RotateCcw, title: 'Clear refund rules', body: <><Link to="/refund" className="text-maroon underline">Refund policy</Link> and <Link to="/guest-terms" className="text-maroon underline">guest booking terms</Link></> },
-  { Icon: MessageCircle, title: 'Help with a booking', body: <><Link to="/help" className="text-maroon underline">Help centre</Link> or {EMAIL}</> },
+  { Icon: Lock, title: 'Secure payment', body: 'UPI, cards and net banking via Razorpay' },
+  { Icon: RotateCcw, title: 'Refund rules', body: 'Read them any time before you pay' },
+  { Icon: MessageCircle, title: 'Booking help', body: EMAIL, href: `mailto:${EMAIL}` },
 ];
 const GUEST_LEGAL = [
   { t: 'Privacy', href: '/privacy' },
@@ -220,54 +220,80 @@ const GUEST_LEGAL = [
   { t: 'Help centre', href: '/help' },
 ];
 
-function CompactFooter({ stickyBar }) {
+function CompactFooter({ stickyBar, hostColor }) {
   const year = new Date().getFullYear();
+  const strip = isValidHex(hostColor) ? hostColor : DEFAULT_THEME_COLOR;
+  // Text is white or near-black, whichever reads better; the arrow swaps the two on hover.
+  // Below it: a pale tint of the same colour, with icons in a shade that reads on it.
+  const { light, ink } = themeTint(strip);
+  const colours = { '--strip': strip, '--strip-on': getContrastColor(strip), '--foot': light, '--foot-ink': ink };
+  // The logo is never recoloured: its own maroon on a maroon host, the official black elsewhere.
+  const wordmark = strip.toUpperCase() === DEFAULT_THEME_COLOR ? 'full-color' : 'mono-black';
   return (
     // stickyBar: service / product / course pages pin a price bar to the bottom
     // on phones; leave room so it never covers the footer.
-    <footer className={`border-t border-ink/10 bg-cream px-5 text-ink sm:px-8 ${stickyBar ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}>
-      <div className="mx-auto max-w-6xl">
-        <ul className="grid gap-4 border-b border-ink/10 py-6 sm:grid-cols-3">
-          {TRUST.map(({ Icon, title, body }) => (
-            <li key={title} className="flex items-start gap-3">
-              <span aria-hidden="true" className="grid h-9 w-9 flex-none place-items-center rounded-full bg-blush text-maroon">
-                <Icon size={18} />
-              </span>
-              <div>
-                <p className="text-sm font-semibold">{title}</p>
-                <p className="mt-0.5 text-[13px] text-neutral-600">{body}</p>
-              </div>
-            </li>
-          ))}
+    <footer style={colours} className={`bg-[var(--foot)] text-ink ${stickyBar ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}>
+      <Link to={ROUTE_START} className="group block bg-[var(--strip)] px-5 text-[color:var(--strip-on)] hover:text-[color:var(--strip-on)] hover:no-underline sm:px-8">
+        <span className="mx-auto flex max-w-6xl items-center justify-between gap-4 py-6 sm:justify-center sm:gap-7 sm:py-8">
+          <span className="font-display text-[7.4vw] sm:text-[clamp(1.75rem,4.7vw,3.5rem)] font-extrabold leading-none tracking-[-0.045em]">
+            Create your own booking page, free
+          </span>
+          <span
+            aria-hidden="true"
+            className="flex h-[clamp(3rem,6vw,4.5rem)] w-[clamp(3rem,6vw,4.5rem)] flex-shrink-0 items-center justify-center rounded-full border-[3px] border-current transition-[transform,background-color,color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:rotate-45 group-hover:border-[color:var(--strip-on)] group-hover:bg-[var(--strip-on)] group-hover:text-[color:var(--strip)] motion-reduce:transition-none sm:border-4"
+          >
+            <ArrowUpRight className="h-1/2 w-1/2" strokeWidth={2.4} />
+          </span>
+        </span>
+      </Link>
+
+      <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-7">
+        <ul className="grid grid-cols-3 gap-2.5 sm:gap-4">
+          {TRUST.map(({ Icon, title, body, href }) => {
+            const Card = href ? 'a' : 'div';
+            return (
+              <li key={title}>
+                <Card
+                  {...(href ? { href } : {})}
+                  className={`flex h-full flex-col items-center rounded-xl bg-white px-2 py-4 text-center text-ink sm:p-5 ${href ? 'hover:bg-[var(--foot)] hover:text-ink hover:no-underline' : ''}`}
+                >
+                  <Icon size={24} aria-hidden="true" className="text-[color:var(--foot-ink)]" />
+                  <span className="mt-2 w-min text-[13px] font-semibold leading-tight sm:w-auto sm:text-sm">{title}</span>
+                  {/* Phones: icon and two words, one per line so the three cards match. */}
+                  <span className="mt-1 hidden text-[13px] sm:block">{body}</span>
+                </Card>
+              </li>
+            );
+          })}
         </ul>
-        <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-neutral-600">
-            Powered by
-            <Link to="/" aria-label="Meeticulous home" className="hover:no-underline">
-              <img src={`${DS}/01-logo/wordmark/mt-wordmark-full-color.svg`} alt="Meeticulous" width={110} height={18} className="h-[18px] w-auto" />
-            </Link>
-            <Link to={ROUTE_START} className="font-semibold text-maroon hover:no-underline">Create your own booking page, free →</Link>
-          </p>
-          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-1.5 text-[13px]">
+        <p className="mt-6 flex items-center justify-center gap-2.5 text-[13px] text-neutral-600">
+          Powered by
+          <Link to="/" aria-label="Meeticulous home" className="hover:no-underline">
+            <img src={`${DS}/01-logo/wordmark/mt-wordmark-${wordmark}.svg`} alt="Meeticulous" width={122} height={20} className="h-5 w-auto" />
+          </Link>
+        </p>
+      </div>
+
+      <div className="border-t border-ink/10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-5 py-4 text-center text-[11.5px] text-neutral-600 sm:px-8 sm:text-xs lg:flex-row lg:justify-between lg:gap-6">
+          <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-3 gap-y-1.5 sm:gap-x-5">
             {GUEST_LEGAL.map((l) => (
-              <Link key={l.t} to={l.href} className="text-ink hover:text-maroon hover:no-underline">{l.t}</Link>
+              <Link key={l.t} to={l.href} className="text-ink hover:text-[color:var(--foot-ink)] hover:no-underline">{l.t}</Link>
             ))}
           </nav>
+          <p>© {year} Meeticulous · <OperatorCredit /></p>
         </div>
-        <p className="pb-5 text-xs text-neutral-600">
-          © {year} Meeticulous · <OperatorCredit />
-        </p>
       </div>
     </footer>
   );
 }
 
-export default function Footer({ variant = 'full', showSignupCta = true, stickyBar = false }) {
+export default function Footer({ variant = 'full', showSignupCta = true, stickyBar = false, hostColor }) {
   const year = new Date().getFullYear();
   const minimal = variant === 'minimal';
   const [open, setOpen] = useState(null); // phone accordion: one open column at a time
 
-  if (variant === 'compact') return <CompactFooter stickyBar={stickyBar} />;
+  if (variant === 'compact') return <CompactFooter stickyBar={stickyBar} hostColor={hostColor} />;
 
   return (
     <footer className="relative overflow-hidden bg-maroon-dark px-5 pb-4 pt-7 text-white sm:px-8 sm:pt-9 lg:pt-10">
