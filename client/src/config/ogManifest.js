@@ -1143,8 +1143,8 @@ const EXACT_ROUTES = {
   },
   '/about': {
     card: 'about',
-    title: 'About Meeticulous — The Calm Way to Sell Your Time',
-    description: 'Meet the team building calm booking, payment and reminder infrastructure for independent professionals in India.',
+    title: 'About Meeticulous: Appointment Booking Infrastructure',
+    description: 'Meet the team building appointment booking infrastructure for coaches, clinics, consultants and independent professionals in India.',
   },
   '/careers': {
     card: 'careers',
