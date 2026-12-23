@@ -2,9 +2,8 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { adminGetBookings, adminUpdateBooking, adminDeleteBooking, adminExecuteRefund } from '../../services/api';
 import toast from 'react-hot-toast';
-import { PageHeader, Skeleton } from '../../components/admin/ui';
+import { Badge, PageHeader, Skeleton } from '../../components/admin/ui';
 import MeetDropdown from '../../components/ui/MeetDropdown';
-import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 import { toastError } from '../../utils/toastError';
 import { earningsLines, platformRevenue, revenueSplit } from './bookingMoney';
 
@@ -88,26 +87,26 @@ const IC = {
 
 // ── Status model ──────────────────────────────────────────────────
 // Keyed by the DB `booking.status` field (NOT time-derived). Colours:
-// Confirmed green · Completed blue · Cancelled red · Disputed orange ·
+// Confirmed green · Completed maroon · Cancelled red · Disputed amber ·
 // Pending gray. `disputed` has no backend source yet (no dispute column)
 // so the Disputed tab stays empty — the icon/colour are designed for when
 // it lands. Mapping is shared by the list (icon-only) and the modal
 // (full pill) so status reads identically across every booking view.
 const STATUS = {
-  pending:   { label: 'Pending',   icon: IC.clock,       text: 'text-neutral-400',    badge: 'bg-neutral-100 text-neutral-600 ring-1 ring-neutral-500/15',        dot: 'bg-neutral-400',    chip: 'bg-neutral-100' },
-  confirmed: { label: 'Confirmed', icon: IC.check,       text: 'text-[var(--green-600)]', badge: 'bg-[var(--green-100)] text-[var(--green-700)] ring-1 ring-[color:color-mix(in_srgb,var(--green-600)_15%,transparent)]', dot: 'bg-[var(--green-600)]', chip: 'bg-[var(--green-100)]' },
-  completed: { label: 'Completed', icon: IC.checkCircle, text: 'text-maroon-600',    badge: 'bg-maroon-50 text-maroon-700 ring-1 ring-maroon-600/15',          dot: 'bg-maroon-500',    chip: 'bg-maroon-50' },
-  cancelled: { label: 'Cancelled', icon: IC.xCircle,     text: 'text-rose-600',    badge: 'bg-rose-50 text-rose-700 ring-1 ring-rose-600/15',          dot: 'bg-rose-500',    chip: 'bg-rose-50' },
-  disputed:  { label: 'Disputed',  icon: IC.alert,       text: 'text-marigold-600',   badge: 'bg-marigold-100 text-marigold-800 ring-1 ring-marigold-600/15',       dot: 'bg-marigold',   chip: 'bg-marigold-100' },
+  pending:   { label: 'Pending',   icon: IC.clock,       tone: 'neutral' },
+  confirmed: { label: 'Confirmed', icon: IC.check,       tone: 'ok' },
+  completed: { label: 'Completed', icon: IC.checkCircle, tone: 'info' },
+  cancelled: { label: 'Cancelled', icon: IC.xCircle,     tone: 'danger' },
+  disputed:  { label: 'Disputed',  icon: IC.alert,       tone: 'warn' },
 };
 const statusKey = (b) => (b && STATUS[b.status]) ? b.status : 'pending';
 
 // Customer→platform payment (NOT vendor payout). Labels say money direction
 // ("Received") so "Unpaid" can't be misread as "vendor not paid out".
 const PAYMENT = {
-  paid:     { label: 'Received', badge: 'bg-[var(--green-100)] text-[var(--green-700)] ring-1 ring-[color:color-mix(in_srgb,var(--green-600)_15%,transparent)]' },
-  unpaid:   { label: 'Pending',  badge: 'bg-neutral-100 text-neutral-500 ring-1 ring-neutral-400/20' },
-  refunded: { label: 'Refunded', badge: 'bg-pink-100 text-rose-700 ring-1 ring-rose-600/15' },
+  paid:     { label: 'Received', tone: 'ok' },
+  unpaid:   { label: 'Pending',  tone: 'neutral' },
+  refunded: { label: 'Refunded', tone: 'info' },
 };
 
 // Tabs map 1:1 to the /admin/bookings/:filter routes (sidebar). Filtering
@@ -163,15 +162,9 @@ const notImplemented = (name) => toast(`${name} — coming soon`, { icon: '🛠�
 
 // ── Small presentational atoms ────────────────────────────────────
 // Full pill (dot + label) — used inside the modal where space allows.
-const StatusBadge = ({ status, size = 'sm' }) => {
+const StatusBadge = ({ status }) => {
   const s = STATUS[status] || STATUS.pending;
-  const pad = size === 'lg' ? 'px-2.5 py-1 text-[12px]' : 'px-2 py-0.5 text-[11px]';
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full font-semibold ${pad} ${s.badge}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
-      {s.label}
-    </span>
-  );
+  return <Badge tone={s.tone}><span className="w-1.5 h-1.5 rounded-full bg-current" />{s.label}</Badge>;
 };
 
 // Icon-only status (list Status column). Coloured icon in a tinted chip;
@@ -180,8 +173,8 @@ const StatusIcon = ({ status }) => {
   const s = STATUS[status] || STATUS.pending;
   return (
     <span title={s.label} aria-label={s.label}
-      className={`inline-flex items-center justify-center w-7 h-7 rounded-lg ${s.chip}`}>
-      <Ic d={s.icon} size={15} className={s.text} />
+      className={`inline-flex flex-shrink-0 items-center justify-center w-7 h-7 rounded-lg adm-badge-${s.tone}`}>
+      <Ic d={s.icon} size={15} />
     </span>
   );
 };
@@ -191,18 +184,18 @@ const PaymentPill = ({ status, bookingStatus }) => {
   // reads as "awaiting payment" for a dead row. Show a neutral dash instead.
   // (cancelled + paid/refunded still show Received/Refunded — money did move.)
   if (bookingStatus === 'cancelled' && status === 'unpaid')
-    return <span className="text-neutral-300 text-[11px]" title="No payment — booking cancelled">—</span>;
+    return <span className="adm-t3 text-[12px]" title="No payment — booking cancelled">—</span>;
   const p = PAYMENT[status] || PAYMENT.unpaid;
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.badge}`}>{p.label}</span>;
+  return <Badge tone={p.tone}>{p.label}</Badge>;
 };
 
 const IconBtn = ({ icon, label, onClick, href, tone = 'gray' }) => {
   const tones = {
-    gray:    'text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100',
-    primary: 'text-maroon hover:bg-maroon/10',
-    danger:  'text-rose-500 hover:text-rose-700 hover:bg-rose-50',
+    gray:    'adm-t3 hover:text-[color:var(--adm-text-1)] adm-hoverable',
+    primary: 'text-maroon adm-hoverable',
+    danger:  'text-maroon adm-hoverable',
   };
-  const cls = `inline-flex items-center justify-center w-8 h-8 rounded-lg transition-colors ${tones[tone]}`;
+  const cls = `inline-flex items-center justify-center w-8 h-8 min-h-[40px] rounded-lg transition-colors ${tones[tone]}`;
   if (href) return <a href={href} target="_blank" rel="noreferrer" title={label} aria-label={label} className={cls}><Ic d={icon} size={16} /></a>;
   return <button type="button" title={label} aria-label={label} onClick={onClick} className={cls}><Ic d={icon} size={16} /></button>;
 };
@@ -210,9 +203,9 @@ const IconBtn = ({ icon, label, onClick, href, tone = 'gray' }) => {
 // Action button used inside the detail modal's Actions sections.
 const ActionBtn = ({ icon, label, onClick, href, variant = 'default' }) => {
   const variants = {
-    default: 'btn--outline text-neutral-700 bg-white hover:bg-neutral-50',
-    primary: 'bg-maroon text-white hover:bg-action-dark shadow-sm',
-    danger:  'btn--outline text-rose-600 bg-white hover:bg-rose-50',
+    default: 'adm-card adm-t2 adm-hoverable',
+    primary: 'bg-maroon text-white hover:bg-maroon-700',
+    danger:  'adm-card text-maroon adm-hoverable',
   };
   const cls = `btn inline-flex items-center justify-center gap-2 px-3 py-2 text-[13px] font-medium transition-colors ${variants[variant]}`;
   if (href) return <a href={href} target="_blank" rel="noreferrer" className={cls}><Ic d={icon} size={15} />{label}</a>;
@@ -224,17 +217,16 @@ const BookingCard = ({ b, status, onView, onEdit, onDelete }) => {
   const amount = Number(b.customer_total ?? b.services?.price ?? 0);
   const rev = platformRevenue(b);
   return (
-    <div className="adm-card rounded-xl p-4 hover:shadow-sm transition-all"
+    <div className="adm-card rounded-xl p-4"
       onClick={() => onView(b)}>
-      <div className="flex items-center gap-2 mb-2">
+      <div className="flex flex-wrap items-center gap-2 mb-2">
         <StatusIcon status={status} />
         <code className="text-[12px] font-bold adm-t1 font-mono">{shortId(b.id)}</code>
         <PaymentPill status={b.payment_status} bookingStatus={b.status} />
         {Number(b.reschedule_count) >= RESCHEDULE_ALERT_THRESHOLD && (
-          <span title={`${b.reschedule_count} reschedules`}
-            className="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-marigold-100 text-marigold-800 border border-marigold-300">
-            ⚠ {b.reschedule_count}× resched
-          </span>
+          <Badge tone="warn" title={`${b.reschedule_count} reschedules`}>
+            <Ic d={IC.alert} size={12} />{b.reschedule_count}× resched
+          </Badge>
         )}
         <span className="ml-auto font-bold text-sm adm-t1 tabular-nums">{inr(amount)}</span>
       </div>
@@ -244,10 +236,10 @@ const BookingCard = ({ b, status, onView, onEdit, onDelete }) => {
         <p className="truncate"><span className="adm-t3">Host </span><span className="font-medium adm-t2">{b.profiles?.name || '—'}</span></p>
       </div>
       <div className="flex items-center justify-between mt-2 pt-2 border-t adm-border">
-        <span className="inline-flex items-center gap-1.5 text-[11.5px] adm-t3 tabular-nums">
+        <span className="inline-flex items-center gap-1.5 text-[12px] adm-t3 tabular-nums">
           <Ic d={IC.calendar} size={13} className="adm-t3" />{fmtDate(b.scheduled_at)} · {fmtTime(b.scheduled_at)}
         </span>
-        <span className="text-[11.5px] adm-t3">Rev <span className="font-semibold text-[var(--green-600)] tabular-nums">{rev == null ? '—' : inr(rev)}</span></span>
+        <span className="text-[12px] adm-t3">Rev <span className="font-semibold text-[color:var(--adm-ok)] tabular-nums">{rev == null ? '—' : inr(rev)}</span></span>
       </div>
       <div className="flex items-center gap-0.5 justify-end mt-1" onClick={(e) => e.stopPropagation()}>
         <IconBtn icon={IC.eye}    label="View details" tone="primary" onClick={() => onView(b)} />
@@ -260,7 +252,7 @@ const BookingCard = ({ b, status, onView, onEdit, onDelete }) => {
 
 // ── Booking table (desktop dense rows) ────────────────────────────
 const TH = ({ children, right }) => (
-  <th className={`px-4 py-2.5 font-semibold whitespace-nowrap ${right ? 'text-right' : 'text-left'}`}>{children}</th>
+  <th className={`px-3 py-2.5 font-semibold whitespace-nowrap ${right ? 'text-right' : 'text-left'}`}>{children}</th>
 );
 
 const BookingRow = ({ b, status, onView, onEdit, onDelete }) => {
@@ -271,48 +263,47 @@ const BookingRow = ({ b, status, onView, onEdit, onDelete }) => {
     <tr onClick={() => onView(b)}
       className="group border-t adm-border adm-hoverable cursor-pointer transition-colors">
       {/* 1 Booking ID */}
-      <td className="px-4 py-3 align-middle">
+      <td className="px-3 py-3 align-middle">
         <div className="flex items-center gap-1.5 flex-wrap">
           <code className="text-[12.5px] font-bold font-mono adm-t1">{shortId(b.id)}</code>
           {Number(b.reschedule_count) >= RESCHEDULE_ALERT_THRESHOLD && (
-            <span title={`${b.reschedule_count} reschedules`}
-              className="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-marigold-100 text-marigold-800 border border-marigold-300">
-              ⚠ {b.reschedule_count}× resched
-            </span>
+            <Badge tone="warn" title={`${b.reschedule_count} reschedules`}>
+            <Ic d={IC.alert} size={12} />{b.reschedule_count}× resched
+          </Badge>
           )}
         </div>
       </td>
       {/* 2 Status (icon only + tooltip) */}
       <td className="px-3 py-3 align-middle"><StatusIcon status={status} /></td>
       {/* 3 Service */}
-      <td className="px-4 py-3 align-middle">
+      <td className="px-3 py-3 align-middle">
         <p className="text-[12.5px] font-medium adm-t2 truncate max-w-[160px]">{b.services?.title || 'Service'}</p>
-        <p className="text-[11.5px] adm-t3 tabular-nums">{dur} min</p>
+        <p className="text-[12px] adm-t3 tabular-nums">{dur} min</p>
       </td>
       {/* 4 Vendor */}
-      <td className="px-4 py-3 align-middle">
+      <td className="px-3 py-3 align-middle">
         <p className="text-[12.5px] font-medium adm-t2 truncate max-w-[150px]">{b.profiles?.name || '—'}</p>
-        {b.profiles?.username && <p className="text-[11.5px] adm-t3 truncate max-w-[150px]">@{b.profiles.username}</p>}
+        {b.profiles?.username && <p className="text-[12px] adm-t3 truncate max-w-[150px]">@{b.profiles.username}</p>}
       </td>
       {/* 5 Customer */}
-      <td className="px-4 py-3 align-middle">
+      <td className="px-3 py-3 align-middle">
         <p className="text-[12.5px] font-medium adm-t2 truncate max-w-[170px]">{b.guest_name || '—'}</p>
-        <p className="text-[11.5px] adm-t3 truncate max-w-[170px]">{b.guest_email || '—'}</p>
+        <p className="text-[12px] adm-t3 truncate max-w-[170px]">{b.guest_email || '—'}</p>
       </td>
       {/* 6 Date & Time */}
-      <td className="px-4 py-3 align-middle whitespace-nowrap">
+      <td className="px-3 py-3 align-middle whitespace-nowrap">
         <p className="text-[12.5px] adm-t2">{fmtDate(b.scheduled_at)}</p>
-        <p className="text-[11.5px] adm-t3 tabular-nums">{fmtTime(b.scheduled_at)}</p>
+        <p className="text-[12px] adm-t3 tabular-nums">{fmtTime(b.scheduled_at)}</p>
       </td>
       {/* 7 Amount */}
-      <td className="px-4 py-3 align-middle text-right whitespace-nowrap">
+      <td className="px-3 py-3 align-middle text-right whitespace-nowrap">
         <span className="text-[13px] font-bold adm-t1 tabular-nums">{inr(amount)}</span>
       </td>
       {/* 8 Payment */}
-      <td className="px-4 py-3 align-middle"><PaymentPill status={b.payment_status} bookingStatus={b.status} /></td>
+      <td className="px-3 py-3 align-middle"><PaymentPill status={b.payment_status} bookingStatus={b.status} /></td>
       {/* 9 Revenue (platform take) */}
-      <td className="px-4 py-3 align-middle text-right whitespace-nowrap">
-        <span className="text-[12.5px] font-semibold text-[var(--green-600)] tabular-nums">{rev == null ? '—' : inr(rev)}</span>
+      <td className="px-3 py-3 align-middle text-right whitespace-nowrap">
+        <span className="text-[12.5px] font-semibold text-[color:var(--adm-ok)] tabular-nums">{rev == null ? '—' : inr(rev)}</span>
       </td>
       {/* 10 Actions (reveal on row hover/focus) */}
       <td className="px-3 py-3 align-middle">
@@ -331,7 +322,7 @@ const BookingTable = ({ items, onView, onEdit, onDelete }) => (
   <div className="hidden md:block adm-card rounded-xl overflow-x-auto">
     <table className="adm-table w-full border-collapse">
       <thead>
-        <tr className="bg-neutral-50/60 text-[11px] adm-t3">
+        <tr className="text-[12px] adm-t2">
           <TH>Booking ID</TH>
           <TH>Status</TH>
           <TH>Service</TH>
@@ -364,16 +355,16 @@ const BookingTable = ({ items, onView, onEdit, onDelete }) => (
 
 // Payout / settlement status (P2 not built — derived from snapshots).
 const PAYOUT = {
-  settled:                 { label: 'Settled',     badge: 'bg-[var(--green-100)] text-[var(--green-700)] ring-1 ring-[color:color-mix(in_srgb,var(--green-600)_15%,transparent)]' },
-  eligible_for_settlement: { label: 'Eligible',    badge: 'bg-maroon-50 text-maroon-700 ring-1 ring-maroon-600/15' },
-  pending_completion:      { label: 'Pending',     badge: 'bg-marigold-100 text-marigold-800 ring-1 ring-marigold-600/15' },
-  not_eligible:            { label: 'Not eligible', badge: 'bg-neutral-100 text-neutral-500 ring-1 ring-neutral-400/20' },
+  settled:                 { label: 'Settled',      tone: 'ok' },
+  eligible_for_settlement: { label: 'Eligible',     tone: 'info' },
+  pending_completion:      { label: 'Pending',      tone: 'warn' },
+  not_eligible:            { label: 'Not eligible', tone: 'neutral' },
 };
 const payoutKey = (b) => b.settled_at ? 'settled'
   : (b.settlement_status || (b.payment_status === 'paid' ? 'pending_completion' : 'not_eligible'));
 const PayoutPill = ({ b }) => {
   const p = PAYOUT[payoutKey(b)] || PAYOUT.not_eligible;
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.badge}`}>{p.label}</span>;
+  return <Badge tone={p.tone}>{p.label}</Badge>;
 };
 
 // mailto with URL-encoded subject referencing the booking id.
@@ -393,11 +384,11 @@ const shortUrl = (link) => {
 
 // ── Detail-modal presentational atoms ─────────────────────────────
 const Card = ({ title, icon, action, children, className = '' }) => (
-  <div className={`bg-white border border-neutral-200/80 rounded-xl ${className}`}>
+  <div className={`adm-card rounded-xl ${className}`}>
     {title && (
       <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1.5">
-        <h4 className="flex items-center gap-2 text-[11px] font-boldr text-neutral-400">
-          {icon && <Ic d={icon} size={13} className="text-neutral-400" />}{title}
+        <h4 className="flex items-center gap-2 text-[12px] font-semibold adm-t3">
+          {icon && <Ic d={icon} size={13} className="adm-t3" />}{title}
         </h4>
         {action}
       </div>
@@ -407,19 +398,19 @@ const Card = ({ title, icon, action, children, className = '' }) => (
 );
 
 const Field = ({ label, value, mono, children }) => (
-  <div className="flex items-center justify-between gap-4 py-[5px] border-b border-neutral-50 last:border-0">
-    <span className="text-[12px] text-neutral-400 flex-shrink-0">{label}</span>
+  <div className="flex items-center justify-between gap-4 py-[5px] border-b adm-border last:border-0">
+    <span className="text-[12px] adm-t3 flex-shrink-0">{label}</span>
     {children || (
-      <span className={`text-[12.5px] text-neutral-800 text-right truncate tabular-nums ${mono ? 'font-mono' : 'font-medium'}`}>{value ?? '—'}</span>
+      <span className={`text-[12.5px] adm-t1 text-right truncate tabular-nums ${mono ? 'font-mono' : 'font-medium'}`}>{value ?? '—'}</span>
     )}
   </div>
 );
 
 const CopyField = ({ label, value, mono = true }) => (
-  <div className="flex items-center justify-between gap-2 py-[5px] border-b border-neutral-50 last:border-0">
-    <span className="text-[12px] text-neutral-400 flex-shrink-0">{label}</span>
+  <div className="flex items-center justify-between gap-2 py-[5px] border-b adm-border last:border-0">
+    <span className="text-[12px] adm-t3 flex-shrink-0">{label}</span>
     <span className="flex items-center gap-1 min-w-0">
-      <span className={`text-[12.5px] text-neutral-800 truncate ${mono ? 'font-mono' : 'font-medium'}`}>{value || '—'}</span>
+      <span className={`text-[12.5px] adm-t1 truncate ${mono ? 'font-mono' : 'font-medium'}`}>{value || '—'}</span>
       {value && <IconBtn icon={IC.copy} label={`Copy ${label}`} onClick={() => copy(value, label)} />}
     </span>
   </div>
@@ -427,19 +418,19 @@ const CopyField = ({ label, value, mono = true }) => (
 
 // Contact card: clickable envelope sits BEFORE the email; the email text
 // itself is plain (not a link), per the brief. `accent` tints the header
-// icon + adds a colored top rule/ring (blue = customer, crimson = vendor).
+// icon + adds a colored top rule (blue = customer, crimson = vendor).
 const CONTACT_ACCENTS = {
-  blue:    { ring: 'ring-maroon-500/15',  rule: 'border-t-maroon-400',  tint: 'text-maroon-500',  chip: 'bg-maroon-50' },
-  crimson: { ring: 'ring-rose-500/15',  rule: 'border-t-rose-400',  tint: 'text-rose-500',  chip: 'bg-rose-50' },
-  gray:    { ring: 'ring-neutral-900/5',   rule: 'border-t-neutral-200',  tint: 'text-neutral-400',  chip: 'bg-neutral-100' },
+  blue:    { rule: '!border-t-maroon-400', chip: 'adm-badge-info' },
+  crimson: { rule: '!border-t-rose-400',   chip: 'adm-badge-neutral' },
+  gray:    { rule: '',                     chip: 'adm-badge-neutral' },
 };
 const ContactCard = ({ title, icon, name, email, phone, b, mailLabel, extra, accent = 'gray' }) => {
   const a = CONTACT_ACCENTS[accent] || CONTACT_ACCENTS.gray;
   return (
-    <div className={`bg-white border border-neutral-200/80 border-t-2 ${a.rule} rounded-xl ring-1 ${a.ring}`}>
+    <div className={`adm-card !border-t-2 ${a.rule} rounded-xl`}>
       <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1.5">
-        <h4 className="flex items-center gap-2 text-[11px] font-boldr text-neutral-500">
-          <span className={`w-5 h-5 rounded-md flex items-center justify-center ${a.chip}`}><Ic d={icon} size={12} className={a.tint} /></span>
+        <h4 className="flex items-center gap-2 text-[12px] font-semibold adm-t3">
+          <span className={`w-5 h-5 rounded-md flex items-center justify-center ${a.chip}`}><Ic d={icon} size={12} /></span>
           {title}
         </h4>
         <div className="flex items-center gap-0.5">
@@ -449,18 +440,18 @@ const ContactCard = ({ title, icon, name, email, phone, b, mailLabel, extra, acc
       </div>
       <div className="px-4 pb-3">
         <Field label="Name" value={name} />
-        <div className="flex items-center justify-between gap-2 py-[5px] border-b border-neutral-50">
-          <span className="text-[12px] text-neutral-400">Email</span>
+        <div className="flex items-center justify-between gap-2 py-[5px] border-b adm-border">
+          <span className="text-[12px] adm-t3">Email</span>
           <span className="flex items-center gap-1 min-w-0">
             <IconBtn icon={IC.mail} label={mailLabel} href={mailto(email, b)} onClick={email ? undefined : () => toast.error('No email on file')} />
-            <span className="text-[12.5px] font-medium text-neutral-800 truncate">{email || '—'}</span>
+            <span className="text-[12.5px] font-medium adm-t1 truncate">{email || '—'}</span>
             {email && <IconBtn icon={IC.copy} label="Copy email" onClick={() => copy(email, 'Email')} />}
           </span>
         </div>
         <div className="flex items-center justify-between gap-2 py-[5px]">
-          <span className="text-[12px] text-neutral-400">Phone</span>
+          <span className="text-[12px] adm-t3">Phone</span>
           <span className="flex items-center gap-1 min-w-0">
-            <span className="text-[12.5px] font-medium text-neutral-800 truncate">{phone || '—'}</span>
+            <span className="text-[12.5px] font-medium adm-t1 truncate">{phone || '—'}</span>
             {phone && <IconBtn icon={IC.copy} label="Copy phone" onClick={() => copy(phone, 'Phone')} />}
           </span>
         </div>
@@ -474,8 +465,8 @@ const ContactCard = ({ title, icon, name, email, phone, b, mailLabel, extra, acc
 // `—` for any null field; never NaN/₹0 from missing data.
 const EarningsLine = ({ label, value, sign }) => (
   <div className="flex items-center justify-between gap-3 py-[5px] text-[12.5px]">
-    <span className="text-neutral-500">{label}</span>
-    <span className="font-medium text-neutral-800 tabular-nums">
+    <span className="adm-t3">{label}</span>
+    <span className="font-medium adm-t1 tabular-nums whitespace-nowrap">
       {value == null ? '—' : `${sign === '−' ? '−' : ''}${inr(value)}`}
     </span>
   </div>
@@ -484,16 +475,16 @@ const EarningsCard = ({ b }) => {
   const net = b.vendor_amount;
   const lines = earningsLines(b);
   return (
-    <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--green-100)_70%,transparent)] bg-gradient-to-br from-[color:color-mix(in_srgb,var(--green-100)_80%,transparent)] to-white p-4">
-      <h4 className="flex items-center gap-1.5 text-[10.5px] font-boldr text-[var(--green-700)] mb-1.5">
+    <div className="rounded-xl border adm-border bg-[var(--adm-ok-bg)] p-4">
+      <h4 className="flex items-center gap-1.5 text-[12px] font-semibold text-[color:var(--adm-ok)] mb-1.5">
         <Ic d={IC.wallet} size={13} />Net Earnings From This Booking
       </h4>
-      <div className="divide-y divide-[color:color-mix(in_srgb,var(--green-100)_70%,transparent)]">
+      <div className="divide-y divide-[var(--adm-border)]">
         {lines.map((l, i) => <EarningsLine key={i} {...l} />)}
       </div>
-      <div className="flex items-center justify-between gap-3 pt-2.5 mt-1 border-t-2 border-[color:color-mix(in_srgb,var(--green-100)_80%,transparent)]">
-        <span className="text-[12px] font-semibold text-neutral-700">Final Net Earnings</span>
-        <span className="text-[20px] font-bold text-[var(--green-700)] tabular-nums leading-none">{net == null ? '—' : inr(net)}</span>
+      <div className="flex items-center justify-between gap-3 pt-2.5 mt-1 border-t-2 adm-border">
+        <span className="text-[12px] font-semibold adm-t2">Final Net Earnings</span>
+        <span className="text-[20px] font-bold text-[color:var(--adm-ok)] tabular-nums leading-none">{net == null ? '—' : inr(net)}</span>
       </div>
     </div>
   );
@@ -503,18 +494,18 @@ const EarningsCard = ({ b }) => {
 const PieChart = ({ segments }) => {
   const data = segments.filter(s => Number(s.value) > 0);
   const sum = data.reduce((s, x) => s + Number(x.value), 0);
-  if (!sum) return <p className="text-[12px] text-neutral-400 py-2">Breakdown unavailable for this booking.</p>;
+  if (!sum) return <p className="text-[12px] adm-t3 py-2">Breakdown unavailable for this booking.</p>;
   const r = 54, c = 70, C = 2 * Math.PI * r;
   let acc = 0;
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-5">
+    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
       <div className="relative flex-shrink-0">
         <svg width="140" height="140" viewBox="0 0 140 140" className="-rotate-90">
-          <circle cx={c} cy={c} r={r} fill="none" stroke="#f3f4f6" strokeWidth="28" />
+          <circle cx={c} cy={c} r={r} fill="none" strokeWidth="28" style={{ stroke: 'var(--adm-hover)' }} />
           {data.map((s, i) => {
             const len = (Number(s.value) / sum) * C;
             const el = (
-              <circle key={i} cx={c} cy={c} r={r} fill="none" stroke={s.color} strokeWidth="28"
+              <circle key={i} cx={c} cy={c} r={r} fill="none" strokeWidth="28" style={{ stroke: s.color }}
                 strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-acc} strokeLinecap="butt" />
             );
             acc += len;
@@ -522,17 +513,17 @@ const PieChart = ({ segments }) => {
           })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="text-[9px] text-neutral-400">Total</span>
-          <span className="text-[13px] font-bold text-neutral-900 tabular-nums">{inr(sum)}</span>
+          <span className="text-[12px] adm-t3">Total</span>
+          <span className="text-[13px] font-bold adm-t1 tabular-nums">{inr(sum)}</span>
         </div>
       </div>
-      <ul className="flex-1 w-full space-y-1.5">
+      <ul className="flex-1 min-w-[260px] space-y-1.5">
         {data.map((s, i) => (
-          <li key={i} className="flex items-center gap-2 text-[11.5px]">
+          <li key={i} className="flex items-center gap-2 text-[12px]">
             <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: s.color }} />
-            <span className="text-neutral-600 flex-1 truncate">{s.label}</span>
-            <span className="font-semibold text-neutral-900 tabular-nums">{inr(s.value)}</span>
-            <span className="text-neutral-400 tabular-nums w-9 text-right">{Math.round((Number(s.value) / sum) * 100)}%</span>
+            <span className="adm-t2 flex-1 truncate">{s.label}</span>
+            <span className="font-semibold adm-t1 tabular-nums">{inr(s.value)}</span>
+            <span className="adm-t3 tabular-nums w-9 text-right">{Math.round((Number(s.value) / sum) * 100)}%</span>
           </li>
         ))}
       </ul>
@@ -544,12 +535,12 @@ const PieChart = ({ segments }) => {
 const MapsPlaceholder = () => (
   <Card title="Host Location" icon={IC.mapPin}>
     <div className="py-6 flex flex-col items-center text-center">
-      <div className="w-11 h-11 rounded-xl bg-neutral-100 flex items-center justify-center mb-3"><Ic d={IC.mapPin} size={20} className="text-neutral-400" /></div>
-      <p className="text-[12px] text-neutral-400 max-w-[230px] mb-3 leading-relaxed">
+      <div className="w-11 h-11 rounded-xl bg-[var(--adm-hover)] flex items-center justify-center mb-3"><Ic d={IC.mapPin} size={20} className="adm-t3" /></div>
+      <p className="text-[12px] adm-t3 max-w-[230px] mb-3 leading-relaxed">
         Host location — coming soon. Once hosts add a business address to their profile, an Open in Google Maps button appears here.
       </p>
       <button type="button" disabled aria-disabled="true"
-        className="btn btn--outline inline-flex items-center gap-2 px-3 py-2 text-[12.5px] font-medium text-neutral-300 cursor-not-allowed">
+        className="btn adm-card inline-flex items-center gap-2 px-3 py-2 text-[12.5px] font-medium adm-t3 opacity-60 cursor-not-allowed">
         <Ic d={IC.external} size={14} />Open in Google Maps
       </button>
     </div>
@@ -562,11 +553,11 @@ const MoreMenu = ({ items }) => {
   return (
     <div className="relative" onBlur={() => setTimeout(() => setOpen(false), 120)}>
       <button type="button" onClick={() => setOpen(o => !o)}
-        className="btn btn--outline inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-medium text-neutral-700 bg-white hover:bg-neutral-50 transition-colors">
+        className="btn adm-card inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-medium adm-t2 adm-hoverable transition-colors">
         <Ic d={IC.dots} size={15} />More
       </button>
       {open && (
-        <div className="absolute right-0 bottom-11 z-20 w-52 bg-white border border-neutral-200 rounded-xl shadow-lg py-1">
+        <div className="absolute right-0 bottom-11 z-20 w-52 adm-card rounded-md shadow-lg py-1">
           {items.map((it, i) => (
             <MenuItem key={i} icon={it.icon} label={it.label} onClick={() => { setOpen(false); it.onClick?.(); }} />
           ))}
@@ -592,10 +583,10 @@ const lifecycle = (b) => {
   return events;
 };
 
-// Node fill per event: cancelled = rose, done = emerald, else hollow.
-const nodeFill = (e) => e.cancelled ? 'bg-rose-500 text-white'
-  : e.done ? 'bg-[var(--green-600)] text-white' : 'bg-white border-2 border-neutral-300';
-const connFill = (e) => e.cancelled ? 'bg-rose-300' : e.done ? 'bg-[var(--green-600)]' : 'bg-neutral-200';
+// Node fill per event: cancelled = rose, done = green, else hollow.
+const nodeFill = (e) => e.cancelled ? 'bg-rose-600 text-white'
+  : e.done ? 'bg-[var(--green-600)] text-white' : 'bg-[var(--adm-card)] border-2 adm-border';
+const connFill = (e) => e.cancelled ? 'bg-rose-400' : e.done ? 'bg-[var(--green-600)]' : 'bg-[var(--adm-border)]';
 
 // Horizontal on desktop (spec), vertical on mobile.
 const LifecycleTimeline = ({ b }) => {
@@ -611,8 +602,8 @@ const LifecycleTimeline = ({ b }) => {
             <span className={`relative z-10 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${nodeFill(e)}`}>
               {e.done && <Ic d={e.cancelled ? IC.x : IC.check} size={11} strokeWidth={3} />}
             </span>
-            <span className={`mt-2 text-[11px] leading-tight ${e.cancelled ? 'font-semibold text-rose-600' : e.done ? 'font-semibold text-neutral-800' : 'text-neutral-400'}`}>{e.label}</span>
-            {e.at && <span className="mt-0.5 text-[10px] text-neutral-400 tabular-nums">{fmtDate(e.at)}<br />{fmtTime(e.at)}</span>}
+            <span className={`mt-2 text-[12px] leading-tight ${e.cancelled ? 'font-semibold text-[color:var(--adm-danger)]' : e.done ? 'font-semibold adm-t1' : 'adm-t3'}`}>{e.label}</span>
+            {e.at && <span className="mt-0.5 text-[12px] adm-t3 tabular-nums">{fmtDate(e.at)}<br />{fmtTime(e.at)}</span>}
           </div>
         ))}
       </div>
@@ -625,8 +616,8 @@ const LifecycleTimeline = ({ b }) => {
               {e.done && <Ic d={e.cancelled ? IC.x : IC.check} size={10} strokeWidth={3} />}
             </span>
             <div className="flex-1 min-w-0 flex items-baseline justify-between gap-2">
-              <span className={`text-[12.5px] ${e.cancelled ? 'font-medium text-rose-600' : e.done ? 'font-medium text-neutral-800' : 'text-neutral-400'}`}>{e.label}</span>
-              {e.at && <span className="text-[11px] text-neutral-400 flex-shrink-0 tabular-nums">{fmtDate(e.at)} · {fmtTime(e.at)}</span>}
+              <span className={`text-[12.5px] ${e.cancelled ? 'font-medium text-[color:var(--adm-danger)]' : e.done ? 'font-medium adm-t1' : 'adm-t3'}`}>{e.label}</span>
+              {e.at && <span className="text-[12px] adm-t3 flex-shrink-0 tabular-nums">{fmtDate(e.at)} · {fmtTime(e.at)}</span>}
             </div>
           </li>
         ))}
@@ -639,7 +630,7 @@ const LifecycleTimeline = ({ b }) => {
 const TabBtn = ({ active, label, onClick }) => (
   <button type="button" onClick={onClick}
     className={`relative px-3 py-2.5 text-[13px] font-medium transition-colors whitespace-nowrap
-      ${active ? 'text-neutral-900' : 'text-neutral-400 hover:text-neutral-600'}`}>
+      ${active ? 'adm-t1' : 'adm-t3 hover:text-[color:var(--adm-text-1)]'}`}>
     {label}
     {active && <span className="absolute left-2 right-2 -bottom-px h-0.5 rounded-full bg-maroon" />}
   </button>
@@ -648,10 +639,10 @@ const TabBtn = ({ active, label, onClick }) => (
 // Action-panel button (full width, icon-left).
 const PanelBtn = ({ icon, label, onClick, href, tone = 'default' }) => {
   const tones = {
-    default: 'bg-white text-neutral-700 hover:bg-neutral-50 btn--outline',
-    primary: 'bg-maroon text-white hover:bg-action-dark shadow-sm',
-    success: 'bg-[var(--green-600)] text-white hover:bg-[var(--green-700)] shadow-sm',
-    danger:  'bg-white text-rose-600 hover:bg-rose-50 btn--outline',
+    default: 'adm-card adm-t2 adm-hoverable',
+    primary: 'bg-maroon text-white hover:bg-maroon-700',
+    success: 'bg-[var(--green-600)] text-white hover:bg-[var(--green-700)]',
+    danger:  'adm-card text-maroon adm-hoverable',
   };
   const cls = `btn w-full inline-flex items-center gap-2.5 px-3 py-2 text-[12.5px] font-medium transition-colors ${tones[tone]}`;
   const inner = <><Ic d={icon} size={15} className="flex-shrink-0" /><span className="truncate">{label}</span></>;
@@ -661,14 +652,14 @@ const PanelBtn = ({ icon, label, onClick, href, tone = 'default' }) => {
 
 const PanelGroup = ({ title, children }) => (
   <div>
-    <h5 className="text-[10.5px] font-boldr text-neutral-400 mb-1.5 px-0.5">{title}</h5>
+    <h5 className="text-[12px] font-semibold adm-t3 mb-1.5 px-0.5">{title}</h5>
     <div className="space-y-1.5">{children}</div>
   </div>
 );
 
 const MenuItem = ({ icon, label, onClick, href }) => {
-  const cls = 'w-full flex items-center gap-2.5 px-3 py-2 text-[12.5px] text-neutral-700 hover:bg-neutral-50 transition-colors';
-  const inner = <><Ic d={icon} size={14} className="text-neutral-400" />{label}</>;
+  const cls = 'w-full flex items-center gap-2.5 px-3 py-2 text-[12.5px] adm-t2 adm-hoverable transition-colors';
+  const inner = <><Ic d={icon} size={14} className="adm-t3" />{label}</>;
   if (href) return <a href={href} target="_blank" rel="noreferrer" className={cls} onClick={onClick}>{inner}</a>;
   return <button type="button" className={cls} onClick={onClick}>{inner}</button>;
 };
@@ -749,20 +740,20 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
 
   const split = revenueSplit(b); // four buckets that add up to the customer payment
   const pieSegments = [
-    { label: 'Host',          value: split.host,   color: '#16a34a' }, // green
-    { label: 'Razorpay',        value: split.razorpay, color: '#f97316' }, // orange
-    { label: 'Govt (GST, TDS, TCS)', value: split.govt,     color: '#ef4444' }, // red
-    { label: 'Us (Net Income)', value: split.us,       color: DEFAULT_THEME_COLOR }, // blue
+    { label: 'Host',          value: split.host,   color: 'var(--adm-ok)' },
+    { label: 'Razorpay',        value: split.razorpay, color: 'var(--mt-marigold)' },
+    { label: 'Govt (GST, TDS, TCS)', value: split.govt,     color: 'var(--adm-text-3)' },
+    { label: 'Us (Net Income)', value: split.us,       color: 'var(--adm-accent)' },
   ];
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-label="Booking details">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] animate-[fadeIn_.15s_ease-out]" onClick={onClose} />
       <div ref={panelRef} tabIndex={-1} onMouseDown={() => menuOpen && setMenuOpen(false)}
-        className="relative bg-white w-full sm:max-w-[1480px] h-[94vh] sm:h-[88vh] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden outline-none animate-[slideUp_.18s_ease-out]">
+        className="relative adm-card w-full sm:max-w-[1480px] h-[94vh] sm:h-[88vh] rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden outline-none animate-[slideUp_.18s_ease-out]">
 
         {/* ── Sticky header ── */}
-        <header className="flex items-center gap-3 px-3 sm:px-4 py-2.5 border-b border-neutral-100 flex-shrink-0">
+        <header className="flex items-center gap-3 px-3 sm:px-4 py-2.5 border-b adm-border flex-shrink-0">
           {/* Left: back + id copy */}
           <div className="flex items-center gap-0.5 flex-shrink-0">
             <IconBtn icon={IC.arrowL} label="Back" onClick={onClose} />
@@ -770,8 +761,8 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
           </div>
           {/* Center: slim identity — service · date · time · duration */}
           <div className="flex-1 min-w-0">
-            <h3 className="text-[14px] font-bold text-neutral-900 truncate">{b.services?.title || 'Service'}</h3>
-            <p className="text-[11.5px] text-neutral-400 truncate tabular-nums">
+            <h3 className="text-[14px] font-bold adm-t1 truncate">{b.services?.title || 'Service'}</h3>
+            <p className="text-[12px] adm-t3 truncate tabular-nums">
               {fmtDate(b.scheduled_at)} · {timeRange} · {dur} min
             </p>
           </div>
@@ -779,12 +770,12 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
           <div className="flex items-center gap-0.5 flex-shrink-0 relative">
             <button type="button" title="More actions" aria-label="More actions"
               onClick={(e) => { e.stopPropagation(); setMenuOpen(o => !o); }}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100 transition-colors">
+              className="inline-flex items-center justify-center w-8 h-8 rounded-lg adm-t3 hover:text-[color:var(--adm-text-1)] adm-hoverable transition-colors">
               <svg width="16" height="16" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></g></svg>
             </button>
             <IconBtn icon={IC.x} label="Close" onClick={onClose} />
             {menuOpen && (
-              <div className="absolute right-0 top-9 z-[56] w-52 bg-white border border-neutral-200 rounded-xl shadow-lg py-1" onMouseDown={(e) => e.stopPropagation()}>
+              <div className="absolute right-0 top-9 z-[56] w-52 adm-card rounded-md shadow-lg py-1" onMouseDown={(e) => e.stopPropagation()}>
                 <MenuItem icon={IC.copy} label="Copy Booking ID" onClick={() => { copy(b.id, 'Booking ID'); setMenuOpen(false); }} />
                 <MenuItem icon={IC.link} label="Copy Meeting Link" onClick={() => { copy(b.meeting_link, 'Link'); setMenuOpen(false); }} />
                 {host.username && <MenuItem icon={IC.external} label="View Host Profile" href={`/${host.username}`} onClick={() => setMenuOpen(false)} />}
@@ -798,7 +789,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
         <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden lg:flex">
 
           {/* Left: earnings anchor + primary actions + condensed snapshot */}
-          <aside className="lg:w-[272px] lg:flex-shrink-0 lg:overflow-y-auto bg-neutral-50/50 border-b lg:border-b-0 lg:border-r border-neutral-100 p-4 space-y-4">
+          <aside className="lg:w-[272px] lg:flex-shrink-0 lg:overflow-y-auto bg-[var(--adm-bg)] border-b lg:border-b-0 lg:border-r adm-border p-4 space-y-4">
             <EarningsCard b={b} />
 
             {/* Action buttons */}
@@ -812,7 +803,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
 
           {/* Center: tabs + content */}
           <div className="lg:flex-1 lg:min-w-0 lg:overflow-y-auto">
-            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-neutral-100 px-3 sm:px-4 flex gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+            <div className="sticky top-0 z-10 bg-[var(--adm-card)] border-b adm-border px-3 sm:px-4 flex gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
               {DETAIL_TABS.map(t => <TabBtn key={t} label={t} active={tab === t} onClick={() => setTab(t)} />)}
             </div>
 
@@ -836,8 +827,8 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
                       <Field label="Timezone" value="Asia/Kolkata" />
                       <Field label="Start Time" value={fmtTime(b.scheduled_at)} />
                       <Field label="End Time" value={fmtTime(endTime(b))} />
-                      <div className="flex items-center justify-between gap-4 py-[5px] col-span-2 border-t border-neutral-50 mt-0.5 pt-2">
-                        <span className="text-[12px] text-neutral-400">Current State</span>
+                      <div className="flex items-center justify-between gap-4 py-[5px] col-span-2 border-t adm-border mt-0.5 pt-2">
+                        <span className="text-[12px] adm-t3">Current State</span>
                         <StatusBadge status={status} />
                       </div>
                     </div>
@@ -847,7 +838,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
 
               {tab === 'Timeline' && (
                 <Card title="Booking Lifecycle" icon={IC.clock} action={
-                  <span className="flex items-center gap-1.5 text-[11px] text-neutral-400">Current state <StatusBadge status={statusKey(b)} /></span>
+                  <span className="flex items-center gap-1.5 text-[12px] adm-t3">Current state <StatusBadge status={statusKey(b)} /></span>
                 }>
                   <LifecycleTimeline b={b} />
                 </Card>
@@ -860,11 +851,11 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
                       <>
                         <Field label="Provider" value={meetingProvider(b.meeting_link)} />
                         <CopyField label="Meeting ID" value={meetingId(b.meeting_link)} />
-                        <div className="flex items-center justify-between gap-2 py-[5px] border-b border-neutral-50">
-                          <span className="text-[12px] text-neutral-400">Meeting URL</span>
+                        <div className="flex items-center justify-between gap-2 py-[5px] border-b adm-border">
+                          <span className="text-[12px] adm-t3">Meeting URL</span>
                           <span className="group flex items-center gap-1 min-w-0" title={b.meeting_link}>
-                            <span className="font-mono text-[12.5px] text-neutral-700 truncate group-hover:hidden">{shortUrl(b.meeting_link)}</span>
-                            <span className="font-mono text-[12.5px] text-neutral-700 truncate hidden group-hover:inline">{b.meeting_link}</span>
+                            <span className="font-mono text-[12.5px] adm-t2 truncate group-hover:hidden">{shortUrl(b.meeting_link)}</span>
+                            <span className="font-mono text-[12.5px] adm-t2 truncate hidden group-hover:inline">{b.meeting_link}</span>
                             <IconBtn icon={IC.copy} label="Copy link" onClick={() => copy(b.meeting_link, 'Link')} />
                           </span>
                         </div>
@@ -878,8 +869,8 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
                       </>
                     ) : (
                       <div className="py-8 text-center">
-                        <div className="w-11 h-11 rounded-xl bg-neutral-100 flex items-center justify-center mx-auto mb-3"><Ic d={IC.video} size={20} className="text-neutral-400" /></div>
-                        <p className="text-[12.5px] text-neutral-400">No meeting link on this booking.</p>
+                        <div className="w-11 h-11 rounded-xl bg-[var(--adm-hover)] flex items-center justify-center mx-auto mb-3"><Ic d={IC.video} size={20} className="adm-t3" /></div>
+                        <p className="text-[12.5px] adm-t3">No meeting link on this booking.</p>
                       </div>
                     )}
                   </Card>
@@ -894,14 +885,14 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
                       <Field label="Service Price" value={inr(servicePrice)} />
                       <Field label="Platform Fee" value={platformFee != null ? inr(platformFee) : '—'} />
                       <Field label="Taxes" value={taxes ? inr(taxes) : '—'} />
-                      <div className="flex items-center justify-between gap-4 py-2 border-t border-neutral-100 mt-1">
-                        <span className="text-[12.5px] font-semibold text-neutral-700">Total Amount</span>
-                        <span className="text-[14px] font-bold text-neutral-900 tabular-nums">{inr(total)}</span>
+                      <div className="flex items-center justify-between gap-4 py-2 border-t adm-border mt-1">
+                        <span className="text-[12.5px] font-semibold adm-t2">Total Amount</span>
+                        <span className="text-[14px] font-bold adm-t1 tabular-nums">{inr(total)}</span>
                       </div>
                       <Field label="Host Earnings" value={vendorEarnings != null ? inr(vendorEarnings) : '—'} />
                       <Field label="Payment Method" value={b.payment_id ? 'Razorpay' : '—'} />
                       <div className="flex items-center justify-between gap-4 py-[5px]">
-                        <span className="text-[12px] text-neutral-400">Customer Payment</span>
+                        <span className="text-[12px] adm-t3">Customer Payment</span>
                         <PaymentPill status={b.payment_status} bookingStatus={b.status} />
                       </div>
                     </Card>
@@ -911,8 +902,8 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
                   </div>
                   <Card title="Payout Information" icon={IC.wallet}>
                     {/* TODO(backend): settlement/payout (P2) not implemented */}
-                    <div className="flex items-center justify-between gap-4 py-[5px] border-b border-neutral-50">
-                      <span className="text-[12px] text-neutral-400">Payout Status</span>
+                    <div className="flex items-center justify-between gap-4 py-[5px] border-b adm-border">
+                      <span className="text-[12px] adm-t3">Payout Status</span>
                       <PayoutPill b={b} />
                     </div>
                     <Field label="Payout Date" value={b.settled_at ? fmtDate(b.settled_at) : '—'} />
@@ -936,14 +927,14 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
                         <ul className="space-y-2.5">
                           {logs.map((l, i) => (
                             <li key={i} className="flex items-center gap-3">
-                              <span className="w-7 h-7 rounded-lg bg-neutral-100 flex items-center justify-center flex-shrink-0"><Ic d={l.icon} size={13} className="text-neutral-500" /></span>
-                              <span className="text-[12.5px] text-neutral-700 flex-1">{l.label}</span>
-                              <span className="text-[11px] text-neutral-400 tabular-nums">{fmtDate(l.at)} · {fmtTime(l.at)}</span>
+                              <span className="w-7 h-7 rounded-lg bg-[var(--adm-hover)] flex items-center justify-center flex-shrink-0"><Ic d={l.icon} size={13} className="adm-t3" /></span>
+                              <span className="text-[12.5px] adm-t2 flex-1">{l.label}</span>
+                              <span className="text-[12px] adm-t3 tabular-nums">{fmtDate(l.at)} · {fmtTime(l.at)}</span>
                             </li>
                           ))}
                         </ul>
                         {/* TODO(backend): admin_audit_logs not yet joined to bookings */}
-                        <p className="mt-3 pt-3 border-t border-neutral-50 text-[11px] text-neutral-400">Derived from booking timestamps. Full audit trail coming soon.</p>
+                        <p className="mt-3 pt-3 border-t adm-border text-[12px] adm-t3">Derived from booking timestamps. Full audit trail coming soon.</p>
                       </>
                     );
                   })()}
@@ -953,7 +944,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
           </div>
 
           {/* Right action panel */}
-          <aside className="lg:w-[284px] lg:flex-shrink-0 lg:overflow-y-auto border-t lg:border-t-0 lg:border-l border-neutral-100 p-4 space-y-5">
+          <aside className="lg:w-[284px] lg:flex-shrink-0 lg:overflow-y-auto border-t lg:border-t-0 lg:border-l adm-border p-4 space-y-5">
             <PanelGroup title="Financial">
               <PanelBtn icon={IC.refresh} label="Issue Refund" onClick={() => setConfirm('refund')} />
               <PanelBtn icon={IC.wallet} label="Force Refund" onClick={() => setConfirm('force-refund')} />
@@ -962,8 +953,8 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
               <PanelBtn icon={IC.link} label="Regenerate Meeting Link" onClick={() => notImplemented('Regenerate Meeting Link')} />
               {b.meeting_link && <PanelBtn icon={IC.video} label="Open Meeting" href={b.meeting_link} />}
             </PanelGroup>
-            <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-3">
-              <h5 className="flex items-center gap-1.5 text-[10.5px] font-boldr text-rose-500 mb-2">
+            <div className="rounded-xl border adm-border bg-[var(--adm-danger-bg)] p-3">
+              <h5 className="flex items-center gap-1.5 text-[12px] font-semibold text-[color:var(--adm-danger)] mb-2">
                 <Ic d={IC.alert} size={12} />Danger Zone
               </h5>
               <div className="space-y-1.5">
@@ -977,27 +968,27 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
         {confirm && (
           <div className="absolute inset-0 z-[70] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/40" onClick={() => setConfirm(null)} />
-            <div className="relative bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 animate-[slideUp_.16s_ease-out]">
+            <div className="relative adm-card w-full max-w-sm rounded-2xl p-5 animate-[slideUp_.16s_ease-out]">
               <div className="flex items-start gap-3 mb-3">
-                <span className="w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center flex-shrink-0"><Ic d={cm?.icon} size={17} className="text-rose-600" /></span>
+                <span className="w-9 h-9 rounded-md adm-badge-danger flex items-center justify-center flex-shrink-0"><Ic d={cm?.icon} size={17} /></span>
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-neutral-900">{cm?.title}</h3>
-                  <p className="text-[12.5px] text-neutral-500 mt-0.5">{cm?.body}</p>
+                  <h3 className="text-sm font-bold adm-t1">{cm?.title}</h3>
+                  <p className="text-[12.5px] adm-t3 mt-0.5">{cm?.body}</p>
                   {isRefund && payoutSettled && (
-                    <p className="mt-2 text-[12px] font-medium text-marigold-600">⚠ Host already paid out — this refund will be blocked; recover from the host first.</p>
+                    <p className="mt-2 text-[12px] font-medium text-[color:var(--adm-warn)]">Host already paid out — this refund will be blocked; recover from the host first.</p>
                   )}
                 </div>
               </div>
               {confirm === 'delete' && (
                 <label className="block mb-3">
-                  <span className="text-[12px] text-neutral-500">Type <code className="font-mono font-semibold text-neutral-700">{requiredId}</code> to confirm</span>
+                  <span className="text-[12px] adm-t3">Type <code className="font-mono font-semibold adm-t2">{requiredId}</code> to confirm</span>
                   <input autoFocus value={delText} onChange={e => setDelText(e.target.value)}
-                    className="mt-1.5 w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-rose-400/30 focus:border-rose-400 outline-none"
+                    className="mt-1.5 w-full px-3 py-2 text-sm font-mono"
                     placeholder={requiredId} />
                 </label>
               )}
               <div className="flex justify-end gap-2">
-                <button onClick={() => setConfirm(null)} className="px-4 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 transition-colors">Cancel</button>
+                <button onClick={() => setConfirm(null)} className="px-4 py-2 rounded-lg text-sm font-medium adm-t2 adm-hoverable transition-colors">Cancel</button>
                 <button
                   disabled={confirm === 'delete' && delText.trim().toUpperCase() !== requiredId}
                   onClick={() => {
@@ -1007,7 +998,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
                     else if (c === 'refund') onRefund?.('tiered');
                     else if (c === 'force-refund') onRefund?.('full');
                   }}
-                  className="btn px-4 py-2 text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                  className="btn px-4 py-2 text-sm font-semibold bg-maroon text-white hover:bg-maroon-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                   {cm?.btn}
                 </button>
               </div>
@@ -1035,26 +1026,26 @@ const EditModal = ({ b, onClose, onSave }) => {
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative bg-white w-full sm:max-w-sm sm:rounded-2xl rounded-t-2xl shadow-2xl">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-100">
-          <h3 className="font-bold text-sm text-neutral-900">Edit Booking <span className="font-mono text-neutral-400">{shortId(b.id)}</span></h3>
-          <button onClick={onClose} aria-label="Close" className="p-1.5 -mr-1.5 rounded-lg text-neutral-400 hover:bg-neutral-100"><Ic d={IC.x} size={18} /></button>
+      <div className="relative adm-card w-full sm:max-w-sm sm:rounded-2xl rounded-t-2xl">
+        <div className="flex items-center justify-between px-5 py-4 border-b adm-border">
+          <h3 className="font-bold text-sm adm-t1">Edit Booking <span className="font-mono adm-t3">{shortId(b.id)}</span></h3>
+          <button onClick={onClose} aria-label="Close" className="p-1.5 -mr-1.5 rounded-lg adm-t3 adm-hoverable"><Ic d={IC.x} size={18} /></button>
         </div>
         <div className="p-5 space-y-4">
           <label className="block">
-            <span className="text-[12px] font-medium text-neutral-500 mb-1.5 block">Booking Status</span>
+            <span className="text-[12px] font-medium adm-t3 mb-1.5 block">Booking Status</span>
             <MeetDropdown value={status} onChange={setStatus} ariaLabel="Booking Status"
               options={['pending', 'confirmed', 'completed', 'cancelled']} />
           </label>
           <label className="block">
-            <span className="text-[12px] font-medium text-neutral-500 mb-1.5 block">Customer Payment</span>
+            <span className="text-[12px] font-medium adm-t3 mb-1.5 block">Customer Payment</span>
             <MeetDropdown value={payment} onChange={setPayment} ariaLabel="Customer Payment"
               options={[{ value: 'unpaid', label: 'Pending' }, { value: 'paid', label: 'Received' }, { value: 'refunded', label: 'Refunded' }]} />
           </label>
         </div>
-        <div className="flex justify-end gap-2 px-5 py-4 border-t border-neutral-100">
-          <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 transition-colors">Cancel</button>
-          <button onClick={save} disabled={saving} className="btn px-4 py-2 text-sm font-semibold bg-maroon text-white hover:bg-action-dark disabled:opacity-50 transition-colors">
+        <div className="flex justify-end gap-2 px-5 py-4 border-t adm-border">
+          <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium adm-t2 adm-hoverable transition-colors">Cancel</button>
+          <button onClick={save} disabled={saving} className="btn px-4 py-2 text-sm font-semibold bg-maroon text-white hover:bg-maroon-700 disabled:opacity-50 transition-colors">
             {saving ? 'Saving…' : 'Save Changes'}
           </button>
         </div>
@@ -1070,24 +1061,24 @@ const DeleteDialog = ({ b, onClose, onConfirm }) => {
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 animate-[slideUp_.16s_ease-out]">
+      <div className="relative adm-card w-full max-w-sm rounded-2xl p-5 animate-[slideUp_.16s_ease-out]">
         <div className="flex items-start gap-3 mb-3">
-          <span className="w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center flex-shrink-0"><Ic d={IC.trash} size={17} className="text-rose-600" /></span>
+          <span className="w-9 h-9 rounded-md adm-badge-danger flex items-center justify-center flex-shrink-0"><Ic d={IC.trash} size={17} /></span>
           <div className="min-w-0">
-            <h3 className="text-sm font-bold text-neutral-900">Delete booking permanently?</h3>
-            <p className="text-[12.5px] text-neutral-500 mt-0.5">This removes the booking and cannot be undone.</p>
+            <h3 className="text-sm font-bold adm-t1">Delete booking permanently?</h3>
+            <p className="text-[12.5px] adm-t3 mt-0.5">This removes the booking and cannot be undone.</p>
           </div>
         </div>
         <label className="block mb-3">
-          <span className="text-[12px] text-neutral-500">Type <code className="font-mono font-semibold text-neutral-700">{reqId}</code> to confirm</span>
+          <span className="text-[12px] adm-t3">Type <code className="font-mono font-semibold adm-t2">{reqId}</code> to confirm</span>
           <input autoFocus value={txt} onChange={e => setTxt(e.target.value)}
-            className="mt-1.5 w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-rose-400/30 focus:border-rose-400 outline-none"
+            className="mt-1.5 w-full px-3 py-2 text-sm font-mono"
             placeholder={reqId} />
         </label>
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 transition-colors">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium adm-t2 adm-hoverable transition-colors">Cancel</button>
           <button disabled={txt.trim().toUpperCase() !== reqId} onClick={onConfirm}
-            className="btn px-4 py-2 text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            className="btn px-4 py-2 text-sm font-semibold bg-maroon text-white hover:bg-maroon-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
             Delete Forever
           </button>
         </div>
@@ -1206,13 +1197,12 @@ const AdminBookings = () => {
       {/* Header */}
       <PageHeader title="Bookings" subtitle="Search, triage, and manage every booking on the platform." />
 
-      {/* Toolbar — search (40%) + state filters (10% each), one row on md+.
-          Search bar and the 6 filter pills sit side-by-side; on mobile the
-          search takes a full row and the pills wrap beneath it. */}
-      <div className="flex flex-wrap md:flex-nowrap items-stretch gap-2 mb-5">
+      {/* Toolbar — search and the 6 filter pills share one row on xl; below that
+          the search takes a full row and the pills wrap beneath it. */}
+      <div className="flex flex-wrap items-stretch gap-2 mb-5">
         {/* Search — Booking ID / Phone / Email only */}
-        <div className="relative basis-full md:flex-[4] md:min-w-0">
-          <Ic d={IC.search} size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+        <div className="relative basis-full xl:basis-0 xl:flex-1">
+          <Ic d={IC.search} size={16} className="absolute left-3 top-1/2 -translate-y-1/2 adm-t3" />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
@@ -1220,22 +1210,22 @@ const AdminBookings = () => {
             className="w-full pl-10 pr-9 py-2.5 adm-card border rounded-xl text-sm adm-t1 placeholder:text-[color:var(--adm-text-3)] focus:ring-2 focus:ring-maroon/25 focus:border-maroon outline-none transition"
           />
           {query && (
-            <button onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100">
+            <button onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-[color:var(--adm-text-1)] adm-hoverable">
               <Ic d={IC.x} size={15} />
             </button>
           )}
         </div>
 
-        {/* State filters — each 10% of the row */}
+        {/* State filters */}
         {TABS.map(t => {
           const active = t.key === tab;
           const count = counts[t.key];
           return (
             <Link key={t.key} to={t.to} title={t.label}
-              className={`flex-[1] min-w-0 flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-[12.5px] font-medium whitespace-nowrap overflow-hidden transition-colors
-                ${active ? 'bg-neutral-900 text-white' : 'bg-white border border-neutral-200 text-neutral-500 hover:text-neutral-800 hover:border-neutral-300'}`}>
-              <span className="truncate">{t.label}</span>
-              {count > 0 && <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 ${active ? 'bg-white/20' : 'bg-neutral-100 text-neutral-500'}`}>{count}</span>}
+              className={`flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-[12.5px] font-medium whitespace-nowrap transition-colors
+                ${active ? 'bg-maroon border border-maroon text-white' : 'adm-card adm-t2 adm-hoverable'}`}>
+              <span>{t.label}</span>
+              {count > 0 && <span className={`text-[12px] font-bold tabular-nums px-1.5 rounded-full flex-shrink-0 ${active ? 'bg-white/20' : 'bg-[var(--adm-hover)]'}`}>{count}</span>}
             </Link>
           );
         })}
@@ -1287,18 +1277,18 @@ const AdminBookings = () => {
       {!loading && totalPages > 1 && (
         <div className="flex items-center justify-center gap-1.5 mt-5">
           <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-            className="btn btn--outline px-2.5 h-8 text-[12px] font-medium bg-white text-neutral-500 disabled:opacity-40 transition">Prev</button>
+            className="btn adm-card adm-hoverable px-2.5 h-8 text-[12px] font-medium adm-t2 disabled:opacity-40 transition">Prev</button>
           {Array.from({ length: totalPages }, (_, i) => i + 1)
             .filter(n => n === 1 || n === totalPages || Math.abs(n - page) <= 1)
             .map((n, idx, arr) => (
               <span key={n} className="flex items-center">
-                {idx > 0 && n - arr[idx - 1] > 1 && <span className="px-1 text-neutral-300">…</span>}
+                {idx > 0 && n - arr[idx - 1] > 1 && <span className="px-1 adm-t3">…</span>}
                 <button onClick={() => setPage(n)}
-                  className={`btn w-8 h-8 text-[12px] font-medium transition ${page === n ? 'bg-neutral-900 text-white' : 'btn--outline bg-white text-neutral-500'}`}>{n}</button>
+                  className={`btn w-8 h-8 text-[12px] font-medium transition ${page === n ? 'bg-maroon text-white' : 'adm-card adm-t2 adm-hoverable'}`}>{n}</button>
               </span>
             ))}
           <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-            className="btn btn--outline px-2.5 h-8 text-[12px] font-medium bg-white text-neutral-500 disabled:opacity-40 transition">Next</button>
+            className="btn adm-card adm-hoverable px-2.5 h-8 text-[12px] font-medium adm-t2 disabled:opacity-40 transition">Next</button>
         </div>
       )}
 

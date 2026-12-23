@@ -52,7 +52,7 @@ fi
 check_service_role "${PROD_SUPABASE_SERVICE_ROLE_KEY:-}" "PROD_SUPABASE_SERVICE_ROLE_KEY"
 
 if [ "$MISSING" != 0 ]; then
-  echo "::error title=Secret guard::Guard FAILED — workflow stopped before touching prod. Fix the secret(s) above in repo Settings → Secrets."
+  echo "::error title=Secret guard::Guard FAILED — workflow stopped before touching prod. Fix the secret(s) above in repo Settings → Environments → production."
   exit 1
 fi
 echo "Secret guard passed: PROD_SUPABASE_* present, service_role key confirmed."

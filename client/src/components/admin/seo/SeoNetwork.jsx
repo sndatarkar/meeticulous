@@ -485,7 +485,7 @@ export default function SeoNetwork() {
           />
 
           {/* Stat strip */}
-          <div className="absolute top-3 right-3 flex gap-4 text-[11.5px] adm-t3">
+          <div className="absolute top-3 right-3 flex gap-4 text-[12px] adm-t3">
             <span><b className="adm-t1 tabular-nums">{stats.pages}</b> pages</span>
             <span><b className="adm-t1 tabular-nums">{stats.links}</b> links</span>
             <span><b style={{ color: stats.orphans ? 'var(--adm-warn)' : undefined }} className="tabular-nums">{stats.orphans}</b> orphans</span>
@@ -503,19 +503,19 @@ export default function SeoNetwork() {
                   <span className="font-bold adm-t1 text-[13.5px] leading-tight break-words">{hover.title || hover.path}</span>
                   <span className="ml-auto text-right flex-none">
                     <b className="adm-t1 text-[15px] tabular-nums">{hover.inbound}</b>
-                    <span className="block text-[9px] adm-t3">inbound</span>
+                    <span className="block text-[12px] adm-t3">inbound</span>
                   </span>
                 </div>
-                <div className="text-[11.5px] adm-t2 mt-0.5">{typeLabel(hover.page_type)}{problem ? ` · ${problem}` : orphan ? ' · orphan' : ''}</div>
-                {!hover.links_crawled && <div className="text-[11px] adm-t3 mt-0.5">outbound links not crawled</div>}
-                <div className="text-[11.5px] mt-2 pt-1.5" style={{ borderTop: '1px dashed var(--adm-border)', color: 'var(--adm-accent)' }}>Click to view page details →</div>
+                <div className="text-[12px] adm-t2 mt-0.5">{typeLabel(hover.page_type)}{problem ? ` · ${problem}` : orphan ? ' · orphan' : ''}</div>
+                {!hover.links_crawled && <div className="text-[12px] adm-t3 mt-0.5">outbound links not crawled</div>}
+                <div className="text-[12px] mt-2 pt-1.5" style={{ borderTop: '1px dashed var(--adm-border)', color: 'var(--adm-accent)' }}>Click to view page details →</div>
               </div>
             );
           })()}
 
           {/* Legend */}
-          <div className="absolute bottom-3 left-3 rounded-xl adm-card border adm-border px-3 py-2 text-[10.5px] adm-t3 leading-relaxed max-w-[46%]">
-            <div className="font-bold adm-t1 text-[11px] mb-1">Dot size = inbound links</div>
+          <div className="absolute bottom-3 left-3 rounded-xl adm-card border adm-border px-3 py-2 text-[12px] adm-t3 leading-relaxed max-w-[46%]">
+            <div className="font-bold adm-t1 text-[12px] mb-1">Dot size = inbound links</div>
             <div className="flex flex-wrap gap-x-3 gap-y-1">
               {presentTypes.map((t) => (
                 <span key={t} className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ background: typeColor(t) }} />{typeLabel(t).replace(' & landing', '')}</span>

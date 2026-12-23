@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { Globe } from 'lucide-react';
 import { PageHeader, Card, Btn, Table, Skeleton } from '../../../components/admin/ui';
 import { crmListLists, crmCreateList, crmGetList, crmListLeads, crmBulk, crmImportCommit, crmListTags, adminCampCreateSegment } from '../../../services/api';
 import { relTime } from './salesConstants';
@@ -49,11 +50,11 @@ function ListsIndex() {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-5xl">
+    <div className="max-w-5xl">
       <PageHeader title="Lists" subtitle="Cold contact pools. Import bulk data, cold-email, then promote responders to the pipeline."
         actions={<Btn size="sm" onClick={newList}>+ New list</Btn>} />
       {lists === null ? <div className="space-y-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 rounded-xl" />)}</div>
-        : lists.length === 0 ? <Card className="rounded-2xl p-10 text-center adm-t3">No lists yet. Create one and import a CSV.</Card>
+        : lists.length === 0 ? <Card className="rounded-2xl !p-10 text-center adm-t3">No lists yet. Create one and import a CSV.</Card>
         : <div className="grid gap-3 sm:grid-cols-2">
             {lists.map((l) => (
               <Card key={l.id} className="rounded-2xl p-4 cursor-pointer adm-hoverable" onClick={() => nav(`/admin/sales/lists/${l.id}`)}>
@@ -61,7 +62,7 @@ function ListsIndex() {
                   <div className="font-semibold adm-t1 truncate">{l.name}</div>
                   <span className="text-[12px] adm-t3">{l.cold_count} cold</span>
                 </div>
-                <p className="text-[11px] adm-t3 mt-1">{l.source || '—'} · created {relTime(l.created_at)}</p>
+                <p className="text-[12px] adm-t3 mt-1">{l.source || '—'} · created {relTime(l.created_at)}</p>
               </Card>
             ))}
           </div>}
@@ -128,10 +129,10 @@ function ListDetail({ listId }) {
   };
 
   const Links = ({ r }) => (
-    <div className="flex gap-1.5 text-[13px]">
-      {isHttpUrl(r.website) && <a href={r.website} target="_blank" rel="noreferrer" title="Website" onClick={(e) => e.stopPropagation()}>🌐</a>}
-      {isHttpUrl(r.linkedin) && <a href={r.linkedin} target="_blank" rel="noreferrer" title="LinkedIn" onClick={(e) => e.stopPropagation()}>in</a>}
-      {isHttpUrl(r.instagram) && <a href={r.instagram} target="_blank" rel="noreferrer" title="Instagram" onClick={(e) => e.stopPropagation()}>ig</a>}
+    <div className="flex items-center gap-1.5 text-[13px]">
+      {isHttpUrl(r.website) && <a href={r.website} target="_blank" rel="noreferrer" title="Website" aria-label="Website" className="text-maroon" onClick={(e) => e.stopPropagation()}><Globe size={14} aria-hidden="true" /></a>}
+      {isHttpUrl(r.linkedin) && <a href={r.linkedin} target="_blank" rel="noreferrer" title="LinkedIn" className="text-maroon" onClick={(e) => e.stopPropagation()}>in</a>}
+      {isHttpUrl(r.instagram) && <a href={r.instagram} target="_blank" rel="noreferrer" title="Instagram" className="text-maroon" onClick={(e) => e.stopPropagation()}>ig</a>}
     </div>
   );
 
@@ -140,16 +141,16 @@ function ListDetail({ listId }) {
       render: (r) => <input type="checkbox" checked={sel.has(r.id)} onChange={() => toggle(r.id)} onClick={(e) => e.stopPropagation()} /> },
     { key: 'name', label: 'Name', render: (r) => (
       <div className="min-w-0 px-1.5"><div className="font-semibold adm-t1 truncate">{r.name || <span className="adm-t3">Unnamed</span>}</div>
-        <p className="text-[11px] adm-t3 truncate">{[r.phone, r.email].filter(Boolean).join(' · ') || '—'}</p></div>) },
-    { key: 'business', label: 'Business', render: (r) => <span className="adm-t2">{r.business_name || '—'}</span> },
+        <p className="text-[12px] adm-t3 truncate">{[r.phone, r.email].filter(Boolean).join(' · ') || '—'}</p></div>) },
+    { key: 'business', label: 'Business', render: (r) => <span className="adm-t2 whitespace-nowrap">{r.business_name || '—'}</span> },
     { key: 'links', label: 'Links', render: (r) => <Links r={r} /> },
     { key: 'tags', label: 'Tags', render: (r) => (r.tags || []).length ? <div className="flex flex-wrap gap-1">{r.tags.slice(0, 3).map((t) => <TagChip key={t} name={t} />)}</div> : <span className="adm-t3">—</span> },
-    { key: 'added', label: 'Added', render: (r) => <span className="text-[11px] adm-t3">{relTime(r.created_at)}</span> },
+    { key: 'added', label: 'Added', render: (r) => <span className="text-[12px] adm-t3">{relTime(r.created_at)}</span> },
   ];
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <div className="p-4 sm:p-6 max-w-6xl">
+    <div className="max-w-6xl">
       <PageHeader title={list?.name || 'List'} subtitle={`${total} cold contact${total === 1 ? '' : 's'} · ${list?.source || '—'}`}
         actions={<Btn variant="outline" size="sm" onClick={() => setShowImport(true)}>Import CSV</Btn>} />
 
@@ -163,7 +164,7 @@ function ListDetail({ listId }) {
       </div>
 
       {sel.size > 0 && (
-        <Card className="mb-3 rounded-xl p-3 flex flex-wrap items-center gap-2">
+        <Card className="mb-3 rounded-xl !p-3 flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-semibold adm-t1">{sel.size} selected</span>
           <Btn size="sm" onClick={async () => { if (await confirmDialog(`Promote ${sel.size} to the pipeline (→ New)?`)) bulk('status', 'new'); }}>Promote → New</Btn>
           <Btn variant="outline" size="sm" onClick={() => bulk('email', null, promptEmail())}>Cold email</Btn>
@@ -172,7 +173,7 @@ function ListDetail({ listId }) {
       )}
 
       {loading ? <div className="space-y-2">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-12 rounded-xl" />)}</div>
-        : rows.length === 0 ? <Card className="rounded-2xl p-10 text-center adm-t3">No contacts yet. Import a CSV.</Card>
+        : rows.length === 0 ? <Card className="rounded-2xl !p-10 text-center adm-t3">No contacts yet. Import a CSV.</Card>
         : <Table columns={columns} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => setDrawerId(r.id)} />}
 
       {!loading && (rows.length > 0 || page > 1) && (
