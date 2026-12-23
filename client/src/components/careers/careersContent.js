@@ -33,6 +33,9 @@ export const company = {
     'Meeticulous is a small, remote-first team building booking pages + payments for India’s creators and professionals. We move fast, care about craft, and keep things calm.',
 };
 
+// To reopen a role: set status 'open' and a future validThrough here, then add its slug back to
+// JOB_SLUGS (server/services/sitemapService.js), scripts/prerender.mjs and scripts/stampOgHeads.mjs,
+// and drop its redirect from vercel.json.
 export const jobs = [
   {
     slug: 'digital-marketeer',
@@ -62,7 +65,7 @@ export const jobs = [
     ],
     postedDate: '2026-06-26',
     validThrough: '2026-12-31T23:59:59+05:30',
-    status: 'open',
+    status: 'closed',
   },
   {
     slug: 'mern-stack-developer',
@@ -92,7 +95,7 @@ export const jobs = [
     ],
     postedDate: '2026-06-26',
     validThrough: '2026-12-31T23:59:59+05:30',
-    status: 'open',
+    status: 'closed',
   },
   {
     slug: 'sales-associate',
@@ -122,7 +125,7 @@ export const jobs = [
     ],
     postedDate: '2026-06-26',
     validThrough: '2026-12-31T23:59:59+05:30',
-    status: 'open',
+    status: 'closed',
   },
 ];
 
