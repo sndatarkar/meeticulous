@@ -71,10 +71,10 @@ export default function AdminKycOverview() {
         actions={
           <div className="relative">
             <Btn variant="outline" onClick={openBell}>
-              Notifications{unread > 0 && <span className="ml-1 rounded-full bg-maroon px-1.5 text-[11px] text-white">{unread}</span>}
+              Notifications{unread > 0 && <span className="ml-1 rounded-full bg-maroon px-1.5 text-[12px] text-white">{unread}</span>}
             </Btn>
             {bellOpen && (
-              <div className="adm-card absolute right-0 z-40 mt-2 max-h-96 w-80 overflow-y-auto rounded-2xl p-2 shadow-lg">
+              <div className="adm-card absolute right-0 z-40 mt-2 max-h-96 w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl p-2 shadow-lg">
                 {events.length === 0 ? (
                   <p className="p-4 text-center text-sm adm-t3">No KYC activity yet.</p>
                 ) : events.map((e, i) => (
@@ -82,7 +82,7 @@ export default function AdminKycOverview() {
                     className="adm-hoverable flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left">
                     <Badge tone={TONE[e.status]}>{e.kind}</Badge>
                     <span className="flex-1 truncate text-[13px] adm-t2">{e.full_name || '—'}</span>
-                    <span className="text-[11px] adm-t3">{fmtAgo(e.at)}</span>
+                    <span className="text-[12px] adm-t3">{fmtAgo(e.at)}</span>
                   </button>
                 ))}
               </div>
@@ -100,7 +100,7 @@ export default function AdminKycOverview() {
       </div>
 
       {/* Throughput / SLA */}
-      <Card className="mb-4 grid grid-cols-2 gap-4 p-4 sm:grid-cols-4">
+      <Card className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
           ['Avg time to decision', fmtDur(t.avgDecisionMs)],
           ['Oldest pending', fmtDur(t.oldestPendingAgeMs)],
@@ -108,7 +108,7 @@ export default function AdminKycOverview() {
           ['Decisions today', t.todayDecisions ?? 0],
         ].map(([k, v]) => (
           <div key={k}>
-            <p className="text-[11px] font-medium adm-t3">{k}</p>
+            <p className="text-[12px] font-medium adm-t3">{k}</p>
             <p className="mt-0.5 text-lg font-bold adm-t1">{loading ? '—' : v}</p>
           </div>
         ))}

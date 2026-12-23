@@ -6,10 +6,10 @@ import { getRealtime } from '../services/supabaseClient';
 // `user_unread` across EVERY topic (audit B10). No timer (5 components mount this hook;
 // a poll would multiply requests): refetch on mount, tab becoming visible (not window focus: returning to a tab fires both)
 // and the `support:unread-changed` signal from SupportChat. Realtime is the live path:
-// one channel on the newest topic with unread (`thread_id`), resubscribed when it changes.
+// the server names the channel of the newest topic with unread; resubscribed when it changes.
 export default function useSupportUnread() {
   const [count, setCount] = useState(0);
-  const [threadId, setThreadId] = useState(null);
+  const [channel, setChannel] = useState(null);
 
   const seq = useRef(0); // latest request wins; bumped on unmount to drop in-flight ones
 
@@ -19,7 +19,7 @@ export default function useSupportUnread() {
       const { data } = await getSupportUnread();
       if (mine !== seq.current) return; // stale or unmounted
       setCount(data?.count || 0);
-      setThreadId(data?.thread_id || null);
+      setChannel(data?.channel || null);
     } catch {
       // never surface a badge error
     }
@@ -38,13 +38,13 @@ export default function useSupportUnread() {
   }, [refetch]);
 
   useEffect(() => {
-    if (!threadId) return undefined;
+    if (!channel) return undefined;
     let cancelled = false;
     let chan = null;
     getRealtime().then((sb) => {
       if (cancelled) return;
       chan = sb
-        .channel(`support:thread:${threadId}`)
+        .channel(channel)
         .on('broadcast', { event: 'message' }, () => refetch())
         .on('broadcast', { event: 'status' }, () => refetch())
         .subscribe();
@@ -53,7 +53,7 @@ export default function useSupportUnread() {
       cancelled = true;
       if (chan) getRealtime().then((sb) => sb.removeChannel(chan)).catch(() => {});
     };
-  }, [threadId, refetch]);
+  }, [channel, refetch]);
 
   return count;
 }

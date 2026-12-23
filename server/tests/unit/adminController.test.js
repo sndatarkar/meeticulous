@@ -36,6 +36,9 @@ jest.mock('../../config/supabase', () => {
 // (which don't stub .insert) don't emit benign "[audit] failed" console noise.
 jest.mock('../../services/auditService', () => ({ audit: jest.fn() }));
 
+jest.mock('../../services/notificationEngine', () => ({ send: jest.fn().mockResolvedValue({}) }));
+
+const notifications = require('../../services/notificationEngine');
 const { supabaseAdmin } = require('../../config/supabase');
 const { audit } = require('../../services/auditService');
 const {
@@ -141,6 +144,103 @@ describe('updateUser', () => {
     const r = res();
     await updateUser(req({ id: 'u1' }, {}), r);
     expect(r.status).toHaveBeenCalledWith(500);
+  });
+});
+
+describe('updateUser — sign-in email', () => {
+  const NOW = { id: 'u1', name: 'Asha', role: 'host', is_verified: true, is_banned: false, email: 'Asha@old.com' };
+  let writes; let authUpdate; let profileError;
+  const SUPER = { permissions: ['*'] };
+  const OPS = { permissions: require('../../lib/adminPermissions').ROLES.operations.permissions };
+  const put = async (admin, body) => {
+    const r = res();
+    await updateUser({ ...req({ id: 'u1' }, body), admin }, r);
+    await new Promise((ok) => { setImmediate(ok); });
+    return r;
+  };
+  beforeEach(() => {
+    jest.clearAllMocks();
+    writes = []; profileError = null;
+    authUpdate = jest.fn().mockResolvedValue({ error: null });
+    supabaseAdmin.auth.admin.updateUserById = authUpdate;
+    supabaseAdmin.from.mockImplementation(() => {
+      let patch = null;
+      const c = { select: jest.fn(() => c), eq: jest.fn(() => c), update: jest.fn((p) => { patch = p; writes.push(p); return c; }) };
+      c.single = async () => (patch ? { data: profileError ? null : { ...NOW, ...patch }, error: profileError } : { data: NOW, error: null });
+      return c;
+    });
+  });
+
+  test('operations staff cannot change it, and nothing else in the request is saved', async () => {
+    const r = await put(OPS, { name: 'New', email: 'me@mine.com' });
+    expect(r.status).toHaveBeenCalledWith(403);
+    expect(authUpdate).not.toHaveBeenCalled();
+    expect(writes).toEqual([]);
+  });
+
+  test('operations staff can still edit the name: the form sends the same email back', async () => {
+    const r = await put(OPS, { name: 'New', email: ' asha@OLD.com ' });
+    expect(r.status).not.toHaveBeenCalled();
+    expect(authUpdate).not.toHaveBeenCalled();
+    expect(writes).toHaveLength(1);
+    expect(writes[0]).toMatchObject({ name: 'New' });
+    expect(writes[0]).not.toHaveProperty('email');
+    expect(writes[0]).not.toHaveProperty('sessions_valid_after');
+    expect(notifications.send).not.toHaveBeenCalled();
+  });
+
+  test('super admin changes it: sessions end, the old address is told, the audit log has both', async () => {
+    const r = await put(SUPER, { email: 'New@Host.com' });
+    expect(r.status).not.toHaveBeenCalled();
+    // Supabase ends every session when the password changes, so the old holder is really out.
+    expect(authUpdate).toHaveBeenCalledWith('u1', { email: 'new@host.com', password: expect.stringMatching(/^.{30,}$/) });
+    expect(writes[0]).toMatchObject({ email: 'new@host.com', password_set: false, sessions_valid_after: expect.any(String) });
+    expect(notifications.send).toHaveBeenCalledTimes(1);
+    expect(notifications.send).toHaveBeenCalledWith(expect.objectContaining({
+      event: 'SECURITY_EMAIL_CHANGED', data: expect.objectContaining({ email: 'Asha@old.com' }),
+    }));
+    expect(JSON.stringify(notifications.send.mock.calls)).not.toContain('new@host.com');
+    expect(audit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+      before: expect.objectContaining({ email: 'Asha@old.com' }), after: expect.objectContaining({ email: 'new@host.com' }),
+    }));
+  });
+
+  test.each(['', 'not-an-address', 'a@b'])('refuses %j', async (email) => {
+    const r = await put(SUPER, { email });
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(authUpdate).not.toHaveBeenCalled();
+    expect(writes).toEqual([]);
+  });
+
+  test('a refused sign-in change leaves the profile alone and tells nobody', async () => {
+    authUpdate.mockResolvedValue({ error: { message: 'already registered' } });
+    const r = await put(SUPER, { email: 'taken@host.com' });
+    expect(r.status).toHaveBeenCalledWith(409);
+    expect(writes).toEqual([]);
+    expect(notifications.send).not.toHaveBeenCalled();
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  test('when the profile cannot be saved, the sign-in email goes back', async () => {
+    profileError = { message: 'down' };
+    const r = await put(SUPER, { email: 'new@host.com' });
+    expect(r.status).toHaveBeenCalledWith(500);
+    expect(authUpdate).toHaveBeenLastCalledWith('u1', { email: 'Asha@old.com' });
+    expect(notifications.send).not.toHaveBeenCalled();
+  });
+
+  test('a phone account has no mailbox to tell', async () => {
+    NOW.email = 'p919876543210@users.meeticulous.app';
+    await put(SUPER, { email: 'new@host.com' });
+    NOW.email = 'Asha@old.com';
+    expect(notifications.send).not.toHaveBeenCalled();
+  });
+
+  test('the audit log also keeps the earlier role and status', async () => {
+    await put(OPS, { is_verified: false });
+    expect(audit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+      before: expect.objectContaining({ role: 'host', is_verified: true, is_banned: false }),
+    }));
   });
 });
 

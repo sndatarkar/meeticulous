@@ -39,18 +39,18 @@ export default function AdminKarmaCard({ karma, profileId, subject, threads = []
 
   const [tone, label] = subject === 'guest' ? (BAND[karma.band] || BAND.good) : [];
   return (
-    <Card className="rounded-2xl p-4">
+    <Card className="!p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-[13px] font-semibold adm-t1">{subject === 'guest' ? 'Guest standing (admin only)' : 'Karma'}</h3>
         {subject === 'guest'
           ? <span className="flex items-center gap-2"><span className="text-xl font-bold adm-t1">{karma.score}</span><Badge tone={tone}>{label}</Badge></span>
           : <span className="flex items-center gap-2"><span className="text-xl font-bold adm-t1">{karma.lifetime}</span><Badge>{karma.level?.name}</Badge></span>}
       </div>
-      {subject === 'guest' && <p className="mt-1 text-[11px] adm-t3">Starts at 100. Never shown to the guest or to hosts. A complaint on its own costs nothing.</p>}
+      {subject === 'guest' && <p className="mt-1 text-[12px] adm-t3">Starts at 100. Never shown to the guest or to hosts. A complaint on its own costs nothing.</p>}
 
       {subject === 'guest' && threads.length > 0 && (
         <div className="mt-3 space-y-1.5">
-          <p className="text-[11px] font-semibold adm-t2">Support conduct</p>
+          <p className="text-[12px] font-semibold adm-t2">Support conduct</p>
           {threads.map((t) => (
             <div key={t.id} className="flex items-center justify-between gap-2 text-[12px]">
               <span className="adm-t2">{fmtDate(t.created_at)} · {t.status}</span>
@@ -67,7 +67,7 @@ export default function AdminKarmaCard({ karma, profileId, subject, threads = []
         {(karma.events || []).length === 0 ? <p className="text-[12px] adm-t3">No karma events yet.</p> : karma.events.map((e) => (
           <div key={e.id} className="flex items-center justify-between gap-3 text-[12px]">
             <span className="min-w-0 truncate adm-t2" title={e.reason}>{fmtDate(e.at)} · {e.reason}{e.manual ? ' (manual)' : ''}</span>
-            <span className={`shrink-0 font-semibold ${e.points > 0 ? 'text-success-fg' : e.points < 0 ? 'text-error-fg' : 'adm-t3'}`}>{signed(e.points)}</span>
+            <span className={`shrink-0 font-semibold ${e.points > 0 ? 'text-[color:var(--adm-ok)]' : e.points < 0 ? 'text-[color:var(--adm-danger)]' : 'adm-t3'}`}>{signed(e.points)}</span>
           </div>
         ))}
       </div>
