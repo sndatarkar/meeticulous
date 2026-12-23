@@ -16,7 +16,13 @@ import { cn } from './cn';
 
 const EASE = [0.22, 0.61, 0.36, 1];
 
-export default function KeptSheet({ open, onClose, title, sub, children, footer, className = '' }) {
+const FOCUSABLE = 'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled])';
+
+// width: max-width classes (a phone-width sheet docks full width). z: stacking, for a sheet that opens over a Drawer.
+// busy: locks the Close button while the caller's work runs.
+export default function KeptSheet({
+  open, onClose, title, sub, children, footer, className = '', width = 'lg:max-w-[560px]', z = 'z-[80]', busy = false,
+}) {
   const phone = useIsMobile('(max-width: 1023px)');
   const reduce = useReducedMotion();
   const drag = useDragControls();
@@ -25,7 +31,16 @@ export default function KeptSheet({ open, onClose, title, sub, children, footer,
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { onClose(); return; }
+      if (e.key !== 'Tab' || !ref.current) return;
+      // Keep Tab inside the sheet, also when focus fell to <body> (a focused button got disabled).
+      const f = [...ref.current.querySelectorAll(FOCUSABLE)];
+      const at = document.activeElement;
+      const inside = f.includes(at);
+      const next = e.shiftKey ? (!inside || at === f[0]) && f[f.length - 1] : (!inside || at === f[f.length - 1]) && f[0];
+      if (next) { e.preventDefault(); next.focus(); }
+    };
     // Lock the root, not <body>: both are height:100%, so overflow:hidden on body turns it
     // into its own scroller, the document collapses to one screen and the page jumps to the top.
     const root = document.documentElement;
@@ -35,6 +50,17 @@ export default function KeptSheet({ open, onClose, title, sub, children, footer,
     const t = setTimeout(() => ref.current?.focus(), 60);
     return () => { clearTimeout(t); root.style.overflow = prev; document.removeEventListener('keydown', onKey); };
   }, [open, onClose]);
+
+  // Focus goes back to whatever opened the sheet, unless the page has already moved it.
+  useEffect(() => {
+    if (!open) return undefined;
+    const opener = document.activeElement;
+    return () => {
+      const at = document.activeElement;
+      const free = !at || at === document.body || ref.current?.contains(at);
+      if (free && opener?.isConnected && opener !== document.body) opener.focus?.();
+    };
+  }, [open]);
 
   const motionProps = phone
     ? {
@@ -56,12 +82,12 @@ export default function KeptSheet({ open, onClose, title, sub, children, footer,
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="dash fixed inset-0 z-[80] flex items-end justify-center pb-[var(--kb-inset)] lg:items-center lg:p-6">
+        <div className={cn('dash fixed inset-0 flex items-end justify-center pb-[var(--kb-inset)] lg:items-center lg:p-6', z)}>
           <motion.div key="bg" aria-hidden="true" className="absolute inset-0 bg-ink/40" onClick={onClose}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} />
           <motion.div key="sheet" ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
             className={cn('relative flex max-h-[calc(92dvh-var(--kb-inset))] w-full flex-col bg-white outline-none',
-              'rounded-t-[28px] lg:max-h-[86dvh] lg:max-w-[560px] lg:rounded-[32px] lg:shadow-[var(--shadow-lg)]', className)}
+              'rounded-t-[28px] lg:max-h-[86dvh] lg:rounded-[32px] lg:shadow-[var(--shadow-lg)]', width, className)}
             {...motionProps}>
             <div className="shrink-0 touch-none select-none pt-2 lg:pt-0" onPointerDown={(e) => phone && drag.start(e)}>
               <div aria-hidden="true" className="mx-auto h-1.5 w-10 rounded-full bg-neutral-300 lg:hidden" />
@@ -70,8 +96,8 @@ export default function KeptSheet({ open, onClose, title, sub, children, footer,
                   <h2 id={titleId} className="mb-0 font-display text-[20px] font-bold leading-tight tracking-[-0.02em] text-ink lg:text-[22px]">{title}</h2>
                   {sub && <p className="mb-0 mt-1 text-[13px] text-muted lg:text-[14px]">{sub}</p>}
                 </div>
-                <button type="button" onClick={onClose} aria-label="Close"
-                  className="-mr-1 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-muted transition-colors hover:bg-blush hover:text-maroon focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
+                <button type="button" onClick={onClose} disabled={busy} aria-label="Close"
+                  className="-mr-1 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-muted transition-colors hover:bg-blush hover:text-maroon disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
                   <X className="h-5 w-5" strokeWidth={2.2} />
                 </button>
               </div>

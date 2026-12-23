@@ -45,7 +45,7 @@
   --mt-cat-offer-bg:#FFF0C8;   --mt-cat-offer-fg:#CA8A04;
   /* ── Feedback ───────────────────────────────────── */
   --green-100:#E3F4EA; --green-600:#1F7A4D; --green-700:#17603C;
-  /* Red = errors + destructive actions ONLY (never brand). A warm vermilion, pulled
+  /* Red = errors ONLY (never brand, never a button). A warm vermilion, pulled
      away from maroon so an error never reads as a brand heading: ΔE76 38 vs
      --mt-maroon (was 27). 500+ clear 4.5:1 on white; 600 clears 4.5:1 on red-100. */
   --red-50:#FEF3F1; --red-100:#FDE8E6; --red-200:#F9CFC9; --red-300:#F2A79C; --red-400:#E86A4F;
@@ -90,7 +90,7 @@
   /* ── Semantic: feedback ─────────────────────────── */
   --success:var(--green-600); --success-bg:var(--green-100);
   --warning:var(--marigold-600); --warning-bg:var(--marigold-100);
-  --danger:var(--red-600); --danger-bg:var(--red-100);   /* errors, inline field errors, destructive buttons + badges */
+  --danger:var(--red-600); --danger-bg:var(--red-100);   /* errors, inline field errors, danger badges */
   --danger-hover:var(--red-700); --danger-strong:var(--red-700); /* hover/press · text on --danger-bg */
   --info:var(--blue-600); --info-bg:var(--blue-100);
   /* ── Interaction ────────────────────────────────── */
