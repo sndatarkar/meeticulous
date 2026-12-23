@@ -12,10 +12,13 @@
 // (Calendly free / Standard toggle vs Meeticulous). Global Navbar + Footer come from
 // App.jsx. Artwork is the official design-system set, plus competitor favicons. The ee
 // thread appears once (switch steps), the serif phrase once (h1). No scroll animations.
+//
+// Shared components: both products are booking calendars, so the interactive pieces
+// (BookingCalendar, EventCard) are one structure wearing either side's colours.
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Check, Landmark, Minus, Plus, Receipt, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bell, Check, Clock, Landmark, Minus, Plus, Receipt, Video, X } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
@@ -71,6 +74,10 @@ const SIDES = {
     icon: 'text-[color:var(--rival-accent)]',
     chosen: 'border-[color:var(--rival-accent)] bg-[color:var(--rival-tint)] text-[color:var(--rival-ink)]',
     figure: 'text-[color:var(--rival-ink)]',
+    picked: 'bg-[color:var(--rival-accent)] text-[color:var(--rival-on-ink)]',
+    open: 'bg-[color:var(--rival-tint)] text-[color:var(--rival-ink)] hover:bg-[color:var(--rival-line)]',
+    bar: 'bg-[color:var(--rival-accent)]',
+    edge: 'border-[color:var(--rival-accent)]',
   },
   mt: {
     attrs: {},
@@ -81,6 +88,10 @@ const SIDES = {
     body: 'text-neutral-700',
     icon: 'text-maroon',
     chosen: 'border-maroon bg-blush text-maroon',
+    picked: 'bg-maroon text-white',
+    open: 'bg-blush text-maroon hover:bg-pink-200',
+    bar: 'bg-maroon',
+    edge: 'border-maroon',
   },
 };
 
@@ -173,38 +184,93 @@ function StartFree({ onBrand = false }) {
   return <Link to={ROUTE_START} className={`mt-btn mt-btn--l hover:no-underline ${onBrand ? 'mt-btn--onbrand' : ''}`}>Start free</Link>;
 }
 
-/* Hero visual: a scoreboard. Each question sits on the seam, one answer either side. */
-function Scoreboard() {
-  const facts = [
-    ['Billed in', C.currency, 'INR (₹)'],
-    ['UPI at booking', C.upi ? 'Yes' : 'No', 'Yes'],
-    ['Free plan', CAL_FREE, 'Unlimited bookings'],
-    ['Commission on appointments', C.commission, `${COMMISSION.free} or ${COMMISSION.premium}`],
-  ];
-  const cell = 'flex items-center justify-center px-3 text-center text-base font-semibold leading-snug sm:px-5 sm:text-lg';
+/* Hero visual: one booking calendar that wears either product's colours. The month is a
+   made-up one that starts on a Monday, so it never goes stale and prerenders the same. */
+const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const OPEN_DAYS = [9, 11, 12, 15, 16, 18, 19, 22, 24, 25, 29, 30];
+const TIMES = ['10:00 AM', '11:30 AM', '2:00 PM', '4:30 PM'];
+const weekday = (d) => WEEKDAYS[(d - 1) % 7];
+const CALENDAR_SIDES = {
+  mt: { name: 'Meeticulous', pay: [['UPI', true], ['Card', false]], note: 'They pay while booking, on both plans.' },
+  cal: { name: C.name, pay: [['Card via Stripe', true], ['PayPal', false]], note: 'On paid plans. UPI is not an option.' },
+};
+
+function BookingCalendar() {
+  const [on, setOn] = useState('mt'); // deterministic first paint (prerender-safe)
+  const [day, setDay] = useState(18);
+  const [time, setTime] = useState('4:30 PM');
+  const side = SIDES[on];
+  const { pay, note } = CALENDAR_SIDES[on];
   return (
     <figure className="mx-auto w-full max-w-xl">
       <div className="overflow-hidden rounded-3xl bg-white">
-        <div className="grid grid-cols-2">
-          <p {...SIDES.cal.attrs} className={`${cell} min-h-[72px] ${SIDES.cal.head}`}><CalendlyMark /></p>
-          <p className={`${cell} min-h-[72px] bg-white`}>
-            <img src={`${DS}/01-logo/wordmark/mt-wordmark-full-color.svg`} alt="Meeticulous" width="150" height="32" className="h-auto w-[118px] sm:w-[150px]" />
-          </p>
-        </div>
-        <dl>
-          {facts.map(([label, calValue, mtValue]) => (
-            <div key={label} className="relative grid min-h-[84px] grid-cols-2 sm:min-h-[104px]">
-              <dt className="absolute inset-x-0 top-0 z-[1] flex -translate-y-1/2 justify-center">
-                <span className="whitespace-nowrap rounded-full border-2 border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-ink">{label}</span>
-              </dt>
-              <dd {...SIDES.cal.attrs} className={`${cell} ${SIDES.cal.head}`}><span className="sr-only">Calendly: </span>{calValue}</dd>
-              <dd className={`${cell} bg-white text-maroon`}><span className="sr-only">Meeticulous: </span>{mtValue}</dd>
-            </div>
+        <div role="group" aria-label="Show the booking on" className="mx-4 mt-4 grid grid-cols-2 gap-1 rounded-full bg-cream p-1 sm:mx-6 sm:mt-6">
+          {Object.entries(CALENDAR_SIDES).map(([key, { name }]) => (
+            <button
+              key={key}
+              type="button"
+              {...SIDES[key].attrs}
+              aria-pressed={on === key}
+              onClick={() => setOn(key)}
+              className={`flex min-h-[48px] items-center justify-center rounded-full border-2 text-base font-semibold transition-colors duration-150 ${FOCUS} ${on === key ? `bg-white ${SIDES[key].edge} ${SIDES[key].title}` : 'border-transparent text-neutral-700 hover:text-ink'}`}
+            >
+              {key === 'cal' ? <CalendlyMark /> : <img src={`${DS}/01-logo/wordmark/mt-wordmark-full-color.svg`} alt={name} width="130" height="28" className="h-auto w-[118px] sm:w-[130px]" />}
+            </button>
           ))}
-        </dl>
+        </div>
+        {/* Keyed by side: colours swap at once instead of fading through purple. */}
+        <div key={on} {...side.attrs}>
+          <div className="grid gap-5 p-4 sm:grid-cols-[1fr_148px] sm:gap-6 sm:p-6">
+            <div>
+              <p className={`text-base font-semibold ${side.title}`}>30-min consultation</p>
+              <p className={`mt-1 flex items-center gap-1.5 text-[13px] ${side.body}`}><Clock size={14} aria-hidden />30 min<Video size={14} className="ml-2" aria-hidden />Google Meet</p>
+              <div className="mt-4 grid grid-cols-7 justify-items-center gap-y-1 text-center">
+                {WEEKDAYS.map((w) => <span key={w} className={`pb-1 text-[11px] font-medium ${side.body}`}>{w}</span>)}
+                {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => (OPEN_DAYS.includes(d) ? (
+                  <button key={d} type="button" aria-label={`${weekday(d)} ${d}`} aria-pressed={day === d} onClick={() => setDay(d)} className={`aspect-square !min-h-0 w-full max-w-[44px] rounded-full p-0 text-sm font-semibold tabular-nums transition-colors duration-150 ${FOCUS} ${day === d ? side.picked : side.open}`}>{d}</button>
+                ) : <span key={d} aria-hidden className="flex aspect-square w-full max-w-[44px] items-center justify-center text-sm tabular-nums text-neutral-500">{d}</span>))}
+              </div>
+            </div>
+            <div>
+              <p className={`text-sm font-semibold ${side.title}`}>{weekday(day)} {day}</p>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-1">
+                {TIMES.map((t) => (
+                  <button key={t} type="button" aria-pressed={time === t} onClick={() => setTime(t)} className={`min-h-[48px] rounded-md px-2 text-sm font-semibold tabular-nums transition-colors duration-150 ${FOCUS} ${time === t ? side.picked : side.open}`}>{t}</button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className={`px-4 py-4 sm:px-6 sm:py-5 ${side.tint}`} aria-live="polite">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <p className={`text-sm font-semibold ${side.title}`}>{weekday(day)} {day}, {time}. Then they pay by</p>
+              <div className="flex flex-wrap gap-1.5">
+                {pay.map(([label, first]) => <span key={label} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${first ? side.picked : `bg-white ${side.title}`}`}>{label}</span>)}
+              </div>
+            </div>
+            <p className={`mt-2 text-[13px] ${side.body}`}>{note}</p>
+          </div>
+        </div>
       </div>
-      <figcaption className="mt-4 text-center text-xs text-blush">From each pricing page, as published. Checked {CHECKED_LABEL}.</figcaption>
+      <figcaption className="mt-4 text-center text-xs text-blush">Try it: pick a side, a day and a time. Illustration only.</figcaption>
     </figure>
+  );
+}
+
+/* A bookable thing: an event type on Calendly, a service on Meeticulous. */
+function EventCard({ side, label, meta, foot }) {
+  return (
+    <div {...side.attrs} className="relative z-[1]">
+      <div className={`h-full overflow-hidden rounded-xl border-2 bg-white ${side.line}`}>
+        <div aria-hidden className={`h-2 ${side.bar}`} />
+        <div className="p-5 sm:p-6">
+          <p className={`text-[13px] font-medium ${side.body}`}>{label}</p>
+          <p className={`mt-1 text-xl font-semibold ${side.title}`}>30-min consultation</p>
+          <p className={`mt-1 text-sm ${side.body}`}>{meta}</p>
+          <div className={`mt-4 flex min-h-[40px] flex-wrap items-center justify-between gap-2 border-t-2 pt-4 text-sm font-semibold ${side.line} ${side.title}`}>{foot}</div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -418,32 +484,77 @@ function PriceTable() {
   );
 }
 
-/* What's different: one small product moment per point, built from the facts above. */
-const DIFFERENT_LOOK = {
-  upi: { card: 'bg-maroon md:col-span-7', title: 'text-white', body: 'text-blush' },
-  gst: { card: 'bg-blush md:col-span-5', title: 'text-ink', body: 'text-neutral-700' },
-  payout: { card: 'bg-blush md:col-span-5', title: 'text-ink', body: 'text-neutral-700' },
-  whatsapp: { card: 'bg-white md:col-span-7', title: 'text-ink', body: 'text-neutral-700' },
-};
-
-function DifferentVisual({ kind }) {
-  if (kind === 'upi') return <img src={`${DS}/04-illustrations/mt-illo-payment-dark.svg`} alt="" width="240" height="160" loading="lazy" className="-ml-6 h-20 w-auto self-start sm:-ml-11 sm:h-36" />;
-  if (kind === 'whatsapp') return <img src={`${DS}/04-illustrations/mt-illo-reminder-light.svg`} alt="" width="240" height="160" loading="lazy" className="-ml-6 h-20 w-auto self-start sm:-ml-11 sm:h-36" />;
+/* What's different: a feature explorer. The open point shows its own product moment,
+   beside the list on desktop and under the text on phones. Every answer stays in the HTML. */
+function FeatureVisual({ kind }) {
+  const card = 'w-full max-w-sm rounded-xl bg-white p-5 sm:p-6';
   const chip = 'flex items-center gap-2 text-sm font-semibold text-ink';
+  if (kind === 'upi') {
+    return (
+      <div className={card}>
+        <p className="text-sm text-neutral-700">Your client pays</p>
+        <p className="mt-1 font-display text-4xl font-extrabold leading-none tracking-[-0.03em] tabular-nums text-maroon">{inr(EXAMPLE_TOTAL, 2)}</p>
+        <ul className="mt-5 space-y-2">
+          {[['UPI', true], ['Card', false]].map(([label, on]) => (
+            <li key={label} className={`flex min-h-[48px] items-center justify-between rounded-md border-2 px-4 text-sm font-semibold ${on ? 'border-maroon bg-blush text-maroon' : `${LINE} text-ink`}`}>
+              {label}
+              <span aria-hidden className={`flex h-5 w-5 items-center justify-center rounded-full ${on ? 'bg-maroon text-white' : `border-2 ${LINE}`}`}>{on && <Check size={12} strokeWidth={3} />}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
   if (kind === 'gst') {
     return (
-      <div className="w-full rounded-lg bg-white p-4">
-        <p className={chip}><Receipt size={18} className="text-maroon" aria-hidden />Platform Fee invoice</p>
+      <div className={card}>
+        <p className={chip}><Receipt size={20} className="text-maroon" aria-hidden />Platform Fee invoice</p>
         <Lines rows={[['Fee', inr(BOOKING_FEE_TAXABLE, 2)], ['GST (18%)', inr(BOOKING_FEE_GST, 2)]]} total={['Total', inr(BOOKING_FEE, 2)]} />
       </div>
     );
   }
+  if (kind === 'payout') {
+    return (
+      <div className={card}>
+        <p className={chip}><Landmark size={20} className="text-maroon" aria-hidden />Your bank account</p>
+        <p className="mt-4 font-display text-5xl font-extrabold leading-none tracking-[-0.03em] tabular-nums text-maroon">{EXAMPLE_PAYOUT}</p>
+        <p className="mt-3 text-[13px] text-neutral-700">From a {inr(EXAMPLE_PRICE)} booking on {PREMIUM_PLAN.name}</p>
+      </div>
+    );
+  }
   return (
-    <div className="w-full rounded-lg bg-white p-4">
-      <p className={chip}><Landmark size={18} className="text-maroon" aria-hidden />Your bank account</p>
-      <p className="mt-3 font-display text-4xl font-extrabold leading-none tracking-[-0.03em] tabular-nums text-maroon">{EXAMPLE_PAYOUT}</p>
-      <p className="mt-2 text-xs text-muted">From a {inr(EXAMPLE_PRICE)} booking on {PREMIUM_PLAN.name}</p>
+    <div className={card}>
+      <p className={chip}><Bell size={20} className="text-maroon" aria-hidden />Booking reminder</p>
+      <p className="mt-3 rounded-md bg-cream p-4 text-sm leading-relaxed text-ink">Your 30-min consultation is on Thu 18 at 4:30 PM.</p>
+      <p className="mt-3 text-[13px] text-neutral-700">Example of a reminder on WhatsApp</p>
     </div>
+  );
+}
+
+function FeatureExplorer() {
+  const [open, setOpen] = useState(DIFFERENT[0].key); // deterministic first paint (prerender-safe)
+  return (
+    <ul className="relative mt-8 lg:mt-14 lg:min-h-[480px]">
+      {DIFFERENT.map((d) => {
+        const on = open === d.key;
+        return (
+          <li key={d.key} className={`border-t-2 last:border-b-2 lg:w-[42%] ${on ? 'border-maroon' : LINE}`}>
+            <h3>
+              <button type="button" aria-expanded={on} aria-controls={`different-${d.key}`} onClick={() => setOpen(d.key)} className={`flex min-h-[64px] w-full items-center justify-between gap-4 rounded-md py-4 text-left text-lg font-semibold leading-snug transition-colors duration-150 sm:text-xl ${FOCUS} ${on ? 'text-maroon' : 'text-ink hover:text-maroon'}`}>
+                {d.title}
+                <ArrowRight size={20} aria-hidden className={`shrink-0 text-maroon transition-transform duration-200 motion-reduce:transition-none ${on ? 'rotate-90 lg:rotate-0' : ''}`} />
+              </button>
+            </h3>
+            <div id={`different-${d.key}`} hidden={!on} className="pb-6">
+              <p className="text-[15px] leading-relaxed text-neutral-700">{d.body}</p>
+              <div className="mt-5 flex items-center justify-center rounded-3xl bg-blush p-6 lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:w-[52%] lg:p-10">
+                <FeatureVisual kind={d.key} />
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -503,7 +614,7 @@ export default function CalendlyAlternative() {
               ))}
             </p>
           </div>
-          <Scoreboard />
+          <BookingCalendar />
         </div>
       </section>
 
@@ -582,20 +693,7 @@ export default function CalendlyAlternative() {
       <section aria-labelledby="different-title" className="px-5 pb-11 sm:px-8 sm:pb-16 lg:pb-28">
         <div className="mx-auto max-w-6xl">
           <h2 id="different-title" className={`max-w-3xl ${H2}`}>What&rsquo;s different for hosts in India?</h2>
-          <ul className="mt-10 grid gap-4 md:grid-cols-12 md:gap-6 lg:mt-14">
-            {DIFFERENT.map((d) => {
-              const look = DIFFERENT_LOOK[d.key];
-              return (
-                <li key={d.key} className={`flex flex-col justify-between gap-5 rounded-3xl p-6 sm:gap-8 sm:p-9 ${look.card}`}>
-                  <DifferentVisual kind={d.key} />
-                  <div>
-                    <h3 className={`text-xl font-semibold leading-snug sm:text-2xl ${look.title}`}>{d.title}</h3>
-                    <p className={`mt-2 max-w-xl text-[15px] leading-relaxed ${look.body}`}>{d.body}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <FeatureExplorer />
           <div className="mt-10 border-t-2 border-ink pt-8 lg:mt-14">
             <p className="text-lg font-semibold text-ink">Every fee, in plain numbers</p>
             <dl className="mt-6 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
@@ -620,16 +718,20 @@ export default function CalendlyAlternative() {
 
       {/* ═══════════ 6 · WHERE CALENDLY IS THE BETTER CHOICE ═══════════ */}
       <section aria-labelledby="better-title" className={`bg-white ${SECTION}`}>
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <div>
+        <div className="mx-auto max-w-6xl">
+          <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16">
             <h2 id="better-title" className={H2}>When is Calendly the better choice?</h2>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-neutral-700 lg:text-[17px]">No tool fits everyone. Calendly is the better pick when:</p>
+            <p className="max-w-md text-base leading-relaxed text-neutral-700 lg:text-[17px]">No tool fits everyone. Calendly is the better pick when:</p>
           </div>
-          <ul {...SIDES.cal.attrs} className={`rounded-3xl px-6 py-2 sm:px-9 sm:py-4 ${SIDES.cal.head}`}>
+          {/* Laid out like a row of Calendly event types. */}
+          <ul {...SIDES.cal.attrs} className="mt-8 grid gap-4 md:grid-cols-3 md:gap-6 lg:mt-14">
             {BETTER.map((b) => (
-              <li key={b.title} className="border-b-2 border-[color:var(--rival-muted)] py-6 last:border-0 sm:py-7">
-                <h3 className="text-xl font-semibold leading-snug text-[color:var(--rival-on-ink)]">{b.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--rival-line)]">{b.body}</p>
+              <li key={b.title} className={`overflow-hidden rounded-xl border-2 bg-white ${SIDES.cal.line}`}>
+                <div aria-hidden className={`h-2 ${SIDES.cal.bar}`} />
+                <div className="p-5 sm:p-7">
+                  <h3 className={`text-xl font-semibold leading-snug ${SIDES.cal.title}`}>{b.title}</h3>
+                  <p className={`mt-3 text-[15px] leading-relaxed ${SIDES.cal.body}`}>{b.body}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -643,15 +745,31 @@ export default function CalendlyAlternative() {
             <h2 id="switch-title" className={`max-w-2xl ${H2}`}>How do you switch from Calendly?</h2>
             <StartFree />
           </div>
-          {/* The page's one ee thread: it runs off both edges and the steps hang from it. */}
-          <img src={`${DS}/02-ee/mt-ee-thread-maroon.svg`} alt="" width="820" height="101" loading="lazy" className="relative left-1/2 mt-4 h-auto w-screen min-w-[760px] max-w-none -translate-x-1/2 lg:-mt-2" />
-          <ol className="grid gap-4 md:grid-cols-3 md:gap-6">
+          {/* The page's one ee thread: it runs off both edges and ties the two cards together. */}
+          <div className="mt-8 grid md:grid-cols-[1fr_200px_1fr] lg:mt-14 lg:grid-cols-[1fr_280px_1fr]">
+            <EventCard
+              side={SIDES.cal}
+              label="Your Calendly event type"
+              meta="30 min, one-on-one"
+              foot={<span>Weekly hours</span>}
+            />
+            <div className="relative h-28 md:h-full">
+              <img src={`${DS}/02-ee/mt-ee-thread-maroon.svg`} alt="becomes" width="820" height="101" loading="lazy" className="absolute left-1/2 top-1/2 h-auto w-screen min-w-[760px] max-w-none -translate-x-1/2 -translate-y-1/2" />
+            </div>
+            <EventCard
+              side={SIDES.mt}
+              label="Your Meeticulous service"
+              meta="30 min, one-on-one"
+              foot={<><span>Weekly hours</span><span>{inr(EXAMPLE_PRICE)}, by UPI or card</span></>}
+            />
+          </div>
+          <ol className="mt-10 grid gap-7 md:grid-cols-3 md:gap-8 lg:mt-14">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="flex gap-5 rounded-3xl bg-white p-6 md:flex-col md:gap-8 md:p-8">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-maroon font-display text-2xl font-extrabold text-white md:h-[72px] md:w-[72px] md:text-3xl"><span className="sr-only">Step </span>{i + 1}</span>
+              <li key={s.title} className="flex gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-maroon font-display text-xl font-extrabold text-white"><span className="sr-only">Step </span>{i + 1}</span>
                 <div>
-                  <h3 className="text-xl font-semibold leading-snug text-ink">{s.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{s.body}</p>
+                  <h3 className="text-lg font-semibold leading-snug text-ink">{s.title}</h3>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-neutral-700">{s.body}</p>
                 </div>
               </li>
             ))}

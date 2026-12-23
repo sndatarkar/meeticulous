@@ -63,4 +63,28 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(free.getAttribute("aria-pressed")).toBe("true");
     expect(std.getAttribute("aria-pressed")).toBe("false");
   });
+
+  it("booking calendar switches sides: UPI on Meeticulous, Stripe or PayPal on Calendly", () => {
+    const { container } = renderPage();
+    const cal = within(container.querySelector("figure"));
+    expect(cal.getByText("UPI")).toBeTruthy();
+    fireEvent.click(cal.getByRole("button", { name: "Mon 22" }));
+    fireEvent.click(cal.getByRole("button", { name: "2:00 PM" }));
+    expect(cal.getByText(/Mon 22, 2:00 PM/)).toBeTruthy();
+    fireEvent.click(cal.getByRole("button", { name: "Calendly" }));
+    expect(cal.queryByText("UPI")).toBeNull();
+    expect(cal.getByText("Card via Stripe")).toBeTruthy();
+    expect(cal.getByText(/Mon 22, 2:00 PM/)).toBeTruthy();
+  });
+
+  it("feature explorer opens one point at a time and keeps every answer in the page", () => {
+    const { container } = renderPage();
+    const upi = screen.getByRole("button", { name: "UPI at checkout, on both plans" });
+    const gst = screen.getByRole("button", { name: "Clear GST on fees" });
+    expect(container.querySelectorAll('[id^="different-"][class]:not(h2)')).toHaveLength(4);
+    expect(upi.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(gst);
+    expect(gst.getAttribute("aria-expanded")).toBe("true");
+    expect(upi.getAttribute("aria-expanded")).toBe("false");
+  });
 });
