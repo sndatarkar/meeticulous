@@ -96,7 +96,7 @@ const VALUE = [
 
 const TRUST = [
   { icon: Lock, title: 'Secure payments', desc: 'Processed by Razorpay, India’s trusted gateway.' },
-  { icon: ShieldCheck, title: 'SSL encrypted', desc: 'Pages load over an encrypted connection. Payment details go straight to Razorpay.' },
+  { icon: ShieldCheck, title: 'SSL encrypted', desc: 'Every page loads over an encrypted connection.' },
   { icon: Eye, title: 'Privacy-first', desc: 'We never sell your data. Our Privacy Policy lists who we share it with, and why.' },
   { icon: FileCheck, title: 'You own your data', desc: 'Clients, bookings and earnings always belong to you.' },
 ];

@@ -98,7 +98,7 @@ export default function Solutions() {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search your profession..."
+                  placeholder="Your profession"
                   aria-label="What do you do?"
                   className="flex-1"
                 />
