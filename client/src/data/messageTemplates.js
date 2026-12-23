@@ -44,7 +44,7 @@ export const TEMPLATE_SECTIONS = [
     id: 'cancellation-policy',
     short: 'Cancellation policy',
     title: 'What should a cancellation policy include?',
-    answer: 'A cancellation policy needs four things: how late a client can cancel for free, what you keep after that, what happens on a no-show, and what happens if you cancel. Show it before the client pays, not after they miss the slot.',
+    answer: 'A cancellation policy needs four things: how late a client can cancel for free, what you keep after that, what happens on a no-show, and what happens if you cancel. Show it before the client pays, not after they miss the slot. These templates are for fees you collect yourself. Bookings paid on Meeticulous follow one refund policy for every host: full refund 24 hours or more before, half from 6 to 24 hours, and none under 6 hours.',
     items: [
       { title: 'Any service business', text: 'Cancellation and rescheduling policy\n• Free cancellation or rescheduling up to [24] hours before your appointment.\n• Cancellations within [24] hours: [50]% of the fee is kept.\n• No-show without notice: the fee is not refunded.\n• If we cancel, you choose a new slot or a full refund.' },
       { title: 'Coach, therapist or counsellor', text: 'Session policy\n• Sessions are ₹[amount] for [50] minutes, paid at booking.\n• Reschedule or cancel free up to [48] hours before.\n• Within [48] hours, [50]% of the fee is kept.\n• For a no-show, the full fee is kept.' },
@@ -105,5 +105,5 @@ export const TEMPLATE_FAQS = [
   { q: 'Are these templates free to use?', a: 'Yes. Copy any message, change the words in square brackets and send it. You do not need an account.' },
   { q: 'Should I send appointment messages on WhatsApp, SMS or email?', a: 'Use the channel your client already replies on. WhatsApp suits quick confirmations and reminders, SMS works without internet, and email is better for invoices and final notices because it leaves a clear record.' },
   { q: 'How do I save these in WhatsApp Business?', a: 'Open the WhatsApp Business app, go to the business tools, and save the text as a quick reply. You can then insert it in any chat with a short keyword.' },
-  { q: 'Can these messages be sent automatically?', a: 'Yes. When a client books on Meeticulous, the confirmation and reminders go out for you, and payment can be taken at the time of booking.' },
+  { q: 'Can these messages be sent automatically?', a: 'Partly. When a client books on Meeticulous, it sends its own confirmation and reminders for you. Clients pay the full price at booking, so there is less to follow up. To take only an advance, list a service priced at the advance and collect the rest later. Messages about payments you collect yourself stay with you.' },
 ];
