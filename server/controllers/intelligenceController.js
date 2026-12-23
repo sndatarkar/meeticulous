@@ -79,6 +79,19 @@ async function planOf(hostId) {
   return resolveVendorPlan(data || {});
 }
 
+/**
+ * All-time views of the host's public page: the same counter the Today page shows
+ * (v3.205). Null when it cannot be read, so a failed read never looks like 0 visits.
+ */
+async function viewsOf(hostId) {
+  const { data, error } = await supabaseAdmin
+    .from('profiles')
+    .select('profile_views')
+    .eq('id', hostId)
+    .maybeSingle();
+  return error || data?.profile_views == null ? null : Number(data.profile_views);
+}
+
 /** Freshness envelope every Intelligence response carries (§12.3). */
 const envelope = (range) => ({
   asOf: new Date().toISOString(),
@@ -126,7 +139,7 @@ const getOverview = async (req, res) => {
   try {
     const hostId = req.user.id;
     const rows = await hostBookings(hostId);
-    const plan = await planOf(hostId);
+    const [plan, views] = await Promise.all([planOf(hostId), viewsOf(hostId)]);
     let proYearly = 1199;
     try {
       const [proPlan, cfg] = await Promise.all([getPlan('premium'), platformConfig.getConfig()]);
@@ -136,7 +149,7 @@ const getOverview = async (req, res) => {
       }
     } catch (_) { /* fail-safe: default ₹1,199 */ }
 
-    const full = buildOverview(rows, { now: Date.now(), proYearly });
+    const full = buildOverview(rows, { now: Date.now(), proYearly, views });
     const gated = await applyGate(plan, full);
 
     return res.json({ ...envelope(req.query.range), ...gated });
