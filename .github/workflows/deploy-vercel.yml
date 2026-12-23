@@ -22,8 +22,12 @@
 #   - from a machine with the Vercel CLI, at the REPO ROOT (project dir is `client`):
 #       npx vercel deploy --prod
 #
-# REQUIRED SECRET (GitHub repo → Settings → Secrets and variables → Actions):
+# REQUIRED SECRET (GitHub repo → Settings → Environments → production):
 #   VERCEL_TOKEN — create at vercel.com → Account Settings → Tokens.
+#   Never store it as a repository secret: a workflow on any branch could read it.
+#
+# APPROVAL: the job runs in the protected environment "production". It waits until the
+# owner approves it (run page → Review deployments), and only main may use it.
 # Org/project IDs are not secrets; they are pinned below.
 
 name: Deploy to Vercel (production)
@@ -54,14 +58,15 @@ concurrency:
 
 env:
   # THIS project's Vercel IDs (not secrets; pinned here). From the Vercel dashboard
-  # or `vercel project inspect`. The VERCEL_TOKEN repo secret (GitHub → Settings →
-  # Secrets and variables → Actions) authenticates the deploy and MUST be set, or
+  # or `vercel project inspect`. The VERCEL_TOKEN secret (GitHub → Settings →
+  # Environments → production) authenticates the deploy and MUST be set, or
   # this job fails with an auth error and prod never updates.
   VERCEL_ORG_ID: team_uxnH0xiRg1CUjgcNL1rxf0MJ
   VERCEL_PROJECT_ID: prj_G0HSyvMvRWt7doXpU7MRImSLgY5u
 
 jobs:
   deploy:
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
