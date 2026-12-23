@@ -120,8 +120,9 @@ async function ensureRazorpayPlan(planRow, cadence) {
  * @param {string} p.cadence     'monthly' | 'annual'
  * @param {object} [p.notes]     vendor_id, plan slug, etc. (echoed in webhooks)
  * @param {number} [p.startAt]   unix seconds — defer first charge (proration switch)
+ * @param {Array}  [p.addons]    one-off amounts taken on approval (membership upgrade)
  */
-async function createSubscription({ planId, cadence, notes = {}, startAt }) {
+async function createSubscription({ planId, cadence, notes = {}, startAt, addons }) {
   const c = normCadence(cadence);
   const razorpay = await razorpayConfig.getClient();
   // total_count is capped so the UPI AutoPay mandate spans at most ~10 years —
@@ -133,6 +134,7 @@ async function createSubscription({ planId, cadence, notes = {}, startAt }) {
     total_count: subscriptionTotalCount(c),
     customer_notify: 1,
     ...(startAt ? { start_at: startAt } : {}),
+    ...(addons ? { addons } : {}), // charged once, when the mandate is approved
     notes,
   });
 }

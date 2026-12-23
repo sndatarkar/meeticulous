@@ -778,7 +778,7 @@
       },
       {
         "q": "Can I cancel?",
-        "a": "Yes. Cancel anytime from My memberships in your account; your access stays on until the end of the month you have paid for."
+        "a": "Yes. Cancel anytime from My memberships in your account; your access stays on until the end of the period you have paid for."
       },
       {
         "q": "How do I get access after joining?",
@@ -1435,7 +1435,7 @@
             "name": "Can I cancel?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Cancel anytime from My memberships in your account; your access stays on until the end of the month you have paid for."
+              "text": "Yes. Cancel anytime from My memberships in your account; your access stays on until the end of the period you have paid for."
             }
           },
           {
@@ -1954,7 +1954,7 @@
         },
         {
           "q": "Can I cancel?",
-          "a": "Yes. Cancel anytime from My memberships in your account; your access stays on until the end of the month you have paid for."
+          "a": "Yes. Cancel anytime from My memberships in your account; your access stays on until the end of the period you have paid for."
         },
         {
           "q": "How do I get access after joining?",
@@ -2388,7 +2388,7 @@
             "Paid tiers are billed monthly through Razorpay and open as soon as the payment goes through.",
             "Member posts from Priya Sharma unlock on this page as soon as you join.",
             "Move up a tier any time: you pay only the difference for the days left on your current one.",
-            "Cancel anytime from My memberships; your access stays on until the end of the month you have paid for."
+            "Cancel anytime from My memberships; your access stays on until the end of the period you have paid for."
           ]
         }
       ]

@@ -31,7 +31,9 @@ const GRACE_MS = MEMBERSHIP_GRACE_DAYS * 24 * 3600 * 1000;
  */
 function hasAccessNow(row, now = Date.now()) {
   if (!row?.current_period_end) return true;
-  return Date.parse(row.current_period_end) + GRACE_MS > now;
+  // The grace covers a renewal being retried. Someone who cancelled has none coming.
+  const grace = row.cancel_at_period_end ? 0 : GRACE_MS;
+  return Date.parse(row.current_period_end) + grace > now;
 }
 
 /** Rank a tier row ({ type, price_inr }). Unknown/null -> public floor. */
@@ -76,7 +78,7 @@ async function maxTierRank(supabaseAdmin, { hostId, viewerId }) {
   const { data, error } = await supabaseAdmin
     .from('community_membership_subscriptions')
     // Two FKs point at tiers (tier_id, seat_tier_id since v3.255): the embed must name one.
-    .select('current_period_end, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(type,price_inr)')
+    .select('current_period_end, cancel_at_period_end, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(type,price_inr)')
     .eq('member_id', viewerId)
     .eq('host_id', hostId)
     .in('status', ['active', 'past_due']);
@@ -86,20 +88,22 @@ async function maxTierRank(supabaseAdmin, { hostId, viewerId }) {
 }
 
 /**
- * Turn an already-serialized post into a locked teaser: body/media/comments withheld,
- * a short preview and the lock chip kept (brief §4). `requiredTier` = { name } for the CTA.
- * The CTA/link itself is rendered client-side from `lock`.
+ * Turn an already-serialized post into a locked teaser: who wrote it, its title, its counts and
+ * the lock. Everything inside is withheld by name — body, photos, poll, linked service, open
+ * slots — and so is any preview the host did not write. `requiredTier` = { name } for the CTA.
  */
 function postToTeaser(item, { requiredTier = null, teaserLine = null } = {}) {
-  const preview = teaserLine
-    || (item.body ? String(item.body).slice(0, 140) : '');
   return {
     ...item,
     locked: true,
-    body: '',            // no body text
-    media: [],           // no real media bytes
-    comment_count: item.comment_count, // count is fine; contents are fetched separately and gated there
-    teaser: preview,
+    body: '',
+    media: [],
+    poll: null,
+    service: null,
+    slot_drop: null,
+    accepted_comment_id: null,
+    is_indexable: false,
+    teaser: teaserLine || 'Members-only post',
     lock: {
       audience: item.audience || 'tier',
       tier_name: requiredTier?.name || null,

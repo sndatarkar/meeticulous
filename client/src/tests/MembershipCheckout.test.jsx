@@ -15,8 +15,8 @@ vi.mock('../services/api', () => ({
   updateMe: vi.fn().mockResolvedValue({}),
   joinMembership: vi.fn().mockResolvedValue({ data: {} }),
   createMembershipSubscription: vi.fn(),
-  syncMembershipSubscription: vi.fn().mockResolvedValue({ data: {} }),
-  verifyMembershipUpgrade: vi.fn().mockResolvedValue({ data: {} }),
+  syncMembershipSubscription: vi.fn(),
+  renewMembershipMandate: vi.fn(),
 }));
 vi.mock('../utils/loadRazorpay', () => ({ default: vi.fn().mockResolvedValue(true) }));
 
@@ -53,6 +53,7 @@ beforeEach(() => {
   auth.loginWithOtp.mockResolvedValue({ id: 'u1', name: 'Riya Sharma', phone: '+919876543210' });
   sendOtp.mockResolvedValue({ data: { channels: { whatsapp: true } } });
   createMembershipSubscription.mockResolvedValue({ data: { key: 'k', subscription_id: 'sub_1', cadence: 'monthly' } });
+  syncMembershipSubscription.mockResolvedValue({ data: { pending: false } });
   rzp = null;
   window.Razorpay = vi.fn(function Rzp(o) { rzp = o; this.open = vi.fn(); });
 });
@@ -136,23 +137,56 @@ describe('membership checkout', () => {
     expect(createMembershipSubscription).not.toHaveBeenCalled();
   });
 
-  test('upgrade: the amount is shown before paying; a different server quote stops for a look', async () => {
-    auth.user = { id: 'u1', name: 'Riya Sharma' };
-    const end = new Date(Date.now() + 18 * 86400000 - 60000).toISOString();
-    createMembershipSubscription.mockResolvedValue({ data: { upgrade: true, key: 'k', razorpay_order_id: 'o1', amount: 114960, currency: 'INR', due_now_inr: 1149.6, credit_inr: 349.4, from_tier: { name: 'Premium' } } });
-    renderCheckout({ tier: FOUNDING, slug: 'founding', viewer: { tier_id: 'paid1', status: 'active', billing_cadence: 'monthly', current_period_end: end } });
+  const end = () => new Date(Date.now() + 18 * 86400000 - 60000).toISOString();
+  const signedIn = () => { auth.user = { id: 'u1', name: 'Riya Sharma' }; };
+  const upgrade = (o) => ({ data: { change: 'upgrade', upgrade: true, key: 'k', subscription_id: 'sub_up', due_now_inr: 600, ...o } });
+
+  test('upgrade: only the difference for the days left, in one approval', async () => {
+    signedIn();
+    createMembershipSubscription.mockResolvedValue(upgrade());
+    renderCheckout({ tier: FOUNDING, slug: 'founding', viewer: { tier_id: 'paid1', status: 'active', billing_cadence: 'monthly', current_period_end: end() } });
     expect(screen.getByText('Move up to Founding')).toBeTruthy();
-    expect(screen.queryByRole('radio', { name: /Yearly/ })).toBeNull(); // no cycle switch on an upgrade
-    expect(screen.getAllByText('₹1,199.60').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('₹600').length).toBeGreaterThan(0); // (1499 - 499) x 18/30
+    fireEvent.click(screen.getByRole('button', { name: /Swipe to pay/ }));
+    await waitFor(() => expect(rzp?.subscription_id).toBe('sub_up'));
+    expect(rzp.order_id).toBeUndefined();
+  });
+
+  test('upgrade: a different server quote stops for a look', async () => {
+    signedIn();
+    createMembershipSubscription.mockResolvedValue(upgrade({ due_now_inr: 566.67 }));
+    renderCheckout({ tier: FOUNDING, slug: 'founding', viewer: { tier_id: 'paid1', status: 'active', billing_cadence: 'monthly', current_period_end: end() } });
     fireEvent.click(screen.getByRole('button', { name: /Swipe to pay/ }));
     expect(await screen.findByText('Check the new total')).toBeTruthy();
     expect(window.Razorpay).not.toHaveBeenCalled();
   });
 
-  test('a cheaper tier than the one held sends them to cancel first', () => {
-    auth.user = { id: 'u1', name: 'Riya Sharma' };
-    renderCheckout({ viewer: { tier_id: 'paid2', status: 'active' } });
+  test('moving down: nothing today, and the date it happens', async () => {
+    signedIn();
+    createMembershipSubscription.mockResolvedValue({ data: { change: 'period_end', upgrade: false, key: 'k', subscription_id: 'sub_dn', due_now_inr: 0 } });
+    syncMembershipSubscription.mockResolvedValue({ data: { pending: false, change: 'period_end' } });
+    renderCheckout({ viewer: { tier_id: 'paid2', status: 'active', billing_cadence: 'monthly', current_period_end: end() } });
     expect(screen.getByText('Move to Premium')).toBeTruthy();
-    expect(createMembershipSubscription).not.toHaveBeenCalled();
+    expect(screen.getAllByText('₹0').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Approve AutoPay|Swipe/ }));
+    await waitFor(() => expect(rzp?.subscription_id).toBe('sub_dn'));
+    await rzp.handler({});
+    expect(await screen.findByText('Change booked.')).toBeTruthy();
+    expect(screen.queryByText(/You.re in\./)).toBeNull(); // they are still on the old tier
   });
+
+  test('paid, but the bank has not confirmed: says so, and does not claim they are in', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 500 });
+    signedIn();
+    syncMembershipSubscription.mockResolvedValue({ data: { pending: true } });
+    renderCheckout();
+    fireEvent.click(screen.getByRole('button', { name: /Swipe to pay/ }));
+    await waitFor(() => expect(rzp).toBeTruthy());
+    const done = rzp.handler({});
+    await vi.advanceTimersByTimeAsync(30000);
+    await done;
+    vi.useRealTimers();
+    expect(await screen.findByText('Confirming your payment')).toBeTruthy();
+    expect(screen.queryByText(/You.re in\./)).toBeNull();
+  }, 15000);
 });

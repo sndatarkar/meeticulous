@@ -1,6 +1,5 @@
 'use strict';
-// Upgrade money math: unused days of the current tier credit against the first
-// charge of the dearer one. Pure function, so every edge is cheap to pin here
+// Upgrade money math: the price difference for the days left, nothing more. Pure function, so every edge is cheap to pin here
 // rather than discovered against a real card.
 
 const { quoteUpgrade, remainingDays, isUpgrade } = require('../../../lib/membershipProration');
@@ -24,38 +23,19 @@ describe('remainingDays', () => {
   });
 });
 
-describe('quoteUpgrade', () => {
-  test('half a cycle left on 499 credits half of it against 1499', () => {
-    const q = quoteUpgrade({ currentPriceInr: 499, newPriceInr: 1499, periodEndIso: inDays(15), now: NOW });
-    expect(q.remainingDays).toBe(15);
-    expect(q.creditInr).toBe(249.5);
-    expect(q.dueNowInr).toBe(1249.5);
+describe('quoteUpgrade: the difference for the days left', () => {
+  const q = (cur, next, days, cycleDays = 30) => quoteUpgrade({ currentPriceInr: cur, newPriceInr: next, periodEndIso: inDays(days), now: NOW, cycleDays });
+  test.each([
+    [99, 499, 30, 400], [99, 499, 15, 200], [99, 499, 1, 13.33], [499, 999, 6, 100],
+  ])('%i to %i with %i days left costs %d', (cur, next, days, due) => {
+    expect(q(cur, next, days)).toEqual({ dueNowInr: due, remainingDays: days });
   });
-
-  test('a free tier earns no credit — full price is due', () => {
-    const q = quoteUpgrade({ currentPriceInr: 0, newPriceInr: 499, periodEndIso: inDays(20), now: NOW });
-    expect(q.creditInr).toBe(0);
-    expect(q.dueNowInr).toBe(499);
+  test('yearly prorates over 365 days', () => expect(q(990, 4990, 73, 365).dueNowInr).toBe(800));
+  test('never below the 1 rupee Razorpay can charge', () => {
+    expect(q(499, 509, 1).dueNowInr).toBe(1);
+    expect(q(499, 1499, -1).dueNowInr).toBe(1);
   });
-
-  test('an expired period earns no credit', () => {
-    const q = quoteUpgrade({ currentPriceInr: 499, newPriceInr: 1499, periodEndIso: inDays(-1), now: NOW });
-    expect(q.creditInr).toBe(0);
-    expect(q.dueNowInr).toBe(1499);
-  });
-
-  test('credit never exceeds what the member actually paid', () => {
-    const q = quoteUpgrade({ currentPriceInr: 499, newPriceInr: 1499, periodEndIso: inDays(400), now: NOW });
-    expect(q.creditInr).toBe(499);
-    expect(q.dueNowInr).toBe(1000);
-  });
-
-  test('due now never goes negative', () => {
-    // Not reachable through isUpgrade, but the arithmetic must not hand Razorpay
-    // a negative order amount if a caller ever gets the guard wrong.
-    const q = quoteUpgrade({ currentPriceInr: 5000, newPriceInr: 100, periodEndIso: inDays(30), now: NOW });
-    expect(q.dueNowInr).toBe(0);
-  });
+  test('a period end far in the future counts as one cycle at most', () => expect(q(499, 1499, 400).dueNowInr).toBe(1000));
 
   test('refuses a free target tier — free joins do not go through billing', () => {
     expect(() => quoteUpgrade({ currentPriceInr: 0, newPriceInr: 0, periodEndIso: inDays(10), now: NOW }))

@@ -2,10 +2,9 @@
 /**
  * membershipProration.js — what a member owes today when they move up a tier.
  *
- * Upgrades are immediate and prorated: the unused part of the tier they already
- * paid for becomes a credit against the first charge of the dearer tier. The
- * recurring subscription for the new tier then starts at the old period end, so
- * the member is never charged twice for the same days.
+ * Upgrades are immediate: the member pays the difference between the two tiers for the
+ * days they have left, and the recurring subscription for the new tier starts at the old
+ * period end, so the member is never charged twice for the same days.
  *
  * Money in, money out, no I/O — so it is unit-testable and the controller stays
  * about guards and Razorpay calls.
@@ -30,26 +29,24 @@ function remainingDays(periodEndIso, now = new Date(), cycleDays = 30) {
 }
 
 /**
- * Credit + amount due for a tier move.
+ * Amount due today for a tier move: the price difference for the days left. The dearer
+ * tier's full price is charged at the old period end, so charging more than the difference
+ * here would bill the same days twice (it did, until 2026-12-23).
  *
  * @param {object} p
- * @param {number} p.currentPriceInr  price of the tier held now (0 for a free tier)
+ * @param {number} p.currentPriceInr  price of the tier held now
  * @param {number} p.newPriceInr      price of the tier being moved to (> 0)
  * @param {string} [p.periodEndIso]   current_period_end of the paid membership
  * @param {Date}   [p.now]
- * @param {number} [p.cycleDays]      billing cycle length; monthly is the only cadence today
- * @returns {{creditInr:number, dueNowInr:number, remainingDays:number}}
+ * @param {number} [p.cycleDays]      billing cycle length, 30 or 365
+ * @returns {{dueNowInr:number, remainingDays:number}} dueNowInr is at least 1 (Razorpay's floor)
  */
 function quoteUpgrade({ currentPriceInr = 0, newPriceInr, periodEndIso, now = new Date(), cycleDays = 30 }) {
-  const current = Math.max(0, Number(currentPriceInr) || 0);
   const next = Number(newPriceInr) || 0;
   if (!(next > 0)) throw new Error('newPriceInr must be > 0');
-
+  const gap = Math.max(0, next - Math.max(0, Number(currentPriceInr) || 0));
   const days = remainingDays(periodEndIso, now, cycleDays);
-  // A free tier has no money behind it, so it earns no credit however long it runs.
-  const creditInr = current > 0 ? Math.min(current, round2((current * days) / cycleDays)) : 0;
-  const dueNowInr = Math.max(0, round2(next - creditInr));
-  return { creditInr, dueNowInr, remainingDays: days };
+  return { dueNowInr: Math.max(1, round2((gap * days) / cycleDays)), remainingDays: days };
 }
 
 /** An upgrade is strictly upward in price. Equal or cheaper is not one. */

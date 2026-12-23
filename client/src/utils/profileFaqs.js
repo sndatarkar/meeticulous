@@ -98,8 +98,8 @@ export function catalogFaqs({ kind, host = {}, items = [], item = null, program 
     const anyPaid = list.some((t) => t.type !== 'free' && Number(t.price_inr) > 0);
     return [
       { q: `What do ${prog} members get?`, a: `${listOf(list, (t) => `${t.name} (${tierPrice(t)})${perks(t)}`)}.` },
-      { q: 'How much does it cost?', a: anyPaid ? `${listOf(list, (t) => `${t.name}: ${tierPrice(t)}`)}. Paid tiers are billed monthly.` : 'Joining is free.' },
-      ...(anyPaid ? [{ q: 'Can I cancel?', a: 'Yes. Cancel anytime from My memberships in your account; your access stays on until the end of the month you have paid for.' }] : []),
+      { q: 'How much does it cost?', a: anyPaid ? `${listOf(list, (t) => `${t.name}: ${tierPrice(t)}`)}. ${list.some((t) => Number(t.price_inr_yearly) > 0) ? 'Some tiers can also be paid yearly.' : 'Paid tiers are billed monthly.'}` : 'Joining is free.' },
+      ...(anyPaid ? [{ q: 'Can I cancel?', a: 'Yes. Cancel anytime from My memberships in your account; your access stays on until the end of the period you have paid for.' }] : []),
       { q: 'How do I get access after joining?', a: 'Log in and pick a tier. Free tiers open instantly and paid tiers right after secure payment; member posts then unlock on this page.' },
     ];
   }
@@ -266,7 +266,7 @@ export function catalogSections({ kind, host = {}, items = [], item = null, serv
           'Move up a tier any time: you pay only the difference for the days left on your current one.',
           anyYearly
             ? 'Cancel anytime from My memberships; your access stays on until the end of the month or year you have paid for.'
-            : 'Cancel anytime from My memberships; your access stays on until the end of the month you have paid for.',
+            : 'Cancel anytime from My memberships; your access stays on until the end of the period you have paid for.',
         ] : []),
       ],
     }];
