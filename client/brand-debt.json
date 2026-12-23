@@ -818,10 +818,6 @@
   "pages/admin/Host360List.jsx": {
     "offPalette": 20
   },
-  "pages/admin/SuperDashboard.jsx": {
-    "colour": 57,
-    "offPalette": 8
-  },
   "pages/admin/SupportInsights.jsx": {
     "offPalette": 1
   },
