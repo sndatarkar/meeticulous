@@ -16,7 +16,7 @@ const Benefits = ({ title, items, icon: Icon, tone }) => (items.length ? (
     <p className="mb-3 text-[14px] font-semibold text-ink">{title}</p>
     <ul aria-label={title} className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
       {items.map((b) => (
-        <li key={`${b.tier}-${b.text}`} className="flex gap-3 text-[14px] leading-relaxed text-ink">
+        <li key={`${b.tier}-${b.text}`} className="flex items-start gap-3 text-[14px] leading-relaxed text-ink">
           <Icon size={18} strokeWidth={2} aria-hidden="true" className={`mt-0.5 shrink-0 ${tone}`} />
           <span>{b.text}{b.note && <span className="block text-[13px] text-muted">{b.note}</span>}</span>
         </li>

@@ -20,7 +20,7 @@ export default function BenefitRows({ rows, onChange, entitlements = {}, paid })
               <Input aria-label={`Benefit ${i + 1}`} maxLength={200} placeholder="e.g. Monthly workshop" value={r.text} onChange={(e) => set(i, { text: e.target.value })} />
               <IconAction icon={X} label={`Remove benefit ${i + 1}`} onClick={() => onChange(rows.length > 1 ? rows.filter((_, n) => n !== i) : [emptyBenefit()])} />
             </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2">
               <Select aria-label={`Benefit ${i + 1} status`} value={r.status} onChange={(e) => set(i, { status: e.target.value })}>
                 <option value="coming">Coming</option>
                 <option value="active">Ready now</option>

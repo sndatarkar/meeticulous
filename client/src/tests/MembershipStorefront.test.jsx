@@ -18,6 +18,7 @@ import { compareRows, cellFor } from '../utils/membershipCompare';
 import { MEMBERSHIP_TERMS_VERSION } from '../config/membershipTerms';
 import MembershipStorefront from '../components/profile/MembershipStorefront';
 import MembershipCheckout from '../components/profile/MembershipCheckout';
+import MembershipDetail from '../components/profile/MembershipDetail';
 import MyMembership from '../pages/MyMembership';
 import MembershipReceipt from '../pages/MembershipReceipt';
 
@@ -64,6 +65,19 @@ describe('storefront', () => {
     page(<MembershipStorefront data={data()} host={{ name: 'Shubham', username: 'snd' }} />);
     expect(within(screen.getByRole('article', { name: /Inner Circle/ })).getByRole('button', { name: 'Opening soon' }).disabled).toBe(true);
     expect(within(screen.getByRole('article', { name: /^Pro/ })).getByRole('button', { name: 'Subscribe' })).toBeTruthy();
+  });
+  test('a long card stops at six and points at the table, ready ones first', () => {
+    const many = [...Array(9)].map((_, i) => (i === 8 ? a('Ready one') : c(`Later ${i}`)));
+    page(<MembershipStorefront data={data({ tiers: [TIERS[0], { ...TIERS[1], benefits: many }] })} host={{ name: 'S', username: 'snd' }} />);
+    const items = within(screen.getByRole('article', { name: /Insider/ })).getAllByRole('listitem');
+    expect(items).toHaveLength(7);
+    expect(items[0].textContent).toBe('Ready one');
+    expect(items[6].querySelector('a').getAttribute('href')).toBe('#ms-compare');
+  });
+  test('a tier page lists every benefit with its limits', () => {
+    page(<MembershipDetail data={data()} host={{ name: 'Shubham', username: 'snd' }} tier={TIERS[2]} tierSlug="pro" />);
+    expect(screen.getByText('Everything in Insider, and:')).toBeTruthy();
+    expect(screen.getByText('One a month')).toBeTruthy();
   });
   test('explains how billing works, and links the terms and help', () => {
     page(<MembershipStorefront data={data()} host={{ name: 'Shubham', username: 'snd' }} />);

@@ -42,19 +42,23 @@ export function PerkList({ perks = [], className = '' }) {
   );
 }
 
-/** A tier's own benefits, the ready ones first. What is still coming says so. */
-export function BenefitList({ benefits = [] }) {
+/** A tier's own benefits, the ready ones first. What is still coming says so. A long list stops
+ *  at `max` and points at the full table below (#ms-compare). */
+export function BenefitList({ benefits = [], max = 6 }) {
   const ordered = [...benefits.filter((b) => b.status === 'active'), ...benefits.filter((b) => b.status !== 'active')];
+  const shown = ordered.length > max + 1 ? ordered.slice(0, max) : ordered;
+  const rest = ordered.length - shown.length;
   return (
     <ul className="mp-perks">
-      {ordered.map((b) => (
+      {shown.map((b) => (
         <li key={b.text} {...(b.status === 'active' ? {} : { 'data-coming': '' })}>
           {b.status === 'active'
             ? <Check size={16} strokeWidth={2} className="mp-check" aria-hidden="true" />
             : <Clock size={16} strokeWidth={2} className="mp-check" aria-hidden="true" />}
-          <span>{b.text}{b.status !== 'active' && ' (coming)'}</span>
+          <span>{b.text}{b.status !== 'active' && ' (coming)'}{max === Infinity && b.note && <small className="mp-note-line">{b.note}</small>}</span>
         </li>
       ))}
+      {rest > 0 && <li><a href="#ms-compare" className="ms-more">See all {ordered.length}</a></li>}
     </ul>
   );
 }

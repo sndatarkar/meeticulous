@@ -1674,7 +1674,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
             </div>
           </div>
 
-          <Footer variant="compact" hostColor={host.theme_color} />
+          <Footer variant="compact" stickyBar={membershipPage === 'detail'} hostColor={host.theme_color} />
         </div>
       )}
 

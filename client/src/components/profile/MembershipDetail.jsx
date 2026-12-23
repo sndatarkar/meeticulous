@@ -5,7 +5,8 @@ import toast from 'react-hot-toast';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Clock, CreditCard, FileText, Lock, MessageCircle, RefreshCw, Ticket, Users, XCircle } from 'lucide-react';
 import { billingView, formatInr, normBilling } from '../../utils/membershipPricing';
 import { relTime } from '../../utils/relTime';
-import { BillingToggle, dropsForTier } from './MembershipUi';
+import { BenefitList, BillingToggle, dropsForTier } from './MembershipUi';
+import { inOrder } from '../../utils/membershipCompare';
 import PassHero from '../membership/PassHero';
 import { PASS_FAMILIES, passKey } from '../../utils/passStyles';
 
@@ -51,6 +52,8 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
   const view = billingView(tier, billing);
   const base = `/${host.username}/membership`;
   const held = mine?.tier_id === tier.id;
+  const ordered = inOrder(tiers);
+  const below = ordered[ordered.findIndex((t) => t.id === tier.id) - 1];
   // The tier's pass: the viewer's own (active state, numbers) or a preview.
   const pass = passView({
     tier, program, host: { name: host.name, username: host.username, avatar_url: host.profile_image || null },
@@ -152,6 +155,14 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
             />
           </div>
 
+          {tier.benefits?.length > 0 && (
+            <section className="mp-panel mp-benefits" aria-labelledby="mp-benefits">
+              <h2 id="mp-benefits">What you get</h2>
+              {below && <p className="mp-benefits-below">Everything in {below.name}, and:</p>}
+              <BenefitList benefits={tier.benefits} max={Infinity} />
+            </section>
+          )}
+
           <div className="mp-details">
             <section className="mp-panel" aria-labelledby="mp-access">
               <h2 id="mp-access">{held ? 'Your membership' : 'Membership access'}</h2>
@@ -231,7 +242,7 @@ export default function MembershipDetail({ host, data, tier, tierSlug, services 
     </div>
 
       {/* Outside .mp-enter: its transform would pin this fixed bar to the wrapper. */}
-      {!held && !tier.seats?.full && pastHero && (
+      {!held && !tier.seats?.full && !tier.opening_soon && pastHero && (
         <div className="mp-bar">
           <div>
             <b>{view.free ? 'Free' : view.short}</b>{' '}

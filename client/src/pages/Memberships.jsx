@@ -229,10 +229,11 @@ export default function Memberships() {
             <FormField label="Short description">
               <Textarea placeholder="What do members get?" value={form.blurb} onChange={(e) => editForm({ blurb: e.target.value })} rows={2} />
             </FormField>
+            <div className="mt-4" />
             <FormField label="Tagline" htmlFor="program-tagline" hint="One line under the name on your membership page.">
               <Input id="program-tagline" maxLength={160} value={form.tagline || ""} onChange={(e) => editForm({ tagline: e.target.value })} placeholder="e.g. A community for curious minds." />
             </FormField>
-            <fieldset className="m-0 border-0 p-0">
+            <fieldset className="m-0 mt-4 border-0 p-0">
               <legend className="mb-2 text-sm font-semibold text-ink">Questions and answers</legend>
               {(form.faqs || []).map((f, i) => (
                 <div key={i} className="mb-3 flex flex-col gap-2">
@@ -322,7 +323,7 @@ export default function Memberships() {
                     <h2 className="mb-0 font-display text-xl font-bold text-ink">Membership tiers</h2>
                     <span className="text-sm text-muted">{tiers.length} of {tierLimits.maxTiers} tiers</span>
                   </div>
-                  <ul aria-label="Your tiers" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                  <ul aria-label="Your tiers" className={`grid grid-cols-1 gap-4 ${tiers.length === 4 ? "sm:grid-cols-2" : "lg:grid-cols-3"}`}>
                     {tiers.map(t => (
                       <TierCard key={t.id} tier={t} family={program.pass_family}
                         onEdit={() => openEditTier(t)} onToggle={() => toggleTierLive(t)} />
@@ -484,7 +485,10 @@ function TierCard({ tier, family, onEdit, onToggle }) {
   const key = passStyleFor(family, tier.pass_colourway, tier.position || 0);
   const [style, colourway] = key.split("-");
   const live = tier.status === "live";
-  const perks = Array.isArray(tier.perks) ? tier.perks : [];
+  // A tier with benefits lists them here too, saying which are still coming.
+  const perks = tier.benefits?.length
+    ? tier.benefits.map((b) => (b.status === "active" ? b.text : `${b.text} (coming)`))
+    : Array.isArray(tier.perks) ? tier.perks : [];
   return (
     <li className="flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] bg-white">
       <button type="button" onClick={onEdit} aria-label={`Edit ${tier.name}`}
