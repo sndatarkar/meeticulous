@@ -2,8 +2,19 @@
 
 > **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-23_
 
+
+## Memberships: safe money and access (The Collective, release 1) — 2026-12-23
+
+> **Status: PR against `release/2026-12`.** Spec: `docs/superpowers/specs/2026-12-23-the-collective-design.md`. **Migration v3.272 is PENDING** (needs the founder's yes, before the ship).
+
+- A plan change (upgrade, downgrade, monthly to yearly, undo a cancel, new payment method) is one new AutoPay the member approves: `server/services/membershipPlanChange.js`. The browser, the webhook and an hourly check (`membershipReconciler.js`, job `membership-reconcile`) all finish it through the same function.
+- An upgrade costs the price difference for the days left. Everything else costs nothing today and starts when the paid period ends.
+- `POST /memberships/upgrade/verify` is gone; `POST /memberships/renew-mandate` is new; `/cancel` takes `now: true`.
+- One check, `store.unlockedPostIds`, guards every action on a members-only post. Photos on them live in a private bucket.
+- **Before the ship:** apply v3.272; add the `subscription.authenticated` event to the Razorpay webhook; run `scripts/moveGatedMedia.js`.
+- **Next:** release 2, the four tiers and the new membership page.
 
 ## Service checkout redesign (release/2026-12) — 2026-12-18
 

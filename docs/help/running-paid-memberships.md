@@ -57,7 +57,7 @@ If a renewal fails, Razorpay tries again, and we tell the member by notification
 ## Can a member upgrade, downgrade or switch to yearly?
 
 - **Upgrade to a dearer paid tier:** yes, straight away. They pay the difference for the rest of their current period, then the new price from their next renewal.
-- **Move to a cheaper tier, or switch between monthly and yearly:** they cancel first and join the other option after their current period ends.
+- **Move to a cheaper tier, or switch between monthly and yearly:** yes. They approve the new plan now, and it starts when the period they have paid for ends.
 
 ## Can I change a tier's price?
 
@@ -68,7 +68,7 @@ Yes. Open the tier, change the price and save. New members pay the new price. Me
 - **Stop new joins on one tier:** switch the tier to **Draft**. It leaves your page and nobody new can join, but current members keep their access and keep renewing.
 - **Take the whole membership off your page:** choose **Move to draft** on the **Memberships** page. Your membership page goes offline and nobody can join. Current members are not cancelled.
 
-**Don't delete a tier that has members.** Deleting removes the tier and its members' access, and it can't be undone. Switch it to Draft instead, and reach us from the [Help](/help) page if you need to close a tier with members on it.
+**A tier that has had members, or has posts, can't be deleted.** You can archive it: nobody new can join, and current members keep it. Archived tiers don't count towards your tier limit.
 
 ## Where do I see my members and earnings?
 

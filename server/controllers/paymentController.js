@@ -1342,6 +1342,10 @@ const handleWebhook = async (req, res) => {
         if (event.event === 'subscription.charged' || event.event === 'subscription.activated') {
           await svc.activateFromSubscription({ rzpSub, rzpPayment });
           auditLog('WEBHOOK_SUBSCRIPTION_ACTIVE', null, { subscription_id: rzpSub.id, event: event.event });
+        } else if (event.event === 'subscription.authenticated' && rzpSub.notes?.kind === 'membership') {
+          // A membership plan change was approved. No-op for an ordinary join.
+          await require('../services/membershipPlanChange').settlePlanChange({ rzpSub });
+          auditLog('WEBHOOK_MEMBERSHIP_CHANGE_APPROVED', null, { subscription_id: rzpSub.id });
         } else if (event.event === 'subscription.halted') {
           await svc.markHalted(rzpSub);
           securityLog('WEBHOOK_SUBSCRIPTION_HALTED', { subscription_id: rzpSub.id });
@@ -1557,6 +1561,13 @@ const handleWebhook = async (req, res) => {
       //
       // Courses are identified by the Razorpay ORDER: payment notes may be empty
       // (inheritance from the order is undocumented) and can be set from the browser.
+      // A membership upgrade pays its difference on a subscription invoice, and that payment
+      // carries no notes at all: only the invoice says whose it is.
+      if (payment.invoice_id && !notes.booking_id && !notes.kind
+        && await require('../services/membershipPlanChange').settleByInvoice(payment.invoice_id)) {
+        auditLog('WEBHOOK_MEMBERSHIP_UPGRADE_PAID', null, { payment_id: payment.id, invoice_id: payment.invoice_id });
+        return res.json({ received: true });
+      }
       let order = null;
       if (payment.order_id && (notes.kind === 'course' || Object.keys(notes).length === 0)) {
         const razorpay = await razorpayConfig.getClient();

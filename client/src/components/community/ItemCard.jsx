@@ -312,7 +312,7 @@ export default function ItemCard({ item, detail = false, onReply, actions, onHid
           <Lock size={13} aria-hidden="true" />{chip}
         </span>
         {item.title && <h3 className="mt-post__title">{item.title}</h3>}
-        {item.teaser && <p className="mt-post__body text-muted">{item.teaser}…</p>}
+        {item.teaser && <p className="mt-post__body text-muted">{item.teaser}</p>}
         <Link to={joinTo} className="mt-btn mt-btn--primary mt-btn--s self-start gap-2 no-underline">
           <Lock size={15} aria-hidden="true" />{cta}
         </Link>

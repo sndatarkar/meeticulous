@@ -88,12 +88,21 @@ async function parentAuthor(comment) {
   return p?.author_id || null;
 }
 
+// Of `ids`, the people who can open this post. Everyone for a public one. The text of a
+// members-only post or its replies must not reach anybody else's bell or inbox.
+async function whoCanOpen(item, ids) {
+  if (!item.audience || item.audience === 'public') return ids;
+  const { unlockedPostIds } = require('./store'); // lazy: store is heavy and this is rare
+  const ok = await Promise.all(ids.map(async (id) => (await unlockedPostIds([item], id)).has(item.id)));
+  return ids.filter((_, i) => ok[i]);
+}
+
 // item/comment are raw DB rows (the controller passes them unserialized).
 async function onComment({ item, comment, actorId } = {}) {
   try {
     if (!item || !comment) return;
     const parentAuthorId = await parentAuthor(comment);
-    const ids = await launchFilter([...new Set([item.author_id, parentAuthorId].filter((id) => id && id !== actorId))]);
+    const ids = await whoCanOpen(item, await launchFilter([...new Set([item.author_id, parentAuthorId].filter((id) => id && id !== actorId))]));
     if (!ids.length) return;
     const { byId, profiles } = await loadRecipients(ids, [actorId]);
     const actor = displayName(profiles.get(actorId));
@@ -118,7 +127,7 @@ async function onMentions({ item, comment, usernames, actorId } = {}) {
     const found = await rows(supabaseAdmin.from('profiles').select('id, username').in('username', usernames.slice(0, MAX_MENTIONS)));
     // A reply notification for this same comment wins over a mention.
     const replyIds = comment ? new Set([item.author_id, await parentAuthor(comment)]) : new Set();
-    const ids = await launchFilter([...new Set(found.map((p) => p.id))].filter((id) => id !== actorId && !replyIds.has(id)).slice(0, MAX_MENTIONS));
+    const ids = await whoCanOpen(item, await launchFilter([...new Set(found.map((p) => p.id))].filter((id) => id !== actorId && !replyIds.has(id)).slice(0, MAX_MENTIONS)));
     if (!ids.length) return;
     const { byId, profiles } = await loadRecipients(ids, [actorId]);
     const actor = displayName(profiles.get(actorId));
@@ -158,7 +167,7 @@ async function onRemoved({ targetType, item, comment } = {}) {
 async function onAnswerAccepted({ item, comment, actorId } = {}) {
   try {
     if (!item || !comment?.author_id || comment.author_id === actorId) return;
-    const [commenterId] = await launchFilter([comment.author_id]);
+    const [commenterId] = await whoCanOpen(item, await launchFilter([comment.author_id]));
     if (!commenterId) return;
     const { byId, profiles } = await loadRecipients([commenterId], [actorId]);
     const r = byId.get(commenterId);
@@ -186,10 +195,12 @@ async function onCollaboratorsAdded({ item, collaboratorIds, actorId } = {}) {
     if (!item || !collaboratorIds?.length) return;
     const { byId, profiles } = await loadRecipients(collaboratorIds, [actorId]);
     const actor = displayName(profiles.get(actorId));
+    // Credited people are always told, but only members get the text.
+    const open = new Set(await whoCanOpen(item, [...byId.keys()]));
     await deliver([...byId].map(([userId, { profile, member }]) => ({
       userId, profile, link: itemPath(item), dedupeKey: `collab:${item.id}:${userId}`,
       title: `${actor} added you as a collaborator`, body: null, emailOk: wantsEmail(member),
-      emailData: { actor_name: actor, actor_initials: initials(actor), excerpt: snippet(item.body || item.title, 220), thread_title: snippet(item.title) },
+      emailData: { actor_name: actor, actor_initials: initials(actor), excerpt: open.has(userId) ? snippet(item.body || item.title, 220) : 'Members-only post', thread_title: snippet(item.title) },
     })), 'COMMUNITY_COLLABORATOR_ADDED');
   } catch (e) { console.error('[community-notify]', e.message); }
 }

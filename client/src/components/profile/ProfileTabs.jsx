@@ -343,12 +343,8 @@ export const ProfileMembership = ({ data, onReload }) => {
         billing: 'monthly',
         programName: program?.name,
         user,
-        onPaid: async ({ upgraded }) => {
-          toast.success(upgraded ? `You're on ${tier.name}` : `Membership active — ${tier.name}`);
-          await onReload();
-        },
-        onUnverified: async (err) => {
-          toastError(err, "Payment taken, but the upgrade did not apply. We're on it.");
+        onPaid: async ({ pending }) => {
+          toast.success(pending ? "Approved. Your membership updates once your bank confirms." : `Membership active — ${tier.name}`);
           await onReload();
         },
       });
@@ -528,7 +524,7 @@ export const ProfileMembership = ({ data, onReload }) => {
                     {current ? (
                       <>
                         {mine.status === 'past_due' && (
-                          <p className="mp-note"><b>Payment due.</b> Update it from Your memberships to keep access.</p>
+                          <p className="mp-note"><b>Payment due.</b> Fix it in <Link to="/user/memberships">Your memberships</Link> to keep access.</p>
                         )}
                         {mine.cancel_at_period_end && mine.current_period_end && (
                           <p className="mp-note">Cancels on {new Date(mine.current_period_end).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}.</p>
@@ -537,12 +533,15 @@ export const ProfileMembership = ({ data, onReload }) => {
                           <Link to={`${base}/${anchors[i]}`} className="mp-btn mp-btn--pass">Open your pass</Link>
                         </div>
                       </>
-                    ) : isDowngrade ? (
+                    ) : isDowngrade && !view.free && heldPrice > 0 ? (
                       <>
-                        <p className="mp-note">
-                          Cancel your current tier to move here — it stays active until the period you have paid for ends.
-                        </p>
+                        <div className="mp-actions">
+                          <button type="button" disabled={full} onClick={() => navigate(checkoutHref)} className="mp-btn mp-btn--pass">{full ? 'Full' : `Move to ${t.name}`}</button>
+                        </div>
+                        <p className="mp-note">Nothing to pay today. You keep {heldTier?.name} until the period you have paid for ends.</p>
                       </>
+                    ) : isDowngrade ? (
+                      <p className="mp-note">Cancel from <Link to="/user/memberships">Your memberships</Link> and you move here when your paid period ends.</p>
                     ) : (
                       <div className="mp-actions">
                         {full ? (
@@ -563,7 +562,7 @@ export const ProfileMembership = ({ data, onReload }) => {
                         )}
                       </div>
                     )}
-                    {isUpgrade && !full && (
+                    {isUpgrade && heldPrice > 0 && !full && (
                       <p className="mp-note">You pay the difference for the days left on your current tier.</p>
                     )}
                     {full && <p className="mp-note">Every seat is taken. Check back when a member leaves.</p>}

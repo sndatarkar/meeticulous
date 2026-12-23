@@ -14,7 +14,7 @@ jest.mock('../../config/supabase', () => ({
       const filters = [];
       let single = false;
       const c = {};
-      for (const m of ['select', 'gt', 'gte', 'lt', 'not', 'order', 'limit', 'update', 'insert']) c[m] = jest.fn(() => c);
+      for (const m of ['select', 'gt', 'gte', 'lt', 'not', 'order', 'range', 'limit', 'update', 'insert']) c[m] = jest.fn(() => c);
       c.eq = (k, v) => { filters.push((r) => (k === 'payload->>dedupe_key' ? r.dedupe_key === v : r[k] === undefined || r[k] === v)); return c; };
       c.in = (k, vs) => { filters.push((r) => r[k] === undefined || vs.includes(r[k])); return c; };
       c.maybeSingle = () => { single = true; return c; };

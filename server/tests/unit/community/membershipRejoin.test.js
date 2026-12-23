@@ -33,7 +33,6 @@ jest.mock('../../../services/community/membershipNotify', () => ({ newMember: je
 jest.mock('../../../utils/logger', () => ({ auditLog: jest.fn(), securityLog: jest.fn() }));
 jest.mock('../../../services/membershipBillingService', () => ({
   startPaidSubscription: jest.fn(async () => ({ id: 'sub_new' })),
-  createUpgradeOrder: jest.fn(),
   endLapsedMembership: jest.fn(async () => {}),
 }));
 jest.mock('../../../services/razorpayConfig', () => ({ getKeyId: async () => 'rzp_test_key' }));
