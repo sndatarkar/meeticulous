@@ -307,17 +307,32 @@ const updateTier = async (req, res) => {
 const deleteTier = async (req, res) => {
   try {
     if (!(await ownedTier(req.user.id, req.params.id))) return res.status(404).json({ message: 'Tier not found.' });
-    const uses = await Promise.all([
-      supabaseAdmin.from('community_membership_subscriptions').select('id').eq('tier_id', req.params.id).limit(1),
-      supabaseAdmin.from('community_posts').select('id').eq('audience_tier_id', req.params.id).limit(1),
-      // Someone moving here at the end of their period, or paying for it right now.
-      supabaseAdmin.from('community_membership_subscriptions').select('id').eq('pending_tier_id', req.params.id).limit(1)
-        .then((r) => (MISSING_COL_RE.test(r.error?.message || '') ? { data: [] } : r)), // v3.272 not applied: no changes exist
+    // Members still holding the tier (active/past_due, incl. a paid cancel running to period
+    // end) block the delete: their Razorpay subscriptions would keep charging with no access.
+    // So do past members (their charges point here), people moving here at the end of their
+    // period, and posts. A count we can't read refuses the delete.
+    const count = (table, col) => supabaseAdmin.from(table).select('id', { count: 'exact', head: true }).eq(col, req.params.id);
+    const SUBS = 'community_membership_subscriptions';
+    const [members, everMembers, movingHere, posts] = await Promise.all([
+      count(SUBS, 'tier_id').in('status', ['active', 'past_due']),
+      count(SUBS, 'tier_id'),
+      // Not a head count: those come back without an error text, and before v3.272 the text is
+      // how we know the column is simply not there yet (so no change can exist).
+      supabaseAdmin.from(SUBS).select('id').eq('pending_tier_id', req.params.id)
+        .then((r) => (r.error && !MISSING_COL_RE.test(r.error.message || '') ? r : { count: (r.data || []).length })),
+      count('community_posts', 'audience_tier_id'),
     ]);
-    const failed = uses.find((u) => u.error);
-    if (failed) return safeError(res, failed.error); // unknown is not "unused"
-    if (uses.some((u) => u.data?.length)) {
-      return res.status(409).json({ archive: true, message: 'This tier has members or posts, so it cannot be deleted. Archive it: nobody new can join, and nothing changes for the people on it.' });
+    if ([members, everMembers, movingHere, posts].some((r) => r.error || typeof r.count !== 'number')) {
+      return res.status(503).json({ message: "Couldn't check this tier's members. Nothing was deleted; please try again." });
+    }
+    if (members.count > 0) {
+      return res.status(409).json({
+        archive: true, members: members.count,
+        message: `This tier has ${members.count} member${members.count === 1 ? '' : 's'}, so it can't be deleted. Archive it, or switch it to Draft, to stop new joins; current members keep their access.`,
+      });
+    }
+    if (everMembers.count + movingHere.count + posts.count > 0) {
+      return res.status(409).json({ archive: true, message: 'This tier has past members, someone moving to it, or posts, so it cannot be deleted. Archive it: nobody new can join.' });
     }
     const { error } = await supabaseAdmin.from('community_membership_tiers').delete().eq('id', req.params.id);
     if (error) return safeError(res, error);
