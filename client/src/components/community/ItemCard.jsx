@@ -271,16 +271,10 @@ function Photos({ media, author, preview = false }) {
   );
 }
 
-// One cell of the action row. Each cell is an equal-width flex child so the row divides the
-// card evenly instead of clumping left. Wrapping also keeps a button's sibling terms dialog
-// (LikeButton / BookmarkButton render a fragment) out of the row's own flex layout.
-function Cell({ children }) {
-  return <span className="mt-actionrow__cell">{children}</span>;
-}
-
-// One feed/detail card. `detail` = full text, h1 title, Reply action (onReply).
+// One feed/detail card. `detail` = full text, h1 title, Reply action (onReply; `replying` =
+// the post's own reply box is open).
 // `actions` (detail only) = node for the More menu, built by the page that owns edit/delete/report.
-export default function ItemCard({ item, detail = false, onReply, actions, onHide, onReport, viewerId, canPin = false }) {
+export default function ItemCard({ item, detail = false, onReply, replying = false, actions, onHide, onReport, viewerId, canPin = false }) {
   const [cwRevealed, setCwRevealed] = useState(false);
 
   if (TOMBSTONE[item.status]) {
@@ -431,23 +425,22 @@ export default function ItemCard({ item, detail = false, onReply, actions, onHid
           )}
         </>
 
-      {/* Detail: the card's own edge closes the row, so no second rule under it. */}
-      <div className={`mt-actionrow ${detail ? 'mt-actionrow--open' : ''} ${item.id === 'preview' ? 'pointer-events-none opacity-60' : ''}`}>
-        <Cell><LikeButton targetType="post" id={item.id} liked={item.viewer?.liked} count={item.like_count} /></Cell>
-        <Cell>
-          {detail ? (
-            <CommentCount count="Reply" label="Reply to this post" onClick={() => onReply?.(null)} />
-          ) : (
-            <CommentCount
-              to={item.url}
-              count={item.comment_count}
-              label={`${item.comment_count} ${item.comment_count === 1 ? 'reply' : 'replies'}, open ${thread ? 'thread' : 'post'}`}
-            />
-          )}
-        </Cell>
-        <Cell><ShareButton item={item} /></Cell>
-        {!detail && <Cell><BookmarkButton id={item.id} saved={item.viewer?.saved} count={item.save_count} /></Cell>}
-        {detail && actions && <span className="ml-auto pl-3">{actions}</span>}
+      <div className={`mt-actionrow ${item.id === 'preview' ? 'pointer-events-none opacity-60' : ''}`}>
+        <div className="mt-actionrow__group">
+          <LikeButton targetType="post" id={item.id} liked={item.viewer?.liked} count={item.like_count} />
+          <CommentCount
+            to={detail ? undefined : item.url}
+            count={item.comment_count}
+            active={replying}
+            label={`${item.comment_count} ${item.comment_count === 1 ? 'reply' : 'replies'}, ${detail ? 'reply to this post' : `open ${thread ? 'thread' : 'post'}`}`}
+            onClick={() => onReply?.(null)}
+          />
+          <ShareButton item={item} />
+        </div>
+        <div className="mt-actionrow__group">
+          <BookmarkButton id={item.id} saved={item.viewer?.saved} count={item.save_count} />
+          {detail && actions}
+        </div>
       </div>
     </article>
   );
