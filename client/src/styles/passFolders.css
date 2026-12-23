@@ -95,13 +95,15 @@ html:has(.pgal) { overflow: hidden; } /* undone by the gallery leaving, whatever
 .pgal-actions :is(a, button) { padding-inline: var(--space-3); color: var(--mt-white); } /* three fit on one line at 375px */
 .pgal-hint { display: none; margin: 0; padding: var(--space-4) var(--space-5) var(--space-7); text-align: center; font: var(--weight-medium) 13px/1.4 var(--font-body); color: var(--mt-blush); }
 
-/* The page's text floor is 12px (at these card widths the pass would go to 10). The renewal
+/* A guest's own pass, in the folder and on the membership's page (.pass-own).
+   The page's text floor is 12px (at these card widths the pass would go to 10). The renewal
    date wraps instead of being cut, and a narrow card gives up its benefits line for that. */
-.pgal .mpass :is(.mpass-pill, .mpass-av, .mpass-fact, .mpass-perk, .mpass-exp, .mpass-hostname, .mpass-details) { font-size: 12px; }
-.pgal .mpass .mpass-exp { white-space: normal; }
-/* The mascot takes a third of the row: the photo makes way so the joined month is never cut. */
-.pgal .mpass--mascot .mpass-av { display: none; }
-@container (max-width: 380px) { .pgal .mpass .mpass-perk { display: none; } }
+:is(.pgal, .pass-own) .mpass :is(.mpass-pill, .mpass-av, .mpass-fact, .mpass-perk, .mpass-exp, .mpass-hostname, .mpass-details) { font-size: 12px; }
+:is(.pgal, .pass-own) .mpass :is(.mpass-exp, .mpass-fact) { white-space: normal; }
+/* The mascot takes a third of the row: under 420px the photo makes way, so the joined month stays
+   on one line beside a yearly price. On the narrowest phones that line wraps rather than cuts. */
+@container (max-width: 419px) { :is(.pgal, .pass-own) .mpass--mascot .mpass-av { display: none; } }
+@container (max-width: 380px) { :is(.pgal, .pass-own) .mpass .mpass-perk { display: none; } }
 
 .pgal[data-flight] .pgal-fade { opacity: 0; }
 .pgal[data-flight="out"] *, .pgal[data-dragging] * { transition: none; }
