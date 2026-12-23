@@ -61,6 +61,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -83,7 +84,7 @@ const SERVICES = [
 // Big-number horizontal steps.
 const STEPS = [
   { title: 'Set up your services', icon: LayoutDashboard, desc: 'Add your treatments, prices and slots, then share your booking link.' },
-  { title: 'Clients book & pay', icon: CalendarCheck, desc: 'A client picks a service and a time, and pays a booking amount upfront.' },
+  { title: 'Clients book & pay', icon: CalendarCheck, desc: 'A client picks a service and a time, and pays upfront.' },
   { title: 'Everyone gets reminded', icon: BellRing, desc: 'You and your client get automatic confirmations and WhatsApp reminders.' },
 ];
 
@@ -118,10 +119,10 @@ const OLD_WAY = [
 ];
 const NEW_WAY = [
   { title: 'A booking link that never rings', desc: 'Clients pick a slot themselves, 24/7 — the desk stays calm.' },
-  { title: 'Advance cuts no-shows', desc: 'Payment at booking keeps your chairs full.' },
-  { title: 'Paid upfront', desc: 'Booking amount taken online, over UPI or card.' },
-  { title: 'One neat calendar', desc: 'Every appointment and stylist in a single view.' },
-  { title: 'Conflict-free chairs', desc: 'Availability stays accurate — no double-booked appointments.' },
+  { title: 'Prepaid means fewer no-shows', desc: 'Payment at booking keeps your chairs full.' },
+  { title: 'Paid upfront', desc: 'The full price is taken online, over UPI or card.' },
+  { title: 'One neat calendar', desc: 'Every appointment in a single view.' },
+  { title: 'Conflict-free slots', desc: 'Availability stays accurate — no double-booked appointments.' },
 ];
 
 // Trust facts — verifiable only.
@@ -133,9 +134,9 @@ const TRUST_STRIP = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for salons and beauty studios?', a: 'Yes. Whether you are a solo beautician or a salon with a team of stylists, Meeticulous manages your services, availability, client appointments and communication from one place — so your front desk runs without the constant phone calls.' },
+  { q: 'Is Meeticulous suitable for salons and beauty studios?', a: 'Yes, for one stylist’s calendar per account. If your salon has several stylists, each one runs their own account and link for now. Meeticulous manages your services, availability, client appointments and communication from one place — so your front desk runs without the constant phone calls.' },
   { q: 'Can clients book appointments online?', a: 'Yes. A client opens your booking link, chooses a service such as a haircut, facial or colour, picks a convenient time and confirms — no calls or waiting for the desk to reply.' },
-  { q: 'Can I take an advance payment to cut no-shows?', a: 'Yes. Collect a booking amount or the full price upfront through Razorpay — UPI, cards or netbanking — when the client books. Taking an advance is the simplest way to reduce no-shows.' },
+  { q: 'Can I take an advance payment to cut no-shows?', a: 'Clients pay the full price upfront through Razorpay — UPI, cards or netbanking — when they book, which is the simplest way to reduce no-shows. To take only an advance, list a service priced at the advance amount and collect the rest at the salon.' },
   { q: 'Can I share my booking link on Instagram?', a: 'Yes. Your link works anywhere — put it in your Instagram bio, on WhatsApp, on Google or on your storefront. One link handles all your appointment requests.' },
   { q: 'Can I manage multiple stylists and services?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two stylists cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — hair, skin, nails, makeup, spa — each with its own duration, fee and availability. Until team scheduling ships, each stylist can run their own account and booking link.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and slots, and your booking page is ready to share — your clients need nothing more than the link.' },
@@ -216,7 +217,7 @@ export default function SalonPage() {
     description: 'Appointment booking software for salons, spas and beauticians in India. Clients book haircuts, facials and bridal slots online. Free to start.',
     keywords: 'salon appointment booking software, beauty parlour booking system india, book salon appointment online, spa scheduling software, beautician booking page, salon booking app india, hair salon scheduling',
     ogTitle: 'Your salon runs on appointments. Let Meeticulous book them.',
-    ogDescription: 'Clients book haircuts, facials and bridal appointments, pay an advance and get WhatsApp reminders — automatically. The booking page every salon in India should have.',
+    ogDescription: 'Clients book haircuts, facials and bridal appointments, pay upfront and get WhatsApp reminders — automatically. The booking page every salon in India should have.',
   };
 
   // One @graph (WebSite · Organization · WebPage · SoftwareApplication · Service ·
@@ -284,7 +285,7 @@ export default function SalonPage() {
                 <span style={{ color: 'var(--ca-accent)' }}>salons and beauticians</span> managing busy schedules.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg lg:mx-0">
-                Meeticulous is appointment booking software for salons — clients book haircuts, facials and bridal appointments, pay an advance, and get reminders, so your chairs stay booked and no-shows drop.
+                Meeticulous is appointment booking software for salons — clients book haircuts, facials and bridal appointments, pay upfront, and get reminders, so your chairs stay booked and no-shows drop.
               </Reveal>
               <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
                 <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
@@ -381,7 +382,7 @@ export default function SalonPage() {
             ))}
           </div>
           <Reveal delay={0.1} className="mt-12">
-            <Link to="/become-a-host" className="group inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-accent)' }}>
+            <Link to="/appointment-booking-software" className="group inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-accent)' }}>
               Explore All Features <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
           </Reveal>
@@ -561,7 +562,7 @@ export default function SalonPage() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> Access to all features with no hidden fees</span>
+            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

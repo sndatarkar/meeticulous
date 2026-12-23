@@ -660,7 +660,6 @@
     "offPalette": 2
   },
   "pages/admin/AdminFeatureStatus.jsx": {
-    "offPalette": 1,
     "rawErrorToast": 1
   },
   "pages/admin/AdminFeedback.jsx": {
@@ -795,10 +794,6 @@
   "pages/admin/Host360List.jsx": {
     "offPalette": 20
   },
-  "pages/admin/SuperDashboard.jsx": {
-    "colour": 57,
-    "offPalette": 8
-  },
   "pages/admin/SupportInsights.jsx": {
     "offPalette": 1
   },
@@ -834,20 +829,10 @@
   "pages/admin/sales/ColdCallingLayout.jsx": {
     "rawErrorToast": 1
   },
-  "pages/admin/sales/LeadDrawer.jsx": {
-    "offPalette": 1
-  },
   "pages/admin/sales/LeadPanel.jsx": {
     "rawErrorToast": 6
   },
-  "pages/admin/sales/ReasonModal.jsx": {
-    "colour": 4
-  },
   "pages/admin/sales/RelationshipDesk.jsx": {
-    "rawErrorToast": 1
-  },
-  "pages/admin/sales/SalesDesk.jsx": {
-    "offPalette": 7,
     "rawErrorToast": 1
   },
   "pages/admin/sales/SalesLeads.jsx": {
@@ -857,8 +842,6 @@
     "rawErrorToast": 2
   },
   "pages/admin/sales/SalesPipeline.jsx": {
-    "colour": 3,
-    "shadow": 1,
     "rawErrorToast": 1
   },
   "pages/admin/sales/SalesSequences.jsx": {

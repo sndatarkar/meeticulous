@@ -11,7 +11,7 @@ import {
 } from '../../../services/api';
 import { categoryLabel } from '../../../utils/categoryUtils';
 import LeadsBoard from './LeadsBoard';
-import { ALL_STATUSES, STATUS_LABEL, STATUS_TONE, SOURCES, SMART_VIEWS, rupees, relTime } from './salesConstants';
+import { ALL_STATUSES, STATUS_LABEL, STATUS_TONE, SOURCES, SMART_VIEWS, needsReason, rupees, relTime } from './salesConstants';
 import { guardedSetStatus } from './statusMove';
 import { colorMap, TAG_PALETTE, swatchClass } from './salesTagColors';
 import TagChip from './TagChip';
@@ -213,6 +213,14 @@ export default function SalesLeads() {
     } catch { toast.error('Bulk action failed'); }
   };
 
+  // The server skips a backward, exit or first-paid move that has no reason: ask once for the batch.
+  const moveSelected = (to) => {
+    const guarded = rows.filter((r) => sel.has(r.id) && needsReason(r.status, to)).length;
+    if (!guarded) return bulk('status', to);
+    const reason = window.prompt(`Reason for moving to ${STATUS_LABEL[to]}? Needed for ${guarded} of the ${sel.size} selected leads.`)?.trim();
+    if (reason) bulk('status', to, { reason });
+  };
+
   const exportCsv = async () => {
     try {
       const { data } = await crmLeadsExportCsv(params);
@@ -365,7 +373,7 @@ export default function SalesLeads() {
       {sel.size > 0 && (
         <Card className="mb-3 rounded-xl !p-3 flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-semibold adm-t1">{sel.size} selected</span>
-          <MeetDropdown size="sm" value="" onChange={(v) => { if (v) bulk('status', v); }} placeholder="Set stage…" ariaLabel="Set stage" options={ALL_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
+          <MeetDropdown size="sm" value="" onChange={(v) => { if (v) moveSelected(v); }} placeholder="Set stage…" ariaLabel="Set stage" options={ALL_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
           <Btn variant="outline" size="sm" onClick={() => { const tg = prompt('Tag to add:'); if (tg) bulk('tag_add', tg.trim()); }}>Add tag</Btn>
           <span className="w-px h-5 bg-[var(--adm-border)]" />
           <Btn size="sm" onClick={() => setBulkMode('wa')}>WhatsApp</Btn>

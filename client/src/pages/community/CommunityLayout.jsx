@@ -13,7 +13,7 @@ import CommunityProfileRail from '../../components/community/CommunityProfileRai
 import CommunityNavbar from '../../components/community/CommunityNavbar';
 import '../../styles/community-v2.css';
 
-export const SITE_DESC = 'Questions, tips and updates from hosts and guests on Meeticulous, the booking platform for independent professionals.';
+export const SITE_DESC = 'Questions, tips and updates from hosts and guests on Meeticulous, appointment booking infrastructure for independent professionals.';
 export const TITLE_SUFFIX = ' — Meeticulous Community'; // same suffix as server prerenderCommunity.js
 export const flat = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 
