@@ -30,9 +30,9 @@ export default function SalesTemplates() {
   const email = templates.filter((t) => t.channel === 'email');
 
   return (
-    <div className="p-6 max-w-4xl">
+    <div className="max-w-4xl">
       <PageHeader title="Message Templates" subtitle="Approved WhatsApp templates + reusable emails the team sends from."
-        actions={<div className="flex items-center gap-3"><a href="/admin/sales/sequences" className="text-[12px] adm-t2 hover:text-maroon">Sequences →</a><Btn size="sm" onClick={() => setShowNew(true)}>+ New template</Btn></div>} />
+        actions={<div className="flex items-center gap-3"><a href="/admin/sales/sequences" className="text-[12px] adm-t2 hover:text-[color:var(--adm-accent)]">Sequences →</a><Btn size="sm" onClick={() => setShowNew(true)}>+ New template</Btn></div>} />
 
       {loading ? <SkeletonRows /> : (
         <>
@@ -50,8 +50,8 @@ function Section({ title, note, items, onDelete }) {
   return (
     <div className="mb-8">
       <h2 className="text-sm font-bold adm-t2 mb-1">{title} <span className="adm-t3 font-normal">({items.length})</span></h2>
-      <p className="text-[11px] adm-t3 mb-3">{note}</p>
-      {items.length === 0 ? <Card className="rounded-2xl p-6 text-center adm-t3 text-sm">None yet.</Card> : (
+      <p className="text-[12px] adm-t3 mb-3">{note}</p>
+      {items.length === 0 ? <Card className="rounded-2xl !p-6 text-center adm-t3 text-sm">None yet.</Card> : (
         <div className="space-y-2">
           {items.map((t) => (
             <Card key={t.id} className="rounded-xl p-4 flex items-start justify-between gap-3">
@@ -59,14 +59,14 @@ function Section({ title, note, items, onDelete }) {
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="font-semibold adm-t1">{t.label}</p>
                   <Badge tone="neutral">{t.category}</Badge>
-                  <code className="text-[10px] adm-t3">{t.name}</code>
+                  <code className="text-[12px] adm-t3">{t.name}</code>
                 </div>
                 {t.channel === 'whatsapp' && (t.variables || []).length > 0 && (
-                  <p className="text-[11px] adm-t2 mt-1">Slots: {t.variables.map((v, i) => `${i + 1}.${v.label || v.key}`).join('  ')}</p>
+                  <p className="text-[12px] adm-t2 mt-1">Slots: {t.variables.map((v, i) => `${i + 1}.${v.label || v.key}`).join('  ')}</p>
                 )}
-                {t.channel === 'email' && t.subject && <p className="text-[11px] adm-t2 mt-1">Subject: {t.subject}</p>}
+                {t.channel === 'email' && t.subject && <p className="text-[12px] adm-t2 mt-1">Subject: {t.subject}</p>}
               </div>
-              <button onClick={() => onDelete(t.id)} className="text-[12px] text-red-500 flex-shrink-0">Remove</button>
+              <button onClick={() => onDelete(t.id)} className="text-[12px] text-maroon flex-shrink-0">Remove</button>
             </Card>
           ))}
         </div>
@@ -110,29 +110,29 @@ function NewTemplateModal({ onClose, onCreated }) {
             <div className="flex gap-2">
               {['whatsapp', 'email'].map((ch) => (
                 <button key={ch} type="button" onClick={() => setChannel(ch)}
-                  className={`text-[12px] px-3 py-1.5 rounded-full border ${channel === ch ? 'bg-maroon text-white border-maroon' : 'adm-t2 border-gray-200'}`}>
+                  className={`text-[12px] px-3 py-1.5 rounded-full border ${channel === ch ? 'bg-maroon text-white border-maroon' : 'adm-t2 adm-border'}`}>
                   {ch === 'whatsapp' ? 'WhatsApp' : 'Email'}
                 </button>
               ))}
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-medium adm-t2 mb-1">{channel === 'whatsapp' ? 'Approved AiSensy name' : 'Internal key/name'}</label>
+                <label className="block text-[12px] font-medium adm-t2 mb-1">{channel === 'whatsapp' ? 'Approved AiSensy name' : 'Internal key/name'}</label>
                 <input className="fb-input text-sm font-mono" placeholder={channel === 'whatsapp' ? 'e.g. sales_first_outreach' : 'e.g. cold_intro'} {...f('name')} />
               </div>
               <div>
-                <label className="block text-[11px] font-medium adm-t2 mb-1">Label</label>
+                <label className="block text-[12px] font-medium adm-t2 mb-1">Label</label>
                 <input className="fb-input text-sm" placeholder="Shown in picker" {...f('label')} />
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-medium adm-t2 mb-1">Category</label>
+              <label className="block text-[12px] font-medium adm-t2 mb-1">Category</label>
               <MeetDropdown value={form.category} onChange={(v) => setForm({ ...form, category: v })} ariaLabel="Category" options={CATEGORIES} />
             </div>
 
             {channel === 'whatsapp' ? (
               <div>
-                <label className="block text-[11px] font-medium adm-t2 mb-1">Variable slots (in template order)</label>
+                <label className="block text-[12px] font-medium adm-t2 mb-1">Variable slots (in template order)</label>
                 <div className="space-y-2">
                   {vars.map((v, i) => (
                     <div key={i} className="grid grid-cols-3 gap-2">
@@ -143,16 +143,16 @@ function NewTemplateModal({ onClose, onCreated }) {
                   ))}
                 </div>
                 <button type="button" className="text-[12px] text-maroon mt-2" onClick={() => setVars([...vars, { key: '', label: '', example: '' }])}>+ Add slot</button>
-                <p className="text-[10px] adm-t3 mt-1">Order must match the approved template's variables exactly.</p>
+                <p className="text-[12px] adm-t3 mt-1">Order must match the approved template's variables exactly.</p>
               </div>
             ) : (
               <>
                 <div>
-                  <label className="block text-[11px] font-medium adm-t2 mb-1">Subject</label>
+                  <label className="block text-[12px] font-medium adm-t2 mb-1">Subject</label>
                   <input className="fb-input text-sm" placeholder="Supports {{first_name}}" {...f('subject')} />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium adm-t2 mb-1">HTML body</label>
+                  <label className="block text-[12px] font-medium adm-t2 mb-1">HTML body</label>
                   <textarea className="fb-input text-sm" rows={5} placeholder="HTML — {{first_name}}, {{business_name}}…" {...f('body')} />
                 </div>
               </>

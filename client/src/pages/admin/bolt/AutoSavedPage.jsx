@@ -4,6 +4,7 @@
 // self-manages from traffic.
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { Pencil } from 'lucide-react';
 import { adminListBotCache } from '../../../services/api';
 import { Badge, Skeleton } from '../../../components/admin/ui';
 import FaqModal from './FaqModal';
@@ -37,7 +38,7 @@ export default function AutoSavedPage() {
             <p className="mt-1 flex-1 text-xs adm-t3">{c.answer.slice(0, 160)}{c.answer.length > 160 ? '…' : ''}</p>
             <div className="mt-3">
               <button onClick={() => setModal({ pattern: (c.question || '').toLowerCase().slice(0, 120), answer: c.answer, category: 'General', cacheId: c.id })}
-                title="Edit and save as a Final FAQ" className="rounded-lg border adm-border px-3 py-1.5 text-xs font-medium adm-t2">✏️ Edit &amp; save to FAQ</button>
+                title="Edit and save as a Final FAQ" className="inline-flex items-center gap-1.5 rounded-lg border adm-border px-3 py-1.5 text-xs font-medium adm-t2"><Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit &amp; save to FAQ</button>
             </div>
           </div>
         ))}

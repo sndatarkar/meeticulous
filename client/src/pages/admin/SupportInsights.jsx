@@ -12,9 +12,9 @@ const pct = (x) => `${Math.round((x || 0) * 100)}%`;
 
 function Tile({ label, value, sub, tone }) {
   return (
-    <div className="rounded-xl border adm-border p-4">
-      <p className="text-[11px] font-semibold adm-t3">{label}</p>
-      <p className={'mt-1 text-2xl font-bold ' + (tone === 'bad' ? 'text-rose-600' : tone === 'good' ? 'text-emerald-600' : 'adm-t1')}>{value}</p>
+    <div className="rounded-xl adm-card p-4">
+      <p className="text-[12px] font-semibold adm-t3">{label}</p>
+      <p className={'mt-1 text-2xl font-bold ' + (tone === 'bad' ? 'text-[var(--adm-danger)]' : tone === 'good' ? 'text-[var(--adm-ok)]' : 'adm-t1')}>{value}</p>
       {sub && <p className="mt-0.5 text-xs adm-t3">{sub}</p>}
     </div>
   );
@@ -90,9 +90,9 @@ export default function SupportInsights() {
                   <div className="space-y-1.5">
                     {data.by_reason.map((r) => (
                       <div key={r.code} className="flex items-center gap-3">
-                        <span className="w-52 shrink-0 truncate text-xs adm-t2" title={r.label}>{r.label}</span>
-                        <div className="h-4 flex-1 overflow-hidden rounded bg-neutral-100">
-                          <div className={'h-full rounded ' + (['product', 'ux'].includes(r.type) ? 'bg-rose-400' : 'bg-maroon')}
+                        <span className="w-32 shrink-0 sm:w-52 truncate text-xs adm-t2" title={r.label}>{r.label}</span>
+                        <div className="h-4 flex-1 overflow-hidden rounded-full bg-[var(--adm-hover)]">
+                          <div className={'h-full rounded-full ' + (['product', 'ux'].includes(r.type) ? 'bg-[var(--adm-accent)]' : 'bg-[var(--adm-text-3)]')}
                             style={{ width: `${Math.max(4, (r.count / maxReason) * 100)}%` }} />
                         </div>
                         <span className="w-8 shrink-0 text-right text-xs font-semibold tabular-nums adm-t1">{r.count}</span>
@@ -100,7 +100,7 @@ export default function SupportInsights() {
                     ))}
                   </div>
                 )}
-              <p className="mt-2 text-[11px] adm-t3"><span className="inline-block h-2 w-2 rounded-sm bg-rose-400" /> product/UX-caused &nbsp; <span className="inline-block h-2 w-2 rounded-sm bg-maroon" /> expected / external</p>
+              <p className="mt-2 text-[12px] adm-t3"><span className="inline-block h-2 w-2 rounded-full bg-[var(--adm-accent)]" /> product/UX-caused &nbsp; <span className="inline-block h-2 w-2 rounded-full bg-[var(--adm-text-3)]" /> expected / external</p>
 
               {data.by_category.length > 0 && (
                 <>
