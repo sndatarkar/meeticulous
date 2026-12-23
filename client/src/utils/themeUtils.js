@@ -210,6 +210,12 @@ export const shadeHex = (hex, amount) => {
   return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 };
 
+/** A pale ground in the host's colour, and that colour (darkened if needed) readable on it. */
+export const themeTint = (color) => {
+  const light = shadeHex(color, 0.88);
+  return { light, ink: getContrastRatio(color, light) >= 4.5 ? color : shadeHex(color, -0.55) };
+};
+
 /**
  * Injects the full set of profile theme CSS vars onto an element:
  *   --profile-accent        the host's chosen color
@@ -224,8 +230,7 @@ export const shadeHex = (hex, amount) => {
  */
 export const applyProfileTheme = (element, color) => {
   if (!element || !color) return;
-  const light = shadeHex(color, 0.88);
-  const inkOnLight = getContrastRatio(color, light) >= 4.5 ? color : shadeHex(color, -0.55);
+  const { light, ink: inkOnLight } = themeTint(color);
   element.style.setProperty('--profile-accent', color);
   element.style.setProperty('--profile-accent-text', getContrastColor(color));
   element.style.setProperty('--profile-accent-hover', shadeHex(color, -0.12));
