@@ -517,7 +517,7 @@ const BookingActions = ({ b, review, reviewsOn, onReschedule, onReview, onDone }
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setConfirming(null)} className={cn(actBtn, quiet)}>Back</button>
           <button type="button" onClick={() => doAction(confirming)} disabled={busy}
-            className={cn(actBtn, confirming === 'cancel' ? 'bg-error-fg text-white hover:opacity-90' : primary)}>
+            className={cn(actBtn, primary)}>
             {busy ? 'Working…' : confirming === 'cancel' ? 'Yes, cancel' : confirming === 'no_show' ? 'Yes, no-show' : 'Yes, mark done'}
           </button>
         </div>
@@ -531,7 +531,7 @@ const BookingActions = ({ b, review, reviewsOn, onReschedule, onReview, onDone }
     s === 'confirmed' && !future && <button key="done" type="button" onClick={() => setConfirming('complete')} className={cn(actBtn, primary)}>Mark done</button>,
     s === 'confirmed' && !future && <button key="ns" type="button" onClick={() => setConfirming('no_show')} className={cn(actBtn, quiet)}>No-show</button>,
     s === 'confirmed' && future && <button key="rs" type="button" onClick={onReschedule} className={cn(actBtn, quiet)}>Reschedule</button>,
-    !terminal && <button key="cx" type="button" onClick={() => setConfirming('cancel')} className={cn(actBtn, 'bg-cream text-error-fg hover:bg-error-bg')}>Cancel booking</button>,
+    !terminal && <button key="cx" type="button" onClick={() => setConfirming('cancel')} className={cn(actBtn, 'bg-cream text-maroon hover:bg-blush')}>Cancel booking</button>,
     canReview && !reviewed && <button key="rv" type="button" onClick={onReview} className={cn(actBtn, primary)}><Star className="h-4 w-4" strokeWidth={2.4} /> Review guest</button>,
   ].filter(Boolean);
 

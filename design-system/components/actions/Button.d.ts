@@ -1,6 +1,6 @@
 import * as React from 'react';
 /**
- * Pill button. Primary = solid maroon; secondary = maroon outline; ghost = text; onBrand = pink fill for maroon grounds; danger = destructive.
+ * Pill button. Primary = solid maroon; secondary = maroon outline; ghost = text; onBrand = pink fill for maroon grounds; danger = destructive, same maroon as primary.
  * @startingPoint section="Actions" subtitle="Pill buttons in every variant" viewport="700x260"
  */
 export interface ButtonProps extends React.HTMLAttributes<HTMLElement> {

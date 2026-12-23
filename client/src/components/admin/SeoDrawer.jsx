@@ -133,7 +133,7 @@ const SeoDrawer = ({ kind, entity, onClose, onSaved }) => {
               <button
                 onClick={toggleIndex}
                 disabled={busyIndex}
-                className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold text-white disabled:opacity-50 ${indexable ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700'}`}>
+                className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold text-white disabled:opacity-50 ${indexable ? 'bg-maroon hover:bg-maroon-700' : 'bg-green-600 hover:bg-green-700'}`}>
                 {busyIndex ? 'Saving…' : indexable ? 'Remove From Google' : 'Allow Google Indexing'}
               </button>
             </div>
