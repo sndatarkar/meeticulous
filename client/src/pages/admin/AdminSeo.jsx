@@ -182,9 +182,9 @@ function IssuesTab() {
           options={[{ value: '', label: 'All categories' }, ...CATEGORIES]} />
       </div>
       {failed ? <LoadFailed what="The issues list" onRetry={load} /> : loading ? <TableLoading label="Loading issues" heads={[{ label: 'Severity' }, { label: 'Category' }, { label: 'Title' }]} /> : (
-        <Card className="p-0 overflow-x-auto">
+        <Card className="!p-0 overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-[11px] adm-t3 border-b adm-border">
+            <thead><tr className="text-[12px] adm-t3 border-b adm-border">
               <th className="text-left py-2 px-4">Severity</th>
               <th className="text-left py-2 px-4">Category</th>
               <th className="text-left py-2 px-4">Title</th>
@@ -298,9 +298,9 @@ function FixesTab() {
         <div className="flex gap-2">{['AUTO', 'REVIEW', 'DO_NOT'].map((l) => <Badge key={l} tone={LEVEL_TONE[l]}>{l}: {loading || failed ? '…' : byLevel[l] || 0}</Badge>)}</div>
       </div>
       {failed ? <LoadFailed what="The fixes list" onRetry={load} /> : loading ? <TableLoading label="Loading fixes" heads={['Level', 'Rule', 'URL', 'Target', 'Evidence'].map((label) => ({ label }))} /> : (
-        <Card className="p-0 overflow-x-auto">
+        <Card className="!p-0 overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-[11px] adm-t3 border-b adm-border">
+            <thead><tr className="text-[12px] adm-t3 border-b adm-border">
               <th className="text-left py-2 px-4">Level</th>
               <th className="text-left py-2 px-4">Rule</th>
               <th className="text-left py-2 px-4">URL</th>
@@ -361,13 +361,13 @@ function FixDrawer({ fix, onClose, onDecided }) {
           <div><span className="adm-t3">Target / field</span><div>{fix.target}{fix.field ? ` · ${fix.field}` : ''}</div></div>
           {fix.reason && <div><span className="adm-t3">Reason</span><div>{fix.reason}</div></div>}
           {fix.new_value != null && (
-            <div><span className="adm-t3">Change</span><pre className="text-xs adm-card p-2 rounded whitespace-pre-wrap"><span className="text-red-600">- {fix.old_value ?? '(none)'}</span>{'\n'}<span className="text-green-700">+ {fix.new_value}</span></pre></div>
+            <div><span className="adm-t3">Change</span><pre className="text-xs adm-card p-2 rounded whitespace-pre-wrap"><span className="text-[color:var(--adm-danger)]">- {fix.old_value ?? '(none)'}</span>{'\n'}<span className="text-[color:var(--adm-ok)]">+ {fix.new_value}</span></pre></div>
           )}
           {fix.new_value == null && <div><span className="adm-t3">Content context</span><pre className="text-xs adm-card p-2 rounded whitespace-pre-wrap">{JSON.stringify(fix.context || {}, null, 2)}</pre></div>}
           {fix.test_after && Object.keys(fix.test_after).length > 0 && (
             <div><span className="adm-t3">Re-test</span><div>{fix.test_after.status} · health {fix.test_after.health} · resolved: {String(fix.test_after.resolved)}</div></div>
           )}
-          {note && <div className="text-xs rounded bg-amber-50 text-amber-800 p-2">{note}</div>}
+          {note && <div className="text-xs rounded adm-badge-warn p-2">{note}</div>}
         </div>
         <div className="mt-6 flex flex-wrap justify-end gap-2">
           <button onClick={() => run(() => adminSeoRetestFix(fix.id))} disabled={busy} className="rounded-lg px-3 py-2 text-sm font-medium adm-t2 adm-hoverable disabled:opacity-50">Re-test</button>
@@ -415,9 +415,9 @@ function GscTab() {
     <div>
       {!configured && <Card className="mb-4 text-sm">Google Search Console not connected — set GSC_SA_KEY and GSC_PROPERTY to enable.</Card>}
       <div className="flex justify-end mb-3"><span className="text-[12px] adm-t3">Use <b>Run crawl + sync</b> in the header to refresh this data.</span></div>
-      <Card className="p-0 overflow-x-auto">
+      <Card className="!p-0 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="text-[11px] adm-t3 border-b adm-border">
+          <thead><tr className="text-[12px] adm-t3 border-b adm-border">
             <th className="text-left py-2 px-4">URL</th>
             <th className="text-left py-2 px-4">Coverage</th>
             <th className="text-right py-2 px-4">Impressions</th>

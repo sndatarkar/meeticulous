@@ -59,7 +59,7 @@ export default function SeoDashboard() {
         {data.opportunities?.length ? (
           <div className="space-y-2">
             {data.opportunities.map((o) => (
-              <Card key={o.key} className="p-3">
+              <Card key={o.key} className="!p-4">
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="text-[13px] font-semibold adm-t1">{o.label}</span>
                   <Badge tone={o.count > 5 ? 'warn' : 'neutral'}>{o.count}</Badge>
@@ -67,7 +67,7 @@ export default function SeoDashboard() {
                 <div className="flex flex-wrap gap-1.5">
                   {o.pages.map((p) => (
                     <button key={p.id} onClick={() => setSelected(p.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] adm-hoverable" style={{ borderColor: 'var(--adm-border,#e5e7eb)' }}>
+                      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] adm-hoverable" style={{ borderColor: 'var(--adm-border)' }}>
                       <span className="adm-t2 truncate max-w-[220px]">{p.url.replace(/^https?:\/\/[^/]+/, '') || '/'}</span>
                       <ScoreChip value={p.seo_score} />
                     </button>
@@ -87,9 +87,9 @@ export default function SeoDashboard() {
             <Link key={row.type} to={`/admin/seo/${TYPE_VIEW[row.type] || 'pages'}`} className="adm-card rounded-xl p-3.5 adm-hoverable block">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[12px] font-semibold adm-t1">{TYPE_LABEL[row.type] || row.type}</span>
-                <span className="text-[11px] adm-t3">{row.count}</span>
+                <span className="text-[12px] adm-t3">{row.count}</span>
               </div>
-              <div className="flex items-center gap-3 text-[11px]">
+              <div className="flex items-center gap-3 text-[12px]">
                 <span className="flex items-center gap-1">SEO <ScoreChip value={row.avg_seo} /></span>
                 <span className="flex items-center gap-1">GEO <ScoreChip value={row.avg_geo} /></span>
               </div>

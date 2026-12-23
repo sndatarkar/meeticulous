@@ -341,7 +341,7 @@ const AdminCampaignComposer = ({ onClose }) => {
               <div className="flex gap-1">
                 {[['segment', 'Segment'], ['people', 'Pick people']].map(([m, label]) => (
                   <button key={m} onClick={() => setAudMode(m)}
-                    className={`text-[11px] px-2.5 py-1 rounded border ${audMode === m ? 'bg-indigo-600 text-white border-indigo-600' : 'adm-border adm-t2 adm-hoverable'}`}>{label}</button>
+                    className={`text-[12px] px-2.5 py-1 rounded border ${audMode === m ? 'bg-maroon text-white border-maroon' : 'adm-border adm-t2 adm-hoverable'}`}>{label}</button>
                 ))}
               </div>
             </div>
@@ -351,7 +351,7 @@ const AdminCampaignComposer = ({ onClose }) => {
                 <MeetDropdown size="sm" ariaLabel="Segment" value={segmentId} placeholder="Select a segment…"
                   onChange={(v) => { setSegmentId(v); previewCount(v); }}
                   options={segments.map((s) => ({ value: s.id, label: s.name }))} />
-                {count !== null && <p className="text-[11px] adm-t2">≈ {count} consented email recipients</p>}
+                {count !== null && <p className="text-[12px] adm-t2">≈ {count} consented email recipients</p>}
               </>
             ) : (
               <>
@@ -369,20 +369,20 @@ const AdminCampaignComposer = ({ onClose }) => {
                 {selected.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {selected.map((p) => (
-                      <span key={p.id} className="inline-flex items-center gap-1 text-[11px] bg-indigo-50 text-indigo-700 rounded-full px-2 py-0.5">
+                      <span key={p.id} className="inline-flex items-center gap-1 text-[12px] adm-badge-info rounded-full px-2 py-0.5">
                         {p.name || p.email}
                         <button onClick={() => removePerson(p.id)} className="font-bold">×</button>
                       </span>
                     ))}
                   </div>
                 )}
-                <p className="text-[11px] adm-t2">{selected.length} selected · opted-out contacts are dropped at send</p>
+                <p className="text-[12px] adm-t2">{selected.length} selected · opted-out contacts are dropped at send</p>
               </>
             )}
 
             <button onClick={viewRecipients}
               disabled={audMode === 'segment' ? !segmentId : selected.length === 0}
-              className="text-xs text-indigo-600 font-semibold hover:underline disabled:opacity-40 disabled:no-underline">View recipients</button>
+              className="text-xs text-maroon font-semibold hover:underline disabled:opacity-40 disabled:no-underline">View recipients</button>
           </Card>
 
           <Card className="space-y-2">
@@ -394,17 +394,17 @@ const AdminCampaignComposer = ({ onClose }) => {
             <div className="flex items-center justify-between">
               <p className="text-sm font-semibold adm-t1">Content blocks</p>
               <div className="flex flex-wrap gap-1">
-                {PALETTE.map((t) => <button key={t} onClick={() => addBlock(t)} className="text-[11px] px-2 py-1 rounded border adm-border adm-hoverable capitalize adm-t2">+ {t}</button>)}
+                {PALETTE.map((t) => <button key={t} onClick={() => addBlock(t)} className="text-[12px] px-2 py-1 rounded border adm-border adm-hoverable capitalize adm-t2">+ {t}</button>)}
               </div>
             </div>
             {blocks.map((b, i) => (
               <div key={i} className="border adm-border rounded-lg p-2.5">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-semibold adm-t3 capitalize">{b.type}</span>
+                  <span className="text-[12px] font-semibold adm-t3 capitalize">{b.type}</span>
                   <div className="flex gap-1 text-xs adm-t3">
                     <button onClick={() => move(i, -1)} disabled={i === 0} className="px-1 disabled:opacity-30">↑</button>
                     <button onClick={() => move(i, 1)} disabled={i === blocks.length - 1} className="px-1 disabled:opacity-30">↓</button>
-                    <button onClick={() => removeBlock(i)} className="px-1 text-red-500">✕</button>
+                    <button onClick={() => removeBlock(i)} className="px-1 text-[color:var(--adm-danger)]">✕</button>
                   </div>
                 </div>
                 <BlockEditor block={b} onChange={(nb) => patchBlock(i, nb)} onUpload={upload} />
@@ -421,19 +421,19 @@ const AdminCampaignComposer = ({ onClose }) => {
             <div className="flex gap-1">
               {['desktop', 'mobile'].map((d) => (
                 <button key={d} onClick={() => setDevice(d)}
-                  className={`text-[11px] px-2.5 py-1 rounded border capitalize ${device === d ? 'bg-indigo-600 text-white border-indigo-600' : 'adm-border adm-t2 adm-hoverable'}`}>{d}</button>
+                  className={`text-[12px] px-2.5 py-1 rounded border capitalize ${device === d ? 'bg-maroon text-white border-maroon' : 'adm-border adm-t2 adm-hoverable'}`}>{d}</button>
               ))}
             </div>
           </div>
           <div className="adm-card rounded-xl p-3 flex justify-center overflow-auto" style={{ minHeight: 480 }}>
             {previewErr
-              ? <p className="text-xs text-red-500 self-center">Preview failed to render.</p>
+              ? <p className="text-xs text-[color:var(--adm-danger)] self-center">Preview failed to render.</p>
               : (
                 <iframe title="Email preview" srcDoc={html} sandbox=""
-                  style={{ width: device === 'mobile' ? 375 : '100%', maxWidth: device === 'mobile' ? 375 : 640, height: 620, border: '1px solid var(--adm-border,#edf0f2)', borderRadius: 8, background: '#fff' }} />
+                  style={{ width: device === 'mobile' ? 375 : '100%', maxWidth: device === 'mobile' ? 375 : 640, height: 620, border: '1px solid var(--adm-border)', borderRadius: 8, background: '#fff' }} />
               )}
           </div>
-          <p className="text-[11px] adm-t3 mt-2">Approximate — real inboxes (Gmail, Outlook, Apple Mail) vary slightly. Send a test before launching.</p>
+          <p className="text-[12px] adm-t3 mt-2">Approximate — real inboxes (Gmail, Outlook, Apple Mail) vary slightly. Send a test before launching.</p>
         </div>
       </div>
 
@@ -463,7 +463,7 @@ const AdminCampaignComposer = ({ onClose }) => {
                 </table>
               )}
             </div>
-            {recips?.truncated && <p className="text-[11px] adm-t3 px-4 py-2 border-t adm-border">Showing first 1000.</p>}
+            {recips?.truncated && <p className="text-[12px] adm-t3 px-4 py-2 border-t adm-border">Showing first 1000.</p>}
           </div>
         </div>
       )}
