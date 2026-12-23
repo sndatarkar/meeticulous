@@ -15,6 +15,7 @@ vi.mock('../services/prerenderData', () => ({
 vi.mock('../context/ChromeContext', () => ({
   useMinimalFooter: vi.fn(),
   useServiceChrome: vi.fn(),
+  useHostFooterColor: vi.fn(),
 }));
 
 vi.mock('../components/common/Seo', () => ({

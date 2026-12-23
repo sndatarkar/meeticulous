@@ -13,7 +13,7 @@ import {
   downloadProduct,
 } from "../services/api";
 import { applyProfileTheme, DEFAULT_THEME_COLOR, getContrastRatio, isValidHex, shadeHex } from "../utils/themeUtils";
-import { useMinimalFooter } from "../context/ChromeContext";
+import { useMinimalFooter, useHostFooterColor } from "../context/ChromeContext";
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import ProductHeroArtwork from "../components/booking/ProductHeroArtwork";
@@ -161,6 +161,7 @@ const ProductPurchase = () => {
   }, [product]);
   // Not-found state gets the stripped minimal footer, header kept.
   useMinimalFooter(!loading && !product);
+  useHostFooterColor(product?.profiles?.theme_color);
 
   // 'details' (the page) | 'done' (the download step, from the email link)
   const [step, setStep] = useState("details");
