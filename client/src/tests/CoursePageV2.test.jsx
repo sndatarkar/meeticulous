@@ -53,9 +53,12 @@ test('shows only delivery, reviews, duration and description in that order', asy
     ({ id, rating, created_at: '2026-12-01' })), public_details: { lesson_minutes: [15, 20] } }));
   await ready();
   const strip = container.querySelector('.cd-strip');
-  expect([...strip.children].map(el => el.textContent)).toEqual([
-    'Watch here', '3 reviews4.0/5', 'Duration35 min', expect.stringContaining('Every part plays'),
-  ]);
+  // Every fact is the same: one icon first, then a short label.
+  const facts = [...strip.querySelectorAll('.cd-strip-cell')];
+  expect(facts.map(el => el.textContent)).toEqual(['Watch here', '4.0 (3)', '35 min']);
+  expect(facts.every(el => el.children.length === 2 && el.firstElementChild.matches('svg.lucide'))).toBe(true);
+  expect(strip.lastElementChild.textContent).toContain('Every part plays');
+  expect(screen.getByRole('link', { name: 'Rated 4.0 out of 5, 3 reviews' })).toBeTruthy();
   expect(strip.querySelector('a').getAttribute('href')).toBe('#reviews');
 });
 
@@ -74,8 +77,7 @@ test('no rating number until 3+ ratings: never "0.0/5" or "No ratings yet"', asy
   two.unmount();
   const many = renderAt(course({ avg_rating: 4.6, rating_count: 12 }));
   await ready();
-  expect(many.container.querySelector('.cd-strip').textContent).toMatch(/4\.6\/5/);
-  expect(many.container.querySelector('.cd-strip').textContent).toMatch(/12 reviews/);
+  expect(many.container.querySelector('.cd-strip').textContent).toContain('4.6 (12)');
 });
 
 test('no cover: a designed fallback (pattern + mark + title), never an empty block', async () => {
@@ -265,15 +267,14 @@ test('mobile end card: full buy card after the last section, Enroll links to che
   expect(screen.getByTestId('where').textContent).toBe('/jane/courses/ux-101/checkout');
 });
 
-test('summary keeps four boxes when duration and reviews are missing', async () => {
+test('summary keeps its three facts and the line when duration and reviews are missing', async () => {
   const { container } = renderAt(course());
   await ready();
   const strip = container.querySelector('.cd-strip');
   expect(strip.textContent).toMatch(/Watch here/);
   expect(strip.textContent).toMatch(/Every part plays on this page/);
   expect(strip.textContent).not.toMatch(/No ratings yet|0\.0\/5/);
-  expect(strip.children).toHaveLength(4);
-  expect(strip.textContent).toContain('No reviews');
+  expect([...strip.querySelectorAll('.cd-strip-cell')].map(el => el.textContent)).toEqual(['Watch here', 'No reviews', 'Your pace']);
   expect(strip.textContent).not.toMatch(/learners|parts/);
 });
 
