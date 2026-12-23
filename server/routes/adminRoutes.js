@@ -20,6 +20,7 @@ const ops = require('../controllers/opsAdminController');
 router.get('/stats',                    requireAdmin('ops.view'),             getStats);
 router.get('/provider-plan-analytics',  requireAdmin('professionals.view'),   getProviderPlanAnalytics);
 router.get('/provider-overview',        requireAdmin('professionals.view'),   getProviderOverview);
+router.get('/memberships',              requireAdmin('professionals.view'),   require('../controllers/membershipAdminController').getMemberships); // view only
 router.get('/revenue-trend',            requireAdmin('analytics.view'),      getRevenueTrend);
 router.get('/revenue-breakdown',        requireAdmin('analytics.view'),      getRevenueBreakdown);
 
