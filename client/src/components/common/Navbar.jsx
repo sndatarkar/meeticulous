@@ -149,7 +149,7 @@ export const PUBLIC_MENUS = {
       { label: 'Memberships', href: '/community' },
     ] },
     { header: 'Payments & Automation', items: [
-      { label: 'UPI & Cards (0% Pro)', href: '/features/payments', icon: Wallet },
+      { label: 'UPI & Cards', href: '/features/payments', icon: Wallet },
       { label: 'WhatsApp Reminders', href: '/features/notifications', icon: MessageCircle },
       { label: 'Google Calendar', href: '/features/google-calendar', icon: CalendarCheck },
       { label: 'Availability Rules', href: '/features/availability', icon: Clock },
@@ -160,7 +160,7 @@ export const PUBLIC_MENUS = {
       { label: 'Reviews & Ratings', href: '/features/reviews', icon: Star },
       { label: 'Analytics', href: '/features/analytics', icon: TrendingUp },
     ] },
-  ], featured: { label: 'See how your booking page works', href: '/how-it-works', eyebrow: '3-MINUTE SETUP', illo: 'illo-product-booking-preview.svg' } },
+  ], featured: { label: 'See how your booking page works', href: '/how-it-works', illo: 'illo-product-booking-preview.svg' } },
   solutions: { width: 1120, columns: [
     { header: 'Healthcare & Clinics', items: [
       { label: 'Dentists', href: '/for/dentists', icon: Smile }, { label: 'Doctors', href: '/for/doctors', icon: Stethoscope },
@@ -188,7 +188,7 @@ export const PUBLIC_MENUS = {
       { label: 'No-Show Cost Calculator', href: '/tools/no-show-cost-calculator', icon: Calculator }, { label: 'Earnings Calculator', href: '/earnings-calculator', icon: TrendingUp },
       { label: 'GST Calculator', href: '/tools/gst-calculator', icon: Calculator }, { label: 'Message Templates', href: '/templates', icon: MessageCircle },
     ] },
-  ], featured: { label: 'See what missed slots cost you yearly', href: '/tools/no-show-cost-calculator', eyebrow: 'FREE CALCULATOR', illo: 'illo-resources-savings-calculator.svg' } },
+  ], featured: { label: 'See what missed slots cost you yearly', href: '/tools/no-show-cost-calculator', illo: 'illo-resources-savings-calculator.svg' } },
   company: { width: 960, columns: [
     { header: 'Our Company', items: [
       { label: 'About', href: '/about', icon: Info }, { label: 'Careers', href: '/careers', icon: Briefcase },
@@ -199,7 +199,7 @@ export const PUBLIC_MENUS = {
       { label: 'Help & Support', href: '/support', icon: Headset }, { label: 'FAQ', href: '/#faq', icon: HelpCircle },
     ] },
     { header: 'Socials', items: SOCIALS.map(([label, href]) => ({ label, href })) },
-  ], featured: { label: 'See how we compare to Calendly, Topmate & more', href: '/compare', eyebrow: 'COMPARE MEETICULOUS', illo: 'illo-company-compare-meeticulous.svg' } },
+  ], featured: { label: 'See how we compare to Calendly, Topmate & more', href: '/compare', illo: 'illo-company-compare-meeticulous.svg' } },
 };
 
 // The mobile sheet is curated for a phone, as in the public navbar prototype.
@@ -210,7 +210,7 @@ const PUBLIC_MOBILE_MENUS = {
       ['Courses', '/features/booking-pages'], ['Memberships', '/community'],
     ] },
     { title: 'Built-in', items: [
-      ['UPI & Cards (0% Pro)', '/features/payments'], ['WhatsApp Reminders', '/features/notifications'],
+      ['UPI & Cards', '/features/payments'], ['WhatsApp Reminders', '/features/notifications'],
       ['Google Calendar', '/features/google-calendar'],
     ] },
   ],
@@ -587,9 +587,7 @@ const PublicMegaMenu = ({ menu }) => (
     ))}
     {menu.featured && <Link to={menu.featured.href} role="menuitem" className="flex w-[236px] shrink-0 flex-col rounded-lg bg-cream p-4 text-ink transition-colors hover:bg-blush hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-rose">
       <img src={`/nav/illustrations/${menu.featured.illo}`} alt="" aria-hidden="true" loading="lazy" className="mb-3 block h-auto w-full rounded-sm" />
-      <span className="mb-1.5 block text-[10.5px] font-semibold tracking-[0.08em] text-primary">{menu.featured.eyebrow}</span>
       <span className="block text-[13.5px] font-medium leading-snug">{menu.featured.label}</span>
-      <span className="mt-auto flex items-center gap-1 pt-3 text-[12.5px] font-medium text-primary">Explore <ChevronRight size={13} aria-hidden="true" /></span>
     </Link>}
   </div>
 );
