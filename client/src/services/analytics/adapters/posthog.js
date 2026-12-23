@@ -1,4 +1,4 @@
-// PostHog adapter — first-party product analytics, always-on (not consent-gated).
+// PostHog adapter — product analytics. Loads only after the visitor allows Analytics.
 //
 // posthog-js (~67 kB gzip) is DYNAMICALLY imported here so it stays OUT of the
 // initial bundle that loads on every page. init() is triggered on first interaction / 4s after load by
@@ -8,11 +8,28 @@
 //
 // Identity is driven through the bus (AuthContext → analytics.identify/reset),
 // matching the "never call posthog directly in a component" rule.
-import { cleanPosthogEvent } from '../cleanLocation';
+import { cleanPath, cleanPosthogEvent, cleanUrl } from '../cleanLocation';
 
 let ph = null;        // posthog-js singleton, once loaded
 let loading = null;   // in-flight import promise — makes init() idempotent
 const queue = [];     // calls made before the SDK is ready
+let allowed = false;  // the visitor's current choice; checked again on every send
+
+// PostHog's saved id, wherever it keeps it. Also clears ids written before PostHog
+// needed consent (until 2026-12-23).
+const OURS = /^(__)?ph_/;
+function forget() {
+  for (const s of [() => window.localStorage, () => window.sessionStorage]) {
+    try { Object.keys(s()).filter((k) => OURS.test(k)).forEach((k) => s().removeItem(k)); } catch (_) {}
+  }
+  try {
+    const domain = window.location.hostname.replace(/^www\./, '');
+    document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => OURS.test(n)).forEach((n) => {
+      document.cookie = `${n}=; max-age=0; path=/`;
+      document.cookie = `${n}=; max-age=0; path=/; domain=.${domain}`;
+    });
+  } catch (_) {}
+}
 
 // Conversion events the SERVER emits authoritatively into PostHog (server/utils/
 // trackServer → posthog-node). The client fires its own copy of these ONLY for the
@@ -42,14 +59,17 @@ function call(fn, args) {
 
 export default {
   name: 'posthog',
-  consent: null, // always-on, first-party (listed under Necessary in the banner)
+  consent: 'analytics',
 
   init() {
+    allowed = true;
+    if (ph) { try { ph.set_config({ disable_persistence: false }); } catch (_) {} } // allowed again
     if (loading) return loading;
     const token = import.meta.env.VITE_POSTHOG_PROJECT_TOKEN;
     if (!token || typeof window === 'undefined') { loading = Promise.resolve(); return loading; }
     loading = import('posthog-js')
       .then(({ default: posthog }) => {
+        if (!allowed) { loading = null; return; } // refused while the script was loading
         posthog.init(token, {
           api_host: import.meta.env.VITE_POSTHOG_HOST,
           defaults: '2026-01-30',
@@ -76,7 +96,7 @@ export default {
           },
           // Booking tokens and service names sit in addresses, titles, link targets and
           // button text; none of it leaves the browser (see cleanLocation.js).
-          before_send: (e) => cleanPosthogEvent(e),
+          before_send: (e) => (allowed ? cleanPosthogEvent(e) : null),
           mask_all_text: true,
           mask_all_element_attributes: true,
           disable_surveys: true,
@@ -97,14 +117,28 @@ export default {
     return loading;
   },
 
+  // Refused, or allowed before and now withdrawn: send nothing more and keep no id.
+  // The script cannot be unloaded, so before_send also blocks its automatic events.
+  withdraw() {
+    allowed = false;
+    queue.length = 0;
+    if (ph) { try { ph.reset(); ph.set_config({ disable_persistence: true }); } catch (_) {} }
+    forget();
+  },
+
+  // The page an event waiting for the script happened on.
+  snapshot() {
+    return { $current_url: cleanUrl(window.location.href), $pathname: cleanPath(window.location.pathname) };
+  },
+
   identify(id, props) { call('identify', [String(id), props]); },
-  track(event, props) {
+  track(event, props, at) {
     // Server owns these in PostHog (see SERVER_OWNED_EVENTS) — skip the client copy
     // so paid bookings / registrations aren't double-counted.
     if (SERVER_OWNED_EVENTS.has(event)) return;
-    call('capture', [event, props]);
+    call('capture', [event, at ? { ...props, ...at } : props]);
   },
-  page(props) { call('capture', ['$pageview', props]); },
+  page(props, at) { call('capture', ['$pageview', at ? { ...props, ...at } : props]); },
   reset() { call('reset', []); },
   // Session replay on/off. Queued like every other call until the SDK loads.
   replay(on) { call(on ? 'startSessionRecording' : 'stopSessionRecording', []); },
