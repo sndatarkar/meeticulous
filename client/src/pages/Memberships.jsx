@@ -286,7 +286,7 @@ export default function Memberships() {
             )}
             <ConfirmSheet open={confirmDraft} danger title="Move to draft?"
                 message="Members can't join while it's in draft. You can go live again any time."
-                confirmLabel="Move to draft" onConfirm={async () => { setConfirmDraft(false); await setPublished(false); }}
+                confirmLabel="Move to draft" onConfirm={async () => { await setPublished(false); setConfirmDraft(false); }}
                 onClose={() => setConfirmDraft(false)} />
 
 

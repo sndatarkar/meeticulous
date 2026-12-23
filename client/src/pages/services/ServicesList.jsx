@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import { formatInrPrice } from '../../components/profile/ProfileIcons';
 import {
   PageHeader, Card, Button, buttonClasses, SearchInput, SegmentedControl, Fab,
-  StatusBadge, Modal, SkeletonCard, ErrorState, cn,
+  StatusBadge, ConfirmSheet, SkeletonCard, ErrorState, cn,
 } from '../../components/dashboard/ui';
 import { ServiceCard, TYPE_LABEL, fmtDuration } from './ServiceCard';
 
@@ -259,24 +259,15 @@ export default function ServicesList() {
       </div>
 
       {/* Confirm delete */}
-      <Modal
+      <ConfirmSheet
         open={!!confirmDelete}
+        title="Delete service?"
+        message={confirmDelete ? `"${confirmDelete.title}" will be permanently deleted. This cannot be undone.` : ''}
+        confirmLabel="Delete"
+        danger
+        onConfirm={handleDelete}
         onClose={() => setConfirmDelete(null)}
-        title="Delete Service?"
-        size="sm"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setConfirmDelete(null)}>Cancel</Button>
-            <Button variant="danger" onClick={handleDelete}>Delete</Button>
-          </>
-        }
-      >
-        {confirmDelete && (
-          <p className="text-sm text-muted">
-            "<strong>{confirmDelete.title}</strong>" will be permanently deleted. This cannot be undone.
-          </p>
-        )}
-      </Modal>
+      />
 
       {/* Mobile: floating "Add service" (phones only; header button shows sm+) */}
       <Fab as={Link} to="/dashboard/service/add-new" icon={Plus} label="Add service" iconOnly className="sm:hidden" />
