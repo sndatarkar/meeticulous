@@ -168,10 +168,16 @@ export const FAQ = [
 /* ─────────────────────────────  PIECES  ────────────────────────────── */
 
 function Cell({ value, side }) {
-  if (value === true) return <span className="inline-flex items-center gap-1.5 font-semibold"><Check size={16} className={side.icon} aria-hidden />Yes</span>;
-  if (value === false) return <span className="inline-flex items-center gap-1.5 font-semibold"><X size={16} aria-hidden />No</span>;
-  if (value == null) return <span>Not listed</span>;
-  return <span>{value}</span>;
+  if (typeof value === 'boolean') {
+    const Icon = value ? Check : X;
+    return (
+      <span className="inline-flex items-center gap-2 font-semibold">
+        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${side.head}`}><Icon size={14} strokeWidth={3} aria-hidden /></span>
+        {value ? 'Yes' : 'No'}
+      </span>
+    );
+  }
+  return <span>{value ?? 'Not listed'}</span>;
 }
 
 function CalendlyMark() {
@@ -677,54 +683,69 @@ function Lines({ rows, total }) {
   );
 }
 
-function PriceFigure({ value, note }) {
+/* A column's cap: name, then the entry price. */
+function ColumnHead({ side, name, value, note, className }) {
   return (
-    <>
-      <span className="mt-4 block font-sans text-[clamp(2.4rem,5.4vw,3.75rem)] font-medium leading-none tracking-[-0.04em] tabular-nums">{value}</span>
-      <span className="mt-2 block text-xs leading-snug sm:text-[13px]">{note}</span>
-    </>
+    <th role="columnheader" scope="col" {...side.attrs} className={`rounded-2xl px-4 py-5 text-left align-top font-normal md:rounded-3xl md:p-7 ${className}`}>
+      <span className="flex min-h-[24px] items-center text-sm font-semibold sm:text-base">{name}</span>
+      <span className="mt-3 block font-display text-[clamp(2.25rem,5vw,3.5rem)] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{value}</span>
+      <span className="mt-2 block text-xs leading-snug sm:text-sm">{note}</span>
+    </th>
   );
 }
 
-/* One table for every width. On a phone each row stacks: the label, then the two
-   answers side by side, so nothing hides behind a sideways scroll. The explicit
-   roles keep it a table for screen readers once `display` changes. */
+// ROWS in reading order, split under two headings.
+const ROW_GROUPS = [
+  { title: 'Plans and price', icon: IndianRupee, rows: ROWS.slice(0, 4) },
+  { title: 'Payments and reminders', icon: Smartphone, rows: ROWS.slice(4) },
+];
+
+/* One open table for every width: a label column and two tinted answer columns.
+   On a phone each row stacks, the label over the two named answers, so nothing
+   hides behind a sideways scroll. The explicit roles keep it a table for screen
+   readers once `display` changes. */
 function PriceTable() {
   const { cal, mt } = SIDES;
-  const row = 'grid grid-cols-2 md:table-row';
+  const cols = 'grid grid-cols-2 gap-x-2 md:grid-cols-[minmax(0,0.72fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-x-4';
+  const cell = 'rounded-md px-4 py-3 leading-relaxed md:bg-transparent md:px-7 md:py-5';
+  const who = 'mb-1 block text-xs font-semibold md:hidden';
   return (
-    <div className={`mt-3 overflow-hidden rounded-3xl border-2 bg-white ${LINE}`}>
-      <table role="table" className="block w-full border-collapse text-left text-sm md:table">
+    <div className="relative mt-10 lg:mt-14">
+      {/* The answer columns run unbroken behind the rows on wider screens. */}
+      <div aria-hidden className={`absolute inset-0 max-md:hidden ${cols}`}>
+        <div className="col-start-2 rounded-3xl bg-[color:var(--rival-tint)]" {...cal.attrs} />
+        <div className="rounded-3xl bg-blush" />
+      </div>
+      <table role="table" className="relative block w-full text-left text-sm md:text-[15px]">
         <caption className="sr-only">Calendly compared with Meeticulous, checked {CHECKED_LABEL}</caption>
-        <thead role="rowgroup" className="block md:table-header-group">
-          <tr role="row" className={row}>
-            <th role="columnheader" scope="col" className="sr-only md:not-sr-only md:w-[26%] md:p-4"><span className="sr-only">Feature</span></th>
-            <th role="columnheader" scope="col" {...cal.attrs} className={`px-4 py-5 align-top font-normal md:w-[37%] md:p-6 ${cal.head}`}>
-              <span className="block text-sm font-semibold sm:text-base"><CalendlyMark /></span>
-              <PriceFigure value={CAL_PRICE} note={CAL_PRICE_NOTE} />
-            </th>
-            <th role="columnheader" scope="col" className={`px-4 py-5 align-top font-normal md:p-6 ${mt.head}`}>
-              <span className="flex min-h-[24px] items-center text-sm font-semibold sm:text-base">Meeticulous</span>
-              <PriceFigure value={inr(PREMIUM_PLAN.monthly)} note={`a month on ${PREMIUM_PLAN.name}, GST included`} />
-            </th>
+        <thead role="rowgroup" className="block">
+          <tr role="row" className={cols}>
+            <th role="columnheader" scope="col" className="sr-only md:not-sr-only"><span className="sr-only">Feature</span></th>
+            <ColumnHead side={cal} name={<CalendlyMark />} value={CAL_PRICE} note={CAL_PRICE_NOTE} className={`${cal.tint} ${cal.title}`} />
+            <ColumnHead side={mt} name="Meeticulous" value={inr(PREMIUM_PLAN.monthly)} note={`a month on ${PREMIUM_PLAN.name}, GST included`} className={mt.head} />
           </tr>
         </thead>
-        <tbody role="rowgroup" className="block md:table-row-group">
-          {ROWS.map(([label, calValue, mtValue]) => (
-            <tr role="row" key={label} className={`${row} align-top md:border-b-2 md:last:border-0 ${LINE}`}>
-              <th role="rowheader" scope="row" className="col-span-2 px-4 pb-1.5 pt-3.5 font-semibold text-ink md:px-6 md:py-5">{label}</th>
-              <td role="cell" {...cal.attrs} className={`px-4 py-3 md:px-6 md:py-5 ${cal.tint} ${cal.title}`}><Cell value={calValue} side={cal} /></td>
-              <td role="cell" className={`px-4 py-3 font-medium md:px-6 md:py-5 ${mt.tint} ${mt.title}`}><Cell value={mtValue} side={mt} /></td>
+        {ROW_GROUPS.map(({ title, icon: Icon, rows }) => (
+          <tbody role="rowgroup" key={title} className="block md:last:pb-3">
+            <tr role="row" className="block border-b-2 border-pink-300">
+              <th role="rowheader" scope="rowgroup" className="flex items-center gap-3 pb-4 pt-10 font-display text-xl font-extrabold tracking-[-0.02em] text-maroon md:w-[25%] md:pt-9">
+                <Icon size={22} aria-hidden className="shrink-0" />{title}
+              </th>
             </tr>
-          ))}
-        </tbody>
+            {rows.map(([label, calValue, mtValue]) => (
+              <tr role="row" key={label} className={`${cols} border-b-2 border-pink-300 py-4 last:border-0 md:py-0`}>
+                <th role="rowheader" scope="row" className="col-span-2 pb-3 text-base font-semibold text-ink md:col-span-1 md:py-5 md:text-[15px]">{label}</th>
+                <td role="cell" {...cal.attrs} className={`${cell} ${cal.tint} ${cal.title}`}><span aria-hidden className={who}>{C.name}</span><Cell value={calValue} side={cal} /></td>
+                <td role="cell" className={`${cell} bg-blush font-medium text-ink`}><span aria-hidden className={`${who} text-maroon`}>Meeticulous</span><Cell value={mtValue} side={mt} /></td>
+              </tr>
+            ))}
+          </tbody>
+        ))}
       </table>
     </div>
   );
 }
 
-/* What's different: a feature explorer. The open point shows its own product moment,
-   beside the list on desktop and under the text on phones. Every answer stays in the HTML. */
 function FeatureVisual({ kind }) {
   const card = 'w-full rounded-2xl bg-white p-5 sm:p-7';
   const chip = 'flex items-center gap-2 text-sm font-semibold text-ink';
@@ -926,15 +947,15 @@ export default function CalendlyAlternative() {
       {/* ═══════════ 5 · SIDE BY SIDE ═══════════ */}
       <section id="side-by-side" aria-labelledby="table-title" className={`scroll-mt-16 ${SECTION}`}>
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-3xl text-center">
-          <h2 id="table-title" className={H2}>How much does Calendly cost in India?</h2>
-          <p className={`mt-5 ${LEAD}`}>
-            Calendly publishes its prices in {C.currency}. Paid plans start at {C.paidFrom}, and the free plan covers {CAL_FREE}. Here it is line by line against Meeticulous, which bills in rupees.
-          </p>
+          <div className="mx-auto max-w-[720px] text-center">
+            <h2 id="table-title" className={TITLE}>How much does Calendly cost in India?</h2>
+            <p className="mt-5 text-base leading-relaxed text-neutral-700 lg:text-lg lg:leading-relaxed">
+              Calendly publishes its prices in {C.currency}. Paid plans start at {C.paidFrom}, and the free plan covers {CAL_FREE}. Here it is line by line against Meeticulous, which bills in rupees.
+            </p>
+            <p className="mt-5 inline-block rounded-full bg-blush px-4 py-2 text-[13px] font-medium text-maroon">Last checked {CHECKED_LABEL}</p>
           </div>
-          <p className="mt-8 text-[13px] text-muted">Last checked {CHECKED_LABEL}</p>
           <PriceTable />
-          <p className="mt-5 max-w-3xl text-xs leading-relaxed text-muted">
+          <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-relaxed text-muted">
             Checked against {C.name}&rsquo;s pricing page in {CHECKED_LABEL}. Prices as published, in their currency.
             {' '}&ldquo;Not listed&rdquo; means their pricing page doesn&rsquo;t say.{' '}
             <a href={C.source} target="_blank" rel="noopener noreferrer nofollow" className="text-muted underline underline-offset-2">View {C.name}&rsquo;s pricing page</a>.
