@@ -447,11 +447,6 @@
     "radius": 27,
     "shadow": 1
   },
-  "pages/BadgeShowcase.jsx": {
-    "offPalette": 18,
-    "font": 1,
-    "radius": 1
-  },
   "pages/BecomeAHost.jsx": {
     "colour": 5,
     "radius": 1,
