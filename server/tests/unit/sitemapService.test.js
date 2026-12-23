@@ -51,7 +51,7 @@ describe('staticEntries', () => {
       '/compare/cal-com-alternative', '/compare/tidycal-alternative',
       '/compare/zoho-bookings-alternative', '/features/payments', '/features/online-scheduling',
       '/help/docs', '/help/docs/what-is-meeticulous', '/wall-of-love',
-      '/careers/mern-stack-developer',
+      '/careers',
     ]) {
       expect(locs.has(`https://meeticulous.com${path}`)).toBe(true);
     }

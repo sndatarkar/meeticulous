@@ -75,8 +75,8 @@ const GLOSSARY_SLUGS = [
 ];
 
 // Open roles (/careers/:jobSlug). KEEP IN SYNC with
-// client/src/components/careers/careersContent.js (same ESM/CJS constraint).
-const JOB_SLUGS = ['digital-marketeer', 'mern-stack-developer', 'sales-associate'];
+// client/src/components/careers/careersContent.js, open roles only (same ESM/CJS constraint).
+const JOB_SLUGS = [];
 
 // Moment archive pages (/moments/:slug). KEEP IN SYNC with the MOMENTS array in
 // client/src/data/moments.js (ESM data file, mirrored here by hand like above).

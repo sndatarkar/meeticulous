@@ -29,7 +29,7 @@ export default function CareersHero() {
           <h1 className="js-rise">Build the calm way<br className="hidden xl:block" /> to <span>get booked.</span></h1>
           <p className="js-rise careers-hero__mission">{company.missionBlurb}</p>
           <div className="js-rise careers-hero__actions">
-            <a href="#open-roles" className="careers-hero__primary">See open roles <ArrowRight size={15} aria-hidden="true" /></a>
+            <a href="#open-roles" className="careers-hero__primary">{openRoles ? 'See open roles' : 'Write to us'} <ArrowRight size={15} aria-hidden="true" /></a>
             <Link to="/about#team" className="careers-hero__team">Meet the team</Link>
           </div>
           <ul className="js-rise careers-hero__perks">
@@ -41,7 +41,7 @@ export default function CareersHero() {
         <div className="js-rise careers-hero__frame">
           <span className="careers-hero__tag careers-hero__tag--remote"><Sparkles size={14} aria-hidden="true" />Remote-first</span>
           <span className="careers-hero__tag careers-hero__tag--calm"><Sun size={14} aria-hidden="true" />Calm over chaos</span>
-          <a href="#open-roles" className="careers-hero__tag careers-hero__tag--roles"><Flame size={14} aria-hidden="true" />{openRoles} open roles</a>
+          <a href="#open-roles" className="careers-hero__tag careers-hero__tag--roles"><Flame size={14} aria-hidden="true" />{openRoles ? `${openRoles} open role${openRoles === 1 ? '' : 's'}` : 'No open roles right now'}</a>
           <img src="/images/careers/mascot-team.webp" alt="Meeticulous mascots collaborating around a table" width="1100" height="733" loading="eager" fetchPriority="high" className="careers-hero__scene" />
           <span className="careers-hero__tag careers-hero__tag--creators"><Heart size={14} aria-hidden="true" />Creators first</span>
         </div>

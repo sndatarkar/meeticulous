@@ -88,7 +88,7 @@ const SHORT_ANSWER = `Clients pay by UPI? Pick Meeticulous. A small team sharing
 const PICK_SETMORE = [
   "Up to 4 people share the free plan",
   "Clients pay by international card",
-  "You want SMS reminders on Pro",
+  "You already use Square, Stripe or PayPal",
 ];
 const PICK_BAS = [
   "Clients pay by UPI at booking",
@@ -119,7 +119,7 @@ const DIFFERENT = [
 const BETTER = [
   { Icon: Users, title: 'A free plan for a small team', body: `${S.name}'s free plan covers ${SET_FREE.join(' and ')}. Meeticulous has no team seats: each account is one host.` },
   { Icon: Globe, title: `Pro from ${S.paidFrom.split(' (')[0]}`, body: `Paid plans start at ${S.paidFrom}, in ${S.currency}. If your clients pay by card from abroad through ${PAY_OR}, that can be all you need.` },
-  { Icon: MessageCircle, title: 'SMS reminders on Pro', body: `${S.name} lists SMS reminders on its ${S.sms}. Meeticulous sends reminders by WhatsApp and email, not SMS.` },
+  { Icon: MessageCircle, title: 'SMS reminders outside India', body: `${S.name}'s Pro plan includes SMS reminders. It can't text Indian numbers, so this helps only if your clients are in a country it covers. Meeticulous sends reminders by WhatsApp and email, not SMS.` },
 ];
 
 // Picker: deterministic initial state is 'upi'. `bas` / `setmore` = [badge, fits?].
@@ -206,7 +206,7 @@ export const FAQ = [
   },
   {
     q: 'Does Setmore send WhatsApp reminders?',
-    a: `${S.name}'s pricing page doesn't list WhatsApp reminders. It lists SMS reminders on its ${S.sms}. Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}; the free ${FREE_PLAN.name} plan gets them for your first 14 days of bookings, then email reminders after that.`,
+    a: `${S.name}'s pricing page doesn't list WhatsApp reminders. It lists SMS reminders on Pro, but those texts don't reach Indian numbers; clients here get email. Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}; the free ${FREE_PLAN.name} plan gets them for your first 14 days of bookings, then email reminders after that.`,
   },
   {
     q: 'How much does Meeticulous cost?',
@@ -446,7 +446,7 @@ const SetmoreAlternative = () => {
           <p className={`mt-5 text-xs leading-relaxed ${MUTED}`}>
             Checked against {S.name}&rsquo;s pricing page in {CHECKED_LABEL}. Prices as published, in their currency.{' '}
             <a href={S.source} target="_blank" rel="noopener noreferrer nofollow" className={TEXT_LINK}>Read {S.name}&rsquo;s pricing page</a>.
-            {' '}&ldquo;Not listed&rdquo; means their pricing page doesn&rsquo;t say.
+            {' '}&ldquo;Not listed&rdquo; means the pages of theirs we read don&rsquo;t say.
           </p>
           <p className={`mt-2 text-xs ${MUTED}`}>{S.name} is a trademark of its owner. Meeticulous isn&rsquo;t affiliated with {S.name}.</p>
         </div>

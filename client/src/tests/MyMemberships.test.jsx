@@ -35,7 +35,7 @@ test('cancelled: says when it ends, offers to keep it or end it now, and no seco
   expect(screen.getByRole('button', { name: 'Keep membership' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'End now' }));
-  expect(await screen.findByText(/no automatic refund/i)).toBeTruthy();
+  expect(await screen.findByText(/not refunded/i)).toBeTruthy();
   cancelMembership.mockResolvedValue({ data: { ok: true, ended: true } });
   fireEvent.click(screen.getByRole('button', { name: 'End membership now' }));
   await waitFor(() => expect(cancelMembership).toHaveBeenCalledWith('h1', { now: true }));

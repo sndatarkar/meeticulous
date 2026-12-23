@@ -74,7 +74,7 @@ const BILLING = [
   ['End now', 'After cancelling you can also end it at once. Access stops that day, and the days left are not refunded.'],
   ['Payment failed', 'Razorpay tries again on its own. Your access stays open for 3 days after the period ends while it does.'],
   ['Ended', 'Your paid access is over and nothing more is charged. If there is a free tier, you move to it.'],
-  ['Refunded', 'A full refund ends paid access straight away. Refunds are looked at case by case.'],
+  ['Refunds', 'Memberships are not refundable. If you are charged by mistake, such as twice for one period, we return that charge.'],
 ];
 
 export default function MembershipStorefront({ data, host, updated, onReload }) {

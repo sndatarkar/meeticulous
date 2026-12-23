@@ -132,6 +132,10 @@ no code change):
   shared store when multi-instance.
 
 ### Attack-pattern ban
+- **Changed 2026-12-23:** no single request bans any more. A hit is a strike and the ban
+  comes after `IP_BAN_ATTACK_MAX` (3) in `IP_BAN_ATTACK_WINDOW_MS` (10 min). GET requests
+  and forms posted by another site get the 400 but do not count, because somebody else can
+  make a visitor's browser send them. The original design follows.
 - `blockSuspiciousRequests` already 400s on SQLi/XSS/path-traversal hits. Hook it
   to also auto-ban the IP (`source='auto_attack'`, 24h) — these are unambiguous
   attacks, no repeat threshold needed.
