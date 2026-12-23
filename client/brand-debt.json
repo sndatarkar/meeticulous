@@ -32,17 +32,8 @@
   "components/about/WorkGallery.jsx": {
     "colour": 2
   },
-  "components/admin/AdminEmptyState.jsx": {
-    "offPalette": 2
-  },
   "components/admin/BackgroundCurator.jsx": {
     "offPalette": 5
-  },
-  "components/admin/CommandPalette.jsx": {
-    "offPalette": 2
-  },
-  "components/admin/NotificationBell.jsx": {
-    "offPalette": 8
   },
   "components/admin/ReviewDrawer.jsx": {
     "offPalette": 3
@@ -58,8 +49,7 @@
     "shadow": 1
   },
   "components/admin/StackSidebar.jsx": {
-    "colour": 1,
-    "font": 1
+    "colour": 1
   },
   "components/admin/adminNav.js": {
     "colour": 9
@@ -633,7 +623,6 @@
     "offPalette": 10
   },
   "pages/admin/AdminAppearance.jsx": {
-    "offPalette": 2,
     "rawErrorToast": 2
   },
   "pages/admin/AdminAudit.jsx": {
@@ -670,7 +659,6 @@
     "offPalette": 1
   },
   "pages/admin/AdminDisputes.jsx": {
-    "offPalette": 3,
     "rawErrorToast": 2
   },
   "pages/admin/AdminFAQ.jsx": {
@@ -750,12 +738,6 @@
   "pages/admin/AdminPages.jsx": {
     "offPalette": 2
   },
-  "pages/admin/AdminPaymentSettings.jsx": {
-    "offPalette": 2
-  },
-  "pages/admin/AdminPayouts.jsx": {
-    "offPalette": 9
-  },
   "pages/admin/AdminPlans.jsx": {
     "offPalette": 6,
     "rawErrorToast": 4
@@ -772,7 +754,6 @@
     "rawErrorToast": 3
   },
   "pages/admin/AdminReviews.jsx": {
-    "offPalette": 4,
     "rawErrorToast": 2
   },
   "pages/admin/AdminSeo.jsx": {
@@ -787,15 +768,11 @@
     "rawErrorToast": 2
   },
   "pages/admin/AdminSettings.jsx": {
-    "offPalette": 3,
     "rawErrorToast": 1
   },
   "pages/admin/AdminStaff.jsx": {
     "offPalette": 2,
     "rawErrorToast": 7
-  },
-  "pages/admin/AdminSupportChat.jsx": {
-    "colour": 2
   },
   "pages/admin/AdminTestimonials.jsx": {
     "offPalette": 4,
