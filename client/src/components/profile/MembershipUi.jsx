@@ -1,7 +1,7 @@
 // Shared pieces of the membership pages (listing, tier detail, checkout):
 // the Monthly/Yearly toggle, the digital member pass, the perks list, and the
 // per-tier surface. Styles: styles/membership.css.
-import { Check } from 'lucide-react';
+import { Check, Clock } from 'lucide-react';
 
 /** In-card Monthly / Yearly switch. Renders nothing for a tier with no yearly price. */
 export function BillingToggle({ view, onChange, onBrand = false, small = false, label = 'Billing' }) {
@@ -36,6 +36,23 @@ export function PerkList({ perks = [], className = '' }) {
         <li key={i}>
           <Check size={16} strokeWidth={2} className="mp-check" aria-hidden="true" />
           <span>{p}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A tier's own benefits, the ready ones first. What is still coming says so. */
+export function BenefitList({ benefits = [] }) {
+  const ordered = [...benefits.filter((b) => b.status === 'active'), ...benefits.filter((b) => b.status !== 'active')];
+  return (
+    <ul className="mp-perks">
+      {ordered.map((b) => (
+        <li key={b.text} {...(b.status === 'active' ? {} : { 'data-coming': '' })}>
+          {b.status === 'active'
+            ? <Check size={16} strokeWidth={2} className="mp-check" aria-hidden="true" />
+            : <Clock size={16} strokeWidth={2} className="mp-check" aria-hidden="true" />}
+          <span>{b.text}{b.status !== 'active' && ' (coming)'}</span>
         </li>
       ))}
     </ul>

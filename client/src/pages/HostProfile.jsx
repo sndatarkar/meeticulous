@@ -93,6 +93,7 @@ import '../styles/profileElevation.css';
 import '../styles/membership.css';
 import MembershipDetail from '../components/profile/MembershipDetail';
 import MembershipCheckout from '../components/profile/MembershipCheckout';
+import MembershipStorefront from '../components/profile/MembershipStorefront';
 import { findTierBySlug } from '../utils/membershipPricing';
 import AuthorChip from '../components/community/AuthorChip';
 import firstNameOf from '../utils/firstName';
@@ -1472,6 +1473,10 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                     </>
                   ) : tab === 'membership' ? (
                     membership && (
+                      membership.storefront_v2 ? (
+                        <MembershipStorefront data={membership} host={host} onReload={reloadMembership}
+                          updated={tabUpdated && <time className="mp-intro-meta" dateTime={tabUpdatedTs || undefined}>{tabUpdated}</time>} />
+                      ) :
                       <>
                         <header className="mp-intro">
                           {tabUpdated && <time className="mp-intro-meta" dateTime={tabUpdatedTs || undefined}>{tabUpdated}</time>}

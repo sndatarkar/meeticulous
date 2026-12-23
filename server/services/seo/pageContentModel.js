@@ -154,11 +154,14 @@ function catalogFaqs({ kind, host = {}, items = [], item = null, program = null 
   if (kind === 'membership') {
     const prog = (program && program.name) || `${name}'s membership`;
     const perks = (t) => (Array.isArray(t.perks) && t.perks.length ? `: ${t.perks.join(', ')}` : '');
-    const tierPrice = (t) => (t.type === 'free' || !(Number(t.price_inr) > 0) ? 'free' : `${inr(t.price_inr)}/month`);
+    const tierPrice = (t) => (t.type === 'free' || !(Number(t.price_inr) > 0) ? 'free' : `${inr(t.price_inr)}/month${Number(t.price_inr_yearly) > 0 ? ` or ${inr(t.price_inr_yearly)}/year` : ''}`);
+    // The host's own questions first (v3.273).
+    const own = (Array.isArray(program && program.faqs) ? program.faqs : []).filter((f) => f && f.question && f.answer).map((f) => ({ q: f.question, a: f.answer }));
     const anyPaid = list.some((t) => t.type !== 'free' && Number(t.price_inr) > 0);
     return [
+      ...own,
       { q: `What do ${prog} members get?`, a: `${listOf(list, (t) => `${t.name} (${tierPrice(t)})${perks(t)}`)}.` },
-      { q: 'How much does it cost?', a: anyPaid ? `${listOf(list, (t) => `${t.name}: ${tierPrice(t)}`)}. ${list.some((t) => Number(t.price_inr_yearly) > 0) ? 'Some tiers can also be paid yearly.' : 'Paid tiers are billed monthly.'}` : 'Joining is free.' },
+      { q: 'How much does it cost?', a: anyPaid ? `${listOf(list, (t) => `${t.name}: ${tierPrice(t)}`)}.${list.some((t) => Number(t.price_inr_yearly) > 0) ? '' : ' Paid tiers are billed monthly.'}` : 'Joining is free.' },
       ...(anyPaid ? [{ q: 'Can I cancel?', a: 'Yes. Cancel anytime from My memberships in your account; your access stays on until the end of the period you have paid for.' }] : []),
       { q: 'How do I get access after joining?', a: 'Log in and pick a tier. Free tiers open instantly and paid tiers right after secure payment; member posts then unlock on this page.' },
     ];

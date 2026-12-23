@@ -44,6 +44,7 @@ describe('the public page', () => {
     const by = Object.fromEntries(body.tiers.map((t) => [t.name, t]));
     expect(by.insider).toMatchObject({ opening_soon: false, benefits: [act('Articles'), soon('Library')] });
     expect(by.pro.opening_soon).toBe(true);
+    expect(body.storefront_v2).toBe(true);
     expect(body.program).toMatchObject({ tagline: P.tagline, faqs: P.faqs });
   });
   test('older surfaces that only know perks get the active benefits, never the coming ones', async () => {
