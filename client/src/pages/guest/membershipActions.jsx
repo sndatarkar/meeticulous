@@ -8,17 +8,12 @@ import { useAuth } from '../../context/AuthContext';
 import { ConfirmSheet } from '../../components/dashboard/ui';
 import { StatusPill } from '../../components/dashboard/ui/v2';
 import { startMandateRenewal } from '../../utils/membershipCheckout';
-import { billingView, rupees } from '../../utils/membershipPricing';
+import { isLive, priceOf } from '../../utils/passFolders';
 import { toastError } from '../../utils/toastError';
 import { btnQuiet } from './GuestKit';
 
 export const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null);
-// What they pay: their own approved amount when known, else the tier's price today.
-export const priceOf = (s) => {
-  if (s.tier?.type !== 'paid') return 'Free';
-  return s.renewal_inr ? `${rupees(s.renewal_inr)}/${s.billing_cadence === 'annual' ? 'yr' : 'mo'}` : billingView(s.tier, s.billing_cadence).short;
-};
-const isLive = (s) => ['active', 'past_due'].includes(s.status);
+export { priceOf };
 
 // One line for what happens next, in the order it matters.
 export function nextLine(s) {
