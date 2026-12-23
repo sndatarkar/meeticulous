@@ -56,8 +56,10 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
+const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
 const AMBER = '#F59E0B'; // bright amber — used only on the dark hero/CTA where contrast is high
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
@@ -132,7 +134,7 @@ const NEW_WAY = [
 
 // Honest trust strip — verifiable facts only (maps to real product behaviour).
 const FAQ = [
-  { q: 'Is Meeticulous suitable for business and management consultants?', a: 'Yes. Whether you are an independent consultant or an advisory firm with a team, Meeticulous manages your services, availability, client bookings and communication from one place — so you can run strategy calls, coaching sessions and advisory engagements without the manual coordination.' },
+  { q: 'Is Meeticulous suitable for business and management consultants?', a: 'Yes, for one consultant’s calendar per account. If your firm has several consultants, each one runs their own account and link for now. Meeticulous manages your services, availability, client bookings and communication from one place — so you can run strategy calls, coaching sessions and advisory engagements without the manual coordination.' },
   { q: 'Can clients book advisory calls online?', a: 'Yes. A client opens your booking link, chooses a service such as a strategy consultation or discovery call, picks a convenient time and confirms — no email threads or waiting for the office to reply.' },
   { q: 'Can I take a paid discovery call?', a: 'Yes. Create a paid intro or discovery call with its own fee and duration. Clients pay upfront through Razorpay when they book, so you only spend time on qualified prospects.' },
   { q: 'Can I share my booking link on LinkedIn and in proposals?', a: 'Yes. Your link works anywhere — put it in your proposal, email signature, website or LinkedIn. One link handles all your booking requests.' },
@@ -612,7 +614,7 @@ export default function BusinessConsultants() {
             <IntegrationHub />
           </div>
           <Reveal delay={0.1} className="mt-12 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -786,14 +788,14 @@ export default function BusinessConsultants() {
                       </li>
                     ))}
                   </ul>
-                  <CtaButton to={START} className="mt-7 w-full">Get Started Now</CtaButton>
+                  <CtaButton to={START_PRO} className="mt-7 w-full">Go Pro</CtaButton>
                 </div>
               </Reveal>
             </div>
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> Access to all features with no hidden fees</span>
+            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

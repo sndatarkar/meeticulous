@@ -14,11 +14,11 @@ const FAQS = [
   },
   {
     q: 'Which one costs less?',
-    a: `For one person who only needs scheduling, Cal.com's free plan has no subscription fee, and neither does Meeticulous ${FREE_PLAN.name}. On paid appointments Meeticulous takes ${STARTER_COMMISSION_PCT}% on ${FREE_PLAN.name} and ${PRO_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, which is ₹${PREMIUM_PLAN.monthly} a month. Cal.com's pricing page does not state a commission on your own bookings. Payment gateway fees are extra on both.`,
+    a: `For one person who only needs scheduling, Cal.com's free plan has no subscription fee, and neither does Meeticulous ${FREE_PLAN.name}. On paid appointments Meeticulous takes ${STARTER_COMMISSION_PCT}% on ${FREE_PLAN.name} and ${PRO_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, which is ₹${PREMIUM_PLAN.monthly} a month. Cal.com lists no commission on Stripe or PayPal payments; its own Cal Pay takes a platform fee. Payment gateway fees are extra on both.`,
   },
   {
     q: 'Does Cal.com send WhatsApp reminders?',
-    a: `Its pricing page lists email and SMS notifications and does not mention WhatsApp. Meeticulous sends WhatsApp reminders on every ${PREMIUM_PLAN.name} booking, and for the first 14 days of bookings on ${FREE_PLAN.name}.`,
+    a: `Yes. Its workflows can send WhatsApp reminders to your clients, and those messages use credits (checked ${CHECKED_LABEL}). Meeticulous sends WhatsApp reminders on every ${PREMIUM_PLAN.name} booking, and for the first 14 days of bookings on ${FREE_PLAN.name}.`,
   },
 ];
 
@@ -28,10 +28,10 @@ export default function CalComAlternative() {
       competitor="calcom"
       og="lp-cal-com-alternative"
       description="Compare Cal.com and Meeticulous on price, commission, UPI payments and WhatsApp reminders, with an honest look at when Cal.com is the better pick."
-      lead="Cal.com is free for one person and takes booking payments through Stripe or PayPal. Meeticulous is built for professionals in India: clients pay by UPI or card when they book, and plans are priced in rupees with GST included."
+      lead="Cal.com is free for one person and takes booking payments through Stripe, PayPal or Cal Pay. Meeticulous is built for professionals in India: clients pay by UPI or card when they book, and plans are priced in rupees with GST included."
       chooseUs={[
         'Your clients want to pay by UPI when they book.',
-        `You want WhatsApp reminders on every booking, on ${PREMIUM_PLAN.name}.`,
+        'You want to be paid in rupees, with no Stripe or PayPal account to open.',
         'You sell digital products, courses or memberships beside your appointments.',
         'You want your subscription billed in rupees with GST included.',
       ]}

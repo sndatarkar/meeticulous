@@ -7,9 +7,9 @@ import { hero } from "../aboutContent";
 const setup = () => render(<HeroV2 />, { wrapper: MemoryRouter });
 
 describe("HeroV2", () => {
-  it("renders 'Join the team' (→ careers) and 'More about us' (→ in-page story) CTAs", () => {
+  it("renders the sign-up CTA (→ become a host) and 'More about us' (→ in-page story) CTAs", () => {
     setup();
-    expect(screen.getByRole("link", { name: /join the team/i }).getAttribute("href")).toBe("/careers");
+    expect(screen.getByRole("link", { name: /create your booking page/i }).getAttribute("href")).toBe("/become-a-host");
     expect(screen.getByRole("link", { name: /more about us/i }).getAttribute("href")).toBe("#our-story");
   });
 

@@ -53,3 +53,25 @@ test('unknown profession renders the 404 page in place (no redirect)', async () 
   );
   await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/noindex/));
 });
+
+// Catalogue services are not supply: with no hosts the page says so and invites professionals.
+test.each([
+  [[], /No photographers are listed here yet/, /^No photographers are listed on Meeticulous yet/],
+  [[{ username: 'asha', name: 'Asha' }], /1 photographer is|book photographers online/i, /^1 photographer on Meeticulous/],
+])('copy follows the number of real hosts (%#)', async (hosts, intro, description) => {
+  getProfessionServices.mockResolvedValue({ data: {
+    profession: { slug: 'photographer', label: 'Photographer', group_label: 'Creative' },
+    services: [{ name: 'Wedding Photography', slug: 'wedding-photography', description: 'd1', icon: null }],
+    hosts,
+  }});
+  render(
+    <MemoryRouter initialEntries={['/services/photographer']}>
+      <Routes><Route path="/services/:profession" element={<ProfessionServices />} /></Routes>
+    </MemoryRouter>
+  );
+  expect(await screen.findByText(intro)).toBeInTheDocument();
+  const invite = screen.queryByRole('link', { name: 'Create your page' });
+  if (hosts.length) expect(invite).toBeNull();
+  else expect(invite).toHaveAttribute('href', '/become-a-host');
+  await waitFor(() => expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toMatch(description));
+});
