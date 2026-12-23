@@ -3,7 +3,7 @@ const router = express.Router();
 const {
   getMyMembership, upsertProgram, addTier, updateTier, deleteTier, setPublished,
   getPublicSpace, joinFree, createPaidSubscription, syncPaidSubscription, cancelSubscription,
-  renewMandate, getHostMembers, getMySubscriptions,
+  renewMandate, getHostMembers, getMySubscriptions, getMyMembershipWith, getReceipt,
 } = require('../controllers/membershipController');
 const { protect, optionalProtect, requireHost } = require('../middleware/authMiddleware');
 const { requireFeature } = require('../middleware/requireFeature');
@@ -26,6 +26,8 @@ router.post('/renew-mandate', protect, requireFeature('community_memberships'), 
 router.post('/cancel', protect, requireFeature('community_memberships'), cancelSubscription);
 
 // Member's own memberships across hosts.
+router.get('/my/:username', protect, requireFeature('community_memberships'), getMyMembershipWith);
+router.get('/receipts/:id', protect, requireFeature('community_memberships'), getReceipt);
 router.get('/my-subscriptions', protect, requireFeature('community_memberships'), getMySubscriptions);
 
 // Host-only management.

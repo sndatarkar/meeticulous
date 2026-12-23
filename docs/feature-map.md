@@ -117,6 +117,7 @@
   `utils/membershipCheckout.js` (`expectDueInr` stops an upgrade whose server quote differs from the
   preview in `membershipPricing.previewUpgrade`). The listing's quick-join pop-up is gone: a guest's
   Join/Subscribe and `?join=` go to this page; a signed-in free join stays one tap.
+- **Membership page v2** (flag `membership_storefront_v2`): `client/src/components/profile/MembershipStorefront.jsx`, `utils/membershipCompare.js`; benefits rules `server/lib/membershipBenefits.js`, access `server/services/membershipEntitlements.js`; host editor `client/src/pages/catalog/BenefitRows.jsx`; member pages `client/src/pages/MyMembership.jsx`, `MembershipReceipt.jsx`; terms `client/src/pages/MembershipTerms.jsx` (version in `config/membershipTerms.js`, both sides); set-up `server/scripts/setupCollective.js`.
 - **Membership plan changes:** `server/services/membershipPlanChange.js` (rules and settling), `membershipBillingService.js` (first payment, renewal, ending), `membershipReconciler.js` (hourly). Client: `client/src/utils/membershipCheckout.js` and `/user/memberships` (`MyMemberships.jsx`).
 - **API Calls:**
   - `GET /api/host/:username/:slug` — load service + host

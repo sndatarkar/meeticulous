@@ -436,3 +436,6 @@
 @media (prefers-reduced-motion: reduce) {
   .ck *, .ck-sheet { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* The terms box on a membership checkout: the message sits under it, never a ring round it. */
+.ck-terms-error { margin: var(--space-2) 0 0; font-size: var(--text-caption); font-weight: 600; color: var(--danger); }

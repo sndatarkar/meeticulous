@@ -65,6 +65,13 @@ export const tierSlugFor = (tiers = [], tier) => {
 
 export const formatInr = inr;
 
+/** An amount that was charged: paise shown in full or not at all (₹1,199.60, ₹499). */
+export const rupees = (n) => {
+  const v = Number(n || 0);
+  const digits = Number.isInteger(v) ? 0 : 2;
+  return `₹${v.toLocaleString('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: 2 })}`;
+};
+
 /**
  * What moving up from a paid tier costs today: the difference for the days left. A preview
  * only. It mirrors server/lib/membershipProration.js quoteUpgrade; the server's own quote is

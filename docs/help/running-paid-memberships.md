@@ -8,6 +8,12 @@ product_area: memberships
 
 A membership is a recurring plan your followers join from your page: they pay you every month (or every year, if you offer it), and in return they unlock the community posts you make for members. Each member gets a member pass with their own member number. You can also offer one free tier, so people can follow you as members before they pay.
 
+## Can I say which benefits are ready and which are coming?
+
+Yes. In the tier editor choose **Say what is ready and what is coming**. Mark each benefit **Ready now** or **Coming** and add any limits, such as "One group session a month". Each tier also includes everything in the cheaper ones, so write a benefit once. A paid tier with nothing ready shows **Opening soon**, and people can't pay for it until you mark one benefit ready.
+
+Under **Manage program** you can also add a tagline and your own questions and answers for the membership page.
+
 ## How is a membership different from a course or a digital product?
 
 A course or a digital product is a one-time purchase. A membership renews automatically until the member cancels, and what members get is ongoing access to your members-only posts and whatever perks you promise. Use a membership for a paid community, regular updates or an inner circle; use a service for live sessions and a course for recorded lessons.
