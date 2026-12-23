@@ -313,4 +313,20 @@ async function recordUpgradeCharge({ notes, orderId, paymentId, amountInr, subsc
   }
 }
 
-module.exports = { recordSubscriptionCharge, recordUpgradeCharge, buildChargeSnapshot, loadHostTaxContext };
+/**
+ * What a receipt needs beyond the money: the cycle, the days it paid for, and which company
+ * collected it (that changes when the Razorpay account does). A separate best-effort write, so
+ * a missing column (v3.273) can never cost us the charge itself.
+ */
+async function annotateCharge(id, { cadence, periodStart, periodEnd }) {
+  if (!id) return;
+  try {
+    const { seller } = require('../config/sellerIdentity');
+    const { error } = await supabaseAdmin.from('membership_charges').update({
+      billing_cadence: cadence || null, period_start: periodStart || null, period_end: periodEnd || null, collected_by: seller.legalName,
+    }).eq('id', id);
+    if (error) console.warn(`membership receipt details not stored: ${error.message}`);
+  } catch (e) { console.warn(`membership receipt details not stored: ${e.message}`); }
+}
+
+module.exports = { annotateCharge, recordSubscriptionCharge, recordUpgradeCharge, buildChargeSnapshot, loadHostTaxContext };
