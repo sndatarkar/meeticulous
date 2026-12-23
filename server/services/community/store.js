@@ -410,6 +410,15 @@ async function listCommentRows(postId, cur, limit) {
   return (await run(q.order('created_at', { ascending: true }).order('id', { ascending: true }).limit(limit))) || [];
 }
 
+// The last few visible comments before a moment, oldest first: what was being said when
+// someone tagged Tithi.
+async function listCommentsBefore(postId, createdAt, limit = 6) {
+  const rows = await run(db('community_comments').select('author_id, body')
+    .eq('post_id', postId).eq('status', 'visible').lt('created_at', createdAt)
+    .order('created_at', { ascending: false }).limit(limit));
+  return (rows || []).reverse();
+}
+
 // Recent top-level comments (parent_id null), newest first — the Phase 2 comment-sweep's
 // candidate questions. We trust the comment's own 'visible' status; parent-post visibility
 // is left to the caller. ponytail: a visible comment under a removed post is rare.
@@ -764,7 +773,7 @@ module.exports = {
   insertPost, getPost, updatePost, insertMedia, listMedia, insertCollaborators, loadCollaboratorsByPost, mentionableByIds, resolveUsernames, insertMentions, listMentions, searchMentionable, hostCard,
   insertPoll, loadPollsByPost, votePoll, getOwnedService, insertEmbeds, loadEmbedsByPost, serviceBookingUrl,
   getComment, insertComment, countCommentsByAuthorOnPost, countReplies, countRepliesByAuthor,
-  listRecentTopLevelComments, updateComment, addReaction, removeReaction,
+  listRecentTopLevelComments, listCommentsBefore, updateComment, addReaction, removeReaction,
   addSave, removeSave, savedIds, addBlock, removeBlock,
   insertReport, countOpenReports, viewContext, refreshIndexable, run, runCount,
 };
