@@ -867,9 +867,6 @@
   "pages/admin/sales/InlineCell.jsx": {
     "offPalette": 5
   },
-  "pages/admin/sales/LeadDrawer.jsx": {
-    "offPalette": 1
-  },
   "pages/admin/sales/LeadPanel.jsx": {
     "rawErrorToast": 6
   },
@@ -881,10 +878,6 @@
   },
   "pages/admin/sales/RelationshipDesk.jsx": {
     "offPalette": 16,
-    "rawErrorToast": 1
-  },
-  "pages/admin/sales/SalesDesk.jsx": {
-    "offPalette": 7,
     "rawErrorToast": 1
   },
   "pages/admin/sales/SalesFollowUps.jsx": {
