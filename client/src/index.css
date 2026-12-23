@@ -348,6 +348,37 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
 .admin-shell.dark .admin-main { color: var(--adm-text-2); }
 /* Pages write links as `text-maroon`, which is unreadable on the wine cards. Light chips and white panels keep maroon. */
 .admin-shell.dark .admin-main .text-maroon:not(.bg-white, .bg-white *, .bg-maroon-50) { color: var(--adm-accent); }
+.admin-shell.dark .admin-main .hover\:text-maroon:hover:not(.bg-white, .bg-white *) { color: var(--adm-accent); }
+
+/* Form fields in dark mode: repoint the tokens they read, so a page's own utilities still win.
+   color-scheme covers what only the browser draws: open <select> lists, the date icon. */
+.admin-shell.dark .admin-main :is(input, textarea, select):not(.bg-white, .bg-white *) {
+  color-scheme: dark;
+  --color-surface: var(--adm-card);
+  --color-ink: var(--adm-text-1);
+  --color-line: var(--adm-border);
+  --color-primary: var(--adm-accent);
+  --border-1: var(--adm-border);
+  --border-brand: var(--adm-accent);
+}
+/* :where keeps this below any placeholder: utility a page sets. */
+:where(.admin-main) :is(input, textarea)::placeholder { color: var(--adm-text-3); }
+
+/* MeetDropdown is a kit component and stays light on its own. Same idea: repoint its kit tokens. */
+.admin-shell.dark .mt-dd {
+  --bg-surface: var(--adm-card);
+  --bg-sunken: var(--adm-hover);
+  --fg-1: var(--adm-text-1);
+  --fg-2: var(--adm-text-2);
+  --fg-3: var(--adm-text-3);
+  --fg-brand: var(--adm-accent);
+  --border-1: var(--adm-border);
+  --border-2: var(--adm-text-3);
+  --border-brand: var(--adm-accent);
+  --action-secondary-hover: var(--adm-hover);
+  --pink-100: var(--adm-hover); /* selected row */
+}
+.admin-shell.dark .mt-dd__panel { border: 1px solid var(--adm-border); }
 
 /* Page titles in the display face (Bricolage 800, tight tracking). */
 .admin-shell h1 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; }
