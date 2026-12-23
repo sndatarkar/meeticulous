@@ -20,14 +20,14 @@ const DIR_LABEL = { guest_to_host: 'Guest → Host', host_to_guest: 'Host → Gu
 
 const fmt = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const Stars = ({ n }) => (
-  <span className="text-amber-500 tracking-tight" title={`${n}/5`}>
-    {'★'.repeat(n)}<span className="adm-t3">{'★'.repeat(Math.max(0, 5 - n))}</span>
+  <span className="text-marigold-600 tracking-tight" title={`${n}/5`}>
+    {'★'.repeat(n)}<span className="adm-t3 opacity-40">{'★'.repeat(Math.max(0, 5 - n))}</span>
   </span>
 );
 const Person = ({ p, fallback = '—' }) => (
   <div className="min-w-0">
     <p className="font-medium adm-t2 truncate">{p?.name || fallback}</p>
-    {p?.username && <p className="text-[11px] adm-t3 truncate">@{p.username}</p>}
+    {p?.username && <p className="text-[12px] adm-t3 truncate">@{p.username}</p>}
   </div>
 );
 
@@ -92,7 +92,7 @@ const AdminReviews = () => {
       {STATUS_TABS.map(t => (
         <button key={t.key} onClick={() => setStatus(t.key)}
           className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all
-            ${status === t.key ? 'bg-maroon text-white' : 'adm-t2 hover:text-gray-700'}`}>
+            ${status === t.key ? 'bg-maroon text-white' : 'adm-t2 adm-hoverable'}`}>
           {t.label}
         </button>
       ))}
@@ -110,22 +110,22 @@ const AdminReviews = () => {
         <MeetDropdown size="sm" className="flex-1" ariaLabel="Rating" placeholder="Any rating" value={rating} onChange={setRating}
           options={[{ value: '', label: 'Any rating' }, ...[5, 4, 3, 2, 1].map(n => ({ value: String(n), label: `${n} ★` }))]} />
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search comment…"
-          className="flex-1 border adm-border rounded-lg px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-maroon/30" />
+          className="flex-1 adm-card adm-t1 rounded-sm px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-maroon/30" />
       </div>
 
       {loading ? (
         <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-16" />)}</div>
       ) : rows.length === 0 ? (
-        <AdminEmptyState icon={ICON} iconBg="bg-pink-50" iconColor="text-pink-500"
+        <AdminEmptyState icon={ICON}
           title="No reviews found"
           description="No reviews match the current filters. Flag, hide, or remove reviews from here as they come in." />
       ) : (
         <div className="adm-card rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-[13px]">
-              <thead className="bg-gray-50 border-b adm-border">
+              <thead>
                 <tr>{['Reviewer', 'Rating', 'Comment', 'Status', 'Date'].map(h => (
-                  <th key={h} className="px-3 py-2.5 text-left text-[10px] font-bold adm-t3r whitespace-nowrap">{h}</th>
+                  <th key={h} className="px-3 py-2.5 text-left text-[12px] font-bold adm-t3 whitespace-nowrap">{h}</th>
                 ))}</tr>
               </thead>
               <tbody className="divide-y adm-border">
@@ -134,12 +134,12 @@ const AdminReviews = () => {
                     className="adm-hoverable cursor-pointer">
                     <td className="px-3 py-3 max-w-[160px]">
                       <Person p={r.reviewer} />
-                      <p className="text-[11px] adm-t3 truncate mt-0.5">{DIR_LABEL[r.direction] || r.direction} · {r.subject?.name || '—'}</p>
+                      <p className="text-[12px] adm-t3 truncate mt-0.5">{DIR_LABEL[r.direction] || r.direction} · {r.subject?.name || '—'}</p>
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap"><Stars n={r.rating} /></td>
                     <td className="px-3 py-3 max-w-[360px]">
                       <p className="adm-t2 truncate">{r.comment || <span className="adm-t3">— no comment —</span>}</p>
-                      {r.admin_note && <p className="text-[11px] text-amber-600 truncate">Note: {r.admin_note}</p>}
+                      {r.admin_note && <p className="text-[12px] text-[var(--adm-warn)] truncate">Note: {r.admin_note}</p>}
                     </td>
                     <td className="px-3 py-3"><Badge tone={STATUS_TONE[r.status] || 'neutral'}><span className="capitalize">{r.status}</span></Badge></td>
                     <td className="px-3 py-3 whitespace-nowrap text-[12px] adm-t3">{fmt(r.created_at)}</td>

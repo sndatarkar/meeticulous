@@ -6,7 +6,7 @@ import { Badge, Btn, Card, Skeleton } from '../../../components/admin/ui';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
 import { askNote, banUntil, canModerate, errMsg } from './shared';
 
-const fld = 'border adm-border rounded-lg px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-maroon/30';
+const fld = 'adm-card adm-t1 rounded-sm px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-maroon/30';
 const isBanned = (m) => m.banned_until && Date.parse(m.banned_until) > Date.now();
 
 function Row({ m, can, save }) {
@@ -24,7 +24,7 @@ function Row({ m, can, save }) {
         <Badge>{m.role}</Badge>
         {m.early_access && <Badge tone="ok">Early access on</Badge>}
         {isBanned(m) && <Badge tone="danger">Banned until {m.banned_until.startsWith('9999') ? 'forever' : new Date(m.banned_until).toLocaleDateString('en-IN')}</Badge>}
-        <span className="text-[11px] adm-t3 ml-auto">{m.post_count} posts · {m.comment_count} comments</span>
+        <span className="text-[12px] adm-t3 ml-auto">{m.post_count} posts · {m.comment_count} comments</span>
       </div>
       {can && (
         <div className="flex flex-wrap items-center gap-3 mt-2 text-[12.5px] adm-t2">
