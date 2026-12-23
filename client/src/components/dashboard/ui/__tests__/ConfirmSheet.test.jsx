@@ -58,4 +58,20 @@ describe('ConfirmSheet', () => {
     await new Promise((r) => { setTimeout(r, 90); });
     expect(document.activeElement).toBe(screen.getByLabelText('Reason'));
   });
+
+  it('takes focus once on opening, never later, and gives it back to the opener', async () => {
+    const ui = (open) => (
+      <><button type="button">Opener</button><input aria-label="Elsewhere" /><ConfirmSheet open={open} title="Sure?" onClose={() => {}} /></>
+    );
+    const { rerender } = render(ui(false));
+    screen.getByText('Opener').focus();
+    rerender(ui(true));
+    expect(document.activeElement).toBe(screen.getByRole('dialog'));
+    rerender(ui(false));
+    expect(document.activeElement).toBe(screen.getByText('Opener'));
+    rerender(ui(true));
+    screen.getByLabelText('Elsewhere').focus();
+    await new Promise((r) => { setTimeout(r, 90); });
+    expect(document.activeElement).toBe(screen.getByLabelText('Elsewhere'));
+  });
 });
