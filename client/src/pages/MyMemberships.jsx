@@ -102,8 +102,8 @@ export default function MyMemberships() {
                         {[s.tier ? `${s.tier.name} · ${priceOf(s)}` : "Membership", nextLine(s)].filter(Boolean).join(" · ")}
                       </p>
                     </div>
-                    <StatusPill status={s.status}>{s.status === "past_due" ? "Payment due" : undefined}</StatusPill>
-                    {live && <div className="flex flex-wrap gap-2">{actions(s)}</div>}
+                    <StatusPill status={s.status}>{s.status === "past_due" ? "Payment due" : live && s.cancel_at_period_end ? "Ending" : undefined}</StatusPill>
+                    {live && <div className="-ml-4 flex w-full flex-wrap gap-x-1 sm:ml-0 sm:w-auto">{actions(s)}</div>}
                   </li>
                 );
               })}
