@@ -22,7 +22,7 @@ const SERVICE = {
   created_at: '2026-12-01T00:00:00Z', thumbnail_url: '',
 };
 
-// The phone card list is the `sm:hidden` block; jsdom ignores media queries, so scope
+// The phone card list is the `lg:hidden` block; jsdom ignores media queries, so scope
 // queries to it (the desktop table renders the same service too).
 const cardList = () => screen.getByText('Disabled services remain in historical booking records.', { selector: 'p' }).parentElement;
 
