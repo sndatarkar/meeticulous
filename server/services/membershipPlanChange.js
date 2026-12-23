@@ -95,7 +95,7 @@ async function dropPending(row) {
  *   'wait' (a renewal is being charged), 'scheduled' (an approved change is waiting),
  *   'settled' (the earlier checkout had been paid after all; it is applied now).
  */
-async function startPlanChange({ current, tier, cadence, memberId, hostId, consent }) {
+async function startPlanChange({ current, tier, cadence, memberId, hostId, termsVersion, consent }) {
   if (!('pending_subscription_id' in current)) return { refused: 'unavailable' };
   if (current.pending_subscription_id && current.pending_approved_at) {
     // Its first charge failed: that change is dead, and what they want now is to pay.
@@ -127,7 +127,8 @@ async function startPlanChange({ current, tier, cadence, memberId, hostId, conse
       kind: 'membership', tier_id: tier.id, host_id: hostId, member_id: memberId, cadence,
       change: change.kind, from_sub: current.razorpay_subscription_id, from_tier_id: current.tier_id,
       from_upgrade: '1', // not a new sale: see membershipCharges.isFirstCharge
-      ...(duePaise ? { due_paise: duePaise } : {}), ...(consent ? { cc: consent } : {}),
+      from_cadence: normCadence(current.billing_cadence) || 'monthly',
+      ...(duePaise ? { due_paise: duePaise } : {}), ...(termsVersion ? { terms: termsVersion } : {}), ...(consent ? { cc: consent } : {}),
     },
   });
 
@@ -202,6 +203,13 @@ async function settlePlanChange({ rzpSub, req }) {
       const { error: e } = await subs().update({ pending_approved_at: nowIso, cancel_at_period_end: false, updated_at: nowIso })
         .eq('id', row.id).eq('pending_subscription_id', rzpSub.id);
       if (e) throw e;
+      // Undoing a cancel or changing how they pay is not a plan change, so it gets no email.
+      if (notes.tier_id !== row.tier_id || normCadence(notes.cadence) !== (normCadence(row.billing_cadence) || 'monthly')) {
+        membershipNotify.planChanged({
+          memberId: notes.member_id, hostId: notes.host_id, fromTierId: row.tier_id, tierId: notes.tier_id,
+          cadence: notes.cadence, startsOn: row.current_period_end, key: rzpSub.id,
+        });
+      }
     }
     // Stop the old mandate now: it would renew on the very day the new one starts.
     await cancelReplaced(notes.from_sub, ids);
@@ -215,11 +223,16 @@ async function settlePlanChange({ rzpSub, req }) {
   }).eq('id', row.id).eq('pending_subscription_id', rzpSub.id).select('id');
   if (e) throw e;
   if (moved?.length) {
-    await membershipCharges.recordUpgradeCharge({
+    const charge = await membershipCharges.recordUpgradeCharge({
       notes, orderId: invoice.order_id, paymentId: invoice.payment_id, amountInr: Number(notes.due_paise) / 100, subscriptionRow: row, req,
     });
     await require('./membershipBillingService').assignPass({ subId: row.id });
+    await membershipCharges.annotateCharge?.(charge?.id, { cadence: notes.cadence, periodStart: nowIso, periodEnd: row.current_period_end });
     membershipNotify.newMember({ hostId: notes.host_id, memberId: notes.member_id, tierId: notes.tier_id, cadence: notes.cadence, joinKey: rzpSub.id });
+    membershipNotify.planChanged({
+      memberId: notes.member_id, hostId: notes.host_id, fromTierId: row.tier_id, tierId: notes.tier_id, cadence: notes.cadence,
+      paidInr: Number(notes.due_paise) / 100, chargeId: charge?.id, startsOn: row.current_period_end, key: rzpSub.id,
+    });
   }
   await cancelReplaced(notes.from_sub, ids);
   return { settled: true, tierId: notes.tier_id };

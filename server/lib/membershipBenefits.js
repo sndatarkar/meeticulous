@@ -74,4 +74,23 @@ const ALL_ENTITLEMENTS = Object.freeze(answer(() => true));
  */
 const canSell = (tier) => tier?.type !== 'paid' || !list(tier).length || list(tier).some((x) => x.status === 'active');
 
-module.exports = { ENTITLEMENTS, cleanBenefits, tiersUpTo, entitlementsOf, canSell, NO_ENTITLEMENTS, ALL_ENTITLEMENTS };
+/**
+ * The short list older surfaces show (pass cards, checkout, search results). What the host wrote
+ * as perks, or else the benefits that are really there. Never a promise that is still coming.
+ */
+const publicPerks = (tier) => (Array.isArray(tier?.perks) && tier.perks.length
+  ? tier.perks : list(tier).filter((x) => x.status === 'active').map((x) => x.text));
+
+/** Everything a tier holds, own first, then each tier below: [{ text, status, note?, key?, tier }]. */
+const benefitsOf = (tiers, heldTierId) => tiersUpTo(tiers, heldTierId)
+  .sort((a, b) => tierRank(b) - tierRank(a)).flatMap((t) => list(t).map((x) => ({ ...x, tier: t.name })));
+
+/** Host-written questions for the programme page. { faqs } or { error }. */
+function cleanFaqs(input) {
+  if (!Array.isArray(input)) return { error: 'Questions must be a list.' };
+  if (input.length > 12) return { error: 'You can add at most 12 questions.' };
+  const faqs = input.map((f) => ({ question: String(f?.question ?? '').trim().slice(0, 200), answer: String(f?.answer ?? '').trim().slice(0, 1000) }));
+  return faqs.some((f) => !f.question || !f.answer) ? { error: 'Every question needs an answer.' } : { faqs };
+}
+
+module.exports = { publicPerks, benefitsOf, cleanFaqs, benefitList: list, ENTITLEMENTS, cleanBenefits, tiersUpTo, entitlementsOf, canSell, NO_ENTITLEMENTS, ALL_ENTITLEMENTS };
