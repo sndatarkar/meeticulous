@@ -45,6 +45,7 @@ const RAW_RELEASES = [
         'Redesigned the Your page editor, with a live preview, LinkedIn connect and sheets that fit phones.',
         'Redesigned the homepage, and the Memberships page in the dashboard.',
         'Host pages have a compact header, with section tabs at the top on phones.',
+        'The booking page has a bigger calendar and a shorter summary; the service name opens its page.',
         'Membership tiers can now be published as live straight from the editor.',
         'Public pages now say clearly that Pro’s 0% commission is on appointments.',
         'Updated 16 badge icons to sharper artwork.',

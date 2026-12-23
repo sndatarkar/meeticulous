@@ -1101,10 +1101,11 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     ? Number(confirmation.platform_fee_gst || 0)
     : Math.round((fees.bookingFee - fees.platformFee) * 100) / 100;
   // The name opens the service page (its own tab from the widget). Only before anything is
-  // typed: leaving later would lose the guest's details.
+  // typed: leaving later would lose the guest's details. data-no-transition keeps the link's
+  // state, which useViewTransitionLinks would drop.
   const title = step === "time" && !finalizing ? (
     <Link to={`/${profileSlug}/${serviceSlug}`} className="ck-what__link"
-      {...(embedded ? { target: "_blank", rel: "noreferrer" } : { state: { fromBooking: true } })}>
+      {...(embedded ? { target: "_blank", rel: "noreferrer" } : { state: { fromBooking: true }, "data-no-transition": "" })}>
       {service.title}
     </Link>
   ) : service.title;
