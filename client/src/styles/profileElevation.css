@@ -85,7 +85,6 @@
   .hp-mobile-host-trigger .hp-header-avatar { width: 32px !important; height: 32px !important; }
   .hp-header .hp-signin { background: var(--mt-cream); }
   .hp-mobile-host-trigger .hp-header-copy { flex-direction: column; align-items: flex-start; gap: 1px; }
-  .hp-mobile-host-trigger .hp-header-profession { font-size: 12px; }
 }
 
 .hp-header-identity {
@@ -145,7 +144,6 @@
   text-overflow: ellipsis;
 }
 .hp-header-copy { display: flex; flex-direction: column; min-width: 0; }
-.hp-header-profession { color: var(--fg-2); font-size: 12px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hp-account-photo { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .hp-signin { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border-1); border-radius: var(--radius-pill); color: var(--fg-1); }
 .hp-signin:hover { background: var(--bg-blush); }
