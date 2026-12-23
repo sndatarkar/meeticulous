@@ -170,9 +170,11 @@ describe('<Footer>', () => {
     expect(screen.queryByRole('link', { name: /Get started for free/i })).toBeNull();
     expect(screen.queryByLabelText('Instagram')).toBeNull();
   });
-  test('compact variant (host pages): trust row, guest legal, Powered by, no sign-up band, no columns', () => {
+  test('compact variant (host pages): sign-up strip, icon cards, one line of guest links, no columns', () => {
     const { container } = render(<MemoryRouter><Footer variant="compact" /></MemoryRouter>);
-    ['Secure payment', 'Clear refund rules', 'Help with a booking'].forEach((t) => expect(screen.getByText(t)).toBeTruthy());
+    ['Secure payment', 'Clear refunds', 'Booking help'].forEach((t) => expect(screen.getByText(t)).toBeTruthy());
+    // Each page is linked once: the cards never repeat the line below them.
+    ['/refund', '/guest-terms', '/help'].forEach((h) => expect(container.querySelectorAll(`a[href="${h}"]`)).toHaveLength(1));
     const legal = screen.getByRole('navigation', { name: 'Legal' });
     expect([...legal.querySelectorAll('a')].map((a) => a.getAttribute('href')))
       .toEqual(['/privacy', '/terms', '/refund', '/guest-terms', '/help']);
