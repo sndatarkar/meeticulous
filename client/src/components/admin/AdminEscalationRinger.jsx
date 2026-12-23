@@ -6,6 +6,7 @@
 // gesture; otherwise the visual toast + title flash still fire, never a silent miss.
 import { useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
+import { BellRing } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getRealtime } from '../../services/supabaseClient';
 
@@ -80,7 +81,8 @@ export default function AdminEscalationRinger() {
           const who = payload?.participant_type === 'host' ? 'Host' : 'Guest';
           toast((tt) => (
             <span className="flex items-center gap-3">
-              <span>🚨 New escalation — <b>{ref}</b> ({who})</span>
+              <BellRing size={18} className="flex-shrink-0 text-maroon" aria-hidden="true" />
+              <span>New escalation — <b>{ref}</b> ({who})</span>
               <button
                 onClick={() => { stopRing(); toast.dismiss(tt.id); navigate('/admin/support/chat'); }}
                 className="rounded bg-maroon px-2 py-1 text-xs font-semibold text-white">
