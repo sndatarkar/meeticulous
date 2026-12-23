@@ -19,8 +19,7 @@
 .mt-btn--onbrand{--_bg:var(--action-on-brand);--_fg:var(--mt-maroon-dark)}
 .mt-btn--onbrand:hover{--_bg:var(--action-on-brand-hover)}
 .mt-btn--onbrand:active{--_bg:var(--pink-200)}
-.mt-btn--danger{--_bg:var(--danger)}
-.mt-btn--danger:hover{--_bg:var(--danger-hover)}
+/* .mt-btn--danger = the primary maroon (founder call 2026-12-23). The class stays as the hook for destructive buttons. */
 .mt-iconbtn{padding:0;width:var(--control-m)}
 .mt-iconbtn.mt-btn--s{width:var(--control-s)}.mt-iconbtn.mt-btn--l{width:var(--control-l)}
 
@@ -230,8 +229,8 @@ button.mt-slot:focus-visible{box-shadow:var(--focus-ring)}
 .mt-more{position:relative;display:inline-flex}
 .mt-more .mt-menu{right:0;top:calc(100% + var(--space-2));z-index:var(--z-dropdown)}
 .mt-more .mt-menu--up{top:auto;bottom:calc(100% + var(--space-2))}
-.mt-menu__item--danger{color:var(--danger)}
-.mt-menu__item--danger:hover{background:var(--danger-bg)}
+.mt-menu__item--danger{color:var(--fg-brand)}
+.mt-menu__item--danger:hover{background:var(--action-secondary-hover)}
 .mt-menu--touch .mt-menu__item{min-height:var(--control-m);align-items:center}
 .mt-fab{position:fixed;left:var(--space-5);bottom:var(--space-5);z-index:var(--z-sticky);box-shadow:var(--shadow-md)}
 /* In-flow room at the end of a page that shows a floating action button, so its last row scrolls clear of it */

@@ -383,7 +383,7 @@ function FixDrawer({ fix, onClose, onDecided }) {
               : <button onClick={() => run(() => adminSeoMarkApplied(fix.id, {}), 'Marked applied')} disabled={busy} className="rounded-lg bg-maroon px-3 py-2 text-sm font-semibold text-white hover:bg-ink disabled:opacity-50">Mark applied (PR landed)</button>
           )}
           {(st === 'applied' || st === 'failed') && (
-            <button onClick={() => run(() => adminSeoRollbackFix(fix.id), 'Rolled back')} disabled={busy} className="rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">Rollback</button>
+            <button onClick={() => run(() => adminSeoRollbackFix(fix.id), 'Rolled back')} disabled={busy} className="rounded-lg bg-maroon px-3 py-2 text-sm font-semibold text-white hover:bg-maroon-700 disabled:opacity-50">Rollback</button>
           )}
         </div>
       </div>
