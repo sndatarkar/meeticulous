@@ -85,7 +85,7 @@ describe('storefront', () => {
   });
   test('explains how billing works, and links the terms and help', () => {
     page(<MembershipStorefront data={data()} host={{ name: 'Shubham', username: 'snd' }} />);
-    for (const t of ['Cancel', 'End now', 'Payment failed', 'Ended', 'Refunded']) expect(screen.getByText(t)).toBeTruthy();
+    for (const t of ['Cancel', 'End now', 'Payment failed', 'Ended', 'Refunds']) expect(screen.getByText(t)).toBeTruthy();
     expect(screen.getByRole('link', { name: /membership terms/i }).getAttribute('href')).toBe('/terms/memberships');
   });
 });
@@ -99,6 +99,7 @@ describe('checkout', () => {
     fireEvent.click(screen.getByRole('button', { name: /Swipe to pay/ }));
     expect(await screen.findByText(/accept the membership terms/i)).toBeTruthy();
     expect(createMembershipSubscription).not.toHaveBeenCalled();
+    expect(screen.getByText(/Memberships are not refundable/)).toBeTruthy(); // said before paying, not only in the terms
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: /Swipe to pay/ }));
     await waitFor(() => expect(createMembershipSubscription).toHaveBeenCalledWith('in', 'monthly', MEMBERSHIP_TERMS_VERSION));

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Download, Mail, Building2, MapPin } from "lucide-react";
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
-import { SITE_URL, organizationJsonLd, breadcrumbJsonLd, ORG_SAME_AS } from "../utils/seo";
+import { SITE_URL, organizationJsonLd, breadcrumbJsonLd, ORG_SAME_AS, ORG_DESCRIPTION } from "../utils/seo";
 
 /**
  * /press — press kit. Boilerplate, fast facts (real legal entity + registered
@@ -24,19 +24,19 @@ const FACTS = [
   ["Legal entity", "Rajmudra Media LLP"],
   ["Founded", "2026"],
   ["Headquarters", "Nagpur, Maharashtra, India"],
-  ["Category", "Appointment scheduling & payments (SaaS)"],
+  ["Category", "Appointment booking infrastructure (software as a service)"],
   ["Model", "Pro is a flat subscription with 0% Meeticulous platform commission on appointments (6% on products, courses and memberships, everything included); Starter is free with a 9% commission on appointments (12% on products, courses and memberships)"],
   ["Payments", "UPI, cards, net banking & wallets via Razorpay"],
 ];
 
 const BOILERPLATE =
-  "Meeticulous is an India-first booking and payments platform for people who sell their time — coaches, consultants, creators, clinicians and small studios. Clients discover a professional's page, pick a slot and pay upfront over UPI, and the professional gets automatic WhatsApp and email reminders and Google Calendar sync in one link. Pro is a flat subscription with 0% Meeticulous platform commission on appointments; gateway charges and TDS/TCS apply separately.";
+  `${ORG_DESCRIPTION} Clients open a professional's page, pick a slot and pay upfront over UPI, and the professional gets automatic WhatsApp and email reminders and Google Calendar sync in one link. Pro is a flat subscription with 0% Meeticulous platform commission on appointments; gateway charges and TDS/TCS apply separately.`;
 
 const Press = () => (
   <div className="min-h-dvh bg-canvas text-ink">
     <Seo
       title="Press & Media Kit — Meeticulous"
-      description="Meeticulous press kit: company boilerplate, fast facts, brand assets and media contact. India-first booking & UPI payments, 0% appointment commission on Pro."
+      description="Meeticulous press kit: boilerplate, facts, brand assets and media contact. Appointment booking infrastructure for India, 0% appointment commission on Pro."
       canonical={CANONICAL}
       image={ogCard("press")}
       jsonLd={[

@@ -23,14 +23,14 @@ export default function ServicesDirectory() {
     <div className="app-container py-12">
       <Seo
         title="Browse Services by Profession | Meeticulous"
-        description="Find bookable services from photographers, coaches, designers, tutors and more — compare professionals and book online."
+        description="Browse services by profession on Meeticulous: photographers, coaches, designers, tutors and more. See who is listed and book online."
         image={ogCard('services')}
         canonical={`${SITE_URL}/services`}
         jsonLd={[
           organizationJsonLd(),
           collectionPageJsonLd({
             name: 'Browse Services by Profession | Meeticulous',
-            description: 'Find bookable services from photographers, coaches, designers, tutors and more — compare professionals and book online.',
+            description: 'Browse services by profession on Meeticulous: photographers, coaches, designers, tutors and more. See who is listed and book online.',
             url: '/services',
             items: professionItems,
           }),
@@ -41,7 +41,8 @@ export default function ServicesDirectory() {
         What do you want to get done?
       </h1>
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink">
-        Pick a profession to see the services people book, then compare hosts by price and reviews.
+        Pick a profession to see its services and who is listed. Some professions have no hosts yet. If
+        yours is one of them, <Link to="/become-a-host" className="font-semibold text-maroon underline underline-offset-4">create your page</Link>.
         Every host on Meeticulous sets their own price and hours. You choose a time, pay online if
         the service has a price, and get a confirmation by email, and on WhatsApp where available.
       </p>
@@ -62,10 +63,7 @@ export default function ServicesDirectory() {
                                shadow-[4px_4px_0_#2B0A14] transition-transform duration-150 hover:-translate-y-1"
                   >
                     <Icon size={20} className="text-ink shrink-0" aria-hidden="true" />
-                    <span>
-                      <span className="block font-semibold text-ink">{p.label}</span>
-                      <span className="block text-xs text-neutral-500">{p.serviceCount} services</span>
-                    </span>
+                    <span className="block font-semibold text-ink">{p.label}</span>
                   </Link>
                 );
               })}
