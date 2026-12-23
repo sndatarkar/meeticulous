@@ -140,7 +140,6 @@ API.interceptors.response.use(
 );
 
 // ── Auth ──────────────────────────────────────────────────────
-export const registerUser     = (data)         => API.post('/auth/register/user', data);
 export const loginUser        = (data)         => API.post('/auth/login', data);
 // Unified login door (Phase B): { identifier (email|phone), password }, any role
 export const loginUnified     = (data)         => API.post('/auth/login-unified', data);
@@ -214,7 +213,6 @@ export const uploadSupportAttachment = (id, file) => {
 };
 export const escalateSupport    = (id, data) => API.post(`/support/thread/${id}/escalate`, data || {});
 export const rateSupportThread  = (id, data) => API.post(`/support/thread/${id}/rating`, data);
-export const markSupportRead    = (id)       => API.post(`/support/thread/${id}/read`);
 
 // Streaming ask over SSE. Uses fetch (axios can't stream response bodies in the
 // browser). Calls onDelta(text) per chunk, onDone({escalate, cited_sources,
@@ -952,7 +950,7 @@ export const adminListBotCache = ()         => API.get('/admin/bot/cache');
 export const adminDeleteBotCache = (id)     => API.delete(`/admin/bot/cache/${id}`);
 // Support chat inbox — live host/guest ↔ admin threads (filter: waiting|mine|all)
 export const adminSupportQueue     = (filter, q, page) => API.get('/admin/support/queue', { params: { filter, q: q || undefined, page: page || undefined } });
-export const adminGetSupportThread = (id)         => API.get(`/admin/support/thread/${id}`);
+export const adminGetSupportThread = (id, params) => API.get(`/admin/support/thread/${id}`, { params });
 export const adminSupportContext   = (id)         => API.get(`/admin/support/thread/${id}/context`);
 export const adminReplySupport     = (id, data)   => API.post(`/admin/support/thread/${id}/reply`, data);
 export const adminNoteSupport      = (id, body)   => API.post(`/admin/support/thread/${id}/note`, { body });
@@ -960,6 +958,7 @@ export const adminAssignSupport    = (id, data)   => API.post(`/admin/support/th
 export const adminTransferSupport  = (id, adminId) => API.post(`/admin/support/thread/${id}/transfer`, { adminId });
 export const adminUnassignSupport  = (id)         => API.post(`/admin/support/thread/${id}/unassign`);
 export const adminSupportAgents    = ()           => API.get('/admin/support/agents');
+export const adminSupportChannel   = ()           => API.get('/admin/support/channel');
 export const adminResolveSupport   = (id, data)   => API.post(`/admin/support/thread/${id}/resolve`, data || {});
 export const adminSupportInsights  = (days)       => API.get('/admin/support/insights', { params: { days } });
 export const adminSupportReasons   = ()           => API.get('/admin/support/reasons');

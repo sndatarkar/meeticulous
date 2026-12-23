@@ -23,6 +23,12 @@ describe('permission catalog', () => {
   });
 });
 
+test('only the super admin can change a sign-in email', () => {
+  expect(PERMISSIONS).toContain('users.email');
+  const holders = Object.values(ROLES).filter((r) => hasPermission(r.permissions, 'users.email')).map((r) => r.key);
+  expect(holders).toEqual(['super']);
+});
+
 describe('hasPermission', () => {
   test('wildcard grants everything', () => {
     expect(hasPermission([WILDCARD], 'users.delete')).toBe(true);

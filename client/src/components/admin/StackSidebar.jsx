@@ -48,7 +48,7 @@ const NavRow = ({ node, area, pathname, counts, onNavigate, onOpen }) => {
           <Ic d={IC.chevR} size={15} className="text-white/40 flex-shrink-0" />
         </>
       ) : count > 0 && (
-        <span className="min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full text-[10px] font-bold text-white flex-shrink-0" style={{ background: DANGER }}>
+        <span className="min-w-5 h-5 px-1.5 flex items-center justify-center rounded-full bg-red-600 text-[12px] leading-none font-bold text-white flex-shrink-0">
           {formatBadge(count)}
         </span>
       )}
@@ -71,14 +71,14 @@ const Panel = ({ node, area, isRoot, pathname, counts, onNavigate, onOpen, onBac
     <div className="adm-stack-panel absolute inset-0 flex flex-col overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
       <div className="h-11 flex items-center gap-1.5 px-1.5 flex-shrink-0 sticky top-0 z-[1] bg-[var(--maroon-900)]">
         {isRoot ? (
-          <span className="px-2 text-[11px] font-bold text-white/50 select-none">Meeticulous Admin</span>
+          <span className="px-2 text-[12px] font-bold text-white/50 select-none">Meeticulous Admin</span>
         ) : (
           <>
             <button type="button" onClick={onBack} aria-label="Back"
               className="w-[30px] h-[30px] rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors">
               <Ic d={IC.chevL} size={17} strokeWidth={2.1} />
             </button>
-            <span className="text-[13px] font-bold text-white truncate" style={{ fontFamily: "'Poppins',sans-serif" }}>{node.label}</span>
+            <span className="text-[13px] font-bold text-white truncate">{node.label}</span>
           </>
         )}
       </div>
@@ -88,7 +88,7 @@ const Panel = ({ node, area, isRoot, pathname, counts, onNavigate, onOpen, onBac
           if (child.group) lastGroup = child.group;
           return (
             <div key={child.key || child.to} style={{ display: 'contents' }}>
-              {grp && <p className="px-2.5 pt-3.5 pb-1 text-[10.5px] font-bold text-white/50 select-none">{grp}</p>}
+              {grp && <p className="px-2.5 pt-3.5 pb-1 text-[12px] font-bold text-white/50 select-none">{grp}</p>}
               <NavRow node={child} area={area} pathname={pathname} counts={counts} onNavigate={onNavigate} onOpen={onOpen} />
             </div>
           );
@@ -146,12 +146,12 @@ const StackSidebar = ({ nav, pathname, counts, onNavigate, onOpenPalette, onLogo
           <img src="/brand/ds/01-logo/icon/mt-icon-color-reversed.svg" alt="" width="28" height="28" className="w-7 h-7" />
         </Link>
         <span className="text-white font-bold text-[13px]">Meeticulous</span>
-        <span className="ml-auto text-[10px] font-bold text-[var(--pink-200)] bg-white/[0.08] px-2 py-0.5 rounded-full">Admin</span>
+        <span className="ml-auto text-[12px] font-bold text-[var(--pink-200)] bg-white/[0.08] px-2 py-0.5 rounded-full">Admin</span>
       </div>
       <button type="button" onClick={onOpenPalette}
         className="mx-3 mt-2.5 mb-1.5 h-[34px] rounded-lg border border-white/10 flex items-center gap-2 px-2.5 text-white/50 hover:text-white hover:border-white/20 transition-colors text-[12.5px]">
         <Ic d={IC.search} size={13} /><span>Search…</span>
-        <span className="ml-auto text-[10px] font-mono border border-white/10 rounded px-1">⌘K</span>
+        <span className="ml-auto text-[12px] font-mono border border-white/10 rounded px-1">⌘K</span>
       </button>
       {panels}
       <div className="border-t border-white/10 flex-shrink-0 p-2 space-y-0.5">

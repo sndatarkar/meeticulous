@@ -1,7 +1,7 @@
-import { useEffect, useState, useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Phone, Mail, MessageCircle } from 'lucide-react';
-import { PageHeader, Card } from '../../../components/admin/ui';
+import { useEffect, useState, useMemo, useRef } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Phone, Mail, MessageCircle } from 'lucide-react';
+import { PageHeader, Badge } from '../../../components/admin/ui';
 import { crmListLeads, crmSetStatus, crmListFollowUps, adminListStaff } from '../../../services/api';
 import { BOARDS, STATUS_LABEL, needsReason, relTime } from './salesConstants';
 import ReasonModal from './ReasonModal';
@@ -15,6 +15,16 @@ const PER_COL = 50;
 const GMAIL_URL = 'https://mail.google.com/mail/u/1/#inbox';
 const AISENSY_URL = 'https://www.app.aisensy.com/projects/6a1a56d8d44ba264bf5109a2/contacts';
 
+// Stage colour, keyed by column so a shared handoff column keeps its colour on both boards.
+const STAGE_COLOR = {
+  new: 'var(--neutral-400)', contacted: 'var(--pink-400)', qualified: 'var(--marigold-400)', demo: 'var(--rose-500)', paid: 'var(--adm-ok)',
+  activated: 'var(--pink-400)', won: 'var(--marigold-400)', customer: 'var(--rose-500)',
+  retained: 'var(--marigold-400)', ambassador: 'var(--pink-400)', enterprised: 'var(--neutral-400)', champion: 'var(--adm-ok)',
+  not_reachable: 'var(--neutral-400)', not_interested: 'var(--pink-400)', disqualified: 'var(--marigold-400)', lost: 'var(--rose-500)', churned: 'var(--adm-danger)',
+};
+
+const dayMonth = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
 const copyPhone = async (phone) => {
   if (!phone) return toast.error('No number on this lead');
   try { await navigator.clipboard.writeText(phone); toast.success(`Copied ${phone}`); }
@@ -22,22 +32,24 @@ const copyPhone = async (phone) => {
 };
 
 // Compact action row on each lead card — Call (copies number) / Email / WhatsApp.
-const ActionBtn = ({ icon: Icon, label, title, onClick, className = '' }) => (
+const ActionBtn = ({ icon: Icon, label, title, onClick }) => (
   <button type="button" title={title} onClick={onClick}
-    className={`flex items-center justify-center gap-1 py-1.5 text-[10px] font-medium adm-t2 hover:adm-t1 hover:bg-black/[0.04] transition ${className}`}>
-    <Icon size={13} strokeWidth={2} className="adm-t3" />
+    className="flex flex-col items-center justify-center gap-0.5 py-1.5 !rounded-sm text-[12px] leading-4 font-medium adm-t2 adm-hoverable transition-colors">
+    <Icon size={14} strokeWidth={2} aria-hidden="true" className="adm-t3" />
     {label}
   </button>
 );
 
 // The pipeline — four team-owned boards over one lead record. Switch boards with
-// the tabs; drag a card between the active board's stages to move it. Guests are
-// excluded (lead_type=host). A backward or exit drag opens the reason modal.
+// the tabs; drag a card between the active board's stages, or use its Move button
+// (next stage), to move it. Guests are
+// excluded (lead_type=host). A move that needsReason() opens the reason modal.
 export default function SalesPipeline() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
   const boardKey = BOARDS.some((b) => b.key === sp.get('board')) ? sp.get('board') : 'presale';
   const board = BOARDS.find((b) => b.key === boardKey);
+  const isSequence = boardKey !== 'exit';        // Exit columns are outcomes, so there is no "next" one
 
   const [cols, setCols] = useState({});          // status -> { rows, total }
   const [followMap, setFollowMap] = useState({});
@@ -46,6 +58,8 @@ export default function SalesPipeline() {
   const [dragOver, setDragOver] = useState(null);
   const [reason, setReason] = useState(null);    // { id, from, to, name } | null
   const [reasonBusy, setReasonBusy] = useState(false);
+  const [saving, setSaving] = useState(() => new Set());   // lead ids with a move in flight
+  const lastNext = useRef(0);
 
   const staffById = useMemo(() => Object.fromEntries(staff.map((s) => [s.id, s])), [staff]);
 
@@ -88,15 +102,16 @@ export default function SalesPipeline() {
   };
 
   const commitMove = async (id, to, lead, moveReason) => {
+    setSaving((s) => new Set(s).add(id));
     try { await crmSetStatus(id, to, moveReason); toast.success(`${lead.name || 'Lead'} → ${STATUS_LABEL[to]}`); }
     catch (e) { toast.error(e?.response?.data?.message || 'Move failed'); load(); }
+    finally { setSaving((s) => { const n = new Set(s); n.delete(id); return n; }); }
   };
 
-  const onDrop = async (toKey) => {
-    setDragOver(null);
-    const raw = window.__crmDrag; window.__crmDrag = null;
-    if (!raw || raw.fromCol === toKey) return;            // dropped on its own column
-    const { id, from, fromCol } = raw;                    // from = the lead's real status; fromCol = the column it sat in
+  // The one path for a move, by drop or by button.
+  // from = the lead's real status; fromCol = the column it sat in.
+  const moveLead = ({ id, from, fromCol }, toKey) => {
+    if (fromCol === toKey || reason || saving.has(id)) return;
     const lead = applyMove(id, fromCol, toKey);
     if (!lead) return;
     if (needsReason(from, toKey)) {
@@ -106,6 +121,21 @@ export default function SalesPipeline() {
     }
   };
 
+  const onDrop = (toKey) => {
+    setDragOver(null);
+    const raw = window.__crmDrag; window.__crmDrag = null;
+    if (raw) moveLead(raw, toKey);
+  };
+
+  const onNext = (e, r, fromCol, toKey) => {
+    // The next card slides under the pointer, so a double click would move that lead too.
+    if (Date.now() - lastNext.current < 500) return;
+    lastNext.current = Date.now();
+    moveLead({ id: r.id, from: r.status, fromCol }, toKey);
+    // Keyboard press (detail 0): the button left with the card, so take focus along.
+    if (e.detail === 0 && !needsReason(r.status, toKey)) requestAnimationFrame(() => document.getElementById(`lead-${r.id}`)?.focus());
+  };
+
   const confirmReason = async (text) => {
     if (!reason) return;
     setReasonBusy(true);
@@ -113,82 +143,99 @@ export default function SalesPipeline() {
     setReasonBusy(false);
     setReason(null);
   };
-  const cancelReason = () => { setReason(null); load(); };   // revert the optimistic move
+  const cancelReason = () => { if (reasonBusy) return; setReason(null); load(); };   // revert the optimistic move
 
   return (
     <div className="p-4 sm:p-6">
-      <PageHeader title="Pipeline" subtitle={`${board.label} · owned by ${board.owner}. Drag a lead between stages to move it; a backward or exit move asks for a reason.`} />
+      <PageHeader title="Pipeline" subtitle={`${board.label} · owned by ${board.owner}. Drag a lead to another stage${isSequence ? ', or use its Move button' : ''}. Moving back, to an exit or to a first paid stage asks for a reason.`} />
 
       {/* Board switcher */}
-      <div className="flex flex-wrap gap-1.5 mb-4">
+      <div className="flex flex-wrap gap-2 mb-4">
         {BOARDS.map((b) => {
           const active = b.key === boardKey;
           return (
-            <button key={b.key} type="button"
+            <button key={b.key} type="button" aria-pressed={active}
               onClick={() => setSp({ board: b.key }, { replace: true })}
-              className={`px-3 py-1.5 rounded-full text-[12px] font-semibold border transition ${active ? 'text-white border-transparent' : 'adm-t2 border-[var(--adm-line,#e5e7eb)] hover:bg-black/5'}`}
-              style={active ? { background: b.accent } : { borderLeft: `3px solid ${b.accent}` }}>
+              className={`px-4 py-1.5 !rounded-full text-[13px] font-semibold border transition-colors ${active ? 'bg-maroon text-white border-transparent' : 'adm-t2 adm-border adm-hoverable'}`}>
               {b.label}
             </button>
           );
         })}
       </div>
 
-      <p className="text-[11px] adm-t3 mb-3 md:hidden">On mobile, open a lead to change its stage (drag-drop needs a mouse).</p>
+      <p className="text-[12px] adm-t3 mb-3 md:hidden">
+        {isSequence ? 'On a phone, use the Move button on a card, or open the lead to pick any stage.' : 'On a phone, open a lead to change its stage.'}
+      </p>
 
       {loading ? <SkeletonRows /> : (
-        <div className="flex gap-3 overflow-x-auto pb-4">
+        <div className="flex gap-3 overflow-x-auto pb-4 [scrollbar-color:var(--adm-border)_transparent]">
           {/* Columns stretch (flex-1) to fill the width so 4–5 boards fit a wide
               screen with no horizontal scroll; the min-width only bites (and
               re-enables scroll) on narrow viewports. */}
-          {board.columns.map((c) => {
+          {board.columns.map((c, i) => {
             const col = cols[c.key] || { rows: [], total: 0 };
-            const isOver = dragOver === c.key;
+            const next = isSequence ? board.columns[i + 1] : null;
+            const color = STAGE_COLOR[c.key];
             return (
-              <div key={c.key} className={`flex-1 min-w-[220px] max-w-[270px] rounded-xl p-1 transition ${isOver ? 'ring-1' : ''}`}
-                style={isOver ? { background: `${board.accent}14`, boxShadow: `inset 0 0 0 1px ${board.accent}66` } : undefined}
+              <div key={c.key} data-stage={c.key}
+                className={`flex-1 min-w-[200px] max-w-[270px] self-start rounded-md border overflow-hidden transition-colors ${dragOver === c.key ? 'border-[var(--adm-accent)] bg-[var(--adm-hover)]' : 'adm-border'}`}
                 onDragOver={(e) => { e.preventDefault(); setDragOver(c.key); }}
                 onDragLeave={() => setDragOver((d) => (d === c.key ? null : d))}
                 onDrop={() => onDrop(c.key)}>
-                <div className="flex items-center justify-between mb-2 px-2 pt-1">
-                  <h3 className="text-[12px] font-bold adm-t1 flex items-center gap-1">
-                    {c.label}{c.handoff && <span title="Shared handoff column" className="adm-t3 font-normal">↗</span>}
-                  </h3>
-                  <span className="text-[11px] adm-t3">{col.total}</span>
+                <div className="flex items-center justify-between gap-2 px-3 py-2 border-t-4"
+                  style={{ borderTopColor: color, background: `color-mix(in srgb, ${color} 18%, transparent)` }}>
+                  <h2 className="!mb-0 text-[13px] leading-5 font-bold adm-t1 truncate">
+                    {c.label}{c.handoff && <span title="Shared handoff column" className="adm-t2 font-normal"> ↗</span>}
+                  </h2>
+                  <span className="text-[12px] font-semibold adm-t1 tabular-nums">{col.total}</span>
                 </div>
-                <div className="space-y-2 min-h-[40px]">
-                  {col.rows.length === 0 && <p className="text-[11px] adm-t3 px-2">—</p>}
+                <div className="space-y-2 p-2 min-h-[56px]">
+                  {col.rows.length === 0 && <p className="text-[12px] adm-t3 px-1 py-2">No leads</p>}
                   {col.rows.map((r) => {
                     const due = followMap[r.id]; const overdue = due && new Date(due) < new Date();
                     const owner = r.owner_admin_id ? staffById[r.owner_admin_id] : null;
+                    const locked = !!reason || saving.has(r.id);
                     return (
-                      <Card key={r.id} className="rounded p-1.5 overflow-hidden cursor-grab active:cursor-grabbing adm-hoverable"
-                        draggable
+                      <div key={r.id} className="adm-card rounded-sm overflow-hidden cursor-grab active:cursor-grabbing adm-row"
+                        draggable={!locked}
                         onDragStart={() => { window.__crmDrag = { id: r.id, from: r.status, fromCol: c.key }; }}
                         onClick={() => nav(`/admin/sales/leads/${r.id}`)}>
-                        {/* Name (primary) + recency */}
-                        <div className="flex items-baseline gap-2">
-                          <p className="text-[13px] font-semibold adm-t1 truncate flex-1 leading-tight">{r.name || 'Unnamed'}</p>
-                          <span className="text-[10px] adm-t3 shrink-0">{relTime(r.last_activity_at || r.created_at)}</span>
+                        <div className="p-3 space-y-1.5">
+                          {/* A real link, so Enter opens the lead; draggable off so the card is what drags. */}
+                          <Link id={`lead-${r.id}`} to={`/admin/sales/leads/${r.id}`} draggable={false} onClick={(e) => e.stopPropagation()}
+                            className="block truncate rounded-sm text-[14px] leading-5 font-semibold adm-t1 focus-visible:!outline-offset-0">
+                            {r.name || 'Unnamed'}
+                          </Link>
+                          <div className="flex items-center justify-between gap-2 text-[12px] leading-4 adm-t3">
+                            <span className="truncate">Active {relTime(r.last_activity_at || r.created_at)}</span>
+                            {owner && <span title={`Owner: ${owner.name}`} className="shrink-0 truncate max-w-[84px] adm-t2 font-medium">{(owner.name || '').split(' ')[0]}</span>}
+                          </div>
+                          {/* Status only when the card sits outside its own stage */}
+                          {(r.status !== c.key || due) && (
+                            <div className="flex flex-wrap gap-1">
+                              {r.status !== c.key && <Badge>{STATUS_LABEL[r.status]}</Badge>}
+                              {due && <Badge tone={overdue ? 'danger' : 'neutral'}>{overdue ? `Overdue since ${dayMonth(due)}` : `Follow-up ${dayMonth(due)}`}</Badge>}
+                            </div>
+                          )}
                         </div>
-                        {/* Status (secondary) — only when the card sits outside its own stage */}
-                        {r.status !== c.key && (
-                          <span className="inline-block mt-1 text-[9px] font-semibold px-1.5 py-0.5 rounded-full" style={{ background: `${board.accent}1a`, color: board.accent }}>{STATUS_LABEL[r.status]}</span>
-                        )}
-                        {/* Last activity + owner — quiet, scannable */}
-                        <div className="flex items-center justify-between gap-2 mt-1">
-                          <span className={`text-[10px] truncate ${overdue ? 'text-red-500 font-medium' : 'adm-t3'}`}>
-                            {due ? `Follow-up ${relTime(due)}` : `Last activity · ${relTime(r.last_activity_at || r.created_at)}`}
-                          </span>
-                          {owner && <span title={owner.name} className="text-[10px] adm-t3 shrink-0 truncate max-w-[84px]">{(owner.name || '').split(' ')[0]}</span>}
+                        <div onClick={(e) => e.stopPropagation()}>
+                          {next && (
+                            <div className="px-2 pb-2">
+                              <button type="button" disabled={locked} aria-label={`Move to ${next.label}: ${r.name || 'Unnamed'}`}
+                                onClick={(e) => onNext(e, r, c.key, next.key)}
+                                className="w-full flex items-center justify-between gap-1 px-2 !rounded-sm text-[12px] font-semibold text-[var(--adm-accent)] bg-[var(--adm-info-bg)] hover:bg-[var(--adm-hover)] disabled:opacity-50 transition-colors">
+                                <span className="truncate">Move to {next.label}</span>
+                                <ArrowRight size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+                              </button>
+                            </div>
+                          )}
+                          <div className="grid grid-cols-[1fr_1fr_1.35fr] border-t adm-border">
+                            <ActionBtn icon={Phone} label="Call" title="Copy number" onClick={() => copyPhone(r.phone)} />
+                            <ActionBtn icon={Mail} label="Email" title="Open Gmail" onClick={() => window.open(GMAIL_URL, '_blank', 'noopener,noreferrer')} />
+                            <ActionBtn icon={MessageCircle} label="WhatsApp" title="Open AiSensy" onClick={() => window.open(AISENSY_URL, '_blank', 'noopener,noreferrer')} />
+                          </div>
                         </div>
-                        {/* Actions — flush to the card edges */}
-                        <div className="mt-1.5 -mx-1.5 -mb-1.5 grid grid-cols-3 border-t border-[var(--adm-line,#eef0f3)]" onClick={(e) => e.stopPropagation()}>
-                          <ActionBtn icon={Phone} label="Call" title="Copy number" onClick={() => copyPhone(r.phone)} />
-                          <ActionBtn icon={Mail} label="Email" title="Open Gmail" className="border-x border-[var(--adm-line,#eef0f3)]" onClick={() => window.open(GMAIL_URL, '_blank', 'noopener,noreferrer')} />
-                          <ActionBtn icon={MessageCircle} label="WhatsApp" title="Open AiSensy" onClick={() => window.open(AISENSY_URL, '_blank', 'noopener,noreferrer')} />
-                        </div>
-                      </Card>
+                      </div>
                     );
                   })}
                 </div>
