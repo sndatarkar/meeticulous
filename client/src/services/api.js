@@ -970,7 +970,7 @@ export const adminGetEscalation    = (id)       => API.get(`/admin/bot/escalatio
 export const adminReplyEscalation  = (id, data) => API.post(`/admin/bot/escalations/${id}/reply`, data);
 export const adminUpdateEscalation = (id, data) => API.patch(`/admin/bot/escalations/${id}`, data);
 // ── Reschedule fee ────────────────────────────────────────────
-export const createRescheduleFeeOrder = (bookingId) => API.post('/payment/reschedule-fee/create-order', { booking_id: bookingId });
+export const createRescheduleFeeOrder = (bookingId, scheduledAt) => API.post('/payment/reschedule-fee/create-order', { booking_id: bookingId, scheduled_at: scheduledAt });
 
 // ── In-app Notifications ──────────────────────────────────────
 export const getNotifications         = (role) => API.get('/notifications', { params: { role } });
