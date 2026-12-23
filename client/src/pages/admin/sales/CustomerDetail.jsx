@@ -137,9 +137,9 @@ export default function CustomerDetail() {
   return (
     <div className="max-w-5xl">
       {/* Header */}
-      <div className="flex items-start gap-4 mb-5">
+      <div className="flex flex-wrap items-start gap-4 mb-5">
         <div className="w-12 h-12 rounded-full border adm-border adm-badge-info grid place-items-center font-bold shrink-0">{initials(lead.name)}</div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[200px] flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="!mb-0 text-xl font-bold adm-t1 truncate">{lead.name || 'Unnamed'}</h1>
             <Badge tone={STATUS_TONE[lead.status] || 'neutral'}>{STATUS_LABEL[lead.status] || lead.status}</Badge>

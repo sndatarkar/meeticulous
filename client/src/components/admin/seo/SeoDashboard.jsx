@@ -89,7 +89,7 @@ export default function SeoDashboard() {
                 <span className="text-[12px] font-semibold adm-t1">{TYPE_LABEL[row.type] || row.type}</span>
                 <span className="text-[12px] adm-t3">{row.count}</span>
               </div>
-              <div className="flex items-center gap-3 text-[12px]">
+              <div className="flex items-center gap-3 text-[12px] adm-t2">
                 <span className="flex items-center gap-1">SEO <ScoreChip value={row.avg_seo} /></span>
                 <span className="flex items-center gap-1">GEO <ScoreChip value={row.avg_geo} /></span>
               </div>

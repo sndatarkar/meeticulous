@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { Globe } from 'lucide-react';
 import { PageHeader, Card, Btn, Table, Skeleton } from '../../../components/admin/ui';
 import { crmListLists, crmCreateList, crmGetList, crmListLeads, crmBulk, crmImportCommit, crmListTags, adminCampCreateSegment } from '../../../services/api';
 import { relTime } from './salesConstants';
@@ -128,10 +129,10 @@ function ListDetail({ listId }) {
   };
 
   const Links = ({ r }) => (
-    <div className="flex gap-1.5 text-[13px]">
-      {isHttpUrl(r.website) && <a href={r.website} target="_blank" rel="noreferrer" title="Website" onClick={(e) => e.stopPropagation()}>🌐</a>}
-      {isHttpUrl(r.linkedin) && <a href={r.linkedin} target="_blank" rel="noreferrer" title="LinkedIn" onClick={(e) => e.stopPropagation()}>in</a>}
-      {isHttpUrl(r.instagram) && <a href={r.instagram} target="_blank" rel="noreferrer" title="Instagram" onClick={(e) => e.stopPropagation()}>ig</a>}
+    <div className="flex items-center gap-1.5 text-[13px]">
+      {isHttpUrl(r.website) && <a href={r.website} target="_blank" rel="noreferrer" title="Website" aria-label="Website" className="text-maroon" onClick={(e) => e.stopPropagation()}><Globe size={14} aria-hidden="true" /></a>}
+      {isHttpUrl(r.linkedin) && <a href={r.linkedin} target="_blank" rel="noreferrer" title="LinkedIn" className="text-maroon" onClick={(e) => e.stopPropagation()}>in</a>}
+      {isHttpUrl(r.instagram) && <a href={r.instagram} target="_blank" rel="noreferrer" title="Instagram" className="text-maroon" onClick={(e) => e.stopPropagation()}>ig</a>}
     </div>
   );
 
@@ -141,7 +142,7 @@ function ListDetail({ listId }) {
     { key: 'name', label: 'Name', render: (r) => (
       <div className="min-w-0 px-1.5"><div className="font-semibold adm-t1 truncate">{r.name || <span className="adm-t3">Unnamed</span>}</div>
         <p className="text-[12px] adm-t3 truncate">{[r.phone, r.email].filter(Boolean).join(' · ') || '—'}</p></div>) },
-    { key: 'business', label: 'Business', render: (r) => <span className="adm-t2">{r.business_name || '—'}</span> },
+    { key: 'business', label: 'Business', render: (r) => <span className="adm-t2 whitespace-nowrap">{r.business_name || '—'}</span> },
     { key: 'links', label: 'Links', render: (r) => <Links r={r} /> },
     { key: 'tags', label: 'Tags', render: (r) => (r.tags || []).length ? <div className="flex flex-wrap gap-1">{r.tags.slice(0, 3).map((t) => <TagChip key={t} name={t} />)}</div> : <span className="adm-t3">—</span> },
     { key: 'added', label: 'Added', render: (r) => <span className="text-[12px] adm-t3">{relTime(r.created_at)}</span> },

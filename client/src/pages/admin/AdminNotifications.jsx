@@ -158,10 +158,10 @@ const AdminNotifications = () => {
     <div>
       <PageHeader title="Notification Settings" subtitle="WhatsApp (AiSensy) + email configuration, event registry and delivery logs" />
 
-      <div className="flex gap-1 mb-6 bg-[var(--adm-hover)] p-1 rounded-lg w-fit">
+      <div className="flex flex-wrap gap-1 mb-6 bg-[var(--adm-hover)] p-1 rounded-lg w-fit">
         {[['provider', 'AiSensy Configuration'], ['events', 'Events'], ['logs', 'Logs']].map(([k, label]) => (
           <button key={k} onClick={() => setTab(k)}
-            className={`px-4 py-1.5 rounded-md text-[13px] font-medium transition-colors ${tab === k ? 'adm-card shadow adm-t1' : 'adm-t3 hover:text-[color:var(--adm-text-2)]'}`}>
+            className={`px-4 py-1.5 rounded-md text-[13px] font-medium transition-colors ${tab === k ? 'adm-card adm-t1' : 'adm-t3 hover:text-[color:var(--adm-text-2)]'}`}>
             {label}
           </button>
         ))}

@@ -66,7 +66,7 @@ function Section({ title, note, items, onDelete }) {
                 )}
                 {t.channel === 'email' && t.subject && <p className="text-[12px] adm-t2 mt-1">Subject: {t.subject}</p>}
               </div>
-              <button onClick={() => onDelete(t.id)} className="text-[12px] text-[color:var(--adm-danger)] flex-shrink-0">Remove</button>
+              <button onClick={() => onDelete(t.id)} className="text-[12px] text-maroon flex-shrink-0">Remove</button>
             </Card>
           ))}
         </div>

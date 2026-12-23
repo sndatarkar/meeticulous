@@ -309,12 +309,12 @@ const AdminCampaignComposer = ({ onClose }) => {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h1 className="text-lg font-semibold adm-t1">Create Email</h1>
+          <h1 className="!mb-0 text-lg font-semibold adm-t1">Create Email</h1>
           <p className="text-xs adm-t3">From Shubham · Founder &lt;shubham@meeticulous.in&gt;</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input className="fb-input text-sm w-52" value={testEmail} onChange={(e) => setTestEmail(e.target.value)} placeholder="test to (your email)" />
           <Btn variant="outline" size="sm" onClick={sendTest} disabled={testing}>{testing ? 'Sending…' : 'Send test'}</Btn>
           <Btn variant="outline" size="sm" onClick={onClose}>Cancel</Btn>
@@ -391,7 +391,7 @@ const AdminCampaignComposer = ({ onClose }) => {
                 onChange={(v) => { if (v !== '') loadStarter(+v); }}
                 options={STARTER_DESIGNS.map((d, i) => ({ value: String(i), label: d.name }))} />
             </Field>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-2">
               <p className="text-sm font-semibold adm-t1">Content blocks</p>
               <div className="flex flex-wrap gap-1">
                 {PALETTE.map((t) => <button key={t} onClick={() => addBlock(t)} className="text-[12px] px-2 py-1 rounded border adm-border adm-hoverable capitalize adm-t2">+ {t}</button>)}

@@ -62,16 +62,16 @@ function SequenceCard({ seq, open, onToggle }) {
   return (
     <Card className="rounded-2xl p-4">
       <button type="button" onClick={onToggle} className="w-full text-left" aria-expanded={open}>
-        <div className="flex items-start justify-between gap-2">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="adm-t3 text-xs" aria-hidden>{open ? '▾' : '▸'}</span>
-              <h3 className="font-bold adm-t1">{seq.name}</h3>
+              <h3 className="!mb-0 !text-[16px] font-bold adm-t1">{seq.name}</h3>
               <Badge tone={seq.is_active ? 'ok' : 'neutral'}>{seq.is_active ? 'Active' : 'Inactive'}</Badge>
             </div>
             {seq.description && <p className="text-[12px] adm-t3 mt-0.5">{seq.description}</p>}
           </div>
-          <div className="text-[12px] adm-t3 text-right shrink-0">
+          <div className="text-[12px] adm-t3 sm:text-right">
             {steps.length} step{steps.length === 1 ? '' : 's'} · {channels.join(', ') || '—'}
             <div className="mt-0.5">{open ? 'Hide flow' : 'View flow'}</div>
           </div>
@@ -167,7 +167,7 @@ function NewSequenceModal({ audience, onClose, onCreated }) {
                     <label className="text-[12px] adm-t3 flex items-center gap-1">wait
                       <input type="number" min="0" className="fb-input text-xs !py-1 w-16" value={s.delay_hours} onChange={(e) => setStep(i, 'delay_hours', e.target.value)} /> h
                     </label>
-                    {steps.length > 1 && <button type="button" className="ml-auto text-[12px] text-[color:var(--adm-danger)]" onClick={() => removeStep(i)}>Remove</button>}
+                    {steps.length > 1 && <button type="button" className="ml-auto text-[12px] text-maroon" onClick={() => removeStep(i)}>Remove</button>}
                   </div>
                   {s.channel === 'whatsapp' ? (
                     <MeetDropdown value={s.template_key} onChange={(v) => setStep(i, 'template_key', v)} placeholder="Pick an approved WhatsApp template…" ariaLabel={`Step ${i + 1} WhatsApp template`} options={waTemplates.map((t) => ({ value: t.name, label: `${t.label} (${t.name})` }))} />
