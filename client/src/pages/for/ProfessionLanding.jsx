@@ -31,6 +31,7 @@ import useFeeOnly from '../../hooks/useFeeOnly';
 import { getProfessionLanding } from './professionLandingData';
 import ProfessionLandingV2 from './ProfessionLandingV2';
 import { getV2Landing } from './professionLandingV2Data';
+import { FEES_LINE } from './planFacts';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import FooterFade from '../../components/common/footer/FooterFade';
 
@@ -580,7 +581,7 @@ function ProfessionLandingV1() {
             {topPlan.name} plan, billed yearly (₹{topPlan.yearly.toLocaleString('en-IN')}/year) · incl. GST
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-xl text-base text-neutral-500">
-            {pricing.line}
+            {pricing.line} {FEES_LINE}
           </Reveal>
           <Reveal delay={0.16} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link to={ROUTE_START} className="inline-flex items-center justify-center gap-2 rounded-full px-7 py-4 text-sm font-semibold text-white transition-all hover:no-underline" style={{ background: 'var(--lp-accent-cta)' }}>

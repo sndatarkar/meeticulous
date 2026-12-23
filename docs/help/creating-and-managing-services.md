@@ -6,7 +6,7 @@ product_area: services
 
 # Creating and managing services
 
-A service is anything bookable you offer — a session, a class, a consult, a slot.
+A service is anything one guest can book with you: a session, a consult, a one-to-one class. Each slot takes one booking.
 
 ## Add a service
 
@@ -324,7 +324,7 @@ Customers see the latest version of your details. Keeping them current avoids co
 
 ## Can I create seasonal services?
 
-Yes. Publish services for occasions, promotions, workshops, or limited-time events, and remove them when done.
+Yes. Publish services for occasions, promotions, or limited-time offers, and remove them when done.
 
 ## Can I rename my service after publishing?
 
@@ -372,7 +372,7 @@ Yes. Create separate services or mention supported languages in the description.
 
 ## Can I explain cancellation policies in my service?
 
-Yes. Including cancellation/rescheduling info helps customers understand your policies.
+You can explain it, but you can't set your own refund rules. Refunds on paid bookings follow one standard policy for every host: full refund 24 hours or more before, half from 6 to 24 hours, and none under 6 hours.
 
 ## Can I include requirements before booking?
 
@@ -420,7 +420,7 @@ No. Completed bookings stay unchanged; updates apply to future customers and new
 
 ## Can I create services for workshops or events?
 
-Yes — workshops, training, coaching calls, webinars, or any appointment-based offering.
+Not for a group. Each slot takes one guest, so a workshop, webinar or batch with several people can't share a slot. One-to-one training and coaching calls work well.
 
 ## How often should I review my services?
 
@@ -464,7 +464,7 @@ Yes, and you can change details before publishing the new version.
 
 ## Can I change the price after duplicating a service?
 
-Yes. Update pricing before making it available — useful for different packages.
+Yes. Update pricing before making it available — useful for a longer or shorter version of the same session.
 
 ## Can I rename a duplicated service?
 
