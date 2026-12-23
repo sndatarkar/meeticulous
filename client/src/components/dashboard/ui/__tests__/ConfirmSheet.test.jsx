@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ConfirmSheet } from '../ConfirmSheet';
 
 const setup = (props = {}) => {
@@ -46,5 +46,32 @@ describe('ConfirmSheet', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }));
     fireEvent.keyDown(document, { key: 'Tab' });
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close' }));
+  });
+
+  it('leaves focus in a field while the caller re-renders with new handlers', async () => {
+    const ui = (n) => (
+      <ConfirmSheet open title="Report" onClose={() => n}><input aria-label="Reason" data-autofocus /></ConfirmSheet>
+    );
+    const { rerender } = render(ui(1));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Reason')));
+    rerender(ui(2));
+    await new Promise((r) => { setTimeout(r, 90); });
+    expect(document.activeElement).toBe(screen.getByLabelText('Reason'));
+  });
+
+  it('takes focus once on opening, never later, and gives it back to the opener', async () => {
+    const ui = (open) => (
+      <><button type="button">Opener</button><input aria-label="Elsewhere" /><ConfirmSheet open={open} title="Sure?" onClose={() => {}} /></>
+    );
+    const { rerender } = render(ui(false));
+    screen.getByText('Opener').focus();
+    rerender(ui(true));
+    expect(document.activeElement).toBe(screen.getByRole('dialog'));
+    rerender(ui(false));
+    expect(document.activeElement).toBe(screen.getByText('Opener'));
+    rerender(ui(true));
+    screen.getByLabelText('Elsewhere').focus();
+    await new Promise((r) => { setTimeout(r, 90); });
+    expect(document.activeElement).toBe(screen.getByLabelText('Elsewhere'));
   });
 });

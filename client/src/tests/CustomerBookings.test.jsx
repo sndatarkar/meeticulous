@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { vi } from 'vitest';
 vi.mock('../services/api', () => ({
@@ -7,7 +7,7 @@ vi.mock('../services/api', () => ({
 }));
 vi.mock('../hooks/useFeatureFlags', () => ({ default: vi.fn() }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { name: 'Sam' } }) }));
-import { getGuestBookings, getBookingReview } from '../services/api';
+import { getGuestBookings, getBookingReview, cancelBooking, guestReportProblem } from '../services/api';
 import useFeatureFlags from '../hooks/useFeatureFlags';
 import CustomerBookings from '../pages/CustomerBookings';
 import GuestBookingDetail from '../pages/GuestBookingDetail';
@@ -84,4 +84,32 @@ test('detail: an id that is not yours says not found', async () => {
   getGuestBookings.mockResolvedValue({ data: [upcoming] });
   renderAt('/user/my-bookings/nope');
   await waitFor(() => screen.getByText('Booking not found'));
+});
+
+test('detail: cancelling asks first, warns on refunds when paid, then cancels once', async () => {
+  getGuestBookings.mockResolvedValue({ data: [{ ...upcoming, payment_status: 'paid' }] });
+  cancelBooking.mockResolvedValue({});
+  renderAt('/user/my-bookings/b1');
+  fireEvent.click(await screen.findByRole('button', { name: 'Cancel booking' }));
+  const dialog = screen.getByRole('dialog', { name: 'Cancel this paid booking?' });
+  expect(dialog.textContent).toMatch(/generally non-refundable/);
+  expect(cancelBooking).not.toHaveBeenCalled();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel booking' }));
+  await waitFor(() => expect(cancelBooking).toHaveBeenCalledWith('b1'));
+  expect(cancelBooking).toHaveBeenCalledTimes(1);
+});
+
+test('list: reporting sends the typed reason, and keeps it when the request fails', async () => {
+  getGuestBookings.mockResolvedValue({ data: [ended] });
+  guestReportProblem.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({});
+  renderAt('/user/my-bookings?tab=past');
+  fireEvent.click(await screen.findByRole('button', { name: /Report a problem/i }));
+  const field = screen.getByLabelText('What went wrong?');
+  fireEvent.change(field, { target: { value: 'No show' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Send report' }));
+  await waitFor(() => expect(guestReportProblem).toHaveBeenCalledWith('b3', 'No show'));
+  const retry = await screen.findByRole('button', { name: 'Send report' });
+  expect(field.value).toBe('No show');
+  fireEvent.click(retry);
+  await waitFor(() => expect(guestReportProblem).toHaveBeenCalledTimes(2));
 });

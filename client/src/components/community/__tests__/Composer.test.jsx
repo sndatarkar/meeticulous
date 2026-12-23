@@ -157,20 +157,21 @@ describe('Composer', () => {
 
   it('asks before discarding a draft on Esc or backdrop; closes freely when empty', async () => {
     const onClose = vi.fn();
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const asked = () => screen.queryByRole('dialog', { name: 'Discard this draft?' });
     const { container } = setup({ onClose });
     const box = await screen.findByLabelText(/on your mind/i);
     await userEvent.keyboard('{Escape}');
-    expect(confirm).not.toHaveBeenCalled();
+    expect(asked()).toBeNull();
     expect(onClose).toHaveBeenCalledTimes(1);
     await userEvent.type(box, 'half a thought');
     await userEvent.keyboard('{Escape}');
-    expect(confirm).toHaveBeenCalledWith('Discard this draft?');
+    expect(asked()).toBeInTheDocument();
     expect(onClose).toHaveBeenCalledTimes(1);
-    confirm.mockReturnValue(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Keep writing' }));
+    expect(asked()).toBeNull();
+    expect(box.value).toBe('half a thought');
     await userEvent.pointer({ keys: '[MouseLeft]', target: container.querySelector('.mt-dialog-backdrop') });
-    expect(confirm).toHaveBeenCalledTimes(2);
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
     expect(onClose).toHaveBeenCalledTimes(2);
-    confirm.mockRestore();
   });
 });

@@ -40,13 +40,18 @@ export default function Dialog({ title, onClose, children }) {
   );
 }
 
+// The question both composers ask before throwing a draft away.
+export const DiscardDraft = (props) => (
+  <ConfirmDialog title="Discard this draft?" text="What you've written will be lost." confirmLabel="Discard" cancelLabel="Keep writing" {...props} />
+);
+
 // Delete confirmation. `onConfirm` may be async; the button locks while it runs.
-export function ConfirmDialog({ title, text, confirmLabel = 'Delete', busy, onConfirm, onClose }) {
+export function ConfirmDialog({ title, text, confirmLabel = 'Delete', cancelLabel = 'Cancel', busy, onConfirm, onClose }) {
   return (
     <Dialog title={title} onClose={onClose}>
       <p className="mt-dialog__body">{text}</p>
       <div className="mt-dialog__actions">
-        <button type="button" onClick={onClose} className="mt-btn mt-btn--ghost">Cancel</button>
+        <button type="button" onClick={onClose} className="mt-btn mt-btn--ghost">{cancelLabel}</button>
         <button type="button" onClick={onConfirm} disabled={busy} className="mt-btn mt-btn--danger">{confirmLabel}</button>
       </div>
     </Dialog>
