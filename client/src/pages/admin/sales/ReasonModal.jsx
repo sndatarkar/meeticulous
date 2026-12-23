@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Btn } from '../../../components/admin/ui';
 import { STATUS_LABEL } from './salesConstants';
 
-// Reason prompt for a guarded status move (backward, or into an exit). Mirrors the
+// Reason prompt for a guarded status move (backward, into an exit, or into a first paid stage). Mirrors the
 // server guard: these moves must record WHY. `open` carries { id, from, to, name };
 // onConfirm(reason) runs the move, onCancel reverts. Exit moves suggest a reason.
 const EXIT_REASONS = {
@@ -34,7 +34,7 @@ export default function ReasonModal({ open, onConfirm, onCancel, busy }) {
           Move {open.name || 'lead'} → {label(open.to)}
         </h3>
         <p className="text-[13px] adm-t2 mt-1">
-          Moving <b>{label(open.from)}</b> → <b>{label(open.to)}</b> is a backward or exit move. Add a reason for the timeline.
+          Moving <b>{label(open.from)}</b> → <b>{label(open.to)}</b> needs a reason. It is saved on the lead’s timeline.
         </p>
         <label htmlFor="reason-text" className="block text-[12px] font-semibold adm-t2 mt-4 mb-1">Reason</label>
         <textarea
