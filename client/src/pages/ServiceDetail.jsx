@@ -16,6 +16,7 @@ import ErrorPage from './ErrorPage';
 import TransientError from '../components/error/TransientError';
 import { isNotFoundError } from '../utils/fetchError';
 import { useMinimalFooter, useServiceChrome, useHostFooterColor } from '../context/ChromeContext';
+import HostHeader from '../components/profile/HostHeader';
 import { resolveServiceSeo, serviceGraphJsonLd, serviceSummary, SITE_URL } from '../utils/seo';
 import { serviceFaqs } from '../utils/serviceFaqs';
 import { SlotPulse } from '../components/loaders/MeeticulousLoader';
@@ -938,6 +939,7 @@ export default function ServiceDetail() {
   return (
     <div className="min-h-screen bg-canvas relative">
       <Seo {...seo} jsonLd={jsonLd} />
+      <HostHeader host={vendor} username={vendor?.username || profileSlug} />
       {/* ── Above-the-fold backdrop — flat brand-maroon field with a tone-on-tone
            slot pattern (open = marigold, booked = maroon + pink dot) and one ee
            thread bleeding off the bottom-right. Host theme colour stays off the
