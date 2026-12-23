@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { BadgeCheck, Sparkles } from 'lucide-react';
+import firstNameOf from '../../utils/firstName';
 
 // Author data is exactly what serializeAuthor sends: {display_name, avatar_url, role, badge, profile_url}.
 // Hosts link to their public page (profile_url); guests and deleted accounts never link.
@@ -58,16 +59,21 @@ export default function AuthorChip({ author, meta, size = 'm', avatar = true, ba
     ? <Link to={author.profile_url} className="mt-identity__name">{name}</Link>
     : <span className="mt-identity__name">{name}</span>;
 
-  // A collaboration post stacks: overlapping avatars, then author (+ seal), the author's
-  // headline when there is one, and "with" co-author(s) · time. No @handle — next to a
-  // co-author's name it read as theirs.
+  // A collaboration post: a row of avatars (author in front and fully visible, the first
+  // co-author beside, "+N" for everyone else; never more than two photos), then author
+  // (+ seal), the author's headline when there is one, and "with" co-author(s) · time.
+  // No @handle — next to a co-author's name it read as theirs.
   if (collaborators.length) {
+    const more = collaborators.length - 1;
+    // Several co-authors go by first name so they fit on one line of a phone.
+    const coName = (c) => (more ? firstNameOf(c.display_name) : c.display_name);
     return (
       <div className="flex min-w-0 flex-1 items-center gap-3">
         {avatar && (
-          <span className={`mt-avatar-pair ${collaborators.length > 1 ? 'mt-avatar-pair--3' : ''}`} aria-hidden="true">
+          <span className="mt-avatar-row" aria-hidden="true">
             <Avatar author={author} />
-            {collaborators.slice(0, 2).map((c) => <Avatar key={c.id} author={c} size="s" />)}
+            <Avatar author={collaborators[0]} size="s" />
+            {more > 0 && <span className="mt-avatar mt-avatar--s">+{more}</span>}
           </span>
         )}
         <div className="mt-identity-stack">
@@ -81,10 +87,10 @@ export default function AuthorChip({ author, meta, size = 'm', avatar = true, ba
             <span className="mt-identity__with">with</span>
             {collaborators.map((c, i) => (
               <Fragment key={c.id}>
-                {i > 0 && <span className="mt-identity__with">and</span>}
+                {i > 0 && <span className="mt-identity__with">{i === collaborators.length - 1 ? 'and' : ','}</span>}
                 {c.profile_url
-                  ? <Link to={c.profile_url} className="mt-identity__coname" title={c.display_name}>{c.display_name}</Link>
-                  : <span className="mt-identity__coname" title={c.display_name}>{c.display_name}</span>}
+                  ? <Link to={c.profile_url} className="mt-identity__coname" title={c.display_name}>{coName(c)}</Link>
+                  : <span className="mt-identity__coname" title={c.display_name}>{coName(c)}</span>}
               </Fragment>
             ))}
             {meta && <span className="mt-identity__time">{meta}</span>}

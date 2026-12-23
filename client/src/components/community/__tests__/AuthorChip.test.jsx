@@ -32,11 +32,11 @@ it('collaboration header: no @handle, co-author and time share the second line',
   expect(line2.contains(screen.getByRole('link', { name: 'Ravi' }))).toBe(false);
 });
 
-const avatars = (c) => [...c.querySelectorAll('.mt-avatar-pair .mt-avatar')];
+const avatars = (c) => [...c.querySelectorAll('.mt-avatar-row .mt-avatar')];
 
 it('no collaborators: single avatar on one line, handle kept, headline and action ignored', () => {
   const { container } = r(<AuthorChip author={{ ...author, headline: 'Coach' }} meta="1d ago" action={<button type="button">Menu</button>} />);
-  expect(container.querySelector('.mt-avatar-pair')).toBeNull();
+  expect(container.querySelector('.mt-avatar-row')).toBeNull();
   expect(container.querySelectorAll('.mt-avatar')).toHaveLength(1);
   expect(screen.getByText('@ravi')).toBeInTheDocument();
   expect(screen.queryByText('Coach')).not.toBeInTheDocument();
@@ -49,15 +49,15 @@ it('one collaborator: author avatar first, headline, menu on the author line', (
   expect(rest).toHaveLength(0);
   expect(first.textContent).toBe('R');
   expect(second.querySelector('img')).toHaveAttribute('src', 'ava.png');
-  expect(container.querySelector('.mt-avatar-pair')).toHaveAttribute('aria-hidden', 'true');
+  expect(container.querySelector('.mt-avatar-row')).toHaveAttribute('aria-hidden', 'true');
   expect(container.querySelector('.mt-identity__headline').textContent).toBe('Coach');
   expect(container.querySelector('.mt-identity').contains(screen.getByRole('button', { name: 'Menu' }))).toBe(true);
 });
 
-it('two collaborators: three avatars with initials fallback, "with A and B", no empty headline line', () => {
+it('two collaborators: two photos then +1, first names on one line, no empty headline line', () => {
   const { container } = r(<AuthorChip author={author} collaborators={[collab(), collab({ id: 'b', display_name: 'Bo Li', profile_url: '/bo' })]} />);
-  expect(avatars(container).map((a) => a.textContent)).toEqual(['R', 'A', 'BL']);
-  expect(container.querySelector('.mt-avatar-pair--3')).not.toBeNull();
-  expect(container.querySelector('.mt-identity__line2').textContent).toBe('withAvaandBo Li');
+  expect(avatars(container).map((a) => a.textContent)).toEqual(['R', 'A', '+1']);
+  expect(container.querySelector('.mt-identity__line2').textContent).toBe('withAvaandBo');
+  expect(screen.getByRole('link', { name: 'Bo' })).toHaveAttribute('title', 'Bo Li');
   expect(container.querySelector('.mt-identity__headline')).toBeNull();
 });
