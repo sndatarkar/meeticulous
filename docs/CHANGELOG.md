@@ -78,6 +78,10 @@ Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.
 - Host webhooks for Pro (`host_webhooks` OFF) <!-- #740 -->
 - Host signup that builds the page before sign-in (`onboarding_v2` not switched on) <!-- #819 #821 -->
 
+### Unreleased
+**Improved**
+- A guest's memberships are now member passes in folders (Free, Monthly, Yearly and Past), and each membership's own page shows its pass
+
 ### 1.3.5 — Dhanush · Dec 23 (#857, and the follow-up ship the same day)
 **New**
 - Added reviews to service, product and course pages, including reviews from enrolled course buyers <!-- #826 -->
