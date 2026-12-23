@@ -34,6 +34,7 @@ _Last updated: 2026-12-23_
 - Clearing the blur in dev tools only finds a joke (`public/images/gated-peek.webp`, founder call), never the post.
 - The peek is stock art or stock words. `postToTeaser` still withholds the body, photos and replies; `lock` now also carries `tier_price_inr` (0 = free, null = not known), `media_count`, `read_minutes` and `member_count`.
 - `member_count` is one read per page (`memberCounts` in `store.js`), everyone with access on any of the host's tiers. Under 3, or when the read fails, the card names the tier instead.
+- Below a locked post, the page shows no reply count, list or box (the server withholds replies and refuses new ones). Logged out it offers "Log in", because a member may be reading.
 - Blur, glass and gradients are allowed on this card only (`BRAND_RULES.md`, "Colour").
 - **Not built (phase 2):** a free trial or one free unlock, and a real blurred thumbnail.
 
