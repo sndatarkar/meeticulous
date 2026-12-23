@@ -200,8 +200,8 @@ const NODE_LOOK = {
   note: 'border-marigold bg-marigold text-ink',
 };
 const ONE_LINK = ['UPI and cards', 'WhatsApp reminders', 'Google Meet link', 'Bank payout'];
-const SPLIT_MIN = 6;
-const SPLIT_MAX = 94;
+const SPLIT_MIN = 0;
+const SPLIT_MAX = 100;
 
 function BeforeAfter() {
   const [split, setSplit] = useState(50); // deterministic first paint (prerender-safe)
@@ -284,7 +284,9 @@ function BeforeAfter() {
           </div>
         </div>
 
-        <div className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white" style={{ left: `${split}%` }}>
+        {/* The line runs edge to edge; the handle stops just inside so it can always be grabbed. */}
+        <div aria-hidden className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white" style={{ left: `${split}%` }} />
+        <div className="absolute inset-y-0 w-0" style={{ left: `clamp(2rem, ${split}%, calc(100% - 2rem))` }}>
           <div
             role="slider"
             tabIndex={0}
