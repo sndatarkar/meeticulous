@@ -107,6 +107,18 @@ describe('SupportChat', () => {
       await waitFor(() => expect(api.getSupportMessages).toHaveBeenCalledTimes(2), { timeout: 2500 });
     });
 
+    it('a load that fails after a ping is tried again soon', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const api = await import('../services/api');
+      await open({ id: 't1', status: 'assigned', channel: 'support:abc' });
+      await waitFor(() => expect(rt.handlers.message).toBeTypeOf('function'));
+      api.getSupportMessages.mockImplementationOnce(() => Promise.reject(new Error('503')));
+      await act(async () => { rt.handlers.message({ payload: {} }); await vi.advanceTimersByTimeAsync(10); });
+      expect(api.getSupportMessages).toHaveBeenCalledTimes(1);
+      await act(async () => { await vi.advanceTimersByTimeAsync(10100); }); // not the 30 s of a healthy channel
+      expect(api.getSupportMessages).toHaveBeenCalledTimes(2);
+    });
+
     it('without a channel from the server it only polls', async () => {
       await open({ id: 't1', status: 'assigned' });
       await act(async () => { await Promise.resolve(); });

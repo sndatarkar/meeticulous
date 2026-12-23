@@ -101,6 +101,15 @@ describe('who gets a topic', () => {
     expect(r2.json).toHaveBeenCalledWith({ topic: supportStationTopic() });
   });
 
+  test('a look from a hidden staff tab leaves the thread unread', async () => {
+    const update = jest.fn();
+    supabaseAdmin.from.mockImplementation((table) => { const c = chain(table); c.update = jest.fn((p) => { update(p); return c; }); return c; });
+    await staff.getThread({ params: { id: TID }, query: { peek: '1' } }, res());
+    expect(update).not.toHaveBeenCalled();
+    await staff.getThread({ params: { id: TID }, query: {} }, res());
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ admin_unread: 0 }));
+  });
+
   test('the station endpoint needs the support permission', () => {
     const src = require('fs').readFileSync(require('path').join(__dirname, '../../routes/adminRoutes.js'), 'utf8');
     expect(src).toMatch(/router\.get\('\/support\/channel',\s*requireAdmin\('support\.view'\),\s*supportAdmin\.channel\)/);

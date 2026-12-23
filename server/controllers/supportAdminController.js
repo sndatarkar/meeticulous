@@ -38,7 +38,8 @@ const getThread = async (req, res) => {
   try {
     const thread = await chat.getThread(req.params.id);
     if (!thread) return res.status(404).json({ message: 'Thread not found' });
-    await chat.markRead(thread.id, 'admin');
+    // ?peek=1: a live load in a background tab. Nobody read it, so the team keeps the badge.
+    if (!req.query?.peek) await chat.markRead(thread.id, 'admin');
     res.json({
       thread: { ...thread, channel: supportThreadTopic(thread.id) },
       messages: await chat.listMessages(thread.id, { includeNotes: true }),
