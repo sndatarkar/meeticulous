@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { LoaderCircle, Trash2 } from 'lucide-react';
 import KeptSheet from './KeptSheet';
 import { Button } from './Button';
@@ -9,7 +9,7 @@ import { Button } from './Button';
  *
  * Return a promise from onConfirm and the dialog locks itself (spinner, no close, no
  * second tap) until it settles; or pass `busy` to drive that yourself. The caller
- * closes the dialog by setting `open` to false.
+ * closes the dialog by setting `open` to false. Children (a field, say) sit above the actions.
  *
  * <ConfirmSheet open={…} title="Delete service?" message="…"
  *   confirmLabel="Delete" danger onConfirm={…} onClose={…} />
@@ -24,15 +24,13 @@ export function ConfirmSheet({
   busy = false,
   onConfirm,
   onClose,
+  children,
 }) {
   const [working, setWorking] = useState(false);
   const locked = busy || working;
   const deletes = /^delete\b/i.test(confirmLabel);
 
-  // One stable close: KeptSheet re-focuses itself when onClose changes, and callers pass inline functions.
-  const live = useRef({});
-  useEffect(() => { live.current = { locked, onClose }; });
-  const close = useCallback(() => { if (!live.current.locked) live.current.onClose?.(); }, []);
+  const close = () => { if (!locked) onClose?.(); };
 
   const confirm = async () => {
     if (locked) return;
@@ -45,6 +43,7 @@ export function ConfirmSheet({
   return (
     <KeptSheet open={open} onClose={close} title={title} busy={locked} z="z-[110]" width="sm:max-w-[440px]">
       {message && <p className="mb-6 text-sm leading-relaxed text-neutral-600">{message}</p>}
+      {children && <div className="mb-6">{children}</div>}
       <div className="flex flex-col gap-2 lg:flex-row-reverse lg:pb-2">
         <Button
           size="lg"
