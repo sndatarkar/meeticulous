@@ -29,6 +29,8 @@ The public, user-facing release notes live in `client/src/data/changelog.js` (re
 
 | Version | Name | Prod date | Old public version(s) |
 |---|---|---|---|
+| 1.3.5 | Dhanush | 2026-12-23 | — |
+| 1.3.4 | Dhanush | 2026-12-20 | — |
 | 1.3.3 | Dhanush | 2026-12-19 | 2.6.0 |
 | 1.3.2 | Dhanush | 2026-12-18 | 2.6.0 (part) |
 | 1.3.1 | Dhanush | 2026-12-17 | 2.5.0 |
@@ -71,13 +73,52 @@ Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.
 
 > Drafted from the PR history (778 merged PRs, Oct 29 – Dec 19 2026). "Flag OFF" remarks inside these notes reflect the flag at merge time; the live flag dates above decide where a feature appears publicly. Wording in `changelog.js` is the final public wording.
 
-### Unreleased · Not yet in production (merged to release after #806)
-- New hosts start on India time (IST) <!-- #808 -->
-- Community feed rail with pinned topics and audience filter — behind `community_v2`, do not announce <!-- #807 -->
-
 ### Built, not live · Built, not live (do not announce)
 - Explore relevance + trust ranking (`explore_ranker_v2` OFF) <!-- #737 -->
 - Host webhooks for Pro (`host_webhooks` OFF) <!-- #740 -->
+- Host signup that builds the page before sign-in (`onboarding_v2` not switched on) <!-- #819 #821 -->
+
+### 1.3.5 — Dhanush · Dec 23 (#857, and the follow-up ship the same day)
+**New**
+- Added reviews to service, product and course pages, including reviews from enrolled course buyers <!-- #826 -->
+- Added search to the Community, with topics and an audience filter in the new top bar <!-- #835 -->
+- Added new menus across the public site, and phone navigation with a More sheet for hosts <!-- #835 #851 -->
+- Added feature pages for courses and memberships, each with a demo <!-- #840 -->
+- Added comparison pages for Cal.com and TidyCal <!-- #836 -->
+- Added eight blog guides <!-- #847 -->
+**Improved**
+- Redesigned the Your page editor: live preview, LinkedIn connect, sheets on phones <!-- #827 -->
+- Redesigned the homepage <!-- #850 --> and the Memberships page in the dashboard <!-- #826 -->
+- Host pages have a compact header, with section tabs at the top on phones <!-- #835 -->
+- Membership tiers can be published as live from the editor <!-- #826 -->
+- Public pages and blog posts say Pro's 0% commission is on appointments <!-- #837 #838 -->
+- Updated 16 badge icons (v3.271 applied 2026-12-23) <!-- #856 #859 -->
+**Fixed**
+- Fixed the GST calculator offering old rates <!-- #839 -->
+- Fixed public pages disagreeing on reminder times, the free WhatsApp reminder period, GST invoices and the founding price <!-- #836 #854 -->
+**Security**
+- Google Analytics, Meta, Clarity and PostHog load only after consent; privacy page updated <!-- #848 #858 -->
+**Internal, not in the public notes**
+- Contact opt-in default <!-- #849 --> · sale events counted once <!-- #852 --> · GA4 landing page <!-- #853 -->
+- Internal team plan <!-- #828 --> · Claude token logging <!-- #832 --> · AI-visibility runner and baseline <!-- #843 #845 -->
+- Search: sitemap, crawler groups, redirects, back-links, verdict wording, "Reviewed by" line removed <!-- #825 #834 #841 #842 #844 -->
+- Docs <!-- #831 #833 #846 #855 --> · dependency updates <!-- #766 #804 -->
+
+### 1.3.4 — Dhanush · Dec 20 (#824)
+**New**
+- Added a QR kit for hosts: three QR styles, countertop and visiting cards, SVG, PNG and print-ready PDF <!-- #820 -->
+- Added topic tabs you can pin in the Community, with an audience filter (`community_v2` ON since Nov 17) <!-- #807 -->
+- Added the road-trip changelog with release names, a What's new panel and an RSS feed <!-- #811 #814 #817 #818 -->
+**Improved**
+- New hosts see how to share their booking link first on Today, without empty number tiles <!-- #821 -->
+- Added quick price choices for the first service <!-- #812 -->
+- New hosts start on India time (IST) <!-- #808 -->
+- Updated the app icon <!-- #809 -->
+**Fixed**
+- Fixed onboarding saying Google Calendar was connected when it was not <!-- #812 -->
+**Internal, not in the public notes**
+- Push campaign Pro conversions <!-- #810 #813 --> · Community trail removed on post pages <!-- #815 -->
+- Free reminder trial is 14 days for a first booking from 1 Jan 2027, 60 before that <!-- #823 --> · paid booking apps article, dated 1 Jan 2027 <!-- #822 -->
 
 ### 1.3.3 — Dhanush · Dec 19 (#798, #803, #806)
 **Improved**
