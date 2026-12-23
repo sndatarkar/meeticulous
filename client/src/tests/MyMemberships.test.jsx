@@ -11,6 +11,8 @@ vi.mock('../services/api', () => ({
 }));
 vi.mock('../utils/loadRazorpay', () => ({ default: vi.fn().mockResolvedValue(true) }));
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
+const motion = vi.hoisted(() => ({ reduced: false }));
+vi.mock('framer-motion', async (load) => ({ ...await load(), useReducedMotion: () => motion.reduced }));
 import toast from 'react-hot-toast';
 import { getMySubscriptions, cancelMembership, renewMembershipMandate, syncMembershipSubscription } from '../services/api';
 import MyMemberships from '../pages/MyMemberships';
@@ -107,6 +109,15 @@ describe('the folders', () => {
     ]);
     expect(screen.getByText('3 active · next renewal 11 Jan 2027')).toBeTruthy();
   });
+  test('dates are India dates wherever the guest is, like the ones on the pass', async () => {
+    vi.stubEnv('TZ', 'America/New_York');
+    try {
+      await show({ current_period_end: '2027-01-11T20:00:00Z' });
+      expect(new Date('2027-01-11T20:00:00Z').getDate()).toBe(11); // the guest's own date
+      expect(screen.getByText('1 active · next renewal 12 Jan 2027')).toBeTruthy();
+      expect(screen.getByText('Next: 12 Jan')).toBeTruthy();
+    } finally { vi.stubEnv('TZ', undefined); }
+  });
   test('nothing renews: only the count', async () => {
     await show(free);
     expect(screen.getByText('1 active')).toBeTruthy();
@@ -141,17 +152,45 @@ describe('the gallery', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(document.activeElement).toBe(folder('Monthly'));
   });
-  test('opened with a pointer: cards leave the folder, land in place, and go back on close', async () => {
-    await show();
-    fireEvent.click(folder('Monthly'), { detail: 1 });
-    const dialog = screen.getByRole('dialog');
-    const card = dialog.querySelector('.pgal-card');
-    expect(card.style.transform).toBe('');
-    expect(card.style.opacity).toBe('');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
-    expect(card.style.transform).toMatch(/^translate\(/);
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(document.activeElement).toBe(folder('Monthly'));
+  describe('the flight', () => {
+    // The gallery measures itself once, to commit the start: note where the cards are then.
+    let starts;
+    beforeEach(() => {
+      starts = [];
+      const measure = Element.prototype.getBoundingClientRect;
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
+        if (this.classList.contains('pgal')) starts.push(this.querySelector('.pgal-card').style.transform);
+        return measure.call(this);
+      });
+    });
+    afterEach(() => { motion.reduced = false; vi.restoreAllMocks(); });
+    const openAndClose = async (detail) => {
+      await show();
+      fireEvent.click(folder('Monthly'), { detail });
+      const dialog = screen.getByRole('dialog');
+      const card = dialog.querySelector('.pgal-card');
+      const landed = card.style.transform + card.style.opacity;
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+      const back = card.style.transform;
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(document.activeElement).toBe(folder('Monthly'));
+      return { landed, back };
+    };
+    test('opened with a pointer: cards start in the folder, land in place, and go back on close', async () => {
+      const { landed, back } = await openAndClose(1);
+      expect(starts).toEqual([expect.stringMatching(/^translate\(/)]);
+      expect(landed).toBe('');
+      expect(back).toMatch(/^translate\(/);
+    });
+    test('opened by keyboard: none', async () => {
+      expect(await openAndClose(0)).toEqual({ landed: '', back: '' });
+      expect(starts).toEqual([]);
+    });
+    test('reduced motion: none', async () => {
+      motion.reduced = true;
+      expect(await openAndClose(1)).toEqual({ landed: '', back: '' });
+      expect(starts).toEqual([]);
+    });
   });
   test('Esc with the confirm sheet open closes only the sheet', async () => {
     await show();
@@ -202,13 +241,16 @@ describe('dragging down to close', () => {
   afterEach(() => vi.restoreAllMocks());
   // Press on `el`, move by `dy` px over `ms`, let go; then the click the browser sends.
   const drag = (el, dy, ms, pointerType = 'mouse') => {
-    const at = (y) => ({ pointerId: 1, pointerType, button: 0, clientY: y });
+    const at = (y) => ({ pointerId: 1, pointerType, button: 0, buttons: 1, clientY: y });
     fireEvent.pointerDown(el, at(100));
     now += ms;
     fireEvent.pointerMove(el, at(100 + dy));
     fireEvent.pointerUp(el, at(100 + dy));
     fireEvent.click(el);
   };
+  const mouse = (y, buttons = 1) => ({ pointerId: 1, pointerType: 'mouse', button: 0, buttons, clientY: y });
+  // Press and move, without letting go.
+  const pull = (el, dy, ms) => { fireEvent.pointerDown(el, mouse(100)); now += ms; fireEvent.pointerMove(el, mouse(100 + dy)); };
   const closes = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   const staysOpen = async () => { await new Promise((r) => { setTimeout(r, 20); }); expect(screen.getByRole('dialog')).toBeTruthy(); };
 
@@ -219,14 +261,41 @@ describe('dragging down to close', () => {
   test('touch on a card scrolls, it does not drag', async () => { await show(); drag(openFolder().getByRole('article'), 200, 100, 'touch'); await staysOpen(); });
   test('touch on the header bar drags', async () => { await show(); drag(openFolder().getByRole('heading', { name: 'Monthly memberships' }), 200, 100, 'touch'); await closes(); });
   test('a press on a button never drags', async () => { await show(); drag(openFolder().getByRole('button', { name: 'Pro pass details' }), 200, 100); expect(screen.getByTestId('path').textContent).toBe('/user/memberships/snd'); });
+  test.each([
+    ['the browser cancels it', (el) => fireEvent.pointerCancel(el, mouse(300))],
+    ['the capture is lost', (el) => fireEvent.lostPointerCapture(el, mouse(300))],
+    ['the button was let go elsewhere', (el) => fireEvent.pointerMove(el, mouse(400, 0))],
+  ])('%s: the card settles back and the drag is over', async (_, end) => {
+    await show();
+    const card = openFolder().getByRole('article');
+    const mover = card.closest('.pgal-card');
+    pull(card, 200, 100);
+    expect(mover.style.transform).toBe('translateY(200px)');
+    end(card);
+    expect(mover.style.transform).toBe('');
+    fireEvent.pointerMove(card, mouse(500));
+    expect(mover.style.transform).toBe('');
+    await staysOpen();
+  });
+  test('the dragged card, and only that one, is on top until it has settled', async () => {
+    await showAll([sub(), sub({ id: 's2', host_id: 'h2', host: { name: 'Asha', username: 'asha' } })]);
+    const [card, other] = openFolder().getAllByRole('article').map((el) => el.closest('.pgal-card'));
+    let settle;
+    card.getAnimations = () => [{ finished: new Promise((r) => { settle = r; }) }];
+    pull(card, 60, 2000);
+    expect(card.hasAttribute('data-lifted')).toBe(true);
+    expect(other.hasAttribute('data-lifted')).toBe(false);
+    fireEvent.pointerUp(card, mouse(160));
+    expect(card.hasAttribute('data-lifted')).toBe(true);
+    settle();
+    await waitFor(() => expect(card.hasAttribute('data-lifted')).toBe(false));
+  });
   test('a finished drag never fires a click', async () => {
     await show();
     const g = openFolder();
     const card = g.getByRole('article');
-    fireEvent.pointerDown(card, { pointerId: 1, pointerType: 'mouse', button: 0, clientY: 100 });
-    now += 2000;
-    fireEvent.pointerMove(card, { pointerId: 1, pointerType: 'mouse', clientY: 160 });
-    fireEvent.pointerUp(card, { pointerId: 1, pointerType: 'mouse', clientY: 160 });
+    pull(card, 60, 2000);
+    fireEvent.pointerUp(card, mouse(160));
     fireEvent.click(g.getByRole('button', { name: 'Pro pass details' })); // let go over the button
     expect(screen.getByTestId('path').textContent).toBe('/');
   });

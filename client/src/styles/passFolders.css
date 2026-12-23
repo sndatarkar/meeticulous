@@ -82,21 +82,25 @@ html:has(.pgal) { overflow: hidden; } /* undone by the gallery leaving, whatever
 .pgal-close { flex-shrink: 0; margin-left: auto; width: 44px; height: 44px; padding: 0; border: 0; display: grid; place-items: center; background: var(--maroon-800); color: var(--mt-white); cursor: pointer; }
 .pgal-close:active { background: var(--maroon-900); }
 
-.pgal-list { flex: 1; list-style: none; margin: 0; padding: var(--space-5); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: var(--space-8) var(--space-7); }
+.pgal-list { flex: 1; list-style: none; margin: 0; padding: var(--space-5) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: var(--space-8) var(--space-7); }
 .pgal-item { width: 100%; max-width: 420px; } /* never positioned: a card's offsets are read from the panel */
 @media (min-width: 768px) { .pgal-item { width: calc((100% - var(--space-7)) / 2); } }
 @media (min-width: 1180px) { .pgal-item { width: calc((100% - 2 * var(--space-7)) / 3); } }
 .pgal-card { transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out); }
+.pgal-card[data-lifted] { position: relative; z-index: 5; } /* over its own buttons and the other cards, under the bar */
 .pgal-under { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding-top: var(--space-4); }
 .pgal-note { margin: 0; font: var(--weight-medium) 14px/1.4 var(--font-body); color: var(--mt-white); text-align: center; }
 .pgal-actions { display: flex; flex-wrap: wrap; justify-content: center; }
-.pgal-actions :is(a, button) { color: var(--mt-white); }
+.pgal-under :is(a, button) { min-height: 44px; }
+.pgal-actions :is(a, button) { padding-inline: var(--space-3); color: var(--mt-white); } /* three fit on one line at 375px */
 .pgal-hint { display: none; margin: 0; padding: var(--space-4) var(--space-5) var(--space-7); text-align: center; font: var(--weight-medium) 13px/1.4 var(--font-body); color: var(--mt-blush); }
 
 /* The page's text floor is 12px (at these card widths the pass would go to 10). The renewal
    date wraps instead of being cut, and a narrow card gives up its benefits line for that. */
 .pgal .mpass :is(.mpass-pill, .mpass-av, .mpass-fact, .mpass-perk, .mpass-exp, .mpass-hostname, .mpass-details) { font-size: 12px; }
 .pgal .mpass .mpass-exp { white-space: normal; }
+/* The mascot takes a third of the row: the photo makes way so the joined month is never cut. */
+.pgal .mpass--mascot .mpass-av { display: none; }
 @container (max-width: 380px) { .pgal .mpass .mpass-perk { display: none; } }
 
 .pgal[data-flight] .pgal-fade { opacity: 0; }
