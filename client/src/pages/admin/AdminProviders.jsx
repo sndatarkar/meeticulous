@@ -138,7 +138,7 @@ export const ProviderEditModal = ({ entity, onClose, onSaved }) => {
                 : 'Only the super admin can change a sign-in email.'}
             </span>
             <input type="email" value={form.email} onChange={set('email')} disabled={!emailOpen}
-              className={`${input} disabled:bg-gray-50 disabled:text-gray-400`} />
+              className={`${input} disabled:opacity-60`} />
           </label>
           <label className="block">
             <span className="text-[12px] font-semibold text-gray-700">Admin notes</span>
