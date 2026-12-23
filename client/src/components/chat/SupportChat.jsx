@@ -5,7 +5,7 @@ import { getRealtime } from '../../services/supabaseClient';
 import {
   getSupportThread, getSupportThreads, getSupportMessages, startSupportTopic,
   sendSupportMessage, uploadSupportAttachment, escalateSupport, rateSupportThread,
-  markSupportRead, getSupportHours,
+  getSupportHours,
 } from '../../services/api';
 
 const CSAT_EMOJI = { 1: '😠', 2: '😕', 3: '😐', 4: '🙂', 5: '🤩' };
@@ -39,9 +39,8 @@ const TypingBubble = () => (
 );
 
 // One reusable support-chat panel. Host and guest both use it — the server derives
-// host vs guest from the auth token, so the client is identical. Live updates arrive
-// over the thread's Supabase Realtime broadcast channel; the REST history is the
-// source of truth (the broadcast just pushes new rows in).
+// host vs guest from the auth token, so the client is identical. The thread's Supabase
+// Realtime channel only says "look again"; every message shown comes from the REST history.
 
 // Tithi is Meeticulous's AI assistant (founder rule, 2026-12-09): named as one, and a
 // person always appears under their own name — "Talk to a person" never lands on Tithi.
@@ -52,6 +51,7 @@ const GREETING = "Hi! I'm Tithi, Meeticulous's AI assistant. Ask me anything —
 const POLL_TYPING_MS = 3000;
 const POLL_IDLE_MS = 10000;
 const POLL_RT_MS = 30000;
+const PING_GAP_MS = 1000; // pings load at most this often: anyone on the thread can send them
 const TYPING_TIMEOUT_MS = 30000;
 
 const BANNER = {
@@ -214,34 +214,15 @@ export default function SupportChat({ frame } = {}) {
     setIntake(null);
   };
 
-  // Realtime: subscribe to this thread's broadcast channel. Anon client is fine —
-  // broadcast needs no RLS, and the channel name is the unguessable thread uuid.
-  // Broadcast delivery is best-effort, so a visible-tab poll backs it up: without
-  // it a dropped ping leaves a reply sitting in the DB, unseen until a refresh.
+  // Realtime: the server names this thread's channel. A ping has no content, and
+  // anything in it is ignored: it only triggers a load from the server. Delivery is
+  // best-effort, so a visible-tab poll backs it up: without it a dropped ping leaves a
+  // reply sitting in the DB, unseen until a refresh.
   useEffect(() => {
     if (!thread?.id) return undefined;
     let cancelled = false;
     let rtHealthy = false;
-    (async () => {
-      const sb = await getRealtime();
-      if (cancelled) return;
-      const chan = sb
-        .channel(`support:thread:${thread.id}`)
-        .on('broadcast', { event: 'message' }, ({ payload }) => {
-          rtHealthy = true; // Realtime delivers here — the poll can relax to 30s
-          append(payload);
-          if (payload.sender !== 'user') {
-            markSupportRead(thread.id).catch(() => {});
-            window.dispatchEvent(new Event('support:unread-changed'));
-          }
-        })
-        .on('broadcast', { event: 'status' }, ({ payload }) => setThread((t) => ({ ...t, ...payload })))
-        .subscribe((status, err) => {
-            // A failed join is otherwise silent — the poll hides it. Surface it.
-            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('[support realtime]', status, err?.message || '');
-          });
-      chanRef.current = chan;
-    })();
+    let pinged = false; // a ping that has not been answered by a load yet
 
     // Poll fallback — reconcile against server history while the tab is visible.
     // Full refetch merged by id (`append` dedupes; no time cursor — a cursor once lost
@@ -251,25 +232,55 @@ export default function SupportChat({ frame } = {}) {
     let timer;
     let inFlight = false; // one loop only: a kick mid-request must not start a second
     const delay = () => (rtHealthy ? POLL_RT_MS : typingRef.current ? POLL_TYPING_MS : POLL_IDLE_MS);
+    let lastLoad = 0;
+    const pingWait = () => Math.max(0, lastLoad + PING_GAP_MS - Date.now());
     const tick = async () => {
       inFlight = true;
-      if (document.visibilityState === 'visible') {
+      lastLoad = Date.now();
+      const live = pinged; // a ping loads in a hidden tab too: the chime and title badge need it
+      pinged = false;
+      if (live || document.visibilityState === 'visible') {
         try {
           const { data } = await getSupportMessages(id);
           if (cancelled) return;
           (data.messages || []).forEach(append);
           if (data.thread) setThread((t) => (t?.id === data.thread.id ? { ...t, ...data.thread } : t));
+          // Loading the thread marks it read server-side — clear the nav badge.
+          if (live) window.dispatchEvent(new Event('support:unread-changed'));
         } catch { /* next tick retries */ }
       }
       inFlight = false;
       clearTimeout(timer);
-      if (!cancelled) timer = setTimeout(tick, delay());
+      if (!cancelled) timer = setTimeout(tick, pinged ? pingWait() : delay());
     };
     timer = setTimeout(tick, delay());
+
+    const onPing = () => {
+      if (cancelled) return;
+      rtHealthy = true; // Realtime delivers here — the poll can relax to 30s
+      pinged = true;
+      if (inFlight) return; // the running load may be too early; tick goes again after it
+      clearTimeout(timer);
+      timer = setTimeout(tick, pingWait());
+    };
+    if (thread.channel) {
+      getRealtime().then((sb) => {
+        if (cancelled) return;
+        chanRef.current = sb
+          .channel(thread.channel)
+          .on('broadcast', { event: 'message' }, onPing)
+          .on('broadcast', { event: 'status' }, onPing)
+          .subscribe((status, err) => {
+            // A failed join is otherwise silent — the poll hides it. Surface it.
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('[support realtime]', status, err?.message || '');
+          });
+      }).catch(() => {});
+    }
+
     // While a request is in flight the tick reschedules itself at delay(), which is
     // already fast once Tithi is due — so the kick only re-arms an idle wait.
     pollKickRef.current = () => {
-      if (inFlight || cancelled) return;
+      if (inFlight || cancelled || pinged) return; // a ping loads sooner than this would
       clearTimeout(timer);
       timer = setTimeout(tick, POLL_TYPING_MS);
     };
@@ -278,9 +289,11 @@ export default function SupportChat({ frame } = {}) {
       cancelled = true;
       clearTimeout(timer);
       pollKickRef.current = null;
-      if (chanRef.current) getRealtime().then((sb) => sb.removeChannel(chanRef.current)).catch(() => {});
+      const chan = chanRef.current;
+      chanRef.current = null;
+      if (chan) getRealtime().then((sb) => sb.removeChannel(chan)).catch(() => {});
     };
-  }, [thread?.id, append]);
+  }, [thread?.id, thread?.channel, append]);
 
   // Auto-scroll to newest only when already at the bottom (or it's the user's own
   // send — see below), never interrupting a scroll-up through history.

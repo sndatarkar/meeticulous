@@ -214,7 +214,6 @@ export const uploadSupportAttachment = (id, file) => {
 };
 export const escalateSupport    = (id, data) => API.post(`/support/thread/${id}/escalate`, data || {});
 export const rateSupportThread  = (id, data) => API.post(`/support/thread/${id}/rating`, data);
-export const markSupportRead    = (id)       => API.post(`/support/thread/${id}/read`);
 
 // Streaming ask over SSE. Uses fetch (axios can't stream response bodies in the
 // browser). Calls onDelta(text) per chunk, onDone({escalate, cited_sources,
@@ -959,6 +958,7 @@ export const adminAssignSupport    = (id, data)   => API.post(`/admin/support/th
 export const adminTransferSupport  = (id, adminId) => API.post(`/admin/support/thread/${id}/transfer`, { adminId });
 export const adminUnassignSupport  = (id)         => API.post(`/admin/support/thread/${id}/unassign`);
 export const adminSupportAgents    = ()           => API.get('/admin/support/agents');
+export const adminSupportChannel   = ()           => API.get('/admin/support/channel');
 export const adminResolveSupport   = (id, data)   => API.post(`/admin/support/thread/${id}/resolve`, data || {});
 export const adminSupportInsights  = (days)       => API.get('/admin/support/insights', { params: { days } });
 export const adminSupportReasons   = ()           => API.get('/admin/support/reasons');
