@@ -354,7 +354,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     screen = (
       <div className="ck-mid">
         <h2>{tier.name} is opening soon</h2>
-        <p className="ck-sub">You can join once its first benefit is ready. Nothing has been charged.</p>
+        <p className="ck-sub">You can&apos;t join this tier yet. Nothing has been charged.</p>
       </div>
     );
     action = <Link className="ck-go" to={base}>See the other tiers</Link>;
