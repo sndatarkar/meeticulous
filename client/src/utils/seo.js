@@ -898,6 +898,11 @@ export const ORG_SAME_AS = [
 // in sync with the legal pages.
 // ORG_ADDRESS is the Eureka CoWorking office in Nagpur (owner request
 // 2026-10-31; same address as the legal pages). It is still left OUT of the
+// The one sentence that says what Meeticulous is. Reuse it word for word.
+// Copies that cannot import it: server prerenderController orgNode, client/public/llms.txt
+// and the three AI catalog JSON files.
+export const DEFINITION = 'Meeticulous is appointment booking infrastructure for coaches, clinics, consultants and independent professionals in India.';
+export const ORG_DESCRIPTION = `${DEFINITION} Take appointments and sell products, courses and memberships from one page.`;
 // Organization JSON-LD — only the /contact map reads it.
 export const ORG_LEGAL_NAME = 'Rajmudra Media LLP';
 export const ORG_ADDRESS = {
@@ -930,7 +935,7 @@ export const organizationJsonLd = ({ siteUrl = SITE_URL } = {}) => {
     // so Google silently dropped the Organization logo. web-app-manifest-512x512.png
     // is a real, shipped, genuinely-512px asset.
     logo: `${site}/web-app-manifest-512x512.png`,
-    description: 'Online booking and appointment scheduling platform for coaches, consultants, therapists, and small businesses.',
+    description: ORG_DESCRIPTION,
     contactPoint: ORG_CONTACT_POINT,
     ...(ORG_SAME_AS.length ? { sameAs: ORG_SAME_AS } : {}),
   };
@@ -1008,7 +1013,7 @@ const orgNode = (site) => ({
   legalName: ORG_LEGAL_NAME,
   url: `${site}/`,
   logo: { '@type': 'ImageObject', '@id': `${site}/#logo`, url: LOGO_URL(site), contentUrl: LOGO_URL(site), width: 512, height: 512 },
-  description: 'Online booking and appointment scheduling platform for coaches, consultants, therapists, and small businesses.',
+  description: ORG_DESCRIPTION,
   contactPoint: ORG_CONTACT_POINT,
   ...(ORG_SAME_AS.length ? { sameAs: ORG_SAME_AS } : {}),
 });

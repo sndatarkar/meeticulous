@@ -15,7 +15,7 @@
  */
 export const WALL_STORIES = [
   { avatar: 'PK', photo: '/images/testimonials/pranav-kadoo.webp', tint: 'orange', name: 'Ar. Pranav Kadoo', role: 'Architect', text: 'Clients book site-visit slots straight off my link and pay upfront. No more chasing dates over WhatsApp.' },
-  { avatar: 'AR', photo: '/images/testimonials/arjun-ravikumar.webp', tint: 'blue', name: 'Arjun Ravikumar', role: 'Performance Marketer', text: "Picked it because 0% commission — I charge for audits and Meeticulous doesn't take a cut of my work." },
+  { avatar: 'AR', photo: '/images/testimonials/arjun-ravikumar.webp', tint: 'blue', name: 'Arjun Ravikumar', role: 'Performance Marketer', text: "Picked it because 0% commission — I charge for audits and Meeticulous doesn't take a cut of my work.", note: '0% commission applies to appointments on Pro.' },
   { avatar: 'AM', tint: 'pink', name: 'Ankit Madke', role: 'Host on Meeticulous', text: "Set up my booking page in one evening. Slots fill on their own and payment's sorted before the call." },
   { avatar: 'VD', tint: 'green', name: 'Vinay Daware', role: 'Host on Meeticulous', text: 'Reminders go out automatically now. My no-shows have dropped and I barely touch the admin side.' },
   { avatar: 'YB', photo: '/images/testimonials/yukta-bawankar.webp', tint: 'pink', name: 'Dr. Yukta Bawankar', role: 'Physiotherapist', text: 'My patients forget appointments easily. The automatic reminder texts have honestly been a lifesaver.' },
