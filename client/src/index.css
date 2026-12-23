@@ -295,17 +295,21 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
   --adm-info: var(--maroon-600);   --adm-info-bg: var(--maroon-50);
 }
 .admin-shell.dark {
-  --adm-bg: #0f0f10;
-  --adm-card: #17171a;
-  --adm-card-hover: #1c1c20;
-  --adm-border: #232327;
-  --adm-text-1: #e7e7ea;
-  --adm-text-2: #a1a1aa;
-  --adm-text-3: #71717a;
-  --adm-th-bg: #1c1c20;
-  --adm-hover: rgba(255, 255, 255, 0.05);
-  --adm-skeleton: rgba(255, 255, 255, 0.14);
-  --adm-header-bg: rgba(23, 23, 26, 0.95);
+  /* Wine dark (founder call 2026-12-23): the ink hue taken darker, so dark mode still
+     reads as Meeticulous. Text is the warm neutral ramp turned around. */
+  --adm-bg: #1b070d;
+  --adm-card: #240b13;
+  --adm-card-hover: #2f0c17;
+  --adm-border: #4d202b;
+  --adm-text-1: var(--neutral-50);
+  --adm-text-2: var(--neutral-300);
+  --adm-text-3: var(--neutral-400);
+  --adm-accent: var(--pink-400); /* maroon is 1.9:1 on wine */
+  --adm-th-bg: #1b070d;
+  --adm-hover: #3a121f;
+  --adm-skeleton: rgba(255, 228, 234, 0.14);
+  --adm-header-bg: rgba(36, 11, 19, 0.95);
+  --focus-ring: 0 0 0 2px var(--adm-card), 0 0 0 5px var(--mt-rose);
   --adm-ok: #4ade80;      --adm-ok-bg: rgba(34, 197, 94, 0.12);
   --adm-warn: #fbbf24;    --adm-warn-bg: rgba(245, 158, 11, 0.12);
   --adm-danger: #f87171;  --adm-danger-bg: rgba(239, 68, 68, 0.12);
@@ -325,18 +329,25 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
 .adm-header { background: var(--adm-header-bg); border-bottom: 1px solid var(--adm-border); color: var(--adm-text-1); }
 
 .adm-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
-  border-radius: 9999px; font-size: 11px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+  border-radius: var(--radius-input); font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
 .adm-badge-ok      { color: var(--adm-ok);     background: var(--adm-ok-bg); }
 .adm-badge-warn    { color: var(--adm-warn);   background: var(--adm-warn-bg); }
 .adm-badge-danger  { color: var(--adm-danger); background: var(--adm-danger-bg); }
 .adm-badge-info    { color: var(--adm-info);   background: var(--adm-info-bg); }
 .adm-badge-neutral { color: var(--adm-text-2); background: var(--adm-hover); }
 
-.adm-table thead tr { background: var(--adm-th-bg); }
+.adm-table thead tr { background: var(--adm-th-bg); border-bottom: 1px solid var(--adm-border); }
 .adm-table tbody tr + tr { border-top: 1px solid var(--adm-border); }
+.adm-focus:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* A clickable row: tint only, and an inset ring because the card clips anything outside it. */
+.adm-row { transition: background-color var(--dur-fast) var(--ease-out); }
+.adm-row:hover { background: var(--adm-card-hover); }
+.adm-row:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--mt-rose); }
 
 /* Dark content-area default ink — replaces the deleted legacy override */
 .admin-shell.dark .admin-main { color: var(--adm-text-2); }
+/* Pages write links as `text-maroon`, which is unreadable on the wine cards. Light chips and white panels keep maroon. */
+.admin-shell.dark .admin-main .text-maroon:not(.bg-white, .bg-white *, .bg-maroon-50) { color: var(--adm-accent); }
 
 /* Page titles in the display face (Bricolage 800, tight tracking). */
 .admin-shell h1 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; }
