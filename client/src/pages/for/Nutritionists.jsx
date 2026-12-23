@@ -56,6 +56,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -144,7 +145,7 @@ const TRUST_STRIP = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for nutritionists and dietitians?', a: 'Yes. Whether you consult one-on-one or run diet programmes, Meeticulous manages your services, availability, client bookings and communication from one place — so you can focus on your clients, not coordination. It is a scheduling and payment tool, not a medical-records system.' },
+  { q: 'Is Meeticulous suitable for nutritionists and dietitians?', a: 'Yes, for one-to-one consultations. Meeticulous manages your services, availability, client bookings and communication from one place — so you can focus on your clients, not coordination. It is a scheduling and payment tool, not a medical-records system.' },
   { q: 'Can clients book consultations online?', a: 'Yes. A client opens your booking link, chooses a service such as a diet consultation or follow-up, picks a convenient time and confirms — no DMs or waiting for a reply.' },
   { q: 'Can I take a paid discovery or intro consult?', a: 'Yes. Create a paid intro consult with its own fee and duration. Clients pay upfront through Razorpay when they book, so you only spend time on committed clients.' },
   { q: 'Can I share my booking link in my Instagram bio?', a: 'Yes. Your link works anywhere — put it in your Instagram or LinkedIn bio, your newsletter or your DMs. One link handles all your booking requests.' },
@@ -414,7 +415,7 @@ export default function Nutritionists() {
             </div>
           </Reveal>
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -603,6 +604,7 @@ export default function Nutritionists() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 text-center">
+            <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
             <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

@@ -1,6 +1,6 @@
 # Meeticulous
 
-> Meeticulous is an India-first appointment-booking platform for creators and professionals — coaches, tutors, consultants, designers, wellness practitioners and more (called "hosts"). Hosts publish services, share one short booking link, and get paid up-front — with 0% Meeticulous platform commission on appointments on Pro. Guests book in seconds via OTP or a free account; payments run through Razorpay (UPI, cards, netbanking).
+> Meeticulous is appointment booking infrastructure for coaches, clinics, consultants and independent professionals in India. It is appointment booking software that works as an appointment booking app in the browser, with nothing to install. Professionals (called "hosts") publish services, share one short booking link, and get paid up-front — with 0% Meeticulous platform commission on appointments on Pro. Guests book in seconds via OTP or a free account; payments run through Razorpay (UPI, cards, netbanking).
 
 Key facts:
 

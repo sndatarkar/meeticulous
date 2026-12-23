@@ -52,7 +52,7 @@ import PageByline from '../../components/common/PageByline';
 import FeatureFaq from '../../components/features/FeatureFaq';
 
 const START = '/become-a-host';
-const DEMO = '/contact';
+const DEMO = '/sndatarkar';
 const CREAM = '#F5F9FE';      // cool light paper — page background
 const PAPER = '#FFFFFF';      // white alternate sections
 const INK = '#201E1D';        // Pal ink — text + dark fills

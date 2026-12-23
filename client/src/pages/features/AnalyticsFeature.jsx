@@ -27,7 +27,7 @@
 //   Customers (pages/ClientsList.jsx, server crmService): bookings, total spent,
 //     last booking, Recurring (2+ bookings), Top Spend sort, Lapsed filter
 //     (2+ bookings, nothing upcoming, none in 60 days), CSV export. limits.crm:
-//     Starter = 10 most recent clients (v3.167), Pro = all.
+//     Starter = 50 most recent clients, Pro = all.
 // NOT claimed (no code behind it): visitor/conversion funnel, live auto-refresh,
 // "advanced reports", rating trends. Hero values are SAMPLE data, labelled so.
 //
@@ -45,7 +45,7 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, STARTER_CRM_CLIENTS as FREE_CRM_CLIENTS } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -57,7 +57,6 @@ const SLATE = '#34201F';      // panels on dark, final CTA
 const AMBER = '#F6C35A';      // marigold accent on dark surfaces only
 const AMBER_INK = '#C68A12';  // marigold for text on light (AA)
 const ON_DARK = '#FBF5F3';    // headings + body on dark
-const FREE_CRM_CLIENTS = 10;  // limits.crm on the free plan (migration v3.167)
 
 /* ─────────────────────────────  HERO DEMO DATA (sample)  ────────────────────────────── */
 
@@ -183,7 +182,7 @@ const QUESTIONS = [
   { q: 'What needs my attention this week?', cells: ['counts', 'pending'], where: 'Overview', a: 'Upcoming and pending-request counts sit on your dashboard overview, alongside your next booking.' },
 ];
 
-const PICKED = ['Sangharata Somkuvar', 'Vishal Chaware', 'Arjun Ravikumar'];
+const PICKED = ['Sangharata Somkuvar', 'Vishal Chaware', 'Tushar Malvi'];
 const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).filter(Boolean);
 
 const FAQ = [
@@ -191,7 +190,7 @@ const FAQ = [
   { q: 'Do I need to enter anything by hand?', a: 'No. Every booking and payment made through your Meeticulous page is counted automatically. There is nothing to log.' },
   { q: 'What is the difference between net and gross?', a: 'Gross is your listed price. Net is what you receive after commission, the payment-gateway charge, TDS and TCS. Both are shown side by side.' },
   { q: 'Which date ranges can I look at?', a: 'Trends cover the last 3, 6 or 12 months, each compared with the period before. Earnings can be filtered to all time, 30 days, 90 days or this year, and transactions to today, 7 days, 30 days or this month.' },
-  { q: 'Can I export my data?', a: `You can download your client list as a CSV with bookings, total spent and booking dates. On ${FREE_PLAN.name} the export covers your ${FREE_CRM_CLIENTS} most recent clients.` },
+  { q: 'Can I export my data?', a: `You can download your client list as a CSV with bookings, total spent and booking dates. On ${FREE_PLAN.name} the export covers your ${FREE_CRM_CLIENTS} most recent clients, with phone numbers shortened to the last 4 digits.` },
   { q: 'Are free (₹0) sessions counted?', a: 'They count toward your booking totals on the overview. Earnings charts count paid bookings only, so a free session never inflates your revenue.' },
   { q: 'Does it track visitors to my page?', a: 'No. This dashboard is about bookings, payments and clients. If you want page-traffic numbers, a web analytics tool can run alongside it.' },
 ];

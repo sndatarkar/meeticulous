@@ -25,7 +25,7 @@ export default function MembershipTerms() {
           <li>You get the benefits marked as included for your tier, and those of the tiers below it.</li>
           <li>A benefit marked &ldquo;Coming&rdquo; is planned. It is not part of what you are paying for yet, and there is no promised date.</li>
           <li>Live sessions are group sessions unless the page says otherwise. Places, dates and limits are shown with the benefit or in a members&rsquo; post. A membership does not include unlimited personal help.</li>
-          <li>If the host stops a benefit, the page is updated to say so.</li>
+          <li>If the host stops a benefit, the page is updated to say so. You can cancel at any time, but the period you have paid for is not refunded.</li>
         </ul>
       </Section>
       <Section title="3. Price and renewal">
@@ -50,7 +50,7 @@ export default function MembershipTerms() {
         </ul>
       </Section>
       <Section title="6. Refunds">
-        <p>Cancelling does not refund the current period. Requests are reviewed case by case under the <A to="/refund">Refund and Cancellation Policy</A>. A full refund ends paid access. Nothing here takes away rights you have by law.</p>
+        <p>Memberships are not refundable. That includes cancelling early, ending a membership at once, and days you did not use, on monthly and yearly billing. The one exception is a payment mistake, such as being charged twice or after your cancellation took effect: we return that charge, as the <A to="/refund">Refund and Cancellation Policy</A> says. Nothing here takes away rights you have by law.</p>
       </Section>
       <Section title="7. Using members-only content">
         <ul className="list-disc pl-5 space-y-1.5">
