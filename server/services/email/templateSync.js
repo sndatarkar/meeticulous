@@ -109,6 +109,12 @@ const EMAIL_ONLY_EVENTS = [
   ['MEMBERSHIP_RENEWED', 'Membership renewed'],
   ['MEMBERSHIP_PAYMENT_FAILED', 'Membership payment failed'],
   ['COMMUNITY_COLLABORATOR_ADDED', 'Added as a co-author'],
+  ['MEMBERSHIP_WELCOME', 'Membership — welcome'],
+  ['MEMBERSHIP_CONFIRMED', 'Membership — confirmed'],
+  ['MEMBERSHIP_RENEWAL_REMINDER', 'Membership — renewal reminder'],
+  ['MEMBERSHIP_PLAN_CHANGED', 'Membership — plan changed'],
+  ['MEMBERSHIP_CANCELLED', 'Membership — cancelled'],
+  ['MEMBERSHIP_ENDED', 'Membership — ended'],
 ];
 
 // The fields this sync owns. Order is part of the hash — changing it re-hashes

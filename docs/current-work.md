@@ -5,16 +5,34 @@
 _Last updated: 2026-12-23_
 
 
+## The Collective opens: tiers, page, receipts, emails (release 2) — 2026-12-23
+
+> **Status: in `release/2026-12`.** New page behind `membership_storefront_v2` (OFF). Merged (PR #886). Migration v3.273 applied and verified 2026-12-23.
+
+- A tier can list benefits, each ready or coming (`server/lib/membershipBenefits.js`). A paid tier with nothing ready cannot be bought. `services/membershipEntitlements.js` answers what a member may use and fails closed.
+- Flag on: `MembershipStorefront.jsx` replaces the membership tab, and checkout asks for the membership terms (`/terms/memberships`, a draft, noindex).
+- New member pages: `/user/memberships/:username` and `/user/memberships/receipts/:id`. Six emails (joined, confirmed, renewal reminder, plan changed, cancelled, ended).
+- **To open it, in order:** ship; founder approves the terms text; cancel the ₹1 test membership; `node scripts/setupCollective.js`, read it, then `--apply`; mark the first benefits ready in the tier editor; turn the flag on; one real UPI join and upgrade.
+- **Next:** release 3, library and discounts.
+
 ## Memberships: safe money and access (The Collective, release 1) — 2026-12-23
 
-> **Status: PR against `release/2026-12`.** Spec: `docs/superpowers/specs/2026-12-23-the-collective-design.md`. **Migration v3.272 is PENDING** (needs the founder's yes, before the ship).
+> **Status: LIVE 2026-12-23** (PR #882, shipped with #883). Spec: `docs/superpowers/specs/2026-12-23-the-collective-design.md`. Migration v3.272 applied.
 
 - A plan change (upgrade, downgrade, monthly to yearly, undo a cancel, new payment method) is one new AutoPay the member approves: `server/services/membershipPlanChange.js`. The browser, the webhook and an hourly check (`membershipReconciler.js`, job `membership-reconcile`) all finish it through the same function.
 - An upgrade costs the price difference for the days left. Everything else costs nothing today and starts when the paid period ends.
 - `POST /memberships/upgrade/verify` is gone; `POST /memberships/renew-mandate` is new; `/cancel` takes `now: true`.
 - One check, `store.unlockedPostIds`, guards every action on a members-only post. Photos on them live in a private bucket.
-- **Before the ship:** apply v3.272; add the `subscription.authenticated` event to the Razorpay webhook; run `scripts/moveGatedMedia.js`.
+- The `subscription.authenticated` event is on in the Razorpay webhook (founder, 2026-12-23).
 - **Next:** release 2, the four tiers and the new membership page.
+
+## Community post page: new buttons and reply threads — 2026-12-23
+
+> **Status: PR against `release/2026-12`.** From the single-post design kit.
+
+- Like, reply, share and save have no fill; their icons (`CommunityIcons.jsx`) and click effects (`useClickFx.jsx`) are used in the feed and on the post page. Save now shows on the post page too.
+- Replies hang on a curved rail and each branch folds. Styles: `.mt-thread*` in `design-system/components/components.css`, mirrored in `brand.css`.
+- Replying to a comment opens a box inside its thread. That box closes before the request ends, so `CommunityItem` owns its draft, its error and the house-rules dialog. Don't move them back into `CommentForm`.
 
 ## Service checkout redesign (release/2026-12) — 2026-12-18
 

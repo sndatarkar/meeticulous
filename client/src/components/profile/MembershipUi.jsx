@@ -1,7 +1,8 @@
 // Shared pieces of the membership pages (listing, tier detail, checkout):
 // the Monthly/Yearly toggle, the digital member pass, the perks list, and the
 // per-tier surface. Styles: styles/membership.css.
-import { Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Check, Clock } from 'lucide-react';
 
 /** In-card Monthly / Yearly switch. Renders nothing for a tier with no yearly price. */
 export function BillingToggle({ view, onChange, onBrand = false, small = false, label = 'Billing' }) {
@@ -38,6 +39,27 @@ export function PerkList({ perks = [], className = '' }) {
           <span>{p}</span>
         </li>
       ))}
+    </ul>
+  );
+}
+
+/** A tier's own benefits, the ready ones first. What is still coming says so. A long list stops
+ *  at `max` and links to the tier's own page (`moreHref`), which has them all. */
+export function BenefitList({ benefits = [], max = 6, moreHref }) {
+  const ordered = [...benefits.filter((b) => b.status === 'active'), ...benefits.filter((b) => b.status !== 'active')];
+  const shown = ordered.length > max + 1 ? ordered.slice(0, max) : ordered;
+  const rest = ordered.length - shown.length;
+  return (
+    <ul className="mp-perks">
+      {shown.map((b) => (
+        <li key={b.text} {...(b.status === 'active' ? {} : { 'data-coming': '' })}>
+          {b.status === 'active'
+            ? <Check size={16} strokeWidth={2} className="mp-check" aria-hidden="true" />
+            : <Clock size={16} strokeWidth={2} className="mp-check" aria-hidden="true" />}
+          <span>{b.text}{b.status !== 'active' && ' (coming)'}{max === Infinity && b.note && <small className="mp-note-line">{b.note}</small>}</span>
+        </li>
+      ))}
+      {rest > 0 && <li><Link to={moreHref} className="ms-more">See all {ordered.length}</Link></li>}
     </ul>
   );
 }

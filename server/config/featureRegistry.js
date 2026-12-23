@@ -150,6 +150,7 @@ const REGISTRY = [
   { key: 'community_memberships', label: 'Community Memberships', category: 'Community', scope: 'both', enabled: false, description: 'Paid/free membership tiers on host profiles + gated community posts. Ships OFF. Off = 503 on host membership management and no Join/teaser surfaces. Paid joins are additionally gated by membership_purchase (M6).' },
   { key: 'community_collaborators', label: 'Community Collaborators', category: 'Community', scope: 'both', enabled: false, description: 'Credit up to 2 collaborators on a community post (instant credit + in-app notify, shown on the post and on each collaborator\'s profile feed). Ships OFF. Off = no collaborator UI and the API ignores collaborator_ids.' },
   { key: 'membership_purchase',  label: 'Membership Purchase',   category: 'Community', scope: 'both', enabled: false, description: 'Paid membership checkout (Razorpay recurring). SAFETY kill-switch. Ships OFF. Off = paid subscribe is blocked; free join and reads are unaffected.' },
+  { key: 'membership_storefront_v2', label: 'Membership Storefront v2', category: 'Community', scope: 'both', enabled: false, description: 'New membership page: comparison table, page-wide billing switch, FAQ and terms. Ships OFF. Off = the current membership page.' },
 
   // ── ANALYTICS ────────────────────────────────────────────────
   // Ships OFF, and stays off until v3.217 is applied — with the flag on and the

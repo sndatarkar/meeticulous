@@ -32,8 +32,7 @@ jest.mock('../../../services/razorpaySubscriptions', () => ({
 }));
 // Never send real notifications from tests.
 jest.mock('../../../services/community/membershipNotify', () => ({
-  newMember: jest.fn(), paymentFailed: jest.fn(), renewed: jest.fn(), newPost: jest.fn(),
-}));
+  newMember: jest.fn(), paymentFailed: jest.fn(), renewed: jest.fn(), newPost: jest.fn(), welcome: jest.fn(), confirmed: jest.fn(), planChanged: jest.fn(), cancelled: jest.fn(), ended: jest.fn(), renewalReminder: jest.fn() }));
 jest.mock('../../../services/razorpayConfig', () => ({ getClient: jest.fn() }));
 
 const billing = require('../../../services/membershipBillingService');

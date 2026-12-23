@@ -1673,6 +1673,91 @@ const TEMPLATES = [
     cta_label: 'Open my memberships', cta_url: '{{website_url}}/user/memberships',
   },
 
+  // ── The Collective, release 2 (2026-12-23): the member's side of a membership ──
+  {
+    event_key: 'MEMBERSHIP_WELCOME', audience: 'all', category: 'Community', sender_key: 'payments',
+    name: 'Membership — Welcome (Free)', subject: 'Welcome to {{tier_name}} with {{host_name}}',
+    preview_text: 'You are in. Here is where to find everything.',
+    email_category: 'Welcome',
+    email_reason: 'You received this because you joined a membership on Meeticulous.',
+    html_content:
+      community({ word: 'Circle', pill: 'Welcome', icon: 'users', tone: 'success' }) + hero('You are in', 'Hi {{first_name}}, you joined {{tier_name}} with {{host_name}}. It is free, and you can leave any time.') +
+      CTA + small('Joining does not sign you up for marketing emails.'),
+    cta_label: 'Open my membership', cta_url: '{{action_url}}',
+  },
+
+  {
+    event_key: 'MEMBERSHIP_CONFIRMED', audience: 'all', category: 'Payments', sender_key: 'payments',
+    name: 'Membership — Confirmed', subject: 'Your {{tier_name}} membership with {{host_name}} is confirmed',
+    preview_text: '{{amount_charged}} paid. It renews on {{renews_on}}.',
+    email_category: 'Confirmed',
+    email_reason: 'You received this billing confirmation for your membership on Meeticulous.',
+    html_content:
+      community({ word: 'Circle', pill: 'Confirmed', icon: 'badge-check', tone: 'success' }) + hero('Your {{tier_name}} membership is confirmed', 'Hi {{first_name}}, your payment went through and everything {{host_name}} shares with {{tier_name}} members is open to you.') +
+      G.MemberPassCard({ tierName: '{{tier_name}}', hostName: '{{host_name}}', hostInitials: '{{host_initials}}', memberSince: '', priceLabel: '{{price_label}}', statusLabel: 'ACTIVE', perksLine: '', renewalLine: '', totalStamps: 0 }) +
+      D.EmailDetails([['Paid', '{{amount_charged}}'], ['Renews on', '{{renews_on}}'], ['Then', '{{price_label}}']]) +
+      small('It renews by itself until you cancel. You can cancel any time from Your memberships and keep the days you have paid for.'),
+    cta_label: '{{#receipt_url}}View your receipt{{/receipt_url}}{{^receipt_url}}Open my membership{{/receipt_url}}', cta_url: '{{#receipt_url}}{{receipt_url}}{{/receipt_url}}{{^receipt_url}}{{action_url}}{{/receipt_url}}',
+  },
+
+  {
+    event_key: 'MEMBERSHIP_RENEWAL_REMINDER', audience: 'all', category: 'Payments', sender_key: 'payments',
+    name: 'Membership — Renewal Reminder', subject: 'Your {{tier_name}} membership renews on {{renews_on}}',
+    preview_text: '{{amount_due}} on {{renews_on}}. Nothing to do if you want to stay.',
+    email_category: 'Renewal',
+    email_reason: 'You received this because a membership you pay for on Meeticulous is about to renew.',
+    html_content:
+      design({ family: 'transactional', status: 'pending', label: 'Renews soon' }) +
+      hero('{{tier_name}} renews on {{renews_on}}', 'Hi {{first_name}}, your membership with {{host_name}} renews by itself. If you want to stay, there is nothing to do.') +
+      D.EmailDetails([['Amount', '{{amount_due}}'], ['Date', '{{renews_on}}']]) + CTA +
+      small('To stop, cancel before that date. You keep the days you have paid for.'),
+    cta_label: 'Manage my membership', cta_url: '{{action_url}}',
+  },
+
+  // amount_charged is set for an upgrade (it happened now) and empty for a change that waits.
+  {
+    event_key: 'MEMBERSHIP_PLAN_CHANGED', audience: 'all', category: 'Payments', sender_key: 'payments',
+    name: 'Membership — Plan Changed', subject: '{{#amount_charged}}You are now on {{tier_name}}{{/amount_charged}}{{^amount_charged}}{{tier_name}} starts on {{starts_on}}{{/amount_charged}}',
+    preview_text: '{{#amount_charged}}{{amount_charged}} paid for the days left.{{/amount_charged}}{{^amount_charged}}Nothing was charged today.{{/amount_charged}}',
+    email_category: 'Plan Changed',
+    email_reason: 'You received this because you changed your membership plan on Meeticulous.',
+    html_content:
+      community({ word: 'Circle', pill: 'Plan changed', icon: 'badge-check', tone: 'success' }) +
+      '{{#amount_charged}}' + hero('You are now on {{tier_name}}', 'Hi {{first_name}}, you moved up from {{from_tier}} with {{host_name}}. Everything in {{tier_name}} is open now.') +
+      D.EmailDetails([['Paid today', '{{amount_charged}}'], ['From {{starts_on}}', '{{price_label}}']]) + '{{/amount_charged}}' +
+      '{{^amount_charged}}' + hero('Your change is booked', 'Hi {{first_name}}, your plan with {{host_name}} changes when the days you have paid for run out. Nothing was charged for it today.') +
+      D.EmailDetails([['Until then', '{{from_tier}}'], ['New plan', '{{tier_name}}, {{price_label}}'], ['Starts on', '{{starts_on}}']]) + '{{/amount_charged}}',
+    cta_label: '{{#receipt_url}}View your receipt{{/receipt_url}}{{^receipt_url}}Open my membership{{/receipt_url}}', cta_url: '{{#receipt_url}}{{receipt_url}}{{/receipt_url}}{{^receipt_url}}{{action_url}}{{/receipt_url}}',
+  },
+
+  {
+    event_key: 'MEMBERSHIP_CANCELLED', audience: 'all', category: 'Payments', sender_key: 'payments',
+    name: 'Membership — Cancelled', subject: 'Your {{tier_name}} membership is cancelled',
+    preview_text: 'You keep access until {{ends_on}}. Nothing more will be charged.',
+    email_category: 'Cancelled',
+    email_reason: 'You received this because a membership on Meeticulous was cancelled.',
+    html_content:
+      design({ family: 'transactional', status: 'cancelled', label: 'Cancelled' }) +
+      hero('Your membership is cancelled', 'Hi {{first_name}}, your {{tier_name}} membership with {{host_name}} will not renew. Nothing more will be charged.') +
+      D.EmailNotice({ title: 'Your access', body: 'You keep everything in {{tier_name}} until {{ends_on}}.' }) + CTA +
+      small('Changed your mind? Until that date you can keep the membership from the same page.'),
+    cta_label: 'Open my membership', cta_url: '{{action_url}}',
+  },
+
+  {
+    event_key: 'MEMBERSHIP_ENDED', audience: 'all', category: 'Payments', sender_key: 'payments',
+    name: 'Membership — Ended', subject: 'Your {{tier_name}} membership has ended',
+    preview_text: '{{#free_tier}}You are now on {{free_tier}}, which is free.{{/free_tier}}{{^free_tier}}You can join again any time.{{/free_tier}}',
+    email_category: 'Ended',
+    email_reason: 'You received this because a membership on Meeticulous ended.',
+    html_content:
+      design({ family: 'transactional', status: 'cancelled', label: 'Ended' }) +
+      hero('Your membership has ended', 'Hi {{first_name}}, your {{tier_name}} membership with {{host_name}} has ended. You will not be charged again for it.') +
+      '{{#free_tier}}' + para('You are now on {{free_tier}}, which is free, so you still hear from {{host_name}}.') + '{{/free_tier}}' + CTA +
+      small('Your receipts stay in Your memberships.'),
+    cta_label: 'See the membership page', cta_url: '{{join_url}}',
+  },
+
   // will_retry: Razorpay is still retrying. Without it the retries have run out.
   {
     event_key: 'MEMBERSHIP_PAYMENT_FAILED', audience: 'all', category: 'Payments', sender_key: 'payments',

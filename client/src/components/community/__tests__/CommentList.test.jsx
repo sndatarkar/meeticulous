@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CommentList from '../CommentList';
 
@@ -42,7 +43,7 @@ test('a pending reply shows its body but no action buttons', () => {
   ];
   render(<MemoryRouter><CommentList comments={comments} viewerId="u1" canAccept onReply={() => {}} onAccept={() => {}} /></MemoryRouter>);
   expect(screen.getByText('Posting this')).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Reply' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /^Reply/ })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Mark as answer' })).toBeNull();
   expect(screen.queryByRole('button', { name: /Like/ })).toBeNull();
 });
@@ -72,4 +73,35 @@ test('the accepted answer is pinned first, even when it was posted later', () =>
   const bodies = [...container.querySelectorAll('p')].map((p) => p.textContent);
   expect(bodies[0]).toBe('body c2'); // accepted pinned first
   expect(screen.getByText('Accepted answer')).toBeInTheDocument();
+});
+
+const person = (id, name) => ({ id, display_name: name, role: 'guest', badge: null, avatar_url: null, profile_url: null });
+const row = (id, parent_id, name) => ({ id, post_id: 'p', parent_id, body: `body ${id}`, author: person(`u-${id}`, name), like_count: 0, created_at: '2026-11-01T10:00:00Z', edited_at: null, status: 'visible', viewer: { liked: false } });
+
+test('a branch folds away and says how many replies it holds', () => {
+  const comments = [row('c1', null, 'Asha'), row('c2', 'c1', 'Ravi'), row('c3', 'c2', 'Meera'), row('c4', null, 'Dev')];
+  render(<MemoryRouter><CommentList comments={comments} viewerId="u1" /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse thread, 2 replies' }));
+  expect(screen.queryByText('body c2')).toBeNull();
+  expect(screen.queryByText('body c3')).toBeNull();
+  expect(screen.getByText('body c4')).toBeInTheDocument(); // other branches stay
+  fireEvent.click(screen.getByRole('button', { name: 'Show 2 replies' }));
+  expect(screen.getByText('body c3')).toBeInTheDocument();
+});
+
+test('the reply box opens inside the comment being answered, unfolding it first', () => {
+  const comments = [row('c1', null, 'Asha'), row('c2', 'c1', 'Ravi')];
+  const Page = () => {
+    const [to, setTo] = useState(null);
+    return <CommentList comments={comments} viewerId="u1" replyTargetId={to} onReply={(c) => setTo(c.id)} renderComposer={(c) => <div>box for {c.id}</div>} />;
+  };
+  render(<MemoryRouter><Page /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Reply to Ravi' }));
+  const boxFor = (id) => screen.getByText(`box for ${id}`).closest('.mt-thread').querySelector('.mt-comment').id;
+  expect(boxFor('c2')).toBe('c-c2');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse thread, 1 reply' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Reply to Asha' }));
+  expect(boxFor('c1')).toBe('c-c1');
+  expect(screen.getByText('body c2')).toBeInTheDocument();
 });

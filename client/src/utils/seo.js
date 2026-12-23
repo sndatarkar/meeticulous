@@ -820,6 +820,18 @@ export const membershipGraphJsonLd = ({ host = {}, program = {}, tiers = [], sit
       itemListElement: live.map((t, i) => {
         const tierUrl = `${url}#${anchors[i]}`;
         const price = t.type === 'free' ? 0 : Number(t.price_inr) || 0;
+        const yearly = price > 0 ? Number(t.price_inr_yearly) || 0 : 0;
+        // A tier that cannot be bought yet is not "in stock".
+        const offer = (amount, billingDuration, unitCode) => ({
+          '@type': 'Offer', price: String(amount), priceCurrency: 'INR', availability: t.opening_soon ? 'https://schema.org/PreOrder' : IN_STOCK, url: tierUrl,
+          seller: { '@id': `${hostUrl}#person` },
+          ...(amount > 0 ? {
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification', price: String(amount), priceCurrency: 'INR',
+              billingDuration, unitCode,
+            },
+          } : {}),
+        });
         const perks = (Array.isArray(t.perks) ? t.perks : []).filter(Boolean);
         return {
           '@type': 'ListItem', position: i + 1,
@@ -827,16 +839,7 @@ export const membershipGraphJsonLd = ({ host = {}, program = {}, tiers = [], sit
             '@type': 'Product', '@id': tierUrl, name: `${prog} — ${t.name}`, url: tierUrl,
             ...(t.description || perks.length ? { description: t.description || perks.join('; ') } : {}),
             ...(t.cover_url ? { image: t.cover_url } : {}),
-            offers: {
-              '@type': 'Offer', price: String(price), priceCurrency: 'INR', availability: IN_STOCK, url: tierUrl,
-              seller: { '@id': `${hostUrl}#person` },
-              ...(price > 0 ? {
-                priceSpecification: {
-                  '@type': 'UnitPriceSpecification', price: String(price), priceCurrency: 'INR',
-                  billingDuration: 'P1M', unitCode: 'MON',
-                },
-              } : {}),
-            },
+            offers: yearly > 0 ? [offer(price, 'P1M', 'MON'), offer(yearly, 'P1Y', 'ANN')] : offer(price, 'P1M', 'MON'),
           },
         };
       }),
