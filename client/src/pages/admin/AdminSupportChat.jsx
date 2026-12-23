@@ -21,6 +21,7 @@ import { playChime, isMuted, setMuted } from '../../utils/chime';
 import { useMessageChime } from '../../hooks/useMessageChime';
 import { REASON_GROUPS } from '../../utils/supportReasons';
 import MeetDropdown from '../../components/ui/MeetDropdown';
+import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 import { mergeMessages } from '../../utils/supportMessages';
 import firstNameOf from '../../utils/firstName';
 
@@ -480,7 +481,7 @@ export default function AdminSupportChat() {
         // The host had the last word (audit B9): confirm before closing on them.
         const d = e?.response?.data;
         if (e?.response?.status !== 409 || d?.code !== 'HOST_SPOKE_LAST') throw e;
-        if (!window.confirm(d.message || 'The host spoke last. Resolve anyway?')) return;
+        if (!await confirmDialog(d.message || 'The host spoke last. Resolve anyway?')) return;
         await adminResolveSupport(sel.thread.id, { reason_code: reasonCode, force: true });
       }
       toast.success('Marked resolved');

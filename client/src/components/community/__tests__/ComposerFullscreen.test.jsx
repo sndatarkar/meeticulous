@@ -48,18 +48,16 @@ describe('ComposerForm fullscreen', () => {
   });
 
   it('asks before closing with a draft, and closes straight away when empty', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const onClose = setup();
     await screen.findByLabelText(/on your mind/i);
     await userEvent.click(screen.getByRole('button', { name: 'Close composer' }));
-    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog', { name: 'Discard this draft?' })).toBeNull();
     expect(onClose).toHaveBeenCalledTimes(1);
 
     await userEvent.type(screen.getByLabelText(/on your mind/i), 'half a thought');
     await userEvent.click(screen.getByRole('button', { name: 'Close composer' }));
-    expect(confirm).toHaveBeenCalledWith('Discard this draft?');
+    expect(screen.queryByRole('dialog', { name: 'Discard this draft?' })).toBeInTheDocument();
     expect(onClose).toHaveBeenCalledTimes(1);
-    confirm.mockRestore();
   });
 
   it('labels the no-space audience "Main feed"', async () => {
@@ -126,15 +124,13 @@ describe('ComposerForm fullscreen', () => {
   });
 
   it('asks before closing when only a poll has been written', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const onClose = setup();
     await screen.findByLabelText(/on your mind/i);
     await userEvent.click(screen.getByRole('button', { name: 'Create a poll' }));
     await userEvent.type(screen.getByPlaceholderText('Choice 1'), 'Sat');
     await userEvent.click(screen.getByRole('button', { name: 'Close composer' }));
-    expect(confirm).toHaveBeenCalled();
+    expect(screen.queryByRole('dialog', { name: 'Discard this draft?' })).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
-    confirm.mockRestore();
   });
 });
 

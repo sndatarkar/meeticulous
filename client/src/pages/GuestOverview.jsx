@@ -105,6 +105,7 @@ const GuestOverview = () => {
 
   return (
     <div className="flex flex-col gap-10">
+      {actions.dialog}
       <div className="flex flex-col gap-4">
         {!ready
           ? <div className="h-[188px] animate-pulse rounded-[28px] bg-white sm:rounded-[32px]" />
