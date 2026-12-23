@@ -393,8 +393,8 @@ export default function SchedulingFeature() {
             </Reveal>
             <Reveal instant delay={0.1} className="mt-7 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
               <PrimaryCta>Start free <ArrowRight size={16} /></PrimaryCta>
-              <Link to="/contact" className="inline-flex items-center gap-1.5 text-sm font-semibold hover:no-underline hover:opacity-80" style={{ color: HEAD_ACCENT }}>
-                See a live booking page <ArrowRight size={15} />
+              <Link to="/demo" className="inline-flex items-center gap-1.5 text-sm font-semibold hover:no-underline hover:opacity-80" style={{ color: HEAD_ACCENT }}>
+                See a demo booking page <ArrowRight size={15} />
               </Link>
             </Reveal>
             <Reveal instant delay={0.14} className="mt-6 flex flex-wrap gap-x-6 gap-y-2">

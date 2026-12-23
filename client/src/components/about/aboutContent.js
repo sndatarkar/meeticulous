@@ -15,8 +15,8 @@ export const hero = {
   title: "Your time is the product.",
   titleAccent: "We make it bookable.",
   sub: "Meeticulous is an online booking platform for creators, pros & bros — the people who sell sessions, shoots, lessons and expertise. One page to list your services, take bookings, collect payment upfront and send the reminders, so the admin stops eating into the work.",
-  ctaPrimary: "Join the team",
-  ctaPrimaryHref: "/careers",
+  ctaPrimary: "Create your booking page, free",
+  ctaPrimaryHref: ROUTE_START,
   ctaGhost: "More about us",
   // In-page anchor on the story section right under the hero (ProblemSection).
   ctaGhostHref: "#our-story",
