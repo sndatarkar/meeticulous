@@ -1,4 +1,3 @@
-import { ReviewStar } from "../components/ListingReviews";
 import DetailSummary from "../components/common/DetailSummary";
 /**
  * CoursePage — public course page at /:username/courses/:slug (v2, on the ServiceDetail
@@ -8,7 +7,7 @@ import DetailSummary from "../components/common/DetailSummary";
  */
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams, useLocation, Link, useNavigate, Navigate } from "react-router-dom";
-import { CalendarDays, Clock, FolderOpen, ListVideo, MonitorPlay } from "lucide-react";
+import { CalendarDays, Clock, FolderOpen, ListVideo, MonitorPlay, Star } from "lucide-react";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import { getCoursePublic, getCourseContent, getHostCourses } from "../services/api";
 import { courseDuration } from "../utils/courseDuration";
@@ -163,6 +162,7 @@ const CoursePage = () => {
   const updated = updatedMonth(course.updated_at);
   const reviews = course.reviews || [];
   const reviewCount = reviews.length || Number(course.rating_count ?? course.review_count) || 0;
+  const reviewsText = `${reviewCount ? reviewCount.toLocaleString("en-IN") : "No"} ${reviewCount === 1 ? "review" : "reviews"}`;
   const stripRating = reviews.length
     ? courseRating({ avg_rating: reviews.reduce((sum, r) => sum + Number(r.rating), 0) / reviews.length, rating_count: reviews.length })
     : courseRating(course);
@@ -250,27 +250,30 @@ const CoursePage = () => {
 
         <div className="cd-body">
           <div className="cd-strip-wrap"><div className="cd-strip">
-            {online ? (
-              <div className="cd-strip-mode">
-                <FolderOpen size={26} aria-hidden="true" />
-                <span>{mode.strip}</span>
+            {/* Three equal cells: one Lucide icon on top, at most two words under it. */}
+            <div className="cd-strip-facts">
+              {online ? (
+                <div className="cd-strip-cell cd-strip-mode">
+                  <FolderOpen size={24} aria-hidden="true" />
+                  <span>{mode.strip}</span>
+                </div>
+              ) : (
+                <button type="button" className="cd-strip-cell cd-strip-mode" aria-haspopup="dialog"
+                  onClick={showPlayer}>
+                  <MonitorPlay size={24} aria-hidden="true" />
+                  <span>{mode.strip}</span>
+                </button>
+              )}
+              <a href="#reviews" className="cd-strip-cell"
+                aria-label={stripRating ? `Rated ${stripRating.avg.toFixed(1)} out of 5, ${reviewsText}` : undefined}>
+                <Star size={24} aria-hidden="true" />
+                <span>{stripRating ? `${stripRating.avg.toFixed(1)} (${reviewCount.toLocaleString("en-IN")})` : reviewsText}</span>
+              </a>
+              <div className="cd-strip-cell">
+                <Clock size={24} aria-hidden="true" />
+                {/* No lesson lengths from the host: recorded parts are watched at the buyer's own pace. */}
+                <span>{duration ? courseDuration(duration).replace(/ hr (\d+) min/, "h $1m") : "Your pace"}</span>
               </div>
-            ) : (
-              <button type="button" className="cd-strip-mode" aria-haspopup="dialog"
-                onClick={showPlayer}>
-                <MonitorPlay size={26} aria-hidden="true" />
-                <span>{mode.strip}</span>
-              </button>
-            )}
-            <a href="#reviews" className="cd-strip-cell cd-strip-reviews">
-              <span>{reviewCount ? reviewCount.toLocaleString("en-IN") : "No"} {reviewCount === 1 ? "review" : "reviews"}</span>
-              <ReviewStar size={20} className="text-maroon" />
-              {stripRating && <strong>{stripRating.avg.toFixed(1)}/5</strong>}
-            </a>
-            <div className="cd-strip-cell">
-              <Clock size={20} aria-hidden="true" />
-              <span className="lg:sr-only">Duration</span>
-              {duration ? <strong>{courseDuration(duration)}</strong> : <span><span className="hidden lg:inline">Duration </span>not listed</span>}
             </div>
             <p className="cd-strip-line">{mode.line}</p>
           </div></div>
