@@ -148,7 +148,7 @@ const AdminLayout = ({ children }) => {
                   {i > 0 && <Ic d={IC.chevR} size={10} className="adm-t3 flex-shrink-0" />}
                   {i === breadcrumbs.length - 1 || !crumb.link
                     ? <span className={`truncate ${i === breadcrumbs.length - 1 ? 'font-semibold adm-t1' : ''}`}>{crumb.label}</span>
-                    : <Link to={crumb.to} className="hover:opacity-80 truncate transition-colors">{crumb.label}</Link>}
+                    : <Link to={crumb.to} className="adm-t3 hover:text-[var(--adm-text-1)] truncate transition-colors">{crumb.label}</Link>}
                 </span>
               ))
             }
@@ -160,14 +160,14 @@ const AdminLayout = ({ children }) => {
             </button>
             <button onClick={() => setPaletteOpen(true)} className="btn hidden md:flex items-center gap-2 px-3 py-1.5 adm-chip adm-hoverable transition-colors text-[12px] w-40 max-w-[40vw]">
               <Ic d={IC.search} size={13} /><span>Search...</span>
-              <span className="ml-auto text-[10px] adm-t3 font-mono adm-chip px-1 rounded">⌘K</span>
+              <span className="ml-auto text-[12px] adm-t3 font-mono adm-chip px-1 rounded">⌘K</span>
             </button>
 
             <NotificationBell />
 
             <div className="relative" ref={quickRef}>
               <button onClick={() => setShowQuick(o => !o)} title="Quick Actions" aria-label="Quick actions" aria-expanded={showQuick}
-                className={`grid h-10 w-10 place-items-center rounded-lg transition-colors ${showQuick ? 'bg-maroon/10 text-maroon' : 'adm-t3 adm-hoverable'}`}>
+                className={`grid h-10 w-10 place-items-center rounded-lg transition-colors ${showQuick ? 'bg-[var(--adm-hover)] text-[var(--adm-accent)]' : 'adm-t3 adm-hoverable'}`}>
                 <Ic d={IC.zap} size={16} />
               </button>
               {showQuick && (
@@ -194,12 +194,12 @@ const AdminLayout = ({ children }) => {
             <div className="relative" ref={profileRef}>
               <button onClick={() => setShowProfile(o => !o)} aria-label="Account menu" aria-expanded={showProfile}
                 className={`flex items-center gap-2 pl-1 pr-2 py-1 rounded-lg transition-colors ${showProfile ? 'adm-chip' : 'adm-hoverable'}`}>
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0" style={{ background:'var(--maroon-600)' }}>
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[12px] font-bold flex-shrink-0" style={{ background:'var(--maroon-600)' }}>
                   {(session.name || session.username || 'A')[0].toUpperCase()}
                 </div>
                 <div className="hidden md:block text-left leading-none">
                   <p className="text-[12px] font-semibold adm-t1">{session.name || 'Super Admin'}</p>
-                  <p className="text-[10px] adm-t3 mt-0.5">@{session.username || 'admin'}</p>
+                  <p className="text-[12px] adm-t3 mt-0.5">@{session.username || 'admin'}</p>
                 </div>
                 <Ic d={IC.chevD} size={11} className="adm-t3 hidden md:block" />
               </button>
@@ -207,7 +207,7 @@ const AdminLayout = ({ children }) => {
                 <div className="absolute right-0 top-full mt-2 adm-card rounded-xl shadow-xl w-52 z-50 overflow-hidden">
                   <div className="px-3 py-2.5 border-b adm-border">
                     <p className="text-[13px] font-semibold adm-t1">{session.name || 'Super Admin'}</p>
-                    <p className="text-[11px] adm-t3">@{session.username || 'admin'}</p>
+                    <p className="text-[12px] adm-t3">@{session.username || 'admin'}</p>
                   </div>
                   <div className="py-1">
                     <Link to="/admin/settings" onClick={() => setShowProfile(false)}

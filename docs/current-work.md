@@ -15,6 +15,17 @@ _Last updated: 2026-12-23_
 - Known limit: the slot is checked, not held, during checkout. If it goes in those seconds, the fee carries over to the next try. A fee paid and never used is not refunded automatically.
 - **Next:** the "three good times" guest reschedule screen, which adds a real 10-minute hold.
 
+## Tithi reads, answers and chats like a person — 2026-12-23
+
+> **Status: PR to `release/2026-12`.** No migration, no new env. Needs `COMMUNITY_AI_REPLIES_ENABLED=true` (already set on Render).
+
+- **Community check** (`replyGate.js`): its answer was cut at 40 tokens, so every question counted as "not for us" from 2026-12-15. Now 200, and half an answer counts as "could not check".
+- **Whole post and thread** (`tithi.js`, `store.listCommentsBefore`): she gets the title, the post a comment is on, and the last six comments before an `@tithi`.
+- **Our notes** go with the system prompt, no longer inside `<user_question>`.
+- **Refunds and account deletion** (`services/bot/sensitive.js`): a question about the rule is answered from the articles; a real case, a dispute or a hacked account goes to a person. The default is a person.
+- **Signed-in chat** (`runToolLoop`): new `search_help` tool, two look-ups at most, hands over when nothing covers the question. Check it with `node scripts/botToolLoopEval.js`.
+- **Friendly chat**: route `social`, one warm line per member per day. Honest about being AI. Voice: `docs/tithi-voice.md`.
+- **Next:** search with the new question first in the public chat; list upcoming bookings; an article on Audience and Demand.
 
 ## The Collective opens: tiers, page, receipts, emails (release 2) — 2026-12-23
 
@@ -36,6 +47,18 @@ _Last updated: 2026-12-23_
 - One check, `store.unlockedPostIds`, guards every action on a members-only post. Photos on them live in a private bucket.
 - The `subscription.authenticated` event is on in the Razorpay webhook (founder, 2026-12-23).
 - **Next:** release 2, the four tiers and the new membership page.
+
+## Community: new card for members-only posts — 2026-12-23
+
+> **Status: PR against `release/2026-12`.** Phase 1 of the "Frosted Peek + Value Pass" handoff. No migration, no flag.
+
+- `GatedPostCard.jsx` replaces the locked block in `ItemCard`: tier pill, title, teaser, a blurred peek, and a tray with members, replies, price and one button to the host's membership page.
+- Clearing the blur in dev tools only finds a joke (`public/images/gated-peek.webp`, a cartoon we drew, founder call), never the post.
+- The peek is stock art or stock words. `postToTeaser` still withholds the body, photos and replies; `lock` now also carries `tier_price_inr` (0 = free, null = not known), `media_count`, `read_minutes` and `member_count`.
+- `member_count` is one read per page (`memberCounts` in `store.js`), everyone with access on any of the host's tiers. Under 3, or when the read fails, the card names the tier instead.
+- Below a locked post, the page shows no reply count, list or box (the server withholds replies and refuses new ones). Logged out it offers "Log in", because a member may be reading.
+- Blur, glass and gradients are allowed on this card only (`BRAND_RULES.md`, "Colour").
+- **Not built (phase 2):** a free trial or one free unlock, and a real blurred thumbnail.
 
 ## Community post page: new buttons and reply threads — 2026-12-23
 

@@ -79,7 +79,7 @@ export default function AdminGstReturns() {
           <span className="text-xs adm-t3">{rt.replace('GSTR', 'GSTR-')}</span>
           <Badge tone={TONE[status]}>{status.replace('_', ' ')}</Badge>
         </div>
-        {r?.arn && <div className="text-[11px] adm-t3 mt-1 truncate">ARN {r.arn}</div>}
+        {r?.arn && <div className="text-[12px] adm-t3 mt-1 truncate">ARN {r.arn}</div>}
       </button>
     );
   };
@@ -89,7 +89,7 @@ export default function AdminGstReturns() {
       <PageHeader title="GST Returns" subtitle="Preparation & filing status per period (monthly filer)" />
 
       <div className="mb-4">
-        <label className="flex flex-col gap-1 text-[11px] adm-t3 w-fit">
+        <label className="flex flex-col gap-1 text-[12px] adm-t3 w-fit">
           Financial year
           <MeetDropdown size="sm" ariaLabel="Financial year" value={fy} onChange={setFy}
             options={fyOptions.map((o) => ({ value: o.fy2, label: o.label }))} />
@@ -117,7 +117,7 @@ export default function AdminGstReturns() {
             <div className="text-lg font-semibold mb-1">{MONTHS[edit.calMonth - 1]} · {edit.return_type.replace('GSTR', 'GSTR-')}</div>
             <div className="text-xs adm-t3 mb-4">Set the preparation / filing status for this return.</div>
 
-            <label className="block text-[11px] adm-t3 mb-1">Status</label>
+            <label className="block text-[12px] adm-t3 mb-1">Status</label>
             <div className="w-full mb-3">
               <MeetDropdown ariaLabel="Return status" value={edit.status} onChange={(v) => setEdit({ ...edit, status: v })}
                 options={STATUSES.map((st) => ({ value: st, label: st.replace('_', ' ') }))} />
@@ -125,8 +125,8 @@ export default function AdminGstReturns() {
 
             {edit.status === 'filed' && (
               <>
-                <label className="block text-[11px] adm-t3 mb-1">ARN (required to file)</label>
-                <input className="fb-input text-sm w-full mb-3" value={edit.arn} placeholder="Acknowledgement Reference Number" onChange={(e) => setEdit({ ...edit, arn: e.target.value })} />
+                <label className="block text-[12px] adm-t3 mb-1">ARN (required to file)</label>
+                <input className="fb-input adm-t1 text-sm w-full mb-3" value={edit.arn} placeholder="Acknowledgement Reference Number" onChange={(e) => setEdit({ ...edit, arn: e.target.value })} />
               </>
             )}
 
