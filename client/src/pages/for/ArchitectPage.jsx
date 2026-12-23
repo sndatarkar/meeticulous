@@ -57,6 +57,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -710,7 +711,7 @@ export default function ArchitectPage() {
             </Reveal>
           </div>
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> Access to all features with no hidden fees</span>
+            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

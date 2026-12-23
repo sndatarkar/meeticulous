@@ -57,7 +57,7 @@ const favicon = (domain) => `https://www.google.com/s2/favicons?domain=${domain}
 
 const TITLE = 'Zoho Bookings Alternative in India (UPI, GST) | Meeticulous';
 const DESCRIPTION =
-  'Compare Zoho Bookings with Meeticulous for India: USD vs rupee pricing, UPI via Razorpay, WhatsApp reminders and payouts to your own Indian bank.';
+  'Compare Zoho Bookings with Meeticulous for India: which plans take payments, UPI at booking, WhatsApp reminders, and who runs the payment gateway.';
 
 // One-line verdict + 3 short reasons per side. Detail lives in the table and FAQ below.
 const SHORT_ANSWER = `Working solo and want UPI without running a gateway? Pick Meeticulous. Already on Zoho apps, or need several users? Pick ${Z.name}.`;
@@ -164,7 +164,7 @@ export const FAQ = [
   },
   {
     q: 'How much does Zoho Bookings cost in India?',
-    a: `${Z.name} lists its prices in ${Z.currency}: paid plans start at ${Z.paidFrom}, and there is a free plan for ${Z_FREE}. Because pricing is per user, the bill grows with each person you add. Meeticulous is priced in rupees with GST included: ${FREE_MO} a month on ${FREE_PLAN.name}, or ${PAID_MO} a month (${PAID_YR} a year) on ${PREMIUM_PLAN.name}.`,
+    a: `${Z.name} lists its prices in ${Z.currency}: paid plans start at ${Z.paidFrom}, and there is a free plan for ${Z_FREE}. Taking payments needs Premium, at ₹540 per user a month billed yearly. Meeticulous is priced in rupees with GST included: ${FREE_MO} a month on ${FREE_PLAN.name}, or ${PAID_MO} a month (${PAID_YR} a year) on ${PREMIUM_PLAN.name}.`,
   },
   {
     q: 'Does Zoho Bookings support Razorpay and UPI?',
@@ -397,7 +397,7 @@ export default function ZohoBookingsAlternative() {
             <span className="rounded-full border border-[color:var(--zb-line)] bg-white px-3 py-1 text-xs font-semibold text-[color:var(--zb-crimson)]">Last checked {CHECKED_LABEL}</span>
           </div>
           <p className="mt-4 max-w-2xl text-[color:var(--zb-muted)]">
-            &ldquo;Not listed&rdquo; means their pricing page doesn&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
+            &ldquo;Not listed&rdquo; means the pages of theirs we read don&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
           </p>
           <div className={`${CARD} mt-10 overflow-x-auto`}>
             <table className="w-full min-w-[720px] border-collapse text-left text-sm">
