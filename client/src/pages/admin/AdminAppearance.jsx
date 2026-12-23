@@ -105,7 +105,7 @@ const AdminAppearance = () => {
                 onClick={() => set("navbar_logo_mode", m.key)}
                 className={`btn px-3 py-2 text-sm font-medium border ${
                   form.navbar_logo_mode === m.key
-                    ? "bg-gray-900 text-white border-gray-900"
+                    ? "bg-maroon text-white border-maroon"
                     : "adm-card adm-t2 adm-border adm-hoverable"
                 }`}
               >
@@ -121,7 +121,7 @@ const AdminAppearance = () => {
         {/* Live preview */}
         <div>
           <label className="block text-sm font-medium adm-t1 mb-2">Preview</label>
-          <div className="border adm-border rounded-lg p-4 bg-[var(--adm-hover)] flex items-center gap-2.5 min-h-[56px]">
+          <div className="border adm-border rounded-lg p-4 bg-cream flex items-center gap-2.5 min-h-[56px]">
             {form.navbar_logo_mode === "icon_text" ? (
               <>
                 {form.icon_url && <img src={form.icon_url} alt="" className="h-[26px] w-[26px] rounded block" />}
@@ -130,7 +130,7 @@ const AdminAppearance = () => {
             ) : activeUrl ? (
               <img src={activeUrl} alt="Meeticulous" className="h-7 w-auto block" />
             ) : (
-              <span className="text-sm adm-t3">No image for this mode yet — upload one below.</span>
+              <span className="text-sm text-muted">No image for this mode yet — upload one below.</span>
             )}
           </div>
         </div>
@@ -139,14 +139,14 @@ const AdminAppearance = () => {
         <div className="space-y-4 border-t adm-border pt-4">
           {SLOTS.map(({ field, label, note }) => (
             <div key={field} className="flex items-center gap-3">
-              <div className="w-16 h-12 border adm-border rounded bg-[var(--adm-hover)] flex items-center justify-center overflow-hidden shrink-0">
+              <div className={`w-16 h-12 border adm-border rounded ${form[field] ? "bg-cream" : "bg-[var(--adm-hover)]"} flex items-center justify-center overflow-hidden shrink-0`}>
                 {form[field]
                   ? <img src={form[field]} alt="" className="max-h-10 max-w-[60px] object-contain" />
-                  : <span className="text-[10px] adm-t3">none</span>}
+                  : <span className="text-[12px] adm-t3">none</span>}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium adm-t1">{label}</p>
-                <p className="text-xs adm-t3 truncate">{note}</p>
+                <p className="text-xs adm-t3">{note}</p>
               </div>
               <label className="btn btn--outline px-3 py-2 text-sm font-medium adm-t2 adm-hoverable cursor-pointer whitespace-nowrap">
                 {uploading === field ? "Uploading…" : "Upload"}
