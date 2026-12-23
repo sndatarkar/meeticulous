@@ -13,7 +13,7 @@
 /* Table: hairlines between rows, no boxes. */
 .ms-table-wrap { overflow-x: auto; border-radius: var(--radius-xl); background: var(--mt-white); padding: var(--space-3) var(--space-6); }
 .ms-table { width: 100%; border-collapse: collapse; font-size: var(--text-body-s); color: var(--fg-1); }
-.ms-table th, .ms-table td { padding: var(--space-5) var(--space-4); text-align: center; vertical-align: middle; border-top: 1px solid var(--border-1); }
+.ms-table th, .ms-table td { padding: var(--space-4); text-align: center; vertical-align: middle; border-top: 1px solid var(--border-1); }
 .ms-table thead th { border-top: 0; font: var(--weight-black) var(--text-body)/1.2 var(--font-display); letter-spacing: -0.02em; }
 .ms-table tbody th { width: 40%; padding-left: 0; text-align: left; font-weight: var(--weight-medium); line-height: 1.45; }
 .ms-table small, .ms-list small { display: block; margin-top: var(--space-1); font: var(--weight-regular) var(--text-caption)/1.4 var(--font-body); letter-spacing: 0; color: var(--fg-2); }
@@ -40,6 +40,12 @@
 .ms-terms dd { margin: var(--space-2) 0 0; font-size: var(--text-body-s); line-height: 1.6; color: var(--fg-2); }
 .ms-links { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-6) 0 0; font-size: var(--text-body-s); font-weight: var(--weight-semibold); }
 .host-profile .ms-links a { color: var(--mt-maroon); text-decoration: underline; text-underline-offset: 3px; }
+
+.host-profile .ms-more { color: var(--mt-maroon); font-weight: var(--weight-semibold); text-decoration: underline; text-underline-offset: 3px; }
+#ms-compare { scroll-margin-top: 96px; }
+
+/* Two columns only where both fit their words. */
+.ms .mp-perks { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 
 /* A benefit still on its way, inside a pass card. */
 .mp-perks li[data-coming] { color: var(--fg-2); }

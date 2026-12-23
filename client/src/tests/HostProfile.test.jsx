@@ -344,6 +344,21 @@ describe('HostProfile — tabs', () => {
     expect(firstStat()).toEqual({ label: 'Courses', n: '1' });
   });
 
+  test('a tier page leaves room under the footer for its pinned price bar', async () => {
+    getHostProfile.mockResolvedValue({ data: { host: HOST, services: [], availability: null } });
+    getMembershipSpace.mockResolvedValueOnce({ data: {
+      program: { name: 'Circle' }, tiers: [{ id: 't', name: 'Pro', type: 'paid', price_inr: 499, perks: [], position: 0 }],
+      posts: [], viewer_membership: null, member_count: 1,
+    } });
+    render(
+      <MemoryRouter initialEntries={['/jane-vendor/membership/pro']}>
+        <Routes><Route path="/:profileSlug/membership/:tierSlug" element={<HostProfile tab="membership" membershipPage="detail" />} /></Routes>
+      </MemoryRouter>
+    );
+    await screen.findByRole('link', { name: /Help centre/ });
+    expect(document.querySelector('footer.text-ink').className).toMatch(/pb-\[calc\(6rem/);
+  });
+
   test('membership tab shows tiers, bottom H1, and Tiers + Members stats', async () => {
     getMembershipSpace.mockResolvedValue({ data: {
       host: { username: 'jane-vendor', name: 'Jane Vendor' },
