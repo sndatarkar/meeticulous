@@ -1,6 +1,7 @@
 import { BACKGROUNDS } from '../../backgrounds/registry';
 import HostBackground from '../../backgrounds/HostBackground';
 import MeetDropdown from '../ui/MeetDropdown';
+import Badge from './ui/Badge';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 const SAMPLE = DEFAULT_THEME_COLOR; // platform accent — shows motion to admin
@@ -23,13 +24,13 @@ export default function BackgroundCurator({ value, onChange }) {
         const cfg = backgrounds[b.key] || { enabled: false, params: {} };
         const params = { ...b.defaultParams, ...(cfg.params || {}) };
         return (
-          <div key={b.key} className="rounded-xl border border-gray-200 p-4">
-            <div className="relative h-28 mb-3 overflow-hidden rounded-lg bg-gray-50">
+          <div key={b.key} className="rounded-xl adm-card p-4">
+            <div className="relative h-28 mb-3 overflow-hidden rounded-lg bg-[var(--adm-hover)]">
               <HostBackground typeKey={b.key} color={SAMPLE} params={params} />
             </div>
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-gray-900">{b.label}</span>
-              {b.seasonal && <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Seasonal</span>}
+              <span className="font-semibold adm-t1">{b.label}</span>
+              {b.seasonal && <Badge tone="warn">Seasonal</Badge>}
             </div>
             <label className="mt-2 flex items-center gap-2 text-sm">
               <input

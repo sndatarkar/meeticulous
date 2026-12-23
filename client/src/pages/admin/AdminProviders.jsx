@@ -4,7 +4,7 @@ import { adminGetUsers, adminUpdateUser, adminGetUser, adminDeleteUser } from '.
 import toast from 'react-hot-toast';
 import AdminEmptyState from '../../components/admin/AdminEmptyState';
 import SeoDrawer from '../../components/admin/SeoDrawer';
-import { PageHeader, Badge } from '../../components/admin/ui';
+import { PageHeader, Badge, Btn } from '../../components/admin/ui';
 import { normalizePlan, getPlanBorderLabel } from '../../utils/themeUtils';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
@@ -51,32 +51,32 @@ const RowActions = ({ p, onEdit, onVerify, onBan, onSeo, onDelete }) => {
     };
   }, [open]);
 
-  const item = 'block w-full text-left px-3 py-2 text-[12px] hover:bg-gray-50';
+  const item = 'block w-full text-left px-3 py-2 text-[12px] adm-hoverable';
   return (
     <>
       <button ref={btnRef} type="button" onClick={toggle}
-        className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-gray-600 hover:bg-gray-50">
+        className="inline-flex items-center gap-1 rounded-lg adm-card px-2.5 py-1.5 text-[12px] font-medium adm-t2 adm-hoverable">
         Manage
         <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
       </button>
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="fixed z-50 rounded-xl border border-gray-200 bg-white py-1 shadow-lg"
+          <div className="fixed z-50 rounded-md adm-card py-1 shadow-lg"
             style={{ top: pos.top, left: pos.left, width: MENU_W }}>
             {p.username && (
-              <a href={`/${p.username}`} target="_blank" rel="noreferrer" className={`${item} text-gray-700`}>View profile</a>
+              <a href={`/${p.username}`} target="_blank" rel="noreferrer" className={`${item} adm-t2`}>View profile</a>
             )}
-            <button onClick={() => { setOpen(false); onEdit(p); }} className={`${item} text-gray-700`}>Edit</button>
-            <button onClick={() => { setOpen(false); onVerify(p); }} className={`${item} text-gray-700`}>
+            <button onClick={() => { setOpen(false); onEdit(p); }} className={`${item} adm-t2`}>Edit</button>
+            <button onClick={() => { setOpen(false); onVerify(p); }} className={`${item} adm-t2`}>
               {p.is_verified ? 'Unverify' : 'Verify'}
             </button>
-            <button onClick={() => { setOpen(false); onBan(p); }} className={`${item} text-amber-600`}>
+            <button onClick={() => { setOpen(false); onBan(p); }} className={`${item} text-[color:var(--adm-warn)]`}>
               {p.is_banned ? 'Unban' : 'Suspend'}
             </button>
-            <button onClick={() => { setOpen(false); onSeo(p); }} className={`${item} text-gray-700`}>SEO</button>
-            <div className="my-1 border-t border-gray-100" />
-            <button onClick={() => { setOpen(false); onDelete(p); }} className={`${item} text-red-600`}>Delete</button>
+            <button onClick={() => { setOpen(false); onSeo(p); }} className={`${item} adm-t2`}>SEO</button>
+            <div className="my-1 border-t adm-border" />
+            <button onClick={() => { setOpen(false); onDelete(p); }} className={`${item} text-maroon`}>Delete</button>
           </div>
         </>
       )}
@@ -114,25 +114,25 @@ export const ProviderEditModal = ({ entity, onClose, onSaved }) => {
     } finally { setSaving(false); }
   };
 
-  const input = 'mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-maroon focus:outline-none';
+  const input = 'mt-1 w-full px-3 py-2 text-sm';
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/30" onClick={onClose} />
-      <div className="relative w-full max-w-md rounded-2xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-          <h2 className="text-base font-bold text-gray-900">Edit provider</h2>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100" aria-label="Close">
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl adm-card">
+        <div className="flex items-center justify-between border-b adm-border px-5 py-4">
+          <h2 className="text-base font-bold adm-t1">Edit provider</h2>
+          <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 adm-hoverable" aria-label="Close">
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
         <div className="space-y-4 px-5 py-5">
           <label className="block">
-            <span className="text-[12px] font-semibold text-gray-700">Name</span>
+            <span className="text-[12px] font-semibold adm-t2">Name</span>
             <input value={form.name} onChange={set('name')} className={input} />
           </label>
           <label className="block">
-            <span className="text-[12px] font-semibold text-gray-700">Email</span>
-            <span className="block text-[11px] text-gray-400">
+            <span className="text-[12px] font-semibold adm-t2">Email</span>
+            <span className="block text-[12px] adm-t3">
               {emailOpen
                 ? 'This is their sign-in email. Changing it signs them out everywhere, ends their password and tells the old address.'
                 : 'Only the super admin can change a sign-in email.'}
@@ -141,16 +141,14 @@ export const ProviderEditModal = ({ entity, onClose, onSaved }) => {
               className={`${input} disabled:opacity-60`} />
           </label>
           <label className="block">
-            <span className="text-[12px] font-semibold text-gray-700">Admin notes</span>
-            <span className="block text-[11px] text-gray-400">Internal only — never shown to the host.</span>
+            <span className="text-[12px] font-semibold adm-t2">Admin notes</span>
+            <span className="block text-[12px] adm-t3">Internal only — never shown to the host.</span>
             <textarea value={form.admin_notes} onChange={set('admin_notes')} rows={3} className={input} />
           </label>
         </div>
-        <div className="flex justify-end gap-2 border-t border-gray-100 px-5 py-4">
-          <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100">Cancel</button>
-          <button onClick={submit} disabled={saving} className="rounded-lg bg-maroon px-4 py-2 text-sm font-semibold text-white hover:bg-ink disabled:opacity-50">
-            {saving ? 'Saving…' : 'Save'}
-          </button>
+        <div className="flex justify-end gap-2 border-t adm-border px-5 py-4">
+          <Btn size="sm" variant="outline" onClick={onClose}>Cancel</Btn>
+          <Btn size="sm" onClick={submit} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Btn>
         </div>
       </div>
     </div>
@@ -257,8 +255,8 @@ const AdminProviders = () => {
           <div className="flex gap-1 adm-card rounded-xl p-1">
             {TABS.map(t => (
               <Link key={t.key} to={t.to}
-                className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all
-                  ${active === t.key ? 'bg-maroon text-white' : 'adm-t2 hover:text-gray-700'}`}>
+                className={`inline-flex items-center px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all
+                  ${active === t.key ? 'bg-maroon text-white' : 'adm-t2 hover:text-[color:var(--adm-text-1)]'}`}>
                 {t.label}
               </Link>
             ))}
@@ -279,7 +277,7 @@ const AdminProviders = () => {
         />
         {search && (
           <button onClick={() => setSearch('')} aria-label="Clear search"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-gray-700">
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-[color:var(--adm-text-1)]">
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         )}
@@ -288,16 +286,15 @@ const AdminProviders = () => {
       {loading ? (
         <div className="adm-card rounded-2xl p-4"><SkeletonRows /></div>
       ) : providers.length === 0 ? (
-        <AdminEmptyState icon={PROVIDER_ICON} iconBg="bg-blue-50" iconColor="text-blue-500"
-          title={debounced ? 'No matches' : (TITLES[active] || 'No hosts')}
+        <AdminEmptyState icon={PROVIDER_ICON} title={debounced ? 'No matches' : (TITLES[active] || 'No hosts')}
           description={debounced ? 'No hosts match that name, phone, or email.' : 'No hosts found for this filter.'} />
       ) : (
         <div className="adm-card rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
-              <thead className="bg-gray-50 border-b adm-border">
+              <thead>
                 <tr>{['Host','Username','Plan','Status','Joined','Actions'].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-[10px] font-bold adm-t3r">{h}</th>
+                  <th key={h} className="px-4 py-3 text-left text-[12px] font-semibold adm-t2 whitespace-nowrap">{h}</th>
                 ))}</tr>
               </thead>
               <tbody className="divide-y adm-border">
@@ -305,13 +302,13 @@ const AdminProviders = () => {
                   <tr key={p.id} className="adm-hoverable transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0 bg-blue-500">
+                        <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-[12px] font-bold flex-shrink-0 bg-maroon">
                           {(p.name || '?')[0].toUpperCase()}
                         </div>
                         <div>
                           <p className="font-medium adm-t1 text-[13px]">{p.name}</p>
-                          <p className="text-[11px] adm-t3">{p.email}</p>
-                          {p.phone && <p className="text-[11px] adm-t3">{p.phone}</p>}
+                          <p className="text-[12px] adm-t3">{p.email}</p>
+                          {p.phone && <p className="text-[12px] adm-t3">{p.phone}</p>}
                         </div>
                       </div>
                     </td>
@@ -320,11 +317,8 @@ const AdminProviders = () => {
                       {(() => {
                         const canon = normalizePlan(p.plan);
                         const label = getPlanBorderLabel(canon);
-                        const colors = canon === 'supreme' ? 'bg-amber-50 text-amber-700'
-                          : canon === 'professional' ? 'bg-purple-50 text-purple-700'
-                          : canon === 'creator' ? 'bg-blue-50 text-blue-700'
-                          : 'bg-gray-100 text-gray-500';
-                        return <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${colors}`}>{label}</span>;
+                        const tone = canon === 'supreme' ? 'warn' : canon === 'professional' || canon === 'creator' ? 'info' : 'neutral';
+                        return <Badge tone={tone}>{label}</Badge>;
                       })()}
                     </td>
                     <td className="px-4 py-3">
