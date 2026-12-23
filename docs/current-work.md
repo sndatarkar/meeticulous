@@ -26,6 +26,14 @@ _Last updated: 2026-12-23_
 - The `subscription.authenticated` event is on in the Razorpay webhook (founder, 2026-12-23).
 - **Next:** release 2, the four tiers and the new membership page.
 
+## Community post page: new buttons and reply threads — 2026-12-23
+
+> **Status: PR against `release/2026-12`.** From the single-post design kit.
+
+- Like, reply, share and save have no fill; their icons (`CommunityIcons.jsx`) and click effects (`useClickFx.jsx`) are used in the feed and on the post page. Save now shows on the post page too.
+- Replies hang on a curved rail and each branch folds. Styles: `.mt-thread*` in `design-system/components/components.css`, mirrored in `brand.css`.
+- Replying to a comment opens a box inside its thread. That box closes before the request ends, so `CommunityItem` owns its draft, its error and the house-rules dialog. Don't move them back into `CommentForm`.
+
 ## Service checkout redesign (release/2026-12) — 2026-12-18
 
 > **Status: PR against `release/2026-12`, no flag (founder: replace directly).** Mockup the founder approved: claude.ai/artifact/UZ9dVqWfXzvQb8ibSPgF9Z.

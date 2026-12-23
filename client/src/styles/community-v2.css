@@ -135,18 +135,6 @@
 .mt-composer-full__toolbar .mt-btn > svg { flex-shrink: 0; }
 .mt-composer-full__toolbar [aria-pressed="true"] { color: var(--mt-maroon); }
 
-/* Action row (like / reply / share / save): clean rectangular tint on the button
-   itself — no circular border-radius on the SVG, which cropped icons. */
-.mt-actionrow .mt-btn {
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: transparent;
-  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-}
-.mt-actionrow .mt-btn > svg { flex-shrink: 0; }
-.mt-actionrow .mt-btn:hover,
-.mt-actionrow .mt-btn:focus-visible { background: var(--action-secondary-hover); }
-
 /* ── @mention typeahead (M5) — shared by composer + comment replies ── */
 .mt-mention-list {
   position: absolute;
