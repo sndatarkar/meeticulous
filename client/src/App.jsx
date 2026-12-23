@@ -803,7 +803,8 @@ function App() {
       {!chromeHidden && (
         <ConsentBanner variant={location.pathname.startsWith('/lp') || isBookingPage ? 'slim' : 'full'} />
       )}
-      {!hideNavbar && !routeLoading && <Navbar compact={serviceChrome} />}
+      {/* Service, product and course pages carry the host's own bar (HostHeader), not the site's. */}
+      {!hideNavbar && !routeLoading && !serviceChrome && !isProductPage && <Navbar />}
       {/* The ONE <main> landmark for every route (pages and shells render <div>s);
           the Navbar's skip link targets it. Always rendered, never swapped by
           route, so the route tree never remounts when the chrome changes. */}

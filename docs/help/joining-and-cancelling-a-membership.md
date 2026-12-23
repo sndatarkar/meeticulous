@@ -40,7 +40,7 @@ Your membership renews on the same date every month (or every year) until you ca
 
 We tell you by notification and email. Razorpay tries the payment again on its own, and your access stays open for 3 days after your paid period ends, so a successful retry keeps everything as it was. Make sure your UPI AutoPay or card is still active and has funds.
 
-If the payments stop and your access ends, you can join again from the host's page. There's no button on Meeticulous to change your card or UPI app yet; if you need to, reach us from the [Help](/help) page.
+To pay straight away, open **Your memberships** and choose **Pay now**. To change your card or UPI app before a renewal, choose **Payment method** there. A new AutoPay uses the tier's price today, so check the amount Razorpay shows if the host has changed it since you joined. If your access has already ended, you can join again from the host's page.
 
 ## How do I cancel?
 
@@ -49,7 +49,7 @@ Open **Your memberships** ([/user/memberships](/user/memberships)), choose **Can
 - **Paid membership:** it stops renewing. You keep access until the end of the period you've paid for, and nothing more is charged.
 - **Free membership:** it ends straight away, and members-only posts close for you.
 
-To come back after cancelling, join again once your current period has ended.
+Changed your mind? Until your membership ends, choose **Keep membership** and approve AutoPay again. Your next full charge is on your usual renewal date. Razorpay may take a ₹5 check payment and return it. If you want to stop at once instead, choose **End now**; the days left are not refunded.
 
 ## Can I get a refund?
 
@@ -58,7 +58,7 @@ Cancelling stops future charges, but the current period isn't refunded automatic
 ## Can I change my tier or switch to yearly?
 
 - **To a dearer tier:** open that tier and choose **Subscribe**. You pay the difference for the rest of your current period now, and the new price from your next renewal.
-- **To a cheaper tier, or between monthly and yearly:** cancel your current membership, then join the one you want after your current period ends.
+- **To a cheaper tier, or between monthly and yearly:** pick the new one on the host's membership page and approve AutoPay. You pay nothing for it today, apart from a ₹5 check payment that Razorpay returns. You keep your current tier until the period you have paid for ends; then the new one starts.
 
 ## How many emails will I get?
 
