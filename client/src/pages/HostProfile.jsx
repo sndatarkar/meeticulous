@@ -1240,7 +1240,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                   />
                   {host.is_verified && <span className="hp-header-verified-dot" title="Verified" />}
                 </span>
-                <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span><span className="hp-header-profession">{host.profession || host.primary_category_label}</span></span>
+                <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span></span>
               </a>
 
               {/* Mobile host pill trigger -> opens full Profile Sheet */}
@@ -1262,7 +1262,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                   />
                   {host.is_verified && <span className="hp-header-verified-dot" title="Verified" />}
                 </span>
-                <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span><span className="hp-header-profession">{host.profession || host.primary_category_label}</span></span>
+                <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span></span>
               </button>
 
               {/* Desktop centered text-only rail */}
