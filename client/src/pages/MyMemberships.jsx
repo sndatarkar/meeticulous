@@ -10,6 +10,7 @@ import { KeptError } from "./catalog/KeptKit";
 import { GuestEmpty, LibraryHead, btnPrimary, btnQuiet } from "./guest/GuestKit";
 import { startMandateRenewal } from "../utils/membershipCheckout";
 import { billingView } from "../utils/membershipPricing";
+import { toastError } from "../utils/toastError";
 
 // /user/memberships — Library › Memberships (Kept). Everything routine a member needs: see
 // where they stand, change plan, change how they pay, cancel, and change their mind.
@@ -49,7 +50,7 @@ export default function MyMemberships() {
       const { data } = await cancelMembership(s.host_id, now ? { now: true } : undefined);
       toast.success(s.paid && !data?.ended ? `Cancelled. You keep access until ${fmtDate(s.current_period_end)}.` : "Membership ended.");
       await load();
-    } catch (e) { toast.error(e?.response?.data?.message || "Could not cancel"); }
+    } catch (e) { toastError(e, "Could not cancel"); }
   };
 
   const renew = async (s) => {
@@ -64,7 +65,7 @@ export default function MyMemberships() {
           await load();
         },
       });
-    } catch (e) { toast.error(e?.response?.data?.message || "Could not open payment"); setBusy(null); }
+    } catch (e) { toastError(e, "Could not open payment"); setBusy(null); }
   };
 
   const actions = (s) => {
