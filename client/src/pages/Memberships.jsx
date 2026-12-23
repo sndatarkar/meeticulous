@@ -92,7 +92,8 @@ export default function Memberships() {
     try {
       const { data } = await getMyMembership();
       setProgram(data.program || null);
-      setStyleLock(data.style_lock || null);
+      // A reload that could not read the lock keeps the last one read.
+      setStyleLock((known) => data.style_lock || known);
       if (Number(data.max_tiers) > 0) {
         setTierLimits({
           maxTiers: Number(data.max_tiers),
@@ -150,6 +151,11 @@ export default function Memberships() {
   const familyLocked = !!program && styleLock?.family !== false;
   const family = (!familyLocked && form.pass_family) || savedFamily;
   const dropPickedFamily = () => setForm(({ pass_family, ...rest }) => rest); // eslint-disable-line no-unused-vars
+  // Back on the saved style is no change at all, so no draft is kept for it.
+  const pickFamily = (id) => {
+    if (id !== savedFamily) { editForm({ pass_family: id }); return; }
+    dropPickedFamily(); setSavedAt(null); setCardError("");
+  };
 
   const setFaq = (i, patch) => editForm({ faqs: form.faqs.map((f, n) => (n === i ? { ...f, ...patch } : f)) });
   const editForm = (patch) => { setForm((f) => ({ ...f, ...patch })); setSavedAt(null); setCardError(""); };
@@ -168,7 +174,8 @@ export default function Memberships() {
         fetchMembers();
       }
       setProgram(data.program);
-      setBase(form);
+      setBase(rest); // the saved style now lives on the program, not in the form
+      dropPickedFamily();
       setSavedAt(Date.now());
       toast.success("Saved");
     } catch (e) {
@@ -176,7 +183,11 @@ export default function Memberships() {
       setCardError(msg);
       toast.error(msg);
       // Someone joined while the form was open: put the saved style back and show the lock.
-      if (e?.response?.data?.style_locked) { dropPickedFamily(); await fetchProgram(); }
+      if (e?.response?.data?.style_locked) {
+        dropPickedFamily();
+        setStyleLock((known) => ({ tiers: [], ...known, family: true })); // holds if the reload fails
+        await fetchProgram();
+      }
     } finally { setSaving(false); }
   };
 
@@ -243,7 +254,7 @@ export default function Memberships() {
               <Textarea placeholder="What do members get?" value={form.blurb} onChange={(e) => editForm({ blurb: e.target.value })} rows={2} />
             </FormField>
             <div className="pt-3">
-              <FamilyPicker value={family} locked={familyLocked} onChange={(pass_family) => editForm({ pass_family })} />
+              <FamilyPicker value={family} locked={familyLocked} unread={!styleLock} onChange={pickFamily} />
             </div>
             {program && "tagline" in program && <>{/* v3.273 */}
             <div className="mt-4" />
