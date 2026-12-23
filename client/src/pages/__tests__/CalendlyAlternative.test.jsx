@@ -20,10 +20,19 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("omits sign-up CTAs", () => {
+  it("has three sign-up CTAs: hero, after the checkouts, after the switch steps", () => {
     renderPage();
-    expect(screen.queryByRole("link", { name: /start free/i })).toBeNull();
-    expect(screen.queryByRole("heading", { name: /one link for the booking/i })).toBeNull();
+    const ctas = screen.getAllByRole("link", { name: "Start free" });
+    expect(ctas).toHaveLength(3);
+    ctas.forEach((a) => expect(a.getAttribute("href")).toBe("/become-a-host"));
+  });
+
+  it("uses Calendly's colours on Calendly's side only", () => {
+    const { container } = renderPage();
+    const rival = [...container.querySelectorAll('[data-rival="calendly"]')];
+    expect(rival.length).toBeGreaterThan(0);
+    rival.forEach((el) => expect(el.querySelector('a[href="/become-a-host"]')).toBeNull());
+    container.querySelectorAll('[class*="--rival-"]').forEach((el) => expect(el.closest("[data-rival]")).not.toBeNull());
   });
 
   it("table shows Calendly's paidFrom and Pro's monthly price", () => {

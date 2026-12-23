@@ -48,6 +48,10 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   surfaces (owned pass, public tier card face, guest wallet folders) via `data-pass="<family>-<colourway>"`.
   Every text pair is held at AA by `client/src/tests/passTokens.test.js`; the ee badge uses the official
   ink/white ee files. Never use pass tokens anywhere else.
+- **Comparison pages show the other product in its own colours** (2026-12-23, pending design owner sign-off): `tokens/rivals.css`,
+  applied with `data-rival="<key>"`, ONLY on the rival's column, card or checkout on `/compare/*`. The page ground,
+  headings, buttons and everything Meeticulous stay Loop & Slot. No rival logo beyond its favicon, and no gradients.
+  Text pairs are held at AA by `client/src/tests/rivalTokens.test.js`.
 - **Community topic pills are the one multicoloured surface** (`.mt-topic--1..8`): a topic
   hashes its name to a fixed tone so the same topic is always the same colour. The tones are
   existing tokens only — maroon-600, maroon-800, rose-500, pink-400, marigold-400, green-600,
