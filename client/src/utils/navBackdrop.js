@@ -3,17 +3,22 @@
  * blend into it: the bar is a rounded shape, and everything beside it belongs to
  * the page or section behind (components/common/Navbar.jsx).
  *
- * Only full-width layers inside <main id="content"> count, so cards, art and
- * floating UI (cookie card, sheets) never tint the bar. Returns null when nothing
- * is painted yet (page still loading).
+ * Only full-width layers of the page (<main id="content"> and the site footer, which
+ * sits outside it) count, so cards, art and floating UI (cookie card, sheets) never
+ * tint the bar. Pass `x` to read one spot instead (the menu notch): there a card counts
+ * too, if it is wide enough to fill the notch. Returns null when nothing is painted yet
+ * (page still loading).
  */
+const NOTCH_HALF = 23; // half of .mt-mega-notch's 46px
 const OPAQUE = /^(rgb\(|rgba\(.+, 1\)$)/;
 
-export function backdropAt(y) {
+export function backdropAt(y, x) {
   const main = document.getElementById('content');
   if (!main || !document.elementsFromPoint) return null;
   const width = document.documentElement.clientWidth;
-  const layers = document.elementsFromPoint(2, y).filter((el) => main.contains(el) && el.getBoundingClientRect().width >= width - 1);
+  const covers = (r) => (x === undefined ? r.width >= width - 1 : r.left <= x - NOTCH_HALF && r.right >= x + NOTCH_HALF);
+  const layers = document.elementsFromPoint(x ?? 2, y)
+    .filter((el) => (main.contains(el) || el.closest('footer')) && covers(el.getBoundingClientRect()));
   let image = null;
   for (const el of layers) {
     const s = getComputedStyle(el);
