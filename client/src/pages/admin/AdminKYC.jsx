@@ -65,9 +65,9 @@ export const KycDetail = ({ id, onClose, onDecided }) => {
               <DocLink href={row.pan_doc_url} label="PAN document" />
               <DocLink href={row.aadhaar_doc_url} label="Aadhaar document" />
             </div>
-            {row.review_note && <p className="rounded bg-red-500/10 p-2 text-red-500">Note: {row.review_note}</p>}
+            {row.review_note && <p className="rounded adm-badge-danger p-2">Note: {row.review_note}</p>}
             {row.status === 'pending' && (
-              <div className="space-y-3 border-t border-black/10 pt-4">
+              <div className="space-y-3 border-t adm-border pt-4">
                 <textarea
                   value={note} onChange={(e) => setNote(e.target.value)} rows={2}
                   placeholder="Reason (required to reject)…"
@@ -112,8 +112,7 @@ const AdminKYC = () => {
       {loading ? (
         <SkeletonRows />
       ) : rows.length === 0 ? (
-        <AdminEmptyState icon={ICON} iconBg="bg-blue-50" iconColor="text-blue-500"
-          title={`No ${status} submissions`} description="KYC submissions appear here as hosts complete verification." />
+        <AdminEmptyState icon={ICON} title={`No ${status} submissions`} description="KYC submissions appear here as hosts complete verification." />
       ) : (
         <Table columns={columns} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => setOpenId(r.id)} />
       )}
