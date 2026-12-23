@@ -5,6 +5,7 @@ import Seo from '../components/common/Seo';
 import { ogCard } from '../config/ogImages';
 import { SITE_URL } from '../utils/seo';
 import { EeStroke, SlotPulse } from '../components/loaders/MeeticulousLoader';
+import { useHostFooterColor } from '../context/ChromeContext';
 import ErrorPage from './ErrorPage';
 import TransientError from '../components/error/TransientError';
 
@@ -16,6 +17,7 @@ import TransientError from '../components/error/TransientError';
 const BadgeShowcase = () => {
   const { profileSlug: username } = useParams(); // route is /:profileSlug/badges (App.jsx)
   const [data, setData] = useState(null);
+  useHostFooterColor(data?.vendor?.theme_color);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState(null);        // badge detail

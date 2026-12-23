@@ -13,7 +13,7 @@ import { getCoursePublic, getCourseContent, getHostCourses } from "../services/a
 import { courseDuration } from "../utils/courseDuration";
 import { sampleCourse } from "./catalog/sampleCourse";
 import { useAuth } from "../context/AuthContext";
-import { useServiceChrome } from "../context/ChromeContext";
+import { useServiceChrome, useHostFooterColor } from "../context/ChromeContext";
 import HostHeader from "../components/profile/HostHeader";
 import toast from "react-hot-toast";
 import Seo from "../components/common/Seo";
@@ -70,6 +70,7 @@ const CoursePage = () => {
   const [motionOK, setMotionOK] = useState(true);
   const endCardRef = useRef(null);
   useServiceChrome(!!course);
+  useHostFooterColor(course?.profiles?.theme_color);
 
   useEffect(() => {
     if (!loading && content && state?.startWatching && (content.delivery_mode || course?.delivery_mode) !== "online") {
