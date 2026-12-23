@@ -532,14 +532,31 @@ a.mt-post__chip:hover{border-color:var(--border-brand);color:var(--fg-brand)}
 .mt-identity__name{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;font-weight:var(--weight-semibold);line-height:1.35;color:var(--fg-1);text-decoration:none}
 a.mt-identity__name:hover{color:var(--fg-brand);text-decoration:underline}
 .mt-identity__seal{display:inline-flex;align-items:center;flex-shrink:0}
-/* With collaborators the row wraps instead of truncating: it must never cut the author to keep a co-author whole. */
-.mt-identity--wrap{flex-wrap:wrap;row-gap:var(--space-1)}
-.mt-identity--wrap .mt-identity__name{white-space:normal;overflow:visible}
-.mt-identity__collab{font-size:15px;line-height:1.35;color:var(--fg-2)}
 .mt-identity__handle{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--text-caption);font-weight:var(--weight-medium);line-height:1.35;color:var(--fg-2)}
 .mt-identity__time{flex-shrink:0;white-space:nowrap;font-size:var(--text-caption);font-weight:var(--weight-medium);line-height:1.35;color:var(--fg-2)}
 .mt-identity__time::before{content:"·";margin-right:var(--space-3);color:var(--fg-3)}
 @media (max-width:480px){.mt-identity__handle{display:none}}
+/* Collaboration header (AuthorChip with collaborators). Avatars sit in one row: the author in
+   front and fully visible, the first co-author tucked beside, then a "+N" disc. Text is up to three lines:
+   author + seal (+ card menu), headline, then "with" co-author(s) + time. Every line truncates.
+   The seal and menu keep their 44px touch target but never add height to line 1. */
+.mt-avatar-row{display:flex;flex-shrink:0;align-items:center}
+.mt-avatar-row .mt-avatar{position:relative;outline:var(--stroke-ui) solid var(--bg-surface)}
+.mt-avatar-row .mt-avatar:first-child{z-index:2}
+.mt-avatar-row .mt-avatar:nth-child(2){z-index:1}
+.mt-avatar-row .mt-avatar--s{margin-left:calc(var(--space-3) * -1)}
+.mt-avatar-row .mt-avatar--s:not(:has(img)){padding-left:var(--space-2)}
+.mt-identity-stack{display:flex;flex:1;min-width:0;flex-direction:column;gap:var(--space-1)}
+.mt-identity-stack .mt-identity__seal,.mt-identity__action{margin-block:calc(var(--space-4) * -1)}
+.mt-identity__action{flex-shrink:0;margin-left:auto}
+.mt-identity__headline{margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--text-caption);line-height:1.35;color:var(--fg-2)}
+.mt-identity__line2{position:relative;display:flex;align-items:baseline;gap:0 0.3em;min-width:0;margin:0;font-size:var(--text-caption);font-weight:var(--weight-medium);line-height:1.35;color:var(--fg-2);white-space:nowrap}
+.mt-identity__with{flex-shrink:0}
+.mt-identity__coname{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:var(--weight-semibold);color:var(--fg-1);text-decoration:none}
+a.mt-identity__coname:focus-visible{outline:none;border-radius:var(--radius-xs);box-shadow:var(--focus-ring)}
+@media (hover:hover) and (pointer:fine){a.mt-identity__coname:hover{color:var(--fg-brand);text-decoration:underline}}
+.mt-identity__line2 .mt-identity__time{margin-left:0.15em}
+.mt-identity__line2 .mt-identity__time::before{margin-right:0.45em}
 
 /* Topic pills: solid, fluid, multicoloured. Every tone is an existing kit token — the
    brand ramps plus the feedback ramps (green/blue/marigold) the kit already carries — so
