@@ -5,15 +5,15 @@ import WhyMeeticulous from '../WhyMeeticulous';
 describe('Why Meeticulous feature stack', () => {
   it('advances when the card body is clicked and does not double-advance buttons', () => {
     render(<WhyMeeticulous />);
-    fireEvent.click(screen.getByRole('heading', { name: 'Verified experts' }));
+    fireEvent.click(screen.getByRole('heading', { name: 'Your own page' }));
     expect(screen.getByRole('heading', { name: 'Flexible scheduling' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Next up: Secure payments' }));
     expect(screen.getByRole('heading', { name: 'Secure payments' })).toBeTruthy();
   });
 
-  it('opens with verified experts and supports arrows and selecting a stacked card', () => {
+  it('opens with your own page and supports arrows and selecting a stacked card', () => {
     render(<WhyMeeticulous />);
-    expect(screen.getByRole('heading', { name: 'Verified experts' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Your own page' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Next feature' }));
     expect(screen.getByRole('heading', { name: 'Flexible scheduling' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Show Secure payments' }));

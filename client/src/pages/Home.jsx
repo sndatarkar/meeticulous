@@ -57,7 +57,7 @@ import { FOUNDING_PRICE_LINE, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../da
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
 import Seo from "../components/common/Seo";
 import PageByline from "../components/common/PageByline";
-import { marketingEntityJsonLd } from "../utils/seo";
+import { DEFINITION, marketingEntityJsonLd } from "../utils/seo";
 import { ogCard } from "../config/ogImages";
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 
@@ -98,7 +98,7 @@ const HOME_JSONLD = [
     operatingSystem: "Web",
     url: SITE_URL,
     description:
-      "Meeticulous is paid appointment booking for independent professionals in India. Clients book on your page, pay upfront by UPI and get reminded.",
+      `${DEFINITION} Clients book on your page, pay upfront by UPI and get reminded.`,
     offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
     // No aggregateRating. The /wall-of-love host stories are approved quotes, not
     // star ratings, so they must not be counted as reviews. Add one only when it
@@ -112,7 +112,7 @@ const HOME_JSONLD = [
     "@type": "WebSite",
     name: "Meeticulous",
     url: SITE_URL,
-    description: "Paid appointment booking for independent professionals in India.",
+    description: DEFINITION,
     potentialAction: {
       "@type": "SearchAction",
       target: `${SITE_URL}/explore?q={search_term_string}`,
@@ -407,10 +407,10 @@ const GOOGLE_SCOPES = [
 /* ── Trust & security badges ── */
 export const TRUST = [
   { icon: Lock, title: "Secure payments", desc: "Processed by Razorpay, India's trusted gateway.", tile: "bg-blue-100 text-blue-600" },
-  { icon: ShieldCheck, title: "SSL encrypted", desc: "Every page and payment is encrypted end to end.", tile: "bg-emerald-100 text-emerald-600" },
-  { icon: Eye, title: "Privacy-first", desc: "Your data is yours. Never sold, never shared.", tile: "bg-violet-100 text-violet-600" },
+  { icon: ShieldCheck, title: "SSL encrypted", desc: "Every page loads over an encrypted connection.", tile: "bg-emerald-100 text-emerald-600" },
+  { icon: Eye, title: "Privacy-first", desc: "We never sell your data. Our Privacy Policy lists who we share it with, and why.", tile: "bg-violet-100 text-violet-600" },
   { icon: FileCheck, title: "You own your data", desc: "Clients, bookings and earnings always belong to you.", tile: "bg-cyan-100 text-cyan-600" },
-  { icon: Download, title: "Export anytime", desc: "Download your data whenever you want to.", tile: "bg-amber-100 text-amber-500" },
+  { icon: Download, title: "Export anytime", desc: "Download your client list as a spreadsheet. Pro covers every client.", tile: "bg-amber-100 text-amber-500" },
 ];
 
 /* ════════════════════════════════════════════════════════════
@@ -869,7 +869,7 @@ export const HomeLayout = ({ content }) => {
           </Reveal>
 
           <p className="mx-auto mt-6 max-w-[750px] text-center text-sm font-medium text-ink">
-            Meeticulous does not sell or share your data with third parties. <span className="text-maroon">Ever.</span>
+            We never sell your data. <span className="text-maroon">Ever.</span> We share it only with the services that run Meeticulous, such as Razorpay for payments and Google for your calendar.
           </p>
           </>}
         </div>

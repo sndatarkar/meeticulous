@@ -10,7 +10,7 @@ export default function CareersFacts() {
     { Icon: Globe2, label: 'Remote-first', caption: 'Work style' },
     { Icon: MapPin, label: 'India', caption: 'Based in' },
     { Icon: Clock, label: 'Full-time', caption: 'Commitment' },
-    { Icon: Briefcase, label: `${open} open role${open === 1 ? '' : 's'}`, caption: 'Opportunities', href: '#open-roles' },
+    { Icon: Briefcase, label: open ? `${open} open role${open === 1 ? '' : 's'}` : 'None open now', caption: 'Opportunities', href: '#open-roles' },
     { Icon: Users, label: 'Small team', caption: 'Big ownership' },
   ];
 
