@@ -283,7 +283,7 @@ function FixesTab() {
   const byLevel = summary.byLevel || {};
   return (
     <div>
-      <Card className="mb-4 text-sm flex items-center justify-between">
+      <Card className="mb-4 text-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           {dryRun ? <Badge tone="warn">DRY RUN</Badge> : <Badge tone="danger">LIVE APPLY</Badge>}
           <span className="ml-3 adm-t3">Proposals only — approving stages a fix; nothing publishes in this phase.</span>

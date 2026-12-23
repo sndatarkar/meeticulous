@@ -150,7 +150,7 @@ function LeadCall({ initial, plan, queue, reload }) {
           <Btn size="sm" variant="outline" aria-label="Previous lead" disabled={idx <= 0} onClick={() => goTo(plan[idx - 1]?.lead.id)}>‹</Btn>
           <Btn size="sm" variant="outline" aria-label="Next lead" onClick={goNext}>›</Btn>
         </span>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="sm:ml-auto flex flex-wrap items-center gap-3">
           {running && <Badge tone="ok">● On call</Badge>}
           <button type="button" onClick={() => setRunning((x) => !x)} title="Start / stop the call timer (T)"
             className={`!min-h-0 flex items-center gap-1.5 rounded-lg border px-2.5 py-1 ${running ? 'border-[color:var(--adm-ok)]' : 'adm-border'} adm-hoverable`}>

@@ -326,14 +326,14 @@ const AdminBadges = () => {
                         : <span className="text-[12px] adm-t3 text-center px-1">No image</span>}
                     </div>
                     <div className="flex-1">
-                      <label className={`fb-btn fb-btn--secondary text-sm cursor-pointer inline-block ${uploadingImg ? 'opacity-60 pointer-events-none' : ''}`}>
+                      <label className={`fb-btn fb-btn--secondary !shadow-none text-sm cursor-pointer inline-block ${uploadingImg ? 'opacity-60 pointer-events-none' : ''}`}>
                         {uploadingImg ? 'Uploading…' : (form.image_url ? 'Replace image' : 'Upload image')}
                         <input type="file" accept="image/png,image/jpeg,image/jpg,image/webp" className="hidden"
                           onChange={(e) => { handleImageUpload(e.target.files?.[0]); e.target.value = ''; }} />
                       </label>
                       {form.image_url && (
                         <button type="button" onClick={() => setForm((f) => ({ ...f, image_url: '' }))}
-                          className="ml-2 text-[12px] text-[color:var(--adm-danger)] hover:underline">Remove</button>
+                          className="ml-2 text-[12px] text-maroon hover:underline">Remove</button>
                       )}
                       <p className="text-[12px] adm-t3 mt-1">Pick a built-in SVG below, or upload PNG/JPG/WEBP (up to 2MB).</p>
                     </div>
@@ -361,7 +361,7 @@ const AdminBadges = () => {
                   <MeetDropdown ariaLabel="Category" value={form.category_id} placeholder="No category"
                     onChange={(v) => setForm((f) => ({ ...f, category_id: v }))}
                     options={meta.categories.map((c) => ({ value: c.id, label: c.name }))} /></div>
-                <div className="flex gap-5 pt-1">
+                <div className="flex flex-wrap gap-x-5 gap-y-3 pt-1">
                   <label className="flex items-center gap-2 text-sm adm-t2"><input type="checkbox" checked={form.is_bas_team} onChange={(e) => setForm((f) => ({ ...f, is_bas_team: e.target.checked }))} /> Team badge</label>
                   <label className="flex items-center gap-2 text-sm adm-t2">Rarity
                     <select value={form.rarity} onChange={(e) => setForm((f) => ({ ...f, rarity: e.target.value }))} className="rounded-md border adm-border bg-transparent px-2 py-1 text-sm adm-t1">

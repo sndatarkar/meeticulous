@@ -164,7 +164,7 @@ export default function AdminPushComposer({ onClose, onLaunch }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between gap-3 mb-4">
         <div>
           <p className="text-lg font-semibold adm-t1">New push</p>
           <p className="text-xs adm-t3">Hosts who said yes to “Offers &amp; tips”. Max 1 a day, 3 a week, 9am–9pm IST.</p>

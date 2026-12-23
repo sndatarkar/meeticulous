@@ -72,7 +72,7 @@ export default function ColdCallFollowUps() {
       <div className="flex flex-wrap gap-3">
         <div className="flex-[3_1_620px] grid grid-cols-2 sm:grid-cols-5 gap-3">
           {BUCKETS.map(([k, label, icon, tone, sub]) => (
-            <button key={k} type="button" onClick={() => { setBucket(k); setPage(1); }} className={`!min-h-0 text-left rounded-2xl ${bucket === k ? 'ring-2 ring-maroon/50' : ''}`}>
+            <button key={k} type="button" onClick={() => { setBucket(k); setPage(1); }} className={`!min-h-0 text-left rounded-2xl ${bucket === k ? 'ring-2 ring-[color:var(--adm-accent)]' : ''}`}>
               <Kpi icon={icon} tone={tone} value={counts[k] ?? '—'} label={label} sub={sub} />
             </button>
           ))}

@@ -108,10 +108,10 @@ const AdminCommunication = () => {
     <div>
       <PageHeader title="Communications" subtitle="Email templates, delivery logs, provider settings and system events. No campaigns or newsletters." />
 
-      <div className="flex gap-1 mb-6 bg-[var(--adm-hover)] p-1 rounded-lg w-fit">
+      <div className="flex flex-wrap gap-1 mb-6 bg-[var(--adm-hover)] p-1 rounded-lg w-fit">
         {[['templates', 'Templates'], ['logs', 'Email Logs'], ['settings', 'Settings'], ['events', 'System Events']].map(([k, label]) => (
           <button key={k} onClick={() => { setTab(k); setEditing(null); }}
-            className={`px-4 py-1.5 rounded-md text-[13px] font-medium transition-colors ${tab === k ? 'adm-card shadow adm-t1' : 'adm-t3 hover:text-[color:var(--adm-text-2)]'}`}>{label}</button>
+            className={`px-4 py-1.5 rounded-md text-[13px] font-medium transition-colors ${tab === k ? 'adm-card adm-t1' : 'adm-t3 hover:text-[color:var(--adm-text-2)]'}`}>{label}</button>
         ))}
       </div>
 
@@ -184,7 +184,7 @@ const AdminCommunication = () => {
               <Btn size="sm" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Btn>
               <Btn variant="outline" size="sm" onClick={doPreview}>Live Preview</Btn>
               <input className="fb-input text-sm flex-1" placeholder="test@email" value={testTo} onChange={(e) => setTestTo(e.target.value)} />
-              <Btn variant="outline" size="sm" onClick={sendTest} className="!text-maroon">Send Test</Btn>
+              <Btn variant="outline" size="sm" onClick={sendTest}>Send Test</Btn>
             </div>
           </Card>
           <Card className="!p-3">

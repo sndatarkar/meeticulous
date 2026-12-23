@@ -1,6 +1,7 @@
 // The follow-up window: pick one message, send it by WhatsApp and/or email.
 // Opens after a call is saved (pre-picked for the outcome) or from Communicate.
 import { useEffect, useState } from 'react';
+import { Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Btn } from '../../../components/admin/ui';
 import { crmColdCallSend, crmUpdateTemplate } from '../../../services/api';
@@ -86,11 +87,11 @@ export default function ColdCallCommunicate({ lead, templates, initialCategory, 
   };
 
   const channelCard = ({ key, title, icon, ready, checked, setChecked, to, pill }) => (
-    <div className={`rounded-2xl border p-4 flex items-center gap-3 ${checked && ready ? 'border-maroon/30' : 'adm-border'}`}>
+    <div className={`rounded-2xl border p-4 flex flex-wrap items-center gap-3 ${checked && ready ? 'border-maroon/30' : 'adm-border'}`}>
       <input type="checkbox" aria-label={`Send ${title}`} className="!w-5 !h-5 !min-h-0 !p-0 accent-maroon shrink-0" checked={checked && ready} disabled={!ready}
         onChange={(e) => setChecked(e.target.checked)} />
       {icon}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[110px] flex-1">
         <div className="text-[15px] font-bold adm-t1" style={HEADING}>{title}</div>
         <div className="text-[13px] adm-t3 truncate">{to}</div>
       </div>
@@ -132,7 +133,7 @@ export default function ColdCallCommunicate({ lead, templates, initialCategory, 
 
         <div>
           <div className="text-[14px] font-bold adm-t1 mb-2" style={HEADING}>Send via</div>
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {channelCard({
               key: 'whatsapp', title: 'WhatsApp', icon: <WaIcon />, ready: waReady, checked: sendWa, setChecked: setSendWa,
               to: formatPhone(lead.whatsapp_phone || lead.phone),
@@ -157,7 +158,7 @@ export default function ColdCallCommunicate({ lead, templates, initialCategory, 
         </div>
 
         <div className="flex flex-wrap items-center gap-4 pt-4 border-t adm-border">
-          <span className="text-maroon text-[20px]">⚡</span>
+          <Zap size={20} className="text-maroon" aria-hidden="true" />
           <span className="text-[12.5px] adm-t3 flex-1 min-w-[200px]">Sends now (you just spoke, so quiet hours don't apply). Logged to the lead.</span>
           <Btn variant="outline" onClick={() => onDone(afterSave)}>{afterSave ? 'Skip' : 'Cancel'}</Btn>
           <Btn disabled={!count || busy} onClick={send}>{busy ? 'Sending…' : 'Send follow-up'}</Btn>

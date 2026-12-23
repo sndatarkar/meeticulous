@@ -94,7 +94,7 @@ export default function AdminActivation() {
 
           {/* Test send */}
           <div className="mt-6 rounded-2xl bg-[var(--adm-warn-bg)] p-5">
-            <h2 className="font-heading text-sm font-bold text-[color:var(--adm-warn)]">Test send — all 4 nudges to one recipient</h2>
+            <h2 className="!mb-1 text-sm font-bold text-[color:var(--adm-warn)]">Test send — all 4 nudges to one recipient</h2>
             <p className="mb-3 text-xs text-[color:var(--adm-warn)]">Bypasses the on/off gates; sends only to who you enter. WhatsApp needs the AiSensy templates approved first.</p>
             <div className="flex flex-wrap items-end gap-2">
               <input value={test.email} onChange={(e) => setTest({ ...test, email: e.target.value })} placeholder="email" className="fb-input !w-full sm:!w-56 text-sm" />
@@ -107,7 +107,7 @@ export default function AdminActivation() {
 
           {/* Stuck worklist */}
           <div className="mt-8">
-            <h2 className="font-heading text-lg font-bold adm-t1">
+            <h2 className="!mb-1 text-lg font-bold adm-t1">
               Stuck: priced, no booking yet <span className="adm-t3">({stuck.length})</span>
             </h2>
             <p className="mb-3 text-sm adm-t3">The concierge call-list. Ask each: what stopped you sharing / getting booked?</p>
