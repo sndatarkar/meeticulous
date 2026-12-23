@@ -109,10 +109,10 @@ const AdminCommunication = () => {
     <div>
       <PageHeader title="Communications" subtitle="Email templates, delivery logs, provider settings and system events. No campaigns or newsletters." />
 
-      <div className="flex gap-1 mb-6 bg-[var(--adm-hover)] p-1 rounded-lg w-fit">
+      <div className="flex flex-wrap gap-1 mb-6 bg-[var(--adm-hover)] p-1 rounded-lg w-fit">
         {[['templates', 'Templates'], ['logs', 'Email Logs'], ['settings', 'Settings'], ['events', 'System Events']].map(([k, label]) => (
           <button key={k} onClick={() => { setTab(k); setEditing(null); }}
-            className={`px-4 py-1.5 rounded-md text-[13px] font-medium transition-colors ${tab === k ? 'adm-card shadow adm-t1' : 'adm-t3 hover:text-[color:var(--adm-text-2)]'}`}>{label}</button>
+            className={`px-4 py-1.5 rounded-md text-[13px] font-medium transition-colors ${tab === k ? 'adm-card adm-t1' : 'adm-t3 hover:text-[color:var(--adm-text-2)]'}`}>{label}</button>
         ))}
       </div>
 
@@ -133,21 +133,21 @@ const AdminCommunication = () => {
           </div>
           <div className="adm-card rounded-xl overflow-hidden">
             <table className="adm-table w-full text-sm">
-              <thead><tr className="text-left text-[11px]r adm-t3 border-b adm-border">
+              <thead><tr className="text-left text-[12px] adm-t3 border-b adm-border">
                 <th className="px-4 py-2.5">Template</th><th className="px-4 py-2.5">Category</th><th className="px-4 py-2.5">Status</th>
                 <th className="px-4 py-2.5">Last updated</th><th className="px-4 py-2.5">Actions</th>
               </tr></thead>
               <tbody>
                 {templates.map((t) => (
                   <tr key={t.id} className="border-b adm-border last:border-0 adm-hoverable">
-                    <td className="px-4 py-2.5"><span className="font-medium adm-t1">{t.name}</span><div className="text-[11px] adm-t3 font-mono">{t.event_key}{t.audience !== 'all' ? ` · ${t.audience}` : ''}</div></td>
+                    <td className="px-4 py-2.5"><span className="font-medium adm-t1">{t.name}</span><div className="text-[12px] adm-t3 font-mono">{t.event_key}{t.audience !== 'all' ? ` · ${t.audience}` : ''}</div></td>
                     <td className="px-4 py-2.5 text-xs adm-t2">{t.category}</td>
                     <td className="px-4 py-2.5"><Pill s={t.status} /></td>
                     <td className="px-4 py-2.5 text-xs adm-t3">{t.updated_at ? new Date(t.updated_at).toLocaleDateString('en-IN') : '—'}</td>
                     <td className="px-4 py-2.5 text-xs whitespace-nowrap">
-                      <button onClick={() => openEdit(t)} className="text-indigo-600 font-semibold hover:underline mr-3">Edit</button>
+                      <button onClick={() => openEdit(t)} className="text-maroon font-semibold hover:underline mr-3">Edit</button>
                       <button onClick={() => duplicate(t)} className="adm-t3 font-semibold hover:underline mr-3">Duplicate</button>
-                      {t.status !== 'archived' && <button onClick={() => archive(t)} className="text-amber-600 font-semibold hover:underline">Archive</button>}
+                      {t.status !== 'archived' && <button onClick={() => archive(t)} className="text-[color:var(--adm-warn)] font-semibold hover:underline">Archive</button>}
                     </td>
                   </tr>
                 ))}
@@ -164,7 +164,7 @@ const AdminCommunication = () => {
           <Card className="space-y-3">
             <div className="flex items-center justify-between">
               <button onClick={() => setEditing(null)} className="text-sm adm-t3 hover:text-[color:var(--adm-text-1)]">← Back</button>
-              <span className="text-[11px] font-mono adm-t3">{form.event_key}</span>
+              <span className="text-[12px] font-mono adm-t3">{form.event_key}</span>
             </div>
             <div><label className="block text-xs font-semibold adm-t3 mb-1">Template name</label>
               <input className="fb-input text-sm" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
@@ -180,15 +180,15 @@ const AdminCommunication = () => {
               <div><label className="block text-xs font-semibold adm-t3 mb-1">CTA url</label>
                 <input className="fb-input text-sm" value={form.cta_url || ''} onChange={(e) => setForm({ ...form, cta_url: e.target.value })} /></div>
             </div>
-            <p className="text-[11px] adm-t3">Variables: <code>{'{{first_name}} {{service_name}} {{vendor_name}} {{booking_date}} {{booking_time}} {{otp}} {{badge_name}} {{plan_name}} {{support_email}}'}</code></p>
+            <p className="text-[12px] adm-t3">Variables: <code>{'{{first_name}} {{service_name}} {{vendor_name}} {{booking_date}} {{booking_time}} {{otp}} {{badge_name}} {{plan_name}} {{support_email}}'}</code></p>
             <div className="flex gap-2 pt-2 border-t adm-border">
               <Btn size="sm" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Btn>
               <Btn variant="outline" size="sm" onClick={doPreview}>Live Preview</Btn>
               <input className="fb-input text-sm flex-1" placeholder="test@email" value={testTo} onChange={(e) => setTestTo(e.target.value)} />
-              <Btn variant="outline" size="sm" onClick={sendTest} className="!text-violet-700">Send Test</Btn>
+              <Btn variant="outline" size="sm" onClick={sendTest}>Send Test</Btn>
             </div>
           </Card>
-          <Card className="p-3">
+          <Card className="!p-3">
             <p className="text-xs font-semibold adm-t3 px-1 pb-2">Live preview (sample data)</p>
             {preview
               ? <iframe title="preview" srcDoc={preview} className="w-full h-[640px] rounded-lg border adm-border" />
@@ -212,7 +212,7 @@ const AdminCommunication = () => {
           </div>
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
-              <thead><tr className="text-left text-[11px]r adm-t3 border-b adm-border">
+              <thead><tr className="text-left text-[12px] adm-t3 border-b adm-border">
                 <th className="px-4 py-2">Time</th><th className="px-4 py-2">Recipient</th><th className="px-4 py-2">Event</th>
                 <th className="px-4 py-2">Status</th><th className="px-4 py-2">Tries</th><th className="px-4 py-2">Error</th><th className="px-4 py-2"></th>
               </tr></thead>
@@ -221,11 +221,11 @@ const AdminCommunication = () => {
                   <tr key={l.id} className="border-b adm-border last:border-0 adm-hoverable">
                     <td className="px-4 py-2 text-xs adm-t3 whitespace-nowrap">{new Date(l.created_at).toLocaleString('en-IN')}</td>
                     <td className="px-4 py-2 text-xs adm-t2">{l.recipient}</td>
-                    <td className="px-4 py-2 font-mono text-[11px] adm-t2">{l.event_key}</td>
+                    <td className="px-4 py-2 font-mono text-[12px] adm-t2">{l.event_key}</td>
                     <td className="px-4 py-2"><Pill s={l.status} /></td>
                     <td className="px-4 py-2 text-xs adm-t2">{l.attempts}</td>
-                    <td className="px-4 py-2 text-xs text-red-500 max-w-[200px] truncate" title={l.error || ''}>{l.error || '—'}</td>
-                    <td className="px-4 py-2">{l.status === 'failed' && <button onClick={() => retry(l)} className="text-xs font-semibold text-indigo-600 hover:underline">Retry</button>}</td>
+                    <td className="px-4 py-2 text-xs text-[color:var(--adm-danger)] max-w-[200px] truncate" title={l.error || ''}>{l.error || '—'}</td>
+                    <td className="px-4 py-2">{l.status === 'failed' && <button onClick={() => retry(l)} className="text-xs font-semibold text-maroon hover:underline">Retry</button>}</td>
                   </tr>
                 ))}
                 {logs.length === 0 && <tr><td colSpan="7" className="text-center text-sm adm-t3 py-8">No email logs.</td></tr>}
@@ -241,7 +241,7 @@ const AdminCommunication = () => {
           <div><label className="block text-xs font-semibold adm-t3 mb-1">Provider</label>
             <div className="w-44"><MeetDropdown size="sm" ariaLabel="Provider" value={settings.provider} onChange={(v) => setSettings({ ...settings, provider: v })}
               options={[{ value: 'smtp', label: 'SMTP' }, { value: 'resend', label: 'Resend' }, { value: 'ses', label: 'Amazon SES' }]} /></div>
-            <p className="text-[11px] adm-t3 mt-1">Swap providers without code changes. SMTP is the default.</p></div>
+            <p className="text-[12px] adm-t3 mt-1">Swap providers without code changes. SMTP is the default.</p></div>
           <div className="grid grid-cols-2 gap-3">
             <div><label className="block text-xs font-semibold adm-t3 mb-1">From name</label>
               <input className="fb-input text-sm" value={settings.from_name || ''} onChange={(e) => setSettings({ ...settings, from_name: e.target.value })} /></div>
@@ -264,7 +264,7 @@ const AdminCommunication = () => {
       {tab === 'events' && (
         <div className="adm-card rounded-xl overflow-hidden">
           <table className="adm-table w-full text-sm">
-            <thead><tr className="text-left text-[11px]r adm-t3 border-b adm-border">
+            <thead><tr className="text-left text-[12px] adm-t3 border-b adm-border">
               <th className="px-4 py-2.5">Event</th><th className="px-4 py-2.5">Templates</th><th className="px-4 py-2.5">Active</th>
             </tr></thead>
             <tbody>
@@ -272,7 +272,7 @@ const AdminCommunication = () => {
                 <tr key={ev.event_key} className="border-b adm-border last:border-0">
                   <td className="px-4 py-2.5 font-mono text-xs adm-t2">{ev.event_key}</td>
                   <td className="px-4 py-2.5 text-xs adm-t2">{ev.templates.map((t) => t.name).join(', ')}</td>
-                  <td className="px-4 py-2.5">{ev.has_active ? <Pill s="active" /> : <span className="text-xs text-red-500 font-semibold">none</span>}</td>
+                  <td className="px-4 py-2.5">{ev.has_active ? <Pill s="active" /> : <span className="text-xs text-[color:var(--adm-danger)] font-semibold">none</span>}</td>
                 </tr>
               ))}
               {events.length === 0 && <tr><td colSpan="3" className="text-center text-sm adm-t3 py-8"><SkeletonRows /></td></tr>}
