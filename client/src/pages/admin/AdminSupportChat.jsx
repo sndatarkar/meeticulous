@@ -653,7 +653,7 @@ export default function AdminSupportChat() {
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 border-b adm-border">
         {FILTERS.map((f) => (
           <button key={f.id} onClick={() => setFilter(f.id)}
-            className={'-mb-px !rounded-none border-b-2 pb-2 text-sm font-semibold transition-colors ' +
+            className={'-mb-px rounded-xs border-b-2 pb-2 text-sm font-semibold transition-colors ' +
               (filter === f.id ? 'border-[var(--adm-accent)] text-maroon' : 'border-transparent adm-t3 hover:text-[var(--adm-text-1)]')}>
             {f.label}
           </button>

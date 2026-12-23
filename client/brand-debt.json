@@ -767,9 +767,6 @@
     "offPalette": 2,
     "rawErrorToast": 7
   },
-  "pages/admin/AdminSupportChat.jsx": {
-    "radius": 1
-  },
   "pages/admin/AdminTestimonials.jsx": {
     "rawErrorToast": 1
   },
