@@ -32,7 +32,7 @@ vi.mock('../services/api', () => ({ linkedinHostAuth: h.linkedinHostAuth, verify
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ adoptSession: h.adoptSession, updateUser: h.updateUser }) }));
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('../components/common/Seo', () => ({ default: () => null }));
-vi.mock('../components/loaders/MeeticulousLoader', () => ({ SlotPeekaboo: () => null }));
+vi.mock('../components/loaders/MeeticulousLoader', () => ({ EeStroke: () => null }));
 
 import toast from 'react-hot-toast';
 import LinkedinAuthDone from '../pages/LinkedinAuthDone';

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
-import { SlotPulse } from '../loaders/MeeticulousLoader';
+import { EeStroke } from '../loaders/MeeticulousLoader';
 
 const BadgeArt = ({ badge }) =>
   badge.image_url ? (
@@ -22,7 +22,7 @@ export function ProfileBadges({ badges, loaded, onSelect }) {
   if (!loaded && !badges.length)
     return (
       <div className="hp-card py-16 flex justify-center">
-        <SlotPulse size={28} label="Loading badges" />
+        <EeStroke color="var(--profile-accent, var(--mt-maroon))" label="Loading badges" />
       </div>
     );
   if (!badges.length)

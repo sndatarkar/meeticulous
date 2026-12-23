@@ -25,7 +25,8 @@ import { DEFAULT_THEME_COLOR, isValidHex, applyProfileTheme } from "../utils/the
 import { downloadReceipt } from "../utils/receipt";
 import { fireCelebration } from "../utils/celebration";
 import loadRazorpay from "../utils/loadRazorpay";
-import { SlotPulse } from "../components/loaders/MeeticulousLoader";
+import { EeStroke } from "../components/loaders/MeeticulousLoader";
+import { hostSeedColor, rememberHost } from "../utils/hostSeed";
 import CheckoutCrew, { CheckoutField } from "../components/checkout/CheckoutCrew";
 import SwipeToPay from "../components/checkout/SwipeToPay";
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from "../components/checkout/CheckoutFrame";
@@ -917,12 +918,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   // loading spinner paints before that. Seed it from a colour the profile page
   // stashed for this slug so the spinner matches the host immediately; fall back
   // to brand orange only for a cold direct link (never visited the profile).
-  const seededTheme = useMemo(() => {
-    try {
-      const c = sessionStorage.getItem(`bas_theme:${profileSlug}`);
-      return isValidHex(c) ? c : null;
-    } catch { return null; }
-  }, [profileSlug]);
+  const seededTheme = useMemo(() => hostSeedColor(profileSlug) || null, [profileSlug]);
 
   // Derive theme color from host profile (seed → default while host loads).
   const themeColor = host && isValidHex(host.theme_color)
@@ -938,16 +934,12 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
 
   // Once the host resolves, remember its theme colour so a refresh or a repeat
   // booking paints the spinner in the host's colour from the first frame.
-  useEffect(() => {
-    if (host && isValidHex(host.theme_color)) {
-      try { sessionStorage.setItem(`bas_theme:${profileSlug}`, host.theme_color); } catch { /* private mode */ }
-    }
-  }, [host, profileSlug]);
+  useEffect(() => { rememberHost(profileSlug, host); }, [host, profileSlug]);
 
   if (loading)
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-6 bg-cream">
-        <SlotPulse size={56} color={themeColor} label="Setting up your booking" />
+        <EeStroke color={themeColor} label="Setting up your booking" />
         <p className="mt-5 text-lg font-bold text-ink">Setting up your booking</p>
         <p className="mt-1 text-sm text-muted">Just a moment while we load the calendar…</p>
       </div>

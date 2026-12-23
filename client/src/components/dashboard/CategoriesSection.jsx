@@ -5,7 +5,7 @@ import { toastError } from '../../utils/toastError';
 import { Check, Lock } from 'lucide-react';
 import { getCategories, hostGetCategories, hostUpdateCategories } from '../../services/api';
 import { getCategoryRules, groupCategories } from '../../utils/categoryUtils';
-import { SlotPulse } from '../loaders/MeeticulousLoader';
+import { EeStroke } from '../loaders/MeeticulousLoader';
 
 // Plan-gated category management. The rule comes from the plan's limits.categories
 // value that GET /host/categories returns: 0 = locked, 1 = swap, N = up to N, -1 = any.
@@ -78,7 +78,7 @@ const CategoriesSection = ({ onSaved }) => {
     }
   };
 
-  if (loading) return <div className="py-6 flex justify-center"><SlotPulse size={28} label="Loading categories" /></div>;
+  if (loading) return <div className="py-6 flex justify-center"><EeStroke size={56} showWordmark={false} label="Loading categories" /></div>;
 
   return (
     <div className="space-y-3">
