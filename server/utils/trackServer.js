@@ -14,6 +14,7 @@
 // Disabled per-tool when its env keys are unset → safe in dev/test/local.
 const crypto = require('crypto');
 const { capture: phCapture } = require('./posthog');
+const { readCookie, parseConsent, consentValue } = require('../lib/consent');
 const { getClientIp } = require('../lib/clientIp');
 
 const GA4_ID     = process.env.GA4_MEASUREMENT_ID;     // G-XXXXXXXXXX
@@ -47,21 +48,9 @@ const CONVERSIONS = {
 };
 
 // ── Consent ──────────────────────────────────────────────────────────────────
-// The banner's choice arrives as the first-party cookie mt_consent=a<0|1>m<0|1>
-// (client services/analytics/consent.js). GA4 needs Analytics, Meta needs Marketing.
-// Unknown = no: a webhook, reconciler or cron has no visitor to ask, so it sends
-// nothing to either (founder, 2026-12-23). PostHog is not covered by this gate.
-const CONSENT_RE = /^a([01])m([01])$/;
-function parseConsent(value) {
-  const m = CONSENT_RE.exec(String(value || ''));
-  return { analytics: m?.[1] === '1', marketing: m?.[2] === '1' };
-}
-// The raw flag value, for carrying through a signed OAuth state (the callback lands on
-// the API host, where our site's cookies are not sent). undefined when absent or junk.
-function consentValue(req) {
-  const v = readCookie(req, 'mt_consent');
-  return CONSENT_RE.test(v || '') ? v : undefined;
-}
+// lib/consent.js reads the banner's choice. GA4 needs Analytics, Meta needs Marketing.
+// Unknown = no: a webhook, reconciler or cron has no visitor to ask, so it sends nothing
+// to either (founder, 2026-12-23). PostHog then gets the event without any identity.
 
 const sha256 = (v) =>
   v ? crypto.createHash('sha256').update(String(v).trim().toLowerCase()).digest('hex') : undefined;
@@ -120,12 +109,6 @@ function sendGA4(distinctId, map, { value, currency = 'INR', gaClientId, eventId
 // from the fbclid query/body param. IP + user-agent are the visitor's. Pass ONLY
 // a genuine browser req here — a webhook's req carries the payment provider's
 // IP/UA, which would poison match quality. Returns {} when req is absent.
-function readCookie(req, name) {
-  const raw = req && req.headers && req.headers.cookie;
-  if (!raw) return undefined;
-  const m = raw.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
-  return m ? decodeURIComponent(m[1]) : undefined;
-}
 function metaMatchFromReq(req) {
   if (!req) return {};
   let fbc = readCookie(req, '_fbc');
@@ -207,11 +190,12 @@ function sendMetaCapi(map, { value, currency = 'INR', eventId, ...match }) {
 //     Pass req (its cookie holds the visitor's consent) or its raw value as `consent`; without
 //     either, nothing goes to GA4 or Meta.
 function trackServer(distinctId, event, properties = {}, conversion = {}) {
-  phCapture(distinctId, event, properties); // PostHog — unchanged behaviour
+  const flags = conversion.consent || consentValue(conversion.req);
+  phCapture(distinctId, event, properties, ...(flags ? [flags] : [])); // decides on identity itself
   if (isTest) return;
   const map = CONVERSIONS[event];
   if (!map) return;
-  const consent = parseConsent(conversion.consent || consentValue(conversion.req));
+  const consent = parseConsent(flags);
   // Enrich with Meta match keys: IP/UA/fbp/fbc from the browser req (conversion.req,
   // present only on genuine browser call sites) + external_id from the distinctId we
   // already have. GA4/Meta senders destructure named fields, so `req` is never
