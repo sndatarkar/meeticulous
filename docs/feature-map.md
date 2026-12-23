@@ -424,4 +424,4 @@ Meeticulous's own page for the Instagram, LinkedIn and YouTube bios. Design: `de
 
 - Reserve opens the normal booking page with `?slot=`; there is no second booking flow.
 - To show real posts, add tiles with `href` to `FEEDS`. Guide tiles must be live `/blog` slugs (`linksPage.test.jsx`).
-- Not built: the host version (`/:username/links`). It needs a place to store a host's links and posts.
+- Meeticulous's own page only: no host version (`/:username/links`), founder call 2026-12-24.
