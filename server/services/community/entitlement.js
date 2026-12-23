@@ -88,20 +88,22 @@ async function maxTierRank(supabaseAdmin, { hostId, viewerId }) {
 }
 
 /**
- * Turn an already-serialized post into a locked teaser: body/media/comments withheld,
- * a short preview and the lock chip kept (brief §4). `requiredTier` = { name } for the CTA.
- * The CTA/link itself is rendered client-side from `lock`.
+ * Turn an already-serialized post into a locked teaser: who wrote it, its title, its counts and
+ * the lock. Everything inside is withheld by name — body, photos, poll, linked service, open
+ * slots — and so is any preview the host did not write. `requiredTier` = { name } for the CTA.
  */
 function postToTeaser(item, { requiredTier = null, teaserLine = null } = {}) {
-  const preview = teaserLine
-    || (item.body ? String(item.body).slice(0, 140) : '');
   return {
     ...item,
     locked: true,
-    body: '',            // no body text
-    media: [],           // no real media bytes
-    comment_count: item.comment_count, // count is fine; contents are fetched separately and gated there
-    teaser: preview,
+    body: '',
+    media: [],
+    poll: null,
+    service: null,
+    slot_drop: null,
+    accepted_comment_id: null,
+    is_indexable: false,
+    teaser: teaserLine || 'Members-only post',
     lock: {
       audience: item.audience || 'tier',
       tier_name: requiredTier?.name || null,
