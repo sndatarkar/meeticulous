@@ -65,12 +65,16 @@ describe('passView — owned pass states', () => {
   test('payment due', () => {
     const v = passView({ tier: inner, program, host, membership: { ...m, status: 'past_due' }, now: NOW });
     expect(v.status).toEqual({ tone: 'due', label: 'Payment due' });
-    expect(v.expiry).toBe('Payment due · update in Razorpay');
+    expect(v.expiry).toBe('Payment due');
   });
-  test('ended', () => {
-    const v = passView({ tier: inner, program, host, membership: { ...m, status: 'canceled' }, now: NOW });
+  test('ended, past the period end, says when', () => {
+    const v = passView({ tier: inner, program, host, membership: { ...m, status: 'canceled', current_period_end: '2026-11-30T00:00:00Z' }, now: NOW });
     expect(v.status).toEqual({ tone: 'ended', label: 'Ended' });
-    expect(v.expiry).toBe('Ended 11 Jan 2027');
+    expect(v.expiry).toBe('Ended 30 Nov 2026');
+  });
+  test('ended early (paid days left) never names a future date', () => {
+    const v = passView({ tier: inner, program, host, membership: { ...m, status: 'canceled' }, now: NOW });
+    expect(v.expiry).toBe('Ended');
   });
   test('a free membership never shows a renewal', () => {
     const v = passView({ tier: friends, program, host, membership: { ...m, current_period_end: null }, now: NOW });
