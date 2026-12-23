@@ -80,7 +80,7 @@ Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.
 
 ### Unreleased
 **Improved**
-- A guest's memberships are now member passes in folders (Free, Monthly, Yearly and Past), and each membership's own page shows its pass
+- A guest's memberships are now member passes in folders (Free, Monthly, Yearly and Past), and each membership's own page shows its pass <!-- #915 -->
 
 ### 1.3.5 — Dhanush · Dec 23 (#857, and the follow-up ship the same day)
 **New**
