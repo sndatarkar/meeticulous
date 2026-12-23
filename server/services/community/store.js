@@ -428,7 +428,7 @@ async function loadAuthors(ids) {
   const list = uniq(ids);
   if (!list.length) return { profiles: new Map(), members: new Map(), dualIds: new Set() };
   const [p, m] = await Promise.all([
-    run(db('profiles').select('id, name, first_name, username, profile_image, is_host, is_banned, theme_color').in('id', list)),
+    run(db('profiles').select('id, name, first_name, username, profile_image, profession, is_host, is_banned, theme_color').in('id', list)),
     run(db('community_members').select('user_id, badge').in('user_id', list)),
   ]);
   const hostIds = (p || []).filter((r) => r.is_host).map((r) => r.id);
