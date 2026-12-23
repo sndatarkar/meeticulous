@@ -1,6 +1,6 @@
 /**
  * tests/unit/authController.test.js
- * Tests for registerVendor, registerUser, login, sendOtp, verifyOtp, getMe.
+ * Tests for registerVendor, login, sendOtp, verifyOtp, getMe.
  */
 jest.mock('../../config/supabase', () => {
   const mockChain = () => {
@@ -68,7 +68,7 @@ const { supabaseAdmin }  = require('../../config/supabase');
 const otpStore           = require('../../utils/otpStore');
 const featureFlags       = require('../../services/featureFlags');
 const {
-  registerVendor, registerUser, login, sendOtp, verifyOtp, getMe, updateMe,
+  registerVendor, login, sendOtp, verifyOtp, getMe, updateMe,
   normalizeSeedTimezone,
 } = require('../../controllers/authController');
 
@@ -165,37 +165,6 @@ describe('registerVendor', () => {
     for (const field of ['_id', 'name', 'email', 'role', 'plan', 'username', 'token', 'refresh_token']) {
       expect(payload).toHaveProperty(field);
     }
-  });
-});
-
-// ── registerUser ─────────────────────────────────────────────────────────────
-
-describe('registerUser', () => {
-  beforeEach(() => mockAuthCreate(USER_PROFILE));
-
-  test('requires name, email, password', async () => {
-    const r = res();
-    await registerUser(req({}), r);
-    expect(r.status).toHaveBeenCalledWith(400);
-  });
-
-  test('returns 409 when email already exists as vendor', async () => {
-    supabaseAdmin.from.mockReturnValueOnce({
-      select: jest.fn().mockReturnThis(),
-      eq:     jest.fn().mockReturnThis(),
-      maybeSingle: jest.fn().mockResolvedValue({ data: { id: 'x', role: 'host' } }),
-    });
-    const r = res();
-    await registerUser(req({ name: 'Bob', email: 'bob@user.com', password: 'pass123' }), r);
-    expect(r.status).toHaveBeenCalledWith(409);
-    expect(r.json.mock.calls[0][0].message).toMatch(/already exists/i);
-  });
-
-  test('returns role: guest on success', async () => {
-    const r = res();
-    await registerUser(req({ name: 'Bob', email: 'bob@user.com', password: 'pass123' }), r);
-    expect(r.status).toHaveBeenCalledWith(201);
-    expect(r.json.mock.calls[0][0].role).toBe('guest');
   });
 });
 
