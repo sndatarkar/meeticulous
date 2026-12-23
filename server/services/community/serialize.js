@@ -17,6 +17,8 @@ function serializeAuthor(profile, member, dual = false) {
     avatar_url: profile.profile_image || null,
     role: host ? (dual ? 'host_guest' : 'host') : 'guest',
     badge: member?.badge || null,
+    // The host's public profession, shown under the name on collaboration posts.
+    ...(host && profile.profession?.trim() ? { headline: profile.profession.trim() } : {}),
     // Tithi (Chief of Staff) links to her custom profile page, not /<username>.
     profile_url: profile.id === (process.env.COMMUNITY_TITHI_USER_ID || null)
       ? '/agent-tithi'

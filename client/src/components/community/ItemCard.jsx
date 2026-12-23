@@ -375,10 +375,9 @@ export default function ItemCard({ item, detail = false, onReply, actions, onHid
           {/* One identity row for both views. The "⋯" is anchored to the card edge and
               never competes with the name for space. */}
           <div className="flex items-center gap-3">
-            <AuthorChip author={item.author} meta={meta} badge={<IdentityBadge author={item.author} />} collaborators={item.collaborators || []} />
-            {/* Two-line collaboration header: the ⋯ lines up with the author's name
-                (line 1), not the middle of both lines. */}
-            {menu && <span className={item.collaborators?.length ? 'shrink-0 -mt-3 self-start md:-mt-2' : 'shrink-0'}>{menu}</span>}
+            <AuthorChip author={item.author} meta={meta} badge={<IdentityBadge author={item.author} />} collaborators={item.collaborators || []} action={menu} />
+            {/* With collaborators the header places the ⋯ itself, on the author's line. */}
+            {menu && !item.collaborators?.length && <span className="shrink-0">{menu}</span>}
           </div>
           {/* Chips sit on their own row: inside the identity line they were what pushed
               the time, and then the handle, onto lines of their own. */}

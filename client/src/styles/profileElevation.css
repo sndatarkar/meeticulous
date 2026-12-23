@@ -2413,18 +2413,6 @@
   gap: 3px;
   max-width: 100%;
 }
-.hp-community-author-names .hp-community-author-name a {
-  color: inherit;
-  text-decoration: none;
-}
-.hp-community-author-names .hp-community-author-name a:hover {
-  text-decoration: underline;
-}
-.hp-community-author-and {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--neutral-500, #8C716D);
-}
 .hp-community-author > .hp-community-author-sub {
   margin-left: auto;
   flex-shrink: 0;

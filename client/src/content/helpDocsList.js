@@ -26,6 +26,7 @@ export const HELP_DOCS = [
   { slug: 'leaving-a-review', category: 'Guests' },
   { slug: 'buying-digital-products', category: 'Guests' },
   { slug: 'buying-video-courses', category: 'Guests' },
+  { slug: 'joining-and-cancelling-a-membership', category: 'Guests' },
   { slug: 'your-profile-and-email-preferences', category: 'Guests' },
   // Hosts
   { slug: 'becoming-a-host', category: 'Hosts' },
@@ -39,6 +40,7 @@ export const HELP_DOCS = [
   { slug: 'branding-and-theme-colours', category: 'Hosts' },
   { slug: 'selling-digital-products', category: 'Hosts' },
   { slug: 'selling-video-courses', category: 'Hosts' },
+  { slug: 'running-paid-memberships', category: 'Hosts' },
   { slug: 'reminders-notifications-and-badges', category: 'Hosts' },
   { slug: 'kyc-and-verification', category: 'Hosts' },
   // General / Trust

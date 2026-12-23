@@ -711,7 +711,8 @@ function App() {
   // for the stripped footer, forced on even when it would normally be hidden.
   const [footerMode, setFooterMode] = useState('default');
   const [serviceChrome, setServiceChrome] = useState(false);
-  const chromeValue = useMemo(() => ({ setChromeHidden, setFooterMode, setServiceChrome }), []);
+  const [hostColor, setHostColor] = useState(null);
+  const chromeValue = useMemo(() => ({ setChromeHidden, setFooterMode, setServiceChrome, setHostColor }), []);
 
   // Host profile URLs (/:username, /:username/{products|courses|membership|badges}) own a
   // host-branded header. HostProfile hides the global navbar itself, but only once its
@@ -1326,7 +1327,7 @@ function App() {
       {footerMode === 'minimal'
         ? !chromeHidden && !location.pathname.startsWith('/admin') && <Footer variant="minimal" />
         : !hideFooter && (compactFooter
-          ? <Footer variant="compact" stickyBar />
+          ? <Footer variant="compact" stickyBar hostColor={hostColor} />
           : <Footer variant="full" showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />)}
       </RouteErrorBoundary>
       {!hideBot && (
