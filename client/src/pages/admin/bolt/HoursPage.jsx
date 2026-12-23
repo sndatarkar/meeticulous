@@ -74,10 +74,10 @@ export default function HoursPage() {
 
       <form onSubmit={add} className="mt-4 flex flex-wrap items-end gap-2">
         <label className="text-xs adm-t3">Date
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className="mt-1 block rounded-lg border adm-border px-2 py-1.5 text-sm adm-t1" />
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className="mt-1 block rounded-sm adm-card px-3 py-1.5 text-sm adm-t1" />
         </label>
         <label className="min-w-[10rem] flex-1 text-xs adm-t3">Label
-          <input type="text" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Diwali" className="mt-1 block w-full rounded-lg border adm-border px-2 py-1.5 text-sm adm-t1" />
+          <input type="text" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Diwali" className="mt-1 block w-full rounded-sm adm-card px-3 py-1.5 text-sm adm-t1" />
         </label>
         <button type="submit" disabled={busy || !date} className="rounded-lg bg-maroon px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">Add</button>
       </form>
