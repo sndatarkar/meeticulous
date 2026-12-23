@@ -237,7 +237,7 @@ export default function BookASlothVsMeeticulous() {
           </div>
           <div className="mt-card mt-5">
             <h3 className="text-lg font-bold text-[color:var(--fg-brand)]">At {inr(exampleRevenue)} in monthly paid bookings</h3>
-            <dl className="grid gap-3 sm:grid-cols-3">
+            <dl className="grid gap-3 sm:grid-cols-2">
               {[
                 [`Meeticulous ${FREE_PLAN.name} at ${commission.free} appointment commission`, exampleCommission],
                 [`Book A Sloth free plan at ${slothRate}% commission`, slothExampleCommission],
