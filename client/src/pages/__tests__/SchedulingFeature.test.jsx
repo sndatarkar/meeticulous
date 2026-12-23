@@ -19,7 +19,7 @@ describe('Scheduling feature page', () => {
     renderPage();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getAllByRole('link', { name: /start free/i })[0].getAttribute('href')).toBe('/become-a-host');
-    expect(screen.getByRole('link', { name: /see a live booking page/i }).getAttribute('href')).toBe('/contact');
+    expect(screen.getByRole('link', { name: /see a demo booking page/i }).getAttribute('href')).toBe('/demo');
   });
 
   it('confirms a booking when a free slot is picked, and booked slots are disabled', async () => {

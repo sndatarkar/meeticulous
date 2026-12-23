@@ -407,10 +407,10 @@ const GOOGLE_SCOPES = [
 /* ── Trust & security badges ── */
 export const TRUST = [
   { icon: Lock, title: "Secure payments", desc: "Processed by Razorpay, India's trusted gateway.", tile: "bg-blue-100 text-blue-600" },
-  { icon: ShieldCheck, title: "SSL encrypted", desc: "Every page and payment is encrypted end to end.", tile: "bg-emerald-100 text-emerald-600" },
-  { icon: Eye, title: "Privacy-first", desc: "Your data is yours. Never sold, never shared.", tile: "bg-violet-100 text-violet-600" },
+  { icon: ShieldCheck, title: "SSL encrypted", desc: "Pages load over an encrypted connection. Payment details go straight to Razorpay.", tile: "bg-emerald-100 text-emerald-600" },
+  { icon: Eye, title: "Privacy-first", desc: "We never sell your data. Our Privacy Policy lists who we share it with, and why.", tile: "bg-violet-100 text-violet-600" },
   { icon: FileCheck, title: "You own your data", desc: "Clients, bookings and earnings always belong to you.", tile: "bg-cyan-100 text-cyan-600" },
-  { icon: Download, title: "Export anytime", desc: "Download your data whenever you want to.", tile: "bg-amber-100 text-amber-500" },
+  { icon: Download, title: "Export anytime", desc: "Download your client list as a spreadsheet. Pro covers every client.", tile: "bg-amber-100 text-amber-500" },
 ];
 
 /* ════════════════════════════════════════════════════════════
@@ -869,7 +869,7 @@ export const HomeLayout = ({ content }) => {
           </Reveal>
 
           <p className="mx-auto mt-6 max-w-[750px] text-center text-sm font-medium text-ink">
-            Meeticulous does not sell or share your data with third parties. <span className="text-maroon">Ever.</span>
+            We never sell your data. <span className="text-maroon">Ever.</span> We share it only with the services that run Meeticulous, such as Razorpay for payments and Google for your calendar.
           </p>
           </>}
         </div>
