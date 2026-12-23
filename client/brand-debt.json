@@ -677,7 +677,6 @@
     "offPalette": 2
   },
   "pages/admin/AdminFeatureStatus.jsx": {
-    "offPalette": 1,
     "rawErrorToast": 1
   },
   "pages/admin/AdminFeedback.jsx": {
