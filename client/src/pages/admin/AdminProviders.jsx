@@ -9,6 +9,10 @@ import { normalizePlan, getPlanBorderLabel } from '../../utils/themeUtils';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 import { toastError } from '../../utils/toastError';
+import { sessionCan } from '../../components/admin/adminNav';
+
+// Super admin only, as on the server (users.email).
+const canChangeEmail = () => { try { return sessionCan(JSON.parse(localStorage.getItem('bas_admin') || 'null'), 'users.email'); } catch { return false; } };
 
 const PROVIDER_ICON = 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M16 11l2 2 4-4';
 
@@ -82,13 +86,14 @@ const RowActions = ({ p, onEdit, onVerify, onBan, onSeo, onDelete }) => {
 
 // Compact edit modal. Only the fields the server's updateUser whitelist accepts
 // (name / email / admin_notes). Role, verify, ban have their own menu actions.
-const ProviderEditModal = ({ entity, onClose, onSaved }) => {
+export const ProviderEditModal = ({ entity, onClose, onSaved }) => {
   const [form, setForm] = useState({
     name: entity.name || '',
     email: entity.email || '',
     admin_notes: entity.admin_notes || '',
   });
   const [saving, setSaving] = useState(false);
+  const [emailOpen] = useState(canChangeEmail);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   useEffect(() => {
@@ -100,7 +105,7 @@ const ProviderEditModal = ({ entity, onClose, onSaved }) => {
   const submit = async () => {
     setSaving(true);
     try {
-      await adminUpdateUser(entity.id, { name: form.name, email: form.email, admin_notes: form.admin_notes });
+      await adminUpdateUser(entity.id, { name: form.name, ...(emailOpen && { email: form.email }), admin_notes: form.admin_notes });
       toast.success('Saved');
       onSaved?.();
       onClose();
@@ -127,8 +132,13 @@ const ProviderEditModal = ({ entity, onClose, onSaved }) => {
           </label>
           <label className="block">
             <span className="text-[12px] font-semibold text-gray-700">Email</span>
-            <span className="block text-[11px] text-gray-400">Changing this updates their login email.</span>
-            <input value={form.email} onChange={set('email')} className={input} />
+            <span className="block text-[11px] text-gray-400">
+              {emailOpen
+                ? 'This is their sign-in email. Changing it signs them out everywhere, ends their password and tells the old address.'
+                : 'Only the super admin can change a sign-in email.'}
+            </span>
+            <input type="email" value={form.email} onChange={set('email')} disabled={!emailOpen}
+              className={`${input} disabled:bg-gray-50 disabled:text-gray-400`} />
           </label>
           <label className="block">
             <span className="text-[12px] font-semibold text-gray-700">Admin notes</span>

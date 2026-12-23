@@ -97,7 +97,7 @@ const AdminCommunication = () => {
 
   const duplicate = async (t) => { try { await adminEmailDuplicate(t.id); toast.success('Duplicated (draft)'); loadTemplates(); } catch { toast.error('Duplicate failed'); } };
   const archive = async (t) => { try { await adminEmailArchive(t.id); toast.success('Archived'); loadTemplates(); } catch (e) { toast.error(e?.response?.data?.message || 'Archive failed'); } };
-  const retry = async (l) => { try { await adminEmailRetry(l.id); toast.success('Re-queued'); loadLogs(); } catch { toast.error('Retry failed'); } };
+  const retry = async (l) => { try { await adminEmailRetry(l.id); toast.success('Re-queued'); loadLogs(); } catch (e) { toast.error(e.response?.data?.message || 'Retry failed'); } };
 
   const saveSettings = async () => {
     try { const r = await adminEmailSaveSettings(settings); setSettings(r.data); toast.success('Settings saved'); }

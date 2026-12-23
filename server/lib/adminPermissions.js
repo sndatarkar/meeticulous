@@ -50,6 +50,7 @@ const PERMISSIONS = [
   // Engagement
   'notifications.view', 'email.manage', 'whatsapp.manage',
   'campaigns.view', 'campaigns.manage',
+  'users.email', // change a sign-in email = hand over the account: super only (wildcard), 2026-12-23
   'campaigns.push', // marketing push: super only (wildcard) — founder decision 2026-12-09
   // Sales CRM (leads pipeline, timeline, sends, sequences)
   'leads.view', 'leads.manage',
