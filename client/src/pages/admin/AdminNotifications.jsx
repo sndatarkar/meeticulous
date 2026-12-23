@@ -10,9 +10,9 @@ import {
 import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
-const Toggle = ({ on, onChange, color = 'bg-emerald-500', label }) => (
+const Toggle = ({ on, onChange, color = 'bg-[var(--adm-ok)]', label }) => (
   <button onClick={onChange} type="button" role="switch" aria-checked={on} aria-label={label}
-    className={`relative w-10 h-5 rounded-full transition-colors flex-shrink-0 ${on ? color : 'bg-gray-300'}`}>
+    className={`relative w-10 h-5 rounded-full transition-colors flex-shrink-0 ${on ? color : 'bg-[var(--adm-text-3)]'}`}>
     <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${on ? 'left-[22px]' : 'left-0.5'}`} />
   </button>
 );
@@ -176,8 +176,8 @@ const AdminNotifications = () => {
               <p className="text-xs adm-t3">
                 Status:{' '}
                 {provider?.configured
-                  ? <span className={whatsappEnabled ? 'text-emerald-600 font-semibold' : 'text-amber-600 font-semibold'}>{whatsappEnabled ? 'Connected & enabled' : 'Configured, disabled'}</span>
-                  : <span className="text-red-500 font-semibold">Not configured</span>}
+                  ? <span className={whatsappEnabled ? 'text-[color:var(--adm-ok)] font-semibold' : 'text-[color:var(--adm-warn)] font-semibold'}>{whatsappEnabled ? 'Connected & enabled' : 'Configured, disabled'}</span>
+                  : <span className="text-[color:var(--adm-danger)] font-semibold">Not configured</span>}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -215,7 +215,7 @@ const AdminNotifications = () => {
               {testingConn ? 'Testing…' : 'Test Connection'}
             </Btn>
             {whatsappEnabled && (
-              <Btn variant="outline" className="!text-red-600" onClick={() => { setWhatsappEnabled(false); saveProvider(false); }}>
+              <Btn variant="outline" className="!text-[color:var(--adm-danger)]" onClick={() => { setWhatsappEnabled(false); saveProvider(false); }}>
                 Disable
               </Btn>
             )}
@@ -241,30 +241,30 @@ const AdminNotifications = () => {
                     WhatsApp <Toggle on={!!evt.whatsapp_enabled} onChange={() => saveEvent(evt, { whatsapp_enabled: !evt.whatsapp_enabled })} />
                   </label>
                   <label className="flex items-center gap-1.5 text-xs adm-t2">
-                    Email <Toggle on={!!evt.email_enabled} onChange={() => saveEvent(evt, { email_enabled: !evt.email_enabled })} color="bg-indigo-500" />
+                    Email <Toggle on={!!evt.email_enabled} onChange={() => saveEvent(evt, { email_enabled: !evt.email_enabled })} color="bg-[var(--adm-accent)]" />
                   </label>
                   <label className="flex items-center gap-1.5 text-xs adm-t2">
-                    Active <Toggle on={!!evt.is_active} onChange={() => saveEvent(evt, { is_active: !evt.is_active })} color="bg-gray-700" />
+                    Active <Toggle on={!!evt.is_active} onChange={() => saveEvent(evt, { is_active: !evt.is_active })} color="bg-[var(--adm-accent)]" />
                   </label>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
                 <div>
-                  <label className="block text-[11px] font-semibold adm-t3 mb-1">AiSensy Campaign Name</label>
+                  <label className="block text-[12px] font-semibold adm-t3 mb-1">AiSensy Campaign Name</label>
                   <input type="text" className="fb-input text-sm" defaultValue={evt.campaign_name || ''}
                     onBlur={(e) => { if (e.target.value !== (evt.campaign_name || '')) saveEvent(evt, { campaign_name: e.target.value }); }}
                     placeholder="campaign name in AiSensy" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold adm-t3 mb-1">Email Subject</label>
+                  <label className="block text-[12px] font-semibold adm-t3 mb-1">Email Subject</label>
                   <input type="text" className="fb-input text-sm" defaultValue={evt.email_subject || ''}
                     onBlur={(e) => { if (e.target.value !== (evt.email_subject || '')) saveEvent(evt, { email_subject: e.target.value }); }} />
                 </div>
               </div>
 
               {TEMPLATE_PREVIEWS[evt.event_key] && (
-                <p className="text-[11px] adm-t3 mt-2 font-mono">Template vars: {TEMPLATE_PREVIEWS[evt.event_key]}</p>
+                <p className="text-[12px] adm-t3 mt-2 font-mono">Template vars: {TEMPLATE_PREVIEWS[evt.event_key]}</p>
               )}
 
               <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t adm-border">
@@ -273,11 +273,11 @@ const AdminNotifications = () => {
                   value={testTarget[evt.id] || ''}
                   onChange={(e) => setTestTarget((p) => ({ ...p, [evt.id]: e.target.value }))} />
                 <button onClick={() => sendTest(evt, 'whatsapp')}
-                  className="btn text-xs font-semibold px-3 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100">
+                  className="btn text-xs font-semibold px-3 py-2 adm-badge-ok hover:opacity-80">
                   Test WhatsApp
                 </button>
                 <button onClick={() => sendTest(evt, 'email')}
-                  className="btn text-xs font-semibold px-3 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100">
+                  className="btn text-xs font-semibold px-3 py-2 adm-badge-info hover:opacity-80">
                   Test Email
                 </button>
                 {savingEventId === evt.id && <span className="text-xs adm-t3">Saving…</span>}
@@ -307,7 +307,7 @@ const AdminNotifications = () => {
             <div className="overflow-x-auto">
               <table className="adm-table w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[11px]r adm-t3 border-b adm-border">
+                  <tr className="text-left text-[12px] adm-t3 border-b adm-border">
                     <th className="px-4 py-2">Time</th><th className="px-4 py-2">Event</th>
                     <th className="px-4 py-2">Channel</th><th className="px-4 py-2">Destination</th>
                     <th className="px-4 py-2">Status</th><th className="px-4 py-2">Error</th><th className="px-4 py-2"></th>
@@ -321,10 +321,10 @@ const AdminNotifications = () => {
                       <td className="px-4 py-2 text-xs capitalize adm-t2">{log.channel}</td>
                       <td className="px-4 py-2 text-xs adm-t2">{log.destination}</td>
                       <td className="px-4 py-2"><StatusBadge status={log.status} /></td>
-                      <td className="px-4 py-2 text-xs text-red-500 max-w-[200px] truncate" title={log.error || ''}>{log.error || '—'}</td>
+                      <td className="px-4 py-2 text-xs text-[color:var(--adm-danger)] max-w-[200px] truncate" title={log.error || ''}>{log.error || '—'}</td>
                       <td className="px-4 py-2">
                         {log.status === 'failed' && (
-                          <button onClick={() => retry(log)} className="text-xs font-semibold text-indigo-600 hover:underline">Retry</button>
+                          <button onClick={() => retry(log)} className="text-xs font-semibold text-maroon hover:underline">Retry</button>
                         )}
                       </td>
                     </tr>

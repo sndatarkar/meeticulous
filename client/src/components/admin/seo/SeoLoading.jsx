@@ -73,7 +73,7 @@ export function NetworkLoading() {
   return (
     <Loading label="Drawing the link network">
       <div className="mb-3 flex flex-wrap gap-2">{['w-32', 'w-36', 'w-24'].map((w) => <Skeleton key={w} className={`h-8 ${w}`} />)}<Skeleton className="ml-auto h-8 w-40" /></div>
-      <Card className="overflow-hidden p-0">
+      <Card className="overflow-hidden !p-0">
         <svg viewBox="0 0 100 100" className="block w-full animate-pulse" style={{ height: '68vh', minHeight: 460 }}>
           {DOTS.slice(1).map(([x, y]) => <line key={`${x}-${y}`} x1="50" y1="50" x2={x} y2={y} stroke="var(--adm-skeleton)" strokeWidth="0.5" />)}
           {DOTS.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r * 0.6} fill="var(--adm-skeleton)" />)}
