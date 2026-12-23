@@ -195,11 +195,31 @@ describe('file_url — a link into our storage must be the host\'s own upload', 
     expect(supabaseAdmin.from).not.toHaveBeenCalled();
   });
 
-  test.each(bad)('update refuses %s before any database call', async (file_url) => {
+  const saved = (file_url) => {
+    const save = jest.fn().mockReturnThis();
+    supabaseAdmin.from.mockReturnValue({
+      update: save, eq: jest.fn().mockReturnThis(), select: jest.fn().mockReturnThis(),
+      maybeSingle: jest.fn().mockResolvedValue({ data: { file_url }, error: null }),
+      single: jest.fn().mockResolvedValue({ data: { id: 'p1' }, error: null }),
+    });
+    return save;
+  };
+
+  test.each(bad)('update refuses a change to %s and writes nothing', async (file_url) => {
+    const save = saved(`${ours}products/${HOST}/1_a.pdf`);
     const r = res();
     await updateProduct(req({ file_url }, { id: 'p1' }, { id: HOST }), r);
     expect(r.status).toHaveBeenCalledWith(400);
-    expect(supabaseAdmin.from).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  test('an older link that the editor sends back unchanged does not block other edits', async () => {
+    const old = `${ours}demo/a.pdf`;
+    const save = saved(old);
+    const r = res();
+    await updateProduct(req({ title: 'New title', file_url: old }, { id: 'p1' }, { id: HOST }), r);
+    expect(r.status).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ title: 'New title' }));
   });
 
   test.each([`${ours}products/${HOST}/1_a.pdf`, `${ours}${HOST}/a.pdf`, 'https://drive.google.com/file/d/abc/view?usp=sharing'])(
