@@ -8,7 +8,7 @@ import {
 import { useFeature } from "../context/FeatureContext";
 import Dialog from "../components/community/Dialog";
 import BackButton from "../components/common/BackButton";
-import { Plus, Trash2, Lock, Users, Check, Pencil, Settings, X } from "lucide-react";
+import { Plus, Trash2, Lock, Users, Check, Pencil, Settings, X, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import {
   PageHeader, Card, Button, FormField, Input, Textarea,
@@ -279,6 +279,21 @@ export default function Memberships() {
           <KeptError what="membership details" onRetry={fetchProgram} />
         ) : (
           <>
+            {/* A tier's own switch reads "Live" while the program is still a draft, so hosts
+                thought they were public (2026-12-23). Hidden while the editor, which has
+                its own Go live, is open. */}
+            {program && !isLive && liveTiers > 0 && !editorOpen && (
+              <section aria-label="Membership status" className="flex flex-col gap-4 rounded-2xl bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-sm bg-marigold text-ink"><EyeOff className="h-5 w-5" strokeWidth={2} /></span>
+                  <div className="min-w-0">
+                    <h2 className="mb-0 font-display text-lg font-bold text-ink">Your membership isn't live yet</h2>
+                    <p className="mb-0 mt-1 text-sm text-muted">{liveTiers === 1 ? "Your tier is" : "Your tiers are"} ready, but nobody can see or join until you go live.</p>
+                  </div>
+                </div>
+                <button type="button" onClick={() => setPublished(true)} disabled={publishing} className={`${primaryBtn} w-full shrink-0 sm:w-auto`}>{publishing ? "Going live…" : "Go live"}</button>
+              </section>
+            )}
             {program && (
               <KeptBand
                 eyebrow="Overview"

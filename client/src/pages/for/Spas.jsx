@@ -53,6 +53,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -86,7 +87,7 @@ const SERVICE_GROUPS = [
 const STEPS = [
   { title: 'Set up your treatments', icon: LayoutDashboard, desc: 'Add your services, prices and slots in minutes.' },
   { title: 'Share your booking link', icon: Share2, desc: 'Put it on Instagram, Google or your reception desk — one link.' },
-  { title: 'Guests book & pay', icon: CalendarCheck, desc: 'A guest picks a treatment and a time, and pays a booking amount upfront.' },
+  { title: 'Guests book & pay', icon: CalendarCheck, desc: 'A guest picks a treatment and a time, and pays upfront.' },
   { title: 'Everyone gets reminded', icon: BellRing, desc: 'Automatic confirmations and WhatsApp reminders before every visit.' },
 ];
 
@@ -121,10 +122,10 @@ const OLD_WAY = [
 ];
 const NEW_WAY = [
   'One booking link — guests self-serve 24/7',
-  'Advance at booking keeps rooms full',
+  'Payment at booking cuts no-shows',
   'Fees collected upfront over UPI or card',
   'One calm, calendar-synced spa view',
-  'Conflict-free rooms — no double-booked appointments',
+  'Conflict-free slots — no double-booked appointments',
 ];
 
 // Trust facts — verifiable only.
@@ -136,9 +137,9 @@ const TRUST = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for spas and wellness centres?', a: 'Yes. Whether you are a boutique spa or a wellness centre with a team of therapists, Meeticulous manages your services, availability, guest appointments and communication from one place — so your front desk runs without the constant phone calls.' },
+  { q: 'Is Meeticulous suitable for spas and wellness centres?', a: 'Yes, for one therapist’s calendar per account. If your spa has several therapists, each one runs their own account and link for now. Meeticulous manages your services, availability, guest appointments and communication from one place — so your front desk runs without the constant phone calls.' },
   { q: 'Can guests book treatments online?', a: 'Yes. A guest opens your booking link, chooses a treatment such as a massage or facial, picks a convenient time and confirms — no calls or waiting for the desk to reply.' },
-  { q: 'Can I take an advance to cut no-shows?', a: 'Yes. Collect a booking amount or the full price upfront through Razorpay — UPI, cards or netbanking — when the guest books. Taking an advance is the simplest way to reduce no-shows.' },
+  { q: 'Can I take an advance to cut no-shows?', a: 'Guests pay the full price upfront through Razorpay — UPI, cards or netbanking — when they book, which is the simplest way to reduce no-shows. To take only an advance, list a service priced at the advance amount and collect the rest at the spa.' },
   { q: 'Can I sell spa packages and memberships?', a: 'You can offer half-day and full-day spa journeys as single services, each with its own duration, price and availability. Multi-session packages and recurring appointments are not available yet; each visit is booked and paid for on its own.' },
   { q: 'Can I share my booking link on Instagram?', a: 'Yes. Your link works anywhere — put it in your Instagram bio, on WhatsApp, on Google or on your reception desk. One link handles all your appointment requests.' },
   { q: 'Can I manage multiple therapists and rooms?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two therapists or rooms cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — massage, facials, body treatments — each with its own duration, fee and availability. Until team scheduling ships, each therapist can run their own account and booking link.' },
@@ -214,10 +215,10 @@ export default function Spas() {
   const canonical = `${SITE_URL}/for/spa`;
   const seo = {
     title: 'Appointment Booking for Spas & Wellness | Meeticulous',
-    description: 'Appointment booking software for spas and wellness centres in India. Guests book massages and treatments online, advance payments. Free to start.',
+    description: 'Appointment booking software for spas and wellness centres in India. Guests book massages and treatments online and pay upfront. Free to start.',
     keywords: 'spa appointment booking software, wellness centre booking system india, book spa treatment online, massage booking software, spa scheduling app india, wellness spa booking page',
     ogTitle: 'The calm you sell — starting at your spa booking page.',
-    ogDescription: 'Guests book massages, facials and spa journeys, pay an advance and get WhatsApp reminders — automatically. A serene booking page for spas and wellness centres in India. Free forever, no card required.',
+    ogDescription: 'Guests book massages, facials and spa journeys, pay upfront and get WhatsApp reminders — automatically. A serene booking page for spas and wellness centres in India. Free forever, no card required.',
   };
 
   // One @graph (WebSite · Organization · WebPage · SoftwareApplication · Service ·
@@ -281,7 +282,7 @@ export default function Spas() {
               <span style={{ color: 'var(--ca-primary)' }}>spas and wellness centres.</span>
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
-              Meeticulous is appointment booking software for spas — guests book massages, facials and treatments, pay an advance, and get gentle reminders, from one serene booking page.
+              Meeticulous is appointment booking software for spas — guests book massages, facials and treatments, pay upfront, and get gentle reminders, from one serene booking page.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-5 lg:justify-start">
               <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
@@ -394,7 +395,7 @@ export default function Spas() {
             </div>
           </Reveal>
           <Reveal delay={0.1} className="mt-8 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -554,6 +555,7 @@ export default function Spas() {
           </div>
 
           <Reveal delay={0.12} className="mt-6 text-center">
+            <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
             <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
