@@ -164,7 +164,7 @@ export const FAQ = [
   },
   {
     q: 'How much does Zoho Bookings cost in India?',
-    a: `${Z.name} lists its prices in ${Z.currency}: paid plans start at ${Z.paidFrom}, and there is a free plan for ${Z_FREE}. Taking payments needs Premium, at ₹540 per user a month billed yearly.. Meeticulous is priced in rupees with GST included: ${FREE_MO} a month on ${FREE_PLAN.name}, or ${PAID_MO} a month (${PAID_YR} a year) on ${PREMIUM_PLAN.name}.`,
+    a: `${Z.name} lists its prices in ${Z.currency}: paid plans start at ${Z.paidFrom}, and there is a free plan for ${Z_FREE}. Taking payments needs Premium, at ₹540 per user a month billed yearly. Meeticulous is priced in rupees with GST included: ${FREE_MO} a month on ${FREE_PLAN.name}, or ${PAID_MO} a month (${PAID_YR} a year) on ${PREMIUM_PLAN.name}.`,
   },
   {
     q: 'Does Zoho Bookings support Razorpay and UPI?',
