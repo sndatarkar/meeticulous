@@ -9,15 +9,15 @@ const DIR_LABEL = { guest_to_host: 'Guest → Host', host_to_guest: 'Host → Gu
 const fmt = (d) => d ? new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
 
 const Stars = ({ n }) => (
-  <span className="text-amber-500 text-base tracking-tight" title={`${n}/5`}>
+  <span className="text-[color:var(--adm-warn)] text-base tracking-tight" title={`${n}/5`}>
     {'★'.repeat(n)}<span className="adm-t3">{'★'.repeat(Math.max(0, 5 - n))}</span>
   </span>
 );
 const Person = ({ p, label }) => (
   <div className="min-w-0">
-    <p className="text-[10px] font-boldr adm-t3">{label}</p>
+    <p className="text-[12px] font-semibold adm-t3">{label}</p>
     <p className="font-medium adm-t2 truncate">{p?.name || '—'}</p>
-    {p?.username && <p className="text-[11px] adm-t3 truncate">@{p.username}</p>}
+    {p?.username && <p className="text-[12px] adm-t3 truncate">@{p.username}</p>}
   </div>
 );
 
@@ -42,14 +42,14 @@ const ReviewDrawer = ({ review, busy, onClose, onModerate, onDelete }) => {
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/30" onClick={onClose} />
-      <div className="relative flex h-full w-full max-w-md flex-col bg-white shadow-xl">
+      <div className="relative flex h-full w-full max-w-md flex-col adm-card">
         {/* Header */}
         <div className="flex items-center justify-between border-b adm-border px-5 py-4">
           <div className="min-w-0">
             <h2 className="truncate text-base font-bold adm-t1">Review · {r.reviewer?.name || '—'}</h2>
-            <p className="text-[11px] adm-t3">{DIR_LABEL[r.direction] || r.direction}</p>
+            <p className="text-[12px] adm-t3">{DIR_LABEL[r.direction] || r.direction}</p>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 hover:bg-gray-100" aria-label="Close">
+          <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 adm-hoverable" aria-label="Close">
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
@@ -68,29 +68,29 @@ const ReviewDrawer = ({ review, busy, onClose, onModerate, onDelete }) => {
 
           {r.service?.title && (
             <div>
-              <p className="text-[10px] font-boldr adm-t3">Service</p>
+              <p className="text-[12px] font-semibold adm-t3">Service</p>
               <p className="adm-t2">{r.service.title}</p>
             </div>
           )}
 
           <div>
-            <p className="text-[10px] font-boldr adm-t3">Comment</p>
+            <p className="text-[12px] font-semibold adm-t3">Comment</p>
             <p className="mt-1 adm-t2 whitespace-pre-wrap break-words">
               {r.comment || <span className="adm-t3">— no comment —</span>}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4 text-[12px]">
-            <div><p className="text-[10px] font-boldr adm-t3">Created</p><p className="adm-t2">{fmt(r.created_at)}</p></div>
-            <div><p className="text-[10px] font-boldr adm-t3">Moderated</p><p className="adm-t2">{fmt(r.moderated_at)}</p></div>
+            <div><p className="text-[12px] font-semibold adm-t3">Created</p><p className="adm-t2">{fmt(r.created_at)}</p></div>
+            <div><p className="text-[12px] font-semibold adm-t3">Moderated</p><p className="adm-t2">{fmt(r.moderated_at)}</p></div>
           </div>
 
           {/* Admin note */}
           <div>
-            <p className="text-[10px] font-boldr adm-t3">Admin note</p>
+            <p className="text-[12px] font-semibold adm-t3">Admin note</p>
             <textarea value={note} onChange={e => setNote(e.target.value)} rows={3}
               placeholder="Internal note (hosts never see this)…"
-              className="mt-1 w-full rounded-lg border adm-border px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-maroon/30" />
+              className="mt-1 w-full px-3 py-2 text-[13px]" />
             <Btn size="sm" variant="outline" disabled={busy || !noteChanged}
               onClick={() => onModerate(r, { admin_note: note })} className="mt-1.5">Save note</Btn>
           </div>
@@ -105,7 +105,7 @@ const ReviewDrawer = ({ review, busy, onClose, onModerate, onDelete }) => {
               <Btn size="sm" variant="outline" disabled={busy} onClick={() => onModerate(r, { status: 'flagged' })}>Flag</Btn>
             )}
             {r.status !== 'hidden' ? (
-              <Btn size="sm" variant="outline" disabled={busy} onClick={() => onModerate(r, { status: 'hidden' })} className="!text-amber-600">Hide</Btn>
+              <Btn size="sm" variant="outline" disabled={busy} onClick={() => onModerate(r, { status: 'hidden' })} className="!text-[color:var(--adm-warn)]">Hide</Btn>
             ) : (
               <Btn size="sm" variant="outline" disabled={busy} onClick={() => onModerate(r, { status: 'visible' })}>Unhide</Btn>
             )}
@@ -113,10 +113,10 @@ const ReviewDrawer = ({ review, busy, onClose, onModerate, onDelete }) => {
               {confirmDel ? (
                 <div className="flex gap-2">
                   <Btn size="sm" variant="outline" disabled={busy} onClick={() => setConfirmDel(false)}>Cancel</Btn>
-                  <Btn size="sm" variant="outline" disabled={busy} onClick={() => onDelete(r)} className="!text-red-600 !border-red-300">Confirm delete</Btn>
+                  <Btn size="sm" variant="outline" disabled={busy} onClick={() => onDelete(r)} className="!text-[color:var(--adm-accent)]">Confirm delete</Btn>
                 </div>
               ) : (
-                <Btn size="sm" variant="outline" disabled={busy} onClick={() => setConfirmDel(true)} className="!text-red-600">Delete</Btn>
+                <Btn size="sm" variant="outline" disabled={busy} onClick={() => setConfirmDel(true)} className="!text-[color:var(--adm-accent)]">Delete</Btn>
               )}
             </div>
           </div>

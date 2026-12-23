@@ -35,17 +35,11 @@
   "components/admin/AdminEmptyState.jsx": {
     "offPalette": 2
   },
-  "components/admin/BackgroundCurator.jsx": {
-    "offPalette": 5
-  },
   "components/admin/CommandPalette.jsx": {
     "offPalette": 2
   },
   "components/admin/NotificationBell.jsx": {
     "offPalette": 8
-  },
-  "components/admin/ReviewDrawer.jsx": {
-    "offPalette": 3
   },
   "components/admin/SeoDrawer.jsx": {
     "offPalette": 25,
@@ -647,9 +641,6 @@
     "offPalette": 3,
     "rawErrorToast": 4
   },
-  "pages/admin/AdminBookings.jsx": {
-    "colour": 4
-  },
   "pages/admin/AdminCampaignComposer.jsx": {
     "colour": 3,
     "offPalette": 7,
@@ -728,9 +719,6 @@
     "offPalette": 1,
     "rawErrorToast": 5
   },
-  "pages/admin/AdminKYC.jsx": {
-    "offPalette": 2
-  },
   "pages/admin/AdminKycOverview.jsx": {
     "offPalette": 3
   },
@@ -761,7 +749,6 @@
     "rawErrorToast": 4
   },
   "pages/admin/AdminProviders.jsx": {
-    "offPalette": 38,
     "rawErrorToast": 1
   },
   "pages/admin/AdminReferrals.jsx": {
@@ -783,7 +770,6 @@
     "rawErrorToast": 3
   },
   "pages/admin/AdminServices.jsx": {
-    "colour": 2,
     "rawErrorToast": 2
   },
   "pages/admin/AdminSettings.jsx": {
@@ -791,7 +777,6 @@
     "rawErrorToast": 1
   },
   "pages/admin/AdminStaff.jsx": {
-    "offPalette": 2,
     "rawErrorToast": 7
   },
   "pages/admin/AdminSupportChat.jsx": {
@@ -805,18 +790,14 @@
     "offPalette": 2
   },
   "pages/admin/Guest360Detail.jsx": {
-    "offPalette": 17,
     "rawErrorToast": 2
   },
-  "pages/admin/Guest360List.jsx": {
-    "offPalette": 9
-  },
   "pages/admin/Host360Detail.jsx": {
-    "offPalette": 39,
+    "offPalette": 15,
     "rawErrorToast": 7
   },
   "pages/admin/Host360List.jsx": {
-    "offPalette": 20
+    "offPalette": 6
   },
   "pages/admin/SuperDashboard.jsx": {
     "colour": 57,
