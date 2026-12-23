@@ -31,6 +31,7 @@ _Last updated: 2026-12-23_
 > **Status: PR against `release/2026-12`.** Phase 1 of the "Frosted Peek + Value Pass" handoff. No migration, no flag.
 
 - `GatedPostCard.jsx` replaces the locked block in `ItemCard`: tier pill, title, teaser, a blurred peek, and a tray with members, replies, price and one button to the host's membership page.
+- Clearing the blur in dev tools only finds a joke (`public/images/gated-peek.webp`, founder call), never the post.
 - The peek is stock art or stock words. `postToTeaser` still withholds the body, photos and replies; `lock` now also carries `tier_price_inr` (0 = free, null = not known), `media_count`, `read_minutes` and `member_count`.
 - `member_count` is one read per page (`memberCounts` in `store.js`), everyone with access on any of the host's tiers. Under 3, or when the read fails, the card names the tier instead.
 - Blur, glass and gradients are allowed on this card only (`BRAND_RULES.md`, "Colour").

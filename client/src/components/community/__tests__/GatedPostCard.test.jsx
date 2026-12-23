@@ -105,4 +105,10 @@ describe('locked post card', () => {
     expect(peek).toHaveAttribute('aria-hidden', 'true');
     expect(peek.textContent).not.toContain('Life is short');
   });
+
+  it('stripping the blur off a photo post only finds the joke picture', () => {
+    const { container } = show();
+    expect([...container.querySelectorAll('.mt-gated__stage img')].map((i) => i.getAttribute('src'))).toEqual(['/images/gated-peek.webp']);
+    expect(container.querySelector('.mt-gated__joke')).toHaveAttribute('alt', '');
+  });
 });

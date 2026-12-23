@@ -1,7 +1,7 @@
 import { Lock } from 'lucide-react';
 
 // Stock art and stock words, the same on every locked post. The real photo and text never reach
-// the browser, so there is nothing behind the blur to uncover.
+// the browser, so anyone who strips the blur only finds the joke: "Bahut tez ho rahe ho".
 function CosyDesk() {
   return (
     <svg className="mt-gated__art" viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -22,10 +22,15 @@ export default function FrostedPeekStage({ tierLabel, mediaCount, readMinutes })
   const photos = mediaCount > 0;
   return (
     <div className={`mt-gated__stage ${photos ? 'mt-gated__stage--photo' : ''}`}>
-      {photos ? <CosyDesk /> : (
+      {photos ? (
+        <>
+          <CosyDesk />
+          <img className="mt-gated__joke" src="/images/gated-peek.webp" alt="" width="736" height="413" loading="lazy" decoding="async" />
+        </>
+      ) : (
         <p className="mt-gated__prose" aria-hidden="true">
-          The rest of this post is for members. It picks up right where the preview stops, with the
-          full story, the steps in order and the small details that make them work.
+          Bahut tez ho rahe ho! The rest of this post is for members, and it was never sent to your
+          browser, so there is nothing hiding under this blur. Join to read the real thing.
         </p>
       )}
       <div className="mt-gated__veil">
