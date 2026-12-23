@@ -18,8 +18,7 @@
 require('dotenv').config();
 const anthropicClient = require('../services/ai/anthropicClient');
 const botTools = require('../services/bot/botTools');
-const { contextNote } = require('../services/bot/contextAnswer');
-const { toolLoopSystem } = require('../services/botService');
+const { toolLoopSystem, loopToolSpecs } = require('../services/botService');
 const { CASES, grade, ctxFor } = require('../services/bot/botToolEval');
 
 // One case → what the model did on its FIRST turn (no tool is ever executed).
@@ -28,9 +27,9 @@ async function observe(caseItem) {
   const resp = await anthropicClient.getClient().messages.create({
     model: anthropicClient.MODELS.generate,
     max_tokens: 300,
-    system: toolLoopSystem(),
-    tools: botTools.toolSpecsFor(ctx),
-    messages: [{ role: 'user', content: `${contextNote(ctx)}\n\n${caseItem.question}` }],
+    system: toolLoopSystem(ctx),
+    tools: loopToolSpecs(ctx),
+    messages: [{ role: 'user', content: caseItem.question }],
   });
   const use = (resp.content || []).find((b) => b.type === 'tool_use');
   const text = (resp.content || []).filter((b) => b.type === 'text').map((b) => b.text).join(' ').trim();

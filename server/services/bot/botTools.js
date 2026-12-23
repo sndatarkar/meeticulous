@@ -95,10 +95,11 @@ const TOOLS = {
     hostOnly: true,
     spec: {
       name: 'get_listing_status',
-      description: "A host's public listing state — why it is or isn't live (plan active, KYC/verification, an active service). Use for 'why isn't my listing live', 'am I showing up'.",
+      description: "A host's public listing state — why it is or isn't live (plan active, KYC/verification, an active service). Use for 'why isn't my listing live', 'am I showing up'. About their PUBLIC page only: it says nothing about why a dashboard page or feature is locked or missing.",
       input_schema: { type: 'object', properties: {} },
     },
-    run: (ctx) => ca.listingAnswer(ctx),
+    // Said again next to the result: she used "KYC is pending" to explain any locked page.
+    run: (ctx) => { const a = ca.listingAnswer(ctx); return a && `${a}\n[This is about their public page only. It is NOT the reason a dashboard page or feature is locked or missing.]`; },
   },
   get_payout_status: {
     hostOnly: true,
