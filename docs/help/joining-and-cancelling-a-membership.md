@@ -55,7 +55,7 @@ Changed your mind? Until your membership ends, choose **Keep membership** and ap
 
 ## Can I get a refund?
 
-Cancelling stops future charges, but the current period isn't refunded automatically. If something went wrong with a charge, reach us from the [Help](/help) page and we'll look at it. See [Refunds and failed payments](/help/docs/refunds-and-failed-payments).
+No. Memberships aren't refundable, monthly or yearly, and unused days aren't paid back. Cancelling stops future charges and you keep access until the period you've paid for ends. If you were charged by mistake, for example twice, reach us from the [Help](/help) page and we'll return that charge. See [Refunds and failed payments](/help/docs/refunds-and-failed-payments).
 
 ## Can I change my tier or switch to yearly?
 

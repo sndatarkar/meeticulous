@@ -85,7 +85,7 @@ export function useMembershipActions(reload) {
   const dialog = (
     <ConfirmSheet open={!!confirming} danger title={confirming?.now ? 'End it today?' : 'Cancel membership?'}
       message={confirming?.now
-        ? `You lose access straight away, with paid days left until ${fmtDate(confirming.sub.current_period_end)}. There is no automatic refund.`
+        ? `You lose access straight away, with paid days left until ${fmtDate(confirming.sub.current_period_end)}. They are not refunded.`
         : confirming?.sub.paid && confirming.sub.status !== 'past_due'
           ? `No more charges. You keep access until ${fmtDate(confirming.sub.current_period_end)}.`
           : "You'll lose access to members-only posts right away."}
