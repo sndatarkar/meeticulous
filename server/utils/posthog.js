@@ -10,6 +10,8 @@
 // runs without the key never error or send data.
 const crypto = require('crypto');
 const { PostHog } = require('posthog-node');
+const { parseConsent, consentValue } = require('../lib/consent');
+const { currentRequest } = require('../lib/requestContext');
 
 const KEY  = process.env.POSTHOG_PROJECT_TOKEN;
 const HOST = process.env.POSTHOG_HOST || 'https://us.i.posthog.com';
@@ -41,11 +43,36 @@ function opaqueGuestId(email) {
 // itself: this id is also GA4's user_id, where Google forbids personal data.
 const resolveGuestId = ({ guestId, guestEmail } = {}) => guestId || opaqueGuestId(guestEmail);
 
+// What an event may still say about someone who has not allowed Analytics: facts about
+// the event, never an id or free text. A new property stays out until it is added here.
+const ANONYMOUS_PROPS = ['amount', 'currency', 'plan', 'cadence', 'kind', 'is_paid', 'payment_status',
+  'method', 'role', 'step', 'cancelled_by', 'source', 'new'];
+
+// Did THIS person allow Analytics? Either the caller hands over their choice, or they are
+// the one making the current request. A guest's yes must not identify the host whose
+// event the same request produces.
+function mayIdentify(distinctId, consent) {
+  if (consent) return parseConsent(consent).analytics;
+  const req = currentRequest();
+  return !!req?.user?.id && String(req.user.id) === String(distinctId) && parseConsent(consentValue(req)).analytics;
+}
+
 // Fire-and-forget capture. Never throws — analytics must not break a money path.
-function capture(distinctId, event, properties = {}) {
+// Without Analytics consent the event is counted but belongs to nobody: a new random id
+// each time and no person profile (founder, 2026-12-23).
+// consent: the raw a<0|1>m<0|1> value, when the caller has it.
+function capture(distinctId, event, properties = {}, consent) {
   if (!client || !distinctId || !event) return;
   try {
-    client.capture({ distinctId: String(distinctId), event, properties });
+    if (mayIdentify(distinctId, consent)) {
+      client.capture({ distinctId: String(distinctId), event, properties });
+      return;
+    }
+    const kept = Object.fromEntries(ANONYMOUS_PROPS.filter((k) => properties[k] !== undefined).map((k) => [k, properties[k]]));
+    client.capture({
+      distinctId: `anon_${crypto.randomUUID()}`, event,
+      properties: { ...kept, anonymous: true, $process_person_profile: false },
+    });
   } catch (e) {
     console.error('posthog capture error (non-fatal):', e.message);
   }

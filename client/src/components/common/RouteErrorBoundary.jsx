@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import { analytics, initAnalytics, EVENTS } from '../../services/analytics';
+import { reportCrash } from '../../services/analytics/crashReport';
 import ErrorLayout from '../error/ErrorLayout';
 
 /**
@@ -32,7 +33,10 @@ class RouteErrorBoundary extends Component {
     // eslint-disable-next-line no-console
     console.error('[RouteErrorBoundary]', error, componentStack);
 
-    // Report to PostHog (always-on, first-party — no consent gate) so a prod
+    // Every crash goes to our own server log, whatever the cookie choice.
+    reportCrash(error, componentStack);
+
+    // Also to PostHog for visitors who allowed Analytics, so a prod
     // crash names its route + component instead of dying as an anonymous "This
     // page didn't load". Without this the error is invisible server-side and we
     // can only guess which page/device (esp. mobile) is throwing. Fully guarded:

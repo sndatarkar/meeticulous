@@ -86,10 +86,18 @@ phone) to blank it in recordings.
 
 ## Consent
 
-PostHog events = necessary (first-party). GA4, Clarity, PostHog replay = Analytics.
+PostHog, GA4 and Clarity = Analytics. Our own first-party counter = always on.
 Meta pixel = Marketing. Banner: `ConsentBanner.jsx`.
 
-Server events follow the same choice. The banner also writes `mt_consent=a<0|1>m<0|1>`, which `trackServer.js` reads from the request: GA4 needs Analytics, Meta needs Marketing, and unknown means no. Bookings, products and courses confirmed by webhook or reconciler, renewals and `host_first_booking` have no visitor request, so they reach PostHog only. Pro and memberships carry the choice (see Sales). Google sign-in carries the choice in its signed state.
+Server events follow the same choice. The banner also writes `mt_consent=a<0|1>m<0|1>`, which `trackServer.js` reads from the request: GA4 needs Analytics, Meta needs Marketing, and unknown means no. Bookings, products and courses confirmed by webhook or reconciler, renewals and `host_first_booking` have no visitor request, so they reach PostHog only.
+
+PostHog server events identify a person only when that person allowed Analytics. Otherwise the event is counted with a new random id, `anonymous: true` and a short list of plain facts (`ANONYMOUS_PROPS` in `server/utils/posthog.js`). Build totals from all events, and person funnels from events where `anonymous` is not set.
+
+Page crashes go to our own server log as `CLIENT_CRASH` for everyone, and to PostHog as well with consent.
+
+Tools start on first interaction or 4 seconds after load. Consented events made before that are kept in memory and sent once. When a visitor accepts Analytics, GA4 and PostHog get one view of the current page; nothing earlier is sent.
+
+ Pro and memberships carry the choice (see Sales). Google sign-in carries the choice in its signed state.
 
 ## Sales
 

@@ -127,6 +127,7 @@ const {
   permissionsPolicy,
 } = require('./middleware/security');
 
+app.use(require('./lib/requestContext').middleware); // after the body parsers, which can drop it
 app.use(helmetMiddleware);
 app.use(permissionsPolicy);
 app.use(hppMiddleware);
