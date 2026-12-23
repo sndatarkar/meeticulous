@@ -15,6 +15,7 @@ const { supabaseAdmin } = require('../../config/supabase');
 const sendEmail = require('../../utils/sendEmail');
 const { adminAlert } = require('../../utils/adminAlert');
 const supportHours = require('../../utils/supportHours');
+const { supportThreadTopic, supportStationTopic } = require('../../utils/notifChannel');
 const chat = require('../../services/supportChatService');
 
 // Chainable builder whose terminals (single/maybeSingle) and await (.then) resolve `result`.
@@ -55,7 +56,7 @@ test('postMessage inserts, accrues unread to the other side, and broadcasts', as
   // broadcast fired to the thread channel
   expect(global.fetch).toHaveBeenCalledTimes(1);
   const body = JSON.parse(global.fetch.mock.calls[0][1].body);
-  expect(body.messages[0].topic).toBe('support:thread:t1');
+  expect(body.messages[0].topic).toBe(supportThreadTopic('t1'));
   expect(body.messages[0].event).toBe('message');
 });
 
@@ -83,9 +84,8 @@ test('escalate sets status waiting and broadcasts a status event', async () => {
   // Rings every admin console over the station channel…
   const adminMsg = global.fetch.mock.calls
     .map((c) => JSON.parse(c[1].body).messages[0])
-    .find((m) => m.topic === 'support:admin');
+    .find((m) => m.topic === supportStationTopic());
   expect(adminMsg.event).toBe('escalation');
-  expect(adminMsg.payload.thread_id).toBe('t1');
   // …and emails the support inbox.
   expect(sendEmail).toHaveBeenCalledTimes(1);
   expect(sendEmail.mock.calls[0][0].to).toBe('support@example.test');
@@ -104,7 +104,7 @@ test('escalate outside support hours neither rings nor emails — it waits for t
   supportHours.isOpen.mockReturnValueOnce(false);
   supabaseAdmin.from.mockReturnValueOnce(makeChain({ data: { id: 't1', status: 'waiting', reference: 'SUP-1' } }));
   const out = await chat.escalate('t1', 'after hours');
-  const rang = global.fetch.mock.calls.some((c) => JSON.parse(c[1].body).messages[0].topic === 'support:admin');
+  const rang = global.fetch.mock.calls.some((c) => JSON.parse(c[1].body).messages[0].topic === supportStationTopic());
   expect(rang).toBe(false);
   expect(sendEmail).not.toHaveBeenCalled();
   expect(out.status).toBe('waiting'); // still in the queue the digest reads
@@ -227,7 +227,7 @@ describe('reopen helpers (P1a)', () => {
     const t = { id: 't1', reference: 'SUP-1', participant_type: 'host', agent_name: 'Durga' };
     await chat.alertReopen(t, 'm9');
     await chat.alertReopen(t, 'm9');
-    const ring = global.fetch.mock.calls.filter(([, o]) => String(o?.body || '').includes('support:admin'));
+    const ring = global.fetch.mock.calls.filter(([, o]) => String(o?.body || '').includes(supportStationTopic()));
     expect(ring.length).toBeGreaterThanOrEqual(1);
     expect(sendEmail).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(sendEmail.mock.calls[0])).toMatch(/Durga/);
@@ -277,7 +277,7 @@ describe('private attachments (P1b)', () => {
     expect(out[0].attachment_url).toBeNull();
   });
 
-  test('postMessage stores the raw path but returns and broadcasts the signed url', async () => {
+  test('postMessage stores the raw path, returns the signed url and broadcasts neither', async () => {
     const insertChain = makeChain({ data: { id: 'm9', thread_id: 't1', sender: 'user', attachment_url: 'support://t1/1_a.png', created_at: 'x' } });
     supabaseAdmin.from
       .mockReturnValueOnce(insertChain)
@@ -287,8 +287,7 @@ describe('private attachments (P1b)', () => {
     const out = await chat.postMessage({ threadId: 't1', sender: 'user', attachmentUrl: 'support://t1/1_a.png' });
     expect(insertChain.insert).toHaveBeenCalledWith(expect.objectContaining({ attachment_url: 'support://t1/1_a.png' }));
     expect(out.attachment_url).toBe('https://s/a');
-    const sent = JSON.parse(global.fetch.mock.calls[0][1].body).messages[0].payload;
-    expect(sent.attachment_url).toBe('https://s/a');
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body).messages[0].payload).toEqual({});
   });
 });
 

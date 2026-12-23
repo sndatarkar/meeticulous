@@ -1,8 +1,9 @@
 'use strict';
 /**
- * blockSuspiciousRequests — a traversal hit auto-bans the client IP for 24h at
- * once; a SQLi/XSS hit is a strike (ban after repeated hits), so a false
- * positive must still never lock a real user out. Regression: 2026-10-05 the founder's IP was
+ * blockSuspiciousRequests — a hit always gets a 400. It counts as a strike (ban after
+ * repeated hits) only when the visitor sent it on purpose: another page or a post can
+ * make a browser send a GET, so a GET never counts. No single request bans.
+ * Regression: 2026-10-05 the founder's IP was
  * banned importing a cold-call CSV whose WhatsApp cell held "..." (bare `..`
  * matched anywhere in the JSON body). Path traversal is now URL/query-only and
  * must have a real traversal shape (`../`, `..\`, `%2e%2e%2f`).
@@ -23,8 +24,8 @@ function mockRes() {
   return res;
 }
 
-function run({ url = '/api/x', query = {}, body = {} }) {
-  const req = { url, query, body, ip: '203.0.113.7', headers: {} };
+function run({ method = 'POST', url = '/api/x', query = {}, body = {}, headers = {} }) {
+  const req = { method, url, query, body, ip: '203.0.113.7', headers };
   const res = mockRes();
   const next = jest.fn();
   blockSuspiciousRequests(req, res, next);
@@ -50,23 +51,35 @@ describe('blockSuspiciousRequests', () => {
     expect(ipBlocklist.recordAttack).not.toHaveBeenCalled();
   });
 
-  test('GET /x?file=../../etc/passwd is blocked and bans immediately', () => {
-    const { res, next } = run({ url: '/x?file=../../etc/passwd', query: { file: '../../etc/passwd' } });
+  test.each([
+    ['GET', '/x?file=../../etc/passwd', { file: '../../etc/passwd' }],
+    ['GET', '/api/community/link-preview?url=https%3A%2F%2Fmeeticulous.com%2Fa%2F..%2Fb', { url: 'https://meeticulous.com/a/../b' }],
+    ['GET', '/api/search?q=drop+table', { q: 'drop table' }],
+    ['HEAD', '/static/%2e%2e%2f%2e%2e%2fsecret', {}],
+  ])('%s %s gets a 400 and never counts towards a ban', (method, url, query) => {
+    const { res, next } = run({ method, url, query });
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(ipBlocklist.recordAttack).toHaveBeenCalledWith('203.0.113.7', 'traversal', { immediate: true });
+    expect(ipBlocklist.recordAttack).not.toHaveBeenCalled();
   });
 
-  test('URL-encoded traversal in the path is blocked', () => {
-    const { res } = run({ url: '/static/%2e%2e%2f%2e%2e%2fsecret' });
+  test('a form posted from another site gets a 400 and does not count', () => {
+    const { res } = run({ url: '/api/x?f=../../a', query: { f: '../../a' }, headers: { 'sec-fetch-site': 'cross-site' } });
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(ipBlocklist.recordAttack).toHaveBeenCalledWith('203.0.113.7', 'traversal', { immediate: true });
+    expect(ipBlocklist.recordAttack).not.toHaveBeenCalled();
+  });
+
+  test('traversal in a POST is one strike', () => {
+    const { res } = run({ url: '/api/%2e%2e%2f%2e%2e%2fsecret' });
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(ipBlocklist.recordAttack).toHaveBeenCalledTimes(1);
+    expect(ipBlocklist.recordAttack).toHaveBeenCalledWith('203.0.113.7', 'traversal');
   });
 
   test('SQLi/XSS hit is a strike, not an instant ban (typed text can match)', () => {
     const { res } = run({ body: { note: 'please insert into my calendar' } });
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(ipBlocklist.recordAttack).toHaveBeenCalledWith('203.0.113.7', 'pattern', { immediate: false });
+    expect(ipBlocklist.recordAttack).toHaveBeenCalledWith('203.0.113.7', 'pattern');
   });
 
   test('backslash traversal in the query is blocked', () => {

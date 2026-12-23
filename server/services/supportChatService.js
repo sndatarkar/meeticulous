@@ -5,16 +5,17 @@
  * support chat. All DB access is via supabaseAdmin (service_role); the tables are
  * RLS-on/no-policy, so nothing reads them directly from the browser.
  *
- * Live updates go out over a Supabase Realtime BROADCAST channel per thread
- * (`support:thread:<id>`). The broadcast is DISPLAY-ONLY — the row written here
- * (through an authz-checked API) is the source of truth; clients reconcile against
- * a REST history fetch. No RLS/Supabase-auth needed (no role has a Supabase Auth
- * session in this app).
+ * Live updates go out over a Supabase Realtime BROADCAST channel per thread. Such a
+ * channel is public: whoever knows its name can listen and write. So the name is secret
+ * (utils/notifChannel.js) and a broadcast is an EMPTY PING; clients then load the
+ * messages through the authz-checked REST endpoint. Never put content in a payload,
+ * and never show one.
  */
 
 const crypto = require('crypto');
 const { supabaseAdmin } = require('../config/supabase');
 const { adminAlert } = require('../utils/adminAlert');
+const { supportThreadTopic, supportStationTopic } = require('../utils/notifChannel');
 const supportHours = require('../utils/supportHours');
 
 const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'team@meeticulous.com';
@@ -42,10 +43,15 @@ async function broadcastTopic(topic, event, payload) {
   }
 }
 
-// Per-thread channel — the guest/host/admin chat panels each subscribe to their
-// open thread. `support:admin` is a single station channel every admin console
-// subscribes to, used to ring on new escalations.
-const broadcast = (threadId, event, payload) => broadcastTopic(`support:thread:${threadId}`, event, payload);
+// Per-thread ping ('message' or 'status') — the guest/host/admin chat panels each
+// subscribe to their open thread and reload it.
+const broadcast = (threadId, event) => broadcastTopic(supportThreadTopic(threadId), event, {});
+
+// The single station channel of the admin consoles, used to ring on new escalations.
+// The reference is on the team's email too; the thread id and the problem stay out.
+const ringStation = (t) => broadcastTopic(supportStationTopic(), 'escalation', {
+  reference: t.reference, participant_type: t.participant_type,
+});
 
 // Create a brand-new thread — used both as the fallback in getOrCreateOpenThread
 // and by "Start new topic", which deliberately opens a fresh conversation even
@@ -155,7 +161,7 @@ async function unreadSummary({ userId, guestPhone } = {}) {
 
 // Private attachments (audit B11). Uploads live in the private `support` bucket and
 // a message stores `support://<threadId>/<key>`; every path that hands a message out
-// (listMessages, postMessage's return + broadcast) swaps that for a 1-hour signed URL,
+// (listMessages, postMessage's return) swaps that for a 1-hour signed URL,
 // one batched call per list. Legacy https:// attachments pass through untouched. A
 // signing failure yields null (no image), never the raw key.
 const SUPPORT_BUCKET = 'support';
@@ -321,7 +327,7 @@ async function postMessage({ threadId, sender, senderId, senderName, body, attac
   }
 
   const [out] = await signAttachments([msg]);
-  await broadcast(threadId, 'message', out);
+  await broadcast(threadId, 'message');
   return out;
 }
 
@@ -343,12 +349,12 @@ async function setStatus(threadId, status, extra = {}, onlyFrom = null) {
   if (onlyFrom) q = q.in('status', onlyFrom);
   const { data } = onlyFrom ? await q.select('*').maybeSingle() : await q.select('*').single();
   if (onlyFrom && !data) return null;
-  await broadcast(threadId, 'status', { status, ...extra });
+  await broadcast(threadId, 'status');
   return data;
 }
 
 // Escalate to a human: flip to 'waiting', then (best-effort, never blocking) ring
-// every open admin console over the `support:admin` channel AND email the team.
+// every open admin console over the station channel AND email the team.
 // Both callers — the manual "Talk to a human" button and Bolt's auto-handoff —
 // route through here, so the alert lives in one place.
 async function escalate(threadId, aiSummary) {
@@ -360,9 +366,7 @@ async function escalate(threadId, aiSummary) {
   // at 3am. Off-hours the thread just stays 'waiting', and sendWaitingDigest emails
   // it when the next window opens.
   if (t && supportHours.isOpen()) {
-    broadcastTopic('support:admin', 'escalation', {
-      thread_id: t.id, reference: t.reference, participant_type: t.participant_type, summary: aiSummary || null,
-    });
+    ringStation(t);
     // Email: throttled per-thread so re-escalation of the same thread sends once.
     adminAlert({
       to: SUPPORT_EMAIL,
@@ -394,9 +398,7 @@ async function hasHumanReply(threadId) {
 // per message, so a retry never double-sends.
 async function alertReopen(t, messageId) {
   if (!t || !supportHours.isOpen()) return;
-  broadcastTopic('support:admin', 'escalation', {
-    thread_id: t.id, reference: t.reference, participant_type: t.participant_type, summary: 'Reopened by the customer', reopened: true,
-  });
+  ringStation(t);
   await adminAlert({
     to: SUPPORT_EMAIL,
     subject: `Support reopened — ${t.reference}`,
