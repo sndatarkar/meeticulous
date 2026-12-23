@@ -75,8 +75,8 @@ Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.
 
 ### Unreleased · Not yet in production
 **New**
-- Hosts choose a pass style for their membership and a colour for each tier; both lock once someone joins, so a member's card never changes
-- Added a view-only Memberships page in the admin panel: every host's membership, passes and member counts
+- Hosts choose a pass style for their membership and a colour for each tier; both lock once someone joins, so a member's card never changes <!-- #917 -->
+- Added a view-only Memberships page in the admin panel: every host's membership, passes and member counts <!-- #917 -->
 
 ### Built, not live · Built, not live (do not announce)
 - Explore relevance + trust ranking (`explore_ranker_v2` OFF) <!-- #737 -->
