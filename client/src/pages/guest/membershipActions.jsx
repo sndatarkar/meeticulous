@@ -32,7 +32,7 @@ export const MembershipPill = ({ s }) => (
   <StatusPill status={s.status}>{s.status === 'past_due' ? 'Payment due' : isLive(s) && s.cancel_at_period_end ? 'Ending' : undefined}</StatusPill>
 );
 
-/** actions(sub) = the buttons; dialog = render once on the page. `reload` runs after any change. */
+/** actions(sub) = the buttons; payNow(sub, className) = that one alone, for a notice; dialog = render once on the page. `reload` runs after any change. */
 export function useMembershipActions(reload) {
   const { user } = useAuth();
   const [confirming, setConfirming] = useState(null); // { sub, now }
@@ -63,12 +63,17 @@ export function useMembershipActions(reload) {
     } catch (e) { toastError(e, 'Could not open payment'); setBusy(null); }
   };
 
+  const button = (s, label, onClick, className = btnQuiet) => (
+    <button key={label} type="button" disabled={busy === s.id} onClick={onClick} className={className}>{label}</button>
+  );
+  const payNow = (s, className) => button(s, 'Pay now', () => renew(s), className);
+
   const actions = (s) => {
     if (!isLive(s)) return null;
-    const b = (label, onClick) => <button key={label} type="button" disabled={busy === s.id} onClick={onClick} className={btnQuiet}>{label}</button>;
+    const b = (label, onClick) => button(s, label, onClick);
     const cancel = b('Cancel', () => setConfirming({ sub: s }));
     if (!s.paid) return cancel;
-    if (s.status === 'past_due') return [b('Pay now', () => renew(s)), cancel];
+    if (s.status === 'past_due') return [payNow(s), cancel];
     if (s.cancel_at_period_end) return [b('Keep membership', () => renew(s)), b('End now', () => setConfirming({ sub: s, now: true }))];
     return [
       !s.scheduled_change && s.host?.username && <Link key="change" to={`/${s.host.username}/membership`} className={btnQuiet}>Change plan</Link>,
@@ -87,5 +92,5 @@ export function useMembershipActions(reload) {
       confirmLabel={confirming?.now ? 'End membership now' : 'Cancel membership'} cancelLabel="Keep it"
       onConfirm={doCancel} onClose={() => setConfirming(null)} />
   );
-  return { actions, dialog };
+  return { actions, payNow, dialog };
 }
