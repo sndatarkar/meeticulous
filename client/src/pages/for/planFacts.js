@@ -1,0 +1,10 @@
+// Shared sentences for the /for and /services pages, so every page states the
+// same plan limits. Numbers come from data/plans.js.
+import { PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR } from '../../data/plans.js';
+
+export const FEES_LINE = `Gateway charges and TDS/TCS apply separately. Guests pay a ₹${PLATFORM_FEE_INR} Platform Fee on appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more.`;
+
+export const WHATSAPP_LINE = 'WhatsApp runs on every booking with Pro, and for your first 14 days of bookings on Starter.';
+
+// One policy for every host (server/lib/cancellationPolicy.js).
+export const REFUND_LINE = 'Refund rules are the same for every host: full refund 24 hours or more before, half from 6 to 24 hours, none under 6 hours.';
