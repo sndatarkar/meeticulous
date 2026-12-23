@@ -29,7 +29,7 @@ jest.mock('../../../config/supabase', () => {
   return { supabaseAdmin: { from: (t) => builder(t) } };
 });
 jest.mock('../../../services/community/store', () => ({}));
-jest.mock('../../../services/community/membershipNotify', () => ({ newMember: jest.fn() }));
+jest.mock('../../../services/community/membershipNotify', () => ({ newMember: jest.fn(), welcome: jest.fn(), confirmed: jest.fn(), planChanged: jest.fn(), cancelled: jest.fn(), ended: jest.fn(), renewalReminder: jest.fn() }));
 jest.mock('../../../utils/logger', () => ({ auditLog: jest.fn(), securityLog: jest.fn() }));
 jest.mock('../../../services/membershipBillingService', () => ({
   startPaidSubscription: jest.fn(async () => ({ id: 'sub_new' })),

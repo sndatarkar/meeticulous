@@ -50,14 +50,14 @@ function openApproval({ sub, description, user, onPaid, onDismiss }) {
 const ready = async () => { if (!(await loadRazorpay())) throw new Error('Payment gateway failed to load'); };
 
 export async function startMembershipJoin({
-  tier, billing = 'monthly', programName, user, onPaid, onDismiss, expectDueInr,
+  tier, billing = 'monthly', programName, user, onPaid, onDismiss, expectDueInr, termsVersion,
 }) {
   if (tier.type === 'free') {
-    await joinMembership(tier.id);
+    await (termsVersion ? joinMembership(tier.id, termsVersion) : joinMembership(tier.id));
     return { joined: true };
   }
   await ready();
-  const { data: sub } = await createMembershipSubscription(tier.id, billing);
+  const { data: sub } = await (termsVersion ? createMembershipSubscription(tier.id, billing, termsVersion) : createMembershipSubscription(tier.id, billing));
 
   // The page showed a preview of today's amount. If the server's quote differs (a day turned
   // over, the price changed), stop and let the member see it first.

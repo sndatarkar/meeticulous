@@ -17,7 +17,8 @@ import { sendOtp, updateMe } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { toastError } from '../../utils/toastError';
 import { startMembershipJoin } from '../../utils/membershipCheckout';
-import { billingView, nextRenewal, normBilling, previewUpgrade } from '../../utils/membershipPricing';
+import { billingView, nextRenewal, normBilling, previewUpgrade, rupees } from '../../utils/membershipPricing';
+import { MEMBERSHIP_TERMS_PATH, MEMBERSHIP_TERMS_VERSION } from '../../config/membershipTerms';
 import { DEFAULT_THEME_COLOR, isValidHex, applyProfileTheme } from '../../utils/themeUtils';
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from '../checkout/CheckoutFrame';
 import CheckoutCrew, { CheckoutField } from '../checkout/CheckoutCrew';
@@ -28,11 +29,6 @@ import { passView } from '../../utils/memberPass';
 
 const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const isPhone = (v) => String(v || '').replace(/\D/g, '').length >= 10;
-const rupees = (n) => {
-  const v = Number(n || 0);
-  const paise = !Number.isInteger(v); // ₹1,199.60, never ₹1,199.6
-  return `₹${v.toLocaleString('en-IN', { minimumFractionDigits: paise ? 2 : 0, maximumFractionDigits: 2 })}`;
-};
 const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const firstName = (n) => String(n || '').trim().split(/\s+/)[0];
 
@@ -62,6 +58,10 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   const [reviewDue, setReviewDue] = useState(null);
   const [task, setTask] = useState(null);
   const verifying = useRef(false);
+  // Asked for while the page that shows the terms is on (the server checks the same flag).
+  const termsOn = data.storefront_v2 === true;
+  const [agreed, setAgreed] = useState(false);
+  const [termsErr, setTermsErr] = useState(false);
 
   const { program, tiers = [], viewer_membership: liveMine } = data;
   // Once paid, the reload makes this tier "held": keep the membership as it was when
@@ -111,8 +111,18 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     setParams(next, { replace: true });
   };
 
+  // Paid only: a free join says next to its button that joining accepts them.
+  const needsTerms = termsOn && !view.free && !agreed;
+  const askTerms = () => {
+    setTermsErr(true);
+    const el = document.getElementById('mb-terms');
+    el?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    el?.focus({ preventScroll: true });
+  };
+
   const sendCode = async () => {
     if (busy) return;
+    if (needsTerms) { askTerms(); return; }
     const next = {};
     if (!name.trim()) next.name = 'Enter your name';
     if (email.trim() && !EMAIL_OK.test(email.trim())) next.email = 'Check your email';
@@ -161,6 +171,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   // Free: join at once. Paid: Razorpay opens over the current screen; closing it lands
   // on "Payment not finished". The webhook is the source of truth for the membership.
   const pay = async (who = me) => {
+    if (needsTerms) { askTerms(); return; }
     setBusy(true);
     if (!view.free) { setPayState('opening'); setStep('payment'); }
     try {
@@ -170,6 +181,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
         programName: program?.name,
         user: who,
         expectDueInr: changing ? due : undefined,
+        termsVersion: termsOn ? MEMBERSHIP_TERMS_VERSION : undefined,
         onPaid: async (r) => finish(r),
         onDismiss: () => { setBusy(false); setPayState('closed'); },
       });
@@ -323,7 +335,30 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   const count = FLOW.length > 1 && stepNo > 0 && <p className="ck-count">Step {stepNo} of {FLOW.length}</p>;
   const payWord = view.free ? 'Join free' : isScheduled ? 'Approve AutoPay' : `Pay ${totalText}`;
 
-  if (held) {
+  const every = view.billing === 'yearly' ? 'year' : 'month';
+  const terms = !termsOn ? null : view.free ? (
+    <p className="ck-sub">By joining you accept the <Link to={MEMBERSHIP_TERMS_PATH} target="_blank" className="ck-inline">membership terms</Link>.</p>
+  ) : (
+    <div className="ck-gap">
+      <label className="mt-check" htmlFor="mb-terms">
+        <input id="mb-terms" type="checkbox" checked={agreed} aria-invalid={termsErr} aria-describedby={termsErr ? 'mb-terms-err' : undefined}
+          onChange={(e) => { setAgreed(e.target.checked); setTermsErr(false); }} />
+        <span className="mt-check__box" />
+        <span>I accept the <Link to={MEMBERSHIP_TERMS_PATH} target="_blank" className="ck-inline">membership terms</Link>. {view.label} is charged every {every} from {renewsOn} until I cancel.</span>
+      </label>
+      {termsErr && <p id="mb-terms-err" role="alert" className="ck-terms-error">Please accept the membership terms to continue.</p>}
+    </div>
+  );
+
+  if (tier.opening_soon && !held && !settled) {
+    screen = (
+      <div className="ck-mid">
+        <h2>{tier.name} is opening soon</h2>
+        <p className="ck-sub">You can join once its first benefit is ready. Nothing has been charged.</p>
+      </div>
+    );
+    action = <Link className="ck-go" to={base}>See the other tiers</Link>;
+  } else if (held) {
     screen = (
       <div className="ck-mid">
         <span className="ck-tick ck-tick--mid" aria-hidden="true"><Check size={22} strokeWidth={3} /></span>
@@ -356,6 +391,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
           </CheckoutField>
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
         </form>
+        {terms}
       </>
     );
     action = <CheckoutButton busy={busy} onClick={sendCode}>{busy ? 'Please wait…' : 'Send my code'}</CheckoutButton>;
@@ -411,6 +447,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
             at {view.label} a {view.billing === 'yearly' ? 'year' : 'month'}. Razorpay takes a ₹5 check payment and returns it.
           </p>
         )}
+        {terms}
       </>
     );
     action = <CheckoutButton busy={busy} onClick={() => pay()}>{busy ? 'Opening…' : payWord}</CheckoutButton>;

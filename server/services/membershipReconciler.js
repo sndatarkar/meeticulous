@@ -11,6 +11,7 @@ const razorpayConfig = require('./razorpayConfig');
 const billing = require('./membershipBillingService');
 const planChange = require('./membershipPlanChange');
 const { hasAccessNow } = require('./community/entitlement');
+const membershipNotify = require('./community/membershipNotify');
 
 const ABANDONED_MS = 2 * 60 * 60 * 1000;
 const LOOK_BACK_DAYS = 30; // past this a lapsed row is history; access already ended at read time
@@ -72,8 +73,22 @@ async function reconcile() {
   await each((recent?.items || []).filter((s) => s.status === 'active' && s.notes?.kind === 'membership' && !s.notes.change), async (s) => {
     const { data, error: readErr } = await subs().select('id').eq('razorpay_subscription_id', s.id).limit(1);
     if (readErr) throw readErr;
-    if (!data?.length && (await activate(s)).activated) out.healed += 1;
+    // A membership with no money recorded: the browser opened it and the charge event never came.
+    const { data: paid } = data?.length
+      ? await supabaseAdmin.from('membership_charges').select('id').eq('razorpay_subscription_id', s.id).limit(1) : { data: [] };
+    if (!(data?.length && paid?.length) && (await activate(s)).activated) out.healed += 1;
   });
+  // Renewals coming up. Told once each: the key is the period.
+  const { data: soon } = await subs().select('*').not('razorpay_subscription_id', 'is', null).eq('status', 'active')
+    .gt('current_period_end', new Date(now).toISOString()).lt('current_period_end', new Date(now + 7 * 864e5).toISOString()).limit(BATCH);
+  for (const row of soon || []) {
+    if (row.cancel_at_period_end) continue;
+    const days = row.billing_cadence === 'annual' ? 7 : 3;
+    if (Date.parse(row.current_period_end) - now > days * 864e5) continue;
+    // Say what their AutoPay will really charge. If that is unknown, ask again next hour.
+    const amountInr = await razorpay.mandateAmount((row.pending_approved_at && row.pending_subscription_id) || row.razorpay_subscription_id);
+    if (amountInr) membershipNotify.renewalReminder(row, amountInr);
+  }
   return out;
 }
 

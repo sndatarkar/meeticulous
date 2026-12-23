@@ -648,15 +648,17 @@ export const addMembershipTier  = (data)     => API.post('/memberships/tiers', d
 export const updateMembershipTier = (id, d)  => API.put(`/memberships/tiers/${id}`, d);
 export const deleteMembershipTier = (id)     => API.delete(`/memberships/tiers/${id}`);
 export const getMembershipSpace = (username)  => API.get(`/memberships/space/${encodeURIComponent(username)}`);
-export const joinMembership     = (tierId)    => API.post('/memberships/join', { tier_id: tierId });
+export const joinMembership     = (tierId, termsVersion) => API.post('/memberships/join', { tier_id: tierId, terms_version: termsVersion });
 // cadence: 'monthly' (default) | 'yearly' — yearly only on tiers with a yearly price.
-export const createMembershipSubscription = (tierId, cadence = 'monthly') => API.post('/memberships/subscribe', { tier_id: tierId, cadence });
+export const createMembershipSubscription = (tierId, cadence = 'monthly', termsVersion) => API.post('/memberships/subscribe', { tier_id: tierId, cadence, terms_version: termsVersion });
 export const syncMembershipSubscription   = (subId) => API.post('/memberships/subscription/sync', { subscription_id: subId });
 // Tier upgrade: /subscribe answers { upgrade: true, ... } when the member already
 // holds a cheaper paid tier; this confirms the prorated payment and moves them.
 export const renewMembershipMandate = (hostId) => API.post('/memberships/renew-mandate', { host_id: hostId });
 export const cancelMembership   = (hostId, opts) => API.post('/memberships/cancel', { host_id: hostId, ...opts });
 export const getHostMembers     = ()          => API.get('/memberships/members');
+export const getMyMembershipWith = (username)  => API.get(`/memberships/my/${encodeURIComponent(username)}`);
+export const getMembershipReceipt = (id)       => API.get(`/memberships/receipts/${encodeURIComponent(id)}`);
 export const getMySubscriptions = ()          => API.get('/memberships/my-subscriptions');
 
 // ── Admin ─────────────────────────────────────────────────────

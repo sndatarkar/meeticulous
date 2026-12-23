@@ -8,7 +8,7 @@ import {
 import { useFeature } from "../context/FeatureContext";
 import Dialog from "../components/community/Dialog";
 import BackButton from "../components/common/BackButton";
-import { Plus, Trash2, Lock, Users, Check, Pencil, Settings } from "lucide-react";
+import { Plus, Trash2, Lock, Users, Check, Pencil, Settings, X } from "lucide-react";
 import toast from "react-hot-toast";
 import {
   PageHeader, Card, Button, FormField, Input, Textarea,
@@ -19,7 +19,7 @@ import useFeatureFlags from "../hooks/useFeatureFlags";
 import useFormDraft from "../hooks/useFormDraft";
 import {
   KeptPage, KeptHeader, KeptBand, CardSwitch, KeptEmpty,
-  KeptError, KeptSkeleton, KeptCard, PinnedAction, pinnedBtn, primaryBtn, quietBtn, DraftNotice,
+  KeptError, KeptSkeleton, KeptCard, PinnedAction, pinnedBtn, primaryBtn, quietBtn, DraftNotice, IconAction,
 } from "./catalog/KeptKit";
 import { MAX_TIERS, MAX_PAID_TIERS, tierSlots } from "./catalog/TierEditor";
 import { formatInr } from "../utils/membershipPricing";
@@ -28,7 +28,7 @@ import { passStyleFor } from "../utils/passStyles";
 import PassArt from "../components/membership/PassArt";
 import "../styles/pass-tokens.css";
 
-const EMPTY_PROGRAM = { name: "", blurb: "", cover_url: "" };
+const EMPTY_PROGRAM = { name: "", blurb: "", cover_url: "", tagline: "", faqs: [] };
 
 // Tiers are added and edited on their own routes (catalog/TierEditor).
 const ADD_TIER = "/dashboard/memberships/tier/add-new";
@@ -100,7 +100,7 @@ export default function Memberships() {
         // First load only: turning a tier on or off reloads the program, and used to
         // wipe a name or blurb that was typed but not saved yet.
         if (!loaded.current) {
-          const opened = { name: data.program.name, blurb: data.program.blurb || "", cover_url: data.program.cover_url || "" };
+          const opened = { name: data.program.name, blurb: data.program.blurb || "", cover_url: data.program.cover_url || "", tagline: data.program.tagline || "", faqs: data.program.faqs || [] };
           setForm(opened);
           setBase(opened);
         }
@@ -141,6 +141,7 @@ export default function Memberships() {
   const openAddTier = () => navigate(ADD_TIER);
   const openEditTier = (t) => navigate(editTierPath(t));
 
+  const setFaq = (i, patch) => editForm({ faqs: form.faqs.map((f, n) => (n === i ? { ...f, ...patch } : f)) });
   const editForm = (patch) => { setForm((f) => ({ ...f, ...patch })); setSavedAt(null); setCardError(""); };
 
   const saveProgram = async () => {
@@ -148,7 +149,9 @@ export default function Memberships() {
     setSaving(true);
     setCardError("");
     try {
-      const { data } = await saveMembership(form);
+      // A question left blank on both lines was never written.
+      const faqs = (form.faqs || []).filter((f) => f.question.trim() || f.answer.trim());
+      const { data } = await saveMembership({ ...form, faqs });
       if (!program) {
         setEditorOpen(true);
         fetchMembers();
@@ -226,6 +229,27 @@ export default function Memberships() {
             <FormField label="Short description">
               <Textarea placeholder="What do members get?" value={form.blurb} onChange={(e) => editForm({ blurb: e.target.value })} rows={2} />
             </FormField>
+            {program && "tagline" in program && <>{/* v3.273 */}
+            <div className="mt-4" />
+            <FormField label="Tagline" htmlFor="program-tagline" hint="One line under the name on your membership page.">
+              <Input id="program-tagline" maxLength={160} value={form.tagline || ""} onChange={(e) => editForm({ tagline: e.target.value })} placeholder="e.g. A community for curious minds." />
+            </FormField>
+            <fieldset className="m-0 mt-4 border-0 p-0">
+              <legend className="mb-2 text-sm font-semibold text-ink">Questions and answers</legend>
+              {(form.faqs || []).map((f, i) => (
+                <div key={i} className="mb-3 flex flex-col gap-2">
+                  <div className="flex items-center gap-1">
+                    <Input aria-label={`Question ${i + 1}`} maxLength={200} placeholder="e.g. Who is this for?" value={f.question} onChange={(e) => setFaq(i, { question: e.target.value })} />
+                    <IconAction icon={X} label={`Remove question ${i + 1}`} onClick={() => editForm({ faqs: form.faqs.filter((_, n) => n !== i) })} />
+                  </div>
+                  <Textarea aria-label={`Answer ${i + 1}`} maxLength={1000} rows={2} value={f.answer} onChange={(e) => setFaq(i, { answer: e.target.value })} />
+                </div>
+              ))}
+              {(form.faqs || []).length < 12 && (
+                <button type="button" onClick={() => editForm({ faqs: [...(form.faqs || []), { question: "", answer: "" }] })} className={quietBtn}><Plus size={16} aria-hidden="true" /> Add a question</button>
+              )}
+            </fieldset>
+            </>}
           </div>
         </FieldStyle.Provider>
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -301,7 +325,7 @@ export default function Memberships() {
                     <h2 className="mb-0 font-display text-xl font-bold text-ink">Membership tiers</h2>
                     <span className="text-sm text-muted">{tiers.length} of {tierLimits.maxTiers} tiers</span>
                   </div>
-                  <ul aria-label="Your tiers" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                  <ul aria-label="Your tiers" className={`grid grid-cols-1 gap-4 ${tiers.length === 4 ? "sm:grid-cols-2" : "lg:grid-cols-3"}`}>
                     {tiers.map(t => (
                       <TierCard key={t.id} tier={t} family={program.pass_family}
                         onEdit={() => openEditTier(t)} onToggle={() => toggleTierLive(t)} />
@@ -463,7 +487,10 @@ function TierCard({ tier, family, onEdit, onToggle }) {
   const key = passStyleFor(family, tier.pass_colourway, tier.position || 0);
   const [style, colourway] = key.split("-");
   const live = tier.status === "live";
-  const perks = Array.isArray(tier.perks) ? tier.perks : [];
+  // A tier with benefits lists them here too, saying which are still coming.
+  const perks = tier.benefits?.length
+    ? tier.benefits.map((b) => (b.status === "active" ? b.text : `${b.text} (coming)`))
+    : Array.isArray(tier.perks) ? tier.perks : [];
   return (
     <li className="flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] bg-white">
       <button type="button" onClick={onEdit} aria-label={`Edit ${tier.name}`}

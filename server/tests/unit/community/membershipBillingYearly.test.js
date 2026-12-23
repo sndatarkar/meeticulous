@@ -32,7 +32,7 @@ jest.mock('../../../services/razorpaySubscriptions', () => ({
 }));
 jest.mock('../../../services/razorpayConfig', () => ({ getClient: async () => mockRzp }));
 jest.mock('../../../services/membershipCharges', () => ({ recordSubscriptionCharge: jest.fn(), recordUpgradeCharge: jest.fn() }));
-jest.mock('../../../services/community/membershipNotify', () => ({ newMember: jest.fn(), renewed: jest.fn() }));
+jest.mock('../../../services/community/membershipNotify', () => ({ newMember: jest.fn(), renewed: jest.fn(), welcome: jest.fn(), confirmed: jest.fn(), planChanged: jest.fn(), cancelled: jest.fn(), ended: jest.fn(), renewalReminder: jest.fn() }));
 
 const rail = require('../../../services/razorpaySubscriptions');
 const billing = require('../../../services/membershipBillingService');

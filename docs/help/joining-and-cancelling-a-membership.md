@@ -18,15 +18,17 @@ Some hosts run a membership: you join from their page, pay every month (or every
 
 When you see **You're in**, your pass is active and the members-only posts are open to you.
 
+If a tier says **Opening soon**, the host hasn't got its first benefit ready yet, so nobody can pay for it. On some memberships you are asked to accept the membership terms before you pay.
+
 If a tier says **Full**, the host has limited its places and none are free right now.
 
 ## Where do I find my memberships?
 
-Sign in with the same mobile number you joined with and open **Your memberships** ([/user/memberships](/user/memberships)). It lists each membership with its tier, price, renewal date and status. Your pass, with your member number, is on the tier's page on the host's profile.
+Sign in with the same mobile number you joined with and open **Your memberships** ([/user/memberships](/user/memberships)). It lists each membership with its tier, price, renewal date and status. Open one to see what you have, what is coming, the latest members-only posts and a receipt for every payment. A receipt shows what you paid; it is not a tax invoice. Your pass, with your member number, is on the tier's page on the host's profile.
 
 ## What do I get as a member?
 
-Access to the posts the host makes for your tier, and to posts for any cheaper tiers, plus the perks the host lists on the tier. Perks are the host's own promises, so ask the host about anything a perk doesn't make clear. A membership doesn't include one-to-one sessions: book those separately from the host's page.
+Access to the posts the host makes for your tier, and to posts for any cheaper tiers, plus the perks the host lists on the tier. A benefit marked **Coming** is planned and not ready yet. Perks are the host's own promises, so ask the host about anything a perk doesn't make clear. A membership doesn't include one-to-one sessions: book those separately from the host's page.
 
 ## Is there any extra fee?
 
@@ -62,7 +64,7 @@ Cancelling stops future charges, but the current period isn't refunded automatic
 
 ## How many emails will I get?
 
-You get a note when your membership renews and if a payment fails. When the host posts for members, you get a notification in your account, and at most one email a day for each host.
+You get an email when you join, before a paid membership renews (3 days before for monthly, 7 days for yearly), when your plan changes, when you cancel, when it ends, and if a payment fails. When the host posts for members, you get a notification in your account, and at most one email a day for each host.
 
 ## Can I join from outside India?
 
