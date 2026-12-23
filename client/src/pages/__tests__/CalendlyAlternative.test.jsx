@@ -20,7 +20,7 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("has three sign-up CTAs: hero, after the checkouts, after the switch steps", () => {
+  it("has three sign-up CTAs: hero, after the checkouts, above the switch steps", () => {
     renderPage();
     const ctas = screen.getAllByRole("link", { name: "Start free" });
     expect(ctas).toHaveLength(3);
@@ -75,6 +75,17 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(slider.getAttribute("aria-valuenow")).toBe("0");
     fireEvent.keyDown(slider, { key: "End" });
     expect(slider.getAttribute("aria-valuenow")).toBe("100");
+  });
+
+  it("hero switcher shows one card at a time and wraps around", () => {
+    const { container } = renderPage();
+    const shown = () => [...container.querySelectorAll('[id^="hero-"]:not([hidden])')].map((el) => el.id);
+    expect(shown()).toEqual(["hero-upi"]);
+    fireEvent.click(screen.getByRole("button", { name: "Pricing" }));
+    expect(shown()).toEqual(["hero-price"]);
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(shown()).toEqual(["hero-upi"]);
   });
 
   it("feature explorer opens one point at a time and keeps every answer in the page", () => {

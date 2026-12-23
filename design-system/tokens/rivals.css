@@ -27,3 +27,22 @@
   --rival-tint:#EFF5FD;
   --rival-line:#CFDDEE;
 }
+
+/* ------------------------------------------------------------
+   Page look: a comparison page set in the rival's layout and ground
+   (founder request 2026-12-23, pending design owner sign-off). Goes on the page
+   wrapper as data-look="<key>". Meeticulous's product inside it stays maroon + blush.
+   White text only sits on the blue (top) part of --look-sky / --look-dawn.
+   ------------------------------------------------------------ */
+[data-look="calendly"]{
+  --look-page:#FCFBF8;
+  --look-panel:#F3F2ED;
+  --look-ink:#071A31;
+  --look-ink-hover:#17345A;
+  --look-muted:#4D5F73;
+  --look-line:#DEDDD7;
+  --look-sky:linear-gradient(172deg,#2B4684 0%,#2A5BA8 28%,#3466B8 50%,#8E86DC 68%,#E3A0DC 82%,#FFC79C 100%);
+  --look-dawn:linear-gradient(176deg,#2B4684 0%,#3466B8 38%,#A79BE4 62%,#F6E6C8 84%,#FCFBF8 100%);
+  --look-panel-sky:linear-gradient(165deg,#74B2FF 0%,#D5E8FB 32%,#B9EFE8 52%,#4C93EC 78%,#1F4577 100%);
+  --look-glow:linear-gradient(200deg,#FFFFFF 0%,#FBEBD6 34%,#8FE6DC 70%,#6FAEFF 100%);
+}
