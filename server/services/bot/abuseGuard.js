@@ -340,8 +340,9 @@ async function evaluate({ q, conversationId, ip } = {}) {
     }
 
     if (route === 'threat') {
-      // Durable, admin-visible ban via the app blocklist (fire-and-forget; respects
-      // the IP master switch + allowlist). A threat also weighs 2 strikes toward the
+      // A strike towards a durable, admin-visible ban via the app blocklist (repeated
+      // threats ban, one never does; fire-and-forget; respects the IP master switch +
+      // allowlist). A threat also weighs 2 strikes toward the
       // cool-off, so a threat-only spammer still trips the lock, not just the ban.
       if (IPBLOCK_ON && ip) { ipBlocklist.recordAttack(ip, 'bot_threat').catch(() => {}); }
       const strikes = await countStrikes({ ip, conversationId, weight: 2 });
