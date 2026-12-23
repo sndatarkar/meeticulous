@@ -21,6 +21,7 @@ import { FormField, Input, Textarea, ConfirmSheet, cn } from '../../components/d
 import { EditorPage, EditorSection, KeptError, KeptSkeleton, IconAction, quietBtn } from './KeptKit';
 import useFormDraft from '../../hooks/useFormDraft';
 import { Toggle } from '../../components/dashboard/ui/v2';
+import BenefitRows from './BenefitRows';
 import SellerKycNotice from '../../components/dashboard/SellerKycNotice';
 
 export const MAX_TIERS = 3;
@@ -37,13 +38,15 @@ export function tierSlots(allTiers = [], { maxTiers = MAX_TIERS, maxPaidTiers = 
   return { paid: room && paid < maxPaidTiers, free: room && free < 1 };
 }
 
-const emptyForm = (type) => ({ name: '', type, status: 'draft', max_members: '', price_inr: '', price_inr_yearly: '', description: '', perks: [''] });
+const emptyForm = (type) => ({ name: '', type, status: 'draft', max_members: '', price_inr: '', price_inr_yearly: '', description: '', perks: [''], benefits: null });
 const fromTier = (t) => ({
   status: t.status, max_members: t.max_members ?? '',
   name: t.name, type: t.type, price_inr: t.price_inr == null ? '' : String(t.price_inr),
   price_inr_yearly: t.price_inr_yearly == null ? '' : String(t.price_inr_yearly),
   description: t.description || '',
   perks: Array.isArray(t.perks) && t.perks.length ? [...t.perks] : [''],
+  // null = this tier uses plain perks. A list = it says what is ready and what is coming.
+  benefits: Array.isArray(t.benefits) && t.benefits.length ? t.benefits.map((b) => ({ note: '', key: '', ...b })) : null,
 });
 
 // What the yearly price saves a member, in the words the public card uses.
@@ -73,6 +76,8 @@ export default function TierEditor() {
   const [status, setStatus] = useState('loading'); // loading | ready | missing | full | noProgram | error
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [limits, setLimits] = useState({ maxTiers: MAX_TIERS, maxPaidTiers: MAX_PAID_TIERS });
+  const [entitlements, setEntitlements] = useState({});
   const [offerArchive, setOfferArchive] = useState(null); // the server's reason a delete is not possible
 
   const load = () => {
@@ -83,15 +88,15 @@ export default function TierEditor() {
         if (!program) { setStatus('noProgram'); return; }
         setProgramData(program);
         const tiers = program.tiers || [];
+        const max = { maxTiers: Number(data?.max_tiers) || MAX_TIERS, maxPaidTiers: Number(data?.max_paid_tiers) || MAX_PAID_TIERS };
+        setLimits(max);
+        setEntitlements(data?.entitlements || {});
         if (isEdit) {
           const hit = tiers.find((t) => String(t.id) === String(id));
           if (!hit) { setStatus('missing'); return; }
           setForm(fromTier(hit)); setBase(fromTier(hit)); setStatus('ready'); return;
         }
-        const s = previewOnly ? { paid: true, free: true } : tierSlots(tiers, {
-          maxTiers: Number(data?.max_tiers) || MAX_TIERS,
-          maxPaidTiers: Number(data?.max_paid_tiers) || MAX_PAID_TIERS,
-        });
+        const s = previewOnly ? { paid: true, free: true } : tierSlots(tiers, max);
         setSlots(s);
         if (!s.paid && !s.free) { setStatus('full'); return; }
         const empty = emptyForm(s.paid ? 'paid' : 'free');
@@ -116,6 +121,7 @@ export default function TierEditor() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (previewOnly) return;
+    const written = (form.benefits || []).filter((b) => b.text.trim());
     const payload = {
       name: form.name.trim(),
       status: form.status ?? current?.status ?? 'draft',
@@ -123,14 +129,15 @@ export default function TierEditor() {
       price_inr: form.type === 'paid' ? Number(form.price_inr) : null,
       // Optional. Empty = monthly only; members then see no Monthly/Yearly toggle.
       ...(form.type === 'paid' ? { price_inr_yearly: form.price_inr_yearly === '' ? null : Number(form.price_inr_yearly) } : {}),
-      perks: form.perks.map((p) => p.trim()).filter(Boolean),
+      perks: form.benefits ? [] : form.perks.map((p) => p.trim()).filter(Boolean),
+      ...(form.benefits ? { benefits: written.map(({ text, status, note, key }) => ({ text: text.trim(), status, ...(note?.trim() && { note: note.trim() }), ...(key && { key }) })) } : {}),
       description: form.description.trim() || null,
       ...(!isEdit && { pass_colourway: selected }),
     };
     if (!payload.name) { toast.error('Give the tier a name'); return; }
     if (form.type === 'paid' && !(payload.price_inr > 0)) { toast.error('Set a monthly price for the paid tier'); return; }
     if (!payload.description) { toast.error('Add a tier description.'); return; }
-    if (!payload.perks.length) { toast.error('Add at least one perk.'); return; }
+    if (form.benefits ? !written.length : !payload.perks.length) { toast.error(form.benefits ? 'Add at least one benefit.' : 'Add at least one perk.'); return; }
     if (payload.price_inr_yearly != null && !(payload.price_inr_yearly > payload.price_inr && payload.price_inr_yearly < payload.price_inr * 12)) {
       toast.error(`Yearly price must be between one month and 12 months (under ₹${(payload.price_inr * 12).toLocaleString('en-IN')})`);
       return;
@@ -166,7 +173,7 @@ export default function TierEditor() {
   const page = (body) => (
     <EditorPage back={back} backLabel="Memberships"
       title={isEdit ? (form?.name.trim() || 'Edit tier') : 'New tier'}
-      sub={previewOnly ? 'Preview only. Try the form without creating a tier.' : isEdit ? 'Members see changes as soon as you save.' : 'Members pick a tier when they join. Up to 2 paid tiers, plus 1 free.'}
+      sub={previewOnly ? 'Preview only. Try the form without creating a tier.' : isEdit ? 'Members see changes as soon as you save.' : `Members pick a tier when they join. Up to ${limits.maxPaidTiers} paid tiers, plus 1 free.`}
       formId="tier-form" saveDisabled={previewOnly} saving={saving} saveLabel={isEdit ? 'Save changes' : 'Add tier'}
       draft={previewOnly ? null : draft} onCancel={cancel} onDelete={isEdit && status === 'ready' ? () => setConfirmDelete(true) : undefined}
       deleteLabel="Delete tier">
@@ -183,7 +190,7 @@ export default function TierEditor() {
   const position = current?.position ?? tiers.length;
   const [family, original] = passStyleFor(programData.pass_family, current?.pass_colourway, position).split('-');
   const designs = PASS_FAMILIES.find(item => item.id === family);
-  const choices = designs.colourways.slice(0, MAX_TIERS);
+  const choices = designs.colourways.slice(0, Math.max(MAX_TIERS, limits.maxTiers));
   const used = new Set();
   tiers.forEach((tier, index) => {
     if (tier === current) return;
@@ -197,7 +204,7 @@ export default function TierEditor() {
     program: programData,
     host: { name: user?.name || user?.first_name || programData.name, avatar_url: user?.profile_image },
     tier: { ...form, name: form.name.trim() || 'Tier name', position, pass_colourway: selected,
-      perks: form.perks.map(p => p.trim()).filter(Boolean) },
+      perks: (form.benefits ? form.benefits.filter(b => b.status === 'active').map(b => b.text) : form.perks).map(p => p.trim()).filter(Boolean) },
   });
   const typeBtn = (t, label, enabled) => (
     <button type="button" disabled={!enabled} aria-pressed={form.type === t} onClick={() => set('type', t)}
@@ -219,7 +226,7 @@ export default function TierEditor() {
             </div>
             {(!slots.paid || !slots.free) && (
               <p className="mb-0 mt-2 text-sm text-muted">
-                {!slots.paid ? 'You already have 2 paid tiers, so this one is free.' : 'You already have a free tier.'}
+                {!slots.paid ? `You already have ${limits.maxPaidTiers} paid tiers, so this one is free.` : 'You already have a free tier.'}
               </p>
             )}
           </div>
@@ -282,6 +289,11 @@ export default function TierEditor() {
         </EditorSection>
       </aside>
 
+      {form.benefits ? (
+        <EditorSection title="Benefits *" sub="Each tier also gets everything in the cheaper ones, so write a benefit once.">
+          <BenefitRows rows={form.benefits} entitlements={entitlements} paid={form.type === 'paid'} onChange={(benefits) => set('benefits', benefits)} />
+        </EditorSection>
+      ) : (
       <EditorSection title="Perks *" sub="Add at least one perk.">
         <ul className="flex flex-col gap-2">
           {form.perks.map((p, i) => (
@@ -294,7 +306,12 @@ export default function TierEditor() {
         {form.perks.length < MAX_PERKS && (
           <button type="button" onClick={addPerk} className={quietBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add perk</button>
         )}
+        {/* One way: a tier that has said "coming" should not go back to a plain list. */}
+        <button type="button" className={quietBtn} onClick={() => set('benefits', form.perks.filter((p) => p.trim() || form.perks.length === 1).map((text) => ({ text, status: 'coming', note: '', key: '' })))}>
+          Say what is ready and what is coming
+        </button>
       </EditorSection>
+      )}
       <section className="flex items-center justify-between gap-4 rounded-xl bg-white p-5 sm:p-6">
         <h2 className="mb-0 font-display text-lg font-bold text-ink sm:text-xl">Visibility</h2>
         <Toggle label="Visibility" checked={(form.status ?? current?.status) === 'live'}

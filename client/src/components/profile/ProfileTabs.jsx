@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 import { startMembershipJoin } from '../../utils/membershipCheckout';
 import { billingView, formatInr } from '../../utils/membershipPricing';
 import { ArrowRight } from 'lucide-react';
-import { BillingToggle, PerkList } from './MembershipUi';
+import { BillingToggle, BenefitList, PerkList } from './MembershipUi';
 import PassArt from '../membership/PassArt';
 import MembershipPrice from '../membership/Odometer';
 import { STAMP_ICONS } from '../../utils/braille';
@@ -308,7 +308,9 @@ export const CourseCard = ({ course: c, profileSlug }) => {
 // title + price lip stays visible) and tuck into a cardholder pouch. Each card
 // carries its own Monthly/Yearly toggle. Paid joins go to the checkout page;
 // free joins (and the ?join= deep link from Community) stay in place. ──────────
-export const ProfileMembership = ({ data, onReload }) => {
+// `billing` set = the page has one switch for every tier (MembershipStorefront), so the cards
+// drop their own.
+export const ProfileMembership = ({ data, onReload, billing: pageBilling = null }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { u: routeUser, profileSlug } = useParams();
@@ -449,7 +451,8 @@ export const ProfileMembership = ({ data, onReload }) => {
     <div>
       <div className="mp-stack" ref={stackRef} style={{ '--n': tiers.length }}>
         {tiers.map((t, i) => {
-          const view = billingView(t, billingById[t.id]);
+          const view = billingView(t, pageBilling || billingById[t.id]);
+          const soon = !!t.opening_soon && mine?.tier_id !== t.id;
           const setBilling = (b) => setBillingById((m) => ({ ...m, [t.id]: b }));
           const current = mine?.tier_id === t.id;
           const price = view.free ? 0 : Number(t.price_inr) || 0;
@@ -510,7 +513,7 @@ export const ProfileMembership = ({ data, onReload }) => {
                       </div>
                     )}
                     {t.description && <p className="mp-desc">{t.description}</p>}
-                    <PerkList perks={t.perks || []} />
+                    {pageBilling && t.benefits?.length ? <BenefitList benefits={t.benefits} /> : <PerkList perks={t.perks || []} />}
                     {!t.description && !(t.perks || []).length && (
                       <p className="mp-desc">Member updates from {data.host?.name || 'the host'}, as they post them.</p>
                     )}
@@ -518,7 +521,7 @@ export const ProfileMembership = ({ data, onReload }) => {
 
                   <div className="mp-side">
                     <div className="mp-side-billing">
-                      <BillingToggle view={view} onChange={setBilling} label={`${t.name} billing`} />
+                      {!pageBilling && <BillingToggle view={view} onChange={setBilling} label={`${t.name} billing`} />}
                       {cardNote(view) && <p className="mp-note">{cardNote(view)}</p>}
                     </div>
                     {current ? (
@@ -532,6 +535,11 @@ export const ProfileMembership = ({ data, onReload }) => {
                         <div className="mp-actions">
                           <Link to={`${base}/${anchors[i]}`} className="mp-btn mp-btn--pass">Open your pass</Link>
                         </div>
+                      </>
+                    ) : soon ? (
+                      <>
+                        <div className="mp-actions"><button type="button" disabled className="mp-btn mp-btn--pass">Opening soon</button></div>
+                        <p className="mp-note">You can join once its first benefit is ready.</p>
                       </>
                     ) : isDowngrade && !view.free && heldPrice > 0 ? (
                       <>
@@ -562,7 +570,7 @@ export const ProfileMembership = ({ data, onReload }) => {
                         )}
                       </div>
                     )}
-                    {isUpgrade && heldPrice > 0 && !full && (
+                    {isUpgrade && heldPrice > 0 && !full && !soon && (
                       <p className="mp-note">You pay the difference for the days left on your current tier.</p>
                     )}
                     {full && <p className="mp-note">Every seat is taken. Check back when a member leaves.</p>}

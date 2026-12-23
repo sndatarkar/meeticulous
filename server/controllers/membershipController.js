@@ -465,7 +465,8 @@ const getPublicSpace = async (req, res) => {
         pass_family: program.pass_family || null,
         tagline: program.tagline || null, faqs: Array.isArray(program.faqs) ? program.faqs : [],
       },
-      terms_version: MEMBERSHIP_TERMS_VERSION,
+      // Which page to show, sent with its data so it never flashes the other one first.
+      storefront_v2: await isFeatureEnabled('membership_storefront_v2').catch(() => false),
       tiers, posts, viewer_membership: viewerMembership,
     });
   } catch (error) { safeError(res, error); }
