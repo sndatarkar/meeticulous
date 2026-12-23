@@ -301,7 +301,7 @@ const AdminServiceCategories = () => {
                 <span className="text-xs adm-t3"> · {labelFor(cat.primary_category)}</span>
               </span>
               <button onClick={() => moderate(cat, 'active')}
-                className="btn text-xs bg-[var(--green-600)] text-white px-2 py-1 hover:bg-[var(--green-700)]">Approve</button>
+                className="btn text-xs bg-[var(--green-600)] text-white px-3 py-1 hover:bg-[var(--green-700)]">Approve</button>
               <button onClick={() => moderate(cat, 'rejected')}
                 className="text-xs adm-t2 px-2 py-1 rounded adm-hoverable">Reject</button>
             </div>
@@ -360,7 +360,7 @@ const AdminServiceCategories = () => {
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => handleToggle(cat)}
-                          className={`text-xs px-2 py-1 rounded adm-card adm-hoverable font-medium transition-colors ${cat.is_active ? 'text-[color:var(--adm-danger)]' : 'text-[color:var(--adm-ok)]'}`}
+                          className={`text-xs px-2 py-1 rounded adm-card adm-hoverable font-medium transition-colors ${cat.is_active ? 'text-maroon' : 'text-[color:var(--adm-ok)]'}`}
                         >
                           {cat.is_active ? 'Deactivate' : 'Activate'}
                         </button>

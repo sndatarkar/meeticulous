@@ -185,7 +185,7 @@ const AdminCategories = () => {
                 <div key={cat.id} className="flex items-center gap-3 px-4 py-2.5 border-t adm-border">
                   <span className="flex-1 font-medium adm-t1">{cat.label} <span className="text-xs adm-t3">/{cat.slug}</span></span>
                   <button onClick={() => setStatus(cat, 'active')}
-                    className="btn flex items-center gap-1 text-xs bg-[var(--green-600)] text-white px-2 py-1 hover:bg-[var(--green-700)]">
+                    className="btn flex items-center gap-1 text-xs bg-[var(--green-600)] text-white px-3 py-1 hover:bg-[var(--green-700)]">
                     <Check className="w-3.5 h-3.5" strokeWidth={3} /> Approve
                   </button>
                   <button onClick={() => setStatus(cat, 'rejected')}
