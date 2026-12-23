@@ -45,7 +45,7 @@ function ValuePanel({ dim, current, onChange, onClose }) {
   };
 
   return (
-    <div ref={ref} className="absolute z-30 mt-1 w-60 rounded-xl adm-card border adm-border shadow-lg p-2">
+    <div ref={ref} className="absolute z-30 mt-1 w-60 rounded-md adm-card shadow-lg p-2">
       {dim.search !== false && (
         <div className="relative mb-2">
           <Ic d={IC.search} size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 adm-t3" />
@@ -71,7 +71,7 @@ function ValuePanel({ dim, current, onChange, onClose }) {
 function InputPanel({ dim, current, onChange, onClose }) {
   const ref = useDismiss(onClose);
   return (
-    <div ref={ref} className="absolute z-30 mt-1 w-56 rounded-xl adm-card border adm-border shadow-lg p-2">
+    <div ref={ref} className="absolute z-30 mt-1 w-56 rounded-md adm-card shadow-lg p-2">
       <input autoFocus type={dim.type === 'date' ? 'date' : 'text'} value={current || ''}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') onClose(); }}
@@ -88,7 +88,7 @@ function AddMenu({ dims, onAdd, onClose }) {
   const ql = q.trim().toLowerCase();
   const list = dims.filter((d) => !ql || d.label.toLowerCase().includes(ql));
   return (
-    <div ref={ref} className="absolute z-30 mt-1 w-56 rounded-xl adm-card border adm-border shadow-lg p-2">
+    <div ref={ref} className="absolute z-30 mt-1 w-56 rounded-md adm-card shadow-lg p-2">
       <div className="relative mb-2">
         <Ic d={IC.search} size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 adm-t3" />
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter…"
@@ -159,7 +159,7 @@ export default function AdminFilters({ config = [], value = {}, onChange, classN
               <Ic d={IC.chevD} size={12} className="adm-t3" />
             </button>
             <button type="button" onClick={() => removeKey(dim.key)} title="Remove filter"
-              className="rounded-r-lg bg-[var(--adm-hover)] px-1.5 py-1 adm-t3 hover:text-red-500 border-l border-[var(--adm-border)]">
+              className="rounded-r-lg bg-[var(--adm-hover)] px-1.5 py-1 adm-t3 hover:text-maroon border-l border-[var(--adm-border)]">
               <Ic d={IC.x} size={12} />
             </button>
             {openKey === dim.key && (
