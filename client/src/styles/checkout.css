@@ -35,7 +35,6 @@
 .ck-safe { padding: 6px 10px; border-radius: 999px; background: var(--mt-cream); }
 .ck-top__actions { display: flex; align-items: center; gap: 12px; }
 .ck-total { display: inline-flex; align-items: center; gap: 4px; height: 44px; margin-left: 8px; padding: 0 10px 0 14px; border-radius: 999px; background: var(--ck-tint); color: var(--ck-ink); font-size: 15px; font-weight: 700; white-space: nowrap; }
-.ck-total__secure { font-size: 11px; font-weight: 500; margin-right: 4px; }
 .ck-bar { display: none; }
 .ck-bar i { display: block; height: 100%; background: var(--ck); transform-origin: left; transition: transform var(--dur-slow) var(--ease-out); }
 
@@ -355,8 +354,8 @@
   .ck-host__title { display: flex; flex-direction: column; gap: 0; }
   .ck-host p span { display: block; font-size: 12px; }
   .ck-host b { display: block; overflow: hidden; text-overflow: ellipsis; }
-  .ck-host__title b { max-width: 150px; white-space: nowrap; }
-  .ck-host__title span { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ck-host__title b { max-width: 100%; white-space: nowrap; }
+  .ck-host__title span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ck-cols { display: block; padding: 18px 16px calc(var(--page-dock, 0px) + 18px); }
   .ck-card.ck-step { min-height: 0; padding: 0; border-radius: 0; background: none; }
   .ck-pick { display: block; margin-top: 14px; }
