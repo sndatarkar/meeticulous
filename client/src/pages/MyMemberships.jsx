@@ -45,12 +45,13 @@ export default function MyMemberships() {
   useRegisterRefresh(load);
 
   const doCancel = async () => {
-    const { sub: s, now } = confirming; setConfirming(null);
+    const { sub: s, now } = confirming;
     try {
       const { data } = await cancelMembership(s.host_id, now ? { now: true } : undefined);
       toast.success(s.paid && !data?.ended ? `Cancelled. You keep access until ${fmtDate(s.current_period_end)}.` : "Membership ended.");
       await load();
     } catch (e) { toastError(e, "Could not cancel"); }
+    finally { setConfirming(null); } // the dialog stays up, locked, until the request is done
   };
 
   const renew = async (s) => {

@@ -8,8 +8,9 @@ const VARIANTS = {
   secondary: 'bg-white text-maroon border-2 border-maroon hover:bg-pink-100',
   outline: 'bg-transparent text-maroon border-2 border-maroon hover:bg-pink-100',
   ghost: 'bg-transparent text-maroon border-2 border-transparent hover:bg-pink-100',
-  danger: 'bg-error-fg text-white border-2 border-transparent hover:brightness-90',
-  'danger-outline': 'bg-transparent text-error-fg border-2 border-error-fg hover:bg-error-bg',
+  // Destructive actions are brand maroon, never the error red (founder call, 2026-12-23): the words say what is lost.
+  danger: 'bg-maroon text-white hover:bg-maroon-700 active:bg-maroon-800 border-2 border-transparent',
+  'danger-outline': 'bg-transparent text-maroon border-2 border-maroon hover:bg-pink-100',
 };
 
 const SIZES = {

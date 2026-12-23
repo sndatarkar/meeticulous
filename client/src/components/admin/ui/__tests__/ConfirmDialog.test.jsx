@@ -14,7 +14,8 @@ describe('confirmDialog', () => {
     let p;
     act(() => { p = confirmDialog('Delete this note?'); });
     const ok = await screen.findByRole('button', { name: 'Confirm', hidden: true });
-    expect(ok.className).toContain('red-600'); // "Delete" reads as destructive
+    expect(ok.className).toContain('active:bg-maroon-800'); // "Delete" gets the danger variant
+    expect(ok.className).not.toContain('red-');
     fireEvent.click(ok);
     await expect(p).resolves.toBe(true);
 

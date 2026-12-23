@@ -152,15 +152,15 @@ export default function TierEditor() {
   const doDelete = async () => {
     try { await deleteMembershipTier(id); draft.clear(); toast.success('Tier deleted'); navigate(back); }
     catch (err) {
+      setConfirmDelete(false); // or it would sit under the archive offer
       const d = err?.response?.data;
       if (d?.archive) setOfferArchive(d.message); // people or posts depend on it
       else toast.error(d?.message || 'Could not delete');
     }
   };
   const doArchive = async () => {
-    setOfferArchive(null);
     try { await updateMembershipTier(id, { status: 'archived' }); draft.clear(); toast.success('Tier archived'); navigate(back); }
-    catch (err) { toast.error(err?.response?.data?.message || 'Could not archive'); }
+    catch (err) { setOfferArchive(null); toast.error(err?.response?.data?.message || 'Could not archive'); }
   };
 
   const page = (body) => (

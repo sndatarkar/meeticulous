@@ -683,6 +683,71 @@
   text-decoration: underline;
 }
 
+/* Badge cards on /:username/badges */
+.hp-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 767px) {
+  .hp-badge-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Scoped: the profile page's button reset would strip the card's fill and border. */
+.host-profile .hp-badge-card {
+  background: var(--mt-white);
+  border: 2px solid var(--neutral-200);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .host-profile .hp-badge-card:hover {
+    border-color: var(--neutral-300);
+  }
+}
+
+.hp-badge-card:active {
+  transform: translateY(1px);
+}
+
+.hp-badge-card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.hp-badge-card-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+}
+
+.hp-badge-card-name {
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--mt-ink);
+}
+
+.hp-badge-card-team {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--profile-accent-ink, var(--mt-maroon));
+}
+
 /* ── Profile Card Dark Mode (Default — warm Loop & Slot ink palette) ───────── */
 .hp-identity-dark {
   background: var(--card-bg-hold, var(--mt-ink, #2B0A14));
