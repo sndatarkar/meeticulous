@@ -305,17 +305,16 @@ a.mt-identity__name:hover{color:var(--fg-brand);text-decoration:underline}
 .mt-identity__time{flex-shrink:0;white-space:nowrap;font-size:var(--text-caption);font-weight:var(--weight-medium);line-height:1.35;color:var(--fg-2)}
 .mt-identity__time::before{content:"·";margin-right:var(--space-3);color:var(--fg-3)}
 @media (max-width:480px){.mt-identity__handle{display:none}}
-/* Collaboration header (AuthorChip with collaborators). Avatars overlap in one block: author
-   top right, co-author(s) smaller and in front along the bottom. Text is up to three lines:
+/* Collaboration header (AuthorChip with collaborators). Avatars sit in one row: the author in
+   front and fully visible, the first co-author tucked beside, then a "+N" disc. Text is up to three lines:
    author + seal (+ card menu), headline, then "with" co-author(s) + time. Every line truncates.
    The seal and menu keep their 44px touch target but never add height to line 1. */
-.mt-avatar-pair{position:relative;flex-shrink:0;width:calc(var(--avatar-m) + var(--space-4));height:calc(var(--avatar-m) + var(--space-4))}
-.mt-avatar-pair--3{width:calc(var(--avatar-s) + var(--space-7));height:calc(var(--avatar-m) + var(--space-6))}
-.mt-avatar-pair .mt-avatar{position:absolute}
-.mt-avatar-pair .mt-avatar:first-child{top:0;right:0}
-.mt-avatar-pair--3 .mt-avatar:first-child{right:var(--space-3)}
-.mt-avatar-pair .mt-avatar--s{bottom:0;left:0;outline:var(--stroke-ui) solid var(--bg-surface)}
-.mt-avatar-pair .mt-avatar--s:nth-child(3){left:auto;right:0}
+.mt-avatar-row{display:flex;flex-shrink:0;align-items:center}
+.mt-avatar-row .mt-avatar{position:relative;outline:var(--stroke-ui) solid var(--bg-surface)}
+.mt-avatar-row .mt-avatar:first-child{z-index:2}
+.mt-avatar-row .mt-avatar:nth-child(2){z-index:1}
+.mt-avatar-row .mt-avatar--s{margin-left:calc(var(--space-3) * -1)}
+.mt-avatar-row .mt-avatar--s:not(:has(img)){padding-left:var(--space-2)}
 .mt-identity-stack{display:flex;flex:1;min-width:0;flex-direction:column;gap:var(--space-1)}
 .mt-identity-stack .mt-identity__seal,.mt-identity__action{margin-block:calc(var(--space-4) * -1)}
 .mt-identity__action{flex-shrink:0;margin-left:auto}
