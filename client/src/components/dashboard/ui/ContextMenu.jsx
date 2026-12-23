@@ -23,7 +23,7 @@ export function ContextMenu({ items = [], trigger, title, openOnClick = false })
               type="button"
               onClick={() => { setOpen(false); it.onSelect?.(); }}
               className={cn(
-                'flex items-center gap-3 rounded-[12px] px-3 py-3 text-left text-sm font-medium transition-colors hover:bg-pink-50',
+                'flex items-center gap-3 rounded-md px-3 py-3 text-left text-sm font-medium transition-colors hover:bg-pink-50',
                 it.danger ? 'text-maroon' : 'text-neutral-800',
               )}
             >
