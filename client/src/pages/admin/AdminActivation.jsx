@@ -25,7 +25,7 @@ export default function AdminActivation() {
   const [includeInternal, setIncludeInternal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState(null);
-  const [test, setTest] = useState({ email: 'sndatarkar@gmail.com', phone: '8637758344', name: 'Datarkar' });
+  const [test, setTest] = useState({ email: '', phone: '', name: '' });
   const [testResult, setTestResult] = useState(null);
   const [testing, setTesting] = useState(false);
 
@@ -98,9 +98,9 @@ export default function AdminActivation() {
             <p className="mb-3 text-xs text-[color:var(--adm-warn)]">Bypasses the on/off gates; sends only to who you enter. WhatsApp needs the AiSensy templates approved first.</p>
             <div className="flex flex-wrap items-end gap-2">
               <input value={test.email} onChange={(e) => setTest({ ...test, email: e.target.value })} placeholder="email" className="fb-input !w-full sm:!w-56 text-sm" />
-              <input value={test.phone} onChange={(e) => setTest({ ...test, phone: e.target.value })} placeholder="phone" className="fb-input !w-full sm:!w-56 text-sm" />
+              <input value={test.phone} onChange={(e) => setTest({ ...test, phone: e.target.value })} placeholder="phone with country code" className="fb-input !w-full sm:!w-56 text-sm" />
               <input value={test.name} onChange={(e) => setTest({ ...test, name: e.target.value })} placeholder="name" className="fb-input !w-full sm:!w-36 text-sm" />
-              <Btn onClick={sendTest} disabled={testing}>{testing ? 'Sending…' : 'Send test'}</Btn>
+              <Btn onClick={sendTest} disabled={testing || !(test.email.trim() || test.phone.trim())}>{testing ? 'Sending…' : 'Send test'}</Btn>
             </div>
             {testResult && <pre className="mt-3 overflow-x-auto rounded-sm adm-card p-3 text-xs adm-t2">{JSON.stringify(testResult, null, 2)}</pre>}
           </div>
