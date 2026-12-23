@@ -1100,6 +1100,14 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   const feeGst = confirmation?.customer_total != null
     ? Number(confirmation.platform_fee_gst || 0)
     : Math.round((fees.bookingFee - fees.platformFee) * 100) / 100;
+  // The name opens the service page (its own tab from the widget). Only before anything is
+  // typed: leaving later would lose the guest's details.
+  const title = step === "time" && !finalizing ? (
+    <Link to={`/${profileSlug}/${serviceSlug}`} className="ck-what__link"
+      {...(embedded ? { target: "_blank", rel: "noreferrer" } : { state: { fromBooking: true } })}>
+      {service.title}
+    </Link>
+  ) : service.title;
   const summary = (
     <>
       <div className="ck-what">
@@ -1114,14 +1122,10 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
             </div>
           )}
           <div>
-            {wide || embedded ? <h1>{service.title}</h1> : <p>{service.title}</p>}
+            {wide || embedded ? <h1>{title}</h1> : <p>{title}</p>}
             <p>{facts}{service.total_bookings > 0 ? ` · ${service.total_bookings} booked` : ""}</p>
           </div>
         </div>
-        {service.description && <p className="ck-desc">{service.description}</p>}
-        {step === "time" && (
-          <Link to={`/${profileSlug}/${serviceSlug}`} className="ck-link ck-link--plain">Read more</Link>
-        )}
       </div>
       {selectedDate && (
         <div className="ck-when">
@@ -1254,8 +1258,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         {selectedTime ? "Continue" : "Pick a time"}
       </CheckoutButton>
     );
-    const next = <p className="ck-next">Next: <b>your details</b>{user ? "" : ", then a quick code"}</p>;
-    note = wide || embedded ? <>{next}{policyNote}</> : next;
+    note = wide || embedded ? policyNote : null;
     dockInfo = selectedTime
       ? <><b>{dayText}, {formatTime(selectedTime)}</b><span>{service.duration} min</span></>
       : <span>Choose a day and a time</span>;
