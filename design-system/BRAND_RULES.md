@@ -48,6 +48,10 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   surfaces (owned pass, public tier card face, guest wallet folders) via `data-pass="<family>-<colourway>"`.
   Every text pair is held at AA by `client/src/tests/passTokens.test.js`; the ee badge uses the official
   ink/white ee files. Never use pass tokens anywhere else.
+- **The locked post card is the third exception** (founder call 2026-12-23): the community card for a post the
+  viewer can't open (`.mt-gated`) may use blur, one frosted-glass pill and soft gradients, built from the pink
+  and marigold tokens only. What sits behind the blur is stock art or stock words, never the real photo or text.
+  Never copy these styles to another surface.
 - **Community topic pills are the one multicoloured surface** (`.mt-topic--1..8`): a topic
   hashes its name to a fixed tone so the same topic is always the same colour. The tones are
   existing tokens only — maroon-600, maroon-800, rose-500, pink-400, marigold-400, green-600,

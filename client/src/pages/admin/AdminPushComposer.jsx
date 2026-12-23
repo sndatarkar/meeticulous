@@ -34,7 +34,7 @@ const toPayload = (f) => ({
 });
 
 const Counter = ({ v, max }) => (
-  <span className={`text-[11px] ${v.length > max ? 'text-red-600 font-semibold' : 'adm-t3'}`}>{v.length}/{max}</span>
+  <span className={`text-[12px] ${v.length > max ? 'text-[color:var(--adm-danger)] font-semibold' : 'adm-t3'}`}>{v.length}/{max}</span>
 );
 
 const Field = ({ label, hint, children }) => (
@@ -56,7 +56,7 @@ const Buttons = ({ f }) => (
 
 const AndroidPreview = ({ f }) => (
   <div className="rounded-2xl bg-white shadow-sm border adm-border overflow-hidden text-ink">
-    <div className="flex items-center gap-1.5 px-3 pt-2.5 text-[11px] text-ink/60">
+    <div className="flex items-center gap-1.5 px-3 pt-2.5 text-[12px] text-ink/70">
       <img src={EE} alt="" className="w-4 h-4 rounded-full" /> Meeticulous · now
     </div>
     <div className="flex gap-3 px-3 py-1.5">
@@ -80,7 +80,7 @@ const IphonePreview = ({ f }) => (
         <p className="text-[12px] text-ink/70 line-clamp-3">{f.push_body || 'Your message'}</p>
       </div>
     </div>
-    <p className="text-[11px] adm-t3 mt-1">iPhone shows no picture and no buttons: the words must work alone.</p>
+    <p className="text-[12px] adm-t3 mt-1">iPhone shows no picture and no buttons: the words must work alone.</p>
   </div>
 );
 
@@ -91,7 +91,7 @@ const DesktopPreview = ({ f }) => (
       <div className="min-w-0">
         <p className="text-[13px] font-semibold truncate">{f.push_title || 'Title'}</p>
         <p className="text-[12px] text-ink/70 line-clamp-2">{f.push_body || 'Your message'}</p>
-        <p className="text-[11px] text-ink/50">meeticulous.com</p>
+        <p className="text-[12px] text-ink/70">meeticulous.com</p>
       </div>
     </div>
     {f.push_image && <img src={f.push_image} alt="" className="w-full aspect-[2/1] object-cover" />}
@@ -164,7 +164,7 @@ export default function AdminPushComposer({ onClose, onLaunch }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between gap-3 mb-4">
         <div>
           <p className="text-lg font-semibold adm-t1">New push</p>
           <p className="text-xs adm-t3">Hosts who said yes to “Offers &amp; tips”. Max 1 a day, 3 a week, 9am–9pm IST.</p>
@@ -181,7 +181,7 @@ export default function AdminPushComposer({ onClose, onLaunch }) {
             <MeetDropdown size="sm" ariaLabel="Audience segment" value={f.segment_id} placeholder="Select a segment…"
               onChange={set('segment_id')} options={segments.map((s) => ({ value: s.id, label: s.name }))} />
             {reach !== null && (
-              <p className="text-[11px] adm-t2 mt-1">
+              <p className="text-[12px] adm-t2 mt-1">
                 {reach === '…' ? 'Counting…' : <><span className="font-semibold adm-t1">{reach}</span> opted-in host{reach === 1 ? '' : 's'} with a device. Caps and quiet hours may hold some back.</>}
               </p>
             )}
@@ -212,7 +212,7 @@ export default function AdminPushComposer({ onClose, onLaunch }) {
           </Field>
           <Field label="Opens (a page on meeticulous.com)">
             <input className="fb-input text-sm" value={f.push_link} onChange={set('push_link')} placeholder="/pricing" />
-            {!isPath(f.push_link || '/') && <p className="text-[11px] text-red-600 mt-1">Use a path like /pricing, not a full link.</p>}
+            {!isPath(f.push_link || '/') && <p className="text-[12px] text-[color:var(--adm-danger)] mt-1">Use a path like /pricing, not a full link.</p>}
           </Field>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Button (optional)" hint={<Counter v={f.btn_title} max={LIMIT.button} />}>
@@ -222,7 +222,7 @@ export default function AdminPushComposer({ onClose, onLaunch }) {
               <input className="fb-input text-sm" value={f.btn_link} onChange={set('btn_link')} placeholder="/pricing" />
             </Field>
           </div>
-          <p className="text-[11px] adm-t3">“{OPTOUT}” is always added as the last button.</p>
+          <p className="text-[12px] adm-t3">“{OPTOUT}” is always added as the last button.</p>
 
           <div className="pt-3 border-t adm-border space-y-2">
             <div className="flex flex-wrap gap-2 items-center">
@@ -234,7 +234,7 @@ export default function AdminPushComposer({ onClose, onLaunch }) {
               <Btn size="sm" onClick={() => onLaunch({ id: saved.id, name: f.name.trim(), channel: 'push', segment_id: f.segment_id, audience_type: 'segment' })}
                 disabled={!isTested}>3 · Launch</Btn>
             </div>
-            <p className="text-[11px] adm-t3">
+            <p className="text-[12px] adm-t3">
               {!isSaved ? 'Save first. Any edit needs a new save and a new test.' : !isTested ? 'Send a test to your own phone and check it before launching.' : 'Ready. Nothing goes out while the marketing_push switch is OFF.'}
             </p>
           </div>
