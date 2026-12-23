@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { getOpenJobs } from './careersContent';
+import { getOpenJobs, HIRING_EMAIL } from './careersContent';
 import useGsapReveal from '../about/useGsapReveal';
 import './openRoles.css';
 
@@ -16,10 +16,11 @@ export default function OpenRoles() {
       <div className="mx-auto max-w-6xl">
         <div className="careers-open-roles__heading">
           <h2 className="js-head">Open roles</h2>
-          <p>Remote across India. Pick the one that sounds like you.</p>
+          {roles.length > 0 && <p>Remote across India. Pick the one that sounds like you.</p>}
         </div>
         {roles.length === 0 ? (
-          <p className="js-item careers-open-roles__empty">No open roles right now — but we're always glad to hear from great people. Say hi anytime.</p>
+          <p className="js-item careers-open-roles__empty">No open roles right now. We’re always glad to hear from great people, so write to us at{' '}
+            <a href={`mailto:${HIRING_EMAIL}`}>{HIRING_EMAIL}</a>.</p>
         ) : (
           <ul className="careers-open-roles__grid">
             {roles.map((job) => {

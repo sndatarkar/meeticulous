@@ -140,7 +140,6 @@ API.interceptors.response.use(
 );
 
 // ── Auth ──────────────────────────────────────────────────────
-export const registerUser     = (data)         => API.post('/auth/register/user', data);
 export const loginUser        = (data)         => API.post('/auth/login', data);
 // Unified login door (Phase B): { identifier (email|phone), password }, any role
 export const loginUnified     = (data)         => API.post('/auth/login-unified', data);

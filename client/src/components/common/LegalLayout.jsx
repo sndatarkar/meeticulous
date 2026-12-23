@@ -74,7 +74,7 @@ export default function LegalLayout({
 }) {
   useDocumentMeta({ title: `${title} | Meeticulous` });
   const canonical = current ? `${SITE_URL}${current}` : undefined;
-  const metaDescription = description || `${title} for Meeticulous — the online appointment booking and scheduling platform.`;
+  const metaDescription = description || `${title} for Meeticulous — appointment booking infrastructure for independent professionals in India.`;
 
   return (
     <div className="min-h-screen" style={{ background: "#F8FAFC" }}>
