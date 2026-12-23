@@ -1,4 +1,4 @@
-import { Fragment, useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Navigate, Link } from 'react-router-dom';
 import { isVanitySlug, VANITY_TARGET } from '../config/vanityRedirects';
 import {
@@ -9,6 +9,7 @@ import {
   getMembershipSpace,
   getHostTestimonials,
   getVendorBadges,
+  getVendorBadgeDetail,
   subscribeNewsletter,
   recordProfileView,
 } from '../services/api';
@@ -18,7 +19,8 @@ import { analytics, EVENTS } from '../services/analytics';
 import { EeStroke, AgentDuty } from '../components/loaders/MeeticulousLoader';
 import { useHideChrome } from '../context/ChromeContext';
 import { useAuth } from '../context/AuthContext';
-import PublicAccountMenu from '../components/common/PublicAccountMenu';
+import HostHeader, { HostAvatar } from '../components/profile/HostHeader';
+import { hostSeedColor, rememberHost } from '../utils/hostSeed';
 import Footer from '../components/common/Footer';
 import Seo from '../components/common/Seo';
 import ErrorPage from './ErrorPage';
@@ -58,7 +60,8 @@ import {
   applyProfileTheme,
 } from '../utils/themeUtils';
 import ProfileIdentityCard from '../components/profile/ProfileIdentityCard';
-import AnkurDock from '../components/profile/AnkurDock';
+import { ProfileBadges, BadgeDialog } from '../components/profile/ProfileBadges';
+import { ogCard } from '../config/ogImages';
 import {
   CamcalCount,
   ExpandCta,
@@ -78,16 +81,12 @@ import {
   MtSheet,
   MtVerified,
   Price,
+  ProfileTabIcon,
   RatingPill,
   formatInrPrice,
 } from '../components/profile/ProfileIcons';
 import {
   ChevronDown,
-  Crown,
-  LayoutGrid,
-  MessageCircle,
-  Package,
-  PlayCircle,
   X,
 } from 'lucide-react';
 import '../styles/profileElevation.css';
@@ -95,6 +94,7 @@ import '../styles/membership.css';
 import MembershipDetail from '../components/profile/MembershipDetail';
 import MembershipCheckout from '../components/profile/MembershipCheckout';
 import { findTierBySlug } from '../utils/membershipPricing';
+import AuthorChip from '../components/community/AuthorChip';
 import firstNameOf from '../utils/firstName';
 import { DEFAULT_AVATAR_IMAGE } from '../utils/themeUtils';
 
@@ -515,6 +515,11 @@ const ProfileFeed = ({ host, onStatsChange }) => {
           const postBody = post.title ? post.body || post.teaser || '' : post.body || '';
           const postUrl = post.url || '/community';
           const dateText = post.created_at ? relTime(post.created_at) : '';
+          const verifiedSeal = host?.is_verified ? (
+            <span className="hp-verified-icon" role="img" aria-label="Verified">
+              <MtVerified size={13} />
+            </span>
+          ) : null;
 
           return (
             <article key={post.id} className="hp-card hp-card-interactive hp-media-card">
@@ -534,38 +539,31 @@ const ProfileFeed = ({ host, onStatsChange }) => {
 
               <div className="hp-community-body-wrap">
                 <div className="hp-community-author">
-                  <span className="hp-avatar-circle" style={{ width: 30, height: 30, fontSize: 11 }}>
-                    <img src={host?.profile_image || DEFAULT_AVATAR_IMAGE} alt="" aria-hidden="true" />
-                  </span>
-                  {/* One line: name + seal (and each collaborator + seal), time pinned right.
-                      Collab posts use first names so both fit: "Shubham ✓ and Aastha ✓". */}
-                  <div className="hp-community-author-meta">
-                  <div className="hp-community-author-names">
-                    {[{ id: 'host', display_name: host?.name, is_verified: host?.is_verified, profile_url: null }, ...(post.collaborators || [])].map((p, i, all) => {
-                      const first = firstNameOf(p.display_name);
-                      // ALL-CAPS Google names ('AASTHA NIKHARE') read as shouting next to the host's.
-                      const nm = all.length > 1
-                        ? (first === first.toUpperCase() ? first.charAt(0) + first.slice(1).toLowerCase() : first)
-                        : p.display_name;
-                      return (
-                        <Fragment key={p.id || i}>
-                          {i > 0 && <span className="hp-community-author-and">{i === all.length - 1 ? 'and' : ','}</span>}
-                          <span className="hp-community-author-name">
-                            {p.profile_url ? <Link to={p.profile_url}>{nm}</Link> : nm}
-                            {p.is_verified && (
-                              <span className="hp-verified-icon" role="img" aria-label="Verified">
-                                <MtVerified size={13} />
-                              </span>
-                            )}
-                          </span>
-                        </Fragment>
-                      );
-                    })}
-                  </div>
-                  {/* Space (category) under the name; it replaced the pill on the cover. */}
-                  <span className="hp-community-author-space">{spaceName}</span>
-                  </div>
-                  {dateText && <span className="hp-community-author-sub">{dateText}</span>}
+                  {post.collaborators?.length ? (
+                    /* Same collaboration header as the community feed. The host is already the
+                       page's subject, so the headline line carries the space instead. */
+                    <AuthorChip
+                      author={{ display_name: host?.name, avatar_url: host?.profile_image || DEFAULT_AVATAR_IMAGE, role: 'host', headline: spaceName }}
+                      badge={verifiedSeal}
+                      collaborators={post.collaborators}
+                      meta={dateText}
+                    />
+                  ) : (
+                    <>
+                      <span className="hp-avatar-circle" style={{ width: 30, height: 30, fontSize: 11 }}>
+                        <img src={host?.profile_image || DEFAULT_AVATAR_IMAGE} alt="" aria-hidden="true" />
+                      </span>
+                      {/* One line: name + seal, time pinned right. */}
+                      <div className="hp-community-author-meta">
+                        <div className="hp-community-author-names">
+                          <span className="hp-community-author-name">{host?.name}{verifiedSeal}</span>
+                        </div>
+                        {/* Space (category) under the name; it replaced the pill on the cover. */}
+                        <span className="hp-community-author-space">{spaceName}</span>
+                      </div>
+                      {dateText && <span className="hp-community-author-sub">{dateText}</span>}
+                    </>
+                  )}
                 </div>
 
                 <h3 className="hp-community-title">
@@ -830,26 +828,23 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const [badgeList, setBadgeList] = useState(
     () => (seed && prerendered(`/vendors/${profileSlug}/badges`)?.badges) || [],
   );
+  const [badgesLoaded, setBadgesLoaded] = useState(false);
   const [badgeInfo, setBadgeInfo] = useState(null);
+  // The popup opens at once with what the list has; the unlock rank follows.
+  const openBadge = (badge) => {
+    setBadgeInfo(badge);
+    getVendorBadgeDetail(profileSlug, badge.id)
+      .then((r) => setBadgeInfo((cur) => (cur?.id === badge.id ? { ...cur, ...r.data } : cur)))
+      .catch(() => {});
+  };
   const [communityStats, setCommunityStats] = useState({ posts: 0, likes: 0, karma: null });
-  const sectionTabsRef = useRef(null);
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const row = sectionTabsRef.current;
-      const active = row?.querySelector('.hp-mobile-section-tab.is-active');
-      if (row && active && window.matchMedia('(max-width: 1023px)').matches) {
-        const target = active.offsetLeft - ((row.clientWidth - active.offsetWidth) / 2);
-        row.scrollTo({ left: Math.max(0, Math.min(target, row.scrollWidth - row.clientWidth)), behavior: 'smooth' });
-      }
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [tab, filter]);
 
   useEffect(() => {
     if (isVanity) return;
     let alive = true;
     setError('');
     setTabsSettled(false);
+    setBadgesLoaded(false);
     const baked = bakedProfile(profileSlug);
     if (baked) {
       setHost(baked.host);
@@ -897,17 +892,25 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
           ),
         ]).then(([p, c, m]) => {
           if (!alive) return;
-          setTabFailed({
+          setTabFailed((f) => ({
+            ...f,
             products: p.status === 'rejected',
             courses: c.status === 'rejected',
             membership: m.status === 'rejected',
-          });
+          }));
           setTabsSettled(true);
         });
         getHostTestimonials(profileSlug).then((r) => setTestimonials(r.data || [])).catch(() => {});
         getVendorBadges(profileSlug)
-          .then((r) => setBadgeList(r.data?.badges || []))
-          .catch(() => {});
+          .then(
+            (r) => {
+              if (!alive) return;
+              setBadgeList(r.data?.badges || []);
+              setTabFailed((f) => ({ ...f, badges: false }));
+            },
+            () => alive && setTabFailed((f) => ({ ...f, badges: true })),
+          )
+          .finally(() => alive && setBadgesLoaded(true));
         setLoading(false);
       } catch (err) {
         if (!alive) return;
@@ -937,11 +940,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     if (!host || !pageRef.current) return;
     const color = isValidHex(host.theme_color) ? host.theme_color : DEFAULT_THEME_COLOR;
     applyProfileTheme(pageRef.current, color);
-    try {
-      sessionStorage.setItem(`bas_theme:${profileSlug}`, color);
-    } catch {
-      /* private mode */
-    }
+    rememberHost(profileSlug, host);
   }, [host, profileSlug]);
 
   // Close mobile profile sheet or badge modal on Escape
@@ -966,9 +965,11 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     setServices(view.services);
   };
 
-  const tc = host && isValidHex(host.theme_color) ? host.theme_color : DEFAULT_THEME_COLOR;
+  // Before the host loads, the colour remembered from an earlier visit this tab (utils/hostSeed).
+  const tc = host && isValidHex(host.theme_color) ? host.theme_color : (hostSeedColor(profileSlug) || DEFAULT_THEME_COLOR);
   const social = host?.social_links || {};
   const badges = badgeList;
+  const onBadges = tab === 'badges';
   const firstName = firstNameOf(host?.name, 'the host');
   const hostAlt = [host?.name, host?.profession].filter(Boolean).join(', ');
 
@@ -980,8 +981,14 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const hasCourses = courses.length > 0;
   const hasMembership = (membership?.tiers?.length || 0) > 0;
   const tabHasItems =
-    { services: true, products: hasProducts, courses: hasCourses, membership: hasMembership }[tab] ??
-    true;
+    {
+      services: true,
+      products: hasProducts,
+      courses: hasCourses,
+      membership: hasMembership,
+      // No badges yet is a normal page; only a failed load shows the retry card.
+      badges: badges.length > 0 || !tabFailed.badges,
+    }[tab] ?? true;
   const reloadMembership = () =>
     getMembershipSpace(profileSlug)
       .then((r) => setMembership(r.data || null))
@@ -997,13 +1004,24 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
       ? {
           ...baseSeo,
           ...profileTabSeo({ tab, host, items: tabItems, program: tabProgram, siteUrl: SEO_SITE }),
+          ...(onBadges
+            ? {
+                title: `${host.name} — Badges | Meeticulous`,
+                description: `Badges and achievements earned by ${host.name} on Meeticulous.`,
+                ogTitle: undefined,
+                ogDescription: undefined,
+                canonical: `${SEO_SITE}/${host.username}/badges`,
+                image: ogCard('badges-default'),
+                robots: 'noindex,follow',
+              }
+            : {}),
         }
       : baseSeo;
   const faqs = host ? profileFaqs({ host, services }) : [];
   const faqsHostSpecific = host && (services.length > 0 || !!host.profession);
   const sections = !host
     ? []
-    : tab === 'services'
+    : tab === 'services' || onBadges
       ? []
       : catalogSections({ kind: tab, host, items: tabItems });
   const introSec = sections.find((s) => s.key === 'intro');
@@ -1015,7 +1033,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     host && tab !== 'services' && tabItems.length
       ? catalogFaqs({ kind: tab, host, items: tabItems, program: tabProgram })
       : [];
-  const jsonLd = !host
+  const jsonLd = !host || onBadges
     ? null
     : tab === 'membership'
       ? [
@@ -1101,15 +1119,14 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     {
       key: 'service',
       label: 'Services',
-      icon: LayoutGrid,
-      show: services.length > 0 || tab === 'services',
-      active: activeKey === 'services',
+      show: services.length > 0 || tab === 'services' || onBadges,
+      // Badges has no tab of its own: Services stays lit (founder, 2026-12-23).
+      active: activeKey === 'services' || onBadges,
       onClick: () => goServicesView('all'),
     },
     {
       key: 'product',
       label: 'Products',
-      icon: Package,
       show: hasProducts || tab === 'products',
       active: activeKey === 'products',
       onClick: () => goTab('products'),
@@ -1117,7 +1134,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     {
       key: 'course',
       label: 'Courses',
-      icon: PlayCircle,
       show: hasCourses || tab === 'courses',
       active: activeKey === 'courses',
       onClick: () => goTab('courses'),
@@ -1125,7 +1141,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     {
       key: 'membership',
       label: 'Membership',
-      icon: Crown,
       show: hasMembership || tab === 'membership',
       active: activeKey === 'membership',
       onClick: () => goTab('membership'),
@@ -1133,7 +1148,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     {
       key: 'feed',
       label: 'Community',
-      icon: MessageCircle,
       show: communityStats.posts > 0 || activeKey === 'feed',
       active: activeKey === 'feed',
       onClick: () => goServicesView('feed'),
@@ -1216,8 +1230,9 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
           {/* ══ Top Header — Desktop (lg+) & Mobile Native App Header (<lg) ══
               "Start Your Page — Free" CTA intentionally removed from header;
               acquisition lives in the bottom-right Ankur dock + brand Footer. */}
-          <header className="hp-header">
-            <div className="hp-header-inner">
+          <HostHeader
+            host={host}
+            identity={<>
               {/* Desktop host identity trigger */}
               <a
                 href={`/${host.username}`}
@@ -1230,17 +1245,8 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 className="hidden lg:inline-flex hp-header-identity"
                 aria-label={`${host.name} — profile`}
               >
-                <span className="hp-avatar-circle hp-header-avatar" style={{ width: 32, height: 32, fontSize: 14 }}>
-                  <img
-                    src={host.profile_image || DEFAULT_AVATAR_IMAGE}
-                    alt={hostAlt}
-                    width={32}
-                    height={32}
-                    decoding="async"
-                  />
-                  {host.is_verified && <span className="hp-header-verified-dot" title="Verified" />}
-                </span>
-                <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span><span className="hp-header-profession">{host.profession || host.primary_category_label}</span></span>
+                <HostAvatar host={host} alt={hostAlt} />
+                <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span></span>
               </a>
 
               {/* Mobile host pill trigger -> opens full Profile Sheet */}
@@ -1252,19 +1258,11 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 aria-controls="profile-drawer"
                 className="lg:hidden hp-mobile-host-trigger"
               >
-                <span className="hp-avatar-circle hp-header-avatar" style={{ width: 32, height: 32, fontSize: 12 }}>
-                  <img
-                    src={host.profile_image || DEFAULT_AVATAR_IMAGE}
-                    alt={hostAlt}
-                    width={32}
-                    height={32}
-                    decoding="async"
-                  />
-                  {host.is_verified && <span className="hp-header-verified-dot" title="Verified" />}
-                </span>
-                <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span><span className="hp-header-profession">{host.profession || host.primary_category_label}</span></span>
+                <HostAvatar host={host} alt={hostAlt} />
+                <span className="hp-header-copy"><span className="hp-header-name">{host.name}</span></span>
               </button>
-
+            </>}
+          >
               {/* Desktop centered text-only rail */}
               {showSectionTabs && <nav
                 className="hidden lg:flex hp-header-tabs"
@@ -1284,30 +1282,23 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                   </button>
                 ))}
               </nav>}
+          </HostHeader>
 
-              {/* Right actions — single clean circular Profile icon button */}
-              <div className="hp-header-actions">
-                <PublicAccountMenu />
-              </div>
-            </div>
-          </header>
-
-          {/* Mobile offering sections sit directly below the host's header. */}
+          {/* ══ Mobile fixed 60px bottom tab bar (below lg) ══ */}
           {!membershipPage && showSectionTabs && (
-          <nav ref={sectionTabsRef} className="lg:hidden hp-mobile-section-tabs" aria-label="Sections">
-            {SECTIONS.map((s) => {
-              return (
-                <button
-                  key={s.key}
-                  type="button"
-                  onClick={s.onClick}
-                  aria-current={s.active ? 'true' : undefined}
-                  className={`hp-mobile-section-tab ${s.active ? 'is-active' : ''} ${tabsHidden}`}
-                >
-                  <span>{s.label}</span>
-                </button>
-              );
-            })}
+          <nav className="lg:hidden hp-mobile-bottom-tabs" aria-label="Sections">
+            {SECTIONS.map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                onClick={s.onClick}
+                aria-current={s.active ? 'true' : undefined}
+                className={`hp-mobile-bottom-tab ${s.active ? 'is-active' : ''} ${tabsHidden}`}
+              >
+                <ProfileTabIcon name={s.key} active={s.active} />
+                <span>{s.label}</span>
+              </button>
+            ))}
           </nav>
           )}
 
@@ -1331,7 +1322,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 onCloseMobile={() => setNavOpen(false)}
                 onSelectBadge={(b) => {
                   setNavOpen(false);
-                  setBadgeInfo(b);
+                  openBadge(b);
                 }}
                 onViewSessions={() => goServicesView('all')}
               />
@@ -1347,7 +1338,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
             </div>
           )}
 
-          <div id="top" className={`hp-main ${(!showSectionTabs || membershipPage) ? 'hp-main--no-tabs' : ''}`}>
+          <div id="top" className="hp-main">
             <div className="hp-container">
               {isDemo && (
                 <div className="hp-card mb-5 flex flex-wrap items-center gap-2 p-2.5">
@@ -1415,8 +1406,8 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                   badges={badges}
                   isDark={profileCardDark}
                   onToggleDark={setProfileCardDark}
-                  useH1={activeKey === 'services'}
-                  onSelectBadge={setBadgeInfo}
+                  useH1={activeKey === 'services' || onBadges}
+                  onSelectBadge={openBadge}
                 />
 
                 {/* ── RIGHT: 5 Profile Tabs (cards flush with top on desktop & mobile) ── */}
@@ -1443,6 +1434,8 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                         </button>
                       </div>
                     ) : null
+                  ) : onBadges ? (
+                    <ProfileBadges badges={badges} loaded={badgesLoaded} onSelect={openBadge} />
                   ) : tab === 'products' ? (
                     /* ── TAB 2: Digital Products (no top banner; bottom SEO H1) ── */
                     <>
@@ -1676,94 +1669,11 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
             </div>
           </div>
 
-          <Footer variant="compact" />
-
-          {/* Floating Bottom-Right macOS Ankur Dock (clamps above Footer, hidden on Pro white-label) */}
-          <AnkurDock
-            firstName={firstName}
-            username={host.username || profileSlug}
-            showBranding={host.show_branding}
-            isPreview={isPreview}
-          />
+          <Footer variant="compact" hostColor={host.theme_color} />
         </div>
       )}
 
-      {/* Badge detail modal — centered Loop & Slot dialog (no blur/glassmorphism) */}
-      {badgeInfo && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center p-4"
-          style={{ background: 'var(--bg-overlay)' }}
-          onClick={() => setBadgeInfo(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={badgeInfo.name || 'Badge'}
-        >
-          <div
-            className="relative w-full max-w-[340px] rounded-3xl p-7 text-center"
-            style={{
-              background: 'var(--mt-white)',
-              border: '2px solid var(--neutral-200)',
-              boxShadow: 'var(--shadow-lg)',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setBadgeInfo(null)}
-              aria-label="Close"
-              className="hp-mac-close absolute"
-              style={{ top: 14, right: 14, width: 30, height: 30 }}
-            >
-              <X size={15} />
-            </button>
-            <div
-              className="mx-auto flex items-center justify-center overflow-hidden rounded-lg"
-              style={{
-                width: 68,
-                height: 68,
-                background: 'var(--mt-cream)',
-                border: '2px solid var(--neutral-200)',
-              }}
-            >
-              {badgeInfo.image_url ? (
-                <img
-                  src={badgeInfo.image_url}
-                  alt=""
-                  className="w-full h-full object-contain p-2"
-                />
-              ) : (
-                <span
-                  className="font-display font-extrabold text-2xl"
-                  style={{ color: 'var(--profile-accent-ink, var(--mt-maroon))' }}
-                >
-                  {(badgeInfo.name || 'B').charAt(0).toUpperCase()}
-                </span>
-              )}
-            </div>
-            <h3
-              className="font-display font-extrabold text-lg mt-4 mb-0"
-              style={{ color: 'var(--mt-ink)' }}
-            >
-              {badgeInfo.name}
-            </h3>
-            {badgeInfo.description && (
-              <p
-                className="text-sm leading-relaxed mt-2 mb-0"
-                style={{ color: 'var(--neutral-600)' }}
-              >
-                {badgeInfo.description}
-              </p>
-            )}
-            <button
-              type="button"
-              onClick={() => setBadgeInfo(null)}
-              className="hp-tier-btn hp-tier-btn-primary mt-6"
-            >
-              Got it
-            </button>
-          </div>
-        </div>
-      )}
+      {badgeInfo && <BadgeDialog badge={badgeInfo} onClose={() => setBadgeInfo(null)} />}
     </>
   );
 };

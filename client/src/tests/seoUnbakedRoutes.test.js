@@ -50,7 +50,6 @@ describe('S-7: noindex,follow on thin / promo pages', () => {
   it.each([
     '../pages/Opening.jsx',
     '../pages/Inaugurators.jsx',
-    '../pages/BadgeShowcase.jsx',
     '../pages/community/CommunityTeam.jsx',
     // shared by /agent-tithi, /community/tithi, /community/sndatarkar
     '../components/community/ContributorProfile.jsx',

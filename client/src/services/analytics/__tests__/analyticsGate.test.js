@@ -6,7 +6,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 // Mock every adapter so importing the bus never loads a real SDK. track() records
 // whether the bus routed the call to an adapter.
 const { phTrack, gaTrack, pxTrack } = vi.hoisted(() => ({ phTrack: vi.fn(), gaTrack: vi.fn(), pxTrack: vi.fn() }));
-vi.mock('../adapters/posthog', () => ({ default: { name: 'posthog', consent: null, init: vi.fn(), track: phTrack } }));
+vi.mock('../adapters/posthog', () => ({ default: { name: 'posthog', consent: 'analytics', init: vi.fn(), track: phTrack } }));
 vi.mock('../adapters/ga4', () => ({ default: { name: 'ga4', consent: 'analytics', init: vi.fn(), track: gaTrack } }));
 vi.mock('../adapters/pixel', () => ({ default: { name: 'pixel', consent: 'marketing', init: vi.fn(), track: pxTrack } }));
 vi.mock('../adapters/clarity', () => ({ default: { name: 'clarity', consent: 'analytics', init: vi.fn(), track: vi.fn() } }));
@@ -39,23 +39,25 @@ describe('analyticsEnabled (production-host gate)', () => {
   });
 
   it('drops track() calls off-prod and routes them on prod', () => {
+    analytics.setConsent(true);
     setHostname('localhost');
     analytics.track(EVENTS.BOOKING_STARTED, { service_id: 'x' });
     expect(phTrack).not.toHaveBeenCalled();
 
     setHostname('meeticulous.com');
+    initAnalytics();
     analytics.track(EVENTS.BOOKING_STARTED, { service_id: 'x' });
     expect(phTrack).toHaveBeenCalledTimes(1);
   });
 });
 
-// Per-category consent (founder decision 2026-11-28): Analytics unlocks GA4/Clarity,
+// Per-category consent (founder decision 2026-11-28): Analytics unlocks PostHog/GA4/Clarity,
 // Marketing unlocks Meta Pixel/GTM, and neither loads before the visitor chooses.
 describe('per-category consent routing', () => {
-  it('routes nothing gated before a choice; PostHog always', () => {
+  it('routes nothing before a choice, PostHog included', () => {
     setHostname('meeticulous.com');
     analytics.track(EVENTS.BOOKING_STARTED, {});
-    expect(phTrack).toHaveBeenCalledTimes(1);
+    expect(phTrack).not.toHaveBeenCalled();
     expect(gaTrack).not.toHaveBeenCalled();
     expect(pxTrack).not.toHaveBeenCalled();
   });

@@ -55,7 +55,7 @@ real transactions, so close them out first. Never write keys or secrets in this 
 - [ ] **Regenerate the Razorpay key secret** if it has not been changed since 2026-12-15, and save the new one in admin.
 - [ ] **Razorpay webhook** (Live mode) → `https://meeticulous-api.onrender.com/api/payment/webhook`. Events:
       `payment.captured`, `payment.failed`, `refund.processed`, `subscription.activated`, `subscription.charged`,
-      `subscription.pending`, `subscription.halted`, `subscription.cancelled`. Save the same secret in admin.
+      `subscription.authenticated`, `subscription.pending`, `subscription.halted`, `subscription.cancelled`. Save the same secret in admin.
 - [ ] **Second ₹1 service payment** — check TDS/TCS, that the webhook arrived, and that the invoice names Locuta.
 - [ ] **Refund test** — refund one ₹1 payment and check the booking, ledger and `refund.processed` webhook.
 - [ ] **Ship PR #685** (course access from the webhook alone) to `main` before testing the ₹1 course.
@@ -72,6 +72,8 @@ real transactions, so close them out first. Never write keys or secrets in this 
       `payment-test-course`, "Payment Test" tier. Set Shruti's club back to draft unless they want it live.
 
 ### Before 1 Jan 2027 — fresh start
+- [ ] **Keep the membership tables** (`community_membership_*` and `membership_charges`). They hold what members have paid for:
+      clearing them would end paid access early. Members approve a new AutoPay on the new account when their period ends.
 - [ ] **Agree the exact list of tables to clear.** Proposed: clear bookings, payments, purchases, invoices and ledger
       entries; keep hosts, services, blogs, settings and approved KYC.
       `blogs` must stay: it holds the paid-booking pillar (#822) and the eight AI-visibility posts (#847), which

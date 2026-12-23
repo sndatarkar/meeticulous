@@ -52,10 +52,10 @@ const FEATURE_SLUGS = [
 const HELP_DOC_SLUGS = [
   'booking-a-service', 'online-appointments-and-the-meeting-link', 'signing-in-with-your-phone', 'otp-problems',
   'is-my-booking-confirmed', 'reschedule-or-cancel', 'refunds-and-failed-payments',
-  'leaving-a-review', 'buying-digital-products', 'buying-video-courses', 'your-profile-and-email-preferences',
+  'leaving-a-review', 'buying-digital-products', 'buying-video-courses', 'joining-and-cancelling-a-membership', 'your-profile-and-email-preferences',
   'becoming-a-host', 'creating-and-managing-services', 'availability-and-google-calendar',
   'getting-paid', 'plans-and-upgrading', 'why-am-i-not-getting-bookings',
-  'your-username-and-booking-link', 'custom-domain', 'branding-and-theme-colours', 'selling-digital-products', 'selling-video-courses',
+  'your-username-and-booking-link', 'custom-domain', 'branding-and-theme-colours', 'selling-digital-products', 'selling-video-courses', 'running-paid-memberships',
   'reminders-notifications-and-badges', 'kyc-and-verification',
   'what-is-meeticulous', 'feature-overview', 'pricing-and-commission', 'gst-invoices',
   'is-my-payment-and-data-safe', 'whats-not-supported-yet',
@@ -87,6 +87,8 @@ const MOMENT_SLUGS = ['diwali-2026'];
 // KEEP IN SYNC with RELEASES[].version/date in client/src/data/changelog.js (ESM
 // data file, mirrored here by hand like above).
 const CHANGELOG_DATES = {
+  '1.3.5': '2026-12-23',
+  '1.3.4': '2026-12-20',
   '1.3.3': '2026-12-19',
   '1.3.2': '2026-12-18',
   '1.3.1': '2026-12-17',

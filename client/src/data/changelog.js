@@ -30,6 +30,71 @@ const SECTION_ORDER = ['New', 'Improved', 'Fixed', 'Deprecated', 'Security'];
 const RAW_RELEASES = [
   // ── Dhanush (1.3) · Dec 16–31, 2026 ─────────────────────────────────────
   {
+    version: '1.3.5', name: 'Dhanush', date: 'Dec 23, 2026',
+    title: 'New menus, reviews on every listing and clearer cookie choices',
+    sections: {
+      New: [
+        'Added reviews to service, product and course pages, including reviews from enrolled course buyers.',
+        'Added search to the Community, with topics and an audience filter in the new top bar.',
+        'Added new menus across the public site, and phone navigation with a More sheet for hosts.',
+        'Added feature pages for courses and memberships, each with a demo you can try.',
+        'Added comparison pages for Cal.com and TidyCal.',
+        'Added eight guides to the blog on booking apps, UPI payments, reminders and selling courses.',
+        'Members can now switch tier or billing period, change how they pay, or undo a cancellation themselves.',
+        'Added two help articles on memberships: one for hosts, one for members.',
+      ],
+      Improved: [
+        'Redesigned the Your page editor, with a live preview, LinkedIn connect and sheets that fit phones.',
+        'Redesigned the homepage, and the Memberships page in the dashboard.',
+        'Host pages have a compact header, and the bottom bar on phones has new icons.',
+        'Service, product and course pages now carry the host’s own header, with a way back to their profile.',
+        'A host’s badges page now shows their profile card beside the badges.',
+        'Redesigned the footer on host pages, in the host’s own colour.',
+        'New loading animation across the site, in the host’s own colour on host pages.',
+        'Confirmation pop-ups open in the centre on desktop and slide up on phones.',
+        'Community posts with collaborators show the co-author’s photo and a clearer byline.',
+        'The booking page has a bigger calendar and a shorter summary; the service name opens its page.',
+        'Membership tiers can now be published as live straight from the editor.',
+        'Moving up a membership tier costs only the difference for the days left.',
+        'Hosts can archive a membership tier without affecting the people on it.',
+        'Public pages now say clearly that Pro’s 0% commission is on appointments.',
+        'Updated 16 badge icons to sharper artwork.',
+      ],
+      Fixed: [
+        'Fixed the GST calculator offering old rates; it now uses 0%, 5%, 18% and 40%.',
+        'Fixed public pages disagreeing on reminder times, the free WhatsApp reminder period and GST invoices.',
+        'Fixed page views always showing as not tracked in Intelligence.',
+        'Fixed setup reminders not reaching hosts who have no phone number saved.',
+        'Fixed a membership tier being deletable while it still had members.',
+        'Fixed the action icons in the Services, Products and Courses lists shrinking or vanishing on laptops.',
+      ],
+      Security: [
+        'Google Analytics, Meta, Clarity and PostHog now load only after you allow them in the cookie choices.',
+        'Updated the privacy page to describe how those choices work.',
+      ],
+    },
+  },
+  {
+    version: '1.3.4', name: 'Dhanush', date: 'Dec 20, 2026',
+    title: 'QR cards, a simpler first day and a new changelog',
+    sections: {
+      New: [
+        'Added a QR kit for hosts: three QR styles, countertop and visiting cards, and SVG, PNG or print-ready PDF downloads.',
+        'Added topic tabs you can pin in the Community, with a filter for hosts or guests.',
+        'Added a road-trip changelog with release names, a What’s new panel in the dashboard and an RSS feed.',
+      ],
+      Improved: [
+        'New hosts now see how to share their booking link first on Today, without empty number tiles.',
+        'Added quick price choices when you create your first service.',
+        'New hosts now start on India time (IST); you can change it on the availability page.',
+        'Updated the app icon.',
+      ],
+      Fixed: [
+        'Fixed onboarding saying Google Calendar was connected when it was not.',
+      ],
+    },
+  },
+  {
     version: '1.3.3', name: 'Dhanush', date: 'Dec 19, 2026',
     title: 'Fairer plan limits and share cards',
     sections: {
@@ -554,6 +619,7 @@ export const MASCOTS = [
 // Picked by hand for the releases so far; the keyword count is the fallback for
 // a new release without an entry here.
 const MASCOT_BY_VERSION = {
+  '1.3.5': 'ankur', '1.3.4': 'ankur',
   '1.3.3': 'rupy', '1.3.2': 'rupy', '1.3.1': 'tara', '1.3.0': 'ankur',
   '1.2.3': 'rupy', '1.2.2': 'ankur', '1.2.1': 'tara', '1.2.0': 'pal',
   '1.1.6': 'pal', '1.1.5': 'ankur', '1.1.4': 'tara', '1.1.3': 'pal', '1.1.2': 'pal', '1.1.1': 'tara', '1.1.0': 'rupy',

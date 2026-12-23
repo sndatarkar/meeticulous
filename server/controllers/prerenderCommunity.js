@@ -25,7 +25,7 @@ const flat = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 const text = (s) => esc(s).replace(/\n/g, '<br>'); // esc first: <br> is the only markup we add
 const day = (ts) => esc(String(ts || '').slice(0, 10));
 const abs = (path) => `${SITE}${path}`;
-const label = (it) => it.title || flat(it.body).slice(0, 60);
+const label = (it) => it.title || flat(it.body).slice(0, 60) || it.teaser || 'Members-only post';
 const authorHtml = (a) => (a.profile_url ? `<a href="${esc(abs(a.profile_url))}">${esc(a.display_name)}</a>` : esc(a.display_name));
 
 const anonCtx = async () => ({ viewerId: null, bannedAuthorIds: await store.bannedAuthorIds(), blockedPairs: new Set() });
@@ -149,9 +149,11 @@ const resolveCommunityItem = gated(async (prefix, slug) => {
   const want = row.kind === 'thread' ? 't' : 'p';
   if (prefix !== want) return { status: 301, redirectTo: abs(`/community/${want}/${row.slug}`) };
 
-  // canView drops tombstones, hidden and banned-author replies (anonymous viewer).
-  let shown = filterVisible(await store.listCommentRows(row.id, null, COMMENT_FETCH), ctx).slice(0, REPLIES);
-  if (row.accepted_comment_id && !shown.some((c) => c.id === row.accepted_comment_id)) {
+  // canView drops tombstones, hidden and banned-author replies (anonymous viewer). A crawler is
+  // nobody's member, so a gated post shows no replies either.
+  const open = (row.audience || 'public') === 'public';
+  let shown = open ? filterVisible(await store.listCommentRows(row.id, null, COMMENT_FETCH), ctx).slice(0, REPLIES) : [];
+  if (open && row.accepted_comment_id && !shown.some((c) => c.id === row.accepted_comment_id)) {
     const acc = await store.getComment(row.accepted_comment_id); // QAPage needs it even past the first page
     if (acc && acc.post_id === row.id && canView(acc, ctx)) shown = [...shown, acc];
   }
@@ -161,7 +163,7 @@ const resolveCommunityItem = gated(async (prefix, slug) => {
     status: 200,
     buildHtmlArgs: {
       title: `${label(item)}${SUFFIX}`,
-      description: flat(item.body).slice(0, 155) || headlineOf(item),
+      description: flat(item.body).slice(0, 155) || (item.locked ? flat(item.teaser) : headlineOf(item)),
       canonical: abs(item.url),
       image: item.media[0]?.url || abs('/og/community-default.jpg'),
       cardImage: !item.media[0]?.url,

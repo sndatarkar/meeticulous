@@ -159,6 +159,18 @@ describe('HostProfile — services listing', () => {
     });
   });
 
+  test('the bottom bar has an icon per section and marks the open one', async () => {
+    getHostProducts.mockResolvedValueOnce({ data: [{ id: 'p1', title: 'Meal plan PDF', price: 299, type: 'pdf' }] });
+    renderProfile();
+    const bar = await screen.findByRole('navigation', { name: 'Sections' });
+    const tabs = [...bar.querySelectorAll('button')];
+    expect(tabs.map((t) => t.textContent)).toEqual(['Services', 'Products']);
+    expect(tabs.map((t) => t.getAttribute('aria-current'))).toEqual(['true', null]);
+    // Active = the filled drawing, idle = the outline.
+    expect(tabs[0].querySelector('svg rect').getAttribute('fill')).toBe('currentColor');
+    expect(tabs[1].querySelector('svg path').getAttribute('fill')).toBe('none');
+  });
+
   test('Book now links use /:profileSlug/booking/:serviceSlug pattern', async () => {
     renderProfile();
     await waitFor(() => {
@@ -442,25 +454,15 @@ describe('HostProfile — elevation features', () => {
     });
   });
 
-  test('removes "Start Your Page — Free" and Share from top header, shows circular Sign in icon, and renders floating Ankur dock (hidden on Pro white-label)', async () => {
+  test('removes "Start Your Page — Free" and Share from top header, shows circular Sign in icon, and has no floating "start your page" pill', async () => {
     getHostProfile.mockResolvedValue({ data: { host: { ...HOST, show_branding: true }, services: SERVICES, availability: null } });
-    const { unmount } = renderProfile();
+    renderProfile();
     await waitFor(() => screen.getAllByText('Jane Vendor'));
     expect(screen.queryByRole('link', { name: /start your page/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /share/i })).toBeNull();
     expect(document.querySelector('.hp-mobile-intro')).toBeNull();
     const profileBtn = screen.getByRole('link', { name: /^sign in$/i });
     expect(profileBtn.getAttribute('href')).toBe('/login');
-    // By label, not role: jsdom puts the footer at top 0, where the dock rightly steps aside.
-    const dockBtn = screen.getByLabelText(/start your own page on meeticulous/i);
-    fireEvent.click(dockBtn);
-    expect(screen.getByRole('dialog', { name: /start your own meeticulous page/i })).toBeTruthy();
-    unmount();
-
-    // Pro white-label hides the Ankur dock
-    getHostProfile.mockResolvedValue({ data: { host: { ...HOST, show_branding: false }, services: SERVICES, availability: null } });
-    renderProfile();
-    await waitFor(() => screen.getAllByText('Jane Vendor'));
     expect(screen.queryByLabelText(/start your own page on meeticulous/i)).toBeNull();
   });
 

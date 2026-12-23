@@ -1,10 +1,10 @@
 import { useState, cloneElement } from 'react';
-import { Sheet } from './Overlay';
+import KeptSheet from './KeptSheet';
 import { useLongPress } from './useLongPress';
 import { cn } from './cn';
 
-// Long-press (or click, with openOnClick) a trigger to open a bottom-sheet
-// action list. Replaces per-card button grids for secondary row actions.
+// Long-press (or click, with openOnClick) a trigger to open an action list:
+// a bottom sheet on a phone, a small centred dialog on desktop. Replaces per-card button grids for secondary row actions.
 export function ContextMenu({ items = [], trigger, title, openOnClick = false }) {
   const [open, setOpen] = useState(false);
   const longPress = useLongPress(() => setOpen(true));
@@ -15,7 +15,7 @@ export function ContextMenu({ items = [], trigger, title, openOnClick = false })
   return (
     <>
       {cloneElement(trigger, handlers)}
-      <Sheet open={open} onClose={() => setOpen(false)} title={title}>
+      <KeptSheet open={open} onClose={() => setOpen(false)} title={title} width="sm:max-w-[360px]">
         <div className="flex flex-col pb-2">
           {items.map((it, i) => (
             <button
@@ -23,8 +23,8 @@ export function ContextMenu({ items = [], trigger, title, openOnClick = false })
               type="button"
               onClick={() => { setOpen(false); it.onSelect?.(); }}
               className={cn(
-                'flex items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors hover:bg-neutral-50',
-                it.danger ? 'text-red-600' : 'text-neutral-800',
+                'flex items-center gap-3 rounded-md px-3 py-3 text-left text-sm font-medium transition-colors hover:bg-pink-50',
+                it.danger ? 'text-maroon' : 'text-neutral-800',
               )}
             >
               {it.icon && <it.icon className="h-5 w-5" />}
@@ -32,7 +32,7 @@ export function ContextMenu({ items = [], trigger, title, openOnClick = false })
             </button>
           ))}
         </div>
-      </Sheet>
+      </KeptSheet>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { getSupabase } from '../services/supabaseClient';
 import { linkedinHostAuth, verifyLinkedin } from '../services/api';
 import Seo from '../components/common/Seo';
-import { SlotPeekaboo } from '../components/loaders/MeeticulousLoader';
+import { EeStroke } from '../components/loaders/MeeticulousLoader';
 import { isInternalPath } from '../utils/safePath';
 
 // Server code → host-login error. Anything unmapped is a generic linkedin_failed
@@ -135,7 +135,7 @@ const LinkedinAuthDone = () => {
     <div className="h-[calc(100dvh-57px)] overflow-hidden flex items-center justify-center bg-cream">
       <Seo title={stash.link ? 'Connecting LinkedIn — Meeticulous' : 'Signing you in — Meeticulous'} robots="noindex,nofollow" />
       <div className="text-center">
-        <div className="mb-3 flex justify-center"><SlotPeekaboo label={stash.link ? 'Connecting LinkedIn' : 'Setting up your account'} /></div>
+        <div className="mb-3 flex justify-center"><EeStroke label={stash.link ? 'Connecting LinkedIn' : 'Setting up your account'} /></div>
         <p className="text-sm text-muted">{stash.link ? 'Connecting LinkedIn…' : 'Setting up your account…'}</p>
       </div>
     </div>

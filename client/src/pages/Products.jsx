@@ -41,7 +41,7 @@ const typeLabel = (t) => PRODUCT_TYPES.find((x) => x.value === t)?.label || "Dow
 
 const Products = () => {
   const navigate = useNavigate();
-  const mobile = useIsMobile("(max-width: 639px)");
+  const mobile = useIsMobile("(max-width: 1023px)"); // phones and tablets: cards; the table needs a laptop
   const { user } = useAuth();
   const [products, setProducts] = useState([]);
   const [loadError, setLoadError] = useState(false); // first-load fetch failure
@@ -184,11 +184,11 @@ const Products = () => {
                         <tr className="border-b bg-blush/40 text-xs uppercase tracking-wider text-muted">
                           <th className="w-12 px-4 py-3">Thumb</th>
                           <th className="px-4 py-3">Title</th>
-                          <th className="px-4 py-3">Type</th>
+                          <th className="hidden px-4 py-3 xl:table-cell">Type</th>
                           <th className="px-4 py-3">Price</th>
-                          <th className="hidden px-4 py-3 lg:table-cell">Purchases</th>
+                          <th className="hidden px-4 py-3 xl:table-cell">Purchases</th>
                           <th className="px-4 py-3">Status</th>
-                          <th className="hidden px-4 py-3 lg:table-cell">Created</th>
+                          <th className="hidden px-4 py-3 min-[1400px]:table-cell">Created</th>
                           <th className="px-4 py-3 text-right">Actions</th>
                         </tr>
                       </thead>
@@ -204,22 +204,22 @@ const Products = () => {
                               <button type="button" onClick={() => openEdit(p)} className="block max-w-full truncate font-medium text-ink hover:text-primary" title={p.title}>{p.title}</button>
                               <p className="truncate text-xs text-ink/40">{p.short_description || p.description}</p>
                             </td>
-                            <td className="col-start-2 row-start-2 text-xs text-muted sm:px-4 sm:py-3">{typeLabel(p.type)}</td>
+                            <td className="hidden px-4 py-3 text-xs text-muted xl:table-cell">{typeLabel(p.type)}</td>
                             <td className="col-start-3 row-start-1 text-right font-semibold text-primary sm:px-4 sm:py-3 sm:text-left">
                               {priceOf(p)}
                               {guestOf(p) && <p className="text-xs font-normal text-muted">{guestOf(p)}</p>}
                             </td>
-                            <td className="col-span-3 text-xs text-muted sm:hidden lg:table-cell lg:px-4 lg:py-3">
+                            <td className="col-span-3 text-xs text-muted sm:hidden xl:table-cell xl:px-4 xl:py-3">
                               {p.purchase_count || 0}<span className="sm:hidden"> {Number(p.purchase_count) === 1 ? "purchase" : "purchases"}</span>
                             </td>
                             <td className="col-start-3 row-start-2 text-right sm:px-4 sm:py-3 sm:text-left">
                               <StatusBadge status={p.is_active ? "active" : "disabled"} label={p.is_active ? "Active" : "Disabled"} />
                             </td>
-                            <td className="hidden whitespace-nowrap px-4 py-3 text-xs text-ink/40 lg:table-cell">
+                            <td className="hidden whitespace-nowrap px-4 py-3 text-xs text-ink/40 min-[1400px]:table-cell">
                               {p.created_at ? new Date(p.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
                             </td>
                             <td className="col-span-3 sm:px-4 sm:py-3">
-                              <div className="flex items-center justify-end gap-1">
+                              <div className="flex min-w-max items-center justify-end gap-1">
                                 {p.is_active && user?.username && p.slug && (
                                   <a href={`/${user.username}/products/${p.slug}`} target="_blank" rel="noreferrer" title="View public page" aria-label="View public page" className={`${actionClass} text-ink/40 hover:bg-blush hover:text-maroon`}><ExternalLink size={14} /></a>
                                 )}

@@ -235,6 +235,55 @@ export const ExpandCta = ({ to, label }) => (
   </Link>
 );
 
+// Bottom-bar icons on a host's page (phones). Idle = the public navbar's own artwork
+// (public/nav/editorial); active = the same shape filled. Both take the text colour, so
+// they follow the host's theme; the pink dot never changes.
+const CUT = 'var(--mt-white)'; // lines cut out of a filled shape
+const TAB_ART = {
+  service: (on) => (
+    <>
+      <rect x="3.5" y="5" width="17" height="15" rx="3.2" fill={on ? 'currentColor' : 'none'} />
+      <path d="M8 3v3.5M16 3v3.5" />
+      <path d={on ? 'M6 10h12' : 'M3.5 10h17'} stroke={on ? CUT : undefined} />
+      <circle cx="15.2" cy="14.8" r="2.3" fill={PINK} stroke="none" />
+    </>
+  ),
+  product: (on) => (
+    <>
+      <path d="M14 3.5H7.2A2.7 2.7 0 0 0 4.5 6.2v11.6a2.7 2.7 0 0 0 2.7 2.7h9.6a2.7 2.7 0 0 0 2.7-2.7V9Z" fill={on ? 'currentColor' : 'none'} />
+      <path d={on ? 'M8.5 13.2h7M8.5 16.5h4.2' : 'M14 3.5V8a1 1 0 0 0 1 1h4.5M8.5 13.2h7M8.5 16.5h4.2'} stroke={on ? CUT : undefined} />
+      <circle cx="9.2" cy="8.8" r="2" fill={PINK} stroke="none" />
+    </>
+  ),
+  course: (on) => (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="11.5" rx="3" fill={on ? 'currentColor' : 'none'} />
+      <path d="M7.5 19.5h9" />
+      <polygon points="10.2 7.8 15.2 10.25 10.2 12.7" fill={PINK} stroke="none" />
+    </>
+  ),
+  membership: (on) => (
+    <>
+      <path d="M4.2 17 3 8.2l4.8 3.4L12 6l4.2 5.6L21 8.2 19.8 17H4.2Z" fill={on ? 'currentColor' : 'none'} />
+      <path d="M5.5 20.2h13" />
+      <circle cx="12" cy="13.2" r="2.1" fill={PINK} stroke="none" />
+    </>
+  ),
+  feed: (on) => (
+    <>
+      <circle cx="9.2" cy="12" r="5" fill={on ? 'currentColor' : 'none'} />
+      <circle cx="14.8" cy="12" r="5" fill={on ? 'currentColor' : 'none'} />
+      {on && <path d="M12 7.86a5 5 0 0 1 0 8.28 5 5 0 0 1 0-8.28Z" fill={CUT} stroke="none" />}
+      <circle cx="12" cy="12" r="2.1" fill={PINK} stroke="none" />
+    </>
+  ),
+};
+export const ProfileTabIcon = ({ name, active = false, size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {TAB_ART[name](active)}
+  </svg>
+);
+
 // Baseline-aligned price display: ₹ and number in separate spans (3px gap, -1px nudge).
 export const Price = ({ label }) => {
   if (typeof label === 'string' && label.startsWith('₹')) {

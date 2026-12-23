@@ -16,6 +16,9 @@ vi.mock('../services/analytics', () => ({
   EVENTS: { APP_ERROR: 'app_error_boundary' },
 }));
 
+const { reportCrash } = vi.hoisted(() => ({ reportCrash: vi.fn() }));
+vi.mock('../services/analytics/crashReport', () => ({ reportCrash }));
+
 import RouteErrorBoundary from '../components/common/RouteErrorBoundary';
 
 function Boom({ message }) {
@@ -46,6 +49,7 @@ describe('RouteErrorBoundary', () => {
         <Boom message="kaboom" />
       </RouteErrorBoundary>
     );
+    expect(reportCrash).toHaveBeenCalledWith(expect.objectContaining({ message: 'kaboom' }), expect.any(String));
     expect(initAnalytics).toHaveBeenCalled();
     expect(track).toHaveBeenCalledTimes(1);
     const [event, props] = track.mock.calls[0];

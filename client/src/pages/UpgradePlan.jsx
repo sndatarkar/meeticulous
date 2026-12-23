@@ -141,7 +141,6 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
   };
 
   const doCancel = async () => {
-    setConfirmCancel(false);
     setCancelling(true);
     try {
       const { data } = await cancelSubscription();
@@ -151,6 +150,7 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
       toastError(err, "Cancel failed");
     } finally {
       setCancelling(false);
+      setConfirmCancel(false);
     }
   };
 

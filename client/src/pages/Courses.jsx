@@ -27,7 +27,7 @@ const editOf = (c) => `/dashboard/course/edit/${c.id}`;
 
 const Courses = () => {
   const navigate = useNavigate();
-  const mobile = useIsMobile("(max-width: 639px)");
+  const mobile = useIsMobile("(max-width: 1023px)"); // phones and tablets: cards; the table needs a laptop
   const { user } = useAuth();
   const [courses, setCourses] = useState([]);
   const [loadError, setLoadError] = useState(false);
@@ -137,9 +137,9 @@ const Courses = () => {
                         <th className="px-4 py-3">Title</th>
                         <th className="px-4 py-3">Content</th>
                         <th className="px-4 py-3">Price</th>
-                        <th className="hidden px-4 py-3 lg:table-cell">Enrollments</th>
+                        <th className="hidden px-4 py-3 xl:table-cell">Enrollments</th>
                         <th className="px-4 py-3">Status</th>
-                        <th className="hidden px-4 py-3 lg:table-cell">Created</th>
+                        <th className="hidden px-4 py-3 min-[1400px]:table-cell">Created</th>
                         <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
@@ -160,17 +160,17 @@ const Courses = () => {
                             {priceOf(c)}
                             {guestOf(c) && <p className="text-xs font-normal text-muted">{guestOf(c)}</p>}
                           </td>
-                          <td className="col-span-3 text-xs text-muted sm:hidden lg:table-cell lg:px-4 lg:py-3">
+                          <td className="col-span-3 text-xs text-muted sm:hidden xl:table-cell xl:px-4 xl:py-3">
                             {c.purchase_count || 0}<span className="sm:hidden"> {Number(c.purchase_count) === 1 ? "enrollment" : "enrollments"}</span>
                           </td>
                           <td className="col-start-3 row-start-2 text-right sm:px-4 sm:py-3 sm:text-left">
                             <StatusBadge status={c.is_active ? "active" : "disabled"} label={c.is_active ? "Active" : "Disabled"} />
                           </td>
-                          <td className="hidden whitespace-nowrap px-4 py-3 text-xs text-ink/40 lg:table-cell">
+                          <td className="hidden whitespace-nowrap px-4 py-3 text-xs text-ink/40 min-[1400px]:table-cell">
                             {c.created_at ? new Date(c.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
                           </td>
                           <td className="col-span-3 sm:px-4 sm:py-3">
-                            <div className="flex items-center justify-end gap-1">
+                            <div className="flex min-w-max items-center justify-end gap-1">
                               {c.is_active && user?.username && c.slug && (
                                 <a href={`/${user.username}/courses/${c.slug}`} target="_blank" rel="noreferrer" title="View public page" aria-label="View public page" className={`${actionClass} text-ink/40 hover:bg-blush hover:text-maroon`}><ExternalLink size={14} /></a>
                               )}
