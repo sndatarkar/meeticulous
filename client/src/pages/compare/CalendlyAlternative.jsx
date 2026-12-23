@@ -13,12 +13,12 @@
 // App.jsx. Artwork is the official design-system set, plus competitor favicons. The ee
 // thread appears once (switch steps), the serif phrase once (h1). No scroll animations.
 //
-// Shared components: both products are booking calendars, so the interactive pieces
-// (BookingCalendar, EventCard) are one structure wearing either side's colours.
+// Shared components: BeforeAfter (hero divider) and EventCard are one structure wearing
+// either side's colours.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Bell, Check, Clock, Landmark, Minus, Plus, Receipt, Video, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bell, Check, ChevronsLeftRight, Landmark, Minus, Plus, Receipt, X } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
@@ -74,10 +74,7 @@ const SIDES = {
     icon: 'text-[color:var(--rival-accent)]',
     chosen: 'border-[color:var(--rival-accent)] bg-[color:var(--rival-tint)] text-[color:var(--rival-ink)]',
     figure: 'text-[color:var(--rival-ink)]',
-    picked: 'bg-[color:var(--rival-accent)] text-[color:var(--rival-on-ink)]',
-    open: 'bg-[color:var(--rival-tint)] text-[color:var(--rival-ink)] hover:bg-[color:var(--rival-line)]',
     bar: 'bg-[color:var(--rival-accent)]',
-    edge: 'border-[color:var(--rival-accent)]',
   },
   mt: {
     attrs: {},
@@ -88,10 +85,7 @@ const SIDES = {
     body: 'text-neutral-700',
     icon: 'text-maroon',
     chosen: 'border-maroon bg-blush text-maroon',
-    picked: 'bg-maroon text-white',
-    open: 'bg-blush text-maroon hover:bg-pink-200',
     bar: 'bg-maroon',
-    edge: 'border-maroon',
   },
 };
 
@@ -184,75 +178,129 @@ function StartFree({ onBrand = false }) {
   return <Link to={ROUTE_START} className={`mt-btn mt-btn--l hover:no-underline ${onBrand ? 'mt-btn--onbrand' : ''}`}>Start free</Link>;
 }
 
-/* Hero visual: one booking calendar that wears either product's colours. The month is a
-   made-up one that starts on a Monday, so it never goes stale and prerenders the same. */
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const OPEN_DAYS = [9, 11, 12, 15, 16, 18, 19, 22, 24, 25, 29, 30];
-const TIMES = ['10:00 AM', '11:30 AM', '2:00 PM', '4:30 PM'];
-const weekday = (d) => WEEKDAYS[(d - 1) % 7];
-const CALENDAR_SIDES = {
-  mt: { name: 'Meeticulous', pay: [['UPI', true], ['Card', false]], note: 'They pay while booking, on both plans.' },
-  cal: { name: C.name, pay: [['Card via Stripe', true], ['PayPal', false]], note: 'On paid plans. UPI is not an option.' },
-};
 
-function BookingCalendar() {
-  const [on, setOn] = useState('mt'); // deterministic first paint (prerender-safe)
-  const [day, setDay] = useState(18);
-  const [time, setTime] = useState('4:30 PM');
-  const side = SIDES[on];
-  const { pay, note } = CALENDAR_SIDES[on];
+/* Hero visual: a before/after divider. Left, taking UPI by hand around a Calendly link
+   (Calendly lists Stripe or PayPal, not UPI); right, the same booking on Meeticulous.
+   Drag anywhere, or use the arrow keys on the handle. */
+// [label, left %, top %, tilt, look]
+const BY_HAND = [
+  ['Calendly link', 6, 17, '-rotate-3', 'solid'],
+  ['UPI ID on chat', 14, 30, 'rotate-2', 'loose'],
+  ['Payment screenshot', 4, 43, '-rotate-2', 'loose'],
+  ['Did they pay?', 13, 58, '-rotate-3', 'note'],
+  ['Stripe or PayPal', 58, 19, 'rotate-3', 'solid'],
+  ['Fee sheet', 73, 32, '-rotate-2', 'solid'],
+  ['Bank app check', 56, 45, 'rotate-2', 'loose'],
+  ['Follow-ups', 64, 59, '-rotate-2', 'loose'],
+];
+const NODE_LOOK = {
+  solid: 'border-[color:var(--rival-muted)] bg-[color:var(--rival-ink)] text-[color:var(--rival-on-ink)]',
+  loose: 'border-dashed border-[color:var(--rival-accent)] bg-[color:var(--rival-ink)] text-[color:var(--rival-on-ink)]',
+  note: 'border-marigold bg-marigold text-ink',
+};
+const ONE_LINK = ['UPI and cards', 'WhatsApp reminders', 'Google Meet link', 'Bank payout'];
+const SPLIT_MIN = 6;
+const SPLIT_MAX = 94;
+
+function BeforeAfter() {
+  const [split, setSplit] = useState(50); // deterministic first paint (prerender-safe)
+  const box = useRef(null);
+  const move = (value) => setSplit(Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, value)));
+  const follow = (e) => {
+    const { left, width } = box.current.getBoundingClientRect();
+    if (width) move(((e.clientX - left) / width) * 100);
+  };
+  const onKeyDown = (e) => {
+    const next = { ArrowLeft: split - 5, ArrowDown: split - 5, ArrowRight: split + 5, ArrowUp: split + 5, Home: SPLIT_MIN, End: SPLIT_MAX }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    move(next);
+  };
+  const pill = 'absolute top-4 whitespace-nowrap rounded-full border-2 px-3 py-1.5 text-xs font-semibold sm:top-5 sm:px-4 sm:text-sm';
+  const foot = 'absolute bottom-0 border-t-2 py-4 sm:py-5';
+  const figureText = 'font-display text-[clamp(1.6rem,3vw,2.25rem)] font-extrabold leading-none tracking-[-0.03em] tabular-nums';
   return (
-    <figure className="mx-auto w-full max-w-xl">
-      <div className="overflow-hidden rounded-3xl bg-white">
-        <div role="group" aria-label="Show the booking on" className="mx-4 mt-4 grid grid-cols-2 gap-1 rounded-full bg-cream p-1 sm:mx-6 sm:mt-6">
-          {Object.entries(CALENDAR_SIDES).map(([key, { name }]) => (
-            <button
-              key={key}
-              type="button"
-              {...SIDES[key].attrs}
-              aria-pressed={on === key}
-              onClick={() => setOn(key)}
-              className={`flex min-h-[48px] items-center justify-center rounded-full border-2 text-base font-semibold transition-colors duration-150 ${FOCUS} ${on === key ? `bg-white ${SIDES[key].edge} ${SIDES[key].title}` : 'border-transparent text-neutral-700 hover:text-ink'}`}
-            >
-              {key === 'cal' ? <CalendlyMark /> : <img src={`${DS}/01-logo/wordmark/mt-wordmark-full-color.svg`} alt={name} width="130" height="28" className="h-auto w-[118px] sm:w-[130px]" />}
-            </button>
-          ))}
-        </div>
-        {/* Keyed by side: colours swap at once instead of fading through purple. */}
-        <div key={on} {...side.attrs}>
-          <div className="grid gap-5 p-4 sm:grid-cols-[1fr_148px] sm:gap-6 sm:p-6">
-            <div>
-              <p className={`text-base font-semibold ${side.title}`}>30-min consultation</p>
-              <p className={`mt-1 flex items-center gap-1.5 text-[13px] ${side.body}`}><Clock size={14} aria-hidden />30 min<Video size={14} className="ml-2" aria-hidden />Google Meet</p>
-              <div className="mt-4 grid grid-cols-7 justify-items-center gap-y-1 text-center">
-                {WEEKDAYS.map((w) => <span key={w} className={`pb-1 text-[11px] font-medium ${side.body}`}>{w}</span>)}
-                {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => (OPEN_DAYS.includes(d) ? (
-                  <button key={d} type="button" aria-label={`${weekday(d)} ${d}`} aria-pressed={day === d} onClick={() => setDay(d)} className={`aspect-square !min-h-0 w-full max-w-[44px] rounded-full p-0 text-sm font-semibold tabular-nums transition-colors duration-150 ${FOCUS} ${day === d ? side.picked : side.open}`}>{d}</button>
-                ) : <span key={d} aria-hidden className="flex aspect-square w-full max-w-[44px] items-center justify-center text-sm tabular-nums text-neutral-500">{d}</span>))}
-              </div>
-            </div>
-            <div>
-              <p className={`text-sm font-semibold ${side.title}`}>{weekday(day)} {day}</p>
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-1">
-                {TIMES.map((t) => (
-                  <button key={t} type="button" aria-pressed={time === t} onClick={() => setTime(t)} className={`min-h-[48px] rounded-md px-2 text-sm font-semibold tabular-nums transition-colors duration-150 ${FOCUS} ${time === t ? side.picked : side.open}`}>{t}</button>
-                ))}
-              </div>
-            </div>
+    <figure className="mx-auto w-full max-w-xl lg:max-w-none">
+      <div
+        ref={box}
+        className="relative h-[560px] cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-3xl bg-blush sm:h-[540px]"
+        onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture?.(e.pointerId); follow(e); }}
+        onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture?.(e.pointerId)) follow(e); }}
+      >
+        {/* After: Meeticulous, underneath and always complete. */}
+        <div className="absolute inset-0">
+          <p className={`${pill} right-4 border-maroon text-maroon sm:right-5`}>With Meeticulous</p>
+          <div className="absolute left-[6%] top-[19%] w-[36%]">
+            <p className="text-xs font-semibold text-maroon sm:text-sm">Pick a time</p>
+            <ul className="mt-3 space-y-2">
+              {['10:00 AM', '11:30 AM', '2:00 PM', '4:30 PM'].map((t) => (
+                <li key={t} className={`flex min-h-[44px] items-center justify-between rounded-md px-3 text-xs font-semibold tabular-nums sm:px-4 sm:text-sm ${t === '4:30 PM' ? 'bg-maroon text-white' : 'bg-white text-maroon'}`}>
+                  {t}{t === '4:30 PM' && <span className="h-2.5 w-2.5 rounded-full bg-pink" aria-hidden />}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className={`px-4 py-4 sm:px-6 sm:py-5 ${side.tint}`} aria-live="polite">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <p className={`text-sm font-semibold ${side.title}`}>{weekday(day)} {day}, {time}. Then they pay by</p>
-              <div className="flex flex-wrap gap-1.5">
-                {pay.map(([label, first]) => <span key={label} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${first ? side.picked : `bg-white ${side.title}`}`}>{label}</span>)}
-              </div>
+          <div className="absolute right-0 top-[14%] w-1/2 sm:top-[17%] pl-8 pr-3 sm:pl-10 sm:pr-5">
+            <div className="rounded-xl bg-white p-3 sm:p-4">
+              <p className="flex flex-wrap items-center justify-between gap-1.5 text-sm font-semibold text-ink sm:text-base">One link<span className="mt-badge mt-badge--success"><Check size={12} aria-hidden />Paid</span></p>
+              <p className="mt-2 text-xs text-neutral-700 sm:text-sm">{inr(EXAMPLE_PRICE)} session, by UPI</p>
             </div>
-            <p className={`mt-2 text-[13px] ${side.body}`}>{note}</p>
+            <div aria-hidden className="mx-auto h-5 w-0.5 bg-maroon" />
+            <ul className="space-y-2">
+              {ONE_LINK.map((t) => (
+                <li key={t} className="flex min-h-[40px] items-center justify-between gap-2 rounded-md bg-white px-3 text-xs font-semibold leading-tight text-ink sm:min-h-[44px] sm:px-4 sm:text-sm">
+                  {t}
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-maroon text-white"><Check size={12} strokeWidth={3} aria-hidden /></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className={`${foot} inset-x-0 border-pink-300 pl-[calc(50%+2rem)] pr-3 sm:pl-[calc(50%+2.5rem)] sm:pr-5`}>
+            <p className={`${figureText} text-maroon`}>{EXAMPLE_PAYOUT}</p>
+            <p className="mt-1.5 text-xs leading-snug text-neutral-700">to you from {inr(EXAMPLE_PRICE)}, on {PREMIUM_PLAN.name}</p>
+          </div>
+        </div>
+
+        {/* Before: Calendly's side, on top and clipped at the divider. */}
+        <div {...SIDES.cal.attrs} className={`absolute inset-0 ${SIDES.cal.head}`} style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
+          <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" fill="none">
+            <g className="stroke-[color:var(--rival-muted)]" strokeWidth="2">
+              {['M18 20 C40 12 50 26 70 22', 'M28 33 C50 48 60 20 82 35', 'M20 46 C45 60 55 40 70 48', 'M80 35 C98 45 90 55 78 62'].map((d) => <path key={d} d={d} vectorEffect="non-scaling-stroke" />)}
+            </g>
+            <g className="stroke-[color:var(--rival-accent)]" strokeWidth="2" strokeDasharray="2 7" strokeLinecap="round">
+              {['M16 20 C6 32 40 26 26 33', 'M30 33 C44 40 8 38 20 46', 'M18 46 C2 56 36 52 26 61', 'M32 61 C52 72 58 54 76 62', 'M34 33 C54 40 40 52 66 47'].map((d) => <path key={d} d={d} vectorEffect="non-scaling-stroke" />)}
+            </g>
+          </svg>
+          <p className={`${pill} left-4 border-[color:var(--rival-muted)] sm:left-5`}>UPI with Calendly</p>
+          <ul>
+            {BY_HAND.map(([label, x, y, tilt, look]) => (
+              <li key={label} className={`absolute whitespace-nowrap rounded-md border-2 px-2.5 py-2 text-xs font-semibold sm:px-4 sm:py-2.5 sm:text-sm ${tilt} ${NODE_LOOK[look]}`} style={{ left: `${x}%`, top: `${y}%` }}>{label}</li>
+            ))}
+          </ul>
+          <div className={`${foot} inset-x-0 border-[color:var(--rival-muted)] pl-4 pr-[calc(50%+2rem)] sm:pl-5`}>
+            <p className={figureText}>No UPI</p>
+            <p className="mt-1.5 text-xs leading-snug text-[color:var(--rival-line)]">It lists Stripe or PayPal, on paid plans</p>
+          </div>
+        </div>
+
+        <div className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white" style={{ left: `${split}%` }}>
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label="Compare Calendly and Meeticulous"
+            aria-valuemin={SPLIT_MIN}
+            aria-valuemax={SPLIT_MAX}
+            aria-valuenow={Math.round(split)}
+            aria-valuetext={`${Math.round(split)}% Calendly, ${100 - Math.round(split)}% Meeticulous`}
+            onKeyDown={onKeyDown}
+            className={`absolute left-1/2 top-[71%] flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-maroon bg-white text-maroon sm:h-14 sm:w-14 ${FOCUS}`}
+          >
+            <ChevronsLeftRight size={24} aria-hidden />
           </div>
         </div>
       </div>
-      <figcaption className="mt-4 text-center text-xs text-blush">Try it: pick a side, a day and a time. Illustration only.</figcaption>
+      <figcaption className="mt-4 text-center text-xs text-blush">Drag to compare. Example of collecting UPI yourself around a Calendly link.</figcaption>
     </figure>
   );
 }
@@ -588,7 +636,7 @@ export default function CalendlyAlternative() {
           className="pointer-events-none absolute inset-0 bg-repeat opacity-10 [background-size:150px] [mask-image:radial-gradient(110%_120%_at_100%_0%,black_0%,transparent_60%)]"
           style={{ backgroundImage: `url(${DS}/03-patterns/mt-pattern-loop-rose.svg)` }}
         />
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
           <div>
             <nav aria-label="Breadcrumb" className="text-xs text-blush">
               <Link to="/" className="-my-3.5 inline-block py-3.5 text-blush hover:text-white">Home</Link>
@@ -614,7 +662,7 @@ export default function CalendlyAlternative() {
               ))}
             </p>
           </div>
-          <BookingCalendar />
+          <BeforeAfter />
         </div>
       </section>
 

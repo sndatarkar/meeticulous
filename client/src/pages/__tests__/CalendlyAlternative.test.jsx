@@ -64,17 +64,17 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(std.getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("booking calendar switches sides: UPI on Meeticulous, Stripe or PayPal on Calendly", () => {
-    const { container } = renderPage();
-    const cal = within(container.querySelector("figure"));
-    expect(cal.getByText("UPI")).toBeTruthy();
-    fireEvent.click(cal.getByRole("button", { name: "Mon 22" }));
-    fireEvent.click(cal.getByRole("button", { name: "2:00 PM" }));
-    expect(cal.getByText(/Mon 22, 2:00 PM/)).toBeTruthy();
-    fireEvent.click(cal.getByRole("button", { name: "Calendly" }));
-    expect(cal.queryByText("UPI")).toBeNull();
-    expect(cal.getByText("Card via Stripe")).toBeTruthy();
-    expect(cal.getByText(/Mon 22, 2:00 PM/)).toBeTruthy();
+  it("hero divider moves with the arrow keys and stays inside its limits", () => {
+    renderPage();
+    const slider = screen.getByRole("slider", { name: "Compare Calendly and Meeticulous" });
+    expect(slider.getAttribute("aria-valuenow")).toBe("50");
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    expect(slider.getAttribute("aria-valuenow")).toBe("55");
+    fireEvent.keyDown(slider, { key: "Home" });
+    fireEvent.keyDown(slider, { key: "ArrowLeft" });
+    expect(slider.getAttribute("aria-valuenow")).toBe("6");
+    fireEvent.keyDown(slider, { key: "End" });
+    expect(slider.getAttribute("aria-valuenow")).toBe("94");
   });
 
   it("feature explorer opens one point at a time and keeps every answer in the page", () => {
