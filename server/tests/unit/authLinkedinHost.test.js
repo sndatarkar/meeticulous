@@ -93,7 +93,7 @@ jest.mock('../../services/usernameService', () => ({
   recordInitialUsername: jest.fn().mockResolvedValue(undefined),
 }));
 
-jest.mock('../../utils/provenEmail', () => ({ PROVEN_EMAIL: { email_proven: true }, claimProvenEmail: jest.fn().mockResolvedValue(false) }));
+jest.mock('../../utils/provenEmail', () => ({ provenMark: (e) => ({ email_proven: e }), claimProvenEmail: jest.fn().mockResolvedValue(false) }));
 
 const express = require('express');
 const request = require('supertest');
