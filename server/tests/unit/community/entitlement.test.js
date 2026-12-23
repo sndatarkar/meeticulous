@@ -79,6 +79,27 @@ describe('postToTeaser withholds gated content', () => {
   });
 });
 
+describe('postToTeaser lock details', () => {
+  const words = (n) => Array(n).fill('secretword').join(' ');
+  const item = { id: '1', audience: 'tier', body: words(450), media: [{ url: 'https://cdn/a.jpg' }, { url: 'https://cdn/b.jpg' }] };
+  test('counts photos and reading time before the content is withheld', () => {
+    const t = postToTeaser(item, { requiredTier: { ...pro, name: 'Pro' }, memberCount: 12 });
+    expect(t.lock).toEqual({ audience: 'tier', tier_name: 'Pro', tier_price_inr: 299, media_count: 2, read_minutes: 2, member_count: 12 });
+    expect(t.body).toBe('');
+    expect(t.media).toEqual([]);
+    expect(JSON.stringify(t)).not.toMatch(/secretword|cdn/);
+  });
+  test('an empty or very short post is one minute, with no photos', () => {
+    expect(postToTeaser({ id: '1' }).lock).toMatchObject({ read_minutes: 1, media_count: 0 });
+    expect(postToTeaser({ id: '1', body: 'hi', media: null }).lock).toMatchObject({ read_minutes: 1, media_count: 0 });
+  });
+  test('a free tier costs 0; an unknown tier or count is null, never a made-up number', () => {
+    expect(postToTeaser(item, { requiredTier: { ...free, name: 'Free' } }).lock.tier_price_inr).toBe(0);
+    expect(postToTeaser(item).lock).toMatchObject({ tier_name: null, tier_price_inr: null, member_count: null });
+    expect(postToTeaser(item, { memberCount: 0 }).lock.member_count).toBe(0);
+  });
+});
+
 describe('maxTierRank query', () => {
   const fakeDb = (rows, error = null) => ({
     from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ in: () => ({ data: rows, error }) }) }) }) }),

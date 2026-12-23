@@ -487,6 +487,48 @@ a.mt-post__title:hover{text-decoration:underline}
 .mt-post__chip{display:inline-flex;align-items:center;gap:var(--space-3);height:24px;padding:0 var(--space-4);border-radius:var(--radius-pill);border:var(--stroke-hairline) solid var(--border-1);font-size:var(--text-caption);font-weight:var(--weight-medium);color:var(--fg-2);text-decoration:none}
 a.mt-post__chip:hover{border-color:var(--border-brand);color:var(--fg-brand)}
 
+/* Locked post card: "Frosted Peek + Value Pass" (founder call 2026-12-23). The ONE place in the
+   product with blur, frosted glass and a gradient ground (BRAND_RULES, "Colour"). The peek is
+   stock art or stock words; the real content never leaves the server. */
+.mt-gated{gap:0;padding:0;overflow:hidden;border-color:var(--pink-300)}
+.mt-gated__main{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-6)}
+.mt-gated__head{display:flex;align-items:center;gap:var(--space-4);min-width:0}
+/* Two lines, name then handle and time, so the tier pill never squeezes the name. */
+.mt-gated__head .mt-identity{flex:1;flex-wrap:wrap;gap:0 var(--space-3)}
+.mt-gated__head .mt-identity::after{content:"";flex-basis:100%;order:1}
+.mt-gated__head .mt-identity__name{max-width:calc(100% - var(--space-8))}
+.mt-gated__head .mt-identity__seal{margin-block:calc(var(--space-4) * -1)}
+.mt-gated__head .mt-identity__handle{order:2;max-width:calc(100% - 88px)}
+.mt-gated__head .mt-identity__time{order:3}
+.mt-gated__main .mt-post__title,.mt-gated__main .mt-post__body{margin:0}
+.mt-gated__tier{display:inline-flex;align-items:center;gap:var(--space-2);flex-shrink:0;max-width:50%;height:26px;padding:0 var(--space-4);border-radius:var(--radius-pill);border:var(--stroke-hairline) solid var(--pink-300);background:var(--pink-100);color:var(--fg-brand);font:var(--weight-semibold) var(--text-caption)/1 var(--font-body)}
+.mt-gated__tier svg,.mt-gated__glass svg,.mt-gated__cta svg{flex-shrink:0}
+.mt-gated__tier span,.mt-gated__glass-tier,.mt-gated__cta span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.mt-gated__stage{position:relative;overflow:hidden;border-radius:var(--radius-md);border:var(--stroke-hairline) solid var(--pink-200);background:var(--pink-100);padding:var(--space-5)}
+.mt-gated__stage--photo{height:152px;padding:0;background:linear-gradient(135deg,var(--pink-200),var(--marigold-300) 50%,var(--pink-300))}
+.mt-gated__art{display:block;width:100%;height:100%;filter:blur(8px) saturate(1.1);transform:scale(1.06)}
+.mt-gated__prose{margin:0;font-size:var(--text-body-s);line-height:var(--lh-body-s);color:var(--fg-2);filter:blur(4px);user-select:none;-webkit-mask-image:linear-gradient(to bottom,black 35%,transparent);mask-image:linear-gradient(to bottom,black 35%,transparent)}
+.mt-gated__veil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--space-4)}
+.mt-gated__stage--photo .mt-gated__veil{background:linear-gradient(to top,color-mix(in srgb,var(--mt-white) 78%,transparent),color-mix(in srgb,var(--mt-white) 22%,transparent),transparent)}
+.mt-gated__glass-info{flex-shrink:0;white-space:pre}
+.mt-gated__glass-text{display:flex;min-width:0}
+.mt-gated__glass{display:inline-flex;align-items:center;gap:var(--space-3);max-width:100%;padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);border:var(--stroke-hairline) solid var(--pink-300);background:color-mix(in srgb,var(--mt-white) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:var(--shadow-sm);color:var(--fg-brand);font:var(--weight-semibold) 13px/1.4 var(--font-body)}
+.mt-gated__tray{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4) var(--space-5);padding:var(--space-5) var(--space-6);border-top:var(--stroke-hairline) solid var(--pink-200);background:linear-gradient(90deg,var(--pink-100),var(--pink-50) 55%,var(--marigold-100))}
+.mt-gated__proof{min-width:0}
+.mt-gated__who{display:flex;align-items:center;gap:var(--space-3);margin:0;font-size:13px;font-weight:var(--weight-semibold);line-height:1.5;color:var(--fg-1)}
+.mt-gated__inside{margin:0;font-size:var(--text-caption);line-height:1.5;color:var(--fg-2)}
+.mt-gated__faces{display:inline-flex;flex-shrink:0}
+.mt-gated__faces i{width:22px;height:22px;border-radius:var(--radius-round);border:2px solid var(--mt-white);background:var(--pink-400)}
+.mt-gated__faces i+i{margin-left:-6px;background:var(--marigold-400)}
+.mt-gated__faces i+i+i{background:var(--rose-500)}
+.mt-gated__cta{flex-shrink:0;max-width:55%;padding:0 var(--space-6);font-size:var(--text-body-s)}
+@media (max-width:480px){
+  .mt-gated__main{padding:var(--space-5)}
+  .mt-gated__head .mt-identity__time::before,.mt-gated__glass-tier,.mt-gated__glass-sep{display:none}
+  .mt-gated__tray{flex-direction:column;align-items:stretch;padding:var(--space-5)}
+  .mt-gated__cta{max-width:none;width:100%}
+}
+
 /* The action row: like, reply count and share on the left, save and the more menu on the
    right. The buttons have no fill in any state (community kit, 2026-12-23): the icon and
    the colour of its count carry rest, hover and active. */
