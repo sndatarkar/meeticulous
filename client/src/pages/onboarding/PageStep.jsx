@@ -16,7 +16,7 @@ import useOnboardingGuard from './useOnboardingGuard';
 import OnboardingStepper from './OnboardingStepper';
 import LivePreviewCard from './LivePreviewCard';
 import { PERSONAS } from './personas';
-import { AgentMarch, SlotPulse } from '../../components/loaders/MeeticulousLoader';
+import { AgentMarch, EeStroke } from '../../components/loaders/MeeticulousLoader';
 import { takeHeroSlug } from '../../utils/heroSlug';
 import firstNameOf from '../../utils/firstName';
 import { useAuth } from '../../context/AuthContext';
@@ -470,7 +470,7 @@ const PageStep = () => {
                     className="w-full rounded-[16px] border border-black/10 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {!categories && <SlotPulse size={28} label="Loading categories" />}
+                    {!categories && <EeStroke size={56} showWordmark={false} label="Loading categories" />}
                     {matches.map((c) => (
                       <button key={c.slug} type="button" onClick={() => pick({ slug: c.slug, label: c.label })} className={chipCls(picked?.slug === c.slug)}>
                         {c.label}

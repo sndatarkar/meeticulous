@@ -9,7 +9,7 @@ import { Table, Badge } from '../ui';
 import { adminSeoList } from '../../../services/api';
 import SeoInspector from './SeoInspector';
 import { TableLoading, LoadFailed } from './SeoLoading';
-import { SlotPulse } from '../../loaders/MeeticulousLoader';
+import { EeStroke } from '../../loaders/MeeticulousLoader';
 import AdminFilters from '../ui/AdminFilters';
 import { ScoreChip, Delta, fmtNum, fmtPct, fmtPos } from './seoShared';
 
@@ -105,7 +105,7 @@ export default function SeoList({ type, name = 'pages' }) {
           ] }]}
         />
         <div className="text-[12px] adm-t3 ml-auto inline-flex items-center gap-2" aria-live="polite">
-          {updating ? <><div aria-hidden="true"><SlotPulse size={16} /></div>Updating</>
+          {updating ? <><div aria-hidden="true"><EeStroke size={28} showWordmark={false} /></div>Updating</>
             : !state.loading && !state.failed && `${state.total} page${state.total === 1 ? '' : 's'}`}
         </div>
       </div>

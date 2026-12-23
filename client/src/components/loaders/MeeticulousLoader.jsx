@@ -1,35 +1,5 @@
-import { useEffect, useState } from 'react';
 import ServerRoomMascot, { MASCOT_META } from './ServerRoomMascot';
 import './loaders.css';
-
-// ── 01 · The Slot Pulse ──────────────────────────────────────────────────────
-// 2×2 rounded calendar cells cycling open (marigold) → booked (maroon + pink dot).
-// Ideal for booking engine, services, products, courses, memberships, and inline slots.
-export function SlotPulse({
-  size = 48,
-  color,
-  label = 'Loading',
-  className = '',
-}) {
-  const style = {
-    '--sp-size': typeof size === 'number' ? `${size}px` : size,
-    ...(color ? { '--sp-accent': color } : {}),
-  };
-  return (
-    <div
-      className={`mt-slot-pulse ${className}`.trim()}
-      style={style}
-      role="status"
-      aria-live="polite"
-      aria-label={label}
-    >
-      <span className="mt-slot-cell" aria-hidden="true" />
-      <span className="mt-slot-cell" aria-hidden="true" />
-      <span className="mt-slot-cell" aria-hidden="true" />
-      <span className="mt-slot-cell" aria-hidden="true" />
-    </div>
-  );
-}
 
 // ── 02 · Contextual Agent on Duty ────────────────────────────────────────────
 // Shows the Server Room vector mascot responsible for the current flow.
@@ -77,52 +47,8 @@ export function AgentDuty({
   );
 }
 
-// ── 03 · Slot Peek-a-Boo ─────────────────────────────────────────────────────
-// Pal, Rupy, Ankur, and Tara take turns peeking up behind a maroon slot card.
-// Universal loader for App.jsx Suspense route transitions & auth callbacks.
+// Mascot order for the Agent March.
 const PEEK_ORDER = ['pal', 'rupy', 'ankur', 'tara'];
-
-export function SlotPeekaboo({ label = 'Loading page', className = '' }) {
-  const [idx, setIdx] = useState(0);
-  const [up, setUp] = useState(true);
-
-  useEffect(() => {
-    let swapTimer = null;
-    const id = setInterval(() => {
-      setUp(false);
-      swapTimer = setTimeout(() => {
-        setIdx((i) => (i + 1) % PEEK_ORDER.length);
-        setUp(true);
-      }, 240);
-    }, 1500);
-    return () => {
-      clearInterval(id);
-      if (swapTimer) clearTimeout(swapTimer);
-    };
-  }, []);
-
-  const current = PEEK_ORDER[idx];
-  const dotColor = MASCOT_META[current]?.color || 'var(--mt-pink)';
-
-  return (
-    <div className={`mt-peek ${className}`.trim()} role="status" aria-live="polite" aria-label={label}>
-      <div className="mt-peek__stage" aria-hidden="true">
-        <div className="mt-peek__mask">
-          <div className={`mt-peek__sprite ${up ? 'is-up' : ''}`}>
-            <ServerRoomMascot agent={current} size={66} withShadow={false} />
-          </div>
-        </div>
-        <div className="mt-peek__card">
-          <div className="mt-peek__top">
-            <span className="mt-peek__pill" />
-            <span className="mt-peek__dot" style={{ background: dotColor }} />
-          </div>
-          <span className="mt-peek__bar" />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ── 04 · The Agent March ─────────────────────────────────────────────────────
 // All four Server Room mascots facing front, each with a distinct walk cycle
@@ -154,16 +80,20 @@ export function AgentMarch({ label = 'Getting your space ready…', className = 
 }
 
 // ── 05 · The "ee" Ink Stroke Monogram ────────────────────────────────────────
-// Signature rose/maroon "ee" stroke + bouncing booked dot.
-// Ideal for HostProfile (adapts to host theme color) and editorial/public pages.
+// Signature rose/maroon "ee" stroke + bouncing booked dot. The one loader for pages and
+// sections across the site (the slot-card loaders were retired, founder 2026-12-23).
+// On a host's pages pass the host's colour; `size` is the mark's width in px, and small
+// inline uses (buttons, list rows) drop the wordmark.
 export function EeStroke({
   color,
   strokeColor,
   label = 'Loading',
   showWordmark = true,
+  size,
   className = '',
 }) {
   const style = {
+    ...(size ? { '--ee-w': `${size}px` } : {}),
     ...(color ? { '--ee-main': color } : {}),
     ...(strokeColor ? { '--ee-stroke': strokeColor } : color ? { '--ee-stroke': color } : {}),
   };

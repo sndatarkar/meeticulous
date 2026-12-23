@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { svcGetById } from '../../services/api';
 import ServiceForm from './ServiceForm';
 import ErrorPage from '../ErrorPage';
-import { SlotPulse } from '../../components/loaders/MeeticulousLoader';
+import { EeStroke } from '../../components/loaders/MeeticulousLoader';
 import { privateErrorCode } from '../../utils/fetchError';
 import { ErrorState } from '../../components/dashboard/ui';
 
@@ -24,7 +24,7 @@ export default function EditService() {
   };
   useEffect(load, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (loading) return <div className="py-16 flex justify-center"><SlotPulse size={44} label="Loading service" /></div>;
+  if (loading) return <div className="py-16 flex justify-center"><EeStroke label="Loading service" /></div>;
   if (error === 403 || error === 404) return <ErrorPage code={error} />;
   if (error)   return (
     <div className="rounded-xl bg-white">
