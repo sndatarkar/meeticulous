@@ -313,3 +313,18 @@ export const CATEGORIES = [
     "image": "/images/professions/yoga-instructors.webp"
   }
 ];
+
+// Professions with a /for page but no illustration yet. Linked as text on /solutions.
+// Move an entry into CATEGORIES when its image is ready.
+export const MORE_CATEGORIES = [
+  { label: 'Physiotherapists', to: '/for/physiotherapists', sub: 'physio rehab' },
+  { label: 'Dermatologists', to: '/for/dermatologists', sub: 'skin' },
+  { label: 'Gynecologists', to: '/for/gynecologists', sub: 'women’s health' },
+  { label: 'Pediatricians', to: '/for/pediatricians', sub: 'child paediatrician' },
+  { label: 'ENT specialists', to: '/for/ent-specialists', sub: 'ear nose throat' },
+  { label: 'Ophthalmologists', to: '/for/ophthalmologists', sub: 'eye doctor' },
+  { label: 'Nutritionists', to: '/for/nutritionists', sub: 'dietitian diet' },
+  { label: 'Life coaches', to: '/for/life-coaches', sub: 'wellness mindset' },
+  { label: 'Spas', to: '/for/spa', sub: 'massage' },
+  { label: 'Veterinarians', to: '/for/veterinarians', sub: 'vet pet clinic' },
+];
