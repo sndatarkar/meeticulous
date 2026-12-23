@@ -174,6 +174,19 @@ describe('ServiceBooking — checkout frame', () => {
     expect(within(sheet).getByText(/full refund if you cancel 24h or more before/i)).toBeTruthy();
   });
 
+  test('the summary title opens the service page; no description, Read more or Next line', async () => {
+    serve({ ...PAID, description: 'A calm hour.' });
+    renderAt();
+    fireEvent.click(await screen.findByRole('button', { name: /show summary/i }));
+    const sheet = within((await screen.findByText('Your booking')).closest('dialog'));
+    const link = sheet.getByRole('link', { name: 'Consultation', hidden: true });
+    expect(link.getAttribute('href')).toBe('/jane-vendor/consultation');
+    expect(link.hasAttribute('data-no-transition')).toBe(true); // else the page transition drops the back link's state
+    expect(sheet.queryByText('A calm hour.')).toBeNull();
+    expect(screen.queryByText('Read more')).toBeNull();
+    expect(screen.queryByText(/^Next:/)).toBeNull();
+  });
+
   test('a free service shows Free', async () => {
     serve(SERVICE, { feeOnly: false });
     renderAt();

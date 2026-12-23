@@ -5,7 +5,8 @@ import MobileActionBar from "../components/common/MobileActionBar";
  * Sections: Hero · scrolling sections (Overview, Deliverables, Host, FAQ, Important Notes, Reviews) · Sticky sidebar
  */
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
+import { ChevronLeft } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { svcGetPublicByProfile, getAvailableSlots } from '../services/api';
 import { applyProfileTheme, isValidHex, DEFAULT_THEME_COLOR } from '../utils/themeUtils';
@@ -716,6 +717,7 @@ const MobileBookingScreen = ({
 export default function ServiceDetail() {
   const { profileSlug, serviceSlug } = useParams();
   const navigate  = useNavigate();
+  const fromBooking = useLocation().state?.fromBooking === true;
   // Build-time copy baked into the prerendered HTML → real content on the first
   // frame; the fetch below refreshes it (slots are never baked — always live).
   const seedPath = `/services/public/${profileSlug}/${serviceSlug}`;
@@ -975,6 +977,13 @@ export default function ServiceDetail() {
 
       {/* ── HERO + Content — single container so sidebar starts under h1 ── */}
       <div className="app-container sd-page-container pb-8 relative z-10">
+        {/* Opened from the checkout: a way back to picking a time. */}
+        {fromBooking && (
+          <Link to={`/${vendor?.username || profileSlug}/booking/${service.slug || serviceSlug}`}
+            className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-white hover:underline">
+            <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />Back to booking
+          </Link>
+        )}
         {/* Breadcrumb */}
         <nav className="sd-breadcrumb text-xs text-blush font-medium" aria-label="Breadcrumb">
           <Link to="/" className="text-blush hover:text-white transition-colors">home</Link>
