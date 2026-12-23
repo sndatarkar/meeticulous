@@ -79,6 +79,20 @@ const renderPage = (initialPath = '/priyasharma/startup-tax-health-check') =>
     </MemoryRouter>,
   );
 
+describe('ServiceDetail back link', () => {
+  it('shows Back to booking only when opened from the checkout', async () => {
+    svcGetPublicByProfile.mockResolvedValue({ data: makePayload() });
+    getAvailableSlots.mockResolvedValue({ data: { slots: [] } });
+    const path = '/priyasharma/startup-tax-health-check';
+    const { unmount } = renderPage({ pathname: path, state: { fromBooking: true } });
+    expect((await screen.findByRole('link', { name: 'Back to booking' })).getAttribute('href')).toBe('/priyasharma/booking/startup-tax-health-check');
+    unmount();
+    renderPage(path);
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('link', { name: 'Back to booking' })).toBeNull();
+  });
+});
+
 describe('ServiceDetail targeted sidebar, host & section nav upgrade', () => {
   let observerCallbacks;
 

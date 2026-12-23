@@ -159,6 +159,18 @@ describe('HostProfile — services listing', () => {
     });
   });
 
+  test('the bottom bar has an icon per section and marks the open one', async () => {
+    getHostProducts.mockResolvedValueOnce({ data: [{ id: 'p1', title: 'Meal plan PDF', price: 299, type: 'pdf' }] });
+    renderProfile();
+    const bar = await screen.findByRole('navigation', { name: 'Sections' });
+    const tabs = [...bar.querySelectorAll('button')];
+    expect(tabs.map((t) => t.textContent)).toEqual(['Services', 'Products']);
+    expect(tabs.map((t) => t.getAttribute('aria-current'))).toEqual(['true', null]);
+    // Active = the filled drawing, idle = the outline.
+    expect(tabs[0].querySelector('svg rect').getAttribute('fill')).toBe('currentColor');
+    expect(tabs[1].querySelector('svg path').getAttribute('fill')).toBe('none');
+  });
+
   test('Book now links use /:profileSlug/booking/:serviceSlug pattern', async () => {
     renderProfile();
     await waitFor(() => {
