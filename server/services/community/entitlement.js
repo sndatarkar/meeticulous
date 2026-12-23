@@ -31,7 +31,9 @@ const GRACE_MS = MEMBERSHIP_GRACE_DAYS * 24 * 3600 * 1000;
  */
 function hasAccessNow(row, now = Date.now()) {
   if (!row?.current_period_end) return true;
-  return Date.parse(row.current_period_end) + GRACE_MS > now;
+  // The grace covers a renewal being retried. Someone who cancelled has none coming.
+  const grace = row.cancel_at_period_end ? 0 : GRACE_MS;
+  return Date.parse(row.current_period_end) + grace > now;
 }
 
 /** Rank a tier row ({ type, price_inr }). Unknown/null -> public floor. */
@@ -76,7 +78,7 @@ async function maxTierRank(supabaseAdmin, { hostId, viewerId }) {
   const { data, error } = await supabaseAdmin
     .from('community_membership_subscriptions')
     // Two FKs point at tiers (tier_id, seat_tier_id since v3.255): the embed must name one.
-    .select('current_period_end, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(type,price_inr)')
+    .select('current_period_end, cancel_at_period_end, tier:community_membership_tiers!community_membership_subscriptions_tier_id_fkey(type,price_inr)')
     .eq('member_id', viewerId)
     .eq('host_id', hostId)
     .in('status', ['active', 'past_due']);

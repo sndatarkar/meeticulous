@@ -37,8 +37,8 @@ jest.mock('../../../services/community/membershipNotify', () => ({ newMember: je
 jest.mock('../../../utils/logger', () => ({ auditLog: jest.fn(), securityLog: jest.fn() }));
 jest.mock('../../../services/membershipBillingService', () => ({
   startPaidSubscription: jest.fn(async () => ({ id: 'sub_new' })),
-  createUpgradeOrder: jest.fn(async ({ quote }) => ({ id: 'o1', amount: Math.round(quote.dueNowInr * 100), currency: 'INR' })),
 }));
+jest.mock('../../../services/membershipPlanChange', () => ({ startPlanChange: jest.fn() }));
 jest.mock('../../../services/razorpayConfig', () => ({ getKeyId: async () => 'k' }));
 
 const billing = require('../../../services/membershipBillingService');
@@ -107,7 +107,7 @@ describe('seat cap on join', () => {
     const res = mkRes();
     await ctl.createPaidSubscription(req({ tier_id: 'tp' }), res);
     expect(res.statusCode).toBe(409);
-    expect(billing.createUpgradeOrder).not.toHaveBeenCalled();
+    expect(require('../../../services/membershipPlanChange').startPlanChange).not.toHaveBeenCalled();
   });
 });
 
