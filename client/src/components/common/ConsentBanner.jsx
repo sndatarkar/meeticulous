@@ -17,8 +17,8 @@ export const openConsentSettings = () => window.dispatchEvent(new Event(OPEN_EVE
 const NONE = { analytics: false, marketing: false };
 
 const ROWS = [
-  { key: 'necessary', title: 'Necessary', body: 'Keeps the site working and secure, plus our own first-party usage counts (PostHog). Always on.' },
-  { key: 'analytics', title: 'Analytics', body: 'Google Analytics and Microsoft Clarity show us which pages get read.' },
+  { key: 'necessary', title: 'Necessary', body: 'Keeps the site working and secure, plus our own page-view counts under a random number. Always on.' },
+  { key: 'analytics', title: 'Analytics', body: 'PostHog, Google Analytics and Microsoft Clarity show us which pages get read and what gets used.' },
   { key: 'marketing', title: 'Marketing', body: 'Meta Pixel and Google Tag Manager measure our ads and build ad audiences.' },
 ];
 
