@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback, useMemo, Fragment } from 'react';
 import toast from 'react-hot-toast';
-import { Trash2, Plus, Clock, Check } from 'lucide-react';
+import { Trash2, Clock, Check } from 'lucide-react';
 import {
   adminListCategories, adminCreateCategory, adminUpdateCategory, adminDeleteCategory,
 } from '../../services/api';
 import { groupCategories } from '../../utils/categoryUtils';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
+import { Btn, PageHeader } from '../../components/admin/ui';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const fmtDate = (s) => {
@@ -14,6 +15,8 @@ const fmtDate = (s) => {
   try { return new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
   catch { return '—'; }
 };
+
+const Dot = ({ on }) => <span className={`w-2 h-2 rounded-full ${on ? 'bg-[var(--adm-ok)]' : 'bg-[var(--adm-danger)]'}`} />;
 
 const AdminCategories = () => {
   const [categories, setCategories] = useState([]);
@@ -93,29 +96,29 @@ const AdminCategories = () => {
       value={cat.status}
       onChange={(v) => setStatus(cat, v)}
       ariaLabel={`Status: ${cat.label}`}
-      options={[{ value: 'active', label: '🟢 Active' }, { value: 'disabled', label: '🔴 Off' }]}
+      options={[{ value: 'active', label: 'Active', icon: <Dot on /> }, { value: 'disabled', label: 'Off', icon: <Dot /> }]}
     />
   );
 
   const Row = (cat) => {
     const locked = (cat.registered_hosts || 0) > 0;
     return (
-      <tr key={cat.id} className="border-b border-neutral-100 last:border-0">
+      <tr key={cat.id}>
         <td className="px-3 py-2.5">
-          <div className="font-medium text-neutral-900">{cat.label}</div>
-          <div className="text-[11px] text-neutral-400">/{cat.slug}</div>
+          <div className="font-medium adm-t1">{cat.label}</div>
+          <div className="text-[12px] adm-t3">/{cat.slug}</div>
         </td>
         <td className="px-3 py-2.5">{StatusCell(cat)}</td>
         <td className="px-3 py-2.5 text-center tabular-nums">{cat.registered_hosts || 0}</td>
         <td className="px-3 py-2.5 text-center tabular-nums">{cat.active_services || 0}</td>
-        <td className="px-3 py-2.5 text-xs text-neutral-500 whitespace-nowrap">{fmtDate(cat.created_at)}</td>
+        <td className="px-3 py-2.5 text-xs adm-t3 whitespace-nowrap">{fmtDate(cat.created_at)}</td>
         <td className="px-3 py-2.5 text-center">
           <button
             onClick={() => setAllowSuggest(cat, !cat.allow_subcategory_suggestions)}
             className={`text-xs font-medium rounded px-2 py-1 border ${
               cat.allow_subcategory_suggestions
-                ? 'border-[var(--green-600)] bg-[var(--green-100)] text-[var(--green-700)]'
-                : 'border-neutral-200 bg-neutral-50 text-neutral-500'
+                ? 'border-transparent adm-badge-ok'
+                : 'border-transparent adm-badge-neutral'
             }`}
           >
             {cat.allow_subcategory_suggestions ? 'On' : 'Off'}
@@ -126,7 +129,7 @@ const AdminCategories = () => {
             onClick={() => remove(cat)}
             disabled={locked}
             title={locked ? `${cat.registered_hosts} hosts registered — set to Off instead` : 'Delete'}
-            className="text-neutral-400 hover:text-red-600 disabled:opacity-30 disabled:cursor-not-allowed p-1"
+            className="adm-t3 hover:text-maroon disabled:opacity-30 disabled:cursor-not-allowed p-1"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -137,24 +140,24 @@ const AdminCategories = () => {
 
   return (
     <div className="max-w-5xl">
-      <h1 className="text-xl font-bold text-neutral-900 mb-1">Industry Categories</h1>
-      <p className="text-sm text-neutral-500 mb-5">
-        Switch categories on/off to control what hosts can pick at onboarding. Phased rollout: turn the next set 🟢 Active when ready.
-      </p>
+      <PageHeader
+        title="Industry Categories"
+        subtitle="Switch categories on/off to control what hosts can pick at onboarding. Phased rollout: turn the next set Active when ready."
+      />
 
       {!loading && (
         <div className="grid grid-cols-3 gap-3 mb-5">
-          <div className="rounded border border-neutral-200 p-3">
-            <div className="text-2xl font-bold text-neutral-900">{totals.active}</div>
-            <div className="text-xs text-neutral-500">Active categories</div>
+          <div className="adm-card rounded-lg p-3 sm:p-4">
+            <div className="text-2xl font-bold adm-t1">{totals.active}</div>
+            <div className="text-xs adm-t3">Active categories</div>
           </div>
-          <div className="rounded border border-neutral-200 p-3">
-            <div className="text-2xl font-bold text-neutral-900">{totals.hosts}</div>
-            <div className="text-xs text-neutral-500">Hosts categorised</div>
+          <div className="adm-card rounded-lg p-3 sm:p-4">
+            <div className="text-2xl font-bold adm-t1">{totals.hosts}</div>
+            <div className="text-xs adm-t3">Hosts categorised</div>
           </div>
-          <div className="rounded border border-neutral-200 p-3">
-            <div className="text-sm font-bold text-neutral-900 truncate">{totals.top?.label || '—'}</div>
-            <div className="text-xs text-neutral-500">Top category</div>
+          <div className="adm-card rounded-lg p-3 sm:p-4">
+            <div className="text-sm font-bold adm-t1 truncate">{totals.top?.label || '—'}</div>
+            <div className="text-xs adm-t3">Top category</div>
           </div>
         </div>
       )}
@@ -166,10 +169,7 @@ const AdminCategories = () => {
         <input className="fb-input flex-1 min-w-[160px]" placeholder="Group (e.g. Technology & Product)"
           value={newGroup} onChange={(e) => setNewGroup(e.target.value)} list="cat-groups" />
         <datalist id="cat-groups">{knownGroups.map((g) => <option key={g} value={g} />)}</datalist>
-        <button onClick={create} disabled={creating}
-          className="btn flex items-center gap-1.5 bg-primary text-white px-4 text-sm font-medium hover:bg-primary-dark disabled:opacity-50 shrink-0">
-          <Plus className="w-4 h-4" strokeWidth={3} /> Add
-        </button>
+        <Btn icon="plus" onClick={create} disabled={creating} className="shrink-0">Add</Btn>
       </div>
 
       {loading ? (
@@ -177,28 +177,28 @@ const AdminCategories = () => {
       ) : (
         <>
           {pending.length > 0 && (
-            <div className="mb-6 border border-marigold-300 rounded overflow-hidden">
-              <div className="flex items-center gap-2 px-4 py-2 bg-marigold-100 text-marigold-800 text-sm font-medium">
+            <div className="mb-6 adm-card rounded-lg overflow-hidden">
+              <div className="flex items-center gap-2 px-4 py-2 adm-badge-warn text-sm font-medium">
                 <Clock className="w-4 h-4" /> Pending suggestions ({pending.length})
               </div>
               {pending.map((cat) => (
-                <div key={cat.id} className="flex items-center gap-3 px-4 py-2.5 border-t border-marigold-100">
-                  <span className="flex-1 font-medium text-neutral-900">{cat.label} <span className="text-xs text-neutral-400">/{cat.slug}</span></span>
+                <div key={cat.id} className="flex items-center gap-3 px-4 py-2.5 border-t adm-border">
+                  <span className="flex-1 font-medium adm-t1">{cat.label} <span className="text-xs adm-t3">/{cat.slug}</span></span>
                   <button onClick={() => setStatus(cat, 'active')}
-                    className="btn flex items-center gap-1 text-xs bg-[var(--green-600)] text-white px-2 py-1 hover:bg-[var(--green-700)]">
+                    className="btn flex items-center gap-1 text-xs bg-[var(--green-600)] text-white px-3 py-1 hover:bg-[var(--green-700)]">
                     <Check className="w-3.5 h-3.5" strokeWidth={3} /> Approve
                   </button>
                   <button onClick={() => setStatus(cat, 'rejected')}
-                    className="text-xs text-neutral-500 px-2 py-1 rounded hover:bg-neutral-100">Reject</button>
+                    className="text-xs adm-t2 px-2 py-1 rounded adm-hoverable">Reject</button>
                 </div>
               ))}
             </div>
           )}
 
-          <div className="border border-neutral-200 rounded overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="adm-card rounded-lg overflow-x-auto">
+            <table className="adm-table w-full text-sm">
               <thead>
-                <tr className="bg-neutral-50 text-left text-xs font-semibold text-neutral-500">
+                <tr className="text-left text-xs font-semibold adm-t2">
                   <th className="px-3 py-2">Category Name</th>
                   <th className="px-3 py-2">Status</th>
                   <th className="px-3 py-2 text-center">Registered Hosts</th>
@@ -211,14 +211,14 @@ const AdminCategories = () => {
               <tbody>
                 {groups.map((g) => (
                   <Fragment key={g.group}>
-                    <tr className="bg-neutral-50/60">
-                      <td colSpan={7} className="px-3 py-1.5 text-xs font-semibold text-neutral-400">{g.group}</td>
+                    <tr className="adm-th">
+                      <td colSpan={7} className="px-3 py-1.5 text-xs font-semibold adm-t3">{g.group}</td>
                     </tr>
                     {g.items.map(Row)}
                   </Fragment>
                 ))}
                 {live.length === 0 && (
-                  <tr><td colSpan={7} className="px-4 py-6 text-sm text-neutral-400 text-center">No categories yet.</td></tr>
+                  <tr><td colSpan={7} className="px-4 py-6 text-sm adm-t3 text-center">No categories yet.</td></tr>
                 )}
               </tbody>
             </table>

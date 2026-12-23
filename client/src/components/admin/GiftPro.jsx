@@ -118,7 +118,7 @@ export const GiftForm = ({ presetHosts = null, onDone }) => {
           {hosts.map((h) => (
             <span key={h.id} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] bg-[var(--adm-hover)] adm-t2">
               {h.name || h.email}
-              {!presetHosts && <button onClick={() => remove(h.id)} aria-label={`Remove ${h.name}`} className="adm-t3 hover:text-red-600">×</button>}
+              {!presetHosts && <button onClick={() => remove(h.id)} aria-label={`Remove ${h.name}`} className="adm-t3 hover:text-maroon">×</button>}
             </span>
           ))}
         </div>
@@ -136,7 +136,7 @@ export const GiftForm = ({ presetHosts = null, onDone }) => {
         <textarea className="fb-input text-sm w-full" rows={2} maxLength={280}
           placeholder="Personal note (optional) — shown to the host in Shubham's gift email"
           value={note} onChange={(e) => setNote(e.target.value)} />
-        <p className="text-[11px] adm-t3 text-right">{note.length}/280</p>
+        <p className="text-[12px] adm-t3 text-right">{note.length}/280</p>
       </div>
       {!presetHosts && (
         <input className="fb-input text-sm w-full" placeholder="Campaign label (optional), e.g. nov-first-booking" maxLength={60}
@@ -215,7 +215,7 @@ export const GiftsTable = ({ refreshKey = 0 }) => {
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="text-left text-[10px] font-semibold adm-t3">
+              <tr className="text-left text-[12px] font-semibold adm-t2">
                 <th className="pb-2 pr-3">Host</th><th className="pb-2 pr-3">Length</th><th className="pb-2 pr-3">Ends</th>
                 <th className="pb-2 pr-3">Campaign</th><th className="pb-2 pr-3">Status</th><th className="pb-2" />
               </tr>
@@ -225,7 +225,7 @@ export const GiftsTable = ({ refreshKey = 0 }) => {
                 <tr key={g.id} className="border-t adm-border align-top">
                   <td className="py-2 pr-3">
                     <p className="adm-t1 font-medium">{g.host?.name || '—'}</p>
-                    <p className="text-[11px] adm-t3">{g.host?.email}</p>
+                    <p className="text-[12px] adm-t3">{g.host?.email}</p>
                   </td>
                   <td className="py-2 pr-3 adm-t2">
                     {tenureText(g.months)}{g.extended_months ? <span className="adm-t3"> +{tenureText(g.extended_months)}</span> : null}
@@ -235,7 +235,7 @@ export const GiftsTable = ({ refreshKey = 0 }) => {
                   <td className="py-2 pr-3">
                     <Badge tone={STATUS_TONE[g.status] || 'neutral'}>{g.status}</Badge>
                     {g.share_status && (
-                      <p className="text-[11px] adm-t3 mt-1">
+                      <p className="text-[12px] adm-t3 mt-1">
                         Share: {g.share_status}{g.share_url && <> · <a href={g.share_url} target="_blank" rel="noreferrer" className="text-maroon hover:underline">post</a></>}
                       </p>
                     )}
@@ -257,7 +257,7 @@ export const GiftsTable = ({ refreshKey = 0 }) => {
                     ) : (
                       <span className="inline-flex gap-1.5">
                         <Btn variant="outline" size="sm" onClick={() => { setExtending(g.id); setExtendMonths(1); }}>Extend</Btn>
-                        <Btn variant="outline" size="sm" className="!text-red-600" onClick={() => revoke(g)}>Revoke</Btn>
+                        <Btn variant="outline" size="sm" className="!text-[color:var(--adm-accent)]" onClick={() => revoke(g)}>Revoke</Btn>
                       </span>
                     ))}
                   </td>
