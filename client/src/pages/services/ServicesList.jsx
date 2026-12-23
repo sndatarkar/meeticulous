@@ -161,20 +161,21 @@ export default function ServicesList() {
         <SearchInput value={search} onChange={setSearch} placeholder="Search services…" className="sm:w-56" />
       </div>
 
-      {/* Table — desktop / tablet only (mobile uses the card list below) */}
-      <Card padded={false} className="hidden overflow-hidden sm:block">
+      {/* Table — laptop and up; phones and tablets use the card list below. Columns drop out
+          on smaller laptops so the actions stay in view. */}
+      <Card padded={false} className="hidden overflow-hidden lg:block">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-blush/40 text-xs uppercase tracking-wider text-muted">
                 <th className="w-12 px-4 py-3 text-left">Thumb</th>
                 <th className="px-4 py-3 text-left">Title</th>
-                <th className="hidden px-4 py-3 text-left sm:table-cell">Type</th>
+                <th className="hidden px-4 py-3 text-left xl:table-cell">Type</th>
                 <th className="px-4 py-3 text-left">Price</th>
-                <th className="hidden px-4 py-3 text-left md:table-cell">Duration</th>
-                <th className="hidden px-4 py-3 text-left lg:table-cell">Bookings</th>
+                <th className="hidden px-4 py-3 text-left xl:table-cell">Duration</th>
+                <th className="hidden px-4 py-3 text-left xl:table-cell">Bookings</th>
                 <th className="px-4 py-3 text-left">Status</th>
-                <th className="hidden px-4 py-3 text-left lg:table-cell">Created</th>
+                <th className="hidden px-4 py-3 text-left min-[1400px]:table-cell">Created</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -194,18 +195,18 @@ export default function ServicesList() {
                       <p className="truncate text-xs text-ink/40">{s.short_description || s.description}</p>
                     )}
                   </td>
-                  <td className="hidden px-4 py-3 text-xs text-muted sm:table-cell">
+                  <td className="hidden px-4 py-3 text-xs text-muted xl:table-cell">
                     {TYPE_LABEL[s.meeting_mode] || TYPE_LABEL[s.service_type] || s.meeting_mode || '—'}
                   </td>
                   <td className="px-4 py-3 font-semibold text-primary">{s.price === 0 ? 'Free' : formatInrPrice(s.price)}</td>
-                  <td className="hidden px-4 py-3 text-xs text-muted md:table-cell">{fmtDuration(s.duration)}</td>
-                  <td className="hidden px-4 py-3 text-xs text-muted lg:table-cell">{s.total_bookings || 0}</td>
+                  <td className="hidden px-4 py-3 text-xs text-muted xl:table-cell">{fmtDuration(s.duration)}</td>
+                  <td className="hidden px-4 py-3 text-xs text-muted xl:table-cell">{s.total_bookings || 0}</td>
                   <td className="px-4 py-3"><Status active={s.is_active} /></td>
-                  <td className="hidden px-4 py-3 text-xs text-ink/40 lg:table-cell">
+                  <td className="hidden px-4 py-3 text-xs text-ink/40 min-[1400px]:table-cell">
                     {new Date(s.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-1">
+                    <div className="flex min-w-max items-center justify-end gap-1">
                       {s.slug && s.is_active && (
                         <a href={`/${user?.username}/booking/${s.slug}`} target="_blank" rel="noreferrer" title="View public page"
                           className="rounded-lg p-1.5 text-ink/40 transition-colors hover:bg-blush hover:text-maroon">
@@ -240,8 +241,8 @@ export default function ServicesList() {
         </div>
       </Card>
 
-      {/* Mobile card list — tap the card to edit; on/off is a switch; the rest lives in ⋯ */}
-      <div className="space-y-3 sm:hidden">
+      {/* Phone / tablet card list — tap the card to edit; on/off is a switch; the rest lives in ⋯ */}
+      <div className="space-y-3 lg:hidden">
         {filtered.length === 0 ? (
           <Card padded={false}><EmptyServices filter={filter} search={search} /></Card>
         ) : filtered.map(s => (
