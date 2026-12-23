@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { toastError } from '../../utils/toastError';
-import { Bell, BellOff } from 'lucide-react';
+import { Bell, BellOff, Clock } from 'lucide-react';
 import { getRealtime } from '../../services/supabaseClient';
 import {
   adminSupportQueue, adminGetSupportThread, adminReplySupport, adminNoteSupport, adminResolveSupport,
@@ -67,12 +67,12 @@ const who = (t) => (t.participant_type === 'host' ? 'Host' : t.participant_type 
 
 // Small status pill tones for booking/payment/kyc state on the context rail.
 const PILL = {
-  paid: 'bg-[var(--green-100)] text-[var(--green-700)]', unpaid: 'bg-marigold-100 text-marigold-800', refunded: 'bg-neutral-100 text-neutral-600',
-  confirmed: 'bg-[var(--green-100)] text-[var(--green-700)]', completed: 'bg-maroon-50 text-maroon-700', pending: 'bg-marigold-100 text-marigold-800',
-  cancelled: 'bg-rose-50 text-rose-700', no_show: 'bg-rose-50 text-rose-700',
-  approved: 'bg-[var(--green-100)] text-[var(--green-700)]', rejected: 'bg-rose-50 text-rose-700', none: 'bg-neutral-100 text-neutral-500',
+  paid: 'ok', unpaid: 'warn', refunded: 'neutral',
+  confirmed: 'ok', completed: 'info', pending: 'warn',
+  cancelled: 'danger', no_show: 'danger',
+  approved: 'ok', rejected: 'danger', none: 'neutral',
 };
-const Pill = ({ v }) => (v ? <span className={'rounded px-1.5 py-0.5 text-[10.5px] font-medium ' + (PILL[v] || 'bg-neutral-100 text-neutral-600')}>{String(v).replace('_', ' ')}</span> : null);
+const Pill = ({ v }) => (v ? <Badge tone={PILL[v]}>{String(v).replace('_', ' ')}</Badge> : null);
 const fmtDay = (s) => { try { return s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—'; } catch { return '—'; } };
 const Row = ({ k, children }) => (
   <div className="flex items-center justify-between gap-2 py-1 text-[12px]"><span className="adm-t3">{k}</span><span className="text-right font-medium adm-t1">{children}</span></div>
@@ -101,26 +101,26 @@ const QUICK_REPLIES = [
 ];
 
 // Tones for a past support thread's status in the Previous-tickets list.
-const TICKET_TONE = { resolved: 'bg-[var(--green-100)] text-[var(--green-700)]', assigned: 'bg-maroon-50 text-maroon-700', waiting: 'bg-marigold-100 text-marigold-800', bot: 'bg-neutral-100 text-neutral-500' };
+const TICKET_TONE = { resolved: 'ok', assigned: 'info', waiting: 'warn', bot: 'neutral' };
 
 // The context rail — "give support eyes". Customer's live record beside the chat.
 function ContextRail({ ctx, thread }) {
-  if (!ctx) return <div className="rounded-xl border adm-border p-3 text-[12px] adm-t3">Loading customer context…</div>;
+  if (!ctx) return <div className="adm-card rounded-lg p-4 text-[12px] adm-t3">Loading customer context…</div>;
   const p = ctx.profile || {};
   const isHost = ctx.kind === 'host';
   return (
     <aside className="flex flex-col gap-3">
-      <div className="rounded-xl border adm-border p-3">
+      <div className="adm-card rounded-lg p-4">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-[11px] font-semibold adm-t3">Customer</p>
+          <p className="text-[12px] font-semibold adm-t3">Customer</p>
           {isHost && thread.user_id && (
-            <a href={`/admin/host360/${thread.user_id}`} target="_blank" rel="noreferrer" className="text-[11px] font-medium text-maroon hover:underline">Open Host360 ↗</a>
+            <a href={`/admin/host360/${thread.user_id}`} target="_blank" rel="noreferrer" className="text-[12px] font-medium text-maroon hover:opacity-80">Open Host360 ↗</a>
           )}
         </div>
         <div className="flex items-center gap-2.5">
           {/* Real photo when we have one; initials show through if it's missing/broken. */}
           <div className="relative h-9 w-9 shrink-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-maroon-50 text-[13px] font-bold text-maroon">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--adm-info-bg)] text-[13px] font-bold text-[var(--adm-info)]">
               {(p.name || '?').trim().slice(0, 2).toUpperCase()}
             </div>
             {p.photo && (
@@ -134,8 +134,8 @@ function ContextRail({ ctx, thread }) {
           </div>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full border adm-border px-2 py-0.5 text-[11px] font-medium adm-t2">{isHost ? 'Host' : 'Guest'}</span>
-          {p.joinedAt && <span className="text-[11px] adm-t3">Joined {fmtDay(p.joinedAt)}</span>}
+          <span className="rounded-full border adm-border px-2 py-0.5 text-[12px] font-medium adm-t2">{isHost ? 'Host' : 'Guest'}</span>
+          {p.joinedAt && <span className="text-[12px] adm-t3">Joined {fmtDay(p.joinedAt)}</span>}
         </div>
         {isHost && (
           <div className="mt-2 border-t adm-border pt-2">
@@ -152,16 +152,16 @@ function ContextRail({ ctx, thread }) {
         )}
       </div>
 
-      <div className="rounded-xl border adm-border p-3">
-        <p className="mb-2 text-[11px] font-semibold adm-t3">Recent bookings</p>
+      <div className="adm-card rounded-lg p-4">
+        <p className="mb-2 text-[12px] font-semibold adm-t3">Recent bookings</p>
         {(!ctx.bookings || ctx.bookings.length === 0)
           ? <p className="text-[12px] adm-t3">None found.</p>
           : (
             <div className="flex flex-col gap-2">
               {ctx.bookings.map((b, i) => (
-                <div key={i} className="rounded-lg bg-canvas p-2 text-[12px]">
+                <div key={i} className="rounded-sm bg-[var(--adm-hover)] px-3 py-2 text-[12px]">
                   <div className="flex items-center justify-between">
-                    <code className="text-[11px] font-semibold adm-t2">{b.ref}</code>
+                    <code className="text-[12px] font-semibold adm-t2">{b.ref}</code>
                     <span className="adm-t3">{fmtDay(b.when)}</span>
                   </div>
                   <p className="truncate adm-t1">{b.service || (isHost ? (b.guest || 'Booking') : 'Booking')}</p>
@@ -172,22 +172,20 @@ function ContextRail({ ctx, thread }) {
           )}
       </div>
 
-      <div className="rounded-xl border adm-border p-3">
-        <p className="mb-2 text-[11px] font-semibold adm-t3">Previous tickets</p>
+      <div className="adm-card rounded-lg p-4">
+        <p className="mb-2 text-[12px] font-semibold adm-t3">Previous tickets</p>
         {(!ctx.tickets || ctx.tickets.total === 0)
           ? <p className="text-[12px] adm-t3">No earlier conversations.</p>
           : (
             <div className="flex flex-col gap-2">
               <p className="text-[12px] font-medium adm-t2">{ctx.tickets.total} conversation{ctx.tickets.total > 1 ? 's' : ''}</p>
               {ctx.tickets.items.map((tk, i) => (
-                <div key={i} className="flex items-center justify-between gap-2 rounded-lg bg-canvas p-2 text-[12px]">
+                <div key={i} className="flex items-center justify-between gap-2 rounded-sm bg-[var(--adm-hover)] px-3 py-2 text-[12px]">
                   <div className="min-w-0">
                     <p className="truncate adm-t1">{tk.subject || 'Conversation'}</p>
-                    <p className="text-[11px] adm-t3"><code className="font-semibold">{tk.ref}</code> · {fmtDay(tk.at)}</p>
+                    <p className="text-[12px] adm-t3"><code className="font-semibold">{tk.ref}</code> · {fmtDay(tk.at)}</p>
                   </div>
-                  <span className={'shrink-0 rounded px-1.5 py-0.5 text-[10.5px] font-medium capitalize ' + (TICKET_TONE[tk.status] || 'bg-neutral-100 text-neutral-600')}>
-                    {tk.status || '—'}
-                  </span>
+                  <Badge tone={TICKET_TONE[tk.status]}><span className="capitalize">{tk.status || '—'}</span></Badge>
                 </div>
               ))}
             </div>
@@ -201,16 +199,16 @@ function ContextRail({ ctx, thread }) {
 // system as a centered pill), matching the guest/host panel's visual language.
 function Bubble({ m }) {
   if (m.sender === 'system') {
-    return <div className="mx-auto rounded-full border adm-border px-3 py-1 text-center text-[11.5px] adm-t3">{m.body}</div>;
+    return <div className="mx-auto rounded-full border adm-border px-3 py-1 text-center text-[12px] adm-t3">{m.body}</div>;
   }
   // Internal note: agent-only. Dashed kit-tinted card, right-aligned like admin messages.
   if (m.sender === 'note') {
     return (
       <div className="flex max-w-[82%] flex-col self-end items-end">
-        <div className="rounded-2xl rounded-tr-sm border border-dashed border-maroon/30 bg-cream px-3 py-2 text-[13.5px] leading-relaxed text-ink">
-          <p className="mb-0.5 text-[11px] font-semibold text-maroon">Internal note{m.sender_name ? ` · ${m.sender_name}` : ''}</p>
+        <div className="rounded-2xl rounded-tr-sm border border-dashed border-[var(--adm-accent)] adm-th px-3 py-2 text-[13.5px] leading-relaxed adm-t1">
+          <p className="mb-0.5 text-[12px] font-semibold text-maroon">Internal note{m.sender_name ? ` · ${m.sender_name}` : ''}</p>
           {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
-          <p className="mt-1 text-[10px] adm-t3">{fmtTime(m.created_at)}</p>
+          <p className="mt-1 text-[12px] adm-t3">{fmtTime(m.created_at)}</p>
         </div>
       </div>
     );
@@ -221,10 +219,10 @@ function Bubble({ m }) {
     <div className={'flex max-w-[82%] flex-col ' + (mine ? 'self-end items-end' : 'items-start')}>
       <div className={'rounded-2xl px-3 py-2 text-[13.5px] leading-relaxed ' + (
         mine ? 'rounded-tr-sm bg-maroon text-white'
-          : isBot ? 'rounded-tl-sm bg-pink-100 text-neutral-800'
-            : 'rounded-tl-sm bg-neutral-100 text-neutral-800')}>
+          : isBot ? 'rounded-tl-sm bg-[var(--adm-hover)] adm-t1'
+            : 'rounded-tl-sm border adm-border adm-th adm-t1')}>
         {!mine && (m.sender_name || isBot) && (
-          <p className={'mb-0.5 text-[11px] font-semibold ' + (isBot ? 'text-rose-700' : 'text-maroon')}>
+          <p className="mb-0.5 text-[12px] font-semibold text-maroon">
             {isBot ? 'Tithi' : m.sender_name}
           </p>
         )}
@@ -235,7 +233,7 @@ function Bubble({ m }) {
           </a>
         )}
         {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
-        <p className={'mt-1 text-[10px] ' + (mine ? 'text-white/60' : 'text-neutral-400')}>{fmtTime(m.created_at)}</p>
+        <p className={'mt-1 text-[12px] ' + (mine ? 'text-white/80' : 'adm-t3')}>{fmtTime(m.created_at)}</p>
       </div>
     </div>
   );
@@ -518,12 +516,12 @@ export default function AdminSupportChat() {
           <code className="text-sm font-bold tracking-tight adm-t1">{t.reference}</code>
           <span className="adm-t3">· {who(t)}</span>
           <Badge tone={STATUS_TONE[t.status] || 'neutral'}><span className="capitalize">{t.status}</span></Badge>
-          {pri === 'high' && <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">High</span>}
+          {pri === 'high' && <Badge tone="danger">High</Badge>}
           {assignedLabel && <span className="adm-t3">· {assignedLabel}</span>}
           {t.status === 'assigned' && (
             <>
               <select aria-label="Transfer" value="" onChange={(e) => transferTo(e.target.value)}
-                className="rounded-full border adm-border bg-white px-2 py-0.5 text-[12px] text-maroon">
+                className="!w-auto adm-card adm-t1 rounded-sm px-2 py-0.5 text-[12px]">
                 <option value="">Transfer…</option>
                 {agents.filter((a) => a.id !== t.assigned_admin).map((a) => <option key={a.id} value={a.id}>{a.label || a.name}</option>)}
               </select>
@@ -531,26 +529,26 @@ export default function AdminSupportChat() {
             </>
           )}
           {wmin != null && (
-            <span className={'ml-auto font-medium ' + (wlvl === 'breach' ? 'text-rose-600' : wlvl === 'warn' ? 'text-marigold-600' : 'adm-t3')}>
-              ⏱ {fmtWait(wmin)}
+            <span className={'ml-auto inline-flex items-center gap-1 font-medium ' + (wlvl === 'breach' ? 'text-[var(--adm-danger)]' : wlvl === 'warn' ? 'text-[var(--adm-warn)]' : 'adm-t3')}>
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />{fmtWait(wmin)}
             </span>
           )}
         </div>
 
         <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1fr_300px]">
           {/* Chat column — the workspace. Only the message list scrolls. */}
-          <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border adm-border bg-white">
+          <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl adm-card">
             {/* AI brief (audit M11) — written on assign/reopen, picked up by the 5s
                 thread poll. Until it lands (or with no AI budget) the intake line shows. */}
             {t.ai_brief ? (
-              <section aria-label="AI brief" className="flex-shrink-0 border-b adm-border bg-pink-100 px-4 py-2.5">
-                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-rose-700/70">AI brief</p>
-                <ul className="space-y-0.5 text-[12px] leading-snug text-rose-800">
+              <section aria-label="AI brief" className="flex-shrink-0 border-b adm-border bg-[var(--adm-hover)] px-4 py-2.5">
+                <p className="mb-1 text-[12px] font-semibold text-maroon">AI brief</p>
+                <ul className="space-y-0.5 text-[12px] leading-snug adm-t1">
                   {t.ai_brief.split('\n').filter(Boolean).map((line) => <li key={line}>{line}</li>)}
                 </ul>
               </section>
             ) : t.ai_summary && (
-              <p className="flex-shrink-0 border-b adm-border bg-pink-100 px-4 py-2 text-[12px] text-rose-700">
+              <p className="flex-shrink-0 border-b adm-border bg-[var(--adm-hover)] px-4 py-2 text-[12px] adm-t1">
                 <span className="font-semibold">Tithi:</span> {t.ai_summary}
               </p>
             )}
@@ -569,7 +567,7 @@ export default function AdminSupportChat() {
                 // Unassigned: no composer — take ownership first.
                 <div className="flex flex-col items-center gap-1.5 px-4 py-5">
                   <button onClick={assignToMe} disabled={assigning}
-                    className="rounded-lg bg-maroon px-6 py-2.5 text-sm font-semibold text-white hover:brightness-95 disabled:opacity-40">
+                    className="rounded-lg bg-maroon px-6 py-2.5 text-sm font-semibold text-white hover:bg-maroon-700 disabled:opacity-40">
                     {assigning ? 'Assigning…' : 'Assign to me'}
                   </button>
                   <p className="text-[12px] adm-t3">Take ownership of this conversation to start replying.</p>
@@ -580,8 +578,8 @@ export default function AdminSupportChat() {
                   <div className="mb-2 flex gap-1.5" role="group" aria-label="Composer mode">
                     {[[false, 'Reply'], [true, 'Internal note']].map(([v, label]) => (
                       <button key={label} type="button" aria-pressed={noteMode === v} onClick={() => setNoteMode(v)}
-                        className={'rounded-full px-2.5 py-0.5 text-[11.5px] font-medium transition-colors ' + (noteMode === v
-                          ? 'bg-maroon text-white' : 'border adm-border adm-t2 hover:border-maroon')}>
+                        className={'rounded-full px-2.5 py-0.5 text-[12px] font-medium transition-colors ' + (noteMode === v
+                          ? 'bg-maroon text-white' : 'border adm-border adm-t2 adm-hoverable')}>
                         {label}
                       </button>
                     ))}
@@ -591,7 +589,7 @@ export default function AdminSupportChat() {
                     {QUICK_REPLIES.map((q) => (
                       <button key={q.label} type="button" title={q.text} onClick={() => insertQuickReply(q.text)}
                         disabled={reply.busy}
-                        className="flex-shrink-0 whitespace-nowrap rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium adm-t2 transition-colors hover:bg-[#FFE9DC] hover:text-maroon disabled:opacity-40">
+                        className="flex-shrink-0 whitespace-nowrap rounded-full bg-[var(--adm-hover)] px-3 py-0.5 text-[12px] font-medium adm-t2 transition-colors hover:text-[var(--adm-accent)] disabled:opacity-40">
                         {q.label}
                       </button>
                     ))}
@@ -601,17 +599,17 @@ export default function AdminSupportChat() {
                     value={reply.body} onChange={(ev) => setReply((r) => ({ ...r, body: ev.target.value }))}
                     onKeyDown={(ev) => { if (ev.key === 'Enter' && !ev.shiftKey) send(ev); }}
                     rows={2} placeholder={noteMode ? 'Only agents can see this note…' : `Reply to ${firstName}…`} aria-label={noteMode ? 'Internal note' : 'Reply'}
-                    className={'w-full resize-none rounded-lg border px-2.5 py-1.5 text-sm outline-none focus:border-maroon focus:ring-0 ' + (noteMode ? 'border-dashed border-maroon/30 bg-cream' : 'adm-border')} />
+                    className={'w-full resize-none rounded-sm adm-card adm-t1 px-3 py-2 text-sm outline-none focus:ring-0 ' + (noteMode ? '!border-dashed !border-[var(--adm-accent)] !bg-[var(--adm-th-bg)]' : '')} />
                   <div className="mt-2 flex items-center justify-end gap-2">
                     <button type="button" onClick={() => setResolveOpen((v) => !v)}
-                      className="rounded-lg border adm-border px-3 py-2 text-sm font-medium adm-t2 hover:border-maroon">Resolve</button>
+                      className="rounded-lg border adm-border px-3 py-2 text-sm font-medium adm-t2 adm-hoverable">Resolve</button>
                     <button type="submit" disabled={reply.busy || !reply.body.trim()}
                       className="rounded-lg bg-maroon px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
                       {reply.busy ? 'Sending…' : noteMode ? 'Add note' : 'Send →'}
                     </button>
                   </div>
                   {resolveOpen && (
-                    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border adm-border bg-canvas px-3 py-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border adm-border adm-th px-3 py-2">
                       <span className="text-xs font-medium adm-t2">Why did they need us?</span>
                       {/* MeetDropdown has no optgroups — the category rides as each option's sublabel. */}
                       <MeetDropdown size="sm" searchable ariaLabel="Resolution reason" className="w-64"
@@ -647,16 +645,16 @@ export default function AdminSupportChat() {
         actions={(
           <button type="button" onClick={toggleMute} aria-pressed={muted}
             aria-label={muted ? 'Unmute message sounds' : 'Mute message sounds'} title={muted ? 'Sounds off' : 'Sounds on'}
-            className="grid h-9 w-9 place-items-center rounded-lg border adm-border adm-t2 hover:border-maroon">
+            className="grid h-9 w-9 place-items-center rounded-lg border adm-border adm-t2 adm-hoverable">
             {muted ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
           </button>
         )} />
       {/* Underlined pill-tabs */}
-      <div className="mb-3 flex flex-wrap items-center gap-5 border-b adm-border">
+      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 border-b adm-border">
         {FILTERS.map((f) => (
           <button key={f.id} onClick={() => setFilter(f.id)}
-            className={'-mb-px border-b-2 pb-2 text-sm font-semibold transition-colors ' +
-              (filter === f.id ? 'border-maroon text-maroon' : 'border-transparent adm-t3 hover:adm-t1')}>
+            className={'-mb-px rounded-xs border-b-2 pb-2 text-sm font-semibold transition-colors ' +
+              (filter === f.id ? 'border-[var(--adm-accent)] text-maroon' : 'border-transparent adm-t3 hover:text-[var(--adm-text-1)]')}>
             {f.label}
           </button>
         ))}
@@ -665,7 +663,7 @@ export default function AdminSupportChat() {
         <div className="mb-3">
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={80}
             placeholder="Search reference, subject or name" aria-label="Search resolved chats"
-            className="w-full max-w-sm rounded-md border adm-border bg-white px-3 py-2 text-sm adm-t1 focus:border-maroon focus:outline-none" />
+            className="w-full max-w-sm rounded-sm adm-card px-3 py-2 text-sm adm-t1 focus:outline-none" />
         </div>
       )}
       {/* Team dropdown */}
@@ -677,8 +675,9 @@ export default function AdminSupportChat() {
         </div>
       </div>
       {breaches > 0 && (
-        <div className="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
-          ⏱ {breaches} conversation{breaches > 1 ? 's' : ''} breaching SLA — waiting {Math.floor(SLA_BREACH_MIN / 60)}h+ for a reply.
+        <div className="mb-3 flex items-center gap-2 rounded-sm bg-[var(--adm-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--adm-danger)]">
+          <Clock className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+          <span>{breaches} conversation{breaches > 1 ? 's' : ''} breaching SLA — waiting {Math.floor(SLA_BREACH_MIN / 60)}h+ for a reply.</span>
         </div>
       )}
       {loading ? <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)}</div>
@@ -688,39 +687,39 @@ export default function AdminSupportChat() {
               {sorted.map((it) => {
                 const mins = waitMinutes(it, now);
                 const lvl = slaLevel(mins);
-                // Claimable = nobody owns it yet → the CTA is the live orange action.
+                // Claimable = nobody owns it yet → the CTA is the live maroon action.
                 const claimable = it._kind === 'thread' ? (it.status === 'waiting' || it.status === 'bot') : it.status === 'open';
                 const ageMins = it.at ? Math.max(0, Math.round((now - new Date(it.at).getTime()) / 60000)) : null;
                 // Left accent = urgency at a glance, scanning down the column.
-                const accent = lvl === 'breach' ? 'bg-rose-500' : it.waitingOnUs ? 'bg-maroon' : it.agent ? 'bg-maroon-500' : 'bg-neutral-300';
+                const accent = lvl === 'breach' ? 'bg-[var(--adm-danger)]' : it.waitingOnUs ? 'bg-[var(--adm-accent)]' : it.agent ? 'bg-[var(--adm-ok)]' : 'bg-[var(--adm-border)]';
                 return (
                   <button key={`${it._kind}:${it.id}`}
                     onClick={() => (it._kind === 'thread' ? open(it.id) : setSelEsc(it.id))}
-                    className="group relative flex flex-col rounded border adm-border bg-white p-3 pl-3.5 text-left transition hover:border-maroon">
+                    className="group relative flex min-w-0 flex-col rounded adm-card p-4 text-left transition-colors hover:bg-[var(--adm-card-hover)]">
                     <span className={'absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded ' + accent} />
-                    <div className="mb-1 flex items-center gap-1.5">
-                      <span className="flex h-[18px] w-[18px] items-center justify-center rounded bg-neutral-100 text-neutral-500"
+                    <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                      <span className="adm-badge-neutral flex h-5 w-5 items-center justify-center rounded-xs"
                         title={it._kind === 'thread' ? 'Dashboard chat' : 'Tithi widget escalation'}>
                         <Ic d={it._kind === 'thread' ? IC.chat : ICN.robot} size={11} />
                       </span>
                       <code className="text-[12px] font-bold tracking-tight adm-t1">{it.reference}</code>
-                      {it.team === 'cxo' && <span className="rounded bg-pink-100 px-1.5 py-0.5 text-[9.5px] font-bold text-rose-700">CXO</span>}
-                      {it.priority === 'high' && <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[9.5px] font-bold text-rose-700">High</span>}
+                      {it.team === 'cxo' && <Badge tone="info">CXO</Badge>}
+                      {it.priority === 'high' && <Badge tone="danger">High</Badge>}
                       {mins != null && (
-                        <span className={'rounded px-1.5 py-0.5 text-[9.5px] font-bold ' + (lvl === 'breach' ? 'bg-rose-100 text-rose-700' : lvl === 'warn' ? 'bg-marigold-100 text-marigold-800' : 'bg-[#fff1e9] text-action-dark')}>
+                        <Badge tone={lvl === 'breach' ? 'danger' : lvl === 'warn' ? 'warn' : 'neutral'}>
                           {lvl === 'breach' ? `Overdue ${fmtWait(mins)}` : `Waiting ${fmtWait(mins)}`}
-                        </span>
+                        </Badge>
                       )}
-                      {ageMins != null && <span className="ml-auto text-[10.5px] adm-t3">{fmtWait(ageMins)} ago</span>}
+                      {ageMins != null && <span className="ml-auto text-[12px] adm-t3">{fmtWait(ageMins)} ago</span>}
                     </div>
-                    <p className="truncate text-[13.5px] font-semibold adm-t1">{it.title}</p>
+                    <p className="max-w-full truncate text-[13.5px] font-semibold adm-t1">{it.title}</p>
                     {it.preview && <p className="mt-0.5 truncate text-[12px] adm-t3">{it.preview}</p>}
-                    <div className="mt-2 flex items-center gap-1.5 text-[11px] adm-t3">
+                    <div className="mt-auto flex items-center gap-1.5 pt-2.5 text-[12px] adm-t3">
                       <span>{it.whoLabel}</span>
                       <span>·</span>
-                      {it.agent ? <span className="font-medium text-maroon-600">{it.agent}</span> : <span>Unassigned</span>}
-                      {it.unread > 0 && <span className="rounded bg-marigold-100 px-1.5 py-0.5 text-[9.5px] font-bold text-marigold-800">{it.unread} new</span>}
-                      <span className={'ml-auto rounded px-2 py-1 text-[11px] font-semibold ' + (claimable ? 'bg-maroon text-white' : 'bg-neutral-100 text-neutral-500')}>
+                      {it.agent ? <span className="truncate font-medium text-maroon">{it.agent}</span> : <span>Unassigned</span>}
+                      {it.unread > 0 && <Badge tone="warn">{it.unread} new</Badge>}
+                      <span className={'ml-auto flex-shrink-0 whitespace-nowrap rounded px-2.5 py-1 text-[12px] font-semibold ' + (claimable ? 'bg-maroon text-white' : 'adm-badge-neutral')}>
                         {claimable ? 'Open & claim →' : it.agent ? 'View →' : 'Open →'}
                       </span>
                     </div>
