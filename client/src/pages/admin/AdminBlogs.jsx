@@ -89,7 +89,7 @@ const AdminBlogs = () => {
       )}
       {data.reactions?.length > 0 && (
         <div className="mt-8">
-          <h2 className="mb-3 text-base font-semibold">Top reactions</h2>
+          <h2 className="adm-t1 mb-3 text-base font-semibold">Top reactions</h2>
           <Table rows={data.reactions} rowKey={(r) => `${r.blog_slug}:${r.reaction}`} columns={[
             { key: 'blog_slug', label: 'Post', render: (r) => <PostLink slug={r.blog_slug} /> },
             { key: 'reaction', label: 'Reaction' },
