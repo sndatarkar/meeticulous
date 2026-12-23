@@ -48,34 +48,43 @@ export function AuthorBadge({ author }) {
 // `badge` is the caller's <IdentityBadge/> node rather than an import, so this file and
 // IdentityBadge (which needs Avatar from here) don't form an import cycle. The seal
 // already encodes the role by colour, so the text role pill stays out of this row.
-export default function AuthorChip({ author, meta, size = 'm', avatar = true, badge = null, collaborators = [] }) {
+//
+// `action` (the card's "⋯" menu) is only used by the collaboration header, where it sits on
+// line 1 so the headline and co-author lines keep the full card width on a phone.
+export default function AuthorChip({ author, meta, size = 'm', avatar = true, badge = null, collaborators = [], action = null }) {
   const name = author?.display_name || 'Deleted account';
   const handle = author?.profile_url ? `@${author.profile_url.replace(/^\//, '')}` : null;
   const authorName = author?.profile_url
     ? <Link to={author.profile_url} className="mt-identity__name">{name}</Link>
     : <span className="mt-identity__name">{name}</span>;
 
-  // A collaboration post gets two lines: the author (+ seal) on the first, "with"
-  // co-author(s) · time on the second. No @handle — in one wrapping row the author's
-  // handle landed after the co-author's name and read as theirs, and the time fell
-  // onto a third line of its own.
+  // A collaboration post stacks: overlapping avatars, then author (+ seal), the author's
+  // headline when there is one, and "with" co-author(s) · time. No @handle — next to a
+  // co-author's name it read as theirs.
   if (collaborators.length) {
     return (
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        {avatar && <Avatar author={author} size={size} />}
+        {avatar && (
+          <span className={`mt-avatar-pair ${collaborators.length > 1 ? 'mt-avatar-pair--3' : ''}`} aria-hidden="true">
+            <Avatar author={author} />
+            {collaborators.slice(0, 2).map((c) => <Avatar key={c.id} author={c} size="s" />)}
+          </span>
+        )}
         <div className="mt-identity-stack">
           <div className="mt-identity">
             {authorName}
             {badge && <span className="mt-identity__seal">{badge}</span>}
+            {action && <span className="mt-identity__action">{action}</span>}
           </div>
+          {author?.headline && <p className="mt-identity__headline" title={author.headline}>{author.headline}</p>}
           <p className="mt-identity__line2">
             <span className="mt-identity__with">with</span>
             {collaborators.map((c, i) => (
               <Fragment key={c.id}>
-                {i > 0 && <span className="mt-identity__with">&amp;</span>}
+                {i > 0 && <span className="mt-identity__with">and</span>}
                 {c.profile_url
-                  ? <Link to={c.profile_url} className="mt-identity__coname">{c.display_name}</Link>
-                  : <span className="mt-identity__coname">{c.display_name}</span>}
+                  ? <Link to={c.profile_url} className="mt-identity__coname" title={c.display_name}>{c.display_name}</Link>
+                  : <span className="mt-identity__coname" title={c.display_name}>{c.display_name}</span>}
               </Fragment>
             ))}
             {meta && <span className="mt-identity__time">{meta}</span>}
