@@ -29,10 +29,15 @@ export default function KeptSheet({
   const ref = useRef(null);
   const titleId = useId();
 
+  // Read through a ref: callers pass inline functions, and re-running this effect on every
+  // render would pull focus out of a field inside the sheet.
+  const latestClose = useRef(onClose);
+  useEffect(() => { latestClose.current = onClose; });
+
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape') { onClose(); return; }
+      if (e.key === 'Escape') { latestClose.current?.(); return; }
       if (e.key !== 'Tab' || !ref.current) return;
       // Keep Tab inside the sheet, also when focus fell to <body> (a focused button got disabled).
       const f = [...ref.current.querySelectorAll(FOCUSABLE)];
@@ -47,9 +52,9 @@ export default function KeptSheet({
     const prev = root.style.overflow;
     root.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey);
-    const t = setTimeout(() => ref.current?.focus(), 60);
+    const t = setTimeout(() => (ref.current?.querySelector('[data-autofocus]') || ref.current)?.focus(), 60);
     return () => { clearTimeout(t); root.style.overflow = prev; document.removeEventListener('keydown', onKey); };
-  }, [open, onClose]);
+  }, [open]);
 
   // Focus goes back to whatever opened the sheet, unless the page has already moved it.
   useEffect(() => {

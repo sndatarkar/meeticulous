@@ -76,6 +76,7 @@ const GuestBookingDetail = () => {
 
   return (
     <div className="flex flex-col gap-4">
+      {actions.dialog}
       {back}
       <header>
         <h1 className="mb-0 font-display text-[28px] font-extrabold leading-[1.05] tracking-[-0.035em] text-maroon sm:text-[34px]">{svc.title || "Your session"}</h1>

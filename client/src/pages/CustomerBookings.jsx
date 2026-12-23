@@ -68,6 +68,7 @@ const CustomerBookings = () => {
 
   return (
     <div className="flex flex-col gap-6">
+      {actions.dialog}
       <PageHeading title="Bookings" sub="Every session you've booked." />
 
       <div role="tablist" aria-label="Bookings" className="flex w-fit max-w-full gap-1 rounded-[14px] bg-white p-1">

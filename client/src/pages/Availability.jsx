@@ -145,7 +145,7 @@ const Availability = ({ embedded = false } = {}) => {
                 {open ? (
                   <ContextMenu
                     openOnClick
-                    title={`${day} slot`}
+                    title={`${day[0].toUpperCase()}${day.slice(1)} slot`}
                     items={rowMenu(day, i)}
                     trigger={
                       <button type="button" aria-label={`${day} slot options`} className="justify-self-end rounded-lg p-2 text-ink/40 hover:bg-blush/40 hover:text-muted">
