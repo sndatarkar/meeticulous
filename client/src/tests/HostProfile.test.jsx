@@ -454,25 +454,15 @@ describe('HostProfile — elevation features', () => {
     });
   });
 
-  test('removes "Start Your Page — Free" and Share from top header, shows circular Sign in icon, and renders floating Ankur dock (hidden on Pro white-label)', async () => {
+  test('removes "Start Your Page — Free" and Share from top header, shows circular Sign in icon, and has no floating "start your page" pill', async () => {
     getHostProfile.mockResolvedValue({ data: { host: { ...HOST, show_branding: true }, services: SERVICES, availability: null } });
-    const { unmount } = renderProfile();
+    renderProfile();
     await waitFor(() => screen.getAllByText('Jane Vendor'));
     expect(screen.queryByRole('link', { name: /start your page/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /share/i })).toBeNull();
     expect(document.querySelector('.hp-mobile-intro')).toBeNull();
     const profileBtn = screen.getByRole('link', { name: /^sign in$/i });
     expect(profileBtn.getAttribute('href')).toBe('/login');
-    // By label, not role: jsdom puts the footer at top 0, where the dock rightly steps aside.
-    const dockBtn = screen.getByLabelText(/start your own page on meeticulous/i);
-    fireEvent.click(dockBtn);
-    expect(screen.getByRole('dialog', { name: /start your own meeticulous page/i })).toBeTruthy();
-    unmount();
-
-    // Pro white-label hides the Ankur dock
-    getHostProfile.mockResolvedValue({ data: { host: { ...HOST, show_branding: false }, services: SERVICES, availability: null } });
-    renderProfile();
-    await waitFor(() => screen.getAllByText('Jane Vendor'));
     expect(screen.queryByLabelText(/start your own page on meeticulous/i)).toBeNull();
   });
 

@@ -1,6 +1,7 @@
 import ListingReviews from '../components/ListingReviews';
 import { overviewHtml, overviewText } from '../utils/productOverview';
 import '../styles/listing-overview.css';
+import HostHeader from '../components/profile/HostHeader';
 import DetailSummary from "../components/common/DetailSummary";
 import DetailHostCard from '../components/common/DetailHostCard';
 import { HostPhoto } from '../components/common/HostAvatar';
@@ -13,7 +14,7 @@ import {
   downloadProduct,
 } from "../services/api";
 import { applyProfileTheme, DEFAULT_THEME_COLOR, getContrastRatio, isValidHex, shadeHex } from "../utils/themeUtils";
-import { useMinimalFooter } from "../context/ChromeContext";
+import { useMinimalFooter, useHostFooterColor } from "../context/ChromeContext";
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import ProductHeroArtwork from "../components/booking/ProductHeroArtwork";
@@ -161,6 +162,7 @@ const ProductPurchase = () => {
   }, [product]);
   // Not-found state gets the stripped minimal footer, header kept.
   useMinimalFooter(!loading && !product);
+  useHostFooterColor(product?.profiles?.theme_color);
 
   // 'details' (the page) | 'done' (the download step, from the email link)
   const [step, setStep] = useState("details");
@@ -270,6 +272,7 @@ const ProductPurchase = () => {
 
   return (
     <div ref={pageRef} className={`pp-page ${heroHidden ? "is-scrolled" : ""} relative isolate min-h-screen text-ink bg-canvas lg:bg-pink-100`}>
+      <HostHeader host={host} username={username} />
       {/* Minimalist purchase fields: label above (already in the markup) + a clean
           bottom border instead of the heavy fb-input outline. Same colours; focus
           underlines in the product's accent. */}
