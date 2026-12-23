@@ -1,8 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Share2 } from 'lucide-react';
-import useReactionFx from './useReactionFx';
+import CommunityIcon from './CommunityIcons';
+import useClickFx from './useClickFx';
 
-// Share plays its ripple on the press and then opens the sheet / copies the link. The
+// Share plays its launch on the press and then opens the sheet / copies the link. The
 // share sheet is the slowest thing on the card, so the effect must not wait for it.
 async function share(item) {
   const url = `${window.location.origin}${item.url}`;
@@ -16,16 +17,28 @@ async function share(item) {
 }
 
 export default function ShareButton({ item }) {
-  const { trigger, fxProps, layers } = useReactionFx('send');
+  const { trigger, fx } = useClickFx('share');
+  // Sharing has no lasting state; the solid icon shows just long enough to confirm the press.
+  const [shared, setShared] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const press = () => {
+    trigger();
+    setShared(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setShared(false), 800);
+    share(item);
+  };
   return (
     <button
       type="button"
-      onClick={() => { trigger(); share(item); }}
-      {...fxProps}
-      className="mt-btn mt-btn--ghost mt-btn--s mt-fx gap-2 font-medium"
+      onClick={press}
+      aria-label="Share"
+      title="Share"
+      data-active={shared}
+      className="mt-bare-action"
     >
-      {layers}
-      <Share2 size={16} aria-hidden="true" />Share
+      <CommunityIcon name="share" active={shared} size={21} fx={fx} />
     </button>
   );
 }

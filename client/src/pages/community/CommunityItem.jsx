@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, LogIn, Plus } from 'lucide-react';
@@ -48,8 +48,14 @@ export default function CommunityItem() {
   const [guard, termsDialog] = useTermsGate();
   const [s, setS] = useState({ loading: true, status: null });
   const [more, setMore] = useState(false);
-  const [parent, setParent] = useState(null); // comment being answered (null = the post)
+  const [replyTo, setReplyTo] = useState(null); // comment whose thread has the reply box open
+  const [postOpen, setPostOpen] = useState(false); // the post's own reply box is open
   const [tick, setTick] = useState(0);
+  const [nestTick, setNestTick] = useState(0);
+  const [newKey, setNewKey] = useState(null); // the reply that just landed, highlighted briefly
+  // Unsent replies by comment id. Only one box is open inside the threads at a time, so
+  // moving to another comment (or Escape) must not throw away what was typed.
+  const drafts = useRef({});
   const [editing, setEditing] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const [reporting, setReporting] = useState(null);
@@ -85,10 +91,21 @@ export default function CommunityItem() {
     }
   };
 
+  const repliesLocked = s.space?.reply_policy === 'hosts' && !!user && !user.is_host;
+  const openReply = useRef(null); // replyTo as it is now, for a request that finishes later
+  openReply.current = replyTo;
   const reply = (c) => {
     if (!requireLogin()) return;
-    setParent(c || null);
-    setTick((t) => t + 1);
+    if (!c) { setTick((t) => t + 1); return; }
+    if (repliesLocked) { toast('Only hosts can reply in this space.'); return; }
+    setReplyTo(c.id);
+    setNestTick((t) => t + 1);
+  };
+  const cancelReply = () => {
+    const id = replyTo;
+    setReplyTo(null);
+    // The box takes focus with it when it goes; hand it back to the comment's Reply button.
+    document.getElementById(`c-${id}`)?.querySelector('.mt-bare-mini[title="Reply"]')?.focus();
   };
   const compose = (kind = 'post') => {
     if (!requireLogin()) return;
@@ -101,16 +118,37 @@ export default function CommunityItem() {
   };
   const report = (target) => { if (requireLogin()) setReporting(target); };
 
-  // A new reply is appended in place (no refetch) and scrolled to once it has rendered.
+  // A new reply is appended in place (no refetch) and scrolled to once it has rendered. One
+  // posted inside a thread lands where its box was, so the page should barely move.
   const added = (comment) => {
     setS((p) => ({ ...p, comments: [...p.comments, comment], item: { ...p.item, comment_count: p.item.comment_count + 1 } }));
-    setParent(null);
-    setPendingScroll(comment.id);
+    if (comment.parent_id) {
+      delete drafts.current[comment.parent_id];
+      setReplyTo(null);
+    }
+    setNewKey(comment.id);
+    setPendingScroll(comment);
+  };
+  useEffect(() => {
+    if (!newKey) return undefined;
+    const t = setTimeout(() => setNewKey(null), 1000);
+    return () => clearTimeout(t);
+  }, [newKey]);
+  // A reply inside a thread didn't save: put its box back with the text and the reason. If
+  // another box has been opened since, leave that one alone and keep the text for later.
+  const replyFailed = (c, text, error) => {
+    drafts.current[c.id] = { text, error };
+    if (openReply.current && openReply.current !== c.id) {
+      if (error) toast.error(`${error} Your reply to ${c.author?.display_name || 'that comment'} is kept: press Reply there to try again.`);
+      return;
+    }
+    setReplyTo(c.id);
+    setNestTick((t) => t + 1);
   };
   useEffect(() => {
     if (!pendingScroll) return;
-    const el = document.getElementById(`c-${pendingScroll}`);
-    el?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    const el = document.getElementById(`c-${pendingScroll.id}`);
+    el?.scrollIntoView?.({ block: pendingScroll.parent_id ? 'nearest' : 'center', behavior: 'smooth' });
     setPendingScroll(null);
   }, [pendingScroll]);
 
@@ -118,7 +156,7 @@ export default function CommunityItem() {
   // Reconcile an optimistic reply with the server copy, or drop it (and its count) on failure.
   const settle = (tempId, real) => {
     if (real) {
-      setS((p) => ({ ...p, comments: p.comments.map((c) => (c.id === tempId ? { ...c, ...real, pending: false } : c)) }));
+      setS((p) => ({ ...p, comments: p.comments.map((c) => (c.id === tempId ? { ...c, ...real, pending: false, client_key: tempId } : c)) }));
     } else {
       setS((p) => ({ ...p, comments: p.comments.filter((c) => c.id !== tempId), item: { ...p.item, comment_count: Math.max(0, p.item.comment_count - 1) } }));
     }
@@ -198,7 +236,6 @@ export default function CommunityItem() {
 
   const own = !!user && !!item.author?.id && item.author.id === user.id;
   const questionOwner = own && item.format === 'question';
-  const repliesLocked = s.space?.reply_policy === 'hosts' && !!user && !user.is_host;
   const itemMenu = (
     <MoreMenu
       label="More actions for this post"
@@ -241,17 +278,17 @@ export default function CommunityItem() {
           <EditBox initial={item} max={item.kind === 'thread' ? 10000 : 1000} withTitle={item.kind === 'thread'} onSave={saveItem} onCancel={() => setEditing(false)} />
         </div>
       ) : (
-        <ItemCard item={item} detail onReply={reply} actions={itemMenu} />
+        <ItemCard item={item} detail onReply={reply} replying={postOpen} actions={itemMenu} />
       )}
 
       {/* The composer sits directly under the post, where someone who has just finished
-          reading already is. Replying to a specific comment reuses this one box — focusTick
-          scrolls it back into view with the "Replying to" chip. */}
+          reading already is. It answers the post only; replying to a comment opens a box inside
+          that comment's thread (renderComposer below). */}
       {user && repliesLocked && (
         <p className="mt-nudge">Only hosts can reply in this space.</p>
       )}
       {user && !repliesLocked && (
-        <CommentForm itemId={item.id} parent={parent} focusTick={tick} onCreated={added} onSettle={settle} onCancel={() => setParent(null)} />
+        <CommentForm itemId={item.id} parent={null} focusTick={tick} guard={guard} onCreated={added} onSettle={settle} onOpenChange={setPostOpen} />
       )}
 
       {!user && (
@@ -278,6 +315,23 @@ export default function CommunityItem() {
         onDelete={removeComment}
         onReport={(c) => report({ type: 'comment', id: c.id })}
         onAccept={markAnswer}
+        replyTargetId={replyTo}
+        newKey={newKey}
+        renderComposer={(c) => (
+          <CommentForm
+            key={c.id}
+            itemId={item.id}
+            parent={c}
+            focusTick={nestTick}
+            guard={guard}
+            draft={drafts.current[c.id]}
+            onDraft={(text) => { drafts.current[c.id] = { text }; }}
+            onCreated={added}
+            onSettle={settle}
+            onFailed={replyFailed}
+            onCancel={cancelReply}
+          />
+        )}
       />
       {s.cursor && (
         <button type="button" onClick={loadMore} disabled={more} className="mt-btn mt-btn--secondary mt-btn--s self-center">

@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
-import { Bookmark } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { savePost, unsavePost } from '../../services/communityApi';
 import useRequireLogin from './useRequireLogin';
 import useTermsGate from './useTermsGate';
-import useReactionFx from './useReactionFx';
+import CommunityIcon from './CommunityIcons';
+import useClickFx from './useClickFx';
 
 // Optimistic save, mirroring LikeButton: the flip and the ribbon play on the press, the
 // request follows, and only the newest press is allowed to reconcile (see LikeButton for
@@ -14,7 +14,7 @@ export default function BookmarkButton({ id, saved, count }) {
   const seq = useRef(0);
   const requireLogin = useRequireLogin();
   const [guard, termsDialog] = useTermsGate();
-  const { trigger, fxProps, layers } = useReactionFx('ribbon');
+  const { trigger, playing, fx } = useClickFx('save');
 
   const toggle = async () => {
     if (!requireLogin()) return;
@@ -42,12 +42,12 @@ export default function BookmarkButton({ id, saved, count }) {
         onClick={toggle}
         aria-pressed={state.saved}
         aria-label={`${state.saved ? 'Saved' : 'Save'}${n ? `, ${n} ${n === 1 ? 'save' : 'saves'}` : ''}`}
-        {...fxProps}
-        className={`mt-btn mt-btn--ghost mt-btn--s mt-fx gap-2 font-medium ${state.saved ? 'text-maroon' : 'text-muted hover:text-maroon'}`}
+        data-active={state.saved}
+        title={state.saved ? 'Saved' : 'Save'}
+        className="mt-bare-action"
       >
-        {layers}
-        <Bookmark size={16} aria-hidden="true" fill={state.saved ? 'currentColor' : 'none'} />
-        {n > 0 && n}
+        <CommunityIcon name="save" active={state.saved} size={21} fx={fx} />
+        {n > 0 && <span className={playing ? 'fx-count-tick' : undefined}>{n}</span>}
       </button>
       {termsDialog}
     </>
