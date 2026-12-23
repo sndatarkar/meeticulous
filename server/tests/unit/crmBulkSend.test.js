@@ -11,6 +11,7 @@ jest.mock('../../services/crm/followUpService', () => ({}));
 jest.mock('../../services/crm/attribution', () => ({}));
 jest.mock('../../services/crm/timeline', () => ({}));
 
+const leadService = require('../../services/crm/leadService');
 const messageService = require('../../services/crm/messageService');
 const sequenceService = require('../../services/crm/sequenceService');
 const c = require('../../controllers/adminCrmController');
@@ -58,4 +59,18 @@ test('enroll without sequenceId → 400', async () => {
   await c.bulk(req({ ids: ['a'], action: 'enroll', payload: {} }), res);
   expect(res.statusCode).toBe(400);
   expect(sequenceService.enroll).not.toHaveBeenCalled();
+});
+
+test('bulk status passes the reason on, so guarded moves are not skipped', async () => {
+  const res = mkRes();
+  await c.bulk(req({ ids: ['a', 'b'], action: 'status', value: 'lost', payload: { reason: 'Chose another tool' } }), res);
+  expect(leadService.changeStatus).toHaveBeenCalledTimes(2);
+  expect(leadService.changeStatus).toHaveBeenCalledWith('a', 'lost', 'admin1', { reason: 'Chose another tool' });
+  expect(res.body).toEqual({ done: 2, total: 2 });
+});
+
+test('bulk status without a reason still runs', async () => {
+  const res = mkRes();
+  await c.bulk(req({ ids: ['a'], action: 'status', value: 'demo' }), res);
+  expect(leadService.changeStatus).toHaveBeenCalledWith('a', 'demo', 'admin1', { reason: undefined });
 });

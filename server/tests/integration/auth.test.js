@@ -1,7 +1,7 @@
 /**
  * tests/integration/auth.test.js
  * End-to-end route tests for /api/auth/*.
- * Covers: vendor registration, user registration, login, OTP flow, getMe.
+ * Covers: retired registration, login, OTP flow, getMe.
  * Role separation guards are tested explicitly.
  */
 jest.mock('../../config/supabase', () => require('./helpers').makeSbMock());
@@ -84,32 +84,14 @@ describe('POST /api/auth/register/vendor (retired)', () => {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // USER REGISTRATION
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-describe('POST /api/auth/register/user', () => {
-  test('400 — missing required fields', async () => {
-    const res = await request(app).post('/api/auth/register/user').send({});
-    expect(res.status).toBe(400);
-  });
-
-  test('409 — email already registered as vendor', async () => {
-    supabaseAdmin.from.mockReturnValueOnce({
-      select: jest.fn().mockReturnThis(), eq: jest.fn().mockReturnThis(),
-      maybeSingle: jest.fn().mockResolvedValue({ data: { id: 'x', role: 'host' } }),
-    });
+describe('POST /api/auth/register/user (retired)', () => {
+  test('410 — no account is created from an unproven email', async () => {
+    supabaseAdmin.auth.admin.createUser.mockClear();
     const res = await request(app)
       .post('/api/auth/register/user')
-      .send({ name: 'Bob', email: 'clash@vendor.com', password: 'pass123' });
-    expect(res.status).toBe(409);
-    expect(res.body.message).toMatch(/already exists/i);
-  });
-
-  test('201 — successful user registration returns guest role', async () => {
-    mockAuthSuccess(USER_PROFILE);
-    const res = await request(app)
-      .post('/api/auth/register/user')
-      .send({ name: 'Bob User', email: 'bob@user.com', password: 'pass123' });
-    expect(res.status).toBe(201);
-    expect(res.body.role).toBe('guest');
-    expect(res.body.token).toBeDefined();
+      .send({ name: 'Bob User', email: 'bob@user.com', password: 'Pass1234' });
+    expect(res.status).toBe(410);
+    expect(supabaseAdmin.auth.admin.createUser).not.toHaveBeenCalled();
   });
 });
 

@@ -38,7 +38,7 @@ test('Won action calls crmSetStatus(id, "paid")', async () => {
   render(<SalesDesk />);
   await screen.findByText('Ada Lovelace');
   fireEvent.click(screen.getByText('Won'));
-  await waitFor(() => expect(crmSetStatus).toHaveBeenCalledWith('L1', 'paid'));
+  await waitFor(() => expect(crmSetStatus).toHaveBeenCalledWith('L1', 'paid', undefined));
 });
 
 test('Snooze action creates a follow-up', async () => {

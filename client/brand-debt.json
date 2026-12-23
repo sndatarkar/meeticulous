@@ -84,15 +84,6 @@
   "components/admin/ui/Btn.jsx": {
     "radius": 1
   },
-  "components/admin/ui/Card.jsx": {
-    "radius": 1
-  },
-  "components/admin/ui/StatCard.jsx": {
-    "radius": 2
-  },
-  "components/admin/ui/Table.jsx": {
-    "radius": 1
-  },
   "components/auth/AuthBrandPanel.jsx": {
     "colour": 1,
     "radius": 1,
@@ -686,7 +677,6 @@
     "offPalette": 2
   },
   "pages/admin/AdminFeatureStatus.jsx": {
-    "offPalette": 1,
     "rawErrorToast": 1
   },
   "pages/admin/AdminFeedback.jsx": {
@@ -827,10 +817,6 @@
   "pages/admin/Host360List.jsx": {
     "offPalette": 20
   },
-  "pages/admin/SuperDashboard.jsx": {
-    "colour": 57,
-    "offPalette": 8
-  },
   "pages/admin/SupportInsights.jsx": {
     "offPalette": 1
   },
@@ -880,9 +866,6 @@
   "pages/admin/sales/InlineCell.jsx": {
     "offPalette": 5
   },
-  "pages/admin/sales/LeadDrawer.jsx": {
-    "offPalette": 1
-  },
   "pages/admin/sales/LeadPanel.jsx": {
     "rawErrorToast": 6
   },
@@ -892,15 +875,8 @@
   "pages/admin/sales/MetricStrip.jsx": {
     "offPalette": 4
   },
-  "pages/admin/sales/ReasonModal.jsx": {
-    "colour": 4
-  },
   "pages/admin/sales/RelationshipDesk.jsx": {
     "offPalette": 16,
-    "rawErrorToast": 1
-  },
-  "pages/admin/sales/SalesDesk.jsx": {
-    "offPalette": 7,
     "rawErrorToast": 1
   },
   "pages/admin/sales/SalesFollowUps.jsx": {
@@ -914,8 +890,6 @@
     "rawErrorToast": 2
   },
   "pages/admin/sales/SalesPipeline.jsx": {
-    "colour": 3,
-    "shadow": 1,
     "rawErrorToast": 1
   },
   "pages/admin/sales/SalesReports.jsx": {
