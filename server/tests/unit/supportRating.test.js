@@ -19,7 +19,7 @@ test('records a valid rating for the thread owner', async () => {
   const res = mkRes();
   await rateThread(req(5), res);
   expect(chat.setRating).toHaveBeenCalledWith('t1', 5);
-  expect(res.json).toHaveBeenCalledWith({ thread: { id: 't1', rating: 5 } });
+  expect(res.json).toHaveBeenCalledWith({ thread: { id: 't1', rating: 5, channel: expect.any(String) } });
 });
 
 test('rejects an out-of-range rating (setRating returns null)', async () => {

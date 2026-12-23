@@ -192,6 +192,22 @@ describe('NotificationEngine', () => {
     expect(result.whatsapp.success).toBe(true);
   });
 
+  test.each([
+    ['sent', { success: true, response: { echo: ['482913'] } }],
+    ['failed', { success: false, response: {}, error: 'bad param 482913' }],
+  ])('a WhatsApp code reaches the person but not the log or an alert: %s', async (_n, outcome) => {
+    mockTables.notification_events = [{ ...CONFIRMED_EVENT, event_key: 'WHATSAPP_VERIFY_OTP', campaign_name: 'otp' }];
+    aisensy.sendCampaign.mockResolvedValueOnce(outcome);
+    await NotificationEngine.send({
+      event: 'WHATSAPP_VERIFY_OTP',
+      data: { phone: '919876543210', name: 'X', templateParams: ['482913'], buttonParams: ['482913'] },
+    });
+    expect(aisensy.sendCampaign).toHaveBeenCalledWith(expect.objectContaining({ templateParams: ['482913'], buttonParams: ['482913'] }));
+    expect(mockTables.notification_logs).toHaveLength(1);
+    expect(JSON.stringify(mockTables.notification_logs)).not.toContain('482913');
+    expect(JSON.stringify(adminAlert.mock.calls)).not.toContain('482913');
+  });
+
   test('email failure from the engine is captured, not thrown', async () => {
     communicationEngine.send.mockResolvedValueOnce({ ok: false, status: 'failed', error: 'no_template' });
     const result = await NotificationEngine.send({
