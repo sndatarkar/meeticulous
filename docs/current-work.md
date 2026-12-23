@@ -7,12 +7,12 @@ _Last updated: 2026-12-23_
 
 ## The Collective opens: tiers, page, receipts, emails (release 2) — 2026-12-23
 
-> **Status: PR against `release/2026-12`.** New page behind `membership_storefront_v2` (OFF). **Migration v3.273 is PENDING.**
+> **Status: in `release/2026-12`.** New page behind `membership_storefront_v2` (OFF). Merged (PR #886). Migration v3.273 applied and verified 2026-12-23.
 
 - A tier can list benefits, each ready or coming (`server/lib/membershipBenefits.js`). A paid tier with nothing ready cannot be bought. `services/membershipEntitlements.js` answers what a member may use and fails closed.
 - Flag on: `MembershipStorefront.jsx` replaces the membership tab, and checkout asks for the membership terms (`/terms/memberships`, a draft, noindex).
 - New member pages: `/user/memberships/:username` and `/user/memberships/receipts/:id`. Six emails (joined, confirmed, renewal reminder, plan changed, cancelled, ended).
-- **To open it, in order:** ship; apply v3.273; founder approves the terms text; cancel the ₹1 test membership; `node scripts/setupCollective.js`, read it, then `--apply`; mark the first benefits ready in the tier editor; turn the flag on; one real UPI join and upgrade.
+- **To open it, in order:** ship; founder approves the terms text; cancel the ₹1 test membership; `node scripts/setupCollective.js`, read it, then `--apply`; mark the first benefits ready in the tier editor; turn the flag on; one real UPI join and upgrade.
 - **Next:** release 3, library and discounts.
 
 ## Memberships: safe money and access (The Collective, release 1) — 2026-12-23
@@ -23,7 +23,7 @@ _Last updated: 2026-12-23_
 - An upgrade costs the price difference for the days left. Everything else costs nothing today and starts when the paid period ends.
 - `POST /memberships/upgrade/verify` is gone; `POST /memberships/renew-mandate` is new; `/cancel` takes `now: true`.
 - One check, `store.unlockedPostIds`, guards every action on a members-only post. Photos on them live in a private bucket.
-- **Before the ship:** apply v3.272; add the `subscription.authenticated` event to the Razorpay webhook; run `scripts/moveGatedMedia.js`.
+- The `subscription.authenticated` event is on in the Razorpay webhook (founder, 2026-12-23).
 - **Next:** release 2, the four tiers and the new membership page.
 
 ## Service checkout redesign (release/2026-12) — 2026-12-18
