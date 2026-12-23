@@ -64,7 +64,7 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(std.getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("hero divider moves with the arrow keys and stays inside its limits", () => {
+  it("hero divider moves with the arrow keys and reaches both edges", () => {
     renderPage();
     const slider = screen.getByRole("slider", { name: "Compare Calendly and Meeticulous" });
     expect(slider.getAttribute("aria-valuenow")).toBe("50");
@@ -72,9 +72,9 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(slider.getAttribute("aria-valuenow")).toBe("55");
     fireEvent.keyDown(slider, { key: "Home" });
     fireEvent.keyDown(slider, { key: "ArrowLeft" });
-    expect(slider.getAttribute("aria-valuenow")).toBe("6");
+    expect(slider.getAttribute("aria-valuenow")).toBe("0");
     fireEvent.keyDown(slider, { key: "End" });
-    expect(slider.getAttribute("aria-valuenow")).toBe("94");
+    expect(slider.getAttribute("aria-valuenow")).toBe("100");
   });
 
   it("feature explorer opens one point at a time and keeps every answer in the page", () => {
