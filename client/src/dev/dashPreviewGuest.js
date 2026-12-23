@@ -22,7 +22,14 @@ export const guestFixtures = () => ({
     bk('gb-cancel', { status: 'cancelled', payment_status: 'refunded', scheduled_at: at(-24 * 12) }),
   ],
   '/memberships/my-subscriptions': {
-    subscriptions: [{ id: 'm1', host_id: 'h1', status: 'active', paid: true, current_period_end: at(24 * 20), host: HOST, tier: { name: 'Inner Circle', type: 'paid', price_inr: 499 } }],
+    // One of each state a member can be in.
+    subscriptions: [
+      { id: 'm1', host_id: 'h1', status: 'active', paid: true, current_period_end: at(24 * 20), host: HOST, tier: { name: 'Inner Circle', type: 'paid', price_inr: 499 } },
+      { id: 'm2', host_id: 'h2', status: 'active', paid: true, billing_cadence: 'annual', cancel_at_period_end: true, current_period_end: at(24 * 90), host: HOST2, tier: { name: 'Pro', type: 'paid', price_inr: 499, price_inr_yearly: 4990 } },
+      { id: 'm3', host_id: 'h3', status: 'active', paid: true, scheduled_change: { tier_name: 'Insider', billing_cadence: 'monthly' }, current_period_end: at(24 * 9), host: HOST, tier: { name: 'Pro', type: 'paid', price_inr: 499 } },
+      { id: 'm4', host_id: 'h4', status: 'past_due', paid: true, current_period_end: at(-24), host: HOST2, tier: { name: 'Insider', type: 'paid', price_inr: 99 } },
+      { id: 'm5', host_id: 'h5', status: 'active', paid: false, current_period_end: null, host: HOST, tier: { name: 'Explorer', type: 'free' } },
+    ],
   },
   '/courses/purchased': [
     { id: 'c1', title: 'Yoga for Desk Workers', slug: 'desk-yoga', thumbnail_url: null, profiles: HOST },

@@ -1,15 +1,9 @@
 'use strict';
-// Tier moves on /subscribe. Before this, ANY existing membership with a host 409'd,
-// so a member could never move off the tier they first picked.
-//   same tier      -> 409
-//   dearer paid    -> an upgrade order for the prorated difference (no subscription yet)
-//   free -> paid   -> an ordinary subscription (a free row holds no money)
-//   cheaper / equal-> 400, pointing at cancel
-// And /upgrade/verify only moves the row for a genuine, matching, not-already-applied order.
+// Tier moves through /subscribe, /renew-mandate, /subscription/sync and /cancel: who may
+// start one and what the browser is told. The move itself is membershipPlanChange.test.js.
 
 let mockTier = null;        // tier being joined (the /subscribe lookup)
 let mockCurrent = null;     // caller's live membership with this host
-let mockTierById = null;    // tier lookup inside verifyUpgrade
 
 // Seller gate (KYC PAN / GSTIN) is covered by sellerReadiness.test.js; ready here unless a test flips it.
 const mockSeller = { ready: true, missing: [] };
@@ -21,7 +15,7 @@ jest.mock('../../../config/supabase', () => {
       select: () => q, eq: () => q, in: () => q, update: () => q, insert: () => q,
       maybeSingle: async () => {
         if (q._t === 'community_membership_subscriptions') return { data: mockCurrent, error: null };
-        if (q._t === 'community_membership_tiers') return { data: mockTierById ?? mockTier, error: null };
+        if (q._t === 'community_membership_tiers') return { data: mockTier, error: null };
         return { data: null, error: null };
       },
     };
@@ -33,22 +27,18 @@ jest.mock('../../../config/supabase', () => {
 jest.mock('../../../services/community/store', () => ({}));
 jest.mock('../../../utils/logger', () => ({ auditLog: jest.fn(), securityLog: jest.fn() }));
 
-const mockOrder = { id: 'order_up1', amount: 124950, currency: 'INR', notes: {} };
 jest.mock('../../../services/membershipBillingService', () => ({
   startPaidSubscription: jest.fn(async () => ({ id: 'sub_new' })),
-  createUpgradeOrder: jest.fn(async ({ quote }) => ({ ...mockOrder, amount: Math.round(quote.dueNowInr * 100) })),
-  applyUpgrade: jest.fn(async () => ({ upgraded: true, subscription_id: 'sub_up' })),
+  activateFromSubscription: jest.fn(async () => ({ activated: true })),
+  cancelForMember: jest.fn(async () => ({ canceled: true })),
 }));
-const mockRzp = { orders: { fetch: jest.fn() } };
-jest.mock('../../../services/razorpayConfig', () => ({
-  getKeyId: async () => 'rzp_test_key',
-  getKeySecret: async () => 'secret',
-  getClient: async () => mockRzp,
-}));
-let mockSigOk = true;
-jest.mock('../../../utils/razorpaySignature', () => ({ verifySignature: () => mockSigOk }));
+jest.mock('../../../services/membershipPlanChange', () => ({ startPlanChange: jest.fn(), settlePlanChange: jest.fn() }));
+jest.mock('../../../services/razorpaySubscriptions', () => ({ fetchSubscription: jest.fn() }));
+jest.mock('../../../services/razorpayConfig', () => ({ getKeyId: async () => 'rzp_test_key' }));
 
 const billing = require('../../../services/membershipBillingService');
+const change = require('../../../services/membershipPlanChange');
+const { fetchSubscription } = require('../../../services/razorpaySubscriptions');
 const ctl = require('../../../controllers/membershipController');
 
 const mkRes = () => { const r = {}; r.status = (c) => { r.statusCode = c; return r; }; r.json = (b) => { r.body = b; return r; }; return r; };
@@ -58,137 +48,103 @@ const inDays = (n) => new Date(Date.now() + n * 24 * 3600 * 1000).toISOString();
 const premium = { id: 't_premium', name: 'Premium', type: 'paid', status: 'live', price_inr: 499, program: { host_id: 'h1', status: 'live' } };
 const founding = { id: 't_founding', name: 'Founding', type: 'paid', status: 'live', price_inr: 1499, program: { host_id: 'h1', status: 'live' } };
 
+const held = (o = {}) => ({
+  id: 's1', tier_id: 't_premium', status: 'active', razorpay_subscription_id: 'sub_old', billing_cadence: 'monthly',
+  current_period_end: inDays(15), tier: premium, ...o,
+});
+const run = async (fn, body) => { const res = mkRes(); await fn(req(body), res); return res; };
+
 beforeEach(() => {
-  mockTier = founding; mockCurrent = null; mockTierById = null; mockSigOk = true;
+  mockTier = founding; mockCurrent = null;
   jest.clearAllMocks();
+  change.startPlanChange.mockResolvedValue({ subscription: { id: 'sub_chg' }, change: { kind: 'upgrade', dueNowInr: 500, remainingDays: 15 } });
 });
 
-describe('createPaidSubscription — tier moves', () => {
+describe('/subscribe', () => {
   test('no membership yet: ordinary subscription', async () => {
-    const res = mkRes();
-    await ctl.createPaidSubscription(req({ tier_id: 't_founding' }), res);
+    const res = await run(ctl.createPaidSubscription, { tier_id: 't_founding' });
     expect(res.statusCode).toBe(201);
     expect(res.body.subscription_id).toBe('sub_new');
-    expect(billing.createUpgradeOrder).not.toHaveBeenCalled();
+    expect(change.startPlanChange).not.toHaveBeenCalled();
   });
-
-  test('already on this tier: 409', async () => {
-    mockCurrent = { id: 's1', tier_id: 't_founding', razorpay_subscription_id: 'sub_old', tier: { price_inr: 1499 } };
-    const res = mkRes();
-    await ctl.createPaidSubscription(req({ tier_id: 't_founding' }), res);
-    expect(res.statusCode).toBe(409);
-    expect(res.body.message).toMatch(/already on this tier/i);
+  test('free to paid: ordinary subscription', async () => {
+    mockCurrent = { id: 's1', tier_id: 't_sub', razorpay_subscription_id: null, tier: { type: 'free', price_inr: null } };
+    expect((await run(ctl.createPaidSubscription, { tier_id: 't_founding' })).body.subscription_id).toBe('sub_new');
+    expect(change.startPlanChange).not.toHaveBeenCalled();
   });
-
-  test('paid -> dearer paid: prorated upgrade order, no subscription yet', async () => {
-    mockCurrent = {
-      id: 's1', tier_id: 't_premium', razorpay_subscription_id: 'sub_old',
-      current_period_end: inDays(15), tier: { id: 't_premium', name: 'Premium', price_inr: 499 },
-    };
-    const res = mkRes();
-    await ctl.createPaidSubscription(req({ tier_id: 't_founding' }), res);
+  test('already on this tier and cycle: 409', async () => {
+    mockCurrent = held({ tier_id: 't_founding', tier: founding });
+    expect((await run(ctl.createPaidSubscription, { tier_id: 't_founding' })).statusCode).toBe(409);
+  });
+  test('upgrade: one approval, with the amount due now and the renewal date', async () => {
+    mockCurrent = held();
+    const res = await run(ctl.createPaidSubscription, { tier_id: 't_founding' });
     expect(res.statusCode).toBe(201);
-    expect(res.body.upgrade).toBe(true);
-    expect(res.body.credit_inr).toBe(249.5);      // half of 499
-    expect(res.body.due_now_inr).toBe(1249.5);    // 1499 - 249.5
-    expect(res.body.amount).toBe(124950);         // paise, matches the quote
-    expect(res.body.from_tier.name).toBe('Premium');
-    expect(billing.startPaidSubscription).not.toHaveBeenCalled();
+    expect(res.body).toMatchObject({ upgrade: true, change: 'upgrade', subscription_id: 'sub_chg', due_now_inr: 500, remaining_days: 15, starts_at: mockCurrent.current_period_end, from_tier: { name: 'Premium' } });
+    expect(change.startPlanChange).toHaveBeenCalledWith(expect.objectContaining({ current: mockCurrent, tier: founding, cadence: 'monthly', memberId: 'm1', hostId: 'h1' }));
   });
-
-  test('free -> paid: ordinary subscription, no credit, no order', async () => {
-    mockCurrent = { id: 's1', tier_id: 't_sub', razorpay_subscription_id: null, tier: { id: 't_sub', name: 'Subscriber', type: 'free', price_inr: null } };
-    const res = mkRes();
-    await ctl.createPaidSubscription(req({ tier_id: 't_founding' }), res);
+  test('a downgrade is a scheduled change, not a refusal', async () => {
+    mockTier = premium; mockCurrent = held({ tier_id: 't_founding', tier: founding });
+    change.startPlanChange.mockResolvedValue({ subscription: { id: 'sub_chg' }, change: { kind: 'period_end', dueNowInr: 0, remainingDays: 0 } });
+    const res = await run(ctl.createPaidSubscription, { tier_id: 't_premium' });
     expect(res.statusCode).toBe(201);
-    expect(res.body.subscription_id).toBe('sub_new');
-    expect(billing.createUpgradeOrder).not.toHaveBeenCalled();
+    expect(res.body).toMatchObject({ upgrade: false, change: 'period_end', due_now_inr: 0 });
   });
-
-  test('paid -> cheaper paid: refused, points at cancel', async () => {
-    mockTier = premium;
-    mockCurrent = {
-      id: 's1', tier_id: 't_founding', razorpay_subscription_id: 'sub_old',
-      current_period_end: inDays(10), tier: { id: 't_founding', name: 'Founding', price_inr: 1499 },
-    };
-    const res = mkRes();
-    await ctl.createPaidSubscription(req({ tier_id: 't_premium' }), res);
-    expect(res.statusCode).toBe(400);
-    expect(res.body.downgrade).toBe(true);
-    expect(res.body.message).toMatch(/cancel/i);
-    expect(billing.createUpgradeOrder).not.toHaveBeenCalled();
+  test.each([['unavailable', 503], ['wait', 409], ['scheduled', 409], ['settled', 409]])('refused as %s: %i, and no key to pay with', async (refused, code) => {
+    mockCurrent = held(); change.startPlanChange.mockResolvedValue({ refused });
+    const res = await run(ctl.createPaidSubscription, { tier_id: 't_founding' });
+    expect(res.statusCode).toBe(code);
+    expect(res.body.subscription_id).toBeUndefined();
+    expect(res.body.message).toBeTruthy();
   });
 });
 
-describe('verifyUpgrade', () => {
-  const goodNotes = {
-    kind: 'membership_upgrade', member_id: 'm1', host_id: 'h1',
-    tier_id: 't_founding', from_tier_id: 't_premium', due_now_inr: 1249.5, credit_inr: 249.5,
-  };
-  const body = { razorpay_order_id: 'order_up1', razorpay_payment_id: 'pay_1', razorpay_signature: 'sig' };
-
-  beforeEach(() => {
-    mockRzp.orders.fetch.mockResolvedValue({ id: 'order_up1', amount: 124950, notes: goodNotes });
-    mockCurrent = {
-      id: 's1', tier_id: 't_premium', razorpay_subscription_id: 'sub_old',
-      current_period_end: inDays(15), tier: { id: 't_premium', price_inr: 499 },
-    };
-    mockTierById = { id: 't_founding', name: 'Founding', type: 'paid', status: 'live', price_inr: 1499 };
+describe('/renew-mandate (undo a cancel, new payment method)', () => {
+  test('same tier and cycle, even when the tier is closed to new members', async () => {
+    const closed = { ...premium, status: 'archived' };
+    mockCurrent = held({ cancel_at_period_end: true, tier: closed, billing_cadence: 'annual' });
+    mockCurrent.tier.price_inr_yearly = 4990;
+    change.startPlanChange.mockResolvedValue({ subscription: { id: 'sub_chg' }, change: { kind: 'period_end', dueNowInr: 0, remainingDays: 0 } });
+    const res = await run(ctl.renewMandate, { host_id: 'h1' });
+    expect(res.statusCode).toBe(201);
+    expect(change.startPlanChange).toHaveBeenCalledWith(expect.objectContaining({ tier: closed, cadence: 'annual' }));
   });
-
-  test('moves the member on a genuine, matching order', async () => {
-    const res = mkRes();
-    await ctl.verifyUpgrade(req(body), res);
-    expect(billing.applyUpgrade).toHaveBeenCalled();
-    expect(res.body.upgraded).toBe(true);
-    expect(res.body.tier_id).toBe('t_founding');
+  test('nothing paid to renew: 404', async () => {
+    mockCurrent = { id: 's1', tier_id: 't_sub', razorpay_subscription_id: null, tier: { type: 'free' } };
+    expect((await run(ctl.renewMandate, { host_id: 'h1' })).statusCode).toBe(404);
   });
+});
 
-  test('a bad signature moves nothing', async () => {
-    mockSigOk = false;
-    const res = mkRes();
-    await ctl.verifyUpgrade(req(body), res);
-    expect(res.statusCode).toBe(400);
-    expect(billing.applyUpgrade).not.toHaveBeenCalled();
+describe('/subscription/sync', () => {
+  const sub = (o) => ({ id: 'sub_x', status: 'active', notes: { member_id: 'm1' }, ...o });
+  test('another member cannot sync it', async () => {
+    fetchSubscription.mockResolvedValue(sub({ notes: { member_id: 'someone' } }));
+    expect((await run(ctl.syncPaidSubscription, { subscription_id: 'sub_x' })).statusCode).toBe(403);
+    expect(billing.activateFromSubscription).not.toHaveBeenCalled();
   });
+  test('an approved mandate that has not charged grants nothing', async () => {
+    fetchSubscription.mockResolvedValue(sub({ status: 'authenticated' }));
+    const res = await run(ctl.syncPaidSubscription, { subscription_id: 'sub_x' });
+    expect(billing.activateFromSubscription).not.toHaveBeenCalled();
+    expect(res.body.pending).toBe(true);
+  });
+  test('a charged one activates', async () => {
+    fetchSubscription.mockResolvedValue(sub());
+    const res = await run(ctl.syncPaidSubscription, { subscription_id: 'sub_x' });
+    expect(billing.activateFromSubscription).toHaveBeenCalled();
+    expect(res.body.pending).toBe(false);
+  });
+  test('a plan change is settled, and says whether it landed', async () => {
+    fetchSubscription.mockResolvedValue(sub({ status: 'authenticated', notes: { member_id: 'm1', change: 'upgrade' } }));
+    change.settlePlanChange.mockResolvedValue({ settled: false, pending: true });
+    expect((await run(ctl.syncPaidSubscription, { subscription_id: 'sub_x' })).body.pending).toBe(true);
+    change.settlePlanChange.mockResolvedValue({ settled: true, tierId: 't' });
+    expect((await run(ctl.syncPaidSubscription, { subscription_id: 'sub_x' })).body).toMatchObject({ pending: false, change: 'upgrade' });
+  });
+});
 
-  test('someone else’s order moves nothing', async () => {
-    mockRzp.orders.fetch.mockResolvedValue({ id: 'order_up1', amount: 124950, notes: { ...goodNotes, member_id: 'someone_else' } });
-    const res = mkRes();
-    await ctl.verifyUpgrade(req(body), res);
-    expect(res.statusCode).toBe(400);
-    expect(billing.applyUpgrade).not.toHaveBeenCalled();
-  });
-
-  test('an amount that does not match the quoted difference moves nothing', async () => {
-    mockRzp.orders.fetch.mockResolvedValue({ id: 'order_up1', amount: 100, notes: goodNotes });
-    const res = mkRes();
-    await ctl.verifyUpgrade(req(body), res);
-    expect(res.statusCode).toBe(400);
-    expect(billing.applyUpgrade).not.toHaveBeenCalled();
-  });
-
-  test('an order for a booking or product is not an upgrade', async () => {
-    mockRzp.orders.fetch.mockResolvedValue({ id: 'order_up1', amount: 124950, notes: { ...goodNotes, kind: 'course' } });
-    const res = mkRes();
-    await ctl.verifyUpgrade(req(body), res);
-    expect(res.statusCode).toBe(400);
-    expect(billing.applyUpgrade).not.toHaveBeenCalled();
-  });
-
-  test('a retry after the move already landed is a no-op, not a second charge', async () => {
-    mockCurrent = { id: 's1', tier_id: 't_founding', razorpay_subscription_id: 'sub_up', tier: { price_inr: 1499 } };
-    const res = mkRes();
-    await ctl.verifyUpgrade(req(body), res);
-    expect(res.body).toEqual({ upgraded: true, reused: true, tier_id: 't_founding' });
-    expect(billing.applyUpgrade).not.toHaveBeenCalled();
-  });
-
-  test('no live membership to move: 409', async () => {
-    mockCurrent = null;
-    const res = mkRes();
-    await ctl.verifyUpgrade(req(body), res);
-    expect(res.statusCode).toBe(409);
-    expect(billing.applyUpgrade).not.toHaveBeenCalled();
-  });
+test('/cancel ends now only for an explicit true', async () => {
+  await run(ctl.cancelSubscription, { host_id: 'h1', now: 'false' });
+  await run(ctl.cancelSubscription, { host_id: 'h1', now: true });
+  expect(billing.cancelForMember.mock.calls.map((c) => c[0].now)).toEqual([false, true]);
 });

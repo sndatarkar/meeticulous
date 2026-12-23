@@ -143,8 +143,8 @@ const Refund = () => (
         courseController hasAccess() only lets a buyer watch while course_purchases.payment_status
         is 'paid', and paymentController markPurchaseRefunded() flips a FULLY refunded sale to
         'refunded' — so a full course refund ends access; a partial one does not. Memberships:
-        membershipBillingService cancelForMember() cancels at cycle end; quoteUpgrade() prorates
-        upgrades. Neither product has a self-serve refund. Refund windows are a founder/legal call. */}
+        membershipBillingService cancelForMember() cancels at cycle end, or at once when the member
+        asks; quoteUpgrade() charges the difference; membershipPlanChange schedules the rest. Neither product has a self-serve refund. Refund windows are a founder/legal call. */}
     <Section title="6. Video courses">
       <ul className="list-disc pl-5 space-y-1.5">
         <li><strong>One payment, ongoing access.</strong> You pay the listed course price once. There is no separate booking or Platform Fee on a course. Access is granted in your account as soon as the payment is confirmed.</li>
@@ -157,11 +157,13 @@ const Refund = () => (
 
     <Section title="7. Paid memberships">
       <ul className="list-disc pl-5 space-y-1.5">
-        <li><strong>Monthly renewal.</strong> A paid membership is billed monthly through Razorpay and renews automatically each month until you cancel. There is no Platform Fee on top of the tier price.</li>
-        <li><strong>Cancel any time.</strong> You can cancel from <Link to="/user/memberships" className="text-primary hover:underline">your memberships</Link>. Cancelling stops the next renewal. Your membership stays active until the end of the month you have already paid for, and then ends.</li>
-        <li><strong>No automatic refund for the current month.</strong> Cancelling does not refund the period already paid for. Any refund request is reviewed case by case by our team, who may consult the host.</li>
-        <li><strong>Moving up a tier</strong> takes effect straight away. You pay only the difference for the days left in your current month (the unused part of your current tier is credited), and the new tier&rsquo;s full price is charged from your next renewal date. You are never charged twice for the same days.</li>
-        <li><strong>Moving down a tier:</strong> cancel your current membership first. It stays active until the end of the paid month, and you can then join the lower tier.</li>
+        <li><strong>Renewal.</strong> A paid membership is billed through Razorpay, monthly or yearly as you chose, and renews automatically until you cancel. There is no Platform Fee on top of the tier price.</li>
+        <li><strong>Cancel any time.</strong> You can cancel from <Link to="/user/memberships" className="text-primary hover:underline">your memberships</Link>. Cancelling stops the next renewal. Your membership stays active until the end of the period you have already paid for, and then ends. If the host has a free tier, you move to it.</li>
+        <li><strong>Ending it straight away.</strong> After cancelling you can also choose to end access at once. This does not bring a refund for the days left.</li>
+        <li><strong>Changing your mind.</strong> Until that date you can keep the membership by approving a new AutoPay. Nothing is charged until your next renewal date.</li>
+        <li><strong>No automatic refund for the current period.</strong> Cancelling does not refund the period already paid for. Any refund request is reviewed case by case by our team, who may consult the host.</li>
+        <li><strong>Moving up a tier</strong> takes effect straight away. You pay only the difference between the two tiers for the days left in your current period, and the new tier&rsquo;s full price is charged from your next renewal date. You are never charged twice for the same days.</li>
+        <li><strong>Moving down a tier, or between monthly and yearly:</strong> you approve the new plan now and pay nothing. You keep your current tier until the end of the period you have paid for; the new plan starts, and is charged, then.</li>
         <li><strong>If a renewal payment fails,</strong> we will let you know. Your membership may stay active for a short time while payment is retried, and may end if it cannot be collected.</li>
         <li><strong>Free tiers</strong> involve no payment, so there is nothing to refund. You can leave a free tier at any time.</li>
         <li><strong>You get a full refund</strong> of a membership charge in the cases listed in Section 3 &mdash; for example if you were charged twice or charged after your cancellation took effect.</li>

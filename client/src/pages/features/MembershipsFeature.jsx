@@ -11,7 +11,7 @@
 //   tier fields .............. name, monthly price, optional yearly (1x < yearly < 12x monthly), perks (<=12), description, seat cap, pass colourway
 //   billing .................. Razorpay Subscriptions, monthly or yearly; "Renews by UPI AutoPay or card" (MembershipCheckout.jsx)
 //   sign-in .................. guests confirm a code inside checkout
-//   upgrades ................. prorated difference now; downgrades = cancel, then rejoin
+//   upgrades ................. prorated difference now; downgrades, cycle switches = at period end (services/membershipPlanChange.js)
 //   failed payment ........... past_due, access kept 3 days past period end (entitlement.js)
 //   cancel ................... at cycle end, access until period end
 //   members-only posts ....... post visibility public | free members | a tier; higher tiers unlock lower; teaser or first 140 chars + lock
@@ -64,7 +64,7 @@ const STEPS = [
 
 const BILLING = [
   { icon: CalendarClock, title: 'Monthly or yearly', body: 'Every paid tier has a monthly price. Add a yearly price below twelve months to reward members who commit.' },
-  { icon: RefreshCw, title: 'Upgrades are prorated', body: 'A member moving up a tier pays only the difference for the rest of the cycle. Moving down means cancelling and rejoining.' },
+  { icon: RefreshCw, title: 'Upgrades are prorated', body: 'A member moving up a tier pays only the difference for the rest of the cycle. Moving down waits until the period they have paid for ends.' },
   { icon: CreditCard, title: 'A failed payment is not an instant lockout', body: 'If a renewal fails, the membership shows Payment due and access carries on for three days past the period end.' },
   { icon: X, title: 'Cancelling is fair to both sides', body: 'A member who cancels keeps access until the period they paid for ends, and their pass shows the date.' },
 ];

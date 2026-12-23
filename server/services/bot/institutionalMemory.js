@@ -35,6 +35,7 @@ async function recallCommunity(queryText, limit = MAX) {
       .from('community_posts')
       .select('id, title, body, status, comment_count')
       .eq('status', 'visible')
+      .eq('audience', 'public') // never repeat members-only text to a stranger
       .gt('comment_count', 0) // answered only
       .textSearch('body', q, { type: 'websearch', config: 'english' })
       .limit(limit);

@@ -100,17 +100,3 @@ describe('activateFromSubscription stores the cadence', () => {
     expect(inserts[1].row).not.toHaveProperty('billing_cadence');
   });
 });
-
-describe('upgrade keeps the cadence', () => {
-  test('order notes carry the cadence', async () => {
-    await billing.createUpgradeOrder({ tier, current: { tier_id: 't0' }, memberId: 'm1', hostId: 'h1', quote: { dueNowInr: 5370, creditInr: 380 }, cadence: 'annual' });
-    expect(mockRzp.orders.create.mock.calls[0][0].notes.cadence).toBe('annual');
-  });
-  test('applyUpgrade subscribes on the cadence the order was for', async () => {
-    await billing.applyUpgrade({
-      notes: { member_id: 'm1', host_id: 'h1', tier_id: 't1', cadence: 'annual', due_now_inr: 5370 },
-      current: { id: 's1', current_period_end: null, razorpay_subscription_id: null }, tier,
-    });
-    expect(rail.createSubscription).toHaveBeenCalledWith(expect.objectContaining({ cadence: 'annual', planId: 'plan_new' }));
-  });
-});

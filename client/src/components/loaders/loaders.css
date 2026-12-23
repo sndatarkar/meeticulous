@@ -49,51 +49,6 @@
   100% { transform: translateY(0); }
 }
 
-/* ── 01 · The Slot Pulse (2x2 calendar cells) ──────────────────────────── */
-.mt-slot-pulse {
-  --sp-size: 48px;
-  --sp-accent: var(--mt-maroon, #960D32);
-  width: var(--sp-size);
-  height: var(--sp-size);
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  gap: calc(var(--sp-size) * 0.12);
-}
-.mt-slot-cell {
-  position: relative;
-  border-radius: calc(var(--sp-size) * 0.14);
-  background: var(--mt-blush, #FFE4EA);
-  animation: mtSlotCycle 1.6s cubic-bezier(.4, 0, .2, 1) infinite;
-}
-.mt-slot-cell::after {
-  content: "";
-  position: absolute;
-  width: 24%;
-  height: 24%;
-  right: 16%;
-  top: 16%;
-  border-radius: 50%;
-  background: var(--mt-pink, #FF9FB0);
-  opacity: 0;
-  transform: scale(0.3);
-  animation: mtSlotDot 1.6s cubic-bezier(.4, 0, .2, 1) infinite;
-}
-.mt-slot-cell:nth-child(1), .mt-slot-cell:nth-child(1)::after { animation-delay: 0s; }
-.mt-slot-cell:nth-child(2), .mt-slot-cell:nth-child(2)::after { animation-delay: 0.25s; }
-.mt-slot-cell:nth-child(4), .mt-slot-cell:nth-child(4)::after { animation-delay: 0.50s; }
-.mt-slot-cell:nth-child(3), .mt-slot-cell:nth-child(3)::after { animation-delay: 0.75s; }
-
-@keyframes mtSlotCycle {
-  0%, 100% { background: var(--mt-blush, #FFE4EA); transform: scale(1); }
-  22% { background: var(--mt-marigold, #F6C35A); transform: scale(1.06); }
-  48% { background: var(--sp-accent); transform: scale(0.96); }
-  72% { background: var(--mt-rose, #E0506F); transform: scale(1); }
-}
-@keyframes mtSlotDot {
-  0%, 32%, 82%, 100% { opacity: 0; transform: scale(0.2); }
-  48%, 68% { opacity: 1; transform: scale(1); }
-}
-
 /* ── 02 · Contextual Agent on Duty ─────────────────────────────────────── */
 .mt-agent-duty {
   display: inline-flex;
@@ -164,78 +119,6 @@
 @keyframes mtDotWave {
   0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
   40% { opacity: 1; transform: translateY(-4px); }
-}
-
-/* ── 03 · Slot Peek-a-Boo ──────────────────────────────────────────────── */
-.mt-peek {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-}
-.mt-peek__stage {
-  position: relative;
-  width: 108px;
-  height: 104px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-.mt-peek__mask {
-  position: absolute;
-  bottom: 36px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 78px;
-  height: 78px;
-  overflow: hidden;
-  pointer-events: none;
-}
-.mt-peek__sprite {
-  position: absolute;
-  left: 50%;
-  bottom: -62px;
-  transform: translateX(-50%);
-  transition: bottom 0.34s cubic-bezier(.34, 1.56, .64, 1);
-}
-.mt-peek__sprite.is-up {
-  bottom: -14px;
-}
-.mt-peek__card {
-  position: relative;
-  z-index: 2;
-  width: 82px;
-  height: 60px;
-  border-radius: 18px;
-  background: var(--mt-maroon, #960D32);
-  box-shadow: 0 10px 24px rgba(122, 10, 40, 0.20);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 10px 12px;
-}
-.mt-peek__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.mt-peek__pill {
-  width: 24px;
-  height: 5px;
-  border-radius: 99px;
-  background: rgba(255, 228, 234, 0.35);
-}
-.mt-peek__dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--mt-pink, #FF9FB0);
-  transition: background 0.25s ease;
-}
-.mt-peek__bar {
-  width: 46px;
-  height: 6px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.88);
 }
 
 /* ── 04 · The Agent March (4 distinct front-facing walk cycles on a scrolling road) ── */
@@ -434,8 +317,8 @@
   gap: 8px;
 }
 .mt-ee__svg {
-  width: 104px;
-  height: 70px;
+  width: var(--ee-w, 104px);
+  height: calc(var(--ee-w, 104px) * 70 / 104);
   overflow: visible;
 }
 .mt-ee__bg {
@@ -489,8 +372,6 @@
   .mt-sr-tail,
   .mt-sr-foot-l,
   .mt-sr-foot-r,
-  .mt-slot-cell,
-  .mt-slot-cell::after,
   .mt-agent-duty__bob,
   .mt-agent-duty__dots span,
   .mt-march__walker > svg,
@@ -503,8 +384,4 @@
   .mt-ee__ink {
     stroke-dashoffset: 0;
   }
-  .mt-slot-cell:nth-child(1) { background: var(--mt-marigold, #F6C35A); }
-  .mt-slot-cell:nth-child(2) { background: var(--sp-accent); }
-  .mt-slot-cell:nth-child(3) { background: var(--mt-rose, #E0506F); }
-  .mt-slot-cell:nth-child(4) { background: var(--mt-blush, #FFE4EA); }
 }
