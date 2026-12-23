@@ -17,7 +17,7 @@ Admin endpoints require the admin JWT (`localStorage['bas_admin']`).
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | POST | `/register/vendor` | — | Register vendor. Body: `{ email, password, name }` |
-| POST | `/register/user` | — | Register guest. Body: `{ email, password, name }` |
+| POST | `/register/user` | — | Removed, answers 410. Guests join with a code (`/send-otp`, `/verify-otp-login`) |
 | POST | `/login` | — | Login. Body: `{ email, password }` → `{ token, refresh_token, user }` |
 | GET | `/me` | ✓ | Get current user profile |
 | POST | `/send-otp` | — | Send OTP. Body: `{ email, type }` (`'booking'` or `'password_reset'`) |

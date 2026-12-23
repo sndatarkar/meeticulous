@@ -15,7 +15,7 @@ import {
 import Seo from "../components/common/Seo";
 import Tooltip from "../components/common/Tooltip";
 import { ogCard } from "../config/ogImages";
-import { SITE_URL, marketingEntityJsonLd } from "../utils/seo";
+import { SITE_URL, DEFINITION, marketingEntityJsonLd } from "../utils/seo";
 import PageByline from "../components/common/PageByline";
 import {
   PLAN_COLUMNS,
@@ -80,7 +80,7 @@ const JSON_LD = {
   "@type": "Product",
   name: "Meeticulous",
   description:
-    `Appointment booking for Indian creators — publish services, get booked via OTP or login, collect payments through Razorpay. Starter has ${STARTER_COMMISSION_PCT}% platform commission; Pro offers 0% Meeticulous platform commission on paid appointments.`,
+    `${DEFINITION} Publish services, get booked and collect payments through Razorpay. Starter has ${STARTER_COMMISSION_PCT}% platform commission; Pro offers 0% Meeticulous platform commission on paid appointments.`,
   brand: { "@type": "Brand", name: "Meeticulous" },
   // Prices are GST-INCLUSIVE, matching what the cards show and what Razorpay
   // actually charges. These are indexed into rich results, so a stale number

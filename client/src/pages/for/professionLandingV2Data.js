@@ -67,7 +67,7 @@ export const V2_LANDING = {
       imageAlt: 'A driving instructor guiding a learner at the wheel of an L-plate car, with a friendly mascot on the dashboard.',
       imagePosition: 'object-right-bottom',
       headline: 'Driving school booking software',
-      headlineAccent: 'that keeps every car on the road.',
+      headlineAccent: 'that fills your lesson slots.',
       headlineTail: '',
       subline:
         'One link takes every lesson booking. Learners pick a car or two-wheeler slot, pay online, and the time locks instantly — so your phone stops ringing all day and no instructor hour goes to waste.',
@@ -139,7 +139,7 @@ export const V2_LANDING = {
     beforeAfter: {
       eyebrow: 'Before / after',
       title: 'From phone calls to one clean link.',
-      lead: 'Same school, two ways to run it. One of them keeps every car busy.',
+      lead: 'Same school, two ways to run it. One of them fills your lesson slots.',
       before: [
         'Lessons booked over calls, WhatsApp and a paper diary',
         'Fees collected in cash on the day, or promised and forgotten',
@@ -171,6 +171,7 @@ export const V2_LANDING = {
     faq: [
       { q: 'What is the best driving school booking software in India?', a: 'Meeticulous lets learners book car and two-wheeler lessons online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can I list different lesson types with different prices?', a: 'Yes. Add each lesson — car, two-wheeler, refresher, highway practice — as its own service with its own duration and price. Learners pick the one they want and a free slot.' },
+      { q: 'Can I run several cars at once?', a: 'Not in parallel yet. One account has one calendar, so two cars or two instructors cannot be booked for the same slot. Each car or instructor needs its own account for now.' },
       { q: 'Will it stop learners from skipping a booked lesson?', a: 'No tool can stop every no-show, but paying upfront and getting automatic WhatsApp and email reminders makes a missed lesson far less likely. The fee is already collected, so there is nothing to chase.' },
       { q: 'Do learners need an app or account to book?', a: 'No. Learners open your link, pick a lesson and a slot, and pay. It works straight from your website, Google profile, Instagram or WhatsApp.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
@@ -213,7 +214,7 @@ export const V2_LANDING = {
         'conference hall booking software, seminar hall booking system india, venue booking software, meeting hall booking online, banquet hall booking software, boardroom booking system, book a conference hall online',
       ogTitle: 'Still answering "is the hall free?" all day? Fix it for ₹4/day.',
       ogDescription:
-        'Organisers see live availability, book your hall, pay online, and the date locks — automatically. The booking page every conference venue in India should already have.',
+        'Organisers see live availability, book your hall, pay online, and the slot locks — automatically. The booking page every conference venue in India should already have.',
       ogImage: ogCard('for-conference-halls'),
     },
 
@@ -222,10 +223,10 @@ export const V2_LANDING = {
       image: '/images/hero/conference-hero-wide.jpg',
       imageAlt: 'A presenter leading a meeting with two colleagues at a table in a bright office, with friendly mascots on a shelf.',
       headline: 'Conference hall booking software',
-      headlineAccent: 'that turns enquiries into confirmed dates.',
+      headlineAccent: 'that turns enquiries into confirmed bookings.',
       headlineTail: '',
       subline:
-        'One link replaces the endless enquiry thread. Organisers check live availability, pick a hall and a slot, pay online, and the date locks — so your sales desk stops answering "is it free on the 14th?" all week.',
+        'One link replaces the endless enquiry thread. Organisers check live availability, pick a slot, pay online, and the slot locks — so your sales desk stops answering "is it free on the 14th?" all week.',
       ctaText: 'List my hall',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['Conference halls', 'Seminar rooms', 'Training rooms', 'Boardrooms', 'Event venues'],
@@ -233,16 +234,16 @@ export const V2_LANDING = {
         brand: 'Lotus Convention Centre',
         tag: 'Andheri East, Mumbai · available today',
         services: [
-          { name: 'Boardroom (12 seats)', meta: 'Per hour · projector + screen', price: '₹1,500' },
-          { name: 'Seminar Hall (60 seats)', meta: 'Half day · AV + podium', price: '₹12,000' },
-          { name: 'Conference Hall (150 seats)', meta: 'Full day · stage + sound', price: '₹35,000' },
+          { name: 'Seminar Hall, 1 hour', meta: 'Boardroom layout · projector + screen', price: '₹3,000' },
+          { name: 'Seminar Hall, half day', meta: '4 hours · AV + podium', price: '₹12,000' },
+          { name: 'Seminar Hall, full day', meta: '8 hours · stage + sound', price: '₹22,000' },
         ],
       },
     },
 
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
-      { to: 24, suffix: '/7', label: 'Dates held, even when the sales desk is closed' },
+      { to: 24, suffix: '/7', label: 'Slots booked, even when the sales desk is closed' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your venue online' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
@@ -256,8 +257,8 @@ export const V2_LANDING = {
       lead: 'Organisers compare a few venues in an afternoon and book the one that answers first. Meeticulous gives them live availability and a way to pay on the spot.',
       items: [
         { title: 'Live availability', desc: 'Organisers see which slots are free right now — no "let me check and get back to you".' },
-        { title: 'Paid upfront', desc: 'The booking fee is collected online via UPI, card or netbanking. A date is held with money behind it, not a verbal yes.' },
-        { title: 'No double-booked dates', desc: 'A slot locks the moment it is taken, and Google Calendar sync blocks your busy times.' },
+        { title: 'Paid upfront', desc: 'The booking fee is collected online via UPI, card or netbanking. A slot is held with money behind it, not a verbal yes.' },
+        { title: 'No double-booked slots', desc: 'A slot locks the moment it is taken, and Google Calendar sync blocks your busy times.' },
       ],
     },
 
@@ -267,7 +268,7 @@ export const V2_LANDING = {
       title: 'A booking in three steps.',
       steps: [
         { title: 'Share your link', desc: 'Put one link on your website, Google profile, venue listings and WhatsApp. Organisers need no app.' },
-        { title: 'They book & pay', desc: 'An organiser picks a slot, pays the fee online, and the date locks instantly.' },
+        { title: 'They book & pay', desc: 'An organiser picks a slot, pays the fee online, and the slot locks instantly.' },
         { title: 'You just host', desc: 'It lands on your Google Calendar, reminders go out automatically, and the money is already in.' },
       ],
     },
@@ -276,11 +277,11 @@ export const V2_LANDING = {
     whatYouGet: {
       eyebrow: 'What you get',
       title: 'Everything the venue needs.',
-      lead: 'One page sells boardrooms, seminar halls and full-day events — not just a calendar.',
+      lead: 'One page sells hourly, half-day and full-day slots — not just a calendar.',
       items: [
         { title: 'Online payments', desc: 'Collect the booking fee upfront by UPI, card or netbanking.' },
-        { title: 'Hourly, half-day & full-day', desc: 'Price each hall by the slot length that suits it, from a one-hour boardroom to a full-day conference.' },
-        { title: 'One space, one calendar', desc: 'Built for one bookable hall per account. Each booking locks its slot so the date can never be sold twice.' },
+        { title: 'Hourly, half-day & full-day', desc: 'Price your hall by slot length, from a one-hour meeting to a full-day conference of up to 8 hours.' },
+        { title: 'One space, one calendar', desc: 'Built for one bookable hall per account. Each booking locks its slot so the same time can never be sold twice.' },
         { title: 'WhatsApp + email reminders', desc: 'Automatic reminders go out before the event so timings and setup stay on track.' },
         { title: 'Google Calendar sync', desc: 'Busy times blocked, bookings added — never double-booked.' },
         { title: 'Clear GST on fees', desc: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
@@ -294,7 +295,7 @@ export const V2_LANDING = {
     beforeAfter: {
       eyebrow: 'Before / after',
       title: 'From enquiry threads to one clean link.',
-      lead: 'Same venue, two ways to run it. One of them confirms dates while you sleep.',
+      lead: 'Same venue, two ways to run it. One of them confirms bookings while you sleep.',
       before: [
         'Availability checked over calls, emails and a shared sheet',
         'Dates held on a verbal yes, then lost to a faster venue',
@@ -325,9 +326,9 @@ export const V2_LANDING = {
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
       { q: 'What is the best conference hall booking software in India?', a: 'Meeticulous lets organisers check live availability and book your conference hall, seminar room or boardroom online, pay the fee upfront via UPI or card, and get automatic reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
-      { q: 'Can I price halls by the hour, half day or full day?', a: 'Yes. Add each hall as a service with the duration and price that suits it — an hourly boardroom, a half-day seminar hall, a full-day conference hall. Organisers book the exact slot and pay upfront.' },
+      { q: 'Can I price my hall by the hour, half day or full day?', a: 'Yes. Add each slot length as its own service with its own price — one hour, a half day, or a full day of up to 8 hours. Organisers book the exact slot and pay upfront.' },
       { q: 'Can I manage several halls on one booking page?', a: 'Not in parallel yet. Meeticulous is built for one bookable space per account: services on one account share a single calendar, so two halls cannot be booked for the same slot. Parallel booking across several halls is on our roadmap; until then a separate account per hall is the workaround. We would rather tell you upfront.' },
-      { q: 'Do organisers need an app or account to book?', a: 'No. Organisers open your link, pick a hall and a slot, and pay. It works straight from your website, venue listing, Google profile or WhatsApp.' },
+      { q: 'Do organisers need an app or account to book?', a: 'No. Organisers open your link, pick a slot, and pay. It works straight from your website, venue listing, Google profile or WhatsApp.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
 
@@ -368,7 +369,7 @@ export const V2_LANDING = {
         'photo studio booking software, photography studio booking system india, studio rental booking, photographer booking app, book a photoshoot online, photo studio scheduling software, studio hire booking',
       ogTitle: 'Still booking shoots over Instagram DMs? Fix it for ₹4/day.',
       ogDescription:
-        'Clients pick a slot, pay online, and the date locks — automatically. The booking link every photo studio in India should already have in its bio.',
+        'Clients pick a slot, pay online, and the slot locks — automatically. The booking link every photo studio in India should already have in its bio.',
       ogImage: ogCard('for-photo-studios'),
     },
 
@@ -380,7 +381,7 @@ export const V2_LANDING = {
       headlineAccent: 'that keeps your calendar shooting.',
       headlineTail: '',
       subline:
-        'One link for every session. Clients pick a portrait slot, a product shoot or an hourly studio hire, pay online, and the date locks — so you spend your day behind the lens, not in the DMs.',
+        'One link for every session. Clients pick a portrait slot, a product shoot or an hourly studio hire, pay online, and the slot locks — so you spend your day behind the lens, not in the DMs.',
       ctaText: 'Book me out',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['Portrait sessions', 'Product shoots', 'Studio hire', 'Family & maternity', 'Brand & fashion'],
@@ -410,7 +411,7 @@ export const V2_LANDING = {
       lead: 'Someone loves your portfolio at 11pm and wants a date. Meeticulous turns that moment into a paid booking instead of a DM you answer tomorrow.',
       items: [
         { title: 'Self-serve booking', desc: 'Clients pick a session type and a slot from your live availability — no endless "which dates are free?" messages.' },
-        { title: 'Paid upfront', desc: 'The booking fee is collected online via UPI, card or netbanking. A booked date is a paid date, not a maybe.' },
+        { title: 'Paid upfront', desc: 'The booking fee is collected online via UPI, card or netbanking. A booked slot is a paid slot, not a maybe.' },
         { title: 'No clashing shoots', desc: 'Every slot locks the moment it is taken, so the studio is never promised to two clients.' },
       ],
     },
@@ -420,7 +421,7 @@ export const V2_LANDING = {
       title: 'A booking in three steps.',
       steps: [
         { title: 'Share your link', desc: 'Put one link in your Instagram bio, website, Google profile and WhatsApp. Clients need no app.' },
-        { title: 'They book & pay', desc: 'A client picks a session and a slot, pays the fee online, and the date locks instantly.' },
+        { title: 'They book & pay', desc: 'A client picks a session and a slot, pays the fee online, and the slot locks instantly.' },
         { title: 'You just shoot', desc: 'It lands on your Google Calendar, reminders go out automatically, and the money is already in.' },
       ],
     },
@@ -475,7 +476,7 @@ export const V2_LANDING = {
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
       { q: 'What is the best photo studio booking software in India?', a: 'Meeticulous lets clients book portrait sessions, product shoots and studio hire online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
-      { q: 'Can I rent my studio by the hour and sell shoots too?', a: 'Yes. Add studio hire as an hourly service and each shoot type — portraits, products, family sessions — as its own service with its own duration and price. Everything shares one live calendar.' },
+      { q: 'Can I rent my studio by the hour and sell shoots too?', a: 'Yes. Add studio hire as an hourly service and each shoot type — portraits, products, family sessions — as its own service with its own duration and price. Everything shares one live calendar, so a studio hire and a shoot cannot run in the same slot.' },
       { q: 'Can I take bookings from my Instagram bio?', a: 'Yes. Meeticulous gives you one booking link you can put in your Instagram bio, website, Google profile or WhatsApp. Clients tap it, choose a slot and pay — no app or sign-up call needed.' },
       { q: 'Will it block my calendar when I am already booked?', a: 'Yes. With Google Calendar sync your busy times are blocked automatically and every new booking is added, so a client can never book a slot you are already on.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
@@ -854,7 +855,7 @@ export const V2_LANDING = {
       image: '/images/hero/educator-hero-wide.webp',
       imageAlt: 'An educator teaching a student on a laptop at a desk with books, a globe and stationery.',
       imagePosition: 'object-bottom',
-      audiences: ['School tutors', 'Test-prep coaches', 'Skill trainers', 'Workshop hosts'],
+      audiences: ['School tutors', 'Test-prep coaches', 'Skill trainers', 'Doubt sessions'],
       mock: {
         brand: 'Iyer Maths Classes',
         tag: 'Class 9–12 · Bengaluru · online + home',
@@ -902,7 +903,7 @@ export const V2_LANDING = {
     whatYouGet: {
       eyebrow: 'What you get',
       title: 'Everything a teaching practice needs.',
-      lead: 'One page runs trial classes, 1:1 sessions and workshops — not just a calendar.',
+      lead: 'One page runs trial classes, 1:1 lessons and doubt sessions — not just a calendar.',
       items: [
         { title: 'Online payments', desc: 'Collect the full fee upfront by UPI, card or netbanking.' },
         { title: 'Slot-based classes', desc: 'Offer 1:1 classes and doubt sessions, each with its own duration and price.' },
@@ -952,6 +953,7 @@ export const V2_LANDING = {
     faq: [
       { q: 'What is the best booking software for educators in India?', a: 'Meeticulous lets students and parents book trial classes, 1:1 sessions and coaching slots online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
       { q: 'Can parents pay for a class before it starts?', a: 'Yes. The fee is collected when the slot is booked, via UPI, card or netbanking. You are paid before the class, not after a reminder.' },
+      { q: 'Can I run group batches or workshops?', a: 'Not yet. Each slot takes one student, so group classes with shared seats are not supported today. It works best for trial classes, 1:1 lessons and doubt sessions.' },
       { q: 'Can I offer a trial class for new students?', a: 'Yes. Add a trial or demo class as its own service with a shorter duration and a lower price. New students book it themselves, with no phone call needed.' },
       { q: 'Does it work for online and in-person classes?', a: 'Yes. Add each class type as a service. You teach it online or in person as you prefer — the booking page handles the slot, the payment and the reminders either way.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
@@ -1035,10 +1037,10 @@ export const V2_LANDING = {
       eyebrow: 'Why it works',
       title: 'Your calendar should keep time,',
       titleAccent: 'so you can keep the beat.',
-      lead: 'Students want a lesson slot in ten seconds and organisers want a date locked. Meeticulous turns your availability into a page that books, bills and reminds on its own.',
+      lead: 'Students want a lesson slot in ten seconds and organisers want a quick yes. Meeticulous turns your availability into a page that books, bills and reminds on its own.',
       items: [
         { title: 'Lessons, studio and gigs on one link', desc: 'Offer lesson slots, rehearsal hours and gig bookings together — each with its own price and duration.' },
-        { title: 'Paid before the downbeat', desc: 'Students pay for the lesson and organisers pay a booking amount upfront, by UPI, card or netbanking.' },
+        { title: 'Paid before the downbeat', desc: 'Students pay for the lesson and organisers pay your booking advance upfront, by UPI, card or netbanking.' },
         { title: 'No clashing gigs', desc: 'Google Calendar sync blocks busy times, so a lesson never lands on top of a soundcheck.' },
       ],
     },
@@ -1049,7 +1051,7 @@ export const V2_LANDING = {
       title: 'A booking in three steps.',
       steps: [
         { title: 'Share your link', desc: 'Put one link on your Instagram, website and WhatsApp. Nothing for students or organisers to install.' },
-        { title: 'They book & pay', desc: 'A student picks a lesson, or an organiser a gig date, pays online, and the slot locks instantly.' },
+        { title: 'They book & pay', desc: 'A student picks a lesson, or an organiser a gig slot, pays online, and the slot locks instantly.' },
         { title: 'You just play', desc: 'It lands on your Google Calendar, reminders go out automatically, and the money is already in.' },
       ],
     },
@@ -1063,7 +1065,7 @@ export const V2_LANDING = {
         { title: 'Online payments', desc: 'Collect the full fee upfront by UPI, card or netbanking.' },
         { title: 'Lessons by the hour', desc: 'Set a price and duration for each lesson type; students book the exact slot.' },
         { title: 'Studio & rehearsal slots', desc: 'Price jam-room or studio time by the hour and let people book it themselves.' },
-        { title: 'Gig booking advance', desc: 'Collect an upfront amount from organisers to lock your date.' },
+        { title: 'Gig booking advance', desc: 'List a service priced at your advance. The slot locks when it is paid; block the rest of the day in your calendar.' },
         { title: 'WhatsApp + email reminders', desc: 'Automatic reminders before every booking cut no-shows.' },
         { title: 'Google Calendar sync', desc: 'Busy times blocked, bookings added — never double-booked.' },
         { title: 'Clear GST on fees', desc: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
@@ -1096,7 +1098,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian musicians work.',
       items: [
-        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any lesson and gig advance. Gateway charges and TDS/TCS apply separately.' },
+        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any lesson or gig advance. Gateway charges and TDS/TCS apply separately.' },
         { title: 'Your students are yours', desc: 'Student, organiser and booking data stays private to you — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page before your next rehearsal. No developer, no lock-in.' },
@@ -1107,8 +1109,8 @@ export const V2_LANDING = {
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
       { q: 'What is the best booking software for musicians in India?', a: 'Meeticulous lets students book music lessons and organisers book gigs online, paying the fee or booking advance upfront via UPI or card. It sends automatic WhatsApp and email reminders, syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
-      { q: 'Can I take lesson bookings and gig advances on the same page?', a: 'Yes. Add each as its own service — a 45-minute guitar lesson, a vocal coaching hour, a gig booking advance — each with its own price and duration. One link covers all of them.' },
-      { q: 'Can I rent out my studio or rehearsal room by the hour?', a: 'Yes. Add studio or jam-room time as an hourly service; people pick the exact slot and pay upfront. The slot locks instantly so it can never be double-booked.' },
+      { q: 'Can I take lesson bookings and gig advances on the same page?', a: 'Yes. Add each as its own service — a 45-minute guitar lesson, a vocal coaching hour, a gig booking advance — each with its own price and duration. The price you list is what they pay at booking, so set the gig service at the advance and collect the rest yourself. A booking holds its own slot, up to 8 hours; block the date in your calendar to keep the full day free.' },
+      { q: 'Can I rent out my studio or rehearsal room by the hour?', a: 'Yes. Add studio or jam-room time as an hourly service; people pick the exact slot and pay upfront. The slot locks instantly so it can never be double-booked. Studio hours and your lessons share one calendar.' },
       { q: 'Do students need an app to book?', a: 'No. Students and organisers open your link, pick a slot and pay. It works straight from your Instagram bio, website or WhatsApp.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
@@ -1166,7 +1168,7 @@ export const V2_LANDING = {
       headlineAccent: 'that fills every lesson slot.',
       headlineTail: '',
       subline:
-        'Learners pick a time, pay for the lesson upfront and show up — no more rescheduling over WhatsApp or waiting on a transfer. Teach French, German, Japanese or English on a calendar that runs itself.',
+        'Learners pick a time, pay for the lesson upfront and show up — no more fixing times over WhatsApp or waiting on a transfer. Teach French, German, Japanese or English on a calendar that runs itself.',
       ctaText: 'Book my classes',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['French', 'German', 'Japanese', 'Spoken English', 'Exam prep'],
@@ -1301,57 +1303,57 @@ export const V2_LANDING = {
 
     // ── SEO (commercial intent for Google) ───────────────────────────────────
     seo: {
-      title: 'Coworking Space Booking Software in India | Meeticulous',
+      title: 'Meeting Room Booking for Coworking Spaces | Meeticulous',
       description:
-        'Let members book desks and meeting rooms online. Coworking space booking software for India: desks and rooms paid upfront via UPI, with reminders. From ₹4/day.',
+        'Let members book your meeting room online. Meeting room booking software for coworking spaces in India: paid upfront via UPI, with reminders. From ₹4/day.',
       keywords:
-        'coworking space booking software, meeting room booking system india, hot desk booking app, desk booking software, coworking management software, book a coworking space online, conference room scheduling',
-      ogTitle: 'Still booking your coworking space over WhatsApp? Fix it for ₹4/day.',
+        'meeting room booking software, meeting room booking system india, coworking meeting room booking, book a meeting room online, conference room scheduling, hourly meeting room booking',
+      ogTitle: 'Still booking your meeting room over WhatsApp? Fix it for ₹4/day.',
       ogDescription:
-        'Members book a desk or meeting room, pay online, and get reminded — automatically. The booking page every coworking space in India should already have.',
+        'Members book your meeting room, pay online, and get reminded — automatically. The booking page every coworking space in India should already have.',
       ogImage: ogCard('for-coworking-spaces'),
     },
 
     // ── Hero ──────────────────────────────────────────────────────────────────
     hero: {
-      headline: 'Coworking space booking software',
-      headlineAccent: 'that fills every desk.',
+      headline: 'Meeting room booking software',
+      headlineAccent: 'for coworking spaces.',
       headlineTail: '',
       subline:
-        'One link takes every booking. Members pick a hot desk, cabin or meeting room, pay online, and the slot locks instantly — so your front desk stops juggling calls and your space stops sitting empty.',
-      ctaText: 'Set up my space',
+        'One link takes every meeting room booking. Members pick a time, pay online, and the slot locks instantly — so your front desk stops juggling calls and your room stops sitting empty.',
+      ctaText: 'Set up my room',
       microcopy: 'Free to start · No card needed · Live in minutes',
       image: '/images/hero/coworking-hero-wide.webp',
       imageAlt: 'Two colleagues chatting over a laptop at a desk in a bright coworking space.',
       imagePosition: 'object-bottom',
-      audiences: ['Hot desks', 'Private cabins', 'Meeting rooms', 'Event space', 'Day passes'],
+      audiences: ['Meeting rooms', 'Client meetings', 'Interviews', 'Team reviews', 'Training sessions'],
       mock: {
         brand: 'Eureka Coworking',
         tag: 'Baner, Pune · open now',
         services: [
-          { name: 'Hot Desk — Day Pass', meta: 'Per day · open floor', price: '₹399' },
-          { name: 'Meeting Room (6)', meta: 'Per hour · screen + whiteboard', price: '₹600' },
-          { name: 'Private Cabin', meta: 'Per day · lockable', price: '₹1,200' },
+          { name: 'Meeting Room, 1 hour', meta: 'Seats 6 · screen + whiteboard', price: '₹600' },
+          { name: 'Meeting Room, 2 hours', meta: 'Seats 6 · screen + whiteboard', price: '₹1,100' },
+          { name: 'Meeting Room, half day', meta: '4 hours · seats 6', price: '₹2,000' },
         ],
       },
     },
 
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
-      { to: 24, suffix: '/7', label: 'Desks booked, even after the front desk clocks off' },
+      { to: 24, suffix: '/7', label: 'Room slots booked, even after the front desk clocks off' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
-      { to: 5, prefix: '< ', suffix: ' min', label: 'To put your space online' },
+      { to: 5, prefix: '< ', suffix: ' min', label: 'To put your room online' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
     why: {
       eyebrow: 'Why it works',
-      title: 'A booking page should fill the space,',
+      title: 'A booking page should fill the room,',
       titleAccent: 'not just show it.',
-      lead: 'Members want to reserve a desk in ten seconds, not wait for a reply. Meeticulous turns your availability into a page that books and bills itself.',
+      lead: 'Members want to reserve a room in ten seconds, not wait for a reply. Meeticulous turns your availability into a page that books and bills itself.',
       items: [
-        { title: 'Self-serve booking', desc: 'Members pick a desk, cabin or room and a time from your live availability — no calls, no WhatsApp back-and-forth.' },
+        { title: 'Self-serve booking', desc: 'Members pick a time from your live availability — no calls, no WhatsApp back-and-forth.' },
         { title: 'Paid upfront', desc: 'The fee is collected at booking via UPI, card or netbanking. No chasing payments at month-end.' },
         { title: 'Never double-booked', desc: 'A slot locks the moment it is taken, and Google Calendar sync blocks your busy times.' },
       ],
@@ -1363,7 +1365,7 @@ export const V2_LANDING = {
       title: 'A booking in three steps.',
       steps: [
         { title: 'Share your link', desc: 'Put one link on your website, Google profile and WhatsApp. No app for members to install.' },
-        { title: 'They book & pay', desc: 'A member picks a desk or meeting room, pays the fee online, and the slot locks instantly.' },
+        { title: 'They book & pay', desc: 'A member picks a time, pays the fee online, and the slot locks instantly.' },
         { title: 'You just host', desc: 'It lands on your Google Calendar, reminders go out automatically, and the money is already in.' },
       ],
     },
@@ -1371,17 +1373,17 @@ export const V2_LANDING = {
     // ── What you get — honest feature grid ────────────────────────────────────
     whatYouGet: {
       eyebrow: 'What you get',
-      title: 'Everything the space needs.',
-      lead: 'One page runs desks, rooms and day passes — not just a calendar.',
+      title: 'Everything your meeting room needs.',
+      lead: 'One page takes the booking, the payment and the reminders — not just a calendar.',
       items: [
         { title: 'Online payments', desc: 'Collect the full fee upfront by UPI, card or netbanking.' },
-        { title: 'Meeting-room booking', desc: 'Price rooms by the hour; members book the exact slot they need.' },
-        { title: 'Hot desks & day passes', desc: 'Sell single-day access without a membership or a sign-up call.' },
+        { title: 'Meeting-room booking', desc: 'Price the room by the hour or half day; members book the exact slot they need.' },
+        { title: 'One room, one calendar', desc: 'Built for one bookable room per account. Each booking locks its slot so the same time can never be sold twice.' },
         { title: 'WhatsApp + email reminders', desc: 'Automatic reminders before every booking cut no-shows.' },
         { title: 'Google Calendar sync', desc: 'Busy times blocked, bookings added — never double-booked.' },
         { title: 'Clear GST on fees', desc: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
         { title: 'Reviews & ratings', desc: 'Collect member reviews that win the next booking.' },
-        { title: 'Get discovered', desc: 'List your space on the Meeticulous Explore marketplace.' },
+        { title: 'Get discovered', desc: 'List your room on the Meeticulous Explore marketplace.' },
       ],
       addons: ['Member accounts', 'Digital products', 'Client CRM', 'Custom booking rules'],
     },
@@ -1390,7 +1392,7 @@ export const V2_LANDING = {
     beforeAfter: {
       eyebrow: 'Before / after',
       title: 'From WhatsApp mess to one clean link.',
-      lead: 'Same space, two ways to run it. One of them fills the desks on its own.',
+      lead: 'Same room, two ways to run it. One of them fills the slots on its own.',
       before: [
         'Bookings scattered across calls, DMs and a paper register',
         'Payments chased at month-end, some never collected',
@@ -1398,7 +1400,7 @@ export const V2_LANDING = {
         'Front desk tied up confirming slots all day',
       ],
       after: [
-        'One link takes every desk and room booking',
+        'One link takes every meeting room booking',
         'Fee paid upfront, confirmed instantly',
         'Each slot locks the instant it is booked',
         'Front desk freed to actually host members',
@@ -1420,18 +1422,18 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best coworking space booking software in India?', a: 'Meeticulous lets your members book hot desks, private cabins and meeting rooms online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
-      { q: 'Can members book meeting rooms by the hour?', a: 'Yes. Add each meeting room as an hourly service; members pick the exact slot they need and pay for it upfront. The slot locks instantly so it can never be double-booked. Meeticulous is built for one bookable space per account, so each room you rent out in parallel needs its own account for now.' },
-      { q: 'Can I sell day passes and hot desks without a membership?', a: 'Yes. Offer a day pass or hot-desk service that anyone can book and pay for online — no membership, no sign-up call needed.' },
-      { q: 'Do members need an app or account to book?', a: 'No. Members open your link, pick a desk or room, and pay. It works straight from your website, Google profile or WhatsApp.' },
+      { q: 'What is the best meeting room booking software for coworking spaces in India?', a: 'Meeticulous lets your members book your meeting room online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'Can members book the meeting room by the hour?', a: 'Yes. Add the room as an hourly service, plus a half-day one if you like; members pick the exact slot they need and pay for it upfront. The slot locks instantly so it can never be double-booked.' },
+      { q: 'Can I manage several rooms, hot desks or cabins?', a: 'Not in parallel yet. One account has one calendar, so booking one room blocks that time for everything else on the account. Hot desks and day passes are not a good fit today. Each room you rent out needs its own account and link for now.' },
+      { q: 'Do members need an app or account to book?', a: 'No. Members open your link, pick a time, and pay. It works straight from your website, Google profile or WhatsApp.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
     finalCta: {
-      headline: 'Put your space online today.',
-      subline: 'Set up your coworking booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Set up my space',
+      headline: 'Put your meeting room online today.',
+      subline: 'Set up your meeting room booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
+      ctaText: 'Set up my room',
     },
   },
   'freelancers': {
@@ -1464,12 +1466,12 @@ export const V2_LANDING = {
     seo: {
       title: 'Appointment Booking Software for Freelancers | Meeticulous',
       description:
-        'Let clients book calls and pay you online. Booking and payment software for freelancers: advances upfront, calendar synced, no-shows gone. From ₹4/day.',
+        'Let clients book calls and pay you online. Booking and payment software for freelancers: paid upfront, calendar synced, automatic reminders. From ₹4/day.',
       keywords:
-        'booking software for freelancers, freelancer scheduling app, collect advance payment freelancer, freelance discovery call booking, freelancer booking page India, get paid upfront freelance',
+        'booking software for freelancers, freelancer scheduling app, collect payment before the call, freelance discovery call booking, freelancer booking page India, get paid upfront freelance',
       ogTitle: 'Still chasing freelance clients for payment? Fix it for ₹4/day.',
       ogDescription:
-        'Clients book your call, pay an advance upfront, and get reminded — automatically. The booking + payment link every freelancer in India should already have.',
+        'Clients book your call, pay upfront, and get reminded — automatically. The booking + payment link every freelancer in India should already have.',
       ogImage: ogCard('for-freelancers'),
     },
 
@@ -1479,7 +1481,7 @@ export const V2_LANDING = {
       headlineAccent: 'for freelancers.',
       headlineTail: '',
       subline:
-        'You do the work. Meeticulous handles everything around it — clients pick a slot, pay an advance upfront, and get reminded — so your day goes to the craft, not chasing invoices.',
+        'You do the work. Meeticulous handles everything around it — clients pick a slot, pay upfront, and get reminded — so your day goes to the craft, not chasing invoices.',
       ctaText: 'Set up my booking page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       image: '/images/hero/freelancer-hero-wide.webp',
@@ -1498,7 +1500,7 @@ export const V2_LANDING = {
 
     // ── Animated stat counters ────────────────────────────────────────────────
     stats: [
-      { to: 24, suffix: '/7', label: 'Calls booked, across any client time zone' },
+      { to: 24, suffix: '/7', label: 'Calls booked, any hour' },
       { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
       { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
@@ -1509,7 +1511,7 @@ export const V2_LANDING = {
       title: 'A booking in three steps.',
       steps: [
         { title: 'Share your link', desc: 'Put one link on your portfolio, LinkedIn, email signature and Instagram bio. Clients need no app.' },
-        { title: 'They book & pay', desc: 'A client picks a slot in their own time zone and pays an advance or the full fee online.' },
+        { title: 'They book & pay', desc: 'A client picks a slot and pays the fee online. The slot locks once it is paid.' },
         { title: 'You do the work', desc: 'It lands on your Google Calendar, reminders go out automatically, and the money is already in.' },
       ],
     },
@@ -1517,10 +1519,10 @@ export const V2_LANDING = {
     // ── Services (what you get) ───────────────────────────────────────────────
     whatYouGet: {
       title: 'Everything a freelancer needs.',
-      lead: 'One link runs calls, advances and reminders — not just a calendar.',
+      lead: 'One link runs calls, payments and reminders — not just a calendar.',
       items: [
-        { title: 'Advance payments', desc: 'Collect an advance or the full fee at booking via UPI, card or netbanking.' },
-        { title: 'Time-zone aware slots', desc: 'Clients see your real free slots in their own time zone — no maths, no back-and-forth.' },
+        { title: 'Paid at booking', desc: 'Collect the full fee at booking via UPI, card or netbanking. For an advance, list a service at that price.' },
+        { title: 'Live slot availability', desc: 'Clients see only the slots you have opened. Set your hours once and the page does the rest.' },
         { title: 'Paid discovery calls', desc: 'A small paid slot means only serious prospects book your time.' },
         { title: 'WhatsApp + email reminders', desc: 'Reminders send themselves before every call — you never chase a client.' },
         { title: 'Google Calendar sync', desc: 'Busy times blocked, bookings added — never double-booked across clients.' },
@@ -1542,7 +1544,7 @@ export const V2_LANDING = {
         'Sharing a UPI QR after the call — looks unprofessional',
       ],
       after: [
-        'Advance or full fee collected at booking',
+        'Full fee collected at booking',
         'One link — clients pick a slot themselves',
         'Paid slots and reminders, so only serious clients book',
         'A clean branded page with Razorpay checkout',
@@ -1552,9 +1554,9 @@ export const V2_LANDING = {
 
     // ── FAQ (carried over from v1; drives FAQPage schema) ─────────────────────
     faq: [
-      { q: 'What is the best booking and payment software for freelancers in India?', a: 'Meeticulous is built for Indian freelancers — clients book calls online, pay an advance or full fee upfront via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
-      { q: 'Can I collect an advance payment when a client books?', a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the call. You can take an advance or the full amount upfront.' },
-      { q: 'Does it handle clients in other time zones?', a: 'Yes. Your availability is shown in each client’s own time zone, and Google Calendar busy-time blocking keeps your real free slots accurate — so overseas clients book without any back-and-forth.' },
+      { q: 'What is the best booking and payment software for freelancers in India?', a: 'Meeticulous is built for Indian freelancers — clients book calls online, pay the fee upfront via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'Can I collect an advance payment when a client books?', a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the call. The client pays the full price of the service. To take only an advance, list a service priced at the advance amount and collect the rest yourself.' },
+      { q: 'Does it handle clients in other time zones?', a: 'Slots are shown in your time zone, and the page says so. Payments work best for clients in India today.' },
       { q: 'How does it reduce no-shows on discovery calls?', a: 'Automatic email and WhatsApp reminders go out before every call, and making the slot paid means only serious prospects book your time.' },
       { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
       { q: 'Is it suitable for designers, developers, writers and consultants?', a: 'Yes. Any freelancer who sells booked time — designers, developers, writers, marketers, video editors and consultants — can use Meeticulous to run bookings and payments from one professional link.' },

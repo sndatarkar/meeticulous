@@ -108,7 +108,7 @@ describe('Sitemap STATIC_ROUTES hygiene', () => {
     const momClient = [...read(path.join(CLIENT, 'src/data/moments.js')).matchAll(/slug:\s*'([^']+)'/g)].map((m) => m[1]).sort();
     expect(extractArr(sitemapSrc, 'MOMENT_SLUGS')).toEqual(momClient);
 
-    const carClient = [...read(path.join(CLIENT, 'src/components/careers/careersContent.js')).matchAll(/slug:\s*'([^']+)'/g)].map((m) => m[1]).sort();
+    const carClient = [...read(path.join(CLIENT, 'src/components/careers/careersContent.js')).matchAll(/slug:\s*'([^']+)'[\s\S]*?status:\s*'(open|closed)'/g)].filter((m) => m[2] === 'open').map((m) => m[1]).sort();
     expect(extractArr(sitemapSrc, 'JOB_SLUGS')).toEqual(carClient);
 
     const sitemapFor = [...sitemapSrc.matchAll(/path:\s*'(\/for\/[^']+)'/g)].map((m) => m[1]).sort();

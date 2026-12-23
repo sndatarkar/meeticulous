@@ -282,7 +282,7 @@ const bulk = async (req, res) => {
     let done = 0;
     for (const id of ids) {
       try {
-        if (action === 'status') await leadService.changeStatus(id, value, who);
+        if (action === 'status') await leadService.changeStatus(id, value, who, { reason: payload.reason });
         else if (action === 'owner') await leadService.assignOwner(id, value || null, who);
         else if (action === 'tag_add') await leadService.addTag(id, value, who);
         else if (action === 'tag_remove') await leadService.removeTag(id, value, who);
