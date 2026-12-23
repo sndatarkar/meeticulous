@@ -21,10 +21,14 @@ export default function BenefitRows({ rows, onChange, entitlements = {}, paid })
               <IconAction icon={X} label={`Remove benefit ${i + 1}`} onClick={() => onChange(rows.length > 1 ? rows.filter((_, n) => n !== i) : [emptyBenefit()])} />
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <Select aria-label={`Benefit ${i + 1} status`} value={r.status} onChange={(e) => set(i, { status: e.target.value })}
-                options={[{ value: 'coming', label: 'Coming' }, { value: 'active', label: 'Ready now' }]} />
-              <Select aria-label={`Benefit ${i + 1} opens`} value={r.key || ''} onChange={(e) => set(i, { key: e.target.value })}
-                options={[{ value: '', label: 'Not linked to a feature' }, ...Object.entries(entitlements).map(([value, label]) => ({ value, label }))]} />
+              <Select aria-label={`Benefit ${i + 1} status`} value={r.status} onChange={(e) => set(i, { status: e.target.value })}>
+                <option value="coming">Coming</option>
+                <option value="active">Ready now</option>
+              </Select>
+              <Select aria-label={`Benefit ${i + 1} opens`} value={r.key || ''} onChange={(e) => set(i, { key: e.target.value })}>
+                <option value="">Not linked to a feature</option>
+                {Object.entries(entitlements).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+              </Select>
             </div>
             <Input aria-label={`Benefit ${i + 1} limits`} maxLength={200} placeholder="Limits, if any. e.g. One group session a month" value={r.note || ''} onChange={(e) => set(i, { note: e.target.value })} />
           </li>

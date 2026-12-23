@@ -28,10 +28,11 @@ test('switching to benefits carries the perks over, all as coming', async () => 
   getMyMembership.mockResolvedValue(answer([tier()])); edit();
   await screen.findByDisplayValue('A call');
   fireEvent.click(screen.getByRole('button', { name: /Say what is ready/ }));
-  expect(screen.getByLabelText('Benefit 1 status').value).toBe('coming');
+  const choose = async (label, option) => { fireEvent.click(screen.getByLabelText(label)); fireEvent.click(await screen.findByRole('option', { name: option })); };
+  expect(screen.getByLabelText('Benefit 1 status').textContent).toContain('Coming');
   expect(screen.getByText(/can't join this tier until one benefit is ready/i)).toBeTruthy();
-  fireEvent.change(screen.getByLabelText('Benefit 1 status'), { target: { value: 'active' } });
-  fireEvent.change(screen.getByLabelText('Benefit 1 opens'), { target: { value: 'monthly_workshop' } });
+  await choose('Benefit 1 status', 'Ready now');
+  await choose('Benefit 1 opens', 'Monthly workshop');
   save();
   await waitFor(() => expect(updateMembershipTier).toHaveBeenCalled());
   expect(updateMembershipTier.mock.calls[0][1]).toMatchObject({ perks: [], benefits: [{ text: 'A call', status: 'active', key: 'monthly_workshop' }] });
