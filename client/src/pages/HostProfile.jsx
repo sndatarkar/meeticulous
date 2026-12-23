@@ -9,6 +9,7 @@ import {
   getMembershipSpace,
   getHostTestimonials,
   getVendorBadges,
+  getVendorBadgeDetail,
   subscribeNewsletter,
   recordProfileView,
 } from '../services/api';
@@ -59,6 +60,8 @@ import {
   applyProfileTheme,
 } from '../utils/themeUtils';
 import ProfileIdentityCard from '../components/profile/ProfileIdentityCard';
+import { ProfileBadges, BadgeDialog } from '../components/profile/ProfileBadges';
+import { ogCard } from '../config/ogImages';
 import {
   CamcalCount,
   ExpandCta,
@@ -825,7 +828,15 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const [badgeList, setBadgeList] = useState(
     () => (seed && prerendered(`/vendors/${profileSlug}/badges`)?.badges) || [],
   );
+  const [badgesLoaded, setBadgesLoaded] = useState(false);
   const [badgeInfo, setBadgeInfo] = useState(null);
+  // The popup opens at once with what the list has; the unlock rank follows.
+  const openBadge = (badge) => {
+    setBadgeInfo(badge);
+    getVendorBadgeDetail(profileSlug, badge.id)
+      .then((r) => setBadgeInfo((cur) => (cur?.id === badge.id ? { ...cur, ...r.data } : cur)))
+      .catch(() => {});
+  };
   const [communityStats, setCommunityStats] = useState({ posts: 0, likes: 0, karma: null });
 
   useEffect(() => {
@@ -833,6 +844,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     let alive = true;
     setError('');
     setTabsSettled(false);
+    setBadgesLoaded(false);
     const baked = bakedProfile(profileSlug);
     if (baked) {
       setHost(baked.host);
@@ -880,17 +892,25 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
           ),
         ]).then(([p, c, m]) => {
           if (!alive) return;
-          setTabFailed({
+          setTabFailed((f) => ({
+            ...f,
             products: p.status === 'rejected',
             courses: c.status === 'rejected',
             membership: m.status === 'rejected',
-          });
+          }));
           setTabsSettled(true);
         });
         getHostTestimonials(profileSlug).then((r) => setTestimonials(r.data || [])).catch(() => {});
         getVendorBadges(profileSlug)
-          .then((r) => setBadgeList(r.data?.badges || []))
-          .catch(() => {});
+          .then(
+            (r) => {
+              if (!alive) return;
+              setBadgeList(r.data?.badges || []);
+              setTabFailed((f) => ({ ...f, badges: false }));
+            },
+            () => alive && setTabFailed((f) => ({ ...f, badges: true })),
+          )
+          .finally(() => alive && setBadgesLoaded(true));
         setLoading(false);
       } catch (err) {
         if (!alive) return;
@@ -949,6 +969,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const tc = host && isValidHex(host.theme_color) ? host.theme_color : (hostSeedColor(profileSlug) || DEFAULT_THEME_COLOR);
   const social = host?.social_links || {};
   const badges = badgeList;
+  const onBadges = tab === 'badges';
   const firstName = firstNameOf(host?.name, 'the host');
   const hostAlt = [host?.name, host?.profession].filter(Boolean).join(', ');
 
@@ -960,8 +981,14 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
   const hasCourses = courses.length > 0;
   const hasMembership = (membership?.tiers?.length || 0) > 0;
   const tabHasItems =
-    { services: true, products: hasProducts, courses: hasCourses, membership: hasMembership }[tab] ??
-    true;
+    {
+      services: true,
+      products: hasProducts,
+      courses: hasCourses,
+      membership: hasMembership,
+      // No badges yet is a normal page; only a failed load shows the retry card.
+      badges: badges.length > 0 || !tabFailed.badges,
+    }[tab] ?? true;
   const reloadMembership = () =>
     getMembershipSpace(profileSlug)
       .then((r) => setMembership(r.data || null))
@@ -977,13 +1004,24 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
       ? {
           ...baseSeo,
           ...profileTabSeo({ tab, host, items: tabItems, program: tabProgram, siteUrl: SEO_SITE }),
+          ...(onBadges
+            ? {
+                title: `${host.name} — Badges | Meeticulous`,
+                description: `Badges and achievements earned by ${host.name} on Meeticulous.`,
+                ogTitle: undefined,
+                ogDescription: undefined,
+                canonical: `${SEO_SITE}/${host.username}/badges`,
+                image: ogCard('badges-default'),
+                robots: 'noindex,follow',
+              }
+            : {}),
         }
       : baseSeo;
   const faqs = host ? profileFaqs({ host, services }) : [];
   const faqsHostSpecific = host && (services.length > 0 || !!host.profession);
   const sections = !host
     ? []
-    : tab === 'services'
+    : tab === 'services' || onBadges
       ? []
       : catalogSections({ kind: tab, host, items: tabItems });
   const introSec = sections.find((s) => s.key === 'intro');
@@ -995,7 +1033,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     host && tab !== 'services' && tabItems.length
       ? catalogFaqs({ kind: tab, host, items: tabItems, program: tabProgram })
       : [];
-  const jsonLd = !host
+  const jsonLd = !host || onBadges
     ? null
     : tab === 'membership'
       ? [
@@ -1081,8 +1119,9 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     {
       key: 'service',
       label: 'Services',
-      show: services.length > 0 || tab === 'services',
-      active: activeKey === 'services',
+      show: services.length > 0 || tab === 'services' || onBadges,
+      // Badges has no tab of its own: Services stays lit (founder, 2026-12-23).
+      active: activeKey === 'services' || onBadges,
       onClick: () => goServicesView('all'),
     },
     {
@@ -1283,7 +1322,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 onCloseMobile={() => setNavOpen(false)}
                 onSelectBadge={(b) => {
                   setNavOpen(false);
-                  setBadgeInfo(b);
+                  openBadge(b);
                 }}
                 onViewSessions={() => goServicesView('all')}
               />
@@ -1367,8 +1406,8 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                   badges={badges}
                   isDark={profileCardDark}
                   onToggleDark={setProfileCardDark}
-                  useH1={activeKey === 'services'}
-                  onSelectBadge={setBadgeInfo}
+                  useH1={activeKey === 'services' || onBadges}
+                  onSelectBadge={openBadge}
                 />
 
                 {/* ── RIGHT: 5 Profile Tabs (cards flush with top on desktop & mobile) ── */}
@@ -1395,6 +1434,8 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                         </button>
                       </div>
                     ) : null
+                  ) : onBadges ? (
+                    <ProfileBadges badges={badges} loaded={badgesLoaded} onSelect={openBadge} />
                   ) : tab === 'products' ? (
                     /* ── TAB 2: Digital Products (no top banner; bottom SEO H1) ── */
                     <>
@@ -1632,82 +1673,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
         </div>
       )}
 
-      {/* Badge detail modal — centered Loop & Slot dialog (no blur/glassmorphism) */}
-      {badgeInfo && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center p-4"
-          style={{ background: 'var(--bg-overlay)' }}
-          onClick={() => setBadgeInfo(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={badgeInfo.name || 'Badge'}
-        >
-          <div
-            className="relative w-full max-w-[340px] rounded-3xl p-7 text-center"
-            style={{
-              background: 'var(--mt-white)',
-              border: '2px solid var(--neutral-200)',
-              boxShadow: 'var(--shadow-lg)',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setBadgeInfo(null)}
-              aria-label="Close"
-              className="hp-mac-close absolute"
-              style={{ top: 14, right: 14, width: 30, height: 30 }}
-            >
-              <X size={15} />
-            </button>
-            <div
-              className="mx-auto flex items-center justify-center overflow-hidden rounded-lg"
-              style={{
-                width: 68,
-                height: 68,
-                background: 'var(--mt-cream)',
-                border: '2px solid var(--neutral-200)',
-              }}
-            >
-              {badgeInfo.image_url ? (
-                <img
-                  src={badgeInfo.image_url}
-                  alt=""
-                  className="w-full h-full object-contain p-2"
-                />
-              ) : (
-                <span
-                  className="font-display font-extrabold text-2xl"
-                  style={{ color: 'var(--profile-accent-ink, var(--mt-maroon))' }}
-                >
-                  {(badgeInfo.name || 'B').charAt(0).toUpperCase()}
-                </span>
-              )}
-            </div>
-            <h3
-              className="font-display font-extrabold text-lg mt-4 mb-0"
-              style={{ color: 'var(--mt-ink)' }}
-            >
-              {badgeInfo.name}
-            </h3>
-            {badgeInfo.description && (
-              <p
-                className="text-sm leading-relaxed mt-2 mb-0"
-                style={{ color: 'var(--neutral-600)' }}
-              >
-                {badgeInfo.description}
-              </p>
-            )}
-            <button
-              type="button"
-              onClick={() => setBadgeInfo(null)}
-              className="hp-tier-btn hp-tier-btn-primary mt-6"
-            >
-              Got it
-            </button>
-          </div>
-        </div>
-      )}
+      {badgeInfo && <BadgeDialog badge={badgeInfo} onClose={() => setBadgeInfo(null)} />}
     </>
   );
 };
