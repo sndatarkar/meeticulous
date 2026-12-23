@@ -517,8 +517,7 @@ const blockSuspiciousRequests = (req, res, next) => {
   // Path traversal only matters where a path is resolved: the URL + query.
   // It is NOT scanned in the JSON body and needs a real traversal shape
   // (`../`, `..\`, `%2e%2e%2f`) — a bare `..` matched ordinary text like
-  // "see you.." / "..." and, since a traversal hit is an instant 24h IP ban,
-  // locked the founder out mid CSV import (2026-10-05).
+  // "see you.." / "..." and locked the founder out mid CSV import (2026-10-05).
   const traversal = /((\.|%2e){2}(\/|\\|%2f|%5c)|\/etc\/passwd|\/proc\/)/i;
   const suspicious = [
     /(union\s+select|drop\s+table|insert\s+into)/i, // SQL injection hints
@@ -541,14 +540,16 @@ const blockSuspiciousRequests = (req, res, next) => {
     : suspicious.some(p => p.test(payload));
   const isTraversal = traversal.test(urlStr);
   if (isTraversal || hit) {
-    // Path traversal in the URL is an unambiguous attack signature (no real user
-    // types `../` into a URL) → auto-ban the source IP immediately. A SQLi/XSS hit
-    // can be a real guest's prose in a note/profile field, and one ban on a shared
-    // office/carrier-NAT IP locks out many people, so it only counts a strike: the
-    // IP is banned after config.attack.max hits in the window (ipBlockConfig.js).
-    // Either way the request gets a 400. Fire-and-forget; never block the 400.
-    ipBlocklist.recordAttack(getClientIp(req), isTraversal ? 'traversal' : 'pattern', { immediate: isTraversal })
-      .catch(() => {});
+    // Always a 400, never a ban on one request: a hit can be a real guest's prose, and
+    // one ban on a shared office/carrier-NAT IP locks out many people. A hit is a strike;
+    // the IP is banned after config.attack.max of them in the window (ipBlockConfig.js).
+    // A GET is not even a strike. A link in a community post or an image tag on any page
+    // makes the visitor's browser send it, and the same goes for a form that another
+    // site posts, so it says nothing about the visitor. Rate limits still apply to both.
+    const sentByOthers = ['GET', 'HEAD'].includes(req.method) || req.headers['sec-fetch-site'] === 'cross-site';
+    if (!sentByOthers) {
+      ipBlocklist.recordAttack(getClientIp(req), isTraversal ? 'traversal' : 'pattern').catch(() => {});
+    }
     return res.status(400).json({ message: 'Invalid request.' });
   }
   next();

@@ -48,11 +48,11 @@ const AdminTestimonials = () => {
   };
 
   const tabs = (
-    <div className="flex gap-1 adm-card rounded-xl p-1">
+    <div className="flex flex-wrap gap-1 adm-card rounded-xl p-1">
       {TABS.map(t => (
         <button key={t.key} onClick={() => setStatus(t.key)}
           className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all
-            ${status === t.key ? 'bg-maroon text-white' : 'adm-t2 hover:text-gray-700'}`}>
+            ${status === t.key ? 'bg-maroon text-white' : 'adm-t2 adm-hoverable'}`}>
           {t.label}
         </button>
       ))}
@@ -71,7 +71,7 @@ const AdminTestimonials = () => {
       {loading ? (
         <div className="space-y-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24" />)}</div>
       ) : rows.length === 0 ? (
-        <AdminEmptyState icon={ICON} iconBg="bg-yellow-50" iconColor="text-yellow-500"
+        <AdminEmptyState icon={ICON}
           title="Nothing here yet"
           description="Reviews submitted at /submit-review land here for approval. Only approved reviews with public consent appear on the Wall of Love." />
       ) : (
@@ -86,8 +86,8 @@ const AdminTestimonials = () => {
                 <Badge tone={r.consent_public ? 'ok' : 'neutral'}>{r.consent_public ? 'Public consent' : 'Private only'}</Badge>
                 <span className="ml-auto adm-t3">{fmt(r.updated_at || r.created_at)}</span>
               </div>
-              <p className="mt-2 text-amber-500" title={`${r.rating}/5`}>
-                {'★'.repeat(r.rating)}<span className="adm-t3">{'★'.repeat(5 - r.rating)}</span>
+              <p className="mt-2 text-marigold-600" title={`${r.rating}/5`}>
+                {'★'.repeat(r.rating)}<span className="adm-t3 opacity-40">{'★'.repeat(5 - r.rating)}</span>
               </p>
               {r.title && <p className="mt-1 font-semibold adm-t2">{r.title}</p>}
               <p className="mt-1 text-[13px] adm-t2 whitespace-pre-line">{r.body}</p>

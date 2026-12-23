@@ -11,7 +11,7 @@ import {
 } from '../../../services/api';
 import { categoryLabel } from '../../../utils/categoryUtils';
 import LeadsBoard from './LeadsBoard';
-import { ALL_STATUSES, STATUS_LABEL, STATUS_TONE, SOURCES, SMART_VIEWS, rupees, relTime } from './salesConstants';
+import { ALL_STATUSES, STATUS_LABEL, STATUS_TONE, SOURCES, SMART_VIEWS, needsReason, rupees, relTime } from './salesConstants';
 import { guardedSetStatus } from './statusMove';
 import { colorMap, TAG_PALETTE, swatchClass } from './salesTagColors';
 import TagChip from './TagChip';
@@ -102,7 +102,7 @@ function BulkSendModal({ mode, count, onClose, onSubmit }) {
           {mode === 'enroll' && (sequences.length === 0
             ? <p className="text-[13px] adm-t2">No active sequences. <a href="/admin/sales/sequences" className="text-maroon">Create one</a>.</p>
             : <MeetDropdown value={seqId} onChange={setSeqId} placeholder="Pick a sequence…" ariaLabel="Sequence" options={sequences.map((s) => ({ value: String(s.id), label: s.name }))} />)}
-          <p className="text-[11px] adm-t3">Queued through the send gate — nothing goes out while the CRM kill-switch is off, and per-lead frequency limits apply.</p>
+          <p className="text-[12px] adm-t3">Queued through the send gate — nothing goes out while the CRM kill-switch is off, and per-lead frequency limits apply.</p>
           <div className="flex justify-end gap-2">
             <Btn variant="outline" size="sm" onClick={onClose}>Cancel</Btn>
             <Btn size="sm" onClick={submit}>{mode === 'enroll' ? 'Enrol' : 'Queue send'}</Btn>
@@ -213,6 +213,14 @@ export default function SalesLeads() {
     } catch { toast.error('Bulk action failed'); }
   };
 
+  // The server skips a backward, exit or first-paid move that has no reason: ask once for the batch.
+  const moveSelected = (to) => {
+    const guarded = rows.filter((r) => sel.has(r.id) && needsReason(r.status, to)).length;
+    if (!guarded) return bulk('status', to);
+    const reason = window.prompt(`Reason for moving to ${STATUS_LABEL[to]}? Needed for ${guarded} of the ${sel.size} selected leads.`)?.trim();
+    if (reason) bulk('status', to, { reason });
+  };
+
   const exportCsv = async () => {
     try {
       const { data } = await crmLeadsExportCsv(params);
@@ -276,34 +284,34 @@ export default function SalesLeads() {
     { key: 'name', label: 'Lead', render: (r) => (
       <div className="min-w-0 px-1.5">
         <div className="font-semibold adm-t1 truncate">{r.name || <span className="adm-t3">Unnamed</span>}</div>
-        <p className="text-[11px] adm-t3 truncate">{[r.phone, r.email].filter(Boolean).join(' · ') || '—'}</p>
+        <p className="text-[12px] adm-t3 truncate">{[r.phone, r.email].filter(Boolean).join(' · ') || '—'}</p>
       </div>
     )},
     { key: 'business', label: 'Business', render: (r) => (
       // Cap the width so long business names clip (InlineText truncates) and the table stays visible.
       <div className="adm-t2 min-w-0 max-w-[160px] sm:max-w-[200px]"><InlineText value={r.business_name} onSave={(v) => saveField(r.id, 'business_name', v)} placeholder={categoryLabel(r.profession, categories) || '—'} /></div>
     )},
-    { key: 'source', label: 'Source', render: (r) => <span className="text-[11px] adm-t3">{r.source}</span> },
+    { key: 'source', label: 'Source', render: (r) => <span className="text-[12px] adm-t3">{r.source}</span> },
     { key: 'tags', label: 'Tags', render: (r) => (
       (r.tags || []).length
         ? <div className="flex flex-wrap gap-1">
             {r.tags.slice(0, 3).map((tg) => <TagChip key={tg} name={tg} color={tagColors[tg]} />)}
-            {r.tags.length > 3 && <span className="text-[11px] adm-t3">+{r.tags.length - 3}</span>}
+            {r.tags.length > 3 && <span className="text-[12px] adm-t3">+{r.tags.length - 3}</span>}
           </div>
-        : <span className="text-[11px] adm-t3">—</span>
+        : <span className="text-[12px] adm-t3">—</span>
     )},
     { key: 'stage', label: 'Stage', render: (r) => <InlineStatus value={r.status} onSave={(s) => saveStage(r.id, r.status, s)} /> },
     { key: 'next', label: 'Next action', render: (r) => {
       const due = nextFollow(r);
-      if (due) { const overdue = new Date(due) < new Date(); return <span className={`text-[12px] ${overdue ? 'text-red-500 font-medium' : 'adm-t2'}`}>Follow up {relTime(due)}</span>; }
-      return <span className="text-[11px] adm-t3">—</span>;
+      if (due) { const overdue = new Date(due) < new Date(); return <span className={`text-[12px] ${overdue ? 'text-[color:var(--adm-danger)] font-medium' : 'adm-t2'}`}>Follow up {relTime(due)}</span>; }
+      return <span className="text-[12px] adm-t3">—</span>;
     }},
-    { key: 'last', label: 'Last activity', render: (r) => <span className="text-[11px] adm-t3">{r.last_activity_at ? relTime(r.last_activity_at) : relTime(r.created_at)}</span> },
+    { key: 'last', label: 'Last activity', render: (r) => <span className="text-[12px] adm-t3">{r.last_activity_at ? relTime(r.last_activity_at) : relTime(r.created_at)}</span> },
     { key: 'revenue_paise', label: 'Value', render: (r) => <span className="adm-t2">{r.revenue_paise ? rupees(r.revenue_paise) : '—'}</span> },
   ];
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl">
+    <div className="max-w-7xl">
       <PageHeader title="Leads" subtitle="Manage prospects, follow-ups and conversations from one place."
         actions={<div className="flex flex-wrap gap-2">
           <Btn variant="outline" size="sm" onClick={() => setShowTags(true)}>Manage tags</Btn>
@@ -317,27 +325,27 @@ export default function SalesLeads() {
 
       {/* View toggle (table/board/list) + saved views */}
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <div className="inline-flex rounded-lg border border-gray-200 overflow-hidden">
+        <div className="inline-flex rounded-lg border adm-border overflow-hidden">
           {['table', 'board', 'list'].map((vt) => (
             <button key={vt} type="button" onClick={() => setViewType(vt)}
-              className={`text-[12px] px-3 py-1 capitalize ${viewType === vt ? 'bg-maroon text-white' : 'adm-t2 hover:bg-black/[0.04]'}`}>
+              className={`text-[12px] px-3 py-1 capitalize ${viewType === vt ? 'bg-maroon text-white' : 'adm-t2 adm-hoverable'}`}>
               {vt}
             </button>
           ))}
         </div>
         {/* Saved views + segments: ONE horizontal-scroll row (was wrapping to 3+ rows);
             the save buttons stay pinned on the right so they never scroll out of reach. */}
-        <div className="flex items-center gap-2 flex-1 min-w-0">
+        <div className="flex items-center gap-2 flex-1 min-w-[min(100%,330px)]">
           <div className="flex items-center gap-1.5 overflow-x-auto flex-1 min-w-0 py-0.5" style={{ scrollbarWidth: 'thin' }}>
             {savedViews.map((v) => (
-              <span key={v.id} className="group inline-flex items-center gap-1 text-[12px] px-2 py-1 rounded-full border border-gray-200 adm-t2 hover:border-maroon whitespace-nowrap shrink-0">
+              <span key={v.id} className="group inline-flex items-center gap-1 text-[12px] px-2 py-1 rounded-full border border-[color:var(--adm-border)] adm-t2 hover:border-maroon whitespace-nowrap shrink-0">
                 <button type="button" onClick={() => applyView(v)}>{v.name}</button>
-                <button type="button" onClick={() => deleteView(v.id)} className="opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 adm-t3 hover:text-red-500">×</button>
+                <button type="button" onClick={() => deleteView(v.id)} className="opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 adm-t3 hover:text-[color:var(--adm-danger)]">×</button>
               </span>
             ))}
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <button type="button" onClick={saveView} className="text-[12px] px-2 py-1 rounded-full border border-dashed border-gray-300 adm-t3 hover:border-maroon whitespace-nowrap">+ Save view</button>
+            <button type="button" onClick={saveView} className="text-[12px] px-2 py-1 rounded-full border border-dashed border-[color:var(--adm-border)] adm-t3 hover:border-maroon whitespace-nowrap">+ Save view</button>
             <button type="button" onClick={saveAudience} title="Save the current filter as a reusable campaign audience"
               className="text-[12px] px-2 py-1 rounded-full border border-dashed border-maroon/40 text-maroon hover:border-maroon whitespace-nowrap">↗ Save as audience</button>
           </div>
@@ -363,11 +371,11 @@ export default function SalesLeads() {
 
       {/* Bulk bar */}
       {sel.size > 0 && (
-        <Card className="mb-3 rounded-xl p-3 flex flex-wrap items-center gap-2">
+        <Card className="mb-3 rounded-xl !p-3 flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-semibold adm-t1">{sel.size} selected</span>
-          <MeetDropdown size="sm" value="" onChange={(v) => { if (v) bulk('status', v); }} placeholder="Set stage…" ariaLabel="Set stage" options={ALL_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
+          <MeetDropdown size="sm" value="" onChange={(v) => { if (v) moveSelected(v); }} placeholder="Set stage…" ariaLabel="Set stage" options={ALL_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
           <Btn variant="outline" size="sm" onClick={() => { const tg = prompt('Tag to add:'); if (tg) bulk('tag_add', tg.trim()); }}>Add tag</Btn>
-          <span className="w-px h-5 bg-gray-200" />
+          <span className="w-px h-5 bg-[var(--adm-border)]" />
           <Btn size="sm" onClick={() => setBulkMode('wa')}>WhatsApp</Btn>
           <Btn size="sm" onClick={() => setBulkMode('email')}>Email</Btn>
           <Btn variant="outline" size="sm" onClick={() => setBulkMode('enroll')}>Enrol</Btn>
@@ -384,7 +392,7 @@ export default function SalesLeads() {
       {viewType === 'board' ? (
         <LeadsBoard filters={{ source: source || undefined, tag: tag || undefined, q: dq || undefined, followup: viewFilter.followup, hasValue: viewFilter.hasValue }} onOpen={(id) => setDrawerId(id)} />
       ) : error ? (
-        <Card className="rounded-2xl p-10 text-center">
+        <Card className="rounded-2xl !p-10 text-center">
           <p className="adm-t1 font-semibold mb-1">Couldn't load leads</p>
           <p className="adm-t3 text-sm mb-4">Something went wrong reaching the server.</p>
           <Btn size="sm" onClick={load}>Retry</Btn>
@@ -394,14 +402,14 @@ export default function SalesLeads() {
       ) : rows.length === 0 ? (
         <Card className="rounded-2xl"><EmptyState filtered={filtersActive} onAdd={() => setShowNew(true)} onImport={() => setShowImport(true)} onClear={clearFilters} /></Card>
       ) : viewType === 'list' ? (
-        <Card className="rounded-2xl divide-y divide-gray-100">
+        <Card className="rounded-2xl !p-0 overflow-hidden divide-y divide-[color:var(--adm-border)]">
           {rows.map((r) => {
             const due = nextFollow(r); const overdue = due && new Date(due) < new Date();
             return (
               <div key={r.id} className="flex items-center gap-3 px-4 py-2.5 adm-hoverable cursor-pointer" onClick={() => setDrawerId(r.id)}>
                 <span className="font-medium adm-t1 truncate flex-1 min-w-0">{r.name || '—'}</span>
                 <Badge tone={STATUS_TONE[r.status] || 'neutral'}>{STATUS_LABEL[r.status] || r.status}</Badge>
-                <span className={`text-[11px] w-28 text-right ${overdue ? 'text-red-500' : 'adm-t3'}`}>{due ? `Follow up ${relTime(due)}` : relTime(r.last_activity_at || r.created_at)}</span>
+                <span className={`text-[12px] w-28 text-right ${overdue ? 'text-[color:var(--adm-danger)]' : 'adm-t3'}`}>{due ? `Follow up ${relTime(due)}` : relTime(r.last_activity_at || r.created_at)}</span>
                 <span className="text-[12px] adm-t2 w-20 text-right">{(r.expected_value_paise || r.revenue_paise) ? rupees(r.expected_value_paise || r.revenue_paise) : '—'}</span>
               </div>
             );
@@ -423,13 +431,13 @@ export default function SalesLeads() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold adm-t1 truncate">{r.name || '—'}</p>
-                      <p className="text-[11px] adm-t3 truncate">{[r.phone, r.email].filter(Boolean).join(' · ')}</p>
+                      <p className="text-[12px] adm-t3 truncate">{[r.phone, r.email].filter(Boolean).join(' · ')}</p>
                     </div>
                     <StageBadge s={r.status} />
                   </div>
-                  <div className="flex items-center justify-between mt-2 text-[11px]">
-                    <span className={overdue ? 'text-red-500 font-medium' : 'adm-t3'}>{due ? `Follow up ${relTime(due)}` : `Active ${relTime(r.last_activity_at || r.created_at)}`}</span>
-                    {r.revenue_paise > 0 && <span className="font-semibold text-emerald-600">{rupees(r.revenue_paise)}</span>}
+                  <div className="flex items-center justify-between mt-2 text-[12px]">
+                    <span className={overdue ? 'text-[color:var(--adm-danger)] font-medium' : 'adm-t3'}>{due ? `Follow up ${relTime(due)}` : `Active ${relTime(r.last_activity_at || r.created_at)}`}</span>
+                    {r.revenue_paise > 0 && <span className="font-semibold text-[color:var(--adm-ok)]">{rupees(r.revenue_paise)}</span>}
                   </div>
                   {(r.tags || []).length > 0 && <div className="flex flex-wrap gap-1 mt-2">{r.tags.slice(0, 3).map((tg) => <TagChip key={tg} name={tg} color={tagColors[tg]} />)}</div>}
                 </Card>
@@ -523,7 +531,7 @@ function ImportModal({ onClose, onDone }) {
               <thead><tr className="adm-t3"><th className="px-2 py-1 text-left">#</th><th className="px-2 py-1 text-left">Name</th><th className="px-2 py-1 text-left">Contact</th><th className="px-2 py-1 text-left">Issues</th></tr></thead>
               <tbody>
                 {preview.preview.slice(0, 50).map((p) => (
-                  <tr key={p.row} className={p.errors.length ? 'text-red-500' : ''}>
+                  <tr key={p.row} className={p.errors.length ? 'text-[color:var(--adm-danger)]' : ''}>
                     <td className="px-2 py-1">{p.row}</td><td className="px-2 py-1">{p.name || '—'}</td>
                     <td className="px-2 py-1">{p.phone || p.email || '—'}</td>
                     <td className="px-2 py-1">{[...p.errors, p.dupInBatch ? 'dup in file' : ''].filter(Boolean).join(', ') || 'ok'}</td>
@@ -560,7 +568,7 @@ function ManageTagsModal({ tags, onClose, onChanged }) {
         <div className="flex gap-1">
           {TAG_PALETTE.map((c) => (
             <button key={c} type="button" title={c} onClick={() => setNewColor(c)}
-              className={`w-5 h-5 min-h-0 shrink-0 rounded-full ${swatchClass(c)} ${newColor === c ? 'ring-2 ring-offset-1 ring-gray-500' : ''}`} />
+              className={`w-5 h-5 min-h-0 shrink-0 rounded-full ${swatchClass(c)} ${newColor === c ? 'ring-2 ring-offset-2 ring-offset-[color:var(--adm-card)] ring-[color:var(--adm-text-2)]' : ''}`} />
           ))}
         </div>
         <Btn size="sm" onClick={create}>Add</Btn>
@@ -573,11 +581,11 @@ function ManageTagsModal({ tags, onClose, onChanged }) {
               <div className="flex gap-1 ml-auto">
                 {TAG_PALETTE.map((c) => (
                   <button key={c} type="button" title={c} onClick={() => recolor(t, c)}
-                    className={`w-4 h-4 min-h-0 shrink-0 rounded-full ${swatchClass(c)} ${t.color === c ? 'ring-2 ring-gray-500' : 'opacity-60 hover:opacity-100'}`} />
+                    className={`w-4 h-4 min-h-0 shrink-0 rounded-full ${swatchClass(c)} ${t.color === c ? 'ring-2 ring-[color:var(--adm-text-2)]' : 'opacity-60 hover:opacity-100'}`} />
                 ))}
               </div>
-              <button onClick={() => rename(t)} className="text-[11px] adm-t3 hover:text-maroon">rename</button>
-              <button onClick={() => del(t)} className="text-[11px] text-red-500">delete</button>
+              <button onClick={() => rename(t)} className="text-[12px] adm-t3 hover:text-[color:var(--adm-accent)]">rename</button>
+              <button onClick={() => del(t)} className="text-[12px] text-[color:var(--adm-danger)]">delete</button>
             </div>
           ))}
         </div>
@@ -603,5 +611,5 @@ function Modal({ title, onClose, children }) {
 }
 
 function Field({ label, children }) {
-  return <div><label className="block text-[11px] font-medium adm-t2 mb-1">{label}</label>{children}</div>;
+  return <div><label className="block text-[12px] font-medium adm-t2 mb-1">{label}</label>{children}</div>;
 }

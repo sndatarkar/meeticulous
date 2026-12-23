@@ -25,7 +25,7 @@ export function humanClockTone(iso) {
 
 export default function TwoClock({ meaningfulAt, automatedAt }) {
   return (
-    <span className="flex items-center gap-2.5 text-[11px]">
+    <span className="flex items-center gap-2.5 text-[12px]">
       <span className={`flex items-center gap-1 ${humanClockTone(meaningfulAt)}`}
         title="Time since a human last had a meaningful conversation">
         <User size={11} aria-hidden="true" />

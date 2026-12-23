@@ -22,13 +22,13 @@ const initials = (n) => (n || '?').trim().split(/\s+/).map((w) => w[0]).slice(0,
 
 function tIcon(item) {
   const s = `${item.source || item.type || ''} ${item.title || ''}`.toLowerCase();
-  if (s.includes('whatsapp')) return { Icon: MessageCircle, cls: 'text-emerald-600 bg-emerald-50' };
-  if (s.includes('mail') || s.includes('email')) return { Icon: Mail, cls: 'text-blue-600 bg-blue-50' };
-  if (s.includes('call')) return { Icon: Phone, cls: 'text-slate-600 bg-slate-100' };
-  if (s.includes('note')) return { Icon: FileText, cls: 'text-violet-600 bg-violet-50' };
-  if (s.includes('subscription') || s.includes('status') || s.includes('paid')) return { Icon: CheckCircle2, cls: 'text-emerald-600 bg-emerald-50' };
-  if (s.includes('follow')) return { Icon: CalendarClock, cls: 'text-amber-600 bg-amber-50' };
-  return { Icon: Clock, cls: 'text-slate-500 bg-slate-100' };
+  if (s.includes('whatsapp')) return { Icon: MessageCircle, cls: 'adm-badge-ok' };
+  if (s.includes('mail') || s.includes('email')) return { Icon: Mail, cls: 'adm-badge-info' };
+  if (s.includes('call')) return { Icon: Phone, cls: 'adm-badge-neutral' };
+  if (s.includes('note')) return { Icon: FileText, cls: 'adm-badge-info' };
+  if (s.includes('subscription') || s.includes('status') || s.includes('paid')) return { Icon: CheckCircle2, cls: 'adm-badge-ok' };
+  if (s.includes('follow')) return { Icon: CalendarClock, cls: 'adm-badge-warn' };
+  return { Icon: Clock, cls: 'adm-badge-neutral' };
 }
 
 function Row({ icon: Icon, label, value }) {
@@ -48,7 +48,7 @@ function Attribution({ lead }) {
   const utm = [lead.utm_source, lead.utm_medium, lead.utm_campaign].filter(Boolean).join(' / ');
   return (
     <Card className="rounded-2xl p-4">
-      <h3 className="text-[11px] adm-t3 mb-3 font-semibold">Attribution</h3>
+      <h3 className="text-[12px] adm-t3 mb-3 font-semibold">Attribution</h3>
       <div className="space-y-1.5">
         <Row icon={TrendingUp} label="Source" value={lead.source} />
         <Row icon={TrendingUp} label="UTM" value={utm || null} />
@@ -72,23 +72,23 @@ function Account({ host, billing, profileId }) {
   return (
     <Card className="rounded-2xl p-4">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-[11px] adm-t3 font-semibold">Account &amp; money</h3>
-        <Link to={`/admin/host360/${profileId}`} className="text-[11px] text-maroon inline-flex items-center gap-1">Host 360 <ExternalLink size={11} /></Link>
+        <h3 className="text-[12px] adm-t3 font-semibold">Account &amp; money</h3>
+        <Link to={`/admin/host360/${profileId}`} className="text-[12px] text-maroon inline-flex items-center gap-1">Host 360 <ExternalLink size={11} /></Link>
       </div>
       <div className="grid grid-cols-2 gap-3 mb-3">
-        <div><p className="text-[11px] adm-t3">Plan</p><p className="text-[13px] font-semibold adm-t1">{billing?.plan || host?.host?.plan || host?.plan || '—'}</p></div>
-        <div><p className="text-[11px] adm-t3">Subscription</p><p className="text-[13px] font-semibold adm-t1 capitalize">{sub.status || '—'}</p></div>
-        <div><p className="text-[11px] adm-t3">Renews / expires</p><p className="text-[13px] adm-t1">{fmtDate(sub.current_period_end)}</p></div>
-        <div><p className="text-[11px] adm-t3">Bookings</p><p className="text-[13px] adm-t1 tabular-nums">{counts.bookings ?? counts.paid_bookings ?? '—'}</p></div>
+        <div><p className="text-[12px] adm-t3">Plan</p><p className="text-[13px] font-semibold adm-t1">{billing?.plan || host?.host?.plan || host?.plan || '—'}</p></div>
+        <div><p className="text-[12px] adm-t3">Subscription</p><p className="text-[13px] font-semibold adm-t1 capitalize">{sub.status || '—'}</p></div>
+        <div><p className="text-[12px] adm-t3">Renews / expires</p><p className="text-[13px] adm-t1">{fmtDate(sub.current_period_end)}</p></div>
+        <div><p className="text-[12px] adm-t3">Bookings</p><p className="text-[13px] adm-t1 tabular-nums">{counts.bookings ?? counts.paid_bookings ?? '—'}</p></div>
       </div>
-      <div className="rounded-xl bg-emerald-50 px-3 py-2 mb-3">
-        <p className="text-[11px] text-emerald-700">Lifetime revenue</p>
-        <p className="text-lg font-bold text-emerald-800 tabular-nums">{rupees((Number(rev.lifetime ?? rev.total) || 0) * 100)}</p>
+      <div className="rounded-xl bg-[var(--adm-ok-bg)] px-3 py-2 mb-3">
+        <p className="text-[12px] text-[color:var(--adm-ok)]">Lifetime revenue</p>
+        <p className="text-lg font-bold text-[color:var(--adm-ok)] tabular-nums">{rupees((Number(rev.lifetime ?? rev.total) || 0) * 100)}</p>
       </div>
       {payments.length > 0 && (
         <div>
-          <p className="text-[11px] adm-t3 mb-1">Recent payments</p>
-          <div className="divide-y divide-gray-100">
+          <p className="text-[12px] adm-t3 mb-1">Recent payments</p>
+          <div className="divide-y divide-[color:var(--adm-border)]">
             {payments.map((p) => (
               <div key={p.id} className="flex items-center justify-between py-1.5 text-[12px]">
                 <span className="adm-t2">{p.type} · {fmtDate(p.at)}</span>
@@ -129,21 +129,21 @@ export default function CustomerDetail() {
     return () => { alive = false; };
   }, [leadId]);
 
-  if (loading) return <div className="p-6 max-w-5xl"><SkeletonRows /></div>;
-  if (!lead) return <div className="p-6 max-w-5xl"><Card className="rounded-2xl p-10 text-center adm-t3">Customer not found.</Card></div>;
+  if (loading) return <div className="max-w-5xl"><SkeletonRows /></div>;
+  if (!lead) return <div className="max-w-5xl"><Card className="rounded-2xl !p-10 text-center adm-t3">Customer not found.</Card></div>;
 
   const { score, temp } = leadScore(lead);
 
   return (
-    <div className="p-6 max-w-5xl">
+    <div className="max-w-5xl">
       {/* Header */}
-      <div className="flex items-start gap-4 mb-5">
-        <div className="w-12 h-12 rounded-full bg-maroon/10 text-maroon grid place-items-center font-bold shrink-0">{initials(lead.name)}</div>
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-start gap-4 mb-5">
+        <div className="w-12 h-12 rounded-full border adm-border adm-badge-info grid place-items-center font-bold shrink-0">{initials(lead.name)}</div>
+        <div className="min-w-[200px] flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl font-bold adm-t1 truncate">{lead.name || 'Unnamed'}</h1>
+            <h1 className="!mb-0 text-xl font-bold adm-t1 truncate">{lead.name || 'Unnamed'}</h1>
             <Badge tone={STATUS_TONE[lead.status] || 'neutral'}>{STATUS_LABEL[lead.status] || lead.status}</Badge>
-            <span className="text-[11px] adm-t3">Score {score} · {temp}</span>
+            <span className="text-[12px] adm-t3">Score {score} · {temp}</span>
           </div>
           {lead.business_name && <p className="text-[13px] adm-t3">{lead.business_name}</p>}
         </div>
@@ -156,7 +156,7 @@ export default function CustomerDetail() {
         {/* Left: identity + attribution + account */}
         <div className="space-y-4">
           <Card className="rounded-2xl p-4">
-            <h3 className="text-[11px] adm-t3 mb-3 font-semibold">Identity</h3>
+            <h3 className="text-[12px] adm-t3 mb-3 font-semibold">Identity</h3>
             <div className="space-y-1.5">
               <Row icon={Phone} label="Phone" value={lead.phone} />
               <Row icon={Mail} label="Email" value={lead.email} />
@@ -164,7 +164,7 @@ export default function CustomerDetail() {
               <Row icon={Briefcase} label="Work" value={lead.profession} />
             </div>
             {Number(lead.revenue_paise) > 0 && (
-              <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
+              <div className="mt-3 pt-3 border-t adm-border flex items-center justify-between">
                 <span className="text-[12px] adm-t3">Attributed revenue</span>
                 <span className="text-[13px] font-semibold adm-t1 tabular-nums">{rupees(lead.revenue_paise)}</span>
               </div>
@@ -177,7 +177,7 @@ export default function CustomerDetail() {
 
         {/* Right: unified timeline */}
         <Card className="rounded-2xl p-4">
-          <h3 className="text-[11px] adm-t3 mb-3 font-semibold">Timeline</h3>
+          <h3 className="text-[12px] adm-t3 mb-3 font-semibold">Timeline</h3>
           {timeline.length === 0 ? (
             <p className="text-[13px] adm-t3">No activity yet.</p>
           ) : (
@@ -190,7 +190,7 @@ export default function CustomerDetail() {
                     <div className="min-w-0 flex-1">
                       <p className="text-[13px] adm-t1">{item.title || item.type}</p>
                       {item.body && <p className="text-[12px] adm-t3 whitespace-pre-wrap break-words">{item.body}</p>}
-                      <p className="text-[11px] adm-t3">{relTime(item.occurred_at || item.created_at)}</p>
+                      <p className="text-[12px] adm-t3">{relTime(item.occurred_at || item.created_at)}</p>
                     </div>
                   </div>
                 );

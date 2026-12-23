@@ -284,14 +284,22 @@ export default function CommunityItem() {
       {/* The composer sits directly under the post, where someone who has just finished
           reading already is. It answers the post only; replying to a comment opens a box inside
           that comment's thread (renderComposer below). */}
-      {user && repliesLocked && (
+      {/* Locked post: the server withholds its replies and refuses new ones, so there is no reply
+          box, count or list. A member who is logged out also lands here: give them the way in. */}
+      {item.locked && (user ? <p className="mt-nudge">Replies are for members.</p> : (
+        <div className="flex flex-col items-start gap-4 rounded-xl bg-blush p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <p className="text-sm text-ink">Already a member? Log in to read the full post and its replies.</p>
+          <Link to={loginHref(loc)} className="mt-btn no-underline"><LogIn size={20} aria-hidden="true" />Log in</Link>
+        </div>
+      ))}
+      {!item.locked && user && repliesLocked && (
         <p className="mt-nudge">Only hosts can reply in this space.</p>
       )}
-      {user && !repliesLocked && (
+      {!item.locked && user && !repliesLocked && (
         <CommentForm itemId={item.id} parent={null} focusTick={tick} guard={guard} onCreated={added} onSettle={settle} onOpenChange={setPostOpen} />
       )}
 
-      {!user && (
+      {!item.locked && !user && (
         <div className="flex flex-col items-start gap-4 rounded-xl bg-blush p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <p className="text-sm text-ink">Join the conversation. It takes a minute.</p>
           <Link to={loginHref(loc)} className="mt-btn no-underline"><LogIn size={20} aria-hidden="true" />Log in to reply</Link>
@@ -301,10 +309,12 @@ export default function CommunityItem() {
       {/* A section label, not a second headline: in the post title's display style it
           competed with the title, and the global h2 size + margin left a ~50px hole above
           the first reply. */}
-      <h2 className="mt-post__name mb-0 mt-3 text-[15px]">
-        {item.comment_count} {item.comment_count === 1 ? 'reply' : 'replies'}
-      </h2>
-      {!s.comments.length && <p className="mt-post__meta py-4 text-center">No replies yet.</p>}
+      {!item.locked && (
+        <h2 className="mt-post__name mb-0 mt-3 text-[15px]">
+          {item.comment_count} {item.comment_count === 1 ? 'reply' : 'replies'}
+        </h2>
+      )}
+      {!item.locked && !s.comments.length && <p className="mt-post__meta py-4 text-center">No replies yet.</p>}
       <CommentList
         comments={s.comments}
         acceptedId={item.accepted_comment_id}

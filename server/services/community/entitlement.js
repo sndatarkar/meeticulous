@@ -87,12 +87,16 @@ async function maxTierRank(supabaseAdmin, { hostId, viewerId }) {
   return Math.max(0, ...data.filter((r) => hasAccessNow(r)).map((r) => tierRank(r.tier)));
 }
 
+// Whole minutes at 200 words a minute, never less than 1.
+const readMinutes = (body) => Math.max(1, Math.round(String(body || '').split(/\s+/).filter(Boolean).length / 200));
+
 /**
  * Turn an already-serialized post into a locked teaser: who wrote it, its title, its counts and
  * the lock. Everything inside is withheld by name — body, photos, poll, linked service, open
- * slots — and so is any preview the host did not write. `requiredTier` = { name } for the CTA.
+ * slots — and so is any preview the host did not write. `requiredTier` = { name, type, price_inr }.
+ * `lock` may only carry counts and labels (how many photos, how long a read), never the content.
  */
-function postToTeaser(item, { requiredTier = null, teaserLine = null } = {}) {
+function postToTeaser(item, { requiredTier = null, teaserLine = null, memberCount = null } = {}) {
   return {
     ...item,
     locked: true,
@@ -107,6 +111,11 @@ function postToTeaser(item, { requiredTier = null, teaserLine = null } = {}) {
     lock: {
       audience: item.audience || 'tier',
       tier_name: requiredTier?.name || null,
+      // Free tiers store no price: 0 = free, null = we don't know.
+      tier_price_inr: requiredTier?.type === 'free' ? 0 : requiredTier?.price_inr ?? null,
+      media_count: item.media?.length || 0,
+      read_minutes: readMinutes(item.body),
+      member_count: memberCount,
     },
   };
 }

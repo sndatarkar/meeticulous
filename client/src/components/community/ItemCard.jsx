@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Briefcase, ChevronLeft, ChevronRight, CircleCheck, CircleHelp, Lightbulb, Lock, Megaphone, MessagesSquare, Pin, X,
+  Briefcase, ChevronLeft, ChevronRight, CircleCheck, CircleHelp, Lightbulb, Megaphone, MessagesSquare, Pin, X,
 } from 'lucide-react';
 import { relTime } from '../../utils/relTime';
 import AuthorChip from './AuthorChip';
 import IdentityBadge from './IdentityBadge';
+import GatedPostCard from './GatedPostCard';
 import LikeButton from './LikeButton';
 import BookmarkButton from './BookmarkButton';
 import ShareButton from './ShareButton';
@@ -285,34 +286,8 @@ export default function ItemCard({ item, detail = false, onReply, replying = fal
     );
   }
 
-  // Locked membership teaser (M4): body/media/comments are server-withheld; show the
-  // author, title, teaser line, lock chip and a Join CTA. The CTA opens the host profile
-  // (membership space lands in M5).
-  if (item.locked) {
-    const chip = item.lock?.audience === 'free_subscribers' ? 'Free subscribers'
-      : (item.lock?.tier_name ? `${item.lock.tier_name} members` : 'Members only');
-    const cta = item.lock?.audience === 'free_subscribers' ? 'Subscribe free to read'
-      : (item.lock?.tier_name ? `Join ${item.lock.tier_name} to unlock` : 'Join to unlock');
-    // Open the host's membership space (profile_url is "/<username>") with ?join= so the
-    // quick-join sheet opens for the tier this post needs (ProfileMembership).
-    const joinKey = item.lock?.audience === 'free_subscribers' ? 'free' : item.lock?.tier_name;
-    const joinTo = item.author?.profile_url
-      ? `${item.author.profile_url}/membership${joinKey ? `?join=${encodeURIComponent(joinKey)}` : ''}`
-      : '#';
-    return (
-      <article data-testid="item-card" aria-label="Members-only post" className="mt-card mt-card--feed">
-        <AuthorChip author={item.author} badge={<IdentityBadge author={item.author} />} />
-        <span className="mt-post__chip self-start">
-          <Lock size={13} aria-hidden="true" />{chip}
-        </span>
-        {item.title && <h3 className="mt-post__title">{item.title}</h3>}
-        {item.teaser && <p className="mt-post__body text-muted">{item.teaser}</p>}
-        <Link to={joinTo} className="mt-btn mt-btn--primary mt-btn--s self-start gap-2 no-underline">
-          <Lock size={15} aria-hidden="true" />{cta}
-        </Link>
-      </article>
-    );
-  }
+  // Locked membership teaser (M4): body/media/comments are server-withheld.
+  if (item.locked) return <GatedPostCard item={item} />;
 
   const thread = item.kind === 'thread';
   const pinned = item.is_pinned && !detail;
