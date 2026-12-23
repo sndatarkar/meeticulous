@@ -193,7 +193,7 @@
     "shadow": 1
   },
   "components/common/Navbar.jsx": {
-    "offPalette": 100
+    "offPalette": 97
   },
   "components/common/NotificationParts.jsx": {
     "radius": 3
