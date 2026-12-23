@@ -170,6 +170,17 @@ test('submitKyc refuses document keys belonging to another user', async () => {
   expect(chain.upsert).not.toHaveBeenCalled();
 });
 
+test.each([`${USER}/../bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb/pan_1.jpg`, `${USER}/%2e%2e/pan_1.jpg`, `${USER}/notes.txt`])(
+  'submitKyc refuses %s, which only starts with the own folder', async (key) => {
+    const chain = tableChain(null);
+    supabaseAdmin.from.mockReturnValue(chain);
+    const res = mockRes();
+    await ctrl.submitKyc({ user: { id: USER }, body: { ...validBody(), pan_doc_url: key } }, res);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(chain.upsert).not.toHaveBeenCalled();
+  },
+);
+
 test('submitKyc succeeds with NO documents and no Aadhaar (lean KYC)', async () => {
   const chain = tableChain(null);
   supabaseAdmin.from.mockReturnValue(chain);

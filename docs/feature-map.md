@@ -212,7 +212,7 @@
 **Purpose:** Host + guest auth via Supabase Auth + custom profile layer.
 - **Primary Server:** `authController.js`, `authMiddleware.js`
 - **Primary Client:** `AuthContext.jsx`, `Login.jsx`, `VendorSignup.jsx`, `UserSignup.jsx`
-- **API Routes:** `POST /api/auth/register/vendor`, `/register/user`, `/login`, `/me`, `/google`, `/forgot-password`, `/reset-password`
+- **API Routes:** `POST /api/auth/register/vendor` and `/register/user` (both retired, 410), `/login`, `/me`, `/google`, `/forgot-password`, `/reset-password`
 - **DB Tables:** `profiles` (extends `auth.users`), `otp_codes`
 - **Session Storage:** `localStorage['user']` = `{ token, refresh_token, id, name, email, role, username, plan, ... }`
 - **Auto-refresh:** 401 interceptor in `api.js` calls `supabase.auth.refreshSession()`

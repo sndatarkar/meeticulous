@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { adminGetSettings, adminUpdateSettings } from "../../services/api";
 import toast from "react-hot-toast";
-import { PageHeader, Card } from "../../components/admin/ui";
+import { PageHeader, Card, Btn } from "../../components/admin/ui";
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const AdminSettings = () => {
@@ -42,7 +42,7 @@ const AdminSettings = () => {
           </label>
           <input
             type="text"
-            className="fb-input"
+            className="fb-input adm-t1"
             value={settings.platform_name || ""}
             onChange={(e) =>
               setSettings({ ...settings, platform_name: e.target.value })
@@ -58,7 +58,7 @@ const AdminSettings = () => {
             type="number"
             min="0"
             max="100"
-            className="fb-input"
+            className="fb-input adm-t1"
             value={settings.platform_fee ?? 10}
             onChange={(e) =>
               setSettings({
@@ -72,7 +72,7 @@ const AdminSettings = () => {
           </p>
         </div>
 
-        <div className="flex items-center justify-between py-3 border-t adm-border">
+        <div className="flex items-center justify-between gap-4 py-3 border-t adm-border">
           <div>
             <p className="text-sm font-medium adm-t1">Maintenance Mode</p>
             <p className="text-xs adm-t3">
@@ -86,21 +86,20 @@ const AdminSettings = () => {
                 maintenance_mode: !settings.maintenance_mode,
               })
             }
-            className={`relative w-12 h-6 rounded-full transition-colors ${settings.maintenance_mode ? "bg-red-500" : "bg-gray-300"}`}
+            role="switch"
+            aria-checked={!!settings.maintenance_mode}
+            aria-label="Maintenance Mode"
+            className={`relative w-12 !min-h-6 flex-shrink-0 rounded-full transition-colors ${settings.maintenance_mode ? "bg-red-600" : "bg-[var(--adm-text-3)]"}`}
           >
             <span
-              className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${settings.maintenance_mode ? "left-[26px]" : "left-0.5"}`}
+              className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-transform ${settings.maintenance_mode ? "left-[26px]" : "left-0.5"}`}
             />
           </button>
         </div>
 
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          className="btn bg-gray-900 text-white px-6 py-2.5 text-sm font-medium hover:bg-gray-800 disabled:opacity-50 w-full"
-        >
+        <Btn onClick={handleSave} disabled={saving} className="w-full">
           {saving ? "Saving..." : "Save Settings"}
-        </button>
+        </Btn>
       </Card>
     </div>
   );
