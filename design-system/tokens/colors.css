@@ -33,6 +33,9 @@
      Founder call 2026-12-16. That animation only: never text, fills or chrome. */
   --ee-trace-orange:#FE5100; --ee-trace-pink:#F20D78; --ee-trace-yellow:#FFC01E; --ee-trace-teal:#0E9384;
   --ee-trace-lavender:#6B5CC6; --ee-trace-red:#F12A48; --ee-trace-purple:#8B35F2; --ee-trace-aqua:#5FD0C4;
+  /* ── Community threads (2026-12-23) ─────────────────
+     Reply rail, and the second stroke inside the community icons. Never text. */
+  --community-rail:#E9C7CE; --community-detail:#E9B8C2;
   /* ── Category accents ───────────────────────────────
      One hue per catalog kind: a light ground (-bg) + a vivid icon (-fg).
      A deliberate EXTENSION beyond the core palette — it adds orange/violet/

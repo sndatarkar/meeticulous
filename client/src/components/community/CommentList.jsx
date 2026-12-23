@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { CircleCheck, CornerDownRight } from 'lucide-react';
+import { CornerDownRight, Minus, Plus } from 'lucide-react';
 import { relTime } from '../../utils/relTime';
 import AuthorChip, { Avatar } from './AuthorChip';
 import IdentityBadge from './IdentityBadge';
 import LikeButton from './LikeButton';
+import CommentCount from './CommentCount';
+import CommunityIcon from './CommunityIcons';
 import LinkifiedText from './LinkifiedText';
 import { TOMBSTONE } from './ItemCard';
 import MoreMenu from './MoreMenu';
@@ -22,10 +24,13 @@ const MAX_DEPTH = 3;
 // whole subtree pinned to the top. A tombstone (deleted/removed) is kept ONLY when it has
 // a visible descendant, so the child's thread context still reads; a childless tombstone
 // is dropped (its row would exceed the visible comment_count in the heading). `onReply(comment)`
-// opens the reply form; logged-out visitors are sent to log in first. Own replies get
+// opens the reply form (`renderComposer(comment)`) inside that comment's thread, `replyTargetId`
+// being the comment it is open under; logged-out visitors are sent to log in first. Own replies get
 // Edit / Delete (confirmed) in a More menu; others get Report. The question author
-// (`canAccept`) can mark one reply as the answer. All handlers are optional.
-export default function CommentList({ comments, acceptedId, viewerId, canAccept, onReply, onEdit, onDelete, onReport, onAccept }) {
+// (`canAccept`) can mark one reply as the answer. `newKey` = the row that was just posted, which
+// fades in from blush. All handlers are optional.
+export default function CommentList({ comments, acceptedId, viewerId, canAccept, onReply, onEdit, onDelete, onReport, onAccept, replyTargetId, renderComposer, newKey }) {
+  const [collapsed, setCollapsed] = useState({});
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -55,16 +60,25 @@ export default function CommentList({ comments, acceptedId, viewerId, canAccept,
     return ok;
   };
 
+  // Live replies anywhere below a comment: what "Show N replies" promises.
+  const countBelow = (id) => childrenOf(id).reduce((n, k) => n + (TOMBSTONE[k.status] ? 0 : 1) + countBelow(k.id), 0);
+  const toggle = (id) => setCollapsed((m) => ({ ...m, [id]: !m[id] }));
+  // A saved reply keeps the key of the row it was typed as, so it isn't rebuilt mid-fade.
+  const keyOf = (c) => c.client_key || c.id;
+
   const accepted = acceptedId ? comments.find((c) => c.id === acceptedId && !TOMBSTONE[c.status]) : null;
 
   const actionsRow = (c) => (!c.pending && (
     <div className="mt-comment__actions">
-      <LikeButton targetType="comment" id={c.id} liked={c.viewer?.liked} count={c.like_count} />
-      <button type="button" onClick={() => onReply?.(c)} className="mt-btn mt-btn--ghost mt-btn--s font-medium text-muted hover:text-maroon">
-        Reply
-      </button>
+      <LikeButton targetType="comment" id={c.id} liked={c.viewer?.liked} count={c.like_count} compact />
+      <CommentCount
+        compact
+        active={replyTargetId === c.id}
+        label={`Reply to ${c.author?.display_name || 'this comment'}`}
+        onClick={() => { setCollapsed((m) => ({ ...m, [c.id]: false })); onReply?.(c); }}
+      />
       {canAccept && c !== accepted && !TOMBSTONE[c.status] && (
-        <button type="button" onClick={() => onAccept?.(c)} className="mt-btn mt-btn--ghost mt-btn--s font-medium text-muted hover:text-maroon">Mark as answer</button>
+        <button type="button" onClick={() => onAccept?.(c)} className="mt-bare-mini">Mark as answer</button>
       )}
       <span className="ml-auto">
         <MoreMenu
@@ -85,19 +99,52 @@ export default function CommentList({ comments, acceptedId, viewerId, canAccept,
     const parent = c.parent_id && byId.get(c.parent_id);
     const isAccepted = c === accepted;
 
-    const node = TOMBSTONE[c.status] ? (
-      <li key={c.id} id={`c-${c.id}`} className="mt-comment mt-comment--gone">
-        <Avatar author={null} size={depth ? 's' : 'm'} />
-        <div className="flex flex-col gap-1">
-          <span className="mt-post__name text-muted">{TOMBSTONE[c.status]}</span>
-          <span className="mt-post__meta">{GONE_NOTE[c.status]} · {relTime(c.created_at)}</span>
-        </div>
-      </li>
-    ) : (
-      <li key={c.id} id={`c-${c.id}`} className={`mt-comment ${isAccepted ? 'mt-comment--accepted' : ''}`}>
+    const composer = replyTargetId === c.id && !TOMBSTONE[c.status] ? renderComposer?.(c) : null;
+    const isCollapsed = !!collapsed[c.id] && !composer;
+    const below = children.length ? countBelow(c.id) : 0;
+    const replies = `${below} ${below === 1 ? 'reply' : 'replies'}`;
+
+    // The column under the avatar: the rail down to the replies, which is also the button
+    // that folds them away. With only a reply box below there is nothing to fold.
+    const rail = (author) => (
+      <div className="mt-comment__rail">
         {/* Nested replies take the small avatar: the step down reads as depth without
             spending another 8px of indent on a phone. */}
-        <Avatar author={c.author} size={depth ? 's' : 'm'} />
+        <Avatar author={author} size={depth ? 's' : 'm'} />
+        {children.length > 0 && (
+          <button
+            type="button"
+            className="mt-thread-toggle"
+            aria-expanded={!isCollapsed}
+            aria-label={isCollapsed ? `Expand thread, ${replies}` : `Collapse thread, ${replies}`}
+            onClick={() => toggle(c.id)}
+          >
+            <span className="mt-thread-node">
+              {isCollapsed ? <Plus size={12} aria-hidden="true" /> : <Minus size={12} aria-hidden="true" />}
+            </span>
+          </button>
+        )}
+        {!children.length && composer && <span className="mt-thread-line" aria-hidden="true" />}
+      </div>
+    );
+    const showReplies = isCollapsed && (
+      <button type="button" onClick={() => toggle(c.id)} className="mt-bare-mini self-start" data-active="true">
+        <Plus size={14} aria-hidden="true" />Show {replies}
+      </button>
+    );
+
+    const node = TOMBSTONE[c.status] ? (
+      <div id={`c-${c.id}`} className="mt-comment mt-comment--gone">
+        {rail(null)}
+        <div className="mt-comment__main">
+          <span className="mt-post__name text-muted">{TOMBSTONE[c.status]}</span>
+          <span className="mt-post__meta">{GONE_NOTE[c.status]} · {relTime(c.created_at)}</span>
+          {showReplies}
+        </div>
+      </div>
+    ) : (
+      <div id={`c-${c.id}`} className={`mt-comment ${isAccepted ? 'mt-comment--accepted' : ''} ${newKey && newKey === keyOf(c) ? 'mt-reply-new' : ''}`}>
+        {rail(c.author)}
         <div className="mt-comment__main">
           {/* Match the avatar height (32px nested / 40px root) so the author name row is
               always vertically centered next to the photo at every reply depth. */}
@@ -118,7 +165,7 @@ export default function CommentList({ comments, acceptedId, viewerId, canAccept,
             </span>
           )}
           {isAccepted && (
-            <span className="mt-badge mt-badge--s mt-badge--success self-start"><CircleCheck size={16} aria-hidden="true" />Accepted answer</span>
+            <span className="mt-badge mt-badge--s mt-badge--success self-start"><CommunityIcon name="solved" active size={16} />Accepted answer</span>
           )}
           {editing === c.id ? (
             <EditBox initial={{ body: c.body }} max={2000} onCancel={() => setEditing(null)} onSave={async (v) => { await onEdit(c, v.body); setEditing(null); }} />
@@ -127,22 +174,32 @@ export default function CommentList({ comments, acceptedId, viewerId, canAccept,
           )}
           {/* A still-saving reply has a temp id the server would 400 on, so hide every action. */}
           {actionsRow(c)}
+          {showReplies}
         </div>
-      </li>
+      </div>
     );
 
-    if (!children.length) return node;
-    // Indent the child list with a left rail — unless we've hit the cap, then render the
+    // Indent the child list along the rail — unless we've hit the cap, then render the
     // children at this same level (flattened) so the thread can't run off a narrow screen.
     const childFlattened = flattened || depth + 1 > MAX_DEPTH;
+    const shown = isCollapsed ? [] : children;
     return (
-      <li key={`${c.id}-g`} className="list-none">
-        <ol className="list-none p-0">{node}</ol>
-        {/* Indent alone carries lineage — the old 2px blush rail plus card padding cost
-            ~40px per level, which a 375px screen cannot spare three times over. */}
-        <ol className={childFlattened ? 'list-none p-0' : 'mt-comment-kids'}>
-          {children.map((k) => renderNode(k, depth + 1, childFlattened))}
-        </ol>
+      <li key={keyOf(c)} className="list-none">
+        {depth > 0 && !flattened && <span className="mt-child-elbow" aria-hidden="true" />}
+        <div className={`mt-thread ${depth ? 'mt-thread--nested' : ''} ${isAccepted ? 'mt-thread--accepted' : ''}`}>
+          {node}
+          {(shown.length > 0 || composer) && (
+            <ol className={`mt-thread-kids ${childFlattened ? 'mt-thread-kids--flat' : ''}`}>
+              {shown.map((k) => renderNode(k, depth + 1, childFlattened))}
+              {composer && (
+                <li key="composer">
+                  {!childFlattened && <span className="mt-child-elbow mt-child-elbow--active" aria-hidden="true" />}
+                  <div className="mt-nest-composer">{composer}</div>
+                </li>
+              )}
+            </ol>
+          )}
+        </div>
       </li>
     );
   };

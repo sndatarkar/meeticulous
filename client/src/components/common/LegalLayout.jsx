@@ -69,6 +69,7 @@ export default function LegalLayout({
   current,
   intro,
   description,
+  robots, // e.g. 'noindex' for a page that is not public yet
   children,
 }) {
   useDocumentMeta({ title: `${title} | Meeticulous` });
@@ -81,6 +82,7 @@ export default function LegalLayout({
       title={`${title} | Meeticulous`}
       description={metaDescription}
       canonical={canonical}
+      {...(robots ? { robots } : {})}
       image={current ? ogCard(current.replace(/^\//, '')) : undefined}
       jsonLd={canonical ? legalPageJsonLd({ title, url: canonical, description: metaDescription, updated }) : undefined}
     />

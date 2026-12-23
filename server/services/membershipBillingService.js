@@ -68,13 +68,13 @@ const withoutCadence = async (run, row) => {
 
 // Create the Razorpay subscription for a member joining a paid tier. notes carry
 // everything the webhook needs to grant entitlement (no pre-inserted DB row).
-async function startPaidSubscription({ tier, memberId, hostId, cadence = 'monthly', consent }) {
+async function startPaidSubscription({ tier, memberId, hostId, cadence = 'monthly', termsVersion, consent }) {
   const c = normCadence(cadence) || 'monthly';
   const planId = await ensureTierPlan(tier, c);
   const sub = await createSubscription({
     planId, cadence: c,
     // cc = the cookie choice, for the sale event: the first charge arrives by webhook.
-    notes: { kind: 'membership', tier_id: tier.id, host_id: hostId, member_id: memberId, cadence: c, ...(consent && { cc: consent }) },
+    notes: { kind: 'membership', tier_id: tier.id, host_id: hostId, member_id: memberId, cadence: c, ...(termsVersion && { terms: termsVersion }), ...(consent && { cc: consent }) },
   });
   return sub;
 }
@@ -112,6 +112,21 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
   const charge = await membershipCharges.recordSubscriptionCharge({ rzpSub, rzpPayment, subscriptionRow: existing });
 
   const subs = () => supabaseAdmin.from('community_membership_subscriptions');
+  if (rzpPayment?.id && charge?.recorded) {
+    await membershipCharges.annotateCharge?.(charge.id, { cadence, periodStart: unixToIso(rzpSub.current_start), periodEnd });
+  }
+  // A membership is confirmed once its first money is in, whichever event brings it. A change's
+  // first charge is a renewal: the member has been here all along.
+  const paidNow = !!rzpPayment?.id && !charge?.duplicate;
+  const facts = { memberId: notes.member_id, hostId: notes.host_id, tierId: notes.tier_id, cadence, periodEnd, amountInr: Number(rzpPayment?.amount) / 100 || null };
+  const confirmFirst = () => { if (paidNow && !notes.change) membershipNotify.confirmed({ ...facts, chargeId: charge?.id, joinKey: rzpSub.id }); };
+  // What they agreed to at checkout, from the signed notes. Best-effort: columns from v3.273.
+  const keepTerms = async (rowId) => {
+    if (!notes.terms || !rowId) return;
+    const { error } = await subs().update({ terms_version: notes.terms, terms_accepted_at: unixToIso(rzpSub.created_at) || nowIso }).eq('id', rowId);
+    if (error) console.warn(`membership terms not stored: ${error.message}`);
+  };
+
   const currentRow = async () => (await subs().select('*')
     .eq('member_id', notes.member_id).eq('host_id', notes.host_id).in('status', ['active', 'past_due']).maybeSingle()).data;
   // Money on a mandate that is not the member's live one. The membership must not move: stop the
@@ -148,7 +163,10 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
         startedAt: existing.started_at, amountInr: Number(rzpPayment?.amount) / 100 || null,
         renewalKey: `${rzpSub.id}:${periodEnd.slice(0, 10)}`,
       });
-    }
+    } else if (paidNow && notes.change && notes.change !== 'upgrade') {
+      // The new mandate's row was opened before its money arrived. An upgrade told them already.
+      membershipNotify.renewed({ ...facts, startedAt: existing.started_at, renewalKey: `${rzpSub.id}:${periodEnd.slice(0, 10)}` });
+    } else confirmFirst();
   } else {
     const { error } = await withoutCadence((row) => subs().insert(row), {
       member_id: notes.member_id, host_id: notes.host_id, tier_id: notes.tier_id,
@@ -189,9 +207,15 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
     if (notes.change) await planChange().cancelReplaced(notes.from_sub, { newId: rzpSub.id, memberId: notes.member_id, hostId: notes.host_id });
     const { data: row } = await subs().select('id').eq('razorpay_subscription_id', rzpSub.id).maybeSingle();
     await assignPass({ hostId: notes.host_id, memberId: notes.member_id, subId: row?.id });
-    if (!alreadyAnnounced) membershipNotify.newMember({ // first paid activation = new member
-      hostId: notes.host_id, memberId: notes.member_id, tierId: notes.tier_id, cadence, joinKey: rzpSub.id,
-    });
+    await keepTerms(row?.id);
+    if (notes.change) {
+      if (paidNow) membershipNotify.renewed({ ...facts, startedAt: moving?.started_at, renewalKey: `${rzpSub.id}:${periodEnd.slice(0, 10)}` });
+    } else {
+      if (!alreadyAnnounced) membershipNotify.newMember({ // first paid activation = new member
+        hostId: notes.host_id, memberId: notes.member_id, tierId: notes.tier_id, cadence, joinKey: rzpSub.id,
+      });
+      confirmFirst();
+    }
   }
   return { activated: true };
 }
@@ -227,16 +251,27 @@ async function stopMandates(row) {
 // Paid access is over. Close the row, then keep them as a free member if the host has a free
 // tier. Leaving on purpose from a free tier never comes through here.
 async function endMembership(row) {
+  let freeTierName = null;
   const { error } = await supabaseAdmin.from('community_membership_subscriptions')
     .update({ status: 'canceled', updated_at: new Date().toISOString() }).eq('id', row.id);
   if (error) throw error;
   try {
     const { data: program } = await supabaseAdmin.from('community_membership_programs').select('id').eq('host_id', row.host_id).eq('status', 'live').maybeSingle();
-    const { data: free } = program ? await supabaseAdmin.from('community_membership_tiers').select('id')
+    const { data: free } = program ? await supabaseAdmin.from('community_membership_tiers').select('id, name')
       .eq('program_id', program.id).eq('type', 'free').eq('status', 'live').maybeSingle() : { data: null };
-    if (free) await supabaseAdmin.from('community_membership_subscriptions').insert({ member_id: row.member_id, host_id: row.host_id, tier_id: free.id, status: 'active' });
+    if (free) {
+      const { error: insErr } = await supabaseAdmin.from('community_membership_subscriptions').insert({ member_id: row.member_id, host_id: row.host_id, tier_id: free.id, status: 'active' });
+      if (!insErr) freeTierName = free.name;
+    }
   } catch (e) { console.warn(`membership free fallback skipped: ${e?.message}`); }
+  membershipNotify.ended({ memberId: row.member_id, hostId: row.host_id, tierId: row.tier_id, freeTierName, key: `${row.id}:${String(row.current_period_end).slice(0, 10)}` });
 }
+
+// One email per cancel. The day is in the key because they can undo it and cancel again.
+const tellCancelled = (row) => membershipNotify.cancelled({
+  memberId: row.member_id, hostId: row.host_id, tierId: row.tier_id, endsOn: row.current_period_end,
+  key: `${row.id}:${String(row.current_period_end).slice(0, 10)}:${new Date().toISOString().slice(0, 10)}`,
+});
 
 // The money behind the current period was given back, so no paid days are owed.
 // Looked up both ways, because a charge that arrived before its membership row has no link to
@@ -261,6 +296,7 @@ async function markCancelled(rzpSub) {
     if (Date.parse(row.current_period_end) > Date.now() && !(await lastChargeRefunded(row))) {
       const { error: e } = await subs().update({ cancel_at_period_end: true, updated_at: new Date().toISOString() }).eq('id', row.id);
       if (e) throw e;
+      if (!row.cancel_at_period_end) tellCancelled(row); // stopped in Razorpay or a UPI app
       return;
     }
     await endMembership(row);
@@ -313,6 +349,7 @@ async function cancelForMember({ memberId, hostId, now = false }) {
     const { error } = await supabaseAdmin.from('community_membership_subscriptions')
       .update({ cancel_at_period_end: true, updated_at: new Date().toISOString() }).eq('id', sub.id);
     if (error) console.warn(`cancel_at_period_end not stored: ${error.message}`);
+    if (!sub.cancel_at_period_end) tellCancelled(sub);
   } else { // free membership: no Razorpay object, drop it directly
     await supabaseAdmin.from('community_membership_subscriptions')
       .update({ status: 'canceled', updated_at: new Date().toISOString() }).eq('id', sub.id);

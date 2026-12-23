@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
-import { Heart } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { like, unlike } from '../../services/communityApi';
 import { analytics, EVENTS } from '../../services/analytics';
 import useRequireLogin from './useRequireLogin';
 import useTermsGate from './useTermsGate';
-import useReactionFx from './useReactionFx';
+import CommunityIcon from './CommunityIcons';
+import useClickFx from './useClickFx';
 
 // Optimistic like. The flip and the animation happen on the press; the request goes out
 // after and never gates either.
@@ -15,12 +15,13 @@ import useReactionFx from './useReactionFx';
 // and only the first one lands. Instead every press is numbered and only the newest press
 // may reconcile: a response from an older press is dropped, so the state always settles on
 // the last thing the person actually did.
-export default function LikeButton({ targetType, id, liked, count }) {
+// `compact` = the smaller button inside a reply.
+export default function LikeButton({ targetType, id, liked, count, compact = false }) {
   const [state, setState] = useState({ liked: !!liked, count: Number(count) || 0 });
   const seq = useRef(0);
   const requireLogin = useRequireLogin();
   const [guard, termsDialog] = useTermsGate();
-  const { trigger, fxProps, layers } = useReactionFx('like');
+  const { trigger, playing, fx } = useClickFx('like');
 
   const toggle = async () => {
     if (!requireLogin()) return;
@@ -51,13 +52,12 @@ export default function LikeButton({ targetType, id, liked, count }) {
         onClick={toggle}
         aria-pressed={state.liked}
         aria-label={`${state.liked ? 'Liked' : 'Like'}, ${n} ${n === 1 ? 'like' : 'likes'}`}
-        {...fxProps}
-        className={`mt-btn mt-btn--ghost mt-btn--s mt-fx gap-2 font-medium ${state.liked ? 'text-maroon' : 'text-muted hover:text-maroon'}`}
+        data-active={state.liked}
+        className={compact ? 'mt-bare-mini' : 'mt-bare-action'}
       >
-        {layers}
-        <Heart size={16} aria-hidden="true" fill={state.liked ? 'currentColor' : 'none'} />
+        <CommunityIcon name="like" active={state.liked} size={compact ? 17 : 21} fx={fx} />
         {/* A "0" next to the heart reads as "nobody cares"; the aria-label still says it. */}
-        {n > 0 && n}
+        {n > 0 && <span className={playing ? 'fx-count-tick' : undefined}>{n}</span>}
       </button>
       {termsDialog}
     </>

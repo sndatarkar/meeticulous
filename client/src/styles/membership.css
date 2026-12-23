@@ -579,6 +579,9 @@
 .host-profile .mp-info-row h3 { font-size: var(--text-body-s); font-weight: 600; color: var(--mt-ink); margin: 0; }
 .mp-info-row p { margin: var(--space-2) 0 0; font-size: var(--text-body-s); line-height: 1.55; color: var(--fg-2); overflow-wrap: anywhere; }
 .mp-recent, .mp-live { margin-top: var(--space-6); }
+.mp-benefits { margin-bottom: var(--space-6); }
+.mp-benefits-below { margin: 0 0 var(--space-4); font-size: var(--text-body-s); color: var(--fg-2); }
+.mp-note-line { display: block; font-size: var(--text-caption); font-weight: 400; color: var(--fg-2); }
 .mp-panel.mp-live { padding: clamp(var(--space-4), 2vw, var(--space-6)); }
 .mp-live-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
 .host-profile .mp-live h2 { margin: 0; overflow-wrap: anywhere; }
