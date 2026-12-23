@@ -93,6 +93,8 @@ jest.mock('../../services/usernameService', () => ({
   recordInitialUsername: jest.fn().mockResolvedValue(undefined),
 }));
 
+jest.mock('../../utils/provenEmail', () => ({ provenMark: (e) => ({ email_proven: e }), claimProvenEmail: jest.fn().mockResolvedValue(false) }));
+
 const express = require('express');
 const request = require('supertest');
 const supa = require('../../config/supabase');
@@ -102,6 +104,7 @@ const { stampInviteSlug } = require('../../services/inviteService');
 const { safeUpsertLead } = require('../../services/crm/leadService');
 const NotificationEngine = require('../../services/notificationEngine');
 const badgeEngine = require('../../services/badgeEngine');
+const { claimProvenEmail } = require('../../utils/provenEmail');
 
 const app = express();
 app.use(express.json());
@@ -227,6 +230,51 @@ describe('existing account', () => {
     expect(r.body).toEqual({ code: 'superadmin' });
     expect(writes('profiles', 'update')).toEqual([]);
     expect(writes('profiles', 'upsert')).toEqual([]);
+  });
+});
+
+describe('first proof of an existing account\'s email', () => {
+  const HOST_ROW = { id: 'u-1', role: 'host', is_host: true, email: 'li@host.com', username: 'li' };
+
+  test('a claimed account gets a fresh session, because the old ones were ended', async () => {
+    mockDb.row = HOST_ROW;
+    claimProvenEmail.mockResolvedValueOnce(true);
+    supa.mintSessionForEmail.mockResolvedValueOnce({ access_token: 'new-at', refresh_token: 'new-rt', user: { id: 'u-1' } });
+    const r = await post({});
+    expect(claimProvenEmail).toHaveBeenCalledWith('u-1');
+    expect(r.body.session).toEqual({ token: 'new-at', refresh_token: 'new-rt' });
+  });
+
+  test('an account that was already proven keeps the session it came with', async () => {
+    mockDb.row = HOST_ROW;
+    const r = await post({});
+    expect(r.status).toBe(200);
+    expect(r.body.session).toBeUndefined();
+    expect(supa.mintSessionForEmail).not.toHaveBeenCalled();
+  });
+
+  test('a LinkedIn with another email proves nothing about this account\'s email', async () => {
+    mockDb.row = HOST_ROW;
+    mockDb.authUser = { ...mockDb.authUser, identities: [{ provider: 'email' }, { ...LI_IDENTITY, identity_data: { ...LI_IDENTITY.identity_data, email: 'other@x.com' } }] };
+    const r = await post({});
+    expect(r.status).toBe(200);
+    expect(claimProvenEmail).not.toHaveBeenCalled();
+  });
+
+  test('refuses the sign-in when the claim fails', async () => {
+    mockDb.row = { ...HOST_ROW, role: 'guest', is_host: false };
+    claimProvenEmail.mockRejectedValueOnce(new Error('down'));
+    const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const r = await post({});
+    expect(r.status).toBe(500);
+    expect(writes('profiles', 'update')).toEqual([]);
+    errSpy.mockRestore();
+  });
+
+  test('superadmin is refused before any claim', async () => {
+    mockDb.row = { ...HOST_ROW, role: 'superadmin', is_host: false };
+    expect((await post({})).status).toBe(403);
+    expect(claimProvenEmail).not.toHaveBeenCalled();
   });
 });
 

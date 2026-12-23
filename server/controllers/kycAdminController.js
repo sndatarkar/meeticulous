@@ -6,6 +6,7 @@
  */
 const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
+const { isPlainKey } = require('../utils/storageKey');
 const { safeError } = require('../utils/httpError');
 const { maskPan, maskAadhaar, maskAccount, maskPhone } = require('../utils/kycCrypto');
 const NotificationEngine = require('../services/notificationEngine');
@@ -87,7 +88,7 @@ const getKyc = async (req, res) => {
     if (!data) return res.status(404).json({ message: 'KYC submission not found.' });
 
     const sign = async (key) => {
-      if (!key) return null;
+      if (!isPlainKey(key)) return null;
       const { data: s } = await supabaseAdmin.storage.from(KYC_BUCKET).createSignedUrl(key, 60);
       return s?.signedUrl || null;
     };

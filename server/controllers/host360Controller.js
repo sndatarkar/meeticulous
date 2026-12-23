@@ -9,6 +9,7 @@
  *   communicationEngine + email providers (transactional send), kycCrypto (masking).
  */
 const { supabaseAdmin } = require('../config/supabase');
+const { isPlainKey } = require('../utils/storageKey');
 const { safeError } = require('../utils/httpError');
 const { isUuid, sanitizeLikeTerm } = require('../utils/searchSanitize');
 const { audit } = require('../services/auditService');
@@ -453,7 +454,7 @@ const getDocuments = async (req, res) => {
     if (!host) return;
 
     const sign = async (key) => {
-      if (!key) return null;
+      if (!isPlainKey(key)) return null;
       const { data } = await supabaseAdmin.storage.from(KYC_BUCKET).createSignedUrl(key, 60);
       return data?.signedUrl || null;
     };
