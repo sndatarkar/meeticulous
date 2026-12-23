@@ -36,7 +36,7 @@ const BOARD = [
   { title: 'Get paid', from: 3, to: 6 },
   { title: 'Stay organised', from: 6, to: 8 },
 ];
-const COMMANDS = ['share --link portfolio', 'book --pay advance', 'work --focus'];
+const COMMANDS = ['share --link portfolio', 'book --pay upfront', 'work --focus'];
 
 /* Window title-bar dots. */
 function Dots({ tone = 'rgba(43,10,20,0.2)' }) {
@@ -116,7 +116,7 @@ export function BookingAppMock({ mock }) {
             ))}
           </div>
           <div className="mt-4 flex items-center justify-center gap-2 rounded-full py-3 text-[13px] font-semibold text-white" style={{ background: 'var(--v2-accent-cta)' }}>
-            Pay {s?.price} advance <ArrowRight size={14} />
+            Pay {s?.price} <ArrowRight size={14} />
           </div>
         </div>
       </div>
