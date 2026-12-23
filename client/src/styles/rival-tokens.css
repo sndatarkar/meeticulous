@@ -46,6 +46,7 @@
   --look-dusk:
     radial-gradient(70% 34% at 100% 100%,color-mix(in srgb,var(--mt-marigold) 50%,var(--mt-blush)) 0%,transparent 100%),
     linear-gradient(174deg,var(--mt-maroon-dark) 0%,var(--mt-maroon) 38%,var(--mt-rose) 66%,var(--mt-pink) 100%);
+  --look-blossom:linear-gradient(180deg,var(--mt-white) 0%,var(--mt-blush) 30%,var(--mt-pink) 72%,var(--mt-rose) 100%);
   --look-sky:linear-gradient(172deg,#2B4684 0%,#2A5BA8 28%,#3466B8 50%,#8E86DC 68%,#E3A0DC 82%,#FFC79C 100%);
   --look-dawn:linear-gradient(176deg,#2B4684 0%,#3466B8 38%,#A79BE4 62%,#F6E6C8 84%,#FCFBF8 100%);
   --look-panel-sky:linear-gradient(165deg,#74B2FF 0%,#D5E8FB 32%,#B9EFE8 52%,#4C93EC 78%,#1F4577 100%);

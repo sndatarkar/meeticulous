@@ -17,7 +17,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, ChevronLeft, ChevronRight, ChevronsLeftRight, Gift, IndianRupee, Landmark, Link2, Minus, Plus, ReceiptIndianRupee, Smartphone, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, ChevronLeft, ChevronRight, ChevronsLeftRight, CreditCard, Gift, IndianRupee, Landmark, Link2, Minus, Plus, ReceiptIndianRupee, Smartphone, Users, X } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
@@ -59,6 +59,8 @@ const PANEL = 'bg-[color:var(--look-panel)]';
 // Not `font-sans`: index.css sends h1/h2.font-sans back to the maroon display face.
 const HEAD = '[font-family:var(--font-body)] font-medium tracking-[-0.035em]';
 const H2 = `${HEAD} text-[clamp(2.1rem,4.6vw,3.5rem)] leading-[1.1] ${INK}`;
+// Redesigned sections (docs/compare-calendly-redesign.md) use the brand heading.
+const TITLE = 'mb-0 font-display text-[clamp(2.25rem,4.8vw,3.75rem)] font-extrabold leading-[1.04] tracking-[-0.04em] text-maroon';
 const LEAD = `text-base leading-relaxed lg:text-lg ${MUTED}`;
 const KICKER = `text-xs font-semibold uppercase tracking-[0.1em] ${INK}`;
 const SECTION = 'px-5 py-14 sm:px-8 sm:py-20 lg:py-28';
@@ -104,14 +106,16 @@ const SEO_DESC = 'Meeticulous is a Calendly alternative for India: clients pay b
 // One-line verdict + 3 short reasons per side. Detail lives in the table and FAQ below.
 const SHORT_ANSWER = `Clients pay by UPI? Pick Meeticulous. Only need free scheduling, or clients pay by international card? Pick ${C.name}.`;
 
+// [icon, reason]
 const PICK_CAL = [
-  "You only need free scheduling",
-  "Clients pay by international card or PayPal",
-  "You book as a team",
+  [CalendarDays, 'You only need free scheduling'],
+  [CreditCard, 'Clients pay by international card or PayPal'],
+  [Users, 'You book as a team'],
 ];
 const PICK_BAS = [
-  "Clients pay by UPI when they book",
-  "No payment gateway account to set up",
+  [Smartphone, 'Clients pay by UPI when they book'],
+  [Landmark, 'No payment gateway account to set up'],
+  [IndianRupee, 'You want a plan billed in rupees'],
 ];
 
 // [label, Calendly value (competitors.js), Meeticulous value (plans.js / host-fees)]
@@ -395,6 +399,66 @@ function HeroSwitcher() {
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/* The short answer: two cards joined by a bridge. Reasons on top, a product moment below. */
+function PickCard({ side, title, reasons, children }) {
+  return (
+    <div {...side.attrs} className="relative flex w-full flex-col overflow-hidden rounded-3xl bg-white">
+      <div className="flex-1 p-6 sm:p-8">
+        <h3 className={`mb-0 font-display text-[clamp(1.6rem,2.6vw,2rem)] font-extrabold leading-tight tracking-[-0.03em] ${side.pick}`}>{title}</h3>
+        <ul className="mt-6">
+          {reasons.map(([Icon, text], i) => (
+            <li key={text} className={`relative flex items-start gap-3.5 text-base font-medium leading-snug ${side.title} ${i < reasons.length - 1 ? 'pb-5' : ''}`}>
+              {i < reasons.length - 1 && <span aria-hidden className={`absolute bottom-0 left-[15px] top-8 border-l-2 ${side.line}`} />}
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${side.head}`}><Icon size={16} aria-hidden /></span>
+              <span className="pt-1">{text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function ShortAnswerCards() {
+  const { cal, mt } = SIDES;
+  const art = 'flex min-h-[264px] items-center justify-center p-5 sm:p-8';
+  const slot = 'flex min-h-[48px] items-center justify-center rounded-md px-3 text-sm font-semibold tabular-nums';
+  return (
+    <div className="relative mt-10 grid gap-6 md:grid-cols-[1.12fr_1fr] lg:mt-14">
+      <PickCard side={{ ...mt, pick: 'text-maroon' }} title="Pick Meeticulous if…" reasons={PICK_BAS}>
+        <div className={`${art} [background:var(--look-blossom)]`}>
+          <div className="w-full max-w-sm rounded-3xl bg-white/40 p-2">
+            <div className="space-y-2 rounded-2xl bg-white p-4 sm:p-5">
+              <p className={`${slot} bg-blush text-maroon`}>11:30 AM</p>
+              <div className="grid grid-cols-2 gap-2">
+                <p className={`${slot} border-2 border-maroon bg-blush text-maroon`}>4:30 PM</p>
+                <p className={`${slot} bg-maroon text-white`}>Pay by UPI</p>
+              </div>
+              <p className={`${slot} bg-blush text-maroon`}>6:00 PM</p>
+            </div>
+          </div>
+        </div>
+      </PickCard>
+      <div className="relative flex">
+        {/* The bridge: down from the first card on a phone, across on wider screens. */}
+        <span aria-hidden className="absolute -top-6 left-1/2 h-6 w-4 -translate-x-1/2 bg-white md:-left-6 md:top-12 md:h-4 md:w-6 md:translate-x-0" />
+      <PickCard side={{ ...cal, pick: cal.title }} title={`Pick ${C.name} if…`} reasons={PICK_CAL}>
+        <div className={`${art} ${cal.tint}`}>
+          <dl className="w-full max-w-sm rounded-2xl bg-white px-5 py-2">
+            {[['Free plan', CAL_FREE], ['Paid plans take', 'Stripe or PayPal'], ['Priced per', 'Seat']].map(([k, v]) => (
+              <div key={k} className={`flex min-h-[52px] flex-wrap items-center justify-between gap-x-3 border-b-2 py-2 text-sm last:border-0 ${cal.line}`}>
+                <dt className={cal.body}>{k}</dt><dd className={`font-semibold ${cal.title}`}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </PickCard>
       </div>
     </div>
   );
@@ -800,30 +864,14 @@ export default function CalendlyAlternative() {
       </section>
 
       {/* ═══════════ 2 · THE SHORT ANSWER ═══════════ */}
-      <section id="short-answer" aria-labelledby="short-answer-title" className={SECTION}>
-        <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 id="short-answer-title" className={H2}>The short answer</h2>
-            <p className={`mt-5 ${LEAD}`}>{SHORT_ANSWER}</p>
+      <section id="short-answer" aria-labelledby="short-answer-title" className={`my-6 scroll-mt-20 bg-blush px-3 py-14 sm:px-8 sm:py-20 lg:my-12 lg:py-24 ${INSET}`}>
+        <div className="mx-auto max-w-5xl">
+          <div className="mx-auto max-w-[640px] px-2 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-maroon">Meeticulous or {C.name}?</p>
+            <h2 id="short-answer-title" className={`mt-4 ${TITLE}`}>The short answer</h2>
+            <p className="mt-5 text-base leading-relaxed text-neutral-700 [text-wrap:balance] lg:text-lg lg:leading-relaxed">{SHORT_ANSWER}</p>
           </div>
-          <div className="mt-10 grid gap-4 md:grid-cols-2 md:gap-6 lg:mt-14">
-            {[['Pick Meeticulous if…', PICK_BAS, SIDES.mt], [`Pick ${C.name} if…`, PICK_CAL, SIDES.cal]].map(([title, items, side]) => {
-              const ours = side === SIDES.mt;
-              return (
-                <div key={title} {...side.attrs} className={`flex flex-col rounded-3xl p-6 sm:p-9 ${ours ? 'bg-maroon' : side.tint}`}>
-                  <h3 className={`${HEAD} text-[clamp(1.6rem,3vw,2.15rem)] leading-tight ${ours ? 'text-white' : side.title}`}>{title}</h3>
-                  <ul className={`mt-6 text-base font-medium sm:text-lg ${ours ? 'text-white' : side.title}`}>
-                    {items.map((t) => (
-                      <li key={t} className={`flex items-start gap-3 border-t-2 py-4 ${ours ? 'border-[color:var(--border-on-brand)]' : side.line}`}>
-                        <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${ours ? 'bg-pink text-maroon-dark' : side.head}`}><Check size={14} strokeWidth={3} aria-hidden /></span>
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
+          <ShortAnswerCards />
         </div>
       </section>
 
