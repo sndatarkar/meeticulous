@@ -12,7 +12,16 @@ jest.mock('../../services/ai/anthropicClient', () => {
     getClient: () => ({ messages: { create } }),
   };
 });
-jest.mock('../../config/supabase', () => ({ supabaseAdmin: {} }));
+const mockRpc = jest.fn();
+jest.mock('../../config/supabase', () => {
+  const chain = {};
+  for (const m of ['insert', 'select', 'eq', 'order', 'limit']) chain[m] = jest.fn(() => chain);
+  chain.single = jest.fn().mockResolvedValue({ data: { id: 'row' }, error: null });
+  return { supabaseAdmin: { rpc: (...a) => mockRpc(...a), from: () => chain } };
+});
+jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn(async () => true) }));
+jest.mock('../../services/ai/voyageClient', () => ({ isConfigured: () => false }));
+jest.mock('../../services/bot/institutionalMemory', () => ({ recall: async () => [] }));
 jest.mock('../../lib/botBudget', () => ({ tryConsume: jest.fn().mockResolvedValue({ allowed: true, reason: null }) }));
 jest.mock('../../services/supportActions', () => ({
   latestBooking: jest.fn(),
@@ -25,7 +34,7 @@ const client = require('../../services/ai/anthropicClient');
 const botBudget = require('../../lib/botBudget');
 const supportActions = require('../../services/supportActions');
 const bt = require('../../services/bot/botTools');
-const { runToolLoop } = require('../../services/botService');
+const { runToolLoop, askBot } = require('../../services/botService');
 
 const hostCtx = {
   kind: 'host',
@@ -42,6 +51,7 @@ const textReply = (text) => ({ content: [{ type: 'text', text }] });
 
 beforeEach(() => {
   client.__create.mockReset();
+  mockRpc.mockReset().mockResolvedValue({ data: [], error: null });
   client.isConfigured.mockReturnValue(true);
   botBudget.tryConsume.mockResolvedValue({ allowed: true, reason: null });
   supportActions.latestBooking.mockReset().mockResolvedValue({ service_title: 'Yoga', scheduled_at: '2026-11-20T09:30:00Z', guest_email: 'g@x.com' });
@@ -191,5 +201,91 @@ describe('runToolLoop — guards', () => {
   test('a model error → null, never throws', async () => {
     client.__create.mockRejectedValueOnce(new Error('boom'));
     expect(await runToolLoop('where is my booking?', hostCtx, identity, null)).toBeNull();
+  });
+});
+
+// Live 2026-12-23: with no help articles in front of her, she told a host that a Pro refund
+// "depends on when you're within your billing cycle". Nothing we publish says that.
+describe('signed-in chat reads the help articles', () => {
+  const article = { id: 'k1', source_file: 'docs/help/deleting-your-account.md', heading: 'Deleting your account', content: 'Email team@ from the address on your account.', rank: 0.9 };
+  const toolResult = (i) => client.__create.mock.calls[i][0].messages.at(-1).content[0].content;
+
+  test('she can look things up, and answers with the article in front of her', async () => {
+    mockRpc.mockResolvedValue({ data: [article], error: null });
+    client.__create
+      .mockResolvedValueOnce(toolUse('search_help', { query: 'What happens to current bookings when I delete my account?' }))
+      .mockResolvedValueOnce(textReply('Cancel them first, then email the team.'));
+    expect(await runToolLoop('and what will happen to current ones', hostCtx, identity, null)).toMatchObject({ answer: 'Cancel them first, then email the team.', didWrite: false });
+    expect(client.__create.mock.calls[0][0].tools.map((t) => t.name)).toContain('search_help');
+    expect(mockRpc).toHaveBeenCalledWith('search_kb_chunks', expect.objectContaining({ query_text: 'What happens to current bookings when I delete my account?' }));
+    expect(toolResult(1)).toContain('Email team@ from the address on your account.');
+  });
+
+  test('she may look twice before answering, and never a third time', async () => {
+    client.__create
+      .mockResolvedValueOnce(toolUse('get_booking_status'))
+      .mockResolvedValueOnce(toolUse('send_cancel_link', { confirmed: false }, 't2'))
+      .mockResolvedValueOnce(textReply('I can email a secure cancel link to g@x.com. Shall I?'));
+    expect(await runToolLoop('I want to cancel my booking', hostCtx, identity, null)).toMatchObject({ answer: 'I can email a secure cancel link to g@x.com. Shall I?', didWrite: false });
+    expect(client.__create).toHaveBeenCalledTimes(3);
+    expect(client.__create.mock.calls[2][0].tool_choice).toEqual({ type: 'none' });
+  });
+
+  test('a preview can never be followed by the real thing in the same turn', async () => {
+    client.__create
+      .mockResolvedValueOnce(toolUse('resend_invoice', { confirmed: false }))
+      .mockResolvedValueOnce(toolUse('resend_invoice', { confirmed: true }, 't2'))
+      .mockResolvedValueOnce(textReply('Shall I send it to g@x.com?'));
+    expect(await runToolLoop('resend my invoice', hostCtx, identity, null)).toMatchObject({ didWrite: false });
+    expect(supportActions.runAction).not.toHaveBeenCalled();
+  });
+
+  test('a failed or empty search says so, instead of leaving her to guess', async () => {
+    mockRpc.mockRejectedValueOnce(new Error('db down'));
+    client.__create.mockResolvedValueOnce(toolUse('search_help', { query: 'x' })).mockResolvedValueOnce(textReply('[[ESCALATE]]'));
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await runToolLoop('how do I use Audience?', hostCtx, identity, null)).toEqual({ escalate: true, didWrite: false });
+    quiet.mockRestore();
+    expect(toolResult(1)).toMatch(/No article found/);
+  });
+
+  test('her words and our notes stay apart; KYC and payout status are not offered as reasons', async () => {
+    client.__create.mockResolvedValueOnce(textReply('You are on Pro.'));
+    await runToolLoop('what plan am I on?', { ...hostCtx, host: { kyc: { status: 'pending' }, listingActive: true, payoutLinked: false } }, identity, null);
+    const call = client.__create.mock.calls[0][0];
+    expect(call.messages.at(-1).content).toBe('what plan am I on?');
+    expect(call.system).toMatch(/Account context[\s\S]*Plan: premium/);
+    expect(call.system).not.toMatch(/KYC: pending|Payout linked/);
+  });
+
+  // Live: "Let me get this to a human on our support team." was said and nobody was told.
+  test('when she says a person will take it, a person is told', async () => {
+    client.__create.mockResolvedValueOnce(textReply("I can't see why from here. Let me pull in a teammate to look at your dashboard."));
+    const out = await askBot({ question: 'the demand page is blank', context: hostCtx, identity });
+    expect(out).toMatchObject({ escalate: true, answer: "I can't see why from here. Let me pull in a teammate to look at your dashboard." });
+  });
+  test('offering a person is not a handoff', async () => {
+    client.__create.mockResolvedValueOnce(textReply('No refund on record. Want me to pull in a teammate?'));
+    expect(await askBot({ question: 'where is my refund', context: hostCtx, identity })).toMatchObject({ escalate: false, source: 'tool' });
+  });
+
+  test('neither articles nor tools cover it → a person, not a guess', async () => {
+    client.__create.mockResolvedValueOnce(textReply('[[ESCALATE]]'));
+    const out = await askBot({ question: "why can't I open audience and demand on my plan?", context: hostCtx, identity });
+    expect(out).toMatchObject({ escalate: true, source: 'escalation' });
+    expect(out.answer).not.toMatch(/ESCALATE/);
+    expect(client.__create).toHaveBeenCalledTimes(1);
+  });
+
+  test('asking for their own money back goes to a person without the model', async () => {
+    const out = await askBot({ question: 'I need a refund on my subscription i bought one month back', context: hostCtx, identity });
+    expect(out).toMatchObject({ escalate: true });
+    expect(client.__create).not.toHaveBeenCalled();
+  });
+
+  test('refund status and the cancel link still use the account tools', async () => {
+    client.__create.mockResolvedValue(textReply('Your refund is on its way.'));
+    expect(await askBot({ question: 'where is my refund', context: hostCtx, identity })).toMatchObject({ escalate: false, source: 'tool' });
+    expect(await askBot({ question: 'just cancel it and refund my money', context: hostCtx, identity })).toMatchObject({ escalate: false, source: 'tool' });
   });
 });

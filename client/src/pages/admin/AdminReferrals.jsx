@@ -12,7 +12,7 @@ const fmtDate = (s) => {
   try { return new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
   catch { return '—'; }
 };
-const STATUS_TONE = { pending: 'neutral', qualified: 'warning', rewarded: 'success', rejected: 'danger' };
+const STATUS_TONE = { pending: 'neutral', qualified: 'warn', rewarded: 'ok', rejected: 'danger' };
 const money = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 // Editable fields on a reward rule (what the admin can change per plan+cadence).
@@ -51,19 +51,19 @@ const RuleRow = ({ rule, onSaved }) => {
           options={[{ value: 'cash_inr', label: 'Cash (₹)' }, { value: 'account_credit', label: 'Account credit' }]} />
       </td>
       <td className="px-3 py-1.5">
-        <input type="number" min="0" step="1" className="fb-input text-sm w-24"
+        <input type="number" min="0" step="1" className="fb-input adm-t1 text-sm w-24"
           value={form.reward_value} onChange={(e) => set('reward_value', e.target.value)} />
       </td>
       <td className="px-3 py-1.5">
-        <input type="number" min="1" step="1" className="fb-input text-sm w-20"
+        <input type="number" min="1" step="1" className="fb-input adm-t1 text-sm w-20"
           value={form.min_qualifying_charges} onChange={(e) => set('min_qualifying_charges', e.target.value)} />
       </td>
       <td className="px-3 py-1.5">
-        <input type="number" min="0" step="1" className="fb-input text-sm w-20"
+        <input type="number" min="0" step="1" className="fb-input adm-t1 text-sm w-20"
           value={form.hold_days} onChange={(e) => set('hold_days', e.target.value)} />
       </td>
       <td className="px-3 py-1.5">
-        <input type="number" min="0" step="1" className="fb-input text-sm w-20"
+        <input type="number" min="0" step="1" className="fb-input adm-t1 text-sm w-20"
           value={form.monthly_cap} onChange={(e) => set('monthly_cap', e.target.value)} />
       </td>
       <td className="px-3 py-1.5 text-center">

@@ -114,16 +114,16 @@ const AdminBlockedIps = () => {
   return (
     <div className="max-w-5xl">
       <PageHeader
-        title={<span className="flex items-center gap-2"><Ic d={IC.ban} size={20} className="text-red-600" /> Blocked IPs</span>}
+        title={<span className="flex items-center gap-2"><Ic d={IC.ban} size={20} className="text-[var(--adm-danger)]" /> Blocked IPs</span>}
         subtitle="IPs are auto-banned for repeated rate-limit violations, attack patterns, and admin-login brute-force. Add or remove bans manually below. Allowlisted IPs can never be auto-banned — add your office IP and monitors there first."
       />
 
       {/* ── Block an IP ─────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-2 mb-6">
-        <input className="fb-input flex-1 min-w-[160px]" placeholder="IP address (e.g. 203.0.113.5)"
+        <input className="fb-input adm-t1 flex-1 min-w-[160px]" placeholder="IP address (e.g. 203.0.113.5)"
           value={ip} onChange={(e) => setIp(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && block()} />
-        <input className="fb-input flex-1 min-w-[180px]" placeholder="Reason (optional)"
+        <input className="fb-input adm-t1 flex-1 min-w-[180px]" placeholder="Reason (optional)"
           value={reason} onChange={(e) => setReason(e.target.value)} />
         <label className="flex items-center gap-1.5 text-sm adm-t2 select-none">
           <input type="checkbox" checked={permanent} onChange={(e) => setPermanent(e.target.checked)} />
@@ -172,7 +172,7 @@ const AdminBlockedIps = () => {
                       </td>
                       <td className="px-3 py-2.5 text-right">
                         <button onClick={() => unblock(row)} title="Unblock"
-                          className="adm-t3 hover:text-red-600 p-1">
+                          className="adm-t3 hover:text-[var(--adm-danger)] p-1">
                           <Ic d={IC.trash} size={16} />
                         </button>
                       </td>
@@ -189,22 +189,21 @@ const AdminBlockedIps = () => {
 
           {/* ── Allowlist ─────────────────────────────────────────── */}
           <h2 className="text-lg font-bold adm-t1 mb-1 flex items-center gap-2">
-            <Ic d={IC.shieldOk} size={20} className="text-green-600" /> Allowlist
+            <Ic d={IC.shieldOk} size={20} className="text-[var(--adm-ok)]" /> Allowlist
           </h2>
           <p className="text-sm adm-t3 mb-4">
             These IPs are <strong>never</strong> blocked or auto-banned. Add the founder/office IP and any uptime monitors here.
           </p>
 
           <div className="flex flex-wrap items-center gap-2 mb-5">
-            <input className="fb-input flex-1 min-w-[160px]" placeholder="IP address"
+            <input className="fb-input adm-t1 flex-1 min-w-[160px]" placeholder="IP address"
               value={allowIp} onChange={(e) => setAllowIp(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && allow()} />
-            <input className="fb-input flex-1 min-w-[180px]" placeholder="Note (e.g. office, UptimeRobot)"
+            <input className="fb-input adm-t1 flex-1 min-w-[180px]" placeholder="Note (e.g. office, UptimeRobot)"
               value={allowNote} onChange={(e) => setAllowNote(e.target.value)} />
-            <button onClick={allow} disabled={allowing}
-              className="btn flex items-center gap-1.5 bg-green-600 text-white px-4 text-sm font-medium hover:bg-green-700 disabled:opacity-50 shrink-0">
+            <Btn onClick={allow} disabled={allowing} className="shrink-0">
               <Ic d={IC.plus} size={16} strokeWidth={3} /> Allow
-            </button>
+            </Btn>
           </div>
 
           <div className="adm-card rounded-2xl overflow-hidden">
@@ -228,7 +227,7 @@ const AdminBlockedIps = () => {
                     </td>
                     <td className="px-3 py-2.5 text-right">
                       <button onClick={() => unallow(row)} title="Remove"
-                        className="adm-t3 hover:text-red-600 p-1">
+                        className="adm-t3 hover:text-[var(--adm-danger)] p-1">
                         <Ic d={IC.trash} size={16} />
                       </button>
                     </td>

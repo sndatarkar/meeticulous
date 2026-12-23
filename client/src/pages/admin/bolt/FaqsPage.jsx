@@ -2,6 +2,7 @@
 // category. Pencil edits the answer (modal); toggle pauses; delete removes.
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { Pencil } from 'lucide-react';
 import { adminListBotFaqs, adminUpdateBotFaq, adminDeleteBotFaq } from '../../../services/api';
 import { Badge, Table, Skeleton } from '../../../components/admin/ui';
 import FaqModal from './FaqModal';
@@ -33,7 +34,7 @@ export default function FaqsPage() {
   const columns = [
     { key: 'pattern', label: 'Question', render: (f) => (
       <div className="min-w-0">
-        <code className="rounded bg-maroon-50 px-1.5 py-0.5 text-xs text-ink">{f.pattern}</code>
+        <code className="rounded bg-[var(--adm-hover)] px-1.5 py-0.5 text-xs adm-t1">{f.pattern}</code>
         <p className="mt-1 max-w-md truncate text-xs adm-t3">{f.answer}</p>
       </div>
     ) },
@@ -42,9 +43,9 @@ export default function FaqsPage() {
     { key: 'actions', label: '', className: 'text-right', render: (f) => (
       <div className="flex justify-end gap-1.5">
         <button onClick={() => setModal({ pattern: f.pattern, answer: f.answer, category: f.category || 'General', editingId: f.id })}
-          title="Edit answer" className="rounded-lg border adm-border px-2 py-1 text-xs adm-t2">✏️ Edit</button>
+          title="Edit answer" className="inline-flex items-center gap-1 rounded-lg border adm-border px-2 py-1 text-xs adm-t2"><Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit</button>
         <button onClick={() => toggle(f)} className="rounded-lg border adm-border px-2 py-1 text-xs adm-t2">{f.enabled ? 'Disable' : 'Enable'}</button>
-        <button onClick={() => remove(f)} className="rounded-lg border adm-border px-2 py-1 text-xs text-red-600">Delete</button>
+        <button onClick={() => remove(f)} className="rounded-lg border adm-border px-2 py-1 text-xs text-maroon">Delete</button>
       </div>
     ) },
   ];

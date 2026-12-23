@@ -32,15 +32,6 @@
   "components/about/WorkGallery.jsx": {
     "colour": 2
   },
-  "components/admin/AdminEmptyState.jsx": {
-    "offPalette": 2
-  },
-  "components/admin/CommandPalette.jsx": {
-    "offPalette": 2
-  },
-  "components/admin/NotificationBell.jsx": {
-    "offPalette": 8
-  },
   "components/admin/SeoDrawer.jsx": {
     "rawErrorToast": 2
   },
@@ -49,8 +40,7 @@
     "radius": 6
   },
   "components/admin/StackSidebar.jsx": {
-    "colour": 1,
-    "font": 1
+    "colour": 1
   },
   "components/admin/adminNav.js": {
     "colour": 9
@@ -614,7 +604,6 @@
     "radius": 15
   },
   "pages/admin/AdminAppearance.jsx": {
-    "offPalette": 2,
     "rawErrorToast": 2
   },
   "pages/admin/AdminAudit.jsx": {
@@ -624,7 +613,6 @@
     "rawErrorToast": 6
   },
   "pages/admin/AdminBlockedIps.jsx": {
-    "offPalette": 3,
     "rawErrorToast": 4
   },
   "pages/admin/AdminCampaignComposer.jsx": {
@@ -640,11 +628,7 @@
   "pages/admin/AdminCommunication.jsx": {
     "rawErrorToast": 5
   },
-  "pages/admin/AdminCommunity.jsx": {
-    "offPalette": 1
-  },
   "pages/admin/AdminDisputes.jsx": {
-    "offPalette": 3,
     "rawErrorToast": 2
   },
   "pages/admin/AdminFAQ.jsx": {
@@ -694,7 +678,6 @@
     "rawErrorToast": 1
   },
   "pages/admin/AdminJournal.jsx": {
-    "offPalette": 1,
     "rawErrorToast": 5
   },
   "pages/admin/AdminKycOverview.jsx": {
@@ -715,14 +698,7 @@
   "pages/admin/AdminPages.jsx": {
     "offPalette": 2
   },
-  "pages/admin/AdminPaymentSettings.jsx": {
-    "offPalette": 2
-  },
-  "pages/admin/AdminPayouts.jsx": {
-    "offPalette": 9
-  },
   "pages/admin/AdminPlans.jsx": {
-    "offPalette": 6,
     "rawErrorToast": 4
   },
   "pages/admin/AdminProviders.jsx": {
@@ -732,11 +708,9 @@
     "rawErrorToast": 1
   },
   "pages/admin/AdminReservedSlugs.jsx": {
-    "offPalette": 7,
     "rawErrorToast": 3
   },
   "pages/admin/AdminReviews.jsx": {
-    "offPalette": 4,
     "rawErrorToast": 2
   },
   "pages/admin/AdminSeo.jsx": {
@@ -749,17 +723,12 @@
     "rawErrorToast": 2
   },
   "pages/admin/AdminSettings.jsx": {
-    "offPalette": 3,
     "rawErrorToast": 1
   },
   "pages/admin/AdminStaff.jsx": {
     "rawErrorToast": 7
   },
-  "pages/admin/AdminSupportChat.jsx": {
-    "colour": 2
-  },
   "pages/admin/AdminTestimonials.jsx": {
-    "offPalette": 4,
     "rawErrorToast": 1
   },
   "pages/admin/AdminTransactions.jsx": {
@@ -775,18 +744,11 @@
   "pages/admin/Host360List.jsx": {
     "offPalette": 6
   },
-  "pages/admin/SupportInsights.jsx": {
-    "offPalette": 1
-  },
   "pages/admin/bolt/EscalationDetail.jsx": {
-    "colour": 1,
     "rawErrorToast": 1
   },
   "pages/admin/bolt/FaqModal.jsx": {
     "rawErrorToast": 1
-  },
-  "pages/admin/bolt/StatsPage.jsx": {
-    "offPalette": 5
   },
   "pages/admin/sales/ColdCallCommunicate.jsx": {
     "colour": 5,

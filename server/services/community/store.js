@@ -410,6 +410,15 @@ async function listCommentRows(postId, cur, limit) {
   return (await run(q.order('created_at', { ascending: true }).order('id', { ascending: true }).limit(limit))) || [];
 }
 
+// The last few visible comments before a moment, oldest first: what was being said when
+// someone tagged Tithi.
+async function listCommentsBefore(postId, createdAt, limit = 6) {
+  const rows = await run(db('community_comments').select('author_id, body')
+    .eq('post_id', postId).eq('status', 'visible').lt('created_at', createdAt)
+    .order('created_at', { ascending: false }).limit(limit));
+  return (rows || []).reverse();
+}
+
 // Recent top-level comments (parent_id null), newest first — the Phase 2 comment-sweep's
 // candidate questions. We trust the comment's own 'visible' status; parent-post visibility
 // is left to the caller. ponytail: a visible comment under a removed post is rare.
@@ -706,6 +715,23 @@ async function unlockedPostIds(rows, viewerId) {
   return open;
 }
 
+// Current members per host, for the locked card. One read for a whole page. Display only: it never
+// decides access, and a failed read gives no number.
+// ponytail: counts rows, so past the API's 1000-row limit it shows no number rather than a wrong
+// one. Move to a grouped count in SQL when a page of hosts gets near that.
+const MEMBER_ROWS_MAX = 1000;
+async function memberCounts(hostIds) {
+  try {
+    const rows = (await run(db('community_membership_subscriptions')
+      .select('host_id, current_period_end, cancel_at_period_end')
+      .in('host_id', hostIds).in('status', ['active', 'past_due']))) || [];
+    if (rows.length >= MEMBER_ROWS_MAX) return {};
+    const counts = Object.fromEntries(hostIds.map((id) => [id, 0]));
+    rows.filter((r) => hasAccessNow(r)).forEach((r) => { counts[r.host_id] += 1; });
+    return counts;
+  } catch (e) { console.error('[community] member count read failed:', e.message); return {}; }
+}
+
 // Membership gate (M4): turn every post the viewer isn't entitled to into a locked
 // teaser BEFORE it leaves the server. Runs on any hydrated list (feed/space/detail).
 // Fail CLOSED — on any error, gated posts are withheld, never leaked (brief §4/§10).
@@ -714,10 +740,12 @@ async function gateItems(items, viewerId) {
   const locked = (it) => isGated(it) && !(viewerId && it.author?.id === viewerId); // the author always sees their own
   const gated = items.filter(locked);
   if (!gated.length) return items;
-  let gate;
-  try { gate = await loadGate(gated.map(ref), viewerId); } catch (e) { gate = { tierById: {}, opens: () => false }; }
+  const [gate, counts] = await Promise.all([
+    loadGate(gated.map(ref), viewerId).catch(() => ({ tierById: {}, opens: () => false })),
+    memberCounts(uniq(gated.map((it) => it.author?.id))),
+  ]);
   return items.map((it) => (locked(it) && !gate.opens(ref(it))
-    ? postToTeaser(it, { requiredTier: gate.tierById[it.audience_tier_id] || null, teaserLine: it.teaser_line })
+    ? postToTeaser(it, { requiredTier: gate.tierById[it.audience_tier_id] || null, teaserLine: it.teaser_line, memberCount: counts[it.author?.id] ?? null })
     : it));
 }
 
@@ -764,7 +792,7 @@ module.exports = {
   insertPost, getPost, updatePost, insertMedia, listMedia, insertCollaborators, loadCollaboratorsByPost, mentionableByIds, resolveUsernames, insertMentions, listMentions, searchMentionable, hostCard,
   insertPoll, loadPollsByPost, votePoll, getOwnedService, insertEmbeds, loadEmbedsByPost, serviceBookingUrl,
   getComment, insertComment, countCommentsByAuthorOnPost, countReplies, countRepliesByAuthor,
-  listRecentTopLevelComments, updateComment, addReaction, removeReaction,
+  listRecentTopLevelComments, listCommentsBefore, updateComment, addReaction, removeReaction,
   addSave, removeSave, savedIds, addBlock, removeBlock,
   insertReport, countOpenReports, viewContext, refreshIndexable, run, runCount,
 };
