@@ -606,7 +606,7 @@ export const PublicCenterNav = () => {
   const [activeKey, setActiveKey] = useState(null);
   const [lastKey, setLastKey] = useState('product'); // keeps the card's shape while it fades out
   const [box, setBox] = useState({ height: 0, notch: 0 });
-  const [behind, setBehind] = useState('var(--mt-white)'); // the section colour showing under the bar
+  const [behind, setBehind] = useState('var(--mt-white)'); // the colour showing under the notch
   const timer = useRef(null);
   const card = useRef(null);
   const { pathname } = useLocation();
@@ -634,7 +634,8 @@ export const PublicCenterNav = () => {
     };
     const tint = () => {
       const bar = card.current?.offsetParent;
-      const found = bar && backdropAt(bar.getBoundingClientRect().bottom + 2);
+      const t = document.querySelector(`[data-navtrigger="${activeKey}"]`)?.getBoundingClientRect();
+      const found = bar && t && backdropAt(bar.getBoundingClientRect().bottom + 2, t.left + t.width / 2);
       if (found) setBehind(found.color);
     };
     measure();
