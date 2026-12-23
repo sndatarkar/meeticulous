@@ -15,7 +15,7 @@ import RenamedHostRedirect from '../components/common/RenamedHostRedirect';
 import ErrorPage from './ErrorPage';
 import TransientError from '../components/error/TransientError';
 import { isNotFoundError } from '../utils/fetchError';
-import { useMinimalFooter, useServiceChrome } from '../context/ChromeContext';
+import { useMinimalFooter, useServiceChrome, useHostFooterColor } from '../context/ChromeContext';
 import HostHeader from '../components/profile/HostHeader';
 import { resolveServiceSeo, serviceGraphJsonLd, serviceSummary, SITE_URL } from '../utils/seo';
 import { serviceFaqs } from '../utils/serviceFaqs';
@@ -728,6 +728,7 @@ export default function ServiceDetail() {
   // Not-found state gets the stripped minimal footer, header kept.
   useMinimalFooter(!loading && (!!error || !data));
   useServiceChrome(loading || (!error && !!data));
+  useHostFooterColor(data?.vendor?.theme_color);
   const [activeSection, setActiveSection] = useState('');
   const scrollspyPauseUntilRef = useRef(0);
   const mobileBookingRef = useRef(null);

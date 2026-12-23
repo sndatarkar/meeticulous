@@ -11,6 +11,7 @@ export const ChromeContext = createContext({
   setChromeHidden: () => {},
   setFooterMode: () => {},
   setServiceChrome: () => {},
+  setHostColor: () => {},
 });
 
 export function useHideChrome() {
@@ -42,6 +43,17 @@ export function useServiceChrome(active) {
     setServiceChrome(true);
     return () => setServiceChrome(false);
   }, [active, setServiceChrome]);
+}
+
+// A page that belongs to a host tells App the host's theme colour, for the sign-up
+// strip of the compact footer (App renders that footer, outside the page).
+export function useHostFooterColor(color) {
+  const { setHostColor } = useContext(ChromeContext);
+  useLayoutEffect(() => {
+    if (!color) return undefined;
+    setHostColor?.(color);
+    return () => setHostColor?.(null);
+  }, [color, setHostColor]);
 }
 
 export default ChromeContext;

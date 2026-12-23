@@ -456,34 +456,3 @@
 .mt-collab-results__row:active { background: var(--bg-blush); }
 @media (hover: hover) and (pointer: fine) { .mt-collab-results__row:hover { background: var(--bg-blush); } }
 .mt-collab-results__row:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-/* ── Collaboration post header (AuthorChip with collaborators) ──
-   Line 1: author + seal. Line 2: "with" co-author(s) · time. Names keep their own
-   case and each truncates rather than pushing the time onto a line of its own. */
-.mt-identity-stack { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
-.mt-identity__line2 {
-  display: flex;
-  align-items: baseline;
-  gap: 0 0.3em;
-  min-width: 0;
-  margin: 0;
-  font-size: var(--text-caption);
-  font-weight: var(--weight-medium);
-  line-height: 1.35;
-  color: var(--fg-2);
-  white-space: nowrap;
-}
-.mt-identity__with { flex-shrink: 0; }
-.mt-identity__coname {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: var(--weight-semibold);
-  color: var(--fg-1);
-  text-decoration: none;
-}
-a.mt-identity__coname:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 4px; }
-@media (hover: hover) and (pointer: fine) {
-  a.mt-identity__coname:hover { color: var(--fg-brand); text-decoration: underline; }
-}
-.mt-identity__line2 .mt-identity__time { margin-left: 0.15em; }

@@ -1,4 +1,4 @@
-import { Fragment, useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Navigate, Link } from 'react-router-dom';
 import { isVanitySlug, VANITY_TARGET } from '../config/vanityRedirects';
 import {
@@ -91,6 +91,7 @@ import '../styles/membership.css';
 import MembershipDetail from '../components/profile/MembershipDetail';
 import MembershipCheckout from '../components/profile/MembershipCheckout';
 import { findTierBySlug } from '../utils/membershipPricing';
+import AuthorChip from '../components/community/AuthorChip';
 import firstNameOf from '../utils/firstName';
 import { DEFAULT_AVATAR_IMAGE } from '../utils/themeUtils';
 
@@ -511,6 +512,11 @@ const ProfileFeed = ({ host, onStatsChange }) => {
           const postBody = post.title ? post.body || post.teaser || '' : post.body || '';
           const postUrl = post.url || '/community';
           const dateText = post.created_at ? relTime(post.created_at) : '';
+          const verifiedSeal = host?.is_verified ? (
+            <span className="hp-verified-icon" role="img" aria-label="Verified">
+              <MtVerified size={13} />
+            </span>
+          ) : null;
 
           return (
             <article key={post.id} className="hp-card hp-card-interactive hp-media-card">
@@ -530,38 +536,31 @@ const ProfileFeed = ({ host, onStatsChange }) => {
 
               <div className="hp-community-body-wrap">
                 <div className="hp-community-author">
-                  <span className="hp-avatar-circle" style={{ width: 30, height: 30, fontSize: 11 }}>
-                    <img src={host?.profile_image || DEFAULT_AVATAR_IMAGE} alt="" aria-hidden="true" />
-                  </span>
-                  {/* One line: name + seal (and each collaborator + seal), time pinned right.
-                      Collab posts use first names so both fit: "Shubham ✓ and Aastha ✓". */}
-                  <div className="hp-community-author-meta">
-                  <div className="hp-community-author-names">
-                    {[{ id: 'host', display_name: host?.name, is_verified: host?.is_verified, profile_url: null }, ...(post.collaborators || [])].map((p, i, all) => {
-                      const first = firstNameOf(p.display_name);
-                      // ALL-CAPS Google names ('AASTHA NIKHARE') read as shouting next to the host's.
-                      const nm = all.length > 1
-                        ? (first === first.toUpperCase() ? first.charAt(0) + first.slice(1).toLowerCase() : first)
-                        : p.display_name;
-                      return (
-                        <Fragment key={p.id || i}>
-                          {i > 0 && <span className="hp-community-author-and">{i === all.length - 1 ? 'and' : ','}</span>}
-                          <span className="hp-community-author-name">
-                            {p.profile_url ? <Link to={p.profile_url}>{nm}</Link> : nm}
-                            {p.is_verified && (
-                              <span className="hp-verified-icon" role="img" aria-label="Verified">
-                                <MtVerified size={13} />
-                              </span>
-                            )}
-                          </span>
-                        </Fragment>
-                      );
-                    })}
-                  </div>
-                  {/* Space (category) under the name; it replaced the pill on the cover. */}
-                  <span className="hp-community-author-space">{spaceName}</span>
-                  </div>
-                  {dateText && <span className="hp-community-author-sub">{dateText}</span>}
+                  {post.collaborators?.length ? (
+                    /* Same collaboration header as the community feed. The host is already the
+                       page's subject, so the headline line carries the space instead. */
+                    <AuthorChip
+                      author={{ display_name: host?.name, avatar_url: host?.profile_image || DEFAULT_AVATAR_IMAGE, role: 'host', headline: spaceName }}
+                      badge={verifiedSeal}
+                      collaborators={post.collaborators}
+                      meta={dateText}
+                    />
+                  ) : (
+                    <>
+                      <span className="hp-avatar-circle" style={{ width: 30, height: 30, fontSize: 11 }}>
+                        <img src={host?.profile_image || DEFAULT_AVATAR_IMAGE} alt="" aria-hidden="true" />
+                      </span>
+                      {/* One line: name + seal, time pinned right. */}
+                      <div className="hp-community-author-meta">
+                        <div className="hp-community-author-names">
+                          <span className="hp-community-author-name">{host?.name}{verifiedSeal}</span>
+                        </div>
+                        {/* Space (category) under the name; it replaced the pill on the cover. */}
+                        <span className="hp-community-author-space">{spaceName}</span>
+                      </div>
+                      {dateText && <span className="hp-community-author-sub">{dateText}</span>}
+                    </>
+                  )}
                 </div>
 
                 <h3 className="hp-community-title">
@@ -1632,7 +1631,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
             </div>
           </div>
 
-          <Footer variant="compact" />
+          <Footer variant="compact" hostColor={host.theme_color} />
 
           {/* Floating Bottom-Right macOS Ankur Dock (clamps above Footer, hidden on Pro white-label) */}
           <AnkurDock
