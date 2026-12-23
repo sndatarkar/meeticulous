@@ -108,7 +108,10 @@ jest.mock('../../services/usernameService', () => ({
   changeUsername: jest.fn(),
 }));
 
+jest.mock('../../utils/provenEmail', () => ({ PROVEN_EMAIL: { email_proven: true }, claimProvenEmail: jest.fn().mockResolvedValue(false) }));
+
 const jwt = require('jsonwebtoken');
+const { claimProvenEmail } = require('../../utils/provenEmail');
 const { adminAlert } = require('../../utils/adminAlert');
 const supa = require('../../config/supabase');
 const { getTokensFromCode, getCalendarTimezone } = require('../../config/google');
@@ -277,6 +280,48 @@ describe('googleCallback — existing customer upgraded to host', () => {
 
     // No in-flow host upgrade for a superadmin; they still get a session (new=0).
     expect(r.redirect.mock.calls[0][0]).toContain('new=0');
+  });
+});
+
+describe('googleCallback — first proof of an existing account\'s email', () => {
+  const signIn = async () => {
+    const r = res();
+    await googleCallback({ query: { code: 'abc', state: signState({ flow: 'vendor_auth', intent: 'login' }) } }, r);
+    return r.redirect.mock.calls[0][0];
+  };
+
+  test.each([
+    ['guest', { id: 'u-1', role: 'guest', is_host: false, email: 'new@vendor.com' }],
+    ['host', { id: 'p-1', role: 'host', is_host: true, email: 'new@vendor.com' }],
+  ])('an existing %s account is claimed before hosting is added or a session is made', async (_n, existing) => {
+    supa.__state.existing = existing;
+    const order = [];
+    claimProvenEmail.mockImplementationOnce(async (id) => { order.push(`claim ${id}`); return true; });
+    mockMintSession.mockImplementationOnce(async () => { order.push('session'); return { access_token: 'sess-at', refresh_token: 'sess-rt' }; });
+    expect(await signIn()).toContain('access_token=sess-at');
+    expect(order).toEqual([`claim ${existing.id}`, 'session']);
+  });
+
+  test('no session when the claim fails', async () => {
+    supa.__state.existing = { id: 'u-1', role: 'guest', is_host: false, email: 'new@vendor.com' };
+    claimProvenEmail.mockRejectedValueOnce(new Error('down'));
+    const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await signIn()).toContain('/login-as-vendor?error=');
+    expect(mockMintSession).not.toHaveBeenCalled();
+    expect(profileUpdates()).not.toContainEqual(expect.objectContaining({ is_host: true }));
+    errSpy.mockRestore();
+  });
+
+  test('a superadmin account is left alone', async () => {
+    supa.__state.existing = { id: 'sa-1', role: 'superadmin', is_host: false, email: 'new@vendor.com' };
+    await signIn();
+    expect(claimProvenEmail).not.toHaveBeenCalled();
+  });
+
+  test('a brand-new account is created as proven', async () => {
+    await signIn();
+    expect(supa.supabaseAdmin.auth.admin.createUser).toHaveBeenCalledWith(expect.objectContaining({ app_metadata: { email_proven: true } }));
+    expect(claimProvenEmail).not.toHaveBeenCalled();
   });
 });
 
