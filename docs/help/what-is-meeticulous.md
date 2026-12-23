@@ -6,7 +6,7 @@ product_area: overview
 
 # What is Meeticulous?
 
-Meeticulous is a booking-and-payments platform for people who sell their time — coaches, tutors, consultants, therapists, freelancers, and creators.
+Meeticulous is appointment booking infrastructure for coaches, clinics, consultants and independent professionals in India. It is appointment booking software that runs in your browser, so there is no app to install.
 
 ## What it does
 
