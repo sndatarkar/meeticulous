@@ -10,7 +10,7 @@ const { becomeHostMock } = vi.hoisted(() => ({
 }));
 vi.mock('../services/analytics', () => ({ analytics: { identify: vi.fn(), reset: vi.fn() } }));
 vi.mock('../services/api', () => ({
-  registerVendor: vi.fn(), registerUser: vi.fn(), loginUser: vi.fn(),
+  registerVendor: vi.fn(), loginUser: vi.fn(),
   loginWithPhone: vi.fn(), verifyOtpLogin: vi.fn(), setUserPassword: vi.fn(),
   getGoogleAuthUrl: vi.fn(), getVendorGoogleUrl: vi.fn(),
   getMe: vi.fn(() => Promise.resolve({ data: {} })),
