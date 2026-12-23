@@ -52,17 +52,18 @@ const WhatsNew = ({ collapsed, ring = '', onOpenChange }) => {
       </button>
       {open && (
         <div role="dialog" aria-label="What's new"
-          className="absolute bottom-full left-2 z-50 mb-2 w-[208px] origin-bottom-left rounded-md border border-neutral-200 bg-white p-3 mt-nav-overlay">
+          className="absolute bottom-full left-2 z-50 mb-2 w-[208px] origin-bottom-left rounded-md border border-neutral-200 bg-white p-2.5 mt-nav-overlay">
           <div className="flex items-start justify-between gap-1.5">
             <div className="min-w-0">
               <p className="text-[12px] font-semibold text-maroon">What&rsquo;s new · v{latest.version}</p>
-              <p className="mt-0.5 text-[12.5px] font-semibold leading-snug text-ink">{latest.title}</p>
+              <p className="mt-0.5 truncate text-[12.5px] font-semibold leading-snug text-ink" title={latest.title}>{latest.title}</p>
             </div>
             <button type="button" aria-label="Close What's new" onClick={() => setOpen(false)} className={`grid !min-h-0 h-6 w-6 shrink-0 place-items-center rounded-full border border-neutral-200 text-muted hover:bg-blush hover:text-maroon ${ring}`}>×</button>
           </div>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{latest.points.slice(0, 2).join(' ')}</p>
+          {/* Clipped so the panel stays short and leaves the last nav row (Settings) in view. */}
+          <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-muted">{latest.points.slice(0, 2).join(' ')}</p>
           <a href={`/changelog/${latest.version}`} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}
-            className={`mt-2.5 block w-full rounded-sm bg-blush py-1.5 text-center text-[12px] font-medium text-maroon hover:bg-pink-100 hover:no-underline ${ring}`}>
+            className={`mt-2 block w-full rounded-sm bg-blush py-1 text-center text-[12px] font-medium text-maroon hover:bg-pink-100 hover:no-underline ${ring}`}>
             See full release
           </a>
         </div>
