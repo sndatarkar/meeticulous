@@ -1,6 +1,7 @@
 import ListingReviews from '../components/ListingReviews';
 import { overviewHtml, overviewText } from '../utils/productOverview';
 import '../styles/listing-overview.css';
+import HostHeader from '../components/profile/HostHeader';
 import DetailSummary from "../components/common/DetailSummary";
 import DetailHostCard from '../components/common/DetailHostCard';
 import { HostPhoto } from '../components/common/HostAvatar';
@@ -271,6 +272,7 @@ const ProductPurchase = () => {
 
   return (
     <div ref={pageRef} className={`pp-page ${heroHidden ? "is-scrolled" : ""} relative isolate min-h-screen text-ink bg-canvas lg:bg-pink-100`}>
+      <HostHeader host={host} username={username} />
       {/* Minimalist purchase fields: label above (already in the markup) + a clean
           bottom border instead of the heavy fb-input outline. Same colours; focus
           underlines in the product's accent. */}
