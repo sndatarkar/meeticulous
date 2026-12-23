@@ -10,7 +10,7 @@ describe('Solutions profession browser', () => {
     renderPage();
     expect(screen.getByRole('img', { name: 'Share your page, get booked, and meet online' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'See how it works' }).getAttribute('href')).toBe('/how-it-works');
-    expect(screen.getByPlaceholderText('Search your profession...')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Your profession')).toBeTruthy();
   });
 
   it('gives every profession its own illustration and crawlable destination', () => {
