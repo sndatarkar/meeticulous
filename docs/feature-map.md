@@ -387,6 +387,7 @@
 | Words for each badge (API + crawler HTML) | `server/config/badgeCopy.js` (change it when a `badge_rules` row changes) |
 | API `GET /api/badges`, `/api/badges/:slug`, and `/prerender/badges` HTML | `server/controllers/badgeDirectoryController.js` |
 | Pages | `client/src/pages/badges/` |
+| One host's badges, `/:username/badges` | `HostProfile.jsx` with `tab="badges"` (host card left, badges right, Services tab lit); grid + popup in `client/src/components/profile/ProfileBadges.jsx` |
 | Crawler routing | `client/middleware.js` (same branch as `/lists`) |
 | Sitemap | `sitemap-lists.xml` (index + badges with 5 or more holders) |
 

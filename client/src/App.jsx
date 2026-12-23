@@ -325,7 +325,6 @@ const AdminCommunication = lazy(() => import('./pages/admin/AdminCommunication')
 const AdminNotifications = lazy(() => import('./pages/admin/AdminNotifications'));
 const AdminCampaigns     = lazy(() => import('./pages/admin/AdminCampaigns'));
 const AdminBadges        = lazy(() => import('./pages/admin/AdminBadges'));
-const BadgeShowcase      = lazy(() => import('./pages/BadgeShowcase'));
 const Explore         = lazy(() => import('./pages/Explore'));
 const ExploreResults  = lazy(() => import('./pages/ExploreResults'));
 const ServicesDirectory  = lazy(() => import('./pages/services/ServicesDirectory'));
@@ -715,11 +714,11 @@ function App() {
   const [hostColor, setHostColor] = useState(null);
   const chromeValue = useMemo(() => ({ setChromeHidden, setFooterMode, setServiceChrome, setHostColor }), []);
 
-  // Host profile URLs (/:username, /:username/{products|courses|membership}) own a
+  // Host profile URLs (/:username, /:username/{products|courses|membership|badges}) own a
   // host-branded header. HostProfile hides the global navbar itself, but only once its
   // lazy chunk mounts: the Suspense fallback showed the marketing navbar first. Hide it
   // by URL too so the wrong bar never paints. Reserved first segments are app routes.
-  const profileMatch = /^\/([^/]+)\/?(?:(?:products|courses|membership)\/?)?$/.exec(location.pathname);
+  const profileMatch = /^\/([^/]+)\/?(?:(?:products|courses|membership|badges)\/?)?$/.exec(location.pathname);
   const isProfilePath = !!profileMatch && !RESERVED_FIRST_SEGMENTS.includes(profileMatch[1].toLowerCase());
 
   // Guest booking page (/:profileSlug/booking/:serviceSlug), the product checkout and the
@@ -766,11 +765,9 @@ function App() {
   // covered by hideNavbar, so a session alone is no reason to drop it.
   const hideFooter = hideNavbar || isAuthPage;
   // Pages a guest reaches through a host get the compact footer (cream, guest
-  // legal links, "Powered by"): service, product and course pages and a host's
-  // badge page. Host profiles render it themselves (HostProfile.jsx).
-  const hostBadges = /^\/([^/]+)\/badges\/?$/.exec(location.pathname);
-  const isHostBadgesPage = !!hostBadges && !RESERVED_FIRST_SEGMENTS.includes(hostBadges[1].toLowerCase());
-  const compactFooter = isProductPage || serviceChrome || isHostBadgesPage;
+  // legal links, "Powered by"): service, product and course pages. Host profiles
+  // and their badge page render it themselves (HostProfile.jsx).
+  const compactFooter = isProductPage || serviceChrome;
 
   // Support bot rides along on public + host surfaces, but not admin, onboarding,
   // auth, or the stripped error/offline chrome.
@@ -1258,7 +1255,7 @@ function App() {
 
           {/* Public host/service pages — specific before dynamic */}
           <Route path="/:profileSlug/review" element={<ProfileReviews />} />
-          <Route path="/:profileSlug/badges" element={<BadgeShowcase />} />
+          <Route path="/:profileSlug/badges" element={<HostProfile tab="badges" />} />
           {/* Catalog items: slug-only /:u/products/:slug and /:u/courses/:slug; the
               old singular paths render the same page, which resolves the key
               (slug → id → legacy slug) and replaces the URL with the canonical
@@ -1331,7 +1328,7 @@ function App() {
       {footerMode === 'minimal'
         ? !chromeHidden && !location.pathname.startsWith('/admin') && <Footer variant="minimal" />
         : !hideFooter && (compactFooter
-          ? <Footer variant="compact" stickyBar={!isHostBadgesPage} hostColor={hostColor} />
+          ? <Footer variant="compact" stickyBar hostColor={hostColor} />
           : <Footer variant="full" showSignupCta={!/^\/(?:how-it-works|enterprise)\/*$/i.test(location.pathname)} />)}
       </RouteErrorBoundary>
       {!hideBot && (
