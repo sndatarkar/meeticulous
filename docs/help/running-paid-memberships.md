@@ -1,6 +1,6 @@
 ---
 last_verified: 2026-12-23
-verified_against: server/controllers/membershipController.js, server/routes/membershipRoutes.js, server/services/membershipBillingService.js, server/services/membershipCharges.js, server/services/community/entitlement.js, server/lib/membershipCadence.js, server/lib/membershipPass.js, client/src/pages/Memberships.jsx, client/src/pages/catalog/TierEditor.jsx, client/src/components/community/ComposerForm.jsx, client/src/data/plans.js
+verified_against: server/controllers/membershipController.js, server/routes/membershipRoutes.js, server/services/membershipBillingService.js, server/services/membershipCharges.js, server/services/community/entitlement.js, server/lib/membershipCadence.js, server/lib/membershipPass.js, client/src/pages/Memberships.jsx, client/src/pages/catalog/TierEditor.jsx, client/src/components/membership/PassStylePicker.jsx, client/src/components/community/ComposerForm.jsx, client/src/data/plans.js
 product_area: memberships
 ---
 
@@ -27,6 +27,20 @@ A course or a digital product is a one-time purchase. A membership renews automa
 5. Back on **Memberships**, choose **Go live**. Your program starts as a draft, and you need at least one live tier before it can go live.
 
 Your membership then shows on your page under the **Membership** tab, at `meeticulous.com/yourname/membership`.
+
+## Can I choose how the member pass looks?
+
+Yes. You pick one pass style for your whole membership, and a colour for each tier.
+
+- **Style:** on **Catalog → Memberships**, under **Pass style**, choose **Groovy Pop**, **Mascot Squad** or **Stamp Club**, then save. If your program is already set up, you find this under **Manage program**.
+- **Colour:** in the tier editor, under **Pass colour**, choose one of the four colours of your style, then save the tier.
+
+**When does it lock?** So a member's card never changes:
+
+- The style locks once anyone has ever joined your membership.
+- A tier's colour locks once anyone has ever held that tier, or has asked to move to it.
+
+Memberships that have ended count too. You can still pick the colour of a new tier, and still change everything else: names, prices and benefits.
 
 ## How many tiers can I have?
 
