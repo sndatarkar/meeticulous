@@ -883,9 +883,6 @@
   "pages/admin/sales/MetricStrip.jsx": {
     "offPalette": 4
   },
-  "pages/admin/sales/ReasonModal.jsx": {
-    "colour": 4
-  },
   "pages/admin/sales/RelationshipDesk.jsx": {
     "offPalette": 16,
     "rawErrorToast": 1
@@ -905,8 +902,6 @@
     "rawErrorToast": 2
   },
   "pages/admin/sales/SalesPipeline.jsx": {
-    "colour": 3,
-    "shadow": 1,
     "rawErrorToast": 1
   },
   "pages/admin/sales/SalesReports.jsx": {
