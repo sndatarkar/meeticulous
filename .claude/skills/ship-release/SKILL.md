@@ -136,7 +136,7 @@ for p in / /pricing /team /sndatarkar /sndatarkar/seo-consultation \
 curl -s -o /dev/null -w "%{http_code} -> %{redirect_url}\n" https://meeticulous.com/aastha-nikhare/product/demo-dsa-tracker
 ```
   Every page must be well over 10 KB (baked pages are ~100–360 KB; ~5.6 KB = bare shell) AND carry a
-  page-specific `<title>` — the generic "Meeticulous — the calm way to sell your time" means a shell.
+  page-specific `<title>` — the generic default `<title>` from `client/index.html` means a shell.
   Also read the pre-render line: route count should not DROP vs the last ship (252 on 2026-11-27).
   Optional score gate: `cd server && node --env-file=.env scripts/scorePageUrl.mjs <url> --type product`
   (profile/service/tabs/product/course/membership target SEO ≥ 90, GEO ≥ 90).

@@ -44,6 +44,7 @@ function StoryCard({ r }) {
   return (
     <figure className={`flex min-h-[200px] flex-col p-5 ${CARD}`}>
       <blockquote className="text-[13px] leading-relaxed text-ink">&ldquo;{r.text}&rdquo;</blockquote>
+      {r.note && <p className="mt-2 text-[11px] text-muted">{r.note}</p>}
       <figcaption className="mt-auto flex items-center gap-2.5 pt-5">
         {r.photo
           ? <img src={r.photo} alt="" width={36} height={36} loading="lazy" className="h-9 w-9 shrink-0 rounded-full object-cover" />

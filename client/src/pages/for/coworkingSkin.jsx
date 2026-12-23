@@ -4,7 +4,7 @@
 // the footer) when a page's design sets `skin: 'coworking'`, and swaps the
 // hero's generic booking card for <FloorPlanMock />. Same data and CTAs as the
 // shared template; the presentation is drawn like a workspace floor plan:
-//   · hero: a clickable floor plan — desks, rooms, a phone booth, door swings
+//   · hero: a clickable plan of one meeting room — open times, slot lengths, door swings
 //   · services: a floor directory — intro left, an even plan of rooms right
 //   · steps: a dashed walkway with three stops
 //   · real impact: seat rows under each figure, like an occupancy board
@@ -57,13 +57,14 @@ function SectionHead({ title, accent, lead, dark = false, center = false, oneLin
   );
 }
 
-/* ── Hero: a clickable floor plan of the space, with a booking bar ─────────── */
-const DESKS = ['A-01', 'A-02', 'A-03', 'A-04', 'A-05', 'A-06'];
-const DESK_BOOKED = new Set(['A-02', 'A-05']);
+/* ── Hero: one meeting room's day as a clickable plan, with a booking bar ──────
+   One account = one bookable room, so every tile is a slot of the same room. */
+const HOURS = ['9 am', '10 am', '11 am', '12 pm', '4 pm', '5 pm'];
+const HOUR_BOOKED = new Set(['10 am', '4 pm']);
 
 export function FloorPlanMock({ mock }) {
-  const [desk, room, cabin] = mock?.services || [];
-  const [sel, setSel] = useState({ id: 'room', label: 'Meeting Room 2', svc: room });
+  const [hour, twoHours, halfDay] = mock?.services || [];
+  const [sel, setSel] = useState({ id: 'two', label: 'Meeting room, 2 hours', svc: twoHours });
   if (!mock) return null;
   const pick = (id, label, svc) => setSel({ id, label, svc });
   const isSel = (id) => sel.id === id;
@@ -85,16 +86,16 @@ export function FloorPlanMock({ mock }) {
 
       {/* the plan */}
       <div className="mt-4 grid grid-cols-6 grid-rows-[auto_auto_auto] gap-2">
-        {/* hot desks */}
+        {/* one-hour slots */}
         <div className="col-span-4 rounded-[14px] border-2 border-dashed p-2.5" style={{ borderColor: 'rgba(30,27,58,0.16)' }}>
-          <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-black/40">Hot desks</div>
+          <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-black/40">By the hour</div>
           <div className="grid grid-cols-3 gap-1.5">
-            {DESKS.map((d) => {
-              const booked = DESK_BOOKED.has(d);
+            {HOURS.map((d) => {
+              const booked = HOUR_BOOKED.has(d);
               return (
                 <button
                   key={d} type="button" disabled={booked}
-                  onClick={() => pick(d, `Desk ${d}`, desk)}
+                  onClick={() => pick(d, `Meeting room, ${d}`, hour)}
                   aria-pressed={isSel(d)}
                   className={`rounded-[10px] border-2 py-2 text-[11px] font-bold transition-colors ${FOCUS} ${booked ? 'cursor-not-allowed' : ''}`}
                   style={booked
@@ -107,21 +108,21 @@ export function FloorPlanMock({ mock }) {
             })}
           </div>
         </div>
-        {/* phone booth */}
+        {/* a taken slot */}
         <div className="col-span-2 flex flex-col items-center justify-center rounded-[14px] border-2 p-2 text-center" style={{ borderColor: 'rgba(30,27,58,0.16)', background: 'var(--v2-ink)' }}>
-          <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">Booth</div>
+          <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">1 to 2 pm</div>
           <div className="mt-1 text-[12px] font-bold text-white/80">Booked</div>
         </div>
-        {/* meeting room */}
-        <button type="button" onClick={() => pick('room', 'Meeting Room 2', room)} aria-pressed={isSel('room')} className={`col-span-3 min-h-[92px] ${roomCls('room')}`} style={roomStyle('room')}>
-          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/40">Meeting room 2</span>
-          <span className="text-[12px] font-bold" style={{ color: 'var(--v2-accent-ink)' }}>Seats 6 · open</span>
+        {/* two-hour slot */}
+        <button type="button" onClick={() => pick('two', 'Meeting room, 2 hours', twoHours)} aria-pressed={isSel('two')} className={`col-span-3 min-h-[92px] ${roomCls('two')}`} style={roomStyle('two')}>
+          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/40">2 hours</span>
+          <span className="text-[12px] font-bold" style={{ color: 'var(--v2-accent-ink)' }}>2 to 4 pm · open</span>
           <DoorSwing size={26} className="absolute bottom-2 right-2" />
         </button>
-        {/* cabin */}
-        <button type="button" onClick={() => pick('cabin', 'Private Cabin 3', cabin)} aria-pressed={isSel('cabin')} className={`col-span-3 min-h-[92px] ${roomCls('cabin')}`} style={roomStyle('cabin')}>
-          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/40">Cabin 3</span>
-          <span className="text-[12px] font-bold" style={{ color: 'var(--v2-accent-ink)' }}>Lockable · open</span>
+        {/* half-day slot */}
+        <button type="button" onClick={() => pick('half', 'Meeting room, half day', halfDay)} aria-pressed={isSel('half')} className={`col-span-3 min-h-[92px] ${roomCls('half')}`} style={roomStyle('half')}>
+          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/40">Half day</span>
+          <span className="text-[12px] font-bold" style={{ color: 'var(--v2-accent-ink)' }}>6 to 10 pm · open</span>
           <DoorSwing size={26} className="absolute bottom-2 right-2" />
         </button>
         {/* walkway */}

@@ -84,15 +84,6 @@
   "components/admin/ui/Btn.jsx": {
     "radius": 1
   },
-  "components/admin/ui/Card.jsx": {
-    "radius": 1
-  },
-  "components/admin/ui/StatCard.jsx": {
-    "radius": 2
-  },
-  "components/admin/ui/Table.jsx": {
-    "radius": 1
-  },
   "components/auth/AuthBrandPanel.jsx": {
     "colour": 1,
     "radius": 1,
