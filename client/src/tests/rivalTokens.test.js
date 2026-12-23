@@ -50,6 +50,8 @@ describe('rival tokens', () => {
       expect(ratio(t('ink'), ground)).toBeGreaterThanOrEqual(4.5);
       expect(ratio(t('muted'), ground)).toBeGreaterThanOrEqual(4.5);
     }
+    // Our own gradient is built from brand tokens only.
+    expect(css.match(/--look-dusk:([^;]+);/)[1]).not.toMatch(/#[0-9A-F]{3}/i);
     // White copy sits on the first three (blue) stops of the sky.
     t('sky').match(/#[0-9A-F]{6}/g).slice(0, 3).forEach((stop) => expect(ratio('#FFFFFF', stop)).toBeGreaterThanOrEqual(4.5));
   });
