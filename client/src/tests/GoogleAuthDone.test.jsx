@@ -10,7 +10,7 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => h.navigate }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => h }));
 vi.mock('../services/supabaseClient', () => ({ getSupabase: async () => ({ auth: h }) }));
 vi.mock('../components/common/Seo', () => ({ default: () => null }));
-vi.mock('../components/loaders/MeeticulousLoader', () => ({ SlotPeekaboo: () => null }));
+vi.mock('../components/loaders/MeeticulousLoader', () => ({ EeStroke: () => null }));
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }));
 
 beforeEach(() => {

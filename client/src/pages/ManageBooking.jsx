@@ -4,7 +4,7 @@ import { Loader2, Calendar, Clock, Video, MapPin, CheckCircle2, XCircle, AlertTr
 import toast from "react-hot-toast";
 import { getManageBooking, cancelManageBooking, payManageBooking, verifyPayment } from "../services/api";
 import loadRazorpay from "../utils/loadRazorpay";
-import { SlotPulse } from "../components/loaders/MeeticulousLoader";
+import { EeStroke } from "../components/loaders/MeeticulousLoader";
 import Seo from "../components/common/Seo";
 import { toastError } from '../utils/toastError';
 
@@ -129,7 +129,7 @@ export default function ManageBooking() {
 
       {loading ? (
         <div className="py-16 flex justify-center">
-          <SlotPulse size={48} label="Loading booking" />
+          <EeStroke label="Loading booking" />
         </div>
       ) : error ? (
         <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
