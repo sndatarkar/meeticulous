@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const {
-  registerUser,
   googleAuth,
   googleVendorAuth,
   googleCallback,
@@ -29,8 +28,9 @@ const { gone } = require('../middleware/gone');
 // #534: email/password host registration is retired — hosts sign in with Google
 // only. 410 so any stale caller fails loudly instead of minting a password account.
 router.post('/register/vendor', gone('Removed. Hosts sign in with Google at /become-a-host.'));
-// guest_signup kill-switch — guest registration stays.
-router.post('/register/user', authLimiter, requireFeature('guest_signup'), registerUser);
+// Email/password guest registration is retired too: it never proved the email. Guests
+// join with a code. Password login, set-password and password reset stay.
+router.post('/register/user', gone('Removed. Sign in with a code at /login.'));
 
 // Google OAuth
 router.get('/google', protect, googleAuth);                 // legacy: calendar connect (logged-in vendor)
