@@ -35,6 +35,10 @@ describe('hasAccessNow', () => {
   test('period not yet ended → access', () => expect(hasAccessNow(paidSub(10))).toBe(true));
   test('period ended, inside grace → access', () => expect(hasAccessNow(paidSub(-2))).toBe(true));
   test('period ended, past grace → no access', () => expect(hasAccessNow(paidSub(-4))).toBe(false));
+  test('no grace for someone who cancelled: nothing is being retried', () => {
+    expect(hasAccessNow({ ...paidSub(-0.1), cancel_at_period_end: true })).toBe(false);
+    expect(hasAccessNow({ ...paidSub(1), cancel_at_period_end: true })).toBe(true);
+  });
   test('free row (no period end) never lapses', () => expect(hasAccessNow({ current_period_end: null })).toBe(true));
   test('unparseable date fails closed', () => expect(hasAccessNow({ current_period_end: 'nope' })).toBe(false));
   test('idempotent: same row, same answer on re-check', () => {

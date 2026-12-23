@@ -16,6 +16,7 @@ const { bustSitemapCache } = require('../utils/sitemapCache');
 const { adminAlert } = require('../utils/adminAlert');
 const { isFeatureEnabled } = require('../services/featureFlags');
 const membershipNotify = require('../services/community/membershipNotify');
+const privateMedia = require('../services/community/privateMedia');
 
 const PHASE1_FORMATS = ['text', 'question', 'announcement', 'poll', 'service', 'slot_drop'];
 const POLL_DURATIONS_H = new Set([24, 72, 168]);
@@ -48,6 +49,8 @@ const MESSAGES = {
   INVALID_REASON: 'Choose a reason for the report.',
   INVALID_DETAILS: 'Report details can be at most 1000 characters.',
   CANNOT_REPORT_SELF: "You can't report yourself.",
+  MEMBERS_ONLY: 'This is a members-only post. Join to take part.',
+  PRIVATE_MEDIA_UNAVAILABLE: 'Photos on members-only posts are not available right now. Post without photos, or try again later.',
   COMMUNITY_BANNED: 'You are banned from the community.',
   COMMUNITY_UNAVAILABLE: 'The community is not available right now.',
   SERVER_ERROR: 'Something went wrong. Please try again.',
@@ -81,6 +84,9 @@ async function loadOwned(res, load, id, uid) {
   if (row.author_id !== uid) { fail(res, 403, 'FORBIDDEN'); return null; }
   return row;
 }
+
+// Reading a post is gated in store.hydrateItems; anything that acts on a raw row asks here.
+const mayOpen = async (item, uid) => (await store.unlockedPostIds([item], uid)).has(item.id);
 
 function mayPost(space, profile, member) {
   if (space.post_policy === 'official') return isOfficial(member);
@@ -150,7 +156,7 @@ const createItem = handle(async (req, res) => {
   if (!PHASE1_FORMATS.includes(format)) return fail(res, 400, 'FORMAT_NOT_AVAILABLE');
   const member = req.communityMember || null;
   if (format === 'announcement' && !isOfficial(member)) return fail(res, 403, 'FORMAT_NOT_ALLOWED');
-  const mediaRows = parseMedia(media);
+  let mediaRows = parseMedia(media);
   if (!mediaRows) return fail(res, 400, 'MEDIA_NOT_ALLOWED');
 
   const profile = await store.getProfile(uid);
@@ -257,6 +263,15 @@ const createItem = handle(async (req, res) => {
     // Shadow-ban competitor links: author still sees their post, never shown on public feed or indexed.
     ...(draft.shadowBanned ? { status: 'hidden', is_indexable: false } : {}),
   };
+  // Members-only photos leave the public bucket. Before the post exists: if this fails there is
+  // no post, rather than a gated post with public photos.
+  const publicMedia = audience !== 'public' ? mediaRows : [];
+  if (publicMedia.length) {
+    try { mediaRows = await privateMedia.copyToPrivate(publicMedia, uid); } catch (e) {
+      if (!['MEDIA_NOT_ALLOWED', 'PRIVATE_MEDIA_UNAVAILABLE'].includes(e.code)) throw e;
+      return fail(res, e.code === 'MEDIA_NOT_ALLOWED' ? 400 : 503, e.code);
+    }
+  }
   let item;
   try {
     item = await store.insertPost(postRow, () => makeSlug(draft.title || draft.body));
@@ -277,6 +292,7 @@ const createItem = handle(async (req, res) => {
     await store.updatePost(item.id, { status: 'deleted', deleted_at: now() }).catch(() => null);
     throw e;
   }
+  if (publicMedia.length) await privateMedia.removePublic(publicMedia);
   // Credit collaborators + notify them. Same no-half-post guard as media.
   if (collaborators.length) {
     try {
@@ -363,12 +379,11 @@ const createItem = handle(async (req, res) => {
     }
   }
 
-  return res.status(201).json({
-    item: serializeItem(item, {
-      author: profile, member, space, media: savedMedia || [],
-      poll: savedPoll, service: savedService, slot_drop: savedSlotDrop,
-    }),
-  });
+  const [out] = await privateMedia.signItems([serializeItem(item, {
+    author: profile, member, space, media: savedMedia || [],
+    poll: savedPoll, service: savedService, slot_drop: savedSlotDrop,
+  })]);
+  return res.status(201).json({ item: out });
 });
 
 // POST /items/:id/vote — cast a single vote on an open poll.
@@ -377,6 +392,9 @@ const votePoll = handle(async (req, res) => {
   const postId = req.params.id;
   const optionId = String(req.body?.option_id || '').trim();
   if (!UUID.test(postId) || !UUID.test(optionId)) return fail(res, 400, 'INVALID_VOTE', 'Pick a valid poll option.');
+  const item = await store.getPost(postId);
+  if (!item || item.status !== 'visible' || !canView(item, await store.viewContext(uid, item.author_id))) return fail(res, 404, 'NOT_FOUND');
+  if (!(await mayOpen(item, uid))) return fail(res, 403, 'MEMBERS_ONLY');
   const map = await store.loadPollsByPost([postId], uid);
   const existing = map.get(postId);
   if (!existing) return fail(res, 404, 'NOT_FOUND');
@@ -405,7 +423,8 @@ const updateItem = handle(async (req, res) => {
   if (!updated) return fail(res, 409, 'NOT_EDITABLE');
   updated.is_indexable = draft.shadowBanned ? false : await safeRefresh(item.id);
   const [space, media] = await Promise.all([item.space_id ? store.getSpaceById(item.space_id) : null, store.listMedia(item.id)]);
-  return res.json({ item: serializeItem(updated, { author: profile, member, space, media }) });
+  const [out] = await privateMedia.signItems([serializeItem(updated, { author: profile, member, space, media })]);
+  return res.json({ item: out });
 });
 
 // DELETE /items/:id — author soft delete; admin-removed items stay removed.
@@ -428,6 +447,7 @@ const createComment = handle(async (req, res) => {
   if (!item || item.status !== 'visible' || !canView(item, await store.viewContext(uid, item.author_id))) {
     return fail(res, 404, 'NOT_FOUND');
   }
+  if (!(await mayOpen(item, uid))) return fail(res, 403, 'MEMBERS_ONLY');
   const member = req.communityMember || null;
   const profile = await store.getProfile(uid);
   if (item.space_id) {
@@ -513,6 +533,8 @@ const addReaction = handle(async (req, res) => {
   if (!t) return fail(res, 400, 'INVALID_TARGET');
   const target = await (t.type === 'post' ? store.getPost(t.id) : store.getComment(t.id));
   if (!target || !canView(target, await store.viewContext(uid, target.author_id))) return fail(res, 404, 'NOT_FOUND');
+  const post = t.type === 'post' ? target : await store.getPost(target.post_id);
+  if (!post || !(await mayOpen(post, uid))) return fail(res, 403, 'MEMBERS_ONLY');
   await store.addReaction(uid, t.type, t.id);
   return res.json({ liked: true });
 });
@@ -810,11 +832,14 @@ const authorActivity = handleRead(async (req, res) => {
     store.listAuthorComments({ authorId, cur: null, limit: FEED_FETCH }),
   ]);
   const postRows = filterVisible(rawPosts, ctx).slice(0, FEED_LIMIT);
-  const commentRows = filterVisibleComments(rawComments, ctx).slice(0, FEED_LIMIT);
-  const [posts, comments, parents] = await Promise.all([
+  const visibleComments = filterVisibleComments(rawComments, ctx);
+  // A reply under a members-only post is members-only too.
+  const parents = await store.postContexts(visibleComments.map((r) => r.post_id));
+  const open = await store.unlockedPostIds([...parents.values()], req.user?.id || null);
+  const commentRows = visibleComments.filter((r) => !parents.has(r.post_id) || open.has(r.post_id)).slice(0, FEED_LIMIT);
+  const [posts, comments] = await Promise.all([
     store.hydrateItems(postRows, req.user?.id || null),
     store.hydrateComments(commentRows, req.user?.id || null),
-    store.postContexts(commentRows.map((r) => r.post_id)),
   ]);
   // Attach parent post (slug/url/title) so each comment links to its thread.
   const withParent = comments.map((cm) => {
