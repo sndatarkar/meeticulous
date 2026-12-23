@@ -94,6 +94,17 @@ describe('host writes', () => {
     await run(ctl.updateTier, { user: host, params: { id: 'pro' }, body: { benefits: [act('Workshop', { key: 'monthly_workshop' })] } });
     expect(mockHolder.db.tables.community_membership_tiers.find((t) => t.id === 'pro').benefits).toEqual([act('Workshop', { key: 'monthly_workshop' })]);
   });
+  test('before v3.273: nothing is saved, so the tier keeps its perks', async () => {
+    const real = mockHolder.db.from; const writes = [];
+    mockHolder.db.from = (t) => {
+      const q = real(t); const update = q.update;
+      q.update = (p) => { writes.push(p); if ('benefits' in p) { const no = { select: () => no, eq: () => no, single: async () => ({ data: null, error: { message: "Could not find the 'benefits' column of 'community_membership_tiers' in the schema cache" } }) }; return no; } return update(p); };
+      return q;
+    };
+    const r = await run(ctl.updateTier, { user: { id: 'h1' }, params: { id: 'pro' }, body: { perks: [], benefits: [act('X')] } });
+    expect(r.code).toBe(503);
+    expect(writes).toHaveLength(1);
+  });
   test('the editor is told which entitlements exist', async () => {
     expect((await run(ctl.getMyMembership, { user: host })).body.entitlements.monthly_workshop).toBeTruthy();
   });

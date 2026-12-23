@@ -1,9 +1,9 @@
 'use strict';
 // The six new member emails: each says true things, goes once, and only to the right person.
-const mockHolder = {}; const mockSent = [];
+const mockHolder = {}; const mockSent = []; const mockAmounts = {}; // what each mandate really charges
 jest.mock('../../../config/supabase', () => ({ supabaseAdmin: { from: (t) => mockHolder.db.from(t), rpc: async () => ({}) }, supabase: {} }));
 jest.mock('../../../services/notificationEngine', () => ({ send: jest.fn(async (p) => { mockSent.push(p); return {}; }) }));
-jest.mock('../../../services/razorpaySubscriptions', () => ({ planStillExists: jest.fn(), createSubscription: jest.fn(), cancelSubscription: jest.fn(async () => ({})), fetchSubscription: jest.fn(async () => ({})), fetchSubscriptionInvoices: jest.fn(async () => []), fetchPayment: jest.fn() }));
+jest.mock('../../../services/razorpaySubscriptions', () => ({ planStillExists: jest.fn(), createSubscription: jest.fn(), cancelSubscription: jest.fn(async () => ({})), fetchSubscription: jest.fn(async () => ({})), fetchSubscriptionInvoices: jest.fn(async () => []), fetchPayment: jest.fn(), mandateAmount: jest.fn(async (id) => mockAmounts[id] ?? 499) }));
 jest.mock('../../../services/razorpayConfig', () => ({ getClient: jest.fn(async () => ({ subscriptions: { all: async () => ({ items: [] }) } })) }));
 jest.mock('../../../services/membershipCharges', () => ({ ...jest.requireActual('../../../services/membershipCharges'), recordSubscriptionCharge: jest.fn(async () => ({ recorded: true, id: 'ch1' })), recordUpgradeCharge: jest.fn(async () => ({ recorded: true, id: 'ch2' })) }));
 jest.mock('../../../utils/adminAlert', () => ({ adminAlert: jest.fn() }));
@@ -71,8 +71,9 @@ test('the charge remembers its period and who collected it', async () => {
 test('upgrade: says it happened, what was paid, and what comes next', async () => {
   setup({ tier_id: 'insider', pending_subscription_id: 'up', pending_tier_id: 'pro' });
   rail.fetchSubscriptionInvoices.mockResolvedValue([{ status: 'paid', amount: 20000, payment_id: 'p', order_id: 'o' }]);
-  const s = rzp('up', { status: 'authenticated', current_end: null }, { change: 'upgrade', from_sub: `sub${n}`, from_tier_id: 'insider', due_paise: 20000 });
+  const s = rzp('up', { status: 'authenticated', current_end: null }, { change: 'upgrade', from_sub: `sub${n}`, from_tier_id: 'insider', due_paise: 20000, terms: '2026-12-23' });
   await change.settlePlanChange({ rzpSub: s }); await change.settlePlanChange({ rzpSub: s }); await flush();
+  expect(mockHolder.db.tables.community_membership_subscriptions[0]).toMatchObject({ tier_id: 'pro', terms_version: '2026-12-23' });
   expect(mails('MEMBERSHIP_PLAN_CHANGED')).toHaveLength(1);
   const t = text(mails('MEMBERSHIP_PLAN_CHANGED')[0]);
   expect(t).toContain('Insider'); expect(t).toContain('₹200'); expect(t).toContain('₹499');
@@ -89,6 +90,16 @@ test('the new mandate’s first charge is a renewal, not a new member', async ()
   await billing.activateFromSubscription({ rzpSub: rzp('dn', {}, { tier_id: 'insider', change: 'period_end', from_sub: `sub${n}` }), rzpPayment: { id: 'p', amount: 9900 } });
   await flush();
   expect(mails('MEMBERSHIP_NEW_MEMBER')).toHaveLength(0); expect(mails('MEMBERSHIP_CONFIRMED')).toHaveLength(0);
+  expect(mails('MEMBERSHIP_RENEWED')).toHaveLength(1);
+});
+test('new mandate opened before its money arrived: still told once it is charged', async () => {
+  setup(); mockSent.length = 0;
+  const s = rzp(`r2${n}`, {}, { change: 'restart', from_sub: 'old' });
+  await billing.activateFromSubscription({ rzpSub: s }); await flush();
+  expect(mails('MEMBERSHIP_RENEWED')).toHaveLength(0);
+  const pay = { id: 'pay_r', amount: 49900 };
+  await billing.activateFromSubscription({ rzpSub: s, rzpPayment: pay });
+  await billing.activateFromSubscription({ rzpSub: s, rzpPayment: pay }); await flush();
   expect(mails('MEMBERSHIP_RENEWED')).toHaveLength(1);
 });
 test('cancelled: the date access ends, once', async () => {
@@ -110,12 +121,24 @@ describe('renewal reminder', () => {
   const at = async (row) => { setup(row); mockSent.length = 0; await reconcile(); await reconcile(); await flush(); return mails('MEMBERSHIP_RENEWAL_REMINDER'); };
   test('monthly: 3 days before, once', async () => { const r = await at({ current_period_end: inDays(2.5) }); expect(r).toHaveLength(1); expect(text(r[0])).toContain('₹499'); });
   test('monthly: not a week before', async () => expect(await at({ current_period_end: inDays(6) })).toHaveLength(0));
-  test('yearly: 7 days before, at the yearly price', async () => { const r = await at({ billing_cadence: 'annual', current_period_end: inDays(6) }); expect(r).toHaveLength(1); expect(text(r[0])).toContain('₹4,990'); });
+  test('yearly: 7 days before, at the yearly price', async () => { mockAmounts[`sub${n + 1}`] = 4990; const r = await at({ billing_cadence: 'annual', current_period_end: inDays(6) }); expect(r).toHaveLength(1); expect(text(r[0])).toContain('₹4,990'); });
   test('not when they have cancelled, or are free', async () => {
     expect(await at({ cancel_at_period_end: true, current_period_end: inDays(2) })).toHaveLength(0);
     expect(await at({ razorpay_subscription_id: null, current_period_end: inDays(2) })).toHaveLength(0);
   });
+  test('says what they approved, even after the host raised the price', async () => {
+    mockAmounts[`sub${n + 1}`] = 399;
+    const r = await at({ current_period_end: inDays(2) });
+    expect(text(r[0])).toContain('₹399'); expect(text(r[0])).not.toContain('₹499');
+  });
+  test('amount unknown: says nothing yet, and tries again', async () => {
+    mockAmounts[`sub${n + 1}`] = 0;
+    expect(await at({ current_period_end: inDays(2) })).toHaveLength(0);
+    mockAmounts[`sub${n}`] = 499; await reconcile(); await flush();
+    expect(mails('MEMBERSHIP_RENEWAL_REMINDER')).toHaveLength(1);
+  });
   test('a waiting change: reminds about what will really be charged', async () => {
+    mockAmounts.x = 99;
     const r = await at({ current_period_end: inDays(2), pending_subscription_id: 'x', pending_approved_at: inDays(-1), pending_tier_id: 'insider', pending_cadence: 'monthly' });
     expect(text(r[0])).toContain('₹99'); expect(text(r[0])).not.toContain('₹499');
   });

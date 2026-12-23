@@ -4,7 +4,7 @@
 //   node scripts/setupCollective.js           what would change (changes nothing)
 //   node scripts/setupCollective.js --apply   change it
 // Benefits start as "coming", so no paid tier can be bought until the host marks one ready in the
-// tier editor. Re-running is safe: benefits already edited there are left alone.
+// tier editor. Re-running is safe: a tier that already has its new name is left as it is.
 require('dotenv').config();
 const { cleanBenefits } = require('../lib/membershipBenefits');
 
@@ -47,13 +47,15 @@ async function main({ username = 'sndatarkar', apply = process.argv.includes('--
   // Everything is checked before anything is written.
   const plan = TIERS.map((want) => {
     const have = tiers.find((t) => t.name === want.name) || tiers.find((t) => want.was && t.name === want.was);
+    if (have?.name === want.name && have.benefits?.length) return { have, done: true }; // set up by an earlier run; the host may have edited it
+    if (!have && want.was) throw new Error(`there is no tier called ${want.was} or ${want.name}`);
     if (have && have.type !== want.type) throw new Error(`${have.name} is ${have.type}, expected ${want.type}`);
     const priceMoves = have && have.type === 'paid' && (have.price_inr !== want.price_inr || have.price_inr_yearly !== want.price_inr_yearly);
     if (priceMoves && on(have).some((s) => s.razorpay_subscription_id)) throw new Error(`${have.name} has paying members, so its price cannot be moved by a script`);
     const { error } = cleanBenefits(want.benefits);
     if (error) throw new Error(error);
     const { was, benefits, ...row } = want; // eslint-disable-line no-unused-vars
-    return { have, row: { ...row, status: 'live', perks: [], ...(have?.benefits?.length ? {} : { benefits }), razorpay_plan_id_monthly: null, razorpay_plan_id_annual: null } };
+    return { have, row: { ...row, status: 'live', perks: [], benefits, razorpay_plan_id_monthly: null, razorpay_plan_id_annual: null } };
   });
   const test = tiers.find((t) => t.name === TEST_TIER && t.status !== 'archived');
   const paying = on(test).filter((s) => s.razorpay_subscription_id && !s.cancel_at_period_end);
@@ -66,8 +68,9 @@ async function main({ username = 'sndatarkar', apply = process.argv.includes('--
     log(`  archive ${test.name}`);
     if (apply) await must(from('community_membership_tiers').update({ status: 'archived' }).eq('id', test.id));
   }
-  for (const { have, row } of plan) {
-    log(`  ${have ? `${have.name} -> ` : 'new: '}${row.name} (${row.price_inr ? `₹${row.price_inr} / ₹${row.price_inr_yearly}` : 'free'}), ${on(have).length} member(s) stay${row.benefits ? '' : ', benefits left as edited'}`);
+  for (const { have, row, done } of plan) {
+    if (done) { log(`  ${have.name}: already set up, left as it is`); continue; }
+    log(`  ${have ? `${have.name} -> ` : 'new: '}${row.name} (${row.price_inr ? `₹${row.price_inr} / ₹${row.price_inr_yearly}` : 'free'}), ${on(have).length} member(s) stay`);
     if (!apply) continue;
     if (have) await must(from('community_membership_tiers').update(row).eq('id', have.id));
     else await must(from('community_membership_tiers').insert({ ...row, program_id: program.id }));

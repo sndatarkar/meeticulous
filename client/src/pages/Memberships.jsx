@@ -229,6 +229,7 @@ export default function Memberships() {
             <FormField label="Short description">
               <Textarea placeholder="What do members get?" value={form.blurb} onChange={(e) => editForm({ blurb: e.target.value })} rows={2} />
             </FormField>
+            {program && "tagline" in program && <>{/* v3.273 */}
             <div className="mt-4" />
             <FormField label="Tagline" htmlFor="program-tagline" hint="One line under the name on your membership page.">
               <Input id="program-tagline" maxLength={160} value={form.tagline || ""} onChange={(e) => editForm({ tagline: e.target.value })} placeholder="e.g. A community for curious minds." />
@@ -248,6 +249,7 @@ export default function Memberships() {
                 <button type="button" onClick={() => editForm({ faqs: [...(form.faqs || []), { question: "", answer: "" }] })} className={quietBtn}><Plus size={16} aria-hidden="true" /> Add a question</button>
               )}
             </fieldset>
+            </>}
           </div>
         </FieldStyle.Provider>
         <div className="mt-2 flex flex-wrap items-center gap-2">

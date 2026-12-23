@@ -163,6 +163,9 @@ async function activateFromSubscription({ rzpSub, rzpPayment = null }) {
         startedAt: existing.started_at, amountInr: Number(rzpPayment?.amount) / 100 || null,
         renewalKey: `${rzpSub.id}:${periodEnd.slice(0, 10)}`,
       });
+    } else if (paidNow && notes.change && notes.change !== 'upgrade') {
+      // The new mandate's row was opened before its money arrived. An upgrade told them already.
+      membershipNotify.renewed({ ...facts, startedAt: existing.started_at, renewalKey: `${rzpSub.id}:${periodEnd.slice(0, 10)}` });
     } else confirmFirst();
   } else {
     const { error } = await withoutCadence((row) => subs().insert(row), {

@@ -8,7 +8,7 @@ import { Check, Minus } from 'lucide-react';
 import { ProfileMembership } from './ProfileTabs';
 import { BillingToggle } from './MembershipUi';
 import { billingView, normBilling } from '../../utils/membershipPricing';
-import { cellFor, compareRows, inOrder } from '../../utils/membershipCompare';
+import { compareRows, inOrder } from '../../utils/membershipCompare';
 import { MEMBERSHIP_TERMS_PATH } from '../../config/membershipTerms';
 import '../../styles/membershipStorefront.css';
 
@@ -44,7 +44,7 @@ function Compare({ tiers, billing }) {
             {rows.map((r) => (
               <tr key={`${r.from}-${r.text}`}>
                 <th scope="row"><RowName row={r} /></th>
-                {ordered.map((t, i) => <td key={t.id}><Mark state={cellFor(r, i)} /></td>)}
+                {ordered.map((t, i) => <td key={t.id}><Mark state={r.cells[i]} /></td>)}
               </tr>
             ))}
           </tbody>
@@ -59,8 +59,8 @@ function Compare({ tiers, billing }) {
         <p className="ms-pick-price" aria-live="polite"><b>{ordered[pick].name}</b> · {price(ordered[pick])}</p>
         <ul className="ms-list">
           {rows.map((r) => (
-            <li key={`${r.from}-${r.text}`} data-state={cellFor(r, pick)}>
-              <span><RowName row={r} /></span><span className="ms-mark"><Mark state={cellFor(r, pick)} /></span>
+            <li key={`${r.from}-${r.text}`} data-state={r.cells[pick]}>
+              <span><RowName row={r} /></span><span className="ms-mark"><Mark state={r.cells[pick]} /></span>
             </li>
           ))}
         </ul>

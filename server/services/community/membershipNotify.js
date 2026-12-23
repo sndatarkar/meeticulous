@@ -226,14 +226,14 @@ const ended = ({ key, freeTierName, ...who }) => tellMember({
 
 // `row` = a subscription row. With an approved change waiting, remind about what will really
 // be charged, not about the plan that is ending.
-const renewalReminder = (row) => {
+const renewalReminder = (row, amountInr) => {
   const waiting = !!row.pending_approved_at;
   const cadence = (waiting && row.pending_cadence) || row.billing_cadence || 'monthly';
   return tellMember({
     event: 'MEMBERSHIP_RENEWAL_REMINDER', key: `${row.id}:${String(row.current_period_end).slice(0, 10)}`,
     memberId: row.member_id, hostId: row.host_id, tierId: (waiting && row.pending_tier_id) || row.tier_id,
     bell: ({ tier, price_label: price, renews_on: on }) => ({ title: `${tier} renews on ${on}`, body: `${price}. Nothing to do if you want to stay.` }),
-    fields: ({ tier }) => (tierPriceFor(tier, cadence) ? { price_label: priceWords(tier, cadence), amount_due: formatInr(tierPriceFor(tier, cadence)), renews_on: day(row.current_period_end) } : null),
+    fields: () => ({ price_label: `${formatInr(amountInr)}/${periodWord(cadence)}`, amount_due: formatInr(amountInr), renews_on: day(row.current_period_end) }),
   });
 };
 

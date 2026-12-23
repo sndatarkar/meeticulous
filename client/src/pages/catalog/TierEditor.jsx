@@ -78,6 +78,7 @@ export default function TierEditor() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [limits, setLimits] = useState({ maxTiers: MAX_TIERS, maxPaidTiers: MAX_PAID_TIERS });
   const [entitlements, setEntitlements] = useState({});
+  const [canBenefit, setCanBenefit] = useState(false); // the database has v3.273
   const [offerArchive, setOfferArchive] = useState(null); // the server's reason a delete is not possible
 
   const load = () => {
@@ -87,6 +88,7 @@ export default function TierEditor() {
         const program = data?.program;
         if (!program) { setStatus('noProgram'); return; }
         setProgramData(program);
+        setCanBenefit('tagline' in program);
         const tiers = program.tiers || [];
         const max = { maxTiers: Number(data?.max_tiers) || MAX_TIERS, maxPaidTiers: Number(data?.max_paid_tiers) || MAX_PAID_TIERS };
         setLimits(max);
@@ -307,9 +309,9 @@ export default function TierEditor() {
           <button type="button" onClick={addPerk} className={quietBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add perk</button>
         )}
         {/* One way: a tier that has said "coming" should not go back to a plain list. */}
-        <button type="button" className={quietBtn} onClick={() => set('benefits', form.perks.filter((p) => p.trim() || form.perks.length === 1).map((text) => ({ text, status: 'coming', note: '', key: '' })))}>
+        {canBenefit && <button type="button" className={quietBtn} onClick={() => set('benefits', form.perks.filter((p) => p.trim() || form.perks.length === 1).map((text) => ({ text, status: 'coming', note: '', key: '' })))}>
           Say what is ready and what is coming
-        </button>
+        </button>}
       </EditorSection>
       )}
       <section className="flex items-center justify-between gap-4 rounded-xl bg-white p-5 sm:p-6">

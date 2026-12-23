@@ -12,7 +12,7 @@ import TierEditor from '../pages/catalog/TierEditor';
 import Memberships from '../pages/Memberships';
 
 const tier = (o) => ({ id: 't1', name: 'Pro', type: 'paid', price_inr: 499, status: 'live', position: 0, description: 'For makers', perks: ['A call'], benefits: [], ...o });
-const answer = (tiers, o) => ({ data: { program: { id: 'p', name: 'The Collective', status: 'live', tiers, ...o }, max_tiers: 4, max_paid_tiers: 3, entitlements: { monthly_workshop: 'Monthly workshop' } } });
+const answer = (tiers, o) => ({ data: { program: { id: 'p', name: 'The Collective', status: 'live', tagline: null, tiers, ...o }, max_tiers: 4, max_paid_tiers: 3, entitlements: { monthly_workshop: 'Monthly workshop' } } });
 const edit = () => render(<MemoryRouter initialEntries={['/dashboard/memberships/tier/edit/t1']}><Routes><Route path="/dashboard/memberships/tier/edit/:id" element={<TierEditor />} /><Route path="*" element={<p>list</p>} /></Routes></MemoryRouter>);
 const save = () => fireEvent.submit(document.getElementById('tier-form'));
 beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); });
@@ -45,4 +45,10 @@ test('the programme editor saves the tagline and questions', async () => {
   fireEvent.change(await screen.findByLabelText('Tagline'), { target: { value: 'New line' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save program' }));
   await waitFor(() => expect(saveMembership).toHaveBeenCalledWith(expect.objectContaining({ tagline: 'New line', faqs: [{ question: 'Q', answer: 'A' }] })));
+});
+test('before the database is ready, a host is not offered benefits', async () => {
+  const a = answer([tier()]); delete a.data.program.tagline;
+  getMyMembership.mockResolvedValue(a); edit();
+  await screen.findByDisplayValue('A call');
+  expect(screen.queryByRole('button', { name: /Say what is ready/ })).toBeNull();
 });

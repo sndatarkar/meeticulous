@@ -223,6 +223,10 @@ async function settlePlanChange({ rzpSub, req }) {
   }).eq('id', row.id).eq('pending_subscription_id', rzpSub.id).select('id');
   if (e) throw e;
   if (moved?.length) {
+    if (notes.terms) { // apart from the move, so a missing column (v3.273) cannot stop it
+      const { error: termsErr } = await subs().update({ terms_version: notes.terms, terms_accepted_at: nowIso }).eq('id', row.id);
+      if (termsErr) console.warn(`membership terms not stored: ${termsErr.message}`);
+    }
     const charge = await membershipCharges.recordUpgradeCharge({
       notes, orderId: invoice.order_id, paymentId: invoice.payment_id, amountInr: Number(notes.due_paise) / 100, subscriptionRow: row, req,
     });

@@ -91,9 +91,12 @@ const TIER_V228_COLS = [
   'benefits', // v3.273
 ];
 const MISSING_COL_RE = /column .* does not exist|Could not find the '.*' column/i;
+const BENEFITS_PENDING = { message: 'Benefits are not available yet. Nothing was saved.' }; // v3.273 not applied
 const writeTier = async (run, row) => {
   const first = await run(row);
   if (!first.error || !MISSING_COL_RE.test(first.error.message || '')) return first;
+  // Benefits replace the plain perks, so saving without them would empty the tier. Save nothing.
+  if (row.benefits?.length && /benefits/.test(first.error.message)) return { error: BENEFITS_PENDING };
   const slim = { ...row };
   TIER_V228_COLS.forEach((c) => delete slim[c]);
   return run(slim);
@@ -231,6 +234,7 @@ const addTier = async (req, res) => {
       cover_url: cleanUrl(cover_url), description: cleanDescription(description),
     });
     if (error) {
+      if (error === BENEFITS_PENDING) return res.status(503).json(BENEFITS_PENDING);
       if (isUniqueViolation(error)) return res.status(400).json({ message: 'You can have only one free tier.' });
       if (isMissingTable(error)) return res.status(503).json({ message: 'Memberships are not available yet.' });
       return safeError(res, error);
@@ -314,6 +318,7 @@ const updateTier = async (req, res) => {
       (row) => supabaseAdmin.from('community_membership_tiers').update(row).eq('id', req.params.id).select().single(),
       patch,
     );
+    if (error === BENEFITS_PENDING) return res.status(503).json(BENEFITS_PENDING);
     if (error?.code === '23514' && patch.status === 'archived') { // v3.272 not applied yet
       return res.status(503).json({ message: 'Archiving is not available yet. Unpublish the tier instead.' });
     }
@@ -744,7 +749,8 @@ const getHostMembers = async (req, res) => {
 };
 
 // One membership as its member sees it: the pass, the dates, and what is about to change.
-const memberView = (s, { host, program, memberNo, tierNames = {} }) => ({
+const memberView = (s, { host, program, memberNo, tierNames = {}, renewsAt = null }) => ({
+  renewal_inr: renewsAt, // what their own AutoPay charges; null = unknown, show the tier's price
   id: s.id, host_id: s.host_id, status: s.status,
   current_period_end: s.current_period_end, started_at: s.started_at,
   paid: !!s.razorpay_subscription_id,
@@ -759,6 +765,11 @@ const memberView = (s, { host, program, memberNo, tierNames = {} }) => ({
   program: program ? { name: program.name, pass_family: program.pass_family || null } : null,
   tier: s.tier ? publicTier(s.tier) : null,
 });
+
+// A host can change a tier's price; a member keeps the one they approved. Only for a running
+// membership, and never a reason for the page to fail.
+const ownPrice = async (s) => (s.razorpay_subscription_id && ['active', 'past_due'].includes(s.status)
+  ? (await require('../services/razorpaySubscriptions').mandateAmount?.(s.razorpay_subscription_id)) ?? null : null);
 
 // ── GET /api/memberships/my-subscriptions ─────────────────────
 // Member surface: my memberships across hosts (tier, renewal, status) + cancel target.
@@ -795,8 +806,9 @@ const getMySubscriptions = async (req, res) => {
       const { data: next } = await supabaseAdmin.from('community_membership_tiers').select('id, name').in('id', waiting);
       (next || []).forEach((t) => { tierNames[t.id] = t.name; });
     }
-    const subscriptions = (subs || []).map((s) => memberView(s, {
-      host: profiles[s.host_id], program: programs[s.host_id], memberNo: numbers[s.host_id] || null, tierNames,
+    const amounts = await Promise.all((subs || []).map(ownPrice));
+    const subscriptions = (subs || []).map((s, i) => memberView(s, {
+      renewsAt: amounts[i], host: profiles[s.host_id], program: programs[s.host_id], memberNo: numbers[s.host_id] || null, tierNames,
     }));
     res.json({ subscriptions });
   } catch (error) { safeError(res, error); }
@@ -848,7 +860,7 @@ const getMyMembershipWith = async (req, res) => {
 
     res.json({
       subscription: memberView(sub, {
-        host, program, memberNo: await memberNumber(host.id, req.user.id),
+        renewsAt: await ownPrice(sub), host, program, memberNo: await memberNumber(host.id, req.user.id),
         tierNames: Object.fromEntries(tiers.map((t) => [t.id, t.name])),
       }),
       open,

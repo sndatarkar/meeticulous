@@ -35,7 +35,8 @@ VALUES
   ('MEMBERSHIP_PLAN_CHANGED',     'Membership — plan changed',     TRUE, FALSE, TRUE, TRUE, 'Your membership plan changed'),
   ('MEMBERSHIP_CANCELLED',        'Membership — cancelled',        TRUE, FALSE, TRUE, TRUE, 'Your membership is cancelled'),
   ('MEMBERSHIP_ENDED',            'Membership — ended',            TRUE, FALSE, TRUE, TRUE, 'Your membership has ended')
-ON CONFLICT (event_key) DO NOTHING;
+-- The server may have added these rows on boot already, with the bell off.
+ON CONFLICT (event_key) DO UPDATE SET in_app_enabled = EXCLUDED.in_app_enabled;
 
 INSERT INTO feature_flags (key, label, description, category, scope, enabled)
 VALUES ('membership_storefront_v2', 'Membership Storefront v2',
