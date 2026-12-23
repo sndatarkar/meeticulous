@@ -40,4 +40,17 @@ describe('rival tokens', () => {
       expect(ratio(t.accent, ground)).toBeGreaterThanOrEqual(3);
     }
   });
+
+  it('page look: mirror matches the source and text clears AA', () => {
+    const look = (css) => css.match(/\[data-look="calendly"\]\s*\{([^}]*)\}/)[1].trim();
+    const css = look(read('../../../design-system/tokens/rivals.css'));
+    expect(look(read('../styles/rival-tokens.css'))).toBe(css);
+    const t = (k) => css.match(new RegExp(`--look-${k}:([^;]+);`))[1];
+    for (const ground of [t('page'), t('panel'), '#FFFFFF']) {
+      expect(ratio(t('ink'), ground)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(t('muted'), ground)).toBeGreaterThanOrEqual(4.5);
+    }
+    // White copy sits on the first three (blue) stops of the sky.
+    t('sky').match(/#[0-9A-F]{6}/g).slice(0, 3).forEach((stop) => expect(ratio('#FFFFFF', stop)).toBeGreaterThanOrEqual(4.5));
+  });
 });
