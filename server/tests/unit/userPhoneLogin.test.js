@@ -247,6 +247,21 @@ describe('verifyOtpLogin', () => {
     expect(payload.password_set).toBe(false);
   });
 
+  test('new phone: the public username never carries the phone number', async () => {
+    otpStore.verify.mockResolvedValue({ valid: true });
+    const names = [];
+    for (let i = 0; i < 2; i += 1) {
+      const save = chain({ data: { ...GUEST, id: 'new-uuid' }, error: null });
+      queueFrom(chain({ data: null }), chain({ data: null }), save);
+      supabaseAdmin.auth.admin.createUser.mockResolvedValue({ data: { user: { id: 'new-uuid' } }, error: null });
+      mintSessionForEmail.mockResolvedValue({ access_token: 'tok', refresh_token: 'ref' });
+      await verifyOtpLogin(req({ phone: '+919876543210', otp: '123456' }), res());
+      names.push(save.upsert.mock.calls[0][0].username);
+    }
+    expect(names[0]).toMatch(/^user-[0-9a-f]{8}$/);
+    expect(names[1]).not.toBe(names[0]);
+  });
+
   test('existing-by-booking: links phone to the prior guest profile', async () => {
     otpStore.verify.mockResolvedValue({ valid: true });
     const linked = { ...GUEST, phone: null, password_set: false };

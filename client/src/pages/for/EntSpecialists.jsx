@@ -52,6 +52,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -120,7 +121,7 @@ const COMPARE_ROWS = [
   { old: { t: 'Phone tag for every appointment', d: 'The desk calls patients back to fix consultation times.' }, now: { t: 'One booking link', d: 'Patients pick a slot themselves, 24/7 — no calls needed.' } },
   { old: { t: 'No-shows waste clinic hours', d: 'A missed appointment is a slot the surgeon cannot bill.' }, now: { t: 'Automatic reminders', d: 'WhatsApp and email reminders cut no-shows.' } },
   { old: { t: 'Chasing consultation fees', d: 'Payment is collected at the desk, or not at all.' }, now: { t: 'Fees collected upfront', d: 'Consultation fee taken at booking, over UPI or card.' } },
-  { old: { t: 'A paper appointment register', d: 'Visits scattered across a book and phone notes.' }, now: { t: 'One clean clinic calendar', d: 'Every appointment and surgeon in a single view.' } },
+  { old: { t: 'A paper appointment register', d: 'Visits scattered across a book and phone notes.' }, now: { t: 'One clean clinic calendar', d: 'Every appointment in a single view.' } },
   { old: { t: 'Double-booked slots', d: 'Two patients booked into the same slot by hand.' }, now: { t: 'Conflict-free slots', d: 'Availability stays accurate — no double-booked appointments.' } },
 ];
 
@@ -133,7 +134,7 @@ const TRUST_STRIP = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for ENT specialists and surgeons?', a: 'Yes. Whether you are a solo ENT specialist or a clinic with a team of surgeons, Meeticulous manages your services, availability, patient appointments and communication from one place — so your reception runs without constant phone calls. It is a scheduling and payment tool, not a medical-records system.' },
+  { q: 'Is Meeticulous suitable for ENT specialists and surgeons?', a: 'Yes, for one specialist’s calendar per account. If your clinic has several surgeons, each one runs their own account and link for now. Meeticulous manages your services, availability, patient appointments and communication from one place — so your reception runs without constant phone calls. It is a scheduling and payment tool, not a medical-records system.' },
   { q: 'Can patients book consultations online?', a: 'Yes. A patient opens your booking link, chooses a service such as an ENT consultation or hearing test, picks a convenient time and confirms — no calls or waiting for the desk to reply.' },
   { q: 'Can I offer online (tele-ENT) consultations?', a: 'Yes. Offer online consults with automatic Google Meet links, or mark a service as in-clinic — or both. The patient picks the mode that suits them.' },
   { q: 'Can I collect the consultation fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the appointment.' },
@@ -509,7 +510,7 @@ export default function EntSpecialists() {
             </div>
           </Reveal>
           <Reveal delay={0.1} className="mt-8 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -659,7 +660,7 @@ export default function EntSpecialists() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> Access to all features with no hidden fees</span>
+            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

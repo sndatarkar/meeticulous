@@ -19,7 +19,7 @@ const REPLIES = 20;
 const COMMENT_FETCH = 50; // tombstones are skipped, so read a little past 20
 const GONE = ['removed', 'deleted'];
 const NOT_FOUND = { status: 404 };
-const HOME_DESC = 'Questions, tips and updates from hosts and guests on Meeticulous, the booking platform for independent professionals.';
+const HOME_DESC = 'Questions, tips and updates from hosts and guests on Meeticulous, appointment booking infrastructure for independent professionals.';
 
 const flat = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 const text = (s) => esc(s).replace(/\n/g, '<br>'); // esc first: <br> is the only markup we add

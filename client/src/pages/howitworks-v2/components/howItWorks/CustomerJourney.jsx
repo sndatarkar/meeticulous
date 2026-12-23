@@ -42,12 +42,12 @@ const CustomerJourney = () => {
 
                     <div className="mockup-row">
                         <span>Haircut & Style · 45 min</span>
-                        <span className="mockup-row-price">$45</span>
+                        <span className="mockup-row-price">₹800</span>
                     </div>
 
                     <div className="mockup-row">
                         <span>Manicure · 30 min</span>
-                        <span className="mockup-row-price">$35</span>
+                        <span className="mockup-row-price">₹600</span>
                     </div>
 
                     <div
@@ -55,7 +55,7 @@ const CustomerJourney = () => {
                         style={{ border: '2px solid var(--primary)' }}
                     >
                         <span>Haircut & Style</span>
-                        <span className="mockup-row-price">$45</span>
+                        <span className="mockup-row-price">₹800</span>
                     </div>
                 </div>
             )
@@ -73,17 +73,17 @@ const CustomerJourney = () => {
                         style={{ border: '2px solid var(--primary)' }}
                     >
                         <span>Haircut & Style</span>
-                        <span className="mockup-row-price">$45</span>
+                        <span className="mockup-row-price">₹800</span>
                     </div>
 
                     <div className="mockup-row">
                         <span>Hair Colour</span>
-                        <span className="mockup-row-price">$65</span>
+                        <span className="mockup-row-price">₹1,200</span>
                     </div>
 
                     <div className="mockup-row">
                         <span>Manicure</span>
-                        <span className="mockup-row-price">$35</span>
+                        <span className="mockup-row-price">₹600</span>
                     </div>
                 </div>
             )
@@ -145,7 +145,7 @@ const CustomerJourney = () => {
 
                     <div className="mockup-row">
                         <span>Haircut & Style</span>
-                        <span className="mockup-row-price">$45</span>
+                        <span className="mockup-row-price">₹800</span>
                     </div>
 
                     <div
@@ -163,7 +163,7 @@ const CustomerJourney = () => {
                             Pay securely
                         </span>
 
-                        <span>$45</span>
+                        <span>₹800</span>
                     </div>
                 </div>
             )
