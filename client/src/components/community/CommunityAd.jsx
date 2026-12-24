@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { analytics, EVENTS } from '../../services/analytics';
 import { TESTIMONIALS } from '../../data/testimonials';
 import firstNameOf from '../../utils/firstName';
+import { PRICES } from '../../data/plans.js';
 
 // Real, consented host testimonials (single source of truth; see data/testimonials.js —
 // FTC/ASCI: genuine quotes only, no invented numbers). Picked by name so a quote pulled
@@ -84,20 +85,20 @@ const UPGRADE = [
     const t = testimonial('Arjun Ravikumar'); // 0% appointment commission angle for Pro
     return (
       <div className="mtad-content">
-        <div><Quote>{t.quote}</Quote><By name={t.name} role={t.role} avatar={t.avatar} /></div>
+        <div><Quote>{t.quote}</Quote>{t.note && <p className="mtad-muted">{t.note}</p>}<By name={t.name} role={t.role} avatar={t.avatar} /></div>
         <Ribbon /><button type="button" className="mtad-btn" onClick={cta}>Go Pro</button>
       </div>
     );
   } },
   { code: 'upgrade_price', render: ({ cta }) => (
     <div className="mtad-content center">
-      <div><span className="mtad-pill">Save ~50% yearly</span><h3 className="mtad-bigH">0% appointment <span className="q">commission.</span></h3><p className="mtad-muted">0% Meeticulous platform commission on paid appointments — on Pro.</p><div className="mtad-price"><span className="old">₹2,388</span><span className="new">₹1,199</span><span className="per">/yr</span></div></div>
+      <div><span className="mtad-pill">Save ~50% yearly</span><h3 className="mtad-bigH">{PRICES.proCut} appointment <span className="q">commission.</span></h3><p className="mtad-muted">{PRICES.proCut} Meeticulous platform commission on paid appointments — on Pro.</p><div className="mtad-price"><span className="old">₹2,388</span><span className="new">{PRICES.proYear}</span><span className="per">/yr</span></div></div>
       <Ribbon /><button type="button" className="mtad-btn" onClick={cta}>Go Pro</button>
     </div>
   ) },
   { code: 'upgrade_personal', render: ({ user, cta }) => (
     <div className="mtad-content center">
-      <div><div className="mtad-avRing"><div className="ph" style={user?.avatar_url ? { backgroundImage: `url(${user.avatar_url})` } : undefined} /><span className="mtad-avBadge">Pro</span></div><h3 className="mtad-bigH" style={{ marginTop: 12 }}>Switch to <span className="q">0% appointment commission.</span></h3><p className="mtad-muted"><b>{firstName(user?.name)}</b>, Starter charges 9% commission. Pro brings paid appointments to 0% Meeticulous platform commission.</p></div>
+      <div><div className="mtad-avRing"><div className="ph" style={user?.avatar_url ? { backgroundImage: `url(${user.avatar_url})` } : undefined} /><span className="mtad-avBadge">Pro</span></div><h3 className="mtad-bigH" style={{ marginTop: 12 }}>Switch to <span className="q">{PRICES.proCut} appointment commission.</span></h3><p className="mtad-muted"><b>{firstName(user?.name)}</b>, Starter charges {PRICES.starterCut} commission. Pro brings paid appointments to {PRICES.proCut} Meeticulous platform commission.</p></div>
       <Ribbon /><button type="button" className="mtad-btn" onClick={cta}>Go Pro</button>
     </div>
   ) },
@@ -119,7 +120,7 @@ const GUEST = [
     const t = testimonial('Sangharata Somkuvar'); // set-up-once, money-comes-in -> become-a-host angle
     return (
       <div className="mtad-content">
-        <div><Quote>{t.quote}</Quote><By name={t.name} role={t.role} avatar={t.avatar} /></div>
+        <div><Quote>{t.quote}</Quote>{t.note && <p className="mtad-muted">{t.note}</p>}<By name={t.name} role={t.role} avatar={t.avatar} /></div>
         <Ribbon /><button type="button" className="mtad-btn" onClick={cta}>Start earning</button>
       </div>
     );

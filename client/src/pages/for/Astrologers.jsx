@@ -46,7 +46,7 @@ import { ogCard } from '../../config/ogImages';
 import IconArt from '../../components/common/IconArt';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN, PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN, PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import meetLogo from '../enterprise-v2/assets/logo/meet.svg';
 import calendarLogo from '../enterprise-v2/assets/logo/calendar.svg';
@@ -104,7 +104,7 @@ const TOOLS = [
 
 // Night-sky impact band — honest, verifiable (no fabricated client counts).
 const IMPACT_STATS = [
-  { value: '0%', desc: 'Meeticulous platform commission on paid appointments, on Pro.', icon: BadgePercent },
+  { value: PRICES.proCut, desc: 'Meeticulous platform commission on paid appointments, on Pro.', icon: BadgePercent },
   { value: '< 5 min', desc: 'To set up your services and go live with your own page.', icon: Sparkles },
   { value: '24/7', desc: 'Seekers book a reading any time — no phone, no waiting.', icon: CalendarCheck },
 ];
@@ -126,7 +126,7 @@ const WHY = [
 
 // Honest trust strip — verifiable facts only, NOT fabricated reading counts.
 const TRUST_STRIP = [
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
   { icon: Receipt, value: 'Clear GST', label: 'GST invoice for the Meeticulous platform fee' },
   { icon: Lock, value: 'UPI + Cards', label: 'Razorpay signature-verified payments' },
   { icon: MapPin, value: 'Made in India', label: 'Encrypted in transit and at rest · DPDP Act 2023' },
@@ -142,7 +142,7 @@ const FAQ = [
   { q: 'Can I manage multiple services?', a: 'Yes. Create as many services as you need — horoscope readings, love and career guidance, Vastu, numerology, puja and remedies — each with its own duration, price and availability.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and hours, and your booking page is ready to share — your clients need nothing more than the link.' },
   { q: 'Can I manage more than one astrologer?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two astrologers cannot be booked for the same slot, and bookings are not assigned to a team member. Until team scheduling ships, each astrologer can run their own account and booking link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -226,6 +226,7 @@ function TestimonialPicker() {
         >
           <span aria-hidden className="font-heading text-5xl leading-none" style={{ color: 'color-mix(in srgb, var(--ca-accent) 60%, white)' }}>&ldquo;</span>
           <blockquote className="mt-2 text-lg leading-relaxed text-[color:var(--ca-ink)] sm:text-xl">{t.quote}</blockquote>
+          {t.note && <p className="mt-2 text-xs opacity-70">{t.note}</p>}
           <figcaption className="mt-4 border-t border-black/[0.06] pt-4">
             <div className="font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{t.name}</div>
             <div className="text-[13px] text-slate-500">{t.role}</div>
@@ -314,7 +315,7 @@ export default function Astrologers() {
   const canonical = `${SITE_URL}/for/astrologers`;
   const seo = {
     title: 'Appointment Booking Software for Astrologers | Meeticulous',
-    description: 'Appointment booking software for astrologers and tarot readers in India. Seekers book readings online, fees upfront. 0% appointment commission on Pro.',
+    description: `Appointment booking software for astrologers and tarot readers in India. Seekers book readings online, fees upfront. ${PRICES.proCut} appointment commission on Pro.`,
     keywords: 'appointment booking software for astrologers, astrology consultation booking, book astrology reading online, tarot booking software, numerology appointment scheduling, Vedic astrologer booking page India, astrologer scheduling software',
     ogTitle: 'Your astrology practice runs on readings. Let Meeticulous run the bookings.',
     ogDescription: 'Seekers book readings, pay upfront and get WhatsApp reminders — automatically. The booking page every astrologer in India should already have.',
@@ -655,7 +656,7 @@ export default function Astrologers() {
         <div className="mx-auto max-w-4xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Start free. Upgrade to Pro for <span style={{ color: 'var(--ca-primary)' }}>0% appointment commission</span> when you are ready.
+              Start free. Upgrade to Pro for <span style={{ color: 'var(--ca-primary)' }}>{PRICES.proCut} appointment commission</span> when you are ready.
             </Reveal>
             <Reveal as="p" delay={0.06} className="mx-auto mt-4 max-w-xl text-base text-slate-500">Choose a plan that fits your practice today. Upgrade when you need more.</Reveal>
           </div>
@@ -679,7 +680,7 @@ export default function Astrologers() {
                   <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
                   <span className="pb-2 text-sm text-slate-500">/month</span>
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">Free forever · 9% per booking</p>
+                <p className="mt-1.5 text-xs font-semibold text-slate-500">Free forever · {PRICES.starterCut} per booking</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   {FREE_PLAN.features.slice(0, 5).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /><span>{f}</span></li>
@@ -696,8 +697,9 @@ export default function Astrologers() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'var(--ca-accent)', color: '#3d2a00' }}><Star size={10} style={{ fill: '#3d2a00' }} /> Recommended</span>
                 </div>
-                <p className="relative mt-1 text-sm text-white/75">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
+                <p className="relative mt-1 text-sm text-white/75">{PRICES.proCut} Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="relative mt-6 flex items-end gap-1">
+                  {yearly && <span className="pb-2 text-sm">about</span>}
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-accent)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-accent)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-white/70">/month</span>
@@ -798,7 +800,7 @@ export default function Astrologers() {
               <Reveal delay={0.1} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
               </Reveal>
               <Reveal delay={0.14} className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2">
-                {['No credit card', 'Free forever', '0% on Pro'].map((t) => (
+                {['No credit card', 'Free forever', `${PRICES.proCut} on Pro`].map((t) => (
                   <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70"><Check size={14} style={{ color: 'var(--ca-accent)' }} /> {t}</span>
                 ))}
               </Reveal>

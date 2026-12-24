@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-09
+last_verified: 2026-12-25
 verified_against: server/lib/pricingEngine.js, server/services/planService.js, client/src/data/plans.js
 product_area: pricing
 ---
@@ -11,7 +11,7 @@ Full, current prices and limits are always on the [pricing](/pricing) page — t
 ## The plans
 
 - **Starter** — free forever, no credit card, with real online payment collection included. Commission applies only when you get paid.
-- **Pro** — a flat subscription that takes appointment commission to 0% and adds the full Client CRM, guest self-reschedule, more automation, Creator Intelligence and priority support.
+- **Pro** — a flat subscription that takes appointment commission to {{proCut}} and adds the full Client CRM, guest self-reschedule, more automation, Creator Intelligence and priority support.
 
 ## How much does each plan cost?
 
@@ -20,8 +20,8 @@ If you're wondering how much Meeticulous costs, or what Pro comes to monthly or 
 Here's the shape of it:
 
 - **Starter** costs nothing — it's free forever. Commission applies per paid sale (below).
-- **Pro** is ₹199 a month or ₹1,199 a year, GST included — about ₹3 a day, and 50% cheaper paid yearly (pay for six months, get twelve).
-- While founding spots are open, Pro yearly is **₹899**, locked for life. Monthly is ₹199 either way.
+- **Pro** is {{proMonth}} a month or {{proYear}} a year, GST included — about {{proDay}} a day, and 50% cheaper paid yearly (pay for six months, get twelve).
+- {{foundingLine}} Monthly is {{proMonth}} either way.
 
 Prices can change and are set by Meeticulous, so check the [pricing](/pricing) page for the up-to-date figure.
 
@@ -31,19 +31,19 @@ Commission is taken from your side and already includes GST — we send you a co
 
 | | Starter | Pro |
 |---|---|---|
-| Appointments | 9% | 0%, no monthly limit |
-| Digital products, video courses, memberships | 12%, everything included | 6%, everything included |
+| Appointments | {{starterCut}} | {{proCut}}, no monthly limit |
+| Digital products, video courses, memberships | {{starterGoods}}, everything included | {{proGoods}}, everything included |
 
-On Pro there is no monthly limit: appointments stay at 0% however much you earn.
+On Pro there is no monthly limit: appointments stay at {{proCut}} however much you earn.
 
-On products, courses and memberships the rate is **everything included**: the payment gateway fee and statutory taxes (TDS/TCS) are covered by Meeticulous out of that 12% / 6%. You keep exactly 88% (Starter) or 94% (Pro) — on a ₹1,000 product, ₹880 or ₹940. Your invoice and statement still show the full breakdown.
+On products, courses and memberships the rate is **everything included**: the payment gateway fee and statutory taxes (TDS/TCS) are covered by Meeticulous out of that {{starterGoods}} / {{proGoods}}. You keep exactly {{starterGoodsKept}} (Starter) or {{proGoodsKept}} (Pro) — on a ₹1,000 product, {{starterGoodsOn1000}} or {{proGoodsOn1000}}. Your invoice and statement still show the full breakdown.
 
-Pro pays for itself once you take roughly ₹1,110 a month in appointment bookings — that's where Starter's 9% passes Pro's yearly price.
+Pro pays for itself once you take about {{breakEvenYearly}} a month in appointment bookings on the yearly plan, or about {{breakEvenMonthly}} a month on the monthly plan — that's where Starter's {{starterCut}} passes Pro's price.
 
 ## Fees on a paid booking
 
-- A flat **₹10 Platform Fee, GST included** — paid by your guest on appointments of **₹300 or more**, on either plan. The ₹10 is ₹8.47 for us plus ₹1.53 GST, and the guest's receipt shows both lines. Appointments under ₹300, free (₹0) services, digital products, video courses and memberships carry **no** Platform Fee.
-- The **payment gateway's processing fee** (Razorpay's) — on appointments, deducted from your payout, not added to what your guest pays. It's what the gateway actually charges, with no markup. On products, courses and memberships it's covered by the all-in commission.
+- A flat **{{platformFee}} Platform Fee, GST included** — paid by your guest on appointments of **{{feeFloor}} or more**, on either plan. The {{platformFee}} is ₹8.47 for us plus ₹1.53 GST, and the guest's receipt shows both lines. Appointments under {{feeFloor}}, free (₹0) services, digital products, video courses and memberships carry **no** Platform Fee.
+- The **payment gateway's processing fee** (Razorpay's) — on appointments, deducted from your payout, not added to what your guest pays. It's {{gatewayFull}} of what your guest pays, passed through with no markup. On products, courses and memberships it's covered by the all-in commission.
 
 Your earnings are calculated from the service price you set, not the total the guest pays.
 

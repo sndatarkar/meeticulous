@@ -57,7 +57,7 @@ import HomeHero from "../components/home/HomeHero";
 import HeadlineFlow from "../components/common/HeadlineFlow";
 import ProblemGlyph from "../components/home/ProblemGlyph";
 import { pickTestimonials } from "../data/testimonials";
-import { FOUNDING_PRICE_LINE, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
+import { DATA_SHARING_LINE, PRICES, FOUNDING_PRICE_LINE, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
 import Seo from "../components/common/Seo";
 import PageByline from "../components/common/PageByline";
@@ -78,8 +78,6 @@ const SITE_URL = "https://meeticulous.com";
 const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
 const PRO_YEAR = inr(PREMIUM_PLAN.yearly);
 const PRO_MONTH = inr(PREMIUM_PLAN.monthly);
-// Monthly bookings above which yearly Pro costs less than Starter's commission (₹1,110).
-const BREAK_EVEN = Math.floor(PREMIUM_PLAN.yearly / 12 / (STARTER_COMMISSION_PCT / 100) / 10) * 10;
 const OG_IMAGE = ogCard('home');
 
 // Hero slot-grid composition (design-system slot states: empty · open · booked · busy).
@@ -335,7 +333,7 @@ export const PROBLEMS = [
   },
   {
     title: "A cut from clients you found",
-    fixes: ["At ₹40,000 a month, a 10% platform takes ₹48,000 a year.", `Pro is a flat ${PRO_YEAR} a year, with 0% platform commission on your appointments.`],
+    fixes: [`At ₹40,000 a month, a 10% platform takes ₹48,000 a year. Our free plan takes ${inr(40000 * 12 * STARTER_COMMISSION_PCT / 100)}.`, `Pro is ${PRO_YEAR} a year and takes ${PRICES.proCut} of your appointments. Gateway charges and taxes are separate.`],
     icon: IndianRupee,
     tile: "bg-cyan-100 text-cyan-500",
     band: "bg-cyan-900",
@@ -351,8 +349,8 @@ export const PROBLEMS = [
 const FAQS = [
   { q: "What is Meeticulous?", a: "Paid appointment booking for independent professionals in India. Clients book on your page, pay upfront and get reminded." },
   { q: "Is it really free?", a: `Yes. Starter has no monthly fee and no time limit. We take ${STARTER_COMMISSION_PCT}% of an appointment only when you get paid.` },
-  { q: "What do I pay on Pro?", a: `${PRO_YEAR} a year or ${PRO_MONTH} a month, GST included. ${FOUNDING_PRICE_LINE} Our commission on appointments is 0% on Pro. The payment gateway fee and any statutory taxes still apply.` },
-  { q: "Does my client pay anything extra?", a: "A ₹10 Platform Fee, GST included, on appointments of ₹300 or more. There is none on cheaper appointments or free services." },
+  { q: "What do I pay on Pro?", a: `${PRO_YEAR} a year or ${PRO_MONTH} a month, GST included. ${FOUNDING_PRICE_LINE} Our commission on appointments is ${PRICES.proCut} on Pro. The payment gateway fee and any statutory taxes still apply.` },
+  { q: "Does my client pay anything extra?", a: `A ${PRICES.platformFee} Platform Fee, GST included, on appointments of ${PRICES.feeFloor} or more. There is none on cheaper appointments or free services.` },
   { q: "Do my clients need to install an app or sign up first?", a: "No. They book from your link in a browser and confirm with a one-time code." },
   { q: "Can AI write my service page?", a: "Yes. Type the name of your service and AI writes the description, what's included and the common questions. You check it, set your price and publish." },
   { q: "I already have clients on WhatsApp. How do I move them?", a: "You don't have to move them. Keep chatting on WhatsApp and send your booking link when they ask for a time." },
@@ -593,7 +591,7 @@ export const HomeLayout = ({ content }) => {
             </Link>
           </p>
           <p className="mt-3 text-center text-xs text-muted">
-            0% Meeticulous platform commission on Pro appointments · All prices include GST · Guest Platform Fee (₹10 incl. GST on appointments ₹300+); on appointments, payment gateway charges &amp; statutory TDS/TCS apply separately · Products, courses &amp; memberships: 12% / 6%, everything included · Cancel anytime
+            {PRICES.proCut} Meeticulous platform commission on Pro appointments · All prices include GST · Guest Platform Fee ({PRICES.platformFee} incl. GST on appointments {PRICES.feeFloor}+); on appointments, payment gateway charges &amp; statutory TDS/TCS apply separately · Products, courses &amp; memberships: {PRICES.starterGoods} / {PRICES.proGoods}, everything included · Cancel anytime
           </p>
         </div>
       </section>
@@ -679,7 +677,7 @@ export const HomeLayout = ({ content }) => {
           </Reveal>
 
           <p className="mx-auto mt-6 max-w-[750px] text-center text-sm font-medium text-ink">
-            We never sell your data. <span className="text-maroon">Ever.</span> We share it only with the services that run Meeticulous, such as Razorpay for payments and Google for your calendar.
+            {DATA_SHARING_LINE} Our <Link to="/privacy" className="font-medium text-primary-cta hover:underline">Privacy Policy</Link> has the full list.
           </p>
           </>}
         </div>
@@ -857,7 +855,7 @@ const HOME_CONTENT = {
   pricing: {
     title: "We earn when you do.",
     accent: "Or you pay us rent.",
-    sub: `Starter has no monthly fee and takes ${STARTER_COMMISSION_PCT}% of each paid appointment. Pro is ${PRO_YEAR} a year and takes 0% of your appointments. Gateway charges and taxes are separate on both. Once you take more than about ${inr(BREAK_EVEN)} a month in bookings, yearly Pro is the cheaper plan.`,
+    sub: `Starter has no monthly fee and takes ${STARTER_COMMISSION_PCT}% of each paid appointment. Pro is ${PRO_YEAR} a year and takes ${PRICES.proCut} of your appointments. Gateway charges and taxes are separate on both. Once you take more than about ${PRICES.breakEvenYearly} a month in bookings, yearly Pro is the cheaper plan.`,
   },
   trust: {
     title: "They're your clients.",
