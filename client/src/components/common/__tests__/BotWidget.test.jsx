@@ -58,6 +58,31 @@ describe('BotWidget', () => {
     );
   });
 
+  it('shows the checked answer when the reply ends, not what streamed', async () => {
+    streamBot.mockImplementation(async (_payload, { onDelta, onDone }) => {
+      onDelta('The Sources say yes.');
+      onDone({ answer: 'Our help docs say yes.', escalate: false, cited_sources: [], conversationId: 'c1', messageId: 'm1' });
+    });
+    renderWidget();
+    open();
+    ask('Is it free?');
+    expect(await screen.findByText('Our help docs say yes.')).toBeInTheDocument();
+    expect(screen.queryByText(/The Sources/)).not.toBeInTheDocument();
+    expect(screen.getByText(/still stuck/i)).toBeInTheDocument();
+  });
+
+  it('a chatty reply has no "Still stuck?" line under it', async () => {
+    streamBot.mockImplementation(async (_payload, { onDelta, onDone }) => {
+      onDelta('Too many dates!');
+      onDone({ answer: 'Too many dates!', freeTalk: true, escalate: false, cited_sources: [], conversationId: 'c1', messageId: 'm1' });
+    });
+    renderWidget();
+    open();
+    ask('Tell me a joke');
+    expect(await screen.findByText('Too many dates!')).toBeInTheDocument();
+    expect(screen.queryByText(/still stuck/i)).not.toBeInTheDocument();
+  });
+
   it('records thumbs feedback for an answered message', async () => {
     streamBot.mockImplementation(async (_p, { onDelta, onDone }) => {
       onDelta('Yes.');

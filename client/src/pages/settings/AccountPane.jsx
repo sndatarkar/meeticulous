@@ -15,6 +15,7 @@ import toast from 'react-hot-toast';
 import { Mail, Phone } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { updateProfile } from '../../services/api';
+import ProfileVisibility, { visibilityHint } from '../../components/dashboard/ProfileVisibility';
 import { fieldError } from '../../utils/apiError';
 import UsernameField from '../../components/dashboard/UsernameField';
 import { Button, Select } from '../../components/dashboard/ui';
@@ -28,6 +29,7 @@ const pick = (u) => ({
   reschedule_fee: Number(u?.reschedule_fee ?? 0),
   map_link: u?.map_link || '',
   is_indexable: u?.is_indexable !== false,
+  page_closed: u?.page_closed === true,
   tagline: u?.tagline || '', // NOT a public tagline: "Search keywords" (discovery)
 });
 
@@ -113,12 +115,18 @@ export default function AccountPane({ root = false }) {
   const save = async () => {
     if (!form.name.trim()) { toast.error('Please add your name.'); return; }
     setSaving(true);
+    const payload = Object.fromEntries(Object.keys(base).filter((k) => form[k] !== base[k]).map((k) => [k, form[k]]));
     try {
-      const payload = Object.fromEntries(Object.keys(base).filter((k) => form[k] !== base[k]).map((k) => [k, form[k]]));
       const { data } = await updateProfile(payload);
       updateUser({ ...user, ...(data && typeof data === 'object' && !data.preview ? data : payload), token: user.token, refresh_token: user.refresh_token });
       toast.success('Saved');
     } catch (err) {
+      if (err?.response?.data?.code === 'PAGE_CLOSE_UNAVAILABLE') {
+        // Everything else was saved: keep it, and put the visibility choice back.
+        const { page_closed: _refused, ...kept } = payload;
+        updateUser({ ...user, ...kept, page_closed: base.page_closed });
+        set('page_closed')(base.page_closed);
+      }
       toast.error(fieldError(err, 'Could not save. Try again.'));
     } finally {
       setSaving(false);
@@ -176,10 +184,10 @@ export default function AccountPane({ root = false }) {
 
       <Panel title="Being found">
         <div className="flex flex-col gap-5">
-          <SwitchRow checked={form.is_indexable} onChange={set('is_indexable')} label="Show me in Explore and search"
-            detail={form.is_indexable
-              ? 'Guests can find you on Meeticulous and on Google.'
-              : 'Hidden. Only people with your link can find and book you.'} />
+          <div>
+            <Label htmlFor="acct-visibility" hint={visibilityHint(form)}>Profile visibility</Label>
+            <ProfileVisibility id="acct-visibility" value={form} onChange={(patch) => setForm((f) => ({ ...f, ...patch }))} />
+          </div>
           <div>
             <Label htmlFor="acct-keywords" hint="Words guests might search for. Not shown on your page.">Search keywords</Label>
             <div className="mt-input"><input id="acct-keywords" type="text" maxLength={100} enterKeyHint="done"

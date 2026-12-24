@@ -8,6 +8,9 @@ import { KeptCard, KeptError } from './catalog/KeptKit';
 import { GuestEmpty, btnPrimary } from './guest/GuestKit';
 import { MembershipPill, fmtDate, nextLine, priceOf, useMembershipActions } from './guest/membershipActions';
 import { rupees } from '../utils/membershipPricing';
+import { subPass } from '../utils/passFolders';
+import MemberPass from '../components/membership/MemberPass';
+import '../styles/passFolders.css'; // .pass-own: the 12px floor and the mascot fit
 
 // /user/memberships/:username — one membership, for its member: where they stand, what is open
 // to them, what is on its way, the latest posts, and every payment.
@@ -66,23 +69,33 @@ export default function MyMembership() {
   const ready = benefits.filter((b) => b.status === 'active');
   const coming = benefits.filter((b) => b.status === 'coming');
   const page = `/${s.host?.username || username}/membership`;
+  const pass = subPass(s);
 
   return (
     <div className="flex flex-col gap-6">
       {back}
       <PageHeading title={s.program?.name || 'Membership'} sub={`With ${s.host?.name || 'your host'}`} />
 
-      <KeptCard title={s.tier?.name || 'Membership'} action={<MembershipPill s={s} />}>
-        <dl className="m-0 divide-y divide-neutral-200">
-          <Row label="Price">{priceOf(s)}</Row>
-          {nextLine(s) && <Row label="Next">{nextLine(s)}</Row>}
-          <Row label="Member since">{fmtDate(s.started_at) || 'Not recorded'}</Row>
-          {s.member_no && <Row label="Member no.">{s.member_no}</Row>}
-        </dl>
-        {open
-          ? <div className="-ml-4 mt-3 flex flex-wrap gap-x-1">{actions(s)}</div>
-          : <div className="mt-4"><Link to={page} className={btnPrimary}>Join again</Link></div>}
-      </KeptCard>
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div className="pass-own mx-auto w-full max-w-[420px] lg:mx-0 lg:w-[45%] lg:shrink-0">
+          <MemberPass view={pass} />
+        </div>
+        <div className="min-w-0 lg:flex-1">
+          <KeptCard title={s.tier?.name || 'Membership'} action={<MembershipPill s={s} />}>
+            <dl className="m-0 divide-y divide-neutral-200">
+              <Row label="Price">{priceOf(s)}</Row>
+              {nextLine(s) && <Row label="Next">{nextLine(s)}</Row>}
+              <Row label="Member since">{fmtDate(s.started_at) || 'Not recorded'}</Row>
+              {s.member_no && <Row label="Member no.">{s.member_no}</Row>}
+              {pass.passId && <Row label="Pass ID">{pass.passId}</Row>}
+              {pass.seat && <Row label="Seat">{pass.seat}</Row>}
+            </dl>
+            {open
+              ? <div className="-ml-4 mt-3 flex flex-wrap gap-x-1">{actions(s)}</div>
+              : !s.host?.page_closed && <div className="mt-4"><Link to={page} className={btnPrimary}>Join again</Link></div>}
+          </KeptCard>
+        </div>
+      </div>
 
       {open && (ready.length > 0 || coming.length > 0) && (
         <KeptCard title="What you have">

@@ -37,7 +37,7 @@ export default function AdminInviteLinks() {
     catch { toast.error('Update failed'); }
   }
 
-  const inputCls = 'mt-1 rounded-lg border-2 border-neutral-300 px-3 py-2 text-sm';
+  const inputCls = 'fb-input mt-1 text-sm adm-t1';
 
   return (
     <div>
@@ -45,17 +45,17 @@ export default function AdminInviteLinks() {
 
       <Card className="mb-6">
         <form onSubmit={create} className="flex flex-wrap items-end gap-3 p-1">
-          <label className="flex flex-col text-xs font-medium text-neutral-500">
+          <label className="flex w-full flex-col text-xs font-medium adm-t3 sm:w-56">
             Slug (immutable)
             <input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })}
               placeholder="social" className={inputCls} />
           </label>
-          <label className="flex flex-col text-xs font-medium text-neutral-500">
+          <label className="flex w-full flex-col text-xs font-medium adm-t3 sm:w-56">
             Label
             <input value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })}
               placeholder="Social Squad" className={inputCls} />
           </label>
-          <label className="flex flex-col text-xs font-medium text-neutral-500">
+          <label className="flex w-full flex-col text-xs font-medium adm-t3 sm:w-56">
             Assigned to
             <input value={form.assigned_to} onChange={(e) => setForm({ ...form, assigned_to: e.target.value })}
               placeholder="Instagram / Ravi / QR code" className={inputCls} />
@@ -68,12 +68,12 @@ export default function AdminInviteLinks() {
         {loading ? (
           <SkeletonRows />
         ) : links.length === 0 ? (
-          <p className="p-4 text-sm text-neutral-500">No invite links yet. Create one above.</p>
+          <p className="p-4 text-sm adm-t3">No invite links yet. Create one above.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="adm-table w-full text-sm">
               <thead>
-                <tr className="text-left text-neutral-500">
+                <tr className="text-left adm-t3">
                   <th className="p-2">Link</th><th className="p-2">Label</th><th className="p-2">Assigned</th>
                   <th className="p-2">Unique visits</th><th className="p-2">Signups</th><th className="p-2">Conv %</th><th className="p-2">Status</th>
                 </tr>
@@ -82,7 +82,7 @@ export default function AdminInviteLinks() {
                 {links.map((l) => {
                   const conv = l.unique_visits ? ((l.signups / l.unique_visits) * 100).toFixed(1) + '%' : '—';
                   return (
-                    <tr key={l.slug} className="border-t border-neutral-100">
+                    <tr key={l.slug} className="border-t adm-border">
                       <td className="p-2 font-mono text-xs">/invite/{l.slug}</td>
                       <td className="p-2">{l.label}</td>
                       <td className="p-2">{l.assigned_to || '—'}</td>

@@ -25,6 +25,24 @@ describe('admin ui primitives', () => {
     expect(screen.getByRole('link').getAttribute('href')).toBe('/admin/finance');
   });
 
+  it('StatCard turns the caller\'s fill into a soft theme tone, and draws no tile without an icon', () => {
+    const { container, rerender } = render(<MemoryRouter><StatCard label="Pending" value={3} icon="clock" iconColor="bg-amber-500" /></MemoryRouter>);
+    expect(container.querySelector('.adm-badge-warn svg')).toBeTruthy();
+    expect(container.innerHTML).not.toContain('bg-amber-500');
+    rerender(<MemoryRouter><StatCard label="Taxable value" value="₹0" /></MemoryRouter>);
+    expect(container.querySelector('svg')).toBeNull();
+  });
+
+  it('Table rows open with Enter, but not when Enter is pressed on a button inside the row', () => {
+    const onRowClick = vi.fn();
+    const columns = [{ key: 'name', label: 'Name' }, { key: 'act', label: '', render: () => <button>Review</button> }];
+    render(<Table columns={columns} rows={[{ id: 1, name: 'A' }]} rowKey={r => r.id} onRowClick={onRowClick} />);
+    fireEvent.keyDown(screen.getByText('Review'), { key: 'Enter' });
+    expect(onRowClick).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByText('A').closest('tr'), { key: 'Enter' });
+    expect(onRowClick).toHaveBeenCalledOnce();
+  });
+
   it('Btn variants + click', () => {
     const onClick = vi.fn();
     render(<Btn variant="danger" icon={IC.trash} onClick={onClick}>Delete</Btn>);

@@ -36,6 +36,9 @@ jest.mock('../../config/supabase', () => {
 // (which don't stub .insert) don't emit benign "[audit] failed" console noise.
 jest.mock('../../services/auditService', () => ({ audit: jest.fn() }));
 
+jest.mock('../../services/notificationEngine', () => ({ send: jest.fn().mockResolvedValue({}) }));
+
+const notifications = require('../../services/notificationEngine');
 const { supabaseAdmin } = require('../../config/supabase');
 const { audit } = require('../../services/auditService');
 const {
@@ -144,6 +147,103 @@ describe('updateUser', () => {
   });
 });
 
+describe('updateUser — sign-in email', () => {
+  const NOW = { id: 'u1', name: 'Asha', role: 'host', is_verified: true, is_banned: false, email: 'Asha@old.com' };
+  let writes; let authUpdate; let profileError;
+  const SUPER = { permissions: ['*'] };
+  const OPS = { permissions: require('../../lib/adminPermissions').ROLES.operations.permissions };
+  const put = async (admin, body) => {
+    const r = res();
+    await updateUser({ ...req({ id: 'u1' }, body), admin }, r);
+    await new Promise((ok) => { setImmediate(ok); });
+    return r;
+  };
+  beforeEach(() => {
+    jest.clearAllMocks();
+    writes = []; profileError = null;
+    authUpdate = jest.fn().mockResolvedValue({ error: null });
+    supabaseAdmin.auth.admin.updateUserById = authUpdate;
+    supabaseAdmin.from.mockImplementation(() => {
+      let patch = null;
+      const c = { select: jest.fn(() => c), eq: jest.fn(() => c), update: jest.fn((p) => { patch = p; writes.push(p); return c; }) };
+      c.single = async () => (patch ? { data: profileError ? null : { ...NOW, ...patch }, error: profileError } : { data: NOW, error: null });
+      return c;
+    });
+  });
+
+  test('operations staff cannot change it, and nothing else in the request is saved', async () => {
+    const r = await put(OPS, { name: 'New', email: 'me@mine.com' });
+    expect(r.status).toHaveBeenCalledWith(403);
+    expect(authUpdate).not.toHaveBeenCalled();
+    expect(writes).toEqual([]);
+  });
+
+  test('operations staff can still edit the name: the form sends the same email back', async () => {
+    const r = await put(OPS, { name: 'New', email: ' asha@OLD.com ' });
+    expect(r.status).not.toHaveBeenCalled();
+    expect(authUpdate).not.toHaveBeenCalled();
+    expect(writes).toHaveLength(1);
+    expect(writes[0]).toMatchObject({ name: 'New' });
+    expect(writes[0]).not.toHaveProperty('email');
+    expect(writes[0]).not.toHaveProperty('sessions_valid_after');
+    expect(notifications.send).not.toHaveBeenCalled();
+  });
+
+  test('super admin changes it: sessions end, the old address is told, the audit log has both', async () => {
+    const r = await put(SUPER, { email: 'New@Host.com' });
+    expect(r.status).not.toHaveBeenCalled();
+    // Supabase ends every session when the password changes, so the old holder is really out.
+    expect(authUpdate).toHaveBeenCalledWith('u1', { email: 'new@host.com', password: expect.stringMatching(/^.{30,}$/) });
+    expect(writes[0]).toMatchObject({ email: 'new@host.com', password_set: false, sessions_valid_after: expect.any(String) });
+    expect(notifications.send).toHaveBeenCalledTimes(1);
+    expect(notifications.send).toHaveBeenCalledWith(expect.objectContaining({
+      event: 'SECURITY_EMAIL_CHANGED', data: expect.objectContaining({ email: 'Asha@old.com' }),
+    }));
+    expect(JSON.stringify(notifications.send.mock.calls)).not.toContain('new@host.com');
+    expect(audit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+      before: expect.objectContaining({ email: 'Asha@old.com' }), after: expect.objectContaining({ email: 'new@host.com' }),
+    }));
+  });
+
+  test.each(['', 'not-an-address', 'a@b'])('refuses %j', async (email) => {
+    const r = await put(SUPER, { email });
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(authUpdate).not.toHaveBeenCalled();
+    expect(writes).toEqual([]);
+  });
+
+  test('a refused sign-in change leaves the profile alone and tells nobody', async () => {
+    authUpdate.mockResolvedValue({ error: { message: 'already registered' } });
+    const r = await put(SUPER, { email: 'taken@host.com' });
+    expect(r.status).toHaveBeenCalledWith(409);
+    expect(writes).toEqual([]);
+    expect(notifications.send).not.toHaveBeenCalled();
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  test('when the profile cannot be saved, the sign-in email goes back', async () => {
+    profileError = { message: 'down' };
+    const r = await put(SUPER, { email: 'new@host.com' });
+    expect(r.status).toHaveBeenCalledWith(500);
+    expect(authUpdate).toHaveBeenLastCalledWith('u1', { email: 'Asha@old.com' });
+    expect(notifications.send).not.toHaveBeenCalled();
+  });
+
+  test('a phone account has no mailbox to tell', async () => {
+    NOW.email = 'p919876543210@users.meeticulous.app';
+    await put(SUPER, { email: 'new@host.com' });
+    NOW.email = 'Asha@old.com';
+    expect(notifications.send).not.toHaveBeenCalled();
+  });
+
+  test('the audit log also keeps the earlier role and status', async () => {
+    await put(OPS, { is_verified: false });
+    expect(audit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+      before: expect.objectContaining({ role: 'host', is_verified: true, is_banned: false }),
+    }));
+  });
+});
+
 // ── deleteUser ────────────────────────────────────────────────────────────────
 
 describe('deleteUser', () => {
@@ -156,8 +256,10 @@ describe('deleteUser', () => {
       select:      jest.fn().mockReturnThis(),
       delete:      jest.fn().mockReturnThis(),
       eq:          jest.fn().mockReturnThis(),
+      in:          jest.fn().mockReturnThis(),
+      not:         jest.fn().mockReturnThis(),
       maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
-      then:        (resolve) => resolve({ error: null }),
+      then:        (resolve) => resolve({ count: 0, error: null }), // no sales
     });
     supabaseAdmin.storage = {
       from: jest.fn().mockReturnValue({
@@ -168,6 +270,80 @@ describe('deleteUser', () => {
     const r = res();
     await deleteUser(req({ id: 'u1' }), r);
     expect(r.json.mock.calls[0][0].message).toMatch(/deleted/i);
+  });
+
+  // Deleting the profile cascades to products, courses and their purchases, so a host
+  // with sales is never deleted.
+  const withSales = (purchases, coursePurchases = { count: 0, error: null }, members = { count: 0, error: null }) => {
+    const deleted = [];
+    supabaseAdmin.from.mockImplementation((table) => {
+      const q = {
+        select: () => q, eq: () => q, in: () => q, not: () => q,
+        delete: () => { deleted.push(table); return q; },
+        maybeSingle: () => Promise.resolve({ data: null, error: null }),
+        then: (ok) => Promise.resolve(table === 'products' ? { data: [{ id: 'p1' }], error: null }
+          : table === 'product_purchases' ? purchases
+            : table === 'course_purchases' ? coursePurchases
+            : table === 'community_membership_subscriptions' ? members : { data: [], error: null }).then(ok),
+      };
+      return q;
+    });
+    supabaseAdmin.storage = { from: jest.fn() };
+    return deleted;
+  };
+
+  test('refuses with 409 and deletes nothing when products were sold', async () => {
+    const deleted = withSales({ count: 1, error: null });
+    const r = res();
+    await deleteUser(req({ id: 'u1' }), r);
+    expect(r.status).toHaveBeenCalledWith(409);
+    expect(r.json).toHaveBeenCalledWith({
+      message: 'People have bought products from this host. Close the host\'s public page instead, so buyers keep their downloads.',
+    });
+    expect(deleted).toEqual([]);
+    expect(supabaseAdmin.storage.from).not.toHaveBeenCalled();
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  test('refuses with 409 and deletes nothing when courses were sold', async () => {
+    const deleted = withSales({ count: 0, error: null }, { count: 1, error: null });
+    const r = res();
+    await deleteUser(req({ id: 'u1' }), r);
+    expect(r.status).toHaveBeenCalledWith(409);
+    expect(r.json).toHaveBeenCalledWith({
+      message: 'People have bought courses from this host. Close the host\'s public page instead, so buyers keep their access.',
+    });
+    expect(deleted).toEqual([]);
+    expect(supabaseAdmin.storage.from).not.toHaveBeenCalled();
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  test('refuses with 409 and deletes nothing when the host has active paid members', async () => {
+    const none = { count: 0, error: null };
+    const deleted = withSales(none, none, { count: 1, error: null });
+    const r = res();
+    await deleteUser(req({ id: 'u1' }), r);
+    expect(r.status).toHaveBeenCalledWith(409);
+    expect(r.json).toHaveBeenCalledWith({ message: 'This host has active paid members. Close the host\'s public page instead, so members keep their access.' });
+    expect(deleted).toEqual([]);
+    expect(supabaseAdmin.storage.from).not.toHaveBeenCalled();
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  const down = { count: null, error: { message: 'down' } };
+  test.each([
+    ['product', [down]],
+    ['course', [{ count: 0, error: null }, down]],
+    ['membership', [{ count: 0, error: null }, { count: 0, error: null }, down]],
+  ])('deletes nothing when the %s lookup fails', async (_kind, sales) => {
+    const deleted = withSales(...sales);
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const r = res();
+    await deleteUser(req({ id: 'u1' }), r);
+    quiet.mockRestore();
+    expect(r.status).toHaveBeenCalledWith(500);
+    expect(deleted).toEqual([]);
+    expect(supabaseAdmin.storage.from).not.toHaveBeenCalled();
   });
 });
 

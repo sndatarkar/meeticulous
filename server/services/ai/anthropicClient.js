@@ -19,6 +19,9 @@ const MODELS = {
   // Sonnet access. generateListing.thinkingParamFor() adapts the thinking param
   // to whichever model this resolves to. ponytail: one string + escape hatch.
   listing: process.env.BOLT_LISTING_MODEL || 'claude-sonnet-5',
+  // The free-talking Tithi (services/bot/freeTalk.js). Founder chose Sonnet over Haiku 5.5 on
+  // 2026-12-24: warmer. It always thinks, so never send `thinking: disabled` or force a tool.
+  chat: process.env.TITHI_CHAT_MODEL || 'claude-sonnet-5-6',
 };
 
 let _client;

@@ -7,13 +7,16 @@
  * Business logic NEVER builds HTML or calls a provider directly. It calls:
  *   communicationEngine.send({ event, to, data, user, immediate?, bookingId? })
  *
- * Everything is logged in email_logs, which also backs the retry queue.
+ * Everything is logged in email_logs, which also backs the retry queue. A mail with a
+ * one-time code is the exception to the queue: it is sent at once or not at all, and
+ * its row holds the mail with the code masked.
  */
 
 'use strict';
 
 const { supabaseAdmin } = require('../../config/supabase');
 const { buildGlobals, resolveTemplate, resolveString } = require('./placeholderResolver');
+const { MASK, isCodeEvent, maskCodes } = require('../../utils/codeMask');
 
 // Tokens whose value is pre-trusted HTML built in our own code (never user input)
 // and so is inserted into html_content WITHOUT html-escaping. Keep this list tiny.
@@ -281,15 +284,23 @@ async function send(opts) {
     });
   }
 
+  // Staff can read email_logs, so a one-time code never goes into it: the row gets the
+  // same mail rendered with the code masked.
+  const isCode = isCodeEvent(event) || !!data.otp;
+  const logged = isCode
+    ? renderEmail(template, { data: { ...sendData, otp: MASK }, user, settings, audience })
+    : { subject, html };
+  const safe = (v) => (isCode ? maskCodes(v, [data.otp]) : v);
+
   const baseLog = {
     event_key: event, template_id: template.id, audience: template.audience,
     recipient: to, recipient_user_id: recipientUserId, booking_id: bookingId,
-    subject, html, is_test: isTest,
+    subject: logged.subject, html: logged.html, is_test: isTest,
   };
 
   // Marketing email to an opted-out address → suppress (never reaches the queue).
   // Transactional events bypass this entirely. Real sends only (not test/immediate-OTP).
-  if (!isTest && !immediate && isMarketing(event) && await isUnsubscribed(to)) {
+  if (!isTest && !immediate && !isCode && isMarketing(event) && await isUnsubscribed(to)) {
     const logId = await insertLog({ ...baseLog, status: 'suppressed', attempts: 0, sent_at: null });
     return { ok: true, status: 'suppressed', logId };
   }
@@ -298,13 +309,13 @@ async function send(opts) {
   if (isTest) {
     const r = await deliver({ settings, to, subject, html, sender, marketing: isMarketing(event) });
     await insertLog({ ...baseLog, status: r.success ? 'test' : 'failed',
-      provider: r.provider, provider_response: r.response || {}, error: r.error || null,
+      provider: r.provider, provider_response: safe(r.response || {}), error: safe(r.error || null),
       attempts: 1, sent_at: new Date().toISOString() });
     return { ok: r.success, status: 'test', error: r.error };
   }
 
   // OTP / critical → immediate send (PRD §17)
-  if (immediate) {
+  if (immediate || isCode) {
     let r = await deliver({ settings, to, subject, html, sender, marketing: isMarketing(event) });
     // A code is only useful now — the queue's retry lands long after it expires.
     // So when the primary ESP refuses (2026-12-10: Resend daily quota), try once
@@ -318,12 +329,24 @@ async function send(opts) {
         else console.error(`communicationEngine: ${event} fallback via ${fb.provider} failed:`, r2.error);
       }
     }
+    // A code expires before the first retry and its row holds no code, so it is never queued.
+    const status = r.success ? 'sent' : (isCode ? 'failed' : 'queued');
     const logId = await insertLog({ ...baseLog,
-      status: r.success ? 'sent' : 'queued', provider: r.provider,
-      provider_response: r.response || {}, error: r.error || null,
+      status, provider: r.provider,
+      provider_response: safe(r.response || {}), error: safe(r.error || null),
       attempts: 1, sent_at: r.success ? new Date().toISOString() : null,
-      next_attempt_at: r.success ? null : new Date(Date.now() + BACKOFFS_MIN[0] * 60000).toISOString() });
-    return { ok: r.success, status: r.success ? 'sent' : 'queued', logId, error: r.error };
+      next_attempt_at: status === 'queued' ? new Date(Date.now() + BACKOFFS_MIN[0] * 60000).toISOString() : null });
+    if (status === 'failed') {
+      require('../../utils/adminAlert').adminAlert({
+        key: `email_fail:${event}`,
+        subject: `Email send failing: ${event}`,
+        lines: [
+          `Event: ${event}`, `To: ${to}`, `Error: ${safe(r.error) || 'unknown'}`, `Provider: ${r.provider || 'unknown'}`,
+          'A one-time code did not go out and is not retried. The person has to ask for a new one. Check the email provider.',
+        ],
+      });
+    }
+    return { ok: r.success, status, logId, error: safe(r.error) };
   }
 
   // Everything else → queue for the worker. The email_logs row IS the queue, so a

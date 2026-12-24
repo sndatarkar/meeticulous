@@ -7,11 +7,15 @@ name: Reseed Tithi KB
 #
 # Fires when a merge to main changes those sources, or on demand (workflow_dispatch).
 #
-# Required repo secrets (already present — host-og-cards.yml uses the same two):
-#   PROD_SUPABASE_URL, PROD_SUPABASE_SERVICE_ROLE_KEY
+# Required secrets (GitHub repo → Settings → Environments → production; never as
+# repository secrets, a workflow on any branch could read those):
+#   PROD_SUPABASE_URL, PROD_SUPABASE_SERVICE_ROLE_KEY (a Supabase secret key of its own)
 # Optional:
 #   VOYAGE_API_KEY — without it, kb_chunks seed FTS-only (no vector search) until a
 #   later run supplies it. Both scripts are idempotent (clear + reinsert).
+#
+# APPROVAL: the job runs in the protected environment "production". It waits until the
+# owner approves it (run page → Review deployments), and only main may use it.
 #
 # NOTE: this targets whatever DB the PROD_* secrets point at. Staging is reseeded
 # separately (run the scripts locally against the staging .env).
@@ -38,6 +42,7 @@ concurrency:
 jobs:
   reseed:
     name: Reseed kb_chunks + bot_faqs (prod)
+    environment: production
     runs-on: ubuntu-latest
     # Never run on forks — the secrets aren't there and it would just fail noisily.
     if: github.repository == 'sndatarkar/meeticulous'
@@ -102,7 +107,7 @@ jobs:
               '',
               `Run: ${runUrl}`,
               '',
-              'Most likely a missing/wrong-role prod secret (the guard step prints which) — fix it in Settings → Secrets and re-run. This issue auto-dedupes while open.',
+              'Most likely a missing/wrong-role prod secret (the guard step prints which) — fix it in Settings → Environments → production and re-run. This issue auto-dedupes while open.',
             ].join('\n');
             const { owner, repo } = context.repo;
             const existing = await github.paginate(github.rest.issues.listForRepo, {

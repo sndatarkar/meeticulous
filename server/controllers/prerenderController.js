@@ -23,6 +23,7 @@ const {
   tierAnchors, catalogRobots, productPath, coursePath, productType, capFirst, serviceSummary,
 } = require('../services/seo/catalogSeo');
 const { cloudinaryHostCard, cloudinaryServiceCard } = require('../services/seo/hostOgCard');
+const { isHostPageClosed } = require('../services/hostPage');
 
 const trimSlash = (s) => String(s || '').replace(/\/+$/, '');
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -248,7 +249,7 @@ const orgNode = (site) => ({
   '@type': 'Organization', '@id': `${site}/#organization`, name: 'Meeticulous',
   legalName: 'Rajmudra Media LLP', url: `${site}/`,
   logo: { '@type': 'ImageObject', '@id': `${site}/#logo`, url: LOGO_URL(site), contentUrl: LOGO_URL(site), width: 512, height: 512 },
-  description: 'Online booking and appointment scheduling platform for coaches, consultants, therapists, and small businesses.',
+  description: 'Meeticulous is appointment booking infrastructure for coaches, clinics, consultants and independent professionals in India. Take appointments and sell products, courses and memberships from one page.',
   contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'team@meeticulous.com', availableLanguage: ['en', 'hi'] },
   ...(ORG_SAME_AS.length ? { sameAs: ORG_SAME_AS } : {}),
 });
@@ -376,9 +377,12 @@ function buildServiceGraph({ service = {}, vendor = {}, avgRating, reviewCount, 
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 
+const notFound = (res) => { res.set?.('X-Robots-Tag', 'noindex'); return res.status(404).send('Not found'); };
+
 async function resolveProfileMeta(username) {
   const { buildHostProfile } = require('./hostController');
   const { sameAsFrom, profileFaqs } = require('../services/seo/pageContentModel');
+  if (await isHostPageClosed({ username })) return { status: 404 }; // the tabs and item pages ask here too
   const outcome = await buildHostProfile(username);
 
   if (outcome.notFound || outcome.redirect) {
@@ -464,7 +468,7 @@ async function resolveProfileMeta(username) {
 const renderProfileMeta = async (req, res) => {
   try {
     const m = await resolveProfileMeta(req.params.username);
-    if (m.status === 404) return res.status(404).send('Not found');
+    if (m.status === 404) return notFound(res);
     if (m.status === 301) return res.redirect(301, m.redirectTo);
 
     const html = buildHtml({ ...m.buildHtmlArgs, bodyHtml: hostBody(m.payload) });
@@ -688,9 +692,10 @@ async function loadTabItems(hostId, tab) {
         .select('*, tiers:community_membership_tiers(*)')
         .eq('host_id', hostId).eq('status', 'live').maybeSingle();
       if (!data) return { items: [] };
-      const { publicPerks, canSell } = require('../lib/membershipBenefits');
+      const { publicPerks, openingSoon } = require('../lib/membershipBenefits');
+      const { ready } = await require('../services/payoutEligibility').sellerReadiness(hostId);
       const tiers = (data.tiers || []).filter((t) => t.status === 'live').sort((a, b) => (a.position || 0) - (b.position || 0))
-        .map((t) => ({ ...t, perks: publicPerks(t), opening_soon: !canSell(t) })); // as GET /memberships/space answers
+        .map((t) => ({ ...t, perks: publicPerks(t), opening_soon: openingSoon(t, ready) })); // as GET /memberships/space answers
       return { items: tiers, program: { name: data.name, blurb: data.blurb, cover_url: data.cover_url, created_at: data.created_at || null, updated_at: data.updated_at || null, tagline: data.tagline || null, faqs: data.faqs || [] } };
     }
     const { applyHostOrder } = require('../services/catalogOrder');
@@ -788,7 +793,7 @@ function tabBody(m) {
 const renderProfileTabMeta = async (req, res) => {
   try {
     const m = await resolveProfileTabMeta(req.params.username, req.params.tab);
-    if (m.status === 404) return res.status(404).send('Not found');
+    if (m.status === 404) return notFound(res);
     if (m.status === 301) return res.redirect(301, m.redirectTo);
     const html = buildHtml({ ...m.buildHtmlArgs, bodyHtml: tabBody(m) });
     res.set('Content-Type', 'text/html');
@@ -922,7 +927,7 @@ const renderCatalogMeta = async (req, res) => {
   try {
     const { username, kind, key } = req.params;
     const m = await resolveCatalogMeta(kind, username, key);
-    if (m.status === 404) return res.status(404).send('Not found');
+    if (m.status === 404) return notFound(res);
     if (m.status === 301) return res.redirect(301, m.redirectTo);
     const html = buildHtml({ ...m.buildHtmlArgs, bodyHtml: itemBody(m) });
     res.set('Content-Type', 'text/html');
@@ -939,7 +944,7 @@ const renderLegacyCatalogRedirect = async (req, res) => {
   try {
     const kind = req.params.kind === 'course' ? 'courses' : 'products';
     const m = await resolveCatalogMeta(kind, req.params.username, req.params.key);
-    if (m.status === 404) return res.status(404).send('Not found');
+    if (m.status === 404) return notFound(res);
     return res.redirect(301, m.status === 301 ? m.redirectTo : m.buildHtmlArgs.canonical);
   } catch (err) {
     console.error('[prerender] legacy catalog error:', err.message);
@@ -953,6 +958,7 @@ const renderLegacyCatalogRedirect = async (req, res) => {
 // { status: 200, buildHtmlArgs } | { status: 404 } (services never redirect).
 async function resolveServiceMeta(username, serviceSlug) {
   const { buildPublicServiceByProfileAndSlug } = require('./serviceController');
+  if (await isHostPageClosed({ username })) return { status: 404 };
   const outcome = await buildPublicServiceByProfileAndSlug(username, serviceSlug);
 
   if (outcome.hostNotFound || outcome.notFound) {
@@ -1043,7 +1049,7 @@ const renderServiceMeta = async (req, res) => {
   try {
     const { username, serviceSlug } = req.params;
     const m = await resolveServiceMeta(username, serviceSlug);
-    if (m.status === 404) return res.status(404).send('Not found');
+    if (m.status === 404) return notFound(res);
 
     const html = buildHtml({ ...m.buildHtmlArgs, bodyHtml: serviceBody(m.payload) });
     res.set('Content-Type', 'text/html');

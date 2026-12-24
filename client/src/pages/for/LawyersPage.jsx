@@ -53,8 +53,7 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
   FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT,
-} from '../../data/plans';
+  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -62,6 +61,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';        // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -98,7 +98,7 @@ const TOOLS = [
   { name: 'Razorpay', logo: razorpayLogo, sub: 'Online payments and refunds' },
   { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg', sub: 'UPI payments, through Razorpay' },
   { name: 'Email', logo: '/images/logos/email.svg', sub: 'Booking confirmation emails, automatic' },
-  { name: 'Client Records', logo: '/favicon.svg', sub: 'Every client, note and history in one place' },
+  { name: 'Client Records', logo: '/favicon.svg', sub: 'Client notes and history in one place' },
 ];
 
 // Case-file impact ledger (figures + notes from the old page's stat rows).
@@ -124,7 +124,7 @@ const NEW_WAY = [
   'One private booking link — clients self-serve 24/7',
   'Automatic WhatsApp reminders cut no-shows',
   'Fees collected upfront over UPI or card',
-  'Every client, note and history in one diary',
+  'Client notes and history in one diary',
   'A conflict-free diary — no double bookings',
 ];
 
@@ -144,7 +144,7 @@ const FAQ = [
   { q: 'Can I collect consultation fees online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the consultation.' },
   { q: 'Can I offer virtual consultations?', a: 'Yes. Offer online consultations or mark a service as in-chambers — or both. The client picks the mode that suits the matter.' },
   { q: 'Is my client information kept private?', a: 'Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023. You control what appears on your booking page and what details a client provides when booking.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 
@@ -262,7 +262,7 @@ export default function LawyersPage() {
     description: 'Appointment booking software for lawyers, advocates and law firms in India. Clients book consultations online, fees upfront. 0% appointment commission on Pro.',
     keywords: 'appointment booking software for advocates, law firm scheduling software india, book legal consultation online, lawyer appointment scheduling, advocate practice management, consultation booking for law firms',
     ogTitle: 'Your practice runs on consultations. Let Meeticulous schedule them.',
-    ogDescription: 'Clients book consultations, pay upfront and get WhatsApp reminders — automatically. A calm scheduling page for advocates and law firms in India.',
+    ogDescription: 'Clients book consultations, pay upfront and get WhatsApp reminders — automatically. One booking page for advocates and law firms in India.',
   };
 
   // One @graph (WebSite · Organization · WebPage · SoftwareApplication · Service ·
@@ -327,8 +327,8 @@ export default function LawyersPage() {
           <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
             <div className="w-full py-14 text-center sm:py-16 lg:max-w-[38rem] lg:py-0 lg:text-left">
               <Reveal as="h1" instant className="font-heading text-[clamp(1.5rem,3.6vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.025em] text-[color:var(--ca-ink)]">
-                Streamlined appointment booking software for{' '}
-                <span style={{ color: 'var(--ca-primary)' }}>lawyers and law firms</span> managing client consultations.
+                Appointment booking software for{' '}
+                <span style={{ color: 'var(--ca-primary)' }}>lawyers and law firms.</span> Fees paid before the consultation.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg lg:mx-0">
                 Meeticulous is appointment booking software for lawyers — the clients you work with book consultations online with confirmed slots, upfront fees and reminders, so no case starts with phone tag.
@@ -459,7 +459,7 @@ export default function LawyersPage() {
           </Reveal>
 
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -623,7 +623,7 @@ export default function LawyersPage() {
                 <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
+                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-neutral-500">/month</span>
                   {yearly && <span className="pb-2 ml-1 text-sm text-muted line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
@@ -631,7 +631,7 @@ export default function LawyersPage() {
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
                     <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                    <span>Everything in Free</span>
+                    <span>Everything in Starter</span>
                   </li>
                   {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">
@@ -646,7 +646,7 @@ export default function LawyersPage() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> Access to all features with no hidden fees</span>
+            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -668,7 +668,7 @@ export default function LawyersPage() {
               Small practices deserve better tools.
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-neutral-600">
-              Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, WhatsApp messages, paper diaries and payment tools, professionals manage their client consultations from one calm platform — built for the way Indian practices actually work.
+              Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, WhatsApp messages, paper diaries and payment tools, professionals manage their client consultations from one place — built for the way Indian practices actually work.
             </Reveal>
             <Reveal delay={0.12} className="mt-7 flex flex-wrap justify-center gap-2.5 lg:flex-nowrap lg:justify-start">
               {TRUST_STRIP.map((it) => (

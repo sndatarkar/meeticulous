@@ -8,17 +8,12 @@ import { useAuth } from '../../context/AuthContext';
 import { ConfirmSheet } from '../../components/dashboard/ui';
 import { StatusPill } from '../../components/dashboard/ui/v2';
 import { startMandateRenewal } from '../../utils/membershipCheckout';
-import { billingView, rupees } from '../../utils/membershipPricing';
+import { isLive, priceOf } from '../../utils/passFolders';
 import { toastError } from '../../utils/toastError';
 import { btnQuiet } from './GuestKit';
 
-export const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null);
-// What they pay: their own approved amount when known, else the tier's price today.
-export const priceOf = (s) => {
-  if (s.tier?.type !== 'paid') return 'Free';
-  return s.renewal_inr ? `${rupees(s.renewal_inr)}/${s.billing_cadence === 'annual' ? 'yr' : 'mo'}` : billingView(s.tier, s.billing_cadence).short;
-};
-const isLive = (s) => ['active', 'past_due'].includes(s.status);
+export const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : null);
+export { priceOf };
 
 // One line for what happens next, in the order it matters.
 export function nextLine(s) {
@@ -37,7 +32,7 @@ export const MembershipPill = ({ s }) => (
   <StatusPill status={s.status}>{s.status === 'past_due' ? 'Payment due' : isLive(s) && s.cancel_at_period_end ? 'Ending' : undefined}</StatusPill>
 );
 
-/** actions(sub) = the buttons; dialog = render once on the page. `reload` runs after any change. */
+/** actions(sub) = the buttons; payNow(sub, className) = that one alone, for a notice; dialog = render once on the page. `reload` runs after any change. */
 export function useMembershipActions(reload) {
   const { user } = useAuth();
   const [confirming, setConfirming] = useState(null); // { sub, now }
@@ -68,15 +63,20 @@ export function useMembershipActions(reload) {
     } catch (e) { toastError(e, 'Could not open payment'); setBusy(null); }
   };
 
+  const button = (s, label, onClick, className = btnQuiet) => (
+    <button key={label} type="button" disabled={busy === s.id} onClick={onClick} className={className}>{label}</button>
+  );
+  const payNow = (s, className) => button(s, 'Pay now', () => renew(s), className);
+
   const actions = (s) => {
     if (!isLive(s)) return null;
-    const b = (label, onClick) => <button key={label} type="button" disabled={busy === s.id} onClick={onClick} className={btnQuiet}>{label}</button>;
+    const b = (label, onClick) => button(s, label, onClick);
     const cancel = b('Cancel', () => setConfirming({ sub: s }));
     if (!s.paid) return cancel;
-    if (s.status === 'past_due') return [b('Pay now', () => renew(s)), cancel];
+    if (s.status === 'past_due') return [payNow(s), cancel];
     if (s.cancel_at_period_end) return [b('Keep membership', () => renew(s)), b('End now', () => setConfirming({ sub: s, now: true }))];
     return [
-      !s.scheduled_change && s.host?.username && <Link key="change" to={`/${s.host.username}/membership`} className={btnQuiet}>Change plan</Link>,
+      !s.scheduled_change && s.host?.username && !s.host.page_closed && <Link key="change" to={`/${s.host.username}/membership`} className={btnQuiet}>Change plan</Link>,
       !s.scheduled_change && b('Payment method', () => renew(s)),
       cancel,
     ];
@@ -85,12 +85,12 @@ export function useMembershipActions(reload) {
   const dialog = (
     <ConfirmSheet open={!!confirming} danger title={confirming?.now ? 'End it today?' : 'Cancel membership?'}
       message={confirming?.now
-        ? `You lose access straight away, with paid days left until ${fmtDate(confirming.sub.current_period_end)}. There is no automatic refund.`
+        ? `You lose access straight away, with paid days left until ${fmtDate(confirming.sub.current_period_end)}. They are not refunded.`
         : confirming?.sub.paid && confirming.sub.status !== 'past_due'
           ? `No more charges. You keep access until ${fmtDate(confirming.sub.current_period_end)}.`
           : "You'll lose access to members-only posts right away."}
       confirmLabel={confirming?.now ? 'End membership now' : 'Cancel membership'} cancelLabel="Keep it"
       onConfirm={doCancel} onClose={() => setConfirming(null)} />
   );
-  return { actions, dialog };
+  return { actions, payNow, dialog };
 }

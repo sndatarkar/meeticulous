@@ -1,6 +1,6 @@
 // AdminGstOverview.jsx — /admin/gst command center.
 // Answers: how much GST, net liability, what needs attention, what's due — every
-// number derived server-side from the invoices table (source of truth). KPIs
+// number derived server-side from invoices and credit notes (source of truth). KPIs
 // drill into the filtered transaction view.
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
@@ -61,9 +61,9 @@ export default function AdminGstOverview() {
           {/* Net liability — the most prominent number */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
             <Card className="lg:col-span-1 flex flex-col justify-center">
-              <div className="text-[11px] adm-t3">Net GST Liability</div>
+              <div className="text-[12px] adm-t3">Net GST Liability</div>
               <div className="text-[34px] font-semibold tabular-nums leading-tight mt-1">{inr(k.netLiability)}</div>
-              <div className="text-xs adm-t3 mt-1">Output GST − ITC (ITC = 0, no input-GST data)</div>
+              <div className="text-xs adm-t3 mt-1">Output GST − credit notes − ITC (ITC = 0, no input-GST data)</div>
               <Link to={txnLink()} className="text-xs mt-3" style={{ color: 'var(--adm-accent)' }}>View transactions →</Link>
             </Card>
             <div className="lg:col-span-2 grid grid-cols-2 gap-4">
@@ -84,6 +84,7 @@ export default function AdminGstOverview() {
                   <tr className="border-b adm-border"><td className="py-2 adm-t2">Output SGST</td><td className="py-2 text-right">{inr(lia?.output.sgst)}</td></tr>
                   <tr className="border-b adm-border"><td className="py-2 adm-t2">Output IGST</td><td className="py-2 text-right">{inr(lia?.output.igst)}</td></tr>
                   <tr className="border-b adm-border"><td className="py-2 font-medium">Total Output GST</td><td className="py-2 text-right font-medium">{inr(lia?.output.total)}</td></tr>
+                  <tr className="border-b adm-border"><td className="py-2 adm-t2">Less: Credit notes</td><td className="py-2 text-right">−{inr(lia?.creditNotes?.total)}</td></tr>
                   <tr className="border-b adm-border"><td className="py-2 adm-t3">Less: Eligible ITC</td><td className="py-2 text-right adm-t3">{inr(0)}</td></tr>
                   <tr><td className="py-2 font-semibold">Net GST Liability</td><td className="py-2 text-right font-semibold">{inr(lia?.netLiability)}</td></tr>
                 </tbody>
@@ -109,7 +110,7 @@ export default function AdminGstOverview() {
             <Card>
               <div className="text-sm font-semibold mb-3">By supply stream</div>
               <table className="w-full text-sm tabular-nums">
-                <thead><tr className="text-[11px] adm-t3 border-b adm-border">
+                <thead><tr className="text-[12px] adm-t3 border-b adm-border">
                   <th className="text-left py-2">Stream</th><th className="text-right py-2">Taxable</th><th className="text-right py-2">GST</th><th className="text-right py-2">Count</th>
                 </tr></thead>
                 <tbody>

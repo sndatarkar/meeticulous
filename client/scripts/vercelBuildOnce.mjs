@@ -17,6 +17,11 @@
  *     restore (only node_modules + framework caches come back).
  *   - It is keyed to VERCEL_GIT_COMMIT_SHA anyway, so a new commit never
  *     matches a stale stamp.
+ *
+ * The stamp is also read from outside: the server fetches /.vercel-build-stamp from the live
+ * site to learn which commit members are on (tithiWorker.liveCommit). Keep it, and keep it
+ * a bare commit SHA.
+ *
  * Off Vercel there is no VERCEL_GIT_COMMIT_SHA, so the guard never engages and
  * local runs always build.
  */

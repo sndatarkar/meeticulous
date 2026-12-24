@@ -48,7 +48,7 @@ describe('GET /support/thread', () => {
     const res = mkRes();
     await getMyThread(req(), res);
     expect(chat.getRecentUnratedResolved).toHaveBeenCalledWith({ userId: 'u1', guestPhone: '+9199', days: 7 });
-    expect(res.json.mock.calls[0][0].thread).toEqual(resolved);
+    expect(res.json.mock.calls[0][0].thread).toEqual({ ...resolved, channel: expect.any(String) });
   });
 
   test('an open topic beats a resolved one', async () => {
@@ -57,7 +57,7 @@ describe('GET /support/thread', () => {
     const res = mkRes();
     await getMyThread(req(), res);
     expect(chat.getRecentUnratedResolved).not.toHaveBeenCalled();
-    expect(res.json.mock.calls[0][0].thread).toEqual(open);
+    expect(res.json.mock.calls[0][0].thread).toEqual({ ...open, channel: expect.any(String) });
     expect(chat.markRead).toHaveBeenCalledWith('to', 'user');
   });
 });
@@ -102,7 +102,7 @@ describe('escalate with a category', () => {
     chat.setCategory.mockRejectedValue(new Error('column "category" does not exist'));
     const res = mkRes();
     await escalateThread({ ...req({ summary: 'x', category: 'kyc' }), params: { id: 't1' } }, res);
-    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ thread: { id: 't1', status: 'waiting' } }));
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ thread: { id: 't1', status: 'waiting', channel: expect.any(String) } }));
   });
 });
 
@@ -125,7 +125,7 @@ describe('a second escalate is a no-op', () => {
     await escalateThread({ ...req({ summary: 'again' }), params: { id: 't1' } }, res);
     expect(chat.postMessage).not.toHaveBeenCalled();
     expect(chat.escalate).not.toHaveBeenCalled();
-    expect(res.json).toHaveBeenCalledWith({ thread: { id: 't1', user_id: 'u1', reference: 'SUP-1', status }, open: expect.any(Boolean) });
+    expect(res.json).toHaveBeenCalledWith({ thread: { id: 't1', user_id: 'u1', reference: 'SUP-1', status, channel: expect.any(String) }, open: expect.any(Boolean) });
   });
 });
 

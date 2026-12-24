@@ -118,13 +118,15 @@ export default function ListingReviews({ reviews, username }) {
         {(edges.left || edges.right) && <button type="button" disabled={!edges.left} className="lr-icon lr-prev" aria-label="Previous reviews" onClick={() => move(-1)}><ChevronLeft /></button>}
         {(edges.left || edges.right) && <button type="button" disabled={!edges.right} className="lr-icon lr-next" aria-label="Next reviews" onClick={() => move(1)}><ChevronRight /></button>}
       </div>
-      <div className="lr-footer mt-5 flex justify-end border-t-2 border-maroon-100 pt-2 font-semibold">
-        <Link className="flex min-h-11 items-center gap-2 hover:text-maroon" to={`/${username}/review`}>
-          <span className="lr-desktop-label">View all</span>
-          <span className="lr-mobile-label">{total === 1 ? 'All reviews' : 'All ' + total + ' reviews'}</span>
-          <ArrowRight size={20} />
-        </Link>
-      </div>
+      {username && (
+        <div className="lr-footer mt-5 flex justify-end border-t-2 border-maroon-100 pt-2 font-semibold">
+          <Link className="flex min-h-11 items-center gap-2 hover:text-maroon" to={`/${username}/review`}>
+            <span className="lr-desktop-label">View all</span>
+            <span className="lr-mobile-label">{total === 1 ? 'All reviews' : 'All ' + total + ' reviews'}</span>
+            <ArrowRight size={20} />
+          </Link>
+        </div>
+      )}
       {selected && <ReviewDialog review={selected} dismiss={() => select(null)} />}
     </div>
   );

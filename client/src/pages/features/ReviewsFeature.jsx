@@ -145,7 +145,7 @@ const PICKED = ['Happy Singh', 'Ar. Pranav Kadoo', 'Mukesh Tidke', 'Sangharata S
 const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).filter(Boolean);
 
 const FAQ = [
-  { q: 'Can anyone leave a review on my page?', a: 'No. Only the guest who booked can review, and only after that booking is marked complete. There is no public review form.' },
+  { q: 'Can anyone leave a review on my page?', a: 'No. Only the guest who booked can review, and only after that booking is marked complete. There is no public review form. People who buy a product or course from you can review what they bought.' },
   { q: 'When is the review request sent?', a: 'As soon as the booking completes. That happens when you mark it complete, or automatically shortly after the session ends. The guest gets an email with a link to review that booking, plus a prompt in their account.' },
   { q: 'What if the guest did not show up?', a: 'Mark the booking as a no-show. A no-show is never completed, so no review request goes out for a session that did not happen.' },
   { q: 'Can I delete or edit a review?', a: 'No. Only the guest who wrote a review can edit it. If a review looks abusive or about the wrong session, contact our support team. Moderators can hide a review from every public page.' },
@@ -337,7 +337,7 @@ export default function ReviewsFeature() {
               <nav aria-label="Breadcrumb" className="text-xs text-white/60">
                 <Link to="/" className="text-white/60 hover:text-white hover:no-underline">Home</Link>
                 <span aria-hidden className="mx-2">/</span>
-                <span>Features</span>
+                <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
                 <span aria-hidden className="mx-2">/</span>
                 <span aria-current="page" className="text-white/85">Reviews</span>
               </nav>

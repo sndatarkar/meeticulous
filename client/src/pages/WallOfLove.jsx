@@ -44,6 +44,7 @@ function StoryCard({ r }) {
   return (
     <figure className={`flex min-h-[200px] flex-col p-5 ${CARD}`}>
       <blockquote className="text-[13px] leading-relaxed text-ink">&ldquo;{r.text}&rdquo;</blockquote>
+      {r.note && <p className="mt-2 text-[11px] text-muted">{r.note}</p>}
       <figcaption className="mt-auto flex items-center gap-2.5 pt-5">
         {r.photo
           ? <img src={r.photo} alt="" width={36} height={36} loading="lazy" className="h-9 w-9 shrink-0 rounded-full object-cover" />
@@ -117,7 +118,7 @@ export default function WallOfLove() {
     <div className="min-h-screen bg-canvas px-4 pb-24 pt-12 sm:pt-16">
       <Seo
         title="Wall of Love — Meeticulous"
-        description="Verified reviews and real stories from Meeticulous hosts who publish services, get booked, and get paid."
+        description="Stories from Meeticulous hosts who publish services, get booked and get paid, published with their approval."
         canonical={`${SITE_URL}/wall-of-love`}
         image={ogCard('wall-of-love')}
         jsonLd={[

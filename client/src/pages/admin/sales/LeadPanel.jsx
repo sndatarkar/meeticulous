@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo, Fragment } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, Btn, Badge } from '../../../components/admin/ui';
 import {
@@ -14,7 +14,7 @@ import TagChip from './TagChip';
 import TagPicker from './TagPicker';
 import {
   Check, CheckCircle2, ChevronDown, Mail, Phone, MessageCircle, FileText,
-  CalendarClock, Clock, Plus, ArrowRight, ArrowLeft, IndianRupee, Tag, Activity, StickyNote, GitMerge, Search,
+  CalendarClock, Clock, Flame, Plus, ArrowRight, ArrowLeft, IndianRupee, Tag, Activity, StickyNote, GitMerge, Search,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
@@ -36,13 +36,13 @@ const isHttpUrl = (u) => typeof u === 'string' && u.startsWith('http');
 // Map a timeline entry to an icon + tint from its source/title (no new data).
 function timelineIcon(item) {
   const s = `${item.source || ''} ${item.title || ''}`.toLowerCase();
-  if (s.includes('whatsapp')) return { Icon: MessageCircle, cls: 'text-[var(--green-600)] bg-[var(--green-100)]' };
-  if (s.includes('email') || s.includes('mail')) return { Icon: Mail, cls: 'text-maroon-600 bg-maroon-50' };
-  if (s.includes('call')) return { Icon: Phone, cls: 'text-neutral-600 bg-neutral-100' };
-  if (s.includes('note')) return { Icon: FileText, cls: 'text-rose-600 bg-pink-100' };
-  if (s.includes('status')) return { Icon: CheckCircle2, cls: 'text-[var(--green-600)] bg-[var(--green-100)]' };
-  if (s.includes('follow')) return { Icon: CalendarClock, cls: 'text-marigold-600 bg-marigold-100' };
-  return { Icon: Clock, cls: 'text-neutral-500 bg-neutral-100' };
+  if (s.includes('whatsapp')) return { Icon: MessageCircle, cls: 'adm-badge-ok' };
+  if (s.includes('email') || s.includes('mail')) return { Icon: Mail, cls: 'adm-badge-info' };
+  if (s.includes('call')) return { Icon: Phone, cls: 'adm-badge-neutral' };
+  if (s.includes('note')) return { Icon: FileText, cls: 'adm-badge-info' };
+  if (s.includes('status')) return { Icon: CheckCircle2, cls: 'adm-badge-ok' };
+  if (s.includes('follow')) return { Icon: CalendarClock, cls: 'adm-badge-warn' };
+  return { Icon: Clock, cls: 'adm-badge-neutral' };
 }
 
 // Horizontal funnel stepper. Filled/checked up to the current stage; click any
@@ -52,22 +52,22 @@ function Stepper({ status, onPick }) {
   const isWon = status === 'paid';
   const cur = isWon ? STEP_STAGES.length - 1 : STEP_STAGES.indexOf(status);
   return (
-    <div className="flex items-start">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(68px,1fr))] gap-y-3 overflow-hidden py-1">
       {STEP_STAGES.map((s, i) => {
         const done = cur >= 0 && i <= cur;
         const isCur = !isWon && i === cur;
         return (
-          <Fragment key={s}>
-            <button type="button" onClick={() => onPick(s)} className="flex flex-col items-center gap-1 shrink-0 w-11 group" title={STATUS_LABEL[s]}>
+          <div key={s} className="relative">
+            {i < STEP_STAGES.length - 1 && <span className={`absolute top-3 left-[calc(50%+16px)] h-0.5 w-[calc(100%-32px)] ${i < cur ? 'bg-[var(--adm-accent)]' : 'bg-[var(--adm-border)]'}`} />}
+            <button type="button" onClick={() => onPick(s)} className="flex flex-col items-center gap-1 w-full group" title={STATUS_LABEL[s]}>
               <span className={`w-6 h-6 rounded-full grid place-items-center border-2 transition
-                ${done ? 'bg-maroon border-maroon text-white' : 'adm-card border-neutral-300 group-hover:border-maroon'}
+                ${done ? 'bg-maroon border-maroon text-white' : 'adm-card border-[color:var(--adm-border)] group-hover:border-maroon'}
                 ${isCur ? 'ring-2 ring-maroon/30' : ''}`}>
-                {done ? <Check size={13} /> : <span className="w-1.5 h-1.5 rounded-full bg-neutral-300" />}
+                {done ? <Check size={13} /> : <span className="w-1.5 h-1.5 rounded-full bg-[var(--adm-text-3)]" />}
               </span>
-              <span className={`text-[9px] leading-tight text-center ${isCur ? 'font-semibold text-maroon' : 'adm-t3'}`}>{STATUS_LABEL[s]}</span>
+              <span className={`text-[12px] leading-tight text-center ${isCur ? 'font-semibold text-maroon' : 'adm-t3'}`}>{STATUS_LABEL[s]}</span>
             </button>
-            {i < STEP_STAGES.length - 1 && <span className={`h-0.5 flex-1 mt-3 ${i < cur ? 'bg-maroon' : 'bg-neutral-200'}`} />}
-          </Fragment>
+          </div>
         );
       })}
     </div>
@@ -114,10 +114,10 @@ function EnrollControl({ leadId, onDone }) {
 // Stat tile with a coloured icon chip (Revenue / Deal value / Stage).
 function StatCard({ icon: Icon, iconCls, label, children }) {
   return (
-    <div className="rounded-2xl border border-neutral-200 p-3.5 flex items-start gap-3">
+    <div className="flex-[1_1_165px] min-w-0 rounded-2xl adm-card p-3.5 flex items-start gap-3">
       <span className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${iconCls}`}><Icon size={18} /></span>
       <div className="min-w-0">
-        <p className="text-[10px] adm-t3 font-semibold">{label}</p>
+        <p className="text-[12px] adm-t3 font-semibold">{label}</p>
         <div className="mt-0.5">{children}</div>
       </div>
     </div>
@@ -131,7 +131,7 @@ function PlanInterestPicker({ value, onPick }) {
   return (
     <div className="relative inline-block">
       <button type="button" onClick={() => setOpen((v) => !v)}
-        className="text-[13px] font-semibold adm-t1 hover:text-maroon inline-flex items-center gap-1">
+        className="text-[13px] font-semibold adm-t1 hover:text-[color:var(--adm-accent)] inline-flex items-center gap-1">
         {label} <ChevronDown size={13} className="adm-t3" />
       </button>
       {open && (
@@ -236,7 +236,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
 
   const tagColors = colorMap(tagCatalog);
   const { score, temp } = leadScore(lead);
-  const scoreTone = temp === 'hot' ? 'text-red-500' : temp === 'warm' ? 'text-marigold-600' : 'adm-t3';
+  const scoreTone = temp === 'hot' ? 'text-[color:var(--adm-danger)]' : temp === 'warm' ? 'text-[color:var(--adm-warn)]' : 'adm-t3';
   const nextFu = [...followUps].sort((a, b) => new Date(a.due_at) - new Date(b.due_at))[0];
   const detailLink = lead.profile_id ? `/admin/host360/${lead.profile_id}` : `/admin/customer/${lead.id}`;
 
@@ -249,14 +249,14 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
     </div>
   ) : (
     <button onClick={() => { setValInput(String(Math.round((lead.expected_value_paise || 0) / 100))); setEditVal(true); }}
-      className="text-lg font-bold adm-t1 hover:text-maroon block">
+      className="!min-h-0 text-lg font-bold adm-t1 hover:text-[color:var(--adm-accent)] block">
       {lead.expected_value_paise ? rupees(lead.expected_value_paise) : 'Set ✎'}
     </button>
   );
 
   const QuickActions = (
     <div>
-      <p className="text-[10px] adm-t3 font-semibold mb-2">Quick actions</p>
+      <p className="text-[12px] adm-t3 font-semibold mb-2">Quick actions</p>
       <div className="grid grid-cols-3 gap-2">
         <QuickAction color="wa" icon={MessageCircle} label="WhatsApp" size={isDrawer ? 'sm' : 'lg'} onClick={() => setModal('wa')} />
         <QuickAction color="email" icon={Mail} label="Email" size={isDrawer ? 'sm' : 'lg'} onClick={() => setModal('email')} />
@@ -271,15 +271,15 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
 
   const Identity = (
     <div className="flex items-start gap-3">
-      <div className="w-14 h-14 rounded-full bg-maroon/10 text-maroon grid place-items-center font-bold text-lg shrink-0">
+      <div className="w-14 h-14 rounded-full border adm-border adm-badge-info grid place-items-center font-bold text-lg shrink-0">
         {initialsOf(lead.name)}
       </div>
       <div className="min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <h1 className="text-xl font-bold adm-t1 truncate">{lead.name || 'Unnamed lead'}</h1>
+          <h1 className="!mb-0 text-xl font-bold adm-t1 truncate">{lead.name || 'Unnamed lead'}</h1>
           <Badge tone={STATUS_TONE[lead.status] || 'neutral'}>{STATUS_LABEL[lead.status] || lead.status}</Badge>
           {lead.do_not_contact && <Badge tone="danger">DNC</Badge>}
-          <span className={`text-[13px] font-bold ${scoreTone}`} title={`Lead score (${temp})`}>{temp === 'hot' ? '🔥' : ''}{score}</span>
+          <span className={`text-[13px] font-bold ${scoreTone}`} title={`Lead score (${temp})`}>{temp === 'hot' && <Flame size={13} className="inline -mt-0.5" aria-hidden="true" />}{score}</span>
         </div>
         {lead.business_name && <p className="text-[13px] adm-t2 mt-0.5 truncate">{lead.business_name}{lead.profession ? ` · ${lead.profession}` : ''}</p>}
         <div className="mt-1.5 space-y-0.5 text-[12px] adm-t2">
@@ -303,18 +303,18 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
   );
 
   const NextAction = (
-    <div className="rounded-2xl border border-neutral-200 p-3.5 flex items-start gap-3">
-      <span className="w-9 h-9 rounded-lg bg-maroon/10 text-maroon grid place-items-center shrink-0"><CalendarClock size={18} /></span>
-      <div className="min-w-0 flex-1">
-        <p className="text-[10px] text-maroon font-semibold">Next action</p>
+    <div className="rounded-2xl adm-card self-start p-3.5 flex flex-wrap items-start gap-3">
+      <span className="w-9 h-9 rounded-lg adm-badge-info grid place-items-center shrink-0"><CalendarClock size={18} /></span>
+      <div className="min-w-[140px] flex-1">
+        <p className="text-[12px] text-maroon font-semibold">Next action</p>
         {nextFu ? (
           <>
             <p className="text-[14px] font-semibold adm-t1 truncate">{nextFu.title || 'Follow up'}</p>
-            <p className={`text-[12px] ${new Date(nextFu.due_at) < new Date() ? 'text-red-500' : 'adm-t3'}`}>{fmtDateTime(nextFu.due_at)}</p>
+            <p className={`text-[12px] ${new Date(nextFu.due_at) < new Date() ? 'text-[color:var(--adm-danger)]' : 'adm-t3'}`}>{fmtDateTime(nextFu.due_at)}</p>
           </>
         ) : <p className="text-[13px] adm-t3 mt-0.5">Nothing scheduled.</p>}
       </div>
-      <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+      <div className="flex flex-wrap gap-2">
         <Btn variant="outline" size="sm" onClick={() => setModal('followup')}>{nextFu ? 'Edit' : 'Schedule'}</Btn>
         {nextFu && <Btn size="sm" onClick={() => completeFollowUp(nextFu.id)}><Check size={14} /> Mark done</Btn>}
       </div>
@@ -323,12 +323,12 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
 
   const Tags = (
     <div>
-      <p className="text-[10px] adm-t3 font-semibold mb-2">Tags</p>
+      <p className="text-[12px] adm-t3 font-semibold mb-2">Tags</p>
       <div className="flex flex-wrap items-center gap-1.5">
         {(lead.tags || []).map((t) => <TagChip key={t} name={t} color={tagColors[t]} onRemove={() => removeTag(t)} />)}
         <div className="relative">
           <button type="button" onClick={() => setShowTagPicker((v) => !v)}
-            className="text-[11px] px-2 py-0.5 rounded-full border border-dashed border-neutral-300 adm-t3 hover:border-maroon">+ Tag</button>
+            className="text-[12px] px-2 py-0.5 rounded-full border border-dashed border-[color:var(--adm-border)] adm-t3 hover:border-maroon">+ Tag</button>
           {showTagPicker && <TagPicker tags={tagCatalog} exclude={lead.tags || []} onSelect={pickTag} onCreate={createTag} onClose={() => setShowTagPicker(false)} />}
         </div>
       </div>
@@ -336,16 +336,16 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
   );
 
   const NotesCard = (
-    <div className="rounded-2xl border border-neutral-200 p-4">
+    <div className="rounded-2xl adm-card p-4">
       <div className="flex items-center gap-2.5 mb-2">
-        <span className="w-8 h-8 rounded-lg bg-marigold-100 text-marigold-600 grid place-items-center shrink-0"><StickyNote size={16} /></span>
-        <p className="text-[11px] adm-t3 font-semibold flex-1">Notes</p>
+        <span className="w-8 h-8 rounded-lg adm-badge-warn grid place-items-center shrink-0"><StickyNote size={16} /></span>
+        <p className="text-[12px] adm-t3 font-semibold flex-1">Notes</p>
         <Btn variant="outline" size="sm" onClick={() => setModal('note')}>Add note</Btn>
       </div>
       {notes.length === 0 ? <p className="text-[13px] adm-t3">No notes added yet.</p> : (
         <ul className="space-y-2.5">
           {notes.map((n) => (
-            <li key={n.id} className="text-[13px] adm-t2"><p>{n.body}</p><p className="text-[11px] adm-t3 mt-0.5">{relTime(n.created_at)}</p></li>
+            <li key={n.id} className="text-[13px] adm-t2"><p>{n.body}</p><p className="text-[12px] adm-t3 mt-0.5">{relTime(n.created_at)}</p></li>
           ))}
         </ul>
       )}
@@ -356,7 +356,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
     ? <MergeModal lead={lead} onClose={() => setModal(null)} onDone={() => { setModal(null); refresh(); }} />
     : modal && <ActionModal type={modal} lead={lead} templates={templates} onClose={() => setModal(null)} onDone={() => { setModal(null); refresh(); }} />;
   const Footer = (
-    <div className="pt-3 border-t border-neutral-100 flex flex-wrap gap-x-4 gap-y-1 text-[11px] adm-t3">
+    <div className="pt-3 border-t adm-border flex flex-wrap gap-x-4 gap-y-1 text-[12px] adm-t3">
       <span>Created {fmtDateTime(lead.created_at)}</span>
       <span>Last updated {relTime(lead.last_activity_at || lead.updated_at || lead.created_at)}</span>
     </div>
@@ -366,14 +366,14 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
   if (isDrawer) {
     return (
       <div className="space-y-4">
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
           {Identity}
           {NextAction}
         </div>
 
         {/* Cold-list actions — only for a lead sitting in a list (status='list'). */}
         {lead.status === 'list' && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 p-2.5">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border adm-border p-2.5">
             <Btn size="sm" onClick={() => setStatus('new')}>Promote → New</Btn>
             <Btn variant="outline" size="sm" onClick={() => setStatus('disqualified')}>Disqualify</Btn>
             <Btn variant="outline" size="sm" onClick={toggleDnc}>{lead.do_not_contact ? 'Clear DNC' : 'Do Not Contact'}</Btn>
@@ -400,12 +400,12 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
 
         {editing && <EditDetails form={form} setForm={setForm} />}
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <StatCard icon={IndianRupee} iconCls="bg-[var(--green-100)] text-[var(--green-600)]" label="Revenue">
+        <div className="flex flex-wrap gap-2.5">
+          <StatCard icon={IndianRupee} iconCls="adm-badge-ok" label="Revenue">
             <p className="text-lg font-bold adm-t1">{rupees(lead.revenue_paise)}</p>
           </StatCard>
-          <StatCard icon={Tag} iconCls="bg-pink-100 text-rose-600" label="Deal value">{DealValue}</StatCard>
-          <StatCard icon={Activity} iconCls="bg-maroon-50 text-maroon-600" label="Stage">
+          <StatCard icon={Tag} iconCls="adm-badge-info" label="Deal value">{DealValue}</StatCard>
+          <StatCard icon={Activity} iconCls="adm-badge-info" label="Stage">
             <Badge tone={STATUS_TONE[lead.status] || 'neutral'}>{STATUS_LABEL[lead.status] || lead.status}</Badge>
           </StatCard>
         </div>
@@ -421,31 +421,31 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
   // ── PAGE: rich — stepper, About card, tabbed activity ──
   return (
     <div className="space-y-5">
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
         {Identity}
         {NextAction}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <StatCard icon={IndianRupee} iconCls="bg-[var(--green-100)] text-[var(--green-600)]" label="Revenue">
+      <div className="flex flex-wrap gap-3">
+        <StatCard icon={IndianRupee} iconCls="adm-badge-ok" label="Revenue">
           <p className="text-lg font-bold adm-t1">{rupees(lead.revenue_paise)}</p>
         </StatCard>
-        <StatCard icon={Tag} iconCls="bg-pink-100 text-rose-600" label="Deal value">{DealValue}</StatCard>
+        <StatCard icon={Tag} iconCls="adm-badge-info" label="Deal value">{DealValue}</StatCard>
       </div>
 
-      <div className="grid lg:grid-cols-[1fr_320px] gap-6">
+      <div className="flex flex-wrap items-start gap-6">
         {/* LEFT: stage + actions */}
-        <div className="space-y-5">
+        <div className="flex-[999_1_440px] min-w-0 space-y-5">
           <div>
-            <p className="text-[10px] adm-t3 font-semibold mb-2">Stage</p>
+            <p className="text-[12px] adm-t3 font-semibold mb-2">Stage</p>
             <Stepper status={lead.status} onPick={setStatus} />
             <div className="flex flex-wrap gap-2 mt-3">
               <button onClick={() => setStatus('paid')}
-                className={`text-[12px] px-3 py-1.5 rounded-lg border transition ${lead.status === 'paid' ? 'bg-[var(--green-600)] text-white border-[var(--green-600)]' : 'adm-t2 border-neutral-200 hover:border-[var(--green-600)]'}`}>Subscribed</button>
+                className={`text-[12px] px-3 py-1.5 rounded-lg border transition ${lead.status === 'paid' ? 'bg-[var(--green-600)] text-white border-[var(--green-600)]' : 'adm-t2 border-[color:var(--adm-border)] hover:border-[var(--green-600)]'}`}>Subscribed</button>
               <button onClick={() => setStatus('lost')}
-                className={`text-[12px] px-3 py-1.5 rounded-lg border transition ${lead.status === 'lost' ? 'bg-red-600 text-white border-red-600' : 'adm-t2 border-neutral-200 hover:border-red-400'}`}>Lost</button>
+                className={`text-[12px] px-3 py-1.5 rounded-lg border transition ${lead.status === 'lost' ? 'bg-red-600 text-white border-red-600' : 'adm-t2 border-[color:var(--adm-border)] hover:border-red-400'}`}>Lost</button>
               <button onClick={toggleDnc}
-                className={`text-[12px] px-3 py-1.5 rounded-lg border transition ${lead.do_not_contact ? 'bg-red-600 text-white border-red-600' : 'adm-t2 border-neutral-200 hover:border-red-400'}`}>{lead.do_not_contact ? 'Clear DNC' : 'Do Not Contact'}</button>
+                className={`text-[12px] px-3 py-1.5 rounded-lg border transition ${lead.do_not_contact ? 'bg-red-600 text-white border-red-600' : 'adm-t2 border-[color:var(--adm-border)] hover:border-red-400'}`}>{lead.do_not_contact ? 'Clear DNC' : 'Do Not Contact'}</button>
             </div>
           </div>
           {QuickActions}
@@ -453,13 +453,13 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
         </div>
 
         {/* RIGHT: about this lead */}
-        <div className="rounded-2xl border border-neutral-200 p-4 space-y-3 self-start">
-          <p className="text-[10px] adm-t3 font-semibold">About this lead</p>
+        <div className="rounded-2xl adm-card p-4 space-y-3 flex-[1_1_320px] min-w-0">
+          <p className="text-[12px] adm-t3 font-semibold">About this lead</p>
           <AboutRow label="Lead Source" value={lead.source || '—'} />
-          <AboutRow label="Lead Score" value={<span className={`font-semibold ${scoreTone}`}>{temp === 'hot' ? '🔥 ' : ''}{score} ({temp})</span>} />
+          <AboutRow label="Lead Score" value={<span className={`font-semibold ${scoreTone}`}>{temp === 'hot' && <Flame size={13} className="inline -mt-0.5 mr-0.5" aria-hidden="true" />}{score} ({temp})</span>} />
           <AboutRow label="Owner" value={lead.owner_name || '—'} />
           <div>
-            <p className="text-[11px] adm-t3 mb-0.5">Primary Plan Interest</p>
+            <p className="text-[12px] adm-t3 mb-0.5">Primary Plan Interest</p>
             <PlanInterestPicker value={lead.plan_interest} onPick={setPlanInterest} />
           </div>
           <Link to={detailLink} className="inline-flex items-center gap-1 text-[12px] text-maroon font-semibold pt-1">View full details <ArrowRight size={12} /></Link>
@@ -468,10 +468,10 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
 
       {/* Tabs */}
       <div>
-        <div className="flex gap-1 border-b border-neutral-100">
+        <div className="flex flex-wrap gap-1 border-b adm-border">
           {TABS.map(([k, label]) => (
             <button key={k} onClick={() => setTab(k)}
-              className={`text-[13px] px-3 py-2 -mb-px border-b-2 transition ${tab === k ? 'border-maroon text-maroon font-semibold' : 'border-transparent adm-t2 hover:adm-t1'}`}>
+              className={`text-[13px] px-3 py-2 -mb-px border-b-2 transition ${tab === k ? 'border-[color:var(--adm-accent)] text-maroon font-semibold' : 'border-transparent adm-t2 hover:text-[color:var(--adm-text-1)]'}`}>
               {label}{k === 'notes' && notes.length ? ` (${notes.length})` : ''}{k === 'followups' && followUps.length ? ` (${followUps.length})` : ''}
             </button>
           ))}
@@ -488,15 +488,15 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
                     <li key={i} className="flex gap-3">
                       <div className="flex flex-col items-center">
                         <span className={`w-7 h-7 rounded-full grid place-items-center shrink-0 ${cls}`}><Icon size={14} /></span>
-                        {!last && <span className="w-px flex-1 bg-neutral-200 my-1" />}
+                        {!last && <span className="w-px flex-1 bg-[var(--adm-border)] my-1" />}
                       </div>
                       <div className="min-w-0 flex-1 pb-4">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-[13px] font-semibold adm-t1">{t.title}{t._count > 1 && <span className="ml-1.5 text-[11px] font-normal adm-t3">×{t._count}</span>}</p>
-                          <span className="text-[11px] adm-t3 flex-shrink-0 whitespace-nowrap">{relTime(t.at)}</span>
+                          <p className="text-[13px] font-semibold adm-t1">{t.title}{t._count > 1 && <span className="ml-1.5 text-[12px] font-normal adm-t3">×{t._count}</span>}</p>
+                          <span className="text-[12px] adm-t3 flex-shrink-0 whitespace-nowrap">{relTime(t.at)}</span>
                         </div>
                         {t.body && <p className="text-[12px] adm-t2 mt-0.5">{t.body}</p>}
-                        {t.status && <span className="text-[10px] adm-t3">{t.source} · {t.status}</span>}
+                        {t.status && <span className="text-[12px] adm-t3">{t.source} · {t.status}</span>}
                       </div>
                     </li>
                   );
@@ -509,11 +509,11 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
             messages.length === 0 ? <p className="adm-t3 text-sm">No messages sent yet.</p> : (
               <ul className="space-y-2">
                 {messages.map((m) => (
-                  <li key={m.id} className="flex items-start justify-between gap-2 py-2 border-b border-neutral-50">
+                  <li key={m.id} className="flex items-start justify-between gap-2 py-2 border-b adm-border">
                     <div className="min-w-0">
-                      <p className="text-[13px] adm-t1"><span className="text-[10px] adm-t3 mr-1">{m.channel}</span>{m.subject || m.template_key || m.body_preview || '—'}</p>
-                      {m.error && <p className="text-[11px] text-red-500">{m.error}</p>}
-                      <p className="text-[11px] adm-t3">{relTime(m.created_at)}</p>
+                      <p className="text-[13px] adm-t1"><span className="text-[12px] adm-t3 mr-1">{m.channel}</span>{m.subject || m.template_key || m.body_preview || '—'}</p>
+                      {m.error && <p className="text-[12px] text-[color:var(--adm-danger)]">{m.error}</p>}
+                      <p className="text-[12px] adm-t3">{relTime(m.created_at)}</p>
                     </div>
                     <Badge tone={MSG_TONE[m.status] || 'neutral'}>{m.status}</Badge>
                   </li>
@@ -526,7 +526,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
             notes.length === 0 ? <p className="adm-t3 text-sm">No notes.</p> : (
               <ul className="space-y-3">
                 {notes.map((n) => (
-                  <li key={n.id} className="text-[13px] adm-t2"><p>{n.body}</p><p className="text-[11px] adm-t3 mt-0.5">{relTime(n.created_at)}</p></li>
+                  <li key={n.id} className="text-[13px] adm-t2"><p>{n.body}</p><p className="text-[12px] adm-t3 mt-0.5">{relTime(n.created_at)}</p></li>
                 ))}
               </ul>
             )
@@ -539,7 +539,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
                   const overdue = new Date(f.due_at) < new Date();
                   return (
                     <li key={f.id} className="flex items-center justify-between gap-2">
-                      <div className="min-w-0"><p className="text-[13px] adm-t2 truncate">{f.title}</p><p className={`text-[11px] ${overdue ? 'text-red-500' : 'adm-t3'}`}>{relTime(f.due_at)}</p></div>
+                      <div className="min-w-0"><p className="text-[13px] adm-t2 truncate">{f.title}</p><p className={`text-[12px] ${overdue ? 'text-[color:var(--adm-danger)]' : 'adm-t3'}`}>{relTime(f.due_at)}</p></div>
                       <Btn variant="outline" size="sm" onClick={() => completeFollowUp(f.id)}>Done</Btn>
                     </li>
                   );
@@ -559,7 +559,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
 function AboutRow({ label, value }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <span className="text-[11px] adm-t3">{label}</span>
+      <span className="text-[12px] adm-t3">{label}</span>
       <span className="text-[13px] adm-t1 text-right truncate">{value}</span>
     </div>
   );
@@ -571,10 +571,10 @@ function AboutRow({ label, value }) {
 const EDIT_FIELDS = [['Name', 'name'], ['Business', 'business_name'], ['Email', 'email'], ['Phone', 'phone'], ['Website', 'website'], ['LinkedIn', 'linkedin'], ['Instagram', 'instagram'], ['City', 'city'], ['Profession', 'profession']];
 function EditDetails({ form, setForm }) {
   return (
-    <div className="rounded-2xl border border-neutral-200 p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <div className="rounded-2xl adm-card p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       {EDIT_FIELDS.map(([label, k]) => (
         <div key={k}>
-          <label className="block text-[10px] adm-t3 font-semibold mb-0.5">{label}</label>
+          <label className="block text-[12px] adm-t3 font-semibold mb-0.5">{label}</label>
           <input className="fb-input text-sm w-full" value={form[k] ?? ''} onChange={(e) => setForm((s) => ({ ...s, [k]: e.target.value }))} />
         </div>
       ))}
@@ -629,7 +629,7 @@ function MergeModal({ lead, onClose, onDone }) {
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 adm-t3" />
           <input autoFocus className="fb-input text-sm w-full pl-8" placeholder="Search name, email or phone…" value={q} onChange={(e) => { setQ(e.target.value); setPicked(null); }} />
         </div>
-        <div className="max-h-56 overflow-auto rounded-xl border border-neutral-100">
+        <div className="max-h-56 overflow-auto rounded-xl border adm-border">
           {searching && <p className="px-3 py-2 text-[12px] adm-t3">Searching…</p>}
           {!searching && q.trim().length >= 2 && rows.length === 0 && <p className="px-3 py-2 text-[12px] adm-t3">No other leads match.</p>}
           {rows.map((r) => (
@@ -637,7 +637,7 @@ function MergeModal({ lead, onClose, onDone }) {
               className={`w-full text-left px-3 py-2 flex items-center justify-between gap-2 ${picked?.id === r.id ? 'bg-maroon/10' : 'adm-hoverable'}`}>
               <span className="min-w-0">
                 <span className="block text-[13px] adm-t1 truncate">{r.name || 'Unnamed'}</span>
-                <span className="block text-[11px] adm-t3 truncate">{r.email || r.phone || '—'} · {STATUS_LABEL[r.status] || r.status}</span>
+                <span className="block text-[12px] adm-t3 truncate">{r.email || r.phone || '—'} · {STATUS_LABEL[r.status] || r.status}</span>
               </span>
               {picked?.id === r.id && <Check size={15} className="text-maroon shrink-0" />}
             </button>
@@ -680,10 +680,10 @@ function AddActivityMenu({ onPick }) {
 // color: wa/email/call = filled brand colour; size: sm (drawer) | lg (page).
 function QuickAction({ icon: Icon, label, onClick, color = 'card', size = 'lg' }) {
   const palettes = {
-    wa: 'bg-[var(--green-600)] text-white border-[var(--green-600)] hover:bg-[var(--green-600)]',
+    wa: 'bg-[var(--green-600)] text-white border-[var(--green-600)] hover:bg-[var(--green-700)]',
     email: 'bg-maroon-500 text-white border-maroon-500 hover:bg-maroon-600',
-    call: 'bg-rose-500 text-white border-rose-500 hover:bg-rose-600',
-    card: 'adm-card adm-t2 border-neutral-200 hover:border-maroon',
+    call: 'bg-rose-600 text-white border-rose-600 hover:bg-rose-700',
+    card: 'adm-card adm-t2 border-[color:var(--adm-border)] hover:border-maroon',
   };
   const pad = size === 'sm' ? 'py-2 gap-1.5 text-[12px]' : 'py-3 gap-2 text-[13px]';
   return (
@@ -721,7 +721,7 @@ function Combobox({ options, value, onChange, placeholder }) {
           {filtered.length === 0 ? <p className="px-3 py-2 text-[12px] adm-t3">No templates. Add some in Templates.</p> :
             filtered.map((o) => (
               <button key={o.value} type="button" onClick={() => { onChange(o.value); setOpen(false); setQuery(''); }} className="w-full text-left px-3 py-2 adm-hoverable">
-                <p className="text-[13px] adm-t1">{o.label}</p>{o.hint && <p className="text-[11px] adm-t3">{o.hint}</p>}
+                <p className="text-[13px] adm-t1">{o.label}</p>{o.hint && <p className="text-[12px] adm-t3">{o.hint}</p>}
               </button>
             ))}
         </div>
@@ -735,7 +735,7 @@ function Combobox({ options, value, onChange, placeholder }) {
 // by the icon + colour) → click a card → a live preview with the lead's details
 // already filled in → one Send. The send routes by the picked template's OWN
 // channel, so the two entry points open the same unified picker.
-function ActionModal({ type, lead, templates = [], onClose, onDone }) {
+export function ActionModal({ type, lead, templates = [], onClose, onDone }) {
   const id = lead.id;
   const isMsg = type === 'wa' || type === 'email';
   const [busy, setBusy] = useState(false);
@@ -776,16 +776,17 @@ function ActionModal({ type, lead, templates = [], onClose, onDone }) {
     if (!tpl) return;
     setBusy(true);
     try {
+      let r;
       if (tpl.channel === 'whatsapp') {
         const params = (tpl.variables || []).map((d) => vars[d.key] ?? '');
-        const r = await crmSendWhatsApp(id, { templateKey: tpl.name, params });
+        r = await crmSendWhatsApp(id, { templateKey: tpl.name, params });
         toast[r.data?.status === 'skipped' ? 'error' : 'success'](r.data?.status === 'skipped' ? `Skipped: ${r.data.error}` : 'WhatsApp queued');
       } else {
         if (!v.subject || !v.html) { toast.error('Subject and body required'); setBusy(false); return; }
-        const r = await crmSendEmail(id, { subject: v.subject, html: v.html });
+        r = await crmSendEmail(id, { subject: v.subject, html: v.html });
         toast[r.data?.status === 'skipped' ? 'error' : 'success'](r.data?.status === 'skipped' ? `Skipped: ${r.data.error}` : 'Email queued');
       }
-      onDone();
+      onDone(r.data);
     } catch (e) { toast.error(e.response?.data?.message || 'Failed'); } finally { setBusy(false); }
   };
 
@@ -804,10 +805,10 @@ function ActionModal({ type, lead, templates = [], onClose, onDone }) {
     const CH = [{ id: 'all', label: 'All' }, { id: 'wa', label: 'WhatsApp' }, { id: 'email', label: 'Email' }];
     return (
       <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-        <Card className="rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
+        <Card className="rounded-2xl !p-0 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
           {mView === 'grid' ? (
             <>
-              <div className="flex items-center gap-3 px-5 pt-5 pb-3 border-b border-neutral-100">
+              <div className="flex items-center gap-3 px-5 pt-5 pb-3 border-b adm-border">
                 <div className="min-w-0">
                   <h2 className="font-bold adm-t1 text-[17px]">Send message</h2>
                   <p className="text-[12px] adm-t3 truncate">to <span className="adm-t2 font-medium">{lead.name || 'lead'}</span>{lead.phone ? ` · ${lead.phone}` : ''}{lead.email ? ` · ${lead.email}` : ''}</p>
@@ -815,10 +816,10 @@ function ActionModal({ type, lead, templates = [], onClose, onDone }) {
                 <button onClick={onClose} className="ml-auto adm-t3 text-xl leading-none">×</button>
               </div>
               <div className="flex flex-wrap items-center gap-2 px-5 py-3">
-                <div className="inline-flex bg-neutral-50 border border-neutral-200 rounded-lg p-0.5 gap-0.5">
+                <div className="inline-flex adm-canvas border adm-border rounded-lg p-0.5 gap-0.5">
                   {CH.map((c) => (
                     <button key={c.id} onClick={() => setChFilter(c.id)}
-                      className={`text-[12px] font-medium px-3 py-1.5 rounded-md inline-flex items-center gap-1.5 ${chFilter === c.id ? 'bg-white shadow-sm adm-t1' : 'adm-t2'}`}>
+                      className={`text-[12px] font-medium px-3 py-1.5 rounded-md inline-flex items-center gap-1.5 ${chFilter === c.id ? 'adm-card adm-t1' : 'adm-t2'}`}>
                       {c.id !== 'all' && <span className={`w-2 h-2 rounded-full ${c.id === 'wa' ? 'bg-[var(--green-600)]' : 'bg-maroon-500'}`} />}{c.label}
                     </button>
                   ))}
@@ -834,14 +835,14 @@ function ActionModal({ type, lead, templates = [], onClose, onDone }) {
                   const nVar = (t.variables || []).length;
                   return (
                     <button key={t.id} type="button" onClick={() => openTpl(t)}
-                      className="group flex h-full flex-col text-left rounded-xl border border-neutral-200 bg-white p-4 transition hover:border-neutral-300 hover:shadow-md">
+                      className="group flex h-full flex-col text-left rounded-xl adm-card p-4 transition-colors adm-hoverable">
                       <div className="flex items-start gap-2.5">
-                        <span className={`w-9 h-9 min-h-0 shrink-0 rounded-lg grid place-items-center ${wa ? 'bg-[var(--green-100)] text-[var(--green-600)]' : 'bg-maroon-50 text-maroon-600'}`}><Icon size={17} /></span>
+                        <span className={`w-9 h-9 min-h-0 shrink-0 rounded-lg grid place-items-center ${wa ? 'adm-badge-ok' : 'adm-badge-info'}`}><Icon size={17} /></span>
                         <h3 className="text-[13.5px] font-bold adm-t1 leading-snug">{t.label || t.name}</h3>
                       </div>
-                      <p className="mt-2 text-[11.5px] adm-t3 line-clamp-2">{wa ? (t.body || t.name || '') : (t.subject || t.body || '')}</p>
-                      <div className="mt-auto flex items-center gap-2 border-t border-neutral-100 pt-3">
-                        <span className="text-[10px] adm-t3 bg-neutral-50 border border-neutral-200 rounded px-1.5 py-0.5">{wa ? `${nVar} var${nVar === 1 ? '' : 's'}` : 'Email'}</span>
+                      <p className="mt-2 text-[12px] adm-t3 line-clamp-2">{wa ? (t.body || t.name || '') : (t.subject || t.body || '')}</p>
+                      <div className="mt-auto flex items-center gap-2 border-t adm-border pt-3">
+                        <span className="text-[12px] adm-t3 adm-canvas border adm-border rounded px-1.5 py-0.5">{wa ? `${nVar} var${nVar === 1 ? '' : 's'}` : 'Email'}</span>
                         <span className={`ml-auto inline-flex items-center gap-1 text-white text-[12px] font-bold px-3 py-1.5 rounded-lg transition group-hover:gap-1.5 ${wa ? 'bg-[var(--green-600)]' : 'bg-maroon-600'}`}>
                           Send <ArrowRight size={13} strokeWidth={2.5} />
                         </span>
@@ -853,8 +854,8 @@ function ActionModal({ type, lead, templates = [], onClose, onDone }) {
             </>
           ) : (
             <>
-              <div className="flex items-center gap-3 px-5 pt-5 pb-3 border-b border-neutral-100">
-                <button onClick={() => setMView('grid')} className="w-8 h-8 min-h-0 rounded-lg border border-neutral-200 bg-neutral-50 grid place-items-center adm-t2"><ArrowLeft size={16} /></button>
+              <div className="flex items-center gap-3 px-5 pt-5 pb-3 border-b adm-border">
+                <button onClick={() => setMView('grid')} className="w-8 h-8 min-h-0 rounded-lg border adm-border adm-canvas grid place-items-center adm-t2"><ArrowLeft size={16} /></button>
                 <div className="min-w-0">
                   <h2 className="font-bold adm-t1 text-[16px] truncate">{tpl?.label || tpl?.name}</h2>
                   <p className="text-[12px] adm-t3">Preview exactly what the lead receives</p>
@@ -866,27 +867,27 @@ function ActionModal({ type, lead, templates = [], onClose, onDone }) {
                   const wa = tpl.channel === 'whatsapp';
                   return (
                     <>
-                      <div className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 ${wa ? 'bg-[var(--green-100)] border border-[var(--green-100)]' : 'bg-maroon-50 border border-maroon-100'}`}>
+                      <div className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 ${wa ? 'bg-[var(--adm-ok-bg)]' : 'bg-[var(--adm-info-bg)]'}`}>
                         <span className={`w-8 h-8 rounded-lg grid place-items-center text-white ${wa ? 'bg-[var(--green-600)]' : 'bg-maroon-600'}`}>{wa ? <MessageCircle size={16} /> : <Mail size={16} />}</span>
                         <div className="min-w-0">
                           <p className="text-[13px] font-bold adm-t1">{wa ? 'WhatsApp' : 'Email'}</p>
-                          <p className="text-[11px] adm-t3 truncate">to {wa ? (lead.phone || '—') : (lead.email || '—')}</p>
+                          <p className="text-[12px] adm-t3 truncate">to {wa ? (lead.phone || '—') : (lead.email || '—')}</p>
                         </div>
                       </div>
 
                       {wa ? (
                         <>
                           <div>
-                            <p className="text-[10px] font-semibold adm-t3 mb-1.5">Message preview</p>
-                            <div className="rounded-xl bg-[var(--green-100)] border border-[var(--green-100)] px-3.5 py-3 text-[13.5px] adm-t1 whitespace-pre-wrap leading-relaxed">{waPreview}</div>
+                            <p className="text-[12px] font-semibold adm-t3 mb-1.5">Message preview</p>
+                            <div className="rounded-xl bg-[var(--adm-ok-bg)] px-3.5 py-3 text-[13.5px] adm-t1 whitespace-pre-wrap leading-relaxed">{waPreview}</div>
                           </div>
                           {(tpl.variables || []).length > 0 && (
                             <div>
-                              <p className="text-[10px] font-semibold adm-t3 mb-1.5">Filled from the lead — edit if needed</p>
+                              <p className="text-[12px] font-semibold adm-t3 mb-1.5">Filled from the lead — edit if needed</p>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 {tpl.variables.map((d, i) => (
                                   <div key={d.key || i}>
-                                    <label className="block text-[11px] font-medium adm-t2 mb-0.5">{d.label || d.key}</label>
+                                    <label className="block text-[12px] font-medium adm-t2 mb-0.5">{d.label || d.key}</label>
                                     <input className="fb-input text-sm w-full" value={vars[d.key] ?? ''} placeholder={d.example || ''} onChange={(e) => setVars({ ...vars, [d.key]: e.target.value })} />
                                   </div>
                                 ))}
@@ -897,11 +898,11 @@ function ActionModal({ type, lead, templates = [], onClose, onDone }) {
                       ) : (
                         <>
                           <div>
-                            <p className="text-[10px] font-semibold adm-t3 mb-1.5">Subject</p>
+                            <p className="text-[12px] font-semibold adm-t3 mb-1.5">Subject</p>
                             <input className="fb-input text-sm w-full" placeholder="Subject" value={v.subject} onChange={set('subject')} />
                           </div>
                           <div>
-                            <p className="text-[10px] font-semibold adm-t3 mb-1.5">Message</p>
+                            <p className="text-[12px] font-semibold adm-t3 mb-1.5">Message</p>
                             <textarea className="fb-input text-sm w-full" rows={6} placeholder="Body — {{first_name}}, {{business_name}} supported" value={v.html} onChange={set('html')} />
                           </div>
                         </>
@@ -910,8 +911,8 @@ function ActionModal({ type, lead, templates = [], onClose, onDone }) {
                   );
                 })()}
               </div>
-              <div className="flex items-center gap-3 px-5 py-3.5 border-t border-neutral-100">
-                <p className="text-[11.5px] adm-t3">Queued through the send gate — off = recorded, not sent.</p>
+              <div className="flex items-center gap-3 px-5 py-3.5 border-t adm-border">
+                <p className="text-[12px] adm-t3">Queued through the send gate — off = recorded, not sent.</p>
                 <button onClick={sendMessage} disabled={busy}
                   className={`ml-auto inline-flex items-center gap-2 text-white text-[13.5px] font-bold px-5 py-2.5 rounded-xl disabled:opacity-50 ${tpl?.channel === 'whatsapp' ? 'bg-[var(--green-600)] hover:bg-[var(--green-700)]' : 'bg-maroon-600 hover:bg-maroon-700'}`}>
                   {busy ? 'Sending…' : <>Send {tpl?.channel === 'whatsapp' ? 'WhatsApp' : 'email'} <ArrowRight size={15} strokeWidth={2.5} /></>}

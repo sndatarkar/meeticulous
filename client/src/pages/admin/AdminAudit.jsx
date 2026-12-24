@@ -48,20 +48,20 @@ const AdminAudit = () => {
       {/* Filters */}
       <div className="flex flex-wrap items-end gap-3 mb-4">
         <div>
-          <label className="block text-[11px] font-medium adm-t3 mb-1">Action</label>
+          <label className="block text-[12px] font-medium adm-t3 mb-1">Action</label>
           <MeetDropdown className="text-sm" size="sm" ariaLabel="Action" value={filters.action}
             placeholder="All actions"
             options={actions.map((a) => ({ value: a, label: a }))}
             onChange={(v) => { setPage(1); setFilters((f) => ({ ...f, action: v })); }} />
         </div>
         <div>
-          <label className="block text-[11px] font-medium adm-t3 mb-1">From</label>
-          <input type="date" className="fb-input text-sm" value={filters.from}
+          <label className="block text-[12px] font-medium adm-t3 mb-1">From</label>
+          <input type="date" className="fb-input adm-t1 text-sm" value={filters.from}
             onChange={(e) => { setPage(1); setFilters((f) => ({ ...f, from: e.target.value })); }} />
         </div>
         <div>
-          <label className="block text-[11px] font-medium adm-t3 mb-1">To</label>
-          <input type="date" className="fb-input text-sm" value={filters.to}
+          <label className="block text-[12px] font-medium adm-t3 mb-1">To</label>
+          <input type="date" className="fb-input adm-t1 text-sm" value={filters.to}
             onChange={(e) => { setPage(1); setFilters((f) => ({ ...f, to: e.target.value })); }} />
         </div>
         {(filters.action || filters.from || filters.to) && (
@@ -74,10 +74,10 @@ const AdminAudit = () => {
       ) : logs.length === 0 ? (
         <div className="adm-card rounded-2xl py-16 text-center adm-t3">No audit records match these filters.</div>
       ) : (
-        <div className="adm-card rounded-2xl overflow-hidden">
+        <div className="adm-card rounded-2xl overflow-x-auto">
           <table className="adm-table w-full text-sm">
             <thead>
-              <tr className="text-left text-[11px] adm-t3 border-b adm-border">
+              <tr className="text-left text-[12px] adm-t3 border-b adm-border">
                 <th className="px-4 py-3 font-semibold">When</th>
                 <th className="px-4 py-3 font-semibold">Admin</th>
                 <th className="px-4 py-3 font-semibold">Action</th>
@@ -90,10 +90,10 @@ const AdminAudit = () => {
                   <td className="px-4 py-3 text-[12px] adm-t3 whitespace-nowrap">{fmt(l.created_at)}</td>
                   <td className="px-4 py-3">
                     <p className="adm-t2">{l.admin_email || '—'}</p>
-                    {l.admin_role && <p className="text-[11px] adm-t3">{l.admin_role}</p>}
+                    {l.admin_role && <p className="text-[12px] adm-t3">{l.admin_role}</p>}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="text-[11px] font-mono font-semibold px-2 py-1 rounded adm-chip adm-t2">{l.action}</span>
+                    <span className="text-[12px] font-mono font-semibold px-2 py-1 rounded adm-chip adm-t2">{l.action}</span>
                   </td>
                   <td className="px-4 py-3 hidden md:table-cell text-[12px] adm-t3">
                     {l.resource_type ? <>{l.resource_type}{l.resource_id ? <span className="adm-t3"> · {l.resource_id}</span> : null}</> : '—'}

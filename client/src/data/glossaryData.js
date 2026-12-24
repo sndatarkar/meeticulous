@@ -46,7 +46,7 @@ export const GLOSSARY = [
     details: [
       'A no-show costs more than the fee for that slot. You blocked the time, perhaps travelled or prepared notes, and turned away someone else who wanted it. For a physiotherapist charging ₹800 a session, two no-shows a week is ₹1,600 of time that cannot be sold again. Clients rarely mean harm. They forget, or plans change and messaging you feels awkward.',
       'That is why the fixes are mostly about making it easy to show up or to move the booking. Prepayment gives the client a reason to come. A reminder the day before catches the forgotten ones. A self-serve reschedule gives busy clients a way out that does not leave you with an empty chair.',
-      'Take payment at booking, send reminders, publish a clear cancellation policy, and let clients reschedule themselves within it. Meeticulous handles payment, reminders and rescheduling automatically, with reminders 24 hours and 1 hour before every booking on both plans.',
+      'Take payment at booking, send reminders, publish a clear cancellation policy, and let clients reschedule themselves within it. Meeticulous takes the payment and sends reminders 24 hours and 1 hour before every booking on both plans. On Pro, clients can also reschedule themselves.',
     ],
     example: 'A Hyderabad physiotherapist who keeps losing ₹800 evening slots to forgetful patients starts taking UPI payment at booking and sending a reminder the day before, so patients who cannot come reschedule instead of skipping.',
     related: ['advance-payment', 'reminder', 'cancellation-policy'],
@@ -111,7 +111,7 @@ export const GLOSSARY = [
     details: [
       'Lead time is the gap between the moment a client books and the moment the appointment starts. A minimum lead time, also called minimum notice, is the shortest gap you will accept. Without one, someone can book a 9 am slot at 8:55, while you are still commuting and have not seen what the booking is about.',
       'It matters most for work that needs preparation or travel: a lawyer reviewing documents, a photographer reaching a venue, a home-visit physiotherapist crossing Bengaluru traffic. A short lead time suits quick online calls. A day or more suits anything you prepare for.',
-      'Work out how long you need to read a booking, prepare and get there, then add a margin. Write your notice period in the service description so clients know it before they book. If your booking tool has no minimum-notice setting, block the dates you cannot prepare for, and pair this with a buffer between sessions so the day stays calm at both ends.',
+      'Work out how long you need to read a booking, prepare and get there, then add a margin. Write your notice period in the service description so clients know it before they book. Meeticulous has no minimum-notice setting yet, so there you block the dates you cannot prepare for, and pair this with a buffer between sessions so one session never runs into the next.',
     ],
     example: 'A Gurugram wedding photographer needs two days to scout a venue, so she keeps a 48-hour minimum lead time for pre-shoot visits and never accepts a same-day request.',
     related: ['availability', 'buffer-time'],
@@ -124,9 +124,9 @@ export const GLOSSARY = [
     details: [
       'A cancellation policy answers three questions before the client pays: how much notice they must give, what they get back if they cancel, and what happens if they do not show up. Many professionals in India avoid writing one because it feels unfriendly. A clear policy actually removes the awkward negotiation later, because everyone agreed to it at booking.',
       'One simple structure: a full refund or free reschedule with 24 hours\' notice or more, one reschedule and no refund inside 24 hours, and no refund for a no-show. Therapists, coaches and doctors often prefer offering a reschedule over a refund, so the client keeps the session and you keep the slot filled.',
-      'Write it in plain language, put it on every service before checkout, and repeat it in your welcome message. Apply it consistently, with room for genuine emergencies. On Meeticulous, if you as the host cancel, the client is refunded in full, including the booking fee. Clients can reschedule themselves, so a late change can become a new time instead of a lost slot.',
+      'Write it in plain language, put it on every service before checkout, and repeat it in your welcome message. Apply it consistently, with room for genuine emergencies. On Meeticulous, if you as the host cancel, the client is refunded in full, including the booking fee. If the client cancels, the refund is the same for every host: full at 24 hours or more before, half from 6 to 24 hours, and none under 6 hours or for a no-show. When the host is on Pro, clients can also reschedule themselves, so a change of plan becomes a new time instead of a lost slot.',
     ],
-    example: 'A Chandigarh yoga instructor\'s policy reads "Free reschedule up to 12 hours before class, no refund after that", and she adds it to every service description on her booking page.',
+    example: 'A Chandigarh yoga instructor who collects fees herself has a one-line policy, "Free reschedule up to 12 hours before class, no refund after that", and sends it to every new student before they pay.',
     related: ['advance-payment', 'no-show', 'reschedule'],
   },
   {
@@ -137,7 +137,7 @@ export const GLOSSARY = [
     details: [
       'Rescheduling keeps the booking and its payment intact and only changes the time. Cancelling and rebooking is messier: money has to go back and forth, and the slot may be taken by someone else in between.',
       'For a service business, an easy reschedule is a no-show prevention tool. A client who cannot make Thursday will usually move the booking if it takes two taps. If it needs a phone call or a WhatsApp negotiation, some will simply not turn up. Set limits on how often or how late people can move a booking, so the option is not abused.',
-      'On Meeticulous both the client and the host can reschedule a confirmed booking. The Google Calendar event moves with it and keeps the same Google Meet link, so nobody has to resend joining details. On Pro, both of you also get the reschedule notice on WhatsApp and email. On the free Starter plan you see it as a notice in your dashboard.',
+      'On Meeticulous the host can reschedule a confirmed booking on any plan, and clients can move their own booking when the host is on Pro. The Google Calendar event moves with it and keeps the same Google Meet link, so nobody has to resend joining details. On Pro, both of you also get the reschedule notice on WhatsApp and email. On the free Starter plan you see it as a notice in your dashboard.',
     ],
     example: 'A Noida client who booked a Tuesday 7 pm career-counselling call gets stuck at the office and moves it to Thursday 7 pm herself; the Meet link stays the same.',
     related: ['cancellation-policy', 'reminder'],
@@ -280,7 +280,7 @@ export const GLOSSARY = [
     details: [
       'An intake form is the set of questions a client answers before the first session. A therapist may ask what brings the client in and whether they have seen a counsellor before. A nutritionist asks about diet and medical conditions. A lawyer asks for the case type and the other party\'s name to check for conflicts.',
       'It saves the first ten minutes of every session, and it lets you decline or redirect clients who are not a fit before you block time for them. It also gives you a written record of what the client told you at the start.',
-      'Ask only what you will use, and keep sensitive questions to what you need before meeting. Do not ask for Aadhaar numbers or full medical records on a booking form. On Meeticulous, Pro lets you add custom intake fields to your booking form, and its client records keep private notes and booking history for each client.',
+      'Ask only what you will use, and keep sensitive questions to what you need before meeting. Do not ask for Aadhaar numbers or full medical records on a booking form. On Meeticulous clients can add a note when they book. Custom questions are not available yet, so list what you need in the service description. On Pro, client records keep private notes and booking history for each client.',
     ],
     example: 'A Mysuru psychologist asks two questions at booking, "What would you like help with?" and "Have you had therapy before?", and reads the answers before the first online session.',
     related: ['booking-page', 'booking-link'],
@@ -354,7 +354,7 @@ export const GLOSSARY = [
     slug: 'direct-booking',
     term: 'Direct booking',
     short: 'A client booking straight with you, not through a marketplace or agent.',
-    def: 'A direct booking is an appointment a client books straight with you, through your own booking page or link, instead of via a marketplace, listing app or agent. You own the client relationship and pay no marketplace commission on it.',
+    def: 'A direct booking is an appointment a client books straight with you, through your own booking page or link, instead of via a marketplace, listing app or agent. You own the client relationship and pay no marketplace commission on it. Booking tools can still charge their own fee: on Meeticulous, appointments carry 9% commission on Starter and 0% on Pro.',
     details: [
       'Many professionals in India find their first clients through marketplaces and listing apps, which works well for discovery. The trade-off is that the platform owns the relationship. It sets the rules, may take a cut, and can show the same client your competitors on the same screen. A direct booking puts the repeat client back in your hands.',
       'Direct bookings come from places you control: your Instagram bio, WhatsApp Business profile, Google Business Profile, website, a QR code on your visiting card, and word of mouth. Point all of them to the same link, so wherever a client hears about you, booking takes the same few taps.',
@@ -397,7 +397,7 @@ export const GLOSSARY = [
     details: [
       'A time slot is the unit a booking is made of. Set a service to 30 minutes and open 10 am to 1 pm, and the page offers 10:00, 10:30, 11:00 and so on — each a slot a client can take. Once one is booked it disappears for everyone else, so two people cannot land on the same 11 am.',
       'Slots matter because they turn vague availability into clear choices. "Are you free this week?" becomes a short list of real times the client taps once. The length of a slot also protects your day: a 45-minute consultation with a 15-minute buffer means the next client cannot start until you have had time to write notes and breathe.',
-      'Keep slot lengths honest to how long the work really takes, add a buffer so back-to-back bookings do not run into each other, and connect your calendar so a slot you are personally busy in never shows. On Meeticulous each service carries its own duration and buffer, so the page generates the right slots for you and hides the rest automatically.',
+      'Keep slot lengths honest to how long the work really takes, add a buffer so back-to-back bookings do not run into each other, and connect your calendar so a slot you are personally busy in never shows. On Meeticulous each service carries its own duration and your buffer applies after every booking, so the page generates the right slots for you and hides the rest automatically.',
     ],
     example: 'A Chennai dietician sets 30-minute slots with a 10-minute buffer from 5 pm to 8 pm; a client opens the page, sees 5:00, 5:40 and 6:20 free, picks 5:40, pays by UPI and the slot is held.',
     related: ['availability', 'buffer-time', 'double-booking'],

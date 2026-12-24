@@ -26,22 +26,22 @@ export default function CareersHero() {
     <section ref={root} className="careers-hero px-5 py-12 sm:px-8 lg:py-16">
       <div className="careers-hero__layout">
         <div className="careers-hero__copy">
-          <h1 className="js-rise">Build the calm way<br className="hidden xl:block" /> to <span>get booked.</span></h1>
+          <h1 className="js-rise">Build the link<br className="hidden xl:block" /> that <span>does the asking.</span></h1>
           <p className="js-rise careers-hero__mission">{company.missionBlurb}</p>
           <div className="js-rise careers-hero__actions">
-            <a href="#open-roles" className="careers-hero__primary">See open roles <ArrowRight size={15} aria-hidden="true" /></a>
+            <a href="#open-roles" className="careers-hero__primary">{openRoles ? 'See open roles' : 'Write to us'} <ArrowRight size={15} aria-hidden="true" /></a>
             <Link to="/about#team" className="careers-hero__team">Meet the team</Link>
           </div>
           <ul className="js-rise careers-hero__perks">
             <li><MapPin size={13} aria-hidden="true" />Remote-first (India)</li>
-            <li><Coffee size={13} aria-hidden="true" />Flexible, calm hours</li>
+            <li><Coffee size={13} aria-hidden="true" />Flexible hours</li>
             <li><Heart size={13} aria-hidden="true" />Work with creators</li>
           </ul>
         </div>
         <div className="js-rise careers-hero__frame">
           <span className="careers-hero__tag careers-hero__tag--remote"><Sparkles size={14} aria-hidden="true" />Remote-first</span>
-          <span className="careers-hero__tag careers-hero__tag--calm"><Sun size={14} aria-hidden="true" />Calm over chaos</span>
-          <a href="#open-roles" className="careers-hero__tag careers-hero__tag--roles"><Flame size={14} aria-hidden="true" />{openRoles} open roles</a>
+          <span className="careers-hero__tag careers-hero__tag--clear"><Sun size={14} aria-hidden="true" />Clear over clever</span>
+          <a href="#open-roles" className="careers-hero__tag careers-hero__tag--roles"><Flame size={14} aria-hidden="true" />{openRoles ? `${openRoles} open role${openRoles === 1 ? '' : 's'}` : 'No open roles right now'}</a>
           <img src="/images/careers/mascot-team.webp" alt="Meeticulous mascots collaborating around a table" width="1100" height="733" loading="eager" fetchPriority="high" className="careers-hero__scene" />
           <span className="careers-hero__tag careers-hero__tag--creators"><Heart size={14} aria-hidden="true" />Creators first</span>
         </div>

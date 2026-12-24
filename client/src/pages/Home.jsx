@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import {
   motion,
   useInView,
@@ -45,24 +45,28 @@ import {
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
 import useLenis from "../hooks/useLenis";
-import { HostAvatar } from "../components/common/HostAvatar";
 import Reveal from "../components/home/Reveal";
 import AppointmentFlow from "../components/home/AppointmentFlow";
+import HowSteps from "../components/home/HowSteps";
+import FreeOrPro from "../components/home/FreeOrPro";
+import QuoteCards from "../components/home/QuoteCards";
+import ProblemTabs from "../components/home/ProblemTabs";
 import AudienceCarousel from "../components/home/AudienceCarousel";
 import IntegrationsMarquee from "../components/home/IntegrationsMarquee";
 import HomeHero from "../components/home/HomeHero";
+import HeadlineFlow from "../components/common/HeadlineFlow";
 import ProblemGlyph from "../components/home/ProblemGlyph";
 import { pickTestimonials } from "../data/testimonials";
 import { FOUNDING_PRICE_LINE, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
 import Seo from "../components/common/Seo";
 import PageByline from "../components/common/PageByline";
-import { marketingEntityJsonLd } from "../utils/seo";
+import { DEFINITION, marketingEntityJsonLd } from "../utils/seo";
 import { ogCard } from "../config/ogImages";
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 
-/* Hero headline is a single static line now — the old cycling-word typewriter
-   ("Calmer / Smoother / …") was retired with the copy reposition. */
+/* Hero headline: a full sentence with three changing words (components/home/
+   LivingHeadline.jsx), not the old endless typewriter ("Calmer / Smoother / …"). */
 
 /* Real funnel routes — do not point CTAs anywhere else. */
 const ROUTE_START = "/become-a-host";
@@ -98,7 +102,7 @@ const HOME_JSONLD = [
     operatingSystem: "Web",
     url: SITE_URL,
     description:
-      "Meeticulous is paid appointment booking for independent professionals in India. Clients book on your page, pay upfront by UPI and get reminded.",
+      `${DEFINITION} Clients book on your page, pay upfront by UPI and get reminded.`,
     offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
     // No aggregateRating. The /wall-of-love host stories are approved quotes, not
     // star ratings, so they must not be counted as reviews. Add one only when it
@@ -112,7 +116,7 @@ const HOME_JSONLD = [
     "@type": "WebSite",
     name: "Meeticulous",
     url: SITE_URL,
-    description: "Paid appointment booking for independent professionals in India.",
+    description: DEFINITION,
     potentialAction: {
       "@type": "SearchAction",
       target: `${SITE_URL}/explore?q={search_term_string}`,
@@ -178,33 +182,6 @@ export const Odometer = ({ value, className }) => {
         })}
       </span>
     </div>
-  );
-};
-
-
-/* ════════════════════════════════════════════════════════════
-   TESTIMONIAL marquee row
-   ════════════════════════════════════════════════════════════ */
-/* Avatar with graceful initials fallback (CDN image may be unset during setup). */
-const TAvatar = ({ src, name }) => {
-  const [err, setErr] = useState(false);
-  if (err || !src) {
-    return (
-      <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">
-        {name?.charAt(0) || "★"}
-      </div>
-    );
-  }
-  return (
-    <img
-      src={src}
-      onError={() => setErr(true)}
-      alt={name}
-      loading="lazy"
-      width={44}
-      height={44}
-      className="h-11 w-11 flex-shrink-0 rounded-xl object-cover"
-    />
   );
 };
 
@@ -288,7 +265,7 @@ export const AUDIENCES = [
 export const PROBLEMS = [
   {
     title: "“Are you free Thursday?”",
-    fixes: ["Clients see your open slots and pick one.", "No long chat just to fix one time."],
+    fixes: ["The link knows. Clients see your open slots and pick one.", "No long chat just to fix one time."],
     icon: CalendarCheck,
     tile: "bg-blue-100 text-blue-500",
     band: "bg-blue-900",
@@ -298,7 +275,7 @@ export const PROBLEMS = [
   },
   {
     title: "“I've paid, check the screenshot.”",
-    fixes: ["A paid slot is confirmed only after the payment goes through.", "UPI, card or netbanking, through Razorpay."],
+    fixes: ["No need. The slot is confirmed only when the money arrives.", "UPI, card or netbanking, through Razorpay."],
     icon: Wallet,
     tile: "bg-emerald-100 text-emerald-500",
     band: "bg-emerald-900",
@@ -308,7 +285,7 @@ export const PROBLEMS = [
   },
   {
     title: "You kept the hour free. Nobody came.",
-    fixes: ["They have already paid.", "Reminders go out 24 hours and 1 hour before."],
+    fixes: ["They had already paid.", "And we had reminded them twice, 24 hours and 1 hour before."],
     icon: Bell,
     tile: "bg-amber-100 text-amber-500",
     band: "bg-amber-900",
@@ -328,7 +305,7 @@ export const PROBLEMS = [
   },
   {
     title: "Two clients, one slot",
-    fixes: ["Times you are busy on Google Calendar stay hidden.", "Bookings land on your calendar with a Meet link."],
+    fixes: ["Times you are busy on Google Calendar stay hidden.", "Online bookings land on your calendar with a Meet link."],
     icon: CalendarCheck,
     tile: "bg-pink-100 text-pink-500",
     band: "bg-pink-900",
@@ -407,10 +384,10 @@ const GOOGLE_SCOPES = [
 /* ── Trust & security badges ── */
 export const TRUST = [
   { icon: Lock, title: "Secure payments", desc: "Processed by Razorpay, India's trusted gateway.", tile: "bg-blue-100 text-blue-600" },
-  { icon: ShieldCheck, title: "SSL encrypted", desc: "Every page and payment is encrypted end to end.", tile: "bg-emerald-100 text-emerald-600" },
-  { icon: Eye, title: "Privacy-first", desc: "Your data is yours. Never sold, never shared.", tile: "bg-violet-100 text-violet-600" },
+  { icon: ShieldCheck, title: "SSL encrypted", desc: "Every page loads over an encrypted connection.", tile: "bg-emerald-100 text-emerald-600" },
+  { icon: Eye, title: "Privacy-first", desc: "We never sell your data. Our Privacy Policy lists who we share it with, and why.", tile: "bg-violet-100 text-violet-600" },
   { icon: FileCheck, title: "You own your data", desc: "Clients, bookings and earnings always belong to you.", tile: "bg-cyan-100 text-cyan-600" },
-  { icon: Download, title: "Export anytime", desc: "Download your data whenever you want to.", tile: "bg-amber-100 text-amber-500" },
+  { icon: Download, title: "Export anytime", desc: "Download your client list as a spreadsheet. Pro covers every client.", tile: "bg-amber-100 text-amber-500" },
 ];
 
 /* ════════════════════════════════════════════════════════════
@@ -421,7 +398,7 @@ export const TRUST = [
    (founder, 2026-12-23: same design, different words). Put copy in the content
    objects, never in this markup. */
 export const HomeLayout = ({ content }) => {
-  const { seo, hero, audience, problems, flow, extra, testimonials, pricing, trust, faq } = content;
+  const { seo, hero, audience, problems, flow, extra, testimonials, beforePricing, pricing, trust, faq } = content;
   useLenis();
   const { startVendorGoogleAuth } = useAuth();
 
@@ -440,62 +417,6 @@ export const HomeLayout = ({ content }) => {
   };
 
   const [openFaq, setOpenFaq] = useState(null); // FAQ: single-open accordion
-
-  // ── Testimonials carousel: centred active card fills the 28%→72% middle cell.
-  //    Transform-based track (the page runs Lenis smooth-scroll, which blocks inner
-  //    scrollLeft — so we translate, not scroll). List is tripled; the auto-advance
-  //    walks FORWARD forever and, on reaching the 3rd copy, jumps back one copy with
-  //    animation OFF (identical frame) → seamless, never scrolls back. ──
-  const T_ITEMS = testimonials.items;
-  const N_T = T_ITEMS.length;
-  const T_GAP = 20; // px gap between cards
-  const [activeT, setActiveT] = useState(N_T); // start in the middle copy
-  const [tAnim, setTAnim] = useState(false); // transition on? (off on mount + during the seamless jump)
-  const [tW, setTW] = useState(0);
-  const tWrapRef = useRef(null);
-  const tPausedRef = useRef(false);
-  // Drag-to-navigate (pointer): follow the finger live, snap to nearest card on release.
-  const [dragDX, setDragDX] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const dragRef = useRef({ active: false, startX: 0 });
-  useEffect(() => {
-    const el = tWrapRef.current;
-    if (!el) return;
-    const measure = () => setTW(el.clientWidth);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  // Enable the transition a frame AFTER the offset has applied instantly (covers first
-  // paint and the post-jump frame) so the track never animates in from the left.
-  useEffect(() => {
-    if (tAnim || !tW) return;
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => setTAnim(true)));
-    return () => cancelAnimationFrame(id);
-  }, [tAnim, tW]);
-  useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => {
-      if (!tPausedRef.current) setActiveT((a) => a + 1);
-    }, 2500);
-    return () => clearInterval(id);
-  }, []);
-  useEffect(() => {
-    if (activeT < 2 * N_T) return;
-    const id = setTimeout(() => { setTAnim(false); setActiveT((a) => a - N_T); }, 700);
-    return () => clearTimeout(id);
-  }, [activeT, N_T]);
-  // Mirror reset for backward (drag) travel — keep activeT in the middle copy.
-  useEffect(() => {
-    if (activeT >= N_T) return;
-    const id = setTimeout(() => { setTAnim(false); setActiveT((a) => a + N_T); }, 700);
-    return () => clearTimeout(id);
-  }, [activeT, N_T]);
-
-  const tFrac = tW >= 1024 ? 0.44 : tW >= 640 ? 0.6 : 0.84;
-  const tCardW = tW ? tW * tFrac : 0;
-  const tOffset = tW ? (tW - tCardW) / 2 - activeT * (tCardW + T_GAP) : 0;
 
   return (
     <div id="top" className="home-wide overflow-x-clip bg-white text-ink">
@@ -543,11 +464,13 @@ export const HomeLayout = ({ content }) => {
          Names the pain before the product (HubSpot-style problem→solution
          bridge): the left column stays sticky (lg+) while the problem cards
          scroll past on the right. Every fix line is a shipped capability. */}
+      {/* `problems.tabs`: the booking software page shows the same cards as tabs (founder, 2026-12-24). */}
+      {problems.tabs ? <ProblemTabs {...problems} /> : (
       <section className="border-y border-black/5 px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <Reveal as="h2" delay={0.05} className="text-4xl font-extrabold leading-tight text-ink sm:text-5xl">
+              <Reveal as="h2" delay={0.05} className="isolate text-4xl font-extrabold leading-tight text-ink sm:text-5xl">
                 {problems.title} <span className="text-primary-cta">{problems.accent}</span>
               </Reveal>
               <Reveal as="p" delay={0.1} className="mt-5 max-w-md text-base leading-relaxed text-neutral-600 sm:text-lg">
@@ -603,13 +526,16 @@ export const HomeLayout = ({ content }) => {
           </div>
         </div>
       </section>
+      )}
 
 
 
       {/* ════════════════ HOW THE CALM WORKS ════════════════ */}
       <section id="how-it-works" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
+        {/* `flow.steps`: homepage = numbered steps (HowSteps); booking software page = the four cards. */}
+        {flow.steps ? <HowSteps title={flow.title} accent={flow.accent} sub={flow.sub} onStart={startGoogle} loading={googleLoading} /> : (
         <div className="mx-auto max-w-7xl">
-          <Reveal as="h2" delay={0.05} className="mx-auto max-w-[750px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
+          <Reveal as="h2" delay={0.05} className="isolate mx-auto max-w-[750px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
             {flow.title} <span className="text-rose">{flow.accent}</span>
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-[680px] text-center text-base leading-relaxed text-muted sm:text-lg">
@@ -629,6 +555,7 @@ export const HomeLayout = ({ content }) => {
             <AppointmentFlow />
           </Reveal>
         </div>
+        )}
       </section>
 
 
@@ -639,129 +566,11 @@ export const HomeLayout = ({ content }) => {
         <IntegrationsMarquee onStart={startGoogle} loading={googleLoading} />
       </section>
 
-      {/* ════════════════ TESTIMONIALS (CENTERED CAROUSEL) ════════════════ */}
-      <section id="collective" className="overflow-hidden px-5 pb-20 pt-20 sm:px-8 lg:pb-28 lg:pt-28">
-        <div className="mx-auto max-w-3xl text-center">
-          <Reveal as="h2" delay={0.05} className="text-4xl font-extrabold leading-[1.05] tracking-tight text-maroon sm:text-5xl">
-            {testimonials.title}
-          </Reveal>
-          <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-[750px] text-base text-muted">
-            {testimonials.sub}
-          </Reveal>
-        </div>
+      {/* ════════════════ TESTIMONIALS ════════════════ */}
+      <QuoteCards {...testimonials} />
 
-        <div className="relative mt-8">
-          {/* Blueprint guide lines (desktop) — at 28%/72% = the active card's edges */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-12 top-12 z-0 hidden lg:block">
-            <div className="absolute inset-x-0 top-0 border-t border-dashed border-neutral-200" />
-            <div className="absolute inset-x-0 bottom-0 border-t border-dashed border-neutral-200" />
-            <div className="absolute inset-y-0 left-[28%] border-l border-dashed border-neutral-200" />
-            <div className="absolute inset-y-0 left-[72%] border-l border-dashed border-neutral-200" />
-          </div>
-
-          {/* Transform track — Lenis blocks inner scrollLeft, so we translate.
-              Loops forward forever (tripled list, animation-off seamless reset). */}
-          <div
-            ref={tWrapRef}
-            role="region"
-            aria-roledescription="carousel"
-            aria-label="What our customers say — use the arrow keys to browse"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") { e.preventDefault(); setActiveT((a) => a + 1); }
-              else if (e.key === "ArrowLeft") { e.preventDefault(); setActiveT((a) => a - 1); }
-            }}
-            onMouseEnter={() => { tPausedRef.current = true; }}
-            onMouseLeave={() => { tPausedRef.current = false; }}
-            onPointerDown={(e) => {
-              dragRef.current = { active: true, startX: e.clientX };
-              setDragging(true);
-              tPausedRef.current = true;
-              e.currentTarget.setPointerCapture?.(e.pointerId);
-            }}
-            onPointerMove={(e) => {
-              if (!dragRef.current.active) return;
-              setDragDX(e.clientX - dragRef.current.startX);
-            }}
-            onPointerUp={(e) => {
-              if (!dragRef.current.active) return;
-              const dx = e.clientX - dragRef.current.startX;
-              const step = tCardW + T_GAP;
-              let moved = step ? Math.round(-dx / step) : 0;
-              // A short flick (under half a card) still advances one in its direction.
-              if (moved === 0 && Math.abs(dx) > 48) moved = dx < 0 ? 1 : -1;
-              const lim = N_T - 1;
-              moved = Math.max(-lim, Math.min(lim, moved));
-              dragRef.current.active = false;
-              setDragging(false);
-              setDragDX(0);
-              if (moved !== 0) setActiveT((a) => a + moved);
-              tPausedRef.current = false;
-              e.currentTarget.releasePointerCapture?.(e.pointerId);
-            }}
-            onPointerCancel={() => {
-              dragRef.current.active = false;
-              setDragging(false);
-              setDragDX(0);
-              tPausedRef.current = false;
-            }}
-            className="relative z-10 cursor-grab touch-pan-y select-none overflow-hidden rounded-[16px] py-12 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:cursor-grabbing"
-          >
-            <div
-              className={`flex ${tAnim && !dragging ? "transition-transform duration-700 ease-out motion-reduce:transition-none" : ""}`}
-              style={{ transform: `translate3d(${tOffset + dragDX}px, 0, 0)`, columnGap: `${T_GAP}px` }}
-            >
-              {tW > 0 &&
-                [...T_ITEMS, ...T_ITEMS, ...T_ITEMS].map((t, i) => {
-                  const isActive = i === activeT;
-                  return (
-                    <figure
-                      key={i}
-                      // Inactive/duplicate slides are dimmed to opacity-40 (fails
-                      // Lighthouse contrast) and the list is triplicated for the
-                      // infinite loop — hide all but the active one from the a11y
-                      // tree. Fixes the contrast audit AND stops screen readers
-                      // reading every testimonial 3×. Purely visual otherwise.
-                      aria-hidden={!isActive}
-                      style={{ width: `${tCardW}px` }}
-                      className={`relative flex h-[14rem] flex-shrink-0 flex-col justify-between overflow-hidden rounded-[24px] p-7 text-left transition-[opacity,border-color] duration-500 sm:p-9 ${
-                        isActive
-                          ? "border-2 border-neutral-200 bg-white opacity-100"
-                          : "border border-transparent bg-transparent opacity-40"
-                      }`}
-                    >
-                      {/* Quote — top-left, full width (font ~50% of before) */}
-                      <blockquote className="text-[15px] font-semibold leading-snug text-ink sm:text-[18px]">
-                        “{t.quote}”
-                      </blockquote>
-                      {/* Photo · name · profession — bottom-left (size unchanged) */}
-                      <figcaption className="flex items-center gap-3">
-                        <TAvatar src={t.avatar} name={t.name} />
-                        <div>
-                          <div className="text-sm font-semibold text-ink">{t.name}</div>
-                          <div className="text-xs text-muted">{t.role}</div>
-                        </div>
-                      </figcaption>
-                    </figure>
-                  );
-                })}
-            </div>
-          </div>
-
-          {/* Blueprint crosshairs (desktop) — at the middle cell's corners */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-12 top-12 z-20 hidden lg:block">
-            {[
-              "left-[28%] top-0 -translate-x-1/2 -translate-y-1/2",
-              "left-[72%] top-0 -translate-x-1/2 -translate-y-1/2",
-              "left-[28%] bottom-0 -translate-x-1/2 translate-y-1/2",
-              "left-[72%] bottom-0 -translate-x-1/2 translate-y-1/2",
-            ].map((pos) => (
-              <Plus key={pos} size={18} className={`absolute ${pos} text-neutral-300`} />
-            ))}
-          </div>
-        </div>
-      </section>
-
+      {/* Homepage only: free / Pro path, just above the prices it explains. */}
+      {beforePricing}
 
       {/* ════════════ PRICING (home-only notebook cards — Starter + Pro) ════════════
          /pricing and the other pages keep the shared PricingCards. */}
@@ -863,13 +672,14 @@ export const HomeLayout = ({ content }) => {
                   Google API Services User Data Policy
                 </a>
                 , including the Limited Use requirements. Read more in our{" "}
-                <Link to="/privacy" className="font-medium text-primary-cta hover:underline">Privacy Policy</Link>.
+                <Link to="/privacy" className="font-medium text-primary-cta hover:underline">Privacy Policy</Link>{" "}
+                or on our <Link to="/security" className="font-medium text-primary-cta hover:underline">security page</Link>.
               </p>
             </div>
           </Reveal>
 
           <p className="mx-auto mt-6 max-w-[750px] text-center text-sm font-medium text-ink">
-            Meeticulous does not sell or share your data with third parties. <span className="text-maroon">Ever.</span>
+            We never sell your data. <span className="text-maroon">Ever.</span> We share it only with the services that run Meeticulous, such as Razorpay for payments and Google for your calendar.
           </p>
           </>}
         </div>
@@ -963,41 +773,95 @@ const HOME_CONTENT = {
     jsonLd: [...HOME_JSONLD, faqJsonLd(FAQS), marketingEntityJsonLd("/")],
   },
   hero: {
-    title: "Appointment booking",
-    accent: "that gets\u00a0you\u00a0paid.",
-    sub: "Share one link. Clients pick a time and pay upfront by UPI. You turn up to a session that is already paid for. Free to start, and AI writes your first service page.",
+    // "For [who] who hate asking for [ask] and sending [send]." Three words, three timers, so
+    // every ask and send must be true for every profession. The first items are the headline
+    // that gets prerendered. Only name jobs the product really does by itself.
+    // Asks: payment at booking (money, dues), slots confirmed only once paid (screenshots,
+    // confirmations), the review ask after a session, the phone number taken at booking.
+    // Sends: Meet links, 24h + 1h reminders, open times and prices on the page, UPI at checkout
+    // instead of a QR code, the map link for in-person visits, the book-again follow-up.
+    // Never add invoices, advances or intake forms: we don't do those for the host.
+    living: {
+      whoMs: 1000,
+      askMs: 2000,
+      sendMs: 3000,
+      // Faces are cropped from our own /for page photos, never real hosts. Every ask and send has
+      // its own drawing of that very thing (founder, 2026-12-24: our icons, not brand logos).
+      // Professions run long to short to long, so the centred row moves as little as it can.
+      whos: [
+        { label: "professionals", face: "/images/hero/faces/professional.webp" },
+        { label: "photographers", face: "/images/hero/faces/photographer.webp" },
+        { label: "consultants", face: "/images/hero/faces/consultant.webp" },
+        { label: "architects", face: "/images/hero/faces/architect.webp" },
+        { label: "dentists", face: "/images/hero/faces/dentist.webp" },
+        { label: "lawyers", face: "/images/hero/faces/lawyer.webp" },
+        { label: "tutors", face: "/images/hero/faces/tutor.webp" },
+        { label: "vets", face: "/images/hero/faces/vet.webp" },
+        { label: "CAs", face: "/images/hero/faces/ca.webp" },
+        { label: "salons", face: "/images/hero/faces/stylist.webp" },
+        { label: "studios", face: "/images/hero/faces/studio.webp" },
+        { label: "doctors", face: "/images/hero/faces/doctor.webp" },
+        { label: "physios", face: "/images/hero/faces/physio.webp" },
+        { label: "trainers", face: "/images/hero/faces/trainer.webp" },
+        { label: "freelancers", face: "/images/hero/faces/freelancer.webp" },
+        { label: "astrologers", face: "/images/hero/faces/astrologer.webp" },
+        { label: "nutritionists", face: "/images/hero/faces/nutritionist.webp" },
+        { label: "music teachers", face: "/images/hero/faces/music.webp" },
+        { label: "career coaches", face: "/images/hero/faces/coach.webp" },
+      ],
+      asks: [
+        { label: "money", icon: "/images/hero/words/money.svg" },
+        { label: "reviews", icon: "/images/hero/words/reviews.svg" },
+        { label: "screenshots", icon: "/images/hero/words/screenshots.svg" },
+        { label: "phone numbers", icon: "/images/hero/words/phone-numbers.svg" },
+        { label: "confirmations", icon: "/images/hero/words/confirmations.svg" },
+        { label: "dues", icon: "/images/hero/words/dues.svg" },
+      ],
+      sends: [
+        { label: "meeting links", icon: "/images/hero/words/meeting-links.svg" },
+        { label: "reminders", icon: "/images/hero/words/reminders.svg" },
+        { label: "time slots", icon: "/images/hero/words/time-slots.svg" },
+        { label: "QR codes", icon: "/images/hero/words/qr-codes.svg" },
+        { label: "directions", icon: "/images/hero/words/directions.svg" },
+        { label: "price lists", icon: "/images/hero/words/price-lists.svg" },
+        { label: "follow-ups", icon: "/images/hero/words/follow-ups.svg" },
+      ],
+    },
+    sub: "Appointment booking that does the asking and the sending. Share one link: clients pick a time, pay upfront by UPI and get their reminders. Free to start.",
     cta: "Claim my link",
   },
   audience: {
-    title: "Built for people",
-    accent: "whose clients come back.",
-    sub: "If you work for yourself and get paid by the session, this is for you.",
+    title: "You can't put it in a box.",
+    accent: "So you sell it by\u00a0the\u00a0hour.",
+    sub: "A physio's hands. A lawyer's judgement. A teacher's patience. If people pay for your time, this is for you.",
     items: AUDIENCES,
   },
   problems: {
     title: "You didn't go independent",
-    accent: "to check payment screenshots.",
-    sub: "Most practices run on DMs, UPI screenshots and memory. It works until someone forgets to pay, forgets to come, or you forget to follow up.",
+    accent: <>to check payment <HeadlineFlow drawing="wave">screenshots.</HeadlineFlow></>,
+    sub: "You write “no hurry”. They take you at your word. Most practices run on DMs, UPI screenshots and memory, and it works until someone forgets to pay, forgets to come, or you forget to follow up.",
     cards: PROBLEMS,
   },
   flow: {
-    title: "One link.",
-    accent: "The rest runs itself.",
-    sub: "Your client books, pays and gets reminded. After the session, a follow-up invites them to book the next one.",
+    steps: true,
+    title: "They book. They pay. They turn up.",
+    accent: <span className="text-maroon">You do the part only you can <HeadlineFlow drawing="drift">do.</HeadlineFlow></span>,
+    sub: "It all runs from one link. Your client books, pays and gets reminded. After the session, a follow-up invites them to book the next one. The same page can also sell your digital products, courses and memberships.",
   },
   testimonials: {
     title: "No more awkward money talk.",
     sub: "Independent professionals already getting booked and paid.",
     items: pickTestimonials(["Salesforce Developer", "Physiotherapist", "Architect", "DevOps Engineer"], 4),
   },
+  beforePricing: <FreeOrPro />,
   pricing: {
-    title: "Start free.",
-    accent: "Go Pro when it costs you less.",
-    sub: `Starter has no monthly fee; we take ${STARTER_COMMISSION_PCT}% when you get paid for an appointment. Once you take more than about ${inr(BREAK_EVEN)} a month in bookings, yearly Pro is the cheaper plan.`,
+    title: "We earn when you do.",
+    accent: "Or you pay us rent.",
+    sub: `Starter has no monthly fee and takes ${STARTER_COMMISSION_PCT}% of each paid appointment. Pro is ${PRO_YEAR} a year and takes 0% of your appointments. Gateway charges and taxes are separate on both. Once you take more than about ${inr(BREAK_EVEN)} a month in bookings, yearly Pro is the cheaper plan.`,
   },
   trust: {
-    title: "Your clients. Your calendar.",
-    accent: "Handled with care.",
+    title: "They're your clients.",
+    accent: "We only hold the door.",
     sub: "How we look after payments, privacy and your data.",
     cards: TRUST,
     google: true,

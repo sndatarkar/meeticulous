@@ -42,8 +42,7 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
   FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT,
-} from '../../data/plans';
+  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -51,6 +50,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE, GOODS_FAQ } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -68,13 +68,13 @@ const SERVICES = [
   { icon: Sparkles, label: 'Life & Mindset Coaching', desc: 'Clarity, habits and personal growth work.' },
   { icon: Leaf, label: 'Wellness & Wellbeing', desc: 'Stress, balance and lifestyle sessions.' },
   { icon: Sunrise, label: 'Paid Discovery Calls', desc: 'Short paid intro calls that bring serious clients.' },
-  { icon: Users, label: 'Workshops & Courses', desc: 'Sell a recorded course or a digital workbook alongside your 1:1s.' },
+  { icon: Users, label: 'Recorded Courses', desc: 'Sell a recorded course or a digital workbook alongside your 1:1s.' },
 ];
 
 // Rising "journey" milestones.
 const STEPS = [
   { title: 'Set up your sessions', icon: LayoutDashboard, desc: 'Add your services, fees and availability in minutes.' },
-  { title: 'Share your link', icon: Share2, desc: 'Put it in your bio, DMs or newsletter — one calm link.' },
+  { title: 'Share your link', icon: Share2, desc: 'Put it in your bio, DMs or newsletter. One link does the rest.' },
   { title: 'Clients book & pay', icon: CalendarCheck, desc: 'They pick a time and pay upfront — no back-and-forth.' },
   { title: 'Everyone gets reminded', icon: BellRing, desc: 'Automatic confirmations and reminders before each session.' },
 ];
@@ -108,7 +108,7 @@ const OLD_WAY = [
   { title: 'Double-booked slots', desc: 'Two clients penciled into the same hour by hand.' },
 ];
 const NEW_WAY = [
-  { title: 'One calm booking link', desc: 'Share it in your bio; clients pick a slot, 24/7.' },
+  { title: 'One booking link', desc: 'Share it in your bio; clients pick a slot, 24/7.' },
   { title: 'Automatic reminders', desc: 'WhatsApp and email reminders cut no-shows.' },
   { title: 'Fees collected upfront', desc: 'Session fee taken at booking, over UPI or card.' },
   { title: 'Every client in one place', desc: 'Sessions, history and notes in a single dashboard.' },
@@ -124,14 +124,15 @@ const TRUST_STRIP = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for life and wellness coaches?', a: 'Yes. Whether you coach one-on-one or run group programmes, Meeticulous manages your sessions, availability, clients and communication from one place — so you can focus on coaching, not coordination.' },
+  { q: 'Is Meeticulous suitable for life and wellness coaches?', a: 'Yes, for one-to-one sessions, plus courses and digital products. Meeticulous manages your sessions, availability, clients and communication from one place — so you can focus on coaching, not coordination.' },
   { q: 'Can clients book coaching sessions online?', a: 'Yes. A client opens your booking link, chooses a session such as a discovery call or a 1:1, picks a convenient time and confirms — no DMs or waiting for a reply.' },
   { q: 'Can I take a paid discovery call?', a: 'Yes. Create a paid intro or discovery call with its own fee and duration. Clients pay upfront through Razorpay when they book, so you only spend time on committed clients.' },
   { q: 'Can I share my booking link in my Instagram bio?', a: 'Yes. Your link works anywhere — put it in your Instagram or LinkedIn bio, your newsletter or your DMs. One link handles all your booking requests.' },
   { q: 'Can I collect session fees online?', a: 'Yes. Collect fees upfront through Razorpay — UPI, cards or netbanking — before the session.' },
   { q: 'Can I sell coaching packages or run group sessions?', a: 'You can offer as many 1:1 session types as you like, each with its own duration, fee and availability, and sell courses or digital products alongside them. Multi-session packages, recurring bookings and group sessions are not available yet; each session is booked and paid for on its own.' },
   { q: 'Can I run online sessions?', a: 'Yes. Offer online sessions with automatic Google Meet links, or mark a service as in-person — or both. The client picks the mode that suits them.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  GOODS_FAQ,
 ];
 
 
@@ -271,7 +272,7 @@ export default function LifeCoaches() {
     description: 'Appointment booking software for life and wellness coaches in India. Clients book sessions and discovery calls online. 0% appointment commission on Pro.',
     keywords: 'appointment booking software for coaches, life coach scheduling software india, book coaching session online, wellness coach booking page, paid discovery call scheduling, coaching appointment software',
     ogTitle: 'Your practice runs on sessions. Let Meeticulous schedule them.',
-    ogDescription: 'Clients book coaching sessions, pay upfront and get WhatsApp reminders — automatically. A calm booking page for life and wellness coaches in India.',
+    ogDescription: 'Clients book coaching sessions, pay upfront and get WhatsApp reminders — automatically. One booking page for life and wellness coaches in India.',
   };
 
   // One @graph (WebSite · Organization · WebPage · SoftwareApplication · Service ·
@@ -331,11 +332,11 @@ export default function LifeCoaches() {
         <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
           <div className="w-full py-14 text-center sm:py-16 lg:max-w-[36rem] lg:py-0 lg:text-left">
             <Reveal as="h1" instant className="font-heading text-[clamp(1.5rem,3.6vw,2.7rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-[color:var(--ca-ink)]">
-              Flexible appointment booking software for{' '}
-              <span style={{ color: 'var(--ca-primary)' }}>life coaches</span> managing one-to-one sessions.
+              Appointment booking software for{' '}
+              <span style={{ color: 'var(--ca-primary)' }}>life coaches.</span> Sessions paid before they start.
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg lg:mx-0">
-              Meeticulous is appointment booking software for life coaches — stop losing clients in your DMs; they book sessions, pay upfront, and get reminded, so you coach instead of coordinating.
+              Meeticulous is appointment booking software for life coaches — stop losing clients in your DMs; they book sessions, pay upfront, and get reminded, so you coach instead of coordinating. Pro takes 0% commission on appointments.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
               <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
@@ -423,7 +424,7 @@ export default function LifeCoaches() {
             ))}
           </Reveal>
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -489,7 +490,7 @@ export default function LifeCoaches() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Trade the busywork for <span style={{ color: 'var(--ca-primary)' }}>a calmer way to work.</span>
+              Trade the chasing for <span style={{ color: 'var(--ca-primary)' }}>more coaching.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-neutral-500">See a coach&apos;s day before and after Meeticulous.</Reveal>
           </div>
@@ -589,7 +590,7 @@ export default function LifeCoaches() {
                 <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
+                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-neutral-500">/month</span>
                   {yearly && <span className="ml-1 pb-2 text-sm text-muted line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
@@ -597,7 +598,7 @@ export default function LifeCoaches() {
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
                     <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                    <span>Everything in Free</span>
+                    <span>Everything in Starter</span>
                   </li>
                   {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">
@@ -612,7 +613,7 @@ export default function LifeCoaches() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> Access to all features with no hidden fees</span>
+            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -627,7 +628,7 @@ export default function LifeCoaches() {
 
         <div className="mx-auto max-w-none">
           <Reveal as="p" delay={0.04} className="font-heading text-[clamp(1.35rem,2.6vw,1.9rem)] font-semibold leading-[1.42] tracking-[-0.01em] text-[color:var(--ca-ink)] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-heading first-letter:text-[4.5rem] first-letter:font-black first-letter:leading-[0.68] first-letter:text-action-dark lg:text-xl lg:first-letter:text-5xl">
-            Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, DMs, notebooks and payment tools, coaches manage every client session from one calm platform — built for Indian professionals, and designed for the way modern practices actually work.
+            Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, DMs, notebooks and payment tools, coaches manage every client session from one place — built for Indian professionals, and designed for the way modern practices actually work.
           </Reveal>
           <Reveal delay={0.1} className="mt-12 border-t lg:mt-6 border-black/10">
             {TRUST_STRIP.map((it) => (
@@ -681,7 +682,7 @@ export default function LifeCoaches() {
               Spend less time scheduling. <span style={{ color: GLOW }}>Spend more time coaching.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mx-auto mt-4 text-base leading-relaxed text-white/75">
-              Set up your booking page today and give your clients a calmer way to work with you.
+              Set up your booking page today and give your clients an easier way to book you.
             </Reveal>
             <Reveal delay={0.1} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
             </Reveal>

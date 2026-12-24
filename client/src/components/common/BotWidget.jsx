@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { streamBot, sendBotFeedback, botEscalateSendOtp, botEscalateVerifyOtp, botEscalateRating, botEscalateHandoff } from '../../services/api';
-import Markdown from './Markdown';
+import TithiReply from './TithiReply';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 // Persisted across reloads: a stable anonymous visitor id (so support can recognise
@@ -178,7 +178,9 @@ export default function BotWidget() {
         onDone: (d) => {
           if (d.conversationId) { setConversationId(d.conversationId); lsSet(CONVO_KEY, d.conversationId); }
           setMessages((m) => patchLastAssistant(m, (a) => ({
-            ...a, streaming: false, cited_sources: d.cited_sources || [], followups: d.followups || [],
+            // The server's checked text replaces what streamed (links and internal words removed).
+            ...a, content: d.answer || a.content, freeTalk: !!d.freeTalk,
+            streaming: false, cited_sources: d.cited_sources || [], followups: d.followups || [],
             escalate: !!d.escalate, messageId: d.messageId || null,
             pills: Array.isArray(d.pills) ? d.pills : [], locked: !!d.locked,
           })));
@@ -367,7 +369,7 @@ export default function BotWidget() {
                       {m.role === 'user' ? (
                         <p className="whitespace-pre-wrap">{m.content}</p>
                       ) : m.content ? (
-                        <div className="bolt-md [&>div]:text-[12px]"><Markdown source={m.content} externalLinks="strip" /></div>
+                        <div className="bolt-md [&>div]:text-[12px]"><TithiReply text={m.content} externalLinks="strip" /></div>
                       ) : (
                         <div className="flex gap-1 py-1" aria-label="Tithi is typing">
                           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink/40 [animation-delay:0ms]" />
@@ -383,6 +385,7 @@ export default function BotWidget() {
                       {m.role === 'assistant' && !m.escalate && !m.streaming && m.content && (() => {
                         const top = (m.cited_sources || []).find((s) => sourceHref(s));
                         const href = top && sourceHref(top);
+                        if (m.freeTalk && !href) return null; // no "Still stuck?" under a joke
                         return (
                           <div className="mt-2.5 border-t border-dashed border-ink/15 pt-2 text-[11px] leading-snug text-ink/60">
                             {href ? <>Want the full details? Read{' '}

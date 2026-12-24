@@ -26,6 +26,7 @@ Extends `auth.users`. One row per user (host or guest).
 | social_links | JSONB | `{ instagram, youtube, linkedin, ... }` |
 | theme_color | TEXT | Hex color (plan-gated palette) |
 | is_verified | BOOLEAN | Admin-set verification badge |
+| page_closed | BOOLEAN | Default false. Public page closed, no new sales; buyers keep access (v3.279, `services/hostPage.js`) |
 | plan | TEXT | `'explorer'` \| `'creator'` \| `'professional'` |
 | plan_expires_at | TIMESTAMPTZ | Null = no expiry (lifetime) |
 | plan_updated_at | TIMESTAMPTZ | |
@@ -435,6 +436,10 @@ Added to the existing `bookings` table (old rows keep original snapshots):
 ## Migration Status Log (moved from CLAUDE.md, 2026-11-28)
 Per-migration applied/pending record with verification notes. Newest state wins where entries disagree; the 2026-11-17 "Live state re-verified" entry overrides older ones. Add every new migration here, not in CLAUDE.md.
 
+**Applied 2026-12-24: `v3.277_intel_archive_bucket.sql`** (founder's yes). Created the private `intel-archive` bucket the analytics prune archives to; verified live: private, no storage policies.
+
+**Waiting: `v3.276_mask_logged_codes.sql`, NOT applied (2026-12-23).** Masks one-time codes in old `email_logs` and `notification_logs` rows. Run it only after the release with `server/utils/codeMask.js` is live, with the founder's go: until then new rows still arrive with a code. No row is deleted. The screens hide old codes without it.
+
 All migrations through **v3.57 are APPLIED** on both prod (Mumbai `PROD_PROJECT_REF`)
 and staging (Tokyo `STAGING_PROJECT_REF`), verified by live schema introspection.
 Items previously listed here as pending are now live:
@@ -771,6 +776,11 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.280** (`v3.280_membership_host_suspended_event.sql`) — **NOT applied** (written 2026-12-24). Adds the notification event `MEMBERSHIP_HOST_SUSPENDED` with email and bell on. Additive. Until it is applied the email goes out (the server adds the row at boot) and the bell stays off.
+- **v3.279** (`v3.279_host_page_closed.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: `profiles.page_closed` boolean, NOT NULL, default false, no page closed, no anon/authenticated read or write. Additive.
+- **v3.278** (`v3.278_credit_notes.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: table `credit_notes` with 30 columns, 7 indexes, RLS on, no policy, no anon/authenticated grant; `create_credit_note` runs for service_role only, `search_path` pinned; 0 rows and no `CRN` counter yet. Additive. The code that issues notes ships after it.
+- **v3.275** (`v3.275_product_purchase_order_unique.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved) and verified: `idx_product_purchases_rzp_order` present, 58 purchases unchanged, no duplicate orders before or after. The index was defined in v1.10 and never created on live. The second index of v1.10 (`idx_product_purchases_free_dedupe`) is **not applied on purpose**: `freeDownload` inserts a new row when the 24-hour link has expired, and that index would make it fail. Rollback in file header.
+- **v3.274** (`v3.274_revoke_browser_reads_profiles_products_reviews.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved) and verified: anon/authenticated hold no SELECT on `profiles`, `products` or `reviews`, column grants included (service_role still does); `/rest/v1` answers `42501` for all three with the public key; host, product and explore pages and their API answers are unchanged, and the database log shows no other refused read. Replaces the `profiles` column list of v3.205. Rollback in file header.
 - **v3.273** (`v3.273_membership_benefits.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved), after PR #886 merged, and verified: 9 new columns, 6 notification events with email and bell on, the flag present and off, 21 subscriptions, 19 tiers and 2 charges unchanged, membership pages and API answer 200. Adds `benefits` to tiers, `tagline` and `faqs` to programmes, `terms_version` and `terms_accepted_at` to subscriptions, and the flag `membership_storefront_v2` (off).
 - **v3.272** (`v3.272_membership_plan_changes.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved), after PR #882 merged, and verified: 4 `pending_*` columns, tier key `NO ACTION`, status allows `archived`, private `community-private` bucket, 21 subscriptions and 19 tiers unchanged, membership pages and embeds answer 200. Adds `pending_subscription_id` / `pending_tier_id` / `pending_cadence` / `pending_approved_at` to `community_membership_subscriptions` (a plan change waiting to start), makes the `tier_id` key `NO ACTION` so removing a tier can never erase subscriptions, allows tier status `archived`, and creates the private `community-private` bucket for photos on members-only posts. Until it is applied, plan changes answer "not available" before any payment opens and members-only posts with photos are refused. `scripts/moveGatedMedia.js` had nothing to move: live had no photos on members-only posts.
 - **v3.271** (`v3.271_badge_svg_icons.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved), after the client release that ships the files was live. Verified: 16 of 22 badges use `/brand/badges/*.svg` and every file loads; the other 6 keep their own uploaded images because no built-in icon matches them. Rollback is in the file header.

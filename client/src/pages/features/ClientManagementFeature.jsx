@@ -20,7 +20,7 @@
 // server/controllers/crmController.js + client/src/pages/ClientsList.jsx /
 // ClientDetail.jsx. Clients are derived from bookings (keyed by phone, else
 // email; only clients with a confirmed booking, free ₹0 sessions included).
-// Free plan view = 10 most recent clients (planService limits.crm = 10, capped
+// Free plan view = 50 most recent clients (planService limits.crm = 50, capped
 // in crmService.listClients, CSV export capped the same); Pro = all
 // (-1). Notes max 5,000 chars. Lapsed = 2+ bookings, none upcoming, last one
 // over 60 days ago (LAPSE_DAYS). Host-scoped: hostId always from the auth token.
@@ -43,7 +43,7 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, STARTER_CRM_CLIENTS } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -59,7 +59,9 @@ const MUTED = '#605B68';      // body copy on cream (AA)
 const TINTS = ['#EDE7F7', '#F6E7D2', '#F3DCEA', '#E7E1F4']; // avatar backgrounds (Tara pastels)
 
 // Same cap the server applies on the free plan (planService limits.crm).
-export const FREE_CRM_CLIENTS = 10;
+export const FREE_CRM_CLIENTS = STARTER_CRM_CLIENTS;
+// The avatar grid is a scaled picture: 14 faces, 10 kept on Starter.
+const GRID_KEPT = 10;
 
 const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
 const initials = (name) => name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
@@ -158,7 +160,7 @@ const FAQ = [
   { q: 'Do I have to add clients myself?', a: 'No. Anyone who makes a confirmed booking with you, paid or a free ₹0 session, is added to your list automatically. There is nothing to type in.' },
   { q: 'What if the same person books again?', a: 'Clients are matched by phone number (or email when there is no phone), so a second booking lands under the same name and they get a Recurring badge.' },
   { q: 'Who can see my notes?', a: 'Notes live in your dashboard and are never shown to your client. Each note can be up to 5,000 characters, and you can delete any of them.' },
-  { q: 'Can I export my client list?', a: `Yes. Export a CSV with each client's name, phone, email, number of bookings, total spent, first and last booking, and whether they are recurring. On ${FREE_PLAN.name} the export covers the same ${FREE_CRM_CLIENTS} most recent clients.` },
+  { q: 'Can I export my client list?', a: `Yes. Export a CSV with each client's name, phone, email, number of bookings, total spent, first and last booking, and whether they are recurring. On ${FREE_PLAN.name} the export covers the same ${FREE_CRM_CLIENTS} most recent clients, with phone numbers shortened to the last 4 digits.` },
   { q: 'Can anyone else see my clients?', a: 'No. Your client list is built only from your own bookings and every request is tied to your account, so other hosts never see your clients.' },
   { q: 'Do abandoned checkouts show up as clients?', a: 'No. Someone who started a booking but never paid is not added. Only confirmed bookings count.' },
 ];
@@ -337,6 +339,7 @@ function PlanLens() {
     ['Who appears in your list', `Your ${FREE_CRM_CLIENTS} most recent clients`, 'Every client, ever'],
     ['History, total spent and notes', `For those ${FREE_CRM_CLIENTS}`, 'For everyone'],
     ['CSV export', `Those ${FREE_CRM_CLIENTS}`, 'Your whole list'],
+    ['Phone numbers', 'Last 4 digits', 'Full number'],
     ['Search, sort and Lapsed filter', 'Included', 'Included'],
     ['Commission on bookings', '9%', '0% Meeticulous platform commission'], // Starter | Pro columns
     ['Price', '₹0', `₹${PREMIUM_PLAN.monthly}/mo or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/yr`],
@@ -362,7 +365,7 @@ function PlanLens() {
           </div>
           <div className="mt-6 grid grid-cols-7 gap-2.5">
             {GRID_NAMES.map((n, i) => {
-              const shown = !free || i < FREE_CRM_CLIENTS;
+              const shown = !free || i < GRID_KEPT;
               return (
                 <span key={n} className="flex justify-center transition-opacity duration-300" style={{ opacity: shown ? 1 : 0.22 }} title={n}>
                   <Avatar name={n} i={i} size="h-10 w-10 text-[11px]" />
@@ -375,7 +378,7 @@ function PlanLens() {
               ? `On ${FREE_PLAN.name}, your list shows your ${FREE_CRM_CLIENTS} most recent clients. Older ones are still in your bookings, they just leave the list.`
               : `On ${PREMIUM_PLAN.name}, every client who has ever booked with you stays in your list.`}
           </p>
-          <p className="mt-2 text-[11px]" style={{ color: MUTED }}>Illustration: a host with 14 sample clients</p>
+          <p className="mt-2 text-[11px]" style={{ color: MUTED }}>Illustration with sample clients, not to scale</p>
         </div>
         <p className="mt-4 text-sm" style={{ color: MUTED }}>
           Full plan details on the{' '}
@@ -456,7 +459,7 @@ export default function ClientManagementFeature() {
             <nav aria-label="Breadcrumb" className="text-xs" style={{ color: MUTED }}>
               <Link to="/" className="hover:no-underline hover:opacity-70" style={{ color: MUTED }}>Home</Link>
               <span aria-hidden className="mx-2">/</span>
-              <span>Features</span>
+              <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" style={{ color: INK }}>Client management</span>
             </nav>

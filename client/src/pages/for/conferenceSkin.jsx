@@ -143,7 +143,7 @@ export function SeatingChartMock({ mock }) {
         <div className="flex items-center gap-3">
           <span className="whitespace-nowrap text-[15px] font-extrabold text-[color:var(--v2-ink)]">{L.svc?.price}</span>
           <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-2 text-[12px] font-semibold text-white" style={{ background: 'var(--v2-accent-cta)' }}>
-            Hold date <ArrowRight size={13} />
+            Book slot <ArrowRight size={13} />
           </span>
         </div>
       </div>
@@ -282,7 +282,7 @@ export default function ConferenceSections({ data, wrap, Counter, icons, routeSt
       {/* ════════ TESTIMONIALS — event name badges ════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className={`mx-auto ${wrap}`}>
-          <SectionHead title="Venues that stopped" accent="chasing enquiries." lead="What hosts say." oneLine center />
+          <SectionHead title="What hosts say" accent="about Meeticulous." lead="In their own words." oneLine center />
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {testimonials.map((t, i) => (
               <Reveal key={t.name} delay={i * 0.06} className="h-full">

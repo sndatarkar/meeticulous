@@ -1,6 +1,6 @@
 // AdminGstInvoices.jsx — /admin/gst/invoices — tabbed invoice view + tax detail.
-// Sales invoices are real; purchase/credit/debit/cancelled are empty by design
-// (no input GST, no credit notes yet) and render the server's explanatory note.
+// Sales invoices and credit notes are real; purchase/debit/cancelled are empty by design
+// (no input GST, no debit notes) and render the server's explanatory note.
 import React, { useState, useEffect, useCallback } from 'react';
 import { PageHeader, Card, Badge, Btn, Skeleton } from '../../components/admin/ui';
 import { adminGstInvoices, adminGstInvoice, adminGstInvoiceDownload } from '../../services/api';
@@ -71,13 +71,13 @@ export default function AdminGstInvoices() {
       ) : state.empty ? (
         <div className="adm-card rounded-2xl py-16 text-center adm-t3 px-6">{state.note}</div>
       ) : !state.rows.length ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3">No invoices in this period.</div>
+        <div className="adm-card rounded-2xl py-16 text-center adm-t3">{tab === 'credit' ? 'No credit notes' : 'No invoices'} in this period.</div>
       ) : (
         <Card className="!p-0 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm tabular-nums">
               <thead>
-                <tr className="text-[11px] adm-t3 border-b adm-border">
+                <tr className="text-[12px] adm-t3 border-b adm-border">
                   <th className="text-left px-4 py-3">Invoice</th>
                   <th className="text-left px-4 py-3">Date</th>
                   <th className="text-left px-4 py-3">Buyer</th>
@@ -113,7 +113,7 @@ export default function AdminGstInvoices() {
 
       {!state.empty && (
         <div className="flex items-center justify-between mt-4">
-          <span className="text-sm adm-t3">{num(state.total)} invoices</span>
+          <span className="text-sm adm-t3">{num(state.total)} {tab === 'credit' ? 'credit notes' : 'invoices'}</span>
           <div className="flex items-center gap-3">
             <Btn variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Btn>
             <span className="text-sm">Page {page} of {totalPages}</span>
@@ -162,7 +162,11 @@ function InvoiceDetailModal({ detail, onClose }) {
               </div>
             </div>
 
-            <div className="text-[11px] adm-t3 mb-1">Buyer</div>
+            {inv.credit_note_number && (
+              <div className="text-sm mb-4">Credit note against invoice {inv.original_invoice_number} of {fmtDate(inv.original_issued_at)}</div>
+            )}
+
+            <div className="text-[12px] adm-t3 mb-1">Buyer</div>
             <div className="text-sm mb-1">{inv.buyer_name}</div>
             <div className="text-xs adm-t3 mb-4">
               {inv.buyer_gstin ? `GSTIN ${inv.buyer_gstin}` : 'No GSTIN'} · POS {inv.place_of_supply || '—'} · SAC {inv.sac_code || '—'}
@@ -180,7 +184,7 @@ function InvoiceDetailModal({ detail, onClose }) {
 
             {!!(detail.issues || []).length && (
               <div className="mb-4">
-                <div className="text-[11px] adm-t3 mb-2">Issues</div>
+                <div className="text-[12px] adm-t3 mb-2">Issues</div>
                 <div className="flex flex-col gap-2">
                   {detail.issues.map((i, idx) => (
                     <div key={idx} className="flex items-start gap-2">
@@ -192,7 +196,7 @@ function InvoiceDetailModal({ detail, onClose }) {
               </div>
             )}
 
-            <div className="text-[11px] adm-t3 mb-1">Source record</div>
+            <div className="text-[12px] adm-t3 mb-1">Source record</div>
             <div className="text-xs adm-t2">{detail.source?.type} · {detail.source?.id}{detail.source?.payment_id ? ` · payment ${detail.source.payment_id}` : ''}</div>
           </>
         )}

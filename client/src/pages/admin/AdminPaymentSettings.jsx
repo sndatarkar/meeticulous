@@ -74,16 +74,19 @@ const AdminPaymentSettings = () => {
 
       <Card className="space-y-5">
         {/* Enabled */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm font-medium adm-t1">Razorpay enabled</p>
             <p className="text-xs adm-t3">When off, payment flows are disabled platform-wide.</p>
           </div>
           <button
             onClick={() => setForm((f) => ({ ...f, enabled: !f.enabled }))}
-            className={`relative w-12 h-6 rounded-full transition-colors ${form.enabled ? "bg-emerald-500" : "bg-gray-300"}`}
+            role="switch"
+            aria-checked={!!form.enabled}
+            aria-label="Razorpay enabled"
+            className={`relative w-12 !min-h-6 flex-shrink-0 rounded-full transition-colors ${form.enabled ? "bg-[var(--adm-ok)]" : "bg-[var(--adm-text-3)]"}`}
           >
-            <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${form.enabled ? "left-[26px]" : "left-0.5"}`} />
+            <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-transform ${form.enabled ? "left-[26px]" : "left-0.5"}`} />
           </button>
         </div>
 
@@ -98,14 +101,14 @@ const AdminPaymentSettings = () => {
         {/* Key ID */}
         <div>
           <label className="block text-sm font-medium adm-t1 mb-1">Key ID</label>
-          <input className="fb-input font-mono text-sm" placeholder="rzp_test_xxxxxxxx or rzp_live_xxxxxxxx"
+          <input className="fb-input adm-t1 font-mono text-sm" placeholder="rzp_test_xxxxxxxx or rzp_live_xxxxxxxx"
             value={form.key_id} onChange={(e) => setForm((f) => ({ ...f, key_id: e.target.value }))} />
         </div>
 
         {/* Key Secret */}
         <div>
           <label className="block text-sm font-medium adm-t1 mb-1">Key Secret</label>
-          <input type="password" className="fb-input font-mono text-sm" autoComplete="new-password"
+          <input type="password" className="fb-input adm-t1 font-mono text-sm" autoComplete="new-password"
             placeholder={cfg?.key_secret_set ? `Saved (${cfg.key_secret_hint}) — leave blank to keep` : "Enter key secret"}
             value={form.key_secret} onChange={(e) => setForm((f) => ({ ...f, key_secret: e.target.value }))} />
           <p className="text-xs adm-t3 mt-1">Stored encrypted. Leave blank to keep the existing secret.</p>
@@ -114,7 +117,7 @@ const AdminPaymentSettings = () => {
         {/* Webhook Secret */}
         <div>
           <label className="block text-sm font-medium adm-t1 mb-1">Webhook Secret</label>
-          <input type="password" className="fb-input font-mono text-sm" autoComplete="new-password"
+          <input type="password" className="fb-input adm-t1 font-mono text-sm" autoComplete="new-password"
             placeholder={cfg?.webhook_secret_set ? "Saved — leave blank to keep" : "Enter webhook secret"}
             value={form.webhook_secret} onChange={(e) => setForm((f) => ({ ...f, webhook_secret: e.target.value }))} />
         </div>
@@ -123,7 +126,7 @@ const AdminPaymentSettings = () => {
         <div className="border-t adm-border pt-4">
           <label className="block text-sm font-medium adm-t1 mb-1">Webhook URL</label>
           <div className="flex gap-2">
-            <input className="fb-input font-mono text-xs bg-[var(--adm-hover)]" readOnly value={cfg?.webhook_url || ""} />
+            <input className="fb-input adm-t1 font-mono text-xs bg-[var(--adm-hover)]" readOnly value={cfg?.webhook_url || ""} />
             <Btn variant="outline" size="sm" onClick={copyWebhook} className="whitespace-nowrap">Copy</Btn>
           </div>
           <p className="text-xs adm-t3 mt-1">
@@ -150,7 +153,7 @@ const AdminPaymentSettings = () => {
             Heals pending subscriptions whose activation webhook was missed, and releases orphaned
             mandates — ones that never authorized or pointed at a rotated key — so the vendor can retry.
           </p>
-          <dl className="text-sm adm-t2 grid grid-cols-2 gap-x-6 gap-y-2">
+          <dl className="text-sm adm-t2 grid sm:grid-cols-2 gap-x-6 gap-y-2">
             <div className="flex justify-between border-b adm-border pb-1">
               <dt className="adm-t3">Orphans released (total)</dt>
               <dd className="font-mono font-medium">{cfg.reconciler.released_total ?? 0}</dd>

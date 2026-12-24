@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-09
+last_verified: 2026-12-24
 verified_against: server/lib/cancellationPolicy.js, server/services/refundService.js, server/controllers/bookingController.js, client/src/pages/Refund.jsx
 product_area: payments
 ---
@@ -12,7 +12,7 @@ If a payment fails, you are **not charged** — no money is kept for a failed at
 
 ## Refunds
 
-When you cancel a **paid** booking, the refund is **automatic** — no request needed. It goes back to your original payment method. The amount depends on when you cancel (the standard policy):
+When you cancel a **paid** booking, you don't need to ask for the refund. Our team reviews it under the [refund policy](/refund), and an approved refund goes back to your original payment method. The amount depends on when you cancel (the standard policy):
 
 - **24 hours or more** before the session — 100% of the service price.
 - **6 to 24 hours** before — 50% of the service price.
@@ -36,7 +36,7 @@ If you were charged but don't see a confirmed booking, don't book again straight
 
 **How do I cancel?** Open the booking on your [My Bookings](/user/my-bookings) page (or use the manage booking link in your confirmation email) and choose **Cancel**. Only the person who booked (or the host) can cancel. See [Reschedule or cancel a booking](/help/docs/reschedule-or-cancel).
 
-**Does cancelling refund me automatically?** Yes, for a paid booking — the refund follows the timing above and goes back to your original payment method.
+**Do I need to ask for a refund after cancelling?** No. Our team reviews it, the amount follows the timing above, and it goes back to your original payment method.
 
 **Will the host be notified if I cancel?** Yes — cancellations, like reschedules and confirmations, notify both sides automatically.
 

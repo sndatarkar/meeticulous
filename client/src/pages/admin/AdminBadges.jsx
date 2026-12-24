@@ -200,7 +200,7 @@ const AdminBadges = () => {
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
               <thead>
-                <tr className="text-left text-[11px]r adm-t3 border-b adm-border">
+                <tr className="text-left text-[12px] adm-t3 border-b adm-border">
                   <th className="px-4 py-2.5">Badge</th><th className="px-4 py-2.5">Category</th>
                   <th className="px-4 py-2.5">Type</th><th className="px-4 py-2.5">Status</th>
                   <th className="px-4 py-2.5">Earned</th><th className="px-4 py-2.5">Flags</th><th className="px-4 py-2.5">Actions</th>
@@ -213,7 +213,7 @@ const AdminBadges = () => {
                       <div className="flex items-center gap-2.5">
                         {b.image_url
                           ? <img src={b.image_url} alt={b.name} className="w-8 h-8 rounded object-contain border adm-border p-0.5" />
-                          : <div className="w-8 h-8 rounded bg-gradient-to-br from-orange-100 to-amber-100 border adm-border flex items-center justify-center text-xs font-bold text-orange-500">{b.name[0]}</div>}
+                          : <div className="w-8 h-8 rounded adm-badge-info flex items-center justify-center text-xs font-bold">{b.name[0]}</div>}
                         <span className="font-medium adm-t1">{b.name}</span>
                       </div>
                     </td>
@@ -221,14 +221,14 @@ const AdminBadges = () => {
                     <td className="px-4 py-2.5 text-xs capitalize adm-t2">{b.badge_type}</td>
                     <td className="px-4 py-2.5"><Badge tone={STATUS_TONE[b.status]}><span className="capitalize">{b.status}</span></Badge></td>
                     <td className="px-4 py-2.5 text-xs font-semibold adm-t1">{b.earned_count}</td>
-                    <td className="px-4 py-2.5 text-[10px] space-x-1">
-                      {b.is_bas_team && <span className="px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 font-bold">MTCLS</span>}
-                      {b.is_negative && <span className="px-1.5 py-0.5 rounded bg-red-50 text-red-600 font-bold">NEG</span>}
+                    <td className="px-4 py-2.5 text-[12px] space-x-1">
+                      {b.is_bas_team && <span className="px-1.5 py-0.5 rounded adm-badge-warn font-bold">MTCLS</span>}
+                      {b.is_negative && <span className="px-1.5 py-0.5 rounded adm-badge-danger font-bold">NEG</span>}
                     </td>
                     <td className="px-4 py-2.5 text-xs whitespace-nowrap">
-                      <button onClick={() => openEdit(b)} className="text-indigo-600 font-semibold hover:underline mr-3">Edit</button>
-                      {b.status !== 'active' && <button onClick={() => setStatus(b, 'active')} className="text-emerald-600 font-semibold hover:underline mr-3">Activate</button>}
-                      {b.status !== 'archived' && <button onClick={() => setStatus(b, 'archived')} className="text-amber-600 font-semibold hover:underline">Archive</button>}
+                      <button onClick={() => openEdit(b)} className="text-maroon font-semibold hover:underline mr-3">Edit</button>
+                      {b.status !== 'active' && <button onClick={() => setStatus(b, 'active')} className="text-[color:var(--adm-ok)] font-semibold hover:underline mr-3">Activate</button>}
+                      {b.status !== 'archived' && <button onClick={() => setStatus(b, 'archived')} className="text-[color:var(--adm-warn)] font-semibold hover:underline">Archive</button>}
                     </td>
                   </tr>
                 ))}
@@ -252,7 +252,7 @@ const AdminBadges = () => {
           <div className="flex flex-wrap gap-2 mb-4">
             {vendorResults.map((v) => (
               <button key={v.id} onClick={() => openVendor(v)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border adm-border ${vendorPanel?.vendor?.id === v.id ? 'bg-gray-900 text-white' : 'adm-t2 adm-hoverable'}`}>
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border adm-border ${vendorPanel?.vendor?.id === v.id ? 'bg-maroon text-white' : 'adm-t2 adm-hoverable'}`}>
                 {v.name} <span className="opacity-60">({v.email})</span>
               </button>
             ))}
@@ -265,7 +265,7 @@ const AdminBadges = () => {
             <div className="space-y-1.5 mb-4">
               {vendorPanel.awards.length === 0 && <p className="text-xs adm-t3">No badges yet.</p>}
               {vendorPanel.awards.map((a) => (
-                <div key={a.id} className={`flex items-center justify-between text-xs px-3 py-2 rounded-lg ${a.revoked_at ? 'bg-[var(--adm-hover)] adm-t3' : 'bg-emerald-50/50'}`}>
+                <div key={a.id} className={`flex items-center justify-between text-xs px-3 py-2 rounded-lg ${a.revoked_at ? 'bg-[var(--adm-hover)] adm-t3' : 'bg-[var(--adm-ok-bg)]'}`}>
                   <div>
                     <span className="font-semibold adm-t1">{a.badges?.name}</span>
                     <span className="ml-2 adm-t3">
@@ -275,20 +275,20 @@ const AdminBadges = () => {
                     </span>
                   </div>
                   {!a.revoked_at && a.badges?.badge_type === 'manual' && (
-                    <button onClick={() => revoke(a)} className="text-red-500 font-semibold hover:underline">Revoke</button>
+                    <button onClick={() => revoke(a)} className="text-[color:var(--adm-danger)] font-semibold hover:underline">Revoke</button>
                   )}
                 </div>
               ))}
             </div>
             <div className="flex flex-wrap gap-2 items-end">
               <div className="flex-1 min-w-[180px]">
-                <label className="block text-[11px] font-semibold adm-t3 mb-1">Assign manual badge</label>
+                <label className="block text-[12px] font-semibold adm-t3 mb-1">Assign manual badge</label>
                 <MeetDropdown size="sm" ariaLabel="Assign manual badge" value={assignForm.badge_id} placeholder="Select badge…"
                   onChange={(v) => setAssignForm((f) => ({ ...f, badge_id: v }))}
                   options={manualBadges.map((b) => ({ value: b.id, label: b.name }))} />
               </div>
               <div className="flex-[2] min-w-[220px]">
-                <label className="block text-[11px] font-semibold adm-t3 mb-1">Reason (required)</label>
+                <label className="block text-[12px] font-semibold adm-t3 mb-1">Reason (required)</label>
                 <input className="fb-input text-sm" value={assignForm.reason} onChange={(e) => setAssignForm((f) => ({ ...f, reason: e.target.value }))} placeholder="Why is this badge being assigned?" />
               </div>
               <Btn size="sm" onClick={assign}>Assign</Btn>
@@ -305,14 +305,14 @@ const AdminBadges = () => {
               <h2 className="text-lg font-bold adm-t1">{editingId ? 'Edit Badge' : 'New Badge'}</h2>
               <div className="flex gap-1">
                 {[1, 2, 3, 4].map((s) => (
-                  <span key={s} className={`w-6 h-1.5 rounded-full ${step >= s ? 'bg-maroon' : 'bg-gray-200'}`} />
+                  <span key={s} className={`w-6 h-1.5 rounded-full ${step >= s ? 'bg-maroon' : 'bg-[var(--adm-border)]'}`} />
                 ))}
               </div>
             </div>
 
             {step === 1 && (
               <div className="space-y-3">
-                <p className="text-xs font-bold adm-t3r">Step 1 — Basic information</p>
+                <p className="text-xs font-bold adm-t3">Step 1 — Basic information</p>
                 <div><label className="block text-sm font-medium adm-t1 mb-1">Name</label>
                   <input className="fb-input" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} /></div>
                 <div><label className="block text-sm font-medium adm-t1 mb-1">Description</label>
@@ -323,19 +323,19 @@ const AdminBadges = () => {
                     <div className="w-16 h-16 rounded-xl border adm-border bg-[var(--adm-hover)] flex items-center justify-center overflow-hidden flex-shrink-0 p-1">
                       {form.image_url
                         ? <img src={form.image_url} alt="badge" className="w-full h-full object-contain" />
-                        : <span className="text-[10px] adm-t3 text-center px-1">No image</span>}
+                        : <span className="text-[12px] adm-t3 text-center px-1">No image</span>}
                     </div>
                     <div className="flex-1">
-                      <label className={`fb-btn fb-btn--secondary text-sm cursor-pointer inline-block ${uploadingImg ? 'opacity-60 pointer-events-none' : ''}`}>
+                      <label className={`fb-btn fb-btn--secondary !shadow-none text-sm cursor-pointer inline-block ${uploadingImg ? 'opacity-60 pointer-events-none' : ''}`}>
                         {uploadingImg ? 'Uploading…' : (form.image_url ? 'Replace image' : 'Upload image')}
                         <input type="file" accept="image/png,image/jpeg,image/jpg,image/webp" className="hidden"
                           onChange={(e) => { handleImageUpload(e.target.files?.[0]); e.target.value = ''; }} />
                       </label>
                       {form.image_url && (
                         <button type="button" onClick={() => setForm((f) => ({ ...f, image_url: '' }))}
-                          className="ml-2 text-[12px] text-red-500 hover:underline">Remove</button>
+                          className="ml-2 text-[12px] text-maroon hover:underline">Remove</button>
                       )}
-                      <p className="text-[11px] adm-t3 mt-1">Pick a built-in SVG below, or upload PNG/JPG/WEBP (up to 2MB).</p>
+                      <p className="text-[12px] adm-t3 mt-1">Pick a built-in SVG below, or upload PNG/JPG/WEBP (up to 2MB).</p>
                     </div>
                   </div>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -361,7 +361,7 @@ const AdminBadges = () => {
                   <MeetDropdown ariaLabel="Category" value={form.category_id} placeholder="No category"
                     onChange={(v) => setForm((f) => ({ ...f, category_id: v }))}
                     options={meta.categories.map((c) => ({ value: c.id, label: c.name }))} /></div>
-                <div className="flex gap-5 pt-1">
+                <div className="flex flex-wrap gap-x-5 gap-y-3 pt-1">
                   <label className="flex items-center gap-2 text-sm adm-t2"><input type="checkbox" checked={form.is_bas_team} onChange={(e) => setForm((f) => ({ ...f, is_bas_team: e.target.checked }))} /> Team badge</label>
                   <label className="flex items-center gap-2 text-sm adm-t2">Rarity
                     <select value={form.rarity} onChange={(e) => setForm((f) => ({ ...f, rarity: e.target.value }))} className="rounded-md border adm-border bg-transparent px-2 py-1 text-sm adm-t1">
@@ -375,9 +375,9 @@ const AdminBadges = () => {
 
             {step === 2 && (
               <div className="space-y-3">
-                <p className="text-xs font-bold adm-t3r">Step 2 — Badge type</p>
+                <p className="text-xs font-bold adm-t3">Step 2 — Badge type</p>
                 {['automatic', 'manual'].map((t) => (
-                  <label key={t} className={`flex items-start gap-3 border adm-border rounded-xl p-3 cursor-pointer ${form.badge_type === t ? 'border-maroon bg-orange-50/40' : ''}`}>
+                  <label key={t} className={`flex items-start gap-3 border rounded-xl p-3 cursor-pointer ${form.badge_type === t ? 'border-[color:var(--adm-accent)] bg-[var(--adm-hover)]' : 'adm-border'}`}>
                     <input type="radio" checked={form.badge_type === t} onChange={() => setForm((f) => ({ ...f, badge_type: t }))} className="mt-1" />
                     <span>
                       <span className="block text-sm font-semibold capitalize adm-t1">{t}</span>
@@ -393,12 +393,12 @@ const AdminBadges = () => {
             {step === 3 && form.badge_type === 'automatic' && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold adm-t3r">Step 3 — Rules</p>
+                  <p className="text-xs font-bold adm-t3">Step 3 — Rules</p>
                   <div className="flex items-center gap-1 text-xs">
                     <span className="adm-t3">Combine with</span>
                     {['AND', 'OR'].map((l) => (
                       <button key={l} onClick={() => setForm((f) => ({ ...f, rule_logic: l }))}
-                        className={`px-2 py-1 rounded font-bold ${form.rule_logic === l ? 'bg-gray-900 text-white' : 'adm-chip adm-t3'}`}>{l}</button>
+                        className={`px-2 py-1 rounded font-bold ${form.rule_logic === l ? 'bg-maroon text-white' : 'adm-chip adm-t3'}`}>{l}</button>
                     ))}
                   </div>
                 </div>
@@ -411,23 +411,23 @@ const AdminBadges = () => {
                     <input type="number" className="fb-input text-sm w-28" value={r.value}
                       onChange={(e) => setForm((f) => ({ ...f, rules: f.rules.map((x, j) => j === i ? { ...x, value: e.target.value } : x) }))} />
                     <button onClick={() => setForm((f) => ({ ...f, rules: f.rules.filter((_, j) => j !== i) }))}
-                      className="text-red-400 hover:text-red-600 text-lg leading-none px-1">×</button>
+                      className="text-[color:var(--adm-danger)] hover:text-[color:var(--adm-danger)] text-lg leading-none px-1">×</button>
                   </div>
                 ))}
                 <div className="flex items-center gap-3">
                   <button onClick={() => setForm((f) => ({ ...f, rules: [...f.rules, { field: meta.fields[0] || 'completed_bookings', operator: '>=', value: '', group_id: 0 }] }))}
-                    className="text-xs font-semibold text-indigo-600 hover:underline">+ Add rule</button>
+                    className="text-xs font-semibold text-maroon hover:underline">+ Add rule</button>
                   <Btn variant="outline" size="sm" onClick={runPreview}>Preview eligible hosts</Btn>
-                  {preview !== null && <span className="text-xs font-bold text-emerald-600">{preview} host(s) would earn this badge now</span>}
+                  {preview !== null && <span className="text-xs font-bold text-[color:var(--adm-ok)]">{preview} host(s) would earn this badge now</span>}
                 </div>
               </div>
             )}
 
             {step === 4 && (
               <div className="space-y-3">
-                <p className="text-xs font-bold adm-t3r">Step 4 — Publish</p>
+                <p className="text-xs font-bold adm-t3">Step 4 — Publish</p>
                 {['draft', 'active', 'archived'].map((s) => (
-                  <label key={s} className={`flex items-start gap-3 border adm-border rounded-xl p-3 cursor-pointer ${form.status === s ? 'border-maroon bg-orange-50/40' : ''}`}>
+                  <label key={s} className={`flex items-start gap-3 border rounded-xl p-3 cursor-pointer ${form.status === s ? 'border-[color:var(--adm-accent)] bg-[var(--adm-hover)]' : 'adm-border'}`}>
                     <input type="radio" checked={form.status === s} onChange={() => setForm((f) => ({ ...f, status: s }))} className="mt-1" />
                     <span>
                       <span className="block text-sm font-semibold capitalize adm-t1">{s}</span>

@@ -43,8 +43,7 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
   FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT,
-} from '../../data/plans';
+  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -52,6 +51,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -63,7 +63,7 @@ const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for In
 
 const SERVICES = [
   { icon: Stethoscope, label: 'Child Consultation', desc: 'General paediatric consultations and check-ups.' },
-  { icon: Syringe, label: 'Vaccination & Immunisation', desc: 'Book shots and keep the schedule on track.' },
+  { icon: Syringe, label: 'Vaccination & Immunisation', desc: 'Book vaccination visits in a clear slot.' },
   { icon: Baby, label: 'Newborn & Well-Baby Care', desc: 'Newborn visits and well-baby check-ups.' },
   { icon: Activity, label: 'Growth & Development', desc: 'Growth monitoring and development reviews.' },
   { icon: Thermometer, label: 'Fever & Sick Visits', desc: 'Same-day slots for a poorly child.' },
@@ -74,7 +74,7 @@ const STEPS = [
   { title: 'Set up your consultations', icon: LayoutDashboard, desc: 'Add your services, fees and clinic hours in minutes.' },
   { title: 'Share your booking link', icon: Share2, desc: 'Put it on Google, your website or WhatsApp — one link.' },
   { title: 'Parents book & pay', icon: CalendarCheck, desc: 'A parent picks a service and a time, and pays upfront.' },
-  { title: 'Everyone gets reminded', icon: BellRing, desc: 'Confirmations and vaccination reminders before every visit.' },
+  { title: 'Everyone gets reminded', icon: BellRing, desc: 'Confirmations and reminders before every booked visit.' },
 ];
 
 const TOOLS = [
@@ -96,8 +96,8 @@ const METRICS = [
 // Real, consented hosts only (data/testimonials.js). Invented quotes removed 2026-12-10.
 const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 4);
 
-const OLD_WAY = ['Parents call to book', 'Missed vaccination follow-ups', 'Fees chased at the desk', 'A paper appointment register', 'Double-booked slots'];
-const NEW_WAY = ['A booking link parents use in a minute', 'Automatic vaccination reminders', 'Fees paid upfront over UPI', 'One calm, synced clinic calendar', 'Conflict-free slots, always accurate'];
+const OLD_WAY = ['Parents call to book', 'Forgotten vaccination visits', 'Fees chased at the desk', 'A paper appointment register', 'Double-booked slots'];
+const NEW_WAY = ['A booking link parents use in a minute', 'Reminders before every booked vaccination visit', 'Fees paid upfront over UPI', 'One synced clinic calendar', 'Conflict-free slots, always accurate'];
 
 const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
@@ -107,14 +107,15 @@ const TRUST_STRIP = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for paediatricians and child-care clinics?', a: 'Yes. Whether you are a solo paediatrician or a children’s clinic with a team, Meeticulous manages your services, availability, appointments and communication from one place — so parents can book without calling and your reception stays calm. It is a scheduling and payment tool, not a medical-records system.' },
+  { q: 'Is Meeticulous suitable for paediatricians and child-care clinics?', a: 'Yes, for one paediatrician’s calendar per account. If your clinic has several doctors, each one runs their own account and link for now. Meeticulous manages your services, availability, appointments and communication from one place — so parents can book without calling and your reception isn’t tied to the phone. It is a scheduling and payment tool, not a medical-records system.' },
   { q: 'Can parents book appointments online?', a: 'Yes. A parent opens your booking link, chooses a service such as a consultation or vaccination, picks a convenient time and confirms — in under a minute, no calls needed.' },
-  { q: 'Can I send vaccination reminders?', a: 'Yes. Meeticulous sends automatic WhatsApp and email reminders before every appointment, which helps parents keep their child’s immunisation schedule on track.' },
+  { q: 'Can I send vaccination reminders?', a: 'Meeticulous reminds parents 24 hours and 1 hour before a booked visit, by email and WhatsApp (WhatsApp on every Pro booking, and for your first 14 days of bookings on Starter). It does not track when the next dose is due.' },
   { q: 'Can I offer same-day sick visits and online consultations?', a: 'Yes. Open same-day slots for sick visits, and offer online consultations with automatic Google Meet links for quick follow-ups — or mark a service as in-clinic.' },
   { q: 'Can I collect the consultation fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the appointment.' },
   { q: 'Is our clinic and family information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and clinic hours, and your booking page is ready to share — parents need nothing more than the link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Can I manage multiple doctors?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two doctors cannot be booked for the same slot, and bookings are not assigned to a team member. Until team scheduling ships, each doctor can run their own account and booking link.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 
@@ -255,11 +256,11 @@ export default function Pediatricians() {
           <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
             <div className="w-full py-14 text-center sm:py-16 lg:max-w-[38rem] lg:py-0 lg:text-left">
               <Reveal as="h1" instant className="font-heading text-[clamp(1.75rem,4.2vw,3rem)] font-extrabold leading-[1.08] tracking-[-0.02em] text-[color:var(--ca-ink)]">
-                Easy online appointment booking software for{' '}
-                <span style={{ color: 'var(--ca-primary)' }}>pediatricians and child-care clinics.</span>
+                Online appointment booking software for{' '}
+                <span style={{ color: 'var(--ca-primary)' }}>pediatricians and child-care clinics.</span> Parents book without calling.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
-                Meeticulous is appointment booking software for pediatricians — parents book consultations and vaccinations, pay upfront, and get gentle reminders, so your waiting room stays calm.
+                Meeticulous is appointment booking software for pediatricians — parents book consultations and vaccinations, pay upfront, and get gentle reminders, so your front desk stops chasing.
               </Reveal>
               <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
                 <CtaButton to={START} className="w-full sm:w-auto">Set Up My Clinic Page <ArrowRight size={16} /></CtaButton>
@@ -342,7 +343,7 @@ export default function Pediatricians() {
               Calendar, payments and WhatsApp — Meeticulous fits your clinic, no rewiring, no new software for parents.
             </Reveal>
             <Reveal delay={0.1} className="mt-6">
-              <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+              <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
                 Explore All Features <ArrowRight size={16} />
               </Link>
             </Reveal>
@@ -408,7 +409,7 @@ export default function Pediatricians() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              From a busy front desk to <span style={{ color: 'var(--ca-ink)' }}>a calm one.</span>
+              From a ringing front desk to <span style={{ color: 'var(--ca-ink)' }}>a booked one.</span>
             </Reveal>
           </div>
           <div className="mt-12 space-y-6">
@@ -481,14 +482,14 @@ export default function Pediatricians() {
                 <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
+                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-slate-500">/month</span>
                   {yearly && <span className="pb-2 ml-1 text-sm text-slate-400 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
                 <p className="mt-1.5 text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Free</span>
+                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
                   </li>
                   {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
@@ -501,6 +502,7 @@ export default function Pediatricians() {
             </Reveal>
           </div>
           <Reveal delay={0.12} className="mt-8 text-center">
+            <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
             <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -515,7 +517,7 @@ export default function Pediatricians() {
 
         <div className="mx-auto max-w-none rounded-[28px] px-6 py-12 text-center sm:px-12 sm:py-16" style={{ background: 'var(--ca-cream)' }}>
           <Reveal as="h2" delay={0.04} className="mx-auto max-w-2xl font-heading text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">
-            Children&apos;s clinics deserve tools as caring as their care. Meeticulous turns a ringing phone and a paper register into <span style={{ color: 'var(--ca-ink)' }}>one friendly booking platform</span> — calm for your desk, easy for parents.
+            Children&apos;s clinics deserve tools as caring as their care. Meeticulous turns a ringing phone and a paper register into <span style={{ color: 'var(--ca-ink)' }}>one friendly booking platform</span> — less work for your desk, easy for parents.
           </Reveal>
           <Reveal delay={0.1} className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {TRUST_STRIP.map((it) => (

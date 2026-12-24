@@ -91,6 +91,20 @@ body {
 @keyframes mt-pop-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
 .mt-pop { animation: mt-pop-in 160ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .mt-pop { animation: none; } }
+/* An open navbar menu sits above everything on the page (BRAND_RULES, "Navbar on top"). The bar
+   rests at its own level, under dialogs and sheets, and rises only while one of its menus is
+   open. The delay holds it up until a closing mega menu has faded out. */
+.mt-sitenav { transition: z-index 0s 200ms; }
+.mt-sitenav:has(.mt-mega[data-open="true"], .mt-nav-overlay:not(.mt-mega), [aria-controls="mobile-menu"][aria-expanded="true"]) { z-index: var(--z-overlay); transition-delay: 0s; }
+/* The open tab runs straight into the gap and the card, so the bar's own shadow steps aside. */
+.mt-sitenav:has(.mt-mega[data-open="true"]) > nav { box-shadow: none; }
+/* The page dims behind an open mega menu, so the bar, its notch and the card stand out on any
+   ground, white included. The scrim lives in the bar's own layer: over the page, under the bar. */
+.mt-sitenav { --mega-scrim: color-mix(in srgb, var(--mt-ink) 16%, transparent); }
+.mt-sitenav::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--mega-scrim); opacity: 0; pointer-events: none; transition: opacity 200ms ease-out; }
+.mt-sitenav:has(.mt-mega[data-open="true"])::before { opacity: 1; transition-duration: 320ms; }
+@media (max-width: 1023px) { .mt-sitenav::before { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mt-sitenav::before { transition: none; } }
 /* Public navbar: height (also used by the /for heroes) and the one card its menus share. */
 /* The public navbar's real height (Navbar.jsx); full-screen heroes subtract it. */
 :root { --public-nav-h: 56px; --mega-ease: cubic-bezier(.22, 1, .36, 1); }
@@ -295,17 +309,21 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
   --adm-info: var(--maroon-600);   --adm-info-bg: var(--maroon-50);
 }
 .admin-shell.dark {
-  --adm-bg: #0f0f10;
-  --adm-card: #17171a;
-  --adm-card-hover: #1c1c20;
-  --adm-border: #232327;
-  --adm-text-1: #e7e7ea;
-  --adm-text-2: #a1a1aa;
-  --adm-text-3: #71717a;
-  --adm-th-bg: #1c1c20;
-  --adm-hover: rgba(255, 255, 255, 0.05);
-  --adm-skeleton: rgba(255, 255, 255, 0.14);
-  --adm-header-bg: rgba(23, 23, 26, 0.95);
+  /* Wine dark (founder call 2026-12-23): the ink hue taken darker, so dark mode still
+     reads as Meeticulous. Text is the warm neutral ramp turned around. */
+  --adm-bg: #1b070d;
+  --adm-card: #240b13;
+  --adm-card-hover: #2f0c17;
+  --adm-border: #4d202b;
+  --adm-text-1: var(--neutral-50);
+  --adm-text-2: var(--neutral-300);
+  --adm-text-3: var(--neutral-400);
+  --adm-accent: var(--pink-400); /* maroon is 1.9:1 on wine */
+  --adm-th-bg: #1b070d;
+  --adm-hover: #3a121f;
+  --adm-skeleton: rgba(255, 228, 234, 0.14);
+  --adm-header-bg: rgba(36, 11, 19, 0.95);
+  --focus-ring: 0 0 0 2px var(--adm-card), 0 0 0 5px var(--mt-rose);
   --adm-ok: #4ade80;      --adm-ok-bg: rgba(34, 197, 94, 0.12);
   --adm-warn: #fbbf24;    --adm-warn-bg: rgba(245, 158, 11, 0.12);
   --adm-danger: #f87171;  --adm-danger-bg: rgba(239, 68, 68, 0.12);
@@ -325,18 +343,63 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
 .adm-header { background: var(--adm-header-bg); border-bottom: 1px solid var(--adm-border); color: var(--adm-text-1); }
 
 .adm-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
-  border-radius: 9999px; font-size: 11px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+  border-radius: var(--radius-input); font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
 .adm-badge-ok      { color: var(--adm-ok);     background: var(--adm-ok-bg); }
 .adm-badge-warn    { color: var(--adm-warn);   background: var(--adm-warn-bg); }
 .adm-badge-danger  { color: var(--adm-danger); background: var(--adm-danger-bg); }
 .adm-badge-info    { color: var(--adm-info);   background: var(--adm-info-bg); }
 .adm-badge-neutral { color: var(--adm-text-2); background: var(--adm-hover); }
 
-.adm-table thead tr { background: var(--adm-th-bg); }
+.adm-table thead tr { background: var(--adm-th-bg); border-bottom: 1px solid var(--adm-border); }
 .adm-table tbody tr + tr { border-top: 1px solid var(--adm-border); }
+.adm-focus:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* A clickable row: tint only, and an inset ring because the card clips anything outside it. */
+.adm-row { transition: background-color var(--dur-fast) var(--ease-out); }
+.adm-row:hover { background: var(--adm-card-hover); }
+.adm-row:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--mt-rose); }
 
 /* Dark content-area default ink — replaces the deleted legacy override */
 .admin-shell.dark .admin-main { color: var(--adm-text-2); }
+/* Pages write links as `text-maroon`, which is unreadable on the wine cards. Light chips and white panels keep maroon. */
+.admin-shell.dark .admin-main .text-maroon:not(.bg-white, .bg-white *, .bg-maroon-50) { color: var(--adm-accent); }
+.admin-shell.dark .admin-main .hover\:text-maroon:hover:not(.bg-white, .bg-white *) { color: var(--adm-accent); }
+
+/* What only the browser draws: scrollbars, date icons, open <select> lists. */
+html:has(.admin-shell) { color-scheme: light; }
+html:has(.admin-shell.dark) { color-scheme: dark; }
+.admin-shell.dark .bg-white { color-scheme: light; }
+
+/* Form fields in dark mode: repoint the tokens they read, so a page's own utilities still win. */
+.admin-shell.dark .admin-main :is(input, textarea, select):not(.bg-white, .bg-white *) {
+  --color-surface: var(--adm-card);
+  --color-ink: var(--adm-text-1);
+  --color-line: var(--adm-border);
+  --color-primary: var(--adm-accent);
+  --border-1: var(--adm-border);
+  --border-brand: var(--adm-accent);
+}
+/* :where keeps this below any placeholder: utility a page sets. */
+:where(.admin-main) :is(input, textarea)::placeholder { color: var(--adm-text-3); }
+
+/* MeetDropdown is a kit component and stays light on its own. Same idea: repoint its kit tokens. */
+.admin-shell.dark .mt-dd {
+  --bg-surface: var(--adm-card);
+  --bg-sunken: var(--adm-hover);
+  --fg-1: var(--adm-text-1);
+  --fg-2: var(--adm-text-2);
+  --fg-3: var(--adm-text-3);
+  --fg-brand: var(--adm-accent);
+  --border-1: var(--adm-border);
+  --border-2: var(--adm-text-3);
+  --border-brand: var(--adm-accent);
+  --action-secondary-hover: var(--adm-hover);
+  --pink-100: var(--adm-hover); /* selected row */
+}
+.admin-shell.dark .mt-dd__panel { border: 1px solid var(--adm-border); }
+
+.admin-shell.dark .adm-header nav a { color: var(--adm-accent); }
+.admin-main .fb-table { --color-muted: var(--adm-text-2); }
+.admin-main .fb-table th, .admin-main .fb-table td::before { font-size: 12px; letter-spacing: normal; text-transform: none; }
 
 /* Page titles in the display face (Bricolage 800, tight tracking). */
 .admin-shell h1 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; }
@@ -868,36 +931,89 @@ input:where([type='checkbox'], [type='radio']) {
    the pink ribbon sitting on its foot. --ee-w sizes the ee loop, --ee-r places
    it. The ee svg box is 220 units tall (1 unit = --ee-w/400): the loops' lowest
    edge is at ~y=200, the straight band's top at y=113. --ee-b drops the box so
-   the maroon ends 5px under the loops.
+   the maroon ends 15px under the loops.
    ════════════════════════════════════════════════════════════ */
 .home-hero {
-  --ee-w: 190px; --ee-r: 0px;
-  --ee-b: calc(5px - var(--ee-w) * 20 / 400);
+  --ee-w: 190px; --ee-r: -5px;
+  --ee-b: calc(15px - var(--ee-w) * 20 / 400);
+  padding-bottom: 10px; /* 10px more maroon under the ribbon (founder, 2026-12-24); nothing else moves */
   display: flex; flex-direction: column; justify-content: center;
   /* Tucked 1px under the navbar and run 1px past the fold: at fractional display
      scaling (125%) both edges otherwise show a white hairline. */
   margin-top: -1px;
-  min-height: calc(100svh - var(--public-nav-h) + 2px);
+  min-height: calc(100svh - var(--public-nav-h) + 12px);
 }
 /* Phones/tablets: copy spans the full width, so clear the whole ee. */
 .home-hero-grid {
-  display: grid; gap: 3rem; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: center;
   padding-bottom: calc(var(--ee-w) * 200 / 400 + 5px + 1.5rem);
 }
 .home-hero-h1 { font-size: clamp(2.4rem, 6.5vw, 4.25rem); max-width: 17ch; }
-.home-hero-h1--long { font-size: clamp(2rem, 4.4vw, 3.25rem); max-width: 21ch; } /* long search headline */
-.home-hero-sub { font-size: 1rem; }
+/* The one headline size of both heroes (20% up, founder 2026-12-24): 35px on a 390px phone, 62px from
+   1182px. Five lines beside the mascot; four from 1500px, where a 13.1em line clears it. */
+.home-hero-h1--long { font-size: max(min(9vw, 2.4rem), min(5.28vw, 3.9rem)); max-width: 21ch; text-wrap: balance; }
+@media (min-width: 1500px) { .home-hero-h1--long { width: 13.1em; max-width: none; } }
+.home-hero-sub { font-size: 1rem; text-wrap: pretty; }
 @media (min-width: 640px) {
   .home-hero { --ee-w: 260px; }
   .home-hero-sub { font-size: 1.125rem; }
 }
 @media (min-width: 1024px) {
-  .home-hero { --ee-w: 280px; --ee-r: 6vw; }
+  .home-hero { --ee-w: 280px; --ee-r: calc(6vw - 5px); }
   /* Copy keeps the left column; the silhouette fills the right one. */
   .home-hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
 }
 
-/* Silhouette art (client/public/silhouette.png). Desktop only: a small,
+/* Homepage headline with changing words (LivingHeadline.jsx + CycleWord.jsx). Same size and
+   line height as the plain headline of /appointment-booking-software (founder, 2026-12-24), so
+   the pictures are smaller than the letters. Every row is one unbroken line, so changing words
+   never move anything below it. Longest row: 9.9em in five
+   rows (phones, and beside the mascot), 12em in four. */
+.home-hero-h1--living { max-width: none; }
+.living-headline { display: block; white-space: nowrap; }
+.living-headline .in-four { display: none; }
+@media (min-width: 640px) and (max-width: 1023.98px), (min-width: 1500px) {
+  .living-headline .in-four { display: inline; }
+  .living-headline .in-five { display: none; }
+}
+.cycle-word {
+  position: relative; display: inline-flex; align-items: center; vertical-align: top;
+  height: 1.02em; min-height: 0; min-width: 0; padding: 0; border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--mt-pink);
+  font: inherit; letter-spacing: inherit; line-height: 1; cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.cycle-word::after { content: ""; position: absolute; inset: -6px 0; } /* 44px to tap; the lines stay tight */
+.cycle-word:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (hover: hover) and (pointer: fine) {
+  .cycle-word:hover { color: var(--fg-on-brand-2); }
+}
+.cycle-word__track { position: relative; display: inline-flex; align-items: center; height: 100%; }
+.cycle-word__item { display: inline-flex; flex: none; align-items: center; gap: 0.16em; }
+.cycle-word__item--leaving { position: absolute; top: 0; bottom: 0; left: 0; }
+/* Every picture is one round disc: a face with a white ring, or our icon on white. */
+.cycle-word__pic {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box;
+  width: 0.92em; height: 0.92em; overflow: hidden;
+  border: max(2px, 0.05em) solid var(--bg-surface); border-radius: var(--radius-round); background: var(--bg-surface);
+}
+.cycle-word__pic img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.cycle-word__pic--icon img { width: 80%; height: 80%; object-fit: contain; border-radius: 0; }
+@media (min-width: 1024px) {
+  /* .home-wide lifts every max-width; this keeps the text under the headline off the mascot. */
+  .home-hero p.home-hero-sub { max-width: clamp(24rem, 46vw, 42rem); }
+}
+
+/* The short curve behind a headline's last letters (components/common/HeadlineFlow.jsx).
+   100 units = 1em; the stroke is 80% of a Bricolage 800 stem (0.18em). */
+.headline-flow { position: relative; display: inline-block; white-space: nowrap; }
+.headline-flow svg {
+  position: absolute; z-index: -1; right: -0.62em; bottom: -0.16em;
+  width: 2.6em; max-width: none; height: auto; overflow: visible; pointer-events: none;
+}
+.headline-flow path { fill: none; stroke: var(--mt-marigold); stroke-width: 13.3px; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Hero mascot (client/public/home/hero-pal.webp). Desktop only: a small,
    uncropped image sitting just above the pink "ee" at the hero's bottom-right.
    Sits behind the copy (z-10) and the ribbon (z-[1]). */
 .home-hero-figure { display: none; }
@@ -905,10 +1021,10 @@ input:where([type='checkbox'], [type='radio']) {
   .home-hero-figure {
     display: block;
     position: absolute;
-    right: var(--ee-r, 0px);
+    right: 4vw;
     bottom: calc(var(--ee-b, 0px) + var(--ee-w) * 0.55 + 1.25rem);
     z-index: 0;
-    width: min(50vw, 600px);
+    width: min(32vw, 560px);
     pointer-events: none;
   }
   .home-hero-figure img {
@@ -917,6 +1033,8 @@ input:where([type='checkbox'], [type='radio']) {
     height: auto;
   }
 }
+/* Four-line headlines reach further right, so the mascot steps aside. */
+@media (min-width: 1500px) { .home-hero-figure { right: 3vw; width: min(30vw, 560px); } }
 /* Wide desktop: the loops sit clear of the copy, under the card, so the copy
    only has to clear the straight band (top = 87 units above the loops' foot
    + 5px). Below 1280 the loops reach under the copy's column, so keep the full

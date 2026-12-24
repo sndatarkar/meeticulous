@@ -61,13 +61,11 @@ async function handleGithubWebhook(req, res) {
     }
     const base = prd.base && prd.base.ref;
     const head = prd.head && prd.head.ref;
-    // Two shapes get a note:
-    //   PR merged INTO release/**            -> per-feature release note (handleMergedPr)
-    //   release/** merged INTO main (= ship) -> "it's live" deploy note (handleDeployment);
-    //       main is where Vercel auto-deploys, so that merge IS the production deploy.
-    const isFeatureMerge = base && /^release\//.test(base);
-    const isDeploy = base === 'main' && head && /^release\//.test(head);
-    if (!isFeatureMerge && !isDeploy) {
+    // PR merged INTO release/** -> release note, saved hidden (handleMergedPr).
+    // release/** merged INTO main (= ship) -> nothing yet: the site still has to build.
+    // tithiWorker.runShipCheck makes the notes public once it is live.
+    if (base === 'main' && head && /^release\//.test(head)) return res.json({ ok: true, ignored: 'ship' });
+    if (!base || !/^release\//.test(base)) {
       return res.json({ ok: true, ignored: 'not-release-merge' });
     }
 
@@ -75,13 +73,11 @@ async function handleGithubWebhook(req, res) {
 
     // Ack immediately; the note (LLM classify + write) runs after responding so a
     // slow model call can never trip GitHub's 10s webhook timeout/retry.
-    res.json({ ok: true, received: `pr-${pr.number}`, kind: isDeploy ? 'deploy' : 'release' });
+    res.json({ ok: true, received: `pr-${pr.number}`, kind: 'release' });
 
     try {
-      const r = isDeploy
-        ? await tithiWorker.handleDeployment(pr, head)
-        : await tithiWorker.handleMergedPr(pr, base);
-      if (r.posted) console.log(`Tithi webhook: posted ${isDeploy ? 'deploy' : 'release'} note for PR #${pr.number}`);
+      const r = await tithiWorker.handleMergedPr(pr, base);
+      if (r.held) console.log(`Tithi webhook: note for PR #${pr.number} saved, hidden until the ship is live`);
       else if (r.draft) console.log(`Tithi webhook: drafted + emailed PR #${pr.number} (autopost off)`);
       else console.log(`Tithi webhook: skipped PR #${pr.number} (${r.skipped})`);
     } catch (e) {

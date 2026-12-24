@@ -16,6 +16,7 @@ const bcrypt = require("bcryptjs");
 const { encrypt: encryptToken, decrypt: decryptToken } = require("../utils/cryptoTokens");
 const profileSecrets = require("../utils/profileSecrets");
 const { throwawayPassword } = require("../utils/throwawayPassword");
+const { provenMark, claimProvenEmail } = require("../utils/provenEmail");
 const planService = require("../services/planService");
 const inviteService = require("../services/inviteService");
 const { SAFETY_KEYS } = require("../config/featureRegistry");
@@ -67,8 +68,6 @@ const { runInBackground } = require("../utils/background");
 const usernameService = require("../services/usernameService");
 const featureFlags = require("../services/featureFlags");
 const { trackServer, consentValue } = require("../utils/trackServer");
-const { isReserved } = require("../utils/reservedUsernames");
-const { normalizeSlug } = require("../utils/slugNormalize");
 
 // ─── Per-account login lockout constants ───────────────────────────────────
 const LOGIN_MAX_FAILED = 5;
@@ -182,6 +181,9 @@ const serializeProfile = async (profile, session) => {
   google_calendar_connected:!!profile.google_calendar_connected,
   calendar_skipped:         !!profile.calendar_skipped,
   is_verified:              !!profile.is_verified,
+  // The host's own visibility setting: listed, hidden (not indexable) or closed (services/hostPage.js).
+  is_indexable:             profile.is_indexable !== false,
+  page_closed:              profile.page_closed === true,
   whatsapp_verified:        !!profile.whatsapp_verified,
   whatsapp_number:          profile.whatsapp_number || null,
   // LinkedIn ownership verified (Supabase linkedin_oidc identity link → v3.170).
@@ -798,6 +800,9 @@ const googleCallback = async (req, res) => {
         .from("profiles").select("id, role, is_host, email, google_calendar_connected, profile_image").eq("email", googleEmail).maybeSingle();
 
       let profileId = existing?.id || null;
+      // Google just proved this email. If the account is older than that proof, drop
+      // any password set on it before; a failure here must stop the sign-in.
+      if (profileId && existing.role !== "superadmin") await claimProvenEmail(profileId);
       // An existing account (e.g. a WhatsApp-OTP guest becoming a host) never got a
       // photo: upsertProfile only runs for brand-new rows below. Fill it from Google
       // when the profile has none — never overwrite a photo the host chose.
@@ -834,6 +839,7 @@ const googleCallback = async (req, res) => {
             email: googleEmail,
             password: throwawayPassword(),
             email_confirm: true,
+            app_metadata: provenMark(googleEmail),
             user_metadata: { name: googleUser.name || googleEmail.split("@")[0] },
           });
         if (createErr || !created?.user?.id) {
@@ -968,72 +974,6 @@ const googleCallback = async (req, res) => {
     // Live screen via /dashboard (ret re-validated through the allowlist).
     const ret = statePayload?.flow === "calendar_connect" ? safeReturnPath(statePayload.ret) : null;
     res.redirect(`${clientUrl}${ret || "/dashboard"}?google=error&reason=auth_failed`);
-  }
-};
-
-// ============================================
-// USER REGISTRATION (simple email/password)
-// ============================================
-
-// POST /api/auth/register/user
-const registerUser = async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
-    if (!name || !email || !password)
-      return res.status(400).json({ message: 'Name, email and password are required' });
-
-    // One account per email (unified model). Existing account → log in. A host
-    // can already book with their host account, so no separate user account is
-    // needed.
-    const { data: existing } = await supabaseAdmin
-      .from('profiles').select('id, role').eq('email', email.toLowerCase().trim()).maybeSingle();
-    if (existing) {
-      return res.status(409).json({ message: 'An account with this email already exists. Please log in.' });
-    }
-
-    const { data: authData, error: authError } =
-      await supabaseAdmin.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-        user_metadata: { name },
-      });
-
-    if (authError) return res.status(400).json({ message: authError.message });
-
-    const profile = await upsertProfile({
-      id: authData.user.id,
-      name,
-      email: authData.user.email || email,
-      role: "guest",
-    });
-
-    // Brand-new guest (email/password path) → founder welcome. Awaited in a
-    // try/catch (mirrors the Google host VENDOR_WELCOME path); the engine queues
-    // the email so this is cheap. (The OTP path is covered in ensureGuestProfile.)
-    try {
-      await require("../services/notificationEngine").send({
-        event: "GUEST_WELCOME",
-        data: {
-          email: profile.email,
-          name: profile.name,
-          emailUser: { name: profile.name, email: profile.email, username: profile.username },
-          emailData: { first_name: profile.first_name || firstNameOf(profile.name, "there") },
-          recipientUserId: profile.id,
-        },
-      });
-    } catch (e) {
-      console.error("registerUser: GUEST_WELCOME send error (non-fatal):", e.message);
-    }
-
-    const { data: signInData, error: signInError } =
-      await signInWithPassword(email, password);
-    if (signInError)
-      return res.status(500).json({ message: signInError.message });
-
-    res.status(201).json(await serializeProfile(profile, signInData.session));
-  } catch (error) {
-    safeError(res, error);
   }
 };
 
@@ -1200,11 +1140,13 @@ const verifyOtp = async (req, res) => {
 const syntheticPhoneEmail = (phone) =>
   `p${String(phone).replace(/\D/g, "")}${require("../services/email/placeholderEmail").PLACEHOLDER_EMAIL_DOMAIN}`;
 
-// Find the guest profile for a phone, creating one if none exists. Order matters
-// to avoid duplicate accounts:
+// Find the guest profile for a phone, creating one if none exists:
 //   1. profiles.phone match
-//   2. a past booking's guest_phone → its guest profile (link phone onto it)
+//   2. the synthetic email of this number: its account, with the phone since cleared
 //   3. create a fresh guest (synthetic email + temp password)
+// A past booking's guest_phone never decides the account: a signed-in booker can type
+// any number there, so it does not show who owns that account. Anonymous bookings on
+// the number are reunited by backfillGuestBookings.
 // The profiles_phone_unique_idx (v3.1) is the DB-level backstop against races.
 const findOrCreateProfileByPhone = async (normalizedPhone) => {
   // 1. Direct match on the unique phone column.
@@ -1212,31 +1154,19 @@ const findOrCreateProfileByPhone = async (normalizedPhone) => {
     .from("profiles").select("*").eq("phone", normalizedPhone).maybeSingle();
   if (byPhone) return byPhone;
 
-  // 2. Returning guest who booked before phone-login existed: link via booking.
-  const { data: booking } = await supabaseAdmin
-    .from("bookings")
-    .select("guest_id")
-    .eq("guest_phone", normalizedPhone)
-    .not("guest_id", "is", null)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (booking?.guest_id) {
-    const { data: linked } = await supabaseAdmin
-      .from("profiles").select("*").eq("id", booking.guest_id).maybeSingle();
-    if (linked) {
-      await supabaseAdmin
-        .from("profiles")
-        .update({ phone: normalizedPhone, updated_at: new Date().toISOString() })
-        .eq("id", linked.id);
-      return { ...linked, phone: normalizedPhone };
-    }
+  // 2. Only a code sent to this number ever created an account with this email.
+  const email = syntheticPhoneEmail(normalizedPhone);
+  const { data: byEmail } = await supabaseAdmin
+    .from("profiles").select("*").eq("email", email).maybeSingle();
+  if (byEmail) {
+    await supabaseAdmin
+      .from("profiles")
+      .update({ phone: normalizedPhone, updated_at: new Date().toISOString() })
+      .eq("id", byEmail.id);
+    return { ...byEmail, phone: normalizedPhone };
   }
 
-  // 3. Brand-new phone account. Username is derived from the (unique) phone, so
-  // no slug-uniqueness round-trip is needed.
-  const email = syntheticPhoneEmail(normalizedPhone);
-  const digits = String(normalizedPhone).replace(/\D/g, "");
+  // 3. Brand-new phone account.
   const { data: created } = await supabaseAdmin.auth.admin.createUser({
     email,
     password: throwawayPassword(),
@@ -1246,12 +1176,10 @@ const findOrCreateProfileByPhone = async (normalizedPhone) => {
   const userId = created?.user?.id;
   if (!userId) throw new Error("Could not create account");
 
-  // Phone-derived username, run through the SAME reserved guard as every other
-  // write point — closes the prior bypass where `user-<digits>` was written with
-  // no check. In practice user-<digits> is never reserved; the fallback only
-  // triggers for the degenerate empty-digits case (normalizes to bare "user").
-  let username = normalizeSlug(`user-${digits}`);
-  if (isReserved(username)) username = await usernameService.createInitialUsername();
+  // Usernames are public, so this one is random and never built from the phone.
+  // 8 hex characters: short enough that it cannot look like a phone number, and
+  // no uniqueness round-trip is needed (the unique index is the backstop).
+  const username = `user-${crypto.randomBytes(4).toString("hex")}`;
 
   const { data: profile } = await supabaseAdmin
     .from("profiles")
@@ -1270,7 +1198,7 @@ const findOrCreateProfileByPhone = async (normalizedPhone) => {
     )
     .select("*")
     .single();
-  // Record the phone-derived username as the initial alias (non-reuse + history).
+  // Record it as the initial alias (non-reuse + history).
   if (profile?.username) await usernameService.recordInitialUsername(userId, profile.username);
   return profile;
 };
@@ -1358,6 +1286,7 @@ const verifyOtpLogin = async (req, res) => {
       const profile = await ensureGuestProfile(mailbox, String(req.body.name || 'Guest').trim().slice(0, 100));
       if (!profile || profile.role !== 'guest' || profile.is_host || profile.email !== mailbox)
         return res.status(409).json({ message: 'Please sign in with your existing account before enrolling.' });
+      await claimProvenEmail(profile.id);
       const session = await mintSessionForEmail(mailbox);
       if (session.user?.id !== profile.id) return res.status(403).json({ message: 'Unable to verify this account.' });
       return res.json(await serializeProfile(profile, session));
@@ -1748,8 +1677,8 @@ const verifyLinkedin = async (req, res) => {
 // holds that Supabase session; `protect` verified its JWT (req.user.id). We trust
 // ONLY that id + the identities/email Supabase holds for it — never identity or
 // email from the body. Mirrors Google Flow A: new host → '1', customer → hosting
-// attached to the SAME account → 'upgrade', returning host → '0'. No session is
-// minted here: the client already has one.
+// attached to the SAME account → 'upgrade', returning host → '0'. The client already
+// has a session; a new one is minted only when claimProvenEmail ended it.
 const linkedinHostAuth = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -1779,6 +1708,16 @@ const linkedinHostAuth = async (req, res) => {
 
     // The LinkedIn door never signs in a superadmin (admin login is its own door).
     if (existing?.role === "superadmin") return res.status(403).json({ code: "superadmin" });
+
+    // LinkedIn proves this account's email only when it reports the same address. The
+    // first time, a password set earlier is dropped and all sessions end, this one
+    // included, so the client gets a new one in the answer.
+    const accountEmail = (authData.user.email || "").toLowerCase().trim();
+    const linkedinEmail = String(li.identity_data?.email || "").toLowerCase().trim();
+    let session = null;
+    if (existing && accountEmail && linkedinEmail === accountEmail && await claimProvenEmail(userId)) {
+      session = await mintSessionForEmail(accountEmail);
+    }
 
     let newFlag = "0";
     if (existing && !existing.is_host) {
@@ -1833,7 +1772,10 @@ const linkedinHostAuth = async (req, res) => {
     const { data: profile, error: pErr } = await supabaseAdmin
       .from("profiles").select("*").eq("id", userId).single();
     if (pErr || !profile) throw pErr || new Error("Profile not found");
-    res.json({ profile: await serializeProfile(profile, null), new: newFlag });
+    res.json({
+      profile: await serializeProfile(profile, null), new: newFlag,
+      ...(session && { session: { token: session.access_token, refresh_token: session.refresh_token } }),
+    });
   } catch (error) {
     safeError(res, error);
   }
@@ -2018,6 +1960,7 @@ const resetPassword = async (req, res) => {
 
     const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(profileForReset.id, {
       password: newPassword,
+      app_metadata: provenMark(normalizedEmail), // the emailed code proved it
     });
     if (updateError) return res.status(400).json({ message: updateError.message });
 
@@ -2038,7 +1981,6 @@ module.exports = {
   serializeProfile,
   upsertProfile,
   registerVendor,
-  registerUser,
   googleAuth,
   googleVendorAuth,
   googleCallback,

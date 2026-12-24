@@ -44,8 +44,7 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
   FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT,
-} from '../../data/plans';
+  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -53,6 +52,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -86,7 +86,7 @@ const SERVICE_GROUPS = [
 const STEPS = [
   { title: 'Set up your treatments', icon: LayoutDashboard, desc: 'Add your services, prices and slots in minutes.' },
   { title: 'Share your booking link', icon: Share2, desc: 'Put it on Instagram, Google or your reception desk — one link.' },
-  { title: 'Guests book & pay', icon: CalendarCheck, desc: 'A guest picks a treatment and a time, and pays a booking amount upfront.' },
+  { title: 'Guests book & pay', icon: CalendarCheck, desc: 'A guest picks a treatment and a time, and pays upfront.' },
   { title: 'Everyone gets reminded', icon: BellRing, desc: 'Automatic confirmations and WhatsApp reminders before every visit.' },
 ];
 
@@ -121,10 +121,10 @@ const OLD_WAY = [
 ];
 const NEW_WAY = [
   'One booking link — guests self-serve 24/7',
-  'Advance at booking keeps rooms full',
+  'Payment at booking cuts no-shows',
   'Fees collected upfront over UPI or card',
-  'One calm, calendar-synced spa view',
-  'Conflict-free rooms — no double-booked appointments',
+  'One calendar-synced spa view',
+  'Conflict-free slots — no double-booked appointments',
 ];
 
 // Trust facts — verifiable only.
@@ -136,14 +136,14 @@ const TRUST = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for spas and wellness centres?', a: 'Yes. Whether you are a boutique spa or a wellness centre with a team of therapists, Meeticulous manages your services, availability, guest appointments and communication from one place — so your front desk runs without the constant phone calls.' },
+  { q: 'Is Meeticulous suitable for spas and wellness centres?', a: 'Yes, for one therapist’s calendar per account. If your spa has several therapists, each one runs their own account and link for now. Meeticulous manages your services, availability, guest appointments and communication from one place — so your front desk runs without the constant phone calls.' },
   { q: 'Can guests book treatments online?', a: 'Yes. A guest opens your booking link, chooses a treatment such as a massage or facial, picks a convenient time and confirms — no calls or waiting for the desk to reply.' },
-  { q: 'Can I take an advance to cut no-shows?', a: 'Yes. Collect a booking amount or the full price upfront through Razorpay — UPI, cards or netbanking — when the guest books. Taking an advance is the simplest way to reduce no-shows.' },
-  { q: 'Can I sell spa packages and memberships?', a: 'You can offer half-day and full-day spa journeys as single services, each with its own duration, price and availability. Multi-session packages and recurring appointments are not available yet; each visit is booked and paid for on its own.' },
+  { q: 'Can I take an advance to cut no-shows?', a: 'Guests pay the full price upfront through Razorpay — UPI, cards or netbanking — when they book, which is the simplest way to reduce no-shows. To take only an advance, list a service priced at the advance amount and collect the rest at the spa.' },
+  { q: 'Can I sell spa packages and memberships?', a: 'Memberships, yes: set your own tiers and benefits, and members pay by the month or the year. You can also offer half-day and full-day spa journeys as single services. Multi-session packages and recurring appointments are not available yet; each visit is booked and paid for on its own.' },
   { q: 'Can I share my booking link on Instagram?', a: 'Yes. Your link works anywhere — put it in your Instagram bio, on WhatsApp, on Google or on your reception desk. One link handles all your appointment requests.' },
   { q: 'Can I manage multiple therapists and rooms?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two therapists or rooms cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — massage, facials, body treatments — each with its own duration, fee and availability. Until team scheduling ships, each therapist can run their own account and booking link.' },
   { q: 'Does every appointment get a GST invoice?', a: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service. Payouts go to your bank once KYC is complete.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 
@@ -214,10 +214,10 @@ export default function Spas() {
   const canonical = `${SITE_URL}/for/spa`;
   const seo = {
     title: 'Appointment Booking for Spas & Wellness | Meeticulous',
-    description: 'Appointment booking software for spas and wellness centres in India. Guests book massages and treatments online, advance payments. Free to start.',
+    description: 'Appointment booking software for spas and wellness centres in India. Guests book massages and treatments online and pay upfront. Free to start.',
     keywords: 'spa appointment booking software, wellness centre booking system india, book spa treatment online, massage booking software, spa scheduling app india, wellness spa booking page',
-    ogTitle: 'The calm you sell — starting at your spa booking page.',
-    ogDescription: 'Guests book massages, facials and spa journeys, pay an advance and get WhatsApp reminders — automatically. A serene booking page for spas and wellness centres in India. Free forever, no card required.',
+    ogTitle: 'You sell the calm. We handle the asking.',
+    ogDescription: 'Guests book massages, facials and spa journeys, pay upfront and get WhatsApp reminders — automatically. A serene booking page for spas and wellness centres in India. Free forever, no card required.',
   };
 
   // One @graph (WebSite · Organization · WebPage · SoftwareApplication · Service ·
@@ -277,11 +277,11 @@ export default function Spas() {
         <div className="relative z-10 flex items-center px-5 text-center sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8 lg:text-left">
           <div className="w-full py-14 sm:py-16 lg:max-w-[36rem] lg:py-0">
             <Reveal as="h1" instant className="mx-auto max-w-2xl font-heading lg:mx-0 text-[clamp(1.5rem,3.4vw,2.6rem)] font-extrabold leading-[1.08] tracking-[-0.02em] text-[color:var(--ca-ink)]">
-              Seamless appointment booking software for{' '}
-              <span style={{ color: 'var(--ca-primary)' }}>spas and wellness centres.</span>
+              Appointment booking software for{' '}
+              <span style={{ color: 'var(--ca-primary)' }}>spas and wellness centres.</span> Treatments paid upfront.
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
-              Meeticulous is appointment booking software for spas — guests book massages, facials and treatments, pay an advance, and get gentle reminders, from one serene booking page.
+              Meeticulous is appointment booking software for spas — guests book massages, facials and treatments, pay upfront, and get gentle reminders, from one serene booking page.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-5 lg:justify-start">
               <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
@@ -350,7 +350,7 @@ export default function Spas() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               From a ringing phone to a <span style={{ color: 'var(--ca-primary)' }}>confirmed treatment.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">Four calm steps — live in minutes, booked in seconds.</Reveal>
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">Four steps. Live in minutes, booked in seconds.</Reveal>
           </div>
           <div className="relative mt-16 grid gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             <span aria-hidden className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-6 hidden h-px lg:block" style={{ background: 'linear-gradient(90deg, transparent, color-mix(in srgb, var(--ca-primary) 32%, transparent) 18%, color-mix(in srgb, var(--ca-primary) 32%, transparent) 82%, transparent)' }} />
@@ -394,7 +394,7 @@ export default function Spas() {
             </div>
           </Reveal>
           <Reveal delay={0.1} className="mt-8 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -445,7 +445,7 @@ export default function Spas() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              The old front desk vs <span style={{ color: 'var(--ca-primary)' }}>a calmer spa day.</span>
+              The old front desk vs <span style={{ color: 'var(--ca-primary)' }}>a spa day with no chasing.</span>
             </Reveal>
           </div>
           <div className="mt-12 grid gap-5 md:grid-cols-2 md:gap-6">
@@ -533,14 +533,14 @@ export default function Spas() {
                 <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
+                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-slate-500">/mo</span>
                   {yearly && <span className="ml-1 pb-2 text-sm text-slate-400 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
                 <p className="mt-1.5 text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST incl.` : 'Billed monthly · GST included'}</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Free</span>
+                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
                   </li>
                   {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
@@ -554,6 +554,7 @@ export default function Spas() {
           </div>
 
           <Reveal delay={0.12} className="mt-6 text-center">
+            <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
             <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -566,7 +567,7 @@ export default function Spas() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="order-2 text-center lg:order-1 lg:text-left">
             <Reveal as="h2" delay={0.04} className="font-heading text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">
-              Wellness businesses deserve tools as calm as the care they give.
+              You look after people. Your booking page should look after you.
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-slate-600">
               Meeticulous was built to make appointment-based businesses easier to run. Instead of a ringing phone, a paper diary and scattered payments, spas manage their appointments, guests and money from one serene platform — built for the way Indian practices actually work.
@@ -621,7 +622,7 @@ export default function Spas() {
           <div className="relative mx-auto w-full lg:w-[70%]">
 
             <Reveal as="h2" delay={0.06} className="font-heading text-[clamp(1.8rem,4.5vw,2.5rem)] font-extrabold leading-[1.1] tracking-tight text-white">
-              Spend less time on the phone. Spend more time creating calm.
+              Spend less time on the phone. Spend more time with your guests.
             </Reveal>
             <Reveal as="p" delay={0.1} className="mx-auto mt-4 text-base leading-relaxed text-white/75">
               Set up your spa&apos;s booking page today — free forever, ready to share in minutes.

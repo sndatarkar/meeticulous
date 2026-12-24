@@ -69,11 +69,54 @@ function call(handler, { user = null, query = {}, params = {} } = {}) {
   });
 }
 
+describe('GET /tithi/stats', () => {
+  afterEach(() => { delete process.env.COMMUNITY_TITHI_USER_ID; });
+
+  test('her real counts: only her own, only what is visible', async () => {
+    process.env.COMMUNITY_TITHI_USER_ID = ME;
+    setup();
+    db.on('community_posts', () => ({ count: 470, error: null }));
+    db.on('community_comments', () => ({ count: 139, error: null }));
+    const r = await call(ctrl.tithiStats);
+    expect(r.body).toEqual({ id: ME, posts: 470, replies: 139 });
+    expect(r.headers['Cache-Control']).toMatch(/^public, max-age=60/);
+    for (const t of ['community_posts', 'community_comments']) {
+      expect(callsOn(t)[0].ops).toEqual(expect.arrayContaining([['eq', 'author_id', ME], ['eq', 'status', 'visible']]));
+    }
+  });
+
+  test('no Tithi account set up: not found, never a made-up zero', async () => {
+    setup();
+    expect((await call(ctrl.tithiStats)).status).toBe(404);
+    expect(callsOn('community_posts')).toHaveLength(0);
+  });
+});
+
 describe('GET /feed', () => {
   test('banned author is filtered out', async () => {
     setup({ posts: [row(1), row(2, { author_id: BAD }), row(3)], banned: [BAD] });
     const { body } = await call(ctrl.feed);
     expect(body.items.map((i) => i.id)).toEqual([uuid(1), uuid(3)]);
+  });
+
+  test("single release notes stay out of the main feed and in the updates tab", async () => {
+    setup({ posts: [row(1)] });
+    db.on('community_spaces', () => ({ data: [SPACE, { ...SPACE, id: 'sp-upd', key: 'updates' }], error: null }));
+    const ors = () => callsOn('community_posts').flatMap((c) => c.ops).filter((o) => o[0] === 'or' && /sp-upd/.test(o[1])).map((o) => o[1]);
+    await call(ctrl.feed);
+    expect(ors()).toEqual(['space_id.is.null,space_id.neq.sp-upd,slug.not.like.*-pr-*,slug.like.shipped-pr-*']);
+    db.calls.length = 0;
+    await call(ctrl.feed, { query: { tab: 'updates' } });
+    expect(ors()).toEqual(['or(space_id.eq.sp-upd,format.eq.announcement)']);
+  });
+
+  test('held notes: only hers, still hidden, not touched by a moderator', async () => {
+    setup({ posts: [row(1)] });
+    await store.listHeldNotes('tithi-uuid', 'Waiting for the ship');
+    const { ops } = callsOn('community_posts')[0];
+    expect(ops).toEqual(expect.arrayContaining([
+      ['eq', 'author_id', 'tithi-uuid'], ['eq', 'status', 'hidden'], ['eq', 'admin_note', 'Waiting for the ship'], ['is', 'moderated_by', null],
+    ]));
   });
 
   test('next_cursor decodes to the last item and a full page still returns 20', async () => {

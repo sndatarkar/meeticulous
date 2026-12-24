@@ -2,8 +2,98 @@
 
 > **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-24_
 
+
+## GST credit notes for refunded bookings — 2026-12-24
+
+> **Status: PR to `release/2026-12`, on top of the settlement PR below.** `v3.278_credit_notes.sql` is APPLIED (2026-12-24). Notes start with the first refund after the code ships. No flag, no new env.
+
+- A booking refund issues a credit note for the commission it reversed (to the host), and for the platform fee when that is refunded too (to the guest). Rules: `docs/gst-finance-module-architecture.md` §7.2.
+- One note per invoice and refund, for the same amount as the ledger entry. A repeated webhook or the admin "record refund" button returns the same note.
+- GST overview, reports, GSTR-1/3B working papers, reconciliation and the export pack are net of notes. Admin → GST → Invoices → Credit Notes lists them.
+- Hosts and guests see their notes in their invoice lists.
+- Refunds from before the code ships get no note and stay in GST → Issues.
+
+## Settlement after a late guest cancellation — 2026-12-24
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env. Applies to cancellations made after it ships.
+
+- When a guest cancels inside a window that is not fully refundable, the booking stays payable for the part of the price that is not refunded. Rule and amounts: `docs/payment-model.md` §5.4.
+- `server/lib/hostPayoutDue.js` is the one place that works out the amount. `trimHeldTransfer` cuts the held Route transfer down to it before the refund is issued; the payout reconciler checks again before it lifts the hold.
+- Host cancellations, no-shows and cancellations 24 hours or more ahead are unchanged.
+- The TDS/TCS report counts the retained share too (nothing when the whole price was refunded), when the cancellation falls in the month of payment. After that the paid month stays as filed, also for a full refund, which used to drop out of it (founder-CA rulings, 2026-12-24). Not built: automatic adjustment of tax already deposited.
+
+## Tithi is the community manager — 2026-12-24
+
+> **Status: PR to `release/2026-12`, switches OFF.** No migration, no new env. Design: `docs/superpowers/specs/2026-12-24-tithi-community-manager-design.md`. Voice: `docs/tithi-voice.md`.
+
+- **Replies.** With free talk on she reads every new post herself (words, up to two photos, poll, service, slots, first post or not, her own last lines: `services/community/tithiContext.js`) and picks words, a like, or silence. The advert check, "someone already answered" and "one friendly reply a day" rules are only for the old path now.
+- **Members-only posts:** she stays out unless tagged.
+- **Her profile** (`pages/community/ContributorTithi.jsx`, one page at `/community/tithi` and `/agent-tithi`) says she is an AI and that tips go to the team. Counts, posts, replies and badges are read from the database (`GET /api/community/tithi/stats` gives her id and counts); never type numbers into the page. Icons are our own set (`ProfileTabIcon`), not Lucide. Look: soft cards, hairline edges, no thick outlines (founder, 2026-12-24). The founder's page keeps the older `ContributorProfile` layout.
+- **Feed cards** no longer drop the opening words of a post whose title repeats them; only cards that print the title do.
+- **Her own posts** (`services/community/tithiPosts.js`, switch `tithi_posts`): a tip about 10:00 and a conversation about 18:30 India time, checked by code, no approval. Unique slug per slot, so never twice.
+- **Ideas box:** Admin → Community → Tithi. One idea per line, used from the top (`platform_settings.tithi_post_ideas`).
+- A comment on her own post counts as a word to her, up to six replies per post, then a like.
+- Her daily posts stay out of search engines until two replies. The daily team email says how they did.
+- Title "Chief of Staff" is now "Community Manager" (pages, share image, seed). **At ship time** the live `community_members.title` row needs the same change.
+- Marks: measure 13, 20 community messages (140 in all).
+- **To switch on:** `tithi_free_talk_team`, `tithi_free_talk`, then `tithi_posts`.
+
+## Tithi: replies reach people, updates wait until they are live — 2026-12-24
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: works as soon as it ships.
+
+- **Replies.** Every comment Tithi writes now goes through `say()` in `services/community/tithi.js`, which also calls `notify.onComment`. Before this, none of her 139 comments had sent a notification.
+- **Updates.** A PR merged into the release train still gets its note at once, but it is saved `hidden` with `admin_note = 'Waiting for the ship'`. The team can restore it early or remove it in Admin → Community.
+- **When they go public.** `tithiWorker.runShipCheck` (same 5-minute job as the notes) reads the live site's commit from `/.vercel-build-stamp`, finds the ship it belongs to, and publishes the notes written before that ship was merged. A failed build publishes nothing. A ship that changes no client file waits for the next one that does.
+- **Where they show.** Single notes: Updates tab only, old ones too. Main feed: one post per ship that lists what is live (`shipped-pr-<n>`). The "updates are live" post at merge time is gone.
+- **Headlines** are no longer cut mid-sentence (`headlineFrom`).
+
+## Tithi says "Nahi" with a sticker — 2026-12-24
+
+> **Status: PR to `release/2026-12`, on top of free talk (#918).** Works only where free talk is on. No migration, no new env.
+
+- A cheeky ask (Pro free for life, a 100% off code, homework, a password) gets Rupy's side-eye sticker with "Nahi.", one funny line, and what she can really do. Website chat and Help chat; words only in the community.
+- `nahiAllowed` in `services/bot/freeTalk.js` decides where it may show: never on refunds, payments or accounts, never on a case for a person, never twice running.
+- The reply is stored as plain text that opens with a `Nahi.` line. `client/src/components/common/TithiReply.jsx` draws that line as the sticker.
+- A plain, polite refund request may open with one light line about herself, then goes to the team as before.
+- Test messages: measure 12, "The funny no".
+
+## Tithi free talk: one chat brain — 2026-12-24
+
+> **Status: PR to `release/2026-12`, both switches OFF.** No migration, no new env. Design: `docs/superpowers/specs/2026-12-24-tithi-free-talk-design.md`.
+
+- `services/bot/freeTalk.js` replaces the greeting, price and ready-made-answer rules in the website chat, the Help chat and the community. Model: Claude Sonnet 5.6. Facts about Meeticulous come only from the help articles.
+- Switches: `tithi_free_talk_team` (Supreme accounts only), then `tithi_free_talk` (everyone). Off = the old path, unchanged. AI unreachable = the old path too.
+- Limits (`lib/talkLimit.js`): 40 messages a day for a visitor, 100 signed in. A message that needs a person still gets through.
+- New in the Help chat: she lists upcoming bookings and says why a page is locked (`list_bookings`, `check_page_access`).
+- Handovers carry her summary. Questions no article answers go on the weekly email (`missing_article`).
+- Community: she carries on when someone replies to her, up to 6 comments a post.
+- Marks: `node scripts/tithiScore.js` (110 messages, 11 measures).
+- **To switch on:** add AI credits, turn on `tithi_free_talk_team`, try her as a team, then `tithi_free_talk`.
+
+## Reschedule fee: no charge for a slot that has gone, no second charge — 2026-12-23
+
+> **Status: PR open into `release/2026-12`.** No migration.
+
+- `POST /payment/reschedule-fee/create-order` takes `scheduled_at` and checks the slot, host caps and booking state before creating an order (409 if the move would be refused).
+- `server/services/rescheduleFee.js` finds a captured fee for the same booking that no move has used. The order endpoint then answers `{ already_paid: true }`, and `rescheduleBooking` accepts the move without checkout details.
+- **This makes the fee chargeable again.** The order endpoint read the host only under the hinted join key, which supabase-js does not return (see `utils/hostOf.js`), so every host looked like Starter and every guest got a 403. It now uses `hostOf`.
+- Known limit: the slot is checked, not held, during checkout. If it goes in those seconds, the fee carries over to the next try. A fee paid and never used is not refunded automatically.
+- **Next:** the "three good times" guest reschedule screen, which adds a real 10-minute hold.
+
+## Tithi reads, answers and chats like a person — 2026-12-23
+
+> **Status: in `release/2026-12`** (PR #911). No migration, no new env. Needs `COMMUNITY_AI_REPLIES_ENABLED=true` (already set on Render).
+
+- **Community check** (`replyGate.js`): its answer was cut at 40 tokens, so every question counted as "not for us" from 2026-12-15. Now 200, and half an answer counts as "could not check".
+- **Whole post and thread** (`tithi.js`, `store.listCommentsBefore`): she gets the title, the post a comment is on, and the last six comments before an `@tithi`.
+- **Our notes** go with the system prompt, no longer inside `<user_question>`.
+- **Refunds and account deletion** (`services/bot/sensitive.js`): a question about the rule is answered from the articles; a real case, a dispute or a hacked account goes to a person. The default is a person.
+- **Signed-in chat** (`runToolLoop`): new `search_help` tool, two look-ups at most, hands over when nothing covers the question. Check it with `node scripts/botToolLoopEval.js`.
+- **Friendly chat**: route `social`, one warm line per member per day. Honest about being AI. Voice: `docs/tithi-voice.md`.
+- **Next:** search with the new question first in the public chat; list upcoming bookings; an article on Audience and Demand.
 
 ## The Collective opens: tiers, page, receipts, emails (release 2) — 2026-12-23
 
@@ -25,6 +115,19 @@ _Last updated: 2026-12-23_
 - One check, `store.unlockedPostIds`, guards every action on a members-only post. Photos on them live in a private bucket.
 - The `subscription.authenticated` event is on in the Razorpay webhook (founder, 2026-12-23).
 - **Next:** release 2, the four tiers and the new membership page.
+
+## Community: new card for members-only posts — 2026-12-23
+
+> **Status: PR against `release/2026-12`.** Phase 1 of the "Frosted Peek + Value Pass" handoff. No migration, no flag.
+
+- `GatedPostCard.jsx` replaces the locked block in `ItemCard`: tier pill, title, teaser, a blurred peek, and a tray with members, replies, price and one button to the host's membership page.
+- Clearing the blur in dev tools only finds a joke (`public/images/gated-peek.webp`, a cartoon we drew, founder call), never the post.
+- The peek is stock art or stock words. `postToTeaser` still withholds the body, photos and replies; `lock` now also carries `tier_price_inr` (0 = free, null = not known), `media_count`, `read_minutes` and `member_count`.
+- `member_count` is one read per page (`memberCounts` in `store.js`), everyone with access on any of the host's tiers. Under 3, or when the read fails, the card names the tier instead.
+- `tier_open` is false when nobody can join the tier now: archived, draft programme, every benefit still coming, or a host without approved KYC. The card then shows no price and its button says "See membership". The membership page says "Opening soon" for those hosts too, instead of a Subscribe button that checkout refuses (`openingSoon` in `lib/membershipBenefits.js`).
+- Below a locked post, the page shows no reply count, list or box (the server withholds replies and refuses new ones). Logged out it offers "Log in", because a member may be reading.
+- Blur, glass and gradients are allowed on this card only (`BRAND_RULES.md`, "Colour").
+- **Not built (phase 2):** a free trial or one free unlock, and a real blurred thumbnail.
 
 ## Community post page: new buttons and reply threads — 2026-12-23
 

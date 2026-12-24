@@ -37,6 +37,16 @@ export default function PageGuides({ pathname, titleSizeClassName = "text-2xl" }
             </li>
           ))}
         </ul>
+        {/^\/features\//.test(path) && (
+          <p className="mt-6 max-w-3xl text-[15px] leading-relaxed text-muted">
+            The same page can take{" "}
+            <Link to="/features/online-scheduling" className="font-semibold text-primary-cta">appointments</Link> and sell{" "}
+            <Link to="/features/digital-products" className="font-semibold text-primary-cta">digital products</Link>,{" "}
+            <Link to="/features/courses" className="font-semibold text-primary-cta">courses</Link> and{" "}
+            <Link to="/features/memberships" className="font-semibold text-primary-cta">memberships</Link>. See{" "}
+            <Link to="/features" className="font-semibold text-primary-cta">all features</Link>.
+          </p>
+        )}
       </div>
     </section>
   );

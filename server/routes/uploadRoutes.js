@@ -3,7 +3,9 @@ const router = express.Router();
 const multer = require('multer');
 const { protect } = require('../middleware/authMiddleware');
 const { uploadLimiter } = require('../middleware/security');
-const { uploadImage, uploadProductFile } = require('../controllers/uploadController');
+const {
+  uploadImage, uploadProductFile, productFileOptions, startProductFile, finishProductFile,
+} = require('../controllers/uploadController');
 
 // Store in memory (buffer) — we upload directly to Supabase Storage
 const upload = multer({
@@ -49,5 +51,10 @@ router.post('/image', protect, uploadLimiter, handleSingleUpload, uploadImage);
 
 // POST /api/upload/product-file
 router.post('/product-file', protect, uploadLimiter, handleProductFileUpload, uploadProductFile);
+
+// Large files go straight from the browser to R2, between start and finish.
+router.get('/product-file/options', protect, productFileOptions);
+router.post('/product-file/start', protect, uploadLimiter, startProductFile);
+router.post('/product-file/finish', protect, uploadLimiter, finishProductFile);
 
 module.exports = router;

@@ -31,7 +31,7 @@ export default function ColdCallHistory() {
     { key: 'at', label: 'When', className: 'whitespace-nowrap', render: (r) => fmt(r.at) },
     { key: 'biz', label: 'Business', render: (r) => (
       <div className="min-w-0"><div className="font-semibold adm-t1 truncate max-w-[260px]">{r.lead.business_name || r.lead.name || 'Lead'}</div>
-        <div className="text-[11.5px] adm-t3 truncate max-w-[260px]">{[r.lead.profession, r.lead.attributes?.cold_call?.locality].filter(Boolean).join(' · ')}</div></div>
+        <div className="text-[12px] adm-t3 truncate max-w-[260px]">{[r.lead.profession, r.lead.attributes?.cold_call?.locality].filter(Boolean).join(' · ')}</div></div>
     ) },
     { key: 'outcome', label: 'Outcome', render: (r) => <Badge tone={outcomeTone(r.outcome)}>{outcomeLabel(r.outcome)}</Badge> },
     { key: 'dur', label: 'Length', render: (r) => (r.durationMin ? `${r.durationMin} min` : '—') },

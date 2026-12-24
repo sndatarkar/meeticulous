@@ -81,6 +81,11 @@ const NO_AUTO = new Set([...TERMINAL, DNC, LIST]);        // auto never moves a 
 const CLOSED = [...MONEY, ...TERMINAL, DNC, LIST].filter((s) => s !== 'activated');
 const CLOSED_SQL = `(${CLOSED.join(',')})`;              // for supabase `.not('status','in', …)`
 
+// The one leads.next_action that asks a PERSON to act. Every other value the engine
+// writes ("Enroll: …", "Nurturing", …) is its own plan. next_action_at is stamped when
+// a plan is made, so counting those plans marks each one overdue the moment it exists.
+const HUMAN_ACTION = 'Human contact';
+
 // The reporting funnel spine (acquisition → success). Marketing/exit are excluded
 // from step-retention — they are post-conversion / terminal, not funnel steps.
 const FUNNEL = ['new', 'contacted', 'replied', 'qualified', 'demo', 'paid', 'activated', 'won', ROI];
@@ -174,6 +179,6 @@ function manualTransition(from, to) {
 module.exports = {
   PRESALE, RELATIONS, MARKETING, EXIT, DNC, LIST,
   STATUSES, PIPELINE_OF, BOARD_COLUMNS, RANK, FUNNEL,
-  MONEY, CONVERTED, TERMINAL, NO_AUTO, CLOSED, CLOSED_SQL,
+  MONEY, CONVERTED, TERMINAL, NO_AUTO, CLOSED, CLOSED_SQL, HUMAN_ACTION,
   rankOf, pipelineOf, meetsRoiGate, ROI, resolveAccountStatus, manualTransition,
 };
