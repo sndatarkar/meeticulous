@@ -150,3 +150,52 @@ describe('freeDownload — no file, no token', () => {
     expect(insert).not.toHaveBeenCalled();
   });
 });
+
+describe('downloadProduct — files in R2', () => {
+  const HOST = '11111111-2222-3333-4444-555555555555';
+  const OTHER = '99999999-8888-7777-6666-555555555555';
+  const r2 = 'https://acct1.r2.cloudflarestorage.com/files/';
+  const ENV = { R2_ACCOUNT_ID: 'acct1', R2_ACCESS_KEY_ID: 'id', R2_SECRET_ACCESS_KEY: 'dummy', R2_PRIVATE_BUCKET: 'files' };
+  const saved = Object.fromEntries(Object.keys(ENV).map((k) => [k, process.env[k]]));
+  const clear = () => { for (const k of Object.keys(ENV)) delete process.env[k]; };
+  const of = (fileUrl, title = 'Guide') => ({ ...purchase(fileUrl), products: { file_url: fileUrl, title, host_id: HOST } });
+  const realFetch = global.fetch;
+  const stored = (status) => { global.fetch = jest.fn(async () => new Response(null, { status, headers: { 'content-length': '9', etag: '"e"' } })); };
+  beforeEach(() => { Object.assign(process.env, ENV); stored(200); });
+  afterEach(() => { global.fetch = realFetch; clear(); for (const [k, v] of Object.entries(saved)) if (v !== undefined) process.env[k] = v; });
+
+  test('is signed for 60 seconds and named after the product', async () => {
+    setup(of(`${r2}products/${HOST}/1_a.pdf`, 'Yoga: été/1'));
+    const r = await call();
+    const u = new URL(r.json.mock.calls[0][0].file_url);
+    expect(u.origin + u.pathname).toBe(`${r2}products/${HOST}/1_a.pdf`);
+    expect(u.searchParams.get('X-Amz-Expires')).toBe('60');
+    expect(u.searchParams.get('X-Amz-Signature')).toMatch(/^[0-9a-f]{64}$/);
+    expect(u.searchParams.get('response-content-disposition')).toBe(`attachment; filename*=UTF-8''${encodeURIComponent('Yoga: été/1.pdf')}`);
+    expect(createSignedUrl).not.toHaveBeenCalled();
+    expect(update).toHaveBeenCalledWith({ download_count: 1 });
+  });
+
+  test.each([['Guide.PDF', 'Guide.PDF'], ['Guide pdf', 'Guide pdf.pdf']])('the title %s downloads as %s', async (title, name) => {
+    setup(of(`${r2}products/${HOST}/1_a.pdf`, title));
+    const r = await call();
+    expect(new URL(r.json.mock.calls[0][0].file_url).searchParams.get('response-content-disposition'))
+      .toBe(`attachment; filename*=UTF-8''${encodeURIComponent(name)}`);
+  });
+
+  test.each([
+    ['a file that is gone', () => stored(404), `${r2}products/${HOST}/1_a.pdf`],
+    ['a file R2 cannot confirm', () => stored(403), `${r2}products/${HOST}/1_a.pdf`],
+    ['an http address of ours', () => {}, `${r2}products/${HOST}/1_a.pdf`.replace('https:', 'http:')],
+    ['another host\'s file', () => {}, `${r2}products/${OTHER}/1_a.pdf`],
+    ['an address with a query', () => {}, `${r2}products/${HOST}/1_a.pdf?x=1`],
+    ['our own file while R2 is not set up', clear, `${r2}products/${HOST}/1_a.pdf`],
+  ])('%s is a 404 that spends no download', async (_, prepare, fileUrl) => {
+    prepare();
+    setup(of(fileUrl));
+    const r = await call();
+    expect(r.status).toHaveBeenCalledWith(404);
+    expect(r.json).toHaveBeenCalledWith({ message: 'File not found. Contact the seller.' });
+    expect(update).not.toHaveBeenCalled();
+  });
+});
