@@ -91,7 +91,7 @@ export default function Choosing() {
             <h2 id="choosing" className={`max-w-[560px] ${TITLE}`}>
               Which one fits your work?
             </h2>
-            <h3 className={`mt-8 lg:mt-auto lg:pt-10 ${H3}`}>Choose Meeticulous if</h3>
+            <h3 className={`mt-8 ${H3}`}>Choose Meeticulous if</h3>
             <ul className="mt-4 space-y-2">
               {US.map(([reason, detail], i) => {
                 const on = open === i;
@@ -112,14 +112,15 @@ export default function Choosing() {
             </ul>
           </div>
 
-          <div aria-hidden="true" className="grid items-center overflow-hidden rounded-3xl bg-blush p-3 sm:p-6 lg:min-h-[640px]">
+          <div aria-hidden="true" className="grid overflow-hidden rounded-3xl bg-blush p-3 sm:p-6 lg:min-h-[640px]">
             {US.map(([reason, , Picture, scene], i) => (
               <div
                 key={reason}
-                className={`transition duration-200 ease-out [grid-area:1/1] motion-reduce:transition-none ${open === i ? 'opacity-100' : 'invisible translate-y-2 opacity-0'}`}
+                className={`flex flex-col gap-3 sm:gap-4 transition duration-200 ease-out [grid-area:1/1] motion-reduce:transition-none ${open === i ? 'opacity-100' : 'invisible translate-y-2 opacity-0'}`}
               >
-                <Scene name={scene} className="mb-3 sm:mb-4" />
-                <div className="rounded-xl bg-white p-5 sm:p-8"><Picture /></div>
+                {/* The card takes the spare height, so the picture stays put when the reason changes. */}
+                <div className="flex-1 rounded-xl bg-white p-5 sm:p-8"><Picture /></div>
+                <Scene name={scene} />
               </div>
             ))}
           </div>
