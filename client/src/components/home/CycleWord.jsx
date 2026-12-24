@@ -6,8 +6,8 @@ const tokenMs = (value) => (parseFloat(value) || 0) * (/\dms$/.test(value.trim()
 const Item = forwardRef(function Item({ item, leaving = false }, ref) {
   return (
     <span ref={ref} className={`cycle-word__item${leaving ? " cycle-word__item--leaving" : ""}`} aria-hidden={leaving || undefined}>
-      <span className={`cycle-word__pic${item.logo ? " cycle-word__pic--logo" : ""}`}>
-        <img src={item.face || item.logo} alt="" width="48" height="48" decoding="async" />
+      <span className={`cycle-word__pic${item.icon ? " cycle-word__pic--icon" : ""}`}>
+        <img src={item.face || item.icon} alt="" width="48" height="48" decoding="sync" />
       </span>
       {item.label}
     </span>
@@ -15,7 +15,7 @@ const Item = forwardRef(function Item({ item, leaving = false }, ref) {
 });
 
 /* One changing word of the homepage headline: a button with a small round picture (a face,
-   or a brand's logo) and a label. When the item changes, the old one fades up and out, the
+   or our own icon of the thing) and a label. When the item changes, the old one fades up and out, the
    new one fades up and in, and the space it takes slides to the new width. The old item is
    in the DOM only while it leaves, so the prerendered HTML holds just the first item. */
 export default function CycleWord({ item, hint, onNext }) {

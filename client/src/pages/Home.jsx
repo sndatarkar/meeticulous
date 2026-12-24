@@ -52,7 +52,6 @@ import AudienceCarousel from "../components/home/AudienceCarousel";
 import IntegrationsMarquee from "../components/home/IntegrationsMarquee";
 import HomeHero from "../components/home/HomeHero";
 import HeadlineFlow from "../components/common/HeadlineFlow";
-import razorpayLogo from "./enterprise-v2/assets/logo/razorpay.png";
 import ProblemGlyph from "../components/home/ProblemGlyph";
 import { pickTestimonials } from "../data/testimonials";
 import { FOUNDING_PRICE_LINE, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
@@ -978,8 +977,8 @@ const HOME_CONTENT = {
       whoMs: 1000,
       askMs: 2000,
       sendMs: 3000,
-      // Faces are cropped from our own /for page photos, never real hosts. Logos are the tool
-      // that does the job; where there is none, a plain icon. No picture is in two lists.
+      // Faces are cropped from our own /for page photos, never real hosts. Every ask and send has
+      // its own drawing of that very thing (founder, 2026-12-24: our icons, not brand logos).
       // Professions run long to short to long, so the centred row moves as little as it can.
       whos: [
         { label: "professionals", face: "/images/hero/faces/professional.webp" },
@@ -1003,21 +1002,21 @@ const HOME_CONTENT = {
         { label: "career coaches", face: "/images/hero/faces/coach.webp" },
       ],
       asks: [
-        { label: "money", logo: razorpayLogo },
-        { label: "reviews", logo: "/images/logos/review-star.svg" },
-        { label: "screenshots", logo: "/images/logos/phonepe.svg" },
-        { label: "phone numbers", logo: "/images/logos/phone.svg" },
-        { label: "confirmations", logo: "/images/logos/confirmed.svg" },
-        { label: "dues", logo: "/images/logos/rupee.svg" },
+        { label: "money", icon: "/images/hero/words/money.svg" },
+        { label: "reviews", icon: "/images/hero/words/reviews.svg" },
+        { label: "screenshots", icon: "/images/hero/words/screenshots.svg" },
+        { label: "phone numbers", icon: "/images/hero/words/phone-numbers.svg" },
+        { label: "confirmations", icon: "/images/hero/words/confirmations.svg" },
+        { label: "dues", icon: "/images/hero/words/dues.svg" },
       ],
       sends: [
-        { label: "meeting links", logo: "/images/logos/google-meet.svg" },
-        { label: "reminders", logo: "/images/logos/whatsapp.svg" },
-        { label: "time slots", logo: "/images/logos/google-calendar.svg" },
-        { label: "QR codes", logo: "/images/logos/qr-code.svg" },
-        { label: "directions", logo: "/images/logos/map-pin.svg" },
-        { label: "price lists", logo: "/images/logos/price-tag.svg" },
-        { label: "follow-ups", logo: "/images/logos/gmail.svg" },
+        { label: "meeting links", icon: "/images/hero/words/meeting-links.svg" },
+        { label: "reminders", icon: "/images/hero/words/reminders.svg" },
+        { label: "time slots", icon: "/images/hero/words/time-slots.svg" },
+        { label: "QR codes", icon: "/images/hero/words/qr-codes.svg" },
+        { label: "directions", icon: "/images/hero/words/directions.svg" },
+        { label: "price lists", icon: "/images/hero/words/price-lists.svg" },
+        { label: "follow-ups", icon: "/images/hero/words/follow-ups.svg" },
       ],
     },
     sub: "Appointment booking that does the asking and the sending. Share one link: clients pick a time, pay upfront by UPI and get their reminders. Free to start.",
