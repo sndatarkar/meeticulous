@@ -9,6 +9,8 @@ const { bustSitemapCache } = require('../../utils/sitemapCache');
 const { serializeItem, serializeComment } = require('./serialize');
 const { tierRank, requiredRank, postToTeaser, hasAccessNow } = require('./entitlement');
 const { signItems } = require('./privateMedia');
+const { openingSoon } = require('../../lib/membershipBenefits');
+const { readySellers } = require('../payoutEligibility');
 
 const MISSING = /relation .* does not exist|Could not find the table/i;
 const PROFILE_COLS = 'id, is_host, is_verified, created_at, username, name, first_name, profile_image, cover_image, profession, location, theme_color, is_banned';
@@ -732,6 +734,21 @@ async function memberCounts(hostIds) {
   } catch (e) { console.error('[community] member count read failed:', e.message); return {}; }
 }
 
+// Tiers someone can join right now, for the locked card: what joinFree and loadJoinablePaidTier
+// (membershipController) would accept. Display only: it never decides access. A failed read gives
+// none, so the card shows no price rather than one checkout would refuse.
+async function openTierIds(tierIds) {
+  if (!tierIds.length) return new Set();
+  try {
+    // '*': benefits (v3.273) may not be there yet.
+    const rows = (await run(db('community_membership_tiers')
+      .select('*, program:community_membership_programs!inner(host_id, status)').in('id', tierIds))) || [];
+    const live = rows.filter((t) => t.status === 'live' && t.program?.status === 'live');
+    const sellers = await readySellers(live.filter((t) => t.type === 'paid').map((t) => t.program.host_id));
+    return new Set(live.filter((t) => !openingSoon(t, sellers.has(t.program.host_id))).map((t) => t.id));
+  } catch (e) { console.error('[community] open tier read failed:', e.message); return new Set(); }
+}
+
 // Membership gate (M4): turn every post the viewer isn't entitled to into a locked
 // teaser BEFORE it leaves the server. Runs on any hydrated list (feed/space/detail).
 // Fail CLOSED — on any error, gated posts are withheld, never leaked (brief §4/§10).
@@ -740,12 +757,16 @@ async function gateItems(items, viewerId) {
   const locked = (it) => isGated(it) && !(viewerId && it.author?.id === viewerId); // the author always sees their own
   const gated = items.filter(locked);
   if (!gated.length) return items;
-  const [gate, counts] = await Promise.all([
+  const [gate, counts, openTiers] = await Promise.all([
     loadGate(gated.map(ref), viewerId).catch(() => ({ tierById: {}, opens: () => false })),
     memberCounts(uniq(gated.map((it) => it.author?.id))),
+    openTierIds(uniq(gated.map((it) => it.audience_tier_id))),
   ]);
   return items.map((it) => (locked(it) && !gate.opens(ref(it))
-    ? postToTeaser(it, { requiredTier: gate.tierById[it.audience_tier_id] || null, teaserLine: it.teaser_line, memberCount: counts[it.author?.id] ?? null })
+    ? postToTeaser(it, {
+      requiredTier: gate.tierById[it.audience_tier_id] || null, teaserLine: it.teaser_line,
+      memberCount: counts[it.author?.id] ?? null, tierOpen: openTiers.has(it.audience_tier_id),
+    })
     : it));
 }
 

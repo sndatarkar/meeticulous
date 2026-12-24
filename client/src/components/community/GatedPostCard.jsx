@@ -22,7 +22,10 @@ export default function GatedPostCard({ item }) {
   const { short, full } = tierNames(lock);
   // Open the host's membership space (profile_url is "/<username>") with ?join= so the
   // quick-join sheet opens for the tier this post needs (ProfileMembership).
-  const joinKey = freeSubscribers ? 'free' : lock.tier_name;
+  // Nobody can join this tier right now (archived, still to open, or a host who can't take
+  // payments yet): link to the page without a tier, so it never leads to a refused checkout.
+  const closed = lock.tier_open === false;
+  const joinKey = closed ? null : freeSubscribers ? 'free' : lock.tier_name;
   const joinTo = item.author?.profile_url
     ? `${item.author.profile_url}/membership${joinKey ? `?join=${encodeURIComponent(joinKey)}` : ''}`
     : '#';
@@ -43,6 +46,7 @@ export default function GatedPostCard({ item }) {
       <ValuePassFooter
         tierName={lock.tier_name}
         freeSubscribers={freeSubscribers}
+        closed={closed}
         priceInr={freeSubscribers ? 0 : lock.tier_price_inr ?? null}
         memberCount={lock.member_count}
         commentCount={item.comment_count || 0}
