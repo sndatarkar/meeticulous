@@ -13,7 +13,7 @@ const planChange = require('../services/membershipPlanChange');
 const { isFeatureEnabled } = require('../services/featureFlags');
 const { MEMBERSHIP_TERMS_VERSION } = require('../config/membershipTerms');
 const {
-  ENTITLEMENTS, cleanBenefits, cleanFaqs, canSell, publicPerks, benefitsOf, benefitList,
+  ENTITLEMENTS, cleanBenefits, cleanFaqs, canSell, openingSoon, publicPerks, benefitsOf, benefitList,
 } = require('../lib/membershipBenefits');
 const { auditLog, securityLog } = require('../utils/logger');
 const { normCadence, tierPriceFor, yearlyPriceError } = require('../lib/membershipCadence');
@@ -459,12 +459,13 @@ const getPublicSpace = async (req, res) => {
       .from('community_membership_subscriptions')
       .select('tier_id').eq('host_id', host.id).in('status', ['active', 'past_due']);
     const perTier = (held || []).reduce((m, r) => { m[r.tier_id] = (m[r.tier_id] || 0) + 1; return m; }, {});
+    const hostCanSell = (await payoutEligibility.sellerReadiness(host.id).catch(() => ({ ready: false }))).ready;
     const tiers = (program.tiers || [])
       .filter((t) => t.status === 'live').sort((a, b) => (a.position || 0) - (b.position || 0))
       .map((t) => {
         const pt = publicTier(t);
         const taken = perTier[t.id] || 0;
-        return { ...pt, member_count: taken, seats: seatState({ cap: pt.max_members, taken }) };
+        return { ...pt, opening_soon: openingSoon(t, hostCanSell), member_count: taken, seats: seatState({ cap: pt.max_members, taken }) };
       });
 
     // Recent posts as teasers (hydrateItems gates per viewer). Soft-fail if community isn't live.

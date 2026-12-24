@@ -37,8 +37,10 @@ const snippet = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 70);
 async function evalItem(kind, item) {
   if (item.status && item.status !== 'visible') return { decision: 'skip', reason: 'not_visible' };
   if (kind === 'comment' && item.parent_id) return { decision: 'skip', reason: 'not_top_level' };
-  if (!String(item.body || '').trim()) return { decision: 'skip', reason: 'empty' };
-  const d = await replyGate.decide({ body: item.body });
+  // Same text and options as the live path: a post is title + body and may get a friendly reply.
+  const said = [item.title, item.body].map((t) => String(t || '').trim()).filter(Boolean).join('\n');
+  if (!said) return { decision: 'skip', reason: 'empty' };
+  const d = await replyGate.decide({ body: said, social: kind === 'post' });
   return d.act ? { decision: 'answer', route: d.route } : { decision: 'skip', reason: d.reason };
 }
 

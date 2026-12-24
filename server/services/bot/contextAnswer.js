@@ -133,12 +133,15 @@ function contextAnswer(q, ctx) {
 
 // Compact, PII-light context line injected into the model prompt for general
 // questions (statuses + short refs only — no name/phone/email). Never cached.
-function contextNote(ctx) {
+// `brief` (the tool loop) leaves out KYC, payout and listing status: the tools return those
+// when they matter. Sitting in the prompt they became the reason for everything, and
+// "why can't I open Audience?" was answered with "your KYC is pending".
+function contextNote(ctx, { brief = false } = {}) {
   if (!ctx) return '';
   const p = ctx.profile || {};
   const bits = [`The user is a ${ctx.kind}.`];
   if (p.plan) bits.push(`Plan: ${p.plan}${p.planExpiresAt ? ` (expires ${String(p.planExpiresAt).slice(0, 10)})` : ''}.`);
-  if (ctx.host) {
+  if (ctx.host && !brief) {
     if (ctx.host.kyc) bits.push(`KYC: ${ctx.host.kyc.status}.`);
     if (ctx.host.listingActive != null) bits.push(`Listing active: ${ctx.host.listingActive}.`);
     if (ctx.host.payoutLinked != null) bits.push(`Payout linked: ${ctx.host.payoutLinked}.`);
