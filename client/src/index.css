@@ -91,6 +91,11 @@ body {
 @keyframes mt-pop-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
 .mt-pop { animation: mt-pop-in 160ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .mt-pop { animation: none; } }
+/* An open navbar menu sits above everything on the page (BRAND_RULES, "Navbar on top"). The bar
+   rests at its own level, under dialogs and sheets, and rises only while one of its menus is
+   open. The delay holds it up until a closing mega menu has faded out. */
+.mt-sitenav { transition: z-index 0s 200ms; }
+.mt-sitenav:has(.mt-mega[data-open="true"], .mt-nav-overlay:not(.mt-mega), [aria-controls="mobile-menu"][aria-expanded="true"]) { z-index: var(--z-overlay); transition-delay: 0s; }
 /* Public navbar: height (also used by the /for heroes) and the one card its menus share. */
 /* The public navbar's real height (Navbar.jsx); full-screen heroes subtract it. */
 :root { --public-nav-h: 56px; --mega-ease: cubic-bezier(.22, 1, .36, 1); }
@@ -988,7 +993,7 @@ input:where([type='checkbox'], [type='radio']) {
   position: absolute; z-index: -1; right: -0.62em; bottom: -0.16em;
   width: 2.6em; max-width: none; height: auto; overflow: visible; pointer-events: none;
 }
-.headline-flow path { fill: none; stroke: var(--mt-pink); stroke-width: 13.3px; stroke-linecap: round; stroke-linejoin: round; }
+.headline-flow path { fill: none; stroke: var(--mt-marigold); stroke-width: 13.3px; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Silhouette art (client/public/silhouette.png). Desktop only: a small,
    uncropped image sitting just above the pink "ee" at the hero's bottom-right.
