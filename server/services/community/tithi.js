@@ -2,8 +2,8 @@
 // tithi.js — Tithi in the community. Phase 1 slice: the release-note PUBLISHER.
 //
 // Tithi is the "Chief of Staff" author: a normal profile. She does not bring up being AI,
-// and never denies it when asked (founder decision, 2026-12-23). She posts build-in-public release notes into the `updates`
-// space when a PR lands on a release branch, and (later slices) first-responds to member
+// and never denies it when asked (founder decision, 2026-12-23). She writes build-in-public release notes for the `updates`
+// space when a PR lands on a release branch (hidden until the ship is live), and (later slices) first-responds to member
 // posts via botService.askBot.
 //
 // Everything here is gated + fail-soft, so it is safe to ship before the identity seed
@@ -36,6 +36,9 @@ const talkLimit = require('../../lib/talkLimit');
 
 const FLAG = 'community_tithi';
 const UPDATES_SPACE = 'updates';
+// admin_note on an update that waits, hidden, for its change to be live. The team can still
+// restore it early or remove it in Admin -> Community.
+const HELD = 'Waiting for the ship';
 // Honest community handoff line (Tithi's voice) for when askBot can't confidently ground
 // the answer — a feature that may not be live yet, a sensitive money/account question, or
 // the model simply being unsure. Replaces the doc-centric support handoff in the community.
@@ -241,12 +244,25 @@ function announceDecision(pr) {
   return { announce: false, reason: 'not_announce' };
 }
 
+// A headline from a line that may be a whole sentence. Up to 60 characters it stays as it is.
+// Longer: the first sentence, else everything up to the last comma or dash that fits, else
+// cut between words with a "…" so nobody reads half a sentence as the whole of it.
+const HEADLINE_MAX = 90;
+function headlineFrom(text) {
+  const line = String(text || '').trim();
+  if (line.length <= 60) return line;
+  const sentence = (line.match(/^.+?[.!?](?=\s|$)/) || [line])[0].replace(/\.$/, '');
+  if (sentence.length <= HEADLINE_MAX) return sentence;
+  const part = sentence.slice(0, HEADLINE_MAX + 1).replace(/[,;:–—][^,;:–—]*$/, '').trim();
+  return part.length >= 40 && part.length <= HEADLINE_MAX ? part : `${truncateWords(sentence, HEADLINE_MAX - 1)}…`;
+}
+
 // The safe floor when the model can't run: the author's Community brief IS user-facing
 // copy, so post it as-is (headline = first line, body = the brief). Only reached when a
 // brief exists — with no brief and no model, the caller emails for review instead.
 function briefNote(brief) {
   const clean = String(brief || '').trim();
-  const headline = truncateWords(clean.split(/\r?\n/)[0], 60) || 'An update';
+  const headline = headlineFrom(clean.split(/\r?\n/)[0]) || 'An update';
   return { headline, body: clean };
 }
 
@@ -292,7 +308,7 @@ async function writeReleaseNote(pr, kind, month, brief = null) {
     // An explicit author Community brief overrides: they opted in, so use their copy.
     if (/\[\[\s*SKIP\s*\]\]/i.test(text)) return brief ? floor : MODEL_SKIP;
     const [first, ...rest] = text.split('\n');
-    const headline = truncateWords(first.replace(/^#+\s*/, '').replace(/\*\*/g, '').trim(), 60)
+    const headline = headlineFrom(first.replace(/^#+\s*/, '').replace(/\*\*/g, ''))
       || (floor && floor.headline) || cleanTitle(pr.title).slice(0, 60);
     const body = (rest.join('\n').trim() || text).trim();
     return { headline, body };
@@ -327,7 +343,7 @@ function recallNote(pr) {
  *   { skipped: 'flag_off' | 'no_identity' | 'author_skip' | 'not_announce' | 'not_live' | 'retry_later' | 'unavailable' | 'no_space' | 'duplicate' }
  *   { needsReview: true, kind, pr }   — announce-worthy but no safe copy; worker emails, never posts
  *   { draft: true, kind, headline, body }                       (approveFirst)
- *   { posted: true, postId, slug, kind, headline }              (published)
+ *   { held: true, postId, slug, kind, headline }                (saved, hidden until the ship is live)
  */
 async function publishReleaseNote({ pr, release, approveFirst = false } = {}) {
   if (!pr || !pr.number) return { skipped: 'bad_pr' };
@@ -388,66 +404,87 @@ async function publishReleaseNote({ pr, release, approveFirst = false } = {}) {
         space_id: space.id,
         title: headline,
         body,
-        status: 'visible',
+        status: 'hidden', // members can't use it yet: publishShippedNotes makes it public
+        is_indexable: false,
+        admin_note: HELD,
       }, () => slug); // deterministic slug = the dedup guard (UNIQUE index)
     } catch (e) {
       if (e.code === '23505') return { skipped: 'duplicate' }; // race: posted between check + insert
       throw e;
     }
 
-    // Announcements should be indexable (SEO); recompute from the stored row.
-    try { await store.refreshIndexable(post.id); } catch (_) { /* nice-to-have */ }
-
-    return { posted: true, postId: post.id, slug, kind, headline };
+    return { held: true, postId: post.id, slug, kind, headline };
   } catch (e) {
     if (e.code === 'COMMUNITY_UNAVAILABLE') return { skipped: 'unavailable' };
     throw e;
   }
 }
 
-// A deploy note's slug: one per ship PR (release/** -> main merge), so a webhook
-// re-delivery of the same merge can't double-post the "we're live" announcement.
-const deploySlug = (pr) => `shipped-pr-${pr && pr.number ? pr.number : 'x'}`;
+// One feed post per ship PR (release/** -> main merge).
+const shipSlug = (ship) => `shipped-pr-${ship.number}`;
+const FEED_LIST_MAX = 8;
+
+// The one feed post for a ship. Deterministic copy: the notes were already written, so no
+// model is paid again.
+function shipPost(notes) {
+  const bye = 'Have a look around, and tell us what works and what doesn\'t.';
+  if (notes.length === 1) return { title: `Just went live: ${notes[0].title}`, body: `${notes[0].body}\n\n${bye}` };
+  const list = notes.slice(0, FEED_LIST_MAX).map((n) => `• ${n.title}`);
+  if (notes.length > FEED_LIST_MAX) list.push(`• and ${notes.length - FEED_LIST_MAX} more`);
+  return {
+    title: `${notes.length} updates just went live`,
+    body: `Now live for everyone:\n\n${list.join('\n')}\n\nThe details are in the Updates tab. ${bye}`,
+  };
+}
 
 /**
- * publishDeploymentNote({ pr, release }) — the "it's live" note posted when the
- * release train merges into main (prod deploy; Vercel auto-ships from main). This
- * is the rollup marker, separate from the per-PR release notes: those announce
- * each change as it lands on the release branch; this says the whole batch is now
- * live for everyone. Deterministic copy (no model spend per deploy); dedup by slug.
- *   pr: { number, title, body }   release: 'release/2026-11' | '2026-11'
- * Returns { skipped: ... } | { posted: true, postId, slug, headline }.
+ * publishShippedNotes({ ship }) — make a ship's held notes public, once the live site runs it
+ * (tithiWorker.runShipCheck decides when). The notes show in the Updates tab; the main feed
+ * gets one post that lists them (store.listFeedRows leaves single notes out).
+ *   ship: { number, mergedAt }   the release/** -> main PR
+ * A note written before the ship was merged is about a change that was in it. One written
+ * after (a slow poll) waits for the next ship: late, but never early.
+ * ponytail: goes by time, so it expects one open release train at a time (CONTRIBUTING.md).
+ * Two trains open at once would need the branch name kept on the note.
+ * The feed post goes first and its slug is unique, so a run that stops half way is finished
+ * by the next one without a second post.
+ * Returns { skipped: ... } | { published: n }.
  */
-async function publishDeploymentNote({ pr, release } = {}) {
-  if (!pr || !pr.number) return { skipped: 'bad_pr' };
+async function publishShippedNotes({ ship } = {}) {
+  if (!ship || !ship.number || !ship.mergedAt) return { skipped: 'bad_ship' };
   if (!(await isFeatureEnabled(FLAG))) return { skipped: 'flag_off' };
   const authorId = tithiUserId();
   if (!authorId) return { skipped: 'no_identity' };
 
-  const month = releaseLabel(release);
-  const headline = month === 'next' ? 'A fresh batch of updates is live' : `The ${month} updates are live`;
-  const body = month === 'next'
-    ? 'Everything we have been working on just went live. Have a look around — and tell us what you think.'
-    : `Everything from the ${month} release just went live for everyone. Have a look around — and tell us what lands and what doesn't.`;
-
   try {
-    const slug = deploySlug(pr);
-    if (await store.getPostBySlug(slug)) return { skipped: 'duplicate' };
+    const cutoff = new Date(ship.mergedAt).getTime();
+    const notes = (await store.listHeldNotes(authorId, HELD)).filter((n) => new Date(n.created_at).getTime() <= cutoff);
+    if (!notes.length) return { published: 0 };
     const space = await store.getSpaceByKey(UPDATES_SPACE);
     if (!space) return { skipped: 'no_space' };
 
-    let post;
+    const now = Date.now();
     try {
-      post = await store.insertPost({
+      await store.insertPost({
         kind: 'post', format: 'announcement', author_id: authorId,
-        space_id: space.id, title: headline, body, status: 'visible',
-      }, () => slug);
+        space_id: space.id, ...shipPost(notes), status: 'visible',
+      }, () => shipSlug(ship));
     } catch (e) {
-      if (e.code === '23505') return { skipped: 'duplicate' };
-      throw e;
+      if (e.code !== '23505') throw e; // already there: a run that stopped half way
     }
-    try { await store.refreshIndexable(post.id); } catch (_) { /* nice-to-have */ }
-    return { posted: true, postId: post.id, slug, headline };
+
+    let published = 0;
+    for (const [i, note] of notes.entries()) {
+      // Dated when it went live, in the order written, just under the feed post.
+      const at = new Date(now - (notes.length - i)).toISOString();
+      const row = await store.updatePost(note.id,
+        { status: 'visible', admin_note: null, created_at: at, last_activity_at: at },
+        { status: 'hidden', admin_note: HELD });
+      if (!row) continue; // the team removed it meanwhile
+      published += 1;
+      try { await store.refreshIndexable(note.id); } catch (_) { /* nice-to-have */ }
+    }
+    return { published };
   } catch (e) {
     if (e.code === 'COMMUNITY_UNAVAILABLE') return { skipped: 'unavailable' };
     throw e;
@@ -556,6 +593,20 @@ function asComment(res, { route, author, handoff = COMMUNITY_HANDOFF }) {
   return { body: handle ? `${body}\n\n@${handle} — could you take this one?` : body, handle };
 }
 
+// Every comment she writes goes through here, so the person hears about it the way they would
+// about anybody's reply: the bell, and an email unless they turned those off.
+async function say(item, { parent_id = null, body }) {
+  const comment = await store.insertComment({ post_id: item.id, parent_id, author_id: tithiUserId(), body, status: 'visible' });
+  try { if (item.slug) await notify.onComment({ item, comment, actorId: tithiUserId() }); }
+  catch (_) { /* the reply is up; the ping is best-effort */ }
+  return comment;
+}
+// The post a comment is on. Can't be read -> just its id: she still answers, without a ping.
+async function postOf(id) {
+  try { return (await store.getPost(id)) || { id }; }
+  catch (_) { return { id }; }
+}
+
 /**
  * replyToPost({ post }) — first-responder reply to a member post.
  *   post: a community_posts row ({ id, author_id, body, slug, status }).
@@ -602,7 +653,7 @@ async function replyToPost({ post } = {}) {
       const line = await friendlyReply({ said });
       if (!line) return leaveAlone(post.id, 'nothing_to_say');
       friendlyAt.set(post.author_id, Date.now());
-      const comment = await store.insertComment({ post_id: post.id, author_id: tithi, body: line, status: 'visible' });
+      const comment = await say(post, { body: line });
       return { replied: true, commentId: comment.id, escalated: false, tagged: false };
     }
 
@@ -619,9 +670,7 @@ async function replyToPost({ post } = {}) {
     if (!body) return res.freeTalk ? leaveAlone(post.id, 'nothing_to_say') : { skipped: 'empty' };
     if (friendly) friendlyAt.set(post.author_id, Date.now());
 
-    const comment = await store.insertComment({
-      post_id: post.id, author_id: tithi, body, status: 'visible',
-    });
+    const comment = await say(post, { body });
 
     if (res.escalate) {
       await escalateToTeam({ post, author, question: said, reason: res.escalateReason || 'community', summary: res.summary });
@@ -687,9 +736,8 @@ async function replyToComment({ comment } = {}) {
     if (!body) return res.freeTalk ? leaveAlone(comment.id, 'nothing_to_say') : { skipped: 'empty' };
 
     // The reply nests UNDER the question comment (parent_id), on the same post.
-    const reply = await store.insertComment({
-      post_id: comment.post_id, parent_id: comment.id, author_id: tithi, body, status: 'visible',
-    });
+    const post = await postOf(comment.post_id);
+    const reply = await say(post, { parent_id: comment.id, body });
 
     if (res.escalate) {
       await escalateToTeam({
@@ -697,7 +745,7 @@ async function replyToComment({ comment } = {}) {
         author, question: askForTeam(comment.body, thread), reason: res.escalateReason || 'community', summary: res.summary,
       });
       if (handle) {
-        try { await notify.onMentions({ item: comment, comment: reply, usernames: [handle], actorId: tithi }); }
+        try { await notify.onMentions({ item: post, comment: reply, usernames: [handle], actorId: tithi }); }
         catch (_) { /* team email already went; the ping is best-effort */ }
       }
     }
@@ -768,9 +816,7 @@ async function replyToMention({ item, comment = null, continued = false } = {}) 
     if (cls && !cls.answerable && ['social', 'not_for_us'].includes(cls.route) && !inCrisis(question)) {
       const line = await friendlyReply({ said: question, thread });
       if (!line) return { skipped: 'nothing_to_say' };
-      const reply = await store.insertComment({
-        post_id: item.id, parent_id: comment ? comment.id : null, author_id: tithi, body: line, status: 'visible',
-      });
+      const reply = await say(item, { parent_id: comment ? comment.id : null, body: line });
       return { replied: true, commentId: reply.id, escalated: false, tagged: false };
     }
 
@@ -786,9 +832,7 @@ async function replyToMention({ item, comment = null, continued = false } = {}) 
     if (!body) return { skipped: res.freeTalk ? 'nothing_to_say' : 'empty' };
 
     // Nest under the mentioning comment (any depth), or top-level on a post mention.
-    const reply = await store.insertComment({
-      post_id: item.id, parent_id: comment ? comment.id : null, author_id: tithi, body, status: 'visible',
-    });
+    const reply = await say(item, { parent_id: comment ? comment.id : null, body });
 
     if (res.escalate) {
       await escalateToTeam({
@@ -811,7 +855,7 @@ module.exports = {
   VOICE, RELEASE_NOTE_RULES, MODEL_SKIP,
   classifyPr, kindFromPrefix, writeReleaseNote, briefNote,
   parseCommunityBlock, announceDecision, truncateWords,
-  releaseLabel, cleanTitle, prSlug, publishReleaseNote, publishDeploymentNote,
+  releaseLabel, cleanTitle, prSlug, publishReleaseNote, publishShippedNotes, HELD,
   _resetNoteMemory: () => noteMemory.clear(), // test-only
   _resetFriendly: () => { friendlyAt.clear(); leftAlone.clear(); }, // test-only
   postText, friendlyReply,
