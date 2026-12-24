@@ -16,6 +16,7 @@ const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const { formatInr } = require('../utils/bookingEmailExtras');
+const { hostPayoutDue } = require('../lib/hostPayoutDue');
 
 const BASE = process.env.CLIENT_URL || 'https://meeticulous.com';
 const firstName = (name) => firstNameOf(name, 'there');
@@ -104,7 +105,7 @@ async function sendHolidayDelay(booking, holiday, expectedYmd) {
   const host = await hostContact(booking.host_id);
   if (!host) return;
   await emit('PAYOUT_DELAY_HOLIDAY', host, booking.host_id, {
-    payout_amount: rupees(booking.vendor_amount),
+    payout_amount: rupees(hostPayoutDue(booking)),
     holiday: (holiday && holiday.name) || 'a bank holiday',
     holiday_date: fmtDate(holiday && holiday.date),
     expected_date: fmtDate(expectedYmd),

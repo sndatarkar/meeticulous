@@ -21,6 +21,7 @@
  */
 const { supabaseAdmin } = require('../config/supabase');
 const { ACCOUNTS: A } = require('../lib/ledgerAccounts');
+const { PAYOUT_DUE_COLS, withPayoutDue } = require('../lib/hostPayoutDue');
 const { isMissingColumn } = require('./routeAutoPayoutService');
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
@@ -177,7 +178,7 @@ function aggregateFinance({ balanceRows, lineRows, bookingRows, subRows, payoutR
       // SETTLEMENT debits 2000 (liability goes down) → natural amount negative; flip it.
       released_today: src('today', 'SETTLEMENT', A.VENDOR_PAYABLES, -1),
       released_mtd: src('mtd', 'SETTLEMENT', A.VENDOR_PAYABLES, -1),
-      route_held: heldRows ? tally(heldRows, 'vendor_amount', null, null) : null,
+      route_held: heldRows ? tally(heldRows.map(withPayoutDue), 'vendor_amount', null, null) : null,
       requests_awaiting: awaiting,
     },
     tax_liability: {
@@ -228,7 +229,7 @@ async function buildFinanceReport({ now = new Date() } = {}) {
 
   // Route held transfers: v3.99 columns may be missing on an older DB → report null.
   const heldP = fetchAll(() => db.from('bookings')
-    .select('vendor_amount')
+    .select(PAYOUT_DUE_COLS)
     // Held = transfer exists, not yet released (finalizeReleasedTransfer stamps
     // transfer_released_at), and not reversed/failed in any form.
     .not('razorpay_transfer_id', 'is', null)

@@ -23,6 +23,7 @@ jest.mock('../../services/platformConfig', () => ({ getConfig: jest.fn().mockRes
 jest.mock('../../services/notificationEngine', () => ({ send: jest.fn().mockResolvedValue() }));
 jest.mock('../../utils/sendEmail', () => jest.fn().mockResolvedValue());
 jest.mock('../../lib/pricingEngine', () => ({
+  ...jest.requireActual('../../lib/pricingEngine'),
   resolveWithholding: () => ({ tdsRate: 0.01, tcsRate: 0.01 }),
   computeBreakdown: ({ servicePrice = 0, chargeFeeOnFree = false }) => {
     const fee = servicePrice === 0 && !chargeFeeOnFree ? 0 : 10;
