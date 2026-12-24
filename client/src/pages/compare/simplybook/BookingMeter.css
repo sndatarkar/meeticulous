@@ -1,0 +1,50 @@
+/* Booking-cap meter. The blush track and its maroon fill are plain boxes behind a
+   see-through range input, so Chrome and Firefox draw the same thing.
+   --at is a place on the scale, 0 to 1. The centre of the thumb travels from half a thumb in
+   to half a thumb from the end, so the fill and the scale marks use the same sum. */
+.sbx-range,.sbx-scale__mark{--thumb:36px;--x:calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at))}
+.sbx-range{position:relative;height:44px}
+.sbx-range::before,.sbx-range__fill{content:"";position:absolute;left:0;top:50%;height:12px;margin-top:-6px;border-radius:var(--radius-pill)}
+.sbx-range::before{right:0;background:var(--mt-blush)}
+.sbx-range__fill{width:var(--x);background:var(--mt-maroon)}
+.sbx-range__input{-webkit-appearance:none;appearance:none;position:relative;display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
+/* The ring goes on the thumb, not round the whole control. */
+.sbx-range > .sbx-range__input:is(:focus,:focus-visible){outline:none;box-shadow:none}
+.sbx-range__input::-webkit-slider-runnable-track{height:44px;background:transparent}
+.sbx-range__input::-moz-range-track{height:44px;background:transparent}
+/* Two rules: a browser drops a whole rule when it does not know one of its selectors. */
+.sbx-range__input::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:var(--thumb);height:var(--thumb);margin-top:4px;border:4px solid var(--bg-surface);border-radius:var(--radius-round);background:var(--action-primary);cursor:grab;transition:background var(--dur-fast) var(--ease-out)}
+.sbx-range__input::-moz-range-thumb{box-sizing:border-box;width:var(--thumb);height:var(--thumb);border:4px solid var(--bg-surface);border-radius:var(--radius-round);background:var(--action-primary);cursor:grab;transition:background var(--dur-fast) var(--ease-out)}
+.sbx-range__input:hover::-webkit-slider-thumb{background:var(--action-primary-hover)}
+.sbx-range__input:hover::-moz-range-thumb{background:var(--action-primary-hover)}
+.sbx-range__input:active::-webkit-slider-thumb{background:var(--action-primary-press);cursor:grabbing}
+.sbx-range__input:active::-moz-range-thumb{background:var(--action-primary-press);cursor:grabbing}
+.sbx-range__input:focus-visible::-webkit-slider-thumb{box-shadow:var(--focus-ring)}
+.sbx-range__input:focus-visible::-moz-range-thumb{box-shadow:var(--focus-ring)}
+
+/* One column: their sentence grows once the meter passes the cap. Its longest version is
+   reserved, so our card below holds still while the thumb moves. */
+@media (max-width:767px){.sbx-sentence{min-height:calc(3 * 1.625em)}}
+@media (max-width:639px){.sbx-sentence{min-height:calc(5 * 1.625em)}}
+@media (max-width:343px){.sbx-sentence{min-height:calc(7 * 1.625em)}}
+
+/* High contrast mode drops our backgrounds, so the track, its fill and the thumb take the
+   system's own colours. */
+@media (forced-colors:active){
+  .sbx-range::before{border:1px solid CanvasText}
+  .sbx-range__fill{background:Highlight;forced-color-adjust:none}
+  .sbx-range__input::-webkit-slider-thumb{border-color:Canvas;background:ButtonText;forced-color-adjust:none}
+  .sbx-range__input::-moz-range-thumb{border-color:Canvas;background:ButtonText;forced-color-adjust:none}
+  .sbx-range > .sbx-range__input:focus-visible{outline:3px solid Highlight;outline-offset:2px}
+  .sbx-scale__mark{background:CanvasText}
+}
+
+.sbx-scale{position:relative;height:32px}
+.sbx-scale__mark{position:absolute;left:var(--x);top:0;width:2px;height:8px;margin-left:-1px;border-radius:var(--radius-round);background:var(--border-2)}
+.sbx-scale__mark > span{position:absolute;top:12px;left:50%;line-height:20px;transform:translateX(-50%)}
+/* 0 and 10 are only a few pixels apart on a phone: their numbers lean away from each other,
+   the ticks stay exact. */
+@media (max-width:639px){
+  .sbx-scale__mark:nth-child(1) > span{transform:translateX(-90%)}
+  .sbx-scale__mark:nth-child(2) > span{transform:translateX(-15%)}
+}
