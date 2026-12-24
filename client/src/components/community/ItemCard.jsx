@@ -298,7 +298,8 @@ export default function ItemCard({ item, detail = false, onReply, replying = fal
   const label = item.title || item.author?.display_name || 'Post';
   // No "Announcement" tag — the role badge + space carry context now.
   const meta = [relTime(item.created_at), item.edited_at && 'edited'].filter(Boolean).join(' · ');
-  const fullBody = bodyAfterTitle(item.title, item.body);
+  // Only where the title is printed: a post's card shows no title, so its words must stay.
+  const fullBody = detail || thread ? bodyAfterTitle(item.title, item.body) : item.body;
   const long = !detail && typeof fullBody === 'string' && fullBody.length > BODY_PREVIEW;
   const bodyText = long ? `${fullBody.slice(0, BODY_PREVIEW).trimEnd()}…` : fullBody;
   const isCreative = !thread
