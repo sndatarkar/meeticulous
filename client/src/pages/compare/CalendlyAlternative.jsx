@@ -24,7 +24,7 @@ import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
-import { CHECKED_LABEL, SELL_MORE } from '../../data/competitors';
+import { CHECKED_LABEL, SELL_MORE, CALENDLY_STANDARD } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
 import Checkouts from './calendly/Checkouts';
 import WhatsDifferent from './calendly/WhatsDifferent';
@@ -35,7 +35,7 @@ import Testimonials from './calendly/Testimonials';
 import Faq, { FAQ } from './calendly/Faq';
 import MoreComparisons from './calendly/MoreComparisons';
 import FinalCta from './calendly/FinalCta';
-import { C, inr, COMMISSION, CAL_FREE, BOOKING_FEE, EXAMPLE_PRICE, EXAMPLE_PAYOUT, TITLE, SECTION, INSET, DS, CAL_PRICE, CAL_PRICE_NOTE, SIDES, FOCUS, CalendlyMark, StartFree } from './calendly/shared';
+import { C, inr, COMMISSION, CAL_FREE, CAL_STANDARD_USD, CAL_STANDARD_INR, BOOKING_FEE, EXAMPLE_PRICE, EXAMPLE_PAYOUT, TITLE, SECTION, INSET, DS, CAL_PRICE, CAL_PRICE_NOTE, SIDES, FOCUS, CalendlyMark, StartFree } from './calendly/shared';
 import '../../styles/rival-tokens.css';
 
 export { FAQ };
@@ -45,7 +45,7 @@ const SLUG = 'calendly-alternative';
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
 const SEO_TITLE = 'Calendly Alternative for India (UPI + GST) | Meeticulous';
-const SEO_DESC = 'Meeticulous is a Calendly alternative for India: clients pay by UPI or card when they book, and plans bill in rupees.';
+const SEO_DESC = 'Meeticulous is a Calendly alternative for India: clients pay by UPI or card when they book, plans are billed in rupees, and it is free to start.';
 
 // One-line verdict + 3 short reasons per side. Detail lives in the table and FAQ below.
 const SHORT_ANSWER = `Clients pay by UPI? Pick Meeticulous. Only need free scheduling, or clients pay by international card? Pick ${C.name}.`;
@@ -488,7 +488,7 @@ export default function CalendlyAlternative() {
       <section id="short-answer" aria-labelledby="short-answer-title" className={`my-6 scroll-mt-20 bg-blush px-3 py-14 sm:px-8 sm:py-20 lg:my-12 lg:py-24 ${INSET}`}>
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-[640px] px-2 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-maroon">Meeticulous or {C.name}?</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-maroon">Meeticulous vs {C.name}</p>
             <h2 id="short-answer-title" className={`mt-4 ${TITLE}`}>The short answer</h2>
             <p className="mt-5 text-base leading-relaxed text-neutral-700 [text-wrap:balance] lg:text-lg lg:leading-relaxed">{SHORT_ANSWER}</p>
           </div>
@@ -505,13 +505,13 @@ export default function CalendlyAlternative() {
           <div className="mx-auto max-w-[720px] text-center">
             <h2 id="table-title" className={TITLE}>How much does Calendly cost in India?</h2>
             <p className="mt-5 text-base leading-relaxed text-neutral-700 lg:text-lg lg:leading-relaxed">
-              Calendly publishes its prices in {C.currency}. Paid plans start at {C.paidFrom}, and the free plan covers {CAL_FREE}. Here it is line by line against Meeticulous, which bills in rupees.
+              Calendly&rsquo;s free plan covers {CAL_FREE}. Standard, its first paid plan, is {CAL_STANDARD_USD}: about {CAL_STANDARD_INR}, before tax and card charges. Here it is line by line against Meeticulous, which bills in rupees.
             </p>
             <p className="mt-5 inline-block rounded-full bg-blush px-4 py-2 text-[13px] font-medium text-maroon">Last checked {CHECKED_LABEL}</p>
           </div>
           <PriceTable />
           <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-relaxed text-muted">
-            Checked against {C.name}&rsquo;s pricing page in {CHECKED_LABEL}. Prices as published, in their currency.
+            Checked against {C.name}&rsquo;s pricing page in {CHECKED_LABEL}. Prices as published, in their currency. Rupee figures use the ECB rate of {CALENDLY_STANDARD.rateDate} (US$1 = ₹{CALENDLY_STANDARD.inrPerUsd}).
             {' '}&ldquo;Not listed&rdquo; means their pricing page doesn&rsquo;t say.{' '}
             <a href={C.source} target="_blank" rel="noopener noreferrer nofollow" className="text-muted underline underline-offset-2">View {C.name}&rsquo;s pricing page</a>.
             {' '}{C.name} is a trademark of its owner. Meeticulous isn&rsquo;t affiliated with {C.name}.
