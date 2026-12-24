@@ -859,13 +859,13 @@ const authorActivity = handleRead(async (req, res) => {
   return res.json({ posts, comments: withParent });
 }, { posts: [], comments: [] });
 
-// GET /tithi/stats — the real counts on her public page (/community/tithi).
+// GET /tithi/stats — her id and real counts, for her public page (/community/tithi).
 const tithiStats = handleRead(async (req, res) => {
   const id = tithi._tithiUserId();
   if (!id) return fail(res, 404, 'NOT_FOUND');
   const [posts, replies] = await Promise.all([store.countVisiblePosts(id), store.countVisibleComments(id)]);
   setCache(req, res);
-  return res.json({ posts, replies });
+  return res.json({ id, posts, replies });
 });
 
 // GET /mentions — posts/comments that @mention the signed-in member, newest first. Private.

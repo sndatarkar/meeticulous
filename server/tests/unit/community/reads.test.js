@@ -78,7 +78,7 @@ describe('GET /tithi/stats', () => {
     db.on('community_posts', () => ({ count: 470, error: null }));
     db.on('community_comments', () => ({ count: 139, error: null }));
     const r = await call(ctrl.tithiStats);
-    expect(r.body).toEqual({ posts: 470, replies: 139 });
+    expect(r.body).toEqual({ id: ME, posts: 470, replies: 139 });
     expect(r.headers['Cache-Control']).toMatch(/^public, max-age=60/);
     for (const t of ['community_posts', 'community_comments']) {
       expect(callsOn(t)[0].ops).toEqual(expect.arrayContaining([['eq', 'author_id', ME], ['eq', 'status', 'visible']]));
