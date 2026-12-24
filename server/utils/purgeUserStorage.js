@@ -100,12 +100,13 @@ const purgeSupportFiles = async (userId) => {
 };
 
 // Throws when the count is unknown, so an unsure answer never allows a delete.
-const anySold = async (purchases) => {
-  const { count, error } = await purchases.in('payment_status', ['paid', 'refunded']);
+const anyRow = async (query) => {
+  const { count, error } = await query;
   if (error) throw error;
   if (typeof count !== 'number') throw new Error('sales count unavailable');
   return count > 0;
 };
+const anySold = (purchases) => anyRow(purchases.in('payment_status', ['paid', 'refunded']));
 
 /**
  * Has anyone bought one of this host's products? Deleting the profile cascades to
@@ -126,6 +127,12 @@ const hasSoldProducts = async (userId) => {
 const hasSoldCourses = (userId) => anySold(supabaseAdmin.from('course_purchases')
   .select('id', { count: 'exact', head: true })
   .eq('host_id', userId));
+
+/** Members whose Razorpay subscription is still running. Free members do not count. */
+const hasPaidMembers = (userId) => anyRow(supabaseAdmin.from('community_membership_subscriptions')
+  .select('id', { count: 'exact', head: true })
+  .eq('host_id', userId).in('status', ['active', 'past_due'])
+  .not('razorpay_subscription_id', 'is', null));
 
 /**
  * Remove all Storage objects belonging to `userId`.
@@ -176,4 +183,4 @@ const purgeUserStorage = async (userId, profile = {}) => {
   return removed;
 };
 
-module.exports = { purgeUserStorage, hasSoldProducts, hasSoldCourses, imagesPathFromUrl };
+module.exports = { purgeUserStorage, hasSoldProducts, hasSoldCourses, hasPaidMembers, imagesPathFromUrl };

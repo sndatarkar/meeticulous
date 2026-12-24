@@ -8,7 +8,7 @@ const { bustSitemapCache } = require('../utils/sitemapCache');
 const { validateCategorySelection } = require('../lib/categoryRules');
 const { clearHostServiceCategories } = require('../lib/serviceCategory');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
-const { purgeUserStorage, hasSoldProducts, hasSoldCourses } = require('../utils/purgeUserStorage');
+const { purgeUserStorage, hasSoldProducts, hasSoldCourses, hasPaidMembers } = require('../utils/purgeUserStorage');
 const { isValidBookingTransition } = require('./bookingController');
 const { runInBackground } = require('../utils/background');
 const { platformNetFromBooking } = require('../lib/pricingEngine');
@@ -283,14 +283,17 @@ const updateUser = async (req, res) => {
 
 const deleteUser = async (req, res) => {
   try {
-    // Before any delete: the profile delete cascades to products, courses and their
-    // purchases, and buyers would lose what they paid for. A failed lookup throws, so
+    // Before any delete: the profile delete cascades to products, courses,
+    // memberships and their purchases, and buyers would lose what they paid for. A failed lookup throws, so
     // nothing is deleted.
     if (await hasSoldProducts(req.params.id)) {
-      return res.status(409).json({ message: 'People have bought products from this host. Suspend the account instead, so buyers keep their downloads.' });
+      return res.status(409).json({ message: 'People have bought products from this host. Hide the host from search instead, so buyers keep their downloads.' });
     }
     if (await hasSoldCourses(req.params.id)) {
-      return res.status(409).json({ message: 'People have bought courses from this host. Suspend the account instead, so buyers keep their access.' });
+      return res.status(409).json({ message: 'People have bought courses from this host. Hide the host from search instead, so buyers keep their access.' });
+    }
+    if (await hasPaidMembers(req.params.id)) {
+      return res.status(409).json({ message: 'This host has active paid members. Hide the host from search instead, so members keep their access.' });
     }
 
     // Read the image URLs BEFORE the row is gone — storage cleanup below needs

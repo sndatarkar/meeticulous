@@ -14,7 +14,7 @@ Email **team@meeticulous.com** from the email address on your account (or reach 
 
 ## What gets removed
 
-Your profile, your services, and your public booking page come down, along with the personal data tied to your account. That includes the photos you uploaded, your identity documents and the screenshots you sent to support. Your product files are deleted too. An account whose products or courses have been bought can't be deleted, because buyers keep what they paid for.
+Your profile, your services, and your public booking page come down, along with the personal data tied to your account. That includes the photos you uploaded, your identity documents and the screenshots you sent to support. Your product files are deleted too. An account whose products or courses have been bought, or that has active paid members, can't be deleted, because buyers and members keep what they paid for. You can hide your page from Explore and search instead.
 
 A few things we're required to keep: records needed for **tax and legal reasons** — for example, GST invoices already issued and the financial records behind completed payments — are retained as the law requires, even after the account is closed. We'll tell you exactly what's removed and what has to stay.
 
