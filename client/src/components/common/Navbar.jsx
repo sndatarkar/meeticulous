@@ -456,7 +456,10 @@ const NavTrigger = ({ id, label, open, onOpen, onClose, onEnterMenu }) => (
       type="button"
       data-navtrigger={id}
       onClick={() => (open ? onClose(true) : onOpen(id))}
-      onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); onEnterMenu(id); } }}
+      onKeyDown={(e) => {
+        // The card sits after every trigger in the DOM, so Tab has to be sent into it.
+        if (e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey && open)) { e.preventDefault(); onEnterMenu(id); }
+      }}
       aria-expanded={open}
       aria-haspopup="menu"
       className={`my-2 flex items-center whitespace-nowrap rounded-sm px-3 text-[13.5px] font-medium outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-rose ${open ? 'text-primary' : 'text-ink hover:text-primary'}`}
@@ -621,6 +624,24 @@ export const PublicCenterNav = () => {
     openMenu(k);
     requestAnimationFrame(() => card.current?.querySelector(`[data-pane="${k}"] a`)?.focus());
   };
+  // Inside the open card: arrows, Home and End move between links; Tab past either end
+  // goes back to the bar (next trigger, or the one that opened it) and closes the card.
+  const onCardKeyDown = (e) => {
+    if (!activeKey) return;
+    const links = [...card.current.querySelectorAll(`[data-pane="${activeKey}"] a`)];
+    const i = links.indexOf(document.activeElement);
+    if (i < 0) return;
+    const step = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: links.length - 1 }[e.key];
+    if (step !== undefined) {
+      e.preventDefault();
+      links[(step + links.length) % links.length].focus();
+    } else if (e.key === 'Tab' && i === (e.shiftKey ? 0 : links.length - 1)) {
+      e.preventDefault();
+      const next = e.shiftKey ? activeKey : MENU_ORDER[MENU_ORDER.indexOf(activeKey) + 1] || 'pricing';
+      document.querySelector(`[data-navtrigger="${next}"]`)?.focus();
+      closeMenu(true);
+    }
+  };
 
   useLayoutEffect(() => {
     if (!activeKey || !card.current) return undefined;
@@ -664,7 +685,7 @@ export const PublicCenterNav = () => {
   return (
     <>
       {MENU_ORDER.map((k) => <NavTrigger key={k} id={k} label={MENU_LABEL[k]} open={activeKey === k} onOpen={openMenu} onClose={closeMenu} onEnterMenu={enterMenu} />)}
-      <Link to="/pricing" className="my-2 flex items-center rounded-sm px-3 text-[13.5px] font-medium text-ink transition-colors hover:text-primary hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-rose">
+      <Link to="/pricing" data-navtrigger="pricing" className="my-2 flex items-center rounded-sm px-3 text-[13.5px] font-medium text-ink transition-colors hover:text-primary hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-rose">
         Pricing
       </Link>
 
@@ -676,7 +697,7 @@ export const PublicCenterNav = () => {
       </svg>
       <div data-navmenu ref={card} data-open={!!activeKey} className="mt-mega mt-nav-overlay"
         style={{ width: `min(${PUBLIC_MENUS[lastKey].width}px, 100%)`, height: box.height || undefined }}
-        onMouseEnter={() => clearTimeout(timer.current)} onMouseLeave={() => closeMenu(false)}>
+        onKeyDown={onCardKeyDown} onMouseEnter={() => clearTimeout(timer.current)} onMouseLeave={() => closeMenu(false)}>
         {MENU_ORDER.map((k, i) => {
           const open = activeKey === k;
           return (
@@ -829,6 +850,36 @@ const Navbar = () => {
       document.removeEventListener('keydown', onKey);
     };
   }, []);
+
+  // The mobile menu is portaled to the end of <body> over a dimmed page, so the keyboard
+  // has to be walked into it: focus moves in on open (and with each section), Tab loops
+  // between the menu and its button, and Escape hands focus back to the button.
+  const menuBtnRef = useRef(null);
+  const prevSection = useRef(null);
+  useEffect(() => {
+    if (!menuOpen) { prevSection.current = null; return; }
+    const menu = document.getElementById('mobile-menu');
+    const back = !mobileSection && prevSection.current; // "Go back" lands on the row it came from
+    prevSection.current = mobileSection;
+    const row = back ? menu?.querySelector(`[data-section="${back}"]`) : null;
+    (row || menu?.querySelector('a[href], button'))?.focus({ preventScroll: true });
+  }, [menuOpen, mobileSection]);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => {
+      const menu = document.getElementById('mobile-menu');
+      if (!menu || getComputedStyle(menu).display === 'none') return; // hidden at desktop width
+      if (e.key === 'Escape') { menuBtnRef.current?.focus(); return; }
+      if (e.key !== 'Tab') return;
+      const stops = [menuBtnRef.current, ...menu.querySelectorAll('a[href], button:not([disabled])')];
+      const i = Math.max(0, stops.indexOf(document.activeElement));
+      e.preventDefault();
+      stops[(i + (e.shiftKey ? -1 : 1) + stops.length) % stops.length]?.focus();
+    };
+    // Capture: runs before the Escape handler above unmounts the menu.
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [menuOpen]);
 
   // Close mobile menu + dropdowns on navigation
   useEffect(() => {
@@ -1117,6 +1168,7 @@ const Navbar = () => {
 
             {/* Mobile hamburger */}
             <button
+              ref={menuBtnRef}
               className={`${publicBar ? 'lg:hidden' : 'md:hidden'} ${publicBar ? `grid h-10 w-10 place-items-center p-0 hover:bg-blush ${menuOpen ? 'bg-blush' : 'bg-cream'}` : 'p-2.5 hover:bg-cream'} ml-1 rounded-sm text-ink transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose`}
               onClick={() => { setMenuOpen(o => !o); setMobileSection(null); setNotifOpen(false); setSignInOpen(false); }}
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -1161,7 +1213,7 @@ const Navbar = () => {
                             const cardBody = <><span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-sm border border-pink-200 bg-pink-50"><EditorialMenuIcon label={iconLabel || label} size={19} /></span><span className="min-w-0 truncate">{label}</span></>;
                             return href.startsWith('https://') ? <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={cardClass}>{cardBody}</a> : <Link key={href} to={href} onClick={() => setMenuOpen(false)} className={cardClass}>{cardBody}</Link>;
                           })}</div>}
-                          {group.pills && <div className="flex flex-wrap gap-1.5">{group.pills.map(([label, href]) => <Link key={href} to={href} onClick={() => setMenuOpen(false)} className="rounded-full border border-[var(--border-1)] px-3 py-1.5 text-[12px] font-medium text-ink hover:border-primary hover:text-primary hover:no-underline">{label}</Link>)}</div>}
+                          {group.pills && <div className="flex flex-wrap gap-1.5">{group.pills.map(([label, href]) => <Link key={href} to={href} onClick={() => setMenuOpen(false)} className="inline-flex items-center rounded-full border border-[var(--border-1)] px-3 py-1.5 text-[12px] font-medium text-ink hover:border-primary hover:text-primary hover:no-underline">{label}</Link>)}</div>}
                           {group.featured && <Link to={group.featured[1]} onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center justify-between rounded-sm bg-cream px-3.5 text-[13px] font-medium text-primary hover:bg-blush hover:no-underline">{group.featured[0]}<span aria-hidden="true">→</span></Link>}
                         </div>)}
                       </div>
@@ -1170,7 +1222,7 @@ const Navbar = () => {
                     <>
                       {[
                         ['Product', 'product'], ["Who it's for", 'solutions'], ['Resources', 'resources'], ['Company', 'company'],
-                      ].map(([label, key]) => <button key={key} type="button" onClick={() => setMobileSection(key)} className="flex w-full items-center justify-between py-2.5 text-left text-[15.5px] font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">{label}<ChevronRight size={16} /></button>)}
+                      ].map(([label, key]) => <button key={key} type="button" data-section={key} onClick={() => setMobileSection(key)} className="flex w-full items-center justify-between py-2.5 text-left text-[15.5px] font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">{label}<ChevronRight size={16} /></button>)}
                       <Link to="/pricing" onClick={() => setMenuOpen(false)} className="flex items-center justify-between py-2.5 text-[15.5px] font-medium text-ink hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">Pricing<ChevronRight size={16} /></Link>
                       <div className="mt-5 flex items-center gap-2">
                         {!user && <Link to="/explore" onClick={() => setMenuOpen(false)} className="inline-flex h-11 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-full bg-cream px-2 text-[12px] font-medium text-ink hover:bg-blush hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose min-[360px]:text-[12.5px]">Find Experts</Link>}
