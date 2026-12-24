@@ -107,6 +107,7 @@ const FAQ = [
   { q: 'Which payment methods can my clients use?', a: 'UPI, credit and debit cards, netbanking and wallets, all through Razorpay.' },
   { q: 'Are GST invoices automatic?', a: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
   { q: 'What happens if a payment fails?', a: 'The booking is not confirmed. The slot is kept for about 45 minutes so your client can finish paying, then it opens for everyone again.' },
+  { q: 'What if my client cancels?', a: 'They get the full price back 24 hours or more before the session, half from 6 to 24 hours, and nothing after that or if they don’t come. The Platform Fee is not returned.' },
   { q: 'What if I have to cancel?', a: 'Your client is refunded in full, including the Platform Fee, and no payout is made for that booking.' },
   { q: 'Do I need a PAN?', a: 'Add it before your first paid booking. You can take paid bookings without one, but TDS is then withheld at 5% instead of 0.1%, and payouts wait until your KYC is approved. To sell products, courses or paid memberships, you need approved KYC first.' },
 ];
@@ -314,7 +315,7 @@ export default function PaymentsFeature() {
             <nav aria-label="Breadcrumb" className="text-xs text-cream/55">
               <Link to="/" className="text-cream/55 hover:text-cream hover:no-underline">Home</Link>
               <span aria-hidden className="mx-2">/</span>
-              <span>Features</span>
+              <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" className="text-cream/85">Payments</span>
             </nav>
