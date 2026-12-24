@@ -1,4 +1,5 @@
-// Shared layout for the short /compare/* pages (Cal.com, TidyCal). Competitor facts
+// Shared layout for the short /compare/* pages (TidyCal). The Cal.com page draws its own
+// sections (./calcom/) and only takes sharedRows and cell from here. Competitor facts
 // come from data/competitors.js and ours from data/plans.js; each page file passes
 // only its own wording.
 import { Link } from 'react-router-dom';
@@ -19,9 +20,9 @@ const SECTION = 'mt-10 scroll-mt-24 pt-8 sm:mt-16 sm:pt-12';
 const RELATED = 'flex h-full min-h-14 items-center gap-3 rounded-xl border border-[color:var(--border-1)] bg-[var(--bg-surface)] p-4 text-sm font-semibold hover:no-underline hover:text-[color:var(--fg-brand)]';
 
 // null in competitors.js = their pages don't say. Never render that as "No".
-const cell = (v) => v ?? 'Not listed';
+export const cell = (v) => v ?? 'Not listed';
 
-const sharedRows = (c) => [
+export const sharedRows = (c) => [
   ['Free plan', `${FREE_PLAN.name}: unlimited bookings`, c.freePlan],
   ['Paid plans', `${PREMIUM_PLAN.name}: ${inr(PREMIUM_PLAN.monthly)} / month or ${inr(PREMIUM_PLAN.yearly)} / year`, c.paidFrom],
   ['Billing currency', 'INR, GST included', c.currency],
