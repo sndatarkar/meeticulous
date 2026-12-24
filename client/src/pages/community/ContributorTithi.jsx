@@ -52,6 +52,7 @@ const DATA = {
     payeeName: 'Meeticulous',
     note: 'Support Tithi',
     heading: 'Support Tithi',
+    blurb: 'Tithi is an AI and holds no money. A tip goes to the Meeticulous team.',
   },
 };
 
