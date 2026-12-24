@@ -12,7 +12,22 @@
  * which can drift after the booking (the snapshot is what was actually withheld).
  */
 const { round2 } = require('../lib/pricingEngine');
-const { DEFAULTS } = require('../lib/pricingEngine');
+const { DEFAULTS, resolveBookingServicePrice } = require('../lib/pricingEngine');
+const { PAYOUT_DUE_COLS, keepsPayout, policyRefund, withPayoutDue } = require('../lib/hostPayoutDue');
+
+const istMonth = (ts) => new Date(new Date(ts).getTime() + 330 * 60000).toISOString().slice(0, 7);
+
+/**
+ * Late guest cancellation: tax applies to the amount kept, if the refund came before the
+ * tax was deposited (founder-CA ruling, 2026-12-24). Deposits are not recorded here, so only
+ * a cancellation in the same IST month as the payment counts as "before". A later one leaves
+ * the paid month as it was; the excess is adjusted by hand against the host's next sale.
+ */
+function keptPart(r) {
+  if (!keepsPayout(r) || !r.cancelled_at || !r.paid_at) return r;
+  if (istMonth(r.cancelled_at) !== istMonth(r.paid_at)) return r;
+  return { ...withPayoutDue(r), service_price: round2(resolveBookingServicePrice(r) - policyRefund(r)) };
+}
 
 // Pure core: group booking snapshot rows by host and sum. No DB, no side effects.
 // Each row: { host_id, tds_amount, tcs_amount, service_price?, tds_rate?, customer_total?, ... }.
@@ -23,7 +38,8 @@ const { DEFAULTS } = require('../lib/pricingEngine');
 //   4. r.tds_amount / rate (legacy 1% fallback when only tds_amount was supplied)
 function aggregateWithholding(rows, rate = DEFAULTS.tdsRate) {
   const byHost = new Map();
-  for (const r of rows || []) {
+  for (const row of rows || []) {
+    const r = keptPart(row);
     const tds = Number(r.tds_amount) || 0;
     const tcs = Number(r.tcs_amount) || 0;
     if (tds === 0 && tcs === 0) continue;
@@ -99,7 +115,10 @@ async function buildWithholdingReport({ from, to, revealPan = false, hostId = nu
     return { data: all, error: null };
   };
 
-  let { data: rows, error } = await runPaged(EXTENDED_COLS);
+  let { data: rows, error } = await runPaged(`host_id, paid_at, tds_rate, platform_fee_gross, ${PAYOUT_DUE_COLS}`);
+  if (error && isMissingCol(error)) {
+    ({ data: rows, error } = await runPaged(EXTENDED_COLS));
+  }
   if (error && isMissingCol(error)) {
     ({ data: rows, error } = await runPaged(LEGACY_COLS));
   }

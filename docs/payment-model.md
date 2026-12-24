@@ -132,6 +132,12 @@ Such a booking is `status='cancelled'` with `settlement_status='eligible_for_set
 booking-time snapshot (`vendor_amount` and the rest) is never rewritten, so read the payable amount
 with `hostPayoutDue()`, not from `vendor_amount`. Any refund beyond the policy one removes the payout.
 
+**Tax on the retained share** (founder-CA, 2026-12-24): it is consideration for the service, so TDS and
+TCS apply to it, and commission is due on it alone. `withholdingReportService` reports the retained share
+when the booking was cancelled in the same IST month it was paid. For a later cancellation the paid month
+keeps the full amount, because the tax may already be deposited; adjust the excess by hand against the
+host's next sale in the same financial year.
+
 ### 5.5 — Host no-show / cancels
 Guest is refunded in full, **including the booking fee and gateway charge**. No payout to the
 host. BAS recovers the refund's processing cost + a ₹250 handling charge from the host under

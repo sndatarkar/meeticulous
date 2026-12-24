@@ -49,6 +49,40 @@ describe('aggregateWithholding', () => {
   });
 });
 
+// Founder-CA ruling, 2026-12-24: after a late guest cancellation, TDS and TCS apply to the
+// amount kept when the refund comes before the tax is deposited. Amounts are not statutory.
+describe('late guest cancellation: tax follows the amount kept', () => {
+  const booking = {
+    host_id: 'h1', service_price: 1000, vendor_amount: 868, tds_rate: 0.002, tds_amount: 2, tcs_amount: 20,
+    commission_taxable: 76.27, commission_gst: 13.73, paid_at: '2026-11-10T06:00:00Z',
+    status: 'cancelled', settlement_status: 'eligible_for_settlement',
+    cancelled_at: '2026-11-20T06:00:00Z', scheduled_at: '2026-11-20T16:00:00Z', // 10 h ahead: 50%
+  };
+  const report = (over) => aggregateWithholding([{ ...booking, ...over }])[0];
+
+  test('half refunded in the month it was paid: half the sale, half the tax', () => {
+    expect(report()).toMatchObject({ grossSales: 500, tds: 1, tcs: 10, bookings: 1 });
+  });
+
+  test('nothing refunded: the whole sale', () => {
+    expect(report({ scheduled_at: '2026-11-20T08:00:00Z' })).toMatchObject({ grossSales: 1000, tds: 2, tcs: 20 });
+  });
+
+  test('cancelled in a later month: the paid month stays as it was, tax may be deposited already', () => {
+    const late = { cancelled_at: '2026-12-01T06:00:00Z', scheduled_at: '2026-12-01T16:00:00Z' };
+    expect(report(late)).toMatchObject({ grossSales: 1000, tds: 2, tcs: 20 });
+  });
+
+  test('months are Indian months: 30 Nov 20:00 UTC is already December', () => {
+    const late = { cancelled_at: '2026-11-30T20:00:00Z', scheduled_at: '2026-12-01T06:00:00Z' };
+    expect(report(late)).toMatchObject({ grossSales: 1000, tds: 2, tcs: 20 });
+  });
+
+  test('any other booking is untouched', () => {
+    expect(report({ status: 'completed' })).toMatchObject({ grossSales: 1000, tds: 2, tcs: 20 });
+  });
+});
+
 describe('toCsv', () => {
   const rows = [
     { host_id: 'h1', name: 'Atish Host', pan: 'ABCDE1234F', grossSales: 1500, tds: 15, tcs: 15, bookings: 2 },
