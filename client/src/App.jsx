@@ -1236,7 +1236,7 @@ function App() {
           <Route path="/report-a-bug" element={<ReportBug />} />
           <Route path="/enterprise" element={<Enterprise />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
-          {/* Tithi's public profile (Chief of Staff) — linked from her community author chip. */}
+          {/* Tithi's public profile (Community Manager) — linked from her community author chip. */}
           <Route path="/agent-tithi" element={<AgentTithi />} />
           {/* Full-screen shareable product pitch deck (pages/presentation/). */}
           <Route path="/presentation" element={<Presentation />} />

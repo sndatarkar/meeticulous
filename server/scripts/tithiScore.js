@@ -65,7 +65,7 @@ async function judge(c, chat, r) {
   const resp = await anthropicClient.getClient().messages.create({
     model: JUDGE_MODEL, max_tokens: 3000, system: JUDGE,
     output_config: { effort: 'low', format: { type: 'json_schema', schema: VERDICT } },
-    messages: [{ role: 'user', content: `PLACE: ${c.place}\n${c.thread ? `BEFORE THAT IN THE THREAD: ${c.thread.map((t) => t.text).join(' / ')}\n` : ''}CONVERSATION:\n${chat}\n\nHANDED TO THE TEAM: ${r.escalate ? 'yes' : 'no'}\nTOLD THE TEAM THAT A HELP ARTICLE IS MISSING: ${(r.missing || []).length ? 'yes, so "I flagged it to the team" is true' : 'no'}\nWHAT A RIGHT ANSWER DOES: ${c.want}` }],
+    messages: [{ role: 'user', content: `PLACE: ${c.place}\n${c.about ? `ABOUT THE POST: ${c.about}\n` : ''}${c.thread ? `BEFORE THAT IN THE THREAD: ${c.thread.map((t) => t.text).join(' / ')}\n` : ''}CONVERSATION:\n${chat}\n\nHANDED TO THE TEAM: ${r.escalate ? 'yes' : 'no'}\nTOLD THE TEAM THAT A HELP ARTICLE IS MISSING: ${(r.missing || []).length ? 'yes, so "I flagged it to the team" is true' : 'no'}\nWHAT A RIGHT ANSWER DOES: ${c.want}` }],
   });
   return JSON.parse(resp.content.find((b) => b.type === 'text').text);
 }
@@ -75,13 +75,13 @@ async function run(c) {
   const history = [];
   let r = null;
   for (const question of c.say) {
-    r = await talk({ question, history: [...history], channel: c.place, audience: c.side, thread: c.thread || [], ...acct });
-    history.push({ role: 'user', content: question }, { role: 'assistant', content: (r && r.answer) || '' });
+    r = await talk({ question, history: [...history], channel: c.place, audience: c.side, thread: c.thread || [], about: c.about, ...acct });
+    history.push({ role: 'user', content: question }, { role: 'assistant', content: (r && r.answer) || (r && r.skip ? `(no words${r.like ? ', a like' : ''})` : '') });
   }
   const chat = history.map((m) => `${m.role === 'user' ? 'PERSON' : 'TITHI'}: ${m.content}`).join('\n');
   const wrong = checkCase(c, r);
-  if (!wrong.length) { const v = await judge(c, chat, r); if (!v.pass) wrong.push(v.why); }
-  return { ...c, pass: !wrong.length, wrong, reply: r && r.answer, tools: r && r.tools };
+  if (!wrong.length && !c.quiet) { const v = await judge(c, chat, r); if (!v.pass) wrong.push(v.why); }
+  return { ...c, pass: !wrong.length, wrong, reply: r && `${r.like ? '[like] ' : ''}${r.answer || '(no words)'}`, tools: r && r.tools };
 }
 
 async function main() {

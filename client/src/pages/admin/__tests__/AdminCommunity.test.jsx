@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi, beforeEach, afterEach } from 'vitest';
@@ -6,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 vi.mock('../../../services/communityApi', () => ({
   adminGetReports: vi.fn(), adminResolveReport: vi.fn(), adminModerate: vi.fn(), adminPatchMember: vi.fn(),
   adminSearchContent: vi.fn(), adminPin: vi.fn(), adminGetMembers: vi.fn(), adminPatchSpace: vi.fn(), getSpaces: vi.fn(),
+  adminGetTithiIdeas: vi.fn(), adminSaveTithiIdeas: vi.fn(),
 }));
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
 
@@ -103,4 +105,51 @@ test('Unban clears banned_until and ban_reason', async () => {
   await userEvent.click(await screen.findByRole('tab', { name: 'Members' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Unban' }));
   await waitFor(() => expect(api.adminPatchMember).toHaveBeenCalledWith('u9', { banned_until: null, ban_reason: null }));
+});
+
+describe('Ideas for Tithi', () => {
+  const open = async () => {
+    renderPage();
+    await userEvent.click(screen.getByRole('tab', { name: 'Tithi' }));
+    return screen.findByLabelText('Ideas for Tithi');
+  };
+  beforeEach(() => { api.adminGetTithiIdeas.mockResolvedValue({ ideas: ['One', 'Two'], enabled: false }); });
+
+  test('one idea per line, saved with the list it started from', async () => {
+    setPerms(['community.view', 'community.moderate']);
+    api.adminSaveTithiIdeas.mockResolvedValue({ ideas: ['One', 'Two', 'Three'] });
+    const box = await open();
+    expect(box.value).toBe('One\nTwo');
+    expect(screen.getByText(/daily posts are off/i)).toBeTruthy();
+    await userEvent.type(box, '\n\n  Three ');
+    await userEvent.click(screen.getByRole('button', { name: 'Save ideas' }));
+    await waitFor(() => expect(api.adminSaveTithiIdeas).toHaveBeenCalledWith(['One', 'Two', 'Three'], ['One', 'Two']));
+    await waitFor(() => expect(box.value).toBe('One\nTwo\nThree'));
+  });
+
+  test('she used an idea meanwhile: it is not put back, and the new line is kept', async () => {
+    setPerms(['community.moderate']);
+    api.adminSaveTithiIdeas.mockRejectedValue({ response: { status: 409, data: { code: 'IDEAS_CHANGED', ideas: ['Two'] } } });
+    const box = await open();
+    await userEvent.type(box, '\nThree');
+    await userEvent.click(screen.getByRole('button', { name: 'Save ideas' }));
+    await waitFor(() => expect(box.value).toBe('Two\nThree'));
+  });
+
+  test('too many ideas: the reason is shown and the text stays', async () => {
+    setPerms(['community.moderate']);
+    api.adminSaveTithiIdeas.mockRejectedValue({ response: { status: 400, data: { code: 'IDEAS_TOO_LONG', message: 'Keep it to 60 ideas.' } } });
+    const box = await open();
+    await userEvent.type(box, '\nThree');
+    await userEvent.click(screen.getByRole('button', { name: 'Save ideas' }));
+    await waitFor(() => expect(toast.error.mock.calls.at(-1)[0]).toBe('Keep it to 60 ideas.'));
+    expect(box.value).toBe('One\nTwo\nThree');
+  });
+
+  test('without the moderate permission it is read only', async () => {
+    setPerms(['community.view']);
+    const box = await open();
+    expect(box.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Save ideas' })).toBeNull();
+  });
 });
