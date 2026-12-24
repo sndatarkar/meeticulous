@@ -29,7 +29,10 @@ jest.mock('../../services/membershipPlanChange', () => ({ startPlanChange: mockC
 jest.mock('../../services/razorpaySubscriptions', () => ({ mandateAmount: async () => null }));
 jest.mock('../../services/community/membershipNotify', () => ({ newMember: jest.fn(), welcome: jest.fn() }));
 jest.mock('../../utils/productEmail', () => ({ sendProductDownloadEmail: jest.fn(), notifyProductWhatsApp: jest.fn() }));
-jest.mock('../../utils/background', () => ({ runInBackground: () => {} }));
+const mockBackground = [];
+jest.mock('../../utils/background', () => ({ runInBackground: (label, fn) => { mockBackground.push([label, fn]); } }));
+const mockTellMembers = jest.fn(async () => {});
+jest.mock('../../services/community/suspendedHostEmails', () => ({ run: mockTellMembers }));
 
 const mockAudit = jest.fn(async () => {});
 jest.mock('../../services/auditService', () => ({ audit: mockAudit }));
@@ -461,6 +464,21 @@ describe('suspending from admin', () => {
     expect((await request(app).get('/api/host/asha')).body).toMatchObject(SUSPENDED);
     expect((await suspend(false)).status).toBe(200);
     expect((await request(app).get('/api/host/asha')).status).toBe(200);
+  });
+
+  test.each(Object.entries(PATHS))('%s: marks when it began, and the members are told after the answer, only on suspending', async (_n, suspend) => {
+    await open(); mockBackground.length = 0;
+    const tells = () => mockBackground.filter(([label]) => label === 'membership:host-suspended');
+    expect((await suspend(true)).status).toBe(200);
+    expect(Date.parse(tables.profiles[0].sessions_valid_after)).toBeGreaterThan(Date.now() - 60_000);
+    expect(mockTellMembers).not.toHaveBeenCalled();
+    expect(tells()).toHaveLength(1);
+    await tells()[0][1]();
+    expect(mockTellMembers).toHaveBeenCalledWith({ hostIds: [HOST] });
+    await suspend(false);
+    expect(tells()).toHaveLength(1);
+    // What the emails read to tell one suspension from the next.
+    expect(mockAudit.mock.calls.map(([, a]) => [a.after.is_banned, a.resource_id === HOST || a.after.profile_ids.includes(HOST)])).toEqual([[true, true], [false, true]]);
   });
 
   test('lifting a suspension leaves the page closed if the host had closed it', async () => {

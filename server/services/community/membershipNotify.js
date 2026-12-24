@@ -9,7 +9,7 @@ const { displayName, initials, firstName, snippet } = require('./notify');
 const { alreadyNotified, claimOnce } = require('../../utils/notificationDedupe');
 const { tierPriceFor, normCadence } = require('../../lib/membershipCadence');
 const { formatInr } = require('../../utils/bookingEmailExtras');
-const { isHostPageClosed } = require('../hostPage');
+const { isHostPageClosed, closedCode, SUSPENDED } = require('../hostPage');
 
 const NEW_POST_PAGE = 500; // ponytail: one process walks the pages; move to a queue if a programme reaches many thousands.
 
@@ -74,6 +74,9 @@ function paymentFailed({ memberId, rzpSub }) {
   safe((async () => {
     const row = rzpSub?.id ? await one(supabaseAdmin.from('community_membership_subscriptions')
       .select('*').eq('razorpay_subscription_id', rzpSub.id)).catch(() => null) : null;
+    // A suspended host's members are asked to cancel the payment, not to fix it (suspendedHostEmails.js).
+    const hostId = row?.host_id || rzpSub?.notes?.host_id;
+    if (hostId && await closedCode({ id: hostId }) === SUSPENDED) return;
     await notifyOnce({
       event: 'MEMBERSHIP_PAYMENT_FAILED', recipientUserId: memberId, audience: 'customer',
       key: row && `${rzpSub.id}:${String(row.current_period_end).slice(0, 10)}:${willRetry ? 'retrying' : 'stopped'}`,
@@ -131,6 +134,7 @@ function renewed({ memberId, hostId, tierId, cadence = 'monthly', periodEnd, sta
 async function newPost(post) {
   if (!post || !post.audience || post.audience === 'public') return;
   try {
+    if (await closedCode({ id: post.author_id }) === SUSPENDED) return; // members cannot open it
     const tier = await loadTier(post.audience_tier_id); // for requiredRank and the tier's name
     const req = requiredRank({ audience: post.audience, audience_tier_id: post.audience_tier_id }, tier ? { [tier.id]: tier } : {});
 
