@@ -2253,7 +2253,7 @@ export const BLOG_POSTS = [
       "p": "<b>Payment at booking:</b> card only, through Stripe, PayPal or Cal Pay. No Razorpay, Cashfree or UPI. With Stripe you can save a card and charge a no-show fee later, which is useful for clients abroad."
     },
     {
-      "p": "<b>Limits:</b> WhatsApp workflow messages exist, but they use fixed text and message credits. For rupee clients you would add a separate payment link."
+      "p": "<b>Limits:</b> WhatsApp workflow messages exist, but they use fixed text and message credits. For rupee clients you would add a separate payment link. More in our [Cal.com alternative comparison](/compare/cal-com-alternative)."
     },
     {
       "p": "<b>Choose it if</b> you want the best free scheduler for clients who pay by card, or you can self-host."
@@ -8275,7 +8275,7 @@ export const BLOG_POSTS = [
       "h2": "4. Cal.com: best free plan if you charge in dollars"
     },
     {
-      "p": "The [Cal.com pricing page](https://cal.com/pricing) lists a free-forever plan for one user with unlimited event types and calendars, email and SMS notifications, and Stripe and PayPal payments included. Teams is US$12 per user a month on yearly billing and Organizations US$28. It is generous for free, but for Indian clients the same gateway problem applies: Stripe accounts are invite-only for Indian businesses, and PayPal in India handles cross-border payments only. Good for freelancers billing international clients."
+      "p": "The [Cal.com pricing page](https://cal.com/pricing) lists a free-forever plan for one user with unlimited event types and calendars, email and SMS notifications, and Stripe and PayPal payments included. Teams is US$12 per user a month on yearly billing and Organizations US$28. It is generous for free, but for Indian clients the same gateway problem applies: Stripe accounts are invite-only for Indian businesses, and PayPal in India handles cross-border payments only. Good for freelancers billing international clients. If your clients pay in rupees, see our [Cal.com alternative for India](/compare/cal-com-alternative)."
     },
     {
       "h2": "5. Topmate: best for creators who want marketplace discovery"
