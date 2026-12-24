@@ -9,7 +9,7 @@ const { displayName, initials, firstName, snippet } = require('./notify');
 const { alreadyNotified, claimOnce } = require('../../utils/notificationDedupe');
 const { tierPriceFor, normCadence } = require('../../lib/membershipCadence');
 const { formatInr } = require('../../utils/bookingEmailExtras');
-const { isHostPageClosed } = require('../hostPage');
+const { isHostPageClosed, closedCode, SUSPENDED } = require('../hostPage');
 
 const NEW_POST_PAGE = 500; // ponytail: one process walks the pages; move to a queue if a programme reaches many thousands.
 
@@ -131,6 +131,7 @@ function renewed({ memberId, hostId, tierId, cadence = 'monthly', periodEnd, sta
 async function newPost(post) {
   if (!post || !post.audience || post.audience === 'public') return;
   try {
+    if (await closedCode({ id: post.author_id }) === SUSPENDED) return; // members cannot open it
     const tier = await loadTier(post.audience_tier_id); // for requiredRank and the tier's name
     const req = requiredRank({ audience: post.audience, audience_tier_id: post.audience_tier_id }, tier ? { [tier.id]: tier } : {});
 

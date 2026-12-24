@@ -163,6 +163,15 @@ describe('renewal reminder', () => {
     expect(await at({ cancel_at_period_end: true, current_period_end: inDays(2) })).toHaveLength(0);
     expect(await at({ razorpay_subscription_id: null, current_period_end: inDays(2) })).toHaveLength(0);
   });
+  test.each([['suspended', { is_banned: true }, 0], ['closed by the host', { page_closed: true }, 1]])('page %s', async (_n, state, count) => {
+    setup({ current_period_end: inDays(2) }); Object.assign(mockHolder.db.tables.profiles[0], state); hostPage.clear(); mockSent.length = 0;
+    await reconcile(); await flush();
+    expect(mails('MEMBERSHIP_RENEWAL_REMINDER')).toHaveLength(count);
+    Object.assign(mockHolder.db.tables.profiles[0], { is_banned: false }); hostPage.clear();
+    await reconcile(); await flush(); // lifted before the payment: the usual reminder again
+    expect(mails('MEMBERSHIP_RENEWAL_REMINDER')).toHaveLength(1);
+    hostPage.clear();
+  });
   test('says what they approved, even after the host raised the price', async () => {
     mockAmounts[`sub${n + 1}`] = 399;
     const r = await at({ current_period_end: inDays(2) });
