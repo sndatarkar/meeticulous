@@ -65,11 +65,13 @@ const paramsHash = ({ packType, fiscalYear, periodKey }) =>
 // ── Build the file set for a period ───────────────────────────
 async function buildFiles({ range, packType, actorEmail }) {
   const rows = await engine.fetchInvoiceRows({ from: range.from, to: range.to });
+  const notes = await engine.fetchCreditNoteRows({ from: range.from, to: range.to });
+  const lia = engine.liability(rows, notes);
   const summary = engine.summarize(rows);
   const byRate = engine.byRate(rows);
   const byPos = engine.byPos(rows);
-  const g1 = engine.gstr1Working(rows);
-  const g3 = engine.gstr3bWorking(rows);
+  const g1 = engine.gstr1Working(rows, notes);
+  const g3 = engine.gstr3bWorking(rows, notes);
   const rec = await reconcile({ from: range.from, to: range.to });
   const { issues } = await buildIssues({ from: range.from, to: range.to });
 
@@ -96,14 +98,16 @@ async function buildFiles({ range, packType, actorEmail }) {
       ['GSTIN', seller.gstin], ['Legal name', seller.legalName], ['Period', range.label],
       ['Invoices', summary.count], ['Taxable value', summary.taxable],
       ['CGST', summary.cgst], ['SGST', summary.sgst], ['IGST', summary.igst],
-      ['Total output GST', summary.totalGst], ['Eligible ITC', 0], ['Net GST liability', summary.totalGst],
+      ['Total output GST', summary.totalGst], ['Credit notes', notes.length], ['Less: GST on credit notes', lia.creditNotes.total],
+      ['Eligible ITC', 0], ['Net GST liability', lia.netLiability],
     ] },
     { name: 'By rate', header: ['Rate %', 'Taxable', 'CGST', 'SGST', 'IGST', 'GST', 'Count'], rows: byRate.map((r) => [r.rate, r.taxable, r.cgst, r.sgst, r.igst, r.gst, r.count]) },
   ]);
 
   const g1Xlsx = await toXlsx([
     { name: 'B2B by rate', header: ['Rate %', 'Taxable', 'GST', 'Count'], rows: g1.b2b.byRate.map((r) => [r.rate, r.taxable, r.gst, r.count]) },
-    { name: 'B2C by rate', header: ['Rate %', 'Taxable', 'GST', 'Count'], rows: g1.b2c.byRate.map((r) => [r.rate, r.taxable, r.gst, r.count]) },
+    { name: 'B2C by rate (net)', header: ['Rate %', 'Taxable', 'GST', 'Count'], rows: g1.b2c.byRate.map((r) => [r.rate, r.taxable, r.gst, r.count]) },
+    { name: 'Credit notes, registered', header: engine.CREDIT_NOTE_CSV_HEADER, rows: notes.filter((n) => n.buyer_gstin).map(engine.creditNoteCsvRow) },
   ]);
   const g3Xlsx = await toXlsx([
     { name: 'GSTR-3B working', header: ['Line', 'Taxable', 'IGST', 'CGST', 'SGST'], rows: [
@@ -118,7 +122,7 @@ async function buildFiles({ range, packType, actorEmail }) {
     { name: '02_Sales_Invoice_Register.csv', content: toCsv(invHeader, rows.map(invRow)) },
     { name: '03_Purchase_Register.csv', content: emptyNote('Purchase / input-GST register') },
     { name: '04_GST_Transactions.csv', content: toCsv(invHeader, rows.map(invRow)) },
-    { name: '05_Credit_Notes.csv', content: emptyNote('Credit notes') },
+    { name: '05_Credit_Notes.csv', content: notes.length ? toCsv(engine.CREDIT_NOTE_CSV_HEADER, notes.map(engine.creditNoteCsvRow)) : emptyNote('Credit notes') },
     { name: '06_Debit_Notes.csv', content: emptyNote('Debit notes') },
     { name: '07_ITC_Report.csv', content: emptyNote('Input Tax Credit') },
     { name: '08_ITC_Reconciliation.csv', content: emptyNote('ITC reconciliation') },
@@ -127,7 +131,7 @@ async function buildFiles({ range, packType, actorEmail }) {
     { name: '11_Vendor_GST_Details.csv', content: toCsv(['GSTIN', 'Host', 'Taxable', 'GST', 'Invoices'], [...vendMap.values()].map((v) => [v.gstin, v.name, round2(v.taxable), round2(v.gst), v.count])) },
     { name: '12_GSTR1_Working.xlsx', content: g1Xlsx },
     { name: '13_GSTR3B_Working.xlsx', content: g3Xlsx },
-    { name: '14_GST_Reconciliation.csv', content: toCsv(['Metric', 'Value'], [['Invoices GST', rec.ours.gst], ['Ledger GST (2100)', rec.ledger.found ? rec.ledger.gst : 'n/a'], ['Difference', rec.difference], ['Status', rec.status], ['Reason', rec.reason || '']]) },
+    { name: '14_GST_Reconciliation.csv', content: toCsv(['Metric', 'Value'], [['Invoices GST', summary.totalGst], ['Credit notes GST', rec.ours.creditNoteGst], ['Net GST', rec.ours.gst], ['Ledger GST (2100)', rec.ledger.found ? rec.ledger.gst : 'n/a'], ['Difference', rec.difference], ['Status', rec.status], ['Reason', rec.reason || '']]) },
     { name: '15_Exceptions.csv', content: toCsv(['Type', 'Severity', 'Message', 'Amount', 'Source', 'Source ID', 'Status'], issues.map((i) => [i.type, i.severity, i.message, i.amount ?? '', i.sourceType, i.sourceId, i.status])) },
   ];
 
@@ -136,7 +140,7 @@ async function buildFiles({ range, packType, actorEmail }) {
     files.push({ name: '16_Financial_Transactions.csv', content: await financialTxnCsv(range) });
   }
 
-  files.push({ name: '00_README.txt', content: readme({ range, packType, actorEmail, summary, issues, rec }) });
+  files.push({ name: '00_README.txt', content: readme({ range, packType, actorEmail, summary, notes, lia, issues, rec }) });
   return { files, summary, rows };
 }
 
@@ -153,7 +157,7 @@ async function financialTxnCsv(range) {
   return toCsv(header, rows);
 }
 
-function readme({ range, packType, actorEmail, summary, issues, rec }) {
+function readme({ range, packType, actorEmail, summary, notes, lia, issues, rec }) {
   return [
     `Meeticulous — GST ${packType} pack`,
     `Entity: ${seller.legalName} (${seller.gstin})`,
@@ -161,16 +165,20 @@ function readme({ range, packType, actorEmail, summary, issues, rec }) {
     `Generated: ${new Date().toISOString()} by ${actorEmail || 'admin'}`,
     '',
     `Coverage: ${summary.count} invoices · taxable ${summary.taxable} · output GST ${summary.totalGst}`,
+    `Credit notes: ${notes.length} · GST ${lia.creditNotes.total} · net output GST ${lia.netLiability}`,
     `Reconciliation: ${rec.status}${rec.reason ? ' — ' + rec.reason : ''}`,
     `Exceptions: ${issues.length}`,
     '',
     'NOTES / LIMITATIONS:',
     '- Output GST only. The platform captures no input-GST, so Purchase Register,',
     '  ITC Report and ITC Reconciliation are intentionally empty.',
-    '- Credit/Debit note registers are empty: refunds are reversed in the ledger',
-    '  but not yet issued as GST credit notes (pending CA decision).',
+    '- Credit notes are issued for refunded bookings and counted in the month they are',
+    '  dated, not the month of the invoice. 01, 13 and 14 are net of them. In 12, notes to',
+    '  registered buyers are listed and the rest reduce B2C. 02, 04, 09, 10 and 11 list',
+    '  invoices only. A refund with no note is in 15_Exceptions.',
+    '- Debit notes are not issued, so that register is empty.',
     '- GSTR-1 and GSTR-3B files are WORKING PAPERS, not government filing files.',
-    '- All figures derive from the immutable invoices table (source of truth).',
+    '- All figures derive from the immutable invoices and credit_notes tables.',
     '- Have the final tax treatment reviewed by your CA before filing.',
   ].join('\n');
 }
@@ -224,4 +232,4 @@ async function signedUrlFor(run) {
   return data?.signedUrl || null;
 }
 
-module.exports = { generatePack, signedUrlFor, BUCKET, toCsv, zipFiles };
+module.exports = { generatePack, buildFiles, signedUrlFor, BUCKET, toCsv, zipFiles };

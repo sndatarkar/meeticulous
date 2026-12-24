@@ -80,8 +80,12 @@ export const byMonth = (items, dateOf) => {
 // dropped (Kept: hide zero lines). Section names only — no rate is asserted here.
 export const feeLines = (tx) => {
   const gateway = r2(num(tx.razorpay_fee_actual) + num(tx.razorpay_tax_actual));
+  // Guest cancelled late and the host keeps the rest: the server sends the other lines
+  // already cut to that share, so the refund is what makes them add up.
+  const kept = tx.status === 'cancelled' && tx.settlement_status === 'eligible_for_settlement';
   return [
     { label: 'Guest paid', value: num(tx.services?.price ?? tx.amount) },
+    { label: 'Refunded to guest', value: kept ? -num(tx.refunded_amount) : 0 },
     { label: 'Meeticulous commission', value: -num(tx.commission_applied) },
     { label: 'Payment gateway', value: -gateway },
     { label: 'TDS (section 194-O)', value: -num(tx.tds_amount), tax: true },

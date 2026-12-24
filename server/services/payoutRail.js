@@ -27,6 +27,7 @@
  */
 const { supabaseAdmin } = require('../config/supabase');
 const { isDemoPayment } = require('../lib/demoPayment');
+const { PAYOUT_DUE_COLS, hostPayoutDue } = require('../lib/hostPayoutDue');
 const {
   createHeldTransferForBooking,
   releaseHeldTransfer,
@@ -47,7 +48,7 @@ const ALREADY_MOVING = new Set(['processed', 'pending', 'held', 'creating']);
 async function payableBookings(hostId) {
   const { data, error } = await supabaseAdmin
     .from('bookings')
-    .select('id, host_id, vendor_amount, payment_status, settlement_status, transfer_status, razorpay_transfer_id, razorpay_payment_id, transfer_hold_until, completed_at, created_at')
+    .select(`id, host_id, ${PAYOUT_DUE_COLS}, payment_status, transfer_status, razorpay_transfer_id, razorpay_payment_id, transfer_hold_until, completed_at, created_at`)
     .eq('host_id', hostId)
     .eq('payment_status', 'paid')
     .order('created_at', { ascending: true });
@@ -62,7 +63,7 @@ async function payableBookings(hostId) {
     if (b.settlement_status === 'cancelled' || b.settlement_status === 'not_eligible') return false;
     if (b.transfer_status === 'reversed' && b.settlement_status !== 'eligible_for_settlement') return false;
     if (ALREADY_MOVING.has(b.transfer_status)) return false;
-    return Math.max(0, Number(b.vendor_amount) || 0) > 0;
+    return hostPayoutDue(b) > 0;
   });
 }
 
@@ -82,14 +83,14 @@ async function driveBooking(booking, { actorId = null } = {}) {
     // lever could only release transfers that already existed.
     const created = await createHeldTransferForBooking(booking, {
       paymentId: booking.razorpay_payment_id,
-      vendorAmount: booking.vendor_amount,
+      vendorAmount: hostPayoutDue(booking),
     });
     if (!created.ok) return { bookingId: booking.id, ok: false, reason: created.error || created.skipped };
     booking = { ...booking, razorpay_transfer_id: created.transferId, transfer_status: created.status };
   }
   const released = await releaseHeldTransfer(booking, { createdBy: actorId });
   return released.ok
-    ? { bookingId: booking.id, ok: true, amount: Math.max(0, Number(booking.vendor_amount) || 0) }
+    ? { bookingId: booking.id, ok: true, amount: hostPayoutDue(booking) }
     : { bookingId: booking.id, ok: false, reason: released.error || released.skipped };
 }
 
@@ -116,7 +117,7 @@ async function releaseViaRail(payout, { actorId = null } = {}) {
   let paid = 0;
 
   for (const b of candidates) {
-    const amount = Math.max(0, Number(b.vendor_amount) || 0);
+    const amount = hostPayoutDue(b);
     // Whole bookings only. Stopping short is correct; overshooting is not.
     if (paid + amount > requested) continue;
 
