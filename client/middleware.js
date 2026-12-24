@@ -13,8 +13,7 @@
 //    instead of the 200 SPA shell. Without this every dead/mistyped profile
 //    URL is a soft-404 that stays indexed forever (2026-07-19 audit). Only an
 //    explicit 404 from the resolver triggers it — network errors still fail
-//    open to the SPA. Two-segment URLs under an unknown or closed host get the
-//    same 404.
+//    open to the SPA. Baked URLs under an unknown or closed host get the same 404.
 //
 // Requirements:
 //   - Env var API_ORIGIN = your API base WITHOUT trailing /api
@@ -30,16 +29,19 @@ const API_ORIGIN = process.env.API_ORIGIN || 'https://meeticulous-api.onrender.c
 
 const SKIP = new Set(RESERVED_FIRST_SEGMENTS);
 
-// Profile 404: the SPA shell sent with a real 404 status. The app boots,
-// HostProfile gets the API's 404 and renders the one branded error page
-// (ErrorPage 404 + e-tac-toe), so the edge never keeps a second, hand-drawn
-// copy of that design. The probe path has a dot, so it never re-enters this
+// Profile 404: the SPA shell sent with a real 404 status. The app boots, gets the
+// API's 404 and renders the page itself (ErrorPage 404 + e-tac-toe, or HostPageClosed
+// for a closed or suspended host), so the edge never keeps a second, hand-drawn
+// copy of a design. `slug` is marked in the shell so the app does not paint what this
+// tab remembers of that host (src/utils/hostSeed.js). The probe path has a dot, so it never re-enters this
 // middleware. null = shell unreachable: the caller fails open to the SPA.
-export async function profile404(origin) {
+export async function profile404(origin, slug = '') {
   try {
     const res = await fetch(`${origin}/spa-shell.html`);
     if (!res.ok) return null;
-    return new Response(await res.text(), {
+    const html = await res.text();
+    const marked = /^[\w.-]+$/.test(slug) ? html.replace('<head>', `<head><meta name="mt-host-gone" content="${slug}">`) : html;
+    return new Response(marked, {
       status: 404,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
@@ -228,16 +230,18 @@ async function route(request) {
   }
 
   // ── Under a profile: a host that is not there, and renamed hosts ──────────
-  // Two segments (/:username/<service>, /products, /courses, /membership) are baked
-  // at build time, so everyone asks the resolver: an explicit 404 means the page
-  // must not be served from the bake. Three-segment item URLs are left alone, buyers
-  // open them. A renamed host: crawlers get ONE 301 for everything under the profile
-  // (/old/<service>, /old/products/<slug> … → /new/…); people are redirected by the
-  // SPA (RenamedHostRedirect / HostProfile). Errors and timeouts serve the page.
-  if (hostPath && segments.length >= 2 && (crawler || segments.length === 2) && !VANITY_SLUGS.has(first)) {
+  // Two segments (/:username/<service>, /products, /courses, /membership) and item pages
+  // (/:username/products/<slug>) are baked at build time, so everyone asks the resolver:
+  // an explicit 404 means the page must not be served from the bake. The shell it gets
+  // instead still opens an item for its buyer. A renamed host: crawlers get ONE 301 for
+  // everything under the profile (/old/<service>, /old/products/<slug> … → /new/…); people
+  // are redirected by the SPA (RenamedHostRedirect / HostProfile). Errors and timeouts
+  // serve the page.
+  const item = segments.length === 3 && ['products', 'courses', 'membership'].includes(segments[1]);
+  if (hostPath && segments.length >= 2 && (crawler || segments.length === 2 || item) && !VANITY_SLUGS.has(first)) {
     const r = await resolveUsername(first, url.origin, crawler ? 2000 : 1000);
-    if (r && r.notFound && segments.length === 2) {
-      const gone = await profile404(url.origin);
+    if (r && r.notFound && (segments.length === 2 || item)) {
+      const gone = await profile404(url.origin, first);
       if (gone) return gone;
     }
     if (crawler && r && r.found && r.current && r.current.toLowerCase() !== first) {
@@ -278,7 +282,7 @@ async function route(request) {
     // Resolver is explicit: this username never existed. Real 404, noindex —
     // humans get the branded error page (via the SPA), crawlers drop the URL
     // instead of indexing the 200 homepage shell.
-    return profile404(url.origin); // null (shell unreachable) fails open
+    return profile404(url.origin, slug); // null (shell unreachable) fails open
   }
   if (r.found && r.current && r.current !== slug) {
     url.pathname = `/${r.current}`;

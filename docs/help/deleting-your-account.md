@@ -21,7 +21,7 @@ A few things we're required to keep: records needed for **tax and legal reasons*
 ## Before you delete
 
 - If you have **upcoming bookings**, let your clients know — deleting your account takes your page and services offline.
-- If you just want to **stop taking new bookings** for a while rather than delete everything, set your **Profile visibility** to **Closed**. You can reopen your page at any time.
+- If you just want to **stop taking new bookings** for a while rather than delete everything, set your **Profile visibility** to **Closed**. Visitors then see a plain page that says it is closed, with nothing of yours on it. You can reopen your page at any time.
 
 ## Guests
 

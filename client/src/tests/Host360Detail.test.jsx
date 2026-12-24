@@ -234,3 +234,12 @@ test('a closed host shows the badge and offers Reopen page', async () => {
   expect(await screen.findByText('Page closed')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Reopen page' })).toBeInTheDocument();
 });
+
+test('suspending says what happens to the public page', async () => {
+  setSession(OPS);
+  const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  renderAt();
+  fireEvent.click(await screen.findByRole('button', { name: 'Suspend' }));
+  await waitFor(() => expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('Their public page closes, and buyers and members keep access to what they paid for.')));
+  confirmSpy.mockRestore();
+});

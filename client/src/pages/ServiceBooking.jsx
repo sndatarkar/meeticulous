@@ -35,8 +35,8 @@ import { cancellationSegments } from "../lib/cancellationPolicy";
 import CancellationPolicyNote from "../components/booking/CancellationPolicyNote";
 import BillingStateInput from "../components/ui/BillingStateInput";
 import { toastError } from '../utils/toastError';
-import { isHostClosedError, PAGE_CLOSED_TEXT } from '../utils/fetchError';
-import ErrorPage from './ErrorPage';
+import { closedReason } from '../utils/fetchError';
+import HostPageClosed from '../components/common/HostPageClosed';
 import { slotPartsInTz } from '../utils/slotDeepLink';
 import Seo from '../components/common/Seo';
 import firstNameOf from "../utils/firstName";
@@ -317,7 +317,8 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
           price: Number(data.service?.price) || 0,
         });
       } catch (err) {
-        if (isHostClosedError(err)) setPageClosed(true);
+        const closed = closedReason(err);
+        if (closed) setPageClosed(closed);
         else toast.error("Service not found");
       } finally {
         setLoading(false);
@@ -948,10 +949,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         <p className="mt-1 text-sm text-muted">Just a moment while we load the calendar…</p>
       </div>
     );
-  if (pageClosed)
-    return embedded
-      ? <p className="py-16 text-center text-sm text-muted">This booking page isn't available.</p>
-      : <ErrorPage code={404} message={PAGE_CLOSED_TEXT} />;
+  if (pageClosed) return <HostPageClosed code={pageClosed} />;
   if (!service)
     return (
       <div className="min-h-screen flex items-center justify-center">

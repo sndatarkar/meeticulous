@@ -229,7 +229,7 @@ const AdminProviders = () => {
   };
 
   const handleBan = async (u) => {
-    if (!await confirmDialog(`${u.is_banned ? 'Unban' : 'Suspend'} ${u.name}?`)) return;
+    if (!await confirmDialog(u.is_banned ? `Unban ${u.name}?` : `Suspend ${u.name}? Their public page closes, and buyers and members keep access to what they paid for.`)) return;
     try {
       await adminUpdateUser(u.id, { is_banned: !u.is_banned });
       toast.success(u.is_banned ? 'Unbanned' : 'Suspended');

@@ -98,7 +98,7 @@ const Guest360Detail = () => {
     finally { setBusy(false); }
   };
   const toggleSuspend = async (suspend) => {
-    if (suspend && !await confirmDialog('Suspend this guest’s account? Their sessions are revoked immediately.')) return;
+    if (suspend && !await confirmDialog('Suspend this guest’s account? Their sessions are revoked immediately. If they are also a host, their public page closes, and buyers and members keep access to what they paid for.')) return;
     setBusy(true);
     try { await adminGuest360Suspend(decodeURIComponent(key), { suspend }); toast.success(suspend ? 'Guest suspended' : 'Guest unsuspended'); }
     catch (e) { toast.error(e?.response?.data?.message || 'Failed'); } finally { setBusy(false); }
