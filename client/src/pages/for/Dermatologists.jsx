@@ -557,7 +557,7 @@ export default function Dermatologists() {
 
         <div className="mx-auto max-w-none text-left">
           <Reveal as="h2" delay={0.04} className="font-heading text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">
-            Modern skin clinics deserve tools that feel as considered as their care. Meeticulous turns a ringing phone, a paper register and desk payments into <span style={{ color: 'var(--ca-primary)' }}>one calm booking platform</span> — built for the way Indian practices actually work.
+            Modern skin clinics deserve tools that feel as considered as their care. Meeticulous turns a ringing phone, a paper register and desk payments into <span style={{ color: 'var(--ca-primary)' }}>one booking page that does the asking</span> — built for the way Indian practices actually work.
           </Reveal>
           <Reveal delay={0.1} className="mt-8 flex flex-wrap items-center justify-start gap-3 lg:flex-nowrap">
             {TRUST_STRIP.map((it) => (

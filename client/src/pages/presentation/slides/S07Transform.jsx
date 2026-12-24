@@ -6,7 +6,7 @@ const PAIRS = [
   ['Chasing replies across 8 apps', 'One link does the booking'],
   ['Payments after the session (maybe)', 'Paid upfront over UPI'],
   ['No-shows with no deposit', 'Auto-reminders cut no-shows'],
-  ['Your calendar in your head', 'Everything in one calm dashboard'],
+  ['Your calendar in your head', 'Everything in one dashboard'],
 ];
 
 export default function S07Transform() {
