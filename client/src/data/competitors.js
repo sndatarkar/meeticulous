@@ -22,6 +22,15 @@ export const NOT_YET = "Meeticulous syncs only with Google Calendar, takes one c
 export const STRIPE_INDIA = `Stripe is invite-only for new accounts in India, according to its own documentation (${CHECKED_LABEL}).`;
 // Read 2026-12-24: https://calendly.com/help/calendly-stripe and https://calendly.com/help/calendly-paypal.
 export const CALENDLY_CURRENCIES = `Calendly's help pages list US, Canadian and Australian dollars, euros and pounds for both, not rupees (${CHECKED_LABEL}).`;
+// Read 2026-12-24: Calendly's community manager, 16 December 2025, on Calendly's own forum.
+export const CALENDLY_UPI_REPLY = {
+  quote: 'Calendly does not currently support UPI payments.',
+  date: 'December 2025',
+  url: 'https://community.calendly.com/api-webhook-help-61/how-can-i-accept-upi-payments-for-india-bookings-in-calendly-without-setting-up-a-local-entity-5134',
+};
+// Read 2026-12-24 on calendly.com/pricing (yearly / monthly toggle). The rupee rate is the ECB reference rate
+// /blog/paid-appointment-booking-apps-india uses, before tax and card charges; change both together.
+export const CALENDLY_STANDARD = { yearly: 10, monthly: 12, inrPerUsd: 92.31, rateDate: '18 December 2026' };
 // What the same Meeticulous page can sell. Rates come from data/plans.js.
 export const SELL_MORE = `You also want to sell products, courses or memberships (${STARTER_GOODS_COMMISSION_PCT}% on Starter, ${PRO_GOODS_COMMISSION_PCT}% on Pro, everything included)`;
 

@@ -849,12 +849,6 @@
     "radius": 9,
     "shadow": 2
   },
-  "pages/compare/CalendlyAlternative.jsx": {
-    "colour": 5,
-    "offPalette": 1,
-    "radius": 8,
-    "shadow": 3
-  },
   "pages/enterprise-v2/components/EnterpriseForm.jsx": {
     "colour": 1
   },
