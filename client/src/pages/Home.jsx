@@ -51,7 +51,7 @@ import AppointmentFlow from "../components/home/AppointmentFlow";
 import AudienceCarousel from "../components/home/AudienceCarousel";
 import IntegrationsMarquee from "../components/home/IntegrationsMarquee";
 import HomeHero from "../components/home/HomeHero";
-import HeadlineLoop from "../components/common/HeadlineLoop";
+import HeadlineFlow from "../components/common/HeadlineFlow";
 import razorpayLogo from "./enterprise-v2/assets/logo/razorpay.png";
 import ProblemGlyph from "../components/home/ProblemGlyph";
 import { pickTestimonials } from "../data/testimonials";
@@ -1002,13 +1002,13 @@ const HOME_CONTENT = {
   },
   problems: {
     title: "You didn't go independent",
-    accent: <>to check payment <HeadlineLoop drawing="knot" width={6.5}>screenshots.</HeadlineLoop></>,
+    accent: <>to check payment <HeadlineFlow drawing="wave">screenshots.</HeadlineFlow></>,
     sub: "You write “no hurry”. They take you at your word. Most practices run on DMs, UPI screenshots and memory, and it works until someone forgets to pay, forgets to come, or you forget to follow up.",
     cards: PROBLEMS,
   },
   flow: {
     title: "They book. They pay. They turn up.",
-    accent: <span className="text-maroon lg:block">You do the part <HeadlineLoop className="headline-loop--wide">only you can do.</HeadlineLoop></span>,
+    accent: <span className="text-maroon lg:block">You do the part only you can <HeadlineFlow drawing="drift">do.</HeadlineFlow></span>,
     sub: "It all runs from one link. Your client books, pays and gets reminded. After the session, a follow-up invites them to book the next one. The same page can also sell your digital products, courses and memberships.",
   },
   testimonials: {

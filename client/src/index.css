@@ -981,23 +981,14 @@ input:where([type='checkbox'], [type='radio']) {
   .home-hero .home-hero-h1--living + .home-hero-sub { max-width: clamp(22rem, 39vw, 38rem); }
 }
 
-/* The loop behind the foot of a headline's last words (components/common/HeadlineLoop.jsx).
-   --loop-w is its width in em. The stroke is worked out from it, so the line stays at 80% of
-   a Bricolage 800 stem (0.18em) however wide the loop is drawn. */
-.headline-loop { --loop-w: 9; position: relative; display: inline-block; white-space: nowrap; }
-.headline-loop svg {
-  position: absolute; z-index: -1; right: -0.35em; bottom: -0.5em;
-  width: calc(var(--loop-w) * 1em); max-width: none; height: auto; overflow: visible; pointer-events: none;
+/* The short curve behind a headline's last letters (components/common/HeadlineFlow.jsx).
+   100 units = 1em; the stroke is 80% of a Bricolage 800 stem (0.18em). */
+.headline-flow { position: relative; display: inline-block; white-space: nowrap; }
+.headline-flow svg {
+  position: absolute; z-index: -1; right: -0.62em; bottom: -0.16em;
+  width: 2.6em; max-width: none; height: auto; overflow: visible; pointer-events: none;
 }
-.headline-loop path {
-  fill: none; stroke: var(--mt-pink); stroke-width: calc(86.4px / var(--loop-w));
-  stroke-linecap: round; stroke-linejoin: round;
-}
-.headline-loop--knot svg { bottom: -0.3em; }
-@media (min-width: 1024px) {
-  .headline-loop--wide { --loop-w: 14.6; }
-  .headline-loop--wide svg { bottom: -0.62em; }
-}
+.headline-flow path { fill: none; stroke: var(--mt-pink); stroke-width: 13.3px; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Silhouette art (client/public/silhouette.png). Desktop only: a small,
    uncropped image sitting just above the pink "ee" at the hero's bottom-right.
