@@ -99,6 +99,14 @@ const purgeSupportFiles = async (userId) => {
   return removeKeys(SUPPORT_BUCKET, keys);
 };
 
+// Throws when the count is unknown, so an unsure answer never allows a delete.
+const anySold = async (purchases) => {
+  const { count, error } = await purchases.in('payment_status', ['paid', 'refunded']);
+  if (error) throw error;
+  if (typeof count !== 'number') throw new Error('sales count unavailable');
+  return count > 0;
+};
+
 /**
  * Has anyone bought one of this host's products? Deleting the profile cascades to
  * products and their purchases, so a host with sales is not deleted. Same "sold" rule
@@ -109,13 +117,15 @@ const hasSoldProducts = async (userId) => {
     .from('products').select('id').eq('host_id', userId);
   if (error) throw error;
   if (!products?.length) return false;
-  const { count, error: soldErr } = await supabaseAdmin.from('product_purchases')
+  return anySold(supabaseAdmin.from('product_purchases')
     .select('id', { count: 'exact', head: true })
-    .in('product_id', products.map((p) => p.id)).in('payment_status', ['paid', 'refunded']);
-  if (soldErr) throw soldErr;
-  if (typeof count !== 'number') throw new Error('sales count unavailable');
-  return count > 0;
+    .in('product_id', products.map((p) => p.id)));
 };
+
+/** The same rule for courses: deleting the profile also deletes them and their purchases. */
+const hasSoldCourses = (userId) => anySold(supabaseAdmin.from('course_purchases')
+  .select('id', { count: 'exact', head: true })
+  .eq('host_id', userId));
 
 /**
  * Remove all Storage objects belonging to `userId`.
@@ -166,4 +176,4 @@ const purgeUserStorage = async (userId, profile = {}) => {
   return removed;
 };
 
-module.exports = { purgeUserStorage, hasSoldProducts, imagesPathFromUrl };
+module.exports = { purgeUserStorage, hasSoldProducts, hasSoldCourses, imagesPathFromUrl };
