@@ -11,14 +11,16 @@
 // (blue, vertical timeline), physio (lime, marquees). Mechanics unique to this page:
 //   · HERO      — clean split: one image + floating "Appointment confirmed" card +
 //                 mint "reminder sent" chip + sky blob (mix-blend-multiply)
-//   · SERVICES  — "treatment grid": crisp checklist cards, sky icon chip + mint tick
-//   · STEPS     — a gentle 4-step ARC/dome, sky markers + mint connector (no rail)
-//   · INTEGRATIONS — a "Connected apps" panel (rows + mint status pills)
-//   · IMPACT    — frosted stat tiles on a sky→ink gradient band
-//   · TESTIMONIALS — manual scroll-snap review carousel (arrow controls, no dots)
-//   · COMPARISON — a 3-column aspect matrix (task · manual · Meeticulous)
-//   · PRICING   — two clean cards, sky header strip, monthly/yearly toggle
-//   · ABOUT     — editorial + a real photo gallery (main + thumbnail rail)
+//   · SERVICES  — plain cards, each with a tooth marked with its treatment;
+//                 every card links to host signup
+//   · STEPS     — four numbered teeth along a smile
+//   · INTEGRATIONS — instruments laid out on a tray
+//   · IMPACT    — figures in round dental mirrors
+//   · TESTIMONIALS — clinic appointment cards in a scroll-snap row (arrows, no dots)
+//   · COMPARISON — a dental chart, one numbered tooth per task
+//   · PRICING   — two toothpaste boxes with a mint stripe, monthly/yearly toggle
+//   · ABOUT     — editorial beside the mascots
+//   · FAQ       — a tooth that turns mint when its answer opens
 // Only nav/hero-shell/footer (shared shell) may resemble sibling pages.
 //
 // IMAGES: REAL clinic photos reused from the previous page — hero, about gallery
@@ -37,7 +39,7 @@ import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, ChevronLeft, ChevronRight,
+  ArrowRight, Check, X, ChevronLeft, ChevronRight,
   CalendarCheck, LayoutDashboard, BellRing, Share2, MessageCircle,
   Smile, Sparkles, Stethoscope, Activity, ShieldCheck, Baby, Syringe, Clock3,
   Lock, Landmark, BadgePercent, Zap,
@@ -58,7 +60,7 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
 import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';
@@ -141,6 +143,35 @@ const FAQ = [
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
+const SKY = 'color-mix(in srgb, var(--ca-primary) 9%, white)';
+const MINT_DEEP = 'color-mix(in srgb, var(--ca-accent) 72%, var(--ca-ink))';
+const HAIR = 'color-mix(in srgb, var(--ca-ink) 12%, transparent)';
+
+/* One tooth, drawn once. Children sit on its crown (a mark or a number). */
+const TOOTH = 'M24 10c-4-4-14-5-17 3-3 9 3 14 4 22 1 6 3 9 6 9 4 0 3-12 7-12s3 12 7 12c3 0 5-3 6-9 1-8 7-13 4-22-3-8-13-7-17-3Z';
+function Tooth({ className = 'h-12 w-12', fill = 'white', stroke = 'var(--ca-primary)', children }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48" className={`flex-shrink-0 ${className}`} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={TOOTH} fill={fill} stroke={stroke} strokeWidth="2.4" className="transition-colors duration-200" />
+      {children}
+    </svg>
+  );
+}
+function ToothNumber({ n, className }) {
+  return <Tooth className={className} fill="var(--ca-primary)"><text x="24" y="27" textAnchor="middle" fontSize="15" fontWeight="800" fill="#fff" className="font-heading">{n}</text></Tooth>;
+}
+/* What each treatment marks on the tooth, in the order of SERVICES. */
+const TREATMENT_MARKS = [
+  'M17 20l5 5 9-10', // check-up
+  'M24 13v12M18 19h12', // cleaning: a sparkle
+  'M28 19a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM27 23l5 5', // consultation: a lens
+  'M18 35V25q6-8 12 0v10M24 21v-6', // root canal
+  'M24 15v15M19 19h10M20 23h8M22 27h4', // implant screw
+  'M9 21h30M15 18h5v6h-5ZM28 18h5v6h-5Z', // braces
+  'M18 18v1M30 18v1M17 24q7 6 14 0', // kids: a smile
+  'M26 12l-7 10h9l-6 9', // emergency
+];
+
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
   const styles = {
@@ -180,14 +211,12 @@ function FaqAccordion() {
           className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-transform duration-300" style={{ backgroundColor: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)', transform: isOpen ? 'rotate(45deg)' : 'none' }}>
-            <Plus size={15} />
-          </span>
+          <Tooth className="h-9 w-9" fill={isOpen ? 'var(--ca-accent)' : 'white'} stroke={isOpen ? MINT_DEEP : 'var(--ca-primary)'} />
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-500">{f.a}</p>
+              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-600">{f.a}</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -221,17 +250,17 @@ function ReviewCarousel() {
           <figure
             key={t.name}
             data-card
-            className="flex w-[86%] flex-shrink-0 snap-start flex-col rounded-[18px] border border-black/[0.07] bg-white p-6 shadow-[0_18px_44px_-30px_rgba(12,34,49,0.5)] sm:w-[47%] lg:w-[31.5%]"
+            className="flex w-[86%] flex-shrink-0 snap-start flex-col overflow-hidden rounded-2xl border-2 bg-white sm:w-[47%] lg:w-[31.5%]" style={{ borderColor: HAIR }}
           >
-            <div className="flex items-center justify-between">
-              <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'color-mix(in srgb, var(--ca-primary) 10%, transparent)', color: 'var(--ca-primary)' }}>Meeticulous host</span>
+            <div className="flex items-center gap-3 px-6 py-3.5 text-white" style={{ background: 'var(--ca-primary)' }}>
+              <Tooth className="h-8 w-8" stroke="white" /><span className="text-[13px] font-bold">Meeticulous host</span>
             </div>
-            <blockquote className="mt-3 flex-1 text-[14.5px] leading-relaxed text-slate-700">&ldquo;{t.quote}&rdquo;</blockquote>
-            <figcaption className="mt-5 flex items-center gap-3 border-t border-black/5 pt-4">
+            <blockquote className="mx-6 mt-5 flex-1 text-[14.5px] leading-relaxed text-slate-700">&ldquo;{t.quote}&rdquo;</blockquote>
+            <figcaption className="mx-6 mt-5 flex items-center gap-3 border-t-2 border-dashed py-4" style={{ borderColor: HAIR }}>
               <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white" style={{ background: 'var(--ca-primary)' }}>{t.name.charAt(0)}</span>
               <div>
                 <div className="text-[13px] font-bold text-[color:var(--ca-ink)]">{t.name}</div>
-                <div className="text-[11px] text-slate-500">{t.role} · {t.company}</div>
+                <div className="text-[12px] text-slate-600">{t.role} · {t.company}</div>
               </div>
             </figcaption>
           </figure>
@@ -291,7 +320,7 @@ export default function DentistPage() {
   };
 
   return (
-    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="for-theme overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <style>{`
         .dent-rail::-webkit-scrollbar{display:none;}
       `}</style>
@@ -342,7 +371,7 @@ export default function DentistPage() {
               </Reveal>
               <Reveal instant delay={0.14} className="mt-8 hidden lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
                 {HERO_TRUST.map((t) => (
-                  <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-500">
+                  <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-600">
                     <Check size={14} style={{ color: 'var(--ca-primary)' }} /> {t}
                   </span>
                 ))}
@@ -354,31 +383,30 @@ export default function DentistPage() {
       </section>
 
       {/* ═══════════════ 3 · SERVICES (treatment grid) ═══════════════ */}
-      <section id="usecases" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="usecases" className="px-5 py-16 sm:px-8 lg:py-24">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for dentists, <span style={{ color: 'var(--ca-primary)' }}>built around how you work.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-600">
               From check-ups to consultations and emergency slots — patients pick a service and a time in seconds.
             </Reveal>
           </div>
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {SERVICES.map((s, i) => (
-              <Reveal key={s.label} delay={(i % 4) * 0.05}>
-                <div className="group relative flex h-full flex-col rounded-[16px] border border-black/[0.08] bg-white p-6 transition-colors hover:border-[color:var(--ca-primary)]/35">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl" style={{ background: 'color-mix(in srgb, var(--ca-primary) 9%, transparent)', color: 'var(--ca-primary)' }}>
-                    <s.icon size={22} />
-                  </span>
-                  <h3 className="mt-5 font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{s.label}</h3>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">{s.desc}</p>
-                </div>
+              <Reveal key={s.label} delay={(i % 4) * 0.05} className="h-full">
+                {/* one tooth, marked with the treatment */}
+                <Link to={START} aria-label={`${s.label} — create your page`} className="flex h-full flex-col items-center rounded-3xl border bg-white px-3 py-6 text-center text-[color:var(--ca-ink)] transition-colors duration-200 hover:bg-[color:var(--ca-primary)]/5 hover:no-underline sm:px-5 sm:py-7" style={{ borderColor: HAIR }}>
+                  <Tooth className="h-14 w-14"><path d={TREATMENT_MARKS[i]} stroke={MINT_DEEP} strokeWidth="2.6" /></Tooth>
+                  <h3 className="mt-3.5 font-heading text-[15px] font-bold leading-snug sm:text-[16px]" style={{ marginBottom: 0 }}>{s.label}</h3>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 sm:text-[13.5px]">{s.desc}</p>
+                </Link>
               </Reveal>
             ))}
           </div>
           <Reveal delay={0.1} className="mt-10 text-center">
-            <CtaButton to={START}>Start a Free Page <ArrowRight size={15} /></CtaButton>
+            <CtaButton to={START}>Create your page <ArrowRight size={15} /></CtaButton>
           </Reveal>
         </div>
       </section>
@@ -390,34 +418,21 @@ export default function DentistPage() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Live in minutes, <span style={{ color: 'var(--ca-primary)' }}>booked in seconds.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-600">
               Four gentle steps from &ldquo;is the dentist free?&rdquo; to a confirmed, paid appointment.
             </Reveal>
           </div>
 
-          {/* Arc band (lg only) — dome curve with sky markers + mint connector. */}
-          <div aria-hidden className="relative mx-auto mt-14 hidden h-32 max-w-5xl lg:block">
+          {/* The smile (lg only): one numbered tooth per step along the curve. */}
+          <div aria-hidden className="relative mx-auto mt-12 hidden h-32 max-w-6xl lg:block">
             <svg viewBox="0 0 1000 128" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-              <defs>
-                <linearGradient id="dentArc" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stopColor="var(--ca-accent)" stopOpacity="0.25" />
-                  <stop offset="0.5" stopColor="var(--ca-accent)" stopOpacity="0.9" />
-                  <stop offset="1" stopColor="var(--ca-accent)" stopOpacity="0.25" />
-                </linearGradient>
-              </defs>
-              <path d="M 125 104 C 240 40, 330 40, 500 40 C 670 40, 760 40, 875 104" fill="none" stroke="url(#dentArc)" strokeWidth="2.5" strokeDasharray="2 8" strokeLinecap="round" />
+              <path d="M125 28C300 112 700 112 875 28" fill="none" stroke="var(--ca-accent)" strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             </svg>
-            {STEPS.map((s, i) => {
-              const left = ['12.5%', '37.5%', '62.5%', '87.5%'][i];
-              const top = [80, 20, 20, 80][i];
-              return (
-                <div key={s.title} className="absolute -translate-x-1/2" style={{ left, top }}>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full font-heading text-lg font-extrabold text-white" style={{ background: 'var(--ca-primary)', boxShadow: '0 0 0 6px color-mix(in srgb, var(--ca-primary) 12%, transparent), 0 12px 26px -12px rgba(3,105,161,0.9)' }}>
-                    {i + 1}
-                  </span>
-                </div>
-              );
-            })}
+            {STEPS.map((s, i) => (
+              <div key={s.title} className="absolute -translate-x-1/2" style={{ left: ['12.5%', '37.5%', '62.5%', '87.5%'][i], top: [-4, 50, 50, -4][i] }}>
+                <ToothNumber n={i + 1} className="h-16 w-16" />
+              </div>
+            ))}
           </div>
 
           {/* Step cards */}
@@ -426,11 +441,11 @@ export default function DentistPage() {
               <Reveal key={s.title} delay={i * 0.08}>
                 <div className="flex h-full flex-col rounded-[16px] border border-black/[0.07] bg-white p-6">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full font-heading text-sm font-extrabold text-white lg:hidden" style={{ background: 'var(--ca-primary)' }}>{i + 1}</span>
+                    <ToothNumber n={i + 1} className="h-12 w-12 lg:hidden" />
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl" style={{ background: 'color-mix(in srgb, var(--ca-accent) 14%, white)', color: 'color-mix(in srgb, var(--ca-accent) 72%, var(--ca-ink))' }}><s.icon size={20} /></span>
                   </div>
                   <h3 className="mt-4 font-heading text-base font-bold text-[color:var(--ca-ink)]">{s.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{s.desc}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{s.desc}</p>
                 </div>
               </Reveal>
             ))}
@@ -448,27 +463,27 @@ export default function DentistPage() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Works with the tools you <span style={{ color: 'var(--ca-primary)' }}>already use.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               Connect your calendar, payments and WhatsApp — Meeticulous fits your clinic, no rewiring.
             </Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_24px_60px_-40px_rgba(12,34,49,0.4)]">
-            <div className="flex items-center justify-between border-b border-black/5 px-6 py-4" style={{ background: 'var(--ca-grey)' }}>
-              <span className="font-heading text-sm font-extrabold uppercase tracking-wide text-[color:var(--ca-ink)]">Connected apps</span>
-              <span className="text-xs font-semibold text-slate-500">Included on every plan</span>
+          <Reveal delay={0.08} className="mt-12 rounded-3xl border-[10px] p-4 sm:p-6" style={{ background: 'var(--ca-grey)', borderColor: 'color-mix(in srgb, var(--ca-ink) 12%, white)' }}>
+            <div className="flex items-center justify-between px-2 pb-4">
+              <span className="font-heading text-base font-extrabold text-[color:var(--ca-ink)]">Connected apps</span>
+              <span className="text-xs font-semibold text-slate-600">Available on every plan</span>
             </div>
-            <ul className="divide-y divide-black/5">
+            <ul className="grid gap-3 md:grid-cols-2">
               {TOOLS.map((t) => (
-                <li key={t.name} className="flex items-center gap-4 px-6 py-4">
-                  <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-[color:var(--ca-grey)]">
+                <li key={t.name} className="flex items-center gap-4 rounded-full bg-white py-3 pl-3 pr-6">
+                  <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[color:var(--ca-grey)]">
                     {t.logo ? <img src={t.logo} alt={`${t.name} logo`} loading="lazy" className="h-6 w-6 object-contain" /> : <ToolLogo name={t.icon} size={24} className="h-6 w-6" />}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-bold leading-tight text-[color:var(--ca-ink)]">{t.name}</div>
-                    <div className="mt-0.5 text-xs leading-snug text-slate-500">{t.sub}</div>
+                    <div className="mt-0.5 text-xs leading-snug text-slate-600">{t.sub}</div>
                   </div>
-                  <span className="hidden items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold sm:inline-flex" style={{ background: 'color-mix(in srgb, var(--ca-accent) 14%, white)', color: 'color-mix(in srgb, var(--ca-accent) 72%, var(--ca-ink))' }}>
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--ca-accent)' }} /> Connected
+                  <span className="hidden items-center gap-1.5 text-[12px] font-bold sm:inline-flex" style={{ color: 'color-mix(in srgb, var(--ca-accent) 45%, var(--ca-ink))' }}>
+                    <span className="h-2 w-2 rounded-full" style={{ background: 'var(--ca-accent)' }} /> Connected
                   </span>
                 </li>
               ))}
@@ -481,34 +496,39 @@ export default function DentistPage() {
       </section>
 
       {/* ═══════════════ 6 · IMPACT (frosted tiles on sky→ink band) ═══════════════ */}
-      <section className="relative overflow-hidden px-5 py-20 sm:px-8 lg:py-24" style={{ background: 'linear-gradient(140deg, var(--ca-primary) 0%, var(--ca-ink) 100%)' }}>
+      <section className="relative overflow-hidden px-5 py-12 sm:px-8 lg:py-14" style={{ background: 'linear-gradient(140deg, var(--ca-primary) 0%, var(--ca-ink) 100%)' }}>
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-80 w-80 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(20,184,166,0.5), transparent)' }} />
         <div className="relative mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
               Small stats, <span style={{ color: 'color-mix(in srgb, var(--ca-accent) 60%, white)' }}>big difference.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mx-auto mt-4 max-w-xl text-base text-white/70">
+            <Reveal as="p" delay={0.06} className="mx-auto mt-3 max-w-xl text-[15px] text-white/75">
               What actually changes for your front desk when your clinic goes live with Meeticulous.
             </Reveal>
           </div>
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-6 md:grid-cols-3">
             {METRICS.map((m, i) => (
               <Reveal key={m.label} delay={i * 0.08}>
-                <div className="flex h-full flex-col rounded-[18px] border border-white/15 p-7 backdrop-blur-sm" style={{ background: 'rgba(255,255,255,0.08)' }}>
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-full" style={{ background: 'color-mix(in srgb, var(--ca-accent) 30%, transparent)', color: 'color-mix(in srgb, var(--ca-accent) 55%, white)' }}><m.icon size={20} /></span>
-                    <span aria-hidden className="h-1 w-10 rounded-full" style={{ background: 'var(--ca-accent)' }} />
+                <div className="flex h-full items-center gap-4">
+                  <div className="relative h-[116px] w-[107px] flex-shrink-0">
+                    {/* a mouth mirror: thin neck, long ridged handle */}
+                    <svg aria-hidden="true" viewBox="0 0 230 250" className="absolute inset-0 h-full w-full" fill="none" stroke="#fff" strokeLinecap="round">
+                      <path d="M136 150l14 28" strokeWidth="6" /><path d="M150 178l33 64" strokeWidth="14" /><path d="M150 189l14-7M157 203l14-7" stroke="var(--ca-accent)" strokeWidth="4" />
+                      <circle cx="100" cy="92" r="86" fill="color-mix(in srgb, var(--ca-accent) 34%, var(--ca-ink))" strokeWidth="8" />
+                    </svg>
+                    <span className="absolute left-[3px] top-[3px] flex h-[80px] w-[87px] items-center justify-center whitespace-nowrap font-heading text-[17px] font-extrabold tracking-tight text-white">{m.value}</span>
                   </div>
-                  <div className="mt-6 font-heading text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{m.value}</div>
-                  <div className="mt-2 text-sm font-bold text-white">{m.label}</div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-white/65">{m.desc}</p>
+                  <div className="min-w-0">
+                    <div className="text-[15.5px] font-bold leading-snug text-white">{m.label}</div>
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-white/80">{m.desc}</p>
+                  </div>
                 </div>
               </Reveal>
             ))}
           </div>
-          <Reveal delay={0.12} className="mt-10 text-center">
-            <Link to={START} className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold transition-shadow hover:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.5)] hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+          <Reveal delay={0.12} className="mt-8 text-center">
+            <Link to={START} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold transition-shadow hover:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.5)] hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Get Started Now <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -522,7 +542,7 @@ export default function DentistPage() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Hosts who swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               Real Meeticulous hosts on the admin side — not patient reviews.
             </Reveal>
           </div>
@@ -537,20 +557,20 @@ export default function DentistPage() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               The difference for <span style={{ color: 'var(--ca-primary)' }}>your front desk.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">The same clinic day, the manual way and with Meeticulous.</Reveal>
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">The same clinic day, the manual way and with Meeticulous.</Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_24px_60px_-40px_rgba(12,34,49,0.4)]">
+          <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-2xl border-2 bg-white" style={{ borderColor: HAIR }}>
             {/* header row */}
             <div className="grid grid-cols-[1fr_1fr] sm:grid-cols-[0.9fr_1.1fr_1.1fr]">
-              <div className="hidden items-center px-5 py-4 text-xs font-bold uppercase tracking-wide text-slate-500 sm:flex">Task</div>
-              <div className="flex items-center gap-2 border-l border-black/5 px-5 py-4 text-xs font-bold uppercase tracking-wide text-slate-400">The manual way</div>
-              <div className="flex items-center gap-2 border-l border-black/5 px-5 py-4 text-xs font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-primary)' }}>With Meeticulous</div>
+              <div className="hidden items-center px-5 py-4 text-sm font-bold text-slate-600 sm:flex">Task</div>
+              <div className="flex items-center gap-2 border-l border-black/5 px-5 py-4 text-sm font-bold text-slate-600">The manual way</div>
+              <div className="flex items-center gap-2 border-l border-black/5 px-5 py-4 text-sm font-bold text-white" style={{ background: 'var(--ca-primary)' }}>With Meeticulous</div>
             </div>
-            {COMPARE.map((row) => (
+            {COMPARE.map((row, n) => (
               <div key={row.aspect} className="grid grid-cols-[1fr_1fr] border-t border-black/5 sm:grid-cols-[0.9fr_1.1fr_1.1fr]">
-                <div className="hidden items-center px-5 py-4 text-sm font-bold text-[color:var(--ca-ink)] sm:flex">{row.aspect}</div>
-                <div className="flex items-start gap-2.5 border-l border-black/5 px-5 py-4 text-sm text-slate-500">
-                  <X size={16} className="mt-0.5 flex-shrink-0 text-slate-300" />
+                <div className="col-span-2 flex items-center gap-3 px-5 pt-4 text-sm font-bold text-[color:var(--ca-ink)] sm:col-span-1 sm:py-4"><Tooth className="h-9 w-9" fill={SKY}><text x="24" y="26" textAnchor="middle" fontSize="14" fontWeight="800" fill="var(--ca-ink)">{n + 1}</text></Tooth>{row.aspect}</div>
+                <div className="flex items-start gap-2.5 border-l border-black/5 px-5 py-4 text-sm text-slate-600">
+                  <X size={16} className="mt-0.5 flex-shrink-0 text-slate-500" />
                   <span className="line-through decoration-slate-300">{row.manual}</span>
                 </div>
                 <div className="flex items-start gap-2.5 border-l border-black/5 px-5 py-4 text-sm font-medium text-[color:var(--ca-ink)]" style={{ background: 'color-mix(in srgb, var(--ca-primary) 5%, transparent)' }}>
@@ -573,30 +593,32 @@ export default function DentistPage() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start small. <span style={{ color: 'var(--ca-primary)' }}>Grow as your clinic does.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-500">Choose a plan that fits your clinic today. Upgrade when you need more.</Reveal>
+            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-600">Choose a plan that fits your clinic today. Upgrade when you need more.</Reveal>
           </div>
           <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>Monthly</button>
+            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
             <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
               <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
             </button>
-            <span className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </span>
+            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
+              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
+            </button>
           </Reveal>
-          <div className="mt-10 grid auto-rows-fr gap-6 sm:grid-cols-2">
+          <div className="mt-10 grid auto-rows-fr gap-x-6 gap-y-10 pt-4 sm:grid-cols-2">
             {/* Free */}
-            <Reveal>
-              <div className="flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[20px] border border-black/[0.08] bg-white">
+            <Reveal className="relative">
+              <span aria-hidden className="absolute inset-x-9 -top-4 h-5" style={{ background: 'color-mix(in srgb, var(--ca-ink) 12%, white)', clipPath: 'polygon(5% 0, 95% 0, 100% 100%, 0 100%)' }} />
+              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-lg border-2 bg-white" style={{ borderColor: HAIR }}>
                 <div className="border-b border-black/5 px-8 pt-8" style={{ background: 'var(--ca-grey)' }}>
                   <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                  <p className="mt-1 text-sm text-slate-500">Everything you need to get booked.</p>
+                  <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
                   <div className="mt-5 flex items-end gap-1 pb-6">
                     <span className="pb-1 text-xl font-bold">₹</span>
                     <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                    <span className="pb-1.5 text-sm text-slate-500">/mo · 9% per booking</span>
+                    <span className="pb-1.5 text-sm text-slate-600">/mo · 9% per booking</span>
                   </div>
                 </div>
+                <span aria-hidden className="block h-3" style={{ background: 'var(--ca-accent)' }} /><span aria-hidden className="mt-1 block h-1" style={{ background: 'var(--ca-accent)' }} />
                 <div className="flex flex-1 flex-col p-8">
                   <ul className="flex flex-col gap-2.5 flex-1">
                     {FREE_PLAN.features.slice(0, 5).map((f) => (
@@ -610,23 +632,25 @@ export default function DentistPage() {
               </div>
             </Reveal>
             {/* Premium */}
-            <Reveal delay={0.08}>
-              <div className="flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[20px] border-2 bg-white shadow-[0_24px_60px_-34px_rgba(3,105,161,0.4)]" style={{ borderColor: 'var(--ca-primary)' }}>
+            <Reveal delay={0.08} className="relative">
+              <span aria-hidden className="absolute inset-x-9 -top-4 h-5" style={{ background: 'color-mix(in srgb, var(--ca-primary) 70%, var(--ca-ink))', clipPath: 'polygon(5% 0, 95% 0, 100% 100%, 0 100%)' }} />
+              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-lg border-2 bg-white" style={{ borderColor: 'var(--ca-primary)' }}>
                 <div className="border-b border-black/5 px-8 pt-8 text-white" style={{ background: 'var(--ca-primary)' }}>
                   <div className="flex items-center gap-2">
                     <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">Recommended</span>
+                    <span className="rounded-full bg-black/20 px-2.5 py-0.5 text-[12px] font-bold">Recommended</span>
                   </div>
-                  <p className="mt-1 text-sm text-white/80">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
+                  <p className="mt-1 text-sm text-white/90">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                   <div className="mt-5 flex items-end gap-1 pb-6">
                     <span className="pb-1 text-xl font-bold">₹</span>
                     <span className="font-heading text-4xl font-extrabold tracking-tight">{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                    <span className="pb-1.5 text-sm text-white/80">/mo</span>
-                    {yearly && <span className="pb-1.5 ml-1 text-sm text-white/60 line-through">₹{PREMIUM_PLAN.monthly}</span>}
+                    <span className="pb-1.5 text-sm text-white/90">/mo</span>
+                    {yearly && <span className="pb-1.5 ml-1 text-sm text-white/90 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                   </div>
                 </div>
+                <span aria-hidden className="block h-3" style={{ background: 'var(--ca-accent)' }} /><span aria-hidden className="mt-1 block h-1" style={{ background: 'var(--ca-accent)' }} />
                 <div className="flex flex-1 flex-col p-8">
-                  <p className="text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST incl.` : 'Billed monthly · GST included'}</p>
+                  <p className="text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST incl.` : 'Billed monthly · GST included'}</p>
                   <ul className="mt-5 flex flex-col gap-2.5 flex-1">
                     <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
                       <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
@@ -643,8 +667,8 @@ export default function DentistPage() {
             </Reveal>
           </div>
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
-            <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
+            <span className="flex items-center gap-1.5 text-sm text-slate-600"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
+            <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
           </Reveal>
@@ -687,30 +711,11 @@ export default function DentistPage() {
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Questions? <span style={{ color: 'var(--ca-primary)' }}>We&apos;ve got answers.</span>
             </Reveal>
-            <ForFaqIntro accent="var(--ca-accent, var(--ca-primary))" />
+            <ForFaqIntro accent="var(--ca-primary)" />
           </div>
           <div className="min-w-0"><FaqAccordion /></div>
         </div>
       </section>
-
-      {/* ═══════════════ 13 · FINAL CTA (sky + mint mix-blend glow) ═══════════════ */}
-      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: 'linear-gradient(150deg, var(--ca-primary) 0%, var(--ca-ink) 100%)' }}>
-        <FooterFade />
-        <div className="relative mx-auto w-full lg:w-[70%]">
-          <Reveal as="h2" delay={0.06} className="font-heading text-[clamp(1.8rem,4.5vw,2.5rem)] font-extrabold leading-[1.1] tracking-tight text-white">
-              Spend less time on the phone. Spend more time with patients.
-            </Reveal>
-          <Reveal as="p" delay={0.1} className="mx-auto mt-4 text-base leading-relaxed text-white/75">
-              Set up your clinic&apos;s booking page today — free forever, ready to share in minutes.
-            </Reveal>
-          <Reveal delay={0.18} className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-              {['No credit card', 'Free forever', '0% on Pro'].map((t) => (
-                <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70"><Check size={14} style={{ color: 'color-mix(in srgb, var(--ca-accent) 55%, white)' }} /> {t}</span>
-              ))}
-            </Reveal>
-        </div>
-      </section>
-
     </div>
   );
 }
