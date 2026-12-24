@@ -228,7 +228,7 @@ export default function ContributorProfile({ data }) {
         {/* RIGHT — the support option, beside the card */}
         <aside className="min-w-0">
           <div className="lg:sticky lg:top-24">
-            <TipWidget vpa={data.tip.vpa} payeeName={data.tip.payeeName} note={data.tip.note} heading={data.tip.heading} editableRecipient={canEditRecipient} contactEmail={data.email} displayName={data.name} />
+            <TipWidget vpa={data.tip.vpa} payeeName={data.tip.payeeName} note={data.tip.note} heading={data.tip.heading} blurb={data.tip.blurb} editableRecipient={canEditRecipient} contactEmail={data.email} displayName={data.name} />
           </div>
         </aside>
        </div>{/* end grid */}

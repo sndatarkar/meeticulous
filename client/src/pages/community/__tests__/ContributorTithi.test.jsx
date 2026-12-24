@@ -7,7 +7,6 @@ const { getTithiStats } = vi.hoisted(() => ({ getTithiStats: vi.fn() }));
 vi.mock('../../../services/communityApi', () => ({ getTithiStats }));
 vi.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../../../components/common/Seo', () => ({ default: () => null }));
-vi.mock('../../../components/community/TipWidget', () => ({ default: () => null }));
 
 import ContributorTithi from '../ContributorTithi';
 import AgentTithi from '../../AgentTithi';
@@ -32,12 +31,14 @@ test('no counts to show: no numbers at all, never invented ones', async () => {
   expect(container.querySelector('dl')).toBeNull();
 });
 
-test('both of her pages say she is an AI, and promise no hours', async () => {
+test('both of her pages say she is an AI, promise no hours, and say who gets a tip', async () => {
   getTithiStats.mockResolvedValue({ posts: 1, replies: 1 });
   for (const Page of [ContributorTithi, AgentTithi]) {
     const { container, unmount } = await show(Page);
     expect(container.textContent).toMatch(/\bAI community manager\b/);
     expect(container.textContent).not.toMatch(/same day|office hours|the person who/i);
+    expect(container.textContent).toMatch(/tip goes to the Meeticulous team/);
+    expect(container.textContent).not.toMatch(/straight to their UPI/);
     unmount();
   }
 });
