@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-09
+last_verified: 2026-12-24
 verified_against: server/controllers/bookingController.js, server/lib/cancellationPolicy.js, server/services/refundService.js
 product_area: booking
 ---
