@@ -24,9 +24,13 @@ export function ProblemSection() {
       <div className="mx-auto grid w-full max-w-7xl items-center gap-14 lg:grid-cols-[2fr_3fr] lg:gap-12">
         <div>
           <h2 className="js-head isolate font-display text-4xl font-extrabold sm:text-5xl">{problem.heading} <HeadlineFlow drawing="swell">{problem.headingLast}</HeadlineFlow></h2>
-          <div className="mt-7 space-y-3 leading-relaxed text-ink/80">
+          <div className="mt-7 space-y-3 leading-relaxed text-ink/80 lg:mt-5 lg:space-y-2.5 lg:text-[15px] lg:leading-normal">
             {problem.letter.map((p) => <p key={p}>{p}</p>)}
-            <p className="font-semibold text-ink">{problem.signature}</p>
+            <div className="pt-1">
+              {/* Decorative: the printed name right below says whose signature it is. */}
+              <img src={problem.signature.image} alt="" width="300" height="180" loading="lazy" className="h-auto w-[120px]" />
+              <p className="mt-1 font-semibold text-ink">{problem.signature.name}, <span className="font-normal text-ink/70">{problem.signature.role}</span></p>
+            </div>
           </div>
         </div>
         <ProblemCompare />

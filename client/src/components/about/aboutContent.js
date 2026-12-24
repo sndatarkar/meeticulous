@@ -58,7 +58,8 @@ export const problem = {
     "The name is “meet” and “meticulous”. The spelling is deliberate. We try to make everything else deliberate too.",
     "If we do this well, you'll forget we're here. We'd take that as a compliment.",
   ],
-  signature: "Shubham, founder",
+  // The founder's own signature (supplied 2026-12-24, kept in its blue ink), above the printed name.
+  signature: { image: "/about/founder-signature.webp", name: "Shubham Datarkar", role: "Founder" },
   // Before/after cards: each row is one pain ("The old way") and its fix
   // ("A smoother way"), each with a short title + one line.
   rows: [
