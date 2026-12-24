@@ -1,0 +1,33 @@
+/* The hero's booking window (BookingDemo.jsx). The screens are the real checkout (.ck); this
+   only keeps them inside a window instead of filling the page, and draws the cursor. */
+.cal-demo .ck { position: relative; display: flex; flex-direction: column; height: 640px; min-height: 0; overflow: hidden; text-align: left; }
+.cal-demo .ck-top { position: static; }
+.cal-demo .ck-cols { flex: 1; width: 100%; min-height: 0; }
+.cal-demo .ck-top__in { width: calc(100% - 20px); margin: 0 10px; }
+.cal-demo .cal-demo__h { color: var(--fg-heading); font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.cal-demo .is-pressed { transform: scale(0.97); }
+.cal-demo .ck-go[aria-busy='true'] { cursor: default; }
+
+.cal-demo__scrim { position: absolute; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--mt-ink) 45%, transparent); animation: cal-fade var(--dur-base) var(--ease-out); }
+.cal-demo__pay { width: min(100%, 340px); padding: 24px; border-radius: 24px; background: var(--bg-surface); box-shadow: var(--shadow-lg); animation: ck-in var(--dur-base) var(--ease-out); }
+.cal-demo__way { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border-radius: 16px; background: var(--bg-page); color: var(--fg-1); font-size: 15px; font-weight: 600; transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.cal-demo__way.is-on { background: var(--ck-tint-2); color: var(--ck-ink); }
+@keyframes cal-fade { from { opacity: 0; } }
+
+.cal-demo__cursor { position: absolute; top: 0; left: 0; z-index: 100; opacity: 0; pointer-events: none; transition: transform 750ms var(--ease-in-out), opacity var(--dur-base) var(--ease-out); will-change: transform; }
+.cal-demo__cursor.is-shown { opacity: 1; }
+.cal-demo__cursor svg { position: relative; display: block; }
+.cal-demo__ring { position: absolute; top: -18px; left: -16px; width: 40px; height: 40px; border: 3px solid var(--mt-rose); border-radius: 999px; animation: cal-ring 420ms var(--ease-out) both; }
+.cal-demo__tip { display: block; width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 2px solid var(--mt-white); border-radius: 999px; background: color-mix(in srgb, var(--mt-ink) 55%, transparent); }
+@keyframes cal-ring { from { opacity: 1; transform: scale(0.5); } to { opacity: 0; transform: scale(1.5); } }
+
+.cal-demo__quiet { --_bg: var(--mt-maroon-dark); --_fg: var(--mt-white); }
+
+@media (max-width: 899px) {
+  .cal-demo .ck { height: 668px; }
+  .cal-demo .ck-cols { padding-bottom: 18px; }
+  .cal-demo .ck-dock { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal-demo__cursor, .cal-demo__ring, .cal-demo__scrim, .cal-demo__pay { animation: none; transition: none; }
+}

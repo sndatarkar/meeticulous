@@ -863,12 +863,6 @@
     "radius": 11,
     "shadow": 2
   },
-  "pages/compare/SimplybookAlternative.jsx": {
-    "colour": 9,
-    "offPalette": 1,
-    "radius": 3,
-    "shadow": 2
-  },
   "pages/compare/ZohoBookingsAlternative.jsx": {
     "colour": 6,
     "radius": 6,

@@ -29,6 +29,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const notificationEngine = require('./notificationEngine');
 const { alreadyNotified } = require('../utils/notificationDedupe');
+const { RECIPIENT_COLS, canNudge } = require('../utils/nudgeRecipients');
 
 const DEDUPE_DAYS = 365;
 
@@ -63,14 +64,14 @@ async function recipientsFor(filter) {
   // Pre-filter in SQL where we can; final sanity + internal exclusion in code.
   let q = supabaseAdmin
     .from('profiles')
-    .select('id, name, email, phone, profession, is_internal, is_banned')
+    .select(RECIPIENT_COLS)
     .not('email', 'is', null);
   if (filter.kind === 'profession' && filter.slugs.length) {
     q = q.in('profession', filter.slugs);
   }
   const { data, error } = await q.limit(10000);
-  if (error || !data) return [];
-  return data.filter((p) => !p.is_internal && !p.is_banned);
+  if (error) console.error('Festival greetings: recipient read failed:', error.message);
+  return (data || []).filter(canNudge);
 }
 
 async function runFestivalGreetings({ dateOverride } = {}) {
