@@ -1,7 +1,30 @@
 // /compare/tidycal-alternative. Facts: data/competitors.js (tidycal).
-import BookingToolComparison from './BookingToolComparison';
+// One file per section in ./tidycal; design notes: docs/compare-tidycal-redesign.md.
+import Seo from '../../components/common/Seo';
+import PageByline from '../../components/common/PageByline';
+import { ogCard } from '../../config/ogImages';
 import { CHECKED_LABEL } from '../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
+import {
+  FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT,
+  PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR, PLATFORM_FEE_LABEL,
+} from '../../data/plans';
+import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
+import Hero from './tidycal/Hero';
+import FactBand from './tidycal/FactBand';
+import ShortAnswer from './tidycal/ShortAnswer';
+import ComparisonTable from './tidycal/ComparisonTable';
+import FeatureRows from './tidycal/FeatureRows';
+import Pricing from './tidycal/Pricing';
+import WhichFits from './tidycal/WhichFits';
+import Steps from './tidycal/Steps';
+import Testimonials from './tidycal/Testimonials';
+import Faq from './tidycal/Faq';
+import FinalCta from './tidycal/FinalCta';
+import MoreComparisons from './tidycal/MoreComparisons';
+import { C, HEADING } from './tidycal/shared';
+
+const CANONICAL = `${SITE_URL}${C.path}`;
+const DESCRIPTION = 'Compare TidyCal and Meeticulous on lifetime and monthly pricing, commission, UPI payments and WhatsApp reminders, and see when TidyCal costs less.';
 
 const FAQS = [
   {
@@ -14,7 +37,7 @@ const FAQS = [
   },
   {
     q: 'Which one costs less?',
-    a: `If Stripe or PayPal suits you, TidyCal can cost less: its free and lifetime plans charge a 1% platform fee on Stripe payments, and its Pro plan charges none. Meeticulous takes ${STARTER_COMMISSION_PCT}% on appointments on ${FREE_PLAN.name} and ${PRO_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, which is ₹${PREMIUM_PLAN.monthly} a month. Payment gateway fees are extra on both.`,
+    a: `If Stripe or PayPal suits you, TidyCal can cost less: its free and lifetime plans charge a commission of 1% on Stripe payments, and its Pro plan charges none. Meeticulous takes ${STARTER_COMMISSION_PCT}% on appointments on ${FREE_PLAN.name} and ${PRO_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, which is ₹${PREMIUM_PLAN.monthly} a month. Clients also pay a ₹${PLATFORM_FEE_INR} ${PLATFORM_FEE_LABEL} on Meeticulous appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more. Payment gateway fees are extra on both.`,
   },
   {
     q: 'Does TidyCal send WhatsApp or SMS reminders?',
@@ -24,23 +47,38 @@ const FAQS = [
 
 export default function TidyCalAlternative() {
   return (
-    <BookingToolComparison
-      competitor="tidycal"
-      og="lp-tidycal-alternative"
-      description="Compare TidyCal and Meeticulous on lifetime and monthly pricing, commission, UPI payments and WhatsApp reminders, and see when TidyCal costs less."
-      lead="TidyCal sells one-time lifetime plans in US dollars and takes booking payments through Stripe or PayPal. Meeticulous is built for professionals in India: clients pay by UPI or card when they book, and plans are priced in rupees with GST included."
-      chooseUs={[
-        'Your clients want to pay by UPI when they book.',
-        `You want WhatsApp reminders on every booking, on ${PREMIUM_PLAN.name}.`,
-        'You want to sell courses and memberships beside your appointments.',
-        'You want your subscription billed in rupees with GST included.',
-      ]}
-      chooseThem={[
-        'You would rather pay once than subscribe.',
-        'Your clients pay through Stripe or PayPal, and you want the lower fee on a free plan.',
-        'You need SMS reminders for clients in the US or Canada.',
-      ]}
-      faqs={FAQS}
-    />
+    <div className="bg-[var(--bg-page)] text-[color:var(--fg-1)]">
+      <Seo
+        title={`${HEADING} for India | Pricing and features`}
+        description={DESCRIPTION}
+        canonical={CANONICAL}
+        image={ogCard('lp-tidycal-alternative')}
+        jsonLd={comparisonGraphJsonLd({ canonical: CANONICAL, name: `${HEADING} for India`, description: DESCRIPTION, breadcrumbName: HEADING, faqs: FAQS })}
+      />
+      <Hero lead="TidyCal sells one-time lifetime plans in US dollars and takes booking payments through Stripe or PayPal. Meeticulous is built for professionals in India: clients pay by UPI or card when they book, and plans are priced in rupees with GST included." />
+      <FactBand />
+      <ShortAnswer />
+      <ComparisonTable />
+      <FeatureRows />
+      <Pricing />
+      <WhichFits
+        chooseUs={[
+          `You want WhatsApp reminders on every booking, on ${PREMIUM_PLAN.name}.`,
+          'Your clients want to pay by UPI when they book.',
+          'You want your subscription billed in rupees with GST included.',
+        ]}
+        chooseThem={[
+          'You would rather pay once than subscribe.',
+          'Your clients pay through Stripe or PayPal, and you want the lower fee on a free plan.',
+          'You need SMS reminders for clients in the US or Canada.',
+        ]}
+      />
+      <Steps />
+      <Testimonials />
+      <PageByline inline />
+      <Faq faqs={FAQS} />
+      <FinalCta />
+      <MoreComparisons />
+    </div>
   );
 }

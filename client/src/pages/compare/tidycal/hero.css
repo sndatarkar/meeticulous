@@ -1,0 +1,62 @@
+/* /compare/tidycal-alternative hero: a column of calendar-slot tiles bleeding off each edge
+   (a row under the copy below 1024px). --tile is one slot; the gap and radius are the kit's slot grid. */
+.tc-tiles{--tile:112px;--gap:10px;gap:var(--gap);pointer-events:none}
+.tc-tile{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:var(--radius-lg)}
+.tc-tile--tall{height:calc(var(--tile)*2 + var(--gap))}
+.tc-tile--square{height:var(--tile)}
+
+/* Side columns: the outer edge is cut flat by the page. One big corner is almost a full tile. */
+.tc-tiles--side{--curve:calc(var(--tile) - var(--radius-lg));position:absolute;width:var(--tile);grid-auto-rows:max-content}
+.tc-tiles--left{left:0;top:40px}
+.tc-tiles--right{--tile:132px;right:0;bottom:0}
+.tc-tiles--left .tc-tile{border-radius:0 var(--radius-lg) var(--radius-lg) 0;border-left-width:0}
+.tc-tiles--right .tc-tile{border-radius:var(--radius-lg) 0 0 var(--radius-lg);border-right-width:0}
+.tc-tiles--left .tc-tile--arch{border-top-right-radius:var(--curve)}
+.tc-tiles--left .tc-tile--quarter{border-bottom-right-radius:var(--curve)}
+.tc-tiles--right .tc-tile--dome{border-top-left-radius:var(--curve);border-bottom-left-radius:var(--curve)}
+/* The last tile stands on the fact band, so no rounded notch under it. */
+.tc-tiles--right .tc-tile:last-child{border-bottom-left-radius:0}
+
+.tc-tiles--row{--tile:96px;grid-auto-flow:column;grid-auto-columns:var(--tile);justify-content:center}
+
+@media (min-width:1280px){.tc-tiles--left{--tile:144px}.tc-tiles--right{--tile:176px}}
+@media (min-width:1536px){.tc-tiles--left{--tile:160px}.tc-tiles--right{--tile:192px}}
+
+@media (prefers-reduced-motion:no-preference){
+  .tc-tile{animation:tc-tile-in var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i,0)*40ms)}
+  @keyframes tc-tile-in{from{opacity:0;transform:translateY(8px)}}
+}
+
+/* The same shapes at product-card size, behind the feature rows. Curves are steps of --radius-2xl. */
+.tc-shape--arch{border-radius:calc(var(--radius-2xl)*5) calc(var(--radius-2xl)*5) var(--radius-xl) var(--radius-xl)}
+.tc-shape--dome{border-radius:calc(var(--radius-2xl)*6) var(--radius-xl) var(--radius-xl) calc(var(--radius-2xl)*6)}
+.tc-shape--quarter{border-radius:var(--radius-xl) var(--radius-xl) var(--radius-xl) calc(var(--radius-2xl)*7)}
+
+/* Closing mosaic (FinalCta): the same seven tiles, placed by name so one set of markup serves both layouts.
+   Below 1024px it is a two-row strip, centred, with rounded ends that run off a phone's edges.
+   Columns are set apart from grid-template: beside named areas that shorthand rejects repeat(). */
+.tc-tiles--mosaic{--tile:clamp(96px,17vw,160px);--curve:calc(var(--tile) - var(--radius-lg));--round:calc(var(--tile)/2);
+  justify-content:center;grid-template:"pink booked ankur avail plain" var(--tile) "pink live ankur open plain" var(--tile);grid-template-columns:repeat(5,var(--tile))}
+.tc-m--booked{grid-area:booked}
+.tc-m--live{grid-area:live}
+.tc-m--open{grid-area:open}
+.tc-m--ankur{grid-area:ankur}
+.tc-m--avail{grid-area:avail}
+.tc-m--plain{grid-area:plain}
+.tc-m--pink{grid-area:pink}
+.tc-tiles--mosaic .tc-m--ankur{border-top-left-radius:var(--round);border-top-right-radius:var(--round)}
+.tc-tiles--mosaic .tc-m--pink{border-top-left-radius:var(--curve);border-bottom-left-radius:var(--curve)}
+.tc-tiles--mosaic .tc-m--plain{border-top-right-radius:var(--curve);border-bottom-right-radius:var(--curve)}
+
+/* From 1024px: three by three, cut flat by the section's top and bottom and the page's right edge.
+   Rows may grow past the tile, so the mosaic still fills the section if the copy gets taller. */
+@media (min-width:1024px){
+  .tc-tiles--mosaic{--tile:clamp(128px,11.1vw,200px);
+    grid-template:"booked live live" minmax(var(--tile),1fr) "open ankur avail" minmax(var(--tile),1fr) "plain ankur pink" minmax(var(--tile),1fr);grid-template-columns:repeat(3,var(--tile))}
+  .tc-tiles--mosaic .tc-m--booked{border-top-left-radius:0;border-top-right-radius:0}
+  .tc-tiles--mosaic .tc-m--live{border-radius:var(--round) 0 0 var(--round)}
+  .tc-tiles--mosaic .tc-m--avail{border-top-right-radius:0;border-bottom-right-radius:0}
+  .tc-tiles--mosaic .tc-m--ankur{border-bottom-left-radius:0;border-bottom-right-radius:0}
+  .tc-tiles--mosaic .tc-m--plain{border-radius:var(--radius-lg) var(--curve) 0 0}
+  .tc-tiles--mosaic .tc-m--pink{border-radius:var(--curve) 0 0 0}
+}

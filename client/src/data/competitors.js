@@ -166,6 +166,12 @@ export const COMPETITORS = {
     commission: '1% on Stripe payments, none on Pro',
     trial: null,
     digitalProducts: 'On every plan, through Stripe',
+    plans: [
+      { name: 'Free', price: '$0', note: 'unlimited bookings, 1 calendar connection' },
+      { name: 'Individual Lifetime', price: '$29', note: 'one-time' },
+      { name: 'Agency Lifetime', price: '$79', note: 'one-time' },
+      { name: 'Pro', price: '$12', note: '/ month or $99 / year' },
+    ],
   },
   topmate: {
     name: 'Topmate',
