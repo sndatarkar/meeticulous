@@ -1,0 +1,6 @@
+/* What hosts say: below 1024px the cards are one sideways row. The buttons, the cut-off card and
+   the arrow keys all say it moves, so it needs no scrollbar. */
+.sbx-quotes{scrollbar-width:none}
+.sbx-quotes::-webkit-scrollbar{display:none}
+/* Drawn inside the row: it runs to the screen edges, where an outer ring would be cut off. */
+.sbx-quotes:focus-visible{outline:3px solid var(--focus-ring-color);outline-offset:-3px;border-radius:var(--radius-xl)}
