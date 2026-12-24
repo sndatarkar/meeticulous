@@ -88,6 +88,7 @@ const MOMENT_SLUGS = ['diwali-2026'];
 // KEEP IN SYNC with RELEASES[].version/date in client/src/data/changelog.js (ESM
 // data file, mirrored here by hand like above).
 const CHANGELOG_DATES = {
+  '1.4.0': '2026-12-24',
   '1.3.5': '2026-12-23',
   '1.3.4': '2026-12-20',
   '1.3.3': '2026-12-19',
