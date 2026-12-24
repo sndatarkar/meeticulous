@@ -113,6 +113,8 @@ function problemWith({ body, options }, { recent = [], poll = false, sourced = f
   const n = wordsOf(body).length;
   if (n < 12 || n > 110) return 'it must be 25 to 70 words';
   if (/\[\[|\]\]|\*\*|^#+\s|<\/?[a-z_]+>/im.test(body)) return 'it must be plain text';
+  // "I reply between [time] and [time]" arrives here with the brackets gone.
+  if (/\S {2,}\S| [,;]| \.(?!\.)|\[[^\]]*\]|_{2,}/.test(body)) return 'write every example out in full: no blanks, brackets or placeholders';
   if (/(?<![\w.])@\w/.test(body) || /(?:^|\s)#\w/.test(body)) return 'no tags and no hashtags';
   if (text.checkSafety(`${body}\n${(options || []).join('\n')}`)) return 'no links, contact details or rude words';
   if (!sourced && CLAIM_RE.test(body)) return 'no numbers, prices or studies that no article gave you';
