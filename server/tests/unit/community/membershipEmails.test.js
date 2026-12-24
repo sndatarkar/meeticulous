@@ -17,6 +17,7 @@ const rail = require('../../../services/razorpaySubscriptions');
 const billing = require('../../../services/membershipBillingService');
 const change = require('../../../services/membershipPlanChange');
 const { reconcile } = require('../../../services/membershipReconciler');
+const hostPage = require('../../../services/hostPage');
 
 const NEW = ['MEMBERSHIP_WELCOME', 'MEMBERSHIP_CONFIRMED', 'MEMBERSHIP_RENEWAL_REMINDER', 'MEMBERSHIP_PLAN_CHANGED', 'MEMBERSHIP_CANCELLED', 'MEMBERSHIP_ENDED'];
 const inDays = (d) => new Date(Date.now() + d * 864e5).toISOString();
@@ -115,6 +116,42 @@ test('ended: once, and says they are on the free tier', async () => {
   expect(mails('MEMBERSHIP_ENDED')).toHaveLength(1);
   expect(text(mails('MEMBERSHIP_ENDED')[0])).toContain('Free');
   expect(mails('MEMBERSHIP_WELCOME')).toHaveLength(0);
+});
+
+describe.each([['closed their page', 'page_closed'], ['is suspended', 'is_banned']])('the host %s', (_n, column) => {
+  const close = (closed) => { mockHolder.db.tables.profiles[0][column] = closed; hostPage.clear(); };
+  afterEach(() => hostPage.clear());
+  const ends = async (closed, dropFree) => {
+    setup({ cancel_at_period_end: true, current_period_end: inDays(-0.1) }); close(closed);
+    if (dropFree) mockHolder.db.tables.community_membership_tiers.shift();
+    await billing.markCancelled({ id: `sub${n}`, notes: {} }); await flush();
+    return text(mails('MEMBERSHIP_ENDED')[0]);
+  };
+  const stops = async (closed) => {
+    setup({}); close(closed);
+    await billing.markHalted({ id: `sub${n}`, status: 'halted', notes: { kind: 'membership', member_id: m, host_id: 'h1' } }); await flush();
+    return text(mails('MEMBERSHIP_PAYMENT_FAILED')[0]);
+  };
+
+  test.each([false, true])('ended (no free tier: %s): no way to the closed page, no promise to join again', async (dropFree) => {
+    const t = await ends(true, dropFree);
+    expect(t).not.toContain('/snd/membership');
+    expect(t).not.toMatch(/join again|See the membership page/i);
+    expect(t).toMatch(/href="[^"]*\/user\/memberships"/);
+  });
+  test('payment stopped: the button opens their own membership, where Pay now is', async () => {
+    const t = await stops(true);
+    expect(t).toMatch(/href="[^"]*\/user\/memberships\/snd"/);
+    expect(t).toContain('Pay now');
+    expect(t).not.toContain('/snd/membership');
+    expect(t).not.toMatch(/join again|View the membership page/i);
+  });
+  test('open page: both still lead to the membership page', async () => {
+    for (const t of [await ends(false, true), await stops(false)]) {
+      expect(t).toMatch(/href="[^"]*\/snd\/membership"/);
+      expect(t).toMatch(/join again any time/i);
+    }
+  });
 });
 
 describe('renewal reminder', () => {
