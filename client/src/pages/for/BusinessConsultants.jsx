@@ -1,3 +1,6 @@
+// Below the hero — The strategy room: services on projector screens · steps as chess moves · figures on rising bars · tangled against clean org chart · briefcase pricing.
+// (Where the older notes below differ, this line wins.)
+//
 // /for/business-consultant — bespoke, conversion-focused landing page for
 // business & management consultants and advisory firms in India.
 //
@@ -30,16 +33,16 @@ import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus,
+  ArrowRight, Check, 
   CalendarCheck, LayoutDashboard,
-  Wallet, BellRing,
+  BellRing,
   Users,Landmark,
-  FileText, Target, Briefcase, ShieldCheck, LineChart,
+  Target, Briefcase, ShieldCheck, LineChart,
   Presentation, Rocket, Lightbulb, ClipboardCheck,
-  BadgePercent, Lock, Zap, Share2,
+  BadgePercent, Lock, Share2,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
-import { Briefcase as BriefcaseArt } from 'lucide-react';
+import {  } from 'lucide-react';
 import IconArt from '../../components/common/IconArt';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
@@ -54,7 +57,9 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
+import { HAIR, TINT, MIDTONE, ServiceCards, StepScene, ComparePair } from './handParts';
+import MotionToggle from './MotionToggle';
 import { FEES_LINE, GOODS_FAQ } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -65,13 +70,6 @@ const AMBER = '#F59E0B'; // bright amber — used only on the dark hero/CTA wher
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian advisory practices'];
 
-// 3×2 structured benefits grid.
-const BENEFITS = [
-  { icon: CalendarCheck, title: 'Booked & Confirmed', desc: 'Clients pick an advisory slot and it is confirmed — no email tag.' },
-  { icon: Wallet, title: 'Paid Upfront', desc: 'Collect your consulting fee online before the session starts.' },
-  { icon: BellRing, title: 'Fewer No-Shows', desc: 'Automatic WhatsApp reminders before every engagement.' },
-  { icon: FileText, title: 'Clear GST on fees', desc: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
-];
 
 // Professional service cards — the advisory engagements a consultant sells.
 const SERVICES = [
@@ -147,6 +145,32 @@ const FAQ = [
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
+const WARM = 'color-mix(in srgb, var(--ca-accent) 26%, white)';
+/* Pawn, knight, bishop, king: a stronger move at each step. */
+const PIECES = [
+  <><circle cx="60" cy="42" r="17" /><path d="M46 62h28l-6 12c2 18 8 30 16 40H36c8-10 14-22 16-40Z" /></>,
+  <path key="k" d="M40 114c-2-30 12-38 16-52l-20 12-10-12 24-34 4-14 12 10c26 8 34 46 24 90Z" />,
+  <><circle cx="60" cy="16" r="7" /><path d="M60 22c18 14 22 32 8 46H52C38 54 42 36 60 22ZM46 72h28l-4 10c2 14 6 24 14 32H36c8-8 12-18 14-32Z" /><path d="m64 38 10 12" stroke="var(--ca-cream)" strokeWidth="5" /></>,
+  <><path d="M55 4h10v10h10v9H65v11H55V23H45v-9h10Z" /><path d="M32 42c14-12 42-12 56 0L76 84H44ZM42 88h36l8 26H34Z" /></>,
+];
+/* Who reports to whom: crossed lines, or a clean chart. */
+function OrgChart({ good }) {
+  const box = (x, y, n) => <rect key={n} x={x} y={y} width="44" height="24" rx="6" fill={good ? (n ? MIDTONE : 'var(--ca-primary)') : '#cbd5e1'} />;
+  return (
+    <svg viewBox="0 0 230 124" className="h-32 w-60" fill="none" stroke={good ? 'var(--ca-accent)' : '#94a3b8'} strokeWidth="3.5" strokeLinecap="round">
+      {good ? <path d="M115 26v22M27 62V48h176v14M115 48v14M27 84v14M115 84v14M203 84v14" /> : <path d="M40 30C90 120 150-10 200 96M110 16C20 60 220 50 30 104M180 26C120 90 90 20 120 108M70 62c60 40 90-40 130-8" />}
+      <g stroke="none">{(good ? [[93, 2], [5, 60], [93, 60], [181, 60], [5, 98], [93, 98], [181, 98]] : [[18, 10], [92, 2], [168, 14], [48, 52], [180, 46], [10, 96], [100, 98], [180, 90]]).map(([x, y], n) => box(x, y, n))}</g>
+    </svg>
+  );
+}
+/* Handle above the case, latches on its lid. */
+function CaseHandle({ pro }) {
+  return <span aria-hidden="true" className="absolute left-1/2 top-0 h-7 w-24 -translate-x-1/2 -translate-y-6 rounded-t-lg border-[8px] border-b-0" style={{ borderColor: pro ? 'var(--ca-accent)' : MIDTONE }} />;
+}
+function Latches({ pro }) {
+  return <span aria-hidden="true" className="-mx-7 mb-6 flex h-11 items-end justify-between border-b-4 px-9" style={{ background: pro ? 'var(--ca-primary)' : TINT, borderColor: pro ? 'var(--ca-ink)' : MIDTONE }}>{[0, 1].map((n) => <span key={n} className="h-7 w-9 translate-y-3 rounded-md border-2 border-white" style={{ background: pro ? 'var(--ca-accent)' : MIDTONE }} />)}</span>;
+}
+
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
   const styles = {
@@ -180,42 +204,7 @@ function GlassCard({ icon: Icon, label, value, accent, className = '', float = '
   );
 }
 
-/* Professional service card — clean, corporate, amber-accented icon. */
-function ServiceCard({ s }) {
-  return (
-    <Link to={START} className="group relative flex h-full flex-col items-center rounded-[14px] border border-black/[0.08] bg-white px-5 pb-6 pt-12 text-center transition-colors duration-300 hover:border-[color:var(--ca-primary)]/25 hover:no-underline">
-      <span className="absolute left-1/2 top-0 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-lg text-white shadow-[0_10px_24px_-12px_rgba(15,23,42,0.6)]" style={{ background: 'var(--ca-primary)' }}>
-        <s.icon size={28} />
-      </span>
-      <h3 className="mt-1 font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{s.label}</h3>
-      <p className="mb-6 mt-2 text-[13px] leading-relaxed text-neutral-500">{s.desc}</p>
-      <span className="mt-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[color:var(--ca-primary)] px-4 py-2 text-[13px] font-semibold text-[color:var(--ca-primary)] transition-colors duration-300 group-hover:bg-[color:var(--ca-primary)] group-hover:text-white">
-        Get Started <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
-      </span>
-    </Link>
-  );
-}
 
-/* 4-step consulting workflow — numbered cards with a connecting rail. */
-function HowItWorks({ steps }) {
-  return (
-    <div className="relative mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      <span aria-hidden className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-7 hidden h-px lg:block" style={{ background: 'linear-gradient(90deg, transparent, rgba(180,83,9,0.5), transparent)' }} />
-      {steps.map((s, i) => (
-        <Reveal key={s.title} delay={i * 0.08} className="relative">
-          <div className="relative flex h-full flex-col overflow-hidden rounded-[14px] border border-black/[0.08] bg-white p-6">
-            <s.icon aria-hidden className="pointer-events-none absolute -bottom-4 -right-4" size={96} strokeWidth={1.5} style={{ color: 'var(--ca-primary)', opacity: 0.08 }} />
-            <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border bg-white font-heading text-lg font-extrabold" style={{ borderColor: 'rgba(180,83,9,0.4)', color: 'var(--ca-primary)' }}>
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <h3 className="relative z-10 mt-4 font-heading text-base font-bold text-[color:var(--ca-ink)]">{s.title}</h3>
-            <p className="relative z-10 mt-1.5 text-sm leading-relaxed text-neutral-500">{s.desc}</p>
-          </div>
-        </Reveal>
-      ))}
-    </div>
-  );
-}
 
 /* One integration row — logo + label + note (rule-separated). */
 function ToolRow({ t }) {
@@ -289,9 +278,9 @@ function IntegrationHub() {
       className="group relative flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-[0_16px_36px_-20px_rgba(15,23,42,0.4)] ring-1 ring-black/5"
     >
       {t.logo
-        ? <img src={t.logo} alt={t.name} loading="lazy" className="h-8 w-8 object-contain" />
+        ? <img src={t.logo} alt="" loading="lazy" className="h-8 w-8 object-contain" />
         : <ToolLogo name={t.icon} size={32} className="h-8 w-8" />}
-      <span className="pointer-events-none absolute -top-9 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100" style={{ background: 'var(--ca-ink)' }}>
+      <span className="absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap text-xs font-semibold text-[color:var(--ca-ink)]">
         {t.name}
       </span>
     </div>
@@ -343,10 +332,14 @@ function TestimonialSlider() {
   const [i, setI] = useState(0);
   const n = TESTIMONIALS.length;
   const go = (d) => setI((p) => (p + d + n) % n);
+  // Reduced motion starts paused; pointing at or focusing the slider holds it too.
+  const [paused, setPaused] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const [held, setHeld] = useState(false);
   useEffect(() => {
+    if (paused || held) return undefined;
     const id = setInterval(() => setI((p) => (p + 1) % n), 6000);
     return () => clearInterval(id);
-  }, [n]);
+  }, [n, paused, held]);
   const t = TESTIMONIALS[i];
   // blur-fade for the inner content only — the card shells stay put.
   const fade = {
@@ -356,7 +349,13 @@ function TestimonialSlider() {
     transition: { duration: 0.4, ease: 'easeOut' },
   };
   return (
-    <div className="mx-auto mt-12 max-w-5xl">
+    <div
+      className="mx-auto mt-12 max-w-5xl"
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
       {/* static grid + card shells */}
       <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,300px)_1fr]">
         {/* left — avatar shell (static); initial + badge blur-swap */}
@@ -366,13 +365,13 @@ function TestimonialSlider() {
               <motion.span key={i} {...fade} className="flex h-28 w-28 items-center justify-center rounded-full font-heading text-5xl font-extrabold text-white shadow-[0_16px_36px_-16px_rgba(15,23,42,0.6)]" style={{ background: 'var(--ca-primary)' }}>{t.name.charAt(0)}</motion.span>
             </AnimatePresence>
           </div>
-          <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.5)]">
+          <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-md border-t-[7px] bg-white px-4 py-4" style={{ borderColor: 'var(--ca-accent)' }}>
             <AnimatePresence mode="wait">
               <motion.div key={i} {...fade} className="flex min-w-0 items-center gap-3">
                 <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white" style={{ background: 'var(--ca-primary)' }}>{t.name.charAt(0)}</span>
                 <div className="min-w-0">
                   <div className="truncate text-sm font-bold text-[color:var(--ca-ink)]">{t.name}</div>
-                  <div className="truncate text-xs text-neutral-500">{t.role} · {t.company}</div>
+                  <div className="text-xs leading-snug text-neutral-500">{t.role} · {t.company}</div>
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -385,22 +384,26 @@ function TestimonialSlider() {
           <AnimatePresence mode="wait">
             <motion.blockquote key={i} {...fade} className="-mt-3 text-lg leading-relaxed text-white/90">{t.quote}</motion.blockquote>
           </AnimatePresence>
-          <span className="absolute bottom-6 right-8 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">Meeticulous</span>
+          <span className="absolute bottom-6 right-8 text-[13px] font-bold text-white/80">Meeticulous</span>
         </div>
       </div>
 
-      {/* controls — dots only */}
-      <div className="mt-7 flex items-center justify-center gap-1.5">
+      {/* controls — dots (24px targets around the 8px marks) + pause */}
+      <div className="mt-5 flex items-center justify-center gap-0.5">
         {TESTIMONIALS.map((_, d) => (
           <button
             key={d}
             type="button"
             aria-label={`Go to testimonial ${d + 1}`}
             onClick={() => setI(d)}
-            className="rounded-full border-0 p-0 transition-all duration-300"
-            style={{ height: '8px', minHeight: '8px', width: d === i ? '22px' : '8px', background: d === i ? 'var(--ca-primary)' : 'rgba(15,23,42,0.2)' }}
-          />
+            aria-current={d === i ? 'true' : undefined}
+            className="flex min-w-6 items-center justify-center rounded-full border-0 p-0"
+            style={{ height: '24px', minHeight: '24px' }}
+          >
+            <span className="block h-2 rounded-full transition-all duration-300" style={{ width: d === i ? '22px' : '8px', background: d === i ? 'var(--ca-primary)' : 'rgba(15,23,42,0.45)' }} />
+          </button>
         ))}
+        <span className="ml-3"><MotionToggle paused={paused} onToggle={() => setPaused((v) => !v)} what="testimonials" /></span>
       </div>
     </div>
   );
@@ -420,9 +423,7 @@ function FaqAccordion() {
           className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-transform duration-300" style={{ backgroundColor: 'rgba(30,41,59,0.1)', color: 'var(--ca-primary)', transform: isOpen ? 'rotate(45deg)' : 'none' }}>
-            <Plus size={15} />
-          </span>
+          <Lightbulb size={26} aria-hidden="true" className="flex-shrink-0 transition-colors duration-200" style={{ color: isOpen ? 'var(--ca-accent)' : 'var(--ca-primary)' }} fill={isOpen ? WARM : 'transparent'} />
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
@@ -481,7 +482,7 @@ export default function BusinessConsultants() {
   };
 
   return (
-    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="for-theme overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -508,12 +509,12 @@ export default function BusinessConsultants() {
             alt="A business consultant reviewing results on a laptop with two colleagues around a meeting table."
             width={1921}
             height={819}
-            className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full object-contain object-right lg:block"
+            className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full object-cover object-[45%_50%] lg:block"
           />
 
           {/* TEXT — aligned to the page content edge, over the white area */}
           <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
-            <div className="w-full py-14 text-center sm:py-16 lg:max-w-[38rem] lg:py-0 lg:text-left">
+            <div className="w-full py-14 text-center sm:py-16 lg:max-w-[32rem] xl:max-w-[38rem] lg:py-0 lg:text-left">
               <Reveal as="h1" instant className="text-[clamp(1.5rem,3.6vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-[color:var(--ca-ink)]">
                 Appointment booking software for{' '}
                 <span style={{ color: 'var(--ca-primary)' }}>consultants.</span> Paid before the call.
@@ -527,7 +528,7 @@ export default function BusinessConsultants() {
                   className="btn flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(16,24,40,0.16)] transition-opacity hover:opacity-90 hover:no-underline sm:w-auto"
                   style={{ background: 'var(--ca-primary)' }}
                 >
-                  Create a Free Account <ArrowRight size={16} />
+                  Create Your Booking Page <ArrowRight size={16} />
                 </Link>
                 <Link to="/team/book-a-demo-for-meeticulous" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline">
                   Book A Demo <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
@@ -545,22 +546,6 @@ export default function BusinessConsultants() {
 
         </div>
 
-        {/* Four benefits — compact strip, below the hero */}
-        <div className="mx-auto grid max-w-6xl gap-3 px-5 pb-16 pt-12 sm:grid-cols-2 sm:gap-4 sm:px-8 lg:grid-cols-4 lg:pb-24 lg:pt-16">
-          {BENEFITS.map((b, i) => (
-            <Reveal key={b.title} delay={(i % 4) * 0.06}>
-              <div className="group flex h-full flex-col rounded-[24px] border border-black/[0.06] bg-white p-4 transition-colors hover:border-[color:var(--ca-primary)]/30">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-white transition-colors duration-300" style={{ background: 'var(--ca-primary)' }}>
-                    <b.icon size={18} />
-                  </span>
-                  <div className="font-heading text-sm font-bold text-[color:var(--ca-ink)]">{b.title}</div>
-                </div>
-                <p className="mt-2 text-xs leading-snug text-neutral-500">{b.desc}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
       </section>
 
       {/* ═══════════════ 4 · SERVICES (professional service cards) ═══════════════ */}
@@ -574,13 +559,21 @@ export default function BusinessConsultants() {
               From strategy calls to coaching and paid discovery sessions, manage every engagement in one place.
             </Reveal>
           </div>
-          <div className="mt-16 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {SERVICES.map((s, i) => (
-              <Reveal key={s.label} delay={(i % 4) * 0.05}>
-                <ServiceCard s={s} />
-              </Reveal>
-            ))}
-          </div>
+          <ServiceCards items={SERVICES} cols={4} grid="gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" linkClass="items-center">
+            {(s, i) => (
+              <>
+                {/* a pull-down projector screen */}
+                <span aria-hidden="true" className="relative z-10 h-4 w-full rounded-full" style={{ background: 'var(--ca-primary)' }} />
+                <span className="-mt-1 flex w-[93%] flex-1 flex-col border-x-[7px] border-b-[7px] bg-white px-4 pb-6 pt-7 transition-colors duration-200 group-hover:bg-[color:var(--ca-cream)]" style={{ borderColor: 'var(--ca-ink)' }}>
+                  <s.icon size={30} aria-hidden="true" style={{ color: 'var(--ca-accent)' }} />
+                  <span className="mt-4 block font-heading text-[16px] font-bold leading-snug">{s.label}</span>
+                  <span className="mt-1.5 block text-[13.5px] leading-relaxed text-slate-600">{s.desc}</span>
+                  <span aria-hidden="true" className="mt-auto flex gap-1.5 pt-5">{[0, 1, 2, 3].map((n) => <span key={n} className="h-1.5 rounded-full" style={{ width: n === i % 4 ? 22 : 8, background: n === i % 4 ? 'var(--ca-accent)' : HAIR }} />)}</span>
+                </span>
+                <span aria-hidden="true" className="h-3 w-0.5" style={{ background: 'var(--ca-ink)' }} /><span aria-hidden="true" className="h-4 w-4 rounded-full border-[3px]" style={{ borderColor: 'var(--ca-ink)' }} />
+              </>
+            )}
+          </ServiceCards>
         </div>
       </section>
 
@@ -595,7 +588,8 @@ export default function BusinessConsultants() {
               From &ldquo;when are you free?&rdquo; to a confirmed, paid advisory call — in four steps.
             </Reveal>
           </div>
-          <HowItWorks steps={STEPS} />
+          <StepScene steps={STEPS} grid="gap-x-0" artClass="h-[156px]" art={(i) => <svg viewBox="0 0 120 120" className="h-[150px] w-[150px]" fill={i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)'} strokeLinejoin="round">{PIECES[i]}<rect x="26" y="110" width="68" height="10" rx="4" /></svg>}
+            base={<span aria-hidden="true" className="block h-10 border-y-4" style={{ borderColor: 'var(--ca-ink)', backgroundImage: 'conic-gradient(var(--ca-primary) 90deg, white 90deg 180deg, var(--ca-primary) 180deg 270deg, white 270deg)', backgroundSize: '32px 32px' }} />} />
         </div>
       </section>
 
@@ -634,20 +628,23 @@ export default function BusinessConsultants() {
           </div>
 
           {/* dashboard panel */}
-          <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-[18px] border border-black/[0.08] bg-white shadow-[0_24px_60px_-34px_rgba(15,23,42,0.35)]">
+          <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-2xl border-2 bg-white" style={{ borderColor: HAIR }}>
             <div className="flex items-center justify-between border-b border-black/5 px-6 py-4" style={{ background: 'var(--ca-cream)' }}>
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold text-white" style={{ background: 'var(--ca-primary)' }}>BA</span>
                 <span className="text-[13px] font-bold text-[color:var(--ca-ink)]">Practice overview</span>
               </div>
-              <span className="rounded-full px-2.5 py-1 text-[10px] font-semibold" style={{ background: 'color-mix(in srgb, var(--ca-accent) 14%, transparent)', color: 'var(--ca-accent)' }}>This month</span>
+              <span className="rounded-full px-2.5 py-1 text-[12.5px] font-semibold" style={{ background: 'color-mix(in srgb, var(--ca-accent) 14%, transparent)', color: 'var(--ca-ink)' }}>This month</span>
             </div>
-            <div className="grid grid-cols-2 gap-px bg-black/[0.06] lg:grid-cols-4">
-              {METRICS.map((m) => (
-                <div key={m.l} className="bg-white p-6">
-                  <div className="font-heading text-4xl font-extrabold tracking-tight sm:text-5xl" style={{ color: 'var(--ca-primary)' }}>{m.v}</div>
-                  <div className="mt-2 font-heading text-sm font-bold text-[color:var(--ca-ink)]">{m.l}</div>
-                  <p className="mt-1 text-xs leading-relaxed text-neutral-500">{m.note}</p>
+            {/* four bars, each taller than the last */}
+            <div className="grid gap-x-6 gap-y-10 px-6 pt-8 sm:grid-cols-2 sm:px-9 lg:grid-cols-4">
+              {METRICS.map((m, i) => (
+                <div key={m.l} className="flex flex-col">
+                  <div className="flex-1 pb-5">
+                    <div className="font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{m.l}</div>
+                    <p className="mt-1 text-[13px] leading-relaxed text-neutral-500">{m.note}</p>
+                  </div>
+                  <div className={`flex items-start justify-center rounded-t-lg pt-5 font-heading text-4xl font-extrabold tracking-tight ${['lg:h-24', 'lg:h-36', 'lg:h-48', 'lg:h-60'][i]} h-24`} style={{ background: i === 3 ? 'var(--ca-accent)' : i % 2 ? MIDTONE : TINT, color: i === 3 ? '#fff' : 'var(--ca-ink)' }}>{m.v}</div>
                 </div>
               ))}
             </div>
@@ -689,24 +686,7 @@ export default function BusinessConsultants() {
             </Reveal>
           </div>
 
-          <div className="mx-auto mt-12 max-w-4xl overflow-hidden rounded-[16px] border border-black/[0.08] bg-white shadow-[0_14px_40px_-24px_rgba(15,23,42,0.25)]">
-            <div className="grid grid-cols-2 border-b-2" style={{ borderColor: 'var(--ca-primary)' }}>
-              <div className="flex items-center gap-2 px-5 py-4 sm:px-6"><X size={16} className="text-error-fg" /><span className="font-heading text-sm font-bold text-neutral-500">The old way</span></div>
-              <div className="flex items-center gap-2 border-l border-black/[0.06] px-5 py-4 sm:px-6" style={{ background: 'var(--ca-primary)' }}><Check size={16} style={{ color: AMBER }} /><span className="font-heading text-sm font-bold text-white">With Meeticulous</span></div>
-            </div>
-            {OLD_WAY.map((o, i) => (
-              <Reveal key={o.title} className={`grid grid-cols-2 ${i % 2 ? '' : 'bg-black/[0.015]'}`}>
-                <div className="border-t border-black/[0.06] px-5 py-4 sm:px-6">
-                  <p className="text-[14px] font-semibold text-neutral-700">{o.title}</p>
-                  <p className="mt-0.5 text-[13px] leading-snug text-neutral-500">{o.desc}</p>
-                </div>
-                <div className="border-l border-t border-black/[0.06] px-5 py-4 sm:px-6" style={{ background: 'rgba(30,41,59,0.03)' }}>
-                  <p className="text-[14px] font-semibold" style={{ color: 'var(--ca-ink)' }}>{NEW_WAY[i]?.title}</p>
-                  <p className="mt-0.5 text-[13px] leading-snug text-neutral-600">{NEW_WAY[i]?.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <ComparePair old={OLD_WAY} now={NEW_WAY} oldTitle="The old way" art={(good) => <OrgChart good={good} />} />
         </div>
       </section>
 
@@ -727,16 +707,18 @@ export default function BusinessConsultants() {
             <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#d4d4d4', minHeight: 0 }}>
               <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
             </button>
-            <span className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-neutral-500'}`}>
+            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-neutral-500'}`}>
               Yearly <span className="ml-1 rounded-full bg-[#1E293B]/12 px-2 py-0.5 text-xs font-bold text-[#1E293B]">Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </span>
+            </button>
           </Reveal>
 
           <div className="relative mx-auto mt-10 max-w-3xl">
-            <div className="relative grid auto-rows-fr gap-5 sm:grid-cols-2 sm:gap-6">
+            <div className="relative pt-4 grid auto-rows-fr gap-x-6 gap-y-14 sm:grid-cols-2">
               {/* Starter (free) */}
-              <Reveal>
-                <div className="flex h-full min-h-[32rem] flex-col rounded-[18px] border border-black/[0.08] bg-white p-7">
+              <Reveal className="relative">
+                <CaseHandle pro={false} />
+                <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-lg border-2 border-black/10 bg-white p-7 pt-0">
+                  <Latches />
                   <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
                   <p className="mt-1 text-sm text-neutral-500">Everything you need to get booked.</p>
                   <div className="mt-6 flex items-end gap-1">
@@ -758,13 +740,14 @@ export default function BusinessConsultants() {
               </Reveal>
 
               {/* Pro (premium) — recommended */}
-              <Reveal delay={0.08}>
-                <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[18px] border-2 bg-white p-7 shadow-[0_24px_60px_-30px_rgba(16,24,40,0.14)]" style={{ borderColor: 'var(--ca-primary)' }}>
-                  <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, var(--ca-primary), #B45309)' }} />
+              <Reveal delay={0.08} className="relative">
+                <CaseHandle pro={true} />
+                <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-lg border-2 bg-white p-7 pt-0" style={{ borderColor: 'var(--ca-primary)' }}>
+                  <Latches pro />
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                      <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[color:var(--ca-ink)]" style={{ background: 'color-mix(in srgb, var(--ca-accent) 22%, transparent)' }}>Recommended</span>
+                      <span className="rounded-full px-2 py-0.5 text-[12px] font-bold text-[color:var(--ca-ink)]" style={{ background: 'color-mix(in srgb, var(--ca-accent) 22%, transparent)' }}>Recommended</span>
                     </div>
                     {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: 'var(--ca-accent)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
                   </div>
@@ -865,26 +848,11 @@ export default function BusinessConsultants() {
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Questions? <span style={{ color: 'var(--ca-primary)' }}>We&apos;ve got answers.</span>
             </Reveal>
-            <ForFaqIntro accent="var(--ca-accent, var(--ca-primary))" />
+            <ForFaqIntro accent="var(--ca-primary)" />
           </div>
           <div className="min-w-0"><FaqAccordion /></div>
         </div>
       </section>
-
-      {/* ═══════════════ 16 · FINAL CTA (dark business) ═══════════════ */}
-      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: 'radial-gradient(120% 120% at 50% 0%, #334155 0%, #0F172A 60%)' }}>
-        <FooterFade />
-        <div className="relative mx-auto w-full lg:w-[70%]">
-          <Reveal as="h2" delay={0.06} className="font-heading text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-            Spend less time scheduling. <span style={{ color: AMBER }}>Spend more time advising.</span>
-          </Reveal>
-          <Reveal as="p" delay={0.1} className="mx-auto mt-4 text-base text-white/60">
-            Set up your booking page today and give your clients a simpler way to work with you.
-          </Reveal>
-          <Reveal as="p" delay={0.18} className="mt-4 text-xs text-white/60">No credit card required</Reveal>
-        </div>
-      </section>
-
     </div>
   );
 }
