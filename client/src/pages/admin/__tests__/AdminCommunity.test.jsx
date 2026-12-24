@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi, beforeEach, afterEach } from 'vitest';
@@ -133,6 +134,16 @@ describe('Ideas for Tithi', () => {
     await userEvent.type(box, '\nThree');
     await userEvent.click(screen.getByRole('button', { name: 'Save ideas' }));
     await waitFor(() => expect(box.value).toBe('Two\nThree'));
+  });
+
+  test('too many ideas: the reason is shown and the text stays', async () => {
+    setPerms(['community.moderate']);
+    api.adminSaveTithiIdeas.mockRejectedValue({ response: { status: 400, data: { code: 'IDEAS_TOO_LONG', message: 'Keep it to 60 ideas.' } } });
+    const box = await open();
+    await userEvent.type(box, '\nThree');
+    await userEvent.click(screen.getByRole('button', { name: 'Save ideas' }));
+    await waitFor(() => expect(toast.error.mock.calls.at(-1)[0]).toBe('Keep it to 60 ideas.'));
+    expect(box.value).toBe('One\nTwo\nThree');
   });
 
   test('without the moderate permission it is read only', async () => {

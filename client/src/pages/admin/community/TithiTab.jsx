@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { adminGetTithiIdeas, adminSaveTithiIdeas } from '../../../services/communityApi';
 import { Btn, Card, Skeleton } from '../../../components/admin/ui';
+import { toastError } from '../../../utils/toastError';
 import { canModerate, errMsg } from './shared';
 
 const toLines = (text) => text.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -33,7 +34,7 @@ export default function TithiTab() {
         setSaved(now);
         setText(toLines(text).filter((l) => !used.includes(l)).join('\n'));
         toast.error('Tithi just used an idea. The list is updated, please save again.');
-      } else toast.error(e?.response?.data?.message || errMsg(e));
+      } else toastError(e, 'Could not save the ideas');
     } finally { setBusy(false); }
   };
 
