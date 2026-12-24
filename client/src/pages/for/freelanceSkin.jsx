@@ -11,10 +11,8 @@
 //   · testimonials: chat threads — the client's message, then "Booked ✓"
 //   · with/without: an email thread (Re: Re: Re:) against a PAID invoice
 //   · FAQ: a notes app — two columns of note files, one open at a time
-//   · final CTA: a laptop — screen with bezel, keyboard deck below
 // Integrations, pricing and about come from the shared v2Sections, wearing
-// window-dot ornaments. No hover lift. Colours from --v2-* (brand maroon + rose on cream, matching
-// the navbar's Freelancers tile).
+// window-dot ornaments. No hover lift. Colours from --v2-* (brand maroon + rose on cream, as in production).
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -24,9 +22,7 @@ import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import { ArrowRight, Check, FileText, ChevronDown, Mail, CircleCheck } from 'lucide-react';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
-import FooterFade from '../../components/common/footer/FooterFade';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 const CARD = 'rounded-[24px] border-2 border-[rgba(43,10,20,0.1)]';
 const MINT = '#FF9FB0'; // --mt-pink: highlight on the dark maroon surfaces
 const NOTE = '#FFF4C7'; // sticky-note paper
@@ -92,7 +88,7 @@ export function BookingAppMock({ mock }) {
             {svcs.map((x, i) => (
               <button
                 key={x.name} type="button" onClick={() => setSvc(i)} aria-pressed={svc === i}
-                className={`flex w-full items-center justify-between gap-3 rounded-[16px] border-2 px-4 py-3 text-left transition-colors ${FOCUS}`}
+                className={`flex w-full items-center justify-between gap-3 rounded-[16px] border-2 px-4 py-3 text-left transition-colors`}
                 style={svc === i ? { borderColor: 'var(--v2-accent)', background: 'var(--v2-wash)' } : { borderColor: BORDER }}
               >
                 <span>
@@ -107,7 +103,7 @@ export function BookingAppMock({ mock }) {
             {DAYS.map((x, i) => (
               <button
                 key={x.d} type="button" disabled={!x.open} onClick={() => setDay(i)} aria-pressed={day === i}
-                className={`flex flex-col items-center rounded-[14px] py-2 text-[10.5px] font-semibold transition-colors ${FOCUS} ${x.open ? '' : 'cursor-not-allowed line-through'}`}
+                className={`flex flex-col items-center rounded-[14px] py-2 text-[10.5px] font-semibold transition-colors ${x.open ? '' : 'cursor-not-allowed line-through'}`}
                 style={!x.open ? { color: 'rgba(43,10,20,0.45)', background: 'rgba(43,10,20,0.05)' }
                   : day === i ? { background: 'var(--v2-accent-cta)', color: '#fff' } : { background: 'var(--v2-wash)', color: 'var(--v2-accent-ink)' }}
               >
@@ -137,7 +133,7 @@ function NotesFaq({ items }) {
     return (
       <div key={f.q} className="overflow-hidden rounded-[18px] border-2 bg-white" style={{ borderColor: isOpen ? 'var(--v2-accent)' : BORDER }}>
         <h3 style={{ margin: 0 }}>
-          <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`fl-faq-${i}`} className={`flex w-full items-center gap-3 rounded-[16px] px-5 py-4 text-left ${FOCUS}`}>
+          <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`fl-faq-${i}`} className={`flex w-full items-center gap-3 rounded-[16px] px-5 py-4 text-left`}>
             <FileText size={18} className="flex-shrink-0" style={{ color: 'var(--v2-accent)' }} />
             <span className="flex-1 font-heading text-[15px] font-bold" style={{ color: 'var(--v2-ink)' }}>{f.q}</span>
             <ChevronDown size={18} className="flex-shrink-0 transition-transform duration-200" style={{ color: 'var(--v2-accent-ink)', transform: isOpen ? 'rotate(180deg)' : 'none' }} />
@@ -162,7 +158,7 @@ function NotesFaq({ items }) {
 }
 
 export default function FreelanceSections({ data, wrap, Counter, icons, routeStart }) {
-  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq, finalCta } = data;
+  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq } = data;
 
   return (
     <>
@@ -184,7 +180,7 @@ export default function FreelanceSections({ data, wrap, Counter, icons, routeSta
                     return (
                       <Link
                         key={it.title} to={routeStart} aria-label={`${it.title} — create your page`}
-                        className={`block rounded-[18px] border-2 bg-white p-5 text-[color:var(--v2-ink)] transition-colors duration-200 hover:border-[color:var(--v2-accent)] hover:no-underline ${FOCUS}`}
+                        className={`block rounded-[18px] border-2 bg-white p-5 text-[color:var(--v2-ink)] transition-colors duration-200 hover:border-[color:var(--v2-accent)] hover:no-underline`}
                         style={{ borderColor: BORDER }}
                       >
                         <div className="flex items-center gap-3">
@@ -207,7 +203,7 @@ export default function FreelanceSections({ data, wrap, Counter, icons, routeSta
             </div>
           )}
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline ${FOCUS}`} style={{ background: 'var(--v2-accent-cta)' }}>
+            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline`} style={{ background: 'var(--v2-accent-cta)' }}>
               Create your page <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -342,15 +338,6 @@ export default function FreelanceSections({ data, wrap, Counter, icons, routeSta
             <ForFaqIntro accent="var(--v2-accent-ink)" />
           </div>
           <div className="min-w-0"><NotesFaq items={faq} /></div>
-        </div>
-      </section>
-
-      {/* ════════ FINAL CTA — a laptop ════════ */}
-      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: "var(--mt-ink)" }}>
-        <FooterFade />
-        <div className="relative mx-auto w-full lg:w-[70%]">
-          <h2 className="mx-auto font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em] text-white">{finalCta.headline}</h2>
-          <p className="mx-auto mt-4 text-[15px] leading-relaxed text-white/70">{finalCta.subline}</p>
         </div>
       </section>
     </>

@@ -9,7 +9,6 @@
 //   · services ("what you get") as a contact sheet (hairline grid, one panel)
 //   · before/after as RAW vs EDITED with a compare handle
 //   · testimonials as framed client notes, FAQ as a two-column accordion
-//   · final CTA framed like a darkroom viewfinder
 //   · integrations, pricing + about (shared v2Sections) wear the viewfinder corners
 // Flat fills, 2px borders, card radius 24 / pills for buttons, colours from
 // the page's own --v2-* palette (see design block in professionLandingV2Data).
@@ -21,14 +20,12 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
-import FooterFade from '../../components/common/footer/FooterFade';
 import {
   ArrowRight, Check, X, Plus, Quote, ChevronsLeftRight,
   Link2, CreditCard, CalendarCheck,
 } from 'lucide-react';
 
 const FLOW_ICONS = [Link2, CreditCard, CalendarCheck];
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 const STUDIO_CARD = 'rounded-[24px] border-2 border-black/[0.06]';
 
 /* Viewfinder corner marks — sit inside a `group relative` card and pick up the
@@ -69,7 +66,7 @@ function SectionHead({ title, accent, lead, dark = false, wide = false, oneLine 
       <h2 className={`font-heading text-[clamp(1.7rem,3.3vw,2.4rem)] font-extrabold leading-tight tracking-[-0.02em] ${oneLine ? 'sm:whitespace-nowrap' : ''} ${dark ? 'text-white' : ''}`}>
         {title}{accent ? <> <span style={{ color: dark ? 'var(--v2-accent)' : 'var(--v2-accent-ink)' }}>{accent}</span></> : null}
       </h2>
-      {lead && <p className={`mt-4 max-w-2xl text-[15.5px] leading-relaxed ${dark ? 'text-white/60' : 'text-black/55'}`}>{lead}</p>}
+      {lead && <p className={`mt-4 max-w-2xl text-[15.5px] leading-relaxed ${dark ? 'text-white/60' : 'text-black/60'}`}>{lead}</p>}
     </div>
   );
 }
@@ -148,7 +145,7 @@ function FaqAccordion({ items }) {
             aria-expanded={isOpen}
             aria-controls={`${id}-panel`}
             id={`${id}-btn`}
-            className={`flex w-full cursor-pointer items-center gap-4 rounded-[18px] px-5 py-4 text-left ${FOCUS}`}
+            className={`flex w-full cursor-pointer items-center gap-4 rounded-[18px] px-5 py-4 text-left`}
           >
             <span className="flex-1 font-heading text-[16px] font-bold" style={{ color: 'var(--v2-ink)' }}>{f.q}</span>
             <span
@@ -187,7 +184,7 @@ function FaqAccordion({ items }) {
 }
 
 export default function StudioSections({ data, wrap, Counter, icons, routeStart }) {
-  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq, finalCta } = data;
+  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq } = data;
   const wide = !!data.design.wideLayout;
 
   return (
@@ -201,10 +198,10 @@ export default function StudioSections({ data, wrap, Counter, icons, routeStart 
               {whatYouGet.items.map((it, i) => {
                 const Icon = icons.get[i % icons.get.length];
                 return (
-                  <Link key={it.title} to={routeStart} aria-label={`${it.title} — create your page`} className={`block text-[color:var(--v2-ink)] group relative bg-white p-7 transition-colors duration-200 hover:bg-[color:var(--v2-canvas)] hover:no-underline ${FOCUS}`}>
+                  <Link key={it.title} to={routeStart} aria-label={`${it.title} — create your page`} className={`block text-[color:var(--v2-ink)] group relative bg-white p-7 transition-colors duration-200 hover:bg-[color:var(--v2-canvas)] hover:no-underline`}>
                     <Corners inset="inset-2.5" size="h-3 w-3" tone="transparent" />
                     <IconTitle icon={Icon} title={it.title} size="text-[15px]" />
-                    <p className="mt-3 text-[13px] leading-relaxed text-black/55">{it.desc}</p>
+                    <p className="mt-3 text-[13px] leading-relaxed text-black/60">{it.desc}</p>
                   </Link>
                 );
               })}
@@ -212,14 +209,14 @@ export default function StudioSections({ data, wrap, Counter, icons, routeStart 
           </Reveal>
           {whatYouGet.addons && (
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              <span className="text-[12px] font-semibold text-black/40">Also available</span>
+              <span className="text-[12px] font-semibold text-black/60">Also available</span>
               {whatYouGet.addons.map((a) => (
                 <span key={a} className="rounded-full border-2 border-black/[0.07] px-3.5 py-1.5 text-[12.5px] font-medium text-black/60">{a}</span>
               ))}
             </div>
           )}
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline ${FOCUS}`} style={{ background: 'var(--v2-accent-cta)' }}>
+            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline`} style={{ background: 'var(--v2-accent-cta)' }}>
               Create your page <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -263,7 +260,7 @@ export default function StudioSections({ data, wrap, Counter, icons, routeStart 
                 <div className="font-heading text-[clamp(2rem,4vw,3rem)] font-extrabold leading-none tracking-[-0.03em] text-white">
                   <Counter to={s.to} prefix={s.prefix || ''} suffix={s.suffix || ''} />
                 </div>
-                <p className="mx-auto mt-3 max-w-[22ch] text-[12.5px] leading-snug text-white/55">{s.label}</p>
+                <p className="mx-auto mt-3 max-w-[22ch] text-[12.5px] leading-snug text-white/70">{s.label}</p>
               </Reveal>
             ))}
           </div>
@@ -287,7 +284,7 @@ export default function StudioSections({ data, wrap, Counter, icons, routeStart 
                     </span>
                     <div>
                       <div className="text-[14px] font-bold">{t.name}</div>
-                      <div className="text-[12.5px] text-black/50">{t.role}</div>
+                      <div className="text-[12.5px] text-black/60">{t.role}</div>
                     </div>
                   </figcaption>
                 </figure>
@@ -304,12 +301,12 @@ export default function StudioSections({ data, wrap, Counter, icons, routeStart 
           <div className="mt-12 grid items-stretch gap-5 md:grid-cols-[1fr_auto_1fr] md:gap-0">
             <Reveal className="rounded-[24px] border-2 border-white/10 p-8 md:rounded-r-none md:border-r-0">
               <div className="flex items-baseline justify-between">
-                <span className="font-heading text-[22px] font-extrabold tracking-[-0.02em] text-white/35">RAW</span>
-                <span className="text-[12px] font-semibold text-white/35">Before</span>
+                <span className="font-heading text-[22px] font-extrabold tracking-[-0.02em] text-white/70">RAW</span>
+                <span className="text-[12px] font-semibold text-white/70">Before</span>
               </div>
               <ul className="mt-6 space-y-4">
                 {beforeAfter.before.map((b) => (
-                  <li key={b} className="flex items-start gap-3 text-[14px] leading-relaxed text-white/50"><X size={16} className="mt-1 flex-shrink-0 text-white/25" />{b}</li>
+                  <li key={b} className="flex items-start gap-3 text-[14px] leading-relaxed text-white/70"><X size={16} className="mt-1 flex-shrink-0 text-white/25" />{b}</li>
                 ))}
               </ul>
             </Reveal>
@@ -325,7 +322,7 @@ export default function StudioSections({ data, wrap, Counter, icons, routeStart 
             <Reveal delay={0.08} className="rounded-[24px] border-2 p-8 md:rounded-l-none md:border-l-0" style={{ borderColor: 'var(--v2-accent)', background: 'rgba(255,255,255,0.03)' }}>
               <div className="flex items-baseline justify-between">
                 <span className="font-heading text-[22px] font-extrabold tracking-[-0.02em] text-white">EDITED</span>
-                <span className="text-[12px] font-semibold" style={{ color: 'var(--v2-accent)' }}>After</span>
+                <span className="text-[12px] font-semibold" style={{ color: 'color-mix(in srgb, var(--v2-accent) 55%, white)' }}>After</span>
               </div>
               <ul className="mt-6 space-y-4">
                 {beforeAfter.after.map((a) => (
@@ -355,16 +352,6 @@ export default function StudioSections({ data, wrap, Counter, icons, routeStart 
             <ForFaqIntro accent="var(--v2-accent-ink)" />
           </div>
           <div className="min-w-0"><FaqAccordion items={faq} /></div>
-        </div>
-      </section>
-
-      {/* ════════ FINAL CTA — viewfinder ════════ */}
-      <section className="relative overflow-hidden ft-fade-pad">
-        <FooterFade />
-        <div className={`group relative mx-auto w-full overflow-hidden  px-6 py-20 text-center sm:px-10`} style={{ background: 'var(--v2-dark)' }}>
-          <Corners tone="rgba(255,255,255,0.35)" hover={false} inset="inset-6" size="h-8 w-8" />
-          <h2 className="mx-auto font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em] text-white w-full lg:w-[70%]">{finalCta.headline}</h2>
-          <p className="mx-auto mt-4 text-[15px] leading-relaxed text-white/65 w-full lg:w-[70%]">{finalCta.subline}</p>
         </div>
       </section>
     </>

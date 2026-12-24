@@ -11,7 +11,6 @@
 //   · testimonials: member desk plaques (name first, then the note)
 //   · with/without: a dashed "unbuilt" plan vs a solid one
 //   · FAQ: a two-column directory with a lit room bar on the open answer
-//   · final CTA: the front door, with a large door swing
 // Integrations, pricing and about come from the shared v2Sections, wearing the
 // door-swing ornament. No hover lift anywhere. Colours from --v2-* (indigo).
 
@@ -22,12 +21,10 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
-import FooterFade from '../../components/common/footer/FooterFade';
 import {
   ArrowRight, Plus, Link2, CreditCard, Armchair, CalendarX, CalendarCheck, Quote,
 } from 'lucide-react';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 const PLAN_CARD = 'rounded-[24px] border-2 border-[rgba(30,27,58,0.12)]';
 const STEP_ICONS = [Link2, CreditCard, Armchair];
 
@@ -52,7 +49,7 @@ function SectionHead({ title, accent, lead, dark = false, center = false, oneLin
       <h2 className={`font-heading text-[clamp(1.7rem,3.3vw,2.4rem)] font-extrabold leading-tight tracking-[-0.02em] ${oneLine ? 'sm:whitespace-nowrap' : ''} ${dark ? 'text-white' : ''}`}>
         {title}{accent ? <> <span style={{ color: dark ? '#A5B4FC' : 'var(--v2-accent-ink)' }}>{accent}</span></> : null}
       </h2>
-      {lead && <p className={`mt-4 text-[15.5px] leading-relaxed ${center ? 'mx-auto' : ''} max-w-2xl ${dark ? 'text-white/60' : 'text-black/55'}`}>{lead}</p>}
+      {lead && <p className={`mt-4 text-[15.5px] leading-relaxed ${center ? 'mx-auto' : ''} max-w-2xl ${dark ? 'text-white/60' : 'text-black/60'}`}>{lead}</p>}
     </div>
   );
 }
@@ -68,7 +65,7 @@ export function FloorPlanMock({ mock }) {
   if (!mock) return null;
   const pick = (id, label, svc) => setSel({ id, label, svc });
   const isSel = (id) => sel.id === id;
-  const roomCls = () => `relative flex flex-col justify-between rounded-[14px] border-2 p-3 text-left transition-colors ${FOCUS}`;
+  const roomCls = () => `relative flex flex-col justify-between rounded-[14px] border-2 p-3 text-left transition-colors`;
   const roomStyle = (id) => ({ borderColor: isSel(id) ? 'var(--v2-accent)' : 'rgba(30,27,58,0.16)', background: isSel(id) ? 'var(--v2-wash)' : '#fff' });
 
   return (
@@ -76,9 +73,9 @@ export function FloorPlanMock({ mock }) {
       <div className="flex items-center justify-between">
         <div>
           <div className="text-[15px] font-bold text-[color:var(--v2-ink)]">{mock.brand}</div>
-          <div className="text-[12px] text-black/45">Level 3 · {mock.tag}</div>
+          <div className="text-[12px] text-black/60">Level 3 · {mock.tag}</div>
         </div>
-        <div className="flex items-center gap-3 text-[11px] font-semibold text-black/50">
+        <div className="flex items-center gap-3 text-[11px] font-semibold text-black/60">
           <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[4px] border-2" style={{ borderColor: 'var(--v2-accent)' }} />Open</span>
           <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[4px]" style={{ background: 'var(--v2-ink)' }} />Booked</span>
         </div>
@@ -88,7 +85,7 @@ export function FloorPlanMock({ mock }) {
       <div className="mt-4 grid grid-cols-6 grid-rows-[auto_auto_auto] gap-2">
         {/* one-hour slots */}
         <div className="col-span-4 rounded-[14px] border-2 border-dashed p-2.5" style={{ borderColor: 'rgba(30,27,58,0.16)' }}>
-          <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-black/40">By the hour</div>
+          <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-black/60">By the hour</div>
           <div className="grid grid-cols-3 gap-1.5">
             {HOURS.map((d) => {
               const booked = HOUR_BOOKED.has(d);
@@ -97,7 +94,7 @@ export function FloorPlanMock({ mock }) {
                   key={d} type="button" disabled={booked}
                   onClick={() => pick(d, `Meeting room, ${d}`, hour)}
                   aria-pressed={isSel(d)}
-                  className={`rounded-[10px] border-2 py-2 text-[11px] font-bold transition-colors ${FOCUS} ${booked ? 'cursor-not-allowed' : ''}`}
+                  className={`rounded-[10px] border-2 py-2 text-[11px] font-bold transition-colors ${booked ? 'cursor-not-allowed' : ''}`}
                   style={booked
                     ? { background: 'var(--v2-ink)', borderColor: 'var(--v2-ink)', color: 'rgba(255,255,255,0.7)' }
                     : { borderColor: 'var(--v2-accent)', background: isSel(d) ? 'var(--v2-accent)' : '#fff', color: isSel(d) ? '#fff' : 'var(--v2-accent-ink)' }}
@@ -110,23 +107,23 @@ export function FloorPlanMock({ mock }) {
         </div>
         {/* a taken slot */}
         <div className="col-span-2 flex flex-col items-center justify-center rounded-[14px] border-2 p-2 text-center" style={{ borderColor: 'rgba(30,27,58,0.16)', background: 'var(--v2-ink)' }}>
-          <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">1 to 2 pm</div>
+          <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/70">1 to 2 pm</div>
           <div className="mt-1 text-[12px] font-bold text-white/80">Booked</div>
         </div>
         {/* two-hour slot */}
         <button type="button" onClick={() => pick('two', 'Meeting room, 2 hours', twoHours)} aria-pressed={isSel('two')} className={`col-span-3 min-h-[92px] ${roomCls('two')}`} style={roomStyle('two')}>
-          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/40">2 hours</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/60">2 hours</span>
           <span className="text-[12px] font-bold" style={{ color: 'var(--v2-accent-ink)' }}>2 to 4 pm · open</span>
           <DoorSwing size={26} className="absolute bottom-2 right-2" />
         </button>
         {/* half-day slot */}
         <button type="button" onClick={() => pick('half', 'Meeting room, half day', halfDay)} aria-pressed={isSel('half')} className={`col-span-3 min-h-[92px] ${roomCls('half')}`} style={roomStyle('half')}>
-          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/40">Half day</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/60">Half day</span>
           <span className="text-[12px] font-bold" style={{ color: 'var(--v2-accent-ink)' }}>6 to 10 pm · open</span>
           <DoorSwing size={26} className="absolute bottom-2 right-2" />
         </button>
         {/* walkway */}
-        <div aria-hidden="true" className="col-span-6 flex items-center gap-2 px-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-black/30">
+        <div aria-hidden="true" className="col-span-6 flex items-center gap-2 px-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-black/60">
           <span className="h-0 flex-1 border-t-2 border-dashed" style={{ borderColor: 'rgba(30,27,58,0.18)' }} />
           Entrance
           <span className="h-0 flex-1 border-t-2 border-dashed" style={{ borderColor: 'rgba(30,27,58,0.18)' }} />
@@ -137,7 +134,7 @@ export function FloorPlanMock({ mock }) {
       <div className="mt-4 flex items-center justify-between gap-3 rounded-[18px] p-3 pl-4" style={{ background: 'var(--v2-wash)' }}>
         <div className="min-w-0">
           <div className="truncate text-[13px] font-bold text-[color:var(--v2-ink)]">{sel.label}</div>
-          <div className="truncate text-[11px] text-black/50">{sel.svc?.meta}</div>
+          <div className="truncate text-[11px] text-black/60">{sel.svc?.meta}</div>
         </div>
         <div className="flex items-center gap-3">
           <span className="whitespace-nowrap text-[15px] font-extrabold text-[color:var(--v2-ink)]">{sel.svc?.price}</span>
@@ -161,7 +158,7 @@ function FaqDirectory({ items }) {
         <h3 style={{ margin: 0 }}>
           <button
             type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`cw-faq-${i}`}
-            className={`flex w-full items-center gap-4 rounded-[18px] px-6 py-4 text-left ${FOCUS}`}
+            className={`flex w-full items-center gap-4 rounded-[18px] px-6 py-4 text-left`}
           >
             <span className="flex-1 font-heading text-[15px] font-bold" style={{ color: 'var(--v2-ink)' }}>{f.q}</span>
             <Plus size={18} className="flex-shrink-0 transition-transform duration-200" style={{ color: 'var(--v2-accent-ink)', transform: isOpen ? 'rotate(45deg)' : 'none' }} />
@@ -184,7 +181,7 @@ function FaqDirectory({ items }) {
 const SEAT_FILL = [10, 12, 8, 11];
 
 export default function CoworkingSections({ data, wrap, Counter, icons, routeStart }) {
-  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq, finalCta } = data;
+  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq } = data;
 
   return (
     <>
@@ -203,7 +200,7 @@ export default function CoworkingSections({ data, wrap, Counter, icons, routeSta
               </div>
             )}
             <Reveal delay={0.1} className="mt-10 xl:text-left">
-              <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline ${FOCUS}`} style={{ background: 'var(--v2-accent-cta)' }}>
+              <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline`} style={{ background: 'var(--v2-accent-cta)' }}>
                 Create your page <ArrowRight size={16} />
               </Link>
             </Reveal>
@@ -215,7 +212,7 @@ export default function CoworkingSections({ data, wrap, Counter, icons, routeSta
               {whatYouGet.items.map((it, i) => {
                 const Icon = icons.get[i % icons.get.length];
                 return (
-                  <Link key={it.title} to={routeStart} aria-label={`${it.title} — create your page`} className={`block text-[color:var(--v2-ink)] group relative bg-white p-6 transition-colors duration-200 hover:bg-[color:var(--v2-wash)] sm:p-7 hover:no-underline ${FOCUS}`}>
+                  <Link key={it.title} to={routeStart} aria-label={`${it.title} — create your page`} className={`block text-[color:var(--v2-ink)] group relative bg-white p-6 transition-colors duration-200 hover:bg-[color:var(--v2-wash)] sm:p-7 hover:no-underline`}>
                     <span aria-hidden="true" className="absolute left-7 top-0 h-[2px] w-10 bg-white transition-colors duration-200 group-hover:bg-[color:var(--v2-wash)]" style={{ marginTop: '-2px' }} />
                     <div className="flex items-center gap-3">
                       <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[12px] text-white" style={{ background: 'var(--v2-accent-cta)' }}>
@@ -275,7 +272,7 @@ export default function CoworkingSections({ data, wrap, Counter, icons, routeSta
                     <span key={k} className="h-2.5 rounded-[3px]" style={{ background: k < SEAT_FILL[i % SEAT_FILL.length] ? '#A5B4FC' : 'rgba(255,255,255,0.12)' }} />
                   ))}
                 </div>
-                <p className="mt-3 max-w-[24ch] text-[12.5px] leading-snug text-white/55">{s.label}</p>
+                <p className="mt-3 max-w-[24ch] text-[12.5px] leading-snug text-white/70">{s.label}</p>
               </Reveal>
             ))}
           </div>
@@ -296,7 +293,7 @@ export default function CoworkingSections({ data, wrap, Counter, icons, routeSta
                     </span>
                     <div className="min-w-0">
                       <div className="truncate text-[14px] font-bold text-white">{t.name}</div>
-                      <div className="truncate text-[12px] text-white/55">{t.role}</div>
+                      <div className="truncate text-[12px] text-white/70">{t.role}</div>
                     </div>
                   </figcaption>
                   <div className="flex flex-1 gap-3 p-6">
@@ -316,10 +313,10 @@ export default function CoworkingSections({ data, wrap, Counter, icons, routeSta
           <SectionHead title={beforeAfter.title} lead={beforeAfter.lead} oneLine />
           <div className="mt-12 grid gap-5 md:grid-cols-2">
             <Reveal className="rounded-[24px] border-2 border-dashed bg-white/60 p-8" style={{ borderColor: 'rgba(30,27,58,0.25)' }}>
-              <h3 className="font-heading text-[18px] font-bold text-black/45" style={{ margin: 0 }}>Without a booking link</h3>
+              <h3 className="font-heading text-[18px] font-bold text-black/60" style={{ margin: 0 }}>Without a booking link</h3>
               <ul className="mt-6 space-y-4">
                 {beforeAfter.before.map((b) => (
-                  <li key={b} className="flex items-start gap-3 text-[14.5px] leading-relaxed text-black/50"><CalendarX size={18} className="mt-0.5 flex-shrink-0 text-black/30" />{b}</li>
+                  <li key={b} className="flex items-start gap-3 text-[14.5px] leading-relaxed text-black/60"><CalendarX size={18} className="mt-0.5 flex-shrink-0 text-black/30" />{b}</li>
                 ))}
               </ul>
             </Reveal>
@@ -354,15 +351,6 @@ export default function CoworkingSections({ data, wrap, Counter, icons, routeSta
             <ForFaqIntro accent="var(--v2-accent-ink)" />
           </div>
           <div className="min-w-0"><FaqDirectory items={faq} /></div>
-        </div>
-      </section>
-
-      {/* ════════ FINAL CTA — the front door ════════ */}
-      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: 'var(--v2-dark)' }}>
-        <FooterFade />
-        <div className="relative mx-auto w-full lg:w-[70%]">
-          <h2 className="relative mx-auto font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em] text-white">{finalCta.headline}</h2>
-          <p className="relative mx-auto mt-4 text-[15px] leading-relaxed text-white/65">{finalCta.subline}</p>
         </div>
       </section>
     </>

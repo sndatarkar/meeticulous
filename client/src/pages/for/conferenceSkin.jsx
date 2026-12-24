@@ -11,7 +11,6 @@
 //   · testimonials: event name badges with a lanyard slot
 //   · with/without: two seat blocks either side of an aisle
 //   · FAQ: a Q&A session — two columns, a raised hand on the open question
-//   · final CTA: curtain call — the stage edge with a fan of seats below
 // Integrations, pricing and about come from the shared v2Sections, wearing a
 // three-seat ornament. No hover lift anywhere. Colours from --v2-* (navy/blue).
 
@@ -23,9 +22,7 @@ import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import { ArrowRight, Plus, Hand, Link2, CreditCard, Presentation, X, Check } from 'lucide-react';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
-import FooterFade from '../../components/common/footer/FooterFade';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 const CARD = 'rounded-[24px] border-2 border-[rgba(18,28,46,0.1)]';
 const STEP_ICONS = [Link2, CreditCard, Presentation];
 const STEP_WHEN = ['Before the event', 'Booking day', 'On the day'];
@@ -46,7 +43,7 @@ function SectionHead({ title, accent, lead, dark = false, center = false, oneLin
       <h2 className={`font-heading text-[clamp(1.7rem,3.3vw,2.4rem)] font-extrabold leading-tight tracking-[-0.02em] ${oneLine ? 'sm:whitespace-nowrap' : ''} ${dark ? 'text-white' : ''}`}>
         {title}{accent ? <> <span style={{ color: dark ? PALE : 'var(--v2-accent-ink)' }}>{accent}</span></> : null}
       </h2>
-      {lead && <p className={`mt-4 max-w-2xl text-[15.5px] leading-relaxed ${center ? 'mx-auto' : ''} ${dark ? 'text-white/60' : 'text-black/55'}`}>{lead}</p>}
+      {lead && <p className={`mt-4 max-w-2xl text-[15.5px] leading-relaxed ${center ? 'mx-auto' : ''} ${dark ? 'text-white/60' : 'text-black/60'}`}>{lead}</p>}
     </div>
   );
 }
@@ -118,13 +115,13 @@ export function SeatingChartMock({ mock }) {
     <div className="mx-auto w-full max-w-md rounded-[28px] border-2 bg-white p-4 sm:p-5" style={{ borderColor: 'rgba(18,28,46,0.12)' }}>
       <div>
         <div className="text-[15px] font-bold text-[color:var(--v2-ink)]">{mock.brand}</div>
-        <div className="text-[12px] text-black/45">{mock.tag}</div>
+        <div className="text-[12px] text-black/60">{mock.tag}</div>
       </div>
       <div role="tablist" aria-label="Hall layout" className="mt-3 grid grid-cols-3 gap-1 rounded-full p-1" style={{ background: 'var(--v2-wash)' }}>
         {layouts.map((l, i) => (
           <button
             key={l.key} type="button" role="tab" aria-selected={active === i} onClick={() => setActive(i)}
-            className={`rounded-full py-2 text-[12px] font-semibold transition-colors ${FOCUS}`}
+            className={`rounded-full py-2 text-[12px] font-semibold transition-colors`}
             style={active === i ? { background: 'var(--v2-ink)', color: '#fff' } : { color: 'var(--v2-accent-ink)' }}
           >
             {l.label}
@@ -138,7 +135,7 @@ export function SeatingChartMock({ mock }) {
       <div className="mt-3 flex items-center justify-between gap-3 rounded-[18px] p-3 pl-4" style={{ background: 'var(--v2-wash)' }}>
         <div className="min-w-0">
           <div className="truncate text-[13px] font-bold text-[color:var(--v2-ink)]">{L.svc?.name}</div>
-          <div className="truncate text-[11px] text-black/50">{L.svc?.meta}</div>
+          <div className="truncate text-[11px] text-black/60">{L.svc?.meta}</div>
         </div>
         <div className="flex items-center gap-3">
           <span className="whitespace-nowrap text-[15px] font-extrabold text-[color:var(--v2-ink)]">{L.svc?.price}</span>
@@ -171,7 +168,7 @@ function QandA({ items }) {
     return (
       <div key={f.q} className="rounded-[20px] border-2 transition-colors duration-200" style={{ borderColor: isOpen ? 'var(--v2-ink)' : 'rgba(18,28,46,0.1)', background: isOpen ? 'var(--v2-ink)' : '#fff' }}>
         <h3 style={{ margin: 0 }}>
-          <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`ch-faq-${i}`} className={`flex w-full items-center gap-3 rounded-[18px] px-5 py-4 text-left ${FOCUS}`}>
+          <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`ch-faq-${i}`} className={`flex w-full items-center gap-3 rounded-[18px] px-5 py-4 text-left`}>
             <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full transition-colors duration-200" style={isOpen ? { background: PALE, color: 'var(--v2-ink)' } : { background: 'var(--v2-wash)', color: 'var(--v2-accent-ink)' }}>
               <Hand size={15} />
             </span>
@@ -193,7 +190,7 @@ function QandA({ items }) {
 }
 
 export default function ConferenceSections({ data, wrap, Counter, icons, routeStart }) {
-  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq, finalCta } = data;
+  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq } = data;
 
   return (
     <>
@@ -206,7 +203,7 @@ export default function ConferenceSections({ data, wrap, Counter, icons, routeSt
               const Icon = icons.get[i % icons.get.length];
               return (
                 <Reveal key={it.title} delay={(i % 4) * 0.05} className="h-full">
-                  <Link to={routeStart} aria-label={`${it.title} — create your page`} className={`text-[color:var(--v2-ink)] flex h-full flex-col overflow-hidden rounded-[24px] border-2 bg-white hover:no-underline ${FOCUS}`} style={{ borderColor: 'rgba(18,28,46,0.1)' }}>
+                  <Link to={routeStart} aria-label={`${it.title} — create your page`} className={`text-[color:var(--v2-ink)] flex h-full flex-col overflow-hidden rounded-[24px] border-2 bg-white hover:no-underline`} style={{ borderColor: 'rgba(18,28,46,0.1)' }}>
                     <span aria-hidden="true" className="h-3 w-full" style={{ background: i % 2 ? 'var(--v2-ink)' : 'var(--v2-accent)' }} />
                     <div className="flex flex-1 flex-col p-6">
                       <div className="flex items-center gap-3">
@@ -228,7 +225,7 @@ export default function ConferenceSections({ data, wrap, Counter, icons, routeSt
             </div>
           )}
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline ${FOCUS}`} style={{ background: 'var(--v2-accent-cta)' }}>
+            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline`} style={{ background: 'var(--v2-accent-cta)' }}>
               Create your page <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -273,7 +270,7 @@ export default function ConferenceSections({ data, wrap, Counter, icons, routeSt
               <div className="mt-3 whitespace-nowrap font-heading text-[clamp(1.8rem,3.2vw,2.6rem)] font-extrabold leading-none tracking-[-0.03em] text-white">
                 <Counter to={s.to} prefix={s.prefix || ''} suffix={s.suffix || ''} />
               </div>
-              <p className="mt-3 max-w-[24ch] text-[12.5px] leading-snug text-white/55">{s.label}</p>
+              <p className="mt-3 max-w-[24ch] text-[12.5px] leading-snug text-white/70">{s.label}</p>
             </Reveal>
           ))}
         </div>
@@ -307,10 +304,10 @@ export default function ConferenceSections({ data, wrap, Counter, icons, routeSt
           <SectionHead title={beforeAfter.title} lead={beforeAfter.lead} oneLine />
           <div className="mt-12 grid items-stretch gap-5 md:grid-cols-[1fr_72px_1fr] md:gap-0">
             <Reveal className="rounded-[24px] bg-white p-8">
-              <h3 className="font-heading text-[18px] font-bold text-black/45" style={{ margin: 0 }}>Without a booking link</h3>
+              <h3 className="font-heading text-[18px] font-bold text-black/60" style={{ margin: 0 }}>Without a booking link</h3>
               <ul className="mt-6 space-y-4">
                 {beforeAfter.before.map((b) => (
-                  <li key={b} className="flex items-start gap-3 text-[14.5px] leading-relaxed text-black/50">
+                  <li key={b} className="flex items-start gap-3 text-[14.5px] leading-relaxed text-black/60">
                     <span className="mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-t-full rounded-b-[3px]" style={{ background: 'rgba(18,28,46,0.18)' }}><X size={10} className="text-white" /></span>{b}
                   </li>
                 ))}
@@ -319,7 +316,7 @@ export default function ConferenceSections({ data, wrap, Counter, icons, routeSt
             {/* the aisle */}
             <div aria-hidden="true" className="hidden flex-col items-center justify-center gap-2 md:flex">
               <span className="w-0 flex-1 border-l-2 border-dashed" style={{ borderColor: 'rgba(18,28,46,0.2)' }} />
-              <span className="text-[11px] font-semibold text-black/40 [writing-mode:vertical-rl]">Aisle</span>
+              <span className="text-[11px] font-semibold text-black/60 [writing-mode:vertical-rl]">Aisle</span>
               <span className="w-0 flex-1 border-l-2 border-dashed" style={{ borderColor: 'rgba(18,28,46,0.2)' }} />
             </div>
             <Reveal delay={0.08} className="rounded-[24px] p-8" style={{ background: 'var(--v2-ink)' }}>
@@ -354,15 +351,6 @@ export default function ConferenceSections({ data, wrap, Counter, icons, routeSt
             <ForFaqIntro accent="var(--v2-accent-ink)" />
           </div>
           <div className="min-w-0"><QandA items={faq} /></div>
-        </div>
-      </section>
-
-      {/* ════════ FINAL CTA — curtain call ════════ */}
-      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: 'var(--v2-dark)' }}>
-        <FooterFade />
-        <div className="relative mx-auto w-full lg:w-[70%]">
-          <h2 className="mx-auto font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em] text-white">{finalCta.headline}</h2>
-          <p className="mx-auto mt-4 text-[15px] leading-relaxed text-white/65">{finalCta.subline}</p>
         </div>
       </section>
     </>

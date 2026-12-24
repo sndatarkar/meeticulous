@@ -11,7 +11,6 @@
 //   · testimonials: notes torn from a spiral pad (binding holes on top)
 //   · with/without: two marked answer sheets — red crosses vs red ticks
 //   · FAQ: an exam paper — "Q." / "Ans.", the open question highlighted
-//   · final CTA: an exercise-book cover with a name label
 // Integrations, pricing and about come from the shared v2Sections, wearing a
 // red margin line. No hover lift.
 //
@@ -28,9 +27,7 @@ import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import { ArrowRight, Check, X, Pencil, Link2, CreditCard, BookOpen } from 'lucide-react';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
-import FooterFade from '../../components/common/footer/FooterFade';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 const CARD = 'rounded-[24px] border-2 border-[rgba(27,42,74,0.1)]';
 const BORDER = 'rgba(27,42,74,0.12)';
 const RED = '#B83A28'; // teacher's red pen — margins, marks, grades
@@ -77,7 +74,7 @@ export function TimetableMock({ mock }) {
         {mock.services.map((x, i) => (
           <button
             key={x.name} type="button" onClick={() => setSvc(i)} aria-pressed={svc === i}
-            className={`rounded-full border-2 px-3 py-1 text-[11.5px] font-semibold transition-colors ${FOCUS}`}
+            className={`rounded-full border-2 px-3 py-1 text-[11.5px] font-semibold transition-colors`}
             style={svc === i ? { background: 'var(--v2-ink)', borderColor: 'var(--v2-ink)', color: '#fff' } : { borderColor: BORDER, color: 'var(--v2-ink)' }}
           >
             {x.name.split(' — ')[0]}
@@ -101,7 +98,7 @@ export function TimetableMock({ mock }) {
               ) : (
                 <button
                   key={key} type="button" onClick={() => setCell(key)} aria-pressed={on} aria-label={`${DAYS[di]} ${tm} — open`}
-                  className={`m-1 h-9 rounded-[8px] border-2 text-[10px] font-bold transition-colors ${FOCUS}`}
+                  className={`m-1 h-9 rounded-[8px] border-2 text-[10px] font-bold transition-colors`}
                   style={on ? { background: HIGHLIGHT, borderColor: HIGHLIGHT, color: 'var(--v2-ink)' } : { borderColor: 'rgba(242,194,48,0.6)', borderStyle: 'dashed', color: 'var(--v2-ink)' }}
                 >
                   {on ? '✓' : 'Open'}
@@ -133,7 +130,7 @@ function ExamFaq({ items }) {
     return (
       <div key={f.q} className="rounded-[18px] border-2 bg-white" style={{ borderColor: isOpen ? 'var(--v2-ink)' : BORDER }}>
         <h3 style={{ margin: 0 }}>
-          <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`ed-faq-${i}`} className={`flex w-full items-start gap-3 rounded-[16px] px-5 py-4 text-left ${FOCUS}`}>
+          <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`ed-faq-${i}`} className={`flex w-full items-start gap-3 rounded-[16px] px-5 py-4 text-left`}>
             <span className="mt-0.5 flex-shrink-0 font-heading text-[14px] font-extrabold" style={{ color: RED }}>Q.</span>
             <span className="flex-1 font-heading text-[15px] font-bold" style={{ color: 'var(--v2-ink)' }}>
               <span className="rounded-[4px] px-0.5 transition-colors duration-200" style={{ background: isOpen ? 'rgba(242,194,48,0.55)' : 'transparent', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{f.q}</span>
@@ -159,7 +156,7 @@ function ExamFaq({ items }) {
 const REPORT_GRADES = ['A+', 'A+', 'A', 'A+'];
 
 export default function EducatorSections({ data, wrap, Counter, icons, routeStart }) {
-  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq, finalCta } = data;
+  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq } = data;
 
   return (
     <>
@@ -179,7 +176,7 @@ export default function EducatorSections({ data, wrap, Counter, icons, routeStar
                   </span>
                   <Link
                     to={routeStart} aria-label={`${it.title} — create your page`}
-                    className={`relative block h-full rounded-[20px] border-2 border-t-[5px] bg-white p-6 text-[color:var(--v2-ink)] transition-colors duration-200 hover:bg-[color:var(--v2-wash)] hover:no-underline ${FOCUS}`}
+                    className={`relative block h-full rounded-[20px] border-2 border-t-[5px] bg-white p-6 text-[color:var(--v2-ink)] transition-colors duration-200 hover:bg-[color:var(--v2-wash)] hover:no-underline`}
                     style={{ borderColor: BORDER, borderTopColor: tab }}
                   >
                     <span className="font-heading text-[16px] font-bold leading-snug">{it.title}</span>
@@ -197,7 +194,7 @@ export default function EducatorSections({ data, wrap, Counter, icons, routeStar
             </div>
           )}
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline ${FOCUS}`} style={{ background: 'var(--v2-accent-cta)' }}>
+            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline`} style={{ background: 'var(--v2-accent-cta)' }}>
               Create your page <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -326,15 +323,6 @@ export default function EducatorSections({ data, wrap, Counter, icons, routeStar
             <ForFaqIntro accent="var(--v2-accent-ink)" />
           </div>
           <div className="min-w-0"><ExamFaq items={faq} /></div>
-        </div>
-      </section>
-
-      {/* ════════ FINAL CTA — an exercise-book cover ════════ */}
-      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: 'var(--v2-dark)' }}>
-        <FooterFade />
-        <div className="relative mx-auto w-full lg:w-[70%]">
-          <h2 className="mx-auto font-heading text-[clamp(1.8rem,3.6vw,2.6rem)] font-extrabold leading-tight tracking-[-0.02em]" style={{ color: "var(--mt-white)" }}>{finalCta.headline}</h2>
-          <p className="mx-auto mt-4 text-[15px] leading-relaxed text-white/70">{finalCta.subline}</p>
         </div>
       </section>
     </>
