@@ -23,6 +23,7 @@ export default function Faq({ items }) {
           {items.map((f, i) => (
             <details
               key={f.q}
+              name="faq"
               open={i === 0}
               className="group rounded-lg bg-white transition-colors duration-200 open:bg-blush motion-reduce:transition-none [&:not([open])]:hover:bg-pink-100"
             >
