@@ -51,6 +51,8 @@ import AppointmentFlow from "../components/home/AppointmentFlow";
 import AudienceCarousel from "../components/home/AudienceCarousel";
 import IntegrationsMarquee from "../components/home/IntegrationsMarquee";
 import HomeHero from "../components/home/HomeHero";
+import HeadlineFlow from "../components/common/HeadlineFlow";
+import razorpayLogo from "./enterprise-v2/assets/logo/razorpay.png";
 import ProblemGlyph from "../components/home/ProblemGlyph";
 import { pickTestimonials } from "../data/testimonials";
 import { FOUNDING_PRICE_LINE, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
@@ -61,8 +63,8 @@ import { DEFINITION, marketingEntityJsonLd } from "../utils/seo";
 import { ogCard } from "../config/ogImages";
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 
-/* Hero headline is a single static line now — the old cycling-word typewriter
-   ("Calmer / Smoother / …") was retired with the copy reposition. */
+/* Hero headline: a full sentence with three changing words (components/home/
+   LivingHeadline.jsx), not the old endless typewriter ("Calmer / Smoother / …"). */
 
 /* Real funnel routes — do not point CTAs anywhere else. */
 const ROUTE_START = "/become-a-host";
@@ -288,7 +290,7 @@ export const AUDIENCES = [
 export const PROBLEMS = [
   {
     title: "“Are you free Thursday?”",
-    fixes: ["Clients see your open slots and pick one.", "No long chat just to fix one time."],
+    fixes: ["The link knows. Clients see your open slots and pick one.", "No long chat just to fix one time."],
     icon: CalendarCheck,
     tile: "bg-blue-100 text-blue-500",
     band: "bg-blue-900",
@@ -298,7 +300,7 @@ export const PROBLEMS = [
   },
   {
     title: "“I've paid, check the screenshot.”",
-    fixes: ["A paid slot is confirmed only after the payment goes through.", "UPI, card or netbanking, through Razorpay."],
+    fixes: ["No need. The slot is confirmed only when the money arrives.", "UPI, card or netbanking, through Razorpay."],
     icon: Wallet,
     tile: "bg-emerald-100 text-emerald-500",
     band: "bg-emerald-900",
@@ -308,7 +310,7 @@ export const PROBLEMS = [
   },
   {
     title: "You kept the hour free. Nobody came.",
-    fixes: ["They have already paid.", "Reminders go out 24 hours and 1 hour before."],
+    fixes: ["They had already paid.", "And we had reminded them twice, 24 hours and 1 hour before."],
     icon: Bell,
     tile: "bg-amber-100 text-amber-500",
     band: "bg-amber-900",
@@ -547,7 +549,7 @@ export const HomeLayout = ({ content }) => {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <Reveal as="h2" delay={0.05} className="text-4xl font-extrabold leading-tight text-ink sm:text-5xl">
+              <Reveal as="h2" delay={0.05} className="isolate text-4xl font-extrabold leading-tight text-ink sm:text-5xl">
                 {problems.title} <span className="text-primary-cta">{problems.accent}</span>
               </Reveal>
               <Reveal as="p" delay={0.1} className="mt-5 max-w-md text-base leading-relaxed text-neutral-600 sm:text-lg">
@@ -609,7 +611,7 @@ export const HomeLayout = ({ content }) => {
       {/* ════════════════ HOW THE CALM WORKS ════════════════ */}
       <section id="how-it-works" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-7xl">
-          <Reveal as="h2" delay={0.05} className="mx-auto max-w-[750px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
+          <Reveal as="h2" delay={0.05} className="isolate mx-auto max-w-[750px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
             {flow.title} <span className="text-rose">{flow.accent}</span>
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-[680px] text-center text-base leading-relaxed text-muted sm:text-lg">
@@ -964,27 +966,50 @@ const HOME_CONTENT = {
     jsonLd: [...HOME_JSONLD, faqJsonLd(FAQS), marketingEntityJsonLd("/")],
   },
   hero: {
-    title: "Appointment booking",
-    accent: "that gets\u00a0you\u00a0paid.",
-    sub: "Share one link. Clients pick a time and pay upfront by UPI. You turn up to a session that is already paid for. Free to start, and AI writes your first service page.",
+    // "For [who] who hate asking for [ask] and sending [send]." Order is fixed; the first
+    // items are the headline that gets prerendered. Only name jobs the product really does
+    // by itself: payment at booking, slots confirmed only once paid, the review ask after a
+    // session, Meet links, open times on the page, 24h + 1h reminders,
+    // UPI at checkout instead of a QR code, the book-again follow-up.
+    living: {
+      pairMs: 5000,
+      askMs: 3000,
+      // Faces are cropped from our own /for page photos, never real hosts. Logos are the tool
+      // that does the job: Meet links, Google Calendar times, WhatsApp reminders, follow-ups by email, Razorpay
+      // checkout. Reviews live on Meeticulous, so they get a plain gold star, not Google's mark.
+      pairs: [
+        { who: { label: "professionals", face: "/images/hero/faces/professional.webp" }, send: { label: "meeting links", logo: "/images/logos/google-meet.svg" } },
+        { who: { label: "CAs", face: "/images/hero/faces/ca.webp" }, send: { label: "time slots", logo: "/images/logos/google-calendar.svg" } },
+        { who: { label: "physios", face: "/images/hero/faces/physio.webp" }, send: { label: "reminders", logo: "/images/logos/whatsapp.svg" } },
+        { who: { label: "career coaches", face: "/images/hero/faces/coach.webp" }, send: { label: "QR codes", logo: "/images/logos/phonepe.svg" } },
+        { who: { label: "dentists", face: "/images/hero/faces/dentist.webp" }, send: { label: "reminders", logo: "/images/logos/whatsapp.svg" } },
+        { who: { label: "lawyers", face: "/images/hero/faces/lawyer.webp" }, send: { label: "follow-ups", logo: "/images/logos/gmail.svg" } },
+      ],
+      asks: [
+        { label: "money", logo: razorpayLogo },
+        { label: "reviews", logo: "/images/logos/review-star.svg" },
+        { label: "screenshots", logo: "/images/logos/phonepe.svg" },
+      ],
+    },
+    sub: "Appointment booking that does the asking and the sending. Share one link: clients pick a time, pay upfront by UPI and get their reminders. Free to start.",
     cta: "Claim my link",
   },
   audience: {
-    title: "Built for people",
-    accent: "whose clients come back.",
-    sub: "If you work for yourself and get paid by the session, this is for you.",
+    title: "You can't put it in a box.",
+    accent: "So you sell it by\u00a0the\u00a0hour.",
+    sub: "A physio's hands. A lawyer's judgement. A teacher's patience. If people pay for your time, this is for you.",
     items: AUDIENCES,
   },
   problems: {
     title: "You didn't go independent",
-    accent: "to check payment screenshots.",
-    sub: "Most practices run on DMs, UPI screenshots and memory. It works until someone forgets to pay, forgets to come, or you forget to follow up.",
+    accent: <>to check payment <HeadlineFlow drawing="wave">screenshots.</HeadlineFlow></>,
+    sub: "You write “no hurry”. They take you at your word. Most practices run on DMs, UPI screenshots and memory, and it works until someone forgets to pay, forgets to come, or you forget to follow up.",
     cards: PROBLEMS,
   },
   flow: {
-    title: "One link.",
-    accent: "The rest runs itself.",
-    sub: "Your client books, pays and gets reminded. After the session, a follow-up invites them to book the next one. The same page can also sell your digital products, courses and memberships.",
+    title: "They book. They pay. They turn up.",
+    accent: <span className="text-maroon lg:block">You do the part only you can <HeadlineFlow drawing="drift">do.</HeadlineFlow></span>,
+    sub: "It all runs from one link. Your client books, pays and gets reminded. After the session, a follow-up invites them to book the next one. The same page can also sell your digital products, courses and memberships.",
   },
   testimonials: {
     title: "No more awkward money talk.",
@@ -992,13 +1017,13 @@ const HOME_CONTENT = {
     items: pickTestimonials(["Salesforce Developer", "Physiotherapist", "Architect", "DevOps Engineer"], 4),
   },
   pricing: {
-    title: "Start free.",
-    accent: "Go Pro when it costs you less.",
-    sub: `Starter has no monthly fee; we take ${STARTER_COMMISSION_PCT}% when you get paid for an appointment. Once you take more than about ${inr(BREAK_EVEN)} a month in bookings, yearly Pro is the cheaper plan.`,
+    title: "We earn when you do.",
+    accent: "Or you pay us rent.",
+    sub: `Starter has no monthly fee and takes ${STARTER_COMMISSION_PCT}% of each paid appointment. Pro is ${PRO_YEAR} a year and takes 0% of your appointments. Gateway charges and taxes are separate on both. Once you take more than about ${inr(BREAK_EVEN)} a month in bookings, yearly Pro is the cheaper plan.`,
   },
   trust: {
-    title: "Your clients. Your calendar.",
-    accent: "Handled with care.",
+    title: "They're your clients.",
+    accent: "We only hold the door.",
     sub: "How we look after payments, privacy and your data.",
     cards: TRUST,
     google: true,

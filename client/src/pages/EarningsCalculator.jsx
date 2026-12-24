@@ -342,7 +342,7 @@ export default function EarningsCalculator() {
             <p className="mt-overline text-maroon">Choose a plan</p>
             <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <h2 className="font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.035em] text-maroon sm:text-[2.5rem]">
-                Plans that grow <span className="font-serif text-[1.08em] font-normal italic tracking-normal">with you</span>
+                Plans that grow <span className="text-rose">with you</span>
               </h2>
               <div className="inline-flex items-center gap-3">
                 {maxSaving > 0 && (
