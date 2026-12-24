@@ -12,7 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import ErrorLayout from '../components/error/ErrorLayout';
 import { getErrorEntry, ACTIONS } from '../config/errorCatalog';
 
-export default function ErrorPage({ code = 404, title, message, ctaLabel, ctaTo }) {
+export default function ErrorPage({ code = 404, title, message, ctaLabel, ctaTo, children }) {
   const navigate = useNavigate();
   const entry = getErrorEntry(code);
 
@@ -70,6 +70,8 @@ export default function ErrorPage({ code = 404, title, message, ctaLabel, ctaTo 
       primaryLabel={ctaLabel ?? (entry.cta.action === ACTIONS.HOME ? undefined : entry.cta.label)}
       onPrimary={runAction}
       seoTitle={`${isNumeric ? `${code} — ` : ''}${title ?? entry.title} · Meeticulous`}
-    />
+    >
+      {children}
+    </ErrorLayout>
   );
 }

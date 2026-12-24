@@ -63,6 +63,7 @@ router.delete('/:id/notes/:noteId', requireAdmin('users.edit'), h360.deleteNote)
 
 // ── Actions ────────────────────────────────────────────────────
 router.post('/:id/actions/suspend',   requireAdmin('users.suspend'), h360.suspendHost);
+router.post('/:id/actions/close-page', requireAdmin('users.suspend'), h360.closeHostPage);
 router.post('/:id/actions/plan',       requireAdmin('plans.manage'),  h360.assignHostPlan);
 router.post('/:id/actions/assign-am',  requireAdmin('users.edit'),    h360.assignAccountManager);
 router.post('/:id/actions/email',      requireAdmin('email.manage'),  h360.emailHost);
