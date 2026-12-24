@@ -5,10 +5,11 @@
 //   they are real and confirmed. Unknowns stay OUT of the copy, not bracketed in it.
 // - Commission is plan-dependent (subscription_plans.commission_percentage): the
 //   free Starter plan takes a commission on paid bookings, Pro takes 0%. Never
-//   claim "0% commission" unqualified, and never hardcode the % here.
+//   claim "0% commission" unqualified, and never hardcode the % here (read data/plans.js).
 // - Testimonials must come from real hosts — never from team members.
 
 import { DEFINITION } from '../../utils/seo';
+import { BUILT_IN_CITY, PRO_COMMISSION_PCT, STARTER_COMMISSION_PCT } from '../../data/plans';
 
 // Shared CTA destination — matches homepage ROUTE_START.
 export const ROUTE_START = "/become-a-host";
@@ -22,9 +23,6 @@ export const hero = {
   ctaGhost: "More about us",
   // In-page anchor on the story section right under the hero (ProblemSection).
   ctaGhostHref: "#our-story",
-  // Right-hand hero art: the brand silhouette (local asset, transparent PNG).
-  image: "/home/silhouette.png",
-  imageAlt: "Silhouette of people against a colourful backdrop",
 };
 
 // Illustrative booking card shown beside the hero (a UI sketch, not customer data).
@@ -45,18 +43,20 @@ export const heroMock = {
 export const problem = {
   heading: "Why I built",
   headingLast: "this.", // the pink curve runs behind it
-  // The founder's letter (approved 2026-12-24). Every fact in it comes from the founder's own
-  // published story (/blog/introducing-free-ai-appointment-booking-app); change it only with them.
+  // The founder's letter. Every fact in it is the founder's own: their account of 2026-12-24
+  // (shy about chasing, ten years in corporate, time above all) and their published story
+  // (/blog/introducing-free-ai-appointment-booking-app). Never add an event they didn't tell us.
   letter: [
-    "Watch someone who is very good at their job. They know exactly what to do until the session ends. Then they say “pay whenever you like”, and look at the floor.",
-    "I've watched people I admire lose their evenings to what comes next: ten messages to settle one hour, the reminder nobody sent, the payment that came late or never came. I've lost evenings to it too.",
+    "I'm shy about chasing. Give me the work and I'll do it. Ask me to send “just checking on the payment” and I hesitate.",
+    "Ten years in corporate life taught me it isn't only the shy. Professionals far bigger than me had the same problem, and no better answer than jumping between apps.",
+    "It cost them time, and time is the thing I value most. Money can be earned again. Nobody has ever got a Thursday evening back.",
     "I once helped build something in this same corner of the world. In the end, we disagreed about who it was for. I thought it should be for the person doing the work. So I built that.",
-    "Meeticulous does the awkward part. It finds the time, asks for the fee and sends the reminder. It has never once felt shy.",
-    "We charge for this, and we print the price where you can read it.",
+    "Meeticulous does the awkward part. It finds the time, asks for the fee and sends the reminder. I'm still shy. It never has been.",
     "The name is “meet” and “meticulous”. The spelling is deliberate. We try to make everything else deliberate too.",
     "If we do this well, you'll forget we're here. We'd take that as a compliment.",
   ],
-  signature: "Shubham, founder",
+  // The founder's own signature (supplied 2026-12-24, kept in its blue ink), above the printed name.
+  signature: { image: "/about/founder-signature.webp", name: "Shubham Datarkar", role: "Founder" },
   // Before/after cards: each row is one pain ("The old way") and its fix
   // ("A smoother way"), each with a short title + one line.
   rows: [
@@ -69,18 +69,23 @@ export const problem = {
 
 export const mission = {
   statement: "You do the part only you can do. We'll ask for\u00a0the\u00a0money.",
+  // Small true numbers instead of big ones. Each must hold on every plan.
+  facts: [
+    { value: "₹0", label: "to put up your booking page" },
+    { value: "1", label: "link to send, for everything you offer" },
+    { value: "2", label: "reminders before each booking, sent for you" },
+    { value: "0", label: "messages from you asking to be paid" },
+  ],
 };
 
-export const difference = {
-  heading: "A calendar finds the time. We also ask for the fee.",
-  sub: "Agreeing on a time is the easy part. Getting paid for it is the part we built.",
-  items: [
-    { title: "Services, not meetings", body: "Each service gets its own price, duration and description on your booking page — the way clients actually shop for your time." },
-    { title: "Paid before the session", body: "Clients pay when they book, through Razorpay with UPI, cards or netbanking. No chasing after the call." },
-    { title: "Reminders where clients read them", body: "Booking confirmations and reminders go out on WhatsApp as well as email, so fewer sessions are missed." },
-    { title: "Clear GST on fees", body: "Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
-    { title: "Synced with Google Calendar", body: "Your availability stays in step with the calendar you already use, so you don't get double-booked." },
-    { title: "Pricing, stated plainly", body: "Start free on Starter, which takes a small commission on paid bookings. On Pro, commission on appointments is 0%." },
+// The itemised booking (FeeReceipt.jsx). Figures come from lib/morPricing.js, never from here.
+export const receipt = {
+  heading: "One booking, every rupee.",
+  sub: "Slide the price and read the whole bill, including the parts that aren't ours.",
+  note: "Assumes your PAN is on file and you aren't GST-registered. The gateway's fee depends on how your client pays.",
+  links: [
+    { label: "Work out a whole year", to: "/earnings-calculator" },
+    { label: "See plans & pricing", to: "/pricing" },
   ],
 };
 
@@ -103,13 +108,17 @@ export const gallery = {
 };
 
 export const beliefs = {
-  heading: "Three things we won't argue about.",
-  sub: "A few ideas that shape every feature we build.",
+  heading: "Three things you can hold us to.",
+  sub: "You can check every one of them.",
   // Three columns, each paired with an illustration in BeliefGrid (art: time, clients, pricing — keep the order).
   items: [
-    { art: "time", title: "Time should never be wasted.", body: "Every tap removed is a minute given back." },
-    { art: "clients", title: "Your clients are yours.", body: "They book you directly, on your own page, under your name." },
-    { art: "pricing", title: "Pricing should be honest.", body: "What we charge is on the pricing page — no surprises at payout." },
+    { art: "time", title: "The fee is settled first.", body: "Clients pay when they book a paid session. You never have to bring it up." },
+    { art: "clients", title: "Your clients are yours.", body: "They book you on your own page, under your name. We never sell their details, or yours." },
+    {
+      art: "pricing",
+      title: "Our price is in print.",
+      body: `Commission on appointments is ${STARTER_COMMISSION_PCT}% on Starter and ${PRO_COMMISSION_PCT}% on Pro. The receipt below shows the rest.`,
+    },
   ],
 };
 
@@ -124,11 +133,11 @@ export const beliefs = {
 // per type) until individual links exist.
 export const team = {
   heading: "The people behind Meeticulous.",
-  sub: "A small team, building in India. Tap a photo to meet the person behind it.",
+  sub: `A small team in ${BUILT_IN_CITY}, India. Meeticulous is run by Rajmudra Media LLP.`,
   members: [
     {
       name: "Shubham Datarkar",
-      position: "Founding Engineer",
+      position: "Founder",
       role: "Engineering",
       photo: "/about/mascot-tara.png",
       bio: "Shubham builds all the calm under the hood, shipping fast reliable systems that stay quietly out of your way so booking and payments simply just work.",
