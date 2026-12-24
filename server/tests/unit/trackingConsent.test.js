@@ -67,6 +67,25 @@ describe('consent gate', () => {
   });
 });
 
+describe('Meta Graph version', () => {
+  const metaUrl = () => {
+    mod.sendMetaCrmLead({ email: 'a@b.com', req: req('a0m1') });
+    return global.fetch.mock.calls[0][0];
+  };
+  test('uses the shared default', () => {
+    delete process.env.FB_API_VERSION;
+    jest.resetModules();
+    mod = require('../../utils/trackServer');
+    expect(metaUrl()).toContain('graph.facebook.com/v27.0/1/events');
+  });
+  test('FB_API_VERSION overrides it without a deploy', () => {
+    process.env.FB_API_VERSION = 'v26.0';
+    jest.resetModules();
+    mod = require('../../utils/trackServer');
+    expect(metaUrl()).toContain('graph.facebook.com/v26.0/1/events');
+  });
+});
+
 describe('guest ids', () => {
   test('an account id is used as is', () => {
     expect(posthog.resolveGuestId({ guestId: 'u1', guestEmail: 'a@b.com' })).toBe('u1');

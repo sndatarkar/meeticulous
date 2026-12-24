@@ -22,7 +22,9 @@ const GA4_SECRET = process.env.GA4_API_SECRET;          // GA4 → Data Streams 
 const FB_PIXEL   = process.env.FB_PIXEL_ID;             // numeric pixel id
 const FB_TOKEN   = process.env.FB_CAPI_ACCESS_TOKEN;    // Events Manager → Conversions API token
 const FB_TEST    = process.env.FB_TEST_EVENT_CODE;      // optional: route to Test Events tab
-const FB_API_VER = process.env.FB_API_VERSION || 'v19.0';
+// Graph API version, shared with metaLeadgenController. Meta retires each version after about
+// two years and then answers with its oldest live one; review this yearly.
+const FB_API_VER = process.env.FB_API_VERSION || 'v27.0';
 
 const isTest = process.env.NODE_ENV === 'test';
 const canFetch = typeof fetch === 'function'; // Node 18+ global fetch
@@ -262,6 +264,6 @@ function sendMetaCrmLead(opts = {}) {
 }
 
 module.exports = {
-  trackServer, CONVERSIONS, sendMetaCrmLead, parseConsent, consentValue,
+  trackServer, CONVERSIONS, FB_API_VER, sendMetaCrmLead, parseConsent, consentValue,
   _internal: { sha256, nameKeys, buildMetaUserData, normPhone, ga4ClientId, metaMatchFromReq, buildCrmLeadPayload },
 };
