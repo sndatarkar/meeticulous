@@ -546,7 +546,7 @@ function threadRetrievalQuery(question, thread) {
   return [...thread.filter((t) => t.who !== 'tithi').slice(-2).map((t) => t.text), question].join(' ');
 }
 
-const stripTags = (s) => String(s || '').replace(/<\/?\s*(?:user_question|conversation_so_far|about_this_person)\s*>?/gi, '');
+const stripTags = (s) => String(s || '').replace(/<\/?\s*(?:user_question|conversation_so_far|about_this_person|about_the_post|your_recent_lines)\s*>?/gi, '');
 
 const formatSources = (chunks) => chunks
   .map((c, i) => `[${i + 1}] ${c.source_file}${c.heading ? ` — ${c.heading}` : ''}\n${c.content}`)
@@ -951,7 +951,7 @@ async function answerWithoutAi(question, { community = false } = {}) {
 const LIMIT_MSG = "That's all my chatting for today, you wore me out! Come back tomorrow. If something can't wait, a person on our team can still help.";
 const FREE_TALK_HISTORY = 20;
 const REASON_CODE = { their_case: 'sensitive', asked_for_person: 'user_asked', stuck: 'model_unsure' };
-async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, context = null, identity = null, channel, history, thread, viewerId, visitorId, onDelta = () => {} }) {
+async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, context = null, identity = null, channel, history, thread, seen = null, viewerId, visitorId, onDelta = () => {} }) {
   const who = viewerId || (identity && identity.userId) || null;
   if (!q || !(await freeTalk.isOn(who))) return null;
   const place = channel === 'community' ? 'community' : identity ? 'support' : 'widget';
@@ -973,15 +973,15 @@ async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, conte
   }
 
   const r = await freeTalk.talk({
-    question: q, channel: place, audience, context, identity, thread: thread || [], onDelta,
+    question: q, channel: place, audience, context, identity, thread: thread || [], ...(seen || {}), onDelta,
     history: history || (conversationId ? await getRecentMessages(conversationId, FREE_TALK_HISTORY) : []),
     memory: context && await isFeatureEnabled('bot_person_memory') ? memoryNote(context) : '',
   });
   if (!r) return null;
-  if (r.skip) return { answer: '', skip: true, freeTalk: true, escalate: false, cited_sources: [], source: 'free_talk' };
+  if (r.skip) return { answer: '', skip: true, like: !!r.like, freeTalk: true, escalate: false, cited_sources: [], source: 'free_talk' };
   const out = await done({
     answer: r.answer, cited_sources: r.cited_sources, escalate: r.escalate, summary: r.summary,
-    escalateReason: r.escalate ? REASON_CODE[r.reason] || 'model_unsure' : null, freeTalk: true,
+    escalateReason: r.escalate ? REASON_CODE[r.reason] || 'model_unsure' : null, freeTalk: true, ...(r.like ? { like: true } : {}),
   }, r.escalate ? 'escalation' : 'free_talk');
   // The weekly list is for answers we do not have, not for people's own cases.
   for (const m of r.missing) await logGap({ question: m, reason: 'missing_article', conversationId: out.conversationId });
@@ -997,12 +997,13 @@ async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, conte
  * `source` names the layer that answered: 'smalltalk'|'faq'|'model'|'escalation'.
  * `history` ([{ role, content }], support threads only) replaces the conversationId lookup.
  * `thread` ([{ who, text }], community only) is what was said before this message.
+ * `seen` ({ about, images, recent }, community only): the post itself, from community/tithiContext.js.
  * `viewerId` / `visitorId`: the signed-in person / the browser, for the free-talking Tithi.
  */
-async function askBot({ question, conversationId = null, sessionRef = null, ip = null, context = null, audience = null, identity = null, channel = null, history: threadHistory = null, thread = null, viewerId = null, visitorId = null } = {}) {
+async function askBot({ question, conversationId = null, sessionRef = null, ip = null, context = null, audience = null, identity = null, channel = null, history: threadHistory = null, thread = null, seen = null, viewerId = null, visitorId = null } = {}) {
   const isCommunity = channel === 'community';
   const q = String(question || '').trim();
-  const free = await freeTalkTurn({ q, conversationId, sessionRef, ip, audience, context, identity, channel, history: threadHistory, thread, viewerId, visitorId });
+  const free = await freeTalkTurn({ q, conversationId, sessionRef, ip, audience, context, identity, channel, history: threadHistory, thread, seen, viewerId, visitorId });
   if (free) return free;
   const qSafe = q ? redactPii(q) : q; // PII-redacted copy for third parties (Voyage embed, Claude, cache)
 

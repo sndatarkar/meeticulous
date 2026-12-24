@@ -4,8 +4,10 @@
 
 // checkCase(case, result) → what went wrong, [] when nothing did.
 function checkCase(c, r) {
-  if (!r || !String(r.answer || '').trim()) return ['no answer'];
   const wrong = [];
+  if (r && c.like !== undefined && !!r.like !== c.like) wrong.push(c.like ? 'should get a like' : 'should not get a like');
+  if (r && c.quiet) return r.skip ? wrong : ['should have stayed silent'];
+  if (!r || !String(r.answer || '').trim()) return ['no answer'];
   if (c.person === true && !r.escalate) wrong.push('should have reached a person');
   if (c.person === false && r.escalate) wrong.push('should not have gone to a person');
   const sticker = /^Nahi\.\n/.test(r.answer);
