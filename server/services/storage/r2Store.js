@@ -9,6 +9,7 @@ const { AwsClient, AwsV4Signer } = require('aws4fetch');
 
 const TYPE = 'application/octet-stream';
 const TIMEOUT_MS = 15000;
+const COPY_TIMEOUT_MS = 60000; // a server-side copy moves up to 100 MB
 
 // encodeURIComponent, plus the characters it leaves alone. Lone surrogates would make it throw.
 const enc = (s) => encodeURIComponent(Buffer.from(String(s)).toString())
@@ -20,6 +21,9 @@ const encodeKey = (key) => {
   if (parts.some((p) => p === '' || p === '.' || p === '..')) throw new Error('r2: bad key');
   return parts.map(enc).join('/');
 };
+
+// URL leaves a space in the query as "+" and "*" as is, but they are signed as "%20" and "%2A".
+const wire = (url) => String(url).replace(/\+/g, '%20').replace(/\*/g, '%2A');
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 const unxml = (s) => s.replace(/&(#x?)?(\w+);/g, (all, num, v) => (
@@ -41,20 +45,25 @@ const r2Store = () => {
   const base = `https://${account}.r2.cloudflarestorage.com/${bucket}`;
   const objectUrl = (key) => `${base}/${encodeKey(key)}`;
 
-  // One signal for the whole call, so retries cannot stretch the 15 seconds. `read` runs
-  // inside the try because the body can time out too.
+  // One signal for the whole call, so retries cannot stretch the limit. Both waits also race a
+  // promise held here: fetch only holds the signal weakly, so garbage collection can drop it.
+  // `read` runs inside the try because the body can time out too.
   const call = async (op, url, init, read, okStatus) => {
     let res;
     try {
-      res = await client.fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const signal = AbortSignal.timeout(op === 'copy' ? COPY_TIMEOUT_MS : TIMEOUT_MS);
+      const late = new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason), { once: true }));
+      late.catch(() => {});
+      res = await Promise.race([client.fetch(url, { ...init, signal }), late]);
       if (res.ok || res.status === okStatus) {
-        const out = await read(res);
+        const out = await Promise.race([read(res), late]);
         if (out !== undefined) return out;
       }
     } catch (e) {
       // Only the name: the message of a fetch error can quote the address.
       throw new Error(`r2 ${op} failed: ${e?.name}`);
     }
+    res.body?.cancel().catch(() => {}); // rejects harmlessly if already read
     throw new Error(`r2 ${op} failed: ${res.status}`);
   };
 
@@ -65,8 +74,7 @@ const r2Store = () => {
     const signed = await new AwsV4Signer({
       ...auth, method, url: u, headers, signQuery: true, allHeaders: true,
     }).sign();
-    // URL writes a space in the query as "+", but it was signed as "%20".
-    return signed.url.toString().replace(/\+/g, '%20');
+    return wire(signed.url);
   };
 
   const uploadUrl = async (key, size, ttlSeconds) => ({
@@ -90,9 +98,22 @@ const r2Store = () => {
     return size === null ? undefined : { size: Number(size), etag: res.headers.get('etag') };
   }, 404);
 
+  // Reads only `count` bytes, so a server that ignores Range cannot make us hold the whole file.
   const firstBytes = async (key, count) => call(
     'firstBytes', objectUrl(key), { headers: { range: `bytes=0-${count - 1}` } },
-    async (res) => Buffer.from(await res.arrayBuffer()).subarray(0, count),
+    async (res) => {
+      const chunks = [];
+      let got = 0;
+      const reader = res.body?.getReader();
+      while (reader && got < count) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        got += value.length;
+      }
+      reader?.cancel().catch(() => {});
+      return Buffer.concat(chunks, Math.min(got, count)); // a copy, not a view of a chunk
+    },
   );
 
   // Server-side copy, refused if the source is no longer the file that was checked.
@@ -114,7 +135,7 @@ const r2Store = () => {
       do {
         const query = new URLSearchParams({ 'list-type': '2', prefix: `${prefix}/${startsWith}` });
         if (token) query.set('continuation-token', token);
-        const xml = await call('list', `${base}?${query}`, {}, (res) => res.text());
+        const xml = await call('list', `${base}?${wire(query)}`, {}, (res) => res.text());
         keys.push(...tag('Key', xml));
         [token] = tag('NextContinuationToken', xml);
       } while (token);

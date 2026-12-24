@@ -75,6 +75,12 @@ describe('presigned links', () => {
     expect(u.search).not.toContain('+'); // a space must travel as %20, as it was signed
   });
 
+  it('signedUrl sends no raw * (it is signed as %2A)', async () => {
+    const url = await r2Store().signedUrl('a', 60, 'a*b.pdf');
+    expect(url).not.toContain('*');
+    expect(url).toContain('filename%2A%3D');
+  });
+
   it('signedUrl without a name is a plain attachment', async () => {
     const u = new URL(await r2Store().signedUrl('a', 60));
     expect(u.searchParams.get('response-content-disposition')).toBe('attachment');
@@ -112,6 +118,27 @@ describe('head and firstBytes', () => {
     expect(bytes.toString()).toBe('%PDF');
     expect(sent().method).toBe('GET');
     expect(sent().headers.get('range')).toBe('bytes=0-3');
+  });
+});
+
+describe('firstBytes on a server that ignores Range', () => {
+  it('stops reading at count and cancels the rest', async () => {
+    let pulls = 0;
+    const cancel = jest.fn();
+    const body = new ReadableStream({
+      pull(c) { pulls += 1; c.enqueue(new Uint8Array([1, 2, 3])); if (pulls === 100) c.close(); },
+      cancel,
+    }, { highWaterMark: 0 });
+    reply(new Response(body, { status: 200 }));
+    const bytes = await r2Store().firstBytes('a', 4);
+    expect([...bytes]).toEqual([1, 2, 3, 1]);
+    expect(pulls).toBe(2);
+    expect(cancel).toHaveBeenCalled();
+  });
+
+  it('returns what there is of a shorter file', async () => {
+    reply(new Response('ab', { status: 200 }));
+    await expect(r2Store().firstBytes('a', 4)).resolves.toEqual(Buffer.from('ab'));
   });
 });
 
@@ -156,6 +183,12 @@ describe('list', () => {
     expect(new URL(sent(1).url).searchParams.get('continuation-token')).toBe('to/k=en&2');
   });
 
+  it('sends a space in the query as %20', async () => {
+    reply(page([]));
+    await r2Store().list('products/h1', 'my file*');
+    expect(new URL(sent().url).search).toContain('prefix=products%2Fh1%2Fmy%20file%2A');
+  });
+
   it('narrows to a name start', async () => {
     reply(page([]));
     await r2Store().list('products/h1', 'cover-');
@@ -188,7 +221,39 @@ describe('remove', () => {
   });
 });
 
+describe('time limit, even when fetch ignores the signal', () => {
+  const realTimeout = AbortSignal.timeout.bind(AbortSignal);
+  let timeout;
+  beforeEach(() => { timeout = jest.spyOn(AbortSignal, 'timeout').mockImplementation(() => realTimeout(50)); });
+  const never = () => new Promise(() => {});
+  const endless = (status) => new Response(new ReadableStream({ pull: never }), { status });
+
+  it('rejects when the headers never come', async () => {
+    global.fetch.mockImplementation(never);
+    await expect(r2Store().head('a')).rejects.toThrow(/^r2 head failed: TimeoutError$/);
+    expect(timeout).toHaveBeenCalledWith(15000);
+  }, 2000);
+
+  it('rejects when the body never finishes', async () => {
+    reply(endless(206));
+    await expect(r2Store().firstBytes('a', 4)).rejects.toThrow(/^r2 firstBytes failed: TimeoutError$/);
+  }, 2000);
+
+  it('gives copy 60 seconds', async () => {
+    reply(endless(200));
+    await expect(r2Store().copy('a', 'b', '"e"')).rejects.toThrow(/^r2 copy failed: TimeoutError$/);
+    expect(timeout).toHaveBeenCalledWith(60000);
+  }, 2000);
+});
+
 describe('failures', () => {
+  it('cancels the body of a failed response', async () => {
+    const cancel = jest.fn();
+    reply(new Response(new ReadableStream({ cancel }), { status: 403 }));
+    await expect(r2Store().firstBytes('a', 1)).rejects.toThrow(/^r2 firstBytes failed: 403$/);
+    expect(cancel).toHaveBeenCalled();
+  });
+
   it('retries a 500 twice, then reports only the operation and status', async () => {
     global.fetch.mockImplementation(async () => xml('<Error>secret detail</Error>', 500));
     await expect(r2Store().head('a')).rejects.toThrow(/^r2 head failed: 500$/);
