@@ -95,7 +95,7 @@ export default function Hero({ payout }) {
           </nav>
           <h1 className="mt-3 max-w-[732px] text-[clamp(2.75rem,5vw,4.5rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-white [text-wrap:balance] sm:mx-auto xl:mx-0">
             Zoho Bookings alternative with UPI{' '}
-            <em className="whitespace-nowrap font-serif text-[1.08em] font-normal italic tracking-[-0.02em] text-pink">built in</em>
+            <span className="whitespace-nowrap text-pink">built in</span>
           </h1>
           <p className="mt-5 max-w-[570px] text-[17px] leading-relaxed text-blush sm:mx-auto xl:mx-0 xl:text-[19px] xl:leading-[1.6]">
             Meeticulous is a Zoho Bookings alternative built for India. Clients pay by UPI or card when they book, and we
