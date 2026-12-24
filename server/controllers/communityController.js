@@ -462,12 +462,13 @@ const createComment = handle(async (req, res) => {
   if (!v.ok) return fail(res, 400, v.code, v.message);
 
   let parentId = null;
-  let toTithi = false; // a reply to one of her comments
+  const isHers = (row) => !!row.author_id && row.author_id === tithi._tithiUserId() && uid !== row.author_id;
+  let toTithi = isHers(item); // a comment on her own post, or below, a reply to one of her comments
   if (req.body?.parent_id) {
     const parent = UUID.test(String(req.body.parent_id)) ? await store.getComment(req.body.parent_id) : null;
     if (!parent || parent.post_id !== item.id) return fail(res, 400, 'INVALID_PARENT');
     parentId = parent.id;
-    toTithi = !!parent.author_id && parent.author_id === tithi._tithiUserId() && uid !== parent.author_id;
+    toTithi = isHers(parent);
   }
 
   const comment = await store.insertComment({
