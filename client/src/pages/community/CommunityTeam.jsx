@@ -7,7 +7,7 @@ import Seo from '../../components/common/Seo';
 // Roster is hand-kept; each card links to that person's contributor profile.
 
 const TEAM = [
-  { slug: 'tithi', initial: 'T', name: 'Tithi', title: 'Chief of Staff',
+  { slug: 'tithi', initial: 'T', name: 'Tithi', title: 'Community Manager',
     blurb: 'Welcomes new hosts, answers questions, and makes sure good work gets seen.' },
   { slug: 'sndatarkar', initial: 'S', name: 'Shubham Datarkar', title: 'Founder',
     blurb: 'Builds Meeticulous in the open and reads every piece of feedback.' },
