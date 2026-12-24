@@ -10,7 +10,7 @@
 // means their pages don't say, so it shows "Not listed", never "No".
 
 import { Link } from 'react-router-dom';
-import { CHECKED_LABEL } from '../../../data/competitors';
+import { CHECKED_LABEL, STRIPE_INDIA } from '../../../data/competitors';
 import { sharedRows, cell } from '../BookingToolComparison';
 import { C, FOCUS, TITLE, SECTION, COLUMN } from './shared';
 
@@ -79,7 +79,7 @@ export default function Table() {
 
         <p className="mt-6 max-w-3xl text-sm leading-relaxed text-neutral-700 sm:mt-8">
           &ldquo;Not listed&rdquo; means the {C.name} pages we read don&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
-          Payment gateway fees are extra on appointments. Prices checked {CHECKED_LABEL} on{' '}
+          Payment gateway fees are extra on appointments. {STRIPE_INDIA} Prices checked {CHECKED_LABEL} on{' '}
           <a href={C.source} target="_blank" rel="nofollow noopener noreferrer" className={`rounded-xs underline underline-offset-2 ${FOCUS}`}>{C.name} pricing<span className="sr-only"> (opens in a new tab)</span></a>.
           Meeticulous is not affiliated with {C.name}.
         </p>

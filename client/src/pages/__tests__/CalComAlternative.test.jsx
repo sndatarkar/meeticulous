@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import CalComAlternative from '../compare/CalComAlternative';
 import { sharedRows } from '../compare/BookingToolComparison';
 import { C } from '../compare/calcom/shared';
+import { NOT_YET, STRIPE_INDIA } from '../../data/competitors';
 import { TESTIMONIALS } from '../../data/testimonials';
 
 vi.mock('../../hooks/useDocumentMeta', () => ({ default: () => {} }));
@@ -56,6 +57,12 @@ describe('/compare/cal-com-alternative "Which one fits"', () => {
       'You run a team and want per-user team plans.',
       'You already take payments through Stripe or PayPal.',
     ].forEach((reason) => expect(section.textContent).toContain(reason));
+  });
+
+  it('says what we do not do yet, and that Stripe is invite-only in India', () => {
+    show();
+    expect(screen.getByRole('heading', { name: 'Choose Cal.com if' }).parentElement.textContent).toContain(NOT_YET);
+    expect(document.getElementById('comparison').textContent).toContain(STRIPE_INDIA);
   });
 
   it('opens one reason at a time', () => {
@@ -118,7 +125,7 @@ describe('/compare/cal-com-alternative sections', () => {
     expect(screen.queryByText(/Founding price/)).toBeNull();
   });
 
-  // Pricing.jsx picks features by position and splits Cal.com's price out of a sentence.
+  // Pricing.jsx picks features by their first words and splits Cal.com's price out of a sentence.
   it('pricing cards show the intended features and Cal.com price', () => {
     show();
     const pricing = screen.getByRole('heading', { name: 'What each one costs' }).closest('section');

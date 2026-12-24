@@ -10,6 +10,7 @@ import { BookOpen, CalendarCheck, Check, CreditCard, Download, IdCard, Landmark,
 import {
   FREE_PLAN, PREMIUM_PLAN, PLATFORM_FEE_INR, STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT,
 } from '../../../data/plans';
+import { NOT_YET } from '../../../data/competitors';
 import { inr, FOCUS, TITLE, H3, SECTION, COLUMN } from './shared';
 
 const BIG = 'font-display text-[clamp(2.5rem,5vw,3.5rem)] font-extrabold leading-none tracking-[-0.04em] text-maroon';
@@ -125,6 +126,7 @@ export default function Choosing() {
 
         <div className="mt-8 rounded-3xl bg-white p-6 sm:p-10 lg:mt-16">
           <h3 className={H3}>Choose Cal.com if</h3>
+          <p className="mt-3 max-w-3xl leading-relaxed text-neutral-700">{NOT_YET}</p>
           <ul className="mt-6 grid gap-5 md:grid-cols-3 md:gap-8">
             {THEM.map((reason) => (
               <li key={reason} className="flex gap-3 border-t-2 border-neutral-200 pt-5 leading-relaxed text-ink">

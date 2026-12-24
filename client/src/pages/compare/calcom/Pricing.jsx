@@ -21,6 +21,9 @@ import { C, inr, FOCUS, TITLE, H3, LEAD, SECTION, COLUMN } from './shared';
 // "$0 for one person", the first half of Cal.com's price summary.
 const [SOLO_PRICE, ...SOLO_FOR] = C.priceSummary.split(',')[0].split(' ');
 
+// By wording, not position: plans.js gets new lines, and a shifted index would swap claims.
+const pick = (plan, starts) => plan.features.filter((f) => starts.some((s) => f.startsWith(s)));
+
 const CAL_FACTS = [
   ['Paid plan', C.paidFrom],
   ['Free trial', C.trial],
@@ -96,7 +99,7 @@ export default function Pricing() {
               appointments={STARTER_COMMISSION_PCT}
               goods={STARTER_GOODS_COMMISSION_PCT}
               intro={`${FREE_PLAN.name} includes:`}
-              features={[1, 2, 3, 7].map((i) => FREE_PLAN.features[i])}
+              features={pick(FREE_PLAN, ['Booking page', '24-hour', 'WhatsApp reminders', 'Payouts'])}
             />
           </div>
 
@@ -136,7 +139,7 @@ export default function Pricing() {
               appointments={PRO_COMMISSION_PCT}
               goods={PRO_GOODS_COMMISSION_PCT}
               intro={PREMIUM_PLAN.intro}
-              features={[2, 3, 4, 7].map((i) => PREMIUM_PLAN.features[i])}
+              features={pick(PREMIUM_PLAN, ['WhatsApp reminders', 'Guests reschedule', 'Client CRM', 'Booking caps'])}
             />
           </div>
 
