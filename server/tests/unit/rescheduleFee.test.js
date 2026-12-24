@@ -126,7 +126,7 @@ describe('createRescheduleFeeOrder follows the host plan', () => {
 
   test('live Pro host → the order is created', async () => {
     const create = jest.fn().mockResolvedValue({ id: 'order_1', amount: 1000, currency: 'INR' });
-    razorpayConfig.getClient.mockResolvedValue({ orders: { create } });
+    razorpayConfig.getClient.mockResolvedValue({ orders: { create, all: jest.fn().mockResolvedValue({ items: [] }) } });
     razorpayConfig.getKeyId = jest.fn().mockResolvedValue('k');
     wire(feeBooking({ plan: 'premium', plan_expires_at: '2099-01-01T00:00:00Z' }));
     const r = res();

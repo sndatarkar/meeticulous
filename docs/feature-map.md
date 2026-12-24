@@ -34,6 +34,7 @@
   - **Razorpay is the source of truth; verify signatures server-side; never trust client pricing** — always snapshot.
   - Webhook `payment.captured` **binds** before finalising: payment's `order_id` must equal the booking's `razorpay_order_id` **and** `amount` must equal `customer_total` (paise); **bail on any kinded payment** (`notes.kind`, e.g. `reschedule_fee`) so a fee capture can't flip the booking paid (audit C3). Exception: `course` payments go to `captureCourseOrder` (courseController), which fetches the Razorpay **order**, trusts only its notes, and checks the amount; a mismatch grants nothing and alerts an admin.
   - Pricing is caller-injected — **nothing about plans or rates is hardcoded** in `pricingEngine.js`. `commission% = plan row`; `commissionGst` is **extracted** (`commission − commission/(1+gstRate)`), not added. **TDS (194-O) + TCS (Sec 52) are flat 1% each on the base price**, govt's money, behind flag `tds_tcs_v2`. `payout = price − commission − razorpayFee − tds − tcs`.
+  - Reschedule fee (`services/rescheduleFee.js`): the slot is checked **before** the fee order is created, and a captured fee no move has used covers the guest's next try. One payment backs one move (`reschedule_payments` unique index).
   - A paid booking/product is **not our sale** — we invoice only our fee + commission.
 - **Tables/flags:** `bookings`, `product_purchases`, `plan_purchases`, `payout_requests`, ledger tables; flag `tds_tcs_v2`, `reschedule_fee`.
 
@@ -118,6 +119,7 @@
   preview in `membershipPricing.previewUpgrade`). The listing's quick-join pop-up is gone: a guest's
   Join/Subscribe and `?join=` go to this page; a signed-in free join stays one tap.
 - **Membership page v2** (flag `membership_storefront_v2`): `client/src/components/profile/MembershipStorefront.jsx`, `utils/membershipCompare.js`; benefits rules `server/lib/membershipBenefits.js`, access `server/services/membershipEntitlements.js`; host editor `client/src/pages/catalog/BenefitRows.jsx`; member pages `client/src/pages/MyMembership.jsx` (one membership, with its pass), `MembershipReceipt.jsx`; terms `client/src/pages/MembershipTerms.jsx` (version in `config/membershipTerms.js`, both sides); set-up `server/scripts/setupCollective.js`.
+- **Membership pass style** (founder, 2026-12-23): one family per program, one colourway per tier (`client/src/components/membership/PassStylePicker.jsx`, used by `pages/Memberships.jsx` and `pages/catalog/TierEditor.jsx`; names in `utils/passStyles.js` = `server/lib/passStyles.js`). Lock, enforced in `server/controllers/membershipController.js`: the family locks once anyone has ever joined, a tier's colour while any membership row, current or ended, is on it or moving to it (a plan change overwrites `tier_id`, so a tier everyone has left unlocks). `GET /api/memberships/mine` reports it as `style_lock`; a refused save answers `style_locked`. If members can't be counted, the change is refused.
 - **Membership plan changes:** `server/services/membershipPlanChange.js` (rules and settling), `membershipBillingService.js` (first payment, renewal, ending), `membershipReconciler.js` (hourly). Client: `client/src/utils/membershipCheckout.js` and `/user/memberships` (`MyMemberships.jsx`).
 - **Guest pass folders** (`/user/memberships`): `client/src/utils/passFolders.js` (which folder, what each pass says), `client/src/components/membership/PassFolder.jsx`, `PassGallery.jsx` (the open folder), `client/src/styles/passFolders.css`; the card is `components/membership/MemberPass.jsx`; approved look `designs/member-pass-cards/guest-wallet.html`.
 - **API Calls:**
@@ -228,6 +230,7 @@
 - **Login:** `/backstage` → OTP-based admin auth → `bas_admin` localStorage key
 - **Routes:** `/api/admin/*`, `/api/admin-auth/*`
 - **Middleware:** `adminMiddleware.js` (separate JWT from host auth)
+- **Memberships** (`/admin/memberships`, view only, `professionals.view`): `pages/admin/AdminMemberships.jsx` → `GET /api/admin/memberships` (`membershipAdminController.js`). Every host's program, passes and member counts; no edits, revenue or member names.
 - **Related:** Platform Settings
 
 ---

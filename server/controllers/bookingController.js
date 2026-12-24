@@ -1667,9 +1667,17 @@ const rescheduleBooking = async (req, res) => {
       const feeApplies = priorCount >= 1 && feeFlagOn && vendorFee > 0;
       if (feeApplies) {
         const { fee_payment_id, fee_order_id, fee_signature } = req.body;
+        // No checkout details: the guest may have paid on an earlier try that never went
+        // through (slot taken, tab closed). Razorpay itself says so, so no signature is needed.
+        const { findUnusedFeePayment } = require("../services/rescheduleFee");
+        const unused = (fee_payment_id || fee_order_id || fee_signature) ? null
+          : await findUnusedFeePayment(booking.id, vendorFee).catch((e) => {
+            console.error('Unused reschedule fee lookup failed:', e.message);
+            return null;
+          });
         const feeKeySecret = await rzpConfig.getKeySecret();
-        if (!fee_payment_id || !fee_order_id || !fee_signature ||
-            !verifySignature(fee_order_id, fee_payment_id, fee_signature, feeKeySecret)) {
+        if (!unused && (!fee_payment_id || !fee_order_id || !fee_signature ||
+            !verifySignature(fee_order_id, fee_payment_id, fee_signature, feeKeySecret))) {
           return res.status(402).json({ message: 'Reschedule fee payment required', fee: vendorFee });
         }
         // SECURITY: the HMAC signature only proves the order/payment pair is genuine —
@@ -1678,19 +1686,22 @@ const rescheduleBooking = async (req, res) => {
         // to reschedule Booking B (fee ₹500), underpaying ₹490.
         // Fix: fetch the Razorpay order and assert it was created for THIS booking
         // at the correct amount before accepting the payment.
-        let feeOrder;
-        try {
-          feeOrder = await (await rzpConfig.getClient()).orders.fetch(fee_order_id);
-        } catch (_) {
-          return res.status(402).json({ message: 'Reschedule fee order not found', fee: vendorFee });
-        }
-        if (String(feeOrder?.notes?.booking_id) !== String(booking.id) ||
-            Number(feeOrder?.amount) !== Math.round(vendorFee * 100)) {
-          return res.status(402).json({ message: 'Reschedule fee does not match this booking', fee: vendorFee });
+        // (An unused fee found above has already passed both checks.)
+        if (!unused) {
+          let feeOrder;
+          try {
+            feeOrder = await (await rzpConfig.getClient()).orders.fetch(fee_order_id);
+          } catch (_) {
+            return res.status(402).json({ message: 'Reschedule fee order not found', fee: vendorFee });
+          }
+          if (String(feeOrder?.notes?.booking_id) !== String(booking.id) ||
+              Number(feeOrder?.amount) !== Math.round(vendorFee * 100)) {
+            return res.status(402).json({ message: 'Reschedule fee does not match this booking', fee: vendorFee });
+          }
         }
         feeChargedAmount = vendorFee;
-        feeOrderId = fee_order_id;
-        feePaymentId = fee_payment_id;
+        feeOrderId = unused ? unused.orderId : fee_order_id;
+        feePaymentId = unused ? unused.paymentId : fee_payment_id;
       }
     }
 
@@ -1705,7 +1716,7 @@ const rescheduleBooking = async (req, res) => {
         .limit(1)
         .maybeSingle();
       if (priorFee) {
-        return res.status(409).json({ message: 'This reschedule fee payment has already been used.' });
+        return res.status(409).json({ message: 'This reschedule fee payment has already been used.', code: 'FEE_PAYMENT_USED' });
       }
     }
 
@@ -1780,7 +1791,7 @@ const rescheduleBooking = async (req, res) => {
           // acceptable. Surface a 409 instead of a 500.
           if (rfErr.code === '23505') {
             console.warn('Reschedule fee replay blocked by DB unique index (concurrent race):', feePaymentId);
-            return res.status(409).json({ message: 'This reschedule fee payment has already been used.' });
+            return res.status(409).json({ message: 'This reschedule fee payment has already been used.', code: 'FEE_PAYMENT_USED' });
           }
           throw rfErr;
         }

@@ -287,6 +287,7 @@ const SuperDashboard = lazy(() => import('./pages/admin/SuperDashboard'));
 // Admin — Core
 const AdminBookings = lazy(() => import('./pages/admin/AdminBookings'));
 const AdminServices = lazy(() => import('./pages/admin/AdminServices'));
+const AdminMemberships = lazy(() => import('./pages/admin/AdminMemberships'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 const AdminPaymentSettings = lazy(() => import('./pages/admin/AdminPaymentSettings'));
 
@@ -1037,6 +1038,7 @@ function App() {
           {/* Operations — Services */}
           <Route path="/admin/services" element={<AdminWrapper><AdminServices /></AdminWrapper>} />
           <Route path="/admin/services/categories" element={<AdminWrapper><AdminServiceCategories /></AdminWrapper>} />
+          <Route path="/admin/memberships" element={<AdminWrapper><AdminMemberships /></AdminWrapper>} />
 
           {/* Operations */}
           <Route path="/admin/addons" element={<AdminWrapper><AdminAddons /></AdminWrapper>} />
