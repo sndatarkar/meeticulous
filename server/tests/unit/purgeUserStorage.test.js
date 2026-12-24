@@ -24,7 +24,7 @@ jest.mock('../../config/supabase', () => ({
 }));
 
 const { supabaseAdmin } = require('../../config/supabase');
-const { purgeUserStorage, hasSoldProducts, imagesPathFromUrl } = require('../../utils/purgeUserStorage');
+const { purgeUserStorage, hasSoldProducts, hasSoldCourses, imagesPathFromUrl } = require('../../utils/purgeUserStorage');
 
 const PUBLIC = 'https://proj.supabase.co/storage/v1/object/public/images/';
 
@@ -150,6 +150,29 @@ describe('purgeUserStorage', () => {
     const out = await purgeUserStorage('u1');
     expect(mockRemoved.sort()).toEqual(['products:products/u1/1_a.pdf', 'products:products/u1/2_b.pdf', 'products:u1/pack/pack.zip']);
     expect(out.products).toBe(3);
+  });
+});
+
+describe('hasSoldCourses', () => {
+  test('true when any of the host\'s courses has a paid or refunded purchase', async () => {
+    const seen = {};
+    const tables = [];
+    mockFrom = (t) => { tables.push(t); return query({ count: 1, error: null }, seen); };
+    await expect(hasSoldCourses('u1')).resolves.toBe(true);
+    expect(tables).toEqual(['course_purchases']);
+    expect(seen).toEqual({ host_id: 'u1', payment_status: ['paid', 'refunded'] });
+  });
+
+  test('false when none was bought', async () => {
+    mockFrom = () => query({ count: 0, error: null });
+    await expect(hasSoldCourses('u1')).resolves.toBe(false);
+  });
+
+  test('throws when the lookup fails or the count is missing', async () => {
+    mockFrom = () => query({ count: null, error: { message: 'down' } });
+    await expect(hasSoldCourses('u1')).rejects.toMatchObject({ message: 'down' });
+    mockFrom = () => query({ count: null, error: null });
+    await expect(hasSoldCourses('u1')).rejects.toThrow('sales count unavailable');
   });
 });
 
