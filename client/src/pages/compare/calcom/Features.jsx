@@ -28,7 +28,9 @@ const STEPS = [
   [CalendarCheck, 'Appointment', 'Thu, 4:30 PM', null],
 ];
 const RemindersPicture = () => (
-  <ol className="grid gap-5 sm:grid-cols-3 sm:gap-4">
+  <ol className="relative grid gap-5 sm:grid-cols-3 sm:gap-4 sm:pb-20">
+    {/* Ankur sends the messages (BRAND_RULES mascots). */}
+    <img src="/home/reminder-280.webp" alt="" width="280" height="238" loading="lazy" className="absolute -bottom-4 right-0 hidden h-[88px] w-auto sm:block" />
     {STEPS.map(([Icon, step, when, message], i) => (
       <li key={step} className="relative grid grid-cols-[32px_1fr] gap-3 sm:block">
         {i < STEPS.length - 1 && (

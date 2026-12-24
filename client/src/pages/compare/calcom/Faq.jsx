@@ -6,6 +6,7 @@
 
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
+import Scene from './Scene';
 import { FOCUS, TITLE, LEAD, SECTION, COLUMN } from './shared';
 
 export default function Faq({ faqs }) {
@@ -18,6 +19,7 @@ export default function Faq({ faqs }) {
           <Link to="/help" className={`mt-1 inline-flex min-h-11 items-center rounded-md font-semibold text-maroon underline ${FOCUS}`}>
             Visit the help centre
           </Link>
+          <Scene name="faq" className="mt-6 hidden max-w-[440px] lg:block" />
         </div>
 
         <div className="min-w-0 space-y-3">
