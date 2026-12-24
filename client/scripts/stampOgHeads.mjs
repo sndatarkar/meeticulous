@@ -85,7 +85,7 @@ const ALL_STATIC_ROUTES = [
   '/glossary', ...GLOSSARY_SLUGS.map((s) => `/glossary/${s}`),
   '/help', '/help/docs', ...HELP_SLUGS.map((s) => `/help/docs/${s}`), '/support',
   '/blog', '/about', '/careers',
-  '/wall-of-love', '/press', '/stats', '/newsletter', '/contact', '/report-a-bug',
+  '/wall-of-love', '/press', '/stats', '/newsletter', '/links', '/contact', '/report-a-bug',
   '/changelog', ...RELEASES.map((r) => `/changelog/${r.version}`),
   '/moments', ...MOMENTS.map((m) => `/moments/${m.slug}`),
   '/opening', '/inaugurators',
