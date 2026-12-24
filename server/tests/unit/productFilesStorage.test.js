@@ -147,9 +147,25 @@ describe('productFiles with R2', () => {
   });
 
   test.each([
-    OURS.replace('acct1', 'acct2'), OURS.replace('/files/', '/other/'), OURS.replace('/files/', '/files2/'),
-    OURS.replace('https:', 'http:'), OURS.replace('.r2.cloudflarestorage.com', '.r2.cloudflarestorage.com.evil.example'),
+    OURS.replace('acct1', 'acct2'), OURS.replace('acct1', 'files.acct2'), OURS.replace('acct1', 'xacct1'),
+    OURS.replace('.r2.cloudflarestorage.com', '.r2.cloudflarestorage.com.evil.example'),
   ])('%s is an external link', (url) => expect(locate(url)).toBeNull());
+
+  test.each([
+    ['http', OURS.replace('https:', 'http:')],
+    ['a double slash', OURS.replace('/files/', '//files/')],
+    ['an encoded slash', OURS.replace('files/products', 'files%2Fproducts')],
+    ['an encoded letter', OURS.replace('/files/', '/%66iles/')],
+    ['the bucket as a sub-domain', `https://files.acct1.r2.cloudflarestorage.com/${KEY}`],
+    ['a trailing dot on the host', OURS.replace('.com/', '.com./')],
+    ['another port', OURS.replace('.com/', '.com:8443/')],
+    ['another bucket on our account', OURS.replace('/files/', '/other/')],
+    ['a bucket whose name starts with ours', OURS.replace('/files/', '/files2/')],
+  ])('on our account, %s is ours with a key that is always refused', (_, url) => {
+    const found = locate(url);
+    expect(found).not.toBeNull();
+    expect(require('../../utils/storageKey').isPlainKey(found.key)).toBe(false);
+  });
 
   test('without R2 set up, an address shaped like ours has no store', () => {
     clear();

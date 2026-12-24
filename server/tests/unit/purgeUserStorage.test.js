@@ -206,6 +206,29 @@ describe('purgeUserStorage — R2', () => {
     expect(out.products).toBe(2);
   });
 
+  test('asks R2 only for its two folders, at the same time, and deletes at most 10 at once', async () => {
+    const prefixes = [];
+    let listing = 0; let mostLists = 0; let deleting = 0; let mostDeletes = 0;
+    const pause = () => new Promise((ok) => { setTimeout(ok, 5); });
+    global.fetch = jest.fn(async (r) => {
+      const u = new URL(r.url);
+      if (r.method === 'DELETE') {
+        mostDeletes = Math.max(mostDeletes, ++deleting); await pause(); deleting -= 1;
+        return new Response(null, { status: 204 });
+      }
+      const prefix = u.searchParams.get('prefix');
+      prefixes.push(prefix);
+      mostLists = Math.max(mostLists, ++listing); await pause(); listing -= 1;
+      const keys = prefix === 'products/u1/' ? Array.from({ length: 25 }, (_, i) => `<Key>${prefix}${i}.pdf</Key>`) : [];
+      return new Response(`<ListBucketResult>${keys.join('')}</ListBucketResult>`);
+    });
+    const out = await purgeUserStorage('u1');
+    expect(prefixes.sort()).toEqual(['incoming/products/u1/', 'products/u1/']);
+    expect(mostLists).toBe(2);
+    expect(mostDeletes).toBe(10);
+    expect(out.products).toBe(25);
+  });
+
   test('an R2 failure is logged and does not fail the clean-up', async () => {
     mockListMap['products:products/u1'] = files('1_a.pdf');
     global.fetch = jest.fn(async () => new Response('', { status: 403 }));

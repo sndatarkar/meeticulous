@@ -259,7 +259,12 @@ const finishProductFile = async (req, res) => {
     }
 
     const file = await r2.head(key);
-    if (!file) return res.status(400).json({ message: NOT_FOUND_MESSAGE }); // also a repeated finish
+    if (!file) {
+      // Finished before (a lost reply, or finish pressed twice): only a checked file gets a final key.
+      const done = await r2.head(finalKey);
+      if (done && isDirectSize(done.size)) return res.json({ url: r2.urlFor(finalKey), size: done.size });
+      return res.status(400).json({ message: NOT_FOUND_MESSAGE });
+    }
     if (!file.etag) throw new Error('r2 head gave no etag');
 
     const refuse = async (message) => {
@@ -267,7 +272,7 @@ const finishProductFile = async (req, res) => {
       return res.status(400).json({ message });
     };
     if (!isDirectSize(file.size)) return await refuse(DIRECT_SIZE_MESSAGE);
-    if (!sniffProductFile(await r2.firstBytes(key, 16), ext)) return await refuse(CONTENT_MESSAGE);
+    if (!sniffProductFile(await r2.firstBytes(key, 16, file.etag), ext)) return await refuse(CONTENT_MESSAGE);
 
     // On an error the temporary file stays: a copy that timed out may still have worked,
     // and the host can press finish again.

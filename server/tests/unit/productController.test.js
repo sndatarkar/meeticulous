@@ -256,6 +256,7 @@ describe('file_url — a link into our R2 bucket must be the host\'s own finishe
   const bad = [
     `${r2}products/${OTHER}/a.pdf`, `${r2}incoming/products/${HOST}/a.pdf`, `${r2}products/${HOST}/%2e%2e/${OTHER}/a.pdf`,
     `${r2}products/${HOST}/a.pdf?x=1`, `${r2}kyc/a.pdf`,
+    `${r2}products/${HOST}/a.pdf`.replace('https:', 'http:'), `${r2}products/${HOST}/a.pdf`.replace('/files/', '/other/'),
   ];
 
   test.each(bad)('refuses %s', async (file_url) => {

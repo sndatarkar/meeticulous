@@ -64,7 +64,16 @@ describe('presigned links', () => {
     } finally { jest.useRealTimers(); }
   });
 
+  const stored = () => reply(new Response(null, { status: 200, headers: { 'content-length': '9' } }));
+
+  it.each([404, 403])('signedUrl is null when the file check answers %i', async (status) => {
+    reply(new Response(null, { status }));
+    await expect(r2Store().signedUrl('products/h1/a.pdf', 60)).resolves.toBeNull();
+    expect(sent().method).toBe('HEAD');
+  });
+
   it('signedUrl downloads as an attachment with an encoded file name', async () => {
+    stored();
     const url = await r2Store().signedUrl('products/h1/a.pdf', 60, 'My "plan" (v2) ₹.pdf\r\n');
     const u = new URL(url);
     expect(u.pathname).toBe('/private-files/products/h1/a.pdf');
@@ -76,12 +85,14 @@ describe('presigned links', () => {
   });
 
   it('signedUrl sends no raw * (it is signed as %2A)', async () => {
+    stored();
     const url = await r2Store().signedUrl('a', 60, 'a*b.pdf');
     expect(url).not.toContain('*');
     expect(url).toContain('filename%2A%3D');
   });
 
   it('signedUrl without a name is a plain attachment', async () => {
+    stored();
     const u = new URL(await r2Store().signedUrl('a', 60));
     expect(u.searchParams.get('response-content-disposition')).toBe('attachment');
   });
@@ -113,12 +124,18 @@ describe('head and firstBytes', () => {
 
   it('firstBytes asks for a range and returns a Buffer', async () => {
     reply(new Response('%PDF', { status: 206 }));
-    const bytes = await r2Store().firstBytes('a', 4);
+    const bytes = await r2Store().firstBytes('a', 4, '"abc"');
+    expect(sent().headers.get('if-match')).toBe('"abc"');
     expect(Buffer.isBuffer(bytes)).toBe(true);
     expect(bytes.toString()).toBe('%PDF');
     expect(sent().method).toBe('GET');
     expect(sent().headers.get('range')).toBe('bytes=0-3');
   });
+});
+
+it('firstBytes fails when the file is no longer the one that was checked', async () => {
+  reply(new Response(null, { status: 412 }));
+  await expect(r2Store().firstBytes('a', 4, '"old"')).rejects.toThrow('r2 firstBytes failed: 412');
 });
 
 describe('firstBytes on a server that ignores Range', () => {
