@@ -1,0 +1,6 @@
+/* FAQ rows of /compare/simplybook-alternative. */
+.sbx-faq__summary::-webkit-details-marker{display:none}
+/* Drawn inside the row, on its own corners: an outer ring would crowd the answer below it. */
+.sbx-faq__summary:focus-visible{outline:3px solid var(--focus-ring-color);outline-offset:-3px}
+.sbx-faq__chevron{transition:transform var(--dur-base) var(--ease-out)}
+.sbx-faq[open] .sbx-faq__chevron{transform:rotate(180deg)}
