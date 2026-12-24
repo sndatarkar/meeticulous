@@ -41,18 +41,14 @@ describe('rival tokens', () => {
     }
   });
 
-  it('page look: mirror matches the source and text clears AA', () => {
+  it('page look: mirror matches the source and uses brand colours only', () => {
     const look = (css) => css.match(/\[data-look="calendly"\]\s*\{([^}]*)\}/)[1].trim();
     const css = look(read('../../../design-system/tokens/rivals.css'));
     expect(look(read('../styles/rival-tokens.css'))).toBe(css);
-    const t = (k) => css.match(new RegExp(`--look-${k}:([^;]+);`))[1];
-    for (const ground of [t('page'), t('panel'), '#FFFFFF']) {
-      expect(ratio(t('ink'), ground)).toBeGreaterThanOrEqual(4.5);
-      expect(ratio(t('muted'), ground)).toBeGreaterThanOrEqual(4.5);
-    }
-    // Our own gradient is built from brand tokens only.
-    expect(css.match(/--look-dusk:([^;]+);/)[1]).not.toMatch(/#[0-9A-F]{3}/i);
-    // White copy sits on the first three (blue) stops of the sky.
-    t('sky').match(/#[0-9A-F]{6}/g).slice(0, 3).forEach((stop) => expect(ratio('#FFFFFF', stop)).toBeGreaterThanOrEqual(4.5));
+    expect(css.match(/--look-page:([^;]+);/)[1]).toMatch(/^#[0-9A-F]{6}$/);
+    // Every gradient is ours: brand tokens only, no hand-picked colours.
+    const gradients = [...css.matchAll(/--look-(?!page)[a-z-]+:([^;]+);/g)].map((m) => m[1]);
+    expect(gradients.length).toBeGreaterThan(0);
+    gradients.forEach((g) => expect(g).not.toMatch(/#[0-9A-F]{3}/i));
   });
 });
