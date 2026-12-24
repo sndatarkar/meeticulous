@@ -42,18 +42,17 @@ export default function HomeHero({ title, accent, sub, cta, long = false, living
   };
 
   return (
-    <section className={`home-hero ${living ? "home-hero--centre " : ""}relative overflow-hidden bg-primary px-5 pt-14 text-white sm:px-8 sm:pt-20`}>
+    <section className="home-hero relative overflow-hidden bg-primary px-5 pt-14 text-white sm:px-8 sm:pt-20 lg:pt-12">
       {/* Pal with a booked calendar: desktop-only art just above the pink "ee". One mascot and
-          no corner icon (founder, 2026-12-24); the homepage has none, its headline is centred and larger.
+          no corner icon (founder, 2026-12-24).
           Lives behind the copy and the ribbon (see .home-hero-figure). */}
-      {!living && (
       <div aria-hidden className="home-hero-figure">
         {/* On desktop this image is the LCP element, so it loads eagerly at high priority.
             The <source> only matches at 1024px+ (where the figure shows); phones get the
             1x1 placeholder instead, so they still never download the art. */}
         <picture>
           <source
-            media="(min-width: 1024px)" type="image/webp" sizes="min(36vw, 560px)"
+            media="(min-width: 1024px)" type="image/webp" sizes="min(32vw, 560px)"
             srcSet="/home/hero-pal-540.webp 540w, /home/hero-pal.webp 1080w"
           />
           <img
@@ -62,7 +61,6 @@ export default function HomeHero({ title, accent, sub, cta, long = false, living
           />
         </picture>
       </div>
-      )}
 
       {/* Ribbon: one pink stroke in from the left edge, through the ee, out right. */}
       <svg
@@ -97,7 +95,7 @@ export default function HomeHero({ title, accent, sub, cta, long = false, living
       <div className="home-hero-grid relative z-10 mx-auto w-full max-w-6xl">
         <div>
           {living ? (
-            <h1 aria-label={headlineText(living)} className="home-hero-h1 home-hero-h1--living font-display font-extrabold tracking-[-0.035em] text-white">
+            <h1 aria-label={headlineText(living)} className="home-hero-h1 home-hero-h1--long home-hero-h1--living font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-white">
               <LivingHeadline {...living} stopped={claiming} />
             </h1>
           ) : (

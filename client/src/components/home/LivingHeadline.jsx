@@ -24,10 +24,19 @@ function useWord(items, ms, running) {
     const t = setInterval(() => setI((n) => (n + 1) % items.length), ms);
     return () => clearInterval(t);
   }, [running, ms, items.length]);
-  // Fetch the next picture now, so a word never changes to an empty circle.
+  // Fetch the next three pictures now and hold on to them, so a word never changes to an
+  // empty disc: a held picture is reused as is, without asking the server again.
+  const held = useRef(new Map());
   useEffect(() => {
-    const item = items[(i + 1) % items.length];
-    new Image().src = item.face || item.logo;
+    for (let n = 1; n <= 3; n += 1) {
+      const { face, icon } = items[(i + n) % items.length];
+      const src = face || icon;
+      if (!held.current.has(src)) {
+        const img = new Image();
+        img.src = src;
+        held.current.set(src, img);
+      }
+    }
   }, [i, items]);
   return [items[i], next];
 }
@@ -71,14 +80,14 @@ export default function LivingHeadline({ whos, asks, sends, whoMs, askMs, sendMs
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
     >
-      {/* Rows break at different places on phones and on wider screens. Never mid-row. */}
+      {/* Five rows on phones and beside the mascot, four where there is room (index.css). Never mid-row. */}
       For <CycleWord item={who} hint="Show the next profession" onNext={tap(nextWho)} />{" "}
-      <br className="sm:hidden" />
-      who hate <br className="hidden sm:inline" />
-      asking for <br className="sm:hidden" />
-      <CycleWord item={ask} hint="Show another thing you never have to ask for" onNext={tap(nextAsk)} />{" "}
       <br />
-      and sending <br className="sm:hidden" />
+      who hate asking for <br />
+      <CycleWord item={ask} hint="Show another thing you never have to ask for" onNext={tap(nextAsk)} />{" "}
+      <br className="in-five" />
+      and <br className="in-four" />
+      sending <br className="in-five" />
       <CycleWord item={send} hint="Show another thing you never have to send" onNext={tap(nextSend)} />.
     </span>
   );

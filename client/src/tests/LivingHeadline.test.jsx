@@ -8,7 +8,7 @@ let reduce = false;
 vi.mock("framer-motion", async (importOriginal) => ({ ...(await importOriginal()), useReducedMotion: () => reduce }));
 import HomeHero from "../components/home/HomeHero";
 
-const item = (label) => ({ label, logo: `/${label.replace(/ /g, "-")}.svg` });
+const item = (label) => ({ label, icon: `/${label.replace(/ /g, "-")}.svg` });
 const living = {
   whoMs: 1000,
   askMs: 2000,
@@ -122,6 +122,9 @@ describe("homepage headline with changing words", () => {
     const files = [...block.matchAll(/"(\/images\/[^"]+)"/g)].map((m) => m[1]);
     expect(files.length).toBeGreaterThan(25);
     expect(new Set(files).size).toBe(files.length);
+    // An ask or send always shows the drawing named after it, never another thing's picture.
+    [...block.matchAll(/label: "([^"]+)", icon: "\/images\/hero\/words\/([^"]+)\.svg"/g)]
+      .forEach(([, label, file]) => expect(file).toBe(label.toLowerCase().replace(/ /g, "-")));
     files.forEach((f) => expect(fs.existsSync(path.resolve(__dirname, "../../public" + f)), f).toBe(true));
   });
 
