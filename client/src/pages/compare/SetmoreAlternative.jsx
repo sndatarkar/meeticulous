@@ -559,7 +559,7 @@ const SetmoreAlternative = () => {
           </p>
           <div className="mt-10 border-t border-[color:var(--mg-line)]">
             {FAQ.map((f) => (
-              <details key={f.q} className="group border-b border-[color:var(--mg-line)]">
+              <details key={f.q} name="faq" className="group border-b border-[color:var(--mg-line)]">
                 <summary className={`flex min-h-[44px] cursor-pointer list-none items-start justify-between gap-5 py-5 font-heading text-[17px] font-bold ${INK} [&::-webkit-details-marker]:hidden`}>
                   {f.q}
                   <span aria-hidden className={`pt-0.5 text-xl leading-none transition-transform group-open:rotate-45 motion-reduce:transition-none ${GREEN}`}>+</span>

@@ -520,7 +520,7 @@ export default function CalendlyAlternative() {
           <h2 id="faq-title" className={`${H2} ${INK}`}>Calendly alternative <span className="text-primary-cta">questions</span></h2>
           <div className={`mt-10 border-t ${RULE}`}>
             {FAQ.map((f, i) => (
-              <details key={f.q} className={`group border-b ${RULE}`} open={i === 0}>
+              <details key={f.q} name="faq" className={`group border-b ${RULE}`} open={i === 0}>
                 <summary className="flex min-h-[44px] cursor-pointer list-none items-start gap-4 py-5 [&::-webkit-details-marker]:hidden">
                   <span className="pt-0.5 font-heading text-sm font-extrabold tabular-nums text-primary-cta">{String(i + 1).padStart(2, '0')}</span>
                   <h3 className={`flex-1 font-heading text-[17px] font-bold ${INK}`}>{f.q}</h3>
