@@ -66,7 +66,8 @@ export const COMPETITORS = {
     path: '/compare/setmore-alternative',
     domain: 'setmore.com',
     color: '#009DE0',
-    // SMS countries: support.setmore.com, article 7003313 (India is on the not-supported list).
+    // SMS countries: India (+91) is on the not-supported list. Read 2026-12-24.
+    smsSource: 'https://support.setmore.com/en/articles/7003313-sms-regulation-and-fair-usage-policy',
     source: 'https://www.setmore.com/pricing',
     freePlan: 'Yes: up to 4 users, unlimited appointments',
     paidFrom: '$5 per user / month (Pro, billed yearly)',
