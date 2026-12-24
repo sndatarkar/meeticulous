@@ -4,11 +4,12 @@ import { SITE_URL, marketingEntityJsonLd } from "../utils/seo";
 import PageByline from "../components/common/PageByline";
 import useAboutMotion from "../components/about/useAboutMotion";
 import HeroV2 from "../components/about/HeroV2";
-import { ProblemSection, MissionBand, DifferenceSection } from "../components/about/StorySections";
+import { ProblemSection, MissionBand } from "../components/about/StorySections";
 import HostQuotes from "../components/about/HostQuotes";
 import FaqAccordion from "../components/about/FaqAccordion";
 import TeamMasonry from "../components/about/TeamMasonry";
 import BeliefGrid from "../components/about/BeliefGrid";
+import FeeReceipt from "../components/about/FeeReceipt";
 import WorkGallery from "../components/about/WorkGallery";
 import { faq } from "../components/about/aboutContent";
 // Removed (2026-10 About rework): LogoMarquee (third-party brand logos implied
@@ -45,18 +46,19 @@ export default function About() {
         canonical={`${SITE_URL}/about`}
         jsonLd={JSON_LD}
       />
-      {/* Sequence: Hero → Why we built it → Mission → How we're different →
-          Team → Gallery (polaroid line) → Beliefs → Host quotes → FAQ.
+      {/* Sequence: Hero → Founder's letter → Host quotes → Mission + facts → Promises →
+          Fee receipt → Team → Gallery (polaroid line) → FAQ. Proof sits right after the letter; the six
+          "how we're different" cards were removed 2026-12-24 (they repeated the homepage).
           ("Who it's for" and the closing "Make your time bookable." CTA were
-          removed 2026-10-31 at the owner's request; Beliefs moved after Team.) */}
+          removed 2026-10-31 at the owner's request.) */}
       <HeroV2 />
       <ProblemSection />
+      <HostQuotes />
       <MissionBand />
-      <DifferenceSection />
+      <BeliefGrid />
+      <FeeReceipt />
       <TeamMasonry />
       <WorkGallery />
-      <BeliefGrid />
-      <HostQuotes />
       <PageByline className="" />
       <FaqAccordion />
     </div>

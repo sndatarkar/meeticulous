@@ -4,7 +4,8 @@
 module.exports = function fakeDb(tables = {}, { unique = {} } = {}) {
   let seq = 0;
   const rows = (t) => (tables[t] = tables[t] || []);
-  const at = (r, k) => (k in r ? r[k] : k.split('.').reduce((o, p) => o?.[p], r)); // 'profiles.role' reads the embed
+  const at = (r, k) => (k in r ? r[k] : k.split(/->>?|\./).reduce((o, p) => o?.[p], r)); // 'profiles.role' reads the embed, 'payload->>key' the JSON
+  const has = (got, want) => (want && typeof want === 'object' ? Object.entries(want).every(([k, v]) => (Array.isArray(want) ? (got || []).includes(v) : has(got?.[k], v))) : got === want);
   const from = (t) => {
     const f = []; let op = 'select', payload = null, max = null, order = null, returning = false, head = false;
     const q = {
@@ -18,7 +19,8 @@ module.exports = function fakeDb(tables = {}, { unique = {} } = {}) {
       not: (k, _is, v) => { f.push((r) => (at(r, k) ?? null) !== v); return q; },
       is: (k, v) => { f.push((r) => (at(r, k) ?? null) === v); return q; },
       ilike: (k, v) => { f.push((r) => String(at(r, k) ?? '').toLowerCase() === String(v).toLowerCase()); return q; },
-      contains: (k, vs) => { f.push((r) => vs.every((v) => (r[k] || []).includes(v))); return q; },
+      contains: (k, vs) => { f.push((r) => has(r[k], vs)); return q; },
+      like: (k, v) => { f.push((r) => String(at(r, k) ?? '').startsWith(v.replace(/%$/, ''))); return q; }, // 'start%' only
       gte: (k, v) => { f.push((r) => r[k] != null && r[k] >= v); return q; },
       lte: (k, v) => { f.push((r) => r[k] != null && r[k] <= v); return q; },
       lt: (k, v) => { f.push((r) => r[k] != null && r[k] < v); return q; },

@@ -64,6 +64,7 @@ const NEW = {
   MEMBERSHIP_RENEWED: ['community', false],
   MEMBERSHIP_PAYMENT_FAILED: ['transactional', false],
   COMMUNITY_COLLABORATOR_ADDED: ['community', true],
+  MEMBERSHIP_HOST_SUSPENDED: ['transactional', false],
 };
 const tpl = (key) => TEMPLATES.find((t) => t.event_key === key);
 const render = (key, data = {}, u = user) => renderEmail(tpl(key), { data: { ...fixtures, ...data }, user: u, settings });
@@ -304,6 +305,16 @@ describe('memberships', () => {
       expect(subject).toBe('Aastha Rao posted for Inner Circle members');
       expect(html).toContain('/community/p/s-p1');
       expect(html).not.toContain('x'.repeat(300)); // a taste, not the whole paid post
+    });
+    test('the host is suspended: no email and no bell', async () => {
+      const hostPage = require('../../services/hostPage');
+      const { post } = setup();
+      Object.assign(mockTables.profiles[0], { is_banned: true });
+      hostPage.clear();
+      await membershipNotify.newPost(post('p8'));
+      await flush();
+      hostPage.clear();
+      expect(mockSent).toHaveLength(0);
     });
     test('a member below the tier gets neither', async () => {
       const { p, post } = setup();
