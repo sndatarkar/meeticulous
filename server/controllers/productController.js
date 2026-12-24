@@ -14,7 +14,7 @@ const { canActivateMore } = require('../middleware/planMiddleware');
 const { resolveCatalogItem } = require('../services/catalogSlug');
 const { isPlainKey, namesOtherOwner, inOwnFolder } = require('../utils/storageKey');
 const { securityLog } = require('../utils/logger');
-const { isHostPageClosed, sendPageClosed, refuseClosedSale } = require('../services/hostPage');
+const { closedCode, sendPageClosed, refuseClosedSale } = require('../services/hostPage');
 
 
 const PRODUCTS_BUCKET = 'products';
@@ -271,7 +271,8 @@ const getProduct = async (req, res) => {
       .eq('id', req.params.id).eq('is_active', true).single();
     if (error || !data) return res.status(404).json({ message: 'Product not found' });
     const { host_id: hostId, ...product } = data;
-    if (await isHostPageClosed({ id: hostId })) return sendPageClosed(res);
+    const closed = await closedCode({ id: hostId });
+    if (closed) return sendPageClosed(res, closed);
     res.json(product);
   } catch (error) { safeError(res, error); }
 };
@@ -509,11 +510,11 @@ const getProductPublic = async (req, res) => {
       resolved = await resolveCatalogItem('products', host.id, key, PUBLIC_PRODUCT_COLS_CORE);
     }
     const { data } = resolved;
-    const closed = await isHostPageClosed({ id: host.id });
-    if (!data) return closed ? sendPageClosed(res) : res.status(404).json({ message: 'Product not found' });
+    const closed = await closedCode({ id: host.id });
+    if (!data) return closed ? sendPageClosed(res, closed) : res.status(404).json({ message: 'Product not found' });
     if (closed) {
       // product_id: "get your link again" (resendDownloadLink) asks for it.
-      if (!(await hasBoughtProduct(data.id, req))) return sendPageClosed(res, { product_id: data.id });
+      if (!(await hasBoughtProduct(data.id, req))) return sendPageClosed(res, closed, { product_id: data.id });
       res.set('Cache-Control', 'private, no-store'); // this buyer's answer, never anyone else's
     }
 
@@ -530,7 +531,7 @@ const getProductPublic = async (req, res) => {
       platform_fee_gst: 0,
       gst_rate: cfg.gstRate,
       total: round2(Number(data.price) || 0),
-      ...(closed && { page_closed: true, moreProducts: [] }), // nothing here is for sale
+      ...(closed && { page_closed: true, closed_code: closed, moreProducts: [] }), // nothing here is for sale
     });
   } catch (error) { safeError(res, error); }
 };

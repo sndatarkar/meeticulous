@@ -23,6 +23,8 @@ module.exports = function fakeDb(tables = {}, { unique = {} } = {}) {
       lte: (k, v) => { f.push((r) => r[k] != null && r[k] <= v); return q; },
       lt: (k, v) => { f.push((r) => r[k] != null && r[k] < v); return q; },
       gt: (k, v) => { f.push((r) => r[k] != null && r[k] > v); return q; },
+      // Only what services/hostPage.js asks: 'a.eq.true,b.eq.true'.
+      or: (text) => { const any = text.split(',').map((c) => c.split('.eq.')); f.push((r) => any.some(([k, v]) => String(at(r, k)) === v)); return q; },
       order: (k, o) => { order = [k, o?.ascending !== false]; return q; },
       limit: (n) => { max = n; return q; },
       range: (a, b) => { f.range = [a, b]; return q; },

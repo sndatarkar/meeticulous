@@ -6,13 +6,23 @@ const fakeDb = require('../helpers/fakeDb');
 const { supabaseAdmin } = require('../../config/supabase');
 
 const HOSTS = () => ({ profiles: [
-  { id: 'h1', username: 'asha', page_closed: true },
-  { id: 'h2', username: 'ravi', page_closed: false },
+  { id: 'h1', username: 'asha', role: 'host', page_closed: true },
+  { id: 'h2', username: 'ravi', role: 'host', page_closed: false },
 ] });
 const MISSING = { message: 'column profiles.page_closed does not exist', code: '42703' };
 const failing = (error) => {
   const q = new Proxy({}, { get: (_t, k) => (k === 'then' ? (ok) => ok({ data: null, error }) : () => q) });
   return () => q;
+};
+
+// A database from before v3.279: any query that names page_closed fails, the rest works.
+const beforeMigration = (tables) => {
+  const { from } = fakeDb(tables);
+  return (t) => {
+    const q = from(t);
+    const bad = failing(MISSING)();
+    return new Proxy(q, { get: (o, k) => (...a) => (JSON.stringify(a).includes('page_closed') ? bad : o[k](...a)) });
+  };
 };
 
 let hostPage;
@@ -105,9 +115,64 @@ test('clear() makes the next visitor wait for a fresh read', async () => {
 });
 
 test('column not there yet: nobody is closed, and nothing is logged as a fault', async () => {
-  use(failing(MISSING));
+  use(beforeMigration({ profiles: [{ id: 'h1', username: 'asha', role: 'host', is_banned: false }] }));
   expect((await hostPage.closedHosts()).ids.size).toBe(0);
   expect(console.error).not.toHaveBeenCalled();
+});
+
+describe('suspended hosts', () => {
+  const who = (over) => ({ id: 'h3', username: 'mina', role: 'host', is_banned: true, page_closed: false, ...over });
+
+  test('count as closed, by id and by username, and say why', async () => {
+    use(fakeDb({ profiles: [...HOSTS().profiles, who()] }));
+    expect(await hostPage.closedCode({ id: 'h3' })).toBe('HOST_SUSPENDED');
+    expect(await hostPage.closedCode({ username: 'Mina' })).toBe('HOST_SUSPENDED');
+    expect(await hostPage.closedCode({ id: 'h1' })).toBe('HOST_PAGE_CLOSED');
+    expect(await hostPage.closedCode({ id: 'h2' })).toBeNull();
+    expect(await hostPage.isHostPageClosed({ id: 'h3' })).toBe(true);
+  });
+
+  test('stay closed without the migration, and nothing is logged as a fault', async () => {
+    use(beforeMigration({ profiles: [who({ page_closed: undefined })] }));
+    expect(await hostPage.closedCode({ id: 'h3' })).toBe('HOST_SUSPENDED');
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  test('suspended wins over closed, and the host\'s own choice is still known', async () => {
+    use(fakeDb({ profiles: [who({ page_closed: true })] }));
+    expect(await hostPage.closedCode({ id: 'h3' })).toBe('HOST_SUSPENDED');
+    expect((await hostPage.closedHosts()).pageClosed.has('h3')).toBe(true);
+  });
+
+  test('a host known only by is_host counts; a suspended guest does not', async () => {
+    use(fakeDb({ profiles: [who({ role: 'guest', is_host: true }), who({ id: 'g1', username: 'gita', role: 'guest', is_host: false })] }));
+    expect(await hostPage.closedCode({ id: 'h3' })).toBe('HOST_SUSPENDED');
+    expect(await hostPage.closedCode({ id: 'g1' })).toBeNull();
+  });
+
+  test('suspending and lifting take effect at once, even if the next read fails', async () => {
+    use(fakeDb({ profiles: [who({ is_banned: false })] }));
+    expect(await hostPage.closedCode({ id: 'h3' })).toBeNull();
+    use(failing({ message: 'timeout' }));
+    await hostPage.suspensionChanged([who()]);
+    expect(await hostPage.closedCode({ username: 'mina' })).toBe('HOST_SUSPENDED');
+    await hostPage.suspensionChanged([who({ is_banned: false, page_closed: true })]);
+    expect(await hostPage.closedCode({ id: 'h3' })).toBe('HOST_PAGE_CLOSED'); // their own choice is back
+  });
+
+  test('reopening the page of a suspended host leaves it suspended', async () => {
+    use(fakeDb({ profiles: [who({ page_closed: true })] }));
+    await hostPage.setHostPageClosed('h3', false);
+    use(failing({ message: 'timeout' }));
+    expect(await hostPage.closedCode({ id: 'h3' })).toBe('HOST_SUSPENDED');
+  });
+
+  test('a suspended guest clears nothing', async () => {
+    const responseCache = require('../../services/responseCache');
+    await responseCache.getOrSet('hostprofile:x', 60_000, async () => 1);
+    await hostPage.suspensionChanged([who({ role: 'guest', is_host: false })]);
+    expect(await responseCache.peek('hostprofile:x')).toBe(1);
+  });
 });
 
 test('a failed read keeps the last answer, says so, and asks again soon', async () => {
@@ -166,7 +231,10 @@ test('any other save error is thrown, not hidden', async () => {
   await expect(hostPage.setHostPageClosed('h1', true)).rejects.toMatchObject({ message: 'permission denied' });
 });
 
-test('a change clears every cache that could still list the host', async () => {
+test.each([
+  ['closing', () => hostPage.setHostPageClosed('h2', true)],
+  ['suspending', () => hostPage.suspensionChanged([{ id: 'h2', username: 'ravi', role: 'host', is_banned: true }])],
+])('%s clears every cache that could still list the host', async (_n, change) => {
   const responseCache = require('../../services/responseCache');
   const { sitemapCache } = require('../../utils/sitemapCache');
   const invalidate = jest.spyOn(require('../../services/karma/karmaService'), 'invalidate');
@@ -174,7 +242,7 @@ test('a change clears every cache that could still list the host', async () => {
   for (const k of keys) await responseCache.getOrSet(k, 60_000, async () => 1);
   sitemapCache.set('hosts', '<xml/>');
   use(fakeDb(HOSTS()));
-  await hostPage.setHostPageClosed('h2', true);
+  await change();
   for (const k of keys) expect(await responseCache.peek(k)).toBeUndefined();
   expect(sitemapCache.has('hosts')).toBe(false);
   expect(invalidate).toHaveBeenCalled();

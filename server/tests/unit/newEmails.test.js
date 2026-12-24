@@ -14,7 +14,7 @@ jest.mock('../../config/supabase', () => ({
       const filters = [];
       let single = false;
       const c = {};
-      for (const m of ['select', 'gt', 'gte', 'lt', 'not', 'order', 'range', 'limit', 'update', 'insert']) c[m] = jest.fn(() => c);
+      for (const m of ['select', 'or', 'gt', 'gte', 'lt', 'not', 'order', 'range', 'limit', 'update', 'insert']) c[m] = jest.fn(() => c);
       c.eq = (k, v) => { filters.push((r) => (k === 'payload->>dedupe_key' ? r.dedupe_key === v : r[k] === undefined || r[k] === v)); return c; };
       c.in = (k, vs) => { filters.push((r) => r[k] === undefined || vs.includes(r[k])); return c; };
       c.maybeSingle = () => { single = true; return c; };
@@ -177,10 +177,10 @@ describe('course enrolment (buyer)', () => {
       'Naman', 'Pricing basics', 'Aastha Rao', expect.stringContaining('999'), expect.stringMatching(/\/aastha\/courses\/pricing-basics\/enrolled$/),
     ]);
   });
-  test('the host closed their page meanwhile: links to the buyer’s own courses, which asks them to sign in', async () => {
+  test.each([['closed their page', { page_closed: true }], ['was suspended', { role: 'host', is_banned: true }]])('the host %s meanwhile: links to the buyer’s own courses, which asks them to sign in', async (_n, state) => {
     const hostPage = require('../../services/hostPage');
     mockTables.courses = [course];
-    mockTables.profiles = [{ id: 'h', username: 'aastha', page_closed: true }];
+    mockTables.profiles = [{ id: 'h', username: 'aastha', ...state }];
     hostPage.clear();
     await sendCourseEnrolled({ courseId: 'c1', email: 'b@x.com', name: 'Naman', amountInr: 0 });
     hostPage.clear();

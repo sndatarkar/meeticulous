@@ -22,7 +22,7 @@ const { getProvider } = require('../services/email/providers');
 const { maskPan, maskAadhaar, maskAccount, maskPhone, decrypt } = require('../utils/kycCrypto');
 const { sniff } = require('../utils/fileSniff');
 const { hasPermission } = require('../lib/adminPermissions');
-const { closedHosts, setHostPageClosed } = require('../services/hostPage');
+const { closedHosts, setHostPageClosed, suspensionChanged } = require('../services/hostPage');
 
 const KYC_BUCKET = 'kyc'; // host_documents live here too, namespaced host-docs/<hostId>/
 const MAX_DOC_BYTES = 5 * 1024 * 1024; // 5MB — mirrors the KYC upload cap
@@ -199,7 +199,7 @@ const listHosts = async (req, res) => {
         phone: h.phone || h.whatsapp_number || null,
         profile_image: h.profile_image || null,
         plan_expires_at: h.plan_expires_at, is_verified: h.is_verified, is_banned: h.is_banned,
-        page_closed: closed.ids.has(h.id),
+        page_closed: closed.pageClosed.has(h.id),
         account_manager: h.account_manager_id ? { id: h.account_manager_id, name: am ? am.name : null } : null,
         google_calendar_connected: !!h.google_calendar_connected,
         whatsapp_verified: !!h.whatsapp_verified,
@@ -702,6 +702,7 @@ const suspendHost = async (req, res) => {
       .update(patch)
       .eq('id', host.id).select('id, is_banned').single();
     if (error) return safeError(res, error);
+    await suspensionChanged([{ ...host, ...data }]); // the public page closes or comes back at once
     await audit(req, { action: 'user.suspend', resource_type: 'profile', resource_id: host.id,
       before: { is_banned: host.is_banned }, after: { is_banned: data.is_banned } });
     res.json({ ok: true, is_banned: data.is_banned });

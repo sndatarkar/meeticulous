@@ -118,8 +118,8 @@ test('ended: once, and says they are on the free tier', async () => {
   expect(mails('MEMBERSHIP_WELCOME')).toHaveLength(0);
 });
 
-describe('the host closed their page', () => {
-  const close = (closed) => { mockHolder.db.tables.profiles[0].page_closed = closed; hostPage.clear(); };
+describe.each([['closed their page', 'page_closed'], ['is suspended', 'is_banned']])('the host %s', (_n, column) => {
+  const close = (closed) => { mockHolder.db.tables.profiles[0][column] = closed; hostPage.clear(); };
   afterEach(() => hostPage.clear());
   const ends = async (closed, dropFree) => {
     setup({ cancel_at_period_end: true, current_period_end: inDays(-0.1) }); close(closed);

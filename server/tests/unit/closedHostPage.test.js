@@ -49,15 +49,19 @@ for (const [path, file] of Object.entries({
   '/api/bookings': 'bookingRoutes', '/api/payment': 'paymentRoutes', '/api/platform-reviews': 'platformReviewRoutes',
   '/api/lists': 'listRoutes', '/prerender': 'prerenderRoutes',
   '/api/admin/host360': 'host360Routes', '/api/blogs': 'blogRoutes',
+  '/api/admin/guest360': 'guest360Routes',
 })) app.use(path, require(`../../routes/${file}`));
+app.put('/api/admin/users/:id', require('../../controllers/adminController').updateUser);
 
 const LATER = '2099-01-01T00:00:00.000Z';
-const PAGE_CLOSED = { message: "This page isn't available.", code: 'HOST_PAGE_CLOSED' };
+const PAGE_CLOSED = { message: 'This host has closed their page.', code: 'HOST_PAGE_CLOSED' };
+const SUSPENDED = { message: 'This account is suspended for violating Meeticulous policies.', code: 'HOST_SUSPENDED' };
 const SALE_CLOSED = { message: "This host isn't taking new bookings or orders.", code: 'HOST_PAGE_CLOSED' };
 
 let tables;
-const seed = (closed) => {
-  const asha = { id: 'h1', username: 'asha', name: 'Asha', role: 'host', is_host: true, is_verified: true, is_banned: false, is_indexable: true, onboarding_completed: true, primary_category: 'yoga', plan: 'free', page_closed: closed };
+const seed = (state) => { // false | true (closed by the host) | 'suspended'
+  const closed = state === true;
+  const asha = { id: 'h1', username: 'asha', name: 'Asha', role: 'host', is_host: true, is_verified: true, is_banned: state === 'suspended', is_indexable: true, onboarding_completed: true, primary_category: 'yoga', plan: 'free', page_closed: closed };
   const embed = { profiles: asha };
   const program = { id: 'pr1', host_id: 'h1', name: 'Club', status: 'live' };
   const tier = (id, type, price) => ({ id, program_id: 'pr1', name: id, type, status: 'live', price_inr: price, position: 1, program, benefits: [] });
@@ -117,6 +121,17 @@ describe('public pages', () => {
     expect((await request(app).get(path)).status).toBe(200);
   });
 
+  test.each(PUBLIC_READS)('%s: 404 with the reason while the host is suspended', async (path) => {
+    await load(false);
+    expect((await request(app).get(path)).status).toBe(200);
+    await load('suspended');
+    const shut = await request(app).get(path);
+    expect(shut.status).toBe(404);
+    expect(shut.body).toMatchObject(SUSPENDED);
+    expect(JSON.stringify(shut.body)).not.toMatch(/asha/i);
+    expect(shut.headers['cache-control']).toBe('no-store');
+  });
+
   test('the product page answer carries what "get your link again" needs, nothing else', async () => {
     await load(true);
     expect((await request(app).get('/api/products/p/asha/guide')).body).toEqual({ ...PAGE_CLOSED, product_id: 'p1' });
@@ -134,21 +149,24 @@ describe('public pages', () => {
     '%s: crawlers get 404 and noindex', async (path) => {
       await load(false);
       expect((await request(app).get(path)).status).toBe(200);
-      await load(true);
-      const r = await request(app).get(path);
-      expect(r.status).toBe(404);
-      expect(r.headers['x-robots-tag']).toBe('noindex');
+      for (const state of [true, 'suspended']) {
+        await load(state);
+        const r = await request(app).get(path);
+        expect(r.status).toBe(404);
+        expect(r.headers['x-robots-tag']).toBe('noindex');
+        expect(r.text).not.toMatch(/asha/i);
+      }
     });
 
-  test('username lookup: the closed page is not found, an old name still leads buyers to the current one', async () => {
-    await load(true);
+  test.each([true, 'suspended'])('username lookup (%s): the page is not found, an old name still leads buyers to the current one', async (state) => {
+    await load(state);
     expect((await request(app).get('/api/username/resolve/asha')).status).toBe(404);
     expect((await request(app).get('/api/username/resolve/asha-old')).body).toMatchObject({ found: true, current: 'asha' });
     expect((await request(app).get('/api/username/resolve/ravi')).status).toBe(200);
   });
 
-  test('a platform review stays, without a link to the closed page', async () => {
-    await load(true);
+  test.each([true, 'suspended'])('a platform review stays, without a link to the closed page (%s)', async (state) => {
+    await load(state);
     expect((await request(app).get('/api/platform-reviews')).body.reviews[0]).toMatchObject({ name: 'Asha', username: null });
   });
 });
@@ -182,10 +200,19 @@ describe('new sales', () => {
     expect((await request(app).post(path).set('x-user', 'newcomer').send(body)).body.code).not.toBe('HOST_PAGE_CLOSED');
   });
 
-  test('a member cannot move to another tier, and can still repair or cancel the one they have', async () => {
-    await load(true);
+  test.each(Object.entries(NEW_SALES))('%s is refused for a suspended host', async (_n, [path, body]) => {
+    await load('suspended');
+    const before = JSON.stringify(tables);
+    const r = await request(app).post(path).set('x-user', 'newcomer').send(body);
+    expect([r.status, r.body]).toEqual([409, { ...SALE_CLOSED, code: 'HOST_SUSPENDED' }]);
+    expect(JSON.stringify(tables)).toBe(before);
+    for (const call of [mockOrders.create, mockStart, mockChange]) expect(call).not.toHaveBeenCalled();
+  });
+
+  test.each([[true, 'HOST_PAGE_CLOSED'], ['suspended', 'HOST_SUSPENDED']])('a member (%s) cannot move to another tier, and can still repair or cancel the one they have', async (state, code) => {
+    await load(state);
     const as = (path, body) => request(app).post(path).set('x-user', 'buyer').send(body);
-    expect((await as('/api/memberships/subscribe', { tier_id: 't_more', cadence: 'monthly' })).body).toEqual(SALE_CLOSED);
+    expect((await as('/api/memberships/subscribe', { tier_id: 't_more', cadence: 'monthly' })).body).toEqual({ ...SALE_CLOSED, code });
     expect(mockChange).not.toHaveBeenCalled();
     expect((await as('/api/memberships/renew-mandate', { host_id: 'h1' })).status).toBe(201);
     expect((await as('/api/memberships/cancel', { host_id: 'h1' })).status).toBe(200);
@@ -202,11 +229,13 @@ describe('people who already bought', () => {
   const product = (q, user) => { const r = request(app).get(`/api/products/p/asha/guide${q}`); return user ? r.set('x-user', user) : r; };
   const course = (user) => { const r = request(app).get('/api/courses/p/asha/course'); return user ? r.set('x-user', user) : r; };
 
-  test('product page opens for a buyer, by link or signed in, and is never shared', async () => {
-    await load(true);
+  const STATES = [[true, 'HOST_PAGE_CLOSED'], ['suspended', 'HOST_SUSPENDED']];
+
+  test.each(STATES)('product page (%s) opens for a buyer, by link or signed in, and is never shared', async (state, closed_code) => {
+    await load(state);
     for (const r of [await product('?dl=tok1'), await product('', 'buyer')]) {
       expect(r.status).toBe(200);
-      expect(r.body).toMatchObject({ id: 'p1', page_closed: true, moreProducts: [] });
+      expect(r.body).toMatchObject({ id: 'p1', page_closed: true, closed_code, moreProducts: [] });
       expect(r.headers['cache-control']).toBe('private, no-store');
     }
     expect((await product('')).status).toBe(404); // the buyer's answer was not kept for others
@@ -220,11 +249,11 @@ describe('people who already bought', () => {
     expect((await product(q, user)).body).toMatchObject(PAGE_CLOSED);
   });
 
-  test('course page opens for a paid buyer only, and is never shared', async () => {
-    await load(true);
+  test.each(STATES)('course page (%s) opens for a paid buyer only, and is never shared', async (state, closed_code) => {
+    await load(state);
     const r = await course('buyer');
     expect(r.status).toBe(200);
-    expect(r.body).toMatchObject({ id: 'c1', page_closed: true });
+    expect(r.body).toMatchObject({ id: 'c1', page_closed: true, closed_code });
     expect(r.headers['cache-control']).toBe('private, no-store');
     for (const who of [undefined, 'newcomer', 'other']) expect((await course(who)).status).toBe(404);
   });
@@ -236,9 +265,12 @@ describe('people who already bought', () => {
     expect(r.headers['cache-control']).toBeUndefined();
   });
 
-  test('course content, purchased lists, free link again and the member hub keep working', async () => {
-    await load(true);
+  test.each([true, 'suspended'])('downloads, course content, purchased lists, free link again and the member hub keep working (%s)', async (state) => {
+    await load(state);
     const as = (p) => request(app).get(p).set('x-user', 'buyer');
+    const file = await request(app).get('/api/products/download/tok1');
+    expect(file.body.message || '').not.toMatch(/closed|suspended|isn't available/i);
+    expect(file.body.code).toBeUndefined();
     expect((await as('/api/courses/c1/content')).status).toBe(200);
     expect((await as('/api/courses/purchased')).status).toBe(200);
     expect((await as('/api/products/purchased')).status).toBe(200);
@@ -268,8 +300,10 @@ describe('lists', () => {
   ])('%s: listed while open, gone while closed', async (_n, read) => {
     await load(false);
     expect(names(await read())).toBe(true);
-    await load(true);
-    expect(names(await read())).toBe(false);
+    for (const state of [true, 'suspended']) {
+      await load(state);
+      expect(names(await read())).toBe(false);
+    }
   });
 
   test('profession counts and the directory leave the host out', async () => {
@@ -314,8 +348,8 @@ describe('lists', () => {
     expect((await searchMentionable('')).map((m) => m.username)).toEqual(['ravi']);
   });
 
-  test('community posts stay, and the name has no link', async () => {
-    await load(true);
+  test.each([true, 'suspended'])('community posts keep the name and lose the link (%s)', async (state) => {
+    await load(state);
     tables.community_posts = [{ id: 'x1', kind: 'post', slug: 'x1', body: 'Hello', status: 'visible', author_id: 'h1', audience: 'public' }];
     tables.community_post_embeds = [{ post_id: 'x1', kind: 'service', position: 0, service_id: 's1' }, { post_id: 'x1', kind: 'slot', position: 1, service_id: 's1', slot_start: LATER }];
     const [item] = await require('../../services/community/store').hydrateItems(tables.community_posts, null);
@@ -399,10 +433,71 @@ describe('changing the setting', () => {
     expect((await act(true)).status).toBe(503);
   });
 
-  test('a blog comment by a closed host keeps the name and loses the link', async () => {
-    await load(true);
+  test.each([true, 'suspended'])('a blog comment keeps the name and loses the link (%s)', async (state) => {
+    await load(state);
     tables.blog_comments = [{ id: 'bc1', blog_slug: 'post', status: 'approved', name: 'Asha', handle: 'asha', author_kind: 'host', body: 'Hi' }];
     expect((await request(app).get('/api/blogs/post/comments')).body.comments[0]).toMatchObject({ name: 'Asha', handle: null });
+  });
+});
+
+describe('suspending from admin', () => {
+  const HOST = '11111111-1111-4111-8111-111111111111';
+  const open = async (over = {}) => {
+    await load(false);
+    Object.assign(tables.profiles[0], { id: HOST, ...over });
+    for (const t of [tables.services, tables.products, tables.courses]) t.forEach((r) => { r.host_id = HOST; });
+    tables.bookings = [{ id: 'bk', guest_id: HOST, guest_name: 'Asha', guest_email: 'asha@x.in', created_at: '1' }];
+  };
+  const PATHS = {
+    'Host 360': (on) => request(app).post(`/api/admin/host360/${HOST}/actions/suspend`).send({ suspend: on }),
+    'the users list': (on) => request(app).put(`/api/admin/users/${HOST}`).send({ is_banned: on }),
+    'Guest 360, for a host who also books': (on) => request(app).post(`/api/admin/guest360/${encodeURIComponent('e:asha@x.in')}/actions/suspend`).send({ suspend: on }),
+  };
+
+  test.each(Object.entries(PATHS))('%s: the page closes and comes back at once', async (_n, suspend) => {
+    await open();
+    expect((await request(app).get('/api/host/asha')).status).toBe(200);
+    expect((await suspend(true)).status).toBe(200);
+    expect((await request(app).get('/api/host/asha')).body).toMatchObject(SUSPENDED);
+    expect((await suspend(false)).status).toBe(200);
+    expect((await request(app).get('/api/host/asha')).status).toBe(200);
+  });
+
+  test('lifting a suspension leaves the page closed if the host had closed it', async () => {
+    await open({ page_closed: true });
+    await PATHS['Host 360'](true);
+    expect((await request(app).get('/api/host/asha')).body).toMatchObject(SUSPENDED);
+    const listed = (await request(app).get('/api/admin/host360')).body.hosts.find((h) => h.username === 'asha');
+    expect(listed).toMatchObject({ is_banned: true, page_closed: true });
+    await PATHS['Host 360'](false);
+    expect((await request(app).get('/api/host/asha')).body).toMatchObject(PAGE_CLOSED);
+  });
+
+  test('the admin list does not call a suspended host\'s page closed by them', async () => {
+    await open({ is_banned: true });
+    expect((await request(app).get('/api/admin/host360')).body.hosts.find((h) => h.username === 'asha').page_closed).toBe(false);
+  });
+
+  test('a suspended guest changes nothing', async () => {
+    await load(false);
+    const before = (await request(app).get('/api/host/asha')).body;
+    tables.bookings = [{ id: 'bk', guest_id: 'buyer', guest_name: 'B', guest_email: 'b@x.in', created_at: '1' }];
+    const cleared = jest.spyOn(responseCache, 'bust');
+    expect((await request(app).post(`/api/admin/guest360/${encodeURIComponent('e:b@x.in')}/actions/suspend`).send({ suspend: true })).status).toBe(200);
+    expect(tables.profiles.find((p) => p.id === 'buyer').is_banned).toBe(true);
+    expect(cleared).not.toHaveBeenCalled();
+    cleared.mockRestore();
+    expect((await hostPage.closedHosts()).ids.size).toBe(0);
+    expect((await request(app).get('/api/host/asha')).body).toEqual(before);
+  });
+
+  test('every file that writes is_banned tells hostPage', () => {
+    const fs = require('fs'); const path = require('path'); const root = path.join(__dirname, '../..');
+    const files = ['controllers', 'services', 'routes', 'lib', 'utils', 'jobs'].filter((d) => fs.existsSync(path.join(root, d)))
+      .flatMap((d) => fs.readdirSync(path.join(root, d), { recursive: true }).map((f) => path.join(root, d, String(f)))).filter((f) => f.endsWith('.js'));
+    const writers = files.filter((f) => /(patch|updates?) = \{ is_banned|updates\.is_banned = |update\(\{[^}]*is_banned/.test(fs.readFileSync(f, 'utf8')));
+    expect(writers.map((f) => path.basename(f)).sort()).toEqual(['adminController.js', 'guest360Controller.js', 'host360Controller.js']);
+    for (const f of writers) expect(fs.readFileSync(f, 'utf8')).toMatch(/await suspensionChanged\(/);
   });
 });
 
@@ -415,8 +510,8 @@ test('money already on its way is never checked: verify, webhook, renewals and p
   const pay = src('controllers/paymentController.js');
   for (const fn of ['createOrder', 'verifyPayment', 'verifyProductPayment', 'handleWebhook']) {
     expect(body(pay, fn).length).toBeGreaterThan(200);
-    expect(body(pay, fn)).not.toMatch(/refuseClosedSale|isHostPageClosed/);
+    expect(body(pay, fn)).not.toMatch(/refuseClosedSale|isHostPageClosed|closedCode/);
   }
   const courses = src('controllers/courseController.js');
-  for (const fn of ['verifyCoursePayment', 'materializeCoursePurchase']) expect(body(courses, fn)).not.toMatch(/refuseClosedSale|isHostPageClosed/);
+  for (const fn of ['verifyCoursePayment', 'materializeCoursePurchase']) expect(body(courses, fn)).not.toMatch(/refuseClosedSale|isHostPageClosed|closedCode/);
 });
