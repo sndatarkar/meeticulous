@@ -71,7 +71,6 @@ Rules held in code, not left to the model:
 - Photos: public posts only, at most two. The instructions forbid comments on a person's looks, clothes, body or age,
   and naming anyone in a photo. If a photo cannot be read, she replies without it.
 - Members-only posts: she stays out unless tagged.
-- A reply notifies the member through `notify.onComment`, with their existing email setting.
 - She likes a post when she replies in a friendly way, or when she answers `[[LIKE]]` (works like `[[SKIP]]`).
 
 ## Her own posts
@@ -97,20 +96,20 @@ Two a day, by themselves, no approval step. About 10:00 a **tip**, about 18:30 a
 
 ## Product news
 
-One round-up per ship, instead of a post per change. The job looks for a merged `release/** → main` pull request
-at least 45 minutes old, so the site is live, and lists what merged since the last round-up, using each PR's
-`Community:` line. At most one round-up a day, and it takes the evening slot. Per-change posts stop. The changelog page
-still lists everything.
+Moved out of this work and built first, on `fix/tithi-notify-and-live-updates` (founder, 2026-12-24): notes are saved
+hidden, go public once the ship is live, and show in the Updates tab; the main feed gets one post per ship. No switch.
+No "coming up" posts. The member notification for her replies is in the same change.
+
+On the day of a ship, that one feed post takes her evening slot.
 
 ## Switches
 
 - Replies: free talk must be on for the person (`tithi_free_talk_team`, then `tithi_free_talk`).
-- Her own posts and the round-up: new `tithi_posts`, off by default, off if the setting cannot be read. While it is off,
-  product news works as today.
+- Her own posts: new `tithi_posts`, off by default, off if the setting cannot be read.
 
 ## Checking it
 
-- Unit tests for every rule in "held in code", the slots, the idea box and the round-up.
+- Unit tests for every rule in "held in code", the slots and the idea box.
 - Test set: a measure for the community personality with 20 messages, 6 held back, one per row above. All measures stay at 10.
 - Before the PR: a full week of her posts (14) written by the real AI, shown to the founder.
 - The daily team email gains one line: how many likes and comments her posts got.
