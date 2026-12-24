@@ -948,8 +948,8 @@ input:where([type='checkbox'], [type='radio']) {
 
 /* Homepage headline with changing words (LivingHeadline.jsx + CycleWord.jsx). Every row is
    one unbroken line of a fixed height, so changing words never move anything below it.
-   The sizes let the longest words fit from 320px and clear the mascots on desktop. */
-.home-hero-h1--living { font-size: clamp(1.25rem, 6.6vw, 2.25rem); max-width: none; line-height: 1; }
+   The sizes let the longest words fit from 320px and clear the mascot on desktop: longest row = 14.8em, so 4vw type + 26.5vw of art fit side by side. */
+.home-hero-h1--living { font-size: clamp(1.25rem, 8.2vw, 3rem); max-width: none; line-height: 1; }
 .living-headline { display: block; line-height: max(44px, 1.4em); white-space: nowrap; }
 .cycle-word {
   display: inline-flex; align-items: center; vertical-align: top;
@@ -973,12 +973,12 @@ input:where([type='checkbox'], [type='radio']) {
 .cycle-word__pic img { width: 100%; height: 100%; object-fit: cover; }
 .cycle-word__pic--logo img { width: 62%; height: 62%; object-fit: contain; }
 @media (min-width: 640px) {
-  .home-hero-h1--living { font-size: 2.25rem; }
+  .home-hero-h1--living { font-size: clamp(2.25rem, 5.6vw, 3.4rem); }
 }
 @media (min-width: 1024px) {
-  .home-hero-h1--living { font-size: clamp(1.875rem, 3vw, 3.25rem); }
-  /* .home-wide lifts every max-width; this keeps the text under the headline off the mascots. */
-  .home-hero .home-hero-h1--living + .home-hero-sub { max-width: clamp(22rem, 39vw, 38rem); }
+  .home-hero-h1--living { font-size: clamp(2.5rem, 4vw, 4.25rem); }
+  /* .home-wide lifts every max-width; this keeps the text under the headline off the mascot. */
+  .home-hero .home-hero-sub { max-width: clamp(24rem, 46vw, 42rem); }
 }
 
 /* The short curve behind a headline's last letters (components/common/HeadlineFlow.jsx).
@@ -990,7 +990,7 @@ input:where([type='checkbox'], [type='radio']) {
 }
 .headline-flow path { fill: none; stroke: var(--mt-pink); stroke-width: 13.3px; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Silhouette art (client/public/silhouette.png). Desktop only: a small,
+/* Hero mascot (client/public/home/hero-pal.webp). Desktop only: a small,
    uncropped image sitting just above the pink "ee" at the hero's bottom-right.
    Sits behind the copy (z-10) and the ribbon (z-[1]). */
 .home-hero-figure { display: none; }
@@ -998,12 +998,14 @@ input:where([type='checkbox'], [type='radio']) {
   .home-hero-figure {
     display: block;
     position: absolute;
-    right: var(--ee-r, 0px);
+    right: 4vw;
     bottom: calc(var(--ee-b, 0px) + var(--ee-w) * 0.55 + 1.25rem);
     z-index: 0;
-    width: min(50vw, 600px);
+    width: min(26.5vw, 460px);
     pointer-events: none;
   }
+  /* A headline of fixed, shorter rows (/appointment-booking-software) leaves room for a bigger one. */
+  .home-hero-figure--large { width: min(36vw, 560px); }
   .home-hero-figure img {
     display: block;
     width: 100%;

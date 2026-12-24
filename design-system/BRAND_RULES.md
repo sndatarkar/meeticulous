@@ -111,6 +111,8 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - **Pink dot** = booked/live. It is data, not decoration.
 - **Slot cell** states: empty (outline) · open (soft rose: `--status-open` pink-100 fill, `--status-open-line` pink-300 edge, maroon label; hover blush + rose edge) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring). Open slots moved from marigold to rose/blush on 2026-12-10 (founder call).
 - **Patterns** (`assets/03-patterns/`): tone-on-tone only, behind headlines, empty states, email headers or social posts. Never behind paragraphs.
+- **Homepage and `/appointment-booking-software` hero** (founder call 2026-12-24): one mascot (Pal with a booked calendar), no
+  camera+calendar icon in the corner. The words always stay clear of the mascot.
 - **Illustrations** (`assets/04-illustrations/`): the camera+calendar grammar only, light or dark versions. Never stretch the icon body.
 
 ## Logo
