@@ -36,7 +36,7 @@ export const COMPETITORS = {
     name: 'Acuity Scheduling',
     path: '/compare/acuity-alternative',
     domain: 'acuityscheduling.com',
-    color: '#1B7FA8',
+    color: '#283849',
     source: 'https://acuityscheduling.com/signup.php',
     freePlan: 'No (7-day free trial)',
     paidFrom: '$16 / month (Starter, billed yearly; $20 monthly)',

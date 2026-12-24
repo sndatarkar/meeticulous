@@ -52,6 +52,8 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   applied with `data-rival="<key>"`, ONLY on the rival's column, card or checkout on `/compare/*`. The page ground,
   headings, buttons and everything Meeticulous stay Loop & Slot. No rival logo beyond its favicon, and no gradients.
   Text pairs are held at AA by `client/src/tests/rivalTokens.test.js`.
+  **One exception:** `/compare/acuity-alternative` wears Acuity's palette on the whole page (owner request, 2026-12-24),
+  through `data-palette="acuity"` in the same file. The top menu matches it there (`acuity-nav.css`). Fonts, radii, logo, mascots and footer stay ours.
 - **Community topic pills are the one multicoloured surface** (`.mt-topic--1..8`): a topic
   hashes its name to a fixed tone so the same topic is always the same colour. The tones are
   existing tokens only — maroon-600, maroon-800, rose-500, pink-400, marigold-400, green-600,

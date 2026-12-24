@@ -1,0 +1,28 @@
+/* The site menu in Acuity's slate, only while a page with data-palette="acuity" is on screen
+   (owner request, 2026-12-24). Navbar.jsx is shared and stays untouched: its Tailwind colours
+   are literal, so they are re-pointed here. Values come from rival-tokens.css. The logo keeps
+   its official colours. */
+body:has([data-palette="acuity"]) :is(header,.mt-nav-overlay){
+  --border-1:var(--pal-mist);
+  --neutral-700:var(--pal-body);
+  --bg-blush:var(--pal-sky);
+  color:var(--pal-ink);
+
+  & :is(.text-ink,.text-primary,.text-maroon){color:var(--pal-ink)}
+  & :is(.text-muted,.text-faint){color:var(--pal-body)}
+  & .bg-primary{background-color:var(--pal-ink)}
+  & :is(.bg-cream,.bg-blush){background-color:var(--pal-sky)}
+  & .bg-pink-50{background-color:var(--pal-paper)}
+  & .border-pink-200{border-color:var(--pal-mist)}
+
+  & [class*="hover:text-primary"]:hover{color:var(--pal-ink)}
+  /* Text no longer changes colour, so a pale ground marks the open or hovered item. */
+  & nav > div a[class~="hover:text-primary"]:hover,
+  & [data-navtrigger]:is(:hover,[aria-expanded="true"]){background-color:var(--pal-sky)}
+  & [class~="focus:bg-maroon"]:focus{background-color:var(--pal-ink)}
+  & [class~="hover:bg-primary-dark"]:hover{background-color:var(--pal-deep)}
+  & :is([class~="hover:bg-blush"],[class~="hover:bg-pink-50"]):hover,
+  & .group:hover [class~="group-hover:bg-blush"]{background-color:var(--pal-mist)}
+  & [class~="hover:border-primary"]:hover{border-color:var(--pal-ink)}
+  & :is(a,button):focus-visible{--tw-ring-color:var(--pal-ink)}
+}
