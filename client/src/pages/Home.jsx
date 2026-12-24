@@ -974,7 +974,7 @@ const HOME_CONTENT = {
       askMs: 3000,
       // Faces are cropped from our own /for page photos, never real hosts. Logos are the tool
       // that does the job: Meet links, WhatsApp reminders, follow-ups by email, Razorpay
-      // checkout. Reviews live on Meeticulous, so they carry our mark, not Google's.
+      // checkout. Reviews live on Meeticulous, so they get a plain gold star, not Google's mark.
       pairs: [
         { who: { label: "professionals", face: "/images/hero/faces/professional.webp" }, send: { label: "meeting links", logo: "/images/logos/google-meet.svg" } },
         { who: { label: "CAs", face: "/images/hero/faces/ca.webp" }, send: { label: "follow-ups", logo: "/images/logos/gmail.svg" } },
@@ -985,7 +985,7 @@ const HOME_CONTENT = {
       ],
       asks: [
         { label: "money", logo: razorpayLogo },
-        { label: "reviews", logo: "/brand/ee-rounded-primary.svg" },
+        { label: "reviews", logo: "/images/logos/review-star.svg" },
         { label: "screenshots", logo: "/images/logos/phonepe.svg" },
       ],
     },
