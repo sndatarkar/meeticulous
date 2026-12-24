@@ -326,7 +326,9 @@ const keyset = (q, cur, op, col = 'created_at') => (cur
 
 // Feed pages, newest first. spaceId = one space's threads; updates = updates space OR announcements.
 // sortCol: 'created_at' (feed) or 'last_activity_at' (space threads); the cursor encodes that column.
-async function listFeedRows({ cur, limit, spaceId, updates, updatesSpaceId, sortCol = 'created_at' }) {
+// withoutNotesIn = the updates space's id: leaves out Tithi's single release notes
+// (`<title>-pr-<n>`), which live in the Updates tab. The one post per ship (`shipped-pr-<n>`) stays.
+async function listFeedRows({ cur, limit, spaceId, updates, updatesSpaceId, withoutNotesIn, sortCol = 'created_at' }) {
   let q = db('community_posts').select('*').eq('status', 'visible');
   if (spaceId) q = q.eq('space_id', spaceId).eq('kind', 'thread');
   if (updates) {
@@ -336,6 +338,7 @@ async function listFeedRows({ cur, limit, spaceId, updates, updatesSpaceId, sort
       ? q.or(`and(${scope},or(${sortCol}.lt.${cur.ts},and(${sortCol}.eq.${cur.ts},id.lt.${cur.id})))`)
       : q.or(scope);
   } else {
+    if (withoutNotesIn) q = q.or(`space_id.is.null,space_id.neq.${withoutNotesIn},slug.not.like.*-pr-*,slug.like.shipped-pr-*`);
     q = keyset(q, cur, 'lt', sortCol);
   }
   return (await run(q.order(sortCol, { ascending: false }).order('id', { ascending: false }).limit(limit))) || [];
@@ -361,6 +364,11 @@ async function searchPostRows({ term, cur, limit }) {
 }
 
 // Currently pinned posts, cached 60s (a pin expiring mid-window is fine for a minute).
+// Release notes that wait, hidden, for their ship, oldest first. One a moderator hid is theirs to decide.
+const listHeldNotes = async (authorId, marker) => (await run(db('community_posts')
+  .select('id, title, body, created_at').eq('author_id', authorId).eq('status', 'hidden').eq('admin_note', marker)
+  .is('moderated_by', null).order('created_at', { ascending: true }).limit(200))) || [];
+
 async function listPinned(limit = 5) {
   if (fresh(cache.pinned)) return cache.pinned.v;
   const nowIso = new Date().toISOString();
@@ -806,7 +814,7 @@ async function listTagRows({ cur, limit, tag, sortCol = 'last_activity_at' }) {
 
 module.exports = {
   hydrateItems, hydrateComments, gateItems, unlockedPostIds, listIndexableRows, listTags, listTagRows,
-  listSpaces, bannedAuthorIds, listFeedRows, searchTerm, searchPostRows, listPinned, getPostBySlug, listCommentRows,
+  listSpaces, bannedAuthorIds, listFeedRows, listHeldNotes, searchTerm, searchPostRows, listPinned, getPostBySlug, listCommentRows,
   listAuthorPosts, listAuthorComments, postContexts,
   loadAuthors, loadMediaByPost, likedIds, resetReadCaches,
   linksAllowed, getProfile, getMember, acceptTerms, updateMemberPrefs, getSpaceByKey, getSpaceById, getOwnedLiveTier,
