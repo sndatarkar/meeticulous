@@ -137,7 +137,8 @@ function toMessages({ question, history, thread, memory }) {
 
 /**
  * talk(...) → null (AI unreachable, nothing said) or
- * { answer, escalate, summary, missing, cited_sources, didWrite, skip, tools }
+ * { answer, escalate, summary, missing, cited_sources, didWrite, skip, tools, reason }
+ *   reason (of a handover): 'their_case' | 'asked_for_person' | 'stuck'
  *   channel 'widget' | 'support' | 'community'; context + identity: signed-in Help chat only;
  *   thread: what was said before a community message; onDelta(text): called as she writes.
  */
@@ -152,7 +153,7 @@ async function talk({ question, history = [], channel = 'widget', audience = nul
   ];
   const messages = toMessages({ question, history, thread, memory });
   const gate = botTools.confirmGate();
-  const out = { answer: '', escalate: false, summary: null, missing: [], cited_sources: [], didWrite: false, skip: false, tools: [] };
+  const out = { answer: '', escalate: false, reason: null, summary: null, missing: [], cited_sources: [], didWrite: false, skip: false, tools: [] };
   const say = (t) => { if (t) { out.answer += t; onDelta(t); } };
 
   const runTool = async (name, input) => {
@@ -166,6 +167,7 @@ async function talk({ question, history = [], channel = 'widget', audience = nul
     }
     if (name === 'hand_to_person') {
       out.escalate = true;
+      out.reason = (input && input.reason) || 'stuck';
       out.summary = String((input && input.summary) || '').trim().slice(0, 600) || null;
       return HANDED[channel] || HANDED.widget;
     }
@@ -215,8 +217,8 @@ async function talk({ question, history = [], channel = 'widget', audience = nul
     out.answer = out.answer.replace(/\[\[\s*SKIP\s*\]\]/gi, '').trim();
   }
   if (!out.answer.trim()) out.answer = out.escalate ? PERSON_LINE : EMPTY_LINE;
-  if (!out.escalate && HANDOFF_PROMISE_RE.test(out.answer)) out.escalate = true;
-  if (!out.escalate && mustReachPerson(question)) { out.escalate = true; say(`\n\n${PERSON_LINE}`); }
+  if (!out.escalate && HANDOFF_PROMISE_RE.test(out.answer)) { out.escalate = true; out.reason = 'stuck'; }
+  if (!out.escalate && mustReachPerson(question)) { out.escalate = true; out.reason = 'their_case'; say(`\n\n${PERSON_LINE}`); }
   const clean = sanitizeAnswer(out.answer);
   out.answer = clean.safe ? clean.text.trim() : LEAK_LINE;
   return out;

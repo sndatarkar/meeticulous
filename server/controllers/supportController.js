@@ -97,7 +97,7 @@ async function botAutoReply(thread, question, messageId) {
     if (!out || !String(out.answer || '').trim()) { await say(BOT_FALLBACK); return; }
     await say(out.answer);
     // Bolt couldn't answer confidently → hand to a human (flips the banner to 'waiting').
-    if (out.escalate) await chat.escalate(thread.id, question);
+    if (out.escalate) await chat.escalate(thread.id, out.summary || question);
   } catch (e) {
     console.error('bolt auto-reply failed', thread?.id, e.message);
     if (!posted) await say(BOT_FALLBACK).catch(() => {});

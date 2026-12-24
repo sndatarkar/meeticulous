@@ -25,9 +25,11 @@ const pills = require('./bot/pills'); // context quick-reply pills (flag-gated)
 const { classify: classifyIntent } = require('./bot/intent'); // zero-cost pre-retrieval intent (flag-gated)
 const intentHandlers = require('./bot/intentHandlers'); // deterministic per-topic answers + cards
 const { contextAnswer, contextNote, memoryNote, DISPUTE_RE } = require('./bot/contextAnswer'); // data-aware answers (authenticated only)
-const { SENSITIVE_RE, isSensitiveTopic, needsPerson, isDemand, RULE_NOTE } = require('./bot/sensitive'); // refunds + account deletion: rule vs. real case
+const { SENSITIVE_RE, isSensitiveTopic, needsPerson, isDemand, mustReachPerson, RULE_NOTE } = require('./bot/sensitive'); // refunds + account deletion: rule vs. real case
 const botTools = require('./bot/botTools'); // read-only account status tools (authenticated tool-loop)
 const institutionalMemory = require('./bot/institutionalMemory'); // Slice 6: recall prior community answers
+const freeTalk = require('./bot/freeTalk'); // the free-talking Tithi (tithi_free_talk, ships OFF)
+const talkLimit = require('../lib/talkLimit');
 const { isFeatureEnabled } = require('./featureFlags'); // gates the account tool-loop (bot_tool_loop)
 
 // Pull a generous top-N so the authoritative chunk survives noisier docs; the
@@ -63,6 +65,8 @@ const AI_DOWN_HANDOFF =
 const HANDOFF =
   "I couldn't confidently verify that from our help documentation, so I'm getting " +
   "this to a human on our support team.";
+
+const HANDOFF_SENT = "I'm getting this to a person on our team. Please keep the amount, the date and any booking or payment ID handy.";
 
 // Escalation sentinel the streaming model emits (and nothing else) when the Sources
 // genuinely don't cover the question. Never shown to the user.
@@ -941,6 +945,50 @@ async function answerWithoutAi(question, { community = false } = {}) {
   }
 }
 
+// ── The free-talking Tithi takes the whole turn ───────────────────────────────
+// null = switched off, or the AI could not be reached: the ladder below answers as before.
+// Order: self-harm reply, then the person's daily limit, then the AI.
+const LIMIT_MSG = "That's all my chatting for today, you wore me out! Come back tomorrow. If something can't wait, a person on our team can still help.";
+const FREE_TALK_HISTORY = 20;
+const REASON_CODE = { their_case: 'sensitive', asked_for_person: 'user_asked', stuck: 'model_unsure' };
+async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, context = null, identity = null, channel, history, thread, viewerId, visitorId, onDelta = () => {} }) {
+  const who = viewerId || (identity && identity.userId) || null;
+  if (!q || !(await freeTalk.isOn(who))) return null;
+  const place = channel === 'community' ? 'community' : identity ? 'support' : 'widget';
+  const done = async (r, source) => {
+    const { conversationId: convId, messageId } = await persist({
+      conversationId, sessionRef, question: q, answer: r.answer, cited_sources: r.cited_sources || [], escalate: !!r.escalate, source,
+    });
+    return { followups: [], pills: [], locked: false, cited_sources: [], ...r, conversationId: convId, messageId, source };
+  };
+  const fixed = (r, source) => { onDelta(r.answer); return done(r, source); };
+
+  const gate = await abuseGuard.evaluate({ q, conversationId, ip });
+  if (gate) return fixed({ answer: gate.answer, escalate: false, locked: !!gate.locked }, gate.source);
+
+  if (place !== 'community' && !(await talkLimit.take({ userId: who, visitorId: visitorId || null, ip: ip || null })).allowed) {
+    return needsPerson(q) || mustReachPerson(q)
+      ? fixed({ answer: HANDOFF_SENT, escalate: true, escalateReason: 'sensitive' }, 'escalation')
+      : fixed({ answer: LIMIT_MSG, escalate: false }, 'daily_limit');
+  }
+
+  const r = await freeTalk.talk({
+    question: q, channel: place, audience, context, identity, thread: thread || [], onDelta,
+    history: history || (conversationId ? await getRecentMessages(conversationId, FREE_TALK_HISTORY) : []),
+    memory: context && await isFeatureEnabled('bot_person_memory') ? memoryNote(context) : '',
+  });
+  if (!r) return null;
+  if (r.skip) return { answer: '', skip: true, freeTalk: true, escalate: false, cited_sources: [], source: 'free_talk' };
+  const out = await done({
+    answer: r.answer, cited_sources: r.cited_sources, escalate: r.escalate, summary: r.summary,
+    escalateReason: r.escalate ? REASON_CODE[r.reason] || 'model_unsure' : null, freeTalk: true,
+  }, r.escalate ? 'escalation' : 'free_talk');
+  // The weekly list is for answers we do not have, not for people's own cases.
+  for (const m of r.missing) await logGap({ question: m, reason: 'missing_article', conversationId: out.conversationId });
+  if (r.escalate && r.reason === 'stuck' && !r.missing.length) await logGap({ question: q, reason: 'escalated', conversationId: out.conversationId });
+  return out;
+}
+
 /**
  * askBot({ question, conversationId?, sessionRef? })  — non-streaming, structured.
  * Kept for POST /api/bot/ask (backward-compatible) and unit/integration tests.
@@ -949,10 +997,13 @@ async function answerWithoutAi(question, { community = false } = {}) {
  * `source` names the layer that answered: 'smalltalk'|'faq'|'model'|'escalation'.
  * `history` ([{ role, content }], support threads only) replaces the conversationId lookup.
  * `thread` ([{ who, text }], community only) is what was said before this message.
+ * `viewerId` / `visitorId`: the signed-in person / the browser, for the free-talking Tithi.
  */
-async function askBot({ question, conversationId = null, sessionRef = null, ip = null, context = null, audience = null, identity = null, channel = null, history: threadHistory = null, thread = null } = {}) {
+async function askBot({ question, conversationId = null, sessionRef = null, ip = null, context = null, audience = null, identity = null, channel = null, history: threadHistory = null, thread = null, viewerId = null, visitorId = null } = {}) {
   const isCommunity = channel === 'community';
   const q = String(question || '').trim();
+  const free = await freeTalkTurn({ q, conversationId, sessionRef, ip, audience, context, identity, channel, history: threadHistory, thread, viewerId, visitorId });
+  if (free) return free;
   const qSafe = q ? redactPii(q) : q; // PII-redacted copy for third parties (Voyage embed, Claude, cache)
 
   // Reject non-Latin scripts / hidden characters before any retrieval or model
@@ -1175,8 +1226,10 @@ async function askBot({ question, conversationId = null, sessionRef = null, ip =
  * is produced (small-talk / FAQ arrive as a single delta; the model path streams
  * token-by-token). Resolves to the same shape as askBot once persistence is done.
  */
-async function askBotStream({ question, conversationId = null, sessionRef = null, ip = null, onDelta = () => {}, audience = null } = {}) {
+async function askBotStream({ question, conversationId = null, sessionRef = null, ip = null, onDelta = () => {}, audience = null, viewerId = null, visitorId = null } = {}) {
   const q = String(question || '').trim();
+  const free = await freeTalkTurn({ q, conversationId, sessionRef, ip, audience, viewerId, visitorId, onDelta });
+  if (free) return free;
   const qSafe = q ? redactPii(q) : q; // PII-redacted copy for third parties (Voyage embed, Claude, cache)
 
   // Reject non-Latin scripts / hidden characters (see isUnsupportedInput). Streams
