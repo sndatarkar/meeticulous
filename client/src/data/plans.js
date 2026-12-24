@@ -66,7 +66,8 @@ export const FREE_PLAN = {
   monthly: 0,
   yearly: 0,
   features: [
-    "Unlimited services & bookings",
+    "Unlimited paid services & bookings",
+    `${STARTER_COMMISSION_PCT}% on appointments, ${STARTER_GOODS_COMMISSION_PCT}% on products, courses & memberships`,
     "Booking page + UPI payments",
     "24-hour and 1-hour reminders",
     "WhatsApp reminders for your first 14 days of bookings",
@@ -87,9 +88,9 @@ export const PREMIUM_PLAN = {
   recommended: true,
   accent: DEFAULT_THEME_COLOR,
   icon: "Rocket",
-  // ₹1,199 ÷ 12 ÷ 9% = ₹1,110/month of bookings: past that, Pro yearly costs less
+  // ₹1,199 ÷ 12 ÷ 9% = ₹1,111/month of bookings (PRO_ANNUAL_BREAKEVEN): past that, Pro yearly costs less
   // than Starter's commission (spec §2.2 — ₹13,322 a year, about 2 bookings a month).
-  persona: { title: "Booked and growing", blurb: `Taking over ₹1,110 a month in bookings? Pro already costs less than the ${STARTER_COMMISSION_PCT}%.` },
+  persona: { title: "Booked and growing", blurb: `Taking over ₹1,111 a month in bookings? Pro already costs less than the ${STARTER_COMMISSION_PCT}%.` },
   intro: "Everything in Starter, plus:",
   features: [
     `${PRO_COMMISSION_PCT}% commission on appointments — no monthly limit`, // Pro card only

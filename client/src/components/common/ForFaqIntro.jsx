@@ -10,7 +10,9 @@ export default function ForFaqIntro({ accent = 'currentColor' }) {
   return (
     <>
       <p className="mx-auto mt-4 max-w-md text-[15.5px] leading-relaxed text-black/60">
-        Everything you need to know before you set up your page.
+        Everything you need to know before you set up your page, or see how our{' '}
+        <Link to="/appointment-booking-software" className="font-semibold" style={{ color: accent }}>appointment booking software</Link>{' '}
+        works.
       </p>
       <Link
         to="/contact"

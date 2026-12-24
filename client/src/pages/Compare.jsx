@@ -14,9 +14,9 @@ import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, marketingEntityJsonLd
 import { COMPETITOR_LIST, CHECKED_LABEL } from '../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../data/plans';
 
-const TITLE = 'Meeticulous vs the alternatives | Compare';
+const TITLE = 'Appointment Booking Software Compared for India (UPI, ₹)';
 const DESCRIPTION =
-  'How Meeticulous compares to Calendly, Acuity, Setmore, SimplyBook, Zoho Bookings, Cal.com, TidyCal, Topmate and Book A Sloth: free plans, prices, commission, UPI and WhatsApp reminders, side by side.';
+  'Ten booking tools side by side: free plans, prices, commission, UPI and WhatsApp reminders, checked on each company’s own site.';
 
 const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
 const commission = { free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISSION_PCT}%` };
@@ -51,6 +51,8 @@ const ROWS = [
 // Guides people read while comparing, answered in ₹.
 const GUIDES = [
   { title: 'Paid appointment booking apps in India, compared in ₹', href: '/blog/paid-appointment-booking-apps-india' },
+  { title: 'Booking apps that take UPI in India', href: '/blog/upi-appointment-booking-apps-india' },
+  { title: 'Topmate alternatives in India, fees compared', href: '/blog/topmate-alternatives-india' },
   { title: 'How to get set up on Meeticulous', href: '/blog/get-started-with-meeticulous' },
   { title: 'How to get clients: 7 channels ranked', href: '/blog/how-to-get-clients' },
   { title: 'Platforms for selling digital products in India', href: '/blog/best-platform-to-sell-digital-products-india' },
@@ -95,7 +97,7 @@ export default function Compare() {
             <span className="text-ink">Compare</span>
           </nav>
           <h1 className="mt-5 max-w-3xl font-heading font-extrabold leading-[1.08] tracking-tight text-ink" style={{ fontSize: 'clamp(2.1rem, 3.7vw, 3.2rem)' }}>
-            Meeticulous vs the <span className="text-primary-cta">alternatives</span>
+            Booking software for India, <span className="text-primary-cta">compared</span>
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">
             An honest, side-by-side look at the booking tools people compare us with. Prices are

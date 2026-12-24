@@ -244,7 +244,7 @@ const HostPitch = () => (
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <div className="mt-card">
             <h3 className="font-display text-lg font-bold text-ink">Starter · ₹0 a month</h3>
-            <p className="text-sm leading-relaxed text-muted">{STARTER_COMMISSION_PCT}% platform commission on appointments, {STARTER_GOODS_COMMISSION_PCT}% on products, courses and memberships, everything included. Unlimited services and bookings, UPI payments and reminders.</p>
+            <p className="text-sm leading-relaxed text-muted">{STARTER_COMMISSION_PCT}% platform commission on appointments, {STARTER_GOODS_COMMISSION_PCT}% on products, courses and memberships, everything included. Unlimited paid services and bookings, UPI payments and reminders.</p>
           </div>
           <div className="mt-card mt-card--brand">
             <h3 className="font-display text-lg font-bold">Pro · {inr(PREMIUM_PLAN.monthly)} a month or {inr(PREMIUM_PLAN.yearly)} a year</h3>
