@@ -8,7 +8,7 @@ const { bustSitemapCache } = require('../utils/sitemapCache');
 const { validateCategorySelection } = require('../lib/categoryRules');
 const { clearHostServiceCategories } = require('../lib/serviceCategory');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
-const { purgeUserStorage, soldProductFiles } = require('../utils/purgeUserStorage');
+const { purgeUserStorage, hasSoldProducts } = require('../utils/purgeUserStorage');
 const { isValidBookingTransition } = require('./bookingController');
 const { runInBackground } = require('../utils/background');
 const { platformNetFromBooking } = require('../lib/pricingEngine');
@@ -283,6 +283,12 @@ const updateUser = async (req, res) => {
 
 const deleteUser = async (req, res) => {
   try {
+    // Before any delete: the profile delete cascades to products and their purchases,
+    // and buyers would lose their downloads. A failed lookup throws, so nothing is deleted.
+    if (await hasSoldProducts(req.params.id)) {
+      return res.status(409).json({ message: 'People have bought products from this host. Suspend the account instead, so buyers keep their downloads.' });
+    }
+
     // Read the image URLs BEFORE the row is gone — storage cleanup below needs
     // them (the public images-bucket keys are random, derivable only from the
     // stored URL). Best-effort; a miss just means those two images aren't purged.
@@ -291,7 +297,6 @@ const deleteUser = async (req, res) => {
       .select('profile_image, cover_image')
       .eq('id', req.params.id)
       .maybeSingle();
-    const soldFiles = await soldProductFiles(req.params.id); // the delete below also wipes the sales
 
     // Delete profile row (cascade deletes related data via FK)
     const { error } = await supabaseAdmin
@@ -301,9 +306,9 @@ const deleteUser = async (req, res) => {
     if (error) return safeError(res, error);
 
     // FK cascade clears DB rows but never touches Storage, so a deleted user's
-    // images (public) and KYC, support and unsold product files (private) would
+    // images (public) and KYC, support and product files (private) would
     // linger forever. Purge them — best-effort, never fails the delete.
-    const storage_removed = await purgeUserStorage(req.params.id, profile || {}, soldFiles);
+    const storage_removed = await purgeUserStorage(req.params.id, profile || {});
 
     await audit(req, { action: 'user.delete', resource_type: 'profile', resource_id: req.params.id,
       after: { storage_removed } });

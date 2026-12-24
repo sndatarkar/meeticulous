@@ -24,7 +24,7 @@ jest.mock('../../config/supabase', () => ({
 }));
 
 const { supabaseAdmin } = require('../../config/supabase');
-const { purgeUserStorage, soldProductFiles, imagesPathFromUrl } = require('../../utils/purgeUserStorage');
+const { purgeUserStorage, hasSoldProducts, imagesPathFromUrl } = require('../../utils/purgeUserStorage');
 
 const PUBLIC = 'https://proj.supabase.co/storage/v1/object/public/images/';
 
@@ -128,39 +128,45 @@ describe('purgeUserStorage', () => {
     expect(out.support).toBe(1);
   });
 
-  test('product files: unsold go, sold stay and are reported', async () => {
+  test('removes every product file, in both folder forms', async () => {
     mockListMap['products:products/u1'] = files('1_a.pdf', '2_b.pdf');
     mockListMap['products:u1'] = { data: [{ name: 'pack', id: null }], error: null }; // older nested folders
     mockListMap['products:u1/pack'] = files('pack.zip');
-    const sold = ['https://proj.supabase.co/storage/v1/object/public/products/products/u1/2_b.pdf'];
-    const out = await purgeUserStorage('u1', {}, sold);
-    expect(mockRemoved.sort()).toEqual(['products:products/u1/1_a.pdf', 'products:u1/pack/pack.zip']);
-    expect(out).toMatchObject({ products: 2, kept_products: ['products/u1/2_b.pdf'] });
-  });
-
-  test('product files: nothing is removed when it is unknown what was sold', async () => {
-    mockListMap['products:products/u1'] = files('1_a.pdf');
     const out = await purgeUserStorage('u1');
-    expect(mockRemoved).toEqual([]);
-    expect(out.kept_products).toEqual(['products/u1/1_a.pdf']);
+    expect(mockRemoved.sort()).toEqual(['products:products/u1/1_a.pdf', 'products:products/u1/2_b.pdf', 'products:u1/pack/pack.zip']);
+    expect(out.products).toBe(3);
   });
 });
 
-describe('soldProductFiles', () => {
-  const products = { data: [{ id: 'p1', file_url: 'A' }, { id: 'p2', file_url: 'B' }], error: null };
+describe('hasSoldProducts', () => {
+  // p2 has no file: a sale of it still counts.
+  const products = { data: [{ id: 'p1' }, { id: 'p2' }], error: null };
+  const answer = (purchases, seen) => (t) => (t === 'products' ? query(products) : query(purchases, seen));
 
-  test('returns the files of products with a paid or refunded purchase', async () => {
-    let n = 0;
+  test('true when any of the host\'s products has a paid or refunded purchase', async () => {
     const seen = {};
-    mockFrom = (t) => (t === 'products' ? query(products) : query({ count: n++ === 0 ? 2 : 0, error: null }, seen));
-    await expect(soldProductFiles('u1')).resolves.toEqual(['A']);
+    mockFrom = answer({ count: 1, error: null }, seen);
+    await expect(hasSoldProducts('u1')).resolves.toBe(true);
+    expect(seen.product_id).toEqual(['p1', 'p2']);
     expect(seen.payment_status).toEqual(['paid', 'refunded']);
   });
 
-  test('returns null (unknown) when a lookup fails', async () => {
-    mockFrom = (t) => query(t === 'products' ? products : { count: null, error: { message: 'down' } });
-    await expect(soldProductFiles('u1')).resolves.toBeNull();
+  test('false when none was bought', async () => {
+    mockFrom = answer({ count: 0, error: null });
+    await expect(hasSoldProducts('u1')).resolves.toBe(false);
+  });
+
+  test('false with no second lookup when the host has no products', async () => {
+    const tables = [];
+    mockFrom = (t) => { tables.push(t); return query({ data: [], error: null }); };
+    await expect(hasSoldProducts('u1')).resolves.toBe(false);
+    expect(tables).toEqual(['products']);
+  });
+
+  test('throws when a lookup fails', async () => {
+    mockFrom = answer({ count: null, error: { message: 'down' } });
+    await expect(hasSoldProducts('u1')).rejects.toMatchObject({ message: 'down' });
     mockFrom = () => query({ data: null, error: { message: 'down' } });
-    await expect(soldProductFiles('u1')).resolves.toBeNull();
+    await expect(hasSoldProducts('u1')).rejects.toMatchObject({ message: 'down' });
   });
 });

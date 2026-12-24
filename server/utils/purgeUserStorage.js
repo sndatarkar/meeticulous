@@ -100,42 +100,33 @@ const purgeSupportFiles = async (userId) => {
 };
 
 /**
- * file_url of each of this host's products that someone bought. Call it BEFORE the
- * profile row is deleted: that delete cascades to products and their purchases.
- * Same "sold" rule as deleteProduct. null = could not tell, so keep everything.
+ * Has anyone bought one of this host's products? Deleting the profile cascades to
+ * products and their purchases, so a host with sales is not deleted. Same "sold" rule
+ * as deleteProduct. Throws when it cannot tell.
  */
-const soldProductFiles = async (userId) => {
-  try {
-    const { data: products, error } = await supabaseAdmin
-      .from('products').select('id, file_url').eq('host_id', userId);
-    if (error) throw error;
-    const sold = [];
-    for (const p of products || []) {
-      const { count, error: soldErr } = await supabaseAdmin.from('product_purchases')
-        .select('id', { count: 'exact', head: true })
-        .eq('product_id', p.id).in('payment_status', ['paid', 'refunded']);
-      if (soldErr) throw soldErr;
-      if (count > 0 && p.file_url) sold.push(p.file_url);
-    }
-    return sold;
-  } catch (e) {
-    console.warn('soldProductFiles failed, keeping all product files:', e?.message);
-    return null;
-  }
+const hasSoldProducts = async (userId) => {
+  const { data: products, error } = await supabaseAdmin
+    .from('products').select('id').eq('host_id', userId);
+  if (error) throw error;
+  if (!products?.length) return false;
+  const { count, error: soldErr } = await supabaseAdmin.from('product_purchases')
+    .select('id', { count: 'exact', head: true })
+    .in('product_id', products.map((p) => p.id)).in('payment_status', ['paid', 'refunded']);
+  if (soldErr) throw soldErr;
+  return count > 0;
 };
 
 /**
- * Remove all Storage objects belonging to `userId`, except product files people bought.
+ * Remove all Storage objects belonging to `userId`.
  * @param {string} userId
  * @param {{profile_image?: string, cover_image?: string}} profile - the row's
  *        image URLs, read BEFORE the delete. Optional; it catches images whose
  *        name does not start with the user's id.
- * @param {string[]|null} soldFiles - from soldProductFiles(); null keeps every product file.
- * @returns {Promise<{images: number, kyc: number, support: number, products: number,
- *        kept_products: string[]}>} removed per bucket, and the product files kept.
+ * @returns {Promise<{images: number, kyc: number, support: number, products: number}>}
+ *        removed per bucket.
  */
-const purgeUserStorage = async (userId, profile = {}, soldFiles = null) => {
-  const removed = { images: 0, kyc: 0, support: 0, products: 0, kept_products: [] };
+const purgeUserStorage = async (userId, profile = {}) => {
+  const removed = { images: 0, kyc: 0, support: 0, products: 0 };
   if (!userId) return removed;
 
   // 1) Public images: the two on the profile row, plus everything the user uploaded.
@@ -164,17 +155,14 @@ const purgeUserStorage = async (userId, profile = {}, soldFiles = null) => {
     console.warn('purgeUserStorage: support files failed (non-fatal):', e?.message);
   }
 
-  // 4) Product files, in both folder forms uploads have used. Sold ones stay and are
-  //    returned by name, so the audit log says where a buyer's file is.
-  const productKeys = [
+  // 4) Product files, in both folder forms uploads have used. A host with sales is
+  //    never deleted (hasSoldProducts), so no buyer needs any of these.
+  removed.products = await removeKeys(PRODUCTS_BUCKET, [
     ...(await listKeysUnder(PRODUCTS_BUCKET, `products/${userId}`)),
     ...(await listKeysUnder(PRODUCTS_BUCKET, userId)),
-  ];
-  const isKept = (key) => !soldFiles || soldFiles.some((u) => u === key || u.endsWith(`/${key}`));
-  removed.kept_products = productKeys.filter(isKept);
-  removed.products = await removeKeys(PRODUCTS_BUCKET, productKeys.filter((k) => !isKept(k)));
+  ]);
 
   return removed;
 };
 
-module.exports = { purgeUserStorage, soldProductFiles, imagesPathFromUrl };
+module.exports = { purgeUserStorage, hasSoldProducts, imagesPathFromUrl };
