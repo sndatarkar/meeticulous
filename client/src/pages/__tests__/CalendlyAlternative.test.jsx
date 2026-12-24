@@ -27,6 +27,19 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     ctas.forEach((a) => expect(a.getAttribute("href")).toBe("/become-a-host"));
   });
 
+  it("draws the hero tabs with our own icons, not Lucide", () => {
+    const { container } = renderPage();
+    ["Payments", "Pricing", "Free plan"].forEach((name, i) => {
+      const tab = screen.getByRole("button", { name });
+      const label = container.querySelector(`#${tab.getAttribute("aria-controls")} p span`);
+      [tab, label].forEach((el) => {
+        expect(el.querySelector("svg")).not.toBeNull();
+        expect(el.querySelector(".lucide")).toBeNull();
+      });
+      expect(tab.getAttribute("aria-pressed")).toBe(String(i === 0));
+    });
+  });
+
   it("uses Calendly's colours on Calendly's side only", () => {
     const { container } = renderPage();
     const rival = [...container.querySelectorAll('[data-rival="calendly"]')];
