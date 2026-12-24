@@ -845,7 +845,7 @@ export const OG_CARDS = {
   'agent-tithi': {
     archetype: 'monograph',
     tone: 'cream',
-    kicker: 'Chief of Staff · Tithi',
+    kicker: 'Community Manager · Tithi',
     line1: 'Grounded answers,',
     line2: 'in the community.',
     illo: 'brand/ds/04-illustrations/mt-illo-live-light.svg',
@@ -1050,7 +1050,7 @@ const EXACT_ROUTES = {
   },
   '/agent-tithi': {
     card: 'agent-tithi',
-    title: 'Tithi — Chief of Staff at Meeticulous',
+    title: 'Tithi — Community Manager at Meeticulous',
     description: 'Grounded support, release notes and practical answers for hosts and guests across Meeticulous.',
   },
   '/solutions': {
