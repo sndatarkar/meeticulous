@@ -93,6 +93,14 @@ describe('locked post card', () => {
     expect(card().textContent).not.toContain('₹');
   });
 
+  it('a tier nobody can join yet: no price and no promise to unlock, just the way to the membership page', () => {
+    show({}, { tier_open: false, tier_price_inr: null, member_count: 0 });
+    expect(screen.getByRole('link', { name: 'See membership' })).toHaveAttribute('href', '/mina/membership');
+    expect(card().textContent).toContain('Exclusive to Ultimate Member');
+    expect(card().textContent).toContain('Full post · 18 replies');
+    expect(card().textContent).not.toMatch(/₹|Unlock|Free/);
+  });
+
   it('an older server reply without the new details still renders', () => {
     show({ lock: { audience: 'tier', tier_name: 'Pro' } });
     expect(screen.getByRole('link', { name: 'Unlock with Pro' })).toBeInTheDocument();
