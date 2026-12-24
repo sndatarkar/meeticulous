@@ -267,11 +267,12 @@ const getHostProducts = async (req, res) => {
 const getProduct = async (req, res) => {
   try {
     const { data, error } = await supabaseAdmin.from('products')
-      .select('id, title, description, type, price, thumbnail_url, slug, purchase_count, profiles!products_host_id_fkey(name, username, profile_image, tagline)')
+      .select('id, host_id, title, description, type, price, thumbnail_url, slug, purchase_count, profiles!products_host_id_fkey(name, username, profile_image, tagline)')
       .eq('id', req.params.id).eq('is_active', true).single();
     if (error || !data) return res.status(404).json({ message: 'Product not found' });
-    if (await isHostPageClosed({ username: data.profiles?.username })) return sendPageClosed(res);
-    res.json(data);
+    const { host_id: hostId, ...product } = data;
+    if (await isHostPageClosed({ id: hostId })) return sendPageClosed(res);
+    res.json(product);
   } catch (error) { safeError(res, error); }
 };
 
@@ -387,7 +388,8 @@ const freeDownload = async (req, res) => {
       return res.json({ download_token: existing.download_token, purchase_id: existing.id, reused: true });
     }
 
-    // After the re-send above: someone who already has it gets their link either way.
+    // After the re-send above, so a link that still works is sent again. Once it has expired they
+    // use "get your link again" (resendDownloadLink), which a closed page does not stop.
     if (await refuseClosedSale(res, product.host_id)) return;
 
     const downloadToken = crypto.randomUUID();

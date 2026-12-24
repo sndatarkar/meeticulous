@@ -34,15 +34,74 @@ test('finds a closed host by id and by username in any letter case', async () =>
   expect(await hostPage.isHostPageClosed({ username: undefined })).toBe(false);
 });
 
+const settle = () => new Promise((r) => setImmediate(r));
+const never = () => new Proxy({}, { get: (_t, k) => (k === 'then' ? () => {} : () => never()) });
+
 test('one read serves everybody for 60 seconds, also when many ask at once', async () => {
   use(fakeDb(HOSTS()));
   await Promise.all([hostPage.closedHosts(), hostPage.closedHosts()]);
   clock.mockReturnValue(1_059_000);
   await hostPage.closedHosts();
   expect(supabaseAdmin.from).toHaveBeenCalledTimes(1);
-  clock.mockReturnValue(1_061_000);
+});
+
+test('after 60 seconds the old answer is given at once and one read refreshes it behind', async () => {
+  use(fakeDb(HOSTS()));
   await hostPage.closedHosts();
-  expect(supabaseAdmin.from).toHaveBeenCalledTimes(2);
+  clock.mockReturnValue(1_061_000);
+  use(fakeDb({ profiles: [{ id: 'h2', username: 'ravi', page_closed: true }] }));
+  expect([await hostPage.isHostPageClosed({ id: 'h1' }), await hostPage.isHostPageClosed({ id: 'h2' })]).toEqual([true, false]);
+  await settle();
+  expect([await hostPage.isHostPageClosed({ id: 'h1' }), await hostPage.isHostPageClosed({ id: 'h2' })]).toEqual([false, true]);
+  expect(supabaseAdmin.from).toHaveBeenCalledTimes(1);
+});
+
+test('a database that never answers holds nobody once there is an answer', async () => {
+  use(fakeDb(HOSTS()));
+  await hostPage.closedHosts();
+  clock.mockReturnValue(1_061_000);
+  use(never);
+  expect(await hostPage.isHostPageClosed({ id: 'h1' })).toBe(true);
+});
+
+describe('with a slow first read', () => {
+  afterEach(() => jest.useRealTimers());
+
+  test('nobody counts as closed after 2 seconds, later visitors do not wait, and a late answer still counts', async () => {
+    jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+    let answer;
+    use(() => { const q = new Proxy({}, { get: (_t, k) => (k === 'then' ? (ok) => { answer = ok; } : () => q) }); return q; });
+    const first = hostPage.isHostPageClosed({ id: 'h1' });
+    await jest.advanceTimersByTimeAsync(2_000);
+    expect(await first).toBe(false);
+    expect(console.error).toHaveBeenCalled();
+    expect(await hostPage.isHostPageClosed({ id: 'h1' })).toBe(false); // no timer moved: it did not wait
+    expect(supabaseAdmin.from).toHaveBeenCalledTimes(1);
+    answer({ data: HOSTS().profiles.slice(0, 1), error: null });
+    await settle();
+    expect(await hostPage.isHostPageClosed({ id: 'h1' })).toBe(true);
+  });
+
+  test('a read that hangs is given up, so a later one can run', async () => {
+    jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+    use(never);
+    const first = hostPage.closedHosts();
+    await jest.advanceTimersByTimeAsync(30_000);
+    await first;
+    use(fakeDb(HOSTS()));
+    jest.setSystemTime(Date.now() + 60_000);
+    await hostPage.closedHosts();
+    await settle();
+    expect(await hostPage.isHostPageClosed({ id: 'h1' })).toBe(true);
+  });
+});
+
+test('clear() makes the next visitor wait for a fresh read', async () => {
+  use(fakeDb(HOSTS()));
+  await hostPage.closedHosts();
+  use(fakeDb({ profiles: [] }));
+  hostPage.clear();
+  expect(await hostPage.isHostPageClosed({ id: 'h1' })).toBe(false);
 });
 
 test('column not there yet: nobody is closed, and nothing is logged as a fault', async () => {
@@ -56,10 +115,18 @@ test('a failed read keeps the last answer, says so, and asks again soon', async 
   await hostPage.closedHosts();
   clock.mockReturnValue(1_061_000);
   use(failing({ message: 'timeout' }));
+  const unhandled = jest.fn();
+  process.on('unhandledRejection', unhandled);
+  await hostPage.closedHosts();
+  await settle();
+  process.off('unhandledRejection', unhandled);
+  expect(unhandled).not.toHaveBeenCalled();
   expect(await hostPage.isHostPageClosed({ id: 'h1' })).toBe(true);
   expect(console.error).toHaveBeenCalledWith(expect.stringContaining('[hostPage]'), 'timeout');
   clock.mockReturnValue(1_067_000);
   use(fakeDb({ profiles: [] }));
+  await hostPage.closedHosts();
+  await settle();
   expect(await hostPage.isHostPageClosed({ id: 'h1' })).toBe(false);
 });
 

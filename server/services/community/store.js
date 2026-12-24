@@ -155,14 +155,15 @@ const searchMentionable = async (q, { limit = 8 } = {}) => {
     .select('id, username, name, first_name, profile_image, is_host')
     .eq('is_banned', false)
     .not('username', 'is', null);
-  const [profiles, members] = await Promise.all([
+  const [profiles, members, closed] = await Promise.all([
     run(term ? base.or(`username.ilike.*${term}*,name.ilike.*${term}*`).limit(40) : base.limit(60)),
     run(db('community_members').select('user_id, badge')),
+    closedHosts(),
   ]);
   const badgeBy = new Map((members || []).map((m) => [m.user_id, m.badge]));
   const memberSet = new Set((members || []).map((m) => m.user_id));
   return (profiles || [])
-    .filter((p) => p.is_host || memberSet.has(p.id))
+    .filter((p) => (p.is_host || memberSet.has(p.id)) && !closed.ids.has(p.id))
     .slice(0, limit)
     .map((p) => ({
       id: p.id,
