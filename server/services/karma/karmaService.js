@@ -6,6 +6,7 @@
  * rule-based comes from karmaReconcile.js.
  */
 const { supabaseAdmin } = require('../../config/supabase');
+const { closedHosts } = require('../hostPage');
 const {
   RULES, levelFor, guestStanding, LEADERBOARD_MIN_BOOKINGS, LEADERBOARD_MIN_INDEXABLE,
 } = require('../../config/karmaRules');
@@ -154,11 +155,12 @@ function windowStart(period) {
 
 async function buildPeriod(period) {
   const since = windowStart(period);
+  const closed = await closedHosts();
   const hosts = (await rows(supabaseAdmin.from('profiles')
     .select('id, name, username, profile_image, is_verified, primary_category, location, is_banned, is_indexable, onboarding_completed, leaderboard_opt_out')
     .eq('role', 'host')))
     .filter((h) => !h.is_banned && h.is_indexable !== false && h.onboarding_completed && !h.leaderboard_opt_out
-      && h.username && !HIDDEN_USERNAMES.has(h.username));
+      && h.username && !HIDDEN_USERNAMES.has(h.username) && !closed.ids.has(h.id));
   const ids = hosts.map((h) => h.id);
   if (!ids.length) return [];
 

@@ -53,6 +53,7 @@ const GUIDES = [
   { title: 'Paid appointment booking apps in India, compared in ₹', href: '/blog/paid-appointment-booking-apps-india' },
   { title: 'Booking apps that take UPI in India', href: '/blog/upi-appointment-booking-apps-india' },
   { title: 'Topmate alternatives in India, fees compared', href: '/blog/topmate-alternatives-india' },
+  { title: 'Cal.com alternatives in India, 8 tools compared', href: '/blog/cal-com-alternatives-india' },
   { title: 'How to get set up on Meeticulous', href: '/blog/get-started-with-meeticulous' },
   { title: 'How to get clients: 7 channels ranked', href: '/blog/how-to-get-clients' },
   { title: 'Platforms for selling digital products in India', href: '/blog/best-platform-to-sell-digital-products-india' },

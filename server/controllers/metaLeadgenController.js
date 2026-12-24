@@ -14,7 +14,7 @@
  *   FB_WEBHOOK_VERIFY_TOKEN — echoed-challenge token for the GET handshake
  *   FB_APP_SECRET           — verifies the POST signature (app's secret)
  *   FB_PAGE_ACCESS_TOKEN    — reads the lead's field_data from the Graph API
- *   FB_API_VERSION          — optional, defaults v19.0 (same as trackServer)
+ *   FB_API_VERSION          — optional, default lives in utils/trackServer
  *
  * Always 200s a verified POST (so Meta doesn't retry a lead we simply can't fetch);
  * 401 only on a bad signature, 503 when unconfigured.
@@ -22,8 +22,8 @@
 const crypto = require('crypto');
 const { safeError } = require('../utils/httpError');
 const { safeUpsertLead } = require('../services/crm/leadService');
+const { FB_API_VER } = require('../utils/trackServer');
 
-const FB_API_VER = process.env.FB_API_VERSION || 'v19.0';
 
 // GET handshake: Meta calls this once when you subscribe the webhook.
 function verifyMetaLeadgen(req, res) {

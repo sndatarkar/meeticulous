@@ -28,7 +28,7 @@ export default function GatedPostCard({ item }) {
   const joinKey = closed ? null : freeSubscribers ? 'free' : lock.tier_name;
   const joinTo = item.author?.profile_url
     ? `${item.author.profile_url}/membership${joinKey ? `?join=${encodeURIComponent(joinKey)}` : ''}`
-    : '#';
+    : null; // no page to join on
 
   return (
     <article data-testid="item-card" aria-label="Members-only post" className="mt-card mt-card--feed mt-gated">

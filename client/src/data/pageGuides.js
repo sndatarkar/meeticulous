@@ -321,6 +321,7 @@ export const PAGE_GUIDES = {
   '/glossary/upi': [
     { to: '/features/payments', title: 'Take payment before the appointment' },
     { to: '/compare/calendly-alternative', title: 'Calendly and Meeticulous compared' },
+    { to: '/compare/cal-com-alternative', title: 'Cal.com and Meeticulous compared' },
   ],
   '/glossary/gst-invoice': [
     { to: '/features/payments', title: 'Take payment before the appointment' },
@@ -329,6 +330,7 @@ export const PAGE_GUIDES = {
   '/glossary/payment-gateway': [
     { to: '/features/payments', title: 'Take payment before the appointment' },
     { to: '/compare/calendly-alternative', title: 'Calendly and Meeticulous compared' },
+    { to: '/compare/cal-com-alternative', title: 'Cal.com and Meeticulous compared' },
   ],
   '/glossary/payout': [
     { to: '/features/payments', title: 'Take payment before the appointment' },

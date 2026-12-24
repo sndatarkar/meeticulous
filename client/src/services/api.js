@@ -568,6 +568,36 @@ export const uploadProductFile = (file) => {
   });
 };
 
+// Large product files go straight from the browser to storage: ask the API to start,
+// PUT the file there, ask the API to check it. Only when the options say `direct`.
+export const getProductFileOptions = () => API.get('/upload/product-file/options');
+
+// Resolves like uploadProductFile. A failed PUT is thrown with `putFailed` set.
+// `signal` stops the upload at any step.
+export const uploadProductFileDirect = async (file, onProgress, signal) => {
+  const { data: start } = await API.post('/upload/product-file/start', { name: file.name, size: file.size }, { signal });
+  try {
+    // Plain axios, so no login token reaches the storage host. `Accept: null` drops the
+    // axios default: only the headers the link was signed for are sent.
+    await axios.put(start.url, file, {
+      headers: { Accept: null, ...start.headers },
+      signal,
+      onUploadProgress: (e) => onProgress?.(Math.round((e.loaded / (e.total || file.size)) * 100)),
+    });
+  } catch (error) {
+    error.putFailed = true;
+    throw error;
+  }
+  // Longer than usual: the server copies the whole file before it answers. If the reply
+  // is lost, asking once more is safe: finish then returns the finished file.
+  const finish = () => API.post('/upload/product-file/finish', { key: start.key }, { timeout: 120000, signal });
+  const { data } = await finish().catch((error) => {
+    if (signal?.aborted || (error.response && ![502, 504].includes(error.response.status))) throw error;
+    return finish();
+  });
+  return { data: { url: data.url, name: file.name, size: data.size } };
+};
+
 // ── Vendor dashboard ──────────────────────────────────────────
 // Activation funnel: stamp the host's first link-share (fire-and-forget, never blocks UX).
 export const markLinkShared     = ()          => API.post('/vendor/share-signal').catch(() => {});
@@ -616,7 +646,8 @@ export const deleteProduct       = (id)       => API.delete(`/products/${id}`);
 export const getHostProducts     = (username) => API.get(`/products/host/${username}`);
 export const getProduct          = (id)       => API.get(`/products/${id}`);
 // Slug-first public detail (host username + slug-or-id); themed + fee included.
-export const getProductPublic    = (username, key) => API.get(`/products/p/${encodeURIComponent(username)}/${encodeURIComponent(key)}`);
+// `dl`: a buyer's download token, so their product still opens when the host's page is closed.
+export const getProductPublic    = (username, key, dl) => API.get(`/products/p/${encodeURIComponent(username)}/${encodeURIComponent(key)}`, { params: { dl } });
 export const downloadProduct     = (token)    => API.get(`/products/download/${token}`);
 export const freeDownloadProduct = (data)     => API.post('/products/free-download', data);
 // Re-issue a lapsed download link (OTP-gated server-side).
@@ -1051,6 +1082,7 @@ export const adminHost360Notes      = (id)              => API.get(`/admin/host3
 export const adminHost360AddNote    = (id, body)       => API.post(`/admin/host360/${id}/notes`, body);
 export const adminHost360UpdateNote = (id, noteId, body) => API.put(`/admin/host360/${id}/notes/${noteId}`, body);
 export const adminHost360DeleteNote = (id, noteId)     => API.delete(`/admin/host360/${id}/notes/${noteId}`);
+export const adminHost360ClosePage  = (id, body)       => API.post(`/admin/host360/${id}/actions/close-page`, body);
 export const adminHost360Suspend    = (id, body)       => API.post(`/admin/host360/${id}/actions/suspend`, body);
 export const adminHost360SetPlan    = (id, body)       => API.post(`/admin/host360/${id}/actions/plan`, body);
 export const adminHost360AssignAm   = (id, body)       => API.post(`/admin/host360/${id}/actions/assign-am`, body);

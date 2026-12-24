@@ -35,6 +35,8 @@ import { cancellationSegments } from "../lib/cancellationPolicy";
 import CancellationPolicyNote from "../components/booking/CancellationPolicyNote";
 import BillingStateInput from "../components/ui/BillingStateInput";
 import { toastError } from '../utils/toastError';
+import { closedReason } from '../utils/fetchError';
+import HostPageClosed from '../components/common/HostPageClosed';
 import { slotPartsInTz } from '../utils/slotDeepLink';
 import Seo from '../components/common/Seo';
 import firstNameOf from "../utils/firstName";
@@ -183,6 +185,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     pan: user?.billing_details?.pan || "",
   });
   const [showBilling, setShowBilling] = useState(false); // reveal optional billing address / GSTIN / notes
+  const [pageClosed, setPageClosed] = useState(false);
   const [errors, setErrors] = useState({}); // details form: { name, email, phone, state }
   const clearError = (key) => setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
   const [resendIn, setResendIn] = useOtpCooldown();
@@ -313,8 +316,10 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
           host_id: data.host?.id,
           price: Number(data.service?.price) || 0,
         });
-      } catch {
-        toast.error("Service not found");
+      } catch (err) {
+        const closed = closedReason(err);
+        if (closed) setPageClosed(closed);
+        else toast.error("Service not found");
       } finally {
         setLoading(false);
       }
@@ -944,6 +949,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         <p className="mt-1 text-sm text-muted">Just a moment while we load the calendar…</p>
       </div>
     );
+  if (pageClosed) return <HostPageClosed code={pageClosed} />;
   if (!service)
     return (
       <div className="min-h-screen flex items-center justify-center">
