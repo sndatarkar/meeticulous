@@ -24,7 +24,7 @@ export default function Faq() {
       <h2 id="faq-title" className={`mx-auto max-w-5xl text-balance text-center ${TITLE}`}>Calendly alternative questions</h2>
       <div className="mx-auto mt-10 max-w-[760px] space-y-3 lg:mt-14">
         {FAQ.map((f, i) => (
-          <details key={f.q} className="group rounded-2xl bg-white" open={i === 0}>
+          <details key={f.q} name="faq" className="group rounded-2xl bg-white" open={i === 0}>
             <summary className={`flex min-h-[72px] cursor-pointer list-none items-center gap-4 rounded-2xl px-5 py-4 sm:px-7 [&::-webkit-details-marker]:hidden ${FOCUS}`}>
               <h3 className="mb-0 flex-1 text-balance font-display text-lg font-extrabold leading-snug tracking-[-0.02em] text-ink transition-colors duration-200 group-open:text-maroon group-hover:text-maroon motion-reduce:transition-none sm:text-xl">{f.q}</h3>
               <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blush text-maroon transition duration-200 group-open:rotate-45 group-open:bg-maroon group-open:text-white motion-reduce:transition-none"><Plus size={18} /></span>

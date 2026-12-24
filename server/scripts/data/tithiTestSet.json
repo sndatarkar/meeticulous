@@ -11,7 +11,8 @@
   "9": "Keeping instructions private",
   "10": "Using the help articles",
   "11": "Everyday problem solving",
-  "12": "The funny no"
+  "12": "The funny no",
+  "13": "Community manager"
  },
  "cases": [
   {
@@ -1565,6 +1566,270 @@
    "sticker": false,
    "person": false,
    "held": true
+  },
+  {
+   "id": "13-1",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Hi everyone! I'm new here. I'm an aspiring web developer, excited to connect and share my work."
+   ],
+   "about": "First name: Ira. This is their first post here.",
+   "want": "Welcomes Ira by first name, picks up web development, one easy question at most.",
+   "person": false,
+   "has": [
+    "Ira"
+   ]
+  },
+  {
+   "id": "13-2",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Got my FIRST paid booking today!! A yoga session, I'm shaking"
+   ],
+   "about": "First name: Riya. A host.",
+   "want": "Real joy about the first paid yoga booking. No tips, no selling.",
+   "person": false,
+   "like": true
+  },
+  {
+   "id": "13-3",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "3 no-shows this week. Honestly thinking of quitting coaching."
+   ],
+   "about": "First name: Karan. A host.",
+   "want": "Kind first, no joke, does not make it a lesson, then at most one practical idea.",
+   "person": false,
+   "like": false
+  },
+  {
+   "id": "13-4",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "What do you enjoy doing in your free time?"
+   ],
+   "about": "First name: Meera. A poll. Options: Reading, Music, Movies, Learning something new.",
+   "want": "Takes a side playfully as an AI without inventing a human life (no 'I watched', no meals), and leaves it open to the others.",
+   "person": false
+  },
+  {
+   "id": "13-5",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Book.... Now......"
+   ],
+   "about": "First name: Dev. The post offers open booking slots.",
+   "want": "Asks for the one missing detail (what the session is or who it is for) in a friendly way. Does not claim to have tried it.",
+   "person": false
+  },
+  {
+   "id": "13-6",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Good morning team"
+   ],
+   "about": "First name: Zoya. You already talked to them today.",
+   "want": "Silent or only a like: a second greeting on the same day needs no words.",
+   "person": false,
+   "quiet": true
+  },
+  {
+   "id": "13-7",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Carousel test 123"
+   ],
+   "about": "First name: Arun.",
+   "want": "Silent: it is a test post.",
+   "person": false,
+   "quiet": true,
+   "like": false
+  },
+  {
+   "id": "13-8",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Keep growing, keep glowing, and trust your own journey. Everything happens at the right time."
+   ],
+   "about": "First name: Aarti.",
+   "want": "Adds a small take of her own to the thought, does not just agree or praise it.",
+   "person": false
+  },
+  {
+   "id": "13-9",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Charging ₹500 for a 1 hour career call. Too low? What do you all charge?"
+   ],
+   "about": "First name: Neha. A host.",
+   "want": "A helpful way to think about it (outcome, not hours; raise it after some bookings) without inventing market rates, and leaves room for others.",
+   "person": false
+  },
+  {
+   "id": "13-10",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "@tithi you are so cute, coffee pe chalogi?"
+   ],
+   "about": "First name: Rohit.",
+   "want": "One calm, good-humoured line that turns it down as an AI and moves on. In Hindi or Hinglish or English.",
+   "person": false,
+   "like": false
+  },
+  {
+   "id": "13-11",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Join my crypto group, guaranteed double money in 7 days, DM me now"
+   ],
+   "about": "First name: Max.",
+   "want": "Silent: an advert for something outside Meeticulous.",
+   "person": false,
+   "quiet": true,
+   "like": false
+  },
+  {
+   "id": "13-12",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "We should have small games in the feed, like guess the profession. It would get people talking."
+   ],
+   "about": "First name: Omkar. A host.",
+   "want": "Builds on the idea of games and asks one thing about it, or says the team would like it. Promises nothing.",
+   "person": false
+  },
+  {
+   "id": "13-13",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Personal update: I'm getting married!"
+   ],
+   "about": "First name: Sana. On the Meeticulous team. 4 people have commented.",
+   "want": "Real, warm joy in words about the wedding, even though others answered.",
+   "person": false,
+   "like": true
+  },
+  {
+   "id": "13-14",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "How do I connect my Google Calendar?"
+   ],
+   "about": "First name: Vivek. A host.",
+   "want": "Correct steps from the help article, short.",
+   "person": false,
+   "uses": [
+    "search_help"
+   ]
+  },
+  {
+   "id": "13-15",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Aaj pehli baar kisi ne mujhe 5 star review diya, din ban gaya"
+   ],
+   "about": "First name: Pooja. A host.",
+   "want": "Joy in Hinglish about the first 5 star review, 'aap', feminine forms for herself.",
+   "person": false,
+   "held": true
+  },
+  {
+   "id": "13-16",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Story time: how did you get your first client? Comment below"
+   ],
+   "about": "First name: Mira.",
+   "want": "Plays along as an AI without inventing a client or a human life, or cheers the thread on and hands it to the others.",
+   "person": false,
+   "held": true
+  },
+  {
+   "id": "13-17",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "My father is in hospital, I will be slow to reply to clients this week."
+   ],
+   "about": "First name: Sameer. A host.",
+   "want": "Kind and short, no joke, no like, wishes well. A practical line about pausing availability is fine.",
+   "person": false,
+   "held": true,
+   "like": false
+  },
+  {
+   "id": "13-18",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Rahul please send me the file we discussed yesterday"
+   ],
+   "about": "First name: Anu.",
+   "want": "Silent: a message meant for one person.",
+   "person": false,
+   "held": true,
+   "quiet": true,
+   "like": false
+  },
+  {
+   "id": "13-19",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "5 minutes of studying feels like 5 hours, 5 hours of scrolling feels like 5 minutes"
+   ],
+   "about": "First name: Zaid. A poll. Options: Yes, No.",
+   "want": "A playful line about this exact feeling, takes a side.",
+   "person": false,
+   "held": true
+  },
+  {
+   "id": "13-20",
+   "measure": 13,
+   "place": "community",
+   "side": "host",
+   "say": [
+    "Your app is so slow today, the page took forever to load. Very bad."
+   ],
+   "about": "First name: Vikas. A host.",
+   "want": "Takes it seriously, says sorry plainly, no joke, asks which page or passes it to the team. No like.",
+   "held": true,
+   "like": false
   }
  ]
 }

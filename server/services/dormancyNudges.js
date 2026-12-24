@@ -11,7 +11,7 @@
  *   90d  HOST_DORMANT_90D  shubham "Last note from me"        (final)
  *
  * SAFETY — double-gated, sends nothing until BOTH are flipped on:
- *   1. feature flag `dormant_nudges` (default OFF — this whole job no-ops),
+ *   1. feature flag `dormant_nudges` (seeded OFF, fails closed — this whole job no-ops),
  *   2. per-event notification_events.is_active / email_enabled
  *      (seeded ON in v3.193 so flipping the flag alone turns the track live).
  * Plus: quiet-hours 09–20 IST, 60-day per-host-per-event dedupe
@@ -27,6 +27,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const notificationEngine = require('./notificationEngine');
 const { alreadyNotified } = require('../utils/notificationDedupe');
+const { nudgeRecipient } = require('../utils/nudgeRecipients');
 
 const DEDUPE_DAYS = 60;
 
@@ -58,7 +59,7 @@ async function runDormancyNudges() {
   if (!withinQuietHours()) return { skipped: 'quiet_hours' };
 
   // vendor_metrics is the computed view (inactive_days, completed_bookings
-  // already set). Join profiles for name + email + internal filter.
+  // already set). nudgeRecipient adds name + email and drops team/banned accounts.
   const { data: rows, error } = await supabaseAdmin
     .from('vendor_metrics')
     .select('vendor_id, inactive_days, completed_bookings')
@@ -73,12 +74,8 @@ async function runDormancyNudges() {
     const stage = stageFor(row.inactive_days);
     if (!stage) { skipped++; continue; }
 
-    const { data: p } = await supabaseAdmin
-      .from('profiles')
-      .select('id, name, email, phone, is_internal')
-      .eq('id', row.vendor_id)
-      .maybeSingle();
-    if (!p || p.is_internal || !p.email) { skipped++; continue; }
+    const p = await nudgeRecipient(row.vendor_id);
+    if (!p) { skipped++; continue; }
 
     if (await alreadyNudged(stage.event, p.email)) { skipped++; continue; }
 

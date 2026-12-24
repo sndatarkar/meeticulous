@@ -27,7 +27,12 @@ jest.mock('../../../services/community/store', () => ({
   insertComment: jest.fn(),
   getPost: jest.fn(),
   listCommentsBefore: jest.fn(),
+  listHeldNotes: jest.fn(),
+  updatePost: jest.fn(),
+  addReaction: jest.fn(),
 }));
+const mockSeen = { about: 'First name: Asha.', images: [], recent: [] };
+jest.mock('../../../services/community/tithiContext', () => ({ postContext: jest.fn(async () => mockSeen) }));
 jest.mock('../../../services/botService', () => ({
   askBot: jest.fn(), answerWithoutAi: jest.fn(),
   redactPii: (s) => String(s ?? '').replace(/\b[6-9]\d{9}\b/g, '[phone]'),
@@ -36,7 +41,7 @@ jest.mock('../../../services/community/replyGate', () => ({ decide: jest.fn(), c
 jest.mock('../../../services/bot/escalationService', () => ({ recordAndNotify: jest.fn() }));
 jest.mock('../../../services/bot/freeTalk', () => ({ isOn: jest.fn(async () => false) }));
 jest.mock('../../../lib/talkLimit', () => ({ take: jest.fn(async () => ({ allowed: true })) }));
-jest.mock('../../../services/community/notify', () => ({ onMentions: jest.fn() }));
+jest.mock('../../../services/community/notify', () => ({ onMentions: jest.fn(), onComment: jest.fn() }));
 
 const { isFeatureEnabled } = require('../../../services/featureFlags');
 const botService = require('../../../services/botService');
@@ -93,7 +98,7 @@ describe('the 5-minute poll does not pay twice for the same PR', () => {
     mockAiResponse = '[[SKIP]]';
     await tithi.publishReleaseNote({ pr: PR, release: '2026-11' });
     const res = await tithi.publishReleaseNote({ pr: PR_B, release: '2026-11' });
-    expect(res.posted).toBe(true);
+    expect(res.held).toBe(true);
     expect(mockAiCalls).toBe(2);
   });
 
@@ -108,7 +113,7 @@ describe('the 5-minute poll does not pay twice for the same PR', () => {
 
     clock.mockReturnValue(t0 + 60 * 60 * 1000 + 1);
     mockAiResponse = 'Headline\n\nBody.';
-    expect((await tithi.publishReleaseNote({ pr: PR, release: '2026-11' })).posted).toBe(true);
+    expect((await tithi.publishReleaseNote({ pr: PR, release: '2026-11' })).held).toBe(true);
     expect(mockAiCalls).toBe(2);
   });
 });
@@ -139,7 +144,7 @@ describe('[[SKIP]] — model declines a not-live change instead of posting the h
     store.getSpaceByKey.mockResolvedValue({ id: 'space-1' });
     store.insertPost.mockResolvedValue({ id: 'post-1' });
     const res = await tithi.publishReleaseNote({ pr: PR_B, release: '2026-11' });
-    expect(res.posted).toBe(true);
+    expect(res.held).toBe(true);
     expect(store.insertPost).toHaveBeenCalled();
   });
 
@@ -213,6 +218,21 @@ describe('pure helpers', () => {
     expect(tithi.parseCommunityBlock('Community: draft one\n\nCommunity: final line')).toBe('final line');
   });
 
+  // Live on 2026-12-24: "Hosts can now pick a style for their member passes and a".
+  test.each([
+    ['Hosts can now pick a style for their member passes and a colour for each tier, right up until the first member joins.',
+      'Hosts can now pick a style for their member passes and a colour for each tier'],
+    ["Your memberships now live in folders as member passes, so you can see what you've joined, when it renews and what to do next in one place.",
+      "Your memberships now live in folders as member passes, so you can see what you've joined"],
+    ['Tithi now reads your whole post before she answers, title and all. She can explain refunds.',
+      'Tithi now reads your whole post before she answers, title and all'],
+    ['When you reschedule, the slot is checked before the fee is charged so you never pay for a time that has already gone',
+      'When you reschedule, the slot is checked before the fee is charged so you never pay for…'],
+  ])('a long first line becomes a whole headline: %s', (line, want) => {
+    expect(tithi.briefNote(line).headline).toBe(want);
+    expect(want.length).toBeLessThanOrEqual(90);
+  });
+
   test('briefNote posts the author copy as-is', () => {
     const { headline, body } = tithi.briefNote('Confirmations are near-instant now.');
     expect(body).toBe('Confirmations are near-instant now.');
@@ -244,10 +264,10 @@ describe('voice guardrails survive the humour layer', () => {
     expect(tithi.VOICE).not.toMatch(/unmistakably human|never say or imply you are an ai|brush it off/i);
     expect(tithi.VOICE).toMatch(/never claim to be human/i);
     expect(tithi.VOICE).toMatch(/never invent/i);
-    // the locked voice: Trevor Noah × Shakespeare, raised by Pu La Deshpande
-    expect(tithi.VOICE).toMatch(/trevor.noah/i);
-    expect(tithi.VOICE).toMatch(/shakespeare/i);
-    expect(tithi.VOICE).toMatch(/deshpande/i);
+    // one person everywhere, and no famous name in her instructions (docs/tithi-voice.md says why)
+    expect(tithi.VOICE).toContain(require('../../../services/community/tithiVoice').STYLE);
+    expect(tithi.VOICE).not.toMatch(/trevor|shakespeare|deshpande|zakir|kapil|vivekananda|kalam|vajpayee|srivastav|murty/i);
+    expect(tithi.VOICE).toMatch(/community manager/i);
   });
 });
 
@@ -313,7 +333,7 @@ describe('publishReleaseNote gating', () => {
     store.insertPost.mockResolvedValue({ id: 'chore-post' });
     const pr = { number: 50, title: 'chore: bump deps', body: 'Community: Everything is a little snappier today.' };
     const res = await tithi.publishReleaseNote({ pr, release: '2026-11' });
-    expect(res.posted).toBe(true);
+    expect(res.held).toBe(true);
     const [row] = store.insertPost.mock.calls[0];
     expect(row.body).toBe('Everything is a little snappier today.');
   });
@@ -586,21 +606,159 @@ describe('replyToMention (@tithi anywhere in a thread)', () => {
 });
 
 describe('publishReleaseNote happy path', () => {
-  test('posts an announcement into updates as Tithi, deterministic slug, indexable', async () => {
+  test('saves the note hidden in updates until the ship is live, deterministic slug', async () => {
     store.getPostBySlug.mockResolvedValue(null);
     store.getSpaceByKey.mockResolvedValue({ id: 'updates-space-id', key: 'updates' });
     store.insertPost.mockResolvedValue({ id: 'new-post-id' });
 
     const res = await tithi.publishReleaseNote({ pr: PR_B, release: 'release/2026-11' });
 
-    expect(res).toMatchObject({ posted: true, postId: 'new-post-id', slug: 'faster-booking-confirmations-pr-412', kind: 'feature' });
+    expect(res).toMatchObject({ held: true, postId: 'new-post-id', slug: 'faster-booking-confirmations-pr-412', kind: 'feature' });
+    expect(res.posted).toBeUndefined();
     expect(store.getSpaceByKey).toHaveBeenCalledWith('updates');
     const [row, makeSlug] = store.insertPost.mock.calls[0];
     expect(row).toMatchObject({
-      kind: 'post', format: 'announcement', author_id: 'tithi-uuid', space_id: 'updates-space-id', status: 'visible',
+      kind: 'post', format: 'announcement', author_id: 'tithi-uuid', space_id: 'updates-space-id',
+      status: 'hidden', is_indexable: false, admin_note: tithi.HELD,
     });
     expect(makeSlug()).toBe('faster-booking-confirmations-pr-412');
-    expect(store.refreshIndexable).toHaveBeenCalledWith('new-post-id');
+    expect(store.refreshIndexable).not.toHaveBeenCalled();
+  });
+});
+
+describe('publishShippedNotes: held notes go public once their ship is live', () => {
+  const SHIP = { number: 900, mergedAt: '2026-12-24T10:00:00Z' };
+  const note = (id, title, at) => ({ id, title, body: `${title}, in full.`, created_at: at, status: 'hidden', admin_note: tithi.HELD });
+  const A = note('a', 'Passes live in folders', '2026-12-24T02:43:33+00:00');
+  const B = note('b', 'Pick a pass style', '2026-12-24T02:56:42+00:00');
+  const LATER = note('c', 'Not in this ship', '2026-12-24T10:20:00+00:00');
+
+  beforeEach(() => {
+    store.listHeldNotes.mockResolvedValue([A, B, LATER]);
+    store.getSpaceByKey.mockResolvedValue({ id: 'updates-space-id' });
+    store.insertPost.mockResolvedValue({ id: 'feed-post' });
+    store.updatePost.mockImplementation(async (id) => ({ id }));
+  });
+
+  test('publishes only what was in the ship, dated now, and only if still held', async () => {
+    const before = Date.now();
+    expect(await tithi.publishShippedNotes({ ship: SHIP })).toEqual({ published: 2 });
+    expect(store.updatePost.mock.calls.map((c) => c[0])).toEqual(['a', 'b']);
+    const [, patch, where] = store.updatePost.mock.calls[0];
+    expect(patch).toMatchObject({ status: 'visible', admin_note: null });
+    expect(Math.abs(new Date(patch.created_at).getTime() - before)).toBeLessThan(5000);
+    expect(patch.last_activity_at).toBe(patch.created_at);
+    expect(where).toEqual({ status: 'hidden', admin_note: tithi.HELD });
+    expect(store.refreshIndexable).toHaveBeenCalledWith('a');
+  });
+
+  test('writes one feed post that lists what is live', async () => {
+    await tithi.publishShippedNotes({ ship: SHIP });
+    expect(store.insertPost).toHaveBeenCalledTimes(1);
+    const [row, makeSlug] = store.insertPost.mock.calls[0];
+    expect(makeSlug()).toBe('shipped-pr-900');
+    expect(row).toMatchObject({ format: 'announcement', author_id: 'tithi-uuid', space_id: 'updates-space-id', status: 'visible' });
+    expect(row.title).toBe('2 updates just went live');
+    expect(row.body).toContain('• Passes live in folders\n• Pick a pass style');
+    expect(row.body).not.toContain('Not in this ship');
+  });
+
+  test('one update: the feed post is about that update', async () => {
+    store.listHeldNotes.mockResolvedValue([A]);
+    await tithi.publishShippedNotes({ ship: SHIP });
+    const [row] = store.insertPost.mock.calls[0];
+    expect(row.title).toBe('Just went live: Passes live in folders');
+    expect(row.body).toContain('Passes live in folders, in full.');
+  });
+
+  test('a long ship lists eight and counts the rest', async () => {
+    store.listHeldNotes.mockResolvedValue(Array.from({ length: 11 }, (_, i) => note(`n${i}`, `Change ${i}`, A.created_at)));
+    await tithi.publishShippedNotes({ ship: SHIP });
+    const [row] = store.insertPost.mock.calls[0];
+    expect(row.body.match(/^• /gm)).toHaveLength(9);
+    expect(row.body).toContain('• and 3 more');
+  });
+
+  test('nothing held -> no feed post', async () => {
+    store.listHeldNotes.mockResolvedValue([LATER]);
+    expect(await tithi.publishShippedNotes({ ship: SHIP })).toEqual({ published: 0 });
+    expect(store.insertPost).not.toHaveBeenCalled();
+  });
+
+  test('stopped half way last time -> the feed post is not repeated, the rest still go public', async () => {
+    store.listHeldNotes.mockResolvedValue([B]);
+    store.insertPost.mockRejectedValue(Object.assign(new Error('dup'), { code: '23505' }));
+    expect(await tithi.publishShippedNotes({ ship: SHIP })).toEqual({ published: 1 });
+  });
+
+  test('flag off or no community tables -> nothing goes public', async () => {
+    isFeatureEnabled.mockResolvedValue(false);
+    expect(await tithi.publishShippedNotes({ ship: SHIP })).toEqual({ skipped: 'flag_off' });
+    isFeatureEnabled.mockResolvedValue(true);
+    store.listHeldNotes.mockRejectedValue(Object.assign(new Error('x'), { code: 'COMMUNITY_UNAVAILABLE' }));
+    expect(await tithi.publishShippedNotes({ ship: SHIP })).toEqual({ skipped: 'unavailable' });
+    expect(store.updatePost).not.toHaveBeenCalled();
+  });
+});
+
+// 139 comments by 2026-12-24 and not one notification: a member only saw her welcome if they
+// happened to open the post again.
+describe('the member is told when she replies', () => {
+  const POST = { id: 'post-1', slug: 'hello', kind: 'post', author_id: 'member-1', title: '', body: 'how do payouts work?', status: 'visible', comment_count: 0 };
+  const COMMENT = { id: 'cm1', post_id: 'post-1', parent_id: null, author_id: 'member-2', body: 'how do I enable reminders?', status: 'visible' };
+  const told = { actorId: 'tithi-uuid', item: POST, comment: expect.objectContaining({ id: 'reply-1' }) };
+
+  beforeEach(() => {
+    tithi._resetFriendly();
+    store.countCommentsByAuthorOnPost.mockResolvedValue(0);
+    store.countRepliesByAuthor.mockResolvedValue(0);
+    store.countReplies.mockResolvedValue(0);
+    store.listCommentsBefore.mockResolvedValue([]);
+    store.getPost.mockResolvedValue(POST);
+    store.getProfile.mockResolvedValue({ id: 'member-1', is_host: true });
+    store.insertComment.mockImplementation(async (row) => ({ id: 'reply-1', ...row }));
+    replyGate.decide.mockResolvedValue({ act: true, route: 'support' });
+    replyGate.classify.mockResolvedValue({ answerable: true, route: 'support' });
+    replyGate.appendCta.mockImplementation((a) => a);
+    botService.askBot.mockResolvedValue({ answer: 'Sure.', escalate: false });
+  });
+
+  test('an answer to a post', async () => {
+    await tithi.replyToPost({ post: POST });
+    expect(notify.onComment).toHaveBeenCalledWith(told);
+  });
+
+  test('a friendly line on a post', async () => {
+    mockAiConfigured = true;
+    mockAiResponse = 'Good morning to you too!';
+    replyGate.decide.mockResolvedValue({ act: true, route: 'social' });
+    expect(await tithi.replyToPost({ post: { ...POST, body: 'Good morning everyone' } })).toMatchObject({ replied: true });
+    expect(notify.onComment).toHaveBeenCalledTimes(1);
+  });
+
+  test('an answer to a question in a comment, with the post it is on', async () => {
+    await tithi.replyToComment({ comment: COMMENT });
+    expect(notify.onComment).toHaveBeenCalledWith({ ...told, comment: expect.objectContaining({ parent_id: 'cm1' }) });
+  });
+
+  test('an answer to a mention, and a friendly line to one', async () => {
+    await tithi.replyToMention({ item: POST, comment: COMMENT });
+    mockAiConfigured = true;
+    mockAiResponse = 'Anytime!';
+    replyGate.classify.mockResolvedValue({ answerable: false, route: 'social' });
+    await tithi.replyToMention({ item: POST, comment: { ...COMMENT, id: 'cm2', body: 'thanks @tithi' } });
+    expect(notify.onComment).toHaveBeenCalledTimes(2);
+  });
+
+  test('a notification that fails never loses the reply', async () => {
+    notify.onComment.mockRejectedValueOnce(new Error('mail down'));
+    expect(await tithi.replyToPost({ post: POST })).toMatchObject({ replied: true, commentId: 'reply-1' });
+  });
+
+  test('when she tags the team under a comment, their link opens the post', async () => {
+    botService.askBot.mockResolvedValue({ answer: '', escalate: true, escalateReason: 'no_match' });
+    await tithi.replyToComment({ comment: COMMENT });
+    expect(notify.onMentions).toHaveBeenCalledWith(expect.objectContaining({ item: POST, usernames: ['team'] }));
   });
 });
 
@@ -828,13 +986,50 @@ describe('with free talk on', () => {
     expect(posted()[0].body).toBe('Morning!');
   });
 
-  test('still one friendly reply per member per day, and silence is remembered', async () => {
-    await tithi.replyToPost({ post: POST });
-    expect(await tithi.replyToPost({ post: { ...POST, id: 'ft2' } })).toEqual({ skipped: 'friendly_limit' });
-    tithi._resetFriendly();
+  test('she reads every post herself: no advert check first, and with the details of the post', async () => {
+    await tithi.replyToPost({ post: { ...POST, format: 'slot_drop', body: 'Book.... Now......' } });
+    expect(replyGate.decide).not.toHaveBeenCalled();
+    expect(botService.askBot).toHaveBeenCalledWith(expect.objectContaining({ seen: mockSeen }));
+  });
+
+  test('a post others have answered is still hers to judge; silence is remembered', async () => {
+    expect(await tithi.replyToPost({ post: { ...POST, comment_count: 3 } })).toMatchObject({ replied: true });
     botService.askBot.mockResolvedValue(answer({ answer: '', skip: true }));
     for (let i = 0; i < 3; i += 1) expect(await tithi.replyToPost({ post: { ...POST, id: 'ft3' } })).toEqual({ skipped: 'nothing_to_say' });
     expect(botService.askBot).toHaveBeenCalledTimes(2);
+    expect(store.addReaction).not.toHaveBeenCalled();
+  });
+
+  test('the sweep and the instant reply never both answer one comment', async () => {
+    const own = { ...POST, id: 'own2', author_id: 'tithi-uuid' };
+    const comment = { id: 'c20', post_id: 'own2', author_id: 'm2', body: 'How do I pay?', status: 'visible' };
+    store.getPost.mockResolvedValue(own);
+    const both = await Promise.all([tithi.replyToMention({ item: own, comment, continued: true }), tithi.replyToComment({ comment })]);
+    expect(both[0]).toMatchObject({ replied: true });
+    expect(both[1]).toEqual({ skipped: 'in_progress' });
+  });
+
+  test('a like alone, or a like with a reply', async () => {
+    botService.askBot.mockResolvedValue(answer({ answer: '', skip: true, like: true }));
+    expect(await tithi.replyToPost({ post: POST })).toEqual({ skipped: 'liked' });
+    expect(store.addReaction).toHaveBeenCalledWith('tithi-uuid', 'post', 'ft1');
+    expect(store.insertComment).not.toHaveBeenCalled();
+    botService.askBot.mockResolvedValue(answer({ like: true }));
+    store.addReaction.mockRejectedValueOnce(new Error('down')); // a lost like never loses the reply
+    await tithi.replyToMention({ item: POST, comment: { id: 'x', author_id: 'm2', body: '@tithi thanks!', status: 'visible' } });
+    expect(store.addReaction).toHaveBeenLastCalledWith('tithi-uuid', 'comment', 'x');
+    expect(posted()).toHaveLength(1);
+  });
+
+  test('members-only: she stays out, unless someone tags her', async () => {
+    const locked = { ...POST, id: 'ft4', audience: 'members' };
+    expect(await tithi.replyToPost({ post: locked })).toEqual({ skipped: 'members_only' });
+    store.getPost.mockResolvedValue(locked);
+    store.countReplies.mockResolvedValue(0);
+    replyGate.decide.mockResolvedValue({ act: true, route: 'support', reason: 'support' });
+    expect(await tithi.replyToComment({ comment: { id: 'q1', post_id: 'ft4', author_id: 'm2', body: 'How do I pay?', status: 'visible' } })).toEqual({ skipped: 'members_only' });
+    expect(botService.askBot).not.toHaveBeenCalled();
+    expect(await tithi.replyToMention({ item: locked, comment: { id: 'x', author_id: 'm2', body: '@tithi hi', status: 'visible' } })).toMatchObject({ replied: true });
   });
 
   test('a tag goes straight to her: no separate check first', async () => {
@@ -873,6 +1068,21 @@ describe('with free talk on', () => {
     expect(store.insertComment).not.toHaveBeenCalled();
     replyGate.asksSomething.mockReturnValue(true);
     expect(await tithi.replyToMention({ item: POST, comment: { id: 'y', author_id: 'm2', body: '@tithi refund?', status: 'visible' } })).toMatchObject({ escalated: true });
+  });
+
+  test('a comment on her own post is about the commenter, and past her limit it still gets a like', async () => {
+    const { postContext } = require('../../../services/community/tithiContext');
+    const own = { ...POST, id: 'own', author_id: 'tithi-uuid' };
+    const comment = { id: 'c9', author_id: 'm2', body: 'Mornings, always!', status: 'visible' };
+    expect(await tithi.replyToMention({ item: own, comment, continued: true })).toMatchObject({ replied: true });
+    expect(postContext).toHaveBeenCalledWith(own, { tithi: 'tithi-uuid', personId: 'm2' });
+    store.countCommentsByAuthorOnPost.mockResolvedValue(6);
+    expect(await tithi.replyToMention({ item: own, comment: { ...comment, id: 'c10' }, continued: true })).toEqual({ skipped: 'thread_limit' });
+    expect(store.addReaction).toHaveBeenLastCalledWith('tithi-uuid', 'comment', 'c10');
+    store.addReaction.mockClear();
+    await tithi.replyToMention({ item: own, comment: { ...comment, id: 'c11', body: 'My refund is stuck' }, continued: true });
+    await tithi.replyToMention({ item: POST, comment: { ...comment, id: 'c12' }, continued: true });
+    expect(store.addReaction).not.toHaveBeenCalled();
   });
 
   describe('when someone replies to her without a tag', () => {

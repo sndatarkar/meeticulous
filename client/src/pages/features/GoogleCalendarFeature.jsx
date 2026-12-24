@@ -502,7 +502,7 @@ export default function GoogleCalendarFeature() {
             <nav aria-label="Breadcrumb" className="text-xs" style={{ color: MUTED }}>
               <Link to="/" className="hover:no-underline hover:opacity-80" style={{ color: MUTED }}>Home</Link>
               <span aria-hidden className="mx-2">/</span>
-              <span>Features</span>
+              <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" style={{ color: INK }}>Google Calendar</span>
             </nav>

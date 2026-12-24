@@ -118,6 +118,22 @@ export const OG_CARDS = {
     asset: 'features/scheduling.png',
     assetWidth: 525,
   },
+  features: {
+    archetype: 'monograph',
+    tone: 'cream',
+    kicker: 'All features',
+    line1: 'Everything you sell,',
+    line2: 'on one page.',
+    illo: 'brand/ds/04-illustrations/mt-illo-availability-light.svg',
+  },
+  'features-cancellations-and-refunds': {
+    archetype: 'monograph',
+    tone: 'cream',
+    kicker: 'Cancellations and refunds',
+    line1: 'When plans change,',
+    line2: 'everyone knows the rules.',
+    illo: 'brand/ds/04-illustrations/mt-illo-reschedule-light.svg',
+  },
   'features-payments': {
     archetype: 'gallery',
     mat: '#FBF5F3',
@@ -761,6 +777,14 @@ export const OG_CARDS = {
     line2: 'facts & story.',
     illo: 'brand/ds/04-illustrations/mt-camcal-pink.svg',
   },
+  security: {
+    archetype: 'monograph',
+    tone: 'cream',
+    kicker: 'Payments, data and privacy',
+    line1: 'Your money and data,',
+    line2: 'explained plainly.',
+    illo: 'brand/ds/04-illustrations/mt-illo-payment-light.svg',
+  },
   stats: {
     archetype: 'monograph',
     tone: 'ink',
@@ -821,7 +845,7 @@ export const OG_CARDS = {
   'agent-tithi': {
     archetype: 'monograph',
     tone: 'cream',
-    kicker: 'Chief of Staff · Tithi',
+    kicker: 'Community Manager · Tithi',
     line1: 'Grounded answers,',
     line2: 'in the community.',
     illo: 'brand/ds/04-illustrations/mt-illo-live-light.svg',
@@ -1026,7 +1050,7 @@ const EXACT_ROUTES = {
   },
   '/agent-tithi': {
     card: 'agent-tithi',
-    title: 'Tithi — Chief of Staff at Meeticulous',
+    title: 'Tithi — Community Manager at Meeticulous',
     description: 'Grounded support, release notes and practical answers for hosts and guests across Meeticulous.',
   },
   '/solutions': {
@@ -1168,6 +1192,21 @@ const EXACT_ROUTES = {
     card: 'press',
     title: 'Press & Media Kit — Logos, Facts & Brand Assets | Meeticulous',
     description: 'Official Meeticulous wordmarks, product facts, founder bio and brand guidelines for press and partners.',
+  },
+  '/security': {
+    card: 'security',
+    title: 'Is Meeticulous Safe? Payments, Data and Privacy',
+    description: 'Who takes the payment, when you are paid, what we store, who we share it with, and how to leave with your clients.',
+  },
+  '/features': {
+    card: 'features',
+    title: 'All Features: Booking, Payments, Products and Courses',
+    description: 'Appointments, products, courses and memberships, UPI payments, reminders, calendar sync, client list and analytics.',
+  },
+  '/features/cancellations-and-refunds': {
+    card: 'features-cancellations-and-refunds',
+    title: 'Cancellations, Rescheduling and Refunds | Meeticulous',
+    description: 'What a client gets back when they cancel, what happens after a no-show, and how to move a session instead.',
   },
   '/stats': {
     card: 'stats',
