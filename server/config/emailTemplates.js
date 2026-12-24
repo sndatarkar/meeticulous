@@ -1761,7 +1761,7 @@ const TEMPLATES = [
   {
     event_key: 'MEMBERSHIP_ENDED', audience: 'all', category: 'Payments', sender_key: 'payments',
     name: 'Membership — Ended', subject: 'Your {{tier_name}} membership has ended',
-    preview_text: '{{#free_tier}}You are now on {{free_tier}}, which is free.{{/free_tier}}{{^free_tier}}You can join again any time.{{/free_tier}}',
+    preview_text: '{{#free_tier}}You are now on {{free_tier}}, which is free.{{/free_tier}}{{^free_tier}}{{#page_closed}}Your receipts stay in Your memberships.{{/page_closed}}{{^page_closed}}You can join again any time.{{/page_closed}}{{/free_tier}}',
     email_category: 'Ended',
     email_reason: 'You received this because a membership on Meeticulous ended.',
     html_content:
@@ -1769,7 +1769,8 @@ const TEMPLATES = [
       hero('Your membership has ended', 'Hi {{first_name}}, your {{tier_name}} membership with {{host_name}} has ended. You will not be charged again for it.') +
       '{{#free_tier}}' + para('You are now on {{free_tier}}, which is free, so you still hear from {{host_name}}.') + '{{/free_tier}}' + CTA +
       small('Your receipts stay in Your memberships.'),
-    cta_label: 'See the membership page', cta_url: '{{join_url}}',
+    // page_closed: the host closed their public page, so join_url is the member's own list.
+    cta_label: '{{#page_closed}}Open my memberships{{/page_closed}}{{^page_closed}}See the membership page{{/page_closed}}', cta_url: '{{join_url}}',
   },
 
   // will_retry: Razorpay is still retrying. Without it the retries have run out.
@@ -1783,9 +1784,10 @@ const TEMPLATES = [
       design({ family: 'transactional', status: 'failed', label: 'Action required' }) +
       hero('Your membership payment did not go through', 'Hi {{first_name}}, we could not charge {{amount_due}} for your {{tier_name}} membership with {{host_name}}.') +
       '{{#will_retry}}' + para('We will try again automatically. Please check that your card or UPI account has enough balance and that the automatic payment is still switched on there.') + '{{/will_retry}}' +
-      '{{^will_retry}}' + para('We have stopped trying for this payment. Once your access ends, you can join again any time from the membership page.') + '{{/will_retry}}' +
+      '{{^will_retry}}' + '{{^page_closed}}' + para('We have stopped trying for this payment. Once your access ends, you can join again any time from the membership page.') + '{{/page_closed}}' +
+      '{{#page_closed}}' + para('We have stopped trying for this payment.{{#access_until}} To keep your membership, open it and choose Pay now before your access ends.{{/access_until}}') + '{{/page_closed}}' + '{{/will_retry}}' +
       '{{#access_until}}' + D.EmailNotice({ title: 'Your access', body: 'Members-only posts stay open to you until {{access_until}}.' }) + '{{/access_until}}' + CTA,
-    cta_label: '{{#will_retry}}Open my memberships{{/will_retry}}{{^will_retry}}View the membership page{{/will_retry}}', cta_url: '{{action_url}}',
+    cta_label: '{{#will_retry}}Open my memberships{{/will_retry}}{{^will_retry}}{{#page_closed}}Open my membership{{/page_closed}}{{^page_closed}}View the membership page{{/page_closed}}{{/will_retry}}', cta_url: '{{action_url}}',
   },
 
   {
