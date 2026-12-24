@@ -116,6 +116,29 @@ on a guest cancellation** — the gateway does not return its MDR on a refund, s
 real and already spent. This is only defensible because it is **disclosed at checkout before
 payment**. Keep the checkout disclosure in step with the Refund Policy.
 
+**The host keeps the part of the price that is not refunded** (Host Agreement cl 12.5): that share,
+less the same share of commission, TDS and TCS, less the **whole** gateway charge, which the host
+bears on appointments. It pays out on the normal date (session end + 24 h). ₹1,000 booking, gateway
+₹20.20, host without GSTIN:
+
+| Guest cancels | Refund | Starter host gets | Pro host gets |
+|---|---|---|---|
+| 24 h or more | ₹1,000 | ₹0 (platform bears the gateway charge) | ₹0 |
+| 6 to 24 h | ₹500 | ₹434.30 | ₹479.30 |
+| Under 6 h, or no-show | ₹0 | ₹888.80 | ₹978.80 |
+
+The windows are the tiers saved on the booking, not fixed hours. In code: `server/lib/hostPayoutDue.js`.
+Such a booking is `status='cancelled'` with `settlement_status='eligible_for_settlement'`; the
+booking-time snapshot (`vendor_amount` and the rest) is never rewritten, so read the payable amount
+with `hostPayoutDue()`, not from `vendor_amount`. Any refund beyond the policy one removes the payout.
+
+**Tax on the retained share** (founder-CA, 2026-12-24): it is consideration for the service, so TDS and
+TCS apply to it, and commission is due on it alone. `withholdingReportService` reports the retained share
+when the booking was cancelled in the same IST month it was paid, and leaves the booking out when the
+whole price was refunded. For a later cancellation, or a full refund in a later month, the paid month
+keeps the full amount, because the tax may already be deposited; adjust the excess by hand against the
+host's next sale in the same financial year.
+
 ### 5.5 — Host no-show / cancels
 Guest is refunded in full, **including the booking fee and gateway charge**. No payout to the
 host. BAS recovers the refund's processing cost + a ₹250 handling charge from the host under
