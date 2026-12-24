@@ -105,7 +105,7 @@ const Newsletter = () => (
         <Link to="/" className="hover:text-ink">Home</Link> <span aria-hidden>→</span> Newsletter
       </nav>
       <h1 className="max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] text-maroon sm:text-6xl">
-        Booking tips and product news, <span className="font-serif font-normal italic tracking-normal">not too often.</span>
+        Booking tips and product news, <span className="text-rose">not too often.</span>
       </h1>
       <p className="mt-5 max-w-2xl text-lg text-neutral-700">
         The Meeticulous newsletter is for coaches, consultants, clinics, studios and anyone who sells their time.
