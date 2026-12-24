@@ -510,7 +510,7 @@ export default function AcuityAlternative() {
           <h2 className={H2}>Acuity Scheduling questions, <span className="text-primary-cta">answered</span></h2>
           <div className="mt-10 border-t border-black/10">
             {FAQ.map((f) => (
-              <details key={f.q} className="group border-b border-black/10">
+              <details key={f.q} name="faq" className="group border-b border-black/10">
                 <summary className="flex min-h-[44px] cursor-pointer list-none items-start justify-between gap-5 py-5 [&::-webkit-details-marker]:hidden">
                   <span className="font-heading text-[17px] font-bold text-ink">{f.q}</span>
                   <span aria-hidden className="pt-0.5 text-xl leading-none text-[var(--ct-mid)] motion-safe:transition-transform group-open:rotate-45">+</span>
