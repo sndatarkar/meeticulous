@@ -573,13 +573,15 @@ export const uploadProductFile = (file) => {
 export const getProductFileOptions = () => API.get('/upload/product-file/options');
 
 // Resolves like uploadProductFile. A failed PUT is thrown with `putFailed` set.
-export const uploadProductFileDirect = async (file, onProgress) => {
-  const { data: start } = await API.post('/upload/product-file/start', { name: file.name, size: file.size });
+// `signal` stops the upload at any step.
+export const uploadProductFileDirect = async (file, onProgress, signal) => {
+  const { data: start } = await API.post('/upload/product-file/start', { name: file.name, size: file.size }, { signal });
   try {
     // Plain axios, so no login token reaches the storage host. `Accept: null` drops the
     // axios default: only the headers the link was signed for are sent.
     await axios.put(start.url, file, {
       headers: { Accept: null, ...start.headers },
+      signal,
       onUploadProgress: (e) => onProgress?.(Math.round((e.loaded / (e.total || file.size)) * 100)),
     });
   } catch (error) {
@@ -588,9 +590,9 @@ export const uploadProductFileDirect = async (file, onProgress) => {
   }
   // Longer than usual: the server copies the whole file before it answers. If the reply
   // is lost, asking once more is safe: finish then returns the finished file.
-  const finish = () => API.post('/upload/product-file/finish', { key: start.key }, { timeout: 120000 });
+  const finish = () => API.post('/upload/product-file/finish', { key: start.key }, { timeout: 120000, signal });
   const { data } = await finish().catch((error) => {
-    if (error.response && ![502, 504].includes(error.response.status)) throw error;
+    if (signal?.aborted || (error.response && ![502, 504].includes(error.response.status))) throw error;
     return finish();
   });
   return { data: { url: data.url, name: file.name, size: data.size } };

@@ -258,12 +258,18 @@ const finishProductFile = async (req, res) => {
       return res.status(400).json({ message: NOT_FOUND_MESSAGE });
     }
 
+    // The answer for an upload another finish call already completed, else null.
+    // Only a checked file gets a final key.
+    const finished = async () => {
+      const done = await r2.head(finalKey);
+      return done && isDirectSize(done.size) ? { url: r2.urlFor(finalKey), size: done.size } : null;
+    };
+
     const file = await r2.head(key);
     if (!file) {
-      // Finished before (a lost reply, or finish pressed twice): only a checked file gets a final key.
-      const done = await r2.head(finalKey);
-      if (done && isDirectSize(done.size)) return res.json({ url: r2.urlFor(finalKey), size: done.size });
-      return res.status(400).json({ message: NOT_FOUND_MESSAGE });
+      // Finished before: a lost reply, or finish pressed twice.
+      const done = await finished();
+      return done ? res.json(done) : res.status(400).json({ message: NOT_FOUND_MESSAGE });
     }
     if (!file.etag) throw new Error('r2 head gave no etag');
 
@@ -272,11 +278,17 @@ const finishProductFile = async (req, res) => {
       return res.status(400).json({ message });
     };
     if (!isDirectSize(file.size)) return await refuse(DIRECT_SIZE_MESSAGE);
-    if (!sniffProductFile(await r2.firstBytes(key, 16, file.etag), ext)) return await refuse(CONTENT_MESSAGE);
-
     // On an error the temporary file stays: a copy that timed out may still have worked,
-    // and the host can press finish again.
-    await r2.copy(key, finalKey, file.etag);
+    // and the host can press finish again. Two finish calls can overlap, so a failed read
+    // or copy still succeeds when the final file is there.
+    try {
+      if (!sniffProductFile(await r2.firstBytes(key, 16, file.etag), ext)) return await refuse(CONTENT_MESSAGE);
+      await r2.copy(key, finalKey, file.etag);
+    } catch (error) {
+      const done = await finished().catch(() => null);
+      if (!done) throw error;
+      return res.json(done);
+    }
     await r2.remove([key]); // best effort, never throws
     res.json({ url: r2.urlFor(finalKey), size: file.size });
   } catch (error) { safeError(res, error, 500, UPLOAD_FAILED); }

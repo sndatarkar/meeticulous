@@ -21,7 +21,7 @@ The editor asks `GET /api/upload/product-file/options` which way to upload.
 
 - **Switch off** (the default), or R2 not set up: the file goes through the API to the `products` bucket. The editor allows 2 MB.
 - **Switch on:** up to 100 MB, straight from the browser to R2.
-  1. `POST /api/upload/product-file/start` checks the host, file type and size, and returns a signed upload link for a temporary `incoming/` key.
+  1. `POST /api/upload/product-file/start` checks the host, file type and size, and returns a signed upload link, valid for 15 minutes, for a temporary `incoming/` key.
   2. The browser sends the file to that link.
   3. `POST /api/upload/product-file/finish` checks the stored file's size and content, copies it to its final key and removes the temporary one. Calling it again after a lost reply returns the finished file.
 
@@ -62,7 +62,7 @@ The client's Content-Security-Policy (`client/vercel.json`) already allows `http
 3. As a host on `https://meeticulous.com`, open a new product. The file field should say **max 100 MB**.
 4. Upload a PDF over 2 MB. The percentage should rise, then the file name appears. Save the product.
 5. Get it as a buyer and download it. The file should download and open.
-6. Update the pages that state the 2 MB limit: `docs/help/selling-digital-products.md`, `docs/help/troubleshooting-and-errors.md` and `client/src/pages/features/DigitalProductsFeature.jsx`. Then reseed the help bot's knowledge base.
+6. Update the pages that state the 2 MB limit: `docs/help/selling-digital-products.md`, `docs/help/troubleshooting-and-errors.md`, `client/src/pages/features/DigitalProductsFeature.jsx`, `client/src/data/glossaryData.js` and `client/src/data/blogPosts.js`. Then reseed the help bot's knowledge base.
 
 ## Turn it off
 

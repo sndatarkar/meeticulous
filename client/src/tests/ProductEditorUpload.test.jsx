@@ -1,6 +1,7 @@
 /** The product file field: today's 2 MB upload, or a direct upload when the API offers it. */
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { vi } from 'vitest';
 
 const api = vi.hoisted(() => ({
@@ -8,6 +9,7 @@ const api = vi.hoisted(() => ({
   getProductFileOptions: vi.fn(), uploadProductFile: vi.fn(), uploadProductFileDirect: vi.fn(),
 }));
 vi.mock('../services/api', () => api);
+vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('../components/common/ThumbnailCropper', () => ({ default: () => null }));
 vi.mock('../components/dashboard/SellerKycNotice', () => ({ default: () => null }));
 vi.mock('../pages/catalog/useProductGate', () => ({ default: () => ({ canCreate: true, plansLoaded: true }) }));
@@ -83,4 +85,103 @@ test.each([
   await screen.findByText(/max 100 MB/);
   pick(fileOf(MB));
   expect(await screen.findByText(text)).toBeTruthy();
+});
+
+const input = () => screen.getByTestId('product-file-input');
+const leaving = () => {
+  const event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  return event.defaultPrevented;
+};
+// A direct upload that stays running until the test settles it.
+const hang = () => {
+  const run = {};
+  api.uploadProductFileDirect.mockImplementation((file, onProgress, signal) => {
+    Object.assign(run, { signal });
+    return new Promise((resolve, reject) => Object.assign(run, { resolve, reject }));
+  });
+  return run;
+};
+
+test('clears the file input, so the same file can be picked again', async () => {
+  open();
+  await act(async () => {});
+  const clear = vi.fn();
+  Object.defineProperty(input(), 'value', { configurable: true, get: () => 'C:\\fakepath\\big.pdf', set: clear });
+  pick(fileOf(MB));
+  expect(clear).toHaveBeenCalledWith('');
+  await act(async () => {});
+});
+
+test('warns before the tab closes, only while a file is uploading', async () => {
+  direct();
+  const run = hang();
+  open();
+  await screen.findByText(/max 100 MB/);
+  expect(leaving()).toBe(false);
+  pick(fileOf(MB));
+  expect(leaving()).toBe(true);
+  await act(async () => run.resolve(uploaded));
+  expect(leaving()).toBe(false);
+});
+
+test.each([['resolve', uploaded], ['reject', { putFailed: true }]])(
+  'leaving the page aborts the upload, and a late %s does nothing', async (how, value) => {
+    direct();
+    const run = hang();
+    const { unmount } = open();
+    await screen.findByText(/max 100 MB/);
+    pick(fileOf(MB));
+    expect(run.signal.aborted).toBe(false);
+    unmount();
+    expect(run.signal.aborted).toBe(true);
+    await act(async () => run[how](value));
+    expect(toast.success).not.toHaveBeenCalled();
+  },
+);
+
+test('switching to another product aborts the upload and leaves its form alone', async () => {
+  direct();
+  const run = hang();
+  api.getMyProducts.mockResolvedValue({ data: [{ id: 1, title: 'First' }, { id: 2, title: 'Second' }] });
+  let go;
+  const Nav = () => { go = useNavigate(); return null; };
+  render(
+    <MemoryRouter initialEntries={['/edit/1']}>
+      <Nav />
+      <Routes><Route path="/edit/:id" element={<ProductEditor />} /></Routes>
+    </MemoryRouter>,
+  );
+  await screen.findByText(/max 100 MB/);
+  pick(fileOf(MB));
+  await act(async () => go('/edit/2'));
+  expect(run.signal.aborted).toBe(true);
+  await act(async () => run.resolve(uploaded));
+  expect(screen.getByDisplayValue('Second')).toBeTruthy();
+  expect(screen.queryByText(/big\.pdf/)).toBeNull();
+  expect(input().disabled).toBe(false);
+  expect(screen.getByRole('status').textContent).toBe('');
+  expect(toast.success).not.toHaveBeenCalled();
+});
+
+test('the status region is there before the upload starts', async () => {
+  direct();
+  hang();
+  open();
+  await screen.findByText(/max 100 MB/);
+  const region = screen.getByRole('status');
+  expect(region.textContent).toBe('');
+  pick(fileOf(MB));
+  expect(screen.getByRole('status')).toBe(region);
+  expect(region.textContent).toBe('Uploading…');
+});
+
+test('a size error goes away when the options raise the limit', async () => {
+  let answer;
+  api.getProductFileOptions.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+  open();
+  pick(fileOf(3 * MB));
+  expect(screen.getByText('File must be under 2 MB.')).toBeTruthy();
+  await act(async () => answer({ data: { direct: true, max_bytes: 100 * MB } }));
+  expect(screen.queryByText('File must be under 2 MB.')).toBeNull();
 });
