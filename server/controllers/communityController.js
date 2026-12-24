@@ -859,6 +859,15 @@ const authorActivity = handleRead(async (req, res) => {
   return res.json({ posts, comments: withParent });
 }, { posts: [], comments: [] });
 
+// GET /tithi/stats — the real counts on her public page (/community/tithi).
+const tithiStats = handleRead(async (req, res) => {
+  const id = tithi._tithiUserId();
+  if (!id) return fail(res, 404, 'NOT_FOUND');
+  const [posts, replies] = await Promise.all([store.countVisiblePosts(id), store.countVisibleComments(id)]);
+  setCache(req, res);
+  return res.json({ posts, replies });
+});
+
 // GET /mentions — posts/comments that @mention the signed-in member, newest first. Private.
 const listMentions = handle(async (req, res) => {
   const items = (await store.listMentions(req.user.id, 30)).filter((m) => m.post);
@@ -975,7 +984,7 @@ const linkPreview = handle(async (req, res) => {
 });
 
 module.exports = {
-  listSpaces, feed, search, spaceThreads, tags, tagThreads, itemDetail, itemComments, me, myCard, authorActivity, listMentions, mentionSuggest, linkPreview, updatePrefs,
+  listSpaces, feed, search, spaceThreads, tags, tagThreads, itemDetail, itemComments, me, myCard, authorActivity, tithiStats, listMentions, mentionSuggest, linkPreview, updatePrefs,
   acceptTerms, createItem, votePoll, updateItem, deleteItem, createComment, updateComment, deleteComment,
   acceptAnswer, addReaction, removeReaction, createReport,
   createSave, removeSave, createBlock, removeBlock,

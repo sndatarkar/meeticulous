@@ -13,7 +13,7 @@ const DATA = {
   title: 'Community Manager',
   handle: '@tithi',
   script: 'Here to keep the room warm and the answers close.',
-  bio: "I help run the Meeticulous community — welcoming new creators, answering the everyday questions, and making sure nobody's left waiting. Think of me as the person who always has one eye on the room.",
+  bio: "I'm Meeticulous' AI community manager. I welcome new creators, answer the everyday questions, and keep one eye on the room so nobody's left waiting.",
   stats: [
     { value: 'First', label: 'To reply' },
     { value: 'Every ship', label: 'Release notes' },

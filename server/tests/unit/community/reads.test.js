@@ -69,6 +69,29 @@ function call(handler, { user = null, query = {}, params = {} } = {}) {
   });
 }
 
+describe('GET /tithi/stats', () => {
+  afterEach(() => { delete process.env.COMMUNITY_TITHI_USER_ID; });
+
+  test('her real counts: only her own, only what is visible', async () => {
+    process.env.COMMUNITY_TITHI_USER_ID = ME;
+    setup();
+    db.on('community_posts', () => ({ count: 470, error: null }));
+    db.on('community_comments', () => ({ count: 139, error: null }));
+    const r = await call(ctrl.tithiStats);
+    expect(r.body).toEqual({ posts: 470, replies: 139 });
+    expect(r.headers['Cache-Control']).toMatch(/^public, max-age=60/);
+    for (const t of ['community_posts', 'community_comments']) {
+      expect(callsOn(t)[0].ops).toEqual(expect.arrayContaining([['eq', 'author_id', ME], ['eq', 'status', 'visible']]));
+    }
+  });
+
+  test('no Tithi account set up: not found, never a made-up zero', async () => {
+    setup();
+    expect((await call(ctrl.tithiStats)).status).toBe(404);
+    expect(callsOn('community_posts')).toHaveLength(0);
+  });
+});
+
 describe('GET /feed', () => {
   test('banned author is filtered out', async () => {
     setup({ posts: [row(1), row(2, { author_id: BAD }), row(3)], banned: [BAD] });

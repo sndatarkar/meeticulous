@@ -22,6 +22,8 @@ export const searchMentions = (q) => body(API.get('/community/mention-suggest', 
 export const updateCommunityPrefs = (patch) => body(API.patch('/community/prefs', patch));
 // A host's public activity feed → { posts, comments }. 404 = community gate closed.
 export const getAuthorActivity = (userId) => body(API.get(`/community/users/${encodeURIComponent(userId)}/activity`));
+// Her real post and reply counts → { posts, replies }, for /community/tithi.
+export const getTithiStats = () => body(API.get('/community/tithi/stats'));
 export const getLinkPreview = (url) => body(API.get('/community/link-preview', { params: { url } }));
 
 // Writes (logged in; COMMUNITY_TERMS_REQUIRED until acceptTerms)
