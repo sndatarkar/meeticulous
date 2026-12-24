@@ -143,7 +143,7 @@ export default function Links() {
             <span className="lib-verified" role="img" aria-label="Verified"><Check size={12} strokeWidth={3} aria-hidden="true" /></span>
           </h1>
           <p className="lib-handle">meeticulous.com/links</p>
-          <p className="lib-headline">Sell your time. <em>Keep your calm.</em></p>
+          <p className="lib-headline">Get booked. Get paid. <em>Skip asking for anything and everything.</em></p>
           <p className="lib-bio">Booking pages, UPI payments and calendar sync for doctors, coaches and independent experts.</p>
           <nav className="lib-socials" aria-label="Social links">
             {SOCIALS.map(({ label, icon, ...link }) => (

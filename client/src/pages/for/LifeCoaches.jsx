@@ -74,7 +74,7 @@ const SERVICES = [
 // Rising "journey" milestones.
 const STEPS = [
   { title: 'Set up your sessions', icon: LayoutDashboard, desc: 'Add your services, fees and availability in minutes.' },
-  { title: 'Share your link', icon: Share2, desc: 'Put it in your bio, DMs or newsletter — one calm link.' },
+  { title: 'Share your link', icon: Share2, desc: 'Put it in your bio, DMs or newsletter. One link does the rest.' },
   { title: 'Clients book & pay', icon: CalendarCheck, desc: 'They pick a time and pay upfront — no back-and-forth.' },
   { title: 'Everyone gets reminded', icon: BellRing, desc: 'Automatic confirmations and reminders before each session.' },
 ];
@@ -108,7 +108,7 @@ const OLD_WAY = [
   { title: 'Double-booked slots', desc: 'Two clients penciled into the same hour by hand.' },
 ];
 const NEW_WAY = [
-  { title: 'One calm booking link', desc: 'Share it in your bio; clients pick a slot, 24/7.' },
+  { title: 'One booking link', desc: 'Share it in your bio; clients pick a slot, 24/7.' },
   { title: 'Automatic reminders', desc: 'WhatsApp and email reminders cut no-shows.' },
   { title: 'Fees collected upfront', desc: 'Session fee taken at booking, over UPI or card.' },
   { title: 'Every client in one place', desc: 'Sessions, history and notes in a single dashboard.' },
@@ -272,7 +272,7 @@ export default function LifeCoaches() {
     description: 'Appointment booking software for life and wellness coaches in India. Clients book sessions and discovery calls online. 0% appointment commission on Pro.',
     keywords: 'appointment booking software for coaches, life coach scheduling software india, book coaching session online, wellness coach booking page, paid discovery call scheduling, coaching appointment software',
     ogTitle: 'Your practice runs on sessions. Let Meeticulous schedule them.',
-    ogDescription: 'Clients book coaching sessions, pay upfront and get WhatsApp reminders — automatically. A calm booking page for life and wellness coaches in India.',
+    ogDescription: 'Clients book coaching sessions, pay upfront and get WhatsApp reminders — automatically. One booking page for life and wellness coaches in India.',
   };
 
   // One @graph (WebSite · Organization · WebPage · SoftwareApplication · Service ·
@@ -490,7 +490,7 @@ export default function LifeCoaches() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Trade the busywork for <span style={{ color: 'var(--ca-primary)' }}>a calmer way to work.</span>
+              Trade the chasing for <span style={{ color: 'var(--ca-primary)' }}>more coaching.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-neutral-500">See a coach&apos;s day before and after Meeticulous.</Reveal>
           </div>
@@ -628,7 +628,7 @@ export default function LifeCoaches() {
 
         <div className="mx-auto max-w-none">
           <Reveal as="p" delay={0.04} className="font-heading text-[clamp(1.35rem,2.6vw,1.9rem)] font-semibold leading-[1.42] tracking-[-0.01em] text-[color:var(--ca-ink)] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-heading first-letter:text-[4.5rem] first-letter:font-black first-letter:leading-[0.68] first-letter:text-action-dark lg:text-xl lg:first-letter:text-5xl">
-            Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, DMs, notebooks and payment tools, coaches manage every client session from one calm platform — built for Indian professionals, and designed for the way modern practices actually work.
+            Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, DMs, notebooks and payment tools, coaches manage every client session from one place — built for Indian professionals, and designed for the way modern practices actually work.
           </Reveal>
           <Reveal delay={0.1} className="mt-12 border-t lg:mt-6 border-black/10">
             {TRUST_STRIP.map((it) => (
@@ -682,7 +682,7 @@ export default function LifeCoaches() {
               Spend less time scheduling. <span style={{ color: GLOW }}>Spend more time coaching.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mx-auto mt-4 text-base leading-relaxed text-white/75">
-              Set up your booking page today and give your clients a calmer way to work with you.
+              Set up your booking page today and give your clients an easier way to book you.
             </Reveal>
             <Reveal delay={0.1} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
             </Reveal>

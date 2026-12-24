@@ -4,8 +4,8 @@ import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
 
 export const FALLBACK_HOST = {
   username: 'calmstudio',
-  name: 'Calm Studio',
-  tagline: 'Calm sessions, booked in seconds.',
+  name: 'Meera Studio',
+  tagline: 'Your sessions, booked in seconds.',
   profile_image: '', // HostAvatar renders initials fallback on themeColor
   cover_image: '',   // HostCover renders theme gradient
   accent_color: DEFAULT_THEME_COLOR,

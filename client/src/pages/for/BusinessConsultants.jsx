@@ -685,7 +685,7 @@ export default function BusinessConsultants() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              The old way vs <span style={{ color: 'var(--ca-primary)' }}>a calmer way to run your practice.</span>
+              The old way vs <span style={{ color: 'var(--ca-primary)' }}>a practice that does its own asking.</span>
             </Reveal>
           </div>
 

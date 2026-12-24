@@ -22,15 +22,17 @@ export const OG_CARDS = {
   // ── Category 1: Core Product & Flagship Conversion (Archetype: crimson) ───
   home: {
     archetype: 'crimson',
-    line1: 'Sell your time.',
-    line2: 'Keep your calm.',
-    asset: 'home/hero-mascots.webp',
-    assetWidth: 545,
+    line1: 'Get booked. Get paid.',
+    line2: 'Skip asking for anything and everything.',
+    fontSize: 64,
+    copyWidth: 680, // the long signature line, beside one mascot instead of the group
+    asset: 'home/hero-pal.webp',
+    assetWidth: 420,
   },
   'appointment-booking-software': {
     archetype: 'crimson',
     kicker: 'Booking Software · India',
-    line1: 'One calm link',
+    line1: 'One link',
     line2: 'for every booking.',
     asset: 'features/online schedule.png',
     assetWidth: 500,
@@ -62,8 +64,8 @@ export const OG_CARDS = {
   enterprise: {
     archetype: 'crimson',
     kicker: 'Meeticulous Enterprise',
-    line1: 'Calm scheduling,',
-    line2: 'built for scale.',
+    line1: 'Every booking, paid.',
+    line2: 'Built for scale.',
     asset: 'home/hero-mascots.webp',
     assetWidth: 535,
   },
@@ -78,7 +80,7 @@ export const OG_CARDS = {
   agents: {
     archetype: 'crimson',
     kicker: 'The Server Room Crew',
-    line1: 'Four calm helpers,',
+    line1: 'Four helpers,',
     line2: 'always on duty.',
     asset: 'home/hero-mascots.webp',
     assetWidth: 540,
@@ -184,7 +186,7 @@ export const OG_CARDS = {
     mat: '#FBF5F3',
     kicker: 'Feature · Client Directory',
     line1: 'Every client note,',
-    line2: 'in one calm place.',
+    line2: 'in one place.',
     asset: 'features/client-management.png',
     assetWidth: 515,
   },
@@ -265,7 +267,7 @@ export const OG_CARDS = {
     mat: '#FFE4EA',
     kicker: 'BookASloth → Meeticulous',
     line1: 'New name,',
-    line2: 'calmer craft.',
+    line2: 'same team.',
     asset: 'images/careers/ship-fast.webp',
     assetWidth: 440,
   },
@@ -328,7 +330,7 @@ export const OG_CARDS = {
     mode: 'framed',
     kicker: 'Solutions by Profession',
     line1: '36 professions.',
-    line2: 'One calm link.',
+    line2: 'One booking link.',
     asset: 'images/professions/doctors.webp',
   },
   services: {
@@ -375,8 +377,8 @@ export const OG_CARDS = {
     archetype: 'studio',
     bg: '#FFFFFF',
     kicker: 'For Pediatricians',
-    line1: 'Calm clinic visits',
-    line2: 'for busy parents.',
+    line1: 'Clinic visits, booked',
+    line2: 'by busy parents.',
     asset: 'images/hero/pediatrician-hero-wide.webp',
   },
   'for-gynecologists': {
@@ -472,7 +474,7 @@ export const OG_CARDS = {
     bg: '#FFFFFF',
     kicker: 'For Life Coaches',
     line1: 'Focused coaching,',
-    line2: 'calmly scheduled.',
+    line2: 'paid before it starts.',
     asset: 'images/hero/life-coach-hero-wide.webp',
   },
   'for-nutritionists': {
@@ -559,7 +561,7 @@ export const OG_CARDS = {
     archetype: 'studio',
     bg: '#FDFAFE',
     kicker: 'For Spas & Wellness',
-    line1: 'Serene appointments,',
+    line1: 'Spa appointments,',
     line2: 'confirmed upfront.',
     asset: 'images/hero/spa-hero-wide.webp',
   },
@@ -632,7 +634,7 @@ export const OG_CARDS = {
     mode: 'framed',
     kicker: 'For Event Planners',
     line1: 'Venue & client calls,',
-    line2: 'calmly coordinated.',
+    line2: 'booked and paid.',
     asset: 'images/professions/events.webp',
   },
 
@@ -695,7 +697,7 @@ export const OG_CARDS = {
     tone: 'cream',
     kicker: 'Glossary Definition',
     line1: 'Clear terms for',
-    line2: 'calm scheduling.',
+    line2: 'getting booked.',
     mark: 'Aa',
   },
   help: {
@@ -755,7 +757,7 @@ export const OG_CARDS = {
     archetype: 'gallery',
     mat: '#FFE4EA',
     kicker: 'Careers at Meeticulous',
-    line1: 'Small calm team.',
+    line1: 'Small team.',
     line2: 'Serious craft.',
     asset: 'images/careers/mascot-team.webp',
     assetWidth: 525,
@@ -796,17 +798,17 @@ export const OG_CARDS = {
   newsletter: {
     archetype: 'monograph',
     tone: 'cream',
-    kicker: 'The Calm Dispatch',
-    line1: 'Quiet notes on',
-    line2: 'selling your time.',
+    kicker: 'The Meeticulous newsletter',
+    line1: 'Plain notes on',
+    line2: 'getting paid.',
     illo: 'brand/ds/04-illustrations/mt-illo-reminder-light.svg',
   },
   links: {
     archetype: 'monograph',
     tone: 'ink',
     kicker: 'meeticulous.com/links',
-    line1: 'Sell your time.',
-    line2: 'Keep your calm.',
+    line1: 'Get booked. Get paid.',
+    line2: 'Skip asking for anything and everything.',
     illo: 'brand/ds/04-illustrations/mt-illo-reminder-dark.svg',
   },
   contact: {
@@ -1081,7 +1083,7 @@ const EXACT_ROUTES = {
   '/compare/bookasloth-vs-meeticulous': {
     card: 'lp-bookasloth-vs-meeticulous',
     title: 'BookASloth is Now Meeticulous — What Changed & Why',
-    description: 'Same team, calmer craft: see everything upgraded in the move from BookASloth to Meeticulous.',
+    description: 'Same team, new name: see everything upgraded in the move from BookASloth to Meeticulous.',
   },
   '/compare/setmore-alternative': {
     card: 'lp-setmore-alternative',
@@ -1091,7 +1093,7 @@ const EXACT_ROUTES = {
   '/compare/acuity-alternative': {
     card: 'lp-acuity-alternative',
     title: 'Acuity Scheduling Alternative for India | Meeticulous',
-    description: 'A calmer, faster Acuity Scheduling alternative with native Razorpay UPI checkout and Indian rupee plans.',
+    description: 'An Acuity Scheduling alternative with Razorpay UPI checkout and Indian rupee plans.',
   },
   '/compare/simplybook-alternative': {
     card: 'lp-simplybook-alternative',
@@ -1171,7 +1173,7 @@ const EXACT_ROUTES = {
   '/blog': {
     card: 'blog-index',
     title: 'The Meeticulous Blog — Guides for Independent Professionals',
-    description: 'Practical playbooks on pricing your time, cutting no-shows, getting booked and running a calm solo practice.',
+    description: 'Practical playbooks on pricing your time, cutting no-shows, getting booked and running a solo practice.',
   },
   '/about': {
     card: 'about',
@@ -1180,7 +1182,7 @@ const EXACT_ROUTES = {
   },
   '/careers': {
     card: 'careers',
-    title: 'Careers at Meeticulous — Build Calm Software With Us',
+    title: 'Careers at Meeticulous: Build the Link That Does the Asking',
     description: 'Open engineering, growth and product roles at Meeticulous. Small team, high ownership, real customer craft.',
   },
   '/wall-of-love': {
@@ -1387,7 +1389,7 @@ export function resolveStaticOgMeta(rawPathname, siteUrl = SITE_URL) {
       card: 'careers',
       image: ogCard('careers'),
       title: `${role} — Careers at Meeticulous`,
-      description: `Join the Meeticulous team as ${role}. Help build calm scheduling and creator commerce software for India.`,
+      description: `Join the Meeticulous team as ${role}. Help build booking and payment software for India.`,
       canonical: `${site}${pathname}`,
     };
   }

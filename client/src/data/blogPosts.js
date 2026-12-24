@@ -3000,7 +3000,7 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "<b>Payment not finished:</b> if the guest closes Razorpay, they land on a calm screen with Rupy, our mascot, and a Pay button. Nothing is lost.",
+        "<b>Payment not finished:</b> if the guest closes Razorpay, they land on a clear screen with Rupy, our mascot, and a Pay button. Nothing is lost.",
         "<b>Swipe to pay on phones:</b> a swipe is harder to trigger by accident than a tap while scrolling.",
         "<b>Confirming:</b> while we check the payment with Razorpay, the guest sees our four-mascot crew instead of a spinner.",
         "<b>Done:</b> each checkout ends on its own short line: \"You're booked.\", \"It's yours.\", \"You're enrolled.\", \"You're in.\" or \"You're on Pro.\""
@@ -8221,7 +8221,7 @@ export const BLOG_POSTS = [
       "p": "The tedious part of any meeting isn't the notice — it's the back-and-forth to lock a time everyone can make. A notice fixes one time and hopes it works. A booking link flips it: you offer the open slots and people claim one."
     },
     {
-      "p": "That's the calmer way, and it's what I built [Meeticulous](/become-a-host) for — one link that lets people book, with email and WhatsApp reminders sent automatically so you're not the one chasing. For recurring committee or team meetings, learning [how to book an appointment online](/blog/how-to-book-an-appointment-online) can replace the confirmation thread entirely. And when you're wrangling a group's availability, a [scheduling poll](/blog/scheduling-poll-group-meeting) beats a wall of \"I'm free Tuesday\" replies."
+      "p": "That's the easier way, and it's what I built [Meeticulous](/become-a-host) for — one link that lets people book, with email and WhatsApp reminders sent automatically so you're not the one chasing. For recurring committee or team meetings, learning [how to book an appointment online](/blog/how-to-book-an-appointment-online) can replace the confirmation thread entirely. And when you're wrangling a group's availability, a [scheduling poll](/blog/scheduling-poll-group-meeting) beats a wall of \"I'm free Tuesday\" replies."
     },
     {
       "faq": [
@@ -10885,7 +10885,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "You can set up a booking page in five minutes and let people pay for your time the moment they book. That's the calm version of \"make money from home\" — no audience to build, no funnel, no chasing. Just your craft, and a way to charge for it."
+      "p": "You can set up a booking page in five minutes and let people pay for your time the moment they book. That's the honest version of \"make money from home\" — no audience to build, no funnel, no chasing. Just your craft, and a way to charge for it."
     },
     {
       "faq": [
@@ -11146,7 +11146,7 @@ export const BLOG_POSTS = [
       "p": "Cross-check credentials on the RCI register, ask a GP or a trusted friend for a referral, and read reviews with a pinch of salt. For a wider method that applies to any professional you hire, see our guide on [how to find and book an expert online](/blog/how-to-find-book-expert-online)."
     },
     {
-      "h2": "A calmer way to book — for clients and practitioners"
+      "h2": "An easier way to book, for clients and practitioners"
     },
     {
       "p": "Booking a first session should take one link, not five WhatsApp messages. For practitioners, that same link removes the back-and-forth that eats your evenings. If you are just setting up, see [how to start an online consultation practice](/blog/start-online-consultation-practice-india)."
@@ -12037,7 +12037,7 @@ export const BLOG_POSTS = [
       "h2": "Why we write these down"
     },
     {
-      "p": "Shipping is not just features; it is the hundred small corrections that make the product feel calm. Writing the boring fixes down keeps us honest and gives you a real record of what changed. It is the same reason we [build in public](/blog/building-in-public-why-we-blog). For the bigger October items, see [product OTP and verification badges](/blog/product-otp-and-verification-badges). Ready to put it to use? [Set up your page](/become-a-host). The craft is yours; the machinery is ours."
+      "p": "Shipping is not just features; it is the hundred small corrections that make the product feel finished. Writing the boring fixes down keeps us honest and gives you a real record of what changed. It is the same reason we [build in public](/blog/building-in-public-why-we-blog). For the bigger October items, see [product OTP and verification badges](/blog/product-otp-and-verification-badges). Ready to put it to use? [Set up your page](/become-a-host). The craft is yours; the machinery is ours."
     },
     {
       "faq": [
@@ -12721,7 +12721,7 @@ export const BLOG_POSTS = [
       "h2": "Book a call people can actually pay for"
     },
     {
-      "p": "Once your 30 minute call has a link, an agenda, and reminders, you have built a small product: a bookable, repeatable slot. That is the calm way to sell your time."
+      "p": "Once your 30 minute call has a link, an agenda, and reminders, you have built a small product: a bookable, repeatable slot. That is how you sell your time without chasing anyone for it."
     },
     {
       "p": "Stop the \"when are you free?\" thread — set up a bookable 30-min slot people pay for. With [Meeticulous](/become-a-host), one link books the call, collects payment over UPI or Razorpay, and sends the reminders, so the half hour is the only thing you have to show up for. See [how to book an appointment online](/blog/how-to-book-an-appointment-online) to get the slot live. The craft is yours. The machinery is ours."
@@ -12913,7 +12913,7 @@ export const BLOG_POSTS = [
       "p": "A good poll flow is just three moves: [pick your times, share the link, and book the winner](https://calendly.com/scheduling/meeting-polls.html). That's it. If you find yourself building a grid in Google Sheets, color-coding cells, and pinging people to fill their row, you've rebuilt a worse version of a tool that already exists."
     },
     {
-      "p": "For the meetings that are really one-on-one — client calls, mentoring, interviews — skip the poll entirely. Send a booking link and let people self-serve. That's the calm path: [group scheduling without the spreadsheet](/blog/how-to-book-an-appointment-online) for the group case, and a [personal booking page](/become-a-host) for the rest. If you're weighing tools for the solo-creator version of this, our [Topmate alternative](/compare/topmate-alternative) breakdown covers the options, and a simple [30-minute call setup](/blog/30-minute-call-setup) is often all you need."
+      "p": "For the meetings that are really one-on-one — client calls, mentoring, interviews — skip the poll entirely. Send a booking link and let people self-serve. That's the short path: [group scheduling without the spreadsheet](/blog/how-to-book-an-appointment-online) for the group case, and a [personal booking page](/become-a-host) for the rest. If you're weighing tools for the solo-creator version of this, our [Topmate alternative](/compare/topmate-alternative) breakdown covers the options, and a simple [30-minute call setup](/blog/30-minute-call-setup) is often all you need."
     },
     {
       "h2": "Conclusion: poll for groups, link for one-on-ones"
@@ -14141,11 +14141,11 @@ export const BLOG_POSTS = [
     {
       "info": {
         "title": "The quiet win: you stop asking to be paid",
-        "text": "When payment is built into the booking, the most awkward conversation in the job disappears — chasing the fee. If you still bill by hand, here are [polite payment reminder messages](/templates#payment-reminders). But the calmer fix is to collect at booking so the ask never happens."
+        "text": "When payment is built into the booking, the most awkward conversation in the job disappears — chasing the fee. If you still bill by hand, here are [polite payment reminder messages](/templates#payment-reminders). But the better fix is to collect at booking so the ask never happens."
       }
     },
     {
-      "h2": "Staying calm as you grow"
+      "h2": "Staying in control as you grow"
     },
     {
       "p": "The moment you have more than a handful of clients, the admin compounds. Reschedules, package tracking, invoices, chasing payment, remembering who is due. This is the point where good trainers quietly burn out — not from the training, but from the machinery around it."
@@ -16291,7 +16291,7 @@ export const BLOG_POSTS = [
       "p": "This is exactly what [Meeticulous](/) gives the expert's side: [one link that books the slot and collects payment](/features/online-scheduling), UPI and Razorpay, Google Meet built in, and email plus WhatsApp reminders. If the expert you want does not have a link like this yet, that is fine — but the smoothest ones already do. Choosing between platforms? This [Topmate alternative breakdown](/compare/topmate-alternative) covers what to look for. Paying also changes the relationship: when you make a fair exchange for their time, you both treat the session as real work. Free advice gets free effort."
     },
     {
-      "h2": "The calm way to do this"
+      "h2": "The easy way to do this"
     },
     {
       "p": "Stop cold-DMing experts and hoping. Decide your problem, find someone vetted, run the ten-minute checks, ask two sharp questions, and book a small paid session you can actually pay for. If it works, book again. If not, you are out one session, not one month."
@@ -18512,7 +18512,7 @@ export const BLOG_POSTS = [
       "p": "That is the whole idea behind Meeticulous. The craft is yours — reading people, asking the right questions. The machinery is ours. You send [one link that books the slot and sends the reminders](/blog/how-to-book-an-appointment-online), and it syncs to Google Calendar and Meet on its own. No back-and-forth, no \"does 3pm still work,\" no becoming the admin of your own calendar."
     },
     {
-      "p": "For a recruiter running ten interviews a week, that is hours back. The template above tells you what to plan; a booking link means you stop being the person who chases every confirmation. [Set up online scheduling](/features/online-scheduling), [start free](/become-a-host), and let [Meeticulous](/) keep the calendar calm while you focus on the hiring."
+      "p": "For a recruiter running ten interviews a week, that is hours back. The template above tells you what to plan; a booking link means you stop being the person who chases every confirmation. [Set up online scheduling](/features/online-scheduling), [start free](/become-a-host), and let [Meeticulous](/) keep the calendar straight while you focus on the hiring."
     },
     {
       "faq": [
@@ -18655,7 +18655,7 @@ export const BLOG_POSTS = [
       "p": "If you are the one sending these invitations, chasing confirmations is its own part-time job. Candidates go quiet, time zones get muddled, and you end up refreshing your inbox instead of hiring. It helps to start with a clear [interview calling message](/blog/interview-calling-message) that includes a slot link."
     },
     {
-      "p": "There is a calmer way. Instead of proposing a time and hoping for a \"yes,\" you share one link, the candidate picks a slot that is actually free, and the confirmation and reminders send themselves. The time saved is not small: availability-based back-and-forth burns [243 minutes of coordination per hire versus 27 minutes when the candidate self-schedules](https://candidate.fyi/post/interview-confirmation-email). That is what Meeticulous does — a [Topmate-style booking link that removes the back-and-forth](/compare/topmate-alternative) and syncs straight to your calendar. You send [one link that books and confirms the slot](/blog/how-to-book-an-appointment-online), the schedule fills itself, and the acknowledgement email you were waiting for stops being something you have to chase. [Set up online scheduling](/features/online-scheduling), [start free](/become-a-host), and let [Meeticulous](/) do the chasing for you."
+      "p": "There is an easier way. Instead of proposing a time and hoping for a \"yes,\" you share one link, the candidate picks a slot that is actually free, and the confirmation and reminders send themselves. The time saved is not small: availability-based back-and-forth burns [243 minutes of coordination per hire versus 27 minutes when the candidate self-schedules](https://candidate.fyi/post/interview-confirmation-email). That is what Meeticulous does — a [Topmate-style booking link that removes the back-and-forth](/compare/topmate-alternative) and syncs straight to your calendar. You send [one link that books and confirms the slot](/blog/how-to-book-an-appointment-online), the schedule fills itself, and the acknowledgement email you were waiting for stops being something you have to chase. [Set up online scheduling](/features/online-scheduling), [start free](/become-a-host), and let [Meeticulous](/) do the chasing for you."
     },
     {
       "faq": [
@@ -18841,7 +18841,7 @@ export const BLOG_POSTS = [
       "p": "You can memorise every answer above and still freeze when an engineer asks, \"So walk me through how you'd design the Silver layer.\" Interviews are won in the saying, not the reading. And if you have already cleared a loop like this, you can [become a paid mentor](/blog/how-to-become-paid-mentor) for the next candidate."
     },
     {
-      "p": "The fix is reps. Practise these out loud, then do [a mock round with an expert](/blog/how-to-find-book-expert-online) who has actually cleared a Databricks loop and can push back on a vague answer. A short [message to line up that practice call](/blog/interview-calling-message) is all it takes to start, and [Meeticulous](/) makes booking that expert calm: [one scheduling link](/features/online-scheduling), one payment, one slot on the calendar. The craft is yours; the machinery is ours."
+      "p": "The fix is reps. Practise these out loud, then do [a mock round with an expert](/blog/how-to-find-book-expert-online) who has actually cleared a Databricks loop and can push back on a vague answer. A short [message to line up that practice call](/blog/interview-calling-message) is all it takes to start, and [Meeticulous](/) makes booking that expert simple: [one scheduling link](/features/online-scheduling), one payment, one slot on the calendar. The craft is yours; the machinery is ours."
     },
     {
       "faq": [
