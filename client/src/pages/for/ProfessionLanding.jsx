@@ -530,7 +530,9 @@ function ProfessionLandingV1() {
 
       {/* ════════════════ REAL-PAGE PROOF ════════════════ */}
       {/* Not a staged mockup — a live, bookable Meeticulous page the visitor can open.
-         Profession-neutral copy so one real page works on every /for/ landing. */}
+         Profession-neutral copy so one real page works on every /for/ landing.
+         The image is a capture of /sndatarkar, the page the button opens: re-take both sizes
+         when that page changes, under a new file name (images are cached for 30 days). */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="text-center lg:text-left">
@@ -551,10 +553,10 @@ function ProfessionLandingV1() {
           </div>
           <Reveal delay={0.1} className="relative">
             <picture>
-              <source media="(max-width: 640px)" srcSet="/images/real-page-mobile.webp" />
+              <source media="(max-width: 640px)" srcSet="/images/live-booking-page-mobile.webp" />
               <img
-                src="/images/real-page.webp"
-                alt="A real, live Meeticulous booking page — profile, services, prices and a Book Now button"
+                src="/images/live-booking-page.webp"
+                alt="A real, live Meeticulous booking page: a host profile beside four services with their prices"
                 width="1440"
                 height="900"
                 loading="lazy"

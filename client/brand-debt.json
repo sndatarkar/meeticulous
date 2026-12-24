@@ -843,11 +843,6 @@
     "radius": 9,
     "shadow": 2
   },
-  "pages/compare/ZohoBookingsAlternative.jsx": {
-    "colour": 6,
-    "radius": 6,
-    "shadow": 2
-  },
   "pages/enterprise-v2/components/EnterpriseForm.jsx": {
     "colour": 1
   },
