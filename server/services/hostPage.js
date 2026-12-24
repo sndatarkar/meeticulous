@@ -9,7 +9,8 @@
  *
  * ponytail: every closed host is held in memory. After a minute the old answer is still given at
  * once and refreshed behind it, so a slow database never holds a public page. A change made here
- * shows at once; another server instance learns of it on its first request after that minute.
+ * shows at once. Another server instance starts to learn of it on its first request after that
+ * minute, and that request still gets the old answer.
  * Fine for one instance and a few thousand closed hosts.
  */
 const { fetchAll } = require('../lib/fetchAll');
