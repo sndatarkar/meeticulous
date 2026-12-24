@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Tag, Wallet, MessageCircle, FileText, CalendarSync, Scale } from "lucide-react";
 import useGsapReveal from "./useGsapReveal";
 import ProblemCompare from "./ProblemCompare";
+import HeadlineLoop from "../common/HeadlineLoop";
 import { problem, mission, difference, finalCta, ROUTE_START } from "./aboutContent";
 
 // The About page's narrative sections, in reading order:
@@ -22,8 +23,8 @@ export function ProblemSection() {
           right (owner request — keep this split, not a centred stack). */}
       <div className="mx-auto grid w-full max-w-7xl items-center gap-14 lg:grid-cols-[2fr_3fr] lg:gap-12">
         <div>
-          <h2 className="js-head font-display text-4xl font-extrabold sm:text-5xl">{problem.heading}</h2>
-          <div className="mt-5 space-y-3 leading-relaxed text-ink/80">
+          <h2 className="js-head isolate font-display text-4xl font-extrabold sm:text-5xl"><HeadlineLoop drawing="e-short" width={8.1}>{problem.heading}</HeadlineLoop></h2>
+          <div className="mt-7 space-y-3 leading-relaxed text-ink/80">
             {problem.letter.map((p) => <p key={p}>{p}</p>)}
             <p className="font-semibold text-ink">{problem.signature}</p>
           </div>

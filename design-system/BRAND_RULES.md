@@ -72,7 +72,9 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 ## Type
 - Display/headings: **Bricolage Grotesque 800**, tracking −3% to −4.5%. Marketing display headlines are maroon; product-page section and page titles are ink (`--fg-heading`, see *Colour roles*).
 - Body/UI: **Poppins** 400/500/600.
-- Accent: **Instrument Serif italic**, at most one phrase per layout, at ×1.08 size. Only the human half of a headline. Never in buttons, nav or body.
+- **Public pages: no italic headlines** (founder call 2026-12-24). A headline is Bricolage 800 throughout; its human half may take rose
+  (pink on maroon), or a headline loop behind it (see *Signature elements*).
+- Accent, signed-in screens only: **Instrument Serif italic**, at most one phrase per layout, at ×1.08 size. Only the human half of a headline. Never in buttons, nav or body. Being phased out there too.
 - Sentence case everywhere. No ALL CAPS except overlines. One exception: the Explore card buttons below.
 - **Explore card buttons** (founder rule 2026-12-17). Every card on every Explore page uses these exact words,
   capitals included, whether the item is free or paid. No other wording, and no new type without a line here.
@@ -98,6 +100,10 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 
 ## Signature elements
 - **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once. One exception: the dashboard InsightBand runs its thread on a diagonal (founder call 2026-11-25). Second exception: every Explore host card has its own thread, running behind its button in `--mt-pink` and redrawn in 600ms on hover (founder design 2026-12-17). Third: the Explore page switcher is one thread of ten loops, the current page's loop in its own colour (founder call 2026-12-17). Fourth: the Explore start page has one line across the first screen that draws what the headline says (founder call 2026-12-17). One line that never lifts, the weight of the headline's ee, beside or under the search box and never behind words. New drawings: `client/src/components/explore/threadScenes.js`. Fifth: guest pass folders: one on each folder front (founder design 2026-12-11).
+- **Headline loop** (founder design 2026-12-24): one loose pink line behind the foot of a headline's last words, on public pages. It wanders
+  and ends in one e, or starts in a knot. Never a straight underline. The line is 80% as thick as the letters, `--mt-pink` on light grounds,
+  and the words stay in front, in maroon or ink (never rose on pink). At most two per page, each a different drawing, and never on a screen that already shows the ee ribbon.
+  It draws in once (`--dur-thread`). Use `client/src/components/common/HeadlineLoop.jsx`; it is not the ee mark and does not replace it.
 - **ee clip** (About gallery only, founder call 2026-12-08): the official ee (`assets/02-ee/mt-ee-rose.svg`), turned 90°, is the clip that holds each print on the polaroid line, hung on a maroon string at the clip's own weight (5px). The ONE sanctioned rotation of the ee mark: never turned anywhere else, never redrawn or recoloured. Guarded by `client/src/tests/brandDebt.test.js`.
 - **Pink dot** = booked/live. It is data, not decoration.
 - **Slot cell** states: empty (outline) · open (soft rose: `--status-open` pink-100 fill, `--status-open-line` pink-300 edge, maroon label; hover blush + rose edge) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring). Open slots moved from marigold to rose/blush on 2026-12-10 (founder call).
@@ -134,7 +140,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 
 ## Voice
 - Warm, calm, confident. Speak to "you". Short sentences.
-- Two-beat headlines: practical + human ("Sell your time. *Keep your calm.*").
+- Two-beat headlines: practical + human ("Sell your time. Keep your calm.").
 - Verb-first buttons ("Get your booking link"). Facts in product ("Tue 14 Nov · 10:30 · Paid £120").
 - No emoji. No hype words (seamless, revolutionary, supercharge).
 
@@ -196,7 +202,7 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
 
 ## Before shipping any page, check
 - [ ] Only tokens, no stray hexes or fonts
-- [ ] At most one thread, at most one serif phrase
+- [ ] At most one thread; no italic headline on a public page; at most two headline loops
 - [ ] Open slots in soft rose/blush (`--status-open*`); marigold only as a rare highlight / attention
 - [ ] All corners rounded per the radius scale
 - [ ] Contrast ≥4.5:1 for body text (≥3:1 for large text), including text over hero decoration
