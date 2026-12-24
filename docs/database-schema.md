@@ -435,8 +435,6 @@ Added to the existing `bookings` table (old rows keep original snapshots):
 ## Migration Status Log (moved from CLAUDE.md, 2026-11-28)
 Per-migration applied/pending record with verification notes. Newest state wins where entries disagree; the 2026-11-17 "Live state re-verified" entry overrides older ones. Add every new migration here, not in CLAUDE.md.
 
-**Waiting: `v3.278_credit_notes.sql`, NOT applied (2026-12-24).** Table `credit_notes` (service role only) and RPC `create_credit_note` for GST credit notes on booking refunds. Additive, safe to run before or after the code ships: the code issues and lists no notes until it is there. Apply it with the founder's go, then refund one test booking and check that Admin → GST → Reconciliation still matches.
-
 **Waiting: `v3.276_mask_logged_codes.sql`, NOT applied (2026-12-23).** Masks one-time codes in old `email_logs` and `notification_logs` rows. Run it only after the release with `server/utils/codeMask.js` is live, with the founder's go: until then new rows still arrive with a code. No row is deleted. The screens hide old codes without it.
 
 All migrations through **v3.57 are APPLIED** on both prod (Mumbai `PROD_PROJECT_REF`)
@@ -775,6 +773,7 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.278** (`v3.278_credit_notes.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: table `credit_notes` with 30 columns, 7 indexes, RLS on, no policy, no anon/authenticated grant; `create_credit_note` runs for service_role only, `search_path` pinned; 0 rows and no `CRN` counter yet. Additive. The code that issues notes ships after it.
 - **v3.275** (`v3.275_product_purchase_order_unique.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved) and verified: `idx_product_purchases_rzp_order` present, 58 purchases unchanged, no duplicate orders before or after. The index was defined in v1.10 and never created on live. The second index of v1.10 (`idx_product_purchases_free_dedupe`) is **not applied on purpose**: `freeDownload` inserts a new row when the 24-hour link has expired, and that index would make it fail. Rollback in file header.
 - **v3.274** (`v3.274_revoke_browser_reads_profiles_products_reviews.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved) and verified: anon/authenticated hold no SELECT on `profiles`, `products` or `reviews`, column grants included (service_role still does); `/rest/v1` answers `42501` for all three with the public key; host, product and explore pages and their API answers are unchanged, and the database log shows no other refused read. Replaces the `profiles` column list of v3.205. Rollback in file header.
 - **v3.273** (`v3.273_membership_benefits.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved), after PR #886 merged, and verified: 9 new columns, 6 notification events with email and bell on, the flag present and off, 21 subscriptions, 19 tiers and 2 charges unchanged, membership pages and API answer 200. Adds `benefits` to tiers, `tagline` and `faqs` to programmes, `terms_version` and `terms_accepted_at` to subscriptions, and the flag `membership_storefront_v2` (off).
