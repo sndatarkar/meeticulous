@@ -40,6 +40,7 @@ function clear() { freshUntil = 0; mustWait = true; loading = null; }
 function within(promise, ms) {
   let timer;
   const limit = new Promise((_ok, fail) => { timer = setTimeout(() => fail(new Error(`no answer in ${ms} ms`)), ms); });
+  timer.unref(); // a read nobody waits for must not keep the process alive
   return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
 }
 
