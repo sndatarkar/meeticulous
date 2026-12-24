@@ -42,6 +42,15 @@ test('real counts, on the tabs and in her card', async () => {
   expect(within(screen.getByTestId('tithi-counts')).getByText('1,470')).toBeTruthy();
 });
 
+test('on a phone only the open tab keeps its words; the others are icons that still have a name', async () => {
+  show();
+  const iconOnly = (name) => screen.getByRole('tab', { name }).querySelector('.max-sm\\:sr-only') !== null;
+  expect([/Posts/, /Replies/, /Badges/, /About/].map(iconOnly)).toEqual([false, true, true, true]);
+  await tab(/Replies/);
+  expect([/Posts/, /Replies/, /Badges/, /About/].map(iconOnly)).toEqual([true, false, true, true]);
+  screen.getAllByRole('tab').forEach((t) => expect(t.querySelector('svg')).toBeTruthy());
+});
+
 test('her newest real posts, five first, the rest on request', async () => {
   show();
   expect(await screen.findAllByTestId('item-card')).toHaveLength(5);
