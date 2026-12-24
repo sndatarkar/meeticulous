@@ -4,6 +4,7 @@
 module.exports = function fakeDb(tables = {}, { unique = {} } = {}) {
   let seq = 0;
   const rows = (t) => (tables[t] = tables[t] || []);
+  const at = (r, k) => (k in r ? r[k] : k.split('.').reduce((o, p) => o?.[p], r)); // 'profiles.role' reads the embed
   const from = (t) => {
     const f = []; let op = 'select', payload = null, max = null, order = null, returning = false, head = false;
     const q = {
@@ -11,10 +12,15 @@ module.exports = function fakeDb(tables = {}, { unique = {} } = {}) {
       insert: (r) => { op = 'insert'; payload = r; return q; },
       update: (p) => { op = 'update'; payload = p; return q; },
       delete: () => { op = 'delete'; return q; },
-      eq: (k, v) => { f.push((r) => r[k] === v); return q; },
-      neq: (k, v) => { f.push((r) => r[k] !== v); return q; },
+      eq: (k, v) => { f.push((r) => at(r, k) === v); return q; },
+      neq: (k, v) => { f.push((r) => at(r, k) !== v); return q; },
       in: (k, vs) => { f.push((r) => vs.includes(r[k])); return q; },
-      not: (k, _is, v) => { f.push((r) => (r[k] ?? null) !== v); return q; },
+      not: (k, _is, v) => { f.push((r) => (at(r, k) ?? null) !== v); return q; },
+      is: (k, v) => { f.push((r) => (at(r, k) ?? null) === v); return q; },
+      ilike: (k, v) => { f.push((r) => String(at(r, k) ?? '').toLowerCase() === String(v).toLowerCase()); return q; },
+      contains: (k, vs) => { f.push((r) => vs.every((v) => (r[k] || []).includes(v))); return q; },
+      gte: (k, v) => { f.push((r) => r[k] != null && r[k] >= v); return q; },
+      lte: (k, v) => { f.push((r) => r[k] != null && r[k] <= v); return q; },
       lt: (k, v) => { f.push((r) => r[k] != null && r[k] < v); return q; },
       gt: (k, v) => { f.push((r) => r[k] != null && r[k] > v); return q; },
       order: (k, o) => { order = [k, o?.ascending !== false]; return q; },
