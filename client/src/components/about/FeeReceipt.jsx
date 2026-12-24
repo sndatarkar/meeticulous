@@ -82,8 +82,8 @@ export default function FeeReceipt() {
         </div>
 
         <div className="js-item">
-          <div className="relative mx-auto max-w-md rounded-[20px] border border-neutral-200 bg-white px-6 pb-6 pt-10 sm:px-8 lg:rotate-[1.5deg]">
-            <span aria-hidden="true" className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 -rotate-2 rounded-[2px] bg-blush" />
+          <div className="relative mx-auto max-w-md rounded-xl border border-neutral-200 bg-white px-6 pb-6 pt-10 sm:px-8 lg:rotate-[1.5deg]">
+            <span aria-hidden="true" className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 -rotate-2 bg-blush" />
             <h3 className="font-heading text-lg font-bold text-ink">One paid session on {plan.name}</h3>
             <dl className="mt-4 divide-y divide-dashed divide-ink/15">
               <Line label="Your price" value={money(bill.targetEarning)} />
