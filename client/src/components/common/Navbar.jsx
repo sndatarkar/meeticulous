@@ -1000,10 +1000,11 @@ const Navbar = () => {
 
             {user ? (
               <>
+                {/* Desktop only: on a phone the menu already has Open App (founder, 2026-12-24). */}
                 {publicBar && (
                   <Link
                     to={appHref}
-                    className="btn hidden h-10 items-center whitespace-nowrap rounded-full bg-primary px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-dark hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose min-[360px]:inline-flex lg:h-9"
+                    className="btn hidden h-9 items-center whitespace-nowrap rounded-full bg-primary px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-dark hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose lg:inline-flex"
                   >
                     Open App
                   </Link>
