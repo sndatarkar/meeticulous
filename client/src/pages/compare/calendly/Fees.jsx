@@ -2,7 +2,7 @@
 // Prices, commission and features come from data/plans.js and must agree with the table (ROWS) above.
 
 import { Link } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { Check, ShieldCheck } from 'lucide-react';
 import { FREE_PLAN, PREMIUM_PLAN, STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT } from '../../../data/plans';
 import { inr, COMMISSION, BOOKING_FEE, EXAMPLE_PRICE, EXAMPLE_PAYOUT, TITLE, INSET, FOCUS } from './shared';
 
@@ -88,6 +88,17 @@ export default function Fees() {
             </div>
           ))}
         </dl>
+        {/* Every claim here is on /security. Change both together. */}
+        <div className="mt-12 flex flex-col gap-4 rounded-2xl bg-white p-6 sm:flex-row sm:gap-6 sm:p-8 lg:mt-14">
+          <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-blush text-maroon"><ShieldCheck size={26} /></span>
+          <div>
+            <h3 className="mb-0 font-display text-xl font-extrabold leading-snug tracking-[-0.02em] text-maroon">Is your money and data safe?</h3>
+            <p className="mb-0 mt-2 text-pretty text-base leading-relaxed text-neutral-700">
+              Your clients pay through Razorpay, so their card details and UPI PIN never reach us. We verify each payment before confirming the booking, encrypt your PAN and bank account number, and never sell your data.
+            </p>
+            <p className="mb-0 mt-3 text-[15px]"><Link to="/security" className={LINK}>How we protect your money and data</Link></p>
+          </div>
+        </div>
         <p className="mt-8 text-center text-[15px] text-neutral-700 lg:mt-10">
           <Link to="/host-fees" className={LINK}>See every host fee</Link> or read <Link to="/features/payments" className={LINK}>how payments work</Link>.
         </p>
