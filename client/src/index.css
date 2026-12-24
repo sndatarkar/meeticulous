@@ -917,68 +917,77 @@ input:where([type='checkbox'], [type='radio']) {
    the pink ribbon sitting on its foot. --ee-w sizes the ee loop, --ee-r places
    it. The ee svg box is 220 units tall (1 unit = --ee-w/400): the loops' lowest
    edge is at ~y=200, the straight band's top at y=113. --ee-b drops the box so
-   the maroon ends 5px under the loops.
+   the maroon ends 15px under the loops.
    ════════════════════════════════════════════════════════════ */
 .home-hero {
-  --ee-w: 190px; --ee-r: 0px;
-  --ee-b: calc(5px - var(--ee-w) * 20 / 400);
+  --ee-w: 190px; --ee-r: -5px;
+  --ee-b: calc(15px - var(--ee-w) * 20 / 400);
+  padding-bottom: 10px; /* 10px more maroon under the ribbon (founder, 2026-12-24); nothing else moves */
   display: flex; flex-direction: column; justify-content: center;
   /* Tucked 1px under the navbar and run 1px past the fold: at fractional display
      scaling (125%) both edges otherwise show a white hairline. */
   margin-top: -1px;
-  min-height: calc(100svh - var(--public-nav-h) + 2px);
+  min-height: calc(100svh - var(--public-nav-h) + 12px);
 }
 /* Phones/tablets: copy spans the full width, so clear the whole ee. */
 .home-hero-grid {
-  display: grid; gap: 3rem; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: center;
   padding-bottom: calc(var(--ee-w) * 200 / 400 + 5px + 1.5rem);
 }
 .home-hero-h1 { font-size: clamp(2.4rem, 6.5vw, 4.25rem); max-width: 17ch; }
-.home-hero-h1--long { font-size: clamp(2rem, 4.4vw, 3.25rem); max-width: 21ch; text-wrap: balance; } /* long search headline */
-.home-hero-sub { font-size: 1rem; }
+/* The one headline size of both heroes (20% up, founder 2026-12-24): 35px on a 390px phone, 62px from
+   1182px. Five lines beside the mascot; four from 1500px, where a 13.1em line clears it. */
+.home-hero-h1--long { font-size: max(min(9vw, 2.4rem), min(5.28vw, 3.9rem)); max-width: 21ch; text-wrap: balance; }
+@media (min-width: 1500px) { .home-hero-h1--long { width: 13.1em; max-width: none; } }
+.home-hero-sub { font-size: 1rem; text-wrap: pretty; }
 @media (min-width: 640px) {
   .home-hero { --ee-w: 260px; }
   .home-hero-sub { font-size: 1.125rem; }
 }
 @media (min-width: 1024px) {
-  .home-hero { --ee-w: 280px; --ee-r: 6vw; }
+  .home-hero { --ee-w: 280px; --ee-r: calc(6vw - 5px); }
   /* Copy keeps the left column; the silhouette fills the right one. */
   .home-hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
 }
 
-/* Homepage headline with changing words (LivingHeadline.jsx + CycleWord.jsx). Every row is
-   one unbroken line of a fixed height, so changing words never move anything below it.
-   The sizes let the longest words fit from 320px and clear the mascots on desktop. */
-.home-hero-h1--living { font-size: clamp(1.25rem, 6.6vw, 2.25rem); max-width: none; line-height: 1; }
-.living-headline { display: block; line-height: max(44px, 1.4em); white-space: nowrap; }
+/* Homepage headline with changing words (LivingHeadline.jsx + CycleWord.jsx). Same size and
+   line height as the plain headline of /appointment-booking-software (founder, 2026-12-24), so
+   the pictures are smaller than the letters. Every row is one unbroken line, so changing words
+   never move anything below it. Longest row: 9.9em in five
+   rows (phones, and beside the mascot), 12em in four. */
+.home-hero-h1--living { max-width: none; }
+.living-headline { display: block; white-space: nowrap; }
+.living-headline .in-four { display: none; }
+@media (min-width: 640px) and (max-width: 1023.98px), (min-width: 1500px) {
+  .living-headline .in-four { display: inline; }
+  .living-headline .in-five { display: none; }
+}
 .cycle-word {
-  display: inline-flex; align-items: center; vertical-align: top;
-  height: max(44px, 1.4em); min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill);
+  position: relative; display: inline-flex; align-items: center; vertical-align: top;
+  height: 1.02em; min-height: 0; min-width: 0; padding: 0; border: 0; border-radius: var(--radius-pill);
   background: transparent; color: var(--mt-pink);
   font: inherit; letter-spacing: inherit; line-height: 1; cursor: pointer;
   transition: color var(--dur-fast) var(--ease-out);
 }
+.cycle-word::after { content: ""; position: absolute; inset: -6px 0; } /* 44px to tap; the lines stay tight */
 .cycle-word:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (hover: hover) and (pointer: fine) {
   .cycle-word:hover { color: var(--fg-on-brand-2); }
 }
 .cycle-word__track { position: relative; display: inline-flex; align-items: center; height: 100%; }
-.cycle-word__item { display: inline-flex; flex: none; align-items: center; gap: 0.2em; }
+.cycle-word__item { display: inline-flex; flex: none; align-items: center; gap: 0.16em; }
 .cycle-word__item--leaving { position: absolute; top: 0; bottom: 0; left: 0; }
+/* Every picture is one round disc: a face with a white ring, or our icon on white. */
 .cycle-word__pic {
-  display: inline-flex; flex: none; align-items: center; justify-content: center;
-  width: 1.2em; height: 1.2em; overflow: hidden;
-  border-radius: var(--radius-round); background: var(--bg-surface);
+  display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box;
+  width: 0.92em; height: 0.92em; overflow: hidden;
+  border: max(2px, 0.05em) solid var(--bg-surface); border-radius: var(--radius-round); background: var(--bg-surface);
 }
-.cycle-word__pic img { width: 100%; height: 100%; object-fit: cover; }
-.cycle-word__pic--logo img { width: 62%; height: 62%; object-fit: contain; }
-@media (min-width: 640px) {
-  .home-hero-h1--living { font-size: 2.25rem; }
-}
+.cycle-word__pic img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.cycle-word__pic--icon img { width: 80%; height: 80%; object-fit: contain; border-radius: 0; }
 @media (min-width: 1024px) {
-  .home-hero-h1--living { font-size: clamp(1.875rem, 3vw, 3.25rem); }
-  /* .home-wide lifts every max-width; this keeps the text under the headline off the mascots. */
-  .home-hero .home-hero-h1--living + .home-hero-sub { max-width: clamp(22rem, 39vw, 38rem); }
+  /* .home-wide lifts every max-width; this keeps the text under the headline off the mascot. */
+  .home-hero p.home-hero-sub { max-width: clamp(24rem, 46vw, 42rem); }
 }
 
 /* The short curve behind a headline's last letters (components/common/HeadlineFlow.jsx).
@@ -990,7 +999,7 @@ input:where([type='checkbox'], [type='radio']) {
 }
 .headline-flow path { fill: none; stroke: var(--mt-pink); stroke-width: 13.3px; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Silhouette art (client/public/silhouette.png). Desktop only: a small,
+/* Hero mascot (client/public/home/hero-pal.webp). Desktop only: a small,
    uncropped image sitting just above the pink "ee" at the hero's bottom-right.
    Sits behind the copy (z-10) and the ribbon (z-[1]). */
 .home-hero-figure { display: none; }
@@ -998,10 +1007,10 @@ input:where([type='checkbox'], [type='radio']) {
   .home-hero-figure {
     display: block;
     position: absolute;
-    right: var(--ee-r, 0px);
+    right: 4vw;
     bottom: calc(var(--ee-b, 0px) + var(--ee-w) * 0.55 + 1.25rem);
     z-index: 0;
-    width: min(50vw, 600px);
+    width: min(32vw, 560px);
     pointer-events: none;
   }
   .home-hero-figure img {
@@ -1010,6 +1019,8 @@ input:where([type='checkbox'], [type='radio']) {
     height: auto;
   }
 }
+/* Four-line headlines reach further right, so the mascot steps aside. */
+@media (min-width: 1500px) { .home-hero-figure { right: 3vw; width: min(30vw, 560px); } }
 /* Wide desktop: the loops sit clear of the copy, under the card, so the copy
    only has to clear the straight band (top = 87 units above the loops' foot
    + 5px). Below 1280 the loops reach under the copy's column, so keep the full

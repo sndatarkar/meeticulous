@@ -8,16 +8,14 @@ let reduce = false;
 vi.mock("framer-motion", async (importOriginal) => ({ ...(await importOriginal()), useReducedMotion: () => reduce }));
 import HomeHero from "../components/home/HomeHero";
 
-const item = (label) => ({ label, logo: `/${label.replace(/ /g, "-")}.svg` });
+const item = (label) => ({ label, icon: `/${label.replace(/ /g, "-")}.svg` });
 const living = {
-  pairMs: 5000,
-  askMs: 3000,
-  pairs: [
-    { who: item("professionals"), send: item("meeting links") },
-    { who: item("physios"), send: item("reminders") },
-    { who: item("CAs"), send: item("follow-ups") },
-  ],
+  whoMs: 1000,
+  askMs: 2000,
+  sendMs: 3000,
+  whos: [item("professionals"), item("physios"), item("CAs")],
   asks: [item("money"), item("reviews"), item("screenshots")],
+  sends: [item("meeting links"), item("reminders"), item("follow-ups")],
 };
 const hero = { title: "Plain headline", accent: "stays", sub: "Sub", cta: "Claim my link" };
 const show = (props = { living }) => render(<MemoryRouter><HomeHero {...hero} {...props} /></MemoryRouter>);
@@ -43,30 +41,28 @@ describe("homepage headline with changing words", () => {
     expect(document.body.innerHTML).not.toMatch(/physios|reviews|follow-ups/);
   });
 
-  it("changes who + send together every 5s, and the ask every 3s", () => {
+  it("changes who every 1s, ask every 2s and send every 3s, and starts over at the end", () => {
     show();
-    wait(3000);
-    expect(headline()).toBe(line("professionals", "reviews", "meeting links"));
-    wait(2000);
-    expect(headline()).toBe(line("physios", "reviews", "reminders"));
-    wait(10000);
-    expect(headline()).toMatch(/^For professionals .* meeting links\.$/);
+    wait(1000);
+    expect(headline()).toBe(line("physios", "money", "meeting links"));
+    wait(1000);
+    expect(headline()).toBe(line("CAs", "reviews", "meeting links"));
+    wait(1000);
+    expect(headline()).toBe(line("professionals", "reviews", "reminders"));
+    wait(15000);
+    expect(headline()).toBe(FIRST);
   });
 
-  it.each([["who", /^professionals\./], ["send", /^meeting links\./]])(
-    "tapping the %s word moves both linked words and stops all changing", (_n, name) => {
-      show();
-      fireEvent.click(screen.getByRole("button", { name }));
-      const after = line("physios", "money", "reminders");
-      expect(headline()).toBe(after);
-      wait(60000);
-      expect(headline()).toBe(after);
-    });
-
-  it("tapping the ask word moves only that word", () => {
+  it.each([
+    ["who", /^professionals\./, line("physios", "money", "meeting links")],
+    ["ask", /^money\./, line("professionals", "reviews", "meeting links")],
+    ["send", /^meeting links\./, line("professionals", "money", "reminders")],
+  ])("tapping the %s word moves only that word and stops all changing", (_n, name, after) => {
     show();
-    fireEvent.click(screen.getByRole("button", { name: /^money\./ }));
-    expect(headline()).toBe(line("professionals", "reviews", "meeting links"));
+    fireEvent.click(screen.getByRole("button", { name }));
+    expect(headline()).toBe(after);
+    wait(60000);
+    expect(headline()).toBe(after);
   });
 
   it("never changes by itself under reduced motion, but tapping still works", () => {
@@ -75,7 +71,7 @@ describe("homepage headline with changing words", () => {
     wait(60000);
     expect(headline()).toBe(FIRST);
     fireEvent.click(screen.getByRole("button", { name: /^professionals\./ }));
-    expect(headline()).toMatch(/physios.*reminders/);
+    expect(headline()).toBe(line("physios", "money", "meeting links"));
   });
 
   it("stays on the first items in the prerender browser", () => {
@@ -118,6 +114,18 @@ describe("homepage headline with changing words", () => {
   it("has no live region, so screen readers are not interrupted", () => {
     show();
     expect(document.querySelector("[aria-live], [role=status], [role=alert]")).toBeNull();
+  });
+
+  it("every picture in the real headline exists, and none is in two lists", () => {
+    const home = fs.readFileSync(path.resolve(__dirname, "../pages/Home.jsx"), "utf-8");
+    const block = home.slice(home.indexOf("living: {"), home.indexOf('sub: "Appointment booking that does'));
+    const files = [...block.matchAll(/"(\/images\/[^"]+)"/g)].map((m) => m[1]);
+    expect(files.length).toBeGreaterThan(25);
+    expect(new Set(files).size).toBe(files.length);
+    // An ask or send always shows the drawing named after it, never another thing's picture.
+    [...block.matchAll(/label: "([^"]+)", icon: "\/images\/hero\/words\/([^"]+)\.svg"/g)]
+      .forEach(([, label, file]) => expect(file).toBe(label.toLowerCase().replace(/ /g, "-")));
+    files.forEach((f) => expect(fs.existsSync(path.resolve(__dirname, "../../public" + f)), f).toBe(true));
   });
 
   it("/appointment-booking-software keeps its plain headline", () => {

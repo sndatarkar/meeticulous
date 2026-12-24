@@ -52,7 +52,6 @@ import AudienceCarousel from "../components/home/AudienceCarousel";
 import IntegrationsMarquee from "../components/home/IntegrationsMarquee";
 import HomeHero from "../components/home/HomeHero";
 import HeadlineFlow from "../components/common/HeadlineFlow";
-import razorpayLogo from "./enterprise-v2/assets/logo/razorpay.png";
 import ProblemGlyph from "../components/home/ProblemGlyph";
 import { pickTestimonials } from "../data/testimonials";
 import { FOUNDING_PRICE_LINE, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
@@ -966,29 +965,58 @@ const HOME_CONTENT = {
     jsonLd: [...HOME_JSONLD, faqJsonLd(FAQS), marketingEntityJsonLd("/")],
   },
   hero: {
-    // "For [who] who hate asking for [ask] and sending [send]." Order is fixed; the first
-    // items are the headline that gets prerendered. Only name jobs the product really does
-    // by itself: payment at booking, slots confirmed only once paid, the review ask after a
-    // session, Meet links, open times on the page, 24h + 1h reminders,
-    // UPI at checkout instead of a QR code, the book-again follow-up.
+    // "For [who] who hate asking for [ask] and sending [send]." Three words, three timers, so
+    // every ask and send must be true for every profession. The first items are the headline
+    // that gets prerendered. Only name jobs the product really does by itself.
+    // Asks: payment at booking (money, dues), slots confirmed only once paid (screenshots,
+    // confirmations), the review ask after a session, the phone number taken at booking.
+    // Sends: Meet links, 24h + 1h reminders, open times and prices on the page, UPI at checkout
+    // instead of a QR code, the map link for in-person visits, the book-again follow-up.
+    // Never add invoices, advances or intake forms: we don't do those for the host.
     living: {
-      pairMs: 5000,
-      askMs: 3000,
-      // Faces are cropped from our own /for page photos, never real hosts. Logos are the tool
-      // that does the job: Meet links, Google Calendar times, WhatsApp reminders, follow-ups by email, Razorpay
-      // checkout. Reviews live on Meeticulous, so they get a plain gold star, not Google's mark.
-      pairs: [
-        { who: { label: "professionals", face: "/images/hero/faces/professional.webp" }, send: { label: "meeting links", logo: "/images/logos/google-meet.svg" } },
-        { who: { label: "CAs", face: "/images/hero/faces/ca.webp" }, send: { label: "time slots", logo: "/images/logos/google-calendar.svg" } },
-        { who: { label: "physios", face: "/images/hero/faces/physio.webp" }, send: { label: "reminders", logo: "/images/logos/whatsapp.svg" } },
-        { who: { label: "career coaches", face: "/images/hero/faces/coach.webp" }, send: { label: "QR codes", logo: "/images/logos/phonepe.svg" } },
-        { who: { label: "dentists", face: "/images/hero/faces/dentist.webp" }, send: { label: "reminders", logo: "/images/logos/whatsapp.svg" } },
-        { who: { label: "lawyers", face: "/images/hero/faces/lawyer.webp" }, send: { label: "follow-ups", logo: "/images/logos/gmail.svg" } },
+      whoMs: 1000,
+      askMs: 2000,
+      sendMs: 3000,
+      // Faces are cropped from our own /for page photos, never real hosts. Every ask and send has
+      // its own drawing of that very thing (founder, 2026-12-24: our icons, not brand logos).
+      // Professions run long to short to long, so the centred row moves as little as it can.
+      whos: [
+        { label: "professionals", face: "/images/hero/faces/professional.webp" },
+        { label: "photographers", face: "/images/hero/faces/photographer.webp" },
+        { label: "consultants", face: "/images/hero/faces/consultant.webp" },
+        { label: "architects", face: "/images/hero/faces/architect.webp" },
+        { label: "dentists", face: "/images/hero/faces/dentist.webp" },
+        { label: "lawyers", face: "/images/hero/faces/lawyer.webp" },
+        { label: "tutors", face: "/images/hero/faces/tutor.webp" },
+        { label: "vets", face: "/images/hero/faces/vet.webp" },
+        { label: "CAs", face: "/images/hero/faces/ca.webp" },
+        { label: "salons", face: "/images/hero/faces/stylist.webp" },
+        { label: "studios", face: "/images/hero/faces/studio.webp" },
+        { label: "doctors", face: "/images/hero/faces/doctor.webp" },
+        { label: "physios", face: "/images/hero/faces/physio.webp" },
+        { label: "trainers", face: "/images/hero/faces/trainer.webp" },
+        { label: "freelancers", face: "/images/hero/faces/freelancer.webp" },
+        { label: "astrologers", face: "/images/hero/faces/astrologer.webp" },
+        { label: "nutritionists", face: "/images/hero/faces/nutritionist.webp" },
+        { label: "music teachers", face: "/images/hero/faces/music.webp" },
+        { label: "career coaches", face: "/images/hero/faces/coach.webp" },
       ],
       asks: [
-        { label: "money", logo: razorpayLogo },
-        { label: "reviews", logo: "/images/logos/review-star.svg" },
-        { label: "screenshots", logo: "/images/logos/phonepe.svg" },
+        { label: "money", icon: "/images/hero/words/money.svg" },
+        { label: "reviews", icon: "/images/hero/words/reviews.svg" },
+        { label: "screenshots", icon: "/images/hero/words/screenshots.svg" },
+        { label: "phone numbers", icon: "/images/hero/words/phone-numbers.svg" },
+        { label: "confirmations", icon: "/images/hero/words/confirmations.svg" },
+        { label: "dues", icon: "/images/hero/words/dues.svg" },
+      ],
+      sends: [
+        { label: "meeting links", icon: "/images/hero/words/meeting-links.svg" },
+        { label: "reminders", icon: "/images/hero/words/reminders.svg" },
+        { label: "time slots", icon: "/images/hero/words/time-slots.svg" },
+        { label: "QR codes", icon: "/images/hero/words/qr-codes.svg" },
+        { label: "directions", icon: "/images/hero/words/directions.svg" },
+        { label: "price lists", icon: "/images/hero/words/price-lists.svg" },
+        { label: "follow-ups", icon: "/images/hero/words/follow-ups.svg" },
       ],
     },
     sub: "Appointment booking that does the asking and the sending. Share one link: clients pick a time, pay upfront by UPI and get their reminders. Free to start.",
