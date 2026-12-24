@@ -2,7 +2,8 @@
 //
 // Layout follows cal.com's FAQ (heading on the left, separate rounded rows on the right).
 // Rows are native <details>, so every answer is in the HTML while closed (the page's FAQ
-// structured data must match visible content).
+// structured data must match visible content). They share a name, so the browser keeps only
+// one open at a time.
 
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
@@ -24,7 +25,7 @@ export default function Faq({ faqs }) {
 
         <div className="min-w-0 space-y-3">
           {faqs.map(({ q, a }) => (
-            <details key={q} className="group rounded-xl bg-white">
+            <details key={q} name="calcom-faq" className="group rounded-xl bg-white">
               <summary className={`flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-4 py-4 font-semibold leading-snug text-ink sm:px-6 [&::-webkit-details-marker]:hidden ${FOCUS}`}>
                 <span className="min-w-0">{q}</span>
                 <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blush text-maroon transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none">
