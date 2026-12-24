@@ -269,6 +269,24 @@ describe('deleteUser', () => {
     await deleteUser(req({ id: 'u1' }), r);
     expect(r.json.mock.calls[0][0].message).toMatch(/deleted/i);
   });
+
+  test('looks up sold products before the row delete wipes the sales', async () => {
+    const order = [];
+    const make = (table) => {
+      const q = {
+        select: () => { order.push(`read ${table}`); return q; },
+        delete: () => { order.push(`delete ${table}`); return q; },
+        eq: () => q, in: () => q,
+        maybeSingle: () => Promise.resolve({ data: null, error: null }),
+        then: (ok) => Promise.resolve({ data: table === 'products' ? [{ id: 'p1', file_url: 'x' }] : [], count: 1, error: null }).then(ok),
+      };
+      return q;
+    };
+    supabaseAdmin.from.mockImplementation(make);
+    await deleteUser(req({ id: 'u1' }), res());
+    expect(order).toContain('read product_purchases');
+    expect(order.indexOf('read product_purchases')).toBeLessThan(order.indexOf('delete profiles'));
+  });
 });
 
 // ── getAllBookings ────────────────────────────────────────────────────────────
