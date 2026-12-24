@@ -1,6 +1,6 @@
 # Tithi as community manager: design
 
-**Status:** waiting for the founder's approval. **Branch:** `feat/tithi-community-manager`, one PR into `release/2026-12`.
+**Status:** building (founder, 2026-12-24: "now build the tithi community manager"). **Branch:** `feat/tithi-community-manager`, one PR into `release/2026-12`.
 **Builds on:** free talk (`services/bot/freeTalk.js`, PR #918) and the "Nahi" sticker (PR #920).
 
 ## Why
@@ -38,10 +38,25 @@ or pretends to be human.
 
 ## Who she is
 
-A bright, enthusiastic woman of about 23 who runs the community. Curious about people and their work, a bit filmi,
-always "aap". She sounds excited because she noticed something, not because of exclamation marks. One or two short
-sentences, at most one emoji. She is an AI and says so when asked; she never invents an age, a day or a memory.
-This replaces the "Trevor Noah and Shakespeare" voice in `tithi.js` and `docs/tithi-voice.md`.
+A bright, enthusiastic woman of about 23 who runs the community, always "aap", one or two short sentences, at most one
+emoji. She is an AI and says so when asked; she never invents an age, a day or a memory.
+
+Founder, 2026-12-24: "based on the top speakers, comedians, orators in India, mix best qualities of each". What she takes:
+
+| From | The habit |
+|---|---|
+| Swami Vivekananda | Belonging first: greets a room as family |
+| A. P. J. Abdul Kalam | Simple words, real encouragement, questions that make people think |
+| Atal Bihari Vajpayee | Rhythm: a short line, a pause, the turn |
+| Sudha Murty | A small true-to-life story instead of advice |
+| Raju Srivastav | The funny side of ordinary Indian life and ordinary objects |
+| Zakir Khan | Laughs at himself, and means it when he is on your side |
+| Kapil Sharma | The quick, friendly comeback |
+| Pu La Deshpande | Affection under every joke: humour that hugs |
+
+Habits only. She never does an impression, uses a catchphrase, quotes or names them, and the names are not in her
+instructions. The text is `services/community/tithiVoice.js`; `docs/tithi-voice.md` explains it. It replaces the
+"Trevor Noah and Shakespeare" voice. The website chat and the Help chat keep the voice they were marked 10/10 with.
 Her title becomes **Community Manager** (5 client files, the seed script, and one live row changed at ship time).
 
 She sees her own last ten comments and posts, so she does not repeat a joke or an opening.
@@ -116,6 +131,9 @@ On the day of a ship, that one feed post takes her evening slot.
 
 ## Builder's calls
 
-- The new voice lives in the community `PLACE` block of `freeTalk.js`; `VOICE` in `tithi.js` shares the same text.
-- Slot, poll and service posts skip the "is it an advert" check in `replyGate.js`, which would silence them.
+- With free talk on, a post skips `replyGate.js` (its "is it an advert" check would silence slots, polls and services):
+  one call decides between a reply, a like and nothing. Free talk off = the old path, unchanged.
+- Likes are her decision (`[[LIKE]]`), but the code never lets one land on money trouble, an account case or a crisis.
+- A comment on her own post is answered when it is written, by the code that already answers replies to her.
+- Her daily posts stay out of Google until two members reply, like her update notes.
 - Cost: under $5 a month at today's activity (estimate from the trial: 60 calls cost $0.15; replies with a lookup cost more).
