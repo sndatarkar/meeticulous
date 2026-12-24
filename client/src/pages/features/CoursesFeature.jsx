@@ -246,7 +246,7 @@ export default function CoursesFeature() {
           <div>
             <nav aria-label="Breadcrumb" className="text-xs text-white/75">
               <Link to="/" className="text-white/75 hover:text-white hover:no-underline">Home</Link>
-              <span aria-hidden className="mx-2">/</span><span>Features</span>
+              <span aria-hidden className="mx-2">/</span><Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span><span aria-current="page" className="text-white">Courses</span>
             </nav>
             <Reveal as="h1" instant className="mt-4 font-display text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold leading-[1] tracking-[-0.035em] text-white">
