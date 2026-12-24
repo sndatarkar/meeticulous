@@ -111,7 +111,7 @@ const CLEAN = [
 
 const STEPS = [
   { title: 'Set your weekly hours', desc: 'Switch each day on or off and pick its hours. Add a second window on the same day for lunch or the school run, then copy Monday to every weekday in one go.' },
-  { title: 'Block the dates you are away', desc: 'Pick a holiday, a wedding or a training day. That whole date can no longer be booked on any of your services.' },
+  { title: 'Block the dates you are away', desc: 'Pick a holiday, a wedding or a training day. Block the whole day, or just the afternoon, on all of your services.' },
   { title: 'Choose a buffer and your time zone', desc: 'Leave no gap, or keep 5 minutes up to an hour free after each booking. Your time zone is shown beside every slot your clients see.' },
   { title: 'Connect Google Calendar, if you like', desc: 'Busy events on your calendar keep those times off your page, and the calendar is checked again, live, the moment a client books.' },
   { title: 'Clients book only what is free', desc: 'Booked times and past times drop out by themselves. Two bookings can never overlap, because the database refuses it.' },
@@ -121,13 +121,14 @@ const CAPS = [
   'Weekly hours that repeat every week, set once',
   'More than one time window per day, for breaks',
   "Copy Monday's hours to weekdays, the weekend or all days",
-  'Blocked dates for holidays and leave',
+  'Whole days or part of a day blocked for holidays and leave',
   'A buffer between bookings: none, 5, 10, 15 or 30 minutes, or 1 hour',
   'Your time zone, labelled beside every slot',
   'Busy time on a connected Google Calendar blocks your page',
   'Booked and past slots disappear on their own',
   'Overlapping bookings refused at the database level',
   'Bookable Mon to Sat, 10 AM to 6 PM, until you set your own hours',
+  `Booking caps per day, per week or per client, on ${PREMIUM_PLAN.name}`,
 ];
 
 const DURATIONS = [30, 45, 60];
@@ -139,8 +140,9 @@ const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).fil
 const FAQ = [
   { q: 'How do I set my availability for online bookings?', a: 'Open Availability in your dashboard, switch on the days you work and pick the hours for each. Save once and the same hours repeat every week until you change them.' },
   { q: 'Can I take a break in the middle of the day?', a: 'Yes. Add more than one time window to a day, for example 9 AM to 1 PM and 2 PM to 6 PM, and the hour between stays closed.' },
-  { q: 'How do I block a holiday or a day off?', a: 'Add the date under Blocked dates. Clients cannot book anything on that day, on any of your services, and your weekly hours stay as they were.' },
+  { q: 'How do I block a holiday or a day off?', a: 'Add the date under Blocked dates, for the whole day or only the hours you are away. Clients cannot book that time on any of your services, and your weekly hours stay as they were.' },
   { q: 'What is a buffer between bookings?', a: 'It is free time kept after each booking before the next one can start. Choose no buffer, 5, 10, 15 or 30 minutes, or 1 hour. It applies to all your services.' },
+  { q: 'Can I limit how many bookings I take?', a: `Yes, on ${PREMIUM_PLAN.name}. Set a cap per day, per week or per client, and your page stops taking bookings once it is reached.` },
   { q: 'Does it check my Google Calendar?', a: 'Yes, once you connect it. Busy events on your Google Calendar block those times on your booking page, and the calendar is checked live again when a client books.' },
   { q: 'Which time zone do clients see?', a: 'Yours. Pick your time zone in Availability settings, and every slot on your booking page is labelled with it, for example IST.' },
   { q: 'What if I never set my hours?', a: 'You stay bookable on a default of Monday to Saturday, 10 AM to 6 PM, with Sunday off. The moment you add hours of your own, your schedule takes over.' },

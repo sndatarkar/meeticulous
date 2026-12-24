@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, within, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import CalendlyAlternative, { FAQ } from "../compare/CalendlyAlternative";
-import { COMPETITORS } from "../../data/competitors";
+import { COMPETITORS, SELL_MORE, CALENDLY_CURRENCIES, NOT_YET } from "../../data/competitors";
 import { PREMIUM_PLAN } from "../../data/plans";
 
 vi.mock("../../hooks/useUtm", () => ({ default: () => ({}) }));
@@ -97,5 +97,10 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     fireEvent.click(gst);
     expect(gst.getAttribute("aria-expanded")).toBe("true");
     expect(upi.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("keeps the sourced facts: what we sell, Calendly's currencies and what we don't do yet", () => {
+    const { container } = renderPage();
+    [SELL_MORE, CALENDLY_CURRENCIES, NOT_YET].forEach((fact) => expect(container.textContent).toContain(fact));
   });
 });

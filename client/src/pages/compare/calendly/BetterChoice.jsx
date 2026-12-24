@@ -2,6 +2,7 @@
 // Calendly's side, so the tiles wear its colours; the heading stays ours.
 
 import { CalendarDays, CreditCard, Users } from 'lucide-react';
+import { NOT_YET } from '../../../data/competitors';
 import { FREE_PLAN } from '../../../data/plans';
 import { CAL_FREE, SECTION, SIDES, TITLE } from './shared';
 
@@ -18,7 +19,7 @@ export default function BetterChoice() {
       <div className="mx-auto max-w-5xl">
         <div className="mx-auto max-w-[720px] text-center">
           <h2 id="better-title" className={`${TITLE} [text-wrap:balance]`}>When is Calendly the better choice?</h2>
-          <p className="mt-5 text-base leading-relaxed text-neutral-700 lg:text-lg lg:leading-relaxed">No tool fits everyone. Calendly is the better pick when:</p>
+          <p className="mt-5 text-base leading-relaxed text-neutral-700 lg:text-lg lg:leading-relaxed">{NOT_YET} Calendly is also the better pick when:</p>
         </div>
         {/* One wide tile, then two halves: the first reason is the longest. */}
         <ul {...cal.attrs} className="mt-10 grid gap-4 md:grid-cols-2 md:gap-6 lg:mt-14">

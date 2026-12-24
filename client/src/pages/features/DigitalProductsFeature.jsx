@@ -109,6 +109,8 @@ const FAQ = [
   { q: 'Do buyers need an account?', a: 'No. They enter their name, email and WhatsApp number, confirm a 6-digit code sent on WhatsApp, and pay. No password and no app.' },
   { q: 'What does the buyer pay?', a: 'Exactly your price. Digital products carry no Platform Fee, on either plan.' },
   { q: 'Do you take a commission on product sales?', a: `Yes: ${STARTER_PRODUCT_PCT}% on ${FREE_PLAN.name} and ${PRO_PRODUCT_PCT}% on ${PREMIUM_PLAN.name}, everything included. The gateway fee and taxes are on us, so you keep exactly 88% or 94% of each sale. Your invoice shows the full breakdown.` },
+  { q: 'When do I get paid?', a: 'Each sale is held for 7 days after the buyer pays, then sent to your bank automatically. Your KYC needs to be approved and your payout account active first.' },
+  { q: 'Do I need KYC?', a: 'For paid products, yes: approved KYC with your PAN, plus your GSTIN if you are GST registered. Free products work without it.' },
   { q: 'How many products can I sell?', a: `As many as you like, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}. There is no product cap on either plan.` },
   { q: 'Is there a GST invoice?', a: 'Digital products carry no buyer Platform Fee. Where GST applies to platform commission or host subscriptions, tax invoices are issued accordingly, and buyers receive a payment receipt from Razorpay.' },
   { q: 'Can a buyer get a refund?', a: 'Digital products are not refundable once a download link has been issued, as set out in our refund policy.' },
@@ -297,7 +299,7 @@ export default function DigitalProductsFeature() {
   const canonical = `${SITE_URL}/features/digital-products`;
   const seo = {
     title: 'Sell Digital Products Online in India | Meeticulous',
-    description: 'Sell PDFs, eBooks, templates and checklists from your booking page. Buyers pay by UPI or card and get a secure download link by email. 3 products free.',
+    description: 'Sell PDFs, eBooks, templates and checklists from your booking page. Buyers pay by UPI or card and get a secure download link. No product limit.',
   };
   const jsonLd = professionGraphJsonLd({
     canonical,

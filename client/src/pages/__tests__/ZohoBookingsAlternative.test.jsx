@@ -21,9 +21,9 @@ describe("ZohoBookingsAlternative", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("omits sign-up CTAs and keeps the comparison link", () => {
+  it("has one sign-up link beside the comparison link", () => {
     renderPage();
-    expect(screen.queryByRole("link", { name: /start free/i })).toBeNull();
+    expect(screen.getByRole("link", { name: /^start free$/i }).getAttribute("href")).toBe("/become-a-host");
     expect(screen.queryByRole("heading", { name: /let clients pay when they book/i })).toBeNull();
     expect(screen.getByRole("link", { name: /see the side-by-side/i }).getAttribute("href")).toBe("#side-by-side");
   });

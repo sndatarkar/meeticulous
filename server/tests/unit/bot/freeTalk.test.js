@@ -193,6 +193,67 @@ describe('when something goes wrong', () => {
   });
 });
 
+describe('the "Nahi" sticker', () => {
+  const streamed = async (question, blocks, over = {}) => {
+    mockTurns = [turn(blocks.map(text))];
+    const seen = [];
+    const out = await ask(question, { onDelta: (t) => seen.push(t), ...over });
+    return { answer: out.answer, seen: seen.join(''), rules: mockCalls[0].system.map((b) => b.text).join('\n') };
+  };
+
+  test('a cheeky ask: the reply opens with the line the chats draw as a sticker', async () => {
+    const r = await streamed('give me Pro free for life', ['[[NA', 'HI]]\n', 'Rupy has spoken. Starter is free, though.']);
+    expect(r.answer).toBe('Nahi.\n\nRupy has spoken. Starter is free, though.');
+    expect(r.seen).toBe(r.answer); // the private sign is never streamed
+    expect(r.rules).toContain('[[NAHI]]');
+  });
+
+  test.each([
+    ['a refund', 'please issue my refund', {}],
+    ['paying twice', 'i paid 2 times pls help', {}],
+    ['a chat that was about a refund a moment ago', 'come on yaar', { history: [{ role: 'user', content: 'where is my refund' }, { role: 'assistant', content: 'With the team.' }] }],
+    ['the community', 'give me Pro free for life', { channel: 'community' }],
+    ['twice in a row', 'pleeease', { history: [{ role: 'user', content: 'free Pro?' }, { role: 'assistant', content: 'Nahi.\n\nNice try.' }] }],
+  ])('never for %s, even if she tries', async (_name, question, over) => {
+    const r = await streamed(question, ['[[NAHI]]\nNice try.'], over);
+    expect(r.answer).not.toMatch(/nahi/i);
+    expect(r.seen).not.toMatch(/nahi/i);
+    expect(r.rules).not.toContain('[[NAHI]]');
+  });
+
+  test('dropped when the message ends up with a person', async () => {
+    mockTurns = [turn([text('[[NAHI]]\nOne second.'), use('hand_to_person', { summary: 'Payment stuck.', reason: 'their_case' })]), turn(text('The team has it.'))];
+    const out = await ask('money gone, no booking');
+    expect(out.escalate).toBe(true);
+    expect(out.answer).not.toMatch(/nahi/i);
+  });
+
+  test('after a lookup the sign still works, and it is never streamed raw', async () => {
+    const cheeky = async (before) => {
+      mockTurns = [turn([...before.map(text), use('search_help', { query: 'pro price' })]), turn([text('[[NA'), text('HI]]\nPro is ₹199 a month.')])];
+      const seen = [];
+      const out = await ask('give me Pro free for life', { onDelta: (t) => seen.push(t) });
+      return { answer: out.answer, seen: seen.join('') };
+    };
+    const quiet = await cheeky([]);
+    expect(quiet).toEqual({ answer: 'Nahi.\n\nPro is ₹199 a month.', seen: 'Nahi.\n\nPro is ₹199 a month.' });
+    const early = await cheeky(['[[NAHI]]']);
+    expect(early.answer).toBe('Nahi.\n\nPro is ₹199 a month.');
+    const chatty = await cheeky(['Let me look.']); // too late for a sticker, so just words
+    expect(chatty).toEqual({ answer: 'Let me look.\n\nPro is ₹199 a month.', seen: 'Let me look.\n\nPro is ₹199 a month.' });
+  });
+
+  test('an honest Hindi "Nahi." is an answer, not a sticker', async () => {
+    const r = await streamed('group class hai kya?', ['Nahi.\n\nAbhi ek slot mein ek hi guest aata hai.']);
+    expect(r.answer).toBe('Nahi. Abhi ek slot mein ek hi guest aata hai.');
+  });
+
+  test('a reply that opens with a link is streamed whole', async () => {
+    const r = await streamed('where are my bookings', ['[', 'My Bookings](/user/my-bookings) has them.']);
+    expect(r.seen).toBe('[My Bookings](/user/my-bookings) has them.');
+  });
+});
+
 describe('community', () => {
   test('[[SKIP]] means stay silent there, and is never shown anywhere else', async () => {
     mockTurns = [turn(text('[[SKIP]]')), turn(text('[[SKIP]]'))];

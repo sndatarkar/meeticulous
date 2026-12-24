@@ -118,7 +118,7 @@ export default function WallOfLove() {
     <div className="min-h-screen bg-canvas px-4 pb-24 pt-12 sm:pt-16">
       <Seo
         title="Wall of Love — Meeticulous"
-        description="Verified reviews and real stories from Meeticulous hosts who publish services, get booked, and get paid."
+        description="Stories from Meeticulous hosts who publish services, get booked and get paid, published with their approval."
         canonical={`${SITE_URL}/wall-of-love`}
         image={ogCard('wall-of-love')}
         jsonLd={[
