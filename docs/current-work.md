@@ -11,7 +11,8 @@ _Last updated: 2026-12-24_
 
 - **Replies.** With free talk on she reads every new post herself (words, up to two photos, poll, service, slots, first post or not, her own last lines: `services/community/tithiContext.js`) and picks words, a like, or silence. The advert check, "someone already answered" and "one friendly reply a day" rules are only for the old path now.
 - **Members-only posts:** she stays out unless tagged.
-- **Her pages** (`/community/tithi`, `/agent-tithi`) say she is an AI and that tips go to the team. `/community/tithi` shows her real post and reply counts (`GET /api/community/tithi/stats`); never type numbers into the page.
+- **Her profile** (`pages/community/ContributorTithi.jsx`, one page at `/community/tithi` and `/agent-tithi`) says she is an AI and that tips go to the team. Counts, posts, replies and badges are read from the database (`GET /api/community/tithi/stats` gives her id and counts); never type numbers into the page. Look: soft cards, hairline edges, no thick outlines (founder, 2026-12-24). The founder's page keeps the older `ContributorProfile` layout.
+- **Feed cards** no longer drop the opening words of a post whose title repeats them; only cards that print the title do.
 - **Her own posts** (`services/community/tithiPosts.js`, switch `tithi_posts`): a tip about 10:00 and a conversation about 18:30 India time, checked by code, no approval. Unique slug per slot, so never twice.
 - **Ideas box:** Admin → Community → Tithi. One idea per line, used from the top (`platform_settings.tithi_post_ideas`).
 - A comment on her own post counts as a word to her, up to six replies per post, then a like.

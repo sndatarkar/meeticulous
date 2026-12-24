@@ -7,13 +7,13 @@ import TipWidget from './TipWidget';
 import Dialog from './Dialog';
 import Seo from '../common/Seo';
 
-// Public profile for a community contributor (Tithi, the founder, …). Presentational:
+// Public profile for a community contributor (the founder; Tithi has her own page, ContributorTithi). Presentational:
 // all copy comes in via `data`. Loop & Slot tokens only. Layout follows a classic
 // social header — full-width cover, avatar overlapping bottom-left with a ring,
 // name + subtitle, icon actions, then an underline tab bar; content is a 65/35
 // grid (feed left, the UPI tip jar right).
 
-function Seal({ size = 22 }) {
+export function Seal({ size = 22 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-label="Verified" className="shrink-0">
       <path fill="var(--mt-maroon)" d="M21 12c0 1.27-.63 2.39-1.59 3.07a3.75 3.75 0 0 1-1.04 3.3 3.75 3.75 0 0 1-3.3 1.04A3.75 3.75 0 0 1 12 21c-1.27 0-2.39-.63-3.07-1.59a3.75 3.75 0 0 1-3.3-1.04 3.75 3.75 0 0 1-1.04-3.3A3.75 3.75 0 0 1 3 12c0-1.27.63-2.39 1.59-3.07a3.75 3.75 0 0 1 1.04-3.3 3.75 3.75 0 0 1 3.3-1.04A3.75 3.75 0 0 1 12 3c1.27 0 2.39.63 3.07 1.59a3.75 3.75 0 0 1 3.3 1.04 3.75 3.75 0 0 1 1.04 3.3A3.75 3.75 0 0 1 21 12z" />
@@ -95,7 +95,7 @@ export default function ContributorProfile({ data }) {
 
   return (
     <div className="min-h-screen bg-cream text-ink">
-      {/* Hand-written profiles (/community/tithi, /community/sndatarkar, /agent-tithi): noindex, audit S-7. */}
+      {/* Hand-written profile (/community/sndatarkar): noindex, audit S-7. */}
       <Seo robots="noindex,follow" />
       <div className="mx-auto max-w-6xl px-5 py-8 lg:py-10">
        <div className="grid gap-6 lg:grid-cols-[55fr_45fr] lg:items-start">
@@ -228,7 +228,7 @@ export default function ContributorProfile({ data }) {
         {/* RIGHT — the support option, beside the card */}
         <aside className="min-w-0">
           <div className="lg:sticky lg:top-24">
-            <TipWidget vpa={data.tip.vpa} payeeName={data.tip.payeeName} note={data.tip.note} heading={data.tip.heading} blurb={data.tip.blurb} editableRecipient={canEditRecipient} contactEmail={data.email} displayName={data.name} />
+            <TipWidget vpa={data.tip.vpa} payeeName={data.tip.payeeName} note={data.tip.note} heading={data.tip.heading} editableRecipient={canEditRecipient} contactEmail={data.email} displayName={data.name} />
           </div>
         </aside>
        </div>{/* end grid */}
