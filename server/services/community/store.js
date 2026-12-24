@@ -324,6 +324,14 @@ const keyset = (q, cur, op, col = 'created_at') => (cur
   ? q.or(`${col}.${op}.${cur.ts},and(${col}.eq.${cur.ts},id.${op}.${cur.id})`)
   : q);
 
+// For tithiContext: how many live posts a member has, her latest comments, and whose posts those were on.
+const countVisiblePosts = (authorId) => runCount(db('community_posts')
+  .select('id', { count: 'exact', head: true }).eq('author_id', authorId).eq('status', 'visible'));
+const listRecentComments = async (authorId, limit) => (await run(db('community_comments')
+  .select('body, post_id, created_at').eq('author_id', authorId).eq('status', 'visible')
+  .order('created_at', { ascending: false }).limit(limit))) || [];
+const postAuthors = async (ids) => (await run(db('community_posts').select('id, author_id').in('id', ids))) || [];
+
 // Feed pages, newest first. spaceId = one space's threads; updates = updates space OR announcements.
 // sortCol: 'created_at' (feed) or 'last_activity_at' (space threads); the cursor encodes that column.
 // withoutNotesIn = the updates space's id: leaves out Tithi's single release notes
@@ -816,6 +824,7 @@ module.exports = {
   hydrateItems, hydrateComments, gateItems, unlockedPostIds, listIndexableRows, listTags, listTagRows,
   listSpaces, bannedAuthorIds, listFeedRows, listHeldNotes, searchTerm, searchPostRows, listPinned, getPostBySlug, listCommentRows,
   listAuthorPosts, listAuthorComments, postContexts,
+  countVisiblePosts, listRecentComments, postAuthors,
   loadAuthors, loadMediaByPost, likedIds, resetReadCaches,
   linksAllowed, getProfile, getMember, acceptTerms, updateMemberPrefs, getSpaceByKey, getSpaceById, getOwnedLiveTier,
   insertPost, getPost, updatePost, insertMedia, listMedia, insertCollaborators, loadCollaboratorsByPost, mentionableByIds, resolveUsernames, insertMentions, listMentions, searchMentionable, hostCard,

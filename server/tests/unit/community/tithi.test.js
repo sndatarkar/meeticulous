@@ -29,7 +29,10 @@ jest.mock('../../../services/community/store', () => ({
   listCommentsBefore: jest.fn(),
   listHeldNotes: jest.fn(),
   updatePost: jest.fn(),
+  addReaction: jest.fn(),
 }));
+const mockSeen = { about: 'First name: Asha.', images: [], recent: [] };
+jest.mock('../../../services/community/tithiContext', () => ({ postContext: jest.fn(async () => mockSeen) }));
 jest.mock('../../../services/botService', () => ({
   askBot: jest.fn(), answerWithoutAi: jest.fn(),
   redactPii: (s) => String(s ?? '').replace(/\b[6-9]\d{9}\b/g, '[phone]'),
@@ -261,10 +264,10 @@ describe('voice guardrails survive the humour layer', () => {
     expect(tithi.VOICE).not.toMatch(/unmistakably human|never say or imply you are an ai|brush it off/i);
     expect(tithi.VOICE).toMatch(/never claim to be human/i);
     expect(tithi.VOICE).toMatch(/never invent/i);
-    // the locked voice: Trevor Noah × Shakespeare, raised by Pu La Deshpande
-    expect(tithi.VOICE).toMatch(/trevor.noah/i);
-    expect(tithi.VOICE).toMatch(/shakespeare/i);
-    expect(tithi.VOICE).toMatch(/deshpande/i);
+    // one person everywhere, and no famous name in her instructions (docs/tithi-voice.md says why)
+    expect(tithi.VOICE).toContain(require('../../../services/community/tithiVoice').STYLE);
+    expect(tithi.VOICE).not.toMatch(/trevor|shakespeare|deshpande|zakir|kapil|vivekananda|kalam|vajpayee|srivastav|murty/i);
+    expect(tithi.VOICE).toMatch(/community manager/i);
   });
 });
 
@@ -983,13 +986,41 @@ describe('with free talk on', () => {
     expect(posted()[0].body).toBe('Morning!');
   });
 
-  test('still one friendly reply per member per day, and silence is remembered', async () => {
-    await tithi.replyToPost({ post: POST });
-    expect(await tithi.replyToPost({ post: { ...POST, id: 'ft2' } })).toEqual({ skipped: 'friendly_limit' });
-    tithi._resetFriendly();
+  test('she reads every post herself: no advert check first, and with the details of the post', async () => {
+    await tithi.replyToPost({ post: { ...POST, format: 'slot_drop', body: 'Book.... Now......' } });
+    expect(replyGate.decide).not.toHaveBeenCalled();
+    expect(botService.askBot).toHaveBeenCalledWith(expect.objectContaining({ seen: mockSeen }));
+  });
+
+  test('a post others have answered is still hers to judge; silence is remembered', async () => {
+    expect(await tithi.replyToPost({ post: { ...POST, comment_count: 3 } })).toMatchObject({ replied: true });
     botService.askBot.mockResolvedValue(answer({ answer: '', skip: true }));
     for (let i = 0; i < 3; i += 1) expect(await tithi.replyToPost({ post: { ...POST, id: 'ft3' } })).toEqual({ skipped: 'nothing_to_say' });
     expect(botService.askBot).toHaveBeenCalledTimes(2);
+    expect(store.addReaction).not.toHaveBeenCalled();
+  });
+
+  test('a like alone, or a like with a reply', async () => {
+    botService.askBot.mockResolvedValue(answer({ answer: '', skip: true, like: true }));
+    expect(await tithi.replyToPost({ post: POST })).toEqual({ skipped: 'liked' });
+    expect(store.addReaction).toHaveBeenCalledWith('tithi-uuid', 'post', 'ft1');
+    expect(store.insertComment).not.toHaveBeenCalled();
+    botService.askBot.mockResolvedValue(answer({ like: true }));
+    store.addReaction.mockRejectedValueOnce(new Error('down')); // a lost like never loses the reply
+    await tithi.replyToMention({ item: POST, comment: { id: 'x', author_id: 'm2', body: '@tithi thanks!', status: 'visible' } });
+    expect(store.addReaction).toHaveBeenLastCalledWith('tithi-uuid', 'comment', 'x');
+    expect(posted()).toHaveLength(1);
+  });
+
+  test('members-only: she stays out, unless someone tags her', async () => {
+    const locked = { ...POST, id: 'ft4', audience: 'members' };
+    expect(await tithi.replyToPost({ post: locked })).toEqual({ skipped: 'members_only' });
+    store.getPost.mockResolvedValue(locked);
+    store.countReplies.mockResolvedValue(0);
+    replyGate.decide.mockResolvedValue({ act: true, route: 'support', reason: 'support' });
+    expect(await tithi.replyToComment({ comment: { id: 'q1', post_id: 'ft4', author_id: 'm2', body: 'How do I pay?', status: 'visible' } })).toEqual({ skipped: 'members_only' });
+    expect(botService.askBot).not.toHaveBeenCalled();
+    expect(await tithi.replyToMention({ item: locked, comment: { id: 'x', author_id: 'm2', body: '@tithi hi', status: 'visible' } })).toMatchObject({ replied: true });
   });
 
   test('a tag goes straight to her: no separate check first', async () => {
@@ -1028,6 +1059,21 @@ describe('with free talk on', () => {
     expect(store.insertComment).not.toHaveBeenCalled();
     replyGate.asksSomething.mockReturnValue(true);
     expect(await tithi.replyToMention({ item: POST, comment: { id: 'y', author_id: 'm2', body: '@tithi refund?', status: 'visible' } })).toMatchObject({ escalated: true });
+  });
+
+  test('a comment on her own post is about the commenter, and past her limit it still gets a like', async () => {
+    const { postContext } = require('../../../services/community/tithiContext');
+    const own = { ...POST, id: 'own', author_id: 'tithi-uuid' };
+    const comment = { id: 'c9', author_id: 'm2', body: 'Mornings, always!', status: 'visible' };
+    expect(await tithi.replyToMention({ item: own, comment, continued: true })).toMatchObject({ replied: true });
+    expect(postContext).toHaveBeenCalledWith(own, { tithi: 'tithi-uuid', personId: 'm2' });
+    store.countCommentsByAuthorOnPost.mockResolvedValue(6);
+    expect(await tithi.replyToMention({ item: own, comment: { ...comment, id: 'c10' }, continued: true })).toEqual({ skipped: 'thread_limit' });
+    expect(store.addReaction).toHaveBeenLastCalledWith('tithi-uuid', 'comment', 'c10');
+    store.addReaction.mockClear();
+    await tithi.replyToMention({ item: own, comment: { ...comment, id: 'c11', body: 'My refund is stuck' }, continued: true });
+    await tithi.replyToMention({ item: POST, comment: { ...comment, id: 'c12' }, continued: true });
+    expect(store.addReaction).not.toHaveBeenCalled();
   });
 
   describe('when someone replies to her without a tag', () => {
