@@ -103,6 +103,9 @@ describe('a buyer of a closed host', () => {
     expect((await screen.findAllByText('You own this course')).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: /enroll now/i })).toBeNull();
     expect(api.getHostCourses).not.toHaveBeenCalled();
+    // Their name is still shown, but nothing links to the closed page.
+    expect(screen.getAllByText('Jane Doe').length).toBeGreaterThan(0);
+    expect([...document.querySelectorAll('a[href^="/jane"]')].map((l) => l.getAttribute('href'))).toEqual([]);
     await waitFor(() => expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/noindex/));
   });
 });
