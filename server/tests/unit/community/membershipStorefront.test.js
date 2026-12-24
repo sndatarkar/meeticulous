@@ -1,10 +1,10 @@
 'use strict';
 // Release 2 server wiring: what the page is told, what may be bought, what is remembered
 // about terms, and what a member (and nobody else) can read back.
-const mockHolder = {}; let mockFlag = true;
+const mockHolder = {}; let mockFlag = true; let mockReady = true;
 jest.mock('../../../config/supabase', () => ({ supabaseAdmin: { from: (t) => mockHolder.db.from(t), rpc: async () => ({}) } }));
 jest.mock('../../../services/community/store', () => ({ listAuthorPosts: jest.fn(async () => []), hydrateItems: jest.fn(async (r) => r) }));
-jest.mock('../../../services/payoutEligibility', () => ({ ...jest.requireActual('../../../services/payoutEligibility'), sellerReadiness: async () => ({ ready: true }) }));
+jest.mock('../../../services/payoutEligibility', () => ({ ...jest.requireActual('../../../services/payoutEligibility'), sellerReadiness: async () => ({ ready: mockReady }) }));
 jest.mock('../../../services/planService', () => ({ resolveVendorPlan: () => 'supreme', getPlan: async () => ({ limits: { membership_tiers: 4 } }), isCompedSlug: () => true }));
 jest.mock('../../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn(async () => mockFlag) }));
 jest.mock('../../../services/razorpayConfig', () => ({ getKeyId: async () => 'k' }));
@@ -36,7 +36,7 @@ const setup = (o = {}) => {
 };
 const run = async (fn, { user = { id: 'm1' }, body = {}, params = {} } = {}) => { const r = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } }; await fn({ user, body, params, headers: {}, ip: '1' }, r); return r; };
 const terms = { terms_version: MEMBERSHIP_TERMS_VERSION };
-beforeEach(() => { jest.clearAllMocks(); mockFlag = true; setup(); });
+beforeEach(() => { jest.clearAllMocks(); mockFlag = true; mockReady = true; setup(); });
 
 describe('the public page', () => {
   test('carries benefits, what may be bought, and the page text', async () => {
@@ -46,6 +46,12 @@ describe('the public page', () => {
     expect(by.pro.opening_soon).toBe(true);
     expect(body.storefront_v2).toBe(true);
     expect(body.program).toMatchObject({ tagline: P.tagline, faqs: P.faqs });
+  });
+  test('a host who cannot take payments yet: paid tiers are opening soon, as checkout would refuse them; free ones stay open', async () => {
+    mockReady = false;
+    const { body } = await run(ctl.getPublicSpace, { user: null, params: { username: 'snd' } });
+    expect(Object.fromEntries(body.tiers.map((t) => [t.name, t.opening_soon]))).toEqual({ explorer: false, insider: true, pro: true });
+    expect((await run(ctl.createPaidSubscription, { body: { tier_id: 'insider', ...terms } })).body.code).toBe('seller_not_ready');
   });
   test('older surfaces that only know perks get the active benefits, never the coming ones', async () => {
     const { body } = await run(ctl.getPublicSpace, { user: null, params: { username: 'snd' } });

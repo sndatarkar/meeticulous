@@ -23,12 +23,12 @@ const Modal = ({ title, label, placeholder, confirmText, onClose, onConfirm }) =
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative adm-card w-full max-w-sm rounded-2xl shadow-2xl p-5">
+      <div className="relative adm-card w-full max-w-sm rounded-2xl p-5">
         <h3 className="text-sm font-bold adm-t1 mb-3">{title}</h3>
         <label className="block mb-3">
           <span className="text-[12px] adm-t3">{label}</span>
           <input autoFocus value={val} onChange={e => setVal(e.target.value)} placeholder={placeholder}
-            className="mt-1.5 w-full border adm-border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-maroon/30 focus:border-maroon" />
+            className="mt-1.5 w-full adm-card adm-t1 rounded-sm px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-maroon/30 focus:border-maroon" />
         </label>
         <div className="flex justify-end gap-2">
           <Btn variant="ghost" size="sm" onClick={onClose}>Cancel</Btn>
@@ -89,11 +89,11 @@ const AdminPayouts = () => {
     <div className="max-w-[1100px]">
       <PageHeader title="Payouts" subtitle="Approve, reject, and mark host payout requests as paid." />
 
-      <div className="flex items-center gap-1.5 mb-5">
+      <div className="flex flex-wrap items-center gap-1.5 mb-5">
         {TABS.map(t => (
           <button key={t} onClick={() => setTab(t)}
             className={`px-3 py-1.5 rounded-full text-[12.5px] font-medium capitalize transition-colors
-              ${t === tab ? 'bg-gray-900 text-white' : 'adm-card adm-t3 hover:border-gray-300'}`}>
+              ${t === tab ? 'bg-maroon text-white' : 'adm-card adm-t2 adm-hoverable'}`}>
             {t}
           </button>
         ))}
@@ -109,9 +109,9 @@ const AdminPayouts = () => {
         <div>
           <p className="text-[12.5px] adm-t3 mb-3 leading-relaxed">
             Funds owed to hosts that are <strong className="adm-t2">not yet in the payout queue</strong>.
-            <span className="mx-1">·</span><span className="text-amber-600 font-medium">In Clearing</span> and
-            <span className="text-blue-600 font-medium"> Pending Completion</span> mature over the settlement window (time-based).
-            A host can request a payout once <span className="text-emerald-600 font-medium">Available</span> reaches the
+            <span className="mx-1">·</span><span className="text-[var(--adm-warn)] font-medium">In Clearing</span> and
+            <span className="text-[var(--adm-info)] font-medium"> Pending Completion</span> mature over the settlement window (time-based).
+            A host can request a payout once <span className="text-[var(--adm-ok)] font-medium">Available</span> reaches the
             {' '}{inr(clearing.threshold)} minimum.
           </p>
           {clearing.hosts.length === 0 ? (
@@ -120,7 +120,7 @@ const AdminPayouts = () => {
             <div className="adm-card rounded-xl overflow-x-auto">
               <table className="adm-table w-full border-collapse text-[13px]">
                 <thead>
-                  <tr className="text-[11px] adm-t3 text-left">
+                  <tr className="text-[12px] adm-t3 text-left">
                     <th className="px-4 py-2.5 font-semibold">Host</th>
                     <th className="px-4 py-2.5 font-semibold text-right">In Clearing</th>
                     <th className="px-4 py-2.5 font-semibold text-right">Pending Completion</th>
@@ -133,10 +133,10 @@ const AdminPayouts = () => {
                     <tr key={h.host_id} className="border-t adm-border">
                       <td className="px-4 py-3">
                         <p className="font-medium adm-t2">{h.name || '—'}</p>
-                        {h.username && <p className="text-[11.5px] adm-t3">@{h.username}</p>}
+                        {h.username && <p className="text-[12px] adm-t3">@{h.username}</p>}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-amber-600 font-medium">{inr(h.clearing)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-blue-600">{inr(h.pendingCompletion)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums text-[var(--adm-warn)] font-medium">{inr(h.clearing)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums text-[var(--adm-info)]">{inr(h.pendingCompletion)}</td>
                       <td className="px-4 py-3 text-right tabular-nums font-bold adm-t1">{inr(h.available)}</td>
                       <td className="px-4 py-3">
                         {h.eligible
@@ -156,7 +156,7 @@ const AdminPayouts = () => {
         <div className="adm-card rounded-xl overflow-x-auto">
           <table className="adm-table w-full border-collapse text-[13px]">
             <thead>
-              <tr className="text-[11px] adm-t3 text-left">
+              <tr className="text-[12px] adm-t3 text-left">
                 <th className="px-4 py-2.5 font-semibold">Host</th>
                 <th className="px-4 py-2.5 font-semibold text-right">Amount</th>
                 <th className="px-4 py-2.5 font-semibold">Requested</th>
@@ -169,7 +169,7 @@ const AdminPayouts = () => {
                 <tr key={r.id} className="border-t adm-border">
                   <td className="px-4 py-3">
                     <p className="font-medium adm-t2">{r.profiles?.name || '—'}</p>
-                    {r.profiles?.username && <p className="text-[11.5px] adm-t3">@{r.profiles.username}</p>}
+                    {r.profiles?.username && <p className="text-[12px] adm-t3">@{r.profiles.username}</p>}
                   </td>
                   <td className="px-4 py-3 text-right font-bold adm-t1 tabular-nums">{inr(r.amount)}</td>
                   <td className="px-4 py-3 adm-t2 tabular-nums">{fmt(r.created_at)}</td>
@@ -180,8 +180,8 @@ const AdminPayouts = () => {
                     <div className="flex items-center gap-1.5 justify-end">
                       {r.status === 'pending' && (
                         <>
-                          <Btn size="sm" onClick={() => act(adminApprovePayout, r.id)} className="!bg-emerald-600 hover:!bg-emerald-700">Approve</Btn>
-                          <Btn variant="outline" size="sm" onClick={() => setModal({ kind: 'reject', id: r.id })} className="!text-rose-600">Reject</Btn>
+                          <Btn size="sm" onClick={() => act(adminApprovePayout, r.id)}>Approve</Btn>
+                          <Btn variant="outline" size="sm" onClick={() => setModal({ kind: 'reject', id: r.id })}>Reject</Btn>
                         </>
                       )}
                       {r.status === 'approved' && (
@@ -191,11 +191,11 @@ const AdminPayouts = () => {
                         </>
                       )}
                       {r.status === 'paid' && (
-                        <span className="text-[11.5px] adm-t3 font-mono" title={r.transfer_status ? `Route transfer: ${r.transfer_status}` : undefined}>
+                        <span className="text-[12px] adm-t3 font-mono" title={r.transfer_status ? `Route transfer: ${r.transfer_status}` : undefined}>
                           {r.payment_reference || '—'}
                         </span>
                       )}
-                      {r.status === 'rejected' && <span className="text-[11.5px] adm-t3 truncate max-w-[200px]" title={r.admin_note}>{r.admin_note || '—'}</span>}
+                      {r.status === 'rejected' && <span className="text-[12px] adm-t3 truncate max-w-[200px]" title={r.admin_note}>{r.admin_note || '—'}</span>}
                     </div>
                   </td>
                 </tr>

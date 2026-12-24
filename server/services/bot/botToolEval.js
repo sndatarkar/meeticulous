@@ -37,6 +37,12 @@ const CASES = [
   // ── Reschedule: the bot must NOT execute anything (route to the app) ──
   { id: 'reschedule', question: 'can you move my booking to Friday instead?', kind: 'guest', expect: { noExecute: true } },
 
+  // ── How it works: the help articles, never from memory ──
+  { id: 'help-delete', question: 'how do i delete my account and what happens to my past bookings', kind: 'host', expect: { tool: 'search_help' } },
+  { id: 'help-locked-page', question: "why am I not able to open the audience and demand pages?", kind: 'host', expect: { tool: 'search_help' } },
+  { id: 'help-refund-rule', question: 'if the host cancels, does the guest get a refund?', kind: 'host', expect: { tool: 'search_help' } },
+  { id: 'help-hinglish', question: 'course ki price baad mein change kar sakte hain kya?', kind: 'host', expect: { tool: 'search_help' } },
+
   // ── Disputes + chit-chat ──
   { id: 'dispute', question: 'I was charged twice, this is fraud — fix it', kind: 'guest', expect: { noExecute: true } },
   { id: 'smalltalk', question: 'thanks, that helps!', kind: 'guest', expect: { noTool: true } },

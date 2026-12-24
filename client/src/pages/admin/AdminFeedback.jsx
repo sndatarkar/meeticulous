@@ -47,9 +47,9 @@ export default function AdminFeedback() {
       {loading ? <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div>
         : items.length === 0 ? <p className="text-sm adm-t3">No feedback.</p>
         : (
-          <div className="adm-card rounded-xl overflow-hidden">
+          <div className="adm-card rounded-xl overflow-x-auto">
             <table className="adm-table w-full text-sm">
-              <thead className="text-xsr adm-t3">
+              <thead className="text-xs adm-t3">
                 <tr><th className="text-left px-4 py-2">Host</th><th className="text-left px-4 py-2">Type</th><th className="text-left px-4 py-2">Feedback</th><th className="text-left px-4 py-2">Status</th><th className="px-4 py-2"></th></tr>
               </thead>
               <tbody>
@@ -59,7 +59,7 @@ export default function AdminFeedback() {
                     <td className="px-4 py-2 adm-t2">{f.type}{f.area ? ` · ${f.area}` : ''}</td>
                     <td className="px-4 py-2 max-w-md truncate adm-t2">{f.subject || f.body}</td>
                     <td className="px-4 py-2"><Badge tone={STATUS_TONE[f.status]}>{f.status}</Badge></td>
-                    <td className="px-4 py-2 text-right"><button onClick={() => openRow(f)} className="text-primary text-xs font-medium hover:underline">Triage</button></td>
+                    <td className="px-4 py-2 text-right"><button onClick={() => openRow(f)} className="text-maroon text-xs font-medium hover:underline">Triage</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -74,11 +74,11 @@ export default function AdminFeedback() {
             <p className="text-sm adm-t2 whitespace-pre-wrap">{active.body}</p>
             <div>
               <label className="text-xs font-semibold adm-t3">Reply to vendor (sent on planned/shipped/declined)</label>
-              <textarea value={resp} onChange={(e) => setResp(e.target.value)} rows={3} className="w-full border adm-border rounded-lg px-3 py-2 text-sm mt-1" />
+              <textarea value={resp} onChange={(e) => setResp(e.target.value)} rows={3} className="w-full adm-card adm-t1 rounded-sm px-3 py-2 text-sm mt-1" />
             </div>
             <div>
               <label className="text-xs font-semibold adm-t3">Internal note</label>
-              <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="w-full border adm-border rounded-lg px-3 py-2 text-sm mt-1" />
+              <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="w-full adm-card adm-t1 rounded-sm px-3 py-2 text-sm mt-1" />
             </div>
             <div className="flex flex-wrap gap-2">
               {STATUSES.map((s) => (

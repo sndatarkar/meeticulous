@@ -59,6 +59,13 @@ test('a sensitive question never touches the cache (must escalate)', async () =>
   expect(anthropic.__create).not.toHaveBeenCalled();
 });
 
+// "If I cancel" and "if the host cancels" are near-identical to an embedding and have
+// opposite answers, so a money rule is always read fresh from the article.
+test('a refund rule question is never served from the cache', async () => {
+  await askBot({ question: 'if the host cancels do I get a refund?' });
+  expect(mockRpc).not.toHaveBeenCalledWith('match_semantic_cache', expect.anything());
+});
+
 describe('support-thread history', () => {
   const history = [
     { role: 'assistant', content: 'Hi, I am Tithi.' },

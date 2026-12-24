@@ -13,14 +13,14 @@ import TwoClock from './TwoClock';
 // the shared LeadDrawer for the real conversation; the quick-actions close the rec.
 
 const HEALTH_TONE = {
-  thriving: 'bg-emerald-500/10 text-emerald-600',
-  steady:   'bg-sky-500/10 text-sky-600',
-  cooling:  'bg-amber-500/10 text-amber-600',
-  at_risk:  'bg-red-500/10 text-red-600',
-  dormant:  'bg-gray-400/10 adm-t3',
+  thriving: 'adm-badge-ok',
+  steady:   'adm-badge-neutral',
+  cooling:  'adm-badge-warn',
+  at_risk:  'adm-badge-danger',
+  dormant:  'adm-chip',
 };
 const HEALTH_LABEL = { thriving: 'Thriving', steady: 'Steady', cooling: 'Cooling', at_risk: 'At risk', dormant: 'Dormant' };
-const PRIORITY_DOT = { high: 'bg-red-500', medium: 'bg-amber-500', low: 'bg-gray-400' };
+const PRIORITY_DOT = { high: 'bg-[var(--adm-danger)]', medium: 'bg-[var(--adm-warn)]', low: 'bg-[var(--adm-text-3)]' };
 const MODE_LABEL = { auto: 'Automated', recommend: 'Your call', human: 'Human only' };
 const REASON_LABEL = {
   first_success: 'First success', cooling: 'Gone quiet', at_risk: 'At risk', dormant: 'Dormant',
@@ -28,9 +28,9 @@ const REASON_LABEL = {
 const CHANNEL_LABEL = { whatsapp: 'WhatsApp', email: 'Email', call: 'Call', personal: 'Personal' };
 
 function HealthChip({ state }) {
-  if (!state) return <span className="text-[10px] adm-t3">Health pending</span>;
+  if (!state) return <span className="text-[12px] adm-t3">Health pending</span>;
   return (
-    <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${HEALTH_TONE[state] || HEALTH_TONE.dormant}`}>
+    <span className={`text-[12px] font-semibold px-1.5 py-0.5 rounded-md ${HEALTH_TONE[state] || HEALTH_TONE.dormant}`}>
       {HEALTH_LABEL[state] || state}
     </span>
   );
@@ -54,35 +54,35 @@ function RecCard({ rec, onOpen, onAction, busy }) {
           <div className="min-w-0">
             <p className="text-[13px] font-semibold adm-t1 truncate flex items-center gap-1.5">
               {rec.name || rec.business_name || (isGuest ? 'Guest' : 'Unnamed lead')}
-              <span className={`text-[9px] px-1 py-0.5 rounded font-semibold shrink-0 ${isGuest ? 'bg-sky-500/10 text-sky-600' : 'bg-gray-400/10 adm-t3'}`}>
+              <span className={`text-[12px] px-1 py-0.5 rounded font-semibold shrink-0 ${isGuest ? 'adm-badge-info' : 'adm-chip'}`}>
                 {isGuest ? 'Guest' : 'Lead'}
               </span>
             </p>
-            {rec.business_name && rec.name && <p className="text-[11px] adm-t3 truncate">{rec.business_name}</p>}
+            {rec.business_name && rec.name && <p className="text-[12px] adm-t3 truncate">{rec.business_name}</p>}
           </div>
         </div>
         <HealthChip state={rec.health_state} />
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5 mt-2">
-        <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-maroon/8 text-maroon">{REASON_LABEL[rec.reason] || rec.reason}</span>
-        <span className="text-[10px] adm-t3">→ {rec.touch_type?.replace(/_/g, ' ')}</span>
-        {rec.suggested_channel && <span className="text-[10px] adm-t3">· {CHANNEL_LABEL[rec.suggested_channel] || rec.suggested_channel}</span>}
-        {rec.suggested_sender === 'founder' && <span className="text-[10px] adm-t3">· founder</span>}
-        <span className="text-[10px] adm-t3 ml-auto">{MODE_LABEL[rec.mode] || rec.mode}</span>
+        <span className="text-[12px] px-1.5 py-0.5 rounded-md adm-badge-info">{REASON_LABEL[rec.reason] || rec.reason}</span>
+        <span className="text-[12px] adm-t3">→ {rec.touch_type?.replace(/_/g, ' ')}</span>
+        {rec.suggested_channel && <span className="text-[12px] adm-t3">· {CHANNEL_LABEL[rec.suggested_channel] || rec.suggested_channel}</span>}
+        {rec.suggested_sender === 'founder' && <span className="text-[12px] adm-t3">· founder</span>}
+        <span className="text-[12px] adm-t3 ml-auto">{MODE_LABEL[rec.mode] || rec.mode}</span>
       </div>
 
-      {rec.explanation && <p className="text-[11px] adm-t3 mt-1.5">{rec.explanation}</p>}
+      {rec.explanation && <p className="text-[12px] adm-t3 mt-1.5">{rec.explanation}</p>}
 
-      <div className="flex items-center justify-between mt-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
         <TwoClock meaningfulAt={rec.last_meaningful_interaction_at} automatedAt={rec.last_automated_touch_at} />
         <div className="flex flex-wrap gap-1">
           <button type="button" disabled={busy} onClick={(e) => fire(e, 'done')}
-            className="text-[10px] px-2 py-0.5 rounded-md border border-gray-200 hover:border-maroon/50 text-emerald-600 disabled:opacity-50">Mark done</button>
+            className="text-[12px] px-2 py-0.5 rounded-md border border-[color:var(--adm-border)] hover:border-maroon/50 text-[color:var(--adm-ok)] disabled:opacity-50">Mark done</button>
           <button type="button" disabled={busy} onClick={(e) => fire(e, 'snooze')}
-            className="text-[10px] px-2 py-0.5 rounded-md border border-gray-200 hover:border-maroon/50 adm-t2 disabled:opacity-50">Snooze 2d</button>
+            className="text-[12px] px-2 py-0.5 rounded-md border border-[color:var(--adm-border)] hover:border-maroon/50 adm-t2 disabled:opacity-50">Snooze 2d</button>
           <button type="button" disabled={busy} onClick={(e) => fire(e, 'dismiss')}
-            className="text-[10px] px-2 py-0.5 rounded-md border border-gray-200 hover:border-maroon/50 adm-t3 disabled:opacity-50">Dismiss</button>
+            className="text-[12px] px-2 py-0.5 rounded-md border border-[color:var(--adm-border)] hover:border-maroon/50 adm-t3 disabled:opacity-50">Dismiss</button>
         </div>
       </div>
     </div>
@@ -137,14 +137,14 @@ export default function RelationshipDesk() {
         subtitle="Who to talk to today, and why. Worked top to bottom — the most urgent relationships first."
         actions={
           <div className="flex gap-3 text-[12px]">
-            <a href="/admin/sales/desk" className="adm-t2 hover:text-maroon">Sales Desk</a>
-            <a href="/admin/sales/leads" className="adm-t2 hover:text-maroon">All leads</a>
+            <a href="/admin/sales/desk" className="adm-t2 hover:text-[color:var(--adm-accent)]">Sales Desk</a>
+            <a href="/admin/sales/leads" className="adm-t2 hover:text-[color:var(--adm-accent)]">All leads</a>
           </div>
         }
       />
 
       {error ? (
-        <Card className="rounded-2xl p-8 text-center">
+        <Card className="rounded-2xl !p-8 text-center">
           <p className="adm-t1 font-semibold mb-2">Couldn't load the relationship desk</p>
           <button onClick={load} className="text-[13px] text-maroon">Retry</button>
         </Card>
@@ -155,11 +155,11 @@ export default function RelationshipDesk() {
       ) : (
         <Card className="rounded-2xl p-4 max-w-2xl">
           <div className="flex items-center gap-2 mb-3">
-            <h2 className="font-bold adm-t1 text-sm">Today's relationship opportunities</h2>
-            <span className="text-[11px] font-semibold adm-t3 ml-auto">{count}</span>
+            <h2 className="!mb-0 font-bold adm-t1 text-sm">Today's relationship opportunities</h2>
+            <span className="text-[12px] font-semibold adm-t3 ml-auto">{count}</span>
           </div>
           {items.length === 0 ? (
-            <p className="text-[12px] adm-t3 py-10 text-center">No one needs a touch right now — every relationship is warm. ✅</p>
+            <p className="text-[12px] adm-t3 py-10 text-center">No one needs a touch right now — every relationship is warm.</p>
           ) : (
             <div className="space-y-1.5">
               {items.map((rec) => (

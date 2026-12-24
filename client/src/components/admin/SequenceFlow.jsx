@@ -25,8 +25,8 @@ function Node({ tone, icon, title, sub, wait, width = 340 }) {
   const bd = tone?.border || T.border;
   return (
     <div style={{
-      width: `min(${width}px, 88vw)`, border: `1.5px solid ${bd}`, background: bg,
-      borderRadius: 12, padding: '10px 13px', boxShadow: '0 1px 2px rgba(20,30,50,.04)',
+      width: `min(${width}px, 100%)`, border: `1.5px solid ${bd}`, background: bg,
+      borderRadius: 12, padding: '10px 13px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         {icon && (
@@ -38,13 +38,13 @@ function Node({ tone, icon, title, sub, wait, width = 340 }) {
         <span style={{ fontWeight: 700, fontSize: 13.5, lineHeight: 1.25, color: T.ink1 }}>{title}</span>
         {wait != null && (
           <span style={{
-            marginLeft: 'auto', whiteSpace: 'nowrap', fontSize: 10.5, color: T.ink3,
+            marginLeft: 'auto', whiteSpace: 'nowrap', fontSize: 12, color: T.ink3,
             border: `1px solid ${T.border}`, borderRadius: 20, padding: '1px 8px',
             fontVariantNumeric: 'tabular-nums',
           }}>{wait}</span>
         )}
       </div>
-      {sub && <div style={{ fontSize: 11.5, color: T.ink2, marginTop: 4, paddingLeft: icon ? 34 : 0 }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 12, color: T.ink2, marginTop: 4, paddingLeft: icon ? 34 : 0 }}>{sub}</div>}
     </div>
   );
 }
@@ -58,8 +58,8 @@ const ICON = {
 
 const YN = ({ v }) => (
   <span style={{
-    width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center',
-    fontSize: 9.5, fontWeight: 700, color: '#fff', margin: '5px 0',
+    width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center',
+    fontSize: 12, fontWeight: 700, color: T.card, margin: '5px 0',
     fontFamily: 'ui-monospace, monospace', background: v === 'YES' ? T.ink1 : T.ink3,
   }}>{v}</span>
 );
@@ -83,7 +83,7 @@ export default function SequenceFlow({ seq }) {
       {/* global stop gate (checked before every send) */}
       {stops.length > 0 && (
         <>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 'min(360px,90vw)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 'min(360px,100%)' }}>
             <div style={{
               background: T.warnBg, border: `1.5px solid ${T.warn}`, color: T.warn, fontWeight: 700,
               fontSize: 12, borderRadius: 10, padding: '7px 13px', textAlign: 'center',
@@ -95,7 +95,7 @@ export default function SequenceFlow({ seq }) {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <YN v="NO" />
-                <span style={{ fontSize: 10.5, color: T.ink3 }}>continue ↓</span>
+                <span style={{ fontSize: 12, color: T.ink3 }}>continue ↓</span>
               </div>
             </div>
           </div>
@@ -111,7 +111,7 @@ export default function SequenceFlow({ seq }) {
           : `Send Email · ${st.subject || '(no subject)'}`;
         const sub = isWa ? 'AiSensy template — does not count against the email cap' : null;
         return (
-          <div key={st.id || st.step_no} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div key={st.id || st.step_no} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
             <Node
               tone={isWa ? waTone : emailTone}
               icon={isWa ? ICON.whatsapp : ICON.email}
@@ -130,7 +130,7 @@ export default function SequenceFlow({ seq }) {
       {/* legend */}
       <div style={{
         display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 18, paddingTop: 12,
-        borderTop: `1px solid ${T.border}`, fontSize: 11, color: T.ink2, justifyContent: 'center',
+        borderTop: `1px solid ${T.border}`, fontSize: 12, color: T.ink2, justifyContent: 'center',
       }}>
         <Legend c={T.ok} label="Trigger" />
         <Legend c={T.info} label="Email (counts vs cap)" />
