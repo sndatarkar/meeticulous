@@ -1,9 +1,11 @@
 import { useRef } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { beliefs } from "./aboutContent";
 import useGsapReveal from "./useGsapReveal";
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
-// "What we believe." — centred full-width heading (like the other About sections), three columns split by dashed dividers,
+// "Three things you can hold us to." — centred full-width heading (like the other About sections), three columns split by dashed dividers,
 // each with a line-art illustration, title and one line. Illustrations are
 // original ink line art with brand-crimson fills (matches the white + crimson
 // About page). No transition on .js-item opacity/transform (GSAP owns those).
@@ -12,7 +14,7 @@ const INK = "#2B0A14";
 const RED = DEFAULT_THEME_COLOR;
 const LINE = { fill: "none", stroke: INK, strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" };
 
-// Time should never be wasted — an hourglass beside a clock with a crimson
+// The fee is settled first — an hourglass beside a clock with a crimson
 // "minutes given back" wedge.
 const TimeArt = () => (
   <svg viewBox="0 0 240 200" aria-hidden="true" className="h-full w-full">
@@ -63,7 +65,7 @@ const ClientsArt = () => (
   </svg>
 );
 
-// Pricing should be honest — a crimson price tag with a clear tick, beside a
+// Our price is in print — a crimson price tag with a clear tick, beside a
 // short, readable receipt.
 const PricingArt = () => (
   <svg viewBox="0 0 240 200" aria-hidden="true" className="h-full w-full">
@@ -112,6 +114,13 @@ export default function BeliefGrid() {
             );
           })}
         </div>
+
+        <p className="mt-12 text-center">
+          <Link to="/pricing" className="group inline-flex items-center gap-1.5 text-base font-semibold text-primary-cta hover:no-underline">
+            See plans &amp; pricing
+            <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+          </Link>
+        </p>
       </div>
     </section>
   );
