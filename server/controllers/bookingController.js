@@ -31,6 +31,7 @@ const { hostOf } = require("../utils/hostOf");
 const profileSecrets = require("../utils/profileSecrets");
 const guestGrant = require("../utils/bookingGrant");
 const { inAppNotify } = require("../utils/inAppNotify");
+const { isHostPageClosed, sendPageClosed, refuseClosedSale } = require("../services/hostPage");
 
 // F13: the booking lifecycle state graph, in ONE place. The host/guest handlers
 // enforce their slice of it inline (P0-2/P1-5/M-1), but the admin editor wrote
@@ -218,6 +219,7 @@ const getServiceById = async (req, res) => {
     const { data: service, error } = serviceResult;
     if (error || !service)
       return res.status(404).json({ message: "Service not found" });
+    if (await isHostPageClosed({ id: service.host_id })) return sendPageClosed(res);
     const { data: host } = await supabaseAdmin
       .from("profiles")
       // P2-13: no host email on this public/unauthenticated endpoint — service
@@ -360,6 +362,7 @@ const createBooking = async (req, res) => {
       supabaseAdmin.from("availability").select("*").eq("host_id", host_id).maybeSingle(),
     ]);
     if (!host) return res.status(404).json({ message: "Host not found" });
+    if (await refuseClosedSale(res, host_id)) return;
     await profileSecrets.attachGoogleTokens(host);
 
     // Resolve guest_id server-side (never from the body, never from an email
@@ -2447,6 +2450,7 @@ const validateCouponPreview = async (req, res) => {
       itemPrice = service.price_on_request ? 0 : Number(service.price) || 0;
     }
 
+    if (await refuseClosedSale(res, hostId)) return;
     const r = await require('../services/couponService').validate(code, { hostId, servicePrice: itemPrice });
     if (!r.ok) return res.status(200).json({ ok: false, reason: r.reason });
     const finalPrice = Math.max(0, itemPrice - r.discount);

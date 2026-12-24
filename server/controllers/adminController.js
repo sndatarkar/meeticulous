@@ -287,13 +287,13 @@ const deleteUser = async (req, res) => {
     // memberships and their purchases, and buyers would lose what they paid for. A failed lookup throws, so
     // nothing is deleted.
     if (await hasSoldProducts(req.params.id)) {
-      return res.status(409).json({ message: 'People have bought products from this host. Hide the host from search instead, so buyers keep their downloads.' });
+      return res.status(409).json({ message: 'People have bought products from this host. Close the host\'s public page instead, so buyers keep their downloads.' });
     }
     if (await hasSoldCourses(req.params.id)) {
-      return res.status(409).json({ message: 'People have bought courses from this host. Hide the host from search instead, so buyers keep their access.' });
+      return res.status(409).json({ message: 'People have bought courses from this host. Close the host\'s public page instead, so buyers keep their access.' });
     }
     if (await hasPaidMembers(req.params.id)) {
-      return res.status(409).json({ message: 'This host has active paid members. Hide the host from search instead, so members keep their access.' });
+      return res.status(409).json({ message: 'This host has active paid members. Close the host\'s public page instead, so members keep their access.' });
     }
 
     // Read the image URLs BEFORE the row is gone — storage cleanup below needs

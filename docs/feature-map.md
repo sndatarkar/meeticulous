@@ -93,6 +93,7 @@
 - **API:** `GET /api/host/:username` → `hostController.getHostProfile`
 - **Supporting:** `themeUtils.js`, `ServiceDetail.jsx`
 - **DB Tables:** `profiles`, `services`, `reviews`
+- **Closed page** (`profiles.page_closed`, v3.279): `server/services/hostPage.js` is the only place that asks. Public GETs under a username use its `openHostPage` guard (404 `HOST_PAGE_CLOSED`), new sales use `refuseClosedSale` (409, before any row or order), lists filter on `closedHosts()`. A new public host surface or sale must do the same; `tests/integration/closedHostPage.test.js` holds the list. Never ask it in payment verify, webhooks, renewals or anything about an existing booking. Paid buyers still get the product page (`?dl=` or signed in) and course page, marked `page_closed: true` and `private, no-store`. Set by the host (`PUT /api/host/profile`) or admin (`POST /api/admin/host360/:id/actions/close-page`). Different from Hidden (`is_indexable = false`), which keeps the page open.
 - **Related:** Service Booking, Service Detail
 
 ---

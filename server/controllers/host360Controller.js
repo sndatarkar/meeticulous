@@ -22,6 +22,7 @@ const { getProvider } = require('../services/email/providers');
 const { maskPan, maskAadhaar, maskAccount, maskPhone, decrypt } = require('../utils/kycCrypto');
 const { sniff } = require('../utils/fileSniff');
 const { hasPermission } = require('../lib/adminPermissions');
+const { closedHosts, setHostPageClosed } = require('../services/hostPage');
 
 const KYC_BUCKET = 'kyc'; // host_documents live here too, namespaced host-docs/<hostId>/
 const MAX_DOC_BYTES = 5 * 1024 * 1024; // 5MB — mirrors the KYC upload cap
@@ -148,6 +149,7 @@ const listHosts = async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const pageSize = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
     const { plan, status, account_manager_id } = req.query;
+    const closed = await closedHosts();
 
     let q = supabaseAdmin.from('profiles')
       .select('id, name, email, phone, whatsapp_number, profile_image, username, plan, plan_expires_at, is_verified, is_banned, account_manager_id, google_calendar_connected, whatsapp_verified, created_at', { count: 'exact' })
@@ -197,6 +199,7 @@ const listHosts = async (req, res) => {
         phone: h.phone || h.whatsapp_number || null,
         profile_image: h.profile_image || null,
         plan_expires_at: h.plan_expires_at, is_verified: h.is_verified, is_banned: h.is_banned,
+        page_closed: closed.ids.has(h.id),
         account_manager: h.account_manager_id ? { id: h.account_manager_id, name: am ? am.name : null } : null,
         google_calendar_connected: !!h.google_calendar_connected,
         whatsapp_verified: !!h.whatsapp_verified,
@@ -266,6 +269,7 @@ const getHost = async (req, res) => {
     const host = await loadHost(req, res);
     if (!host) return;
     stripSensitive(host);
+    host.page_closed = host.page_closed === true;
 
     const counts = await hostCounts(host.id);
     const { clearingDays } = await platformConfig.getConfig();
@@ -706,6 +710,24 @@ const suspendHost = async (req, res) => {
   }
 };
 
+// POST /:id/actions/close-page { closed: true | false }: the host's public page and new sales.
+// Buyers and members keep what they paid for (services/hostPage.js).
+const closeHostPage = async (req, res) => {
+  try {
+    const closed = req.body?.closed;
+    if (typeof closed !== 'boolean') return res.status(400).json({ message: 'closed must be true or false' });
+    const host = await loadHost(req, res);
+    if (!host) return;
+    const r = await setHostPageClosed(host.id, closed);
+    if (!r.ok) return res.status(503).json({ message: "Closing a page isn't available yet. Nothing was changed.", code: 'PAGE_CLOSE_UNAVAILABLE' });
+    await audit(req, { action: closed ? 'user.page_close' : 'user.page_reopen', resource_type: 'profile', resource_id: host.id,
+      before: { page_closed: host.page_closed === true }, after: { page_closed: r.page_closed } });
+    res.json({ ok: true, page_closed: r.page_closed });
+  } catch (error) {
+    safeError(res, error);
+  }
+};
+
 // Replicate planAdminController.assignPlan's effect on the profile (+audit).
 const assignHostPlan = async (req, res) => {
   try {
@@ -800,5 +822,5 @@ module.exports = {
   getHost, getUsage, getBilling, getTimeline, getCustomers, getSupport,
   getDocuments, revealKycPii, uploadHostDocument, deleteHostDocument,
   listNotes, createNote, updateNote, deleteNote,
-  suspendHost, assignHostPlan, assignAccountManager, emailHost,
+  suspendHost, closeHostPage, assignHostPlan, assignAccountManager, emailHost,
 };
