@@ -19,6 +19,7 @@ const REPORTS = [
   { key: 'reconciliation', label: 'Reconciliation' },
   { key: 'itc', label: 'ITC' },
   { key: 'transactions', label: 'Transaction Register', csv: true },
+  { key: 'credit-notes', label: 'Credit Notes', csv: true },
 ];
 
 const money = (v) => (typeof v === 'number' ? inr(v) : v);
@@ -61,6 +62,7 @@ function ResultView({ type, data }) {
           <KV label="Invoices" value={num(s.count)} /><KV label="Taxable value" value={inr(s.taxable)} />
           <KV label="CGST" value={inr(s.cgst)} /><KV label="SGST" value={inr(s.sgst)} /><KV label="IGST" value={inr(s.igst)} />
           <KV label="Total GST" value={inr(s.totalGst)} /><KV label="Total" value={inr(s.total)} />
+          <KV label="Less: GST on credit notes" value={`−${inr(data.liability?.creditNotes?.total)}`} /><KV label="Net GST" value={inr(data.liability?.netLiability)} />
         </Card>
         <Card><div className="text-sm font-semibold mb-2">By rate</div><RowsTable rows={data.byRate || []} /></Card>
       </div>
@@ -71,7 +73,7 @@ function ResultView({ type, data }) {
     return (
       <Card>
         <Badge tone="info">{data.label}</Badge>
-        <div className="mt-3"><div className="text-sm font-semibold mb-1">3.1(a) Outward taxable supplies</div>
+        <div className="mt-3"><div className="text-sm font-semibold mb-1">3.1(a) Outward taxable supplies, net of credit notes</div>
           <KV label="Taxable value" value={inr(o.taxableValue)} /><KV label="IGST" value={inr(o.igst)} /><KV label="CGST" value={inr(o.cgst)} /><KV label="SGST" value={inr(o.sgst)} />
         </div>
         <div className="mt-3 text-sm font-semibold mb-1">3.2 Inter-state supplies</div>
@@ -88,9 +90,12 @@ function ResultView({ type, data }) {
           <KV label="Invoices" value={num(data.b2b.summary.count)} /><KV label="Taxable" value={inr(data.b2b.summary.taxable)} /><KV label="Total GST" value={inr(data.b2b.summary.totalGst)} />
           <div className="mt-2"><RowsTable rows={data.b2b.byRate || []} /></div>
         </Card>
-        <Card><div className="text-sm font-semibold mb-2">B2C</div>
+        <Card><div className="text-sm font-semibold mb-2">B2C, net of credit notes</div>
           <KV label="Invoices" value={num(data.b2c.summary.count)} /><KV label="Taxable" value={inr(data.b2c.summary.taxable)} /><KV label="Total GST" value={inr(data.b2c.summary.totalGst)} />
           <div className="mt-2"><RowsTable rows={data.b2c.byRate || []} /></div>
+        </Card>
+        <Card><div className="text-sm font-semibold mb-2">Credit notes (registered buyers)</div>
+          <KV label="Credit notes" value={num(data.creditNotes?.summary.count)} /><KV label="Taxable" value={inr(data.creditNotes?.summary.taxable)} /><KV label="Total GST" value={inr(data.creditNotes?.summary.totalGst)} />
         </Card>
       </div>
     );
@@ -98,7 +103,7 @@ function ResultView({ type, data }) {
   if (type === 'reconciliation') {
     return (
       <Card>
-        <KV label="Our GST (invoices)" value={inr(data.ours?.gst)} />
+        <KV label="Our GST (invoices less credit notes)" value={inr(data.ours?.gst)} />
         <KV label="Ledger GST (2100)" value={data.ledger?.found ? inr(data.ledger?.gst) : '—'} />
         <KV label="Difference" value={inr(data.difference)} />
         <div className="mt-2"><Badge tone={data.status === 'matched' ? 'ok' : 'danger'}>{data.status}</Badge></div>
@@ -132,7 +137,7 @@ export default function AdminGstReports() {
 
   const csv = async () => {
     try {
-      const res = await adminGstReportCsv('transactions', periodParams(period));
+      const res = await adminGstReportCsv(type, periodParams(period));
       downloadBlob(res, `gst-${type}-${period.fy}.csv`);
     } catch (e) {
       toast.error(e.response?.data?.message || 'Export failed');

@@ -19,7 +19,7 @@ const LOGO = '/brand/ee-rounded-primary.svg';
 // identifier@handle, per the NPCI VPA grammar (letters/digits/._- then @bank).
 const VPA_RE = /^[a-z0-9.\-_]{2,256}@[a-z]{2,64}$/i;
 
-export default function TipWidget({ vpa, payeeName, note = 'Community tip', heading = 'Say thanks', editableRecipient = false, contactEmail, displayName }) {
+export default function TipWidget({ vpa, payeeName, note = 'Community tip', heading = 'Say thanks', editableRecipient = false, contactEmail, displayName, blurb }) {
   const who = displayName || payeeName; // human name for the thank-you copy
   const [amount, setAmount] = useState(200);
   const [custom, setCustom] = useState('');
@@ -85,7 +85,7 @@ export default function TipWidget({ vpa, payeeName, note = 'Community tip', head
             <h3 id="tip-heading" className="translate-y-[8px] font-display text-xl font-extrabold leading-none text-maroon">{heading}</h3>
           </div>
           <p className="-mt-2 text-sm leading-relaxed text-muted">
-            {who} keeps the community warm for free. A tip goes straight to their UPI — not to us.
+            {blurb || `${who} keeps the community warm for free. A tip goes straight to their UPI — not to us.`}
           </p>
 
           {/* amount — presets + an always-open custom field (₹ shows once typing) */}

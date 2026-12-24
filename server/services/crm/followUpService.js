@@ -10,6 +10,8 @@
 const { supabaseAdmin } = require('../../config/supabase');
 const { logActivity } = require('./activity');
 const sendEmail = require('../../utils/sendEmail');
+const { workingDayAfter } = require('../../utils/supportHours');
+const { endOfTodayIso } = require('./deskService');
 
 async function create({ leadId, ownerAdminId, title, dueAt, remind = true, createdBy = '' }) {
   if (!leadId || !title || !dueAt) throw new Error('leadId, title, dueAt required');
@@ -49,6 +51,22 @@ async function openAuto({ leadId, key, title, dueInDays = 1 } = {}) {
     console.warn('[crm] openAuto follow-up failed:', e?.message || e);
     return null;
   }
+}
+
+/**
+ * Take a lead off the Sales Desk until a date: opens the next follow-up, then closes the
+ * ones already due (they have just been dealt with). Later ones are kept.
+ * The new one is saved first, so a failure can only leave the lead ON the desk.
+ */
+async function comeBack({ leadId, workingDays, dueAt, title = 'Follow up', remind = false, actorAdminId }) {
+  const n = Number(workingDays);
+  const when = dueAt ? new Date(dueAt) : Number.isInteger(n) && n >= 1 && n <= 60 ? workingDayAfter(n) : null;
+  if (!when || !(when > new Date())) throw new Error('Choose a date in the future');
+  const { data: due } = await supabaseAdmin.from('lead_follow_ups').select('id')
+    .eq('lead_id', leadId).eq('status', 'open').lte('due_at', endOfTodayIso());
+  const next = await create({ leadId, ownerAdminId: actorAdminId, title, dueAt: when, remind, createdBy: actorAdminId || '' });
+  for (const f of due || []) if (f.id !== next.id) await complete(f.id, actorAdminId);
+  return next;
 }
 
 async function complete(id, actorAdminId) {
@@ -111,4 +129,4 @@ async function processReminders() {
   return { reminded };
 }
 
-module.exports = { create, openAuto, complete, cancel, listOpen, processReminders };
+module.exports = { create, comeBack, openAuto, complete, cancel, listOpen, processReminders };

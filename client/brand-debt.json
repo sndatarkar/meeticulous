@@ -838,9 +838,6 @@
   "pages/community/CommunitySpaces.jsx": {
     "radius": 1
   },
-  "pages/community/CommunityTeam.jsx": {
-    "radius": 1
-  },
   "pages/compare/AcuityAlternative.jsx": {
     "colour": 1,
     "radius": 16,
@@ -857,11 +854,6 @@
     "offPalette": 1,
     "radius": 8,
     "shadow": 3
-  },
-  "pages/compare/SetmoreAlternative.jsx": {
-    "colour": 12,
-    "radius": 11,
-    "shadow": 2
   },
   "pages/enterprise-v2/components/EnterpriseForm.jsx": {
     "colour": 1

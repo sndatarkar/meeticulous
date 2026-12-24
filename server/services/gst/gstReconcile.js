@@ -36,15 +36,16 @@ async function ledgerGstMovement({ from, to } = {}) {
 }
 
 /**
- * Reconcile invoice GST total vs ledger GST movement for a period.
- * NOTE: ledger includes refund reversals (GST debited back) while invoices are
- * never credit-noted (gap G2), so a period with refunds is EXPECTED to show
- * ledger < invoices by the refunded GST — surfaced as the `reason`, not a bug.
+ * Reconcile invoice GST, less credit note GST, vs ledger GST movement for a period.
+ * A booking refund debits the ledger and issues a credit note for the same GST on the
+ * same day, so a period with refunds matches. Refunds from before v3.278 have no note and
+ * still show up as invoices > ledger.
  */
 async function reconcile({ from, to } = {}) {
-  const { fetchInvoiceRows } = require('./gstEngine');
-  const rows = await fetchInvoiceRows({ from, to });
-  const ours = summarize(rows).totalGst;
+  const { fetchInvoiceRows, fetchCreditNoteRows } = require('./gstEngine');
+  const [rows, notes] = await Promise.all([fetchInvoiceRows({ from, to }), fetchCreditNoteRows({ from, to })]);
+  const creditNoteGst = summarize(notes).totalGst;
+  const ours = round2(summarize(rows).totalGst - creditNoteGst);
   const ledger = await ledgerGstMovement({ from, to });
 
   const difference = round2(ours - ledger.movement);
@@ -52,12 +53,12 @@ async function reconcile({ from, to } = {}) {
   let reason = null;
   if (!matched) {
     reason = difference > 0
-      ? 'Invoices exceed ledger GST — likely refunds reversed in the ledger but not credit-noted (G2), or unposted invoices.'
+      ? 'Invoices less credit notes exceed ledger GST — likely a refund with no credit note (see Issues), or unposted invoices.'
       : 'Ledger GST exceeds invoices — likely a posted transaction with no invoice row (backfill), or a manual GST journal.';
   }
 
   return {
-    ours: { gst: ours, invoices: rows.length },
+    ours: { gst: ours, invoices: rows.length, creditNotes: notes.length, creditNoteGst },
     ledger: { gst: ledger.movement, credit: ledger.credit, debit: ledger.debit, found: ledger.found },
     external: null, // hook for a future GST-portal/GSP import
     difference,
