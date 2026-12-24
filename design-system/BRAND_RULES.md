@@ -52,6 +52,16 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   viewer can't open (`.mt-gated`) may use blur, one frosted-glass pill and soft gradients, built from the pink
   and marigold tokens only. What sits behind the blur is stock art or stock words, never the real photo or text.
   Never copy these styles to another surface.
+- **Comparison pages show the other product in its own colours** (2026-12-23, approved 2026-12-24): `tokens/rivals.css`,
+  applied with `data-rival="<key>"`, ONLY on the rival's column, card or checkout on `/compare/*`. The page ground,
+  headings, buttons and everything Meeticulous stay Loop & Slot. No rival logo beyond its favicon, and no gradients.
+  Text pairs are held at AA by `client/src/tests/rivalTokens.test.js`.
+- **A comparison page may be set in the rival's layout** (founder request 2026-12-23, approved 2026-12-24; first used
+  on `/compare/calendly-alternative`): `data-look="<key>"` on the page wrapper supplies the
+  ground and the gradient panels (`--look-*` in `tokens/rivals.css`), built only from brand tokens. Type, buttons, radii and
+  artwork stay ours; see `docs/compare-calendly-redesign.md`. This is the only place those gradients are allowed.
+  Our logo, navbar and footer are unchanged, Meeticulous's product stays maroon + blush, the "not affiliated" line stays on the
+  page, and nothing of the rival's (artwork, logo, copy) is reused beyond its favicon.
 - **Community topic pills are the one multicoloured surface** (`.mt-topic--1..8`): a topic
   hashes its name to a fixed tone so the same topic is always the same colour. The tones are
   existing tokens only — maroon-600, maroon-800, rose-500, pink-400, marigold-400, green-600,

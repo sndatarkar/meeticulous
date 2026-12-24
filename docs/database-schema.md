@@ -435,6 +435,8 @@ Added to the existing `bookings` table (old rows keep original snapshots):
 ## Migration Status Log (moved from CLAUDE.md, 2026-11-28)
 Per-migration applied/pending record with verification notes. Newest state wins where entries disagree; the 2026-11-17 "Live state re-verified" entry overrides older ones. Add every new migration here, not in CLAUDE.md.
 
+**Applied 2026-12-24: `v3.277_intel_archive_bucket.sql`** (founder's yes). Created the private `intel-archive` bucket the analytics prune archives to; verified live: private, no storage policies.
+
 **Waiting: `v3.276_mask_logged_codes.sql`, NOT applied (2026-12-23).** Masks one-time codes in old `email_logs` and `notification_logs` rows. Run it only after the release with `server/utils/codeMask.js` is live, with the founder's go: until then new rows still arrive with a code. No row is deleted. The screens hide old codes without it.
 
 All migrations through **v3.57 are APPLIED** on both prod (Mumbai `PROD_PROJECT_REF`)
