@@ -78,6 +78,22 @@ describe('late guest cancellation: tax follows the amount kept', () => {
     expect(report(late)).toMatchObject({ grossSales: 1000, tds: 2, tcs: 20 });
   });
 
+  // Guest cancelled 24 h or more ahead: the price goes back, only the platform fee stays,
+  // so the row keeps payment_status 'paid'. Nothing was kept, so nothing is withheld.
+  const priceBack = { settlement_status: 'not_eligible', refunded_amount: 1000 };
+
+  test('whole price refunded in the month it was paid: not in the report', () => {
+    expect(report(priceBack)).toBeUndefined();
+  });
+
+  test('whole price refunded in a later month: the paid month stays as it was', () => {
+    expect(report({ ...priceBack, cancelled_at: '2026-12-01T06:00:00Z' })).toMatchObject({ grossSales: 1000, tds: 2, tcs: 20 });
+  });
+
+  test('cancelled but the refund has not gone out: still reported', () => {
+    expect(report({ ...priceBack, refunded_amount: null })).toMatchObject({ grossSales: 1000, tds: 2, tcs: 20 });
+  });
+
   test('any other booking is untouched', () => {
     expect(report({ status: 'completed' })).toMatchObject({ grossSales: 1000, tds: 2, tcs: 20 });
   });

@@ -134,7 +134,8 @@ with `hostPayoutDue()`, not from `vendor_amount`. Any refund beyond the policy o
 
 **Tax on the retained share** (founder-CA, 2026-12-24): it is consideration for the service, so TDS and
 TCS apply to it, and commission is due on it alone. `withholdingReportService` reports the retained share
-when the booking was cancelled in the same IST month it was paid. For a later cancellation the paid month
+when the booking was cancelled in the same IST month it was paid, and leaves the booking out when the
+whole price was refunded. For a later cancellation the paid month
 keeps the full amount, because the tax may already be deposited; adjust the excess by hand against the
 host's next sale in the same financial year.
 
