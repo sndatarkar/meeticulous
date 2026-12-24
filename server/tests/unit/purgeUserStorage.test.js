@@ -94,6 +94,21 @@ describe('purgeUserStorage', () => {
     expect(mockRemoved.sort()).toEqual(['images:profiles/u1_2_old.jpg', 'images:services/u1_1_a.jpg']);
   });
 
+  test('removes a profile row image only from the image folders, and not one naming another account', async () => {
+    const ME = '11111111-1111-4111-8111-111111111111';
+    const OTHER = '22222222-2222-4222-8222-222222222222';
+    // Own images, in today's name shape and in shapes that carry no account id.
+    for (const key of [`profiles/${ME}_1_a.jpg`, 'covers/1700000000_old name.jpg', `uploads/${ME.toUpperCase()}.png`]) {
+      mockRemoved.length = 0;
+      await purgeUserStorage(ME, { profile_image: PUBLIC + encodeURI(key) });
+      expect(mockRemoved).toEqual([`images:${key}`]);
+    }
+    mockRemoved.length = 0;
+    await purgeUserStorage(ME, { profile_image: `${PUBLIC}profiles/${OTHER}_1_a.jpg`, cover_image: `${PUBLIC}blog/post.webp` });
+    await purgeUserStorage(ME, { profile_image: `${PUBLIC}root.jpg` });
+    expect(mockRemoved).toEqual([]);
+  });
+
   test('community photos: the post stops pointing at the photo before the file goes', async () => {
     mockListMap['images:community'] = files('u1_1_a.jpg');
     mockListMap['community-private:community'] = files('u1_2_b.jpg');

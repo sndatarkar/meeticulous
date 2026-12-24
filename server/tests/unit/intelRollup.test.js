@@ -137,9 +137,10 @@ describe('prune never deletes what it could not archive', () => {
   const { pruneDay, runIntelPrune } = require('../../services/intelPrune');
   const { supabaseAdmin } = require('../../config/supabase');
   // Like the live API: at most 1000 rows per read, however many are asked for.
+  const order = jest.fn();
   const pages = (rows) => {
     const q = {
-      order: () => q,
+      order: (...args) => { order(...args); return q; },
       range: (a, b) => Promise.resolve({ data: rows.slice(a, Math.min(b + 1, a + 1000)), error: null }),
       then: (ok, bad) => Promise.resolve({ data: rows.slice(0, 1000), error: null }).then(ok, bad),
     };
@@ -149,7 +150,7 @@ describe('prune never deletes what it could not archive', () => {
   it('declines to delete when the archive throws', async () => {
     // Storage missing, bucket absent, outage — all the same answer.
     supabaseAdmin.from.mockReturnValue({
-      select: () => ({ gte: () => ({ lt: () => ({ order: () => pages([ev()]) }) }) }),
+      select: () => ({ gte: () => ({ lt: () => pages([ev()]) }) }),
       delete: jest.fn(),
     });
     supabaseAdmin.storage.from.mockReturnValue({
@@ -163,13 +164,19 @@ describe('prune never deletes what it could not archive', () => {
   it('archives every row of a day with more than 1000 events before deleting', async () => {
     const rows = Array.from({ length: 2300 }, (_, i) => ev({ id: i }));
     supabaseAdmin.from.mockReturnValue({
-      select: () => ({ gte: () => ({ lt: () => ({ order: () => pages(rows) }) }) }),
+      select: () => ({ gte: () => ({ lt: () => pages(rows) }) }),
       delete: () => ({ gte: () => ({ lt: () => Promise.resolve({ error: null, count: 2300 }) }) }),
     });
     const upload = jest.fn().mockResolvedValue({ error: null });
     supabaseAdmin.storage.from.mockReturnValue({ upload });
 
+    order.mockClear();
     const r = await pruneDay('2026-10-01');
+    // Every page is read in the same order; id settles rows that share a time.
+    const byTime = ['occurred_at', { ascending: true }];
+    const byId = ['id', { ascending: true }];
+    expect(order.mock.calls.slice(0, 2)).toEqual([byTime, byId]);
+    expect(order.mock.calls).toHaveLength(8); // 1000 + 1000 + 300 + the empty read
     expect(r.deleted).toBe(2300);
     expect(zlib.gunzipSync(upload.mock.calls[0][1]).toString().split('\n')).toHaveLength(2300);
   });
@@ -177,7 +184,7 @@ describe('prune never deletes what it could not archive', () => {
   it('fails the job, so it is recorded as an error, when a day could not be archived', async () => {
     supabaseAdmin.rpc.mockResolvedValue({ data: 1, error: null });
     supabaseAdmin.from.mockReturnValue({
-      select: () => ({ gte: () => ({ lt: () => ({ order: () => pages([ev()]) }) }) }),
+      select: () => ({ gte: () => ({ lt: () => pages([ev()]) }) }),
       delete: jest.fn(),
     });
     supabaseAdmin.storage.from.mockReturnValue({
