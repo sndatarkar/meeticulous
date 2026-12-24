@@ -6,15 +6,10 @@
 // sitemapService.js, Navbar "Who it's for" menu.
 //
 // Section ORDER follows CharteredAccountants; each section is its OWN design in a
-// friendly TEAL + warm CORAL system (calm, caring, rounded — for pets & their
-// people) — distinct from derm (cyan/rose bento), GP (blue, timeline) and physio
-// (lime, marquees). Mechanics unique to this page: paw-dot rounded hero with a
-// floating "appointment confirmed" card · white service cards with a filled-teal
-// icon circle + coral tag · winding dotted SVG paw-trail steps · single-shelf
-// logo row · teal impact band with paw accents · two-row friendly quote cards ·
-// two-card manual-vs-Meeticulous comparison · two-card pricing · split about + trust
-// grid · paw-textured teal final CTA. Only nav/hero shell/footer may resemble
-// sibling pages.
+// friendly TEAL + warm CORAL system. The pet clinic: services on pet ID tags · paw
+// prints along a trail · tools hanging from a collar · figures in food bowls ·
+// kennel-card testimonials · a tangled lead against a coiled one · pet-passport
+// pricing · a paw per FAQ. Only nav/hero shell/footer may resemble sibling pages.
 //
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive alt.
 //
@@ -34,7 +29,7 @@ import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, PawPrint,
+  ArrowRight, Check, PawPrint,
   CalendarCheck, LayoutDashboard, BellRing,
   Stethoscope, Syringe, Scissors, Bone, Heart, Video,
   ShieldCheck, Lock, Landmark, BadgePercent,
@@ -53,7 +48,8 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
+import { HAIR, TINT, ServiceCards, StepScene, StatRow, ComparePair, ToolMark, Person } from './handParts';
 import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -82,7 +78,6 @@ const STEPS = [
   { title: 'A calmer clinic', icon: PawPrint, desc: 'Your reception runs without the constant phone calls.' },
 ];
 // Desktop offsets so markers sit along the winding trail (gentle wave, not zig-zag).
-const STEP_OFFSET = ['lg:mt-2', 'lg:mt-20', 'lg:mt-0', 'lg:mt-14'];
 
 // Logo row — REAL BAS integrations only.
 const TOOLS = [
@@ -160,6 +155,31 @@ const PAW_DOTS = [
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
+const WARM = 'color-mix(in srgb, var(--ca-accent) 30%, white)';
+/* A lead: in a knot, or coiled on its hook. */
+function Lead({ good }) {
+  return (
+    <svg viewBox="0 0 190 124" className="h-32 w-48" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {good
+        ? <><g stroke="var(--ca-primary)" strokeWidth="8"><ellipse cx="78" cy="70" rx="58" ry="46" /><ellipse cx="78" cy="70" rx="42" ry="32" /><ellipse cx="78" cy="70" rx="25" ry="18" /></g><path d="M134 78q22 6 30-12" stroke="var(--ca-primary)" strokeWidth="8" /></>
+        : <path d="M10 92c30-60 66-84 82-52s-52 74-62 44 74-66 96-34-36 74-58 48 40-92 88-62" stroke="#94a3b8" strokeWidth="8" />}
+      <g stroke={good ? 'var(--ca-accent)' : '#64748b'} strokeWidth="6"><circle cx={good ? 166 : 160} cy={good ? 56 : 32} r="7" /><path d={good ? 'M166 49V36q0-10 9-10t9 10v6' : 'M166 28l12-8q8-4 11 4'} /></g>
+    </svg>
+  );
+}
+/* A food bowl carrying the figure. */
+function Bowl({ i, children }) {
+  return (
+    <div className="relative mx-auto h-[138px] w-[212px]">
+      <svg aria-hidden="true" viewBox="0 0 212 138" className="absolute inset-0 h-full w-full">
+        <g fill="color-mix(in srgb, var(--ca-accent) 75%, white)">{[[62, 34], [80, 24], [98, 32], [116, 22], [134, 33], [150, 30], [88, 40], [124, 40]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="10" />)}</g>
+        <path d="M34 42h144l28 82q3 12-10 12H16q-13 0-10-12Z" fill={i % 2 ? 'var(--ca-ink)' : '#fff'} /><path d="M30 38h152" stroke="var(--ca-accent)" strokeWidth="9" strokeLinecap="round" />
+      </svg>
+      <span className="absolute inset-x-0 bottom-0 flex h-[96px] items-center justify-center font-heading text-4xl font-extrabold tracking-tight" style={{ color: i % 2 ? '#fff' : 'var(--ca-primary)' }}>{children}</span>
+    </div>
+  );
+}
+
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
   const styles = {
@@ -222,14 +242,12 @@ function FaqAccordion() {
           className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-transform duration-300" style={{ backgroundColor: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)', transform: isOpen ? 'rotate(45deg)' : 'none' }}>
-            <Plus size={15} />
-          </span>
+          <PawPrint size={26} aria-hidden="true" className="flex-shrink-0 transition-colors duration-200" style={{ color: isOpen ? 'var(--ca-accent)' : 'var(--ca-primary)' }} fill={isOpen ? 'currentColor' : 'transparent'} />
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-500">{f.a}</p>
+              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-600">{f.a}</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -275,7 +293,7 @@ export default function Veterinarians() {
 
   // Friendly teal + warm coral — legacy --ca-* var names kept (shared classNames).
   const styleVars = {
-    '--ca-primary': '#157F76', // warm teal — text/links/fills, AA on white (~4.85:1)
+    '--ca-primary': '#12716A', // warm teal — text/links/fills, AA on white and on the mint bands
     '--ca-accent': '#F97316',  // orange-500 coral — sparing warmth accent
     '--ca-ink': '#1C2B29',     // deep teal-slate text
     '--ca-cream': '#FFF7ED',   // warm orange-50 section bg
@@ -283,7 +301,7 @@ export default function Veterinarians() {
   };
 
   return (
-    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="for-theme overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -327,7 +345,7 @@ export default function Veterinarians() {
             </Reveal>
             <Reveal instant delay={0.14} className="mt-8 hidden lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
               {HERO_TRUST.map((t) => (
-                <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-500">
+                <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-600">
                   <Check size={14} style={{ color: 'var(--ca-primary)' }} /> {t}
                 </span>
               ))}
@@ -344,29 +362,25 @@ export default function Veterinarians() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for veterinarians, <span style={{ color: 'var(--ca-primary)' }}>built around how you work.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-600">
               From consultations to vaccinations, grooming and dental care, let pet parents book any visit in seconds.
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((s, i) => (
-              <Reveal key={s.label} delay={(i % 3) * 0.05}>
-                <Link to={START} className="group flex h-full flex-col rounded-[24px] border border-black/[0.07] bg-white p-6 transition-all hover:border-[color:var(--ca-primary)]/35 hover:shadow-[0_18px_40px_-24px_rgba(21,127,118,0.35)] hover:no-underline">
-                  <div className="flex items-start justify-between">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full text-white shadow-[0_8px_20px_-8px_rgba(21,127,118,0.6)]" style={{ background: 'var(--ca-primary)' }}>
-                      <s.icon size={26} />
-                    </span>
-                    <span className="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide" style={{ background: 'color-mix(in srgb, var(--ca-accent) 16%, white)', color: 'var(--ca-ink)' }}>{s.tag}</span>
-                  </div>
-                  <h3 className="mt-5 font-heading text-[16px] font-bold text-[color:var(--ca-ink)]">{s.label}</h3>
-                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate-500">{s.desc}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold" style={{ color: 'var(--ca-primary)' }}>
-                    Set it up <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
+          <ServiceCards items={SERVICES} grid="gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3" linkClass="items-center">
+            {(s, i) => (
+              <>
+                {/* a pet ID tag on its split ring */}
+                <span aria-hidden="true" className="relative z-10 -mb-7 h-14 w-14 rounded-full border-[6px]" style={{ borderColor: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)' }} />
+                <span className="flex w-full flex-1 flex-col items-center rounded-3xl border-[6px] bg-white px-6 pb-8 pt-4 text-center transition-colors duration-200 group-hover:bg-[color:var(--ca-cream)]" style={{ borderColor: i % 2 ? WARM : TINT }}>
+                  <span aria-hidden="true" className="h-6 w-6 rounded-full" style={{ background: 'var(--ca-grey)' }} />
+                  <s.icon size={32} aria-hidden="true" className="mt-5" style={{ color: 'var(--ca-primary)' }} />
+                  <span className="mt-3 block font-heading text-[16.5px] font-bold">{s.label}</span>
+                  <span className="mt-1.5 block text-[13.5px] leading-relaxed text-slate-600">{s.desc}</span>
+                  <span className="mt-4 rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: WARM }}>{s.tag}</span>
+                </span>
+              </>
+            )}
+          </ServiceCards>
         </div>
       </section>
 
@@ -377,30 +391,17 @@ export default function Veterinarians() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               How Meeticulous helps <span style={{ color: 'var(--ca-primary)' }}>pet clinics.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               From a ringing phone to a confirmed, paid visit — in four friendly steps.
             </Reveal>
           </div>
 
-          <div className="relative mt-16">
-            {/* the winding dotted trail (desktop) */}
-            <svg aria-hidden viewBox="0 0 1200 240" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-0 hidden h-full w-full lg:block">
-              <path d="M 90 60 C 260 210, 400 210, 560 120 S 900 20, 1120 150" fill="none" stroke="var(--ca-primary)" strokeOpacity="0.4" strokeWidth="2.5" strokeDasharray="1 15" strokeLinecap="round" />
-            </svg>
-            <ol className="relative grid gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
-              {STEPS.map((s, i) => (
-                <li key={s.title} className={`relative ${STEP_OFFSET[i]}`}>
-                  <Reveal delay={i * 0.08} className="text-center">
-                    <span className="relative z-10 mx-auto flex h-16 w-16 items-center justify-center rounded-full text-white shadow-[0_12px_26px_-10px_rgba(21,127,118,0.7)]" style={{ background: 'var(--ca-primary)' }}>
-                      <s.icon size={24} />
-                    </span>
-                    <span className="relative z-10 mx-auto -mt-3 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white font-heading text-[12px] font-extrabold text-white" style={{ background: 'var(--ca-accent)' }}>{i + 1}</span>
-                    <h3 className="mt-3 font-heading text-base font-bold text-[color:var(--ca-ink)]">{s.title}</h3>
-                    <p className="mx-auto mt-1.5 max-w-[15rem] text-sm leading-relaxed text-slate-500">{s.desc}</p>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
+          <div className="relative">
+            {/* the trail between the prints */}
+            <svg aria-hidden="true" viewBox="0 0 1200 150" preserveAspectRatio="none" className="absolute inset-x-0 top-0 hidden h-[150px] w-full lg:block" fill="none"><path d="M0 110C80 110 90 100 150 96S330 46 450 46 640 104 750 104 930 50 1050 50 1150 30 1200 30" stroke="var(--ca-accent)" strokeWidth="4" strokeDasharray="1 14" strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>
+            <StepScene steps={STEPS} art={(i) => (
+              <span className={`relative flex h-24 w-24 items-center justify-center rounded-full ${['lg:mb-1', 'lg:mb-[52px]', 'lg:-mb-0.5', 'lg:mb-12'][i]}`} style={{ background: 'var(--ca-cream)', color: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)' }}><PawPrint size={78} fill="currentColor" style={{ transform: `rotate(${[24, -14, 26, 12][i]}deg)` }} /></span>
+            )} />
           </div>
         </div>
       </section>
@@ -412,23 +413,24 @@ export default function Veterinarians() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Works with the tools you <span style={{ color: 'var(--ca-primary)' }}>already use.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               Connect your calendar, payments and WhatsApp — Meeticulous fits your clinic, no rewiring.
             </Reveal>
           </div>
           <Reveal delay={0.08} className="mt-12">
-            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-6 rounded-[24px] border border-black/[0.07] bg-white px-6 py-8 shadow-[0_18px_50px_-34px_rgba(28,43,41,0.4)] sm:gap-x-10 sm:px-10">
-              {TOOLS.map((t) => (
-                <span key={t.name} className="flex items-center gap-2.5">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[color:var(--ca-grey)]">
-                    {t.logo ? <img src={t.logo} alt="" loading="lazy" className="h-5 w-5 object-contain" /> : <ToolLogo name={t.icon} size={20} className="h-5 w-5" />}
-                  </span>
-                  <span className="text-sm font-bold text-[color:var(--ca-ink)]">{t.name}</span>
+            {/* tags hanging from a collar */}
+            <span aria-hidden="true" className="relative mx-auto block h-9 rounded-full" style={{ background: 'var(--ca-primary)' }}><span className="absolute left-1/2 top-1/2 h-12 w-16 -translate-x-1/2 -translate-y-1/2 rounded-md border-[6px]" style={{ borderColor: 'var(--ca-accent)' }} /></span>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-6 px-4 sm:grid-cols-3 lg:grid-cols-6">
+              {TOOLS.map((t, i) => (
+                <span key={t.name} className="flex flex-col items-center">
+                  <span aria-hidden="true" className="-mt-1 h-7 w-4 rounded-full border-4" style={{ borderColor: 'var(--ca-ink)' }} />
+                  <span className="-mt-1.5 flex h-24 w-24 items-center justify-center rounded-full border-[6px] bg-white" style={{ borderColor: i % 2 ? WARM : TINT }}><ToolMark t={t} size={34} /></span>
+                  <span className="mt-3 text-center text-[13.5px] font-bold text-[color:var(--ca-ink)]">{t.name}</span>
                 </span>
               ))}
             </div>
           </Reveal>
-          <Reveal delay={0.1} className="mt-6 text-center text-sm text-slate-500">
+          <Reveal delay={0.1} className="mt-6 text-center text-sm text-slate-600">
             Google Calendar busy-time blocking, auto Google Meet links, WhatsApp reminders, and Razorpay payments.
           </Reveal>
           <Reveal delay={0.12} className="mt-8 text-center">
@@ -446,15 +448,7 @@ export default function Veterinarians() {
           <Reveal as="h2" className="text-center font-heading text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
             Real impact for a modern pet clinic.
           </Reveal>
-          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-white/15">
-            {METRICS.map((m, i) => (
-              <Reveal key={m.l} delay={i * 0.06} className="text-center lg:px-4">
-                <PawPrint size={18} className="mx-auto mb-2.5" style={{ color: 'var(--ca-accent)' }} />
-                <div className="font-heading text-5xl font-extrabold tracking-tight text-white sm:text-6xl">{m.v}</div>
-                <div className="mt-2 text-sm font-semibold text-white">{m.l}</div>
-              </Reveal>
-            ))}
-          </div>
+          <StatRow dark metrics={METRICS} figure={(v, i) => <Bowl i={i}>{v}</Bowl>} />
         </div>
       </section>
 
@@ -465,25 +459,20 @@ export default function Veterinarians() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Hosts who swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               What hosts say about running bookings with Meeticulous.
             </Reveal>
           </div>
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="mt-12 grid gap-x-7 gap-y-10 sm:grid-cols-2">
             {TESTIMONIALS.map((t, i) => (
-              <Reveal key={t.name} delay={(i % 2) * 0.06}>
-                <figure className="rounded-[24px] border border-black/[0.07] bg-white p-7">
-                  <div className="flex items-center justify-between">
-                    <span aria-hidden className="font-heading text-5xl leading-none" style={{ color: 'color-mix(in srgb, var(--ca-accent) 55%, white)' }}>&ldquo;</span>
-                  </div>
-                  <blockquote className="mt-2 text-[15px] leading-relaxed text-slate-700">{t.quote}</blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3 border-t border-black/[0.06] pt-5">
-                    <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white" style={{ background: 'var(--ca-primary)' }}>{t.name.replace('Dr. ', '').charAt(0)}</span>
-                    <div className="min-w-0">
-                      <div className="break-words text-[14px] font-bold text-[color:var(--ca-ink)]">{t.name}</div>
-                      <div className="break-words text-[12px] text-slate-500">{t.role} · {t.company}</div>
-                    </div>
-                  </figcaption>
+              <Reveal key={t.name} delay={(i % 2) * 0.06} className="h-full">
+                {/* a kennel card: pitched roof, name plate */}
+                <figure className="flex h-full flex-col">
+                  <span aria-hidden="true" className="relative -mx-2 block h-20" style={{ background: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)', clipPath: 'polygon(50% 0, 100% 84%, 100% 100%, 0 100%, 0 84%)' }}><PawPrint size={26} fill="#fff" className="absolute bottom-3 left-1/2 -translate-x-1/2 text-white" /></span>
+                  <span className="flex flex-1 flex-col rounded-b-2xl bg-white p-7 text-center">
+                    <blockquote className="flex-1 text-[15.5px] font-medium leading-relaxed text-[color:var(--ca-ink)]">&ldquo;{t.quote}&rdquo;</blockquote>
+                    <Person t={t} className="mx-auto mt-5 w-full rounded-lg bg-[color:var(--ca-grey)] px-4 py-3" />
+                  </span>
                 </figure>
               </Reveal>
             ))}
@@ -499,49 +488,7 @@ export default function Veterinarians() {
               Manual reception vs <span style={{ color: 'var(--ca-primary)' }}>an automated clinic.</span>
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            {/* The manual way */}
-            <Reveal>
-              <div className="flex h-full flex-col rounded-[24px] border border-black/[0.08] p-8" style={{ background: 'var(--ca-grey)' }}>
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-400"><X size={18} /></span>
-                  <h3 className="font-heading text-lg font-bold text-slate-500">The manual way</h3>
-                </div>
-                <ul className="mt-6 flex flex-col gap-4">
-                  {OLD_WAY.map((o) => (
-                    <li key={o.title} className="flex items-start gap-3">
-                      <X size={17} className="mt-0.5 flex-shrink-0 text-slate-300" />
-                      <div>
-                        <p className="text-[14px] font-semibold text-slate-600">{o.title}</p>
-                        <p className="mt-0.5 text-[13px] leading-snug text-slate-400">{o.desc}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-            {/* With Meeticulous */}
-            <Reveal delay={0.08}>
-              <div className="relative flex h-full flex-col overflow-hidden rounded-[24px] border-2 bg-white p-8 shadow-[0_24px_60px_-32px_rgba(21,127,118,0.4)]" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, var(--ca-primary), var(--ca-accent))' }} />
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full text-white" style={{ background: 'var(--ca-primary)' }}><Check size={18} /></span>
-                  <h3 className="font-heading text-lg font-bold text-[color:var(--ca-ink)]">With Meeticulous</h3>
-                </div>
-                <ul className="mt-6 flex flex-col gap-4">
-                  {NEW_WAY.map((n) => (
-                    <li key={n.title} className="flex items-start gap-3">
-                      <Check size={17} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                      <div>
-                        <p className="text-[14px] font-semibold text-[color:var(--ca-ink)]">{n.title}</p>
-                        <p className="mt-0.5 text-[13px] leading-snug text-slate-500">{n.desc}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          </div>
+          <ComparePair old={OLD_WAY} now={NEW_WAY} art={(good) => <Lead good={good} />} />
         </div>
       </section>
 
@@ -552,33 +499,34 @@ export default function Veterinarians() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start small. <span style={{ color: 'var(--ca-primary)' }}>Grow as your clinic does.</span>
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-600">
               Choose a plan that fits your clinic today. Upgrade when you need more.
             </Reveal>
           </div>
 
           <Reveal delay={0.1} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>Monthly</button>
+            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
             <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
               <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
             </button>
-            <span className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, white)', color: 'var(--ca-primary)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </span>
+            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
+              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, white)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
+            </button>
           </Reveal>
 
-          <div className="mx-auto mt-10 grid auto-rows-fr max-w-3xl gap-5 sm:grid-cols-2 sm:gap-6">
+          <div className="mx-auto mt-10 grid auto-rows-fr max-w-3xl gap-x-6 gap-y-6 sm:grid-cols-2">
             {/* Starter (free) */}
-            <Reveal>
-              <div className="flex h-full min-h-[32rem] flex-col rounded-[20px] border border-black/[0.08] bg-white p-7">
+            <Reveal className="relative">
+              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-2xl border-2 bg-white p-7" style={{ borderColor: HAIR }}>
+                <span aria-hidden="true" className="-mx-7 -mt-7 mb-6 flex h-24 items-center justify-center" style={{ background: TINT, color: 'var(--ca-primary)' }}><span className="flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-current"><PawPrint size={30} fill="currentColor" /></span></span>
                 <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-500">Everything you need to get booked.</p>
+                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold">₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-2 text-sm text-slate-500">/month</span>
+                  <span className="pb-2 text-sm text-slate-600">/month</span>
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">Free forever · 9% per booking</p>
+                <p className="mt-1.5 text-xs font-semibold text-slate-600">Free forever · 9% per booking</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   {FREE_PLAN.features.slice(0, 5).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
@@ -592,21 +540,21 @@ export default function Veterinarians() {
             </Reveal>
 
             {/* Pro (premium) — recommended */}
-            <Reveal delay={0.08}>
-              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[20px] border-2 bg-white p-7 shadow-[0_24px_60px_-30px_rgba(21,127,118,0.28)]" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, var(--ca-primary), var(--ca-accent))' }} />
+            <Reveal delay={0.08} className="relative">
+              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-2xl border-2 bg-white p-7" style={{ borderColor: 'var(--ca-primary)' }}>
+                <span aria-hidden="true" className="-mx-7 -mt-7 mb-6 flex h-24 items-center justify-center" style={{ background: 'var(--ca-primary)', color: '#fff' }}><span className="flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-current"><PawPrint size={30} fill="currentColor" /></span></span>
                 <div className="flex items-center gap-2">
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'color-mix(in srgb, var(--ca-accent) 18%, white)', color: 'var(--ca-ink)' }}>Recommended</span>
+                  <span className="rounded-full px-2 py-0.5 text-[12px] font-bold" style={{ background: 'color-mix(in srgb, var(--ca-accent) 18%, white)', color: 'var(--ca-ink)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-600">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-2 text-sm text-slate-500">/month</span>
-                  {yearly && <span className="pb-2 ml-1 text-sm text-slate-400 line-through">₹{PREMIUM_PLAN.monthly}</span>}
+                  <span className="pb-2 text-sm text-slate-600">/month</span>
+                  {yearly && <span className="pb-2 ml-1 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
+                <p className="mt-1.5 text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
                     <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
@@ -625,8 +573,8 @@ export default function Veterinarians() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
-            <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
+            <span className="flex items-center gap-1.5 text-sm text-slate-600"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
+            <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
           </Reveal>
@@ -651,7 +599,7 @@ export default function Veterinarians() {
                   </span>
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-[color:var(--ca-ink)]">{it.value}</div>
-                    <div className="mt-0.5 text-[12px] leading-snug text-slate-500">{it.label}</div>
+                    <div className="mt-0.5 text-[12px] leading-snug text-slate-600">{it.label}</div>
                   </div>
                 </div>
               ))}
@@ -678,35 +626,11 @@ export default function Veterinarians() {
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Questions? <span style={{ color: 'var(--ca-primary)' }}>We&apos;ve got answers.</span>
             </Reveal>
-            <ForFaqIntro accent="var(--ca-accent, var(--ca-primary))" />
+            <ForFaqIntro accent="var(--ca-primary)" />
           </div>
           <div className="min-w-0"><FaqAccordion /></div>
         </div>
       </section>
-
-      {/* ═══════════════ 12 · FINAL CTA (teal · coral glow · paw texture) ═══════════════ */}
-      <section className="ft-fade-pad relative overflow-hidden px-5 py-24 text-center sm:px-8" style={{ background: 'linear-gradient(150deg, #0E5B54 0%, #157F76 55%, #0E5B54 100%)' }}>
-        <FooterFade />
-        <div aria-hidden className="pointer-events-none absolute -top-16 left-1/2 h-64 w-[42rem] -translate-x-1/2 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(249,115,22,0.45), transparent)' }} />
-        <PawField color="#ffffff" />
-        <div className="relative mx-auto w-full lg:w-[70%]">
-
-          <Reveal as="h2" delay={0.06} className="font-heading text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-            Spend less time on the phone. <span style={{ color: '#FDBA74' }}>Spend more time with pets.</span>
-          </Reveal>
-          <Reveal as="p" delay={0.1} className="mx-auto mt-4 text-base text-white/80">
-            Set up your clinic booking page today and give pet parents a friendly way to book with you.
-          </Reveal>
-          <Reveal delay={0.14} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-          </Reveal>
-          <Reveal as="p" delay={0.18} className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-medium text-white/70">
-            {['No credit card', 'Free forever', '0% on Pro'].map((t) => (
-              <span key={t} className="flex items-center gap-1.5"><Check size={14} style={{ color: '#FDBA74' }} /> {t}</span>
-            ))}
-          </Reveal>
-        </div>
-      </section>
-
     </div>
   );
 }
