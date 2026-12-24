@@ -111,7 +111,7 @@ export const GLOSSARY = [
     details: [
       'Lead time is the gap between the moment a client books and the moment the appointment starts. A minimum lead time, also called minimum notice, is the shortest gap you will accept. Without one, someone can book a 9 am slot at 8:55, while you are still commuting and have not seen what the booking is about.',
       'It matters most for work that needs preparation or travel: a lawyer reviewing documents, a photographer reaching a venue, a home-visit physiotherapist crossing Bengaluru traffic. A short lead time suits quick online calls. A day or more suits anything you prepare for.',
-      'Work out how long you need to read a booking, prepare and get there, then add a margin. Write your notice period in the service description so clients know it before they book. Meeticulous has no minimum-notice setting yet, so there you block the dates you cannot prepare for, and pair this with a buffer between sessions so the day stays calm at both ends.',
+      'Work out how long you need to read a booking, prepare and get there, then add a margin. Write your notice period in the service description so clients know it before they book. Meeticulous has no minimum-notice setting yet, so there you block the dates you cannot prepare for, and pair this with a buffer between sessions so one session never runs into the next.',
     ],
     example: 'A Gurugram wedding photographer needs two days to scout a venue, so she keeps a 48-hour minimum lead time for pre-shoot visits and never accepts a same-day request.',
     related: ['availability', 'buffer-time'],

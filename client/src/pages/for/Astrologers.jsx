@@ -417,7 +417,7 @@ export default function Astrologers() {
                 <span style={{ color: 'var(--ca-primary)' }}>astrologers.</span> Paid before the reading.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
-                Meeticulous is appointment booking software for astrologers — seekers book and pay for readings online, while WhatsApp reminders and one calm dashboard handle the rest.
+                Meeticulous is appointment booking software for astrologers — seekers book and pay for readings online, while WhatsApp reminders and one dashboard handle the rest.
               </Reveal>
               <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
                 <CtaButton to={START} className="w-full sm:w-auto">Create Your Free Page <ArrowRight size={16} /></CtaButton>
@@ -732,7 +732,7 @@ export default function Astrologers() {
             {/* editorial + facts */}
             <div>
               <Reveal as="h2" delay={0.04} className="font-heading text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl lg:text-2xl">
-                More than a booking link. Meeticulous turns endless DMs, missed calls and chased fees into <span style={{ color: 'var(--ca-primary)' }}>one calm way to practise</span> — built for the way Indian astrologers actually work.
+                More than a booking link. Meeticulous turns endless DMs, missed calls and chased fees into <span style={{ color: 'var(--ca-primary)' }}>one link that books, collects and reminds</span> — built for the way Indian astrologers actually work.
               </Reveal>
               <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:mt-5 lg:gap-3">
                 {WHY.map((w, i) => (

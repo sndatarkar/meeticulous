@@ -106,7 +106,7 @@ const NEW_WAY = [
   'A private booking link, used any time',
   'Gentle reminders cut no-shows',
   'Fees paid upfront, over UPI or card',
-  'One calm, calendar-synced view',
+  'One calendar-synced view',
   'Conflict-free slots, always accurate',
 ];
 
@@ -118,7 +118,7 @@ const TRUST_STRIP = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for gynecologists and OB-GYN clinics?', a: 'Yes, for one gynaecologist’s calendar per account. If your clinic has several doctors, each one runs their own account and link for now. Meeticulous manages your services, availability, patient appointments and communication from one place — so your reception runs calmly without constant phone calls. It is a scheduling and payment tool, not a medical-records system.' },
+  { q: 'Is Meeticulous suitable for gynecologists and OB-GYN clinics?', a: 'Yes, for one gynaecologist’s calendar per account. If your clinic has several doctors, each one runs their own account and link for now. Meeticulous manages your services, availability, patient appointments and communication from one place — so your reception runs without constant phone calls. It is a scheduling and payment tool, not a medical-records system.' },
   { q: 'Can patients book appointments online?', a: 'Yes. A patient opens your booking link, chooses a service such as a consultation or antenatal visit, picks a convenient time and confirms — privately, no calls needed.' },
   { q: 'Is patient information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, the platform operates under India’s DPDP Act 2023, and you control what a patient provides when booking.' },
   { q: 'Can I offer online consultations?', a: 'Yes. Offer private online consultations with automatic Google Meet links, or mark a service as in-clinic — or both. The patient picks the mode she is comfortable with.' },
@@ -198,8 +198,8 @@ export default function Gynecologists() {
     title: 'Appointment Booking for Gynecologists | Meeticulous',
     description: 'Appointment booking software for gynecologists and OB-GYN clinics in India. Patients book consultations and antenatal visits online. Free to start.',
     keywords: 'appointment booking software for gynecologists, OB-GYN clinic scheduling software india, book gynaecologist appointment online, antenatal appointment booking, women health clinic booking page, gynecology appointment system',
-    ogTitle: 'A Calm, Private Way to Book Your Women’s-Health Clinic',
-    ogDescription: 'Patients book gynaecology and antenatal visits, pay upfront over UPI and get gentle WhatsApp reminders — privately and automatically. A calm booking page for OB-GYN clinics in India. Free forever, no card required.',
+    ogTitle: 'A Private Way to Book Your Women’s-Health Clinic',
+    ogDescription: 'Patients book gynaecology and antenatal visits, pay upfront over UPI and get gentle WhatsApp reminders — privately and automatically. A private booking page for OB-GYN clinics in India. Free forever, no card required.',
   };
 
   // One @graph (WebSite · Organization · WebPage · SoftwareApplication · Service ·
@@ -257,7 +257,7 @@ export default function Gynecologists() {
           {/* Desktop full-bleed scene — anchored bottom so the scene reads; left stays white */}
           <img
             src="/images/hero/gynaec-hero-wide.webp"
-            alt="A gynaecologist talking with a patient in a calm, private clinic"
+            alt="A gynaecologist talking with a patient in a private clinic"
             fetchpriority="high"
             className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full object-cover object-[72%_bottom] lg:block"
           />
@@ -379,7 +379,7 @@ export default function Gynecologists() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              A calmer clinic, <span style={{ color: 'var(--ca-primary)' }}>by the numbers.</span>
+              Your clinic, <span style={{ color: 'var(--ca-primary)' }}>by the numbers.</span>
             </Reveal>
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -426,7 +426,7 @@ export default function Gynecologists() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              From a busy desk to <span style={{ color: 'var(--ca-primary)' }}>a calm one.</span>
+              From a ringing phone to <span style={{ color: 'var(--ca-primary)' }}>a booked day.</span>
             </Reveal>
           </div>
           <div className="mt-12 grid gap-5 md:grid-cols-2">
@@ -541,7 +541,7 @@ export default function Gynecologists() {
               Care that feels <span style={{ color: 'var(--ca-primary)' }}>considered — from the first click.</span>
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-slate-600">
-              Meeticulous turns a ringing phone, a paper register and payments at the desk into one calm, private booking platform — so your patients feel looked after before they even arrive, and your reception stays quiet.
+              Meeticulous turns a ringing phone, a paper register and payments at the desk into one private booking page — so your patients feel looked after before they even arrive, and your reception stays quiet.
             </Reveal>
             <Reveal delay={0.12} className="mt-8 grid gap-x-6 gap-y-5 text-left sm:grid-cols-2">
               {TRUST_STRIP.map((it) => (
@@ -588,7 +588,7 @@ export default function Gynecologists() {
         <div aria-hidden className="pointer-events-none absolute -bottom-28 -right-16 h-72 w-72 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(110,231,183,0.4), transparent)' }} />
         <div className="relative mx-auto w-full lg:w-[70%]">
           <Reveal as="h2" delay={0.06} className="font-heading text-[clamp(1.9rem,5vw,2.75rem)] font-extrabold leading-[1.08] tracking-tight text-white">
-            Give patients a calmer,<br className="hidden sm:block" /> <span style={{ color: '#6EE7B7' }}>more private way to book.</span>
+            Give patients an easier,<br className="hidden sm:block" /> <span style={{ color: '#6EE7B7' }}>more private way to book.</span>
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 text-base leading-relaxed text-white/75">
             Set up your clinic&apos;s booking page today — free forever, and ready to share in minutes.

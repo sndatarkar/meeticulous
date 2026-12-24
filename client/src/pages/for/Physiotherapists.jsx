@@ -523,7 +523,7 @@ export default function Physiotherapists() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              The old way vs <span style={{ color: 'var(--ca-primary)' }}>a calmer clinic.</span>
+              The old way vs <span style={{ color: 'var(--ca-primary)' }}>the booked way.</span>
             </Reveal>
           </div>
           <div className="relative mt-12 grid gap-4 lg:grid-cols-2 lg:gap-6">

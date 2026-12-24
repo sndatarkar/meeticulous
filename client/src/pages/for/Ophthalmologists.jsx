@@ -608,7 +608,7 @@ export default function Ophthalmologists() {
               Modern eye clinics deserve tools that feel as considered as their care.
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-slate-600">
-              Meeticulous turns a ringing phone, a paper register and payments at the desk into one calm booking platform — built for the way Indian practices actually work. It is a scheduling and payment tool, not a medical-records system.
+              Meeticulous turns a ringing phone, a paper register and payments at the desk into one booking page — built for the way Indian practices actually work. It is a scheduling and payment tool, not a medical-records system.
             </Reveal>
             <Reveal delay={0.12} className="mt-8 grid gap-3 sm:grid-cols-2">
               {TRUST_FACTS.map((it) => (
