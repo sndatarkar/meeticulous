@@ -838,12 +838,6 @@
   "pages/community/CommunitySpaces.jsx": {
     "radius": 1
   },
-  "pages/compare/AcuityAlternative.jsx": {
-    "colour": 1,
-    "radius": 16,
-    "shadow": 5,
-    "lowContrast": 1
-  },
   "pages/compare/BookASlothVsMeeticulous.jsx": {
     "font": 3,
     "radius": 9,
