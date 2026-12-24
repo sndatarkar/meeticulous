@@ -14,8 +14,18 @@ export function rememberHost(slug, host) {
   } catch { /* private mode */ }
 }
 
+// The host's page is shut: nothing of theirs may show again, not even in a loader.
+export function forgetHost(slug) {
+  try { sessionStorage.removeItem(key(slug)); } catch { /* private mode */ }
+}
+
+// The edge marks the shell it sends for a host that is gone (client/middleware.js profile404),
+// so a page they were remembered on does not paint them before the API answers.
+const isGone = (slug) => typeof document !== 'undefined'
+  && document.querySelector('meta[name="mt-host-gone"]')?.getAttribute('content') === String(slug).toLowerCase();
+
 export function hostSeed(slug) {
-  if (!slug) return null;
+  if (!slug || isGone(slug)) return null;
   try {
     return JSON.parse(sessionStorage.getItem(key(slug))) || null;
   } catch { return null; }

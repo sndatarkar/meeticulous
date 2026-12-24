@@ -9,6 +9,7 @@ const { displayName, initials, firstName, snippet } = require('./notify');
 const { alreadyNotified, claimOnce } = require('../../utils/notificationDedupe');
 const { tierPriceFor, normCadence } = require('../../lib/membershipCadence');
 const { formatInr } = require('../../utils/bookingEmailExtras');
+const { isHostPageClosed } = require('../hostPage');
 
 const NEW_POST_PAGE = 500; // ponytail: one process walks the pages; move to a queue if a programme reaches many thousands.
 
@@ -82,13 +83,17 @@ function paymentFailed({ memberId, rzpSub }) {
         const price = tierPriceFor(tier, row.billing_cadence);
         if (!host || !tier || !price) return null;
         const until = Date.parse(row.current_period_end) + MEMBERSHIP_GRACE_DAYS * 24 * 3600 * 1000;
+        // Closed page: nothing to join there, so the member pays from their own page of it.
+        const closed = await isHostPageClosed({ id: row.host_id });
+        const hostsPage = closed ? `/user/memberships/${host.username}` : `/${host.username}/membership`;
         return {
           to: member,
           emailData: {
             host_name: displayName(host), tier_name: tier.name, amount_due: formatInr(price),
             will_retry: willRetry ? '1' : '',
             access_until: until > Date.now() ? day(until) : '',
-            action_url: willRetry || !host.username ? `${BASE()}/user/memberships` : `${BASE()}/${host.username}/membership`,
+            page_closed: closed ? '1' : '',
+            action_url: `${BASE()}${willRetry || !host.username ? '/user/memberships' : hostsPage}`,
           },
         };
       },
@@ -221,7 +226,11 @@ const cancelled = ({ key, endsOn, ...who }) => tellMember({
 const ended = ({ key, freeTierName, ...who }) => tellMember({
   event: 'MEMBERSHIP_ENDED', key, ...who,
   bell: ({ host, tier }) => ({ title: 'Membership ended', body: `Your ${tier} membership with ${host} has ended.` }),
-  fields: ({ host }) => ({ free_tier: freeTierName || '', join_url: host.username ? `${BASE()}/${host.username}/membership` : `${BASE()}/explore` }),
+  fields: async ({ host }) => {
+    const closed = await isHostPageClosed({ id: host.id }); // nowhere to join again: their own list instead
+    const joinUrl = closed ? `${BASE()}/user/memberships` : `${BASE()}/${host.username ? `${host.username}/membership` : 'explore'}`;
+    return { free_tier: freeTierName || '', page_closed: closed ? '1' : '', join_url: joinUrl };
+  },
 });
 
 // `row` = a subscription row. With an approved change waiting, remind about what will really

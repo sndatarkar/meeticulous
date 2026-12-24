@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, BriefcaseBusiness, Check, Clock, GraduationCap, Layers, Pencil, ShoppingBag } from 'lucide-react';
 import { getProfileReviewPage, getHostProfile } from '../services/api';
+import { closedReason, isClosedCode } from '../utils/fetchError';
+import HostPageClosed from '../components/common/HostPageClosed';
 import { Avatar, ReviewCard, ReviewStar } from '../components/ListingReviews';
 
 const filters = { All: Layers, Product: ShoppingBag, Service: BriefcaseBusiness, Course: GraduationCap };
@@ -40,7 +42,7 @@ function Reviews({ username }) {
       reviews.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
       if (!cancelled) setData({ host, reviews });
     }
-    load().catch(() => { if (!cancelled) setFailed(true); });
+    load().catch((err) => { if (!cancelled) setFailed(closedReason(err) || true); });
     return () => { cancelled = true; };
   }, [username]);
 
@@ -51,10 +53,12 @@ function Reviews({ username }) {
   const host = data?.host;
   const title = filter === 'All' ? 'All reviews' : filter + ' reviews';
 
+  if (isClosedCode(failed)) return <HostPageClosed code={failed} />;
+
   return (
     <div className="min-h-screen bg-cream text-ink">
       <div className="mx-auto max-w-[1064px] px-3 py-6 sm:px-8 sm:py-10">
-        <h1 className="sr-only">Reviews for {host?.name || username}</h1>
+        <h1 className="sr-only">{host ? `Reviews for ${host.name || username}` : 'Reviews'}</h1>
         <div role="group" aria-label="Filter reviews" className="mb-4 flex gap-1 overflow-x-auto sm:gap-2.5">
           {Object.entries(filters).map(([kind, Icon]) => (
             <button type="button" key={kind} aria-pressed={filter === kind}

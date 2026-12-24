@@ -26,6 +26,7 @@ Extends `auth.users`. One row per user (host or guest).
 | social_links | JSONB | `{ instagram, youtube, linkedin, ... }` |
 | theme_color | TEXT | Hex color (plan-gated palette) |
 | is_verified | BOOLEAN | Admin-set verification badge |
+| page_closed | BOOLEAN | Default false. Public page closed, no new sales; buyers keep access (v3.279, `services/hostPage.js`) |
 | plan | TEXT | `'explorer'` \| `'creator'` \| `'professional'` |
 | plan_expires_at | TIMESTAMPTZ | Null = no expiry (lifetime) |
 | plan_updated_at | TIMESTAMPTZ | |
@@ -775,6 +776,7 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.279** (`v3.279_host_page_closed.sql`) — **NOT applied** (written 2026-12-24). Adds `profiles.page_closed` (boolean, default false). Additive. Until it is applied every page counts as open, and closing one answers 503.
 - **v3.278** (`v3.278_credit_notes.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: table `credit_notes` with 30 columns, 7 indexes, RLS on, no policy, no anon/authenticated grant; `create_credit_note` runs for service_role only, `search_path` pinned; 0 rows and no `CRN` counter yet. Additive. The code that issues notes ships after it.
 - **v3.275** (`v3.275_product_purchase_order_unique.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved) and verified: `idx_product_purchases_rzp_order` present, 58 purchases unchanged, no duplicate orders before or after. The index was defined in v1.10 and never created on live. The second index of v1.10 (`idx_product_purchases_free_dedupe`) is **not applied on purpose**: `freeDownload` inserts a new row when the 24-hour link has expired, and that index would make it fail. Rollback in file header.
 - **v3.274** (`v3.274_revoke_browser_reads_profiles_products_reviews.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved) and verified: anon/authenticated hold no SELECT on `profiles`, `products` or `reviews`, column grants included (service_role still does); `/rest/v1` answers `42501` for all three with the public key; host, product and explore pages and their API answers are unchanged, and the database log shows no other refused read. Replaces the `profiles` column list of v3.205. Rollback in file header.
