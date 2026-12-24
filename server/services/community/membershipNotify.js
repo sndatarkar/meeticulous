@@ -74,6 +74,9 @@ function paymentFailed({ memberId, rzpSub }) {
   safe((async () => {
     const row = rzpSub?.id ? await one(supabaseAdmin.from('community_membership_subscriptions')
       .select('*').eq('razorpay_subscription_id', rzpSub.id)).catch(() => null) : null;
+    // A suspended host's members are asked to cancel the payment, not to fix it (suspendedHostEmails.js).
+    const hostId = row?.host_id || rzpSub?.notes?.host_id;
+    if (hostId && await closedCode({ id: hostId }) === SUSPENDED) return;
     await notifyOnce({
       event: 'MEMBERSHIP_PAYMENT_FAILED', recipientUserId: memberId, audience: 'customer',
       key: row && `${rzpSub.id}:${String(row.current_period_end).slice(0, 10)}:${willRetry ? 'retrying' : 'stopped'}`,
