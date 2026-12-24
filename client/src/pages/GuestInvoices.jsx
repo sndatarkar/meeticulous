@@ -45,11 +45,11 @@ const GuestInvoices = () => {
                     <FileText className="h-5 w-5" strokeWidth={1.9} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="mb-0 truncate text-[15px] font-semibold text-ink">{TYPE_LABEL[inv.source_type] || "Invoice"} · {fmtDate(inv.issued_at)}</p>
+                    <p className="mb-0 truncate text-[15px] font-semibold text-ink">{inv.credit_note ? "Credit note" : TYPE_LABEL[inv.source_type] || "Invoice"} · {fmtDate(inv.issued_at)}</p>
                     <p className="mb-0 mt-0.5 truncate text-[13px] tabular-nums text-muted">{inv.invoice_number || "Invoice"}</p>
                   </div>
-                  <span className="shrink-0 text-[15px] font-semibold tabular-nums text-ink">{fmtMoney(inv.total)}</span>
-                  <button type="button" onClick={() => download(inv)} className={btnSoft} aria-label={`Download invoice ${inv.invoice_number || ""}`}>
+                  <span className="shrink-0 text-[15px] font-semibold tabular-nums text-ink">{inv.credit_note && "−"}{fmtMoney(inv.total)}</span>
+                  <button type="button" onClick={() => download(inv)} className={btnSoft} aria-label={`Download ${inv.credit_note ? "credit note" : "invoice"} ${inv.invoice_number || ""}`}>
                     <Download className="h-4 w-4" strokeWidth={2.2} />
                     <span className="hidden sm:inline">Download</span>
                   </button>
