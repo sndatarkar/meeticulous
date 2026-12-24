@@ -79,6 +79,18 @@ function nextOpen(now = new Date()) {
   return new Date(day + START_HOUR * HOUR_MS - 330 * 60000);
 }
 
+// START_HOUR (IST) on the nth working day after today: n = 3 from a Thursday is the
+// Tuesday after, unless a holiday falls in between. Same days as the support window.
+function workingDayAfter(n, now = new Date()) {
+  const i = istNow(now);
+  let day = Date.UTC(i.getUTCFullYear(), i.getUTCMonth(), i.getUTCDate());
+  for (let left = n, guard = 0; left > 0 && guard < 400; guard++) {
+    day += 24 * HOUR_MS;
+    if (OPEN_DAYS.includes(new Date(day).getUTCDay()) && !holidays.has(dayKey(day))) left--;
+  }
+  return new Date(day + START_HOUR * HOUR_MS - 330 * 60000);
+}
+
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 // "Monday, 10am IST" — formatted in IST on the server and shown verbatim, so every
@@ -94,4 +106,4 @@ function nextOpenLabel(now = new Date()) {
 // in services/supportSlaNudge.js (LEVELS[1]) — the alarm and the promise must match.
 const REPLY_TARGET_LABEL = '2 business hours';
 
-module.exports = { setHolidays, refreshHolidays, holidaysLoaded, isHoliday, isOpen, LABEL, BUSINESS_DAY_MIN, businessMinutesBetween, nextOpen, nextOpenLabel, REPLY_TARGET_LABEL };
+module.exports = { setHolidays, refreshHolidays, holidaysLoaded, isHoliday, isOpen, LABEL, BUSINESS_DAY_MIN, businessMinutesBetween, nextOpen, nextOpenLabel, workingDayAfter, REPLY_TARGET_LABEL };
