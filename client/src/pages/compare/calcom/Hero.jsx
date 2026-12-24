@@ -54,8 +54,14 @@ export default function Hero() {
           Cal.com is free for one person and takes booking payments through Stripe, PayPal or Cal Pay. Meeticulous is built for professionals in India: clients pay by UPI or card when they book, and plans are priced in rupees with GST included.
         </p>
         <div className="mx-auto mt-8 grid max-w-[560px] gap-3 sm:grid-cols-2 sm:gap-4">
-          <Link to="/become-a-host" className="mt-btn mt-btn--l hover:text-white hover:no-underline">Start free</Link>
-          <a href="#comparison" className="mt-btn mt-btn--l mt-btn--secondary hover:no-underline">Compare side by side</a>
+          <Link to="/become-a-host" className="mt-btn mt-btn--l hover:text-white hover:no-underline">
+            {/* White disc: Google's colours are lost on maroon. Hosts sign up with Google on the next page. */}
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white">
+              <img src="/assets/brands/google.svg" alt="" width="18" height="18" />
+            </span>
+            Get Started - Free
+          </Link>
+          <a href="#comparison" className="mt-btn mt-btn--l mt-btn--secondary hover:no-underline">Compare Side by Side</a>
         </div>
         <p className="mt-4 text-sm text-neutral-700">
           {inr(FREE_PLAN.monthly)} on {FREE_PLAN.name}. {inr(PREMIUM_PLAN.monthly)} a month on {PREMIUM_PLAN.name}.
