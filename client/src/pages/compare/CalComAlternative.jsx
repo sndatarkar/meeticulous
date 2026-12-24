@@ -1,7 +1,24 @@
 // /compare/cal-com-alternative. Facts: data/competitors.js (calcom).
-import BookingToolComparison from './BookingToolComparison';
+// Layout: cal.com's section patterns in Meeticulous's own look, one file per section in ./calcom/.
+import Seo from '../../components/common/Seo';
+import PageByline from '../../components/common/PageByline';
+import { ogCard } from '../../config/ogImages';
 import { CHECKED_LABEL } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
+import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
+import Hero from './calcom/Hero';
+import Choosing from './calcom/Choosing';
+import Table from './calcom/Table';
+import Features from './calcom/Features';
+import Pricing from './calcom/Pricing';
+import Testimonials from './calcom/Testimonials';
+import Faq from './calcom/Faq';
+import MoreComparisons from './calcom/MoreComparisons';
+import { C } from './calcom/shared';
+
+const HEADING = `${C.name} alternative`;
+const CANONICAL = `${SITE_URL}${C.path}`;
+const DESCRIPTION = 'Compare Cal.com and Meeticulous on price, commission, UPI payments and WhatsApp reminders, with an honest look at when Cal.com is the better pick.';
 
 const FAQS = [
   {
@@ -24,23 +41,23 @@ const FAQS = [
 
 export default function CalComAlternative() {
   return (
-    <BookingToolComparison
-      competitor="calcom"
-      og="lp-cal-com-alternative"
-      description="Compare Cal.com and Meeticulous on price, commission, UPI payments and WhatsApp reminders, with an honest look at when Cal.com is the better pick."
-      lead="Cal.com is free for one person and takes booking payments through Stripe, PayPal or Cal Pay. Meeticulous is built for professionals in India: clients pay by UPI or card when they book, and plans are priced in rupees with GST included."
-      chooseUs={[
-        'Your clients want to pay by UPI when they book.',
-        'You want to be paid in rupees, with no Stripe or PayPal account to open.',
-        'You sell digital products, courses or memberships beside your appointments.',
-        'You want your subscription billed in rupees with GST included.',
-      ]}
-      chooseThem={[
-        'You work alone, need scheduling only, and want it free with no usage limits.',
-        'You run a team and want per-user team plans.',
-        'You already take payments through Stripe or PayPal.',
-      ]}
-      faqs={FAQS}
-    />
+    <div className="bg-cream text-ink">
+      <Seo
+        title={`${HEADING} for India | Pricing and features`}
+        description={DESCRIPTION}
+        canonical={CANONICAL}
+        image={ogCard('lp-cal-com-alternative')}
+        jsonLd={comparisonGraphJsonLd({ canonical: CANONICAL, name: `${HEADING} for India`, description: DESCRIPTION, breadcrumbName: HEADING, faqs: FAQS })}
+      />
+      <Hero />
+      <Choosing />
+      <Table />
+      <Features />
+      <Pricing />
+      <Testimonials />
+      <PageByline inline className="mt-10" />
+      <Faq faqs={FAQS} />
+      <MoreComparisons />
+    </div>
   );
 }

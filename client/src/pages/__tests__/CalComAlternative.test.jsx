@@ -1,0 +1,156 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, cleanup, screen, fireEvent, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import CalComAlternative from '../compare/CalComAlternative';
+import { sharedRows } from '../compare/BookingToolComparison';
+import { C } from '../compare/calcom/shared';
+import { TESTIMONIALS } from '../../data/testimonials';
+
+vi.mock('../../hooks/useDocumentMeta', () => ({ default: () => {} }));
+const founding = vi.hoisted(() => ({ spots: null }));
+vi.mock('../../hooks/useFoundingSpots', () => ({ default: () => founding.spots }));
+
+afterEach(() => { cleanup(); founding.spots = null; });
+const show = () => render(<MemoryRouter><CalComAlternative /></MemoryRouter>);
+
+describe('/compare/cal-com-alternative hero', () => {
+  it('has one h1 whose text is the search phrase, without the drawn chips', () => {
+    const { container } = show();
+    const h1s = container.querySelectorAll('h1');
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0].textContent).toBe('Cal.com alternative for India');
+  });
+
+  it('keeps both hero links', () => {
+    show();
+    const hero = within(screen.getByRole('heading', { level: 1 }).closest('section'));
+    expect(hero.getByRole('link', { name: 'Start free' }).getAttribute('href')).toBe('/become-a-host');
+    expect(hero.getByRole('link', { name: 'Compare side by side' }).getAttribute('href')).toBe('#comparison');
+    expect(document.getElementById('comparison')).toBeTruthy();
+  });
+
+  it('example booking: pick a time, pay, then start again', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Wed, 10:00 AM' }));
+    expect(screen.getByRole('button', { name: 'Wed, 10:00 AM' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1,010 by UPI' }));
+    expect(screen.getByText('Booked and paid')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Wed, 10:00 AM' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Start again' }));
+    expect(screen.getByRole('button', { name: 'Wed, 10:00 AM' })).toBeTruthy();
+  });
+});
+
+describe('/compare/cal-com-alternative "Which one fits"', () => {
+  it('appears once, before the table, with every reason for both sides', () => {
+    show();
+    const heading = screen.getByRole('heading', { level: 2, name: 'Which one fits your work?' });
+    expect(heading.compareDocumentPosition(document.getElementById('comparison')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const section = heading.closest('section');
+    [
+      'Your clients want to pay by UPI when they book.',
+      'You want to be paid in rupees, with no Stripe or PayPal account to open.',
+      'You sell digital products, courses or memberships beside your appointments.',
+      'You want your subscription billed in rupees with GST included.',
+      'You work alone, need scheduling only, and want it free with no usage limits.',
+      'You run a team and want per-user team plans.',
+      'You already take payments through Stripe or PayPal.',
+    ].forEach((reason) => expect(section.textContent).toContain(reason));
+  });
+
+  it('opens one reason at a time', () => {
+    show();
+    const section = screen.getByRole('heading', { name: 'Which one fits your work?' }).closest('section');
+    const cards = within(section).getAllByRole('button');
+    const state = () => cards.map((c) => c.getAttribute('aria-pressed'));
+    expect(state()).toEqual(['true', 'false', 'false', 'false']);
+    fireEvent.click(cards[2]);
+    expect(state()).toEqual(['false', 'false', 'true', 'false']);
+  });
+});
+
+describe('/compare/cal-com-alternative sections', () => {
+  it('has every section once, in order, under one h1', () => {
+    const { container } = show();
+    expect([...container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([
+      'Which one fits your work?',
+      'Pricing and features side by side',
+      'What you get with Meeticulous',
+      'What each one costs',
+      'What our hosts say',
+      'Frequently asked questions',
+      'More comparisons',
+    ]);
+  });
+
+  it('table shows every shared row, and unknown facts as "Not listed", never "No"', () => {
+    show();
+    const table = screen.getByRole('table');
+    sharedRows(C).forEach(([label, ours, theirs]) => {
+      const row = within(table).getByRole('rowheader', { name: label }).closest('tr');
+      const [us, them] = within(row).getAllByRole('cell');
+      expect(us.textContent).toBe(ours);
+      expect(them.textContent).toBe(theirs ?? 'Not listed');
+    });
+  });
+
+  it('Pro price switches between monthly and yearly', () => {
+    show();
+    const pro = within(screen.getByRole('group', { name: 'Pro billing period' }).closest('.bg-maroon'));
+    expect(pro.getByText('₹199')).toBeTruthy();
+    fireEvent.click(pro.getByRole('button', { name: 'Yearly' }));
+    expect(pro.getByText('₹1,199')).toBeTruthy();
+    expect(pro.queryByText('₹199')).toBeNull();
+  });
+
+  it('founding price shows on yearly only, and only while places are left', () => {
+    const offer = /Founding price: ₹899 a year for the first 100 Pro customers\. GST included\./;
+    const yearly = () => fireEvent.click(screen.getByRole('button', { name: 'Yearly' }));
+    founding.spots = { limit: 100, left: 40, open: true };
+    show();
+    expect(screen.queryByText(offer)).toBeNull();
+    yearly();
+    expect(screen.getByText(offer)).toBeTruthy();
+    cleanup();
+    founding.spots = null; // closed, or the count could not be loaded
+    show();
+    yearly();
+    expect(screen.queryByText(/Founding price/)).toBeNull();
+  });
+
+  // Pricing.jsx picks features by position and splits Cal.com's price out of a sentence.
+  it('pricing cards show the intended features and Cal.com price', () => {
+    show();
+    const pricing = screen.getByRole('heading', { name: 'What each one costs' }).closest('section');
+    expect([...pricing.querySelectorAll('ul li')].map((li) => li.textContent)).toEqual([
+      'Booking page + UPI payments',
+      '24-hour and 1-hour reminders',
+      'WhatsApp reminders for your first 14 days of bookings',
+      'Payouts to your bank',
+      'WhatsApp reminders on every booking',
+      'Guests reschedule themselves + reschedule alerts',
+      'Client CRM: every client, full history & export',
+      'Booking caps per day, week and guest',
+    ]);
+    expect(within(pricing).getByText('$0')).toBeTruthy();
+    expect(within(pricing).getByText('for one person')).toBeTruthy();
+  });
+
+  it('quotes are word for word from testimonials.js, without the plan-specific commission quote', () => {
+    const { container } = show();
+    const quotes = [...container.querySelectorAll('blockquote')].map((q) => q.textContent);
+    expect(quotes).toHaveLength(6);
+    quotes.forEach((q) => expect(TESTIMONIALS.map((t) => t.quote)).toContain(q));
+    expect(container.textContent).not.toContain('Arjun Ravikumar');
+  });
+
+  it('keeps every FAQ answer in the page while closed', () => {
+    show();
+    const rows = [...document.querySelectorAll('#faq details')];
+    expect(rows).toHaveLength(4);
+    rows.forEach((row) => {
+      expect(row.open).toBe(false);
+      expect(row.querySelector('p').textContent.length).toBeGreaterThan(40);
+    });
+  });
+});
