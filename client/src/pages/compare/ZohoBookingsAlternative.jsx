@@ -69,7 +69,6 @@ const PICK_ZOHO = [
 ];
 const PICK_BAS = [
   "You work on your own",
-  "Clients pay by UPI at booking",
   "No payment gateway account to manage",
   SELL_MORE,
 ];

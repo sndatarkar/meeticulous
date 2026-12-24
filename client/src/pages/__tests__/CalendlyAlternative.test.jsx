@@ -20,9 +20,9 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("omits sign-up CTAs", () => {
+  it("has one sign-up link, in the hero", () => {
     renderPage();
-    expect(screen.queryByRole("link", { name: /start free/i })).toBeNull();
+    expect(screen.getByRole("link", { name: /^start free$/i }).getAttribute("href")).toBe("/become-a-host");
     expect(screen.queryByRole("heading", { name: /one link for the booking/i })).toBeNull();
   });
 

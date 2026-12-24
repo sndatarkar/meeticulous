@@ -93,7 +93,6 @@ const PICK_SETMORE = [
 const PICK_BAS = [
   "Clients pay by UPI at booking",
   "No payment gateway account to set up",
-  "You want plans billed in rupees",
   SELL_MORE,
 ];
 

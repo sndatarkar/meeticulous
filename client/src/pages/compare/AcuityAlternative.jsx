@@ -84,7 +84,6 @@ const PICK_ACUITY = [
 const PICK_BAS = [
   "Clients pay by UPI",
   "You want a free plan to start",
-  "You want rupee billing",
   SELL_MORE,
 ];
 

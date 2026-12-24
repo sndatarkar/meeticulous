@@ -78,7 +78,6 @@ const PICK_SB = [
 const PICK_BAS = [
   `You get more than ${CAP} bookings a month`,
   "Clients pay by UPI at booking",
-  "You want rupee billing",
   SELL_MORE,
 ];
 
