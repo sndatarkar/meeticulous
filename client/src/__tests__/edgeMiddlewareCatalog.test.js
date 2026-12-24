@@ -109,9 +109,15 @@ describe('edge: renamed host — one 301 for everything under the profile', () =
     expect(res.headers.get('location')).toBe('https://meeticulous.com/jane');
   });
 
-  it('people on a sub-page are left to the SPA redirect (no extra API call per view)', async () => {
+  // Two segments are checked for a closed host (one resolver call), but a rename is still the SPA's job.
+  it('people on a sub-page are left to the SPA redirect', async () => {
     const res = await middleware(req('/old-jane/seo-consultation', CHROME));
     expect(res).toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('people on a three-segment item page cost no API call', async () => {
+    expect(await middleware(req('/old-jane/courses/ux-101', CHROME))).toBeUndefined();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

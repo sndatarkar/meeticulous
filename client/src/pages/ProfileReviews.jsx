@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, BriefcaseBusiness, Check, Clock, GraduationCap, Layers, Pencil, ShoppingBag } from 'lucide-react';
 import { getProfileReviewPage, getHostProfile } from '../services/api';
+import { isHostClosedError, PAGE_CLOSED_TEXT } from '../utils/fetchError';
+import ErrorPage from './ErrorPage';
 import { Avatar, ReviewCard, ReviewStar } from '../components/ListingReviews';
 
 const filters = { All: Layers, Product: ShoppingBag, Service: BriefcaseBusiness, Course: GraduationCap };
@@ -40,7 +42,7 @@ function Reviews({ username }) {
       reviews.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
       if (!cancelled) setData({ host, reviews });
     }
-    load().catch(() => { if (!cancelled) setFailed(true); });
+    load().catch((err) => { if (!cancelled) setFailed(isHostClosedError(err) ? 'closed' : true); });
     return () => { cancelled = true; };
   }, [username]);
 
@@ -50,6 +52,8 @@ function Reviews({ username }) {
   const visible = expanded ? matches : matches.slice(0, 6);
   const host = data?.host;
   const title = filter === 'All' ? 'All reviews' : filter + ' reviews';
+
+  if (failed === 'closed') return <ErrorPage code={404} message={PAGE_CLOSED_TEXT} />;
 
   return (
     <div className="min-h-screen bg-cream text-ink">

@@ -106,7 +106,7 @@ export default function CourseEnrolled() {
   return (
     <>
       <Seo title={`You're enrolled · ${course.title}`} description={`${course.title} by ${hostName}.`} canonical={`${SITE_URL}${path}`} robots="noindex" />
-      <CheckoutFrame byline="Courses by" host={{ ...host, name: hostName }} back={{ to: `/${host.username || username}`, label: "Close", close: true }}
+      <CheckoutFrame byline="Courses by" host={{ ...host, name: hostName }} back={{ to: course.page_closed ? "/user/courses" : `/${host.username || username}`, label: "Close", close: true }}
         progress={1} total={receipt ? (paid ? rupees(receipt.amount_paid) : "Free") : "Yours"} sheetTitle="Your course" stepKey="enrolled"
         summary={summary} action={action}
         note={<p className="ck-next">{online ? "Saved in My courses, with the folder link." : "Pick up where you left off, any time, from My courses."}</p>}>

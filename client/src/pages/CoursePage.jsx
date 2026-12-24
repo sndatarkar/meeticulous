@@ -29,6 +29,9 @@ import { catalogFaqs, catalogSections } from "../utils/profileFaqs";
 import "../styles/service-detail-upgrade.css";
 import "../styles/course-detail.css";
 import { toEmbedUrl } from "../utils/embedUrl";
+import { isHostClosedError, PAGE_CLOSED_TEXT } from "../utils/fetchError";
+import ErrorPage from "./ErrorPage";
+import TransientError from "../components/error/TransientError";
 import { EeStroke } from "../components/loaders/MeeticulousLoader";
 
 // Only http(s) links are safe to embed / open.
@@ -63,6 +66,7 @@ const CoursePage = () => {
 
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [pageClosed, setPageClosed] = useState(false);
   const [content, setContent] = useState(null); // paywalled lessons, if access granted
   const [more, setMore] = useState([]);
   const [active, setActive] = useState(0);
@@ -82,6 +86,7 @@ const CoursePage = () => {
 
   useEffect(() => {
     let alive = true;
+    setPageClosed(false); // signing in can turn "not available" into the buyer's course
     (async () => {
       try {
         const { data } = sample ? { data: sampleCourse } : await getCoursePublic(username, slug);
@@ -93,8 +98,9 @@ const CoursePage = () => {
             if (alive) setContent(c);
           } catch { /* not purchased — show the buy card */ }
         }
-      } catch {
-        toast.error("Course not found");
+      } catch (err) {
+        if (isHostClosedError(err)) { if (alive) setPageClosed(true); }
+        else toast.error("Course not found");
       } finally {
         if (alive) setLoading(false);
       }
@@ -104,7 +110,7 @@ const CoursePage = () => {
 
   // More from host: other active courses, max 4. Optional; a failure just hides it.
   useEffect(() => {
-    if (sample || !course?.id) return undefined;
+    if (sample || !course?.id || course.page_closed) return undefined;
     let alive = true;
     (async () => {
       try {
@@ -147,10 +153,14 @@ const CoursePage = () => {
 
   // Loading and not-found keep the host's bar (the site bar is off on course URLs).
   if (loading) return <><HostHeader host={hostSeed(username)} username={username} /><div className="min-h-[60vh] flex items-center justify-center"><EeStroke color={hostSeedColor(username)} label="Loading course" /></div></>;
+  if (pageClosed) return <ErrorPage code={404} message={PAGE_CLOSED_TEXT} />;
   if (!course) return <RenamedHostRedirect username={username}><HostHeader host={hostSeed(username)} username={username} /><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
 
   // An id or legacy slug in the URL → the canonical slug URL.
   if (course.slug && (course.slug !== slug || legacyPath)) return <Navigate to={coursePath(username, course.slug)} replace />;
+
+  // A closed page is served to its buyer only: never offer to sell it if the lessons didn't load.
+  if (course.page_closed && !content) return <TransientError message="This course didn’t load. Please try again." />;
 
   const host = course.profiles || {};
   const path = coursePath(username, course.slug || slug);
@@ -214,7 +224,7 @@ const CoursePage = () => {
         description={meta.description}
         canonical={`${SITE_URL}${path}`}
         image={course.thumbnail_url || ogCard("online-course-default")}
-        robots={catalogRobots(host, searchParams.get("preview") === "1")}
+        robots={course.page_closed ? "noindex" : catalogRobots(host, searchParams.get("preview") === "1")}
         jsonLd={[courseGraphJsonLd({ course, username, siteUrl: SITE_URL, faqs })]}
       />
 
