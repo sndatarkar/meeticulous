@@ -10,6 +10,7 @@
  */
 const { supabaseAdmin } = require('../config/supabase');
 const { istDate, upcomingDelayingHoliday, nextSettlementDay, holidayCalendarStatus } = require('../utils/bankHolidays');
+const { PAYOUT_DUE_COLS } = require('../lib/hostPayoutDue');
 const payoutEmails = require('./payoutEmails');
 const { adminAlert } = require('../utils/adminAlert');
 
@@ -45,7 +46,7 @@ async function run(now = Date.now()) {
   const since = new Date(now - LOOKBACK_DAYS * 86400000).toISOString();
   const { data: rows, error } = await supabaseAdmin
     .from('bookings')
-    .select('id, host_id, vendor_amount, settlement_status')
+    .select(`id, host_id, ${PAYOUT_DUE_COLS}`)
     .eq('transfer_status', 'processed')
     .gte('transfer_released_at', since)
     .is('holiday_notice_sent_at', null)
