@@ -76,6 +76,26 @@ describe('GET /feed', () => {
     expect(body.items.map((i) => i.id)).toEqual([uuid(1), uuid(3)]);
   });
 
+  test("single release notes stay out of the main feed and in the updates tab", async () => {
+    setup({ posts: [row(1)] });
+    db.on('community_spaces', () => ({ data: [SPACE, { ...SPACE, id: 'sp-upd', key: 'updates' }], error: null }));
+    const ors = () => callsOn('community_posts').flatMap((c) => c.ops).filter((o) => o[0] === 'or' && /sp-upd/.test(o[1])).map((o) => o[1]);
+    await call(ctrl.feed);
+    expect(ors()).toEqual(['space_id.is.null,space_id.neq.sp-upd,slug.not.like.*-pr-*,slug.like.shipped-pr-*']);
+    db.calls.length = 0;
+    await call(ctrl.feed, { query: { tab: 'updates' } });
+    expect(ors()).toEqual(['or(space_id.eq.sp-upd,format.eq.announcement)']);
+  });
+
+  test('held notes: only hers, still hidden, not touched by a moderator', async () => {
+    setup({ posts: [row(1)] });
+    await store.listHeldNotes('tithi-uuid', 'Waiting for the ship');
+    const { ops } = callsOn('community_posts')[0];
+    expect(ops).toEqual(expect.arrayContaining([
+      ['eq', 'author_id', 'tithi-uuid'], ['eq', 'status', 'hidden'], ['eq', 'admin_note', 'Waiting for the ship'], ['is', 'moderated_by', null],
+    ]));
+  });
+
   test('next_cursor decodes to the last item and a full page still returns 20', async () => {
     setup({ posts: Array.from({ length: 25 }, (_, i) => row(i + 1)) });
     const { body } = await call(ctrl.feed);

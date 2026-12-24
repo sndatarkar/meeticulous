@@ -81,3 +81,12 @@ test('fail-closed: r2_product_files is DISABLED when absent and on DB error', as
   wire(null, { message: 'boom' });
   expect(await featureFlags.isFeatureEnabled('r2_product_files')).toBe(false);
 });
+
+// These email real people: a missing row or a DB error must never start sending.
+test.each(['dormant_nudges', 'festival_nudges', 'human_moments', 'empathy_track'])('fail-closed: %s is DISABLED when absent and on DB error', async (key) => {
+  wire([]);
+  expect(await featureFlags.isFeatureEnabled(key)).toBe(false);
+  featureFlags.clearCache();
+  wire(null, { message: 'boom' });
+  expect(await featureFlags.isFeatureEnabled(key)).toBe(false);
+});

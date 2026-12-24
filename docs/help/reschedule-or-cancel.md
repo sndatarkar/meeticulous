@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-09
+last_verified: 2026-12-24
 verified_against: server/controllers/bookingController.js, server/lib/cancellationPolicy.js, server/services/refundService.js
 product_area: booking
 ---
@@ -24,7 +24,7 @@ A cancelled booking can't be rescheduled — you'd book a new time instead.
 
 ## What about a refund?
 
-If you cancel a **paid** booking, the refund is **automatic** and goes back to your original payment method. How much depends on how early you cancel (the standard policy):
+If you cancel a **paid** booking, you don't need to ask for the refund. Our team reviews it and sends an approved refund to your original payment method. How much depends on how early you cancel (the standard policy):
 
 - **24 hours or more** before the session — 100% of the service price.
 - **6 to 24 hours** before — 50% of the service price.

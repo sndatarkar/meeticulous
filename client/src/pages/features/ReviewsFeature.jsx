@@ -337,7 +337,7 @@ export default function ReviewsFeature() {
               <nav aria-label="Breadcrumb" className="text-xs text-white/60">
                 <Link to="/" className="text-white/60 hover:text-white hover:no-underline">Home</Link>
                 <span aria-hidden className="mx-2">/</span>
-                <span>Features</span>
+                <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
                 <span aria-hidden className="mx-2">/</span>
                 <span aria-current="page" className="text-white/85">Reviews</span>
               </nav>

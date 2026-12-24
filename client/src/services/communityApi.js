@@ -50,4 +50,6 @@ export const adminModerate = (type, id, action, note) => body(API.post(`/admin/c
 export const adminPin = (id, pinned) => body(API.post(`/admin/community/content/posts/${id}/pin`, { pinned }));
 export const adminGetMembers = (q) => body(API.get('/admin/community/members', { params: q ? { q } : {} }));
 export const adminPatchMember = (userId, patch) => body(API.patch(`/admin/community/members/${userId}`, patch));
+export const adminGetTithiIdeas = () => body(API.get('/admin/community/tithi-ideas'));
+export const adminSaveTithiIdeas = (ideas, before) => body(API.put('/admin/community/tithi-ideas', { ideas, before }));
 export const adminPatchSpace = (key, patch) => body(API.patch(`/admin/community/spaces/${encodeURIComponent(key)}`, patch));
