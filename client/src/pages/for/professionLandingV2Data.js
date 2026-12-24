@@ -52,7 +52,7 @@ export const V2_LANDING = {
     seo: {
       title: 'Driving School Booking Software in India | Meeticulous',
       description:
-        'Let learners book car and two-wheeler lessons online. Driving school booking software for India: lessons paid upfront via UPI, WhatsApp reminders. Free to start.',
+        'Let learners book car and two-wheeler lessons online. Driving school booking software for India: lessons paid upfront by UPI, WhatsApp reminders. Start free.',
       keywords:
         'driving school booking software, driving school management software india, online driving lesson booking, driving school app, book driving lessons online, driving instructor scheduling software, motor training school software',
       ogTitle: 'Still booking driving lessons over phone calls? Start free.',
@@ -674,7 +674,7 @@ export const V2_LANDING = {
     seo: {
       title: 'Booking Software for Content Creators in India | Meeticulous',
       description:
-        'Turn followers into paid calls. Booking software for content creators in India: strategy calls and mentoring paid upfront via UPI, with reminders. Free to start.',
+        'Turn followers into paid calls. Booking software for content creators in India: strategy calls and mentoring paid upfront via UPI, with reminders. Start free.',
       keywords:
         'booking software for content creators, paid calls for creators, creator booking page india, monetise instagram followers, 1:1 call booking app, link in bio booking, sell consultation calls online, youtuber appointment booking',
       ogTitle: 'Still negotiating your rate in the DMs? Get paid before the call.',
