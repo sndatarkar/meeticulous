@@ -18,14 +18,18 @@ const { PAYOUT_DUE_COLS, keepsPayout, policyRefund, withPayoutDue } = require('.
 const istMonth = (ts) => new Date(new Date(ts).getTime() + 330 * 60000).toISOString().slice(0, 7);
 
 /**
- * Late guest cancellation: tax applies to the amount kept, if the refund came before the
- * tax was deposited (founder-CA ruling, 2026-12-24). Deposits are not recorded here, so only
+ * Guest cancellation: tax applies to the amount kept (none, once the whole price has gone
+ * back), if the refund came before the tax was deposited (founder-CA ruling, 2026-12-24). Deposits are not recorded here, so only
  * a cancellation in the same IST month as the payment counts as "before". A later one leaves
  * the paid month as it was; the excess is adjusted by hand against the host's next sale.
  */
 function keptPart(r) {
-  if (!keepsPayout(r) || !r.cancelled_at || !r.paid_at) return r;
+  if (r.status !== 'cancelled' || !r.cancelled_at || !r.paid_at) return r;
   if (istMonth(r.cancelled_at) !== istMonth(r.paid_at)) return r;
+  if (!keepsPayout(r)) {
+    const priceBack = Number(r.refunded_amount) > 0 && Number(r.refunded_amount) >= resolveBookingServicePrice(r);
+    return priceBack ? { ...r, tds_amount: 0, tcs_amount: 0 } : r;
+  }
   return { ...withPayoutDue(r), service_price: round2(resolveBookingServicePrice(r) - policyRefund(r)) };
 }
 
@@ -115,7 +119,7 @@ async function buildWithholdingReport({ from, to, revealPan = false, hostId = nu
     return { data: all, error: null };
   };
 
-  let { data: rows, error } = await runPaged(`host_id, paid_at, tds_rate, platform_fee_gross, ${PAYOUT_DUE_COLS}`);
+  let { data: rows, error } = await runPaged(`host_id, paid_at, tds_rate, platform_fee_gross, refunded_amount, ${PAYOUT_DUE_COLS}`);
   if (error && isMissingCol(error)) {
     ({ data: rows, error } = await runPaged(EXTENDED_COLS));
   }
