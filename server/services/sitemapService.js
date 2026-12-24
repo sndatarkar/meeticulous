@@ -122,7 +122,6 @@ const STATIC_ROUTES = [
   { path: '/become-a-host',               changefreq: 'weekly',  priority: '0.8' },
   { path: '/pricing',                  changefreq: 'monthly', priority: '0.7' },
   { path: '/appointment-booking-software', changefreq: 'monthly', priority: '0.8' },
-  { path: '/enterprise',               changefreq: 'monthly', priority: '0.7' },
   { path: '/about',                    changefreq: 'monthly', priority: '0.5' },
   { path: '/how-it-works',             changefreq: 'monthly', priority: '0.6' },
   { path: '/agents',                   changefreq: 'monthly', priority: '0.4' },

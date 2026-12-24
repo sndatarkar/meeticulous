@@ -6,7 +6,7 @@ import { ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
-import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET } from '../../data/competitors';
 import {
   FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT,
   STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT,
@@ -116,6 +116,7 @@ export default function BookingToolComparison({ competitor, og, description, lea
 
         <section className={SECTION} aria-labelledby="choosing">
           <h2 id="choosing" className={H2}>Which one fits your work?</h2>
+          <p className="mt-3 max-w-3xl leading-relaxed">{NOT_YET}</p>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             {[
               ['Choose Meeticulous if', chooseUs, 'mt-card mt-card--blush'],

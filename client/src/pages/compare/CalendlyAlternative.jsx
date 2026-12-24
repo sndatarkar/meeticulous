@@ -20,7 +20,7 @@ import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
-import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
@@ -79,7 +79,7 @@ const PICK_BAS = [
 
 // [label, Calendly value (competitors.js), Meeticulous value (plans.js / host-fees)]
 const ROWS = [
-  ['Free plan', C.freePlan, `Yes: unlimited services & bookings, ${COMMISSION.free} commission`],
+  ['Free plan', C.freePlan, `Yes: unlimited paid services & bookings, ${COMMISSION.free} commission`],
   ['Paid plan from', C.paidFrom, `${inr(PREMIUM_PLAN.monthly)} / month or ${inr(PREMIUM_PLAN.yearly)} / year (${PREMIUM_PLAN.name})`],
   ['Priced per', 'Seat', 'Account, one flat price'],
   ['Billing currency', C.currency, 'INR, GST included'],
@@ -114,10 +114,10 @@ const QUOTES = ['Vishal Chaware', 'Ar. Pranav Kadoo', 'Happy Singh']
   .filter(Boolean);
 
 export const FAQ = [
-  { q: 'Is Calendly free?', a: `Yes. Calendly has a free plan with ${CAL_FREE}, according to its pricing page (checked ${CHECKED_LABEL}). Taking payments isn't part of it: Calendly lists payments through Stripe or PayPal on paid plans. Meeticulous's ${FREE_PLAN.name} plan is also free, with unlimited services and bookings and UPI payments, and a ${COMMISSION.free} commission on paid bookings.` },
+  { q: 'Is Calendly free?', a: `Yes. Calendly has a free plan with ${CAL_FREE}, according to its pricing page (checked ${CHECKED_LABEL}). Taking payments isn't part of it: Calendly lists payments through Stripe or PayPal on paid plans. Meeticulous's ${FREE_PLAN.name} plan is also free, with unlimited paid services and bookings and UPI payments, and a ${COMMISSION.free} commission on paid bookings.` },
   { q: 'Does Calendly support UPI payments?', a: `No. Calendly's pricing page lists ${C.payments}, and UPI isn't one of the options. Meeticulous takes UPI and cards through Razorpay inside the booking flow on both of its plans, so your client pays when they book.` },
   { q: 'How much does Calendly cost in India?', a: `Calendly's paid plans start at ${C.paidFrom}, and it publishes prices in ${C.currency}, not rupees. There is also a free plan with ${CAL_FREE}. Meeticulous is priced in rupees with GST included: ${FREE_PLAN.name} is ₹0 and ${PREMIUM_PLAN.name} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year.` },
-  { q: "What's the cheapest Calendly alternative for India?", a: `Meeticulous starts at ₹0 a month. Its ${FREE_PLAN.name} plan includes unlimited services and bookings plus UPI payments, with a ${COMMISSION.free} commission on paid bookings. ${PREMIUM_PLAN.name} costs ${inr(PREMIUM_PLAN.monthly)} a month and takes ${COMMISSION.premium} Meeticulous platform commission on appointments. On both plans your client pays a flat ${inr(BOOKING_FEE)} Platform Fee, GST included, on paid bookings of ₹300+.` },
+  { q: "What's the cheapest Calendly alternative for India?", a: `Meeticulous starts at ₹0 a month. Its ${FREE_PLAN.name} plan includes unlimited paid services and bookings plus UPI payments, with a ${COMMISSION.free} commission on paid bookings. ${PREMIUM_PLAN.name} costs ${inr(PREMIUM_PLAN.monthly)} a month and takes ${COMMISSION.premium} Meeticulous platform commission on appointments. On both plans your client pays a flat ${inr(BOOKING_FEE)} Platform Fee, GST included, on paid bookings of ₹300+.` },
   { q: 'Can I move from Calendly to Meeticulous?', a: 'Yes. Sign in with Google, set up each Calendly event type as a service with its price and your weekly availability, then share your new booking link wherever your Calendly link was. Paid services start at ₹100. To receive payments, complete a one-time KYC so payouts reach your Indian bank account.' },
   { q: 'Does Meeticulous send GST invoices?', a: `Meeticulous issues a GST invoice for its own platform fee; you invoice your own service. The ₹10 Platform Fee, GST included, applies to paid appointments of ₹300 or more, and your client gets the invoice for it. Meeticulous does not invoice your session for you. On ${FREE_PLAN.name} you also receive a tax invoice for the commission, so you can claim input credit.` },
   { q: 'Does Meeticulous take a commission?', a: `${FREE_PLAN.name} takes ${COMMISSION.free} per paid appointment and ${PREMIUM_PLAN.name} takes ${COMMISSION.premium} Meeticulous platform commission. On every paid booking the client pays a ${inr(BOOKING_FEE)} Platform Fee (GST included, appointments of ₹300+); the indicative gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) apply separately. On ${inr(EXAMPLE_PRICE)} on ${PREMIUM_PLAN.name}, indicative payout is ${EXAMPLE_PAYOUT}.` },
@@ -443,7 +443,7 @@ export default function CalendlyAlternative() {
       <section aria-labelledby="better-title" className={`border-t ${RULE} bg-white px-5 py-20 sm:px-8 lg:py-28`}>
         <div className="mx-auto max-w-5xl">
           <h2 id="better-title" className={`${H2} ${INK}`}>When is Calendly <span className="text-primary-cta">the better choice?</span></h2>
-          <p className={`mt-5 max-w-2xl text-base leading-relaxed ${MUTED}`}>No tool fits everyone. Calendly is the better pick when:</p>
+          <p className={`mt-5 max-w-2xl text-base leading-relaxed ${MUTED}`}>{NOT_YET} Calendly is also the better pick when:</p>
           <div className="mt-12 grid gap-5 sm:gap-6 md:grid-cols-3">
             {BETTER.map((b) => (
               <div key={b.title} className={`rounded-[24px] border ${RULE} bg-[color:var(--lg-paper)] p-6`}>

@@ -53,7 +53,6 @@ const COLUMNS = [
       { t: 'Categories', href: '/services' },
       { t: 'Leaderboards', href: '/leaderboard' },
       { t: 'Marketplace', soon: true },
-      { t: 'Curated lists', href: '/lists' },
     ],
   },
   {
@@ -94,7 +93,6 @@ const COLUMNS = [
       { t: 'Press', href: '/press' },
       { t: 'Our numbers', href: '/stats' },
       { t: 'Contact us', href: '/contact' },
-      { t: 'Inaugurators', href: '/inaugurators' },
       { t: 'WhatsApp us', whatsapp: true },
     ],
   },

@@ -26,7 +26,7 @@ import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
-import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
@@ -75,7 +75,7 @@ const PICK_BAS = [
 
 // [label, Meeticulous (plans.js / verified fees), Zoho Bookings (competitors.js)]
 const ROWS = [
-  ['Free plan', `Yes: unlimited services and bookings, ${commission.free} commission`, Z.freePlan],
+  ['Free plan', `Yes: unlimited paid services and bookings, ${commission.free} commission`, Z.freePlan],
   ['Paid plans from', `${PAID_MO} / month or ${PAID_YR} / year (${PREMIUM_PLAN.name})`, Z.paidFrom],
   ['Billing currency', 'INR, GST included', Z.currency],
   ['Commission on bookings', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, Z.commission],
@@ -98,7 +98,7 @@ const DIFFERENT = [
   },
   {
     title: 'Priced in rupees, GST included',
-    body: `${FREE_PLAN.name} is ${FREE_MO} a month with ${commission.free} commission. ${PREMIUM_PLAN.name} is ${PAID_MO} a month or ${PAID_YR} a year with ${commission.premium} commission on appointments. Unlimited services and bookings on both.`,
+    body: `${FREE_PLAN.name} is ${FREE_MO} a month with ${commission.free} commission. ${PREMIUM_PLAN.name} is ${PAID_MO} a month or ${PAID_YR} a year with ${commission.premium} commission on appointments. Unlimited paid services and bookings on both.`,
     link: { to: '/pricing', label: 'See Meeticulous pricing' },
   },
   {
@@ -160,7 +160,7 @@ const QUOTES = ['Vishal Chaware', 'Ar. Pranav Kadoo', 'Happy Singh']
 export const FAQ = [
   {
     q: 'Is Zoho Bookings free?',
-    a: `Yes. ${Z.name} has a free plan for ${Z_FREE}, according to its pricing page, checked in ${CHECKED_LABEL}. Paid plans start at ${Z.paidFrom}, billed in ${Z.currency}. Meeticulous's ${FREE_PLAN.name} plan is also ${FREE_MO} a month, with unlimited services and bookings and a ${commission.free} commission on paid bookings.`,
+    a: `Yes. ${Z.name} has a free plan for ${Z_FREE}, according to its pricing page, checked in ${CHECKED_LABEL}. Paid plans start at ${Z.paidFrom}, billed in ${Z.currency}. Meeticulous's ${FREE_PLAN.name} plan is also ${FREE_MO} a month, with unlimited paid services and bookings and a ${commission.free} commission on paid bookings.`,
   },
   {
     q: 'How much does Zoho Bookings cost in India?',
@@ -466,7 +466,7 @@ export default function ZohoBookingsAlternative() {
         <div className="mx-auto max-w-6xl">
           <h2 className={`${H2} max-w-3xl`}>When is Zoho Bookings the <span className="text-primary-cta">better choice</span>?</h2>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-[color:var(--zb-muted)]">
-            It isn&rsquo;t the right pick for everyone, and neither are we. Here is where {Z.name} has the edge.
+            {NOT_YET} Here is where {Z.name} has the edge.
           </p>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 sm:gap-6">
             {ZOHO_WINS.map((w) => (

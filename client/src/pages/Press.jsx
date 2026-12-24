@@ -98,7 +98,7 @@ const Press = () => (
         </div>
         <div className="rounded-[14px] border border-black/10 bg-white p-5">
           <MapPin size={18} className="text-primary" />
-          <h3 className="mt-2 font-heading text-sm font-bold">Registered office</h3>
+          <h3 className="mt-2 font-heading text-sm font-bold">Office</h3>
           <p className="mt-1 text-sm text-neutral-600">Eureka CoWorking, 2nd &amp; 4th floor, 11, Friends Colony, Mate Square, Pratap Nagar Rd, P &amp; T Colony, Kotwal Nagar, Pratap Nagar, Nagpur, Maharashtra 440022, India</p>
         </div>
       </section>

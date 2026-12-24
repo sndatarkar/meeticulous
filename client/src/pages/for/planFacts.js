@@ -2,7 +2,7 @@
 // same plan limits. Numbers come from data/plans.js.
 import { PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR } from '../../data/plans.js';
 
-export const FEES_LINE = `Gateway charges and TDS/TCS apply separately. Guests pay a ₹${PLATFORM_FEE_INR} Platform Fee on appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more.`;
+export const FEES_LINE = `On appointments, gateway charges and TDS/TCS apply separately. Guests pay a ₹${PLATFORM_FEE_INR} Platform Fee on appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more.`;
 
 export const WHATSAPP_LINE = 'WhatsApp runs on every booking with Pro, and for your first 14 days of bookings on Starter.';
 

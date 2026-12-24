@@ -145,7 +145,7 @@ const PICKED = ['Happy Singh', 'Ar. Pranav Kadoo', 'Mukesh Tidke', 'Sangharata S
 const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).filter(Boolean);
 
 const FAQ = [
-  { q: 'Can anyone leave a review on my page?', a: 'No. Only the guest who booked can review, and only after that booking is marked complete. There is no public review form.' },
+  { q: 'Can anyone leave a review on my page?', a: 'No. Only the guest who booked can review, and only after that booking is marked complete. There is no public review form. People who buy a product or course from you can review what they bought.' },
   { q: 'When is the review request sent?', a: 'As soon as the booking completes. That happens when you mark it complete, or automatically shortly after the session ends. The guest gets an email with a link to review that booking, plus a prompt in their account.' },
   { q: 'What if the guest did not show up?', a: 'Mark the booking as a no-show. A no-show is never completed, so no review request goes out for a session that did not happen.' },
   { q: 'Can I delete or edit a review?', a: 'No. Only the guest who wrote a review can edit it. If a review looks abusive or about the wrong session, contact our support team. Moderators can hide a review from every public page.' },
