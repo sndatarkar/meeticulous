@@ -125,6 +125,8 @@ export const COMPETITORS = {
     source: 'https://www.zoho.com/bookings/pricing.html',
     freePlan: 'Yes: 1 user and 1 event type, without payments (Forever Free)',
     paidFrom: '₹360 per user / month (Basic, billed yearly)',
+    basicMonthly: '₹360', // per user, billed yearly
+    premiumMonthly: '₹540', // per user, billed yearly
     currency: 'INR in India, taxes extra',
     payments: 'Razorpay, Stripe, PayPal, Authorize.Net and more, on Premium',
     upi: 'Via its Razorpay integration',
