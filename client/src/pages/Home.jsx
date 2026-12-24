@@ -51,6 +51,7 @@ import AppointmentFlow from "../components/home/AppointmentFlow";
 import AudienceCarousel from "../components/home/AudienceCarousel";
 import IntegrationsMarquee from "../components/home/IntegrationsMarquee";
 import HomeHero from "../components/home/HomeHero";
+import razorpayLogo from "./enterprise-v2/assets/logo/razorpay.png";
 import ProblemGlyph from "../components/home/ProblemGlyph";
 import { pickTestimonials } from "../data/testimonials";
 import { FOUNDING_PRICE_LINE, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
@@ -61,8 +62,8 @@ import { DEFINITION, marketingEntityJsonLd } from "../utils/seo";
 import { ogCard } from "../config/ogImages";
 import { DEFAULT_THEME_COLOR } from '../utils/themeUtils';
 
-/* Hero headline is a single static line now — the old cycling-word typewriter
-   ("Calmer / Smoother / …") was retired with the copy reposition. */
+/* Hero headline: a full sentence with three changing words (components/home/
+   LivingHeadline.jsx), not the old endless typewriter ("Calmer / Smoother / …"). */
 
 /* Real funnel routes — do not point CTAs anywhere else. */
 const ROUTE_START = "/become-a-host";
@@ -964,9 +965,31 @@ const HOME_CONTENT = {
     jsonLd: [...HOME_JSONLD, faqJsonLd(FAQS), marketingEntityJsonLd("/")],
   },
   hero: {
-    title: "Appointment booking",
-    accent: "that gets\u00a0you\u00a0paid.",
-    sub: "Share one link. Clients pick a time and pay upfront by UPI. You turn up to a session that is already paid for. Free to start, and AI writes your first service page.",
+    // "For [who] who hate asking for [ask] and sending [send]." Order is fixed; the first
+    // items are the headline that gets prerendered. Only name jobs the product really does
+    // by itself: payment at booking, slots confirmed only once paid, the review ask after a
+    // session, Meet links, 24h + 1h reminders, the book-again follow-up.
+    living: {
+      pairMs: 5000,
+      askMs: 3000,
+      // Faces are cropped from our own /for page photos, never real hosts. Logos are the tool
+      // that does the job: Meet links, WhatsApp reminders, follow-ups by email, Razorpay
+      // checkout. Reviews live on Meeticulous, so they carry our mark, not Google's.
+      pairs: [
+        { who: { label: "professionals", face: "/images/hero/faces/professional.webp" }, send: { label: "meeting links", logo: "/images/logos/google-meet.svg" } },
+        { who: { label: "CAs", face: "/images/hero/faces/ca.webp" }, send: { label: "follow-ups", logo: "/images/logos/gmail.svg" } },
+        { who: { label: "physios", face: "/images/hero/faces/physio.webp" }, send: { label: "reminders", logo: "/images/logos/whatsapp.svg" } },
+        { who: { label: "career coaches", face: "/images/hero/faces/coach.webp" }, send: { label: "meeting links", logo: "/images/logos/google-meet.svg" } },
+        { who: { label: "dentists", face: "/images/hero/faces/dentist.webp" }, send: { label: "reminders", logo: "/images/logos/whatsapp.svg" } },
+        { who: { label: "lawyers", face: "/images/hero/faces/lawyer.webp" }, send: { label: "follow-ups", logo: "/images/logos/gmail.svg" } },
+      ],
+      asks: [
+        { label: "money", logo: razorpayLogo },
+        { label: "reviews", logo: "/brand/ee-rounded-primary.svg" },
+        { label: "screenshots", logo: "/images/logos/phonepe.svg" },
+      ],
+    },
+    sub: "Appointment booking that does the asking and the sending. Share one link: clients pick a time, pay upfront by UPI and get their reminders. Free to start.",
     cta: "Claim my link",
   },
   audience: {

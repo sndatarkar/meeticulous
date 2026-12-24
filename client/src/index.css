@@ -946,6 +946,41 @@ input:where([type='checkbox'], [type='radio']) {
   .home-hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
 }
 
+/* Homepage headline with changing words (LivingHeadline.jsx + CycleWord.jsx). Every row is
+   one unbroken line of a fixed height, so changing words never move anything below it.
+   The sizes let the longest words fit from 320px and clear the mascots on desktop. */
+.home-hero-h1--living { font-size: clamp(1.25rem, 6.6vw, 2.25rem); max-width: none; line-height: 1; }
+.living-headline { display: block; line-height: max(44px, 1.4em); white-space: nowrap; }
+.cycle-word {
+  display: inline-flex; align-items: center; vertical-align: top;
+  height: max(44px, 1.4em); min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--mt-pink);
+  font: inherit; letter-spacing: inherit; line-height: 1; cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.cycle-word:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (hover: hover) and (pointer: fine) {
+  .cycle-word:hover { color: var(--fg-on-brand-2); }
+}
+.cycle-word__track { position: relative; display: inline-flex; align-items: center; height: 100%; }
+.cycle-word__item { display: inline-flex; flex: none; align-items: center; gap: 0.2em; }
+.cycle-word__item--leaving { position: absolute; top: 0; bottom: 0; left: 0; }
+.cycle-word__pic {
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  width: 1.2em; height: 1.2em; overflow: hidden;
+  border-radius: var(--radius-round); background: var(--bg-surface);
+}
+.cycle-word__pic img { width: 100%; height: 100%; object-fit: cover; }
+.cycle-word__pic--logo img { width: 62%; height: 62%; object-fit: contain; }
+@media (min-width: 640px) {
+  .home-hero-h1--living { font-size: 2.25rem; }
+}
+@media (min-width: 1024px) {
+  .home-hero-h1--living { font-size: clamp(1.875rem, 3vw, 3.25rem); }
+  /* .home-wide lifts every max-width; this keeps the text under the headline off the mascots. */
+  .home-hero .home-hero-h1--living + .home-hero-sub { max-width: clamp(22rem, 39vw, 38rem); }
+}
+
 /* Silhouette art (client/public/silhouette.png). Desktop only: a small,
    uncropped image sitting just above the pink "ee" at the hero's bottom-right.
    Sits behind the copy (z-10) and the ribbon (z-[1]). */
