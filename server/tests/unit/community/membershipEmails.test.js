@@ -139,7 +139,15 @@ describe.each([['closed their page', 'page_closed'], ['is suspended', 'is_banned
     expect(t).not.toMatch(/join again|See the membership page/i);
     expect(t).toMatch(/href="[^"]*\/user\/memberships"/);
   });
-  test('payment stopped: the button opens their own membership, where Pay now is', async () => {
+  // A suspended host's members are asked to cancel instead, so nothing asks them to keep paying.
+  if (column === 'is_banned') test.each([['pending', true], ['halted', true], ['halted', false]])('payment failed (%s, membership row found: %s): no email and no bell, and still past due', async (status, found) => {
+    setup({}); close(true);
+    const id = found ? `sub${n}` : 'unknown';
+    await billing.markHalted({ id, status, notes: { kind: 'membership', member_id: m, host_id: 'h1' } }); await flush();
+    expect(mockSent).toEqual([]);
+    expect(mockHolder.db.tables.community_membership_subscriptions[0].status).toBe(found ? 'past_due' : 'active');
+  });
+  else test('payment stopped: the button opens their own membership, where Pay now is', async () => {
     const t = await stops(true);
     expect(t).toMatch(/href="[^"]*\/user\/memberships\/snd"/);
     expect(t).toContain('Pay now');
@@ -162,6 +170,15 @@ describe('renewal reminder', () => {
   test('not when they have cancelled, or are free', async () => {
     expect(await at({ cancel_at_period_end: true, current_period_end: inDays(2) })).toHaveLength(0);
     expect(await at({ razorpay_subscription_id: null, current_period_end: inDays(2) })).toHaveLength(0);
+  });
+  test.each([['suspended', { is_banned: true }, 0], ['closed by the host', { page_closed: true }, 1]])('page %s', async (_n, state, count) => {
+    setup({ current_period_end: inDays(2) }); Object.assign(mockHolder.db.tables.profiles[0], state); hostPage.clear(); mockSent.length = 0;
+    await reconcile(); await flush();
+    expect(mails('MEMBERSHIP_RENEWAL_REMINDER')).toHaveLength(count);
+    Object.assign(mockHolder.db.tables.profiles[0], { is_banned: false }); hostPage.clear();
+    await reconcile(); await flush(); // lifted before the payment: the usual reminder again
+    expect(mails('MEMBERSHIP_RENEWAL_REMINDER')).toHaveLength(1);
+    hostPage.clear();
   });
   test('says what they approved, even after the host raised the price', async () => {
     mockAmounts[`sub${n + 1}`] = 399;
