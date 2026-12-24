@@ -90,15 +90,17 @@ async function escalateLoggedIn(req, result, question) {
   // Lazy: supportHandoff pulls config/supabase, which throws on load without the
   // service key (the bot integration tests load this controller bare).
   const { routeWidgetHandoff } = require('../services/supportHandoff');
-  const routed = await routeWidgetHandoff({ identity, conversationId: result.conversationId, question })
+  const routed = await routeWidgetHandoff({ identity, conversationId: result.conversationId, question, summary: result.summary || null })
     .catch((e) => { console.error('[bot] handoff routing threw:', e.message); return null; });
   if (routed) return routed;
   const rec = await escalation.recordAndNotify({
     conversationId: result.conversationId, question, reason: result.escalateReason,
-    pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), identity,
+    pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), identity, summary: result.summary || null,
   });
   return { ...rec, chatUrl: null };
 }
+
+const visitorOf = (req) => (typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : null);
 
 exports.ask = async (req, res) => {
   try {
@@ -110,7 +112,7 @@ exports.ask = async (req, res) => {
 
     const sessionRef = req.user?.id || req.body?.visitorId || null;
     const audience = await resolveAudience(req);
-    const result = await askBot({ question, conversationId, sessionRef, ip: getClientIp(req), audience });
+    const result = await askBot({ question, conversationId, sessionRef, ip: getClientIp(req), audience, viewerId: req.user?.id || null, visitorId: visitorOf(req) });
 
     let reference = null;
     let escalationId = null;
@@ -130,14 +132,14 @@ exports.ask = async (req, res) => {
         needsContact = true; // anon: client still offers the verified-contact step
         const rec = await escalation.recordPending({
           conversationId: result.conversationId, question, reason: result.escalateReason,
-          pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), visitorUuid: req.body?.visitorId || null,
+          pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), visitorUuid: req.body?.visitorId || null, summary: result.summary || null,
         });
         escalationId = rec.escalationId;
       }
     }
 
     return res.json({
-      answer: result.answer, cited_sources: result.cited_sources, escalate: result.escalate,
+      answer: result.answer, freeTalk: !!result.freeTalk, cited_sources: result.cited_sources, escalate: result.escalate,
       escalateReason: result.escalateReason || null, needsContact, reference, escalationId, channel, contact, chatUrl,
       conversationId: result.conversationId, messageId: result.messageId,
       pills: result.pills || [], locked: !!result.locked,
@@ -165,7 +167,7 @@ exports.askStream = async (req, res) => {
   try {
     const sessionRef = req.user?.id || req.body?.visitorId || null;
     const audience = await resolveAudience(req);
-    const result = await askBotStream({ question, conversationId, sessionRef, ip: getClientIp(req), audience, onDelta: (text) => sse('delta', { text }) });
+    const result = await askBotStream({ question, conversationId, sessionRef, ip: getClientIp(req), audience, viewerId: req.user?.id || null, visitorId: visitorOf(req), onDelta: (text) => sse('delta', { text }) });
 
     let reference = null;
     let escalationId = null;
@@ -187,13 +189,15 @@ exports.askStream = async (req, res) => {
         needsContact = true; // anon: recorded now (see recordPending), contact step optional
         const rec = await escalation.recordPending({
           conversationId: result.conversationId, question, reason: result.escalateReason,
-          pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), visitorUuid: req.body?.visitorId || null,
+          pageUrl: req.body?.pageUrl, userAgent: req.get('user-agent'), visitorUuid: req.body?.visitorId || null, summary: result.summary || null,
         });
         escalationId = rec.escalationId;
       }
     }
 
     sse('done', {
+      // The checked text. What streamed can still hold a link or a word the check removes.
+      answer: result.answer, freeTalk: !!result.freeTalk,
       escalate: result.escalate, escalateReason: result.escalateReason || null,
       needsContact, reference, escalationId, channel, contact, chatUrl,
       cited_sources: result.cited_sources, followups: result.followups || [],

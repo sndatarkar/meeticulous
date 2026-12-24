@@ -178,7 +178,9 @@ export default function BotWidget() {
         onDone: (d) => {
           if (d.conversationId) { setConversationId(d.conversationId); lsSet(CONVO_KEY, d.conversationId); }
           setMessages((m) => patchLastAssistant(m, (a) => ({
-            ...a, streaming: false, cited_sources: d.cited_sources || [], followups: d.followups || [],
+            // The server's checked text replaces what streamed (links and internal words removed).
+            ...a, content: d.answer || a.content, freeTalk: !!d.freeTalk,
+            streaming: false, cited_sources: d.cited_sources || [], followups: d.followups || [],
             escalate: !!d.escalate, messageId: d.messageId || null,
             pills: Array.isArray(d.pills) ? d.pills : [], locked: !!d.locked,
           })));
@@ -383,6 +385,7 @@ export default function BotWidget() {
                       {m.role === 'assistant' && !m.escalate && !m.streaming && m.content && (() => {
                         const top = (m.cited_sources || []).find((s) => sourceHref(s));
                         const href = top && sourceHref(top);
+                        if (m.freeTalk && !href) return null; // no "Still stuck?" under a joke
                         return (
                           <div className="mt-2.5 border-t border-dashed border-ink/15 pt-2 text-[11px] leading-snug text-ink/60">
                             {href ? <>Want the full details? Read{' '}

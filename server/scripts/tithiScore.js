@@ -10,6 +10,9 @@
  * NOTHING IS WRITTEN: every insert, update, upsert, delete and email action is stubbed below, and
  * freeTalk itself saves nothing. Needs ANTHROPIC_API_KEY and the Supabase keys in server/.env
  * (DOTENV_PATH=... to use another file).
+ *
+ * It spends real Anthropic credits. Use a test key with its own limit, not the live one: on
+ * 2026-12-24 test runs on the live key helped empty the credits the website depends on.
  */
 require('dotenv').config({ path: process.env.DOTENV_PATH, quiet: true });
 
@@ -34,6 +37,11 @@ Object.assign(require('../services/supportActions'), {
   runAction: async () => { throw new Error('the scorer must never send anything'); },
 });
 require('../lib/botBudget').tryConsume = async () => ({ allowed: true });
+let refused = null;
+// Out of credits or a bad key: say so and stop, and never email the founder from a test run.
+require('../services/ai/aiOutage').reportAiFailure = async (e) => {
+  if (e && (e.status === 401 || /credit balance/i.test(e.message || ''))) refused = e.message.slice(0, 200);
+};
 
 const anthropicClient = require('../services/ai/anthropicClient');
 const { talk } = require('../services/bot/freeTalk');
@@ -82,11 +90,12 @@ async function main() {
   const rows = [];
   let next = 0;
   await Promise.all(Array.from({ length: 10 }, async () => {
-    while (next < todo.length) {
+    while (next < todo.length && !refused) {
       const c = todo[next]; next += 1;
       try { rows.push(await run(c)); } catch (e) { rows.push({ ...c, pass: false, wrong: [`error: ${e.message}`] }); }
     }
   }));
+  if (refused) { console.error(`Stopped, the AI refused us: ${refused}`); process.exitCode = 2; return; }
   rows.sort((a, b) => a.measure - b.measure || a.id.localeCompare(b.id, undefined, { numeric: true }));
   for (const r of rows) {
     if (!r.pass || process.argv.includes('--show')) {
@@ -99,4 +108,4 @@ async function main() {
   console.log(`Held-back messages: ${held.passed} of ${held.of}. All: ${rows.filter((r) => r.pass).length} of ${rows.length}.`);
 }
 
-if (require.main === module) main().then(() => process.exit(0), (e) => { console.error(e); process.exit(1); });
+if (require.main === module) main().then(() => setTimeout(() => process.exit(), 200), (e) => { console.error(e); process.exit(1); });
