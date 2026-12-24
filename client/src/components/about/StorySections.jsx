@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import useGsapReveal from "./useGsapReveal";
 import ProblemCompare from "./ProblemCompare";
+import WallCollage from "./WallCollage";
 import HeadlineFlow from "../common/HeadlineFlow";
 import { problem, mission, finalCta, ROUTE_START } from "./aboutContent";
 
@@ -13,28 +14,34 @@ export function ProblemSection() {
   const root = useRef(null);
   useGsapReveal(root);
   return (
-    // lg+: sized to fit one screen under the 57px navbar (copy + both cards
-    // visible at once, down to a 1280×720 screen), content centred vertically.
-    // mt-*: breathing room between the hero (its photo runs to the hero's bottom
-    // edge) and this section.
     // id="our-story": target of the About hero's "More about us" button.
-    <section ref={root} id="our-story" className="mt-6 scroll-mt-16 overflow-hidden px-5 py-20 sm:px-8 lg:mt-16 lg:flex lg:min-h-[calc(100svh-57px)] lg:items-center lg:py-4">
-      {/* Split (lg+): heading + the founder's letter on the left, the before/after cards on the
-          right (owner request — keep this split, not a centred stack). */}
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-14 lg:grid-cols-[2fr_3fr] lg:gap-12">
+    <section ref={root} id="our-story" className="mt-6 scroll-mt-16 overflow-hidden px-5 py-20 sm:px-8 lg:mt-16 lg:py-24">
+      {/* Letter on the left, four prints taped to the wall on the right (founder, 2026-12-24). */}
+      <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
         <div>
-          <h2 className="js-head isolate font-display text-4xl font-extrabold sm:text-5xl">{problem.heading} <HeadlineFlow drawing="swell">{problem.headingLast}</HeadlineFlow></h2>
-          <div className="mt-7 space-y-3 leading-relaxed text-ink/80 lg:mt-5 lg:space-y-2.5 lg:text-[15px] lg:leading-normal">
+          <h2 className="js-head isolate font-display text-4xl font-extrabold text-maroon sm:text-5xl">{problem.heading} <HeadlineFlow drawing="swell">{problem.headingLast}</HeadlineFlow></h2>
+          <div className="mt-7 max-w-[60ch] space-y-3.5 leading-relaxed text-ink/80 [&>p:first-child]:text-xl [&>p:first-child]:font-medium [&>p:first-child]:leading-normal [&>p:first-child]:text-ink">
             {problem.letter.map((p) => <p key={p}>{p}</p>)}
             <div className="pt-1">
               {/* Decorative: the printed name right below says whose signature it is. */}
-              <img src={problem.signature.image} alt="" width="300" height="180" loading="lazy" className="h-auto w-[120px]" />
+              <img src={problem.signature.image} alt="" width="300" height="180" loading="lazy" className="h-auto w-[130px]" />
               <p className="mt-1 font-semibold text-ink">{problem.signature.name}, <span className="font-normal text-ink/70">{problem.signature.role}</span></p>
             </div>
           </div>
         </div>
-        <ProblemCompare />
+        <div className="js-item"><WallCollage photos={problem.photos} /></div>
       </div>
+    </section>
+  );
+}
+
+// The before/after cards, in their own section under the letter.
+export function CompareSection() {
+  const root = useRef(null);
+  useGsapReveal(root);
+  return (
+    <section ref={root} aria-label="The old way and a smoother way" className="overflow-hidden px-5 pb-20 sm:px-8 lg:pb-24">
+      <div className="mx-auto max-w-4xl"><ProblemCompare /></div>
     </section>
   );
 }
