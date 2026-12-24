@@ -12,7 +12,7 @@ export default function ColdCallLists() {
   useEffect(() => { crmColdCallStats(7).then(({ data }) => setS(data)).catch(() => setS(false)); }, []);
 
   if (s === null) return <Skeleton className="h-48 rounded-2xl" />;
-  if (!s) return <Card className="p-10 text-center adm-t3">Couldn't load the lists. Reload to retry.</Card>;
+  if (!s) return <Card className="!p-10 text-center adm-t3">Couldn't load the lists. Reload to retry.</Card>;
   return (
     <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -28,7 +28,7 @@ export default function ColdCallLists() {
               <Bar value={pct(called, l.total)} />
               <div className="grid grid-cols-3 gap-2 text-center">
                 {[['Leads', l.total], ['Called', called], ['Interested', l.interested]].map(([k, v]) => (
-                  <div key={k} className="rounded-xl adm-chip py-2"><div className="text-[17px] font-extrabold adm-t1" style={HEADING}>{v.toLocaleString('en-IN')}</div><div className="text-[11px] adm-t3">{k}</div></div>
+                  <div key={k} className="rounded-xl adm-chip py-2"><div className="text-[17px] font-extrabold adm-t1" style={HEADING}>{v.toLocaleString('en-IN')}</div><div className="text-[12px] adm-t3">{k}</div></div>
                 ))}
               </div>
               <div className="text-[12px] adm-t3">{pct(called, l.total)}% called · {l.fresh.toLocaleString('en-IN')} left</div>

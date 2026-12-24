@@ -48,8 +48,7 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
   FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT,
-} from '../../data/plans';
+  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -57,6 +56,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -346,8 +346,8 @@ export default function ArchitectPage() {
           <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
             <div className="w-full py-14 text-center sm:py-16 lg:max-w-[38rem] lg:py-0 lg:text-left">
               <Reveal as="h1" instant className="font-heading text-[clamp(1.5rem,3.6vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.02em] text-[color:var(--ca-ink)]">
-                Flexible appointment booking software for{' '}
-                <span style={{ color: 'var(--ca-primary)' }}>architects and interior designers</span> managing client meetings.
+                Appointment booking software for{' '}
+                <span style={{ color: 'var(--ca-primary)' }}>architects and interior designers.</span> Fees paid before you meet.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
                 Meeticulous is appointment booking software for architects and interior designers — clients book consultations, site visits and reviews online, pay your fee upfront, and get automatic reminders.
@@ -692,13 +692,13 @@ export default function ArchitectPage() {
                 <p className="relative mt-1 text-sm text-white/70">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="relative mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold">₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight">{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
+                  <span className="font-heading text-5xl font-extrabold tracking-tight">{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-white/60">/month</span>
                   {yearly && <span className="pb-2 ml-1 text-sm text-white/50 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
                 <p className="relative mt-1.5 text-xs font-semibold text-white/60">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
                 <ul className="relative mt-6 flex flex-col gap-3 flex-1">
-                  <li className="flex items-start gap-2.5 text-sm font-semibold"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /><span>Everything in Free</span></li>
+                  <li className="flex items-start gap-2.5 text-sm font-semibold"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /><span>Everything in Starter</span></li>
                   {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-white/85"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /><span>{f}</span></li>
                   ))}
@@ -710,7 +710,7 @@ export default function ArchitectPage() {
             </Reveal>
           </div>
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> Access to all features with no hidden fees</span>
+            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

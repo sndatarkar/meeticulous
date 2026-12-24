@@ -23,7 +23,7 @@ function Group({ g, busy, run, moderate }) {
   };
 
   return (
-    <Card className={`!p-4 ${defamation ? 'border-l-4 !border-l-red-600' : ''}`} data-testid="report-group">
+    <Card className={`!p-4 ${defamation ? 'border-l-4 !border-l-[var(--adm-danger)]' : ''}`} data-testid="report-group">
       <div className="flex flex-wrap items-center gap-2 mb-2">
         {defamation && <Badge tone="danger" title="Legal clock: acknowledge in 24 hours, resolve within 15 days">Defamation</Badge>}
         {Object.entries(g.reasons).filter(([r]) => r !== 'defamation').map(([r, n]) => <Badge key={r} tone="warn">{r} x{n}</Badge>)}
@@ -31,7 +31,7 @@ function Group({ g, busy, run, moderate }) {
         <Badge tone={status === 'visible' || status === 'member' ? 'ok' : 'danger'}>{g.target_type}: {status}</Badge>
       </div>
       <p className="text-[13px] adm-t1 line-clamp-3 break-words">{g.preview.title || g.preview.body || '(no preview)'}</p>
-      <p className="text-[11px] adm-t3 mt-1">by {g.author.display_name}{g.author.badge ? ` (${g.author.badge})` : ''} · last reported {new Date(g.latest_reported_at).toLocaleString('en-IN')}</p>
+      <p className="text-[12px] adm-t3 mt-1">by {g.author.display_name}{g.author.badge ? ` (${g.author.badge})` : ''} · last reported {new Date(g.latest_reported_at).toLocaleString('en-IN')}</p>
       {canModerate() && (
         <div className="flex flex-wrap items-center gap-2 mt-3">
           {content && status === 'visible' && <Btn size="sm" variant="outline" disabled={busy} onClick={() => moderate(type, g.target_id, 'hide')}>Hide</Btn>}
@@ -46,7 +46,7 @@ function Group({ g, busy, run, moderate }) {
                 options={[{ value: 'days', label: 'Days' }, { value: 'permanent', label: 'Permanent' }]} />
               {days !== 'permanent' && (
                 <input type="number" min="1" max="365" value={days} onChange={(e) => setDays(e.target.value)} aria-label="Ban days"
-                  className="w-16 border adm-border rounded-lg px-2 py-1.5 text-[12px]" />
+                  className="w-16 adm-card adm-t1 rounded-sm px-2 py-1.5 text-[12px]" />
               )}
               <Btn size="sm" variant="danger" disabled={busy} onClick={ban}>Ban author</Btn>
             </span>

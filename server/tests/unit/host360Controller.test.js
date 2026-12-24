@@ -205,6 +205,13 @@ test('getDocuments masks KYC identity numbers and never returns raw PII', async 
   expect(body).not.toContain('9876543210');
 });
 
+test('getDocuments never signs a stored key that is not a plain file path', async () => {
+  withKyc({ pan_doc_url: `${HOST}/../other/pan_1.jpg` });
+  const res = mockRes();
+  await ctrl.getDocuments({ params: { id: HOST }, admin }, res);
+  expect(res.json.mock.calls[0][0].kyc.documents.map((d) => d.label)).toEqual(['Selfie']);
+});
+
 test('getDocuments signs only the KYC documents that exist', async () => {
   withKyc();
   const res = mockRes();

@@ -113,7 +113,7 @@ async function runGapDigest(now = new Date()) {
     const { data, error } = await supabaseAdmin
       .from('knowledge_gaps')
       .select('question, reason, created_at')
-      .eq('reason', 'escalated')
+      .in('reason', ['escalated', 'missing_article']) // missing_article: the free-talking Tithi's own list
       .eq('resolved', false)
       .gte('created_at', since)
       .limit(500);

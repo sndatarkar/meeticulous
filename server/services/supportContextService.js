@@ -68,6 +68,24 @@ async function recentBookings({ userId, phone, isHost }) {
   }));
 }
 
+// Up to 10 upcoming bookings, soonest first, for Tithi's list_bookings. No names or contact
+// details: she tells the person their own schedule. null = could not be read (never "none").
+async function upcomingBookings({ userId, phone, isHost, limit = 10 }) {
+  if (!(isHost ? userId : phone)) return [];
+  let q = supabaseAdmin.from('bookings').select('service_id, scheduled_at, status, payment_status');
+  q = isHost ? q.eq('host_id', userId) : q.eq('guest_phone', phone);
+  const { data, error } = await q.gte('scheduled_at', new Date().toISOString()).neq('status', 'cancelled')
+    .order('scheduled_at', { ascending: true }).limit(limit);
+  if (error) { console.error('[support] upcoming bookings failed:', error.message); return null; }
+  const ids = [...new Set((data || []).map((b) => b.service_id).filter(Boolean))];
+  const titles = {};
+  if (ids.length) {
+    const { data: svc } = await supabaseAdmin.from('services').select('id, title').in('id', ids);
+    (svc || []).forEach((s) => { titles[s.id] = s.title; });
+  }
+  return (data || []).map((b) => ({ service: titles[b.service_id] || null, when: b.scheduled_at, status: b.status || null, payment_status: b.payment_status || null }));
+}
+
 // Host-only: listing/activation, KYC status, payout linkage.
 async function hostState(userId) {
   const out = { listingActive: null, kyc: null, payoutLinked: null };
@@ -145,4 +163,4 @@ async function getSupportContext({ userId, phone, isHost, currentThreadId } = {}
   return { kind, profile, bookings, host, tickets };
 }
 
-module.exports = { getSupportContext, composeRecent };
+module.exports = { getSupportContext, composeRecent, upcomingBookings };

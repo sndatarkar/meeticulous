@@ -8,7 +8,7 @@ import {
 import { useFeature } from "../context/FeatureContext";
 import Dialog from "../components/community/Dialog";
 import BackButton from "../components/common/BackButton";
-import { Plus, Trash2, Lock, Users, Check, Pencil, Settings, X } from "lucide-react";
+import { Plus, Trash2, Lock, Users, Check, Pencil, Settings, X, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import {
   PageHeader, Card, Button, FormField, Input, Textarea,
@@ -24,7 +24,8 @@ import {
 import { MAX_TIERS, MAX_PAID_TIERS, tierSlots } from "./catalog/TierEditor";
 import { formatInr } from "../utils/membershipPricing";
 
-import { passStyleFor } from "../utils/passStyles";
+import { passStyleFor, DEFAULT_FAMILY } from "../utils/passStyles";
+import { FamilyPicker } from "../components/membership/PassStylePicker";
 import PassArt from "../components/membership/PassArt";
 import "../styles/pass-tokens.css";
 
@@ -52,6 +53,7 @@ export default function Memberships() {
   const on = useFeature("community_memberships");
   const navigate = useNavigate();
   const [program, setProgram] = useState(null);
+  const [styleLock, setStyleLock] = useState(null); // what the server says is locked
   const [tierLimits, setTierLimits] = useState({ maxTiers: MAX_TIERS, maxPaidTiers: MAX_PAID_TIERS });
   const [loadError, setLoadError] = useState(false);
   const [form, setForm] = useState(EMPTY_PROGRAM);
@@ -90,6 +92,8 @@ export default function Memberships() {
     try {
       const { data } = await getMyMembership();
       setProgram(data.program || null);
+      // A reload that could not read the lock keeps the last one read.
+      setStyleLock((known) => data.style_lock || known);
       if (Number(data.max_tiers) > 0) {
         setTierLimits({
           maxTiers: Number(data.max_tiers),
@@ -141,6 +145,18 @@ export default function Memberships() {
   const openAddTier = () => navigate(ADD_TIER);
   const openEditTier = (t) => navigate(editTierPath(t));
 
+  // The pass style is in the form only once the host picks one. A lock that could
+  // not be read counts as locked, and a locked style is never sent.
+  const savedFamily = program?.pass_family || DEFAULT_FAMILY;
+  const familyLocked = !!program && styleLock?.family !== false;
+  const family = (!familyLocked && form.pass_family) || savedFamily;
+  const dropPickedFamily = () => setForm(({ pass_family, ...rest }) => rest); // eslint-disable-line no-unused-vars
+  // Back on the saved style is no change at all, so no draft is kept for it.
+  const pickFamily = (id) => {
+    if (id !== savedFamily) { editForm({ pass_family: id }); return; }
+    dropPickedFamily(); setSavedAt(null); setCardError("");
+  };
+
   const setFaq = (i, patch) => editForm({ faqs: form.faqs.map((f, n) => (n === i ? { ...f, ...patch } : f)) });
   const editForm = (patch) => { setForm((f) => ({ ...f, ...patch })); setSavedAt(null); setCardError(""); };
 
@@ -151,19 +167,27 @@ export default function Memberships() {
     try {
       // A question left blank on both lines was never written.
       const faqs = (form.faqs || []).filter((f) => f.question.trim() || f.answer.trim());
-      const { data } = await saveMembership({ ...form, faqs });
+      const { pass_family, ...rest } = form; // eslint-disable-line no-unused-vars
+      const { data } = await saveMembership({ ...rest, faqs, ...(family !== savedFamily && { pass_family: family }) });
       if (!program) {
         setEditorOpen(true);
         fetchMembers();
       }
       setProgram(data.program);
-      setBase(form);
+      setBase(rest); // the saved style now lives on the program, not in the form
+      dropPickedFamily();
       setSavedAt(Date.now());
       toast.success("Saved");
     } catch (e) {
       const msg = e?.response?.data?.message || "Save failed. Try again.";
       setCardError(msg);
       toast.error(msg);
+      // Someone joined while the form was open: put the saved style back and show the lock.
+      if (e?.response?.data?.style_locked) {
+        dropPickedFamily();
+        setStyleLock((known) => ({ tiers: [], ...known, family: true })); // holds if the reload fails
+        await fetchProgram();
+      }
     } finally { setSaving(false); }
   };
 
@@ -229,6 +253,9 @@ export default function Memberships() {
             <FormField label="Short description">
               <Textarea placeholder="What do members get?" value={form.blurb} onChange={(e) => editForm({ blurb: e.target.value })} rows={2} />
             </FormField>
+            <div className="pt-3">
+              <FamilyPicker value={family} locked={familyLocked} unread={!styleLock} onChange={pickFamily} />
+            </div>
             {program && "tagline" in program && <>{/* v3.273 */}
             <div className="mt-4" />
             <FormField label="Tagline" htmlFor="program-tagline" hint="One line under the name on your membership page.">
@@ -279,6 +306,21 @@ export default function Memberships() {
           <KeptError what="membership details" onRetry={fetchProgram} />
         ) : (
           <>
+            {/* A tier's own switch reads "Live" while the program is still a draft, so hosts
+                thought they were public (2026-12-23). Hidden while the editor, which has
+                its own Go live, is open. */}
+            {program && !isLive && liveTiers > 0 && !editorOpen && (
+              <section aria-label="Membership status" className="flex flex-col gap-4 rounded-2xl bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-sm bg-marigold text-ink"><EyeOff className="h-5 w-5" strokeWidth={2} /></span>
+                  <div className="min-w-0">
+                    <h2 className="mb-0 font-display text-lg font-bold text-ink">Your membership isn't live yet</h2>
+                    <p className="mb-0 mt-1 text-sm text-muted">{liveTiers === 1 ? "Your tier is" : "Your tiers are"} ready, but nobody can see or join until you go live.</p>
+                  </div>
+                </div>
+                <button type="button" onClick={() => setPublished(true)} disabled={publishing} className={`${primaryBtn} w-full shrink-0 sm:w-auto`}>{publishing ? "Going live…" : "Go live"}</button>
+              </section>
+            )}
             {program && (
               <KeptBand
                 eyebrow="Overview"

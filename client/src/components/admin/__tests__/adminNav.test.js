@@ -73,6 +73,12 @@ describe('adminNav tree', () => {
     [...segs].forEach(s => expect(PATH_LABELS[s], `missing PATH_LABELS entry for segment "${s}"`).toBeDefined());
   });
 
+  it('Memberships sits in Operations after Services, for professionals.view', () => {
+    const ops = NAV.find(a => a.key === 'operations').children;
+    const i = ops.findIndex(c => c.to === '/admin/services');
+    expect(ops[i + 1]).toMatchObject({ label: 'Memberships', to: '/admin/memberships', perm: 'professionals.view' });
+  });
+
   it('no retired /admin/dept links remain', () => {
     leaves(NAV).forEach(l => expect(l.to.startsWith('/admin/dept')).toBe(false));
   });

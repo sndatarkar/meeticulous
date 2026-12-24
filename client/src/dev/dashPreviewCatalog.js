@@ -33,7 +33,7 @@ const COUPONS = [
 const MEMBERSHIP = { program: { id: 'mp-1', name: 'Growth circle', blurb: 'Monthly growth clinics and a members-only Q&A.', status: 'live', tiers: [
   { id: 'tier-1', name: 'Circle', type: 'paid', price_inr: 499, status: 'live', position: 0, perks: ['Monthly group clinic', 'Members-only Q&A'], created_at: ago(15) },
   { id: 'tier-2', name: 'Inner circle', type: 'paid', price_inr: 1999, status: 'draft', position: 1, perks: ['Everything in Circle', 'One 1:1 review a month'], created_at: ago(15) },
-] } };
+] }, style_lock: { family: true, tiers: ['tier-1'] } };
 const MEMBERS = { member_count: 2, mrr: 998, members: [
   { id: 'mm-1', status: 'active', member: { name: 'Meera Iyer' }, tier: { name: 'Circle' } },
   { id: 'mm-2', status: 'active', member: { name: 'Kabir Rao' }, tier: { name: 'Circle' } },

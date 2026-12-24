@@ -52,7 +52,7 @@ import PageByline from '../../components/common/PageByline';
 import FeatureFaq from '../../components/features/FeatureFaq';
 
 const START = '/become-a-host';
-const DEMO = '/contact';
+const DEMO = '/sndatarkar';
 const CREAM = '#F5F9FE';      // cool light paper — page background
 const PAPER = '#FFFFFF';      // white alternate sections
 const INK = '#201E1D';        // Pal ink — text + dark fills
@@ -117,7 +117,7 @@ const STEPS = [
 const STICKERS = [
   { icon: Link2, title: 'A link that stays yours', body: 'Change your username up to twice a year, six months apart. Your old link redirects to the new one, and an old name is never handed to anyone else.', tilt: -1.6 },
   { icon: Layers, title: 'Every service gets its own page', body: 'Share one service directly at meeticulous.com/yourname/service-name, with its price, length, mode and description.', tilt: 1.2 },
-  { icon: AtSign, title: 'Bio and socials built in', body: `Instagram, Facebook, LinkedIn and email on every plan; YouTube, X, WhatsApp, your website and more on ${PREMIUM_PLAN.name}, so the page works as your link-in-bio.`, tilt: -0.8 },
+  { icon: AtSign, title: 'Bio and socials built in', body: 'Instagram, YouTube, LinkedIn, X, WhatsApp, your website and more, on every plan, so the page works as your link-in-bio.', tilt: -0.8 },
   { icon: Star, title: 'Reviews you actually earned', body: 'Only a client with a completed booking can leave one. Your rating and review count show on the page once you have them.', tilt: 1.5 },
   { icon: Package, title: 'Sell products on the same page', body: `Guides, templates or recordings next to your services. Unlimited on every plan, ${FREE_PLAN.name} included.`, tilt: -1.2 },
   { icon: Globe, title: 'Readable by search engines', body: 'Host pages are prerendered with structured data for your services, so search engines can read what you offer.', tilt: 0.9 },

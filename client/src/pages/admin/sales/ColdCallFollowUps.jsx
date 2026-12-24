@@ -72,7 +72,7 @@ export default function ColdCallFollowUps() {
       <div className="flex flex-wrap gap-3">
         <div className="flex-[3_1_620px] grid grid-cols-2 sm:grid-cols-5 gap-3">
           {BUCKETS.map(([k, label, icon, tone, sub]) => (
-            <button key={k} type="button" onClick={() => { setBucket(k); setPage(1); }} className={`!min-h-0 text-left rounded-2xl ${bucket === k ? 'ring-2 ring-maroon/50' : ''}`}>
+            <button key={k} type="button" onClick={() => { setBucket(k); setPage(1); }} className={`!min-h-0 text-left rounded-2xl ${bucket === k ? 'ring-2 ring-[color:var(--adm-accent)]' : ''}`}>
               <Kpi icon={icon} tone={tone} value={counts[k] ?? '—'} label={label} sub={sub} />
             </button>
           ))}
@@ -82,7 +82,7 @@ export default function ColdCallFollowUps() {
           {!week ? <Skeleton className="h-10" /> : (
             <div className="flex items-center justify-between gap-1 text-center">
               {[['Calls', week.calls], ['Connected', week.connected], ['Interested', week.interested], ['Signed up', week.signedUp]].map(([l, n], i) => (
-                <div key={l} className="flex items-center gap-1">{i > 0 && <span className="adm-t3">→</span>}<div><div className="text-[18px] font-extrabold adm-t1" style={HEADING}>{n}</div><div className="text-[10.5px] adm-t3">{l}</div></div></div>
+                <div key={l} className="flex items-center gap-1">{i > 0 && <span className="adm-t3">→</span>}<div><div className="text-[18px] font-extrabold adm-t1" style={HEADING}>{n}</div><div className="text-[12px] adm-t3">{l}</div></div></div>
               ))}
             </div>
           )}
@@ -93,10 +93,10 @@ export default function ColdCallFollowUps() {
         <Card className="w-full xl:w-[220px] xl:shrink-0 !p-4 space-y-3">
           <div className="flex items-center justify-between"><span className="text-[14px] font-bold adm-t1" style={HEADING}>Filters</span>
             <button type="button" className="!min-h-0 text-[12px] font-semibold text-maroon" onClick={() => { setFilters({ outcome: '', listId: '', category: '', priority: '', q: '' }); setPage(1); }}>Reset</button></div>
-          <label className="block"><span className="text-[11px] font-semibold adm-t3">Search</span>
+          <label className="block"><span className="text-[12px] font-semibold adm-t3">Search</span>
             <input className="fb-input text-[13px] !w-full !min-h-0 !py-1.5 mt-1" placeholder="Business or phone" value={filters.q} onChange={(e) => setF('q', e.target.value)} /></label>
           <div>
-            <span className="text-[11px] font-semibold adm-t3">When</span>
+            <span className="text-[12px] font-semibold adm-t3">When</span>
             {BUCKETS.map(([k, label]) => (
               <label key={k} className="flex items-center gap-2 text-[13px] adm-t2 py-1 cursor-pointer">
                 <input type="radio" name="bucket" className="!w-4 !h-4 !min-h-0 !p-0 accent-maroon" checked={bucket === k} onChange={() => { setBucket(k); setPage(1); }} />
@@ -112,10 +112,10 @@ export default function ColdCallFollowUps() {
             ['listId', 'List', [['', 'All lists'], ...(lists || []).filter((l) => l.source === 'cold_call').map((l) => [l.id, l.name])]],
             ['priority', 'Priority', [['', 'All priorities'], ['P1', 'P1'], ['P2', 'P2'], ['P3', 'P3']]],
           ].map(([k, label, opts]) => (
-            <label key={k} className="block"><span className="text-[11px] font-semibold adm-t3">{label}</span>
+            <label key={k} className="block"><span className="text-[12px] font-semibold adm-t3">{label}</span>
               <MeetDropdown size="sm" className="mt-1" value={filters[k]} onChange={(v) => setF(k, v)} ariaLabel={label} options={opts.map(([v, l]) => ({ value: v, label: l }))} /></label>
           ))}
-          <label className="block"><span className="text-[11px] font-semibold adm-t3">Category</span>
+          <label className="block"><span className="text-[12px] font-semibold adm-t3">Category</span>
             <input className="fb-input text-[13px] !w-full !min-h-0 !py-1.5 mt-1" placeholder="e.g. Dental" value={filters.category} onChange={(e) => setF('category', e.target.value)} /></label>
         </Card>
 
@@ -129,7 +129,7 @@ export default function ColdCallFollowUps() {
           {data === null ? <div className="p-4"><Skeleton className="h-64" /></div> : rows.length === 0 ? <div className="p-10 text-center adm-t3 text-[13px]">Nothing here.</div> : (
             <div className="overflow-x-auto">
               <table className="adm-table w-full text-left min-w-[760px]">
-                <thead><tr className="text-[11px] font-semibold adm-t3">
+                <thead><tr className="text-[12px] font-semibold adm-t3">
                   <th className="px-3 py-2.5 w-8"><input type="checkbox" aria-label="Select all" className="!w-4 !h-4 !min-h-0 !p-0 accent-maroon" checked={checked.size === rows.length} onChange={(e) => setChecked(e.target.checked ? new Set(rows.map((r) => r.lead.id)) : new Set())} /></th>
                   <th className="px-3 py-2.5">Business</th><th className="px-3 py-2.5">Last call</th><th className="px-3 py-2.5">Outcome</th>
                   <th className="px-3 py-2.5">Next follow-up</th><th className="px-3 py-2.5">Priority</th><th className="px-3 py-2.5 text-right">Actions</th>
@@ -143,13 +143,13 @@ export default function ColdCallFollowUps() {
                       <tr key={r.lead.id} onClick={() => setPicked(r)} className={`cursor-pointer adm-hoverable ${on ? 'bg-maroon/[0.06]' : ''}`}>
                         <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label="Select" className="!w-4 !h-4 !min-h-0 !p-0 accent-maroon" checked={checked.has(r.lead.id)}
                           onChange={(e) => setChecked((s) => { const n = new Set(s); if (e.target.checked) n.add(r.lead.id); else n.delete(r.lead.id); return n; })} /></td>
-                        <td className="px-3 py-2.5"><div className="text-[13px] font-semibold adm-t1 truncate max-w-[220px]">{r.lead.business_name || r.lead.name || 'Lead'}</div>{r.hotAt && <div className="text-[11px] font-semibold text-red-600">🔥 Clicked link {ago(r.hotAt, now)}</div>}{r.lead.profile_id && <div className="text-[11px] font-semibold text-emerald-700">✓ Signed up</div>}<div className="text-[11.5px] adm-t3 truncate max-w-[220px]">{[r.lead.profession, cc.locality].filter(Boolean).join(' · ')}</div></td>
+                        <td className="px-3 py-2.5"><div className="text-[13px] font-semibold adm-t1 truncate max-w-[220px]">{r.lead.business_name || r.lead.name || 'Lead'}</div>{r.hotAt && <div className="text-[12px] font-semibold text-[color:var(--adm-danger)]">🔥 Clicked link {ago(r.hotAt, now)}</div>}{r.lead.profile_id && <div className="text-[12px] font-semibold text-[color:var(--adm-ok)]">✓ Signed up</div>}<div className="text-[12px] adm-t3 truncate max-w-[220px]">{[r.lead.profession, cc.locality].filter(Boolean).join(' · ')}</div></td>
                         <td className="px-3 py-2.5 text-[12.5px] adm-t2 whitespace-nowrap">{fmt(r.lastCallAt)}</td>
-                        <td className="px-3 py-2.5"><Badge tone={outcomeTone(cc.last_outcome)}>{outcomeLabel(cc.last_outcome) || '—'}</Badge>{r.lastNote && <div className="text-[11px] adm-t3 mt-1 truncate max-w-[200px]" title={r.lastNote}>{r.lastNote}</div>}</td>
+                        <td className="px-3 py-2.5"><Badge tone={outcomeTone(cc.last_outcome)}>{outcomeLabel(cc.last_outcome) || '—'}</Badge>{r.lastNote && <div className="text-[12px] adm-t3 mt-1 truncate max-w-[200px]" title={r.lastNote}>{r.lastNote}</div>}</td>
                         <td className="px-3 py-2.5 whitespace-nowrap">{editing === r.lead.id
                           ? <span onClick={(e) => e.stopPropagation()}><Reschedule value={r.nextAt} onSave={(at) => act([r.lead.id], { at }, 'Rescheduled')} onCancel={() => setEditing(null)} /></span>
-                          : r.nextAt ? <><div className={`text-[12.5px] font-semibold ${overdue ? 'text-red-600' : 'adm-t1'}`}>{fmt(r.nextAt)}</div><div className={`text-[11px] ${overdue ? 'text-red-600' : 'adm-t3'}`}>{countdown(r.nextAt, now)}</div></>
-                            : <span className="text-[12px] text-blue-600 font-semibold">Set a next step</span>}</td>
+                          : r.nextAt ? <><div className={`text-[12.5px] font-semibold ${overdue ? 'text-[color:var(--adm-danger)]' : 'adm-t1'}`}>{fmt(r.nextAt)}</div><div className={`text-[12px] ${overdue ? 'text-[color:var(--adm-danger)]' : 'adm-t3'}`}>{countdown(r.nextAt, now)}</div></>
+                            : <span className="text-[12px] text-maroon font-semibold">Set a next step</span>}</td>
                         <td className="px-3 py-2.5">{cc.priority ? <Badge tone="warn">{cc.priority}</Badge> : '—'}</td>
                         <td className="px-3 py-2.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                           <button type="button" className="!min-h-0 rounded-lg border adm-border px-2 py-1 text-[12px] font-semibold text-maroon adm-hoverable" onClick={() => navigate(`${BASE}/lead/${r.lead.id}`)}>Call</button>{' '}
@@ -189,7 +189,7 @@ export default function ColdCallFollowUps() {
             </div>
             <div className="border-l-[3px] border-maroon pl-2.5">
               <div className="text-[13px] font-bold adm-t1" style={HEADING}>Last call</div>
-              <div className="text-[11.5px] adm-t3">{fmt(picked.lastCallAt)} · {outcomeLabel(pcc.last_outcome) || '—'}</div>
+              <div className="text-[12px] adm-t3">{fmt(picked.lastCallAt)} · {outcomeLabel(pcc.last_outcome) || '—'}</div>
             </div>
             {picked.lastNote && <div className="rounded-lg adm-chip p-2.5 text-[12.5px] adm-t2">“{picked.lastNote}”</div>}
             <div className="border-l-[3px] border-maroon pl-2.5"><div className="text-[13px] font-bold adm-t1" style={HEADING}>Next follow-up</div></div>

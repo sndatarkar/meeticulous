@@ -122,17 +122,17 @@ const AdminReservedSlugs = () => {
       />
 
       {migrationPending && (
-        <div className="mb-5 flex items-start gap-2 border border-amber-200 bg-amber-50 rounded px-4 py-3 text-sm text-amber-800">
+        <div className="mb-5 flex items-start gap-2 bg-[var(--adm-warn-bg)] rounded-sm px-4 py-3 text-sm text-[var(--adm-warn)]">
           <Ic d={IC.alert} size={16} className="mt-0.5 shrink-0" />
           <span>Run migration <code className="font-mono">v3.33_reserved_slugs.sql</code> to enable reservations.</span>
         </div>
       )}
 
       {/* ── Check-a-name tool ──────────────────────────────────── */}
-      <Card className="p-4 mb-6">
+      <Card className="mb-6">
         <h2 className="text-sm font-bold adm-t2 mb-3">Check a name</h2>
         <form onSubmit={runCheck} className="flex flex-wrap gap-2">
-          <input className="fb-input flex-1 min-w-[200px]" placeholder="e.g. admin, my-name"
+          <input className="fb-input adm-t1 flex-1 min-w-[200px]" placeholder="e.g. admin, my-name"
             value={checkSlug} onChange={(e) => { setCheckSlug(e.target.value); setCheckResult(null); }} />
           <Btn type="submit" size="sm" disabled={checking || !checkSlug.trim()} className="shrink-0">
             <Ic d={IC.search} size={16} strokeWidth={2.5} /> {checking ? 'Checking…' : 'Check'}
@@ -141,18 +141,18 @@ const AdminReservedSlugs = () => {
         {checkResult && (
           <div className="mt-3 text-sm">
             {checkResult.available ? (
-              <div className="inline-flex items-center gap-2 rounded border border-green-300 bg-green-50 text-green-700 px-3 py-1.5">
+              <div className="inline-flex items-center gap-2 rounded-sm bg-[var(--adm-ok-bg)] text-[var(--adm-ok)] px-3 py-1.5">
                 <span className="font-semibold">Available</span>
                 {checkResult.normalized && (
-                  <span className="text-green-600">normalizes to <code className="font-mono">{checkResult.normalized}</code></span>
+                  <span>normalizes to <code className="font-mono">{checkResult.normalized}</code></span>
                 )}
               </div>
             ) : (
-              <div className="inline-flex items-center gap-2 rounded border border-red-300 bg-red-50 text-red-700 px-3 py-1.5">
+              <div className="inline-flex items-center gap-2 flex-wrap rounded-sm bg-[var(--adm-danger-bg)] text-[var(--adm-danger)] px-3 py-1.5">
                 <span className="font-semibold">Blocked:</span>
                 <span>{REASON_LABEL[checkResult.reason] || checkResult.reason}</span>
                 {checkResult.normalized && (
-                  <span className="text-red-600">— normalizes to <code className="font-mono">{checkResult.normalized}</code></span>
+                  <span>— normalizes to <code className="font-mono">{checkResult.normalized}</code></span>
                 )}
               </div>
             )}
@@ -161,13 +161,13 @@ const AdminReservedSlugs = () => {
       </Card>
 
       {/* ── Create reservation ─────────────────────────────────── */}
-      <Card className="p-4 mb-6">
+      <Card className="mb-6">
         <h2 className="text-sm font-bold adm-t2 mb-3">Reserve a slug</h2>
         <form onSubmit={create} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium adm-t2 mb-1">Slug</label>
-              <input className="fb-input text-sm font-mono" placeholder="e.g. support"
+              <input className="fb-input adm-t1 text-sm font-mono" placeholder="e.g. support"
                 value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
             </div>
             <div>
@@ -178,7 +178,7 @@ const AdminReservedSlugs = () => {
           </div>
           <div>
             <label className="block text-xs font-medium adm-t2 mb-1">Reason</label>
-            <input className="fb-input text-sm" placeholder="Why is this reserved?"
+            <input className="fb-input adm-t1 text-sm" placeholder="Why is this reserved?"
               value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
           </div>
           <div className="flex flex-wrap gap-5">
@@ -233,7 +233,7 @@ const AdminReservedSlugs = () => {
                   <td className="px-3 py-2.5 text-xs adm-t3 whitespace-nowrap">{fmtDate(r.created_at)}</td>
                   <td className="px-3 py-2.5 text-right">
                     <button onClick={() => release(r)} title="Release reservation"
-                      className="adm-t3 hover:text-red-600 p-1">
+                      className="adm-t3 hover:text-[var(--adm-danger)] p-1">
                       <Ic d={IC.trash} size={16} />
                     </button>
                   </td>

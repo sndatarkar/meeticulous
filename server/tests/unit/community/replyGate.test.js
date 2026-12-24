@@ -13,7 +13,12 @@ jest.mock('../../../services/ai/anthropicClient', () => ({
       create: async (args) => {
         mockCreateSpy(args);
         if (mockThrow) throw new Error('boom');
-        return { content: [{ type: 'tool_use', name: 'triage', input: mockTriage }] };
+        // A full verdict is 51-55 output tokens (measured on Haiku, 2026-12-23). Below that
+        // the API stops mid-answer and the route never arrives, exactly as it did live.
+        if (args.max_tokens < 55) {
+          return { stop_reason: 'max_tokens', content: [{ type: 'tool_use', name: 'triage', input: { answerable: mockTriage.answerable } }] };
+        }
+        return { stop_reason: 'tool_use', content: [{ type: 'tool_use', name: 'triage', input: mockTriage }] };
       },
     },
   }),
@@ -98,6 +103,39 @@ describe('decide (Tier 0 → Tier 1)', () => {
   test('model error → silent', async () => {
     mockThrow = true;
     expect(await gate.decide({ body: 'how do I add a service?' })).toMatchObject({ act: false });
+  });
+});
+
+// Live 2026-12-15 to 12-23: the verdict was cut at 40 tokens, so every real question lost
+// its route, counted as "not for us", and Tithi never answered the community on her own.
+describe('a cut-off verdict', () => {
+  test('is a failed check, not "not for us", and is asked again next sweep', async () => {
+    mockTriage = { answerable: true }; // no route
+    const body = 'how do I get more bookings?';
+    expect(await gate.decide({ body })).toMatchObject({ act: false, reason: 'classify_unavailable' });
+    mockTriage = { answerable: true, route: 'support' };
+    expect(await gate.decide({ body })).toMatchObject({ act: true, route: 'support' });
+  });
+});
+
+describe('friendly posts (route social)', () => {
+  beforeEach(() => { mockTriage = { answerable: false, route: 'social' }; });
+  test('a greeting or good news on a post gets a friendly reply', async () => {
+    expect(await gate.decide({ body: 'Good Morning!', social: true })).toEqual({ act: true, route: 'social', reason: 'social' });
+    expect(await gate.decide({ body: "Big news. I ran my first marathon.", social: true })).toMatchObject({ act: true, route: 'social' });
+  });
+  test('without the social option (comments) she stays out of member chatter', async () => {
+    expect(await gate.decide({ body: 'what a week, right?' })).toMatchObject({ act: false, route: 'not_for_us' });
+  });
+  test('a post with no words costs nothing', async () => {
+    for (const body of ['...', '@', '🎉🎉', '.........']) {
+      expect(await gate.decide({ body, social: true })).toMatchObject({ act: false, reason: 'not_a_question' });
+    }
+    expect(mockCreateSpy).not.toHaveBeenCalled();
+  });
+  test('AI down: a friendly post is not offered a ready-made support answer', async () => {
+    mockConfigured = false;
+    expect(await gate.decide({ body: 'Good Morning!', social: true })).toMatchObject({ act: false, reason: 'not_a_question' });
   });
 });
 

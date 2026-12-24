@@ -47,8 +47,7 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
   FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT,
-} from '../../data/plans';
+  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -56,6 +55,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -105,7 +105,7 @@ const TOOLS = [
   { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg', sub: 'UPI payments, through Razorpay' },
   { name: 'Email', logo: '/images/logos/email.svg', sub: 'Reminder emails, sent automatically' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },
-  { name: 'Client CRM', logo: '/favicon.svg', sub: 'Every client, note and history in one place' },
+  { name: 'Client CRM', logo: '/favicon.svg', sub: 'Client notes and history in one place' },
 ];
 
 // IMPACT — a balance sheet. Numerals stay navy, labels stay gold, rules hairline.
@@ -113,7 +113,7 @@ const BALANCE = {
   left: {
     title: 'What you stop losing',
     rows: [
-      { fig: '0%', label: 'Appointment commission on Pro' },
+      { fig: '0%', label: 'Meeticulous commission on Pro appointments. Gateway charges and TDS/TCS apply.' },
       { fig: '₹0', label: 'To get started — free forever' },
       { fig: 'Zero', label: 'Double bookings or clashes' },
     ],
@@ -123,7 +123,7 @@ const BALANCE = {
     rows: [
       { fig: '24/7', label: 'Client bookings, day or night' },
       { fig: 'GST', label: 'Clear on fees; you invoice your own service' },
-      { fig: '100%', label: 'Of every fee stays yours' },
+      { fig: '1 link', label: 'For every service you offer' },
     ],
   },
 };
@@ -149,7 +149,7 @@ const TRUST = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for CA firms?', a: 'Yes. Whether you are an individual Chartered Accountant or a firm with a team, Meeticulous manages your appointments, services, availability, client bookings and communication from one place — so both solo CAs and larger practices can run client meetings without the manual coordination. It is a scheduling and payment tool, not an accounting or tax-advice system.' },
+  { q: 'Is Meeticulous suitable for CA firms?', a: 'Yes, for one CA’s calendar per account. If your firm has several CAs, each one runs their own account and link for now. Meeticulous manages your appointments, services, availability, client bookings and communication from one place — so you can run client meetings without the manual coordination. It is a scheduling and payment tool, not an accounting or tax-advice system.' },
   { q: 'Can clients book appointments online?', a: 'Yes. Clients open your booking link, choose a service such as a tax or GST consultation, pick a convenient time slot and confirm — no calls or waiting for a reply from your office.' },
   { q: 'Can I share my booking link on WhatsApp?', a: 'Yes. Your booking link works anywhere — share it on WhatsApp, in your email signature, on your website or on social media. One link handles all your appointment requests.' },
   { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each appointment, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first 14 days of bookings on the Starter plan, then reminders go by email).' },
@@ -158,7 +158,8 @@ const FAQ = [
   { q: 'Can I use Meeticulous for virtual consultations?', a: 'Yes. Offer online consultations with automatic Google Meet links, or mark services as in-person at your office — or both. Clients pick the mode that suits them.' },
   { q: 'Do I need technical knowledge?', a: 'No. Setup takes minutes and requires no technical skills. You add your services and availability, and your booking page is ready to share — your clients need nothing more than the link.' },
   { q: 'Can I upgrade my plan later?', a: 'Yes. Start free on the Starter plan and upgrade to Pro whenever your practice needs 0% appointment commission, WhatsApp automation, a full client CRM and advanced tools. You can change plans anytime.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds automation and growth tools.' },
+  { q: 'Can I manage multiple CAs in one firm?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two CAs cannot be booked for the same slot, and bookings are not assigned to a team member. Until team scheduling ships, each CA can run their own account and booking link.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds automation and growth tools.' },
 ];
 
 
@@ -334,8 +335,8 @@ export default function CharteredAccountants() {
         <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
           <div className="w-full py-14 text-center sm:py-16 lg:max-w-[38rem] lg:py-0 lg:text-left">
             <Reveal as="h1" instant className="font-heading text-[clamp(1.5rem,3.6vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.02em] text-[color:var(--ca-ink)]">
-              Professional appointment booking software for{' '}
-              <span style={{ color: 'var(--ca-primary)' }}>Chartered Accountants</span> running modern practices.
+              Appointment booking software for{' '}
+              <span style={{ color: 'var(--ca-primary)' }}>Chartered Accountants.</span> Fees paid before the consultation.
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
               Meeticulous is appointment booking software for chartered accountants — clients book tax, GST and advisory consultations, pay upfront, and get reminded, so your practice runs without the back-and-forth.
@@ -441,7 +442,7 @@ export default function CharteredAccountants() {
             ))}
           </div>
           <Reveal delay={0.1} className="mt-12 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -627,14 +628,14 @@ export default function CharteredAccountants() {
                 <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
+                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-slate-500">/month</span>
                   {yearly && <span className="pb-2 ml-1 text-sm text-slate-400 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
                 <p className="mt-1.5 text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /> <span>Everything in Free</span>
+                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /> <span>Everything in Starter</span>
                   </li>
                   {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
@@ -648,7 +649,7 @@ export default function CharteredAccountants() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> Access to all features with no hidden fees</span>
+            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

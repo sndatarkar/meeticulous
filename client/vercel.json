@@ -46,6 +46,21 @@
       "statusCode": 301
     },
     {
+      "source": "/careers/digital-marketeer",
+      "destination": "/careers",
+      "permanent": false
+    },
+    {
+      "source": "/careers/mern-stack-developer",
+      "destination": "/careers",
+      "permanent": false
+    },
+    {
+      "source": "/careers/sales-associate",
+      "destination": "/careers",
+      "permanent": false
+    },
+    {
       "source": "/find",
       "destination": "/explore",
       "statusCode": 302
@@ -121,7 +136,7 @@
       "statusCode": 301
     },
     {
-      "source": "/lp/:competitor(calendly|setmore|acuity|simplybook|zoho-bookings)-alternative",
+      "source": "/lp/:competitor(calendly|topmate|setmore|acuity|simplybook|zoho-bookings)-alternative",
       "destination": "/compare/:competitor-alternative",
       "statusCode": 301
     },

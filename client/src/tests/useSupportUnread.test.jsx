@@ -39,15 +39,15 @@ describe('useSupportUnread', () => {
     expect(result.current).toBe(0);
   });
 
-  it('resubscribes when thread_id changes', async () => {
+  it('follows the channel the server names, and resubscribes when it changes', async () => {
     api.getSupportUnread
-      .mockResolvedValueOnce({ data: { count: 1, thread_id: 't1' } })
-      .mockResolvedValue({ data: { count: 3, thread_id: 't2' } });
+      .mockResolvedValueOnce({ data: { count: 1, thread_id: 't1', channel: 'support:aaa' } })
+      .mockResolvedValue({ data: { count: 3, thread_id: 't2', channel: 'support:bbb' } });
     const { result } = renderHook(() => useSupportUnread());
-    await waitFor(() => expect(channelSpy).toHaveBeenCalledWith('support:thread:t1'));
+    await waitFor(() => expect(channelSpy).toHaveBeenCalledWith('support:aaa'));
     act(() => window.dispatchEvent(new Event('support:unread-changed')));
     await waitFor(() => expect(result.current).toBe(3));
-    await waitFor(() => expect(channelSpy).toHaveBeenCalledWith('support:thread:t2'));
+    await waitFor(() => expect(channelSpy).toHaveBeenCalledWith('support:bbb'));
     expect(channelSpy).toHaveBeenCalledTimes(2);
     await waitFor(() => expect(removeSpy).toHaveBeenCalledTimes(1));
   });

@@ -381,7 +381,7 @@ Yes. Free services also receive booking reminders, provided the booking has been
 
 ## Can I cancel immediately after booking?
 
-Yes, provided the booking meets the cancellation conditions set by the platform or the host.
+Yes, as long as the session hasn't started. The refund follows the standard policy, the same for every host: full refund 24 hours or more before, half from 6 to 24 hours, and none under 6 hours.
 
 ## Can I reschedule after missing my appointment?
 

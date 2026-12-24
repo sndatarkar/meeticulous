@@ -53,7 +53,6 @@ const COLUMNS = [
       { t: 'Categories', href: '/services' },
       { t: 'Leaderboards', href: '/leaderboard' },
       { t: 'Marketplace', soon: true },
-      { t: 'Curated lists', href: '/lists' },
     ],
   },
   {
@@ -89,12 +88,11 @@ const COLUMNS = [
     links: [
       { t: 'About', href: '/about' },
       { t: 'Wall of love', href: '/wall-of-love' },
-      { t: 'Careers', href: '/careers', badge: 'Hiring' },
+      { t: 'Careers', href: '/careers' },
       { t: 'Parent company', href: PARENT_COMPANY },
       { t: 'Press', href: '/press' },
       { t: 'Our numbers', href: '/stats' },
       { t: 'Contact us', href: '/contact' },
-      { t: 'Inaugurators', href: '/inaugurators' },
       { t: 'WhatsApp us', whatsapp: true },
     ],
   },

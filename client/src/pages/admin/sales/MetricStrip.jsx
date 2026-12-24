@@ -21,9 +21,9 @@ export default function MetricStrip({ stats, active, onPick, loading }) {
     }
   };
   const toneFor = (key, n) => {
-    if (key === 'overdue' && n > 0) return 'text-red-500';
-    if (key === 'needs_followup' && n > 0) return 'text-amber-600';
-    if (key === 'won') return 'text-emerald-600';
+    if (key === 'overdue' && n > 0) return 'text-[color:var(--adm-danger)]';
+    if (key === 'needs_followup' && n > 0) return 'text-[color:var(--adm-warn)]';
+    if (key === 'won') return 'text-[color:var(--adm-ok)]';
     return 'adm-t1';
   };
 
@@ -35,10 +35,10 @@ export default function MetricStrip({ stats, active, onPick, loading }) {
         return (
           <button key={v.key} type="button" onClick={() => onPick(v.key)}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[12px] transition
-              ${isActive ? 'bg-maroon text-white border-maroon' : 'adm-card border-gray-200 hover:border-maroon/60'}`}>
+              ${isActive ? 'bg-maroon text-white border-maroon' : 'adm-card border-[color:var(--adm-border)] hover:border-maroon/60'}`}>
             <span className={isActive ? 'font-semibold' : 'adm-t2'}>{v.label}</span>
             {n != null && (
-              <span className={`text-[11px] font-bold tabular-nums ${isActive ? 'text-white' : toneFor(v.key, n)}`}>
+              <span className={`text-[12px] font-bold tabular-nums ${isActive ? 'text-white' : toneFor(v.key, n)}`}>
                 {loading ? '·' : n}
               </span>
             )}
@@ -47,7 +47,7 @@ export default function MetricStrip({ stats, active, onPick, loading }) {
       })}
 
       {/* Read-only readouts */}
-      <div className="ml-auto flex items-center gap-4 pl-3 border-l border-gray-200">
+      <div className="ml-auto flex items-center gap-4 pl-3 border-l adm-border">
         <Readout label="Conv." value={loading ? '·' : `${s.conversionRate ?? 0}%`} />
         <Readout label="Pipeline" value={loading ? '·' : rupees(s.pipelineValuePaise)} />
       </div>
@@ -58,7 +58,7 @@ export default function MetricStrip({ stats, active, onPick, loading }) {
 function Readout({ label, value }) {
   return (
     <span className="inline-flex items-baseline gap-1.5 text-[12px] whitespace-nowrap">
-      <span className="adm-t3 text-[10px] font-semibold">{label}</span>
+      <span className="adm-t3 text-[12px] font-semibold">{label}</span>
       <span className="font-bold adm-t1 tabular-nums">{value}</span>
     </span>
   );

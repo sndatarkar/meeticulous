@@ -81,3 +81,21 @@ body:has([data-palette="acuity"]) :is(header,.mt-nav-overlay){
   --status-booked:var(--pal-blush);
   --focus-ring:0 0 0 2px var(--pal-paper),0 0 0 5px var(--pal-ink);
 }
+
+/* ------------------------------------------------------------
+   Page look: a comparison page in the rival's layout and rhythm, in OUR colours
+   (founder brief 2026-12-23, pending design owner sign-off). Goes on the page wrapper
+   as data-look="<key>". Gradients are built from brand tokens only.
+   ------------------------------------------------------------ */
+[data-look="calendly"]{
+  --look-page:#FCFBF8;
+  /* Our version of the sky: brand colours only. White text stays on the maroon (top) part. */
+  --look-dusk:
+    radial-gradient(70% 34% at 100% 100%,color-mix(in srgb,var(--mt-marigold) 50%,var(--mt-blush)) 0%,transparent 100%),
+    linear-gradient(174deg,var(--mt-maroon-dark) 0%,var(--mt-maroon) 38%,var(--mt-rose) 66%,var(--mt-pink) 100%);
+  --look-blossom:linear-gradient(180deg,var(--mt-white) 0%,var(--mt-blush) 30%,var(--mt-pink) 72%,var(--mt-rose) 100%);
+  /* Picture panels: the white card on top carries the words. */
+  --look-petal:linear-gradient(200deg,var(--mt-blush) 0%,var(--mt-pink) 40%,var(--mt-rose) 74%,var(--mt-maroon) 100%);
+  /* Full-width band that fades back into the page. White text only on the top third. */
+  --look-ember:linear-gradient(180deg,var(--mt-maroon-dark) 0%,var(--mt-maroon) 34%,var(--mt-rose) 58%,var(--mt-pink) 74%,var(--mt-blush) 88%,var(--look-page) 100%);
+}

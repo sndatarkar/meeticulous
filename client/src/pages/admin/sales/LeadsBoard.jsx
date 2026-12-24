@@ -55,20 +55,20 @@ export default function LeadsBoard({ filters = {}, onOpen }) {
             onDrop={() => onDrop(s)}>
             <div className="flex items-center justify-between mb-2 px-2 pt-1">
               <h3 className="text-[12px] font-bold adm-t1">{STATUS_LABEL[s]}</h3>
-              <span className="text-[11px] adm-t3">{col.total}</span>
+              <span className="text-[12px] adm-t3">{col.total}</span>
             </div>
             <div className="space-y-2 min-h-[40px]">
-              {col.rows.length === 0 && <p className="text-[11px] adm-t3 px-2">—</p>}
+              {col.rows.length === 0 && <p className="text-[12px] adm-t3 px-2">—</p>}
               {col.rows.map((r) => (
                 <Card key={r.id} className="rounded-xl p-3 cursor-grab active:cursor-grabbing adm-hoverable"
                   draggable onDragStart={() => { window.__crmDrag = { id: r.id, from: s }; }}
                   onClick={() => onOpen?.(r.id)}>
                   <p className="text-[13px] font-semibold adm-t1 truncate">{r.name || 'Unnamed'}</p>
-                  {r.business_name && <p className="text-[11px] adm-t3 truncate">{r.business_name}</p>}
+                  {r.business_name && <p className="text-[12px] adm-t3 truncate">{r.business_name}</p>}
                   <div className="flex items-center justify-between mt-1.5">
-                    <span className="text-[10px] adm-t3">{relTime(r.last_activity_at || r.created_at)}</span>
+                    <span className="text-[12px] adm-t3">{relTime(r.last_activity_at || r.created_at)}</span>
                     {(r.expected_value_paise || r.revenue_paise) > 0 && (
-                      <span className="text-[10px] font-semibold text-emerald-600">{rupees(r.expected_value_paise || r.revenue_paise)}</span>
+                      <span className="text-[12px] font-semibold text-[color:var(--adm-ok)]">{rupees(r.expected_value_paise || r.revenue_paise)}</span>
                     )}
                   </div>
                 </Card>

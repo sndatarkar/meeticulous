@@ -26,7 +26,7 @@ import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
-import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET, SELL_MORE } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
@@ -57,7 +57,7 @@ const favicon = (domain) => `https://www.google.com/s2/favicons?domain=${domain}
 
 const TITLE = 'Zoho Bookings Alternative in India (UPI, GST) | Meeticulous';
 const DESCRIPTION =
-  'Compare Zoho Bookings with Meeticulous for India: USD vs rupee pricing, UPI via Razorpay, WhatsApp reminders and payouts to your own Indian bank.';
+  'Compare Zoho Bookings with Meeticulous for India: which plans take payments, UPI at booking, WhatsApp reminders, and who runs the payment gateway.';
 
 // One-line verdict + 3 short reasons per side. Detail lives in the table and FAQ below.
 const SHORT_ANSWER = `Working solo and want UPI without running a gateway? Pick Meeticulous. Already on Zoho apps, or need several users? Pick ${Z.name}.`;
@@ -69,13 +69,13 @@ const PICK_ZOHO = [
 ];
 const PICK_BAS = [
   "You work on your own",
-  "Clients pay by UPI at booking",
   "No payment gateway account to manage",
+  SELL_MORE,
 ];
 
 // [label, Meeticulous (plans.js / verified fees), Zoho Bookings (competitors.js)]
 const ROWS = [
-  ['Free plan', `Yes: unlimited services and bookings, ${commission.free} commission`, Z.freePlan],
+  ['Free plan', `Yes: unlimited paid services and bookings, ${commission.free} commission`, Z.freePlan],
   ['Paid plans from', `${PAID_MO} / month or ${PAID_YR} / year (${PREMIUM_PLAN.name})`, Z.paidFrom],
   ['Billing currency', 'INR, GST included', Z.currency],
   ['Commission on bookings', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, Z.commission],
@@ -98,7 +98,7 @@ const DIFFERENT = [
   },
   {
     title: 'Priced in rupees, GST included',
-    body: `${FREE_PLAN.name} is ${FREE_MO} a month with ${commission.free} commission. ${PREMIUM_PLAN.name} is ${PAID_MO} a month or ${PAID_YR} a year with ${commission.premium} commission on appointments. Unlimited services and bookings on both.`,
+    body: `${FREE_PLAN.name} is ${FREE_MO} a month with ${commission.free} commission. ${PREMIUM_PLAN.name} is ${PAID_MO} a month or ${PAID_YR} a year with ${commission.premium} commission on appointments. Unlimited paid services and bookings on both.`,
     link: { to: '/pricing', label: 'See Meeticulous pricing' },
   },
   {
@@ -160,11 +160,11 @@ const QUOTES = ['Vishal Chaware', 'Ar. Pranav Kadoo', 'Happy Singh']
 export const FAQ = [
   {
     q: 'Is Zoho Bookings free?',
-    a: `Yes. ${Z.name} has a free plan for ${Z_FREE}, according to its pricing page, checked in ${CHECKED_LABEL}. Paid plans start at ${Z.paidFrom}, billed in ${Z.currency}. Meeticulous's ${FREE_PLAN.name} plan is also ${FREE_MO} a month, with unlimited services and bookings and a ${commission.free} commission on paid bookings.`,
+    a: `Yes. ${Z.name} has a free plan for ${Z_FREE}, according to its pricing page, checked in ${CHECKED_LABEL}. Paid plans start at ${Z.paidFrom}, billed in ${Z.currency}. Meeticulous's ${FREE_PLAN.name} plan is also ${FREE_MO} a month, with unlimited paid services and bookings and a ${commission.free} commission on paid bookings.`,
   },
   {
     q: 'How much does Zoho Bookings cost in India?',
-    a: `${Z.name} lists its prices in ${Z.currency}: paid plans start at ${Z.paidFrom}, and there is a free plan for ${Z_FREE}. Because pricing is per user, the bill grows with each person you add. Meeticulous is priced in rupees with GST included: ${FREE_MO} a month on ${FREE_PLAN.name}, or ${PAID_MO} a month (${PAID_YR} a year) on ${PREMIUM_PLAN.name}.`,
+    a: `${Z.name} lists its prices in ${Z.currency}: paid plans start at ${Z.paidFrom}, and there is a free plan for ${Z_FREE}. Taking payments needs Premium, at ₹540 per user a month billed yearly. Meeticulous is priced in rupees with GST included: ${FREE_MO} a month on ${FREE_PLAN.name}, or ${PAID_MO} a month (${PAID_YR} a year) on ${PREMIUM_PLAN.name}.`,
   },
   {
     q: 'Does Zoho Bookings support Razorpay and UPI?',
@@ -351,6 +351,9 @@ export default function ZohoBookingsAlternative() {
               gateway. The {FREE_PLAN.name} plan costs {FREE_MO} a month.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link to="/become-a-host" className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary-cta px-6 py-3 text-sm font-semibold text-white hover:text-white hover:no-underline hover:opacity-90">
+                Start free
+              </Link>
               <a href="#side-by-side" className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-black/10 bg-white px-6 py-3 text-sm font-semibold text-[color:var(--zb-ink)] transition-opacity hover:no-underline hover:opacity-90">
                 See the side-by-side
               </a>
@@ -397,7 +400,7 @@ export default function ZohoBookingsAlternative() {
             <span className="rounded-full border border-[color:var(--zb-line)] bg-white px-3 py-1 text-xs font-semibold text-[color:var(--zb-crimson)]">Last checked {CHECKED_LABEL}</span>
           </div>
           <p className="mt-4 max-w-2xl text-[color:var(--zb-muted)]">
-            &ldquo;Not listed&rdquo; means their pricing page doesn&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
+            &ldquo;Not listed&rdquo; means the pages of theirs we read don&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
           </p>
           <div className={`${CARD} mt-10 overflow-x-auto`}>
             <table className="w-full min-w-[720px] border-collapse text-left text-sm">
@@ -466,7 +469,7 @@ export default function ZohoBookingsAlternative() {
         <div className="mx-auto max-w-6xl">
           <h2 className={`${H2} max-w-3xl`}>When is Zoho Bookings the <span className="text-primary-cta">better choice</span>?</h2>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-[color:var(--zb-muted)]">
-            It isn&rsquo;t the right pick for everyone, and neither are we. Here is where {Z.name} has the edge.
+            {NOT_YET} Here is where {Z.name} has the edge.
           </p>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 sm:gap-6">
             {ZOHO_WINS.map((w) => (

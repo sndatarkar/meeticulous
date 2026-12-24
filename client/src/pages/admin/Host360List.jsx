@@ -8,7 +8,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { adminHost360List, adminHost360Managers } from '../../services/api';
 import toast from 'react-hot-toast';
-import { PageHeader, Btn } from '../../components/admin/ui';
+import { PageHeader, Btn, Badge } from '../../components/admin/ui';
 import Ic from '../../components/admin/Ic';
 import { IC } from '../../components/admin/adminNav';
 import { normalizePlan, getPlanBorderLabel } from '../../utils/themeUtils';
@@ -22,11 +22,8 @@ const PAGE_SIZE = 20;
 const PlanBadge = ({ plan }) => {
   const canon = normalizePlan(plan);
   const label = getPlanBorderLabel(canon);
-  const colors = canon === 'supreme' ? 'bg-amber-50 text-amber-700'
-    : canon === 'professional' ? 'bg-purple-50 text-purple-700'
-    : canon === 'creator' ? 'bg-blue-50 text-blue-700'
-    : 'bg-gray-100 text-gray-500';
-  return <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${colors}`}>{label}</span>;
+  const tone = canon === 'supreme' ? 'warn' : canon === 'professional' || canon === 'creator' ? 'info' : 'neutral';
+  return <Badge tone={tone}>{label}</Badge>;
 };
 
 // Host avatar — real photo when we have one, initial only as the fallback.
@@ -36,11 +33,11 @@ const Avatar = ({ host }) => {
   if (src && !broken) {
     return (
       <img src={src} alt="" loading="lazy" onError={() => setBroken(true)}
-        className="w-8 h-8 rounded-lg object-cover flex-shrink-0 bg-gray-100" />
+        className="w-8 h-8 rounded-lg object-cover flex-shrink-0 bg-[var(--adm-hover)]" />
     );
   }
   return (
-    <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0 bg-blue-500">
+    <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-[12px] font-bold flex-shrink-0 bg-maroon">
       {(host.name || '?')[0].toUpperCase()}
     </div>
   );
@@ -50,13 +47,13 @@ const Avatar = ({ host }) => {
 // scanning: 4.5+ green, 4+ lime, 3+ amber, below 3 red. null = never reviewed,
 // which is different from a low score and must not read as one.
 const RatingPill = ({ rating, count }) => {
-  if (rating == null) return <span className="text-[11px] adm-t3">No reviews</span>;
+  if (rating == null) return <span className="text-[12px] adm-t3">No reviews</span>;
   const tone = rating >= 4.5 ? 'bg-emerald-50 text-emerald-700'
     : rating >= 4 ? 'bg-lime-50 text-lime-700'
     : rating >= 3 ? 'bg-amber-50 text-amber-700'
     : 'bg-red-50 text-red-600';
   return (
-    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${tone}`}
+    <span className={`inline-flex items-center gap-1 text-[12px] font-semibold px-2 py-0.5 rounded-full ${tone}`}
       title={`${count} review${count === 1 ? '' : 's'}`}>
       <Ic d={IC.star} size={11} />
       {rating.toFixed(1)}
@@ -139,7 +136,7 @@ const Host360List = () => {
           />
           {search && (
             <button onClick={() => setSearch('')} aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-gray-700">
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-[color:var(--adm-text-1)]">
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           )}
@@ -167,9 +164,9 @@ const Host360List = () => {
         <div className="adm-card rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
-              <thead className="bg-gray-50 border-b adm-border">
+              <thead>
                 <tr>{['Business','Contact Details','Plan','Rating','Revenue','Account Manager','Actions'].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-[10px] font-bold adm-t3r">{h}</th>
+                  <th key={h} className="px-4 py-3 text-left text-[12px] font-semibold adm-t2 whitespace-nowrap">{h}</th>
                 ))}</tr>
               </thead>
               <tbody className="divide-y adm-border">
@@ -180,14 +177,14 @@ const Host360List = () => {
                         <Avatar host={h} />
                         <div>
                           <p className="font-medium adm-t1 text-[13px]">{h.name}</p>
-                          {h.username && <p className="text-[11px] adm-t3">@{h.username}</p>}
+                          {h.username && <p className="text-[12px] adm-t3">@{h.username}</p>}
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-3">
                       <div className="space-y-0.5">
                         <p className="text-[12px] adm-t2">{h.phone || '—'}</p>
-                        <p className="text-[11px] adm-t3">{h.email || '—'}</p>
+                        <p className="text-[12px] adm-t3">{h.email || '—'}</p>
                       </div>
                     </td>
                     <td className="px-4 py-3"><PlanBadge plan={h.plan} /></td>
@@ -213,9 +210,9 @@ const Host360List = () => {
           <p className="text-[12px] adm-t3">Page {page} of {totalPages}</p>
           <div className="flex gap-2">
             <button disabled={page <= 1} onClick={() => setPage(p => p - 1)}
-              className="rounded-lg border adm-border px-3 py-1.5 text-[12px] adm-t2 disabled:opacity-40 hover:bg-gray-50">Prev</button>
+              className="rounded-lg border adm-border px-3 py-1.5 text-[12px] adm-t2 disabled:opacity-40 adm-hoverable">Prev</button>
             <button disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}
-              className="rounded-lg border adm-border px-3 py-1.5 text-[12px] adm-t2 disabled:opacity-40 hover:bg-gray-50">Next</button>
+              className="rounded-lg border adm-border px-3 py-1.5 text-[12px] adm-t2 disabled:opacity-40 adm-hoverable">Next</button>
           </div>
         </div>
       )}

@@ -102,7 +102,7 @@ async function verifyContactOtp({ channel, contact, otp }) {
 // ---- Persist + notify ------------------------------------------------------
 // identity: { logged_in, user_id, is_host, name, email, phone, contact_channel,
 //             contact_verified, visitor_uuid }
-async function recordAndNotify({ conversationId, question, reason, pageUrl, userAgent, identity = {}, existingId = null }) {
+async function recordAndNotify({ conversationId, question, reason, pageUrl, userAgent, identity = {}, existingId = null, summary: given = null }) {
   const reference = buildReference(conversationId);
   // Resolve the concrete channel we'll actually reach them on. Anon flows pin a
   // verified channel; logged-in identities are 'auto' (both on file) — prefer
@@ -153,7 +153,7 @@ async function recordAndNotify({ conversationId, question, reason, pageUrl, user
   (async () => {
     // Fetch the transcript once; summarize and the support email both reuse it.
     const history = await getRecentMessages(conversationId, 12);
-    const summary = await summarize(conversationId, question, history);
+    const summary = given || await summarize(conversationId, question, history);
     if (escalationId) {
       try { await supabaseAdmin.from('bot_escalations').update({ summary }).eq('id', escalationId); }
       catch (_) { /* summary is a nice-to-have */ }
@@ -219,11 +219,11 @@ async function findPending(conversationId) {
 // anon who closed the contact card was told "getting this to a human" and silently
 // dropped (6 of 8 handoffs in one 48h window). One row + one support email per chat —
 // later handoffs in the same chat reuse it. The contact step, if completed, fills it in.
-async function recordPending({ conversationId, question, reason, pageUrl, userAgent, visitorUuid = null }) {
+async function recordPending({ conversationId, question, reason, pageUrl, userAgent, visitorUuid = null, summary = null }) {
   const existing = await findPending(conversationId);
   if (existing) return { reference: buildReference(conversationId), escalationId: existing.id, channel: null, contact: null };
   return recordAndNotify({
-    conversationId, question, reason, pageUrl, userAgent,
+    conversationId, question, reason, pageUrl, userAgent, summary,
     identity: { logged_in: false, visitor_uuid: visitorUuid, contact_verified: false },
   });
 }

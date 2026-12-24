@@ -145,8 +145,8 @@ export const PUBLIC_MENUS = {
     { header: 'Sell', items: [
       { label: '1:1 Bookings', href: '/features/online-scheduling', icon: CalendarCheck },
       { label: 'Digital Products', href: '/features/digital-products' },
-      { label: 'Courses', href: '/features/booking-pages' },
-      { label: 'Memberships', href: '/community' },
+      { label: 'Courses', href: '/features/courses' },
+      { label: 'Memberships', href: '/features/memberships' },
     ] },
     { header: 'Payments & Automation', items: [
       { label: 'UPI & Cards', href: '/features/payments', icon: Wallet },
@@ -196,7 +196,7 @@ export const PUBLIC_MENUS = {
     ] },
     { header: 'Get in Touch', items: [
       { label: 'Contact', href: '/contact', icon: Mail }, { label: 'Enterprise', href: '/enterprise', icon: Building2 },
-      { label: 'Help & Support', href: '/support', icon: Headset }, { label: 'FAQ', href: '/#faq', icon: HelpCircle },
+      { label: 'Help & Support', href: '/help', icon: Headset }, { label: 'FAQ', href: '/#faq', icon: HelpCircle },
     ] },
     { header: 'Socials', items: SOCIALS.map(([label, href]) => ({ label, href })) },
   ], featured: { label: 'See how we compare to Calendly, Topmate & more', href: '/compare', illo: 'illo-company-compare-meeticulous.svg' } },
@@ -207,7 +207,7 @@ const PUBLIC_MOBILE_MENUS = {
   product: [
     { title: 'What you sell', items: [
       ['1:1 Bookings', '/features/online-scheduling'], ['Digital Products', '/features/digital-products'],
-      ['Courses', '/features/booking-pages'], ['Memberships', '/community'],
+      ['Courses', '/features/courses'], ['Memberships', '/features/memberships'],
     ] },
     { title: 'Built-in', items: [
       ['UPI & Cards', '/features/payments'], ['WhatsApp Reminders', '/features/notifications'],

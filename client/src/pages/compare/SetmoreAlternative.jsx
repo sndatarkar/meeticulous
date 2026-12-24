@@ -27,7 +27,7 @@ import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
-import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET, STRIPE_INDIA, SELL_MORE } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
@@ -88,12 +88,12 @@ const SHORT_ANSWER = `Clients pay by UPI? Pick Meeticulous. A small team sharing
 const PICK_SETMORE = [
   "Up to 4 people share the free plan",
   "Clients pay by international card",
-  "You want SMS reminders on Pro",
+  "You already use Square, Stripe or PayPal",
 ];
 const PICK_BAS = [
   "Clients pay by UPI at booking",
   "No payment gateway account to set up",
-  "You want plans billed in rupees",
+  SELL_MORE,
 ];
 
 // Side-by-side rows: [label, Meeticulous, Setmore]. true/false → Yes/No, null → Not listed.
@@ -111,7 +111,7 @@ const ROWS = [
 
 const DIFFERENT = [
   { Icon: Smartphone, title: 'UPI at checkout, on both plans', body: `Clients pay by UPI or card through Razorpay when they book, on the free ${FREE_PLAN.name} plan too.`, link: { to: '/features/payments', label: 'How payments work' } },
-  { Icon: Landmark, title: 'No gateway account to set up', body: 'Meeticulous collects the payment and settles it to your Indian bank account after a one-time KYC. You never open a payment gateway account of your own.' },
+  { Icon: Landmark, title: 'No gateway account to set up', body: `Meeticulous collects the payment and settles it to your Indian bank account after a one-time KYC. You never open a payment gateway account of your own. ${STRIPE_INDIA}` },
   { Icon: Receipt, title: 'Rupee pricing, GST included', body: `Plans are priced in rupees with GST included: ${inr(FREE_PLAN.monthly)} or ${inr(PREMIUM_PLAN.monthly)} a month.`, link: { to: '/pricing', label: 'See pricing' } },
   { Icon: MessageCircle, title: 'WhatsApp reminders', body: `${PREMIUM_PLAN.name} sends WhatsApp reminders. ${FREE_PLAN.name} gets them for your first 14 days of bookings, then switches to email. Google Calendar and Meet work on both plans.` },
 ];
@@ -119,7 +119,7 @@ const DIFFERENT = [
 const BETTER = [
   { Icon: Users, title: 'A free plan for a small team', body: `${S.name}'s free plan covers ${SET_FREE.join(' and ')}. Meeticulous has no team seats: each account is one host.` },
   { Icon: Globe, title: `Pro from ${S.paidFrom.split(' (')[0]}`, body: `Paid plans start at ${S.paidFrom}, in ${S.currency}. If your clients pay by card from abroad through ${PAY_OR}, that can be all you need.` },
-  { Icon: MessageCircle, title: 'SMS reminders on Pro', body: `${S.name} lists SMS reminders on its ${S.sms}. Meeticulous sends reminders by WhatsApp and email, not SMS.` },
+  { Icon: MessageCircle, title: 'SMS reminders outside India', body: `${S.name}'s Pro plan includes SMS reminders. It can't text Indian numbers, so this helps only if your clients are in a country it covers. Meeticulous sends reminders by WhatsApp and email, not SMS.` },
 ];
 
 // Picker: deterministic initial state is 'upi'. `bas` / `setmore` = [badge, fits?].
@@ -206,7 +206,7 @@ export const FAQ = [
   },
   {
     q: 'Does Setmore send WhatsApp reminders?',
-    a: `${S.name}'s pricing page doesn't list WhatsApp reminders. It lists SMS reminders on its ${S.sms}. Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}; the free ${FREE_PLAN.name} plan gets them for your first 14 days of bookings, then email reminders after that.`,
+    a: `${S.name}'s pricing page doesn't list WhatsApp reminders. It lists SMS reminders on Pro, but those texts don't reach Indian numbers; clients here get email. Meeticulous sends WhatsApp reminders on ${PREMIUM_PLAN.name}; the free ${FREE_PLAN.name} plan gets them for your first 14 days of bookings, then email reminders after that.`,
   },
   {
     q: 'How much does Meeticulous cost?',
@@ -379,6 +379,9 @@ const SetmoreAlternative = () => {
             </h1>
             <p className={`mt-4 max-w-xl text-[15px] leading-relaxed sm:text-base lg:text-[17px] ${MUTED}`}>{HERO_SUB}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link to="/become-a-host" className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary-cta px-6 py-3 text-sm font-semibold text-white hover:text-white hover:no-underline hover:opacity-90">
+                Start free
+              </Link>
               <a href="#side-by-side" className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-semibold ${INK} hover:text-[color:var(--mg-ink)] hover:no-underline hover:opacity-90`}>
                 See the side-by-side
               </a>
@@ -446,7 +449,7 @@ const SetmoreAlternative = () => {
           <p className={`mt-5 text-xs leading-relaxed ${MUTED}`}>
             Checked against {S.name}&rsquo;s pricing page in {CHECKED_LABEL}. Prices as published, in their currency.{' '}
             <a href={S.source} target="_blank" rel="noopener noreferrer nofollow" className={TEXT_LINK}>Read {S.name}&rsquo;s pricing page</a>.
-            {' '}&ldquo;Not listed&rdquo; means their pricing page doesn&rsquo;t say.
+            {' '}&ldquo;Not listed&rdquo; means the pages of theirs we read don&rsquo;t say.
           </p>
           <p className={`mt-2 text-xs ${MUTED}`}>{S.name} is a trademark of its owner. Meeticulous isn&rsquo;t affiliated with {S.name}.</p>
         </div>
@@ -479,7 +482,7 @@ const SetmoreAlternative = () => {
           <h2 className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
             When is {S.name} <span className="text-[color:var(--mg-glow)]">the better choice?</span>
           </h2>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/80">Plenty of people should stay on {S.name}. Here&rsquo;s when it&rsquo;s the better fit.</p>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/80">{NOT_YET} Here&rsquo;s when {S.name} is the better fit.</p>
           <div className="mt-12 grid gap-5 sm:gap-6 md:grid-cols-3">
             {BETTER.map(({ Icon, title, body }) => (
               <div key={title} className="rounded-[24px] border border-white/10 bg-white/[0.04] p-7">

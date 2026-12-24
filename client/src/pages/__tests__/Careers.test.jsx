@@ -26,7 +26,7 @@ describe('Careers page', () => {
 
   it('has the redesign sections: hero CTAs, fact strip, values; no perks or closing CTA', () => {
     renderPage();
-    expect(screen.getAllByRole('link', { name: /see open roles/i })[0]).toHaveAttribute('href', '#open-roles');
+    expect(screen.getAllByRole('link', { name: /see open roles|write to us/i })[0]).toHaveAttribute('href', '#open-roles');
     expect(screen.getByRole('link', { name: /meet the team/i })).toHaveAttribute('href', '/about#team');
     expect(screen.getByRole('region', { name: /working at meeticulous/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /why build with us/i })).toBeInTheDocument();
@@ -36,9 +36,9 @@ describe('Careers page', () => {
     expect(screen.queryByRole('heading', { name: /don't see your role/i })).toBeNull();
   });
 
-  it('lists each open role as a link to its detail page', () => {
-    renderPage();
-    const link = screen.getByRole('link', { name: /digital marketeer/i });
-    expect(link).toHaveAttribute('href', '/careers/digital-marketeer');
+  it('links no role page while every role is closed', () => {
+    const { container } = renderPage();
+    expect(getOpenJobs()).toHaveLength(0);
+    expect(container.querySelector('a[href^="/careers/"]')).toBeNull();
   });
 });

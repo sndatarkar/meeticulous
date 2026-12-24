@@ -26,7 +26,7 @@ const Td = ({ children, className = '' }) => (
 const Refund = () => (
   <LegalLayout
     title="Refund & Cancellation Policy"
-    updated="11 December 2026"
+    updated="23 December 2026"
     effective={MARKETPLACE_EFFECTIVE}
     current="/refund"
     description="Meeticulous refund and cancellation policy — cancellation windows, what is refundable, video courses, paid memberships, host cancellations, timelines, and how to claim."
@@ -161,12 +161,11 @@ const Refund = () => (
         <li><strong>Cancel any time.</strong> You can cancel from <Link to="/user/memberships" className="text-primary hover:underline">your memberships</Link>. Cancelling stops the next renewal. Your membership stays active until the end of the period you have already paid for, and then ends. If the host has a free tier, you move to it.</li>
         <li><strong>Ending it straight away.</strong> After cancelling you can also choose to end access at once. This does not bring a refund for the days left.</li>
         <li><strong>Changing your mind.</strong> Until that date you can keep the membership by approving a new AutoPay. Nothing is charged until your next renewal date.</li>
-        <li><strong>No automatic refund for the current period.</strong> Cancelling does not refund the period already paid for. Any refund request is reviewed case by case by our team, who may consult the host.</li>
         <li><strong>Moving up a tier</strong> takes effect straight away. You pay only the difference between the two tiers for the days left in your current period, and the new tier&rsquo;s full price is charged from your next renewal date. You are never charged twice for the same days.</li>
         <li><strong>Moving down a tier, or between monthly and yearly:</strong> you approve the new plan now and pay nothing. You keep your current tier until the end of the period you have paid for; the new plan starts, and is charged, then.</li>
         <li><strong>If a renewal payment fails,</strong> we will let you know. Your membership may stay active for a short time while payment is retried, and may end if it cannot be collected.</li>
         <li><strong>Free tiers</strong> involve no payment, so there is nothing to refund. You can leave a free tier at any time.</li>
-        <li><strong>You get a full refund</strong> of a membership charge in the cases listed in Section 3 &mdash; for example if you were charged twice or charged after your cancellation took effect.</li>
+        <li><strong>Memberships are not refundable,</strong> whether monthly or yearly, including days you do not use. The exception is a wrong charge listed in Section 3 &mdash; for example if you were charged twice or charged after your cancellation took effect. We return that charge in full.</li>
       </ul>
     </Section>
 
