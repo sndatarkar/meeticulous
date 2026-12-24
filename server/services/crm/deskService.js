@@ -60,12 +60,15 @@ function mergeById(entries) {
   return [...byId.values()];
 }
 
-const FIELDS = ['id', 'name', 'business_name', 'status', 'score', 'intent', 'next_action',
+const FIELDS = ['id', 'name', 'business_name', 'profession', 'city', 'status', 'score', 'intent', 'next_action',
   'owner_admin_id', 'last_contacted_at', 'last_reply_at', 'last_reply_intent', 'expected_value_paise'];
 
 function shape(lead, reasons) {
   const out = {};
   for (const f of FIELDS) out[f] = lead[f] ?? null;
+  // Which buttons make sense, without putting the address or number in the list.
+  out.has_email = !!lead.email;
+  out.has_phone = !!lead.phone;
   out.reasons = reasons || lead._reasons || [];
   return out;
 }
@@ -90,6 +93,18 @@ async function teamProfileIds() {
 }
 const notOurs = (rows, team) => (rows || []).filter((l) => !team.has(l.profile_id));
 
+// Snoozed = an open follow-up that isn't due yet. The lead stays off the desk until it
+// is, unless they write to us after it was set.
+async function snoozedLeads() {
+  const { data } = await supabaseAdmin.from('lead_follow_ups').select('lead_id, created_at')
+    .eq('status', 'open').gt('due_at', new Date().toISOString()).limit(1000);
+  const since = new Map();
+  for (const f of data || []) if (!(since.get(f.lead_id) > f.created_at)) since.set(f.lead_id, f.created_at || '');
+  return since;
+}
+const repliedSince = (lead, snoozed) => !snoozed.has(lead.id)
+  || new Date(lead.last_reply_at) > new Date(snoozed.get(lead.id) || 0);
+
 function endOfTodayIso() {
   const d = new Date();
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).toISOString();
@@ -103,11 +118,11 @@ const intentRank = (l) => INTENT_RANK[l.last_reply_intent] ?? INTENT_RANK.other;
 const replyReason = (l) =>
   (l.last_reply_intent ? `Replied — ${l.last_reply_intent.replace('_', ' ')}` : 'Replied — unanswered');
 
-async function replies(limit, team) {
+async function replies(limit, team, snoozed) {
   const { data } = await openBase()
     .not('last_reply_at', 'is', null)
     .order('last_reply_at', { ascending: true }).limit(CANDIDATE_CAP);
-  const rows = notOurs(data, team).filter(isUnansweredReply).sort((a, b) => intentRank(a) - intentRank(b));
+  const rows = notOurs(data, team).filter(isUnansweredReply).filter((l) => repliedSince(l, snoozed)).sort((a, b) => intentRank(a) - intentRank(b));
   return pack(rows, limit, (l) => [replyReason(l)]);
 }
 
@@ -115,15 +130,15 @@ async function replies(limit, team) {
 // with the agent sales report so both count the same leads.
 const HIGH_INTENT_STATUSES = ['new', 'contacted', 'replied', 'qualified'];
 
-async function highIntent(limit, team) {
+async function highIntent(limit, team, snoozed) {
   const { data } = await supabaseAdmin.from('leads').select('*')
     .eq('intent', 'high').is('owner_admin_id', null)
     .in('status', HIGH_INTENT_STATUSES)
     .order('score', { ascending: false }).limit(CANDIDATE_CAP);
-  return pack(notOurs(data, team), limit, (l) => [`High intent (score ${l.score ?? 0})`]);
+  return pack(notOurs(data, team).filter((l) => !snoozed.has(l.id)), limit, (l) => [`High intent (score ${l.score ?? 0})`]);
 }
 
-async function followupsDue(limit, team) {
+async function followupsDue(limit, team, snoozed) {
   const end = endOfTodayIso();
   // Union both mechanisms: explicit follow-up tasks AND the leads the automation
   // hands to a person (never its own "Enroll: …" plans).
@@ -145,7 +160,7 @@ async function followupsDue(limit, team) {
   // Tasks first (they carry an explicit title), then next_action leads; dedup.
   const entries = [
     ...taskLeads.map((l) => ({ lead: l, reason: `Follow-up due: ${(title.get(l.id) || '').trim()}`.trim() })),
-    ...(naLeads || []).map((l) => ({ lead: l, reason: 'Needs a person' })),
+    ...(naLeads || []).filter((l) => !snoozed.has(l.id)).map((l) => ({ lead: l, reason: 'Needs a person' })),
   ];
   return pack(notOurs(mergeById(entries), team), limit);
 }
@@ -169,15 +184,9 @@ async function accountCtx(profileIds) {
 }
 
 /** Signed-up hosts without a paid booking, each with the next setup step as next_action. */
-async function activationRows(team) {
+async function activationRows(team, snoozed) {
   const { data } = await openBase().not('profile_id', 'is', null).limit(CANDIDATE_CAP);
-  const mine = notOurs(data, team);
-  if (!mine.length) return [];
-  // Snoozed = an open follow-up that isn't due yet. It comes back through the overdue queue.
-  const { data: later } = await supabaseAdmin.from('lead_follow_ups').select('lead_id')
-    .eq('status', 'open').gt('due_at', new Date().toISOString()).in('lead_id', mine.map((l) => l.id));
-  const snoozed = new Set((later || []).map((f) => f.lead_id));
-  const cands = mine.filter((l) => !snoozed.has(l.id));
+  const cands = notOurs(data, team).filter((l) => !snoozed.has(l.id));
   const { onboarded, hasBooking, priced, shared } = await accountCtx(cands.map((l) => l.profile_id));
   const rows = [];
   for (const l of cands) {
@@ -189,14 +198,14 @@ async function activationRows(team) {
   return rows;
 }
 
-async function needsAttention(limit, team, setupRows) {
+async function needsAttention(limit, team, snoozed, setupRows) {
   const nowIso = new Date().toISOString();
   const weekAgoIso = new Date(Date.now() - 7 * 864e5).toISOString();
 
   // 1. unanswered replies
   const { data: repCand } = await openBase()
     .not('last_reply_at', 'is', null).order('last_reply_at', { ascending: true }).limit(CANDIDATE_CAP);
-  const replyRows = (repCand || []).filter(isUnansweredReply)
+  const replyRows = (repCand || []).filter(isUnansweredReply).filter((l) => repliedSince(l, snoozed))
     .sort((a, b) => intentRank(a) - intentRank(b)).map((l) => ({ lead: l, reason: replyReason(l) }));
 
   // 2. overdue follow-up tasks, and leads the automation hands to a person.
@@ -210,12 +219,12 @@ async function needsAttention(limit, team, setupRows) {
     const { data: ovLeads } = await openBase().in('id', ovTaskIds);
     for (const l of ovLeads || []) overdueRows.push({ lead: l, reason: 'Follow-up overdue' });
   }
-  for (const l of ovNa || []) overdueRows.push({ lead: l, reason: 'Needs a person' });
+  for (const l of ovNa || []) if (!snoozed.has(l.id)) overdueRows.push({ lead: l, reason: 'Needs a person' });
 
   // 3. high-value, gone quiet 7+ days
   const { data: hv } = await openBase()
     .gt('expected_value_paise', 0).lt('last_activity_at', weekAgoIso).limit(CANDIDATE_CAP);
-  const hvRows = (hv || []).map((l) => ({ lead: l, reason: 'High value — no touch 7d' }));
+  const hvRows = (hv || []).filter((l) => !snoozed.has(l.id)).map((l) => ({ lead: l, reason: 'High value — no touch 7d' }));
 
   // Priority order: overdue first, then replies, then hosts to help set up, then stale value.
   const setup = setupRows.map((l) => ({ lead: l, reason: l._reasons[0] }));
@@ -225,10 +234,11 @@ async function needsAttention(limit, team, setupRows) {
 
 /** All five queues. */
 async function getDesk(limit = DEFAULT_LIMIT) {
-  const team = await teamProfileIds();
-  const setupRows = await activationRows(team);
+  const [team, snoozed] = await Promise.all([teamProfileIds(), snoozedLeads()]);
+  const setupRows = await activationRows(team, snoozed);
   const [needs_attention, repliesQ, followups, high_intent] = await Promise.all([
-    needsAttention(limit, team, setupRows), replies(limit, team), followupsDue(limit, team), highIntent(limit, team),
+    needsAttention(limit, team, snoozed, setupRows), replies(limit, team, snoozed),
+    followupsDue(limit, team, snoozed), highIntent(limit, team, snoozed),
   ]);
   return { needs_attention, replies: repliesQ, followups, high_intent, activation: pack(setupRows, limit) };
 }
@@ -300,6 +310,6 @@ async function getRelationships(limit = DEFAULT_LIMIT) {
 }
 
 module.exports = {
-  getDesk, getRelationships, rankRecommendations, flattenRec, HIGH_INTENT_STATUSES,
+  getDesk, endOfTodayIso, getRelationships, rankRecommendations, flattenRec, HIGH_INTENT_STATUSES,
   isUnansweredReply, activationReason, mergeById, shape, intentRank, replyReason,
 };
