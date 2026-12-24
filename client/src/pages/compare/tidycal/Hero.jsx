@@ -42,7 +42,7 @@ export default function Hero({ lead }) {
         <Tile i={2} shape="square tc-tile--quarter" tone="bg-rose" />
       </div>
       <div className="tc-tiles tc-tiles--side tc-tiles--right hidden lg:grid" aria-hidden="true">
-        <Tile i={1} shape="tall tc-tile--dome" tone="bg-maroon-dark"><Illo name="payment-dark" /></Tile>
+        <Tile i={1} shape="tall tc-tile--dome" tone="bg-maroon-dark"><Illo name="reminder-dark" /></Tile>
         <BookedSlot i={2} time="4:00 pm" />
       </div>
 
@@ -85,8 +85,8 @@ export default function Hero({ lead }) {
       <div className="tc-tiles tc-tiles--row grid pb-8 lg:hidden" aria-hidden="true">
         <OpenSlot i={0} time="10:30 am" />
         <Tile i={1} shape="square" tone="bg-maroon"><Pal /></Tile>
-        <Tile i={2} shape="square" tone="bg-blush"><Illo name="reminder-light" /></Tile>
-        <Tile i={3} shape="square" tone="bg-maroon-dark"><Illo name="payment-dark" /></Tile>
+        <Tile i={2} shape="square" tone="bg-blush"><Illo name="availability-light" /></Tile>
+        <Tile i={3} shape="square" tone="bg-maroon-dark"><Illo name="reminder-dark" /></Tile>
         <BookedSlot i={4} time="4:00 pm" />
       </div>
     </section>

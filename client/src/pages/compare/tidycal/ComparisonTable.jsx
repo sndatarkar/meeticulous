@@ -4,7 +4,7 @@
 
 import { Fragment } from 'react';
 import { Check } from 'lucide-react';
-import { CHECKED_LABEL, STRIPE_INDIA } from '../../../data/competitors';
+import { CHECKED_LABEL, STRIPE_INDIA, STRIPE_INDIA_SOURCE } from '../../../data/competitors';
 import {
   FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT,
   STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT,
@@ -74,7 +74,7 @@ export default function ComparisonTable() {
     // Margin, not padding, above: #comparison links then land on the heading, not on empty space.
     <section id="comparison" className={`mt-16 scroll-mt-24 sm:mt-20 lg:mt-24 ${GUTTER}`} aria-labelledby="comparison-heading">
       <div className="mx-auto max-w-[62rem]">
-        <h2 id="comparison-heading" className={TITLE}>Pricing and features side by side</h2>
+        <h2 id="comparison-heading" className={TITLE}>{US} vs {C.name}: pricing and features</h2>
         <div className="mt-9 rounded-xl bg-[var(--bg-surface)] px-3 py-2 [box-shadow:var(--shadow-md)] sm:mt-12 sm:px-6 md:py-6">
           <table role="table" aria-labelledby="comparison-caption" className="block w-full border-separate border-spacing-0 text-left md:table md:table-fixed">
             <caption id="comparison-caption" className="sr-only">{US} and {C.name} compared on price, payments and features</caption>
@@ -101,7 +101,9 @@ export default function ComparisonTable() {
         </div>
         <p className="mx-auto mb-0 mt-6 max-w-[45rem] text-pretty text-center text-sm leading-relaxed text-[color:var(--fg-2)]">
           &ldquo;Not listed&rdquo; means the {C.name} pages we read don&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
-          Payment gateway fees are extra on appointments. {STRIPE_INDIA} Prices checked {CHECKED_LABEL} on{' '}
+          Payment gateway fees are extra on appointments. {STRIPE_INDIA} See{' '}
+          <a href={STRIPE_INDIA_SOURCE} target="_blank" rel="nofollow noopener noreferrer" className="underline underline-offset-2">Stripe&rsquo;s India page</a>.
+          Prices checked {CHECKED_LABEL} on{' '}
           <a href={C.source} target="_blank" rel="nofollow noopener noreferrer" className="underline underline-offset-2">{C.name} pricing</a>.
           Meeticulous is not affiliated with {C.name}.
         </p>
