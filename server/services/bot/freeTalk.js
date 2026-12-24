@@ -174,7 +174,8 @@ async function talk({ question, history = [], channel = 'widget', audience = nul
   const gate = botTools.confirmGate();
   const out = { answer: '', escalate: false, reason: null, summary: null, missing: [], cited_sources: [], didWrite: false, skip: false, tools: [] };
   const say = (t) => { if (t) { out.answer += t; onDelta(t); } };
-  // Her first words wait until we know whether they are the sticker sign, so nobody sees it.
+  // The first words after each lookup wait until we know whether they are the sticker sign, so
+  // nobody sees it. The sticker itself only ever opens the whole reply.
   let opening = '';
   let opened = false;
   let sticker = false;
@@ -184,8 +185,9 @@ async function talk({ question, history = [], channel = 'widget', audience = nul
     if (NAHI_SIGN.startsWith(opening.trim().toUpperCase())) return undefined;
     opened = true;
     const rest = opening.replace(NAHI_SIGN_RE, '');
-    sticker = rest !== opening && nahiAllowed({ question, history, channel });
-    return say((sticker ? NAHI_LINE : '') + rest);
+    if (rest === opening || out.answer || !nahiAllowed({ question, history, channel })) return say(rest);
+    sticker = true;
+    return say(NAHI_LINE + rest);
   };
 
   const runTool = async (name, input) => {
@@ -220,6 +222,7 @@ async function talk({ question, history = [], channel = 'widget', audience = nul
         ...(last ? { tool_choice: { type: 'none' } } : {}), // time to answer
       });
       let first = true;
+      if (opened) { opened = false; opening = ''; }
       for await (const ev of stream) {
         if (ev.type !== 'content_block_delta' || ev.delta?.type !== 'text_delta') continue;
         if (first && out.answer) say('\n\n'); // she wrote a line, looked something up, and goes on

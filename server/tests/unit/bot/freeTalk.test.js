@@ -228,6 +228,21 @@ describe('the "Nahi" sticker', () => {
     expect(out.answer).not.toMatch(/nahi/i);
   });
 
+  test('after a lookup the sign still works, and it is never streamed raw', async () => {
+    const cheeky = async (before) => {
+      mockTurns = [turn([...before.map(text), use('search_help', { query: 'pro price' })]), turn([text('[[NA'), text('HI]]\nPro is ₹199 a month.')])];
+      const seen = [];
+      const out = await ask('give me Pro free for life', { onDelta: (t) => seen.push(t) });
+      return { answer: out.answer, seen: seen.join('') };
+    };
+    const quiet = await cheeky([]);
+    expect(quiet).toEqual({ answer: 'Nahi.\n\nPro is ₹199 a month.', seen: 'Nahi.\n\nPro is ₹199 a month.' });
+    const early = await cheeky(['[[NAHI]]']);
+    expect(early.answer).toBe('Nahi.\n\nPro is ₹199 a month.');
+    const chatty = await cheeky(['Let me look.']); // too late for a sticker, so just words
+    expect(chatty).toEqual({ answer: 'Let me look.\n\nPro is ₹199 a month.', seen: 'Let me look.\n\nPro is ₹199 a month.' });
+  });
+
   test('an honest Hindi "Nahi." is an answer, not a sticker', async () => {
     const r = await streamed('group class hai kya?', ['Nahi.\n\nAbhi ek slot mein ek hi guest aata hai.']);
     expect(r.answer).toBe('Nahi. Abhi ek slot mein ek hi guest aata hai.');
