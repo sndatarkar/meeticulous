@@ -14,8 +14,16 @@
 
 const { supabaseAdmin } = require('../config/supabase');
 const { isDemoPayment } = require('../lib/demoPayment');
+const { PAYOUT_DUE_COLS, keepsPayout, hostPayoutDue } = require('../lib/hostPayoutDue');
 
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+// When the clearing window starts: completion, or the booked time for a session the guest
+// cancelled late (it never completes). NaN when unknown.
+const doneMs = (b) => {
+  const at = b.completed_at || (keepsPayout(b) ? b.scheduled_at : null);
+  return at ? new Date(at).getTime() : NaN;
+};
 
 // PostgREST caps a plain select at 1,000 rows and truncates silently, which would
 // under-report a host's (or the whole platform's) balance once bookings pass that.
@@ -90,7 +98,7 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
 
   const { data: bookings, error: bErr } = await fetchAll(() => supabaseAdmin
     .from('bookings')
-    .select('vendor_amount, settlement_status, completed_at, payment_status, transfer_status, razorpay_payment_id')
+    .select(`${PAYOUT_DUE_COLS}, completed_at, payment_status, transfer_status, razorpay_payment_id`)
     .eq('host_id', hostId)
     .order('id'));
   if (bErr) throw new Error(`settlementService: bookings query failed: ${bErr.message}`);
@@ -101,7 +109,7 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
     // A negative value (only reachable via a corrupted booking row) would silently
     // suppress a host's real matured balance, so treat it as 0 defensively.
     if (isDemoPayment(b.razorpay_payment_id)) continue; // seeded demo money is never owed
-    const amt = Math.max(0, Number(b.vendor_amount) || 0);
+    const amt = hostPayoutDue(b);
     const ss = b.settlement_status;
     if (ss === 'cancelled' || ss === 'not_eligible' || b.payment_status === 'refunded') continue;
     // v3.99 auto Route rail: a booking already paid (processed) or in-flight (held,
@@ -115,7 +123,7 @@ async function computeSettlementBalance(hostId, clearingDays, nowMs = Date.now()
     if (ts === 'processed') { autoPaidOut += amt; continue; }
     if (ts === 'pending' || ts === 'creating') { autoInTransit += amt; continue; }
     if (ss === 'eligible_for_settlement') {
-      const completedMs = b.completed_at ? new Date(b.completed_at).getTime() : NaN;
+      const completedMs = doneMs(b);
       if (Number.isFinite(completedMs) && completedMs <= cutoff) matured += amt;
       else clearing += amt;   // in-window OR missing/invalid completed_at -> clearing (visible, not yet withdrawable)
     } else if (b.payment_status === 'paid' && ss === 'pending_completion') {
@@ -191,7 +199,7 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
 
   const { data: bookings, error: bErr } = await fetchAll(() => supabaseAdmin
     .from('bookings')
-    .select('host_id, vendor_amount, settlement_status, completed_at, payment_status, transfer_status, razorpay_payment_id')
+    .select(`host_id, ${PAYOUT_DUE_COLS}, completed_at, payment_status, transfer_status, razorpay_payment_id`)
     .not('host_id', 'is', null)
     .order('id'));
   if (bErr) throw new Error(`settlementService: bookings query failed: ${bErr.message}`);
@@ -227,7 +235,7 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
   for (const bk of bookings || []) {
     if (isDemoPayment(bk.razorpay_payment_id)) continue; // seeded demo money is never owed
     const b = bucket(bk.host_id);
-    const amt = Math.max(0, Number(bk.vendor_amount) || 0);
+    const amt = hostPayoutDue(bk);
     const ss = bk.settlement_status;
     if (ss === 'cancelled' || ss === 'not_eligible' || bk.payment_status === 'refunded') continue;
     // Auto Route rail (see computeSettlementBalance): already-paid / held bookings are
@@ -236,7 +244,7 @@ async function computeAllSettlementBalances(clearingDays, nowMs = Date.now()) {
     if (ts === 'processed') { b.autoPaidOut += amt; continue; }
     if (ts === 'pending' || ts === 'creating') { b.autoInTransit += amt; continue; }
     if (ss === 'eligible_for_settlement') {
-      const completedMs = bk.completed_at ? new Date(bk.completed_at).getTime() : NaN;
+      const completedMs = doneMs(bk);
       if (Number.isFinite(completedMs) && completedMs <= cutoff) b.matured += amt;
       else b.clearing += amt;
     } else if (bk.payment_status === 'paid' && ss === 'pending_completion') {
