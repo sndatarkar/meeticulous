@@ -14,6 +14,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const supabaseStore = require('../services/storage/supabaseStore');
 const { stores: productStores, supabase: supabaseProducts } = require('../services/storage/productFiles');
+const { namesOtherOwner } = require('./storageKey');
 
 const IMAGES_BUCKET = 'images'; // public — profile/cover photos
 const KYC_BUCKET = 'kyc'; // private — KYC submissions + admin host documents
@@ -92,7 +93,8 @@ const hasSoldProducts = async (userId) => {
  * @param {string} userId
  * @param {{profile_image?: string, cover_image?: string}} profile - the row's
  *        image URLs, read BEFORE the delete. Optional; it catches images whose
- *        name does not start with the user's id.
+ *        name does not start with the user's id. Only keys in IMAGE_FOLDERS that
+ *        name no other account are removed.
  * @returns {Promise<{images: number, kyc: number, support: number, products: number}>}
  *        removed per bucket.
  */
@@ -103,7 +105,7 @@ const purgeUserStorage = async (userId, profile = {}) => {
   // 1) Public images: the two on the profile row, plus everything the user uploaded.
   const imageKeys = new Set([profile?.profile_image, profile?.cover_image]
     .map(imagesPathFromUrl)
-    .filter(Boolean));
+    .filter((k) => k && IMAGE_FOLDERS.includes(k.split('/')[0]) && !namesOtherOwner(k, userId)));
   const images = supabaseStore(IMAGES_BUCKET);
   for (const folder of IMAGE_FOLDERS) {
     for (const k of await images.list(folder, `${userId}_`)) imageKeys.add(k);

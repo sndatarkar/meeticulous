@@ -62,8 +62,8 @@ The client's Content-Security-Policy (`client/vercel.json`) already allows `http
 3. As a host on `https://meeticulous.com`, open a new product. The file field should say **max 100 MB**.
 4. Upload a PDF over 2 MB. The percentage should rise, then the file name appears. Save the product.
 5. Get it as a buyer and download it. The file should download and open.
-6. Update the pages that state the 2 MB limit: `docs/help/selling-digital-products.md`, `docs/help/troubleshooting-and-errors.md`, `client/src/pages/features/DigitalProductsFeature.jsx`, `client/src/data/glossaryData.js` and `client/src/data/blogPosts.js`. Then reseed the help bot's knowledge base.
+6. Update the pages that state the 2 MB limit: `docs/help/selling-digital-products.md`, `docs/help/troubleshooting-and-errors.md`, `client/src/pages/features/DigitalProductsFeature.jsx`, `client/src/data/glossaryData.js` and `client/src/data/blogPosts.js`. Also update `client/src/pages/Privacy.jsx` and `client/src/pages/Security.jsx`, which name where files are stored and must name Cloudflare once the switch is on. Then reseed the help bot's knowledge base.
 
 ## Turn it off
 
-Turn off `r2_product_files`. New uploads use the 2 MB path again. Files already in R2 stay downloadable as long as the four variables stay set. Put the 2 MB wording back on the pages above.
+Turn off `r2_product_files`. New uploads use the 2 MB path again. Files already in R2 stay downloadable as long as the four variables stay set. Put the 2 MB wording back on the pages above, but `Privacy.jsx` and `Security.jsx` keep naming Cloudflare while any file is still there.

@@ -223,10 +223,12 @@ describe('list', () => {
 describe('remove', () => {
   it('deletes each key and counts the ones that went', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    reply(new Response(null, { status: 204 }), xml('', 403), new Response(null, { status: 204 }));
+    // Deletes run at the same time, so the failing one is picked by path, not by turn.
+    global.fetch.mockImplementation(async (r) => (new URL(r.url).pathname.endsWith('/p/b')
+      ? xml('', 403) : new Response(null, { status: 204 })));
     await expect(r2Store().remove(['p/a', 'p/b', 'p/c'])).resolves.toBe(2);
-    expect(sent(0).method).toBe('DELETE');
-    expect(new URL(sent(2).url).pathname).toBe('/private-files/p/c');
+    expect(global.fetch.mock.calls.map(([r]) => `${r.method} ${new URL(r.url).pathname}`).sort())
+      .toEqual(['a', 'b', 'c'].map((k) => `DELETE /private-files/p/${k}`));
     expect(warn.mock.calls.flat().join(' ')).toContain('r2 remove failed: 403');
   });
 
