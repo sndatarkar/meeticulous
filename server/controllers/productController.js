@@ -40,7 +40,8 @@ const isForeignFile = (fileUrl, hostId) => {
 // The key is checked again here, not only on save: it is signed with the service
 // role. Older rows hold keys without a host folder, so only an unsafe key or one
 // that names another host is refused.
-const signProductFile = async (fileUrl, hostId) => {
+// `title` names the downloaded file where the store supports it (R2).
+const signProductFile = async (fileUrl, hostId, title) => {
   const found = locate(fileUrl);
   if (!found) return fileUrl;
   const { store, key: objectKey } = found;
@@ -48,7 +49,9 @@ const signProductFile = async (fileUrl, hostId) => {
     securityLog('PRODUCT_FILE_KEY_REFUSED', { host_id: hostId });
     return null;
   }
-  return store.signedUrl(objectKey, SIGNED_URL_TTL_SECONDS);
+  if (!store) return null; // in R2, but R2 is not set up here
+  const filename = title && `${title}.${objectKey.split('.').pop()}`;
+  return store.signedUrl(objectKey, SIGNED_URL_TTL_SECONDS, filename);
 };
 
 // Build a slug that is unique within a host's catalogue, so a product can be
@@ -291,7 +294,7 @@ const downloadProduct = async (req, res) => {
     if (!fileUrl) return res.status(404).json({ message: 'File not found. Contact the seller.' });
 
     // Mint a short-lived signed URL instead of leaking the public storage URL.
-    const signedUrl = await signProductFile(fileUrl, purchase.products.host_id || purchase.host_id);
+    const signedUrl = await signProductFile(fileUrl, purchase.products.host_id || purchase.host_id, purchase.products.title);
     if (!signedUrl) return res.status(404).json({ message: 'File not found. Contact the seller.' });
 
     // Count the download only once there is a file to hand over, so a failed

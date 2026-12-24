@@ -126,3 +126,41 @@ describe('productFiles', () => {
     expect(mockFrom).toHaveBeenCalledWith('products');
   });
 });
+
+describe('productFiles with R2', () => {
+  const { locate, stores } = require('../../services/storage/productFiles');
+  const ID = '11111111-2222-3333-4444-555555555555';
+  const KEY = `products/${ID}/1_a.pdf`;
+  const OURS = `https://acct1.r2.cloudflarestorage.com/files/${KEY}`;
+  const ENV = { R2_ACCOUNT_ID: 'acct1', R2_ACCESS_KEY_ID: 'id', R2_SECRET_ACCESS_KEY: 'dummy', R2_PRIVATE_BUCKET: 'files' };
+  const saved = Object.fromEntries(Object.keys(ENV).map((k) => [k, process.env[k]]));
+  const clear = () => { for (const k of Object.keys(ENV)) delete process.env[k]; };
+  beforeEach(() => Object.assign(process.env, ENV));
+  afterEach(() => { clear(); for (const [k, v] of Object.entries(saved)) if (v !== undefined) process.env[k] = v; });
+
+  test('finds our own files, however the host name is written', () => {
+    for (const url of [OURS, OURS.replace('https://acct1', 'HTTPS://ACCT1')]) {
+      const found = locate(url);
+      expect(found.key).toBe(KEY);
+      expect(found.store.urlFor(found.key)).toBe(OURS);
+    }
+  });
+
+  test.each([
+    OURS.replace('acct1', 'acct2'), OURS.replace('/files/', '/other/'), OURS.replace('/files/', '/files2/'),
+    OURS.replace('https:', 'http:'), OURS.replace('.r2.cloudflarestorage.com', '.r2.cloudflarestorage.com.evil.example'),
+  ])('%s is an external link', (url) => expect(locate(url)).toBeNull());
+
+  test('without R2 set up, an address shaped like ours has no store', () => {
+    clear();
+    expect(locate(OURS)).toEqual({ store: null, key: KEY });
+    expect(locate(OURS.replace('/products/', '/incoming/products/'))).toEqual({ store: null, key: `incoming/${KEY}` });
+    expect(locate('https://acct1.r2.cloudflarestorage.com/files/holiday.pdf')).toBeNull();
+  });
+
+  test('R2 is a second store only when it is set up', () => {
+    expect(stores()).toHaveLength(2);
+    clear();
+    expect(stores()).toHaveLength(1);
+  });
+});

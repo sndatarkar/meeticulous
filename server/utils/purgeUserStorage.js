@@ -129,11 +129,13 @@ const purgeUserStorage = async (userId, profile = {}) => {
   }
 
   // 4) Product files, in both folder forms uploads have used. A host with sales is
-  //    never deleted (hasSoldProducts), so no buyer needs any of these.
+  //    never deleted (hasSoldProducts), so no buyer needs any of these. incoming/ holds
+  //    direct uploads that were never finished.
   for (const store of productStores()) {
     removed.products += await store.remove([
       ...(await store.list(`products/${userId}`)),
       ...(await store.list(userId)),
+      ...(await store.list(`incoming/products/${userId}`)),
     ]);
   }
 

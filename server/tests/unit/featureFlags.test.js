@@ -72,3 +72,12 @@ test('caches within TTL (one DB read for two calls)', async () => {
   await featureFlags.isFeatureEnabled('reschedule');
   expect(mockFrom).toHaveBeenCalledTimes(1);
 });
+
+// New product uploads go to Cloudflare only once an admin says so.
+test('fail-closed: r2_product_files is DISABLED when absent and on DB error', async () => {
+  wire([]);
+  expect(await featureFlags.isFeatureEnabled('r2_product_files')).toBe(false);
+  featureFlags.clearCache();
+  wire(null, { message: 'boom' });
+  expect(await featureFlags.isFeatureEnabled('r2_product_files')).toBe(false);
+});
