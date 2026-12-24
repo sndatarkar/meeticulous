@@ -948,8 +948,8 @@ input:where([type='checkbox'], [type='radio']) {
 
 /* Homepage headline with changing words (LivingHeadline.jsx + CycleWord.jsx). Every row is
    one unbroken line of a fixed height, so changing words never move anything below it.
-   The sizes let the longest words fit from 320px and clear the mascot on desktop: longest row = 14.8em, so 4vw type + 26.5vw of art fit side by side. */
-.home-hero-h1--living { font-size: clamp(1.25rem, 8.2vw, 3rem); max-width: none; line-height: 1; }
+   The sizes let the longest words fit from 320px and fill the width on desktop (longest row = 14.8em; the height cap keeps the link box above the fold). */
+.home-hero-h1--living { font-size: clamp(1.25rem, 8.4vw, 3rem); max-width: none; line-height: 1; }
 .living-headline { display: block; line-height: max(44px, 1.4em); white-space: nowrap; }
 .cycle-word {
   display: inline-flex; align-items: center; vertical-align: top;
@@ -976,9 +976,25 @@ input:where([type='checkbox'], [type='radio']) {
   .home-hero-h1--living { font-size: clamp(2.25rem, 5.6vw, 3.4rem); }
 }
 @media (min-width: 1024px) {
-  .home-hero-h1--living { font-size: clamp(2.5rem, 4vw, 4.25rem); }
+  .home-hero-h1--living { font-size: clamp(2.5rem, min(5.4vw, 9.2svh), 5.5rem); }
   /* .home-wide lifts every max-width; this keeps the text under the headline off the mascot. */
-  .home-hero .home-hero-sub { max-width: clamp(24rem, 46vw, 42rem); }
+  .home-hero p.home-hero-sub { max-width: clamp(24rem, 46vw, 42rem); }
+}
+
+/* Homepage: no artwork, everything on the centre line, so the headline can use the full width. */
+.home-hero--centre { text-align: center; }
+.home-hero--centre .home-hero-grid { grid-template-columns: minmax(0, 1fr); }
+.home-hero--centre .home-hero-sub,
+.home-hero--centre .home-hero-cta > * { margin-inline: auto; }
+.home-hero--centre .home-hero-cta > p { justify-content: center; text-wrap: balance; }
+.home-hero--centre .home-hero-cta > p > [aria-hidden] { display: none; }
+.home-hero--centre .home-hero-sub { text-wrap: balance; }
+.home-hero--centre .home-hero-cta form { text-align: left; }
+@media (min-width: 1024px) {
+  .home-hero--centre { --ee-r: -9vw; } /* loops to the right of the link box, never behind it */
+  .home-hero--centre :is(.living-headline, .cycle-word) { line-height: 1.28em; }
+  .home-hero--centre .cycle-word { height: 1.28em; line-height: 1; }
+  .home-hero--centre .cycle-word__pic { width: 1.08em; height: 1.08em; }
 }
 
 /* The short curve behind a headline's last letters (components/common/HeadlineFlow.jsx).
@@ -1001,11 +1017,9 @@ input:where([type='checkbox'], [type='radio']) {
     right: 4vw;
     bottom: calc(var(--ee-b, 0px) + var(--ee-w) * 0.55 + 1.25rem);
     z-index: 0;
-    width: min(26.5vw, 460px);
+    width: min(36vw, 560px);
     pointer-events: none;
   }
-  /* A headline of fixed, shorter rows (/appointment-booking-software) leaves room for a bigger one. */
-  .home-hero-figure--large { width: min(36vw, 560px); }
   .home-hero-figure img {
     display: block;
     width: 100%;
