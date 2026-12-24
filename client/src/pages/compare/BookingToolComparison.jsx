@@ -138,7 +138,7 @@ export default function BookingToolComparison({ competitor, og, description, lea
           <h2 id="faq-heading" className={H2}>Frequently asked questions</h2>
           <div className="mt-5 divide-y divide-[color:var(--border-1)] rounded-xl bg-[var(--bg-surface)] px-5 sm:px-8">
             {faqs.map(({ q, a }) => (
-              <details key={q} className="group py-2">
+              <details key={q} name="faq" className="group py-2">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2 font-semibold text-[color:var(--fg-brand)] [&::-webkit-details-marker]:hidden">
                   {q}
                   <ChevronDown size={18} aria-hidden="true" className="shrink-0 group-open:rotate-180" />
