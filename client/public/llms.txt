@@ -28,7 +28,6 @@ Key facts:
 - [Browse products](https://meeticulous.com/explore/products): Templates, eBooks, PDFs and prompt packs to download, filtered by type and price.
 - [Services directory](https://meeticulous.com/services): Services grouped by profession.
 - [Become a host](https://meeticulous.com/become-a-host): Why and how to start taking bookings on Meeticulous.
-- [Enterprise](https://meeticulous.com/enterprise): For teams, studios and larger practices.
 - [About](https://meeticulous.com/about): The company, mission and the "calm economy" positioning.
 - [Blog](https://meeticulous.com/blog): Product updates and guides.
 - [Help](https://meeticulous.com/help): Common questions for hosts and guests, with a full article index at [/help/docs](https://meeticulous.com/help/docs).

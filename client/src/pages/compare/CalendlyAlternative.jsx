@@ -17,14 +17,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, ChevronsLeftRight, CreditCard, Gift, IndianRupee, Landmark, Smartphone, Users, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, ChevronsLeftRight, CreditCard, Gift, IndianRupee, Landmark, ShoppingBag, Smartphone, Users, X } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
-import { CHECKED_LABEL } from '../../data/competitors';
+import { CHECKED_LABEL, SELL_MORE } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
 import Checkouts from './calendly/Checkouts';
 import WhatsDifferent from './calendly/WhatsDifferent';
@@ -59,7 +59,7 @@ const PICK_CAL = [
 const PICK_BAS = [
   [Smartphone, 'Clients pay by UPI when they book'],
   [Landmark, 'No payment gateway account to set up'],
-  [IndianRupee, 'You want a plan billed in rupees'],
+  [ShoppingBag, SELL_MORE],
 ];
 
 // [label, Calendly value (competitors.js), Meeticulous value (plans.js / host-fees)]
@@ -311,7 +311,7 @@ function PickCard({ side, title, reasons, children }) {
             <li key={text} className={`relative flex items-start gap-3.5 text-base font-medium leading-snug ${side.title} ${i < reasons.length - 1 ? 'pb-5' : ''}`}>
               {i < reasons.length - 1 && <span aria-hidden className={`absolute bottom-0 left-[15px] top-8 border-l-2 ${side.line}`} />}
               <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${side.head}`}><Icon size={16} aria-hidden /></span>
-              <span className="pt-1">{text}</span>
+              <span className="pt-1 [text-wrap:pretty]">{text}</span>
             </li>
           ))}
         </ul>

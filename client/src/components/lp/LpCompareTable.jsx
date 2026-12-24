@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Check, X, Minus } from "lucide-react";
 import { COMPARE_TM, COMPARE_NOTE, COMPARE_SOURCE } from "./lpData";
 
@@ -26,7 +27,7 @@ export default function LpCompareTable() {
                   Feature
                 </th>
                 <th className="px-5 py-4 font-heading text-sm font-extrabold text-primary">
-                  Meeticulous 🇮🇳
+                  Meeticulous
                 </th>
                 <th className="px-5 py-4 text-sm font-semibold text-muted">
                   Topmate
@@ -83,6 +84,9 @@ export default function LpCompareTable() {
             See Topmate&apos;s pricing
           </a>
           . Topmate is a trademark of its owner; Meeticulous isn&apos;t affiliated with Topmate.
+          Comparing more than one tool? See{" "}
+          <Link to="/blog/topmate-alternatives-india" className="underline underline-offset-2 hover:text-ink">Topmate alternatives in India</Link>{" "}
+          or <Link to="/compare" className="underline underline-offset-2 hover:text-ink">every comparison</Link>.
           Spot something out of date? Tell us at team@meeticulous.com.
         </p>
       </div>

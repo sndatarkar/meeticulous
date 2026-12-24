@@ -8,7 +8,7 @@ product_area: notifications
 
 ## Booking notifications
 
-Confirmations, reschedules, and cancellations go out automatically **by email, and on WhatsApp where available** — to you and to your guest — whenever a booking changes. Nothing to set up; it happens on every booking.
+Confirmations, reschedules, and cancellations go out automatically **by email, and on WhatsApp where available** — to you and to your guest — whenever a booking changes. Nothing to set up; it happens on every booking. One difference is **reschedules**: your guest is always emailed the new time, and on Pro you both also get a WhatsApp message and you get an email. On Starter, you see the change in your dashboard.
 
 For these to land, keep your WhatsApp number verified and your guests' contact details correct.
 

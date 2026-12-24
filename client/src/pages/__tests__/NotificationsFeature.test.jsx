@@ -23,11 +23,12 @@ describe('Notifications feature page', () => {
 
   // Starter's reminder_flows limit is 2 (v3.230), so the 1-hour reminder is on for
   // both plans; rebook nudges are the Pro-only row the toggle lights up.
-  it('plan toggle: 1-hour reminder on both plans, rebook nudges only on Pro', () => {
+  it('plan toggle: 1-hour reminder on both plans, the day-21 rebook nudge only on Pro', () => {
     renderPage();
     expect(screen.getByTestId('flow-1h').getAttribute('data-on')).toBe('true');
-    expect(screen.getByTestId('flow-rebook').getAttribute('data-on')).toBe('false');
+    expect(screen.getByTestId('flow-rebook3').getAttribute('data-on')).toBe('true');
+    expect(screen.getByTestId('flow-rebook21').getAttribute('data-on')).toBe('false');
     fireEvent.click(screen.getByRole('button', { name: 'Pro' }));
-    expect(screen.getByTestId('flow-rebook').getAttribute('data-on')).toBe('true');
+    expect(screen.getByTestId('flow-rebook21').getAttribute('data-on')).toBe('true');
   });
 });

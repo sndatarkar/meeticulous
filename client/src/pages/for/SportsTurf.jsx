@@ -45,8 +45,7 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
   FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT,
-} from '../../data/plans';
+  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -373,8 +372,8 @@ export default function SportsTurf() {
           <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
             <div className="w-full py-14 text-center sm:py-16 lg:max-w-[38rem] lg:py-0 lg:text-left">
               <Reveal as="h1" instant className="text-[clamp(1.5rem,3.6vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-white">
-                Instant online booking software for{' '}
-                <span style={{ color: '#A3E635' }}>sports turfs and arenas</span> with open slots.
+                Online booking software for{' '}
+                <span style={{ color: '#A3E635' }}>sports turfs and arenas.</span> Slots paid before the game.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg lg:mx-0">
                 Meeticulous is booking software for sports turfs and arenas — players see open slots, book and pay online for box cricket, football turf and courts, with reminders.
@@ -684,7 +683,7 @@ export default function SportsTurf() {
                   <p className="relative mt-1 text-sm text-white/60">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                   <div className="relative mt-6 flex items-end gap-1">
                     <span className="pb-1.5 text-2xl font-bold" style={{ color: '#A3E635' }}>₹</span>
-                    <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: '#A3E635' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
+                    <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: '#A3E635' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                     <span className="pb-2 text-sm text-white/60">/month</span>
                     {yearly && <span className="pb-2 ml-1 text-sm text-white/45 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                   </div>
@@ -692,7 +691,7 @@ export default function SportsTurf() {
                   <ul className="relative mt-6 flex flex-col gap-3 flex-1">
                     <li className="flex items-start gap-2.5 text-sm font-semibold text-white">
                       <Check size={16} className="mt-0.5 shrink-0" style={{ color: '#A3E635' }} />
-                      <span>Everything in Free</span>
+                      <span>Everything in Starter</span>
                     </li>
                     {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-sm text-white/80">

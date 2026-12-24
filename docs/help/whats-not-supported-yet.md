@@ -30,9 +30,13 @@ Not yet. Guests pay the full price when they book. To take only an advance, list
 
 Google Calendar is fully two-way: confirmed bookings are pushed to your Google Calendar (and updated or removed when they change), and your existing Google busy times are read back in so you're never double-booked. The limitation is other providers — Meeticulous doesn't yet sync with Outlook, iCloud, or non-Google calendars.
 
-## Course certificates, course and product reviews, chat with a host
+## Can I use my own domain?
 
-Not yet. Meeticulous doesn't issue certificates when someone finishes a video course, and buyers can't rate or review a course or a digital product yet (reviews come from completed bookings). There's also no in-app chat between a buyer and a host: buyers use the contact links on the host's page. See [Buying and watching a video course](/help/docs/buying-video-courses).
+Not yet. Your page lives at `meeticulous.com/your-name`. See [Custom domain](/help/docs/custom-domain).
+
+## Course certificates, chat with a host
+
+Not yet. Meeticulous doesn't issue certificates when someone finishes a video course. There's also no in-app chat between a buyer and a host: buyers use the contact links on the host's page. See [Buying and watching a video course](/help/docs/buying-video-courses).
 
 ## Something else?
 

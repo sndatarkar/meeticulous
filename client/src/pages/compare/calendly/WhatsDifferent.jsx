@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { ArrowRight, Bell, Check, Landmark, ReceiptIndianRupee, Smartphone } from 'lucide-react';
+import { CALENDLY_CURRENCIES } from '../../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN } from '../../../data/plans';
 import { C, inr, BOOKING_FEE, BOOKING_FEE_TAXABLE, BOOKING_FEE_GST, EXAMPLE_PRICE, EXAMPLE_TOTAL, EXAMPLE_PAYOUT, LINE, SECTION, FOCUS, Lines } from './shared';
 
 const DIFFERENT = [
-  { key: 'upi', title: 'UPI at checkout, on both plans', body: `Your client pays by UPI or card through Razorpay while booking, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}. Calendly lists ${C.payments}, and UPI isn't one of them.` },
+  { key: 'upi', title: 'UPI at checkout, on both plans', body: `Your client pays by UPI or card through Razorpay while booking, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}. Calendly lists ${C.payments}, and UPI isn't one of them. ${CALENDLY_CURRENCIES}` },
   { key: 'gst', title: 'Clear GST on fees', body: "Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
   { key: 'payout', title: 'Paid out to your Indian bank', body: "Meeticulous collects the payment and settles it to your bank account after a one-time KYC. You don't need a payment gateway account of your own." },
   { key: 'whatsapp', title: 'Reminders on WhatsApp', body: `Clients get WhatsApp reminders on ${PREMIUM_PLAN.name}. On ${FREE_PLAN.name} they're included for your first 14 days of bookings, then reminders go by email. Calendly's pricing page doesn't list WhatsApp reminders.` },
@@ -117,7 +118,7 @@ export default function WhatsDifferent() {
   return (
     <section aria-labelledby="different-title" className={SECTION}>
       {/* The picture is placed against this box, so its size never follows the open answer. */}
-      <div className="relative mx-auto max-w-6xl lg:min-h-[600px] lg:pl-[calc(50%+2rem)]">
+      <div className="relative mx-auto max-w-6xl lg:min-h-[690px] xl:min-h-[620px] lg:pl-[calc(50%+2rem)]">
         <h2 id="different-title" className="mb-0 font-display text-[clamp(2.25rem,4vw,3rem)] font-extrabold leading-[1.06] tracking-[-0.04em] text-maroon">What&rsquo;s different for hosts in India?</h2>
         <FeatureExplorer />
       </div>
