@@ -805,16 +805,16 @@ const createProductOrder = async (req, res) => {
 // ── POST /api/payment/reschedule-fee/create-order ────────────
 const createRescheduleFeeOrder = async (req, res) => {
   try {
-    const { booking_id } = req.body;
+    const { booking_id, scheduled_at } = req.body;
     const { data: booking } = await supabaseAdmin
       .from("bookings")
-      .select("id, guest_id, reschedule_count, profiles!bookings_host_id_fkey(reschedule_fee, plan, plan_expires_at)")
+      .select("*, services(*), profiles!bookings_host_id_fkey(*)")
       .eq("id", booking_id).single();
     if (!booking) return res.status(404).json({ message: "Booking not found" });
     if (req.user?.id !== booking.guest_id) return res.status(403).json({ message: "Not authorized" });
     // Same gate as rescheduleBooking: a guest of a Starter host (or a lapsed Pro) cannot
     // reschedule, so never take a fee for a move that will then be refused (audit F20).
-    if (planService.isFreeSlug(planService.resolveVendorPlan(booking["profiles!bookings_host_id_fkey"] || {}))) {
+    if (planService.isFreeSlug(planService.resolveVendorPlan(hostOf(booking)))) {
       return res.status(403).json({
         message: "This host doesn't offer self-serve rescheduling. Please contact them to move your booking.",
         code: "GUEST_RESCHEDULE_PRO_ONLY",
@@ -824,14 +824,24 @@ const createRescheduleFeeOrder = async (req, res) => {
     if (!(await featureFlags.isFeatureEnabled('reschedule_fee'))) {
       return res.status(400).json({ message: 'Reschedule fee is not enabled', fee: 0 });
     }
-    const fee = Number(booking["profiles!bookings_host_id_fkey"]?.reschedule_fee) || 0;
+    const fee = Number(hostOf(booking).reschedule_fee) || 0;
     if (fee <= 0 || (Number(booking.reschedule_count) || 0) < 1) {
       return res.status(400).json({ message: "No reschedule fee due", fee: 0 });
     }
+    const { receiptFor, checkGuestMove, findUnusedFeePayment } = require('../services/rescheduleFee');
+    // Check the chosen time BEFORE taking money. Older clients don't send it; for them
+    // an unused fee is still picked up below on the next try.
+    if (scheduled_at) {
+      const check = await checkGuestMove(booking, scheduled_at);
+      if (!check.ok) return res.status(409).json({ message: check.reason });
+    }
+    // Never charge twice: a fee paid earlier but not used covers this move. If Razorpay
+    // can't be read this throws, and we charge nothing.
+    if (await findUnusedFeePayment(booking.id, fee)) return res.json({ already_paid: true, fee });
     const razorpay = await razorpayConfig.getClient();
     const order = await razorpay.orders.create({
       amount: Math.round(fee * 100), currency: "INR",
-      receipt: `rsf_${booking_id.slice(0, 20)}`,
+      receipt: receiptFor(booking.id),
       notes: { booking_id, kind: "reschedule_fee" },
     });
     res.json({ razorpay_order_id: order.id, amount: order.amount, currency: order.currency, fee,

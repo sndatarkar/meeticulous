@@ -21,6 +21,9 @@ export default function RescheduleModal({ open, booking, onClose, onDone }) {
   const [slots, setSlots] = useState(null);
   const [picked, setPicked] = useState(null);
   const [busy, setBusy] = useState(false);
+  // Checkout details of a fee already paid in this window. Kept until the move succeeds,
+  // so a slot clash or a dropped connection never leads to a second charge.
+  const [paidFee, setPaidFee] = useState(null);
 
   useEffect(() => {
     if (!date) return;
@@ -36,13 +39,16 @@ export default function RescheduleModal({ open, booking, onClose, onDone }) {
     try {
       let feeRefs = {};
       if (feeDue > 0) {
-        feeRefs = await payFee(); // rejects with Error('cancelled') if dismissed
+        feeRefs = paidFee || await payFee(); // rejects with Error('cancelled') if dismissed
+        setPaidFee(feeRefs);
       }
       await rescheduleBooking(booking.id, { scheduled_at: picked, ...feeRefs });
       toast.success('Rescheduled');
       onDone?.(picked);
     } catch (err) {
-      if (err?.response?.status === 409) {
+      if (err?.response?.data?.code === 'FEE_PAYMENT_USED') {
+        toast.error('Your new time may already be saved. Refresh the page to check.');
+      } else if (err?.response?.status === 409) {
         toast.error('That slot was just taken — pick another');
         getAvailableSlots(booking.host_id, svc.id || booking.service_id, date)
           .then(({ data }) => setSlots(Array.isArray(data?.slots) ? data.slots : []));
@@ -59,7 +65,8 @@ export default function RescheduleModal({ open, booking, onClose, onDone }) {
     try {
       const ok = await loadRazorpay();
       if (!ok) return reject(new Error('Could not load payment SDK'));
-      const { data } = await createRescheduleFeeOrder(booking.id);
+      const { data } = await createRescheduleFeeOrder(booking.id, picked);
+      if (data.already_paid) return resolve({}); // an earlier unused fee covers this move
       const rzp = new window.Razorpay({
         key: data.key,
         order_id: data.razorpay_order_id,
@@ -81,7 +88,7 @@ export default function RescheduleModal({ open, booking, onClose, onDone }) {
     <Modal open={open} title="Reschedule booking" onClose={onClose}>
       <p className="text-sm text-gray-500 mb-3">
         Currently: {new Date(booking.scheduled_at).toLocaleString('en-IN')}
-        {feeDue > 0 && <> · <span className="text-maroon font-medium">{formatInr(feeDue)} fee applies</span></>}
+        {feeDue > 0 && <> · <span className="text-maroon font-medium">{paidFee ? `${formatInr(feeDue)} is already paid` : `${formatInr(feeDue)} fee applies`}</span></>}
         {count === 0 && vendorFee > 0 && <> · <span className="text-green-600">first reschedule free</span></>}
       </p>
       <label className="block text-sm font-medium mb-1" htmlFor="resched-date">New date</label>
@@ -102,7 +109,7 @@ export default function RescheduleModal({ open, booking, onClose, onDone }) {
       )}
       <button type="button" onClick={confirm} disabled={!picked || busy}
         className="w-full bg-maroon text-white py-2.5 rounded-lg text-sm font-medium disabled:opacity-50">
-        {busy ? 'Working…' : feeDue > 0 ? `Pay ${formatInr(feeDue)} & Confirm` : 'Confirm reschedule'}
+        {busy ? 'Working…' : feeDue > 0 && !paidFee ? `Pay ${formatInr(feeDue)} & Confirm` : 'Confirm reschedule'}
       </button>
     </Modal>
   );
