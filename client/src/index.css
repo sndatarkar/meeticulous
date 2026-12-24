@@ -96,6 +96,8 @@ body {
    open. The delay holds it up until a closing mega menu has faded out. */
 .mt-sitenav { transition: z-index 0s 200ms; }
 .mt-sitenav:has(.mt-mega[data-open="true"], .mt-nav-overlay:not(.mt-mega), [aria-controls="mobile-menu"][aria-expanded="true"]) { z-index: var(--z-overlay); transition-delay: 0s; }
+/* The open tab runs straight into the gap and the card, so the bar's own shadow steps aside. */
+.mt-sitenav:has(.mt-mega[data-open="true"]) > nav { box-shadow: none; }
 /* Public navbar: height (also used by the /for heroes) and the one card its menus share. */
 /* The public navbar's real height (Navbar.jsx); full-screen heroes subtract it. */
 :root { --public-nav-h: 56px; --mega-ease: cubic-bezier(.22, 1, .36, 1); }
