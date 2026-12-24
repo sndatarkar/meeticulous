@@ -5,6 +5,7 @@
 // are a later phase; this deep-links to Host 360 for the hosts they booked with.
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { SUSPEND_HOST_NOTE } from './suspendNote';
 import toast from 'react-hot-toast';
 import {
   adminGuest360Get, adminGuest360Notes, adminGuest360AddNote,
@@ -98,7 +99,7 @@ const Guest360Detail = () => {
     finally { setBusy(false); }
   };
   const toggleSuspend = async (suspend) => {
-    if (suspend && !await confirmDialog('Suspend this guest’s account? Their sessions are revoked immediately.')) return;
+    if (suspend && !await confirmDialog(`Suspend this guest’s account? Their sessions are revoked immediately. If they are also a host: ${SUSPEND_HOST_NOTE}`)) return;
     setBusy(true);
     try { await adminGuest360Suspend(decodeURIComponent(key), { suspend }); toast.success(suspend ? 'Guest suspended' : 'Guest unsuspended'); }
     catch (e) { toast.error(e?.response?.data?.message || 'Failed'); } finally { setBusy(false); }

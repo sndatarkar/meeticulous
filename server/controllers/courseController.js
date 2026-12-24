@@ -29,6 +29,7 @@ const couponService = require('../services/couponService');
 const payoutEligibility = require('../services/payoutEligibility');
 const { runInBackground } = require('../utils/background');
 const { sendCourseEnrolled } = require('../services/courseEmails');
+const { closedCode, sendPageClosed, refuseClosedSale } = require('../services/hostPage');
 
 // ponytail: schema-fallback — if the v3.214 tables aren't applied yet, Supabase
 // returns a "relation does not exist" error. Treat that as "no courses" for
@@ -280,7 +281,13 @@ const getCoursePublic = async (req, res) => {
     if (isMissingCol(error)) ({ data, error } = await resolveCatalogItem('courses', host.id, slug, LEGACY_PUBLIC_COLS));
     if (error && isMissingTable(error)) return res.status(404).json({ message: 'Course not found' });
     if (error) return safeError(res, error);
-    if (!data) return res.status(404).json({ message: 'Course not found' });
+    const closed = await closedCode({ id: host.id });
+    if (!data) return closed ? sendPageClosed(res, closed) : res.status(404).json({ message: 'Course not found' });
+    if (closed) {
+      const access = req.user?.id ? await hasAccess(req.user.id, data.id) : {};
+      if (!access.ok || access.isHost) return sendPageClosed(res, closed); // paid buyers only
+      res.set('Cache-Control', 'private, no-store'); // this buyer's answer, never anyone else's
+    }
 
     // No platform fee on digital goods (pricing v2 §2.1 Change A): the guest fee is a BOOKING fee, appointments only. The guest pays the listed price; fields stay in the payload at 0 so older clients render unchanged.
     const cfg = await platformConfig.getConfig();
@@ -314,6 +321,7 @@ const getCoursePublic = async (req, res) => {
       compare_price: sanitizeCompare(data.compare_price, price),
       platform_fee: 0, platform_fee_gst: 0, gst_rate: cfg.gstRate,
       total: round2(price),
+      ...(closed && { page_closed: true, closed_code: closed }),
     });
   } catch (error) { safeError(res, error); }
 };
@@ -469,6 +477,8 @@ const createCourseOrder = async (req, res) => {
 
     // Already bought? Don't let them pay twice.
     if (await alreadyOwns(course_id, req.user.id)) return res.status(400).json({ message: 'You already own this course', already_owned: true });
+
+    if (await refuseClosedSale(res, course.host_id)) return;
 
     // Promo code: discount recomputed from the DB price; any client amount is ignored.
     const { error: couponErr, coupon, discount = 0 } = await resolveCoupon(course, req.body.coupon_code);
@@ -799,6 +809,7 @@ const enrollFreeCourse = async (req, res) => {
     const { error: buyerErr, buyer } = readBuyer(req.body, req.user, course);
     if (buyerErr) return res.status(400).json({ message: buyerErr });
     if (await alreadyOwns(course_id, req.user.id)) return res.json({ course_id, already_owned: true });
+    if (await refuseClosedSale(res, course.host_id)) return;
 
     let coupon = null;
     if (price !== 0) {
@@ -851,6 +862,7 @@ const validateCourseCoupon = async (req, res) => {
     if (!(await featureFlags.isFeatureEnabled('coupons'))) return res.status(400).json({ message: COUPONS_OFF });
     const course = await loadCheckoutCourse(course_id);
     if (!course || !course.is_active) return res.status(404).json({ message: 'Course not found' });
+    if (await refuseClosedSale(res, course.host_id)) return;
     const r = await resolveCoupon(course, code);
     if (r.error || !r.coupon) return res.status(400).json({ message: r.error || 'Enter a coupon code.' });
     res.json({ ok: true, discount: r.discount, total: round2(Number(course.price) - r.discount), code: r.coupon.code });

@@ -14,27 +14,22 @@ const { canActivateMore } = require('../middleware/planMiddleware');
 const { resolveCatalogItem } = require('../services/catalogSlug');
 const { isPlainKey, namesOtherOwner, inOwnFolder } = require('../utils/storageKey');
 const { securityLog } = require('../utils/logger');
+const { closedCode, sendPageClosed, refuseClosedSale } = require('../services/hostPage');
+const { locate } = require('../services/storage/productFiles');
 
 
-const PRODUCTS_BUCKET = 'products';
 const SIGNED_URL_TTL_SECONDS = 60; // short-lived: link is single-use-ish, expires fast
-
-// Stored file_url is a PUBLIC Supabase Storage URL of the form
-//   <SUPABASE_URL>/storage/v1/object/public/products/<objectKey>
-// Extract <objectKey> (the path relative to the bucket) so we can mint a signed
-// URL. If the stored value is already a bare key (no public prefix), use it as-is.
-const BUCKET_MARKER = `/object/public/${PRODUCTS_BUCKET}/`;
-const extractObjectKey = (fileUrl) => {
-  const idx = fileUrl.indexOf(BUCKET_MARKER);
-  if (idx !== -1) return fileUrl.slice(idx + BUCKET_MARKER.length);
-  return fileUrl;
-};
 
 // A saved link into our bucket must be this host's own upload. External links
 // (e.g. Google Drive) are the host's business and are never signed.
 const FOREIGN_FILE = 'That file link is not one of your uploads. Please upload the file again.';
-const isForeignFile = (fileUrl, hostId) =>
-  typeof fileUrl === 'string' && fileUrl.includes(BUCKET_MARKER) && !inOwnFolder(extractObjectKey(fileUrl.trim()), hostId);
+const isForeignFile = (fileUrl, hostId) => {
+  if (typeof fileUrl !== 'string') return false;
+  const value = fileUrl.trim();
+  const found = locate(value);
+  // A bare key is its own key: only a link is checked here.
+  return !!found && found.key !== value && !inOwnFolder(found.key, hostId);
+};
 
 // Mint a short-lived signed URL for the product file. Works whether the bucket
 // is public or private, so it is safe to ship before flipping the bucket private.
@@ -46,18 +41,19 @@ const isForeignFile = (fileUrl, hostId) =>
 // The key is checked again here, not only on save: it is signed with the service
 // role. Older rows hold keys without a host folder, so only an unsafe key or one
 // that names another host is refused.
-const signProductFile = async (fileUrl, hostId) => {
-  if (/^https?:\/\//i.test(fileUrl) && !fileUrl.includes(BUCKET_MARKER)) return fileUrl;
-  const objectKey = extractObjectKey(fileUrl);
+// `title` names the downloaded file where the store supports it (R2).
+const signProductFile = async (fileUrl, hostId, title) => {
+  const found = locate(fileUrl);
+  if (!found) return fileUrl;
+  const { store, key: objectKey } = found;
   if (!isPlainKey(objectKey) || namesOtherOwner(objectKey, hostId)) {
     securityLog('PRODUCT_FILE_KEY_REFUSED', { host_id: hostId });
     return null;
   }
-  const { data: signed, error } = await supabaseAdmin.storage
-    .from(PRODUCTS_BUCKET)
-    .createSignedUrl(objectKey, SIGNED_URL_TTL_SECONDS);
-  if (error || !signed?.signedUrl) return null;
-  return signed.signedUrl;
+  if (!store) return null; // in R2, but R2 is not set up here
+  const ext = `.${objectKey.split('.').pop()}`;
+  const filename = title && (title.toLowerCase().endsWith(ext.toLowerCase()) ? title : title + ext);
+  return store.signedUrl(objectKey, SIGNED_URL_TTL_SECONDS, filename);
 };
 
 // Build a slug that is unique within a host's catalogue, so a product can be
@@ -266,10 +262,13 @@ const getHostProducts = async (req, res) => {
 const getProduct = async (req, res) => {
   try {
     const { data, error } = await supabaseAdmin.from('products')
-      .select('id, title, description, type, price, thumbnail_url, slug, purchase_count, profiles!products_host_id_fkey(name, username, profile_image, tagline)')
+      .select('id, host_id, title, description, type, price, thumbnail_url, slug, purchase_count, profiles!products_host_id_fkey(name, username, profile_image, tagline)')
       .eq('id', req.params.id).eq('is_active', true).single();
     if (error || !data) return res.status(404).json({ message: 'Product not found' });
-    res.json(data);
+    const { host_id: hostId, ...product } = data;
+    const closed = await closedCode({ id: hostId });
+    if (closed) return sendPageClosed(res, closed);
+    res.json(product);
   } catch (error) { safeError(res, error); }
 };
 
@@ -300,7 +299,7 @@ const downloadProduct = async (req, res) => {
     if (!fileUrl) return res.status(404).json({ message: 'File not found. Contact the seller.' });
 
     // Mint a short-lived signed URL instead of leaking the public storage URL.
-    const signedUrl = await signProductFile(fileUrl, purchase.products.host_id || purchase.host_id);
+    const signedUrl = await signProductFile(fileUrl, purchase.products.host_id || purchase.host_id, purchase.products.title);
     if (!signedUrl) return res.status(404).json({ message: 'File not found. Contact the seller.' });
 
     // Count the download only once there is a file to hand over, so a failed
@@ -384,6 +383,10 @@ const freeDownload = async (req, res) => {
       emailLink(existing.download_token);
       return res.json({ download_token: existing.download_token, purchase_id: existing.id, reused: true });
     }
+
+    // After the re-send above, so a link that still works is sent again. Once it has expired they
+    // use "get your link again" (resendDownloadLink), which a closed page does not stop.
+    if (await refuseClosedSale(res, product.host_id)) return;
 
     const downloadToken = crypto.randomUUID();
     const tokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
@@ -472,6 +475,19 @@ const loadProductPublicExtras = async (hostId, productId) => {
   return { reviews, avgRating, ratingBreakdown, moreProducts, totalProducts };
 };
 
+// Did this visitor pay for this product: the emailed link's token (?dl=), or signed in as the
+// buyer? A lapsed token still counts: it opens the page only, and downloadProduct keeps its limits.
+const hasBoughtProduct = async (productId, req) => {
+  const paidWith = async (column, value) => {
+    if (!value || typeof value !== 'string') return false;
+    const { data, error } = await supabaseAdmin.from('product_purchases').select('id')
+      .eq('product_id', productId).eq('payment_status', 'paid').eq(column, value).limit(1).maybeSingle();
+    if (error && error.code !== '22P02') throw error; // 22P02 = not a uuid, so not a token of ours
+    return !!data;
+  };
+  return (await paidWith('download_token', req.query?.dl)) || paidWith('buyer_id', req.user?.id);
+};
+
 // ── GET /api/products/p/:username/:key ───────────────────────
 // Public — resolve a product by host username + slug, then id (old
 // /:profileSlug/product/:id links and emailed ?dl deep links), then a legacy
@@ -489,7 +505,13 @@ const getProductPublic = async (req, res) => {
       resolved = await resolveCatalogItem('products', host.id, key, PUBLIC_PRODUCT_COLS_CORE);
     }
     const { data } = resolved;
-    if (!data) return res.status(404).json({ message: 'Product not found' });
+    const closed = await closedCode({ id: host.id });
+    if (!data) return closed ? sendPageClosed(res, closed) : res.status(404).json({ message: 'Product not found' });
+    if (closed) {
+      // product_id: "get your link again" (resendDownloadLink) asks for it.
+      if (!(await hasBoughtProduct(data.id, req))) return sendPageClosed(res, closed, { product_id: data.id });
+      res.set('Cache-Control', 'private, no-store'); // this buyer's answer, never anyone else's
+    }
 
     const [cfg, extras] = await Promise.all([
       platformConfig.getConfig(),
@@ -504,6 +526,7 @@ const getProductPublic = async (req, res) => {
       platform_fee_gst: 0,
       gst_rate: cfg.gstRate,
       total: round2(Number(data.price) || 0),
+      ...(closed && { page_closed: true, closed_code: closed, moreProducts: [] }), // nothing here is for sale
     });
   } catch (error) { safeError(res, error); }
 };

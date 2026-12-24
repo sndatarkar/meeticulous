@@ -18,7 +18,7 @@
     "lowContrast": 1
   },
   "components/about/StorySections.jsx": {
-    "radius": 3
+    "radius": 1
   },
   "components/about/TeamMasonry.jsx": {
     "radius": 4
@@ -838,29 +838,9 @@
   "pages/community/CommunitySpaces.jsx": {
     "radius": 1
   },
-  "pages/community/CommunityTeam.jsx": {
-    "radius": 1
-  },
-  "pages/compare/AcuityAlternative.jsx": {
-    "colour": 1,
-    "radius": 16,
-    "shadow": 5,
-    "lowContrast": 1
-  },
   "pages/compare/BookASlothVsMeeticulous.jsx": {
     "font": 3,
     "radius": 9,
-    "shadow": 2
-  },
-  "pages/compare/CalendlyAlternative.jsx": {
-    "colour": 5,
-    "offPalette": 1,
-    "radius": 8,
-    "shadow": 3
-  },
-  "pages/compare/SetmoreAlternative.jsx": {
-    "colour": 12,
-    "radius": 11,
     "shadow": 2
   },
   "pages/compare/ZohoBookingsAlternative.jsx": {

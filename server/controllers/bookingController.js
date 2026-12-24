@@ -18,6 +18,7 @@ const { tzLabel, calendarUrl, formatInr } = require("../utils/bookingEmailExtras
 const planService = require("../services/planService");
 const proTaste = require("../services/proTaste");
 const { redactBookingContact } = require("../lib/contactVisibility");
+const { guestCancelKeepsPayout, withPayoutDue } = require("../lib/hostPayoutDue");
 const platformConfig = require("../services/platformConfig");
 const stateService = require("../services/stateService");
 const availabilityService = require("../services/availabilityService");
@@ -30,6 +31,7 @@ const { hostOf } = require("../utils/hostOf");
 const profileSecrets = require("../utils/profileSecrets");
 const guestGrant = require("../utils/bookingGrant");
 const { inAppNotify } = require("../utils/inAppNotify");
+const { closedCode, sendPageClosed, refuseClosedSale } = require("../services/hostPage");
 
 // F13: the booking lifecycle state graph, in ONE place. The host/guest handlers
 // enforce their slice of it inline (P0-2/P1-5/M-1), but the admin editor wrote
@@ -217,6 +219,8 @@ const getServiceById = async (req, res) => {
     const { data: service, error } = serviceResult;
     if (error || !service)
       return res.status(404).json({ message: "Service not found" });
+    const closed = await closedCode({ id: service.host_id });
+    if (closed) return sendPageClosed(res, closed);
     const { data: host } = await supabaseAdmin
       .from("profiles")
       // P2-13: no host email on this public/unauthenticated endpoint — service
@@ -359,6 +363,7 @@ const createBooking = async (req, res) => {
       supabaseAdmin.from("availability").select("*").eq("host_id", host_id).maybeSingle(),
     ]);
     if (!host) return res.status(404).json({ message: "Host not found" });
+    if (await refuseClosedSale(res, host_id)) return;
     await profileSecrets.attachGoogleTokens(host);
 
     // Resolve guest_id server-side (never from the body, never from an email
@@ -970,7 +975,7 @@ const getHostBookings = async (req, res) => {
       .from("profiles").select("plan, plan_expires_at").eq("id", req.user.id).single();
     const hostPlan = planService.resolveVendorPlan(hp || {});
     const now = Date.now();
-    res.json((data || []).map((b) => redactBookingContact(b, { role: "host", plan: hostPlan }, now)));
+    res.json((data || []).map((b) => redactBookingContact(withPayoutDue(b), { role: "host", plan: hostPlan }, now)));
   } catch (error) {
     safeError(res, error);
   }
@@ -1030,19 +1035,27 @@ const getGuestBookings = async (req, res) => {
 //                 The party that is NOT the actor gets the in-app notification.
 const cancelBookingRecord = async (booking, { cancelledBy, actorUserId = null } = {}) => {
   const cancelUpdate = { status: "cancelled", settlement_status: "cancelled", cancelled_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+  // A guest who cancels inside a window that is not fully refundable leaves the host the
+  // rest of the price (docs/payment-model.md §5.4), so the booking stays payable.
+  let hostKeepsPayout = cancelledBy === "guest" && guestCancelKeepsPayout({ ...booking, cancelled_at: cancelUpdate.cancelled_at });
+  if (hostKeepsPayout) cancelUpdate.settlement_status = "eligible_for_settlement";
   if (cancelledBy === "host" || cancelledBy === "guest") cancelUpdate.cancelled_by = cancelledBy;
   let { data, error } = await supabaseAdmin
     .from("bookings").update(cancelUpdate).eq("id", booking.id).select().single();
   // P3-2: cancelled_at is added by v3.104; on a DB without it yet, retry minimally.
   if (error && /Could not find the|column.*does not exist/i.test(error.message)) {
     const { cancelled_at: _ca, cancelled_by: _cb, ...core } = cancelUpdate;
+    // Without a stored cancellation time the kept share can't be worked out later.
+    hostKeepsPayout = false;
+    core.settlement_status = "cancelled";
     ({ data, error } = await supabaseAdmin.from("bookings").update(core).eq("id", booking.id).select().single());
   }
   if (error) throw error;
 
   // Phase 2: a cancelled booking must not pay the host — reverse any held Route
-  // transfer (fire-and-forget; the money returns to the platform balance).
-  if (booking.razorpay_transfer_id) {
+  // transfer (fire-and-forget; the money returns to the platform balance). When the
+  // host keeps a share, only the rest goes back: see the refund step below.
+  if (booking.razorpay_transfer_id && !hostKeepsPayout) {
     require("../services/routeAutoPayoutService")
       .reverseHeldTransfer(booking, { reason: "booking cancelled" })
       .catch((e) => console.error("cancel transfer reverse failed:", e.message));
@@ -1127,13 +1140,16 @@ const cancelBookingRecord = async (booking, { cancelledBy, actorUserId = null } 
   // ≥24h, 50% at ≥6h, nothing under 6h), and a full customer_total refund when the
   // HOST cancelled (the guest did nothing wrong). Best-effort + backgrounded so it
   // never blocks or breaks the cancel response; the held Route payout is already
-  // reversed above. If the refund can't be auto-issued (host already settled, or an
+  // reversed above, or (host keeps a share) cut down to that share first here.
+  // If the refund can't be auto-issued (host already settled, or an
   // error), fall back to the manual alert so a paid cancel can never silently pocket
   // the guest's money.
   if (booking.payment_status === "paid") {
     const refundMode = cancelledBy === "host" ? "full" : "tiered";
     runInBackground("cancel:auto-refund", async () => {
       const { issueBookingRefund } = require("../services/refundService");
+      // Before the refund and never alongside it: both would see the same excess.
+      if (hostKeepsPayout) await require("../services/routeAutoPayoutService").trimHeldTransfer({ ...booking, ...data });
       const r = await issueBookingRefund({
         bookingId: booking.id,
         mode: refundMode,
@@ -2435,6 +2451,7 @@ const validateCouponPreview = async (req, res) => {
       itemPrice = service.price_on_request ? 0 : Number(service.price) || 0;
     }
 
+    if (await refuseClosedSale(res, hostId)) return;
     const r = await require('../services/couponService').validate(code, { hostId, servicePrice: itemPrice });
     if (!r.ok) return res.status(200).json({ ok: false, reason: r.reason });
     const finalPrice = Math.max(0, itemPrice - r.discount);

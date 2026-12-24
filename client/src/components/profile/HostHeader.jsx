@@ -14,16 +14,17 @@ export const HostAvatar = ({ host, size = 32, alt = '' }) => (
   </span>
 );
 
-export default function HostHeader({ host, username, identity, children }) {
+export default function HostHeader({ host, username, identity, children, plain = false }) {
   const slug = username || host?.username;
+  const Home = plain ? 'span' : Link; // plain: the host's page is closed, so nothing to open
   return (
     <header className={`hp-header${identity ? '' : ' hp-header--item'}`}>
       <div className="hp-header-inner">
         {identity ?? (host && (
-          <Link to={`/${slug}`} className="hp-header-home" aria-label={`${host.name} — profile`}>
+          <Home {...(!plain && { to: `/${slug}`, 'aria-label': `${host.name} — profile` })} className="hp-header-home">
             <HostAvatar host={host} />
             <span className="hp-header-copy"><span className="hp-header-name">{host.name || slug}</span></span>
-          </Link>
+          </Home>
         ))}
         {children}
         <div className="hp-header-actions">

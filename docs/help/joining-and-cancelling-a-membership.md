@@ -1,6 +1,6 @@
 ---
-last_verified: 2026-12-23
-verified_against: server/controllers/membershipController.js, server/services/membershipBillingService.js, server/services/community/entitlement.js, server/services/community/membershipNotify.js, client/src/components/profile/MembershipCheckout.jsx, client/src/components/profile/MembershipDetail.jsx, client/src/pages/MyMemberships.jsx, client/src/pages/MyMembership.jsx, client/src/components/membership/PassGallery.jsx, client/src/utils/passFolders.js, client/src/pages/Refund.jsx
+last_verified: 2026-12-24
+verified_against: server/controllers/membershipController.js, server/services/membershipBillingService.js, server/services/community/entitlement.js, server/services/community/membershipNotify.js, server/services/community/suspendedHostEmails.js, client/src/components/profile/MembershipCheckout.jsx, client/src/components/profile/MembershipDetail.jsx, client/src/pages/MyMemberships.jsx, client/src/pages/MyMembership.jsx, client/src/components/membership/PassGallery.jsx, client/src/utils/passFolders.js, client/src/pages/Refund.jsx
 product_area: memberships
 ---
 
@@ -54,6 +54,15 @@ Open **Your memberships** ([/user/memberships](/user/memberships)), open the fol
 - **Free membership:** it ends straight away, and members-only posts close for you.
 
 Changed your mind? Until your membership ends, choose **Keep membership** under the pass and approve AutoPay again. Your next full charge is on your usual renewal date. Razorpay may take a ₹5 check payment and return it. If you want to stop at once instead, choose **End now**; the days left are not refunded.
+
+## The host's account is suspended. What about my membership?
+
+Their members-only posts are not available while the account is suspended, but your automatic payment stays on until you cancel it. We email you when it happens, and again 7, 3 and 1 days before your next payment. To stop paying, cancel in the app you paid with:
+
+- **UPI:** open the app (Google Pay, PhonePe, Paytm or another), go to **Autopay** or **Mandates**, find the payment and cancel it.
+- **Card:** open your bank's app or website, find automatic or recurring card payments, and cancel this one.
+
+If you can't find it there, cancel from **Your memberships** as described above.
 
 ## Can I get a refund?
 

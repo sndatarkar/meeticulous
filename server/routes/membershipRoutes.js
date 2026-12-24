@@ -7,11 +7,12 @@ const {
 } = require('../controllers/membershipController');
 const { protect, optionalProtect, requireHost } = require('../middleware/authMiddleware');
 const { requireFeature } = require('../middleware/requireFeature');
+const { openHostPage } = require('../services/hostPage');
 
 // Everything is flag-gated by community_memberships (OFF + fail-closed).
 
 // Public membership space — anyone; viewer rank (optionalProtect) unlocks teasers in place.
-router.get('/space/:username', optionalProtect, requireFeature('community_memberships'), getPublicSpace);
+router.get('/space/:username', optionalProtect, requireFeature('community_memberships'), openHostPage, getPublicSpace);
 
 // Free-tier join — any signed-in member (not the host).
 router.post('/join', protect, requireFeature('community_memberships'), joinFree);
