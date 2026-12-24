@@ -486,7 +486,7 @@ export default function AvailabilityFeature() {
             <nav aria-label="Breadcrumb" className="text-xs text-neutral-500">
               <Link to="/" className="text-neutral-500 hover:text-ink hover:no-underline">Home</Link>
               <span aria-hidden className="mx-2">/</span>
-              <span>Features</span>
+              <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" className="text-ink">Availability</span>
             </nav>
