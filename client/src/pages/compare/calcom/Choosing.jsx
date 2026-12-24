@@ -11,6 +11,7 @@ import {
   FREE_PLAN, PREMIUM_PLAN, PLATFORM_FEE_INR, STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT,
 } from '../../../data/plans';
 import { NOT_YET } from '../../../data/competitors';
+import Scene from './Scene';
 import { inr, FOCUS, TITLE, H3, SECTION, COLUMN } from './shared';
 
 const BIG = 'font-display text-[clamp(2.5rem,5vw,3.5rem)] font-extrabold leading-none tracking-[-0.04em] text-maroon';
@@ -66,13 +67,13 @@ const PlanPicture = () => (
   </>
 );
 
-// [reason, detail, picture, mascot]. Mascots by domain (BRAND_RULES): Pal = bookings,
-// Rupy = money, Ankur = grow, Tara = Pro. Only the open one is visible.
+// [reason, detail, picture, scene]. Each scene has its domain's mascot (BRAND_RULES): Pal =
+// bookings, Rupy = money, Ankur = grow, Tara = Pro. Only the open one is visible.
 const US = [
-  ['Your clients want to pay by UPI when they book.', 'UPI and cards through Razorpay, on both plans.', UpiPicture, 'pal'],
-  ['You want to be paid in rupees, with no Stripe or PayPal account to open.', 'Payouts go to your bank account.', BankPicture, 'rupy'],
-  ['You sell digital products, courses or memberships beside your appointments.', `On both plans, with ${STARTER_GOODS_COMMISSION_PCT}% commission on ${FREE_PLAN.name} and ${PRO_GOODS_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}.`, SellPicture, 'ankur'],
-  ['You want your subscription billed in rupees with GST included.', `${PREMIUM_PLAN.name} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year.`, PlanPicture, 'tara'],
+  ['Your clients want to pay by UPI when they book.', 'UPI and cards through Razorpay, on both plans.', UpiPicture, 'upi'],
+  ['You want to be paid in rupees, with no Stripe or PayPal account to open.', 'Payouts go to your bank account.', BankPicture, 'bank'],
+  ['You sell digital products, courses or memberships beside your appointments.', `On both plans, with ${STARTER_GOODS_COMMISSION_PCT}% commission on ${FREE_PLAN.name} and ${PRO_GOODS_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}.`, SellPicture, 'sell'],
+  ['You want your subscription billed in rupees with GST included.', `${PREMIUM_PLAN.name} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year.`, PlanPicture, 'plan'],
 ];
 const THEM = [
   'You work alone, need scheduling only, and want it free with no usage limits.',
@@ -111,13 +112,13 @@ export default function Choosing() {
             </ul>
           </div>
 
-          <div aria-hidden="true" className="grid items-end overflow-hidden rounded-3xl bg-blush p-3 pt-8 sm:p-6 sm:pt-10 lg:min-h-[640px]">
-            {US.map(([reason, , Picture, mascot], i) => (
+          <div aria-hidden="true" className="grid items-center overflow-hidden rounded-3xl bg-blush p-3 sm:p-6 lg:min-h-[640px]">
+            {US.map(([reason, , Picture, scene], i) => (
               <div
                 key={reason}
                 className={`transition duration-200 ease-out [grid-area:1/1] motion-reduce:transition-none ${open === i ? 'opacity-100' : 'invisible translate-y-2 opacity-0'}`}
               >
-                <img src={`/about/mascot-${mascot}.png`} alt="" width="400" height="400" loading="lazy" className="relative mx-auto -mb-3 h-40 w-auto sm:h-56 lg:h-64" />
+                <Scene name={scene} className="mb-3 sm:mb-4" />
                 <div className="rounded-xl bg-white p-5 sm:p-8"><Picture /></div>
               </div>
             ))}

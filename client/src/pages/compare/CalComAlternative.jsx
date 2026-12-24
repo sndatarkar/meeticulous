@@ -10,6 +10,7 @@ import Hero from './calcom/Hero';
 import Choosing from './calcom/Choosing';
 import Table from './calcom/Table';
 import Features from './calcom/Features';
+import MadeFor from './calcom/MadeFor';
 import Pricing from './calcom/Pricing';
 import Testimonials from './calcom/Testimonials';
 import Faq from './calcom/Faq';
@@ -53,6 +54,7 @@ export default function CalComAlternative() {
       <Choosing />
       <Table />
       <Features />
+      <MadeFor />
       <Pricing />
       <Testimonials />
       <PageByline inline className="mt-10" />

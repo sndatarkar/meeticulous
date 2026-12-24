@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, screen, fireEvent, within } from '@testing-library/react';
+import { render, cleanup, screen, fireEvent, within, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CalComAlternative from '../compare/CalComAlternative';
 import { sharedRows } from '../compare/BookingToolComparison';
@@ -30,16 +30,54 @@ describe('/compare/cal-com-alternative hero', () => {
     expect(document.getElementById('comparison')).toBeTruthy();
   });
 
-  it('example booking: pick a time, pay, then start again', () => {
-    show();
-    fireEvent.click(screen.getByRole('button', { name: 'Wed, 10:00 AM' }));
-    expect(screen.getByRole('button', { name: 'Wed, 10:00 AM' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: 'Pay ₹1,010 by UPI' }));
-    expect(screen.getByText('Booked and paid')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Wed, 10:00 AM' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Start again' }));
-    expect(screen.getByRole('button', { name: 'Wed, 10:00 AM' })).toBeTruthy();
+  it('the film is hidden from screen readers and can be paused', () => {
+    const { container } = show();
+    const screens = container.querySelector('.cal-demo .ck');
+    expect(screens.getAttribute('aria-hidden')).toBe('true');
+    expect(screens.hasAttribute('inert')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
   });
+
+  it('try it yourself: pick a time, pay, get booked, then start again', async () => {
+    const { container } = show();
+    const press = (name) => fireEvent.click(screen.getByRole('button', { name }));
+    press('Try it yourself');
+    expect(container.querySelector('.cal-demo .ck').hasAttribute('inert')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Pick a time' }).disabled).toBe(true);
+    press('Friday, 15 January');
+    press('10:00 AM');
+    press('Continue');
+    // Example details, never the visitor's own.
+    container.querySelectorAll('.cal-demo input').forEach((input) => expect(input.readOnly).toBe(true));
+    press('Send my code');
+    press('Verify and pay ₹1,010');
+    press('Pay ₹1,010');
+    expect(await screen.findByText('You’re booked.', {}, { timeout: 5000 })).toBeTruthy();
+    expect(container.querySelector('.cal-demo .ck-ticket').textContent).toContain('Fri, 15 Jan');
+    press('Start again');
+    expect(screen.getByText('When works for you?')).toBeTruthy();
+  }, 10000);
+
+  // The autopilot finds its buttons by data-cue. A renamed cue would freeze the film silently.
+  it('the film plays through to the booking', async () => {
+    const watching = vi.spyOn(window, 'IntersectionObserver').mockImplementation(function Seen(callback) {
+      return { observe: () => callback([{ isIntersecting: true }]), disconnect: () => {} };
+    });
+    vi.useFakeTimers();
+    try {
+      const { container } = show();
+      // Small steps: React only redraws when each act() ends, and the film waits on the redraw.
+      for (let ms = 0; ms < 30000 && !container.querySelector('.cal-demo .ck-ticket'); ms += 100) {
+        await act(() => vi.advanceTimersByTimeAsync(100));
+      }
+      expect(container.querySelector('.cal-demo .ck-ticket').textContent).toContain('Thu, 14 Jan');
+      expect(container.querySelector('.cal-demo .ck-boxes').textContent).toContain('paid by UPI');
+    } finally {
+      vi.useRealTimers();
+      watching.mockRestore();
+    }
+  }, 20000);
 });
 
 describe('/compare/cal-com-alternative "Which one fits"', () => {
@@ -83,6 +121,7 @@ describe('/compare/cal-com-alternative sections', () => {
       'Which one fits your work?',
       'Pricing and features side by side',
       'What you get with Meeticulous',
+      'Made for the work you do',
       'What each one costs',
       'What our hosts say',
       'Frequently asked questions',
