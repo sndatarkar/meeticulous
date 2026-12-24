@@ -5,6 +5,7 @@ import Seo from "../../components/common/Seo";
 import { ogCard } from "../../config/ogImages";
 import { SITE_URL, toolAppJsonLd } from "../../utils/seo";
 import { noShowCost } from "../../lib/noShowCalc";
+import { PRICES } from '../../data/plans.js';
 
 /**
  * /tools/no-show-cost-calculator — a free, linkable tool: a professional enters
@@ -34,7 +35,7 @@ const FAQS = [
   },
   {
     q: "Is this calculator free?",
-    a: "Yes — it's a free tool, no sign-up needed. Meeticulous itself is free to start, and Pro is a flat-fee plan with 0% commission on appointments.",
+    a: `Yes — it's a free tool, no sign-up needed. Meeticulous itself is free to start, and Pro is a flat-fee plan with ${PRICES.proCut} commission on appointments.`,
   },
 ];
 
