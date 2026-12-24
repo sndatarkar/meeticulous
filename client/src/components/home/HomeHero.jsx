@@ -42,17 +42,18 @@ export default function HomeHero({ title, accent, sub, cta, long = false, living
   };
 
   return (
-    <section className="home-hero relative overflow-hidden bg-primary px-5 pt-14 text-white sm:px-8 sm:pt-20">
+    <section className={`home-hero ${living ? "home-hero--centre " : ""}relative overflow-hidden bg-primary px-5 pt-14 text-white sm:px-8 sm:pt-20`}>
       {/* Pal with a booked calendar: desktop-only art just above the pink "ee". One mascot and
-          no corner icon (founder, 2026-12-24).
+          no corner icon (founder, 2026-12-24); the homepage has none, its headline is centred and larger.
           Lives behind the copy and the ribbon (see .home-hero-figure). */}
-      <div aria-hidden className={`home-hero-figure${living ? "" : " home-hero-figure--large"}`}>
+      {!living && (
+      <div aria-hidden className="home-hero-figure">
         {/* On desktop this image is the LCP element, so it loads eagerly at high priority.
             The <source> only matches at 1024px+ (where the figure shows); phones get the
             1x1 placeholder instead, so they still never download the art. */}
         <picture>
           <source
-            media="(min-width: 1024px)" type="image/webp" sizes={living ? "min(26.5vw, 460px)" : "min(36vw, 560px)"}
+            media="(min-width: 1024px)" type="image/webp" sizes="min(36vw, 560px)"
             srcSet="/home/hero-pal-540.webp 540w, /home/hero-pal.webp 1080w"
           />
           <img
@@ -61,6 +62,7 @@ export default function HomeHero({ title, accent, sub, cta, long = false, living
           />
         </picture>
       </div>
+      )}
 
       {/* Ribbon: one pink stroke in from the left edge, through the ee, out right. */}
       <svg

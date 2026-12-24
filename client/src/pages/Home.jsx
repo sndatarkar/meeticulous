@@ -981,7 +981,7 @@ const HOME_CONTENT = {
         { who: { label: "professionals", face: "/images/hero/faces/professional.webp" }, send: { label: "meeting links", logo: "/images/logos/google-meet.svg" } },
         { who: { label: "CAs", face: "/images/hero/faces/ca.webp" }, send: { label: "time slots", logo: "/images/logos/google-calendar.svg" } },
         { who: { label: "physios", face: "/images/hero/faces/physio.webp" }, send: { label: "reminders", logo: "/images/logos/whatsapp.svg" } },
-        { who: { label: "career coaches", face: "/images/hero/faces/coach.webp" }, send: { label: "QR codes", logo: "/images/logos/phonepe.svg" } },
+        { who: { label: "career coaches", face: "/images/hero/faces/coach.webp" }, send: { label: "QR codes", logo: "/images/logos/qr-code.svg" } },
         { who: { label: "dentists", face: "/images/hero/faces/dentist.webp" }, send: { label: "reminders", logo: "/images/logos/whatsapp.svg" } },
         { who: { label: "lawyers", face: "/images/hero/faces/lawyer.webp" }, send: { label: "follow-ups", logo: "/images/logos/gmail.svg" } },
       ],
