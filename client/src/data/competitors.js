@@ -18,7 +18,8 @@ export const CHECKED_LABEL = 'December 2026';
 // the PR that ships it (docs/help/whats-not-supported-yet.md has the same list).
 export const NOT_YET = "Meeticulous syncs only with Google Calendar, takes one client per slot, has no repeating bookings, and is built for clients in India paying in rupees. If you need more than that, pick another tool.";
 
-// Read 2026-12-24: https://docs.stripe.com/india-accept-international-payments.
+// Read 2026-12-24.
+export const STRIPE_INDIA_SOURCE = 'https://docs.stripe.com/india-accept-international-payments';
 export const STRIPE_INDIA = `Stripe is invite-only for new accounts in India, according to its own documentation (${CHECKED_LABEL}).`;
 // Read 2026-12-24: https://calendly.com/help/calendly-stripe and https://calendly.com/help/calendly-paypal.
 export const CALENDLY_CURRENCIES = `Calendly's help pages list US, Canadian and Australian dollars, euros and pounds for both, not rupees (${CHECKED_LABEL}).`;
@@ -124,6 +125,8 @@ export const COMPETITORS = {
     source: 'https://www.zoho.com/bookings/pricing.html',
     freePlan: 'Yes: 1 user and 1 event type, without payments (Forever Free)',
     paidFrom: '₹360 per user / month (Basic, billed yearly)',
+    basicMonthly: '₹360', // per user, billed yearly
+    premiumMonthly: '₹540', // per user, billed yearly
     currency: 'INR in India, taxes extra',
     payments: 'Razorpay, Stripe, PayPal, Authorize.Net and more, on Premium',
     upi: 'Via its Razorpay integration',
@@ -189,6 +192,12 @@ export const COMPETITORS = {
     commission: '1% on Stripe payments, none on Pro',
     trial: null,
     digitalProducts: 'On every plan, through Stripe',
+    plans: [
+      { name: 'Free', price: '$0', note: 'unlimited bookings, 1 calendar connection' },
+      { name: 'Individual Lifetime', price: '$29', note: 'one-time' },
+      { name: 'Agency Lifetime', price: '$79', note: 'one-time' },
+      { name: 'Pro', price: '$12', note: '/ month or $99 / year' },
+    ],
   },
   topmate: {
     name: 'Topmate',
