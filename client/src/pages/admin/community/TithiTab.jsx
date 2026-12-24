@@ -55,9 +55,9 @@ export default function TithiTab() {
       <div className="flex items-center justify-between gap-3">
         <span>
           {count} {count === 1 ? 'idea' : 'ideas'} waiting.{' '}
-          {enabled ? 'Her daily posts are on.' : 'Her daily posts are off: turn on “Tithi Daily Posts” in Feature flags.'}
+          {enabled ? 'Her daily posts are on.' : 'Her daily posts are off: turn on “Tithi Daily Posts” in Feature Status.'}
         </span>
-        {can && <Btn size="sm" onClick={save} disabled={busy || text === saved.join('\n')}>{busy ? 'Saving…' : 'Save ideas'}</Btn>}
+        {can && <Btn size="sm" className="shrink-0 whitespace-nowrap" onClick={save} disabled={busy || text === saved.join('\n')}>{busy ? 'Saving…' : 'Save ideas'}</Btn>}
       </div>
     </Card>
   );
