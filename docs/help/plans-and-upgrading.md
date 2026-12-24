@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-18
+last_verified: 2026-12-25
 verified_against: server/services/planService.js, server/middleware/planMiddleware.js, server/services/subscriptionService.js, client/src/data/plans.js
 product_area: plans
 ---
@@ -10,8 +10,8 @@ Meeticulous has two plans: **Starter** and **Pro**. See the [pricing](/pricing) 
 
 ## The plans
 
-- **Starter** — free forever. Unlimited services, bookings and digital products, your booking page, online payments, 24-hour and 1-hour booking reminders, video courses, coupons, GST invoices for our own fees, all 15 social links on your page and unlimited testimonials. We take **9%** of appointments (**12%** of products, courses and memberships, everything included) when you actually get paid, and nothing when you don't.
-- **Pro** — **₹199 a month**, or **₹899 a year** for the first 100 Pro customers, then **₹1,199 a year**, GST included (₹1,199 is about ₹3 a day — pay for six months, get twelve). Appointment commission drops to **0%**, with no monthly limit, and products, courses and memberships to **6%**, everything included. You also get the full Client CRM, guest self-reschedule and reschedule alerts, day-21 rebook automation, Creator Intelligence, booking caps, all 18 page colours, unlimited AI service writing, and priority support.
+- **Starter** — free forever. Unlimited services, bookings and digital products, your booking page, online payments, 24-hour and 1-hour booking reminders, video courses, coupons, GST invoices for our own fees, all 15 social links on your page and unlimited testimonials. We take **{{starterCut}}** of appointments (**{{starterGoods}}** of products, courses and memberships, everything included) when you actually get paid, and nothing when you don't.
+- **Pro** — **{{proMonth}} a month** or **{{proYear}} a year**, GST included ({{proYear}} is about {{proDay}} a day — pay for six months, get twelve). {{foundingLine}} Appointment commission drops to **{{proCut}}**, with no monthly limit, and products, courses and memberships to **{{proGoods}}**, everything included. You also get the full Client CRM, guest self-reschedule and reschedule alerts, day-21 rebook automation, Creator Intelligence, booking caps, all 18 page colours, unlimited AI service writing, and priority support.
 
 All prices include GST. Exact figures and the full comparison live on the [pricing](/pricing) page.
 
@@ -19,7 +19,7 @@ All prices include GST. Exact figures and the full comparison live on the [prici
 
 Start on the free Starter plan. It is a complete booking business, not a trial — there is no time limit and no card required.
 
-Pro pays for itself once Starter's 9% commission costs more than the subscription. That happens at roughly **₹1,110 a month** in appointment bookings on the yearly plan. Below that, staying free genuinely keeps you more money, and your dashboard shows exactly how much commission you have paid so far so the decision is a calculation rather than a guess.
+Pro pays for itself once Starter's {{starterCut}} commission costs more than the subscription. That happens at **about {{breakEvenYearly}} a month** in appointment bookings on the yearly plan, or **about {{breakEvenMonthly}} a month** on the monthly plan. Below that, staying free genuinely keeps you more money, and your dashboard shows exactly how much commission you have paid so far so the decision is a calculation rather than a guess.
 
 ## Is there a free plan?
 
@@ -33,9 +33,9 @@ Starter caps a few things: **service categories** (1 — your primary profession
 
 Social links and testimonials are not capped on either plan: every host can add all 15 social links and as many testimonials as they like.
 
-## What does "0% commission" mean?
+## What does "{{proCut}} commission" mean?
 
-On Pro we take no percentage of your appointment price, however much you earn, and 6% of products, courses and memberships. On appointments you keep the rest, minus the payment-gateway fee and any statutory taxes. On products, courses and memberships the rate is everything included — gateway fees and taxes are on us, so you keep exactly 94% on Pro (88% on Starter); your invoice shows the full breakdown. On Starter, 9% applies per appointment and 12% on products, courses and memberships. A separate flat ₹10 **Platform Fee** (GST included) is paid by your guest on appointments of ₹300 or more, on both plans — never on free services, products, courses or memberships; see [pricing and commission](/help/docs/pricing-and-commission).
+On Pro we take no percentage of your appointment price, however much you earn, and {{proGoods}} of products, courses and memberships. On appointments you keep the rest, minus the payment-gateway fee and any statutory taxes. On products, courses and memberships the rate is everything included — gateway fees and taxes are on us, so you keep exactly {{proGoodsKept}} on Pro ({{starterGoodsKept}} on Starter); your invoice shows the full breakdown. On Starter, {{starterCut}} applies per appointment and {{starterGoods}} on products, courses and memberships. A separate flat {{platformFee}} **Platform Fee** (GST included) is paid by your guest on appointments of {{feeFloor}} or more, on both plans — never on free services, products, courses or memberships; see [pricing and commission](/help/docs/pricing-and-commission).
 
 ## Upgrading
 
@@ -63,7 +63,7 @@ You can cancel any time — there is no lock-in beyond the billing period you ha
 
 ## What happens when my plan expires or I cancel?
 
-Your account returns to the free Starter plan. **Nothing is deleted.** Your services, bookings, clients, digital products, earnings history, and booking link all stay exactly as they are — you simply lose the Pro features until you resubscribe. In practice that means: appointments carry Starter's 9% commission (12% on products, courses and memberships), your client list shows your 50 most recent clients with phone numbers masked to the last 4 digits, day-21 rebook stops, guests can no longer reschedule themselves, and Creator Intelligence is locked again. Your social links and testimonials stay on your page exactly as they are.
+Your account returns to the free Starter plan. **Nothing is deleted.** Your services, bookings, clients, digital products, earnings history, and booking link all stay exactly as they are — you simply lose the Pro features until you resubscribe. In practice that means: appointments carry Starter's {{starterCut}} commission ({{starterGoods}} on products, courses and memberships), your client list shows your 50 most recent clients with phone numbers masked to the last 4 digits, day-21 rebook stops, guests can no longer reschedule themselves, and Creator Intelligence is locked again. Your social links and testimonials stay on your page exactly as they are.
 
 ## Will I lose my services, clients or digital products?
 
@@ -73,7 +73,7 @@ Digital products are unlimited on both plans, so nothing is hidden. If you have 
 
 ## Can I keep accepting bookings after my plan expires?
 
-Yes. Bookings are unlimited on both plans. Starter's commission (9% of appointments) applies again while you are on Starter.
+Yes. Bookings are unlimited on both plans. Starter's commission ({{starterCut}} of appointments) applies again while you are on Starter.
 
 ## Can I renew after it has expired?
 
@@ -137,7 +137,7 @@ You start on Starter automatically — there's no plan to pick during setup. Upg
 
 ## Can I use Meeticulous without paying?
 
-Yes, indefinitely. Starter is a complete booking business — page, payments, reminders — with a 9% commission on appointments you're paid for.
+Yes, indefinitely. Starter is a complete booking business — page, payments, reminders — with a {{starterCut}} commission on appointments you're paid for.
 
 ## Is my subscription linked to my account?
 

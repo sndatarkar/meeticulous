@@ -4,8 +4,8 @@
 import { Link } from 'react-router-dom';
 import { BellRing, Check, CreditCard, Landmark, Mail, Smartphone, Video } from 'lucide-react';
 import { STRIPE_INDIA } from '../../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN, PLATFORM_FEE_INR, PLATFORM_FEE_LABEL } from '../../../data/plans';
-import { CALC_PLANS, TDS_RATE, computeMorBreakdown } from '../../../lib/morPricing';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN, PLATFORM_FEE_INR, PLATFORM_FEE_LABEL } from '../../../data/plans';
+import { EXAMPLE_PAYOUTS, CALC_PLANS, TDS_RATE, computeMorBreakdown } from '../../../lib/morPricing';
 import { commission, inr } from './facts';
 
 // The same ₹800 session as the hero and the intro.
@@ -159,7 +159,7 @@ export default function Different() {
         <div className="mt-16 border-t border-ink/15 pt-8 md:mt-20 lg:mt-[100px] lg:pt-10">
           <p className="text-base leading-relaxed text-ink md:grid md:grid-cols-[48%_1fr] md:gap-12 lg:gap-24">
             <b className="mb-3 block font-display text-2xl font-extrabold leading-tight tracking-[-0.02em] md:mb-0">What it costs, in full:</b>{' '}
-            <span className="block max-w-[58ch] text-pretty first-letter:uppercase">clients pay a flat ₹10 Platform Fee (GST included, appointments of ₹300+) per paid booking. Separately, the indicative payment gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) are deducted on payout, so on ₹1,000 on {PREMIUM_PLAN.name}, indicative payout is ₹978.80.{' '}
+            <span className="block max-w-[58ch] text-pretty first-letter:uppercase">clients pay a flat {PRICES.platformFee} Platform Fee (GST included, appointments of {PRICES.feeFloor}+) per paid booking. Separately, the indicative payment gateway charge of {PRICES.gatewayFull} and statutory TDS {PRICES.tds} (plus {PRICES.tcs} TCS if GST-registered) are deducted on payout, so on ₹1,000 on {PREMIUM_PLAN.name}, indicative payout is {EXAMPLE_PAYOUTS.pro}.{' '}
             <Link to="/host-fees" className="py-3 font-semibold text-primary underline underline-offset-4">See every fee on the host fees page</Link>.</span>
           </p>
         </div>

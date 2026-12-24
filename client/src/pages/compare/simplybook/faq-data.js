@@ -2,6 +2,8 @@
 // page's JSON-LD, so the two cannot drift apart.
 
 import { SB, commission, FREE, PREM, MONTHLY, YEARLY, SB_FREE, CAP, TRIAL } from './facts';
+import { PRICES } from '../../../data/plans.js';
+import { EXAMPLE_PAYOUTS } from '../../../lib/morPricing.js';
 
 export const FAQ = [
   {
@@ -14,7 +16,7 @@ export const FAQ = [
   },
   {
     q: 'How much does SimplyBook.me cost in India?',
-    a: `SimplyBook.me publishes its prices in euros, from ${SB.paidFrom}. SMS and WhatsApp reminders are ${SB.sms.toLowerCase()}. Meeticulous bills in rupees with GST included: ${FREE} is ₹0 a month with ${commission.free} commission per paid booking, and ${PREM} is ${MONTHLY} a month or ${YEARLY} a year with ${commission.premium} Meeticulous platform commission on appointments. Clients pay a ₹10 Platform Fee (GST included, appointments of ₹300+) on each paid booking.`,
+    a: `SimplyBook.me publishes its prices in euros, from ${SB.paidFrom}. SMS and WhatsApp reminders are ${SB.sms.toLowerCase()}. Meeticulous bills in rupees with GST included: ${FREE} is ₹0 a month with ${commission.free} commission per paid booking, and ${PREM} is ${MONTHLY} a month or ${YEARLY} a year with ${commission.premium} Meeticulous platform commission on appointments. Clients pay a ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+) on each paid booking.`,
   },
   {
     q: 'Does SimplyBook.me support UPI payments?',
@@ -26,11 +28,11 @@ export const FAQ = [
   },
   {
     q: "What's the cheapest SimplyBook.me alternative in India?",
-    a: `Meeticulous's ${FREE} plan costs ₹0 a month, with no booking cap and ${commission.free} commission per paid booking. If you take a lot of paid bookings, ${PREM} at ${MONTHLY} a month with ${commission.premium} Meeticulous platform commission on appointments can cost less than the ${commission.free} would. Either way, clients pay a ₹10 Platform Fee (GST included, appointments of ₹300+) on each paid booking.`,
+    a: `Meeticulous's ${FREE} plan costs ₹0 a month, with no booking cap and ${commission.free} commission per paid booking. If you take a lot of paid bookings, ${PREM} at ${MONTHLY} a month with ${commission.premium} Meeticulous platform commission on appointments can cost less than the ${commission.free} would. Either way, clients pay a ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+) on each paid booking.`,
   },
   {
     q: 'Do I need my own payment gateway account with Meeticulous?',
-    a: `No. Meeticulous collects UPI and card payments through Razorpay and settles them to your Indian bank account after a one-time KYC. The gateway charge (about 2%) is passed through at cost, and TDS 0.1% (plus 0.5% TCS if GST-registered) is deducted on payout. On a ₹1,000 booking on ${PREM} you receive ₹978.80.`,
+    a: `No. Meeticulous collects UPI and card payments through Razorpay and settles them to your Indian bank account after a one-time KYC. The gateway charge of ${PRICES.gatewayFull} is passed through at cost, and TDS ${PRICES.tds} (plus ${PRICES.tcs} TCS if GST-registered) is deducted on payout. On a ₹1,000 booking on ${PREM} you receive ${EXAMPLE_PAYOUTS.pro}.`,
   },
   {
     q: 'Can I move from SimplyBook.me to Meeticulous?',

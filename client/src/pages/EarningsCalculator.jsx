@@ -9,7 +9,7 @@ import {
   resultsFor, pickWinner, annualSaving, deltaVsFree, ANNUAL_FEE, platformFeesPerYear, TOPMATE_FEES,
   otherPlatformAnnual, OTHER_PLATFORM,
 } from "../lib/earningsCalc";
-import { PREMIUM_YEARLY_PER_MONTH } from "../data/plans";
+import { PRICES } from "../data/plans";
 
 // /earnings-calculator — public conversion tool. Host sets price, monthly volume and
 // monthly product/course/membership sales; sees annual take-home per plan as a bar
@@ -25,13 +25,13 @@ const CTA_LABEL = { free: "Get Started", premium: "Start on Pro" };
 // One-line "who's this for" per plan.
 const POSITION = {
   free: "Test the waters, free.",
-  premium: "Bookings grow, 0% commission on appointments.",
+  premium: `Bookings grow, ${PRICES.proCut} commission on appointments.`,
 };
 
 // Concise, REAL feature highlights — mirrors data/plans.js. Keep in sync if plans change.
 const FEATURES = {
-  free: ["9% per appointment, 12% on products, courses & memberships (all-in)", "Unlimited paid services, bookings & products", "Booking page + payments", "24-hour and 1-hour reminders", "Email support"],
-  premium: ["0% commission on appointments, no limit", "6% on products, courses & memberships, everything included", "Client CRM + full history", "Day-21 rebook automation", "Priority support"],
+  free: [`${PRICES.starterCut} per appointment, ${PRICES.starterGoods} on products, courses & memberships (all-in)`, "Unlimited paid services, bookings & products", "Booking page + payments", "24-hour and 1-hour reminders", "Email support"],
+  premium: [`${PRICES.proCut} commission on appointments, no limit`, `${PRICES.proGoods} on products, courses & memberships, everything included`, "Client CRM + full history", "Day-21 rebook automation", "Priority support"],
 };
 
 const PLAN_MASCOTS = { free: ["ankur"], premium: ["rupy", "tara"] };
@@ -132,9 +132,9 @@ function StepperInput({ n, title, sublabel, value, min, max, step, prefix, onCha
 
 // Honest bar chart — heights are true (0-based) net-annual take-home; the winner
 // is coloured + crowned, others muted. No truncated axis, no exaggeration.
-// The third bar is a typical platform charging 10% + a transaction fee (12% in all)
+// The third bar is a typical platform charging 10% + a transaction fee (2.36%, the same rate we show for our own)
 // on the same sales — muted, never crowned: it is the yardstick, not an option.
-const FEE_LABEL = { free: "9% · 12% on goods", premium: "0% · 6% on goods", other: "10% + transaction fee" };
+const FEE_LABEL = { free: `${PRICES.starterCut} · ${PRICES.starterGoods} on goods`, premium: `${PRICES.proCut} · ${PRICES.proGoods} on goods`, other: "10% + transaction fee" };
 
 function EarningsBars({ results, winnerKey, otherNet }) {
   const order = ["free", "premium"];
@@ -182,8 +182,8 @@ function PlanCard({ result, cycle, proAdvantage }) {
   // GST-inclusive prices only — never the ex-GST DB base (spec §4 item 11).
   const priceNote =
     monthly === 0
-      ? "Free to start · 9% per appointment"
-      : `0% on appointments · ${cycle === "annual" ? `${inr0(yearly)}/yr (₹${PREMIUM_YEARLY_PER_MONTH}/mo), GST included` : `${inr0(monthly)}/mo, GST included`}`;
+      ? `Free to start · ${PRICES.starterCut} per appointment`
+      : `${PRICES.proCut} on appointments · ${cycle === "annual" ? `${inr0(yearly)}/yr (about ${PRICES.proYearPerMonth} a month), GST included` : `${inr0(monthly)}/mo, GST included`}`;
   return (
     <article className={`earnings-plan ${isRec ? "earnings-plan--pro" : ""}`}>
       {isRec && <span className="mt-badge mt-badge--official earnings-plan__flag">Recommended</span>}
@@ -233,7 +233,7 @@ const REASSURE = [
   { icon: Zap, title: "Free to start", body: "Test the waters at zero cost." },
   { icon: Wallet, title: "Paid after each session", body: "About 24 hours after each session, once KYC is done." },
   { icon: Lock, title: "Cancel anytime", body: "No lock-in." },
-  { icon: Receipt, title: "Tax shown", body: "0.1% TDS, plus 0.5% TCS if you're GST-registered." },
+  { icon: Receipt, title: "Tax shown", body: `${PRICES.tds} TDS, plus ${PRICES.tcs} TCS if you're GST-registered.` },
 ];
 
 // Module-level (stable identity) so it doesn't remount on every parent render.
@@ -361,7 +361,7 @@ export default function EarningsCalculator() {
             </div>
 
             <p className="earnings-fineprint mt-5 text-center">
-              Your guest pays <strong>{inr2(winner.guestPays)}</strong> at a {inr0(earning)} price — your price plus a flat ₹10 Platform Fee, GST included. You never pay it; your appointment take-home is your price minus Meeticulous platform commission, the gateway charge and statutory TDS/TCS.
+              Your guest pays <strong>{inr2(winner.guestPays)}</strong> at a {inr0(earning)} price — your price plus a flat {PRICES.platformFee} Platform Fee, GST included. You never pay it; your appointment take-home is your price minus Meeticulous platform commission, the gateway charge and statutory TDS/TCS.
             </p>
           </div>
 
@@ -422,7 +422,7 @@ export default function EarningsCalculator() {
           <div className="earnings-fineprint mt-6 flex gap-2.5">
             <Info size={14} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
             <p>
-              An illustration, not a quote. Figures assume 18% GST, a ~2% gateway charge, a PAN on file and no GST registration (so 0.1% TDS and no TCS). Product, course and membership sales are shown after the all-in commission (12% Starter / 6% Pro), which already covers the gateway fee and TDS/TCS. See the{" "}
+              An illustration, not a quote. Figures assume 18% GST, a gateway charge of {PRICES.gatewayFull}, a PAN on file and no GST registration (so {PRICES.tds} TDS and no TCS). Product, course and membership sales are shown after the all-in commission ({PRICES.starterGoods} Starter / {PRICES.proGoods} Pro), which already covers the gateway fee and TDS/TCS. See the{" "}
               <Link to="/host-fees">Host Fee &amp; Payment Schedule</Link> for the full breakdown.
             </p>
           </div>
