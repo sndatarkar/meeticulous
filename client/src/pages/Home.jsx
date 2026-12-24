@@ -289,7 +289,7 @@ export const AUDIENCES = [
 export const PROBLEMS = [
   {
     title: "“Are you free Thursday?”",
-    fixes: ["Clients see your open slots and pick one.", "No long chat just to fix one time."],
+    fixes: ["The link knows. Clients see your open slots and pick one.", "No long chat just to fix one time."],
     icon: CalendarCheck,
     tile: "bg-blue-100 text-blue-500",
     band: "bg-blue-900",
@@ -299,7 +299,7 @@ export const PROBLEMS = [
   },
   {
     title: "“I've paid, check the screenshot.”",
-    fixes: ["A paid slot is confirmed only after the payment goes through.", "UPI, card or netbanking, through Razorpay."],
+    fixes: ["No need. The slot is confirmed only when the money arrives.", "UPI, card or netbanking, through Razorpay."],
     icon: Wallet,
     tile: "bg-emerald-100 text-emerald-500",
     band: "bg-emerald-900",
@@ -309,7 +309,7 @@ export const PROBLEMS = [
   },
   {
     title: "You kept the hour free. Nobody came.",
-    fixes: ["They have already paid.", "Reminders go out 24 hours and 1 hour before."],
+    fixes: ["They had already paid.", "And we had reminded them twice, 24 hours and 1 hour before."],
     icon: Bell,
     tile: "bg-amber-100 text-amber-500",
     band: "bg-amber-900",
@@ -994,21 +994,21 @@ const HOME_CONTENT = {
     cta: "Claim my link",
   },
   audience: {
-    title: "Built for people",
-    accent: "whose clients come back.",
-    sub: "If you work for yourself and get paid by the session, this is for you.",
+    title: "You can't put it in a box.",
+    accent: "So you sell it by\u00a0the\u00a0hour.",
+    sub: "A physio's hands. A lawyer's judgement. A teacher's patience. If people pay for your time, this is for you.",
     items: AUDIENCES,
   },
   problems: {
     title: "You didn't go independent",
     accent: "to check payment screenshots.",
-    sub: "Most practices run on DMs, UPI screenshots and memory. It works until someone forgets to pay, forgets to come, or you forget to follow up.",
+    sub: "You write “no hurry”. They take you at your word. Most practices run on DMs, UPI screenshots and memory, and it works until someone forgets to pay, forgets to come, or you forget to follow up.",
     cards: PROBLEMS,
   },
   flow: {
-    title: "One link.",
-    accent: "The rest runs itself.",
-    sub: "Your client books, pays and gets reminded. After the session, a follow-up invites them to book the next one. The same page can also sell your digital products, courses and memberships.",
+    title: "They book. They pay. They turn up.",
+    accent: "You do the part only you can do.",
+    sub: "It all runs from one link. Your client books, pays and gets reminded. After the session, a follow-up invites them to book the next one. The same page can also sell your digital products, courses and memberships.",
   },
   testimonials: {
     title: "No more awkward money talk.",
@@ -1016,13 +1016,13 @@ const HOME_CONTENT = {
     items: pickTestimonials(["Salesforce Developer", "Physiotherapist", "Architect", "DevOps Engineer"], 4),
   },
   pricing: {
-    title: "Start free.",
-    accent: "Go Pro when it costs you less.",
-    sub: `Starter has no monthly fee; we take ${STARTER_COMMISSION_PCT}% when you get paid for an appointment. Once you take more than about ${inr(BREAK_EVEN)} a month in bookings, yearly Pro is the cheaper plan.`,
+    title: "We earn when you do.",
+    accent: "Or you pay us rent.",
+    sub: `Starter has no monthly fee and takes ${STARTER_COMMISSION_PCT}% of each paid appointment. Pro is ${PRO_YEAR} a year and takes 0% of your appointments. Gateway charges and taxes are separate on both. Once you take more than about ${inr(BREAK_EVEN)} a month in bookings, yearly Pro is the cheaper plan.`,
   },
   trust: {
-    title: "Your clients. Your calendar.",
-    accent: "Handled with care.",
+    title: "They're your clients.",
+    accent: "We only hold the door.",
     sub: "How we look after payments, privacy and your data.",
     cards: TRUST,
     google: true,
