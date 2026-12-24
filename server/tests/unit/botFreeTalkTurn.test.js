@@ -49,6 +49,17 @@ test('switch on: even a greeting is hers, streamed and saved', async () => {
   expect(mockTake).toHaveBeenCalledWith({ userId: null, visitorId: 'v1', ip: '1.1.1.1' });
 });
 
+test('in the community she also gets the post itself, and a like comes back even without words', async () => {
+  const seen = { about: 'First name: Riya.', images: ['https://x.co/a.jpg'], recent: ['Chai first?'] };
+  mockTalk.mockResolvedValue(reply({ answer: '', skip: true, like: true }));
+  expect(await askBot({ question: 'Good night', channel: 'community', viewerId: 'u1', seen })).toMatchObject({ skip: true, like: true, answer: '' });
+  expect(mockTalk.mock.calls[0][0]).toMatchObject({ channel: 'community', ...seen });
+  mockTalk.mockResolvedValue(reply({ like: true }));
+  const both = await askBot({ question: 'My studio opened', channel: 'community', viewerId: 'u1', seen });
+  expect(both.like).toBe(true);
+  expect(both.skip).toBeFalsy();
+});
+
 test('she gets the earlier turns, oldest first', async () => {
   await askBotStream({ question: 'how?', conversationId: '11111111-1111-1111-1111-111111111111' });
   expect(mockTalk.mock.calls[0][0]).toMatchObject({ channel: 'widget', history: [{ role: 'user', content: 'how to book?' }, { role: 'assistant', content: 'On the host page.' }] });

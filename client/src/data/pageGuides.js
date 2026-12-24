@@ -5,6 +5,7 @@
 // data/__tests__/internalLinks.test.js fails if a slug here has been retired.
 export const PAGE_GUIDES = {
   '/features/payments': [
+    { to: '/features/cancellations-and-refunds', title: 'Cancellations and refunds: who gets what back' },
     { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (2027)' },
     { to: '/templates#payment-reminders', title: 'Payment reminder messages, polite to firm' },
     { to: '/compare/calendly-alternative', title: 'Calendly and Meeticulous compared' },

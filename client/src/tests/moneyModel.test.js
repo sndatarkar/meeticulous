@@ -62,4 +62,13 @@ describe('feeLines', () => {
     expect(lines.map((l) => l.label)).toEqual(['Guest paid', 'Meeticulous commission', 'TDS (section 194-O)']);
     expect(lines.some((l) => /%/.test(l.label))).toBe(false);
   });
+  it('shows the refund when the guest cancelled late, so the lines add up to the kept share', () => {
+    const b = { status: 'cancelled', settlement_status: 'eligible_for_settlement', refunded_amount: 500, vendor_amount: 433.8,
+      services: { price: 1000 }, commission_applied: 45, razorpay_fee_actual: 20.2, tds_amount: 1, tcs_amount: 0 };
+    const lines = feeLines(b);
+    expect(lines[1]).toEqual({ label: 'Refunded to guest', value: -500 });
+    expect(lines.reduce((s, l) => s + l.value, 0)).toBeCloseTo(b.vendor_amount, 2);
+    // Any other refund takes the payout away: its breakdown stays as it was.
+    expect(feeLines({ ...b, settlement_status: 'not_eligible' }).some((l) => l.label === 'Refunded to guest')).toBe(false);
+  });
 });

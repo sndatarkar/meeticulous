@@ -2,8 +2,53 @@
 
 > **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-24_
 
+
+## GST credit notes for refunded bookings — 2026-12-24
+
+> **Status: PR to `release/2026-12`, on top of the settlement PR below.** `v3.278_credit_notes.sql` is APPLIED (2026-12-24). Notes start with the first refund after the code ships. No flag, no new env.
+
+- A booking refund issues a credit note for the commission it reversed (to the host), and for the platform fee when that is refunded too (to the guest). Rules: `docs/gst-finance-module-architecture.md` §7.2.
+- One note per invoice and refund, for the same amount as the ledger entry. A repeated webhook or the admin "record refund" button returns the same note.
+- GST overview, reports, GSTR-1/3B working papers, reconciliation and the export pack are net of notes. Admin → GST → Invoices → Credit Notes lists them.
+- Hosts and guests see their notes in their invoice lists.
+- Refunds from before the code ships get no note and stay in GST → Issues.
+
+## Settlement after a late guest cancellation — 2026-12-24
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env. Applies to cancellations made after it ships.
+
+- When a guest cancels inside a window that is not fully refundable, the booking stays payable for the part of the price that is not refunded. Rule and amounts: `docs/payment-model.md` §5.4.
+- `server/lib/hostPayoutDue.js` is the one place that works out the amount. `trimHeldTransfer` cuts the held Route transfer down to it before the refund is issued; the payout reconciler checks again before it lifts the hold.
+- Host cancellations, no-shows and cancellations 24 hours or more ahead are unchanged.
+- The TDS/TCS report counts the retained share too (nothing when the whole price was refunded), when the cancellation falls in the month of payment. After that the paid month stays as filed, also for a full refund, which used to drop out of it (founder-CA rulings, 2026-12-24). Not built: automatic adjustment of tax already deposited.
+
+## Tithi is the community manager — 2026-12-24
+
+> **Status: PR to `release/2026-12`, switches OFF.** No migration, no new env. Design: `docs/superpowers/specs/2026-12-24-tithi-community-manager-design.md`. Voice: `docs/tithi-voice.md`.
+
+- **Replies.** With free talk on she reads every new post herself (words, up to two photos, poll, service, slots, first post or not, her own last lines: `services/community/tithiContext.js`) and picks words, a like, or silence. The advert check, "someone already answered" and "one friendly reply a day" rules are only for the old path now.
+- **Members-only posts:** she stays out unless tagged.
+- **Her profile** (`pages/community/ContributorTithi.jsx`, one page at `/community/tithi` and `/agent-tithi`) says she is an AI and that tips go to the team. Counts, posts, replies and badges are read from the database (`GET /api/community/tithi/stats` gives her id and counts); never type numbers into the page. Icons are our own set (`ProfileTabIcon`), not Lucide. Look: soft cards, hairline edges, no thick outlines (founder, 2026-12-24). The founder's page keeps the older `ContributorProfile` layout.
+- **Feed cards** no longer drop the opening words of a post whose title repeats them; only cards that print the title do.
+- **Her own posts** (`services/community/tithiPosts.js`, switch `tithi_posts`): a tip about 10:00 and a conversation about 18:30 India time, checked by code, no approval. Unique slug per slot, so never twice.
+- **Ideas box:** Admin → Community → Tithi. One idea per line, used from the top (`platform_settings.tithi_post_ideas`).
+- A comment on her own post counts as a word to her, up to six replies per post, then a like.
+- Her daily posts stay out of search engines until two replies. The daily team email says how they did.
+- Title "Chief of Staff" is now "Community Manager" (pages, share image, seed). **At ship time** the live `community_members.title` row needs the same change.
+- Marks: measure 13, 20 community messages (140 in all).
+- **To switch on:** `tithi_free_talk_team`, `tithi_free_talk`, then `tithi_posts`.
+
+## Tithi: replies reach people, updates wait until they are live — 2026-12-24
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: works as soon as it ships.
+
+- **Replies.** Every comment Tithi writes now goes through `say()` in `services/community/tithi.js`, which also calls `notify.onComment`. Before this, none of her 139 comments had sent a notification.
+- **Updates.** A PR merged into the release train still gets its note at once, but it is saved `hidden` with `admin_note = 'Waiting for the ship'`. The team can restore it early or remove it in Admin → Community.
+- **When they go public.** `tithiWorker.runShipCheck` (same 5-minute job as the notes) reads the live site's commit from `/.vercel-build-stamp`, finds the ship it belongs to, and publishes the notes written before that ship was merged. A failed build publishes nothing. A ship that changes no client file waits for the next one that does.
+- **Where they show.** Single notes: Updates tab only, old ones too. Main feed: one post per ship that lists what is live (`shipped-pr-<n>`). The "updates are live" post at merge time is gone.
+- **Headlines** are no longer cut mid-sentence (`headlineFrom`).
 
 ## Tithi says "Nahi" with a sticker — 2026-12-24
 

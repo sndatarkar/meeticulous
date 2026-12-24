@@ -22,6 +22,9 @@ export const searchMentions = (q) => body(API.get('/community/mention-suggest', 
 export const updateCommunityPrefs = (patch) => body(API.patch('/community/prefs', patch));
 // A host's public activity feed → { posts, comments }. 404 = community gate closed.
 export const getAuthorActivity = (userId) => body(API.get(`/community/users/${encodeURIComponent(userId)}/activity`));
+// Her id and real post and reply counts → { id, posts, replies }, and the badges she earned → { badges }, for /community/tithi.
+export const getTithiStats = () => body(API.get('/community/tithi/stats'));
+export const getTithiBadges = () => body(API.get('/vendors/tithi/badges'));
 export const getLinkPreview = (url) => body(API.get('/community/link-preview', { params: { url } }));
 
 // Writes (logged in; COMMUNITY_TERMS_REQUIRED until acceptTerms)
@@ -50,4 +53,6 @@ export const adminModerate = (type, id, action, note) => body(API.post(`/admin/c
 export const adminPin = (id, pinned) => body(API.post(`/admin/community/content/posts/${id}/pin`, { pinned }));
 export const adminGetMembers = (q) => body(API.get('/admin/community/members', { params: q ? { q } : {} }));
 export const adminPatchMember = (userId, patch) => body(API.patch(`/admin/community/members/${userId}`, patch));
+export const adminGetTithiIdeas = () => body(API.get('/admin/community/tithi-ideas'));
+export const adminSaveTithiIdeas = (ideas, before) => body(API.put('/admin/community/tithi-ideas', { ideas, before }));
 export const adminPatchSpace = (key, patch) => body(API.patch(`/admin/community/spaces/${encodeURIComponent(key)}`, patch));
