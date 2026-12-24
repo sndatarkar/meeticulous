@@ -14,6 +14,14 @@
  */
 export const isNotFoundError = (err) => err?.response?.status === 404;
 
+/** Why a host's page is shut (404 on a page, 409 on a sale): the API's code, or null. */
+export const HOST_SUSPENDED = 'HOST_SUSPENDED';
+export const isClosedCode = (code) => code === HOST_SUSPENDED || code === 'HOST_PAGE_CLOSED';
+export const closedReason = (err) => {
+  const code = err?.response?.data?.code;
+  return isClosedCode(code) ? code : null;
+};
+
 /**
  * For SIGNED-IN pages only (dashboard, guest space): which branded ErrorPage a
  * failed load should show, or null to keep the page's own retry state.

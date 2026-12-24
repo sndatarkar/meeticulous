@@ -8,6 +8,7 @@ const { bustSitemapCache } = require('../utils/sitemapCache');
 const { validateCategorySelection } = require('../lib/categoryRules');
 const { clearHostServiceCategories } = require('../lib/serviceCategory');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
+const { suspensionChanged } = require('../services/hostPage');
 const { purgeUserStorage, hasSoldProducts, hasSoldCourses, hasPaidMembers } = require('../utils/purgeUserStorage');
 const { isValidBookingTransition } = require('./bookingController');
 const { runInBackground } = require('../utils/background');
@@ -270,6 +271,7 @@ const updateUser = async (req, res) => {
     }
     if (emailChanges) runInBackground('admin:email-changed-notice', () => notifyEmailChanged(current.email, current.name));
     if (visibilityChanged) bustSitemapCache();
+    if (is_banned !== undefined) await suspensionChanged([data]); // a host's public page closes or comes back at once
     await audit(req, { action: 'user.update', resource_type: 'profile', resource_id: req.params.id,
       before: { role: current.role, is_verified: current.is_verified, is_banned: current.is_banned,
         name: current.name, email: current.email },
@@ -287,13 +289,13 @@ const deleteUser = async (req, res) => {
     // memberships and their purchases, and buyers would lose what they paid for. A failed lookup throws, so
     // nothing is deleted.
     if (await hasSoldProducts(req.params.id)) {
-      return res.status(409).json({ message: 'People have bought products from this host. Hide the host from search instead, so buyers keep their downloads.' });
+      return res.status(409).json({ message: 'People have bought products from this host. Close the host\'s public page instead, so buyers keep their downloads.' });
     }
     if (await hasSoldCourses(req.params.id)) {
-      return res.status(409).json({ message: 'People have bought courses from this host. Hide the host from search instead, so buyers keep their access.' });
+      return res.status(409).json({ message: 'People have bought courses from this host. Close the host\'s public page instead, so buyers keep their access.' });
     }
     if (await hasPaidMembers(req.params.id)) {
-      return res.status(409).json({ message: 'This host has active paid members. Hide the host from search instead, so members keep their access.' });
+      return res.status(409).json({ message: 'This host has active paid members. Close the host\'s public page instead, so members keep their access.' });
     }
 
     // Read the image URLs BEFORE the row is gone — storage cleanup below needs

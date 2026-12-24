@@ -298,7 +298,7 @@ describe('deleteUser', () => {
     await deleteUser(req({ id: 'u1' }), r);
     expect(r.status).toHaveBeenCalledWith(409);
     expect(r.json).toHaveBeenCalledWith({
-      message: 'People have bought products from this host. Hide the host from search instead, so buyers keep their downloads.',
+      message: 'People have bought products from this host. Close the host\'s public page instead, so buyers keep their downloads.',
     });
     expect(deleted).toEqual([]);
     expect(supabaseAdmin.storage.from).not.toHaveBeenCalled();
@@ -311,7 +311,7 @@ describe('deleteUser', () => {
     await deleteUser(req({ id: 'u1' }), r);
     expect(r.status).toHaveBeenCalledWith(409);
     expect(r.json).toHaveBeenCalledWith({
-      message: 'People have bought courses from this host. Hide the host from search instead, so buyers keep their access.',
+      message: 'People have bought courses from this host. Close the host\'s public page instead, so buyers keep their access.',
     });
     expect(deleted).toEqual([]);
     expect(supabaseAdmin.storage.from).not.toHaveBeenCalled();
@@ -324,7 +324,7 @@ describe('deleteUser', () => {
     const r = res();
     await deleteUser(req({ id: 'u1' }), r);
     expect(r.status).toHaveBeenCalledWith(409);
-    expect(r.json).toHaveBeenCalledWith({ message: 'This host has active paid members. Hide the host from search instead, so members keep their access.' });
+    expect(r.json).toHaveBeenCalledWith({ message: 'This host has active paid members. Close the host\'s public page instead, so members keep their access.' });
     expect(deleted).toEqual([]);
     expect(supabaseAdmin.storage.from).not.toHaveBeenCalled();
     expect(audit).not.toHaveBeenCalled();

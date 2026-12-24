@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import Reveal from "./Reveal";
+import LivingHeadline, { headlineText } from "./LivingHeadline";
 import { cleanSlug, saveHeroSlug } from "../../utils/heroSlug";
 
 /* Homepage hero — owner reference (2026-11-02): full-screen crimson block, copy
@@ -26,8 +27,10 @@ const EE_PATH =
   "C200,30 172,75 178,120 C185,170 230,195 280,175 C320,160 360,150 400,150 L4000,150";
 const RIBBON = "var(--mt-pink)"; // the pink ee from the app icon
 // `long` = a headline with many words (/appointment-booking-software): smaller type, same design.
-export default function HomeHero({ title, accent, sub, cta, long = false }) {
+// `living` = the headline with changing words (homepage only), instead of title + accent.
+export default function HomeHero({ title, accent, sub, cta, long = false, living }) {
   const [slug, setSlug] = useState("");
+  const [claiming, setClaiming] = useState(false); // the words stop once someone starts on the link box
   const navigate = useNavigate();
 
   const claim = (e) => {
@@ -99,12 +102,18 @@ export default function HomeHero({ title, accent, sub, cta, long = false }) {
 
       <div className="home-hero-grid relative z-10 mx-auto w-full max-w-6xl">
         <div>
-          <Reveal instant as="h1" delay={0.05} className={`home-hero-h1 ${long ? "home-hero-h1--long " : ""}font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-white`}>
-            {title}{" "}
-            <span className="font-serif font-normal italic tracking-[-0.02em]" style={{ color: RIBBON }}>
-              {accent}
-            </span>
-          </Reveal>
+          {living ? (
+            <h1 aria-label={headlineText(living)} className="home-hero-h1 home-hero-h1--living font-display font-extrabold tracking-[-0.035em] text-white">
+              <LivingHeadline {...living} stopped={claiming} />
+            </h1>
+          ) : (
+            <Reveal instant as="h1" delay={0.05} className={`home-hero-h1 ${long ? "home-hero-h1--long " : ""}font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-white`}>
+              {title}{" "}
+              <span style={{ color: RIBBON }}>
+                {accent}
+              </span>
+            </Reveal>
+          )}
 
           <Reveal instant as="p" delay={0.12} className="home-hero-sub mt-6 max-w-[32rem] leading-relaxed text-[var(--fg-on-brand-2)]">
             {sub}
@@ -121,6 +130,7 @@ export default function HomeHero({ title, accent, sub, cta, long = false }) {
                 <input
                   id="hero-slug"
                   value={slug}
+                  onFocus={() => setClaiming(true)}
                   onChange={(e) => setSlug(cleanSlug(e.target.value))}
                   placeholder="yourname"
                   autoComplete="off"

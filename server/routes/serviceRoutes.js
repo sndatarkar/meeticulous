@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { openHostPage } = require('../services/hostPage');
 const {
   createService,
   getMyServices,
@@ -21,7 +22,7 @@ const { validate, serviceWriteRules } = require('../middleware/validate');
 const { generateAiListing } = require('../controllers/aiController');
 
 // Public routes — no auth (specific before dynamic)
-router.get('/public/:profileSlug/:serviceSlug', getPublicServiceByProfileAndSlug);
+router.get('/public/:profileSlug/:serviceSlug', openHostPage, getPublicServiceByProfileAndSlug);
 router.get('/public/:slug', getPublicServiceBySlug);
 
 // Protected routes — vendor dashboard

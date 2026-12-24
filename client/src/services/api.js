@@ -646,7 +646,8 @@ export const deleteProduct       = (id)       => API.delete(`/products/${id}`);
 export const getHostProducts     = (username) => API.get(`/products/host/${username}`);
 export const getProduct          = (id)       => API.get(`/products/${id}`);
 // Slug-first public detail (host username + slug-or-id); themed + fee included.
-export const getProductPublic    = (username, key) => API.get(`/products/p/${encodeURIComponent(username)}/${encodeURIComponent(key)}`);
+// `dl`: a buyer's download token, so their product still opens when the host's page is closed.
+export const getProductPublic    = (username, key, dl) => API.get(`/products/p/${encodeURIComponent(username)}/${encodeURIComponent(key)}`, { params: { dl } });
 export const downloadProduct     = (token)    => API.get(`/products/download/${token}`);
 export const freeDownloadProduct = (data)     => API.post('/products/free-download', data);
 // Re-issue a lapsed download link (OTP-gated server-side).
@@ -1081,6 +1082,7 @@ export const adminHost360Notes      = (id)              => API.get(`/admin/host3
 export const adminHost360AddNote    = (id, body)       => API.post(`/admin/host360/${id}/notes`, body);
 export const adminHost360UpdateNote = (id, noteId, body) => API.put(`/admin/host360/${id}/notes/${noteId}`, body);
 export const adminHost360DeleteNote = (id, noteId)     => API.delete(`/admin/host360/${id}/notes/${noteId}`);
+export const adminHost360ClosePage  = (id, body)       => API.post(`/admin/host360/${id}/actions/close-page`, body);
 export const adminHost360Suspend    = (id, body)       => API.post(`/admin/host360/${id}/actions/suspend`, body);
 export const adminHost360SetPlan    = (id, body)       => API.post(`/admin/host360/${id}/actions/plan`, body);
 export const adminHost360AssignAm   = (id, body)       => API.post(`/admin/host360/${id}/actions/assign-am`, body);

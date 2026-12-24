@@ -6,7 +6,7 @@
  * Who appears (founder 2026-12-17): every holder with a public page, including hosts who
  * turned off the karma leaderboard (leaderboard_opt_out is deliberately NOT read here).
  * Our two house accounts stay out, as on the leaderboard. A holder without a public page
- * (guest, banned, setup unfinished) is left out because their link would 404.
+ * (guest, banned, setup unfinished, page closed) is left out because their link would 404.
  *
  * The same payload feeds the API and the crawler HTML, `seo` included, so titles and
  * JSON-LD can't drift between the two.
@@ -14,6 +14,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { fetchAll } = require('../lib/fetchAll');
 const { HIDDEN_USERNAMES } = require('./karma/karmaService');
+const { closedHosts } = require('./hostPage');
 const { LEADERBOARD_MIN_INDEXABLE } = require('../config/karmaRules');
 const { orgNode } = require('../controllers/prerenderController');
 const { titleCase } = require('./lists/listNaming');
@@ -51,7 +52,8 @@ async function holdersByBadge(badgeIds) {
   const profiles = (await Promise.all(batches.map(async (batch) => must(await supabaseAdmin.from('profiles')
     .select('id, name, username, profile_image, primary_category, location, role, is_banned, onboarding_completed')
     .in('id', batch))))).flat();
-  const byId = new Map(profiles.map((p) => [p.id, p]));
+  const closed = await closedHosts();
+  const byId = new Map(profiles.filter((p) => !closed.ids.has(p.id)).map((p) => [p.id, p]));
   for (const a of awards) {
     const p = byId.get(a.vendor_id);
     if (isListed(p)) out.get(a.badge_id)?.push({ ...p, assigned_at: a.assigned_at });
