@@ -118,8 +118,10 @@
   `utils/membershipCheckout.js` (`expectDueInr` stops an upgrade whose server quote differs from the
   preview in `membershipPricing.previewUpgrade`). The listing's quick-join pop-up is gone: a guest's
   Join/Subscribe and `?join=` go to this page; a signed-in free join stays one tap.
-- **Membership page v2** (flag `membership_storefront_v2`): `client/src/components/profile/MembershipStorefront.jsx`, `utils/membershipCompare.js`; benefits rules `server/lib/membershipBenefits.js`, access `server/services/membershipEntitlements.js`; host editor `client/src/pages/catalog/BenefitRows.jsx`; member pages `client/src/pages/MyMembership.jsx`, `MembershipReceipt.jsx`; terms `client/src/pages/MembershipTerms.jsx` (version in `config/membershipTerms.js`, both sides); set-up `server/scripts/setupCollective.js`.
+- **Membership page v2** (flag `membership_storefront_v2`): `client/src/components/profile/MembershipStorefront.jsx`, `utils/membershipCompare.js`; benefits rules `server/lib/membershipBenefits.js`, access `server/services/membershipEntitlements.js`; host editor `client/src/pages/catalog/BenefitRows.jsx`; member pages `client/src/pages/MyMembership.jsx` (one membership, with its pass), `MembershipReceipt.jsx`; terms `client/src/pages/MembershipTerms.jsx` (version in `config/membershipTerms.js`, both sides); set-up `server/scripts/setupCollective.js`.
+- **Membership pass style** (founder, 2026-12-23): one family per program, one colourway per tier (`client/src/components/membership/PassStylePicker.jsx`, used by `pages/Memberships.jsx` and `pages/catalog/TierEditor.jsx`; names in `utils/passStyles.js` = `server/lib/passStyles.js`). Lock, enforced in `server/controllers/membershipController.js`: the family locks once anyone has ever joined, a tier's colour while any membership row, current or ended, is on it or moving to it (a plan change overwrites `tier_id`, so a tier everyone has left unlocks). `GET /api/memberships/mine` reports it as `style_lock`; a refused save answers `style_locked`. If members can't be counted, the change is refused.
 - **Membership plan changes:** `server/services/membershipPlanChange.js` (rules and settling), `membershipBillingService.js` (first payment, renewal, ending), `membershipReconciler.js` (hourly). Client: `client/src/utils/membershipCheckout.js` and `/user/memberships` (`MyMemberships.jsx`).
+- **Guest pass folders** (`/user/memberships`): `client/src/utils/passFolders.js` (which folder, what each pass says), `client/src/components/membership/PassFolder.jsx`, `PassGallery.jsx` (the open folder), `client/src/styles/passFolders.css`; the card is `components/membership/MemberPass.jsx`; approved look `designs/member-pass-cards/guest-wallet.html`.
 - **API Calls:**
   - `GET /api/host/:username/:slug` — load service + host
   - `GET /api/bookings/slots?host_id=&date=` — booked slots
@@ -228,6 +230,7 @@
 - **Login:** `/backstage` → OTP-based admin auth → `bas_admin` localStorage key
 - **Routes:** `/api/admin/*`, `/api/admin-auth/*`
 - **Middleware:** `adminMiddleware.js` (separate JWT from host auth)
+- **Memberships** (`/admin/memberships`, view only, `professionals.view`): `pages/admin/AdminMemberships.jsx` → `GET /api/admin/memberships` (`membershipAdminController.js`). Every host's program, passes and member counts; no edits, revenue or member names.
 - **Related:** Platform Settings
 
 ---
@@ -412,3 +415,17 @@ Founder rulings (2026-12-17): places go to whoever earned the badge first; hosts
 - **Free course:** no State, no GSTIN. Paid: State required, GSTIN + one billing-address line optional.
 - `getCoursePublic` sends `profiles.show_branding` (plan read server-side, never sent) for the "Powered by" pill.
 
+
+## 24. Link in bio: `/links`, 2026-12-23
+
+Meeticulous's own page for the Instagram, LinkedIn and YouTube bios. Design: `designs/link-in-bio/HANDOFF.md` (local prototype).
+
+| Piece | File |
+|---|---|
+| Page (own top bar and footer: App.jsx `isLinksPage` drops the site's navbar, footer and bot) | `client/src/pages/links/Links.jsx` |
+| Every link, tile and social URL | `client/src/pages/links/linksData.js` |
+| Live times, today and tomorrow, for one service (`username` + `slug` props) | `SlotCard.jsx`, `slotDays.js` in the same folder |
+
+- Reserve opens the normal booking page with `?slot=`; there is no second booking flow.
+- To show real posts, add tiles with `href` to `FEEDS`. Guide tiles must be live `/blog` slugs (`linksPage.test.jsx`).
+- Meeticulous's own page only: no host version (`/:username/links`), founder call 2026-12-24.

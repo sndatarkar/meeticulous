@@ -174,6 +174,7 @@ const PRERENDER_ROUTES = [
   '/press',
   '/stats',
   '/newsletter',
+  '/links',
   '/wall-of-love',
   '/careers',
   // Add '/careers/<slug>' here for each OPEN role in careersContent.js `jobs` (it imports lucide-react,

@@ -73,6 +73,13 @@ Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.
 
 > Drafted from the PR history (778 merged PRs, Oct 29 – Dec 19 2026). "Flag OFF" remarks inside these notes reflect the flag at merge time; the live flag dates above decide where a feature appears publicly. Wording in `changelog.js` is the final public wording.
 
+### Unreleased · Not yet in production
+**New**
+- Hosts choose a pass style for their membership and a colour for each tier; both lock once someone joins, so a member's card never changes <!-- #917 -->
+- Added a view-only Memberships page in the admin panel: every host's membership, passes and member counts <!-- #917 -->
+**Improved**
+- A guest's memberships are now member passes in folders (Free, Monthly, Yearly and Past), and each membership's own page shows its pass <!-- #915 -->
+
 ### Built, not live · Built, not live (do not announce)
 - Explore relevance + trust ranking (`explore_ranker_v2` OFF) <!-- #737 -->
 - Host webhooks for Pro (`host_webhooks` OFF) <!-- #740 -->

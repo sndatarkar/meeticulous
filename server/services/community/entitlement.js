@@ -94,9 +94,10 @@ const readMinutes = (body) => Math.max(1, Math.round(String(body || '').split(/\
  * Turn an already-serialized post into a locked teaser: who wrote it, its title, its counts and
  * the lock. Everything inside is withheld by name — body, photos, poll, linked service, open
  * slots — and so is any preview the host did not write. `requiredTier` = { name, type, price_inr }.
+ * `tierOpen` = can someone join that tier right now; when not, its price is left out.
  * `lock` may only carry counts and labels (how many photos, how long a read), never the content.
  */
-function postToTeaser(item, { requiredTier = null, teaserLine = null, memberCount = null } = {}) {
+function postToTeaser(item, { requiredTier = null, teaserLine = null, memberCount = null, tierOpen = null } = {}) {
   return {
     ...item,
     locked: true,
@@ -111,8 +112,9 @@ function postToTeaser(item, { requiredTier = null, teaserLine = null, memberCoun
     lock: {
       audience: item.audience || 'tier',
       tier_name: requiredTier?.name || null,
-      // Free tiers store no price: 0 = free, null = we don't know.
-      tier_price_inr: requiredTier?.type === 'free' ? 0 : requiredTier?.price_inr ?? null,
+      // Free tiers store no price: 0 = free, null = we don't know, or nobody can join it now.
+      tier_price_inr: tierOpen === false ? null : requiredTier?.type === 'free' ? 0 : requiredTier?.price_inr ?? null,
+      tier_open: requiredTier ? tierOpen : null,
       media_count: item.media?.length || 0,
       read_minutes: readMinutes(item.body),
       member_count: memberCount,

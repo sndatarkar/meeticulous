@@ -688,9 +688,10 @@ async function loadTabItems(hostId, tab) {
         .select('*, tiers:community_membership_tiers(*)')
         .eq('host_id', hostId).eq('status', 'live').maybeSingle();
       if (!data) return { items: [] };
-      const { publicPerks, canSell } = require('../lib/membershipBenefits');
+      const { publicPerks, openingSoon } = require('../lib/membershipBenefits');
+      const { ready } = await require('../services/payoutEligibility').sellerReadiness(hostId);
       const tiers = (data.tiers || []).filter((t) => t.status === 'live').sort((a, b) => (a.position || 0) - (b.position || 0))
-        .map((t) => ({ ...t, perks: publicPerks(t), opening_soon: !canSell(t) })); // as GET /memberships/space answers
+        .map((t) => ({ ...t, perks: publicPerks(t), opening_soon: openingSoon(t, ready) })); // as GET /memberships/space answers
       return { items: tiers, program: { name: data.name, blurb: data.blurb, cover_url: data.cover_url, created_at: data.created_at || null, updated_at: data.updated_at || null, tagline: data.tagline || null, faqs: data.faqs || [] } };
     }
     const { applyHostOrder } = require('../services/catalogOrder');

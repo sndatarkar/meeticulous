@@ -540,7 +540,7 @@ export const ProfileMembership = ({ data, onReload, billing: pageBilling = null 
                     ) : soon ? (
                       <>
                         <div className="mp-actions"><button type="button" disabled className="mp-btn mp-btn--pass">Opening soon</button></div>
-                        <p className="mp-note">You can join once its first benefit is ready.</p>
+                        <p className="mp-note">You can&apos;t join this tier yet.</p>
                       </>
                     ) : isDowngrade && !view.free && heldPrice > 0 ? (
                       <>

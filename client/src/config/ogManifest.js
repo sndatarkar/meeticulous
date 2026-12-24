@@ -777,6 +777,14 @@ export const OG_CARDS = {
     line2: 'selling your time.',
     illo: 'brand/ds/04-illustrations/mt-illo-reminder-light.svg',
   },
+  links: {
+    archetype: 'monograph',
+    tone: 'ink',
+    kicker: 'meeticulous.com/links',
+    line1: 'Sell your time.',
+    line2: 'Keep your calm.',
+    illo: 'brand/ds/04-illustrations/mt-illo-reminder-dark.svg',
+  },
   contact: {
     archetype: 'monograph',
     tone: 'cream',
@@ -1170,6 +1178,11 @@ const EXACT_ROUTES = {
     card: 'newsletter',
     title: 'Newsletter — Quiet Notes for Independent Pros | Meeticulous',
     description: 'Occasional, practical essays and product updates on selling your time without burnout.',
+  },
+  '/links': {
+    card: 'links',
+    title: 'Meeticulous Links: Book a Demo, Guides & Socials',
+    description: 'Every Meeticulous link in one place: get your booking page, pick a live demo time, read guides on clients and payments, and follow us.',
   },
   '/changelog': {
     card: 'changelog',
