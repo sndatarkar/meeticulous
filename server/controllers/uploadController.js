@@ -1,7 +1,10 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
 const { canCommunityUpload } = require('../middleware/communityGate');
-const { stores } = require('../services/storage/productFiles');
+const { supabase: supabaseFiles } = require('../services/storage/productFiles');
+const r2Store = require('../services/storage/r2Store');
+const { isFeatureEnabled } = require('../services/featureFlags');
+const { inOwnFolder } = require('../utils/storageKey');
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 const ALLOWED_FOLDERS = ['profiles', 'covers', 'services', 'branding', 'products', 'community', 'push'];
@@ -129,6 +132,30 @@ const uploadImage = async (req, res) => {
   }
 };
 
+// Shared by both product upload paths, so their rules and messages cannot drift apart.
+const TYPE_MESSAGE = 'File type not supported. Allowed: PDF, DOC(X), PPT(X), XLS(X), ZIP, EPUB, MP3, PNG, JPG.';
+const CONTENT_MESSAGE = 'File content is not a valid file of the declared type.';
+const UPLOAD_FAILED = 'File upload failed. Please try again.';
+
+// Authorization: only vendors (hosts) and admins may upload.
+const mayUploadProducts = async (req) => {
+  if (req.admin) return true;
+  const { data: prof } = await supabaseAdmin
+    .from('profiles').select('is_host, role').eq('id', req.user?.id).maybeSingle();
+  return !!prof && !!(prof.is_host || prof.role === 'host');
+};
+
+// The extension of a name or key when it is an allowed one, else null.
+const productExt = (name) => {
+  const ext = typeof name === 'string' ? name.toLowerCase().split('.').pop() : '';
+  return PRODUCT_EXT_ALLOWLIST.includes(ext) ? ext : null;
+};
+
+const uploaderId = (req) => req.user?.id || req.admin?.id || 'admin';
+
+const newProductKey = (req, ext) =>
+  `products/${uploaderId(req)}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
 // POST /api/upload/product-file
 // Accepts multipart/form-data with field "file"
 // Returns { url, name, size }
@@ -138,52 +165,119 @@ const uploadProductFile = async (req, res) => {
 
     const { size, buffer, originalname } = req.file;
 
-    // Authorization: only vendors (hosts) and admins may upload.
-    if (!req.admin) {
-      const { data: prof } = await supabaseAdmin
-        .from('profiles').select('is_host, role').eq('id', req.user?.id).maybeSingle();
-      if (!prof || !(prof.is_host || prof.role === 'host')) {
-        return res.status(403).json({ message: 'Only vendors can upload files.' });
-      }
+    if (!(await mayUploadProducts(req))) {
+      return res.status(403).json({ message: 'Only vendors can upload files.' });
     }
 
     if (size > MAX_SIZE_BYTES) {
       return res.status(400).json({ message: 'File size must be under 5MB' });
     }
 
-    const ext = String(originalname || '').toLowerCase().split('.').pop();
-    if (!PRODUCT_EXT_ALLOWLIST.includes(ext)) {
-      return res.status(400).json({
-        message: 'File type not supported. Allowed: PDF, DOC(X), PPT(X), XLS(X), ZIP, EPUB, MP3, PNG, JPG.',
-      });
-    }
+    const ext = productExt(originalname);
+    if (!ext) return res.status(400).json({ message: TYPE_MESSAGE });
 
     // Validate by CONTENT, not the (spoofable) client extension/mimetype.
     const sniffed = sniffProductFile(buffer, ext);
-    if (!sniffed) {
-      return res.status(400).json({ message: 'File content is not a valid file of the declared type.' });
-    }
+    if (!sniffed) return res.status(400).json({ message: CONTENT_MESSAGE });
 
-    const hostId = req.user?.id || req.admin?.id || 'admin';
-    const rand = Math.random().toString(36).slice(2, 8);
-    const key = `products/${hostId}/${Date.now()}_${rand}.${sniffed.ext}`;
+    const key = newProductKey(req, sniffed.ext);
 
     // The store saves every file as an `attachment` download with a generic type,
     // never the spoofable client mimetype. Defense-in-depth: the magic-byte
     // allowlist already rejects HTML/SVG, but this guarantees even a future
     // allowlisted type can't be served as an inline/active document.
-    const [store] = stores(); // this upload path saves to Supabase
+    // This path always saves to Supabase; R2 is only reached through start/finish below.
     try {
-      await store.put(key, buffer);
+      await supabaseFiles.put(key, buffer);
     } catch (error) {
-      return safeError(res, error, 500, 'File upload failed. Please try again.');
+      return safeError(res, error, 500, UPLOAD_FAILED);
     }
 
-    res.json({ url: store.urlFor(key), name: originalname, size });
+    res.json({ url: supabaseFiles.urlFor(key), name: originalname, size });
   } catch (error) {
     console.error('uploadProductFile error:', error);
     safeError(res, error);
   }
 };
 
-module.exports = { uploadImage, uploadProductFile, sniffProductFile, sniffImage };
+// ── Direct upload to R2: options -> start -> browser PUT -> finish ───────────
+const DIRECT_MAX_BYTES = 100 * 1024 * 1024;
+const EDITOR_MAX_BYTES = 2 * 1024 * 1024; // what the editor allows on the path above
+const UPLOAD_LINK_SECONDS = 15 * 60;
+const INCOMING = 'incoming/'; // unchecked uploads; a bucket rule removes leftovers after a day
+const DIRECT_SIZE_MESSAGE = 'File size must be under 100 MB';
+const REFRESH_MESSAGE = 'Please refresh the page and try again.';
+const NOT_FOUND_MESSAGE = 'Upload not found. Please try again.';
+
+const isDirectSize = (size) => Number.isInteger(size) && size >= 1 && size <= DIRECT_MAX_BYTES;
+
+// The R2 store when new uploads should go there, else null.
+const directStore = async () => {
+  const r2 = r2Store();
+  return r2 && (await isFeatureEnabled('r2_product_files')) ? r2 : null;
+};
+
+// GET /api/upload/product-file/options
+const productFileOptions = async (req, res) => {
+  const direct = !!(await directStore());
+  res.json({ direct, max_bytes: direct ? DIRECT_MAX_BYTES : EDITOR_MAX_BYTES });
+};
+
+// POST /api/upload/product-file/start  { name, size } -> { key, url, headers }
+const startProductFile = async (req, res) => {
+  try {
+    const r2 = await directStore();
+    if (!r2) return res.status(409).json({ message: REFRESH_MESSAGE });
+    if (!(await mayUploadProducts(req))) {
+      return res.status(403).json({ message: 'Only vendors can upload files.' });
+    }
+    const { name, size } = req.body || {};
+    if (!isDirectSize(size)) return res.status(400).json({ message: DIRECT_SIZE_MESSAGE });
+    const ext = productExt(name);
+    if (!ext) return res.status(400).json({ message: TYPE_MESSAGE });
+
+    const key = `${INCOMING}${newProductKey(req, ext)}`;
+    const { url, headers } = await r2.uploadUrl(key, size, UPLOAD_LINK_SECONDS);
+    res.json({ key, url, headers });
+  } catch (error) { safeError(res, error, 500, UPLOAD_FAILED); }
+};
+
+// POST /api/upload/product-file/finish  { key } -> { url, size }
+// Everything is read from the stored file, nothing else from the browser. The final key
+// never has an upload link, so a file cannot be swapped once it was checked. This does not
+// look at the switch: an upload that already started may finish.
+const finishProductFile = async (req, res) => {
+  try {
+    const r2 = r2Store();
+    if (!r2) return res.status(409).json({ message: REFRESH_MESSAGE });
+
+    const { key } = req.body || {};
+    const finalKey = typeof key === 'string' && key.startsWith(INCOMING) ? key.slice(INCOMING.length) : '';
+    const ext = productExt(finalKey);
+    if (!ext || !inOwnFolder(finalKey, uploaderId(req))) {
+      return res.status(400).json({ message: NOT_FOUND_MESSAGE });
+    }
+
+    const file = await r2.head(key);
+    if (!file) return res.status(400).json({ message: NOT_FOUND_MESSAGE }); // also a repeated finish
+    if (!file.etag) throw new Error('r2 head gave no etag');
+
+    const refuse = async (message) => {
+      await r2.remove([key]);
+      return res.status(400).json({ message });
+    };
+    if (!isDirectSize(file.size)) return await refuse(DIRECT_SIZE_MESSAGE);
+    if (!sniffProductFile(await r2.firstBytes(key, 16), ext)) return await refuse(CONTENT_MESSAGE);
+
+    // On an error the temporary file stays: a copy that timed out may still have worked,
+    // and the host can press finish again.
+    await r2.copy(key, finalKey, file.etag);
+    await r2.remove([key]); // best effort, never throws
+    res.json({ url: r2.urlFor(finalKey), size: file.size });
+  } catch (error) { safeError(res, error, 500, UPLOAD_FAILED); }
+};
+
+module.exports = {
+  uploadImage, uploadProductFile, sniffProductFile, sniffImage,
+  productFileOptions, startProductFile, finishProductFile,
+};

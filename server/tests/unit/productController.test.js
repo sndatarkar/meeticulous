@@ -235,3 +235,43 @@ describe('file_url — a link into our storage must be the host\'s own upload', 
     },
   );
 });
+
+describe('file_url — a link into our R2 bucket must be the host\'s own finished upload', () => {
+  const HOST = '11111111-2222-3333-4444-555555555555';
+  const OTHER = '99999999-8888-7777-6666-555555555555';
+  const r2 = 'https://acct1.r2.cloudflarestorage.com/files/';
+  const ENV = { R2_ACCOUNT_ID: 'acct1', R2_ACCESS_KEY_ID: 'id', R2_SECRET_ACCESS_KEY: 'dummy', R2_PRIVATE_BUCKET: 'files' };
+  const saved = Object.fromEntries(Object.keys(ENV).map((k) => [k, process.env[k]]));
+  const clear = () => { for (const k of Object.keys(ENV)) delete process.env[k]; };
+  beforeEach(() => Object.assign(process.env, ENV));
+  afterEach(() => { clear(); for (const [k, v] of Object.entries(saved)) if (v !== undefined) process.env[k] = v; });
+
+  const create = async (file_url) => {
+    const insert = jest.fn(() => ({ select: () => ({ single: async () => ({ data: { id: 'p1' }, error: null }) }) }));
+    supabaseAdmin.from.mockReturnValue({ select: () => ({ eq: () => ({ like: async () => ({ data: [] }) }) }), insert });
+    const r = res();
+    await createProduct(req({ title: 'Guide', price: 0, file_url }, {}, { id: HOST }), r);
+    return { r, insert };
+  };
+  const bad = [
+    `${r2}products/${OTHER}/a.pdf`, `${r2}incoming/products/${HOST}/a.pdf`, `${r2}products/${HOST}/%2e%2e/${OTHER}/a.pdf`,
+    `${r2}products/${HOST}/a.pdf?x=1`, `${r2}kyc/a.pdf`,
+  ];
+
+  test.each(bad)('refuses %s', async (file_url) => {
+    const { r, insert } = await create(file_url);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(r.json.mock.calls[0][0].message).toBe('That file link is not one of your uploads. Please upload the file again.');
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  test('refuses a temporary link while R2 is not set up', async () => {
+    clear();
+    expect((await create(bad[1])).insert).not.toHaveBeenCalled();
+  });
+
+  test('keeps the host\'s own file', async () => {
+    const file_url = `${r2}products/${HOST}/1_a.pdf`;
+    expect((await create(file_url)).insert).toHaveBeenCalledWith(expect.objectContaining({ file_url }));
+  });
+});
