@@ -1,3 +1,6 @@
+// Below the hero — The audit desk: services in an account book · steps as rubber stamps · tools on a calculator keypad · figures on its display · testimonials on till receipts · a reconciliation that balances · passbook pricing.
+// (Where the older notes below differ, this line wins.)
+//
 // /for/chartered-accountants — bespoke, conversion-focused landing page for
 // Chartered Accountants & CA firms in India. (Sept release rebuild.)
 //
@@ -32,12 +35,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus,
+  ArrowRight, Check, X, 
   Calculator, Landmark, Receipt, FileText, LineChart, Briefcase,
   Users, ClipboardCheck, Building2, Folder, Scale, Video,
   LayoutDashboard, CalendarCheck, BellRing,
   MessageCircle, Clock3, IndianRupee,
-  Lock, ShieldCheck, BadgePercent, Zap,
+  Lock, ShieldCheck, BadgePercent, 
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
 import { Calculator as CalculatorArt } from 'lucide-react';
@@ -48,13 +51,13 @@ import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
   FREE_PLAN, PREMIUM_PLAN,
   PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
-import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
+import { TINT, PALE, StepScene, ToolMark, Person } from './handParts';
 import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -165,6 +168,23 @@ const FAQ = [
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
+const GILT = 'color-mix(in srgb, var(--ca-accent) 30%, white)';
+/* A rubber stamp mark, slightly off square like a real one. */
+function Stamp({ i, icon: Icon }) {
+  return (
+    <span className="relative flex h-36 w-36 items-center justify-center" style={{ color: i === 1 ? 'var(--ca-accent)' : 'var(--ca-primary)', transform: `rotate(${[-9, 6, -5][i]}deg)` }}>
+      <svg viewBox="0 0 144 144" className="absolute inset-0 h-full w-full" fill="none" stroke="currentColor"><circle cx="72" cy="72" r="66" strokeWidth="6" /><circle cx="72" cy="72" r="56" strokeWidth="2.5" strokeDasharray="3 5" /><path d="M18 56h108M18 90h108" strokeWidth="3" /></svg>
+      <span className="relative flex h-[30px] w-32 items-center justify-center bg-[color:var(--ca-cream)]"><Icon size={27} strokeWidth={2.4} /></span>
+    </span>
+  );
+}
+/* Torn edge of a till receipt. */
+const TORN = `polygon(0 0,100% 0,${Array.from({ length: 33 }, (_, n) => `${100 - n * 3.125}% ${n % 2 ? 'calc(100% - 9px)' : '100%'}`).join(',')})`;
+/* Cover band of a passbook: stitched spine and a magnetic strip. */
+function Passbook({ pro }) {
+  return <span aria-hidden="true" className="relative -mx-7 -mt-7 mb-6 flex h-24 items-center justify-center" style={{ background: pro ? 'var(--ca-primary)' : TINT }}><span className="absolute inset-x-0 bottom-3 h-3" style={{ background: pro ? 'var(--ca-ink)' : 'color-mix(in srgb, var(--ca-primary) 40%, white)' }} /><span className="absolute inset-x-4 top-3 border-t-2 border-dashed" style={{ borderColor: 'var(--ca-accent)' }} /><span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full font-heading text-xl font-extrabold" style={{ background: GILT, color: 'var(--ca-ink)' }}>₹</span></span>;
+}
+
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
   const styles = {
@@ -186,7 +206,7 @@ function StatCard({ icon: Icon, label, value, className = '' }) {
         <Icon size={17} />
       </span>
       <div>
-        <div className="text-[11px] font-medium text-slate-500">{label}</div>
+        <div className="text-[11px] font-medium text-slate-600">{label}</div>
         <div className="text-sm font-bold text-[color:var(--ca-ink)]">{value}</div>
       </div>
     </div>
@@ -207,14 +227,12 @@ function FaqAccordion() {
           className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-transform duration-300" style={{ backgroundColor: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)', transform: isOpen ? 'rotate(45deg)' : 'none' }}>
-            <Plus size={15} />
-          </span>
+          <span aria-hidden="true" className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border-2 font-heading text-lg font-extrabold transition-colors duration-200" style={{ borderColor: 'var(--ca-accent)', background: isOpen ? 'var(--ca-accent)' : 'transparent', color: isOpen ? '#fff' : 'var(--ca-accent)' }}>₹</span>
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-500">{f.a}</p>
+              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-600">{f.a}</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -229,17 +247,21 @@ function FaqAccordion() {
 /* One ledger panel — account entries with hairline rules and a gold-marker column. */
 function LedgerPanel({ group, items }) {
   return (
-    <div className="overflow-hidden rounded-[16px] border border-black/[0.08] bg-white shadow-[0_18px_50px_-36px_rgba(16,26,41,0.5)]">
+    <div className="relative pr-6">
+      {/* index tabs down the edge of the book */}
+      <span aria-hidden="true" className="absolute right-0 top-20 space-y-3">{['var(--ca-accent)', TINT, GILT, TINT].map((c, n) => <span key={n} className="block h-14 w-7 rounded-r-lg" style={{ background: c }} />)}</span>
+    <div className="relative overflow-hidden rounded-2xl border-2 border-l-[14px] bg-white" style={{ borderColor: 'var(--ca-primary)' }}>
       <div className="flex items-center justify-between px-5 py-3.5" style={{ background: 'var(--ca-primary)' }}>
-        <span className="font-heading text-[13px] font-bold text-white">{group}</span>
-        <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/60">Bookable</span>
+        <span className="font-heading text-[15px] font-bold text-white">{group}</span>
+        <span className="text-[13px] font-semibold text-white/75">Bookable</span>
       </div>
-      <ul className="divide-y divide-black/[0.07]">
+      <ul className="divide-y divide-black/[0.09]" style={{ backgroundImage: 'linear-gradient(90deg, transparent 54px, color-mix(in srgb, var(--ca-accent) 45%, white) 54px 56px, transparent 56px 59px, color-mix(in srgb, var(--ca-accent) 45%, white) 59px 61px, transparent 61px)' }}>
         {items.map((s, i) => (
           <li key={s.label}>
             <Link
               to={START}
-              className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[color:var(--ca-grey)] hover:no-underline"
+              aria-label={`${s.label} — create your page`}
+              className="group flex items-center gap-5 px-5 py-4 transition-colors hover:bg-[color:var(--ca-primary)]/5 hover:no-underline"
             >
               <span aria-hidden className="w-6 text-right font-heading text-[13px] font-bold tabular-nums" style={{ color: 'var(--ca-accent)' }}>
                 {String(i + 1).padStart(2, '0')}
@@ -249,15 +271,16 @@ function LedgerPanel({ group, items }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-heading text-[14.5px] font-bold text-[color:var(--ca-ink)]">{s.label}</span>
-                <span className="block text-[12.5px] leading-snug text-slate-500">{s.desc}</span>
+                <span className="block text-[12.5px] leading-snug text-slate-600">{s.desc}</span>
               </span>
-              <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-colors" style={{ backgroundColor: 'color-mix(in srgb, var(--ca-accent) 14%, transparent)', color: 'var(--ca-accent)' }}>
+              <span className="hidden h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-colors sm:flex" style={{ backgroundColor: 'color-mix(in srgb, var(--ca-accent) 14%, transparent)', color: 'var(--ca-accent)' }}>
                 <ArrowRight size={14} />
               </span>
             </Link>
           </li>
         ))}
       </ul>
+    </div>
     </div>
   );
 }
@@ -304,7 +327,7 @@ export default function CharteredAccountants() {
   };
 
   return (
-    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="for-theme overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -329,11 +352,11 @@ export default function CharteredAccountants() {
           alt="A chartered accountant meeting a client across a desk, discussing a tax and advisory consultation on a laptop."
           width={1844}
           height={853}
-          className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full object-cover object-center lg:block"
+          className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full object-cover object-[25%_50%] xl:object-center lg:block"
         />
         {/* TEXT — left-aligned, over the white area on desktop (image kept sharp). */}
-        <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
-          <div className="w-full py-14 text-center sm:py-16 lg:max-w-[38rem] lg:py-0 lg:text-left">
+        <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-8 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
+          <div className="w-full py-14 text-center sm:py-16 lg:max-w-[34rem] xl:max-w-[38rem] lg:py-0 lg:text-left">
             <Reveal as="h1" instant className="font-heading text-[clamp(1.5rem,3.6vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.02em] text-[color:var(--ca-ink)]">
               Appointment booking software for{' '}
               <span style={{ color: 'var(--ca-primary)' }}>Chartered Accountants.</span> Fees paid before the consultation.
@@ -342,14 +365,14 @@ export default function CharteredAccountants() {
               Meeticulous is appointment booking software for chartered accountants — clients book tax, GST and advisory consultations, pay upfront, and get reminded, so your practice runs without the back-and-forth.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
-              <CtaButton to={START} className="w-full sm:w-auto">Create a Free Account <ArrowRight size={16} /></CtaButton>
+              <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
               <Link to="/team/book-a-demo-for-meeticulous" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline">
                 Book A Demo <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
             </Reveal>
-            <Reveal instant delay={0.14} className="mt-8 hidden lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
+            <Reveal instant delay={0.14} className="mt-8 hidden lg:max-w-[28rem] lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
               {['No credit card required', 'Setup in minutes', 'Built for Indian businesses'].map((text) => (
-                <span key={text} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-500">
+                <span key={text} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-600">
                   <Check size={14} style={{ color: 'var(--ca-accent)' }} aria-hidden /> {text}
                 </span>
               ))}
@@ -366,7 +389,7 @@ export default function CharteredAccountants() {
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for chartered accountants, <span style={{ color: 'var(--ca-primary)' }}>built around how you work.</span>
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-600">
               From tax consultations to audits, registrations and financial advisory — every service is a bookable line item.
             </Reveal>
           </div>
@@ -378,7 +401,7 @@ export default function CharteredAccountants() {
             ))}
           </div>
           <Reveal delay={0.1} className="mt-10 text-center">
-            <CtaButton to={START}>Create Your Booking Page <ArrowRight size={16} /></CtaButton>
+            <CtaButton to={START}>Create your page <ArrowRight size={16} /></CtaButton>
           </Reveal>
         </div>
       </section>
@@ -390,26 +413,11 @@ export default function CharteredAccountants() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               From &ldquo;when are you free?&rdquo; to <span style={{ color: 'var(--ca-primary)' }}>booked in minutes.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               Three steps. No back-and-forth.
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-3 sm:gap-6">
-            {STEPS.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.08}>
-                <div className="h-full rounded-[16px] border border-black/[0.08] bg-white p-6 transition-shadow hover:shadow-[0_18px_44px_-28px_rgba(16,26,41,0.45)]" style={{ borderTop: '3px solid var(--ca-accent)' }}>
-                  <div className="flex items-center justify-between">
-                    <span className="font-heading text-[13px] font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--ca-accent)' }}>Step {s.n}</span>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-[16px] text-white" style={{ background: 'var(--ca-primary)' }}>
-                      <s.icon size={19} />
-                    </span>
-                  </div>
-                  <h3 className="mt-5 font-heading text-lg font-bold text-[color:var(--ca-ink)]">{s.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{s.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <StepScene steps={STEPS} cols="sm:grid-cols-3" art={(i, st) => <Stamp i={i} icon={st.icon} />} />
         </div>
       </section>
 
@@ -420,26 +428,21 @@ export default function CharteredAccountants() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Works with the tools you <span style={{ color: 'var(--ca-primary)' }}>already use.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               Connect your calendar, meetings, payments and WhatsApp — Meeticulous fits your practice, no rewiring.
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {TOOLS.map((t, i) => (
-              <Reveal key={t.name} delay={(i % 3) * 0.05}>
-                <div className="flex h-full flex-col rounded-[14px] border border-black/[0.08] bg-white p-5 transition-all hover:border-[color:var(--ca-primary)]/30 hover:shadow-[0_14px_34px_-24px_rgba(16,26,41,0.45)]">
-                  <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] bg-[color:var(--ca-grey)]">
-                    {t.logo
-                      ? <img src={t.logo} alt={`${t.name} logo`} loading="lazy" className="h-6 w-6 object-contain" />
-                      : <ToolLogo name={t.icon} size={24} className="h-6 w-6" />}
-                  </span>
-                  <h3 className="font-heading text-[15px] font-bold leading-tight text-[color:var(--ca-ink)]" style={{ margin: 0 }}>{t.name}</h3>
-                  </div>
-                  <p className="mt-3 text-[13px] leading-relaxed text-slate-500">{t.sub}</p>
-                </div>
-              </Reveal>
-            ))}
+          {/* the calculator keypad */}
+          <div className="mt-12 rounded-3xl p-4 sm:p-6" style={{ background: 'var(--ca-ink)' }}>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {TOOLS.map((t, i) => (
+                <Reveal key={t.name} delay={(i % 3) * 0.05} className="flex items-center gap-4 rounded-lg border-b-[6px] bg-white p-4" style={{ borderColor: 'color-mix(in srgb, var(--ca-primary) 45%, white)' }}>
+                  <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full" style={{ background: PALE }}><ToolMark t={t} /></span>
+                  <span className="min-w-0"><span className="block text-sm font-bold text-[color:var(--ca-ink)]">{t.name}</span><span className="mt-0.5 block text-[12.5px] leading-snug text-slate-600">{t.sub}</span></span>
+                </Reveal>
+              ))}
+              <span aria-hidden="true" className="hidden items-center justify-center rounded-lg border-b-[6px] font-heading text-4xl font-extrabold text-white sm:flex lg:col-span-2" style={{ background: 'var(--ca-accent)', borderColor: 'color-mix(in srgb, var(--ca-accent) 60%, black)' }}>=</span>
+            </div>
           </div>
           <Reveal delay={0.1} className="mt-12 text-center">
             <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
@@ -456,7 +459,7 @@ export default function CharteredAccountants() {
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Your practice, <span style={{ color: 'var(--ca-primary)' }}>balanced.</span>
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-600">
               Less time on admin, more time with clients — with 0% Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
@@ -464,18 +467,18 @@ export default function CharteredAccountants() {
           <Reveal delay={0.1} className="mt-12 overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_28px_70px_-40px_rgba(16,26,41,0.5)]">
             <div className="flex items-center justify-between px-6 py-4" style={{ background: 'var(--ca-primary)' }}>
               <span className="font-heading text-sm font-bold text-white">Statement of value</span>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/60">Meeticulous</span>
+              <span className="text-[12.5px] font-semibold text-white/60">Meeticulous</span>
             </div>
             <div className="grid sm:grid-cols-2 sm:divide-x sm:divide-black/[0.08]">
               {[BALANCE.left, BALANCE.right].map((col) => (
                 <div key={col.title} className="p-6 sm:p-8">
                   <div className="border-b-2 pb-3" style={{ borderColor: 'color-mix(in srgb, var(--ca-accent) 45%, transparent)' }}>
-                    <span className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: 'var(--ca-accent)' }}>{col.title}</span>
+                    <span className="text-xs font-bold" style={{ color: 'var(--ca-accent)' }}>{col.title}</span>
                   </div>
                   <ul className="divide-y divide-black/[0.07]">
                     {col.rows.map((r) => (
                       <li key={r.label} className="flex items-baseline justify-between gap-4 py-4">
-                        <span className="font-heading text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl" style={{ color: 'var(--ca-primary)' }}>{r.fig}</span>
+                        <span className="min-w-[116px] flex-shrink-0 rounded-md px-4 py-2 text-right font-heading text-2xl font-extrabold tabular-nums tracking-tight text-white sm:text-3xl" style={{ background: 'var(--ca-ink)', boxShadow: 'inset 0 0 0 3px color-mix(in srgb, var(--ca-primary) 60%, white)' }}>{r.fig}</span>
                         <span className="text-right text-sm font-semibold" style={{ color: 'var(--ca-accent)' }}>{r.label}</span>
                       </li>
                     ))}
@@ -502,26 +505,18 @@ export default function CharteredAccountants() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               What hosts say about the <span style={{ color: 'var(--ca-primary)' }}>admin they got back.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               How hosts cut the coordination — booking, no-shows and fee collection — with Meeticulous.
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {TESTIMONIALS.map((t) => (
-              <Reveal key={t.name} className="pt-5" style={{ borderTop: '2px solid var(--ca-accent)' }}>
-                <figure>
-                  <blockquote className="mt-4 font-heading text-[16px] font-semibold leading-relaxed text-[color:var(--ca-ink)]">
-                    &ldquo;{t.quote}&rdquo;
-                  </blockquote>
-                  <figcaption className="mt-5 flex items-center gap-3">
-                    <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white" style={{ background: 'var(--ca-primary)' }}>
-                      {t.name.replace('CA ', '').charAt(0)}
-                    </span>
-                    <div>
-                      <div className="text-sm font-bold text-[color:var(--ca-ink)]">{t.name}</div>
-                      <div className="text-xs text-slate-500">{t.role}</div>
-                    </div>
-                  </figcaption>
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {TESTIMONIALS.map((t, i) => (
+              <Reveal key={t.name} delay={(i % 3) * 0.05} className="h-full">
+                {/* a till receipt */}
+                <figure className="flex h-full flex-col px-6 pb-9 pt-7" style={{ background: PALE, clipPath: TORN }}>
+                  <span aria-hidden="true" className="mb-5 flex items-center justify-between border-b-2 border-dashed pb-3 font-heading text-lg font-extrabold" style={{ borderColor: 'var(--ca-accent)', color: 'var(--ca-accent)' }}><span>₹</span><span>{String(i + 1).padStart(3, '0')}</span></span>
+                  <blockquote className="flex-1 text-[15.5px] font-medium leading-relaxed text-[color:var(--ca-ink)]">&ldquo;{t.quote}&rdquo;</blockquote>
+                  <Person t={t} className="mt-5 border-t-2 border-dashed pt-4" />
                 </figure>
               </Reveal>
             ))}
@@ -541,9 +536,9 @@ export default function CharteredAccountants() {
           <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-[18px] border border-black/[0.08] bg-white shadow-[0_24px_60px_-40px_rgba(16,26,41,0.45)]">
             {/* header row — desktop */}
             <div className="hidden grid-cols-[0.9fr_1.3fr_1.3fr] items-center gap-4 border-b-2 border-black/[0.08] px-6 py-4 sm:grid" style={{ background: 'var(--ca-primary)' }}>
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/60">Ledger item</span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/60">The manual way</span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-white">With Meeticulous</span>
+              <span className="text-[12.5px] font-bold text-white/60">Ledger item</span>
+              <span className="text-[12.5px] font-bold text-white/60">The manual way</span>
+              <span className="text-[12.5px] font-bold text-white">With Meeticulous</span>
             </div>
             <ul className="divide-y divide-black/[0.07]">
               {RECONCILE.map((r) => (
@@ -556,8 +551,8 @@ export default function CharteredAccountants() {
                   </div>
                   <div className="flex items-start gap-2">
                     <X size={16} className="mt-0.5 flex-shrink-0 text-slate-300" />
-                    <span className="text-sm text-slate-500 line-through decoration-slate-300/70">
-                      <span className="mr-1 font-semibold text-slate-400 sm:hidden">Manual:</span>{r.old}
+                    <span className="text-sm text-slate-600 line-through decoration-slate-300/70">
+                      <span className="mr-1 font-semibold text-slate-600 sm:hidden">Manual:</span>{r.old}
                     </span>
                   </div>
                   <div className="flex items-start gap-2 rounded-[16px] px-3 py-2.5 sm:bg-[color:var(--ca-grey)]">
@@ -569,6 +564,11 @@ export default function CharteredAccountants() {
                 </li>
               ))}
             </ul>
+            {/* the column adds up */}
+            <div className="flex items-center justify-end gap-4 px-6 py-5" style={{ background: GILT }}>
+              <span className="font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">Balanced</span>
+              <span aria-hidden="true" className="w-28 border-b-[6px] border-double pb-1 text-right" style={{ borderColor: 'var(--ca-ink)' }}><Check size={22} strokeWidth={3} className="ml-auto" style={{ color: 'var(--ca-primary)' }} /></span>
+            </div>
           </Reveal>
         </div>
       </section>
@@ -580,33 +580,34 @@ export default function CharteredAccountants() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start small. <span style={{ color: 'var(--ca-primary)' }}>Grow when your practice does.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-600">
               Choose a plan that fits your practice today. Upgrade when you need more.
             </Reveal>
           </div>
 
           <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>Monthly</button>
+            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
             <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
               <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
             </button>
-            <span className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-accent) 16%, transparent)', color: 'var(--ca-accent)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </span>
+            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
+              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-accent) 16%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
+            </button>
           </Reveal>
 
-          <div className="mt-10 grid auto-rows-fr gap-5 sm:grid-cols-2 sm:gap-6">
+          <div className="mt-10 grid auto-rows-fr gap-x-6 gap-y-6 sm:grid-cols-2">
             {/* Starter (free) */}
-            <Reveal>
-              <div className="flex h-full min-h-[32rem] flex-col rounded-[18px] border border-black/[0.08] bg-white p-7">
+            <Reveal className="relative">
+              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-2xl border-2 border-black/10 bg-white p-7">
+                <Passbook />
                 <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-500">Everything you need to get booked.</p>
+                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold">₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-2 text-sm text-slate-500">/month</span>
+                  <span className="pb-2 text-sm text-slate-600">/month</span>
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">Free forever · 9% per booking</p>
+                <p className="mt-1.5 text-xs font-semibold text-slate-600">Free forever · 9% per booking</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   {FREE_PLAN.features.slice(0, 5).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
@@ -619,20 +620,21 @@ export default function CharteredAccountants() {
             </Reveal>
 
             {/* Pro (premium) */}
-            <Reveal delay={0.08}>
-              <div className="relative flex h-full min-h-[32rem] flex-col rounded-[18px] border-2 bg-white p-7 shadow-[0_28px_70px_-40px_rgba(16,26,41,0.4)]" style={{ borderColor: 'var(--ca-primary)' }}>
+            <Reveal delay={0.08} className="relative">
+              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-2xl border-2 bg-white p-7" style={{ borderColor: 'var(--ca-primary)' }}>
+                <Passbook pro />
                 <div className="flex items-center justify-between">
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
+                  <span className="rounded-full px-2.5 py-0.5 text-[12px] font-bold text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-600">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-2 text-sm text-slate-500">/month</span>
-                  {yearly && <span className="pb-2 ml-1 text-sm text-slate-400 line-through">₹{PREMIUM_PLAN.monthly}</span>}
+                  <span className="pb-2 text-sm text-slate-600">/month</span>
+                  {yearly && <span className="pb-2 ml-1 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
+                <p className="mt-1.5 text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
                     <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /> <span>Everything in Starter</span>
@@ -649,8 +651,8 @@ export default function CharteredAccountants() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
-            <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
+            <span className="flex items-center gap-1.5 text-sm text-slate-600"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
+            <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
           </Reveal>
@@ -688,7 +690,7 @@ export default function CharteredAccountants() {
                   </span>
                   <div>
                     <div className="text-sm font-bold text-[color:var(--ca-ink)]">{it.value}</div>
-                    <div className="mt-0.5 text-xs leading-snug text-slate-500">{it.label}</div>
+                    <div className="mt-0.5 text-xs leading-snug text-slate-600">{it.label}</div>
                   </div>
                 </div>
               ))}
@@ -712,36 +714,11 @@ export default function CharteredAccountants() {
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Questions? <span style={{ color: 'var(--ca-primary)' }}>We&apos;ve got answers.</span>
             </Reveal>
-            <ForFaqIntro accent="var(--ca-accent, var(--ca-primary))" />
+            <ForFaqIntro accent="var(--ca-primary)" />
           </div>
           <div className="min-w-0"><FaqAccordion /></div>
         </div>
       </section>
-
-      {/* ═══════════════ 12 · FINAL CTA (navy + gold mix-blend glow) ═══════════════ */}
-      <section className="relative overflow-hidden ft-fade-pad">
-        <FooterFade />
-        <div className="relative w-full overflow-hidden px-8 py-16 text-center sm:px-12 lg:py-20" style={{ background: 'linear-gradient(150deg, var(--ca-ink) 0%, var(--ca-primary) 100%)' }}>
-          <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(161,98,7,0.7), transparent)' }} />
-          <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 h-72 w-72 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(161,98,7,0.4), transparent)' }} />
-          <div className="relative mx-auto w-full lg:w-[70%]">
-            <Reveal as="h2" delay={0.06} className="font-heading text-[clamp(1.8rem,4.5vw,2.5rem)] font-extrabold leading-[1.1] tracking-tight text-white">
-              Spend less time managing appointments. Spend more time growing your practice.
-            </Reveal>
-            <Reveal as="p" delay={0.1} className="mx-auto mt-4 text-base leading-relaxed text-white/75">
-              Set up your booking page today and give your clients a simpler way to meet with you.
-            </Reveal>
-            <Reveal delay={0.14} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            </Reveal>
-            <Reveal delay={0.18} className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-              {['No credit card', 'Free forever', '0% on Pro'].map((t) => (
-                <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70"><Check size={14} style={{ color: '#FBBF24' }} /> {t}</span>
-              ))}
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
     </div>
   );
 }
