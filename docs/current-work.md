@@ -5,6 +5,16 @@
 _Last updated: 2026-12-23_
 
 
+## Tithi says "Nahi" with a sticker — 2026-12-24
+
+> **Status: PR to `release/2026-12`, on top of free talk (#918).** Works only where free talk is on. No migration, no new env.
+
+- A cheeky ask (Pro free for life, a 100% off code, homework, a password) gets Rupy's side-eye sticker with "Nahi.", one funny line, and what she can really do. Website chat and Help chat; words only in the community.
+- `nahiAllowed` in `services/bot/freeTalk.js` decides where it may show: never on refunds, payments or accounts, never on a case for a person, never twice running.
+- The reply is stored as plain text that opens with a `Nahi.` line. `client/src/components/common/TithiReply.jsx` draws that line as the sticker.
+- A plain, polite refund request may open with one light line about herself, then goes to the team as before.
+- Test messages: measure 12, "The funny no".
+
 ## Tithi free talk: one chat brain — 2026-12-24
 
 > **Status: PR to `release/2026-12`, both switches OFF.** No migration, no new env. Design: `docs/superpowers/specs/2026-12-24-tithi-free-talk-design.md`.

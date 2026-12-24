@@ -46,6 +46,14 @@ describe('SupportChat', () => {
     expect(screen.queryByText(/talk to a human/i)).toBeNull();
   });
 
+  it('draws a "Nahi." reply with Rupy\'s sticker', async () => {
+    getSupportThread.mockResolvedValueOnce({ data: { thread: { id: 't1', status: 'bot' }, messages: [
+      { id: 'm1', sender: 'bot', body: 'Nahi.\n\nNice try, though.', created_at: '2026-08-25T10:00:00Z' }] } });
+    render(<SupportChat />);
+    expect(await screen.findByText('Nice try, though.')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /rupy/i })).toBeInTheDocument();
+  });
+
   it('sends the stored path of an uploaded image, never the signed preview url', async () => {
     const api = await import('../services/api');
     globalThis.URL.createObjectURL = globalThis.URL.createObjectURL || (() => 'blob:x');

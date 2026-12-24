@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { streamBot, sendBotFeedback, botEscalateSendOtp, botEscalateVerifyOtp, botEscalateRating, botEscalateHandoff } from '../../services/api';
-import Markdown from './Markdown';
+import TithiReply from './TithiReply';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
 
 // Persisted across reloads: a stable anonymous visitor id (so support can recognise
@@ -369,7 +369,7 @@ export default function BotWidget() {
                       {m.role === 'user' ? (
                         <p className="whitespace-pre-wrap">{m.content}</p>
                       ) : m.content ? (
-                        <div className="bolt-md [&>div]:text-[12px]"><Markdown source={m.content} externalLinks="strip" /></div>
+                        <div className="bolt-md [&>div]:text-[12px]"><TithiReply text={m.content} externalLinks="strip" /></div>
                       ) : (
                         <div className="flex gap-1 py-1" aria-label="Tithi is typing">
                           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink/40 [animation-delay:0ms]" />
