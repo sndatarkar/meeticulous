@@ -223,6 +223,8 @@ export default function Pricing() {
           <p className="mt-10 text-center text-sm text-neutral-500">
             Teams, agencies or multi-location practices?{" "}
             <Link to="/enterprise" className="font-semibold text-primary">Talk to sales →</Link>
+            {" "}Want to know how we handle money and data?{" "}
+            <Link to="/security" className="font-semibold text-primary">See our security page →</Link>
           </p>
         </div>
       </section>

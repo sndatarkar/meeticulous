@@ -381,7 +381,7 @@ export default function SchedulingFeature() {
             <nav aria-label="Breadcrumb" className="text-xs text-slate-500">
               <Link to="/" className="text-slate-500 hover:text-slate-800 hover:no-underline">Home</Link>
               <span aria-hidden className="mx-2">/</span>
-              <span>Features</span>
+              <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" className="text-slate-700">Online scheduling</span>
             </nav>
