@@ -83,8 +83,8 @@ describe('postToTeaser lock details', () => {
   const words = (n) => Array(n).fill('secretword').join(' ');
   const item = { id: '1', audience: 'tier', body: words(450), media: [{ url: 'https://cdn/a.jpg' }, { url: 'https://cdn/b.jpg' }] };
   test('counts photos and reading time before the content is withheld', () => {
-    const t = postToTeaser(item, { requiredTier: { ...pro, name: 'Pro' }, memberCount: 12 });
-    expect(t.lock).toEqual({ audience: 'tier', tier_name: 'Pro', tier_price_inr: 299, media_count: 2, read_minutes: 2, member_count: 12 });
+    const t = postToTeaser(item, { requiredTier: { ...pro, name: 'Pro' }, tierOpen: true, memberCount: 12 });
+    expect(t.lock).toEqual({ audience: 'tier', tier_name: 'Pro', tier_price_inr: 299, tier_open: true, media_count: 2, read_minutes: 2, member_count: 12 });
     expect(t.body).toBe('');
     expect(t.media).toEqual([]);
     expect(JSON.stringify(t)).not.toMatch(/secretword|cdn/);
@@ -92,6 +92,14 @@ describe('postToTeaser lock details', () => {
   test('an empty or very short post is one minute, with no photos', () => {
     expect(postToTeaser({ id: '1' }).lock).toMatchObject({ read_minutes: 1, media_count: 0 });
     expect(postToTeaser({ id: '1', body: 'hi', media: null }).lock).toMatchObject({ read_minutes: 1, media_count: 0 });
+  });
+  test('a tier nobody can join yet keeps its name but shows no price', () => {
+    expect(postToTeaser(item, { requiredTier: { ...pro, name: 'Pro' }, tierOpen: false }).lock).toMatchObject({ tier_name: 'Pro', tier_price_inr: null, tier_open: false });
+    expect(postToTeaser(item, { requiredTier: { ...free, name: 'Free' }, tierOpen: false }).lock).toMatchObject({ tier_price_inr: null, tier_open: false });
+  });
+  test('an unknown tier, or a post for free subscribers, does not claim to be open or closed', () => {
+    expect(postToTeaser(item).lock.tier_open).toBeNull();
+    expect(postToTeaser({ id: '1', audience: 'free_subscribers' }, { tierOpen: false }).lock.tier_open).toBeNull();
   });
   test('a free tier costs 0; an unknown tier or count is null, never a made-up number', () => {
     expect(postToTeaser(item, { requiredTier: { ...free, name: 'Free' } }).lock.tier_price_inr).toBe(0);
