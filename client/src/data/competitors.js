@@ -151,6 +151,7 @@ export const COMPETITORS = {
   },
   // Also read: https://cal.com/apps/stripe, https://cal.com/help/cal-pay,
   // https://cal.com/features/workflows, https://cal.com/docs/features/workflow-sms-credits.
+  // paymentApps: read 2026-12-24 at https://cal.com/apps/categories/payment (no Razorpay there).
   calcom: {
     name: 'Cal.com',
     path: '/compare/cal-com-alternative',
@@ -161,6 +162,7 @@ export const COMPETITORS = {
     priceSummary: '$0 for one person, Teams from $12 per user / month billed yearly',
     currency: 'Prices shown in $',
     payments: 'Stripe, PayPal or Cal Pay, on every plan',
+    paymentApps: 'Stripe, PayPal, Cal Pay, HitPay and BTCPay Server',
     upi: null,
     whatsapp: 'Yes, through workflows, using message credits',
     sms: 'SMS notifications listed',

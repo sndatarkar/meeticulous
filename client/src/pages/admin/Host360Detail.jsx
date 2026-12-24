@@ -13,9 +13,10 @@ import {
   adminHost360Support, adminHost360Documents, adminHost360UploadDoc, adminHost360DeleteDoc,
   adminHost360RevealKyc,
   adminHost360Notes, adminHost360AddNote, adminHost360UpdateNote, adminHost360DeleteNote,
-  adminHost360Suspend, adminHost360SetPlan, adminHost360AssignAm, adminHost360SendEmail,
+  adminHost360Suspend, adminHost360ClosePage, adminHost360SetPlan, adminHost360AssignAm, adminHost360SendEmail,
   adminHost360Managers,
 } from '../../services/api';
+import { SUSPEND_HOST_NOTE } from './suspendNote';
 import toast from 'react-hot-toast';
 import { PageHeader, Card, StatCard, Btn, Badge, Table, Skeleton } from '../../components/admin/ui';
 import Ic from '../../components/admin/Ic';
@@ -689,8 +690,18 @@ const Host360Detail = () => {
 
   const handleSuspend = async () => {
     const next = !host.is_banned;
-    if (!await confirmDialog(`${next ? 'Suspend' : 'Reactivate'} ${host.name}?`)) return;
+    if (!await confirmDialog(next ? `Suspend ${host.name}? ${SUSPEND_HOST_NOTE}` : `Reactivate ${host.name}?`)) return;
     try { await adminHost360Suspend(hostId, { suspend: next }); toast.success(next ? 'Suspended' : 'Reactivated'); loadOverview(); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
+  };
+
+  const handleClosePage = async () => {
+    const closed = !host.page_closed;
+    const ask = closed
+      ? `Close ${host.name}'s public page? New sales stop. Buyers and members keep access, and memberships keep renewing.`
+      : `Reopen ${host.name}'s public page?`;
+    if (!await confirmDialog(ask)) return;
+    try { await adminHost360ClosePage(hostId, { closed }); toast.success(closed ? 'Page closed' : 'Page reopened'); loadOverview(); }
     catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
@@ -733,7 +744,7 @@ const Host360Detail = () => {
               ))}
             </tr>
             <tr>
-              <td className="pt-0.5">{status}</td>
+              <td className="pt-0.5">{status}{host.page_closed && <span className="ml-1.5"><Badge tone="warn">Page closed</Badge></span>}</td>
               <td className="pt-0.5">
                 <Badge tone={host.is_verified ? 'ok' : 'warn'}>{host.is_verified ? 'Verified' : 'Unverified'}</Badge>
               </td>
@@ -758,6 +769,9 @@ const Host360Detail = () => {
       <div className="mb-5 flex flex-wrap gap-2">
         {sessionCan(session, 'users.edit') && (
           <Btn variant="outline" size="sm" icon="ban" onClick={handleSuspend}>{host.is_banned ? 'Reactivate' : 'Suspend'}</Btn>
+        )}
+        {sessionCan(session, 'users.suspend') && (
+          <Btn variant="outline" size="sm" icon="ban" onClick={handleClosePage}>{host.page_closed ? 'Reopen page' : 'Close page'}</Btn>
         )}
         {sessionCan(session, 'plans.manage') && (
           <Btn variant="outline" size="sm" icon="tag" onClick={() => setModal('plan')}>Change plan</Btn>
