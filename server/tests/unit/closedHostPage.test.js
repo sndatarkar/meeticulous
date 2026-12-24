@@ -122,6 +122,14 @@ describe('public pages', () => {
     expect((await request(app).get('/api/products/p/asha/guide')).body).toEqual({ ...PAGE_CLOSED, product_id: 'p1' });
   });
 
+  test('product by id: checked by the host, not by a name that can change, and the host id stays inside', async () => {
+    await load(true);
+    tables.products[0].profiles = { ...tables.products[0].profiles, username: 'asha-new' };
+    expect((await request(app).get('/api/products/p1')).body).toEqual(PAGE_CLOSED);
+    await load(false);
+    expect((await request(app).get('/api/products/p1')).body).not.toHaveProperty('host_id');
+  });
+
   test.each(['/prerender/asha', '/prerender/asha/call', '/prerender/asha/products', '/prerender/asha/products/guide', '/prerender/asha/courses/course'])(
     '%s: crawlers get 404 and noindex', async (path) => {
       await load(false);
@@ -287,6 +295,23 @@ describe('lists', () => {
     expect(JSON.stringify(list)).not.toMatch(/asha/i);
     expect(list).toMatchObject({ host_count: 4, indexable: false, data: { stats: { hosts: 4 } } });
     expect(await indexableLists()).toHaveLength(0);
+  });
+
+  test('list replies are not served stale for more than ten minutes', async () => {
+    await load(false);
+    tables.list_snapshots = [{ slug: 'best-x-in-india', h1: 'H', title: 'T', description: 'D', host_count: 0, indexable: true, week_of: '2026-12-20', data: { hosts: [], faqs: [] } }];
+    for (const path of ['/api/lists', '/api/lists/best-x-in-india', '/prerender/lists', '/prerender/lists/best-x-in-india']) {
+      const r = await request(app).get(path);
+      expect([path, r.status, r.headers['cache-control']]).toEqual([path, 200, 'public, max-age=600, s-maxage=3600, stale-while-revalidate=600']);
+    }
+  });
+
+  test('@mention suggestions leave a closed host out', async () => {
+    const { searchMentionable } = require('../../services/community/store');
+    await load(false);
+    expect((await searchMentionable('')).map((m) => m.username).sort()).toEqual(['asha', 'ravi']);
+    await load(true);
+    expect((await searchMentionable('')).map((m) => m.username)).toEqual(['ravi']);
   });
 
   test('community posts stay, and the name has no link', async () => {

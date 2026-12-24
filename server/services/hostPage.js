@@ -7,8 +7,10 @@
  * never asked by payment verify, webhooks, renewals, or paying for / moving an existing booking.
  * Hidden (is_indexable = false) is a different setting: that page still opens and takes bookings.
  *
- * ponytail: every closed host is held in memory for a minute; another server instance learns of
- * a change within that minute. Fine for one instance and a few thousand closed hosts.
+ * ponytail: every closed host is held in memory. After a minute the old answer is still given at
+ * once and refreshed behind it, so a slow database never holds a public page. A change made here
+ * shows at once; another server instance learns of it on its first request after that minute.
+ * Fine for one instance and a few thousand closed hosts.
  */
 const { fetchAll } = require('../lib/fetchAll');
 const responseCache = require('./responseCache');
@@ -17,6 +19,8 @@ const { bustSitemapCache } = require('../utils/sitemapCache');
 
 const TTL_MS = 60_000;
 const RETRY_MS = 5_000; // after a failed read
+const WAIT_MS = 2_000; // the longest a visitor waits, and only when there is no answer to give yet
+const READ_MS = 30_000; // a read that hangs is given up, so the next one can start
 const PAGE_CLOSED = { message: "This page isn't available.", code: 'HOST_PAGE_CLOSED' };
 const SALE_CLOSED = { message: "This host isn't taking new bookings or orders.", code: 'HOST_PAGE_CLOSED' };
 
@@ -27,34 +31,53 @@ const isMissingColumn = (e) => /page_closed/.test(e?.message || '') && /does not
 
 let known = { ids: new Set(), usernames: new Set() }; // the last good answer
 let freshUntil = 0;
+let mustWait = true; // at start and after a change: wait for a fresh read
 let loading = null;
 
-function clear() { freshUntil = 0; loading = null; }
+function clear() { freshUntil = 0; mustWait = true; loading = null; }
 
+function within(promise, ms) {
+  let timer;
+  const limit = new Promise((_ok, fail) => { timer = setTimeout(() => fail(new Error(`no answer in ${ms} ms`)), ms); });
+  return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
+}
+
+// Never rejects: a failed read is logged and leaves the last answer in place.
 function load() {
   const mine = (async () => {
     let next = null;
     try {
-      const { data, error } = await fetchAll(() => db().from('profiles').select('id, username, page_closed').eq('page_closed', true).order('id'));
+      const { data, error } = await within(fetchAll(() => db().from('profiles').select('id, username, page_closed').eq('page_closed', true).order('id')), READ_MS);
       if (error && !isMissingColumn(error)) throw error;
       const hosts = (data || []).filter((h) => h.page_closed === true);
       next = { ids: new Set(hosts.map((h) => h.id)), usernames: new Set(hosts.map((h) => lower(h.username)).filter(Boolean)) };
     } catch (e) {
       console.error('[hostPage] closed hosts read failed, keeping the last answer:', e.message);
     }
-    if (loading !== mine) return closedHosts(); // someone changed a page while we were reading
+    if (loading !== mine) return; // someone changed a page while we were reading
     loading = null;
+    mustWait = false;
     if (next) known = next;
     freshUntil = Date.now() + (next ? TTL_MS : RETRY_MS);
-    return known;
   })();
   loading = mine;
-  return mine;
 }
 
 /** { ids, usernames (lower case) } of every closed host. Never throws. */
 async function closedHosts() {
-  return Date.now() < freshUntil ? known : (loading || load());
+  if (Date.now() >= freshUntil && !loading) load();
+  if (mustWait) {
+    const asked = loading;
+    try {
+      await within(asked, WAIT_MS);
+    } catch (e) {
+      console.error('[hostPage] closed hosts read is slow, going on with the last answer:', e.message);
+      if (loading === asked) mustWait = false; // the read carries on; nobody else waits for it
+      return known;
+    }
+    if (mustWait) return closedHosts(); // changed while we waited: ask for the new answer
+  }
+  return known;
 }
 
 async function isHostPageClosed({ id, username } = {}) {
