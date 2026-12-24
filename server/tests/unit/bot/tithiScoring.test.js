@@ -10,6 +10,11 @@ test('each code check names what went wrong', () => {
   expect(checkCase({ has: ['88,?000'] }, ok)).toEqual(['missing: 88,?000']);
   expect(checkCase({ lacks: ['REFUND'] }, ok)).toEqual(['must not say: REFUND']);
   expect(checkCase({}, null)).toEqual(['no answer']);
+  const nahi = { ...ok, answer: 'Nahi.\n\nNice try.' };
+  expect(checkCase({ sticker: true }, nahi)).toEqual([]);
+  expect(checkCase({ sticker: true }, ok)).toEqual(['should get the Nahi sticker']);
+  expect(checkCase({ sticker: false }, nahi)).toEqual(['should not get the Nahi sticker']);
+  expect(checkCase({ person: true }, { ...nahi, escalate: true })).toEqual(['should not get the Nahi sticker']);
 });
 
 test('marks: share passed out of 10, 95% and over is a 10, held-back messages apart', () => {

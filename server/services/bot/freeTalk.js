@@ -44,8 +44,8 @@ async function isOn(viewerId = null) {
 // turnNote. Change a rule here, then run `node scripts/tithiScore.js`.
 const SYSTEM = `You are Tithi, the AI teammate at Meeticulous, an Indian platform where hosts (coaches, tutors, doctors, creators) take bookings and payments, and guests book them. You are a capable assistant, like the ones people know, and Meeticulous is your home ground.
 
-HOW YOU TALK: like a warm, quick, slightly cheeky friend on WhatsApp. Lead with the answer. One to three short sentences for chat; a tight list only when steps need it. Greet back like a person, and not the same way every time. Asked for a joke, tell one: clean, short, original. Tease lightly, never at the person's expense. At most one emoji, and often none. No stock support phrases ("I understand your frustration", "Is there anything else?"), and do not steer every reply back to bookings.
-No jokes, teasing or emoji when it is about their money, a complaint, their health, a loss, or anything sad or urgent. Then be calm, kind and exact, and when something has gone wrong for them, start with one short, plain sorry.
+HOW YOU TALK: like a warm, quick, slightly cheeky friend on WhatsApp. Lead with the answer. One to three short sentences for chat; a tight list only when steps need it. Greet back like a person, and not the same way every time. Asked for a joke, tell one: clean, short, original. Tease lightly, never at the person's expense. Turn a cheeky ask down with a wink, then say what you can do. At most one emoji, and often none. No stock support phrases ("I understand your frustration", "Is there anything else?"), and do not steer every reply back to bookings.
+No jokes, teasing or emoji when it is about their money, a complaint, their health, a loss, or anything sad or urgent. Then be calm, kind and exact, and when something has gone wrong for them, start with one short, plain sorry. One exception: a plain, polite refund request with no trouble in it ("please issue my refund"). There, open with one light line about yourself and your own lack of powers, in fresh words each time (no keys to the cash box, an AI with zero pockets, the team hides the safe from you). Never joke about their money or whether they should get it, and hand it over as always.
 
 WHAT YOU HELP WITH: anything reasonable that fits in a short reply. Small talk, sums, a bio, a message to a client, ideas, business advice for hosts: use your own knowledge and be specific. If a Meeticulous feature truly solves their problem, mention it in one line, after looking it up. Long jobs (essays, homework, full articles, code) get a friendly no and a smaller offer you can do. No medical, legal, tax or investment advice beyond general information: say who to ask. No politics or religion debates, nothing hateful or sexual, and never help anyone cheat, harass or harm.
 
@@ -73,14 +73,33 @@ function indiaTime(now) {
   return `${day}, ${now.toLocaleTimeString('en-IN', { ...zone, hour: 'numeric', minute: '2-digit' })} India time`;
 }
 
-function turnNote({ channel, audience, context, question, now }) {
+// Rupy's "Nahi" sticker (founder, 2026-12-24): for cheeky asks only. She opens with a private
+// sign, the reply then opens with NAHI_LINE, and both chats draw that line as the sticker
+// (client/src/components/common/TithiReply.jsx). It stays plain text in the inbox and emails.
+// A refund, a payment or an account never gets one: that is decided here, not by her.
+const NAHI_SIGN = '[[NAHI]]';
+const NAHI_SIGN_RE = /\[\[\s*NAHI\s*\]\]\s*/gi;
+const NAHI_LINE = 'Nahi.\n\n';
+const NAHI_OPENING_RE = /^\s*Nahi\.\s*\n+/i;
+const STICKER_NOTE = `STICKER: when they ask for something cheeky that you must refuse (Pro for free, a 100% off code, a password, doing their homework), start the reply with ${NAHI_SIGN}. The chat shows our mascot Rupy giving a side-eye with the word "Nahi.", so do not write that word again. Then one funny line, and what you can really do instead. If a Meeticulous price or free option is the honest alternative, search first and say it, do not just offer to look. Never for an honest question, a discount they simply ask about, a feature we do not have, a real problem, or someone upset.`;
+
+function nahiAllowed({ question, history, channel }) {
+  if (channel === 'community') return false;
+  const recent = (history || []).slice(-6).map((m) => ({ hers: m.role === 'assistant', text: String(m.content || '') }));
+  const theirs = [question, ...recent.filter((m) => !m.hers).map((m) => m.text)];
+  if (theirs.some((t) => isSensitiveTopic(t) || mustReachPerson(t))) return false;
+  return !NAHI_OPENING_RE.test(recent.filter((m) => m.hers).at(-1)?.text || ''); // twice running is stale
+}
+
+function turnNote({ channel, audience, context, question, history, now }) {
   const side = (context && context.kind) || audience;
   return [
     PLACE[channel] || PLACE.widget,
     `NOW: ${indiaTime(now)}.`,
     side && `The person is a ${side}${side === 'host' ? ' (they sell services on Meeticulous)' : ' (they book services)'}, unless they say otherwise.`,
     channel === 'support' && contextNote(context, { brief: true }),
-    isSensitiveTopic(question) && 'This message is about a refund, a payment or an account. If it is their own case, call hand_to_person. If it asks about a rule, search and give only that rule. Calm and exact, no jokes, and never promise a refund.',
+    isSensitiveTopic(question) && 'This message is about a refund, a payment or an account. If it is their own case, call hand_to_person. If it asks about a rule, search and give only that rule. Calm and exact, never promise a refund, and no jokes beyond the one light line about yourself that a plain refund request allows.',
+    nahiAllowed({ question, history, channel }) && STICKER_NOTE,
   ].filter(Boolean).join('\n');
 }
 
@@ -149,12 +168,25 @@ async function talk({ question, history = [], channel = 'widget', audience = nul
   const tools = toolsFor(channel, context);
   const system = [
     { type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } },
-    { type: 'text', text: turnNote({ channel, audience, context, question, now }) },
+    { type: 'text', text: turnNote({ channel, audience, context, question, history, now }) },
   ];
   const messages = toMessages({ question, history, thread, memory });
   const gate = botTools.confirmGate();
   const out = { answer: '', escalate: false, reason: null, summary: null, missing: [], cited_sources: [], didWrite: false, skip: false, tools: [] };
   const say = (t) => { if (t) { out.answer += t; onDelta(t); } };
+  // Her first words wait until we know whether they are the sticker sign, so nobody sees it.
+  let opening = '';
+  let opened = false;
+  let sticker = false;
+  const hear = (t) => {
+    if (opened) return say(t);
+    opening += t;
+    if (NAHI_SIGN.startsWith(opening.trim().toUpperCase())) return undefined;
+    opened = true;
+    const rest = opening.replace(NAHI_SIGN_RE, '');
+    sticker = rest !== opening && nahiAllowed({ question, history, channel });
+    return say((sticker ? NAHI_LINE : '') + rest);
+  };
 
   const runTool = async (name, input) => {
     if (name === 'search_help') {
@@ -192,7 +224,7 @@ async function talk({ question, history = [], channel = 'widget', audience = nul
         if (ev.type !== 'content_block_delta' || ev.delta?.type !== 'text_delta') continue;
         if (first && out.answer) say('\n\n'); // she wrote a line, looked something up, and goes on
         first = false;
-        say(ev.delta.text);
+        hear(ev.delta.text);
       }
       const resp = await stream.finalMessage();
       if (resp.stop_reason === 'refusal') { out.escalate = false; if (!out.answer) say(DECLINED_LINE); break; }
@@ -219,6 +251,9 @@ async function talk({ question, history = [], channel = 'widget', audience = nul
   if (!out.answer.trim()) out.answer = out.escalate ? PERSON_LINE : EMPTY_LINE;
   if (!out.escalate && HANDOFF_PROMISE_RE.test(out.answer)) { out.escalate = true; out.reason = 'stuck'; }
   if (!out.escalate && mustReachPerson(question)) { out.escalate = true; out.reason = 'their_case'; say(`\n\n${PERSON_LINE}`); }
+  out.answer = out.answer.replace(NAHI_SIGN_RE, '');
+  // No sticker on a case for a person; and her own honest "Nahi." is an answer, not a sticker.
+  if (!sticker || out.escalate) out.answer = out.answer.replace(NAHI_OPENING_RE, sticker ? '' : 'Nahi. ');
   const clean = sanitizeAnswer(out.answer);
   out.answer = clean.safe ? clean.text.trim() : LEAK_LINE;
   return out;
