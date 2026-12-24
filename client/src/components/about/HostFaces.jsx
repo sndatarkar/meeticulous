@@ -21,7 +21,7 @@ export default function HostFaces() {
     <ul aria-label="Some of the hosts on Meeticulous" className="mx-auto mt-12 flex max-w-md md:max-w-3xl flex-wrap justify-center gap-x-3 gap-y-5 xl:pointer-events-none xl:absolute xl:inset-0 xl:mt-0 xl:block xl:max-w-none">
       {HOSTS.map((h, i) => (
         <li key={h.name} className={`w-[104px] text-center xl:absolute xl:w-[132px] ${SPOTS[i]}`}>
-          <img src={h.avatar} alt="" width="112" height="112" className="mx-auto h-16 w-16 rounded-[20px] object-cover object-top xl:h-[76px] xl:w-[76px]" />
+          <img src={h.avatar} alt="" width="112" height="112" className="mx-auto h-16 w-16 rounded-lg object-cover object-top xl:h-[76px] xl:w-[76px]" />
           <p className="mt-2 text-xs font-semibold leading-snug text-ink">{h.name}</p>
           <p className="text-xs leading-snug text-ink/70">{h.role}</p>
         </li>
