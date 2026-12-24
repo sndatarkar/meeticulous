@@ -8,7 +8,7 @@ product_area: trust
 
 ## Payments
 
-Payments run through **Razorpay**, one of India's most widely used and RBI-regulated payment gateways — the same rails behind UPI, netbanking, and card payments you already use. We **never store your card details.**
+Our [security page](/security) covers this in full. In short: payments run through **Razorpay**, one of India's most widely used and RBI-regulated payment gateways — the same rails behind UPI, netbanking, and card payments you already use. We **never store your card details.**
 
 Every payment is confirmed securely on our servers before a booking is marked as paid — a booking that shows **confirmed** has genuinely been paid for. That protects both sides: guests aren't charged for something that didn't confirm, and hosts can trust that "paid" means paid.
 
