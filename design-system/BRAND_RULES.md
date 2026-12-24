@@ -152,8 +152,11 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   One element moving between two places (the Explore search bar into the top bar) may take `--dur-slow`, transform only.
 
 ## Voice
-- Warm, calm, confident. Speak to "you". Short sentences.
-- Two-beat headlines: practical + human ("Sell your time. Keep your calm.").
+- Warm, plain, confident. Speak to "you". Short sentences. We do the asking, the client does the paying.
+- Two-beat headlines: practical + human ("Get booked. Get paid. Skip asking for anything and everything.").
+- "Calm" is not our promise (founder call 2026-12-24; it came from the old BookASloth brand). Never "the calm way",
+  "one calm link" or "a calmer clinic". Say what we do instead: book, collect, remind. "Calm" is fine for its plain
+  meaning, such as a spa selling calm or keeping your tone calm with a client.
 - Verb-first buttons ("Get your booking link"). Facts in product ("Tue 14 Nov · 10:30 · Paid £120").
 - No emoji. No hype words (seamless, revolutionary, supercharge).
 

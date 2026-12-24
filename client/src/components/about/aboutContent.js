@@ -143,7 +143,7 @@ export const team = {
       position: "Founder",
       role: "Engineering",
       photo: "/about/mascot-tara.png",
-      bio: "Shubham builds all the calm under the hood, shipping fast reliable systems that stay quietly out of your way so booking and payments simply just work.",
+      bio: "Shubham builds the parts nobody sees, so the booking goes through, the fee arrives and the reminder is sent without anyone thinking about it.",
       socials: [{ type: "linkedin" }, { type: "x" }, { type: "meeticulous" }],
     },
     {
@@ -167,7 +167,7 @@ export const team = {
       position: "Product Designer",
       role: "Product",
       photo: "/about/mascot-pal.png",
-      bio: "Aastha obsesses over each tap so you never think twice, removing friction for a living and shaping a product that feels calm, quick and humane in use.",
+      bio: "Aastha obsesses over each tap so you never think twice, removing friction for a living and shaping a product that is quick, clear and kind to use.",
       socials: [{ type: "linkedin" }, { type: "x" }, { type: "meeticulous" }],
     },
     {

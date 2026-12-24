@@ -86,7 +86,7 @@ function TAvatar({ src, name }) {
 
 /* ── Content (trimmed from the retired homepage snapshot) ────────────────────────────────── */
 const VALUE = [
-  { icon: Link2, title: 'One booking link', desc: 'meeticulous.com/you — everything you offer, in a single calm link.', color: 'var(--c-blue)' },
+  { icon: Link2, title: 'One booking link', desc: 'meeticulous.com/you — everything you offer, in a single link.', color: 'var(--c-blue)' },
   { icon: CreditCard, title: 'Payments built in', desc: 'Clients pay over UPI, cards or netbanking before the slot is confirmed.', color: 'var(--c-emerald)' },
   { icon: BellRing, title: 'Auto reminders', desc: 'Email + WhatsApp nudges go out before every session. You do nothing.', color: 'var(--c-violet)' },
   { icon: Calendar, title: 'Calendar sync', desc: 'Two-way Google Calendar + Meet links on every confirmed booking.', color: 'var(--c-amber)' },
@@ -194,7 +194,7 @@ export default function InviteLanding() {
               Welcome, <span className="text-primary-cta">{label}</span>
             </Reveal>
             <Reveal as="p" delay={0.1} className="mx-auto mt-5 max-w-md text-lg text-neutral-500 lg:mx-0">
-              One calm link for your bookings, payments and reminders. Set up in minutes — free to start.
+              One link for your bookings, payments and reminders. Set up in minutes — free to start.
             </Reveal>
             <Reveal delay={0.16} className="mt-8">
               <GoogleCTA onClick={startGoogle} />
@@ -233,7 +233,7 @@ export default function InviteLanding() {
       <section className="bg-ink px-5 py-16 text-white sm:px-8 lg:py-20">
         <div className="mx-auto max-w-6xl">
           <Reveal as="p" className="text-center text-sm font-semibold uppercase tracking-[0.2em] text-primary">
-            The calm starts here
+            Get booked. Get paid.
           </Reveal>
           <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-white/10">
             {STATS.map((s) => (
