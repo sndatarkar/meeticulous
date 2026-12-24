@@ -28,7 +28,7 @@
 .lib-verified{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bg-brand);color:var(--fg-on-brand)}
 .lib-handle{margin-bottom:12px;font-size:13px;font-weight:500;color:var(--fg-3)}
 .lib-headline{margin-bottom:6px;font:700 21px/1.25 var(--font-display);letter-spacing:-.025em}
-.lib-headline em{font:italic 400 1.08em/1 var(--font-script);letter-spacing:0;color:var(--fg-brand)}
+.lib-headline em{display:block;font-style:normal;color:var(--fg-brand);text-wrap:balance}
 .lib-bio{max-width:420px;margin:0 auto 18px;color:var(--fg-2)}
 .lib-socials{display:flex;justify-content:center;gap:10px}
 .lib-social{display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--border-1);border-radius:50%;background:var(--bg-surface);transition:background-color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}

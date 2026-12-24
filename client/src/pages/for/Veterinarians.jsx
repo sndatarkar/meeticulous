@@ -79,7 +79,7 @@ const STEPS = [
   { title: 'Set up your clinic', icon: LayoutDashboard, desc: 'Add your services, fees and clinic hours, then share your link.' },
   { title: 'Pet parents book & pay', icon: CalendarCheck, desc: 'They pick a slot and pay the fee upfront — in under a minute.' },
   { title: 'Everyone gets reminded', icon: BellRing, desc: 'Confirmations and WhatsApp reminders go out before every visit.' },
-  { title: 'A calmer clinic', icon: PawPrint, desc: 'Your reception runs without the constant phone calls.' },
+  { title: 'A quieter front desk', icon: PawPrint, desc: 'Your reception runs without the constant phone calls.' },
 ];
 // Desktop offsets so markers sit along the winding trail (gentle wave, not zig-zag).
 const STEP_OFFSET = ['lg:mt-2', 'lg:mt-20', 'lg:mt-0', 'lg:mt-14'];
@@ -130,7 +130,7 @@ const TRUST_STRIP = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for veterinarians and pet clinics?', a: 'Yes, for one vet’s calendar per account. If your clinic has several vets, each one runs their own account and link for now. Meeticulous manages your services, availability, appointments and communication from one place — so pet parents can book without calling and your reception stays calm. It is a scheduling and payment tool, not a medical-records system.' },
+  { q: 'Is Meeticulous suitable for veterinarians and pet clinics?', a: 'Yes, for one vet’s calendar per account. If your clinic has several vets, each one runs their own account and link for now. Meeticulous manages your services, availability, appointments and communication from one place — so pet parents can book without calling and your reception isn’t tied to the phone. It is a scheduling and payment tool, not a medical-records system.' },
   { q: 'Can pet parents book appointments online?', a: 'Yes. A pet parent opens your booking link, chooses a service such as a consultation or vaccination, picks a convenient time and confirms — in under a minute, no calls needed.' },
   { q: 'Can I send vaccination reminders?', a: 'Meeticulous reminds pet parents 24 hours and 1 hour before a booked visit, by email and WhatsApp (WhatsApp on every Pro booking, and for your first 14 days of bookings on Starter). It does not track when the next dose is due.' },
   { q: 'Can I offer grooming, dental and online consultations?', a: 'Yes. Create as many services as you need — consultation, vaccination, grooming, dental care — and offer online consults with automatic Google Meet links for quick follow-ups.' },
@@ -317,7 +317,7 @@ export default function Veterinarians() {
               <span style={{ color: 'var(--ca-primary)' }}>veterinarians.</span> Pet parents book without calling.
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
-              Meeticulous is appointment booking software for veterinarians — pet parents book consultations and vaccinations in a minute, pay upfront, and get reminders, for a calmer clinic and waiting room.
+              Meeticulous is appointment booking software for veterinarians — pet parents book consultations and vaccinations in a minute, pay upfront, and get reminders, so your front desk stops chasing.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
               <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>

@@ -262,7 +262,7 @@ export default function LawyersPage() {
     description: 'Appointment booking software for lawyers, advocates and law firms in India. Clients book consultations online, fees upfront. 0% appointment commission on Pro.',
     keywords: 'appointment booking software for advocates, law firm scheduling software india, book legal consultation online, lawyer appointment scheduling, advocate practice management, consultation booking for law firms',
     ogTitle: 'Your practice runs on consultations. Let Meeticulous schedule them.',
-    ogDescription: 'Clients book consultations, pay upfront and get WhatsApp reminders — automatically. A calm scheduling page for advocates and law firms in India.',
+    ogDescription: 'Clients book consultations, pay upfront and get WhatsApp reminders — automatically. One booking page for advocates and law firms in India.',
   };
 
   // One @graph (WebSite · Organization · WebPage · SoftwareApplication · Service ·
@@ -668,7 +668,7 @@ export default function LawyersPage() {
               Small practices deserve better tools.
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-neutral-600">
-              Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, WhatsApp messages, paper diaries and payment tools, professionals manage their client consultations from one calm platform — built for the way Indian practices actually work.
+              Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, WhatsApp messages, paper diaries and payment tools, professionals manage their client consultations from one place — built for the way Indian practices actually work.
             </Reveal>
             <Reveal delay={0.12} className="mt-7 flex flex-wrap justify-center gap-2.5 lg:flex-nowrap lg:justify-start">
               {TRUST_STRIP.map((it) => (
