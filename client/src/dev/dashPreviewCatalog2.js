@@ -22,6 +22,6 @@ export function catalogUpgradeFixtures() {
       { ...circle, cover_url: IMG('coach'), description: 'For founders who want a steady monthly push.' },
       { ...inner, cover_url: IMG('consultant'), description: 'Small group, with a personal review every month.' },
       { id: 'tier-3', name: 'Friends', type: 'free', price_inr: null, status: 'live', position: 2, perks: ['Monthly newsletter', 'Public Q&A threads'], cover_url: null, description: 'Stay in the loop for free.', created_at: circle.created_at },
-    ] } },
+    ] }, style_lock: base['/memberships/mine'].style_lock },
   };
 }
