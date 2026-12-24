@@ -50,7 +50,7 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
-import { FEES_LINE } from './planFacts';
+import { FEES_LINE, GOODS_FAQ } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
 const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
@@ -132,6 +132,7 @@ const FAQ = [
   { q: 'Can I sell coaching packages or run group sessions?', a: 'You can offer as many 1:1 session types as you like, each with its own duration, fee and availability, and sell courses or digital products alongside them. Multi-session packages, recurring bookings and group sessions are not available yet; each session is booked and paid for on its own.' },
   { q: 'Can I run online sessions?', a: 'Yes. Offer online sessions with automatic Google Meet links, or mark a service as in-person — or both. The client picks the mode that suits them.' },
   { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  GOODS_FAQ,
 ];
 
 
@@ -331,11 +332,11 @@ export default function LifeCoaches() {
         <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
           <div className="w-full py-14 text-center sm:py-16 lg:max-w-[36rem] lg:py-0 lg:text-left">
             <Reveal as="h1" instant className="font-heading text-[clamp(1.5rem,3.6vw,2.7rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-[color:var(--ca-ink)]">
-              Flexible appointment booking software for{' '}
-              <span style={{ color: 'var(--ca-primary)' }}>life coaches</span> managing one-to-one sessions.
+              Appointment booking software for{' '}
+              <span style={{ color: 'var(--ca-primary)' }}>life coaches.</span> Sessions paid before they start.
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg lg:mx-0">
-              Meeticulous is appointment booking software for life coaches — stop losing clients in your DMs; they book sessions, pay upfront, and get reminded, so you coach instead of coordinating.
+              Meeticulous is appointment booking software for life coaches — stop losing clients in your DMs; they book sessions, pay upfront, and get reminded, so you coach instead of coordinating. Pro takes 0% commission on appointments.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
               <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>

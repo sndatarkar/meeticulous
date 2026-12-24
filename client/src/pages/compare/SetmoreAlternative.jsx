@@ -27,7 +27,7 @@ import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
-import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET, STRIPE_INDIA, SELL_MORE } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
@@ -94,6 +94,7 @@ const PICK_BAS = [
   "Clients pay by UPI at booking",
   "No payment gateway account to set up",
   "You want plans billed in rupees",
+  SELL_MORE,
 ];
 
 // Side-by-side rows: [label, Meeticulous, Setmore]. true/false → Yes/No, null → Not listed.
@@ -111,7 +112,7 @@ const ROWS = [
 
 const DIFFERENT = [
   { Icon: Smartphone, title: 'UPI at checkout, on both plans', body: `Clients pay by UPI or card through Razorpay when they book, on the free ${FREE_PLAN.name} plan too.`, link: { to: '/features/payments', label: 'How payments work' } },
-  { Icon: Landmark, title: 'No gateway account to set up', body: 'Meeticulous collects the payment and settles it to your Indian bank account after a one-time KYC. You never open a payment gateway account of your own.' },
+  { Icon: Landmark, title: 'No gateway account to set up', body: `Meeticulous collects the payment and settles it to your Indian bank account after a one-time KYC. You never open a payment gateway account of your own. ${STRIPE_INDIA}` },
   { Icon: Receipt, title: 'Rupee pricing, GST included', body: `Plans are priced in rupees with GST included: ${inr(FREE_PLAN.monthly)} or ${inr(PREMIUM_PLAN.monthly)} a month.`, link: { to: '/pricing', label: 'See pricing' } },
   { Icon: MessageCircle, title: 'WhatsApp reminders', body: `${PREMIUM_PLAN.name} sends WhatsApp reminders. ${FREE_PLAN.name} gets them for your first 14 days of bookings, then switches to email. Google Calendar and Meet work on both plans.` },
 ];
@@ -379,6 +380,9 @@ const SetmoreAlternative = () => {
             </h1>
             <p className={`mt-4 max-w-xl text-[15px] leading-relaxed sm:text-base lg:text-[17px] ${MUTED}`}>{HERO_SUB}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link to="/become-a-host" className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary-cta px-6 py-3 text-sm font-semibold text-white hover:text-white hover:no-underline hover:opacity-90">
+                Start free
+              </Link>
               <a href="#side-by-side" className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-semibold ${INK} hover:text-[color:var(--mg-ink)] hover:no-underline hover:opacity-90`}>
                 See the side-by-side
               </a>

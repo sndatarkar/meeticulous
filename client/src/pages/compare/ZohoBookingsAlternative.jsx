@@ -26,7 +26,7 @@ import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
-import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET, SELL_MORE } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
@@ -71,6 +71,7 @@ const PICK_BAS = [
   "You work on your own",
   "Clients pay by UPI at booking",
   "No payment gateway account to manage",
+  SELL_MORE,
 ];
 
 // [label, Meeticulous (plans.js / verified fees), Zoho Bookings (competitors.js)]
@@ -351,6 +352,9 @@ export default function ZohoBookingsAlternative() {
               gateway. The {FREE_PLAN.name} plan costs {FREE_MO} a month.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link to="/become-a-host" className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary-cta px-6 py-3 text-sm font-semibold text-white hover:text-white hover:no-underline hover:opacity-90">
+                Start free
+              </Link>
               <a href="#side-by-side" className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-black/10 bg-white px-6 py-3 text-sm font-semibold text-[color:var(--zb-ink)] transition-opacity hover:no-underline hover:opacity-90">
                 See the side-by-side
               </a>
