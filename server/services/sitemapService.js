@@ -152,6 +152,7 @@ const STATIC_ROUTES = [
   { path: '/press',                    changefreq: 'monthly', priority: '0.4' },
   { path: '/stats',                    changefreq: 'monthly', priority: '0.4' },
   { path: '/newsletter',               changefreq: 'monthly', priority: '0.4' },
+  { path: '/links',                    changefreq: 'monthly', priority: '0.3' },
   { path: '/wall-of-love',             changefreq: 'weekly',  priority: '0.5' },
   { path: '/moments',                  changefreq: 'weekly',  priority: '0.5' },
   ...MOMENT_SLUGS.map((s) => ({ path: `/moments/${s}`, changefreq: 'monthly', priority: '0.5' })),
