@@ -15,6 +15,14 @@ const { supabaseAdmin } = require('../config/supabase');
 
 const IMAGES_BUCKET = 'images'; // public — profile/cover photos
 const KYC_BUCKET = 'kyc'; // private — KYC submissions + admin host documents
+const PRODUCTS_BUCKET = 'products'; // private — paid product files
+const SUPPORT_BUCKET = 'support'; // private — support chat screenshots
+const PRIVATE_COMMUNITY_BUCKET = 'community-private'; // members-only post photos
+
+// Folders uploadController writes to. Its file names start with "<uploaderId>_".
+const IMAGE_FOLDERS = ['profiles', 'covers', 'services', 'branding', 'products', 'push', 'uploads'];
+const PAGE = 1000;
+const CHUNK = 100; // keeps the .in() filter address short
 
 // A public images-bucket URL → its in-bucket path (e.g.
 // 'profiles/abc_1_x.jpg'). Mirrors hostController.imagesBucketPath but accepts
@@ -32,17 +40,24 @@ const imagesPathFromUrl = (url) => {
   return decodeURIComponent(u.pathname.slice(i + marker.length)) || null;
 };
 
-// List every file directly under a folder prefix and return full storage keys.
-// Skips nested-folder placeholder entries (id === null). Never throws.
-const listKeysUnder = async (bucket, prefix) => {
+// Full storage keys of every file under a folder, sub-folders included. `startsWith`
+// narrows it to names with that start. Never throws; an error returns what was found.
+const listKeysUnder = async (bucket, prefix, startsWith = '') => {
+  const keys = [];
   try {
-    const { data, error } = await supabaseAdmin.storage
-      .from(bucket).list(prefix, { limit: 1000 });
-    if (error || !Array.isArray(data)) return [];
-    return data
-      .filter((o) => o && o.name && o.id !== null)
-      .map((o) => `${prefix}/${o.name}`);
-  } catch { return []; }
+    for (let offset = 0; ; offset += PAGE) {
+      const { data, error } = await supabaseAdmin.storage
+        .from(bucket).list(prefix, { limit: PAGE, offset, ...(startsWith && { search: startsWith }) });
+      if (error || !Array.isArray(data)) return keys;
+      for (const o of data) {
+        // `search` ignores case and reads "_" as any character, so check the name again.
+        if (!o?.name || !o.name.startsWith(startsWith)) continue;
+        if (o.id === null) keys.push(...await listKeysUnder(bucket, `${prefix}/${o.name}`)); // a folder
+        else keys.push(`${prefix}/${o.name}`);
+      }
+      if (data.length < PAGE) return keys;
+    }
+  } catch { return keys; }
 };
 
 const removeKeys = async (bucket, keys) => {
@@ -56,23 +71,93 @@ const removeKeys = async (bucket, keys) => {
   }
 };
 
+// Community posts outlive their author's account, so the post must stop pointing at a
+// photo before the photo goes. If that fails, the photo stays.
+const purgeCommunityPhotos = async (userId) => {
+  const mine = `${userId}_`;
+  const publicPrefix = `${process.env.SUPABASE_URL}/storage/v1/object/public/${IMAGES_BUCKET}/`;
+  let removed = 0;
+  for (const [bucket, urlOf] of [
+    [IMAGES_BUCKET, (k) => `${publicPrefix}${k}`],
+    [PRIVATE_COMMUNITY_BUCKET, (k) => `private:${k}`],
+  ]) {
+    const keys = await listKeysUnder(bucket, 'community', mine);
+    for (let i = 0; i < keys.length; i += CHUNK) {
+      const part = keys.slice(i, i + CHUNK);
+      const { error } = await supabaseAdmin.from('community_media').delete().in('url', part.map(urlOf));
+      if (error) console.warn('purgeUserStorage: community photos kept (non-fatal):', error.message);
+      else removed += await removeKeys(bucket, part);
+    }
+  }
+  return removed;
+};
+
+const purgeSupportFiles = async (userId) => {
+  const { data } = await supabaseAdmin.from('support_threads').select('id').eq('user_id', userId);
+  const keys = [];
+  for (const t of data || []) keys.push(...await listKeysUnder(SUPPORT_BUCKET, t.id));
+  return removeKeys(SUPPORT_BUCKET, keys);
+};
+
+// Throws when the count is unknown, so an unsure answer never allows a delete.
+const anyRow = async (query) => {
+  const { count, error } = await query;
+  if (error) throw error;
+  if (typeof count !== 'number') throw new Error('sales count unavailable');
+  return count > 0;
+};
+const anySold = (purchases) => anyRow(purchases.in('payment_status', ['paid', 'refunded']));
+
+/**
+ * Has anyone bought one of this host's products? Deleting the profile cascades to
+ * products and their purchases, so a host with sales is not deleted. Same "sold" rule
+ * as deleteProduct. Throws when it cannot tell.
+ */
+const hasSoldProducts = async (userId) => {
+  const { data: products, error } = await supabaseAdmin
+    .from('products').select('id').eq('host_id', userId);
+  if (error) throw error;
+  if (!products?.length) return false;
+  return anySold(supabaseAdmin.from('product_purchases')
+    .select('id', { count: 'exact', head: true })
+    .in('product_id', products.map((p) => p.id)));
+};
+
+/** The same rule for courses: deleting the profile also deletes them and their purchases. */
+const hasSoldCourses = (userId) => anySold(supabaseAdmin.from('course_purchases')
+  .select('id', { count: 'exact', head: true })
+  .eq('host_id', userId));
+
+/** Members whose Razorpay subscription is still running. Free members do not count. */
+const hasPaidMembers = (userId) => anyRow(supabaseAdmin.from('community_membership_subscriptions')
+  .select('id', { count: 'exact', head: true })
+  .eq('host_id', userId).in('status', ['active', 'past_due'])
+  .not('razorpay_subscription_id', 'is', null));
+
 /**
  * Remove all Storage objects belonging to `userId`.
  * @param {string} userId
  * @param {{profile_image?: string, cover_image?: string}} profile - the row's
- *        image URLs, read BEFORE the delete (images keys are random, derivable
- *        only from the stored URL). Optional; KYC files are found by prefix.
- * @returns {Promise<{images: number, kyc: number}>} count removed per bucket.
+ *        image URLs, read BEFORE the delete. Optional; it catches images whose
+ *        name does not start with the user's id.
+ * @returns {Promise<{images: number, kyc: number, support: number, products: number}>}
+ *        removed per bucket.
  */
 const purgeUserStorage = async (userId, profile = {}) => {
-  const removed = { images: 0, kyc: 0 };
+  const removed = { images: 0, kyc: 0, support: 0, products: 0 };
   if (!userId) return removed;
 
-  // 1) Public profile + cover images — keyed only by their stored URL.
-  const imageKeys = [profile?.profile_image, profile?.cover_image]
+  // 1) Public images: the two on the profile row, plus everything the user uploaded.
+  const imageKeys = new Set([profile?.profile_image, profile?.cover_image]
     .map(imagesPathFromUrl)
-    .filter(Boolean);
-  removed.images = await removeKeys(IMAGES_BUCKET, imageKeys);
+    .filter(Boolean));
+  for (const folder of IMAGE_FOLDERS) {
+    for (const k of await listKeysUnder(IMAGES_BUCKET, folder, `${userId}_`)) imageKeys.add(k);
+  }
+  removed.images = await removeKeys(IMAGES_BUCKET, [...imageKeys]);
+  try { removed.images += await purgeCommunityPhotos(userId); } catch (e) {
+    console.warn('purgeUserStorage: community photos failed (non-fatal):', e?.message);
+  }
 
   // 2) Private KYC bucket: submission docs (kyc/<userId>/*) and admin-uploaded
   //    host documents (kyc/host-docs/<userId>/*). Found by prefix so we catch
@@ -83,7 +168,19 @@ const purgeUserStorage = async (userId, profile = {}) => {
   ];
   removed.kyc = await removeKeys(KYC_BUCKET, kycKeys);
 
+  // 3) Support chat screenshots.
+  try { removed.support = await purgeSupportFiles(userId); } catch (e) {
+    console.warn('purgeUserStorage: support files failed (non-fatal):', e?.message);
+  }
+
+  // 4) Product files, in both folder forms uploads have used. A host with sales is
+  //    never deleted (hasSoldProducts), so no buyer needs any of these.
+  removed.products = await removeKeys(PRODUCTS_BUCKET, [
+    ...(await listKeysUnder(PRODUCTS_BUCKET, `products/${userId}`)),
+    ...(await listKeysUnder(PRODUCTS_BUCKET, userId)),
+  ]);
+
   return removed;
 };
 
-module.exports = { purgeUserStorage, imagesPathFromUrl };
+module.exports = { purgeUserStorage, hasSoldProducts, hasSoldCourses, hasPaidMembers, imagesPathFromUrl };
