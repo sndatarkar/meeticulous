@@ -6,7 +6,7 @@ import LivingHeadline, { headlineText } from "./LivingHeadline";
 import { cleanSlug, saveHeroSlug } from "../../utils/heroSlug";
 
 /* Homepage hero — owner reference (2026-11-02): full-screen crimson block, copy
-   + "Claim my link" box on the left, the silhouette art on the right, and the
+   + "Claim my link" box on the left, one mascot (Pal, bookings) on the right, and the
    thick pink ribbon that runs in from the left edge, loops into a cursive "ee"
    and exits right across both. Sizing lives in `.home-hero` (index.css) so the
    art, ribbon, padding and full-screen height stay in one place.
@@ -43,20 +43,21 @@ export default function HomeHero({ title, accent, sub, cta, long = false, living
 
   return (
     <section className="home-hero relative overflow-hidden bg-primary px-5 pt-14 text-white sm:px-8 sm:pt-20">
-      {/* Silhouette: small desktop-only art just above the pink "ee".
+      {/* Pal with a booked calendar: desktop-only art just above the pink "ee". One mascot and
+          no corner icon (founder, 2026-12-24).
           Lives behind the copy and the ribbon (see .home-hero-figure). */}
-      <div aria-hidden className="home-hero-figure">
+      <div aria-hidden className={`home-hero-figure${living ? "" : " home-hero-figure--large"}`}>
         {/* On desktop this image is the LCP element, so it loads eagerly at high priority.
             The <source> only matches at 1024px+ (where the figure shows); phones get the
             1x1 placeholder instead, so they still never download the art. */}
         <picture>
           <source
-            media="(min-width: 1024px)" type="image/webp" sizes="min(50vw, 600px)"
-            srcSet="/home/hero-mascots-600.webp 600w, /home/hero-mascots.webp 1200w"
+            media="(min-width: 1024px)" type="image/webp" sizes={living ? "min(26.5vw, 460px)" : "min(36vw, 560px)"}
+            srcSet="/home/hero-pal-540.webp 540w, /home/hero-pal.webp 1080w"
           />
           <img
             src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-            alt="" loading="eager" fetchPriority="high" decoding="async" width="1200" height="800"
+            alt="" loading="eager" fetchPriority="high" decoding="async" width="1080" height="856"
           />
         </picture>
       </div>
@@ -89,15 +90,6 @@ export default function HomeHero({ title, accent, sub, cta, long = false, living
           WebkitMaskImage: "radial-gradient(130% 115% at 100% 0%, #000 0%, transparent 58%)",
           maskImage: "radial-gradient(130% 115% at 100% 0%, #000 0%, transparent 58%)",
         }}
-      />
-
-      {/* Brand camera+calendar illustration (official DS file, untouched) in the
-          top-right of the hero. */}
-      <img
-        src="/brand/ds/04-illustrations/mt-camcal-white.svg"
-        alt=""
-        aria-hidden
-        className="pointer-events-none absolute right-5 top-20 z-[1] hidden w-24 opacity-90 sm:right-8 sm:top-24 sm:block lg:right-12 lg:top-28 lg:w-32"
       />
 
       <div className="home-hero-grid relative z-10 mx-auto w-full max-w-6xl">

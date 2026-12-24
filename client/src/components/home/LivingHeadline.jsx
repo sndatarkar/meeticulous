@@ -72,7 +72,7 @@ export default function LivingHeadline({ pairs, asks, pairMs, askMs, stopped = f
       who hate <br className="hidden sm:inline" />
       asking for <br className="sm:hidden" />
       <CycleWord item={asks[ask]} hint="Show another thing you never have to ask for" onNext={tap(nextAsk)} />{" "}
-      <br className="hidden sm:inline" />
+      <br />
       and sending <br className="sm:hidden" />
       <CycleWord item={send} hint="Show the next profession and what it never has to send" onNext={nextWho} />.
     </span>
