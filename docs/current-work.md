@@ -2,7 +2,7 @@
 
 > **Out-of-date prices.** Plan names, prices and commission rates in this document are historical and may be wrong today. Current pricing: [meeticulous.com/pricing](https://meeticulous.com/pricing) (source in code: `client/src/data/plans.js`).
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-24_
 
 
 ## Settlement after a late guest cancellation — 2026-12-24
@@ -13,6 +13,16 @@ _Last updated: 2026-12-23_
 - `server/lib/hostPayoutDue.js` is the one place that works out the amount. `trimHeldTransfer` cuts the held Route transfer down to it before the refund is issued; the payout reconciler checks again before it lifts the hold.
 - Host cancellations, no-shows and cancellations 24 hours or more ahead are unchanged.
 - The TDS/TCS report counts the retained share too, when the cancellation falls in the month of payment (founder-CA ruling, 2026-12-24). Not built: a credit note for commission already invoiced on the full price, and automatic adjustment of tax already deposited.
+
+## Tithi: replies reach people, updates wait until they are live — 2026-12-24
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: works as soon as it ships.
+
+- **Replies.** Every comment Tithi writes now goes through `say()` in `services/community/tithi.js`, which also calls `notify.onComment`. Before this, none of her 139 comments had sent a notification.
+- **Updates.** A PR merged into the release train still gets its note at once, but it is saved `hidden` with `admin_note = 'Waiting for the ship'`. The team can restore it early or remove it in Admin → Community.
+- **When they go public.** `tithiWorker.runShipCheck` (same 5-minute job as the notes) reads the live site's commit from `/.vercel-build-stamp`, finds the ship it belongs to, and publishes the notes written before that ship was merged. A failed build publishes nothing. A ship that changes no client file waits for the next one that does.
+- **Where they show.** Single notes: Updates tab only, old ones too. Main feed: one post per ship that lists what is live (`shipped-pr-<n>`). The "updates are live" post at merge time is gone.
+- **Headlines** are no longer cut mid-sentence (`headlineFrom`).
 
 ## Tithi says "Nahi" with a sticker — 2026-12-24
 
