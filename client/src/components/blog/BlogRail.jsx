@@ -155,7 +155,7 @@ export const BlogInlineAd = () => (
   <Link to="/become-a-host" className="bp-inad">
     <span className="bp-inad__text">
       <span className="font-display text-[26px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[32px]">
-        Stop chasing DMs. <em className="whitespace-nowrap font-serif text-[1.08em] font-normal italic text-pink">Get booked.</em>
+        Stop chasing DMs. <span className="whitespace-nowrap text-pink">Get booked.</span>
       </span>
       <span className="mt-2 text-[15px] leading-snug text-blush">One link for your bookings, payments and reminders. Free to start.</span>
       <span className="bp-inad__cta">Get your booking link <ArrowRight size={18} aria-hidden="true" /></span>
