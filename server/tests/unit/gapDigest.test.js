@@ -15,7 +15,7 @@ const { runGapDigest, clusterGaps, sigOf } = require('../../services/bot/gapDige
 
 function qb(result) {
   const b = {};
-  ['select', 'eq', 'gte', 'limit'].forEach((m) => { b[m] = () => b; });
+  ['select', 'eq', 'gte', 'limit', 'in'].forEach((m) => { b[m] = () => b; });
   b.then = (res) => res(result);
   return b;
 }
@@ -73,6 +73,14 @@ describe('runGapDigest', () => {
     expect(r.drafted).toBe(false); // anthropic not configured
     expect(sendEmail).toHaveBeenCalledTimes(1);
     expect(sendEmail.mock.calls[0][0].subject).toMatch(/unanswered themes/);
+  });
+
+  test('questions no article answers are on the list, next to the dead ends', async () => {
+    const b = qb({ data: [], error: null });
+    b.in = jest.fn(() => b);
+    supabaseAdmin.from.mockReturnValue(b);
+    await runGapDigest();
+    expect(b.in).toHaveBeenCalledWith('reason', ['escalated', 'missing_article']);
   });
 
   test('a query error degrades to skipped', async () => {
