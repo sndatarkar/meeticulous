@@ -8,8 +8,9 @@ import TeamModal from "./TeamModal";
 import { team } from "./aboutContent";
 
 /* Team (founder, 2026-12-24): a row of tall cards. Moving right, the card that leaves
-   shrinks into a small square in the corner on the left; press it to bring that person
-   back. The last card is the open seat (→ /careers). Pressing a person opens their bio.
+   shrinks into a small square on the left. The squares sit side by side in rows and
+   columns, never on top of each other; press one to bring that person back.
+   After the last card the row starts again from the first. The last card is the open seat (→ /careers). Pressing a person opens their bio.
    Replaced the hover-tile grid (TeamMasonry). */
 
 const GAP = 16;
@@ -18,17 +19,23 @@ const GROUNDS = ["bg-blush", "bg-pink", "bg-neutral-100"];
 // Every size comes from the row's width, so one set of sums serves phone and desktop.
 export function layout(width) {
   const phone = width < 768;
-  const square = phone ? 76 : 168;
-  const left = phone ? 0 : square + 40; // where the row of cards begins
-  const top = phone ? square + 20 : 0;
+  const cols = phone ? 5 : 2; // squares per line: one line on a phone, a small grid beside the row
+  const square = phone ? Math.min(60, (width - 40) / 5) : 88;
+  const gap = phone ? 10 : 12; // between squares
+  const left = phone ? 0 : cols * square + gap + 36; // where the row of cards begins
+  const top = phone ? square + 18 : 0;
   const card = phone ? Math.min(300, width * 0.8) : Math.min(340, (width - left - GAP * 2) / 2.6);
   const height = phone ? 400 : 460;
-  const fit = Math.max(1, Math.floor((width - left + GAP) / (card + GAP)));
-  return { square, left, top, card, height, fit };
+  const total = top + height + (phone ? 68 : 0); // phones keep the arrows under the cards
+  return { cols, square, gap, left, top, card, height, total };
 }
 
+// `at` = the first card still in the row; everyone before it is a square.
 export function place(i, at, g) {
-  if (i < at) return { left: 0, top: 0, width: g.square, height: g.square, zIndex: i };
+  if (i < at) {
+    const step = g.square + g.gap;
+    return { left: (i % g.cols) * step, top: Math.floor(i / g.cols) * step, width: g.square, height: g.square, zIndex: 30 };
+  }
   return { left: g.left + (i - at) * (g.card + GAP), top: g.top, width: g.card, height: g.height, zIndex: 20 };
 }
 
@@ -37,13 +44,13 @@ export default function TeamRow() {
   const stage = useRef(null);
   useGsapReveal(root);
   const [g, setG] = useState(() => layout(1200));
-  const [at, setAt] = useState(0); // first card in the row; everyone before it is in the square
+  const [at, setAt] = useState(0); // first card in the row; everyone before it is a square on the left
   const [open, setOpen] = useState(null);
 
   const count = team.members.length + 1; // + open seat
-  const last = Math.max(0, count - g.fit);
-  const first = Math.min(at, last);
-  const go = (dir) => setAt(Math.max(0, Math.min(last, first + dir)));
+  const first = at;
+  // When only the last card is left, moving on starts again from the first (founder, 2026-12-24).
+  const go = (dir) => setAt((n) => (n + dir >= count ? 0 : Math.max(0, n + dir)));
   const goRef = useRef(go);
   goRef.current = go;
 
@@ -87,7 +94,7 @@ export default function TeamRow() {
   const arrow = "grid h-12 w-12 place-items-center rounded-full transition-colors duration-150 disabled:opacity-40";
   const tile = (i) => ({
     style: place(i, first, g),
-    className: `absolute overflow-hidden transition-[left,top,width,height,border-radius] duration-[550ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none ${i < first ? "rounded-lg" : "rounded-xl"}`,
+    className: `absolute overflow-hidden transition-[left,top,width,height,border-radius] duration-[550ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none ${i < first ? "rounded-md" : "rounded-xl"}`,
   });
   const label = (small) => `absolute inset-x-3 bottom-3 rounded-lg bg-white px-[18px] py-4 text-left transition-opacity duration-200 ${small ? "opacity-0" : "opacity-100 delay-200"}`;
   const cover = "absolute inset-0 z-20 rounded-xl transition-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-rose";
@@ -108,14 +115,14 @@ export default function TeamRow() {
           onClickCapture={onClickCapture}
           onDragStart={(e) => e.preventDefault()}
           className="js-item relative mt-12 touch-pan-y select-none"
-          style={{ height: g.top + g.height }}
+          style={{ height: g.total }}
         >
           <ul aria-label="Meeticulous team">
             {team.members.map((m, i) => {
               const small = i < first;
               const mascot = m.photo?.includes("mascot-");
               return (
-                <li key={m.name} data-parked={small || undefined} {...tile(i)} aria-hidden={i < first - 1 || undefined}>
+                <li key={m.name} data-parked={small || undefined} {...tile(i)}>
                   <div className={`absolute inset-0 ${GROUNDS[i % GROUNDS.length]}`}>
                     <div className={`absolute inset-x-0 top-0 transition-[height] duration-[550ms] motion-reduce:transition-none ${small || !mascot ? "h-full" : "h-[74%]"} ${mascot ? "p-[7%]" : ""}`}>
                       <ImgWithSkeleton src={m.photo} alt="" fallbackLabel={m.name} objectFit={mascot ? "contain" : "cover"} />
@@ -127,7 +134,6 @@ export default function TeamRow() {
                   </div>
                   <button
                     type="button"
-                    tabIndex={i < first - 1 ? -1 : undefined}
                     onClick={() => (small ? setAt(i) : setOpen(m))}
                     aria-label={small ? `Back to ${m.name}` : `${m.name}, ${m.role}. View bio`}
                     className={cover}
@@ -148,9 +154,9 @@ export default function TeamRow() {
             </li>
           </ul>
 
-          <div className="absolute right-0 top-3 flex gap-2.5 md:bottom-0 md:left-0 md:right-auto md:top-auto">
+          <div className="absolute bottom-0 left-0 flex gap-2.5">
             <button type="button" aria-label="Previous people" disabled={first === 0} onClick={() => go(-1)} className={`${arrow} border-[1.5px] border-maroon text-maroon hover:bg-blush`}><ArrowLeft size={20} /></button>
-            <button type="button" aria-label="Next people" disabled={first === last} onClick={() => go(1)} className={`${arrow} bg-maroon text-white hover:bg-maroon-dark`}><ArrowRight size={20} /></button>
+            <button type="button" aria-label="Next people" onClick={() => go(1)} className={`${arrow} bg-maroon text-white hover:bg-maroon-dark`}><ArrowRight size={20} /></button>
           </div>
         </div>
       </div>

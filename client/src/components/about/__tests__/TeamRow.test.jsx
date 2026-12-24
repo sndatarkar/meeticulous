@@ -32,19 +32,27 @@ describe("TeamRow", () => {
     expect(tiles()[0].style.width).not.toBe(`${square}px`);
   });
 
-  it("stops when the last card is in view", () => {
+  it("goes on to the last card, then starts again from the first", () => {
     setup();
     const next = screen.getByRole("button", { name: /next people/i });
-    for (let i = 0; i < 20; i += 1) fireEvent.click(next);
-    expect(next).toBeDisabled();
-    expect(tiles().at(-1).dataset.parked).toBeUndefined();
+    const parked = () => tiles().filter((t) => t.dataset.parked).length;
+    for (let i = 0; i < team.members.length; i += 1) fireEvent.click(next);
+    expect(parked()).toBe(team.members.length); // only the open seat is left in the row
+    fireEvent.click(next);
+    expect(parked()).toBe(0);
   });
 
-  it("lays out phones with the square above the cards and never wider than the screen", () => {
-    const g = layout(335);
-    expect(g.top).toBeGreaterThan(g.square);
-    expect(place(0, 0, g).left + g.card).toBeLessThanOrEqual(335);
-    expect(place(0, 1, g)).toMatchObject({ left: 0, top: 0, width: g.square, height: g.square });
+  it.each([1216, 335])("at %ipx no two people overlap, wherever the row has moved to", (width) => {
+    const g = layout(width);
+    const n = team.members.length + 1;
+    for (let at = 0; at < n; at += 1) {
+      const boxes = Array.from({ length: n }, (_, i) => place(i, at, g));
+      boxes.forEach((p, i) => boxes.slice(i + 1).forEach((q) => {
+        const apart = p.left + p.width <= q.left || q.left + q.width <= p.left || p.top + p.height <= q.top || q.top + q.height <= p.top;
+        expect(apart).toBe(true);
+      }));
+      boxes.slice(0, at).forEach((p) => expect(p.left + p.width).toBeLessThanOrEqual(width));
+    }
   });
 
   it("a drag moves the row without opening a bio; a press opens it and Escape closes it", () => {
