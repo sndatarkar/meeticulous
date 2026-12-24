@@ -221,7 +221,7 @@ export default function CourseSections({
               <div className="sd-host-bio-col"><p className="sd-host-bio">{host.bio || host.tagline}</p></div>
             )}
             <div className={`sd-host-actions${host?.bio || (host?.profession && host?.tagline) ? '' : ' sd-host-actions--no-bio'}`}>
-              <Link to={`/${username}`} className="sd-host-btn-outline"><span>Visit profile</span></Link>
+              {!course.page_closed && <Link to={`/${username}`} className="sd-host-btn-outline"><span>Visit profile</span></Link>}
             </div>
           </div>
         </div>
@@ -253,7 +253,7 @@ export default function CourseSections({
       )}
       <section id="reviews" data-cd-section className="cd-sec" aria-labelledby="h-reviews">
         <h2 id="h-reviews" className="cd-h2">Reviews</h2>
-        <ListingReviews username={username} key={course.id} reviews={reviews} />
+        <ListingReviews username={course.page_closed ? null : username} key={course.id} reviews={reviews} />
       </section>
     </div>
   );

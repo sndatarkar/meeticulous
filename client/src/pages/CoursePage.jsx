@@ -163,6 +163,8 @@ const CoursePage = () => {
   if (course.page_closed && !content) return <TransientError message="This course didn’t load. Please try again." />;
 
   const host = course.profiles || {};
+  // On a closed page (the buyer's view) the host's name is text: there is no page to open.
+  const toHost = (name) => (course.page_closed ? <span>{name}</span> : <Link to={`/${username}`}>{name}</Link>);
   const path = coursePath(username, course.slug || slug);
   const online = (content?.delivery_mode || course.delivery_mode) === "online";
   const mode = MODE[online ? "online" : "watch"];
@@ -198,7 +200,7 @@ const CoursePage = () => {
     <>
       <div className="cd-end-host">
         <Avatar host={host} />
-        <Link to={`/${username}`}>{host.name}</Link>
+        {toHost(host.name)}
         {host.is_verified === true && <span role="img" aria-label="Verified host" className="sd-host-verified-ico"><MtVerifiedIcon size={16} /></span>}
       </div>
       <div className="cd-end-meta">
@@ -218,7 +220,7 @@ const CoursePage = () => {
 
   return (
     <div className={`cd-page min-h-screen bg-canvas${heroInView ? "" : " is-scrolled"}`}>
-      <HostHeader host={host} username={username} />
+      <HostHeader host={host} username={username} plain={course.page_closed} />
       <Seo
         title={meta.title}
         description={meta.description}
@@ -239,9 +241,9 @@ const CoursePage = () => {
 
         <header className="cd-hero">
           <nav aria-label="Breadcrumb" className="cd-crumbs">
-            <Link to={`/${username}`}>{host.name || username}</Link>
+            {toHost(host.name || username)}
             <span aria-hidden="true">/</span>
-            <Link to={`/${username}/courses`}>Courses</Link>
+            {course.page_closed ? <span>Courses</span> : <Link to={`/${username}/courses`}>Courses</Link>}
             <span aria-hidden="true">/</span>
             <span aria-current="page">{course.title}</span>
           </nav>
@@ -250,7 +252,7 @@ const CoursePage = () => {
           <div className="cd-by">
             <span>Created by</span>
             <Avatar host={host} />
-            <Link to={`/${username}`}>{host.name}</Link>
+            {toHost(host.name)}
             {host.is_verified === true && <span role="img" aria-label="Verified host" className="sd-host-verified-ico"><MtVerifiedIcon size={16} /></span>}
           </div>
           <div className="cd-meta">
