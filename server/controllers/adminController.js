@@ -8,7 +8,7 @@ const { bustSitemapCache } = require('../utils/sitemapCache');
 const { validateCategorySelection } = require('../lib/categoryRules');
 const { clearHostServiceCategories } = require('../lib/serviceCategory');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
-const { purgeUserStorage } = require('../utils/purgeUserStorage');
+const { purgeUserStorage, soldProductFiles } = require('../utils/purgeUserStorage');
 const { isValidBookingTransition } = require('./bookingController');
 const { runInBackground } = require('../utils/background');
 const { platformNetFromBooking } = require('../lib/pricingEngine');
@@ -291,6 +291,7 @@ const deleteUser = async (req, res) => {
       .select('profile_image, cover_image')
       .eq('id', req.params.id)
       .maybeSingle();
+    const soldFiles = await soldProductFiles(req.params.id); // the delete below also wipes the sales
 
     // Delete profile row (cascade deletes related data via FK)
     const { error } = await supabaseAdmin
@@ -300,9 +301,9 @@ const deleteUser = async (req, res) => {
     if (error) return safeError(res, error);
 
     // FK cascade clears DB rows but never touches Storage, so a deleted user's
-    // profile/cover images (public) and KYC + host documents (private) would
+    // images (public) and KYC, support and unsold product files (private) would
     // linger forever. Purge them — best-effort, never fails the delete.
-    const storage_removed = await purgeUserStorage(req.params.id, profile || {});
+    const storage_removed = await purgeUserStorage(req.params.id, profile || {}, soldFiles);
 
     await audit(req, { action: 'user.delete', resource_type: 'profile', resource_id: req.params.id,
       after: { storage_removed } });

@@ -5,7 +5,9 @@
  */
 // Names must be `mock`-prefixed to be referenced inside the jest.mock factory.
 const mockListMap = {};
-const mockRemove = jest.fn().mockResolvedValue({ data: [{}], error: null });
+const mockRemove = jest.fn((keys) => Promise.resolve({ data: keys.map((name) => ({ name })), error: null }));
+const mockRemoved = []; // `${bucket}:${key}`, in order
+let mockFrom;
 
 jest.mock('../../config/supabase', () => ({
   supabaseAdmin: {
@@ -14,21 +16,36 @@ jest.mock('../../config/supabase', () => ({
         // list resolves per (bucket, prefix) from mockListMap; default empty.
         list: jest.fn((prefix) =>
           Promise.resolve(mockListMap[`${bucket}:${prefix}`] || { data: [], error: null })),
-        remove: mockRemove,
+        remove: (keys) => { mockRemoved.push(...keys.map((k) => `${bucket}:${k}`)); return mockRemove(keys); },
       })),
     },
+    from: (...a) => mockFrom(...a),
   },
 }));
 
 const { supabaseAdmin } = require('../../config/supabase');
-const { purgeUserStorage, imagesPathFromUrl } = require('../../utils/purgeUserStorage');
+const { purgeUserStorage, soldProductFiles, imagesPathFromUrl } = require('../../utils/purgeUserStorage');
 
 const PUBLIC = 'https://proj.supabase.co/storage/v1/object/public/images/';
 
 beforeEach(() => {
   jest.clearAllMocks();
   for (const k of Object.keys(mockListMap)) delete mockListMap[k];
+  mockRemoved.length = 0;
+  process.env.SUPABASE_URL = 'https://proj.supabase.co';
+  mockFrom = () => query({ data: [], error: null });
 });
+
+// A chainable query that resolves to `result` and reports its filters to `seen`.
+const query = (result, seen = {}) => {
+  const q = {
+    select: () => q, delete: () => { seen.deleted = true; return q; },
+    eq: (c, v) => { seen[c] = v; return q; }, in: (c, v) => { seen[c] = v; return q; },
+    then: (ok, bad) => Promise.resolve(result).then(ok, bad),
+  };
+  return q;
+};
+const files = (...names) => ({ data: names.map((name) => ({ name, id: name })), error: null });
 
 describe('imagesPathFromUrl', () => {
   test('extracts the in-bucket path from a public images URL', () => {
@@ -57,7 +74,7 @@ describe('purgeUserStorage', () => {
     expect(mockRemove).toHaveBeenCalledWith(['profiles/p.jpg', 'covers/c.jpg']);
     // kyc bucket removed with all three prefixed keys
     expect(mockRemove).toHaveBeenCalledWith(['u1/selfie_1.jpg', 'u1/pan_2.pdf', 'host-docs/u1/agreement.pdf']);
-    expect(out).toEqual({ images: 1, kyc: 1 });
+    expect(out).toMatchObject({ images: 2, kyc: 3 });
   });
 
   test('skips the images remove when there are no ownable image URLs', async () => {
@@ -67,6 +84,83 @@ describe('purgeUserStorage', () => {
   });
 
   test('never throws and returns zeros when userId is missing', async () => {
-    await expect(purgeUserStorage(null)).resolves.toEqual({ images: 0, kyc: 0 });
+    await expect(purgeUserStorage(null)).resolves.toMatchObject({ images: 0, kyc: 0, support: 0, products: 0 });
+  });
+
+  test('removes every image the user uploaded, and no one else\'s', async () => {
+    mockListMap['images:services'] = files('u1_1_a.jpg', 'u10_1_a.jpg', 'uX1_1_a.jpg');
+    mockListMap['images:profiles'] = files('u1_2_old.jpg');
+    await purgeUserStorage('u1');
+    expect(mockRemoved.sort()).toEqual(['images:profiles/u1_2_old.jpg', 'images:services/u1_1_a.jpg']);
+  });
+
+  test('community photos: the post stops pointing at the photo before the file goes', async () => {
+    mockListMap['images:community'] = files('u1_1_a.jpg');
+    mockListMap['community-private:community'] = files('u1_2_b.jpg');
+    const calls = [];
+    mockFrom = (t) => {
+      if (t !== 'community_media') return query({ data: [], error: null });
+      const seen = { removedBefore: mockRemoved.length };
+      calls.push(seen);
+      return query({ error: null }, seen);
+    };
+    await purgeUserStorage('u1');
+    expect(calls.every((c) => c.deleted)).toBe(true);
+    expect(calls[0].removedBefore).toBe(0);
+    expect(calls.flatMap((c) => c.url)).toEqual(expect.arrayContaining([`${PUBLIC}community/u1_1_a.jpg`, 'private:community/u1_2_b.jpg']));
+    expect(mockRemoved).toEqual(expect.arrayContaining(['images:community/u1_1_a.jpg', 'community-private:community/u1_2_b.jpg']));
+  });
+
+  test('community photos stay when the post rows could not be cleared', async () => {
+    mockListMap['images:community'] = files('u1_1_a.jpg');
+    mockFrom = (t) => query(t === 'community_media' ? { error: { message: 'down' } } : { data: [], error: null });
+    await purgeUserStorage('u1');
+    expect(mockRemoved).toEqual([]);
+  });
+
+  test('removes screenshots from the user\'s own support chats', async () => {
+    const seen = {};
+    mockFrom = (t) => (t === 'support_threads' ? query({ data: [{ id: 't1' }], error: null }, seen) : query({ data: [], error: null }));
+    mockListMap['support:t1'] = files('1_a.png');
+    const out = await purgeUserStorage('u1');
+    expect(seen.user_id).toBe('u1');
+    expect(mockRemoved).toEqual(['support:t1/1_a.png']);
+    expect(out.support).toBe(1);
+  });
+
+  test('product files: unsold go, sold stay and are reported', async () => {
+    mockListMap['products:products/u1'] = files('1_a.pdf', '2_b.pdf');
+    mockListMap['products:u1'] = { data: [{ name: 'pack', id: null }], error: null }; // older nested folders
+    mockListMap['products:u1/pack'] = files('pack.zip');
+    const sold = ['https://proj.supabase.co/storage/v1/object/public/products/products/u1/2_b.pdf'];
+    const out = await purgeUserStorage('u1', {}, sold);
+    expect(mockRemoved.sort()).toEqual(['products:products/u1/1_a.pdf', 'products:u1/pack/pack.zip']);
+    expect(out).toMatchObject({ products: 2, kept_products: ['products/u1/2_b.pdf'] });
+  });
+
+  test('product files: nothing is removed when it is unknown what was sold', async () => {
+    mockListMap['products:products/u1'] = files('1_a.pdf');
+    const out = await purgeUserStorage('u1');
+    expect(mockRemoved).toEqual([]);
+    expect(out.kept_products).toEqual(['products/u1/1_a.pdf']);
+  });
+});
+
+describe('soldProductFiles', () => {
+  const products = { data: [{ id: 'p1', file_url: 'A' }, { id: 'p2', file_url: 'B' }], error: null };
+
+  test('returns the files of products with a paid or refunded purchase', async () => {
+    let n = 0;
+    const seen = {};
+    mockFrom = (t) => (t === 'products' ? query(products) : query({ count: n++ === 0 ? 2 : 0, error: null }, seen));
+    await expect(soldProductFiles('u1')).resolves.toEqual(['A']);
+    expect(seen.payment_status).toEqual(['paid', 'refunded']);
+  });
+
+  test('returns null (unknown) when a lookup fails', async () => {
+    mockFrom = (t) => query(t === 'products' ? products : { count: null, error: { message: 'down' } });
+    await expect(soldProductFiles('u1')).resolves.toBeNull();
+    mockFrom = () => query({ data: null, error: { message: 'down' } });
+    await expect(soldProductFiles('u1')).resolves.toBeNull();
   });
 });
