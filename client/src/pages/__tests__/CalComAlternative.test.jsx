@@ -25,8 +25,8 @@ describe('/compare/cal-com-alternative hero', () => {
   it('keeps both hero links', () => {
     show();
     const hero = within(screen.getByRole('heading', { level: 1 }).closest('section'));
-    expect(hero.getByRole('link', { name: 'Start free' }).getAttribute('href')).toBe('/become-a-host');
-    expect(hero.getByRole('link', { name: 'Compare side by side' }).getAttribute('href')).toBe('#comparison');
+    expect(hero.getByRole('link', { name: 'Get Started - Free' }).getAttribute('href')).toBe('/become-a-host');
+    expect(hero.getByRole('link', { name: 'Compare Side by Side' }).getAttribute('href')).toBe('#comparison');
     expect(document.getElementById('comparison')).toBeTruthy();
   });
 
