@@ -219,7 +219,7 @@ export default function CommunityNavbar({ active, spaces, onCompose }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 px-2.5 lg:px-4">
+      <header className="mt-sitenav sticky top-0 z-40 px-2.5 lg:px-4">
         {/* Desktop */}
         <div className="mx-auto hidden h-14 max-w-[1360px] items-center justify-between gap-4 rounded-b-xl border border-t-0 border-neutral-200 bg-white px-5 lg:flex">
           <div className="flex min-w-0 flex-1 items-center gap-4">

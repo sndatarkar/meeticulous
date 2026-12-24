@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 
-/* A short pink curve that flows behind the last three or four letters of a headline and
+/* A short marigold curve that flows behind the last three or four letters of a headline and
    runs off its end (founder design, 2026-12-24). It replaced the italic serif accent on
    public pages. No loops, no knot, and never as long as the word: that read as an underline.
    At most two per page, each a different drawing.
