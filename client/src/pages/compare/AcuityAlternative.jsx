@@ -28,7 +28,7 @@ import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
-import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET, STRIPE_INDIA, SELL_MORE } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, PREMIUM_ANNUAL_SAVING, PREMIUM_YEARLY_PER_MONTH, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
@@ -85,6 +85,7 @@ const PICK_BAS = [
   "Clients pay by UPI",
   "You want a free plan to start",
   "You want rupee billing",
+  SELL_MORE,
 ];
 
 // Table rows: [label, Meeticulous, Acuity]. Acuity cells are competitors.js
@@ -103,7 +104,7 @@ const ROWS = [
 
 const DIFFS = [
   { icon: IndianRupee, title: 'A free plan to start on', body: `${FREE} costs ${inr(FREE_PLAN.monthly)} a month, with unlimited paid services and bookings. You pay ${COMMISSION.free} only when a paid booking comes in. Acuity has no free plan; it has a ${ACU_TRIAL} trial.` },
-  { icon: Wallet, title: 'UPI at booking, no gateway account needed', body: `Clients pay by UPI or card through Razorpay, on both plans. Meeticulous collects the money and settles it to your Indian bank account after a one-time KYC. Acuity takes ${ACU_PAYMENTS}, not UPI.`, link: { to: '/features/payments', label: 'How Meeticulous payments work' } },
+  { icon: Wallet, title: 'UPI at booking, no gateway account needed', body: `Clients pay by UPI or card through Razorpay, on both plans. Meeticulous collects the money and settles it to your Indian bank account after a one-time KYC. Acuity takes ${ACU_PAYMENTS}, not UPI. ${STRIPE_INDIA}`, link: { to: '/features/payments', label: 'How Meeticulous payments work' } },
   { icon: Receipt, title: 'Rupee prices, GST included', body: `${PREM} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year with GST included. Acuity bills in USD with taxes extra.`, link: { to: '/pricing', label: 'See Meeticulous pricing' } },
   { icon: MessageCircle, title: 'WhatsApp reminders', body: `${PREM} sends reminders on WhatsApp. On ${FREE} you get them for your first 14 days of bookings, then by email. Acuity's pricing page doesn't list WhatsApp reminders.` },
 ];
@@ -325,6 +326,9 @@ export default function AcuityAlternative() {
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--ct-body)] sm:text-base lg:text-[17px]">{HERO_SUB}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link to="/become-a-host" className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary-cta px-6 py-3 text-sm font-semibold text-white hover:text-white hover:no-underline hover:opacity-90">
+                Start free
+              </Link>
               <a href="#side-by-side" className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-6 py-3 text-sm font-semibold text-ink transition-opacity hover:no-underline hover:opacity-80">
                 See the comparison
               </a>
