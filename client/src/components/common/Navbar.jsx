@@ -880,7 +880,7 @@ const Navbar = () => {
       Skip to content
     </a>
     <nav
-      className={`${publicBar ? 'relative mx-[10px] max-w-[1360px] rounded-b-3xl bg-white sm:mx-auto' : 'border-b-2 border-[var(--border-1)] bg-white'} ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : ''} transition-shadow duration-200 ${!publicBar && navScrolled ? 'mt-nav-scrolled' : ''}`}
+      className={`${publicBar ? 'relative mx-[10px] max-w-[1360px] rounded-b-3xl bg-white [box-shadow:var(--shadow-bar)] sm:mx-auto' : 'border-b-2 border-[var(--border-1)] bg-white'} ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : ''} transition-shadow duration-200 ${!publicBar && navScrolled ? 'mt-nav-scrolled' : ''}`}
       data-scrolled={(onExplore && navScrolled) || undefined}
       aria-label="Main navigation"
     >

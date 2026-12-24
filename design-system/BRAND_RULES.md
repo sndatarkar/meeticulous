@@ -96,7 +96,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - Nothing is square-cornered. Radii: inputs 8 (`--radius-input`, a rectangle, PR #411) · slots 20 · cards 24 · dialogs 32 · buttons/tags/badges pill.
 - 12-col grid, 24 gutter, 80 margin (20 mobile), 1280 container. Spacing on a 4px scale (`--space-*`).
 - Slot grid: 96px cells, 10px gap, 20px radius.
-- Borders 2px (3px selected). Shadows only for overlays and hover lift (`--shadow-*`). Cards are flat fills.
+- Borders 2px (3px selected). Shadows only for overlays and hover lift (`--shadow-*`), plus one very light one under the public navbar (`--shadow-bar`, founder call 2026-12-24). Cards are flat fills.
 - Use a 2px ink rule between major document sections.
 - A form field is one box: the framed `.mt-input` carries the border/background; its inner `input`/`textarea`/`select` is bare (no border, fill, shadow or radius of its own). Never give a nested control its own chrome — it draws a second grey box inside the field. Guarded in `components.css`.
 
