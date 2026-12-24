@@ -13,7 +13,7 @@ import { cn } from '../dashboard/ui/cn';
 import { SUPPORT_CATEGORIES } from '../../utils/supportTeams';
 import { isMuted, setMuted } from '../../utils/chime';
 import { useMessageChime } from '../../hooks/useMessageChime';
-import Markdown from '../common/Markdown';
+import TithiReply from '../common/TithiReply';
 import { mergeMessages } from '../../utils/supportMessages';
 
 // Tame the article-scale <Markdown> styles down to chat-bubble size: no giant
@@ -96,7 +96,7 @@ const Bubble = ({ m }) => {
           </a>
         )}
         {m.body && (isBot
-          ? <div className={CHAT_MD}><Markdown source={m.body} /></div>
+          ? <div className={CHAT_MD}><TithiReply text={m.body} /></div>
           : <p className="whitespace-pre-wrap break-words">{m.body}</p>)}
         <p className={cn('mt-1 text-[10px]', mine ? 'text-white/60' : 'text-ink/40')}>{fmtTime(m.created_at)}</p>
       </div>

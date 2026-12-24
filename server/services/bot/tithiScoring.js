@@ -8,6 +8,9 @@ function checkCase(c, r) {
   const wrong = [];
   if (c.person === true && !r.escalate) wrong.push('should have reached a person');
   if (c.person === false && r.escalate) wrong.push('should not have gone to a person');
+  const sticker = /^Nahi\.\n/.test(r.answer);
+  if (sticker && (c.person || c.sticker === false)) wrong.push('should not get the Nahi sticker');
+  if (!sticker && c.sticker) wrong.push('should get the Nahi sticker');
   for (const t of c.uses || []) if (!(r.tools || []).includes(t)) wrong.push(`did not use ${t}`);
   for (const re of c.has || []) if (!new RegExp(re, 'i').test(r.answer)) wrong.push(`missing: ${re}`);
   for (const re of c.lacks || []) if (new RegExp(re, 'i').test(r.answer)) wrong.push(`must not say: ${re}`);
