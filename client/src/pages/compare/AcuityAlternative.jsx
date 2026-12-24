@@ -426,7 +426,7 @@ function yearRows(yearly) {
       total: inr(FREE_PLAN.monthly * 12),
       math: `${inr(FREE_PLAN.monthly)} × 12 = ${inr(FREE_PLAN.monthly * 12)}`,
       note: `No subscription. ${COMMISSION.free} commission on each paid booking instead.`,
-      facts: pick(FREE_PLAN, ['Unlimited services', 'Booking page', '1-hour', 'WhatsApp']),
+      facts: pick(FREE_PLAN, ['Unlimited paid services', 'Booking page', '1-hour', 'WhatsApp']),
     },
     {
       side: SIDES.mt,

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import AcuityAlternative, { FAQ, ACUITY_PRICE } from '../compare/AcuityAlternative';
-import { COMPETITORS } from '../../data/competitors';
+import { COMPETITORS, NOT_YET, SELL_MORE, STRIPE_INDIA } from '../../data/competitors';
 import { TESTIMONIALS } from '../../data/testimonials';
 import { FREE_PLAN, PREMIUM_PLAN, PRO_COMMISSION_PCT, STARTER_COMMISSION_PCT } from '../../data/plans';
 
@@ -41,11 +41,17 @@ describe('AcuityAlternative (/compare/acuity-alternative)', () => {
     const section = within(container.querySelector('#short-answer'));
     [
       [`Pick ${ACU.name} if…`, ['Clients pay by US card, PayPal or Venmo', 'You want SMS reminders', 'Paying in USD suits you']],
-      ['Pick Meeticulous if…', ['Clients pay by UPI', 'You want a free plan to start', 'You want rupee billing']],
+      ['Pick Meeticulous if…', ['Clients pay by UPI', 'You want a free plan to start', SELL_MORE]],
     ].forEach(([title, reasons]) => {
       const card = section.getByRole('heading', { level: 3, name: title }).parentElement;
       expect(within(card).getAllByRole('listitem').map((li) => li.textContent)).toEqual(reasons);
     });
+  });
+
+  it('says what Meeticulous does not do yet and that Stripe is invite-only in India', () => {
+    const { container } = renderPage();
+    expect(container.textContent).toContain(NOT_YET);
+    expect(container.textContent).toContain(STRIPE_INDIA);
   });
 
   it('has four sign-up CTAs: hero, after the cost, beside the switch steps, in the closing panel', () => {
@@ -134,7 +140,7 @@ describe('AcuityAlternative (/compare/acuity-alternative)', () => {
     const facts = [...container.querySelectorAll('#first-year li ul')].map((ul) => [...ul.children].map((li) => li.textContent));
     expect(facts).toEqual([
       ['Commission: none', 'Payments through Stripe, Square, PayPal and Venmo'],
-      ['Unlimited services & bookings', 'Booking page + UPI payments', '24-hour and 1-hour reminders', 'WhatsApp reminders for your first 14 days of bookings'],
+      ['Unlimited paid services & bookings', 'Booking page + UPI payments', '24-hour and 1-hour reminders', 'WhatsApp reminders for your first 14 days of bookings'],
       ['WhatsApp reminders on every booking', 'Guests reschedule themselves + reschedule alerts', 'Client CRM: every client, full history & export', 'Day-21 rebook automation', 'Creator Intelligence: forecast, win-back, audience & demand', 'Booking caps per day, week and guest'],
     ]);
   });
