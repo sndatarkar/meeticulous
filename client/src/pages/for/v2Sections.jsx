@@ -24,7 +24,7 @@ const TOOLS = [
   { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg', sub: 'UPI payments, through Razorpay' },
   { name: 'Email', logo: '/images/logos/email.svg', sub: 'Reminder emails, sent automatically' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },
-  { name: 'Client CRM', logo: '/favicon.svg', sub: 'Every client, note and history in one place' },
+  { name: 'Client CRM', logo: '/favicon.svg', sub: 'Client notes and history in one place' },
 ];
 
 const TRUST = [

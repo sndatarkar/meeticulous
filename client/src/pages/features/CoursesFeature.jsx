@@ -71,6 +71,7 @@ const FAQ = [
   { q: 'What does the learner pay?', a: 'Exactly your price, or less with a promo code. Courses carry no Platform Fee.' },
   { q: 'How much commission do you take?', a: `${STARTER_GOODS_COMMISSION_PCT}% on ${FREE_PLAN.name} and ${PRO_GOODS_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, everything included. The gateway fee and TDS/TCS are on us, so you keep exactly ${100 - STARTER_GOODS_COMMISSION_PCT}% or ${100 - PRO_GOODS_COMMISSION_PCT}% of what the learner pays.` },
   { q: 'Do I need a paid plan or KYC?', a: `Courses are on both plans, with no limit on how many you create. To sell a paid course you need approved KYC (PAN, plus your GSTIN if you are GST registered). Free courses work without it.` },
+  { q: 'When do I get paid?', a: 'Each sale is held for 7 days after the learner pays, then sent to your bank automatically. Your KYC needs to be approved and your payout account active first.' },
   { q: 'How long do learners keep access?', a: 'There is no expiry. Access ends only if a purchase is fully refunded. A course that has sold cannot be deleted; hide it instead and existing learners keep watching.' },
   { q: 'Is there progress tracking or a certificate?', a: 'Not yet. Learners see the lesson list with each lesson’s length and watch at their own pace, but Meeticulous does not track completion or issue certificates.' },
   { q: 'Can a learner get a refund?', a: 'Course refunds are reviewed case by case, as set out in our refund policy. A full refund removes access to the course.' },
@@ -292,7 +293,7 @@ export default function CoursesFeature() {
                 <p className="flex w-fit max-w-[85%] items-center gap-1.5 rounded-md border border-maroon-100 bg-white px-3 py-2 text-ink/75"><Link2 size={13} /> youtube.com/playlist?… unlisted</p>
               </div>
               <ul className="mt-6 space-y-3">
-                {['You match each payment to a learner by hand', 'The playlist link can be forwarded to anyone', 'No course page to show what is inside before they pay'].map((t) => (
+                {['You match each payment to a learner by hand', 'Anyone with the playlist link can watch without paying', 'No course page to show what is inside before they pay'].map((t) => (
                   <li key={t} className="flex items-start gap-2.5 text-[15px] text-ink/75"><X size={16} className="mt-0.5 shrink-0" aria-hidden /><span><span className="sr-only">Without: </span>{t}</span></li>
                 ))}
               </ul>

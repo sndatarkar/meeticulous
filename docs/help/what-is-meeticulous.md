@@ -15,7 +15,7 @@ You set up your services once, share one link, and clients pick a time and pay i
 ## Who it's for
 
 - **Hosts (creators):** independent professionals who take bookings and get paid directly — solo coaches, tutors, consultants, and small studios.
-- **Guests (clients):** the people booking those services. Guests need only a phone number to book — no account to create.
+- **Guests (clients):** the people booking those services. Guests book with a phone number and an email. There is no account to create.
 
 ## How it's different
 

@@ -34,6 +34,7 @@ export default function Enterprise() {
         title={ENT_SEO.title}
         description={ENT_SEO.description}
         canonical={ENT_SEO.canonical}
+        robots="noindex,follow" // founder 2026-12-24: until team features exist
         keywords={ENT_SEO.keywords}
         ogTitle={ENT_SEO.ogTitle}
         ogDescription={ENT_SEO.ogDescription}

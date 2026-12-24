@@ -354,7 +354,7 @@ export const GLOSSARY = [
     slug: 'direct-booking',
     term: 'Direct booking',
     short: 'A client booking straight with you, not through a marketplace or agent.',
-    def: 'A direct booking is an appointment a client books straight with you, through your own booking page or link, instead of via a marketplace, listing app or agent. You own the client relationship and pay no marketplace commission on it.',
+    def: 'A direct booking is an appointment a client books straight with you, through your own booking page or link, instead of via a marketplace, listing app or agent. You own the client relationship and pay no marketplace commission on it. Booking tools can still charge their own fee: on Meeticulous, appointments carry 9% commission on Starter and 0% on Pro.',
     details: [
       'Many professionals in India find their first clients through marketplaces and listing apps, which works well for discovery. The trade-off is that the platform owns the relationship. It sets the rules, may take a cut, and can show the same client your competitors on the same screen. A direct booking puts the repeat client back in your hands.',
       'Direct bookings come from places you control: your Instagram bio, WhatsApp Business profile, Google Business Profile, website, a QR code on your visiting card, and word of mouth. Point all of them to the same link, so wherever a client hears about you, booking takes the same few taps.',

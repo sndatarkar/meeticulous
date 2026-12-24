@@ -35,10 +35,10 @@ export default function ForEvidence({ accent = 'currentColor' }) {
         Why upfront, online booking
       </p>
       <p className="mt-2">
-        Missed appointments run roughly{' '}
-        <span className="font-semibold text-black/70">15–30% of booked slots</span> in general
-        practice<Cite href={SOURCES.noShows} n={1} /> — Meeticulous collects the fee upfront, so a
-        booking is a paid booking.
+        A 12-year study at a large medical centre found{' '}
+        <span className="font-semibold text-black/70">18.8% of appointments were missed</span> in its
+        main clinics<Cite href={SOURCES.noShows} n={1} />. On Meeticulous, a paid service is paid for
+        before the session.
       </p>
       <p className="mt-2">
         And India runs on instant payment:{' '}
@@ -47,7 +47,7 @@ export default function ForEvidence({ accent = 'currentColor' }) {
         this way.
       </p>
       <p className="mt-3 text-[11px] text-black/40">
-        [1] Prevalence &amp; economic consequences of no-shows, NCBI/PMC. [2] UPI 2025 annual
+        [1] Prevalence, predictors and economic consequences of no-shows, 1997–2008, NCBI/PMC. [2] UPI 2025 annual
         figures, NPCI via Business Standard.
       </p>
     </div>

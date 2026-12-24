@@ -192,7 +192,8 @@ const FAQ = [
   { q: 'Which date ranges can I look at?', a: 'Trends cover the last 3, 6 or 12 months, each compared with the period before. Earnings can be filtered to all time, 30 days, 90 days or this year, and transactions to today, 7 days, 30 days or this month.' },
   { q: 'Can I export my data?', a: `You can download your client list as a CSV with bookings, total spent and booking dates. On ${FREE_PLAN.name} the export covers your ${FREE_CRM_CLIENTS} most recent clients, with phone numbers shortened to the last 4 digits.` },
   { q: 'Are free (₹0) sessions counted?', a: 'They count toward your booking totals on the overview. Earnings charts count paid bookings only, so a free session never inflates your revenue.' },
-  { q: 'Does it track visitors to my page?', a: 'No. This dashboard is about bookings, payments and clients. If you want page-traffic numbers, a web analytics tool can run alongside it.' },
+  { q: 'Does it track visitors to my page?', a: 'You see how many times your page has been viewed, on your dashboard overview. It does not show who visited.' },
+  { q: `What does ${PREMIUM_PLAN.name} add?`, a: 'Creator Intelligence: a forecast of what is ahead, clients worth winning back, who your audience is, and when people want to book.' },
 ];
 
 const RELATED = [
