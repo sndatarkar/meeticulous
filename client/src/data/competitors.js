@@ -146,6 +146,8 @@ export const COMPETITORS = {
     whatsapp: 'Yes, through workflows, using message credits',
     sms: 'SMS notifications listed',
     commission: 'None listed on Stripe or PayPal; Cal Pay takes a platform fee',
+    // Only on the Cal.com page: too long for the /compare hub table.
+    discover: 'Listing on Discover is free, with a fee on a new client’s first completed booking',
     trial: '14 days on Teams',
     digitalProducts: null,
   },

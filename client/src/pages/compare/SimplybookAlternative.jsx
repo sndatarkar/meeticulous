@@ -549,7 +549,7 @@ const SimplybookAlternative = () => {
           <h2 id="faq-title" className={H2}>SimplyBook.me questions, <span className="text-primary-cta">answered</span></h2>
           <div className="mt-10 space-y-3">
             {FAQ.map((f, i) => (
-              <details key={f.q} className={`${CARD} group`} open={i === 0}>
+              <details key={f.q} name="faq" className={`${CARD} group`} open={i === 0}>
                 <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 p-5 [&::-webkit-details-marker]:hidden">
                   <h3 className="font-heading text-base font-bold text-[color:var(--navy)] sm:text-lg">{f.q}</h3>
                   <Plus size={18} className="shrink-0 text-[color:var(--steel)] transition-transform group-open:rotate-45" aria-hidden="true" />
