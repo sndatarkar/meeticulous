@@ -92,7 +92,7 @@ export default function MyMembership() {
             </dl>
             {open
               ? <div className="-ml-4 mt-3 flex flex-wrap gap-x-1">{actions(s)}</div>
-              : <div className="mt-4"><Link to={page} className={btnPrimary}>Join again</Link></div>}
+              : !s.host?.page_closed && <div className="mt-4"><Link to={page} className={btnPrimary}>Join again</Link></div>}
           </KeptCard>
         </div>
       </div>

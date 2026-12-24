@@ -30,6 +30,7 @@ const { runInBackground } = require("../utils/background");
 const otpStore = require("../utils/otpStore");
 const { sendProductDownloadEmail, notifyProductWhatsApp } = require("../utils/productEmail");
 const { generateInvoice } = require("../services/invoiceService");
+const { refuseClosedSale } = require("../services/hostPage");
 
 // Mint the platform-fee tax invoice for a paid booking (best-effort, idempotent).
 // `bk` must carry billing_details + guest fields + fee snapshot.
@@ -722,6 +723,7 @@ const createProductOrder = async (req, res) => {
     if (!product.file_url) {
       return res.status(400).json({ message: "This product isn't available to buy yet. The seller hasn't added its file.", code: 'product_no_file' });
     }
+    if (await refuseClosedSale(res, product.host_id)) return;
     // Paid goods need the host's approved KYC (PAN) + GSTIN if registered (founder 2026-12-11).
     if (!(await payoutEligibility.sellerReadiness(product.host_id)).ready) {
       return res.status(403).json({ message: payoutEligibility.NOT_ACCEPTING_PAYMENTS, code: 'seller_not_ready' });

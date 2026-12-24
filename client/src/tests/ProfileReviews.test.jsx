@@ -24,6 +24,16 @@ test('loads every page of public reviews and filters by listing type', async () 
   expect(screen.getAllByText(/feedback$/)).toHaveLength(3);
 });
 
+test('names the host only once they have loaded', async () => {
+  getProfileReviewPage.mockResolvedValueOnce({ data: { reviews: [], hasMore: false } });
+  const { container } = render(<MemoryRouter initialEntries={['/example/review']}>
+    <Routes><Route path="/:profileSlug/review" element={<ProfileReviews />} /></Routes>
+  </MemoryRouter>);
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Reviews');
+  expect(container.textContent).not.toContain('example');
+  expect(await screen.findByRole('heading', { level: 1, name: 'Reviews for Host' })).toBeTruthy();
+});
+
 test('combines rating and type filters, expands matches and restores the preview', async () => {
   const reviews = Array.from({ length: 9 }, (_, i) => ({
     id: i, kind: i === 8 ? 'Product' : 'Service', rating: i === 7 ? 4 : 5,

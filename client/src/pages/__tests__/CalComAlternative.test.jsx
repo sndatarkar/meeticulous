@@ -193,11 +193,18 @@ describe('/compare/cal-com-alternative sections', () => {
   it('keeps every FAQ answer in the page while closed', () => {
     show();
     const rows = [...document.querySelectorAll('#faq details')];
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(6);
     rows.forEach((row) => {
       expect(row.open).toBe(false);
       expect(row.getAttribute('name')).toBe('calcom-faq'); // a shared name = one open at a time
       expect(row.querySelector('p').textContent.length).toBeGreaterThan(40);
     });
+  });
+
+  it('answers the Razorpay and best-alternative questions fairly', () => {
+    show();
+    const answer = (q) => screen.getByText(q).closest('details').querySelector('p').textContent;
+    expect(answer('Does Cal.com work with Razorpay?')).toContain(`not in Cal.com's list of payment apps, which shows ${C.paymentApps}`);
+    expect(answer('What is the best Cal.com alternative in India?')).toMatch(/^It depends .* Cal\.com is still a good choice\.$/);
   });
 });

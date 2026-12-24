@@ -416,7 +416,7 @@ export default function ComposerForm({ variant = 'modal', onClose, onCreated, de
     price: selectedService.price ?? 0,
     image_url: selectedService.image_url || null,
     service_type: selectedService.service_type || null,
-    booking_url: user?.username ? (selectedService.slug ? `/${user.username}/booking/${selectedService.slug}` : `/${user.username}`) : null,
+    booking_url: user?.username && !user.page_closed ? (selectedService.slug ? `/${user.username}/booking/${selectedService.slug}` : `/${user.username}`) : null,
     theme_color: user?.theme_color || null,
   } : null;
 
