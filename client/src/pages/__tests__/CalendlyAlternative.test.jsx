@@ -49,6 +49,12 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     FAQ.forEach((f) => expect(words(f.a)).toBeLessThanOrEqual(80));
   });
 
+  it("says how money and data are protected, with a link to /security", () => {
+    renderPage();
+    expect(screen.getByRole("heading", { name: "Is your money and data safe?" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "How we protect your money and data" }).getAttribute("href")).toBe("/security");
+  });
+
   it("shows the trademark / not-affiliated line", () => {
     renderPage();
     expect(screen.getByText(/Meeticulous isn.t affiliated with Calendly/i)).toBeTruthy();
