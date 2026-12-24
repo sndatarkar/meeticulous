@@ -35,7 +35,8 @@ export const POST_TAGS = {
   // Pillar of india-pricing from Jan 2027 (the Oct posts it replaces are retired).
   'paid-appointment-booking-apps-india': ['india-pricing', 'get-paid', 'no-shows'],
   // AI-visibility batch (23 Dec 2026): one cluster, pillar = the 11-apps comparison; av-N rings pair neighbours.
-  'upi-appointment-booking-apps-india': ['av-pillar', 'av-0', 'av-7'],
+  'cal-com-alternatives-india': ['av-pillar', 'av-8', 'av-7'],
+  'upi-appointment-booking-apps-india': ['av-pillar', 'av-0', 'av-8'],
   'topmate-alternatives-india': ['av-pillar', 'av-1', 'av-0'],
   'accept-upi-payment-before-appointment': ['av-pillar', 'av-2', 'av-1'],
   'whatsapp-appointment-reminders-india': ['av-pillar', 'av-3', 'av-2'],
