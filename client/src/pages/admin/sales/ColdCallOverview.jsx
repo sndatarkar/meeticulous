@@ -10,8 +10,8 @@ import { pendingPlan, outcomeLabel, countdown, fmtTime, ago, OUTCOMES } from './
 
 const BASE = '/admin/sales/cold-calling';
 const OUTCOME_COLOR = {
-  interested: '#16a34a', details: '#3b82f6', callback: '#f59e0b', not_now: '#FF9FB0',
-  not_interested: '#dc2626', no_answer: '#9ca3af', wrong_number: '#4b5563',
+  interested: 'var(--adm-ok)', details: 'var(--mt-rose)', callback: 'var(--mt-marigold)', not_now: 'var(--pink-300)',
+  not_interested: 'var(--adm-danger)', no_answer: 'var(--neutral-400)', wrong_number: 'var(--neutral-600)',
 };
 
 function Donut({ parts, total }) {
@@ -21,7 +21,7 @@ function Donut({ parts, total }) {
     <div className="w-28 h-28 rounded-full shrink-0 flex items-center justify-center"
       style={{ background: total ? `conic-gradient(${stops.join(',')})` : 'var(--adm-hover)' }}>
       <div className="w-[74px] h-[74px] rounded-full adm-card !border-0 flex flex-col items-center justify-center">
-        <b className="text-[18px] adm-t1">{total}</b><span className="text-[10.5px] adm-t3">calls</span>
+        <b className="text-[18px] adm-t1">{total}</b><span className="text-[12px] adm-t3">calls</span>
       </div>
     </div>
   );
@@ -46,7 +46,7 @@ export default function ColdCallOverview() {
   const waPending = (queue.templates || []).filter((x) => x.channel === 'whatsapp' && !x.is_active).length;
 
   const attention = [
-    s && s.hot.length > 0 && { tone: 'danger', title: `🔥 ${s.hot.length} lead${s.hot.length > 1 ? 's' : ''} clicked your link`, sub: `${s.hot[0].name} · ${ago(s.hot[0].at, now)}. Call while they're looking.`, cta: 'Call', to: `${BASE}/lead/${s.hot[0].leadId}` },
+    s && s.hot.length > 0 && { tone: 'danger', title: `${s.hot.length} lead${s.hot.length > 1 ? 's' : ''} clicked your link`, sub: `${s.hot[0].name} · ${ago(s.hot[0].at, now)}. Call while they're looking.`, cta: 'Call', to: `${BASE}/lead/${s.hot[0].leadId}` },
     s && s.setup.length > 0 && { tone: 'ok', title: `${s.setup.length} signed up, not live yet`, sub: `${s.setup[0].name} · ${s.setup[0].left} step${s.setup[0].left > 1 ? 's' : ''} left`, cta: 'Help', to: `${BASE}/lead/${s.setup[0].leadId}` },
     s && s.followUps.overdue > 0 && { tone: 'danger', title: `${s.followUps.overdue} overdue callback${s.followUps.overdue > 1 ? 's' : ''}`, sub: 'You promised these calls. Call them first.', cta: 'Open', to: `${BASE}/today` },
     count('new') > 0 && { tone: 'warn', title: `${count('new')} new leads planned for today`, sub: listName ? `From ${listName}, best fit first` : 'Best fit first', cta: 'Call', to: firstPending ? `${BASE}/lead/${firstPending.lead.id}` : `${BASE}/today` },
@@ -68,14 +68,14 @@ export default function ColdCallOverview() {
         <Kpi icon="userCheck" value={tot.signedUp || 0} label="Signed up" sub={listName ? 'this list' : ''} />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="p-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <Card>
           <SectionTitle right={listName && <Badge tone="info">{listName}</Badge>}>Today's calls</SectionTitle>
           <div className="flex items-baseline gap-2 mb-2"><span className="text-[32px] font-extrabold adm-t1">{t.calls}</span><span className="adm-t3 text-[13px]">of {t.target} done · {plan.length} left</span></div>
           <Bar value={pct(t.calls, t.target)} />
           <div className="grid grid-cols-3 gap-2 my-4">
             {[['Callbacks', count('callback') + count('later')], ['Retries', count('retry')], ['New', count('new')]].map(([l, n]) => (
-              <div key={l} className="rounded-xl border adm-border p-3"><div className="text-[11px] font-semibold adm-t3">{l}</div><div className="text-[20px] font-bold adm-t1">{n}</div></div>
+              <div key={l} className="rounded-xl border adm-border p-3"><div className="text-[12px] font-semibold adm-t3">{l}</div><div className="text-[20px] font-bold adm-t1">{n}</div></div>
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -84,7 +84,7 @@ export default function ColdCallOverview() {
           </div>
         </Card>
 
-        <Card className="p-5">
+        <Card>
           <SectionTitle right={attention.length > 0 && <Badge tone="danger">{attention.length}</Badge>}>Attention required</SectionTitle>
           {s === null ? <Skeleton className="h-24" /> : attention.length === 0 ? <div className="text-[13px] adm-t3 py-6 text-center">All clear.</div>
             : attention.map((a) => (
@@ -100,20 +100,20 @@ export default function ColdCallOverview() {
       </div>
 
       {s && (s.hot.length > 0 || s.setup.length > 0) && (
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Card className="p-5">
-            <SectionTitle>🔥 Clicked a link · last 48h</SectionTitle>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <Card>
+            <SectionTitle>Clicked a link · last 48h</SectionTitle>
             {s.hot.length === 0 ? <div className="text-[13px] adm-t3">No clicks yet.</div> : s.hot.map((h) => (
-              <Link key={h.leadId} to={`${BASE}/lead/${h.leadId}`} className="flex items-center justify-between gap-3 py-2 border-t adm-border first:border-0 adm-hoverable rounded-lg px-1">
-                <span className="text-[13px] font-semibold adm-t1 truncate">{h.name}</span><span className="text-[12px] font-semibold text-red-600 whitespace-nowrap">{ago(h.at, now)}</span>
+              <Link key={h.leadId} to={`${BASE}/lead/${h.leadId}`} className="flex items-center justify-between gap-3 py-2 border-t adm-border first:border-0 adm-hoverable px-1">
+                <span className="text-[13px] font-semibold adm-t1 truncate">{h.name}</span><span className="text-[12px] font-semibold text-[color:var(--adm-danger)] whitespace-nowrap">{ago(h.at, now)}</span>
               </Link>
             ))}
           </Card>
-          <Card className="p-5">
+          <Card>
             <SectionTitle>Signed up · get them live</SectionTitle>
             {s.setup.length === 0 ? <div className="text-[13px] adm-t3">Nobody waiting.</div> : s.setup.map((x) => (
-              <Link key={x.leadId} to={`${BASE}/lead/${x.leadId}`} className="flex items-center justify-between gap-3 py-2 border-t adm-border first:border-0 adm-hoverable rounded-lg px-1">
-                <div className="min-w-0"><div className="text-[13px] font-semibold adm-t1 truncate">{x.name}</div><div className="text-[11.5px] adm-t3 truncate">Next: {x.steps.find((st) => !st.done)?.label}</div></div>
+              <Link key={x.leadId} to={`${BASE}/lead/${x.leadId}`} className="flex items-center justify-between gap-3 py-2 border-t adm-border first:border-0 adm-hoverable px-1">
+                <div className="min-w-0"><div className="text-[13px] font-semibold adm-t1 truncate">{x.name}</div><div className="text-[12px] adm-t3 truncate">Next: {x.steps.find((st) => !st.done)?.label}</div></div>
                 <Badge tone="ok">{x.left} left</Badge>
               </Link>
             ))}
@@ -121,8 +121,8 @@ export default function ColdCallOverview() {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="p-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <Card>
           <SectionTitle>Last 7 days</SectionTitle>
           {!s ? <Wait s={s} h="h-28" /> : [
             ['Calls', s.calls, 100], ['Connected', s.connected, pct(s.connected, s.calls)],
@@ -136,7 +136,7 @@ export default function ColdCallOverview() {
           {s && <div className="text-[12px] adm-t3">Signed up from cold calls (all time): <b className="adm-t1">{s.signedUp}</b></div>}
         </Card>
 
-        <Card className="p-5">
+        <Card>
           <SectionTitle>Follow-ups</SectionTitle>
           {!s ? <Wait s={s} h="h-28" /> : (
             <>
@@ -145,16 +145,16 @@ export default function ColdCallOverview() {
               </div>
               {s.followUps.next.length === 0 ? <div className="text-[13px] adm-t3">No callbacks scheduled.</div>
                 : s.followUps.next.map((f) => (
-                  <Link key={`${f.leadId}${f.dueAt}`} to={`${BASE}/lead/${f.leadId}`} className="flex items-center justify-between gap-3 py-2 border-t adm-border first:border-0 adm-hoverable rounded-lg px-1">
-                    <div className="min-w-0"><div className="text-[13px] font-semibold adm-t1 truncate">{f.name}</div><div className="text-[11.5px] adm-t3 truncate">{f.title.replace(/^Callback:\s*/, '')}</div></div>
-                    <span className={`text-[12px] font-semibold whitespace-nowrap ${new Date(f.dueAt) < now ? 'text-red-600' : 'adm-t2'}`}>{new Date(f.dueAt) < now ? countdown(f.dueAt, now) : fmtTime(f.dueAt)}</span>
+                  <Link key={`${f.leadId}${f.dueAt}`} to={`${BASE}/lead/${f.leadId}`} className="flex items-center justify-between gap-3 py-2 border-t adm-border first:border-0 adm-hoverable px-1">
+                    <div className="min-w-0"><div className="text-[13px] font-semibold adm-t1 truncate">{f.name}</div><div className="text-[12px] adm-t3 truncate">{f.title.replace(/^Callback:\s*/, '')}</div></div>
+                    <span className={`text-[12px] font-semibold whitespace-nowrap ${new Date(f.dueAt) < now ? 'text-[color:var(--adm-danger)]' : 'adm-t2'}`}>{new Date(f.dueAt) < now ? countdown(f.dueAt, now) : fmtTime(f.dueAt)}</span>
                   </Link>
                 ))}
             </>
           )}
         </Card>
 
-        <Card className="p-5">
+        <Card>
           <SectionTitle>Outcomes · last 7 days</SectionTitle>
           {!s ? <Wait s={s} h="h-28" /> : (
             <>
@@ -166,17 +166,17 @@ export default function ColdCallOverview() {
                   ))}
                 </div>
               </div>
-              <div className="text-[11px] font-semibold adm-t3 mt-4 mb-2">Top objections</div>
+              <div className="text-[12px] font-semibold adm-t3 mt-4 mb-2">Top objections</div>
               {s.objections.length === 0 ? <div className="text-[12.5px] adm-t3">Tag them on the lead page (Objections tab).</div>
                 : s.objections.map((o) => (
-                  <div key={o.label} className="flex items-center gap-2 text-[12px] mb-1.5"><span className="adm-t2 w-40 truncate" title={o.label}>{o.label}</span><div className="flex-1"><Bar value={(o.n / maxObj) * 100} color="#fdba74" /></div><b className="adm-t1">{o.n}</b></div>
+                  <div key={o.label} className="flex items-center gap-2 text-[12px] mb-1.5"><span className="adm-t2 w-40 truncate" title={o.label}>{o.label}</span><div className="flex-1"><Bar value={(o.n / maxObj) * 100} color="var(--mt-marigold)" /></div><b className="adm-t1">{o.n}</b></div>
                 ))}
             </>
           )}
         </Card>
       </div>
 
-      <Card className="p-5">
+      <Card>
         <SectionTitle>Lists</SectionTitle>
         {!s ? <Wait s={s} h="h-20" /> : s.lists.map((l) => {
           const called = l.total - l.fresh;

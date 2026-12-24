@@ -27,7 +27,7 @@ export default function ColdCallSearch({ onPick }) {
             : rows.map((l) => (
               <button key={l.id} type="button" onClick={() => pick(l)} className="w-full text-left px-3 py-2 rounded-lg adm-hoverable">
                 <div className="text-[13px] adm-t1 truncate">{l.business_name || l.name || 'Lead'}</div>
-                <div className="text-[11.5px] adm-t3 truncate">{[formatPhone(l.phone), l.email, l.attributes?.cold_call?.last_outcome].filter(Boolean).join(' · ')}</div>
+                <div className="text-[12px] adm-t3 truncate">{[formatPhone(l.phone), l.email, l.attributes?.cold_call?.last_outcome].filter(Boolean).join(' · ')}</div>
               </button>
             ))}
         </div>
