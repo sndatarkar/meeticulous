@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-18
+last_verified: 2026-12-25
 verified_against: server/services/planService.js, server/middleware/planMiddleware.js, server/services/subscriptionService.js, client/src/data/plans.js
 product_area: plans
 ---
@@ -10,7 +10,7 @@ Meeticulous has two plans: **Starter** and **Pro**. See the [pricing](/pricing) 
 
 ## The plans
 
-- **Starter** — free forever. Unlimited services, bookings and digital products, your booking page, online payments, 24-hour and 1-hour booking reminders, video courses, coupons, GST invoices for our own fees, all 15 social links on your page and unlimited testimonials. We take **9%** of appointments (**12%** of products, courses and memberships, everything included) when you actually get paid, and nothing when you don't.
+- **Starter** — free forever. Unlimited paid services, bookings and digital products, up to 2 free (₹0) services, your booking page, online payments, 24-hour and 1-hour booking reminders, video courses, coupons, GST invoices for our own fees, all 15 social links on your page and unlimited testimonials. We take **9%** of appointments (**12%** of products, courses and memberships, everything included) when you actually get paid, and nothing when you don't.
 - **Pro** — **₹199 a month**, or **₹899 a year** for the first 100 Pro customers, then **₹1,199 a year**, GST included (₹1,199 is about ₹3 a day — pay for six months, get twelve). Appointment commission drops to **0%**, with no monthly limit, and products, courses and memberships to **6%**, everything included. You also get the full Client CRM, guest self-reschedule and reschedule alerts, day-21 rebook automation, Creator Intelligence, booking caps, all 18 page colours, unlimited AI service writing, and priority support.
 
 All prices include GST. Exact figures and the full comparison live on the [pricing](/pricing) page.
@@ -27,7 +27,7 @@ Yes. Starter is free forever, with real online payment collection built in.
 
 ## Does the free plan limit my services or bookings?
 
-No. Both plans include unlimited services, unlimited bookings and unlimited digital products.
+Only on free (₹0) services: Starter allows up to 2, Pro has no limit. Both plans include unlimited paid services, unlimited bookings and unlimited digital products.
 
 Starter caps a few things: **service categories** (1 — your primary profession), **AI service writing** (10 generations a month), **free (₹0) services** (2), and the **Client CRM** (your 50 most recent clients). A free service is meant as a taster — a free discovery call — rather than a way to run a whole business at no cost; list more than a couple and you either set a price or move to Pro. Pro removes these caps.
 
