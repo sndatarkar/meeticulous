@@ -6,7 +6,7 @@
  */
 const crypto = require('crypto');
 
-jest.mock('../../../services/community/tithiWorker', () => ({ handleMergedPr: jest.fn(), handleDeployment: jest.fn() }));
+jest.mock('../../../services/community/tithiWorker', () => ({ handleMergedPr: jest.fn() }));
 const tithiWorker = require('../../../services/community/tithiWorker');
 const { handleGithubWebhook, _internal: { verifySignature } } = require('../../../controllers/githubWebhookController');
 
@@ -77,11 +77,10 @@ describe('handleGithubWebhook', () => {
     await handleGithubWebhook(mockReq(merged('main', 'feat/x')), res);
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ ignored: 'not-release-merge' }));
     expect(tithiWorker.handleMergedPr).not.toHaveBeenCalled();
-    expect(tithiWorker.handleDeployment).not.toHaveBeenCalled();
   });
 
   test('publishes a per-feature note for a PR merged into release/**', async () => {
-    tithiWorker.handleMergedPr.mockResolvedValue({ posted: true, kind: 'feature' });
+    tithiWorker.handleMergedPr.mockResolvedValue({ held: true, kind: 'feature' });
     const res = mockRes();
     await handleGithubWebhook(mockReq(merged('release/2026-11', 'feat/x')), res);
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ received: 'pr-42', kind: 'release' }));
@@ -90,14 +89,10 @@ describe('handleGithubWebhook', () => {
     );
   });
 
-  test('publishes a deploy note when release/** merges into main', async () => {
-    tithiWorker.handleDeployment.mockResolvedValue({ posted: true });
+  test('a ship posts nothing at merge time: the site is not live yet (runShipCheck does it)', async () => {
     const res = mockRes();
     await handleGithubWebhook(mockReq(merged('main', 'release/2026-11')), res);
-    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ received: 'pr-42', kind: 'deploy' }));
-    expect(tithiWorker.handleDeployment).toHaveBeenCalledWith(
-      { number: 42, title: 'feat: thing', body: 'b' }, 'release/2026-11',
-    );
+    expect(res.json).toHaveBeenCalledWith({ ok: true, ignored: 'ship' });
     expect(tithiWorker.handleMergedPr).not.toHaveBeenCalled();
   });
 });

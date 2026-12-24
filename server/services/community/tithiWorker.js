@@ -4,7 +4,9 @@
 //
 //   runReleaseNotePoll — finds PRs merged onto the open release branch and posts (or,
 //     in approve-first mode, emails the team) a human release note. Dedup is tithi.js's
-//     deterministic slug, so a generous look-back window can't double-post.
+//     deterministic slug, so a generous look-back window can't double-post. Notes are saved
+//     hidden: members can't use the change yet.
+//   runShipCheck — once the live site runs a ship, makes that ship's notes public.
 //   runReplySweep — first-responds to recent member posts that Tithi hasn't answered.
 //
 // GitHub is read over the public REST API (optional token lifts the rate limit). No repo
@@ -38,8 +40,8 @@ function releaseBranch() {
   return `release/${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
-// Recently-merged PRs on `branch`, newest first. Best-effort: [] on no-repo / any error.
-async function fetchMergedPrs(branch) {
+// PRs merged into `branch`, as GitHub returns them. Best-effort: [] on no-repo / any error.
+async function mergedInto(branch) {
   const repo = process.env.COMMUNITY_GH_REPO; // "owner/name"
   if (!repo || typeof fetch !== 'function') return [];
   try {
@@ -50,13 +52,18 @@ async function fetchMergedPrs(branch) {
     const resp = await fetch(url, { headers });
     if (!resp.ok) return [];
     const list = await resp.json();
-    const since = Date.now() - MERGE_LOOKBACK_MS;
-    return (Array.isArray(list) ? list : [])
-      .filter((p) => p.merged_at && new Date(p.merged_at).getTime() >= since)
-      .map((p) => ({ number: p.number, title: p.title || '', body: p.body || '' }));
+    return (Array.isArray(list) ? list : []).filter((p) => p.merged_at);
   } catch (_) {
     return [];
   }
+}
+
+// Recently-merged PRs on `branch`, newest first.
+async function fetchMergedPrs(branch) {
+  const since = Date.now() - MERGE_LOOKBACK_MS;
+  return (await mergedInto(branch))
+    .filter((p) => new Date(p.merged_at).getTime() >= since)
+    .map((p) => ({ number: p.number, title: p.title || '', body: p.body || '' }));
 }
 
 // Once-per-PR team emails. The poll re-scans every PR merged in the last 24h on each
@@ -113,7 +120,7 @@ async function emailDraft(pr, res) {
   } catch (_) { /* best-effort */ }
 }
 
-// Publish one merged PR's release note (or draft-and-email in approve-first mode).
+// Save one merged PR's release note, hidden (or draft-and-email in approve-first mode).
 // The single entry point for BOTH the poll and the instant GitHub webhook, so the
 // AUTOPOST gate + draft email behave identically no matter what triggered it.
 async function handleMergedPr(pr, release) {
@@ -126,25 +133,67 @@ async function handleMergedPr(pr, release) {
   return res;
 }
 
-// The release train merged into main (prod deploy). Post the "it's live" rollup note.
-// Always publishes (no approve-first): a deploy already happened, so there's nothing
-// to hold for approval. Idempotent via tithi's ship-PR slug.
-async function handleDeployment(pr, release) {
-  return tithi.publishDeploymentNote({ pr, release });
+// The commit the live site was built from. client/scripts/vercelBuildOnce.mjs writes it into
+// every production build, so it changes only when members really get the new version (about
+// ten minutes after a merge, or never when the build fails). null = can't tell.
+const STAMP_URL = () => `${process.env.CLIENT_URL || 'https://meeticulous.com'}/.vercel-build-stamp`;
+async function liveCommit() {
+  try {
+    const resp = await fetch(STAMP_URL(), { signal: AbortSignal.timeout(10000) });
+    const sha = resp.ok ? (await resp.text()).trim() : '';
+    return /^[0-9a-f]{40}$/.test(sha) ? sha : null;
+  } catch (_) {
+    return null;
+  }
 }
 
-/** Poll merged release PRs → publish (or draft-and-email) one note each. */
+// The newest ship (release/** -> main) that the live commit contains. The live commit can be
+// a hotfix: then it is the last ship merged before it.
+async function shipIn(sha) {
+  const prs = await mergedInto('main');
+  const live = prs.find((p) => p.merge_commit_sha === sha);
+  if (!live) return null;
+  const at = (p) => new Date(p.merged_at).getTime();
+  const [ship] = prs.filter((p) => /^release\//.test(p.head?.ref || '') && at(p) <= at(live)).sort((a, b) => at(b) - at(a));
+  return ship ? { number: ship.number, mergedAt: ship.merged_at } : null;
+}
+
+// Make a ship's held notes public once the live site runs it. Runs on the poll's 5-minute
+// tick and costs one small DB read while nothing waits.
+// ponytail: a ship that changes no client file builds no new site, so its notes wait for the
+// next ship that does. Late, never early.
+let settledSha = null; // this live version is dealt with: no need to ask GitHub again
+async function runShipCheck() {
+  let held;
+  try {
+    held = await store.listHeldNotes(tithi._tithiUserId(), tithi.HELD);
+  } catch (e) {
+    if (e.code === 'COMMUNITY_UNAVAILABLE') return { published: 0 };
+    throw e;
+  }
+  if (!held.length) return { published: 0 };
+  const sha = await liveCommit();
+  if (!sha || sha === settledSha) return { published: 0 };
+  const ship = await shipIn(sha);
+  if (!ship) return { published: 0 };
+  const res = await tithi.publishShippedNotes({ ship });
+  if (res.skipped) return { published: 0 }; // switched off or unavailable: the next tick tries again
+  settledSha = sha;
+  return res;
+}
+
+/** Poll merged release PRs → save (or draft-and-email) one note each. */
 async function runReleaseNotePoll() {
   const branch = releaseBranch();
   const prs = await fetchMergedPrs(branch);
-  let posted = 0; let drafted = 0; let skipped = 0;
+  let held = 0; let drafted = 0; let skipped = 0;
   for (const pr of prs) {
     const res = await handleMergedPr(pr, branch);
-    if (res.posted) posted += 1;
+    if (res.held) held += 1;
     else if (res.draft || res.needsReview) drafted += 1;
     else skipped += 1;
   }
-  return { posted, drafted, skipped, scanned: prs.length };
+  return { held, drafted, skipped, scanned: prs.length };
 }
 
 /** First-respond to recent member posts Tithi hasn't answered yet. */
@@ -237,6 +286,7 @@ async function runDailyDigest() {
 }
 
 module.exports = {
-  runReleaseNotePoll, runReplySweep, runDailyDigest, handleMergedPr, handleDeployment,
+  runReleaseNotePoll, runReplySweep, runDailyDigest, runShipCheck, handleMergedPr,
+  _resetShipCheck: () => { settledSha = null; }, // test-only
   releaseBranch, fetchMergedPrs, _AUTOPOST: AUTOPOST,
 };
