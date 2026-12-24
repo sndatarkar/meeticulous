@@ -19,13 +19,13 @@ const InvoiceRow = ({ inv }) => (
           "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
           inv.source_type === "subscription" ? "bg-maroon-100 text-maroon-700" : "bg-c-emerald/10 text-c-emerald"
         )}>
-          {inv.source_type === "subscription" ? "Plan" : "Booking"}
+          {inv.credit_note ? "Credit note" : inv.source_type === "subscription" ? "Plan" : "Booking"}
         </span>
       </div>
       <p className="text-[11px] text-ink/40">{fmtDate(inv.issued_at)}</p>
     </div>
     <div className="flex shrink-0 items-center gap-3">
-      <span className="text-xs font-semibold text-ink">{fmtMoney(inv.total, { decimals: true })}</span>
+      <span className="text-xs font-semibold text-ink">{inv.credit_note && "−"}{fmtMoney(inv.total, { decimals: true })}</span>
       <a href={invoiceUrl(inv.id, inv.access_token)} target="_blank" rel="noreferrer"
         className="text-xs font-semibold text-primary hover:opacity-80">
         Download

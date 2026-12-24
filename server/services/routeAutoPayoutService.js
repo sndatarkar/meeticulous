@@ -34,6 +34,7 @@ const { payoutEntry } = require('./ledger/journalTemplates');
 const { securityLog } = require('../utils/logger');
 const { isDemoPayment } = require('../lib/demoPayment');
 const { SOURCES, SALE_FLAG, getSource } = require('./payoutSources');
+const { PAYOUT_DUE_COLS, keepsPayout, hostPayoutDue, withPayoutDue } = require('../lib/hostPayoutDue');
 
 const toPaise = (rupees) => Math.round(Number(rupees) * 100);
 const HOLD_BUFFER_MS = 24 * 60 * 60 * 1000; // +24h after the service ends
@@ -279,9 +280,12 @@ async function captureBooked(src, id) {
   return false;
 }
 
+// ₹ this row pays the host. Only a booking can be cut down by a guest cancellation.
+const amountDue = (source, row) => (getSource(source).sale ? Number(row.vendor_amount) || 0 : hostPayoutDue(row));
+
 async function finalizeReleased(source, booking, createdBy = null) {
   const src = getSource(source);
-  const amount = Number(booking.vendor_amount) || 0;
+  const amount = amountDue(source, booking);
   if (amount > 0 && src.ledgerSourceType && await captureBooked(src, booking.id)) {
     await post({
       sourceType: src.ledgerSourceType, sourceId: booking.id,
@@ -304,7 +308,7 @@ async function finalizeReleased(source, booking, createdBy = null) {
     });
     // Email the host too (deduped once per booking; fire-and-forget). Booking-only:
     // the dedupe flag lives on bookings and no sale template exists yet.
-    if (!src.sale) require('./payoutEmails').sendPayoutSent(booking, amount).catch(() => {});
+    if (!src.sale) require('./payoutEmails').sendPayoutSent(withPayoutDue(booking), amount).catch(() => {});
   }
 }
 const finalizeReleasedTransfer = (booking, createdBy = null) => finalizeReleased('booking', booking, createdBy);
@@ -345,10 +349,15 @@ async function reverseHeld(source, booking, { reason = 'reversed' } = {}) {
     if (booking.transfer_status === 'reversed') return { ok: true, skipped: 'already_reversed' };
 
     const razorpay = await razorpayConfig.getClient();
-    await razorpay.transfers.reverse(booking.razorpay_transfer_id, {});
+    // Already cut down after a guest cancellation: name what is left to take back.
+    const params = {};
+    if (!getSource(source).sale && keepsPayout(booking)) {
+      params.amount = leftOnTransfer(await razorpay.transfers.fetch(booking.razorpay_transfer_id));
+    }
+    await razorpay.transfers.reverse(booking.razorpay_transfer_id, params);
     await patchRow(source, booking.id, { transfer_status: 'reversed', transfer_error: reason.slice(0, 500) });
     // Tell the host their earning was reversed (deduped once per booking; booking-only, see finalize).
-    if (!getSource(source).sale) require('./payoutEmails').sendEarningReversed(booking).catch(() => {});
+    if (!getSource(source).sale) require('./payoutEmails').sendEarningReversed(withPayoutDue(booking)).catch(() => {});
     return { ok: true, reversed: true };
   } catch (err) {
     const msg = err?.error?.description || err?.message || 'unknown error';
@@ -359,6 +368,45 @@ async function reverseHeld(source, booking, { reason = 'reversed' } = {}) {
   }
 }
 const reverseHeldTransfer = (booking, opts) => reverseHeld('booking', booking, opts);
+
+const leftOnTransfer = (t) => (Number(t?.amount) || 0) - (Number(t?.amount_reversed) || 0); // paise
+
+/**
+ * Cut a booking's held transfer down to what the host is due after a guest cancellation.
+ * Takes back only what Razorpay still holds above that amount, so repeating it is safe
+ * (one at a time). The transfer stays held and pays out on its normal date. A failure is
+ * alerted and retried by the payout reconciler before it lifts the hold.
+ * @param {object} booking    the cancelled row, with PAYOUT_DUE_COLS
+ * @param {object} [transfer] the Razorpay transfer, if the caller just fetched it
+ * @returns {Promise<{ ok, reversed?, skipped?, error? }>}
+ */
+async function trimHeldTransfer(booking, transfer = null) {
+  if (!booking?.razorpay_transfer_id) return { ok: false, skipped: 'no_transfer' };
+  if (booking.transfer_status === 'reversed') return { ok: true, skipped: 'already_reversed' };
+  try {
+    const razorpay = await razorpayConfig.getClient();
+    const t = transfer || await razorpay.transfers.fetch(booking.razorpay_transfer_id);
+    const excess = leftOnTransfer(t) - toPaise(hostPayoutDue(booking));
+    if (!(excess > 0)) return { ok: true, skipped: 'nothing_to_reverse' };
+    await razorpay.transfers.reverse(booking.razorpay_transfer_id, { amount: excess });
+    return { ok: true, reversed: true };
+  } catch (err) {
+    const msg = err?.error?.description || err?.message || 'unknown error';
+    securityLog('route_auto_payout_trim_error', { id: booking.id, reason: msg });
+    try { await patchRow('booking', booking.id, { transfer_error: `part reversal failed: ${msg}`.slice(0, 500) }); } catch (_) { /* logged */ }
+    require('../utils/adminAlert').adminAlert({
+      key: `payout_trim:${booking.id}`,
+      subject: `Late cancellation — held payout could not be reduced (${booking.id})`,
+      lines: [
+        `Transfer: ${booking.razorpay_transfer_id}`,
+        `It should pay the host ${formatInr(hostPayoutDue(booking), { decimals: 2 })} and still holds more.`,
+        `Reason: ${msg}`,
+        'Reverse the excess in the Razorpay dashboard before the hold ends.',
+      ],
+    });
+    return { ok: false, error: msg };
+  }
+}
 
 // Find the one row, across every source, whose `column` equals `value`. `preferred`
 // (a transfer's notes.source) is tried first; bookings lead otherwise, as the common
@@ -397,8 +445,8 @@ async function reverseByPaymentId(paymentId, reason) {
 
 // In-app "money reached your bank" — the settlement leg was previously silent.
 // sendPayoutSent (release) said "on its way"; this is the actual arrival.
-function notifySettled(booking) {
-  const amt = Number(booking.vendor_amount) || 0;
+function notifySettled(source, booking) {
+  const amt = amountDue(source, booking);
   require('../utils/inAppNotify').inAppNotify({
     userId: booking.host_id, role: 'host', type: 'PAYOUT_UPDATE',
     title: amt > 0 ? `Settled to your bank: ${formatInr(amt, { decimals: 2 })}` : 'Payout settled to your bank',
@@ -432,8 +480,8 @@ async function applyTransferSettlement(t) {
     const { data } = await supabaseAdmin.from(table)
       .update({ transfer_settled_at: new Date().toISOString() })
       .eq('razorpay_transfer_id', t.id).is('transfer_settled_at', null)
-      .select('id, host_id, vendor_amount').maybeSingle();
-    if (data) notifySettled(data);
+      .select(getSource(source).sale ? 'id, host_id, vendor_amount' : `id, host_id, ${PAYOUT_DUE_COLS}`).maybeSingle();
+    if (data) notifySettled(source, data);
     return { settled: true, firstSettle: !!data };
   }
   return { settled: false, status };
@@ -514,7 +562,7 @@ const handleBookingTransferWebhook = handleTransferWebhook; // name kept for pay
 
 module.exports = {
   // booking-named API (existing callers, unchanged)
-  createHeldTransferForBooking, releaseHeldTransfer, reverseHeldTransfer, reverseByPaymentId,
+  createHeldTransferForBooking, releaseHeldTransfer, reverseHeldTransfer, trimHeldTransfer, reverseByPaymentId,
   handleBookingTransferWebhook, finalizeReleasedTransfer, computeHoldUntil, toPaise,
   handleSettlementWebhook, applyTransferSettlement, isMissingColumn,
   // source-generic API (sale surfaces: createHeldTransferForSale, reverseHeld)

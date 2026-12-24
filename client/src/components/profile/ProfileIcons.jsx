@@ -239,6 +239,7 @@ export const ExpandCta = ({ to, label }) => (
 // (public/nav/editorial); active = the same shape filled. Both take the text colour, so
 // they follow the host's theme; the pink dot never changes.
 const CUT = 'var(--mt-white)'; // lines cut out of a filled shape
+const BUBBLE = 'M7.5 4h9a4 4 0 0 1 4 4v5.5a4 4 0 0 1-4 4H12l-4.5 3.5v-3.5a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Z';
 const TAB_ART = {
   service: (on) => (
     <>
@@ -277,9 +278,65 @@ const TAB_ART = {
       <circle cx="12" cy="12" r="2.1" fill={PINK} stroke="none" />
     </>
   ),
+  // The rest are for Tithi's profile (/community/tithi). Bubble and share are the community set's shapes.
+  replies: (on) => (
+    <>
+      <path d={BUBBLE} fill={on ? 'currentColor' : 'none'} />
+      <path d="M8 9h8M8 12.75h3.6" stroke={on ? CUT : undefined} />
+      <circle cx="15.4" cy="12.75" r="1.7" fill={PINK} stroke="none" />
+    </>
+  ),
+  badge: (on) => (
+    <>
+      <path d="M8.4 14.4 7.2 20.6 12 18.1l4.8 2.5-1.2-6.2" />
+      <circle cx="12" cy="9.4" r="5.9" fill={on ? 'currentColor' : 'none'} />
+      <circle cx="12" cy="9.4" r="2.1" fill={PINK} stroke="none" />
+    </>
+  ),
+  person: (on) => (
+    <>
+      <circle cx="11" cy="8.4" r="4" fill={on ? 'currentColor' : 'none'} />
+      <path d="M3.8 20.4a7.2 7.2 0 0 1 14.4 0" />
+      <circle cx="18.6" cy="6" r="2" fill={PINK} stroke="none" />
+    </>
+  ),
+  welcome: () => (
+    <>
+      <path d="M12 14.2S6 10.9 6 7.1A3.2 3.2 0 0 1 12 5.5a3.2 3.2 0 0 1 6 1.6c0 3.8-6 7.1-6 7.1Z" />
+      <path d="M3.5 14.8c1.3 3.6 4.5 5.7 8.5 5.7s7.2-2.1 8.5-5.7" />
+      <circle cx="12" cy="9" r="1.7" fill={PINK} stroke="none" />
+    </>
+  ),
+  answer: () => (
+    <>
+      <path d={BUBBLE} />
+      <path d="M10 8.7a2 2 0 0 1 3.9.6c0 1.2-1.9 1.4-1.9 2.4" />
+      <circle cx="12" cy="14.6" r="1.4" fill={PINK} stroke="none" />
+    </>
+  ),
+  update: () => (
+    <>
+      <path d="M8 8.4H5.6a2.1 2.1 0 0 0-2.1 2.1v3a2.1 2.1 0 0 0 2.1 2.1H8l7.9 3.9a1.1 1.1 0 0 0 1.6-1V5.5a1.1 1.1 0 0 0-1.6-1Z" />
+      <path d="M8 15.6v3a1.7 1.7 0 0 0 3.4 0v-1.2M20.8 10.2v3.6" />
+      <circle cx="12.9" cy="12" r="2" fill={PINK} stroke="none" />
+    </>
+  ),
+  ai: () => (
+    <>
+      <path d="M12 3.2c.9 5 3.8 7.9 8.8 8.8-5 .9-7.9 3.8-8.8 8.8-.9-5-3.8-7.9-8.8-8.8 5-.9 7.9-3.8 8.8-8.8Z" />
+      <circle cx="12" cy="12" r="2.1" fill={PINK} stroke="none" />
+    </>
+  ),
+  share: () => (
+    <>
+      <path d="M19.5 13v3.5A3.5 3.5 0 0 1 16 20H8a3.5 3.5 0 0 1-3.5-3.5v-8A3.5 3.5 0 0 1 8 5h3.5" />
+      <path d="M9.5 14.5Q12.2 8.8 18.8 5.2M14.2 4.8h5v5" />
+      <circle cx="9.5" cy="14.5" r="1.7" fill={PINK} stroke="none" />
+    </>
+  ),
 };
-export const ProfileTabIcon = ({ name, active = false, size = 24 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+export const ProfileTabIcon = ({ name, active = false, size = 24, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
     {TAB_ART[name](active)}
   </svg>
 );
