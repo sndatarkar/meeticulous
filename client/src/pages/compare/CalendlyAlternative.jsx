@@ -20,7 +20,7 @@ import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
-import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET, CALENDLY_CURRENCIES, SELL_MORE } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
@@ -75,6 +75,7 @@ const PICK_CAL = [
 const PICK_BAS = [
   "Clients pay by UPI when they book",
   "No payment gateway account to set up",
+  SELL_MORE,
 ];
 
 // [label, Calendly value (competitors.js), Meeticulous value (plans.js / host-fees)]
@@ -91,7 +92,7 @@ const ROWS = [
 ];
 
 const DIFFERENT = [
-  { icon: IndianRupee, title: 'UPI at checkout, on both plans', body: `Your client pays by UPI or card through Razorpay while booking, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}. Calendly lists ${C.payments}, and UPI isn't one of them.` },
+  { icon: IndianRupee, title: 'UPI at checkout, on both plans', body: `Your client pays by UPI or card through Razorpay while booking, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}. Calendly lists ${C.payments}, and UPI isn't one of them. ${CALENDLY_CURRENCIES}` },
   { icon: Receipt, title: 'Clear GST on fees', body: "Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
   { icon: Landmark, title: 'Paid out to your Indian bank', body: "Meeticulous collects the payment and settles it to your bank account after a one-time KYC. You don't need a payment gateway account of your own." },
   { icon: MessageCircle, title: 'Reminders on WhatsApp', body: `Clients get WhatsApp reminders on ${PREMIUM_PLAN.name}. On ${FREE_PLAN.name} they're included for your first 14 days of bookings, then reminders go by email. Calendly's pricing page doesn't list WhatsApp reminders.` },
@@ -340,6 +341,9 @@ export default function CalendlyAlternative() {
               Meeticulous is a Calendly alternative built for India. Clients pay by UPI or card when they book, and plans are billed in rupees. Calendly&rsquo;s free plan has no payment step, and its paid plans collect through Stripe or PayPal, priced in {C.currency}.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link to="/become-a-host" className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary-cta px-6 py-3 text-sm font-semibold text-white hover:text-white hover:no-underline hover:opacity-90">
+                Start free
+              </Link>
               <a href="#side-by-side" className={`inline-flex min-h-[44px] items-center justify-center rounded-full border ${RULE} bg-white px-6 py-3 text-sm font-semibold ${INK} hover:no-underline hover:opacity-90`}>
                 Compare side by side
               </a>

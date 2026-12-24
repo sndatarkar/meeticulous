@@ -20,6 +20,7 @@
  *   skin        — 'studio' → photoStudioSkin.jsx · 'coworking' → coworkingSkin.jsx · 'conference' → conferenceSkin.jsx · 'driving' → drivingSkin.jsx · 'freelance' → freelanceSkin.jsx · 'language' → languageSkin.jsx · 'educator' → educatorSkin.jsx · 'creator' → creatorSkin.jsx
  */
 
+import { GOODS_FAQ } from './planFacts.js';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
 import { ogCard } from '../../config/ogImages.js';
 
@@ -530,7 +531,7 @@ export const V2_LANDING = {
       headlineAccent: 'that fills your calendar, not your inbox.',
       headlineTail: '',
       subline:
-        'One link for every session. Clients pick a time that works, pay online, and the slot lands on your calendar — so you spend your energy coaching, not scheduling and chasing fees.',
+        'One link for every session. Clients pick a time that works, pay online, and the slot lands on your calendar — so you spend your energy coaching, not scheduling and chasing fees. Pro takes 0% commission on appointments.',
       ctaText: 'Fill my calendar',
       microcopy: 'Free to start · No card needed · Live in minutes',
       image: '/images/hero/coach-hero-wide.webp',
@@ -637,6 +638,7 @@ export const V2_LANDING = {
       { q: 'Can clients book from LinkedIn or Instagram?', a: 'Yes. You get one booking link to put in your LinkedIn profile, Instagram bio, email signature or WhatsApp. Clients tap it, choose a time and pay — no app or sign-up call needed.' },
       { q: 'Will it stop clients from booking over my other commitments?', a: 'Yes. With Google Calendar sync your busy times are blocked automatically and every new booking is added, so clients only see the times you are really free.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      GOODS_FAQ,
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -796,6 +798,7 @@ export const V2_LANDING = {
       { q: 'Can brands book a discovery call with me?', a: 'Yes. Add a brand or collaboration call as a service and share the link in your media kit or bio. Sponsors choose a slot from your live availability instead of going back and forth over email.' },
       { q: 'Where do I put my booking link?', a: 'Anywhere you already share links — your Instagram bio, YouTube video descriptions, link-in-bio page, newsletter or WhatsApp. People open the link, pick a slot and pay; there is no app for them to install.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      GOODS_FAQ,
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -957,6 +960,7 @@ export const V2_LANDING = {
       { q: 'Can I offer a trial class for new students?', a: 'Yes. Add a trial or demo class as its own service with a shorter duration and a lower price. New students book it themselves, with no phone call needed.' },
       { q: 'Does it work for online and in-person classes?', a: 'Yes. Add each class type as a service. You teach it online or in person as you prefer — the booking page handles the slot, the payment and the reminders either way.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      GOODS_FAQ,
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -1113,6 +1117,7 @@ export const V2_LANDING = {
       { q: 'Can I rent out my studio or rehearsal room by the hour?', a: 'Yes. Add studio or jam-room time as an hourly service; people pick the exact slot and pay upfront. The slot locks instantly so it can never be double-booked. Studio hours and your lessons share one calendar.' },
       { q: 'Do students need an app to book?', a: 'No. Students and organisers open your link, pick a slot and pay. It works straight from your Instagram bio, website or WhatsApp.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      GOODS_FAQ,
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────
@@ -1272,6 +1277,7 @@ export const V2_LANDING = {
       { q: 'Does it work for online lessons?', a: 'Yes. Add each lesson type as a service with its own price and duration. You teach on whichever video app you already use — the booking page handles the slot, the payment and the reminders.' },
       { q: 'Can I teach more than one language from the same page?', a: 'Yes. Add each language or level — French beginner, German A1, spoken English — as a separate service with its own price, all under one link.' },
       { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      GOODS_FAQ,
     ],
 
     // ── Final CTA ─────────────────────────────────────────────────────────────

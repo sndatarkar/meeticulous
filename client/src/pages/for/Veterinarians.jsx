@@ -313,8 +313,8 @@ export default function Veterinarians() {
         <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
           <div className="w-full py-14 text-center sm:py-16 lg:max-w-[34rem] lg:py-0 lg:text-left">
             <Reveal as="h1" instant className="font-heading text-[clamp(1.5rem,3.4vw,2.6rem)] font-extrabold leading-[1.08] tracking-[-0.02em] text-[color:var(--ca-ink)]">
-              Easy appointment booking software for{' '}
-              <span style={{ color: 'var(--ca-primary)' }}>veterinarians</span> managing pet-care appointments.
+              Appointment booking software for{' '}
+              <span style={{ color: 'var(--ca-primary)' }}>veterinarians.</span> Pet parents book without calling.
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
               Meeticulous is appointment booking software for veterinarians — pet parents book consultations and vaccinations in a minute, pay upfront, and get reminders, for a calmer clinic and waiting room.

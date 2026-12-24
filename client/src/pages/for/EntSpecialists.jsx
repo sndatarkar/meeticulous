@@ -437,8 +437,8 @@ export default function EntSpecialists() {
           <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
             <div className="w-full py-14 text-center sm:py-16 lg:max-w-[38rem] lg:py-0 lg:text-left">
               <Reveal as="h1" instant className="font-heading text-[clamp(1.75rem,4.2vw,3rem)] font-extrabold leading-[1.08] tracking-[-0.02em] text-[color:var(--ca-ink)]">
-                Reliable appointment booking software for{' '}
-                <span style={{ color: 'var(--ca-primary)' }}>ENT specialists</span> managing busy clinics.
+                Appointment booking software for{' '}
+                <span style={{ color: 'var(--ca-primary)' }}>ENT specialists.</span> Visits booked without a phone call.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
                 Meeticulous is appointment booking software for ENT specialists — patients book consultations and hearing tests, pay upfront, and get reminded, so reception stops drowning in calls.
