@@ -890,6 +890,7 @@ export const crmSendWhatsApp     = (id, data)    => API.post(`/admin/crm/leads/$
 export const crmSendEmail        = (id, data)    => API.post(`/admin/crm/leads/${id}/email`, data);
 export const crmListFollowUps    = (params)      => API.get('/admin/crm/follow-ups', { params });
 export const crmCreateFollowUp   = (id, data)    => API.post(`/admin/crm/leads/${id}/follow-ups`, data);
+export const crmComeBack         = (id, when)    => API.post(`/admin/crm/leads/${id}/come-back`, when);
 export const crmCompleteFollowUp = (id)          => API.post(`/admin/crm/follow-ups/${id}/complete`);
 export const crmCancelFollowUp   = (id)          => API.post(`/admin/crm/follow-ups/${id}/cancel`);
 export const crmListSequences    = (audience)    => API.get('/admin/crm/sequences', { params: audience ? { audience } : {} });
