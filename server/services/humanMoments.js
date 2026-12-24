@@ -31,6 +31,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const notificationEngine = require('./notificationEngine');
 const { alreadyNotified } = require('../utils/notificationDedupe');
+const { nudgeRecipient } = require('../utils/nudgeRecipients');
 
 const DAY_MS = 86400000;
 const BASE = () => process.env.CLIENT_URL || 'https://meeticulous.com';
@@ -98,9 +99,8 @@ async function scanFirstReviews() {
 
   const out = [];
   for (const [hostId, first] of byHost) {
-    const { data: host } = await supabaseAdmin.from('profiles')
-      .select('id, name, email, phone, is_internal, is_banned').eq('id', hostId).maybeSingle();
-    if (!host || host.is_internal || host.is_banned || !host.email) continue;
+    const host = await nudgeRecipient(hostId);
+    if (!host) continue;
 
     const { data: reviewer } = await supabaseAdmin.from('profiles')
       .select('name').eq('id', first.reviewer_id).maybeSingle();
@@ -161,9 +161,8 @@ async function scanPerfectMonth() {
   const out = [];
   for (const [hostId, agg] of perHost) {
     if (agg.total < 5 || agg.completed !== agg.total) continue;
-    const { data: host } = await supabaseAdmin.from('profiles')
-      .select('id, name, email, phone, is_internal, is_banned').eq('id', hostId).maybeSingle();
-    if (!host || host.is_internal || host.is_banned || !host.email) continue;
+    const host = await nudgeRecipient(hostId);
+    if (!host) continue;
     const hostFirst = firstName(host.name);
     out.push({
       event: 'HOST_PERFECT_MONTH',
