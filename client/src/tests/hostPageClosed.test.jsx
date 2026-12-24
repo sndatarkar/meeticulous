@@ -20,6 +20,8 @@ import toast from 'react-hot-toast';
 import ProductPurchase from '../pages/ProductPurchase';
 import ProductCheckout from '../pages/ProductCheckout';
 import CoursePage from '../pages/CoursePage';
+import CourseEnrolled from '../pages/CourseEnrolled';
+import { visibilityHint } from '../components/dashboard/ProfileVisibility';
 import CourseCheckout from '../pages/CourseCheckout';
 import ServiceDetail from '../pages/ServiceDetail';
 import ServiceBooking from '../pages/ServiceBooking';
@@ -179,4 +181,45 @@ test('the full profile form never resends an unchanged page_closed', async () =>
   fireEvent.submit(container.querySelector('form'));
   await waitFor(() => expect(api.updateProfile).toHaveBeenCalled());
   expect(api.updateProfile.mock.calls[0][0]).not.toHaveProperty('page_closed');
+  expect(api.updateProfile.mock.calls[0][0]).not.toHaveProperty('is_indexable');
+});
+
+describe('a signed-out course buyer on a closed page', () => {
+  const signIn = () => screen.findByRole('link', { name: 'Sign in to open it.' });
+  const back = (link) => new URL(link.getAttribute('href'), 'https://x').searchParams.get('redirect');
+
+  test('is offered sign-in that returns to the course page', async () => {
+    api.getCoursePublic.mockImplementation(() => closed());
+    at('/jane/courses/ux-101', '/:username/courses/:slug', <CoursePage />);
+    const link = await signIn();
+    expect(link.getAttribute('href')).toMatch(/^\/login\?as=guest&/);
+    expect(back(link)).toBe('/jane/courses/ux-101');
+  });
+
+  test('returns to /enrolled when the link they followed was that one', async () => {
+    api.getCoursePublic.mockImplementation(() => closed());
+    render(
+      <MemoryRouter initialEntries={['/jane/courses/ux-101/enrolled']}>
+        <Routes>
+          <Route path="/:username/courses/:slug" element={<CoursePage />} />
+          <Route path="/:username/courses/:slug/enrolled" element={<CourseEnrolled />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(back(await signIn())).toBe('/jane/courses/ux-101/enrolled');
+  });
+
+  test('signed in without a purchase gets no sign-in line', async () => {
+    auth.value = { user: { id: 'u9' } };
+    api.getCoursePublic.mockImplementation(() => closed());
+    at('/jane/courses/ux-101', '/:username/courses/:slug', <CoursePage />);
+    await gone();
+    expect(screen.queryByRole('link', { name: 'Sign in to open it.' })).toBeNull();
+  });
+});
+
+test('each visibility choice has its own hint', () => {
+  expect(visibilityHint({ is_indexable: true })).toBe('Guests can find you on Meeticulous and on Google.');
+  expect(visibilityHint({ is_indexable: false })).toMatch(/^Hidden removes you/);
+  expect(visibilityHint({ page_closed: true, is_indexable: true })).toMatch(/^Your page, services/);
 });

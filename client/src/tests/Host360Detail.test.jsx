@@ -210,8 +210,15 @@ test('an admin without documents.manage gets no upload or delete control', async
 });
 
 // ── Close / reopen the public page ──────────────────────────────
-test('close page confirms first, then posts closed: true', async () => {
+test('staff without users.suspend get no Close page button', async () => {
   setSession(OPS);
+  renderAt();
+  expect(await screen.findByRole('button', { name: 'Suspend' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Close page' })).toBeNull();
+});
+
+test('close page confirms first, then posts closed: true', async () => {
+  setSession([...OPS, 'users.suspend']);
   const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
   renderAt();
   fireEvent.click(await screen.findByRole('button', { name: 'Close page' }));
@@ -221,7 +228,7 @@ test('close page confirms first, then posts closed: true', async () => {
 });
 
 test('a closed host shows the badge and offers Reopen page', async () => {
-  setSession(OPS);
+  setSession([...OPS, 'users.suspend']);
   adminHost360Get.mockResolvedValueOnce({ data: { ...overview, host: { ...overview.host, page_closed: true } } });
   renderAt();
   expect(await screen.findByText('Page closed')).toBeInTheDocument();

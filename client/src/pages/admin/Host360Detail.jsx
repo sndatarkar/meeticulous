@@ -769,7 +769,7 @@ const Host360Detail = () => {
         {sessionCan(session, 'users.edit') && (
           <Btn variant="outline" size="sm" icon="ban" onClick={handleSuspend}>{host.is_banned ? 'Reactivate' : 'Suspend'}</Btn>
         )}
-        {sessionCan(session, 'users.edit') && (
+        {sessionCan(session, 'users.suspend') && (
           <Btn variant="outline" size="sm" icon="ban" onClick={handleClosePage}>{host.page_closed ? 'Reopen page' : 'Close page'}</Btn>
         )}
         {sessionCan(session, 'plans.manage') && (

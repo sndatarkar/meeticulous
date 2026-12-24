@@ -27,7 +27,7 @@ const fmtDate = (iso) => {
 
 export default function CourseEnrolled() {
   const { username, slug } = useParams();
-  const { state } = useLocation();
+  const { state, pathname } = useLocation();
   const { user, loading: authLoading } = useAuth();
   const [view, setView] = useState({ status: "loading" }); // loading | owned | out
 
@@ -53,7 +53,7 @@ export default function CourseEnrolled() {
   }, [view.course, themeColor]);
 
   const path = coursePath(username, slug);
-  if (view.status === "out") return <Navigate to={path} replace />;
+  if (view.status === "out") return <Navigate to={path} replace state={{ from: pathname }} />;
   if (view.status === "loading") return <div className="py-20 text-center text-muted">Loading…</div>;
 
   const { course, access } = view;
