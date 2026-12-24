@@ -26,18 +26,23 @@ import { C, HEADING } from './tidycal/shared';
 const CANONICAL = `${SITE_URL}${C.path}`;
 const DESCRIPTION = 'Compare TidyCal and Meeticulous on lifetime and monthly pricing, commission, UPI payments and WhatsApp reminders, and see when TidyCal costs less.';
 
+// Each answer names its subject, so it still makes sense when quoted on its own.
 const FAQS = [
+  {
+    q: 'What is a good TidyCal alternative in India?',
+    a: `Meeticulous is one to consider if your clients are in India. They pay by UPI or card through Razorpay when they book, your plan is billed in rupees with GST included, and ${FREE_PLAN.name} is ₹${FREE_PLAN.monthly} a month with a ${STARTER_COMMISSION_PCT}% commission on appointments. If you would rather pay once in US dollars, TidyCal's lifetime plans start at $29.`,
+  },
   {
     q: 'How much does TidyCal cost?',
     a: `TidyCal has a free plan, two one-time lifetime plans ($29 for Individual, $79 for Agency) and a Pro subscription at $12 a month or $99 a year (checked ${CHECKED_LABEL}).`,
   },
   {
-    q: 'Can clients pay by UPI on TidyCal?',
-    a: 'Its pricing page lists Stripe and PayPal and does not mention UPI. On Meeticulous, clients pay by UPI or card through Razorpay when they book, on both plans.',
+    q: 'Does TidyCal support UPI or Razorpay?',
+    a: `TidyCal's pricing page lists Stripe and PayPal and does not mention UPI or Razorpay (checked ${CHECKED_LABEL}). On Meeticulous, clients pay by UPI or card through Razorpay when they book, on both plans.`,
   },
   {
-    q: 'Which one costs less?',
-    a: `If Stripe or PayPal suits you, TidyCal can cost less: its free and lifetime plans charge a commission of 1% on Stripe payments, and its Pro plan charges none. Meeticulous takes ${STARTER_COMMISSION_PCT}% on appointments on ${FREE_PLAN.name} and ${PRO_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, which is ₹${PREMIUM_PLAN.monthly} a month. Clients also pay a ₹${PLATFORM_FEE_INR} ${PLATFORM_FEE_LABEL} on Meeticulous appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more. Payment gateway fees are extra on both.`,
+    q: 'Is TidyCal cheaper than Meeticulous?',
+    a: `It can be, if Stripe or PayPal suits you. TidyCal's free and lifetime plans charge a commission of 1% on Stripe payments, and its Pro plan charges none. Meeticulous takes ${STARTER_COMMISSION_PCT}% on appointments on ${FREE_PLAN.name} and ${PRO_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, which is ₹${PREMIUM_PLAN.monthly} a month. Clients also pay a ₹${PLATFORM_FEE_INR} ${PLATFORM_FEE_LABEL} on Meeticulous appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more. Payment gateway fees are extra on both.`,
   },
   {
     q: 'Does TidyCal send WhatsApp or SMS reminders?',

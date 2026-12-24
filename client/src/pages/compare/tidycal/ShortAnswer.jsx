@@ -34,7 +34,7 @@ export default function ShortAnswer() {
     // No bottom padding: the section that follows brings its own space above.
     <section className={`pt-16 sm:pt-20 lg:pt-24 ${GUTTER}`} aria-labelledby="short-answer-heading">
       <div className="mx-auto max-w-[62rem]">
-        <h2 id="short-answer-heading" className={TITLE}>The short answer</h2>
+        <h2 id="short-answer-heading" className={TITLE}>{C.name} or Meeticulous: the short answer</h2>
         <p className={INTRO}>
           <span className="sm:block">Both tools let clients book and pay online. </span>
           <span className="sm:block">The difference is where your clients are and how they pay.</span>

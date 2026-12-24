@@ -7,9 +7,9 @@ Key facts:
 - **Plans:** Starter (free forever; 9% commission on paid appointments, 12% on products, courses and memberships) and Pro (₹199/month, or ₹899/year for the first 100 Pro customers and ₹1,199/year after that, GST included; 0% commission on appointments, 6% on products, courses and memberships). The 12% / 6% on products, courses and memberships is everything included: gateway fees and taxes are covered by Meeticulous, and the invoice shows the full breakdown. Guests pay a flat ₹10 Platform Fee (GST included) on appointments of ₹300 or more. On appointments, a payment gateway fee of about 2.4% applies (Razorpay's, not Meeticulous's), and TDS/TCS is withheld as the law requires.
 - **0% Meeticulous platform commission on Pro appointments** — gateway charges and TDS/TCS apply separately.
 - **India-native:** INR pricing and UPI built in.
-- **Runs the whole booking:** payments up-front, email + WhatsApp reminders 24 hours and 1 hour before every booking on both plans, Google Calendar sync (reads your busy times and adds each booking with a Google Meet link).
+- **Runs the whole booking:** payments up-front, email reminders 24 hours and 1 hour before every booking on both plans (also on WhatsApp for every Pro booking, and for the first 14 days of bookings on Starter), Google Calendar sync (reads your busy times and adds each booking with a Google Meet link).
 - **Personal page:** every host gets `meeticulous.com/their-username` — a mini-site that books, bills and brands them.
-- Positioned as a calmer, India-first alternative to tools like Topmate, Calendly, Setmore, Acuity, SimplyBook.me and Zoho Bookings.
+- Positioned as a calmer, India-first alternative to tools like Topmate, Calendly, Setmore, Acuity, SimplyBook.me, Zoho Bookings, Cal.com and TidyCal.
 
 ## Main pages
 

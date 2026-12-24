@@ -106,7 +106,7 @@ export default function Pricing() {
     // Margin, not padding, above: #pricing links then land on the heading, not on empty space.
     <section id="pricing" className={`mt-16 scroll-mt-24 sm:mt-20 lg:mt-24 ${GUTTER}`} aria-labelledby="pricing-heading">
       <div className="mx-auto max-w-[67.5rem]">
-        <h2 id="pricing-heading" className={TITLE}>What you would pay</h2>
+        <h2 id="pricing-heading" className={TITLE}>{C.name} pricing vs Meeticulous pricing</h2>
         <p className={INTRO}>
           Meeticulous bills in rupees with GST included. {C.name} bills in US&nbsp;dollars.
         </p>

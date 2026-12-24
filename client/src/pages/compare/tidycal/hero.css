@@ -29,6 +29,8 @@
 
 /* The same shapes at product-card size, behind the feature rows. Curves are steps of --radius-2xl. */
 .tc-shape--arch{border-radius:calc(var(--radius-2xl)*5) calc(var(--radius-2xl)*5) var(--radius-xl) var(--radius-xl)}
+/* An arch standing on an edge, so its base is flat. */
+.tc-shape--door{border-radius:calc(var(--radius-2xl)*5) calc(var(--radius-2xl)*5) 0 0}
 .tc-shape--dome{border-radius:calc(var(--radius-2xl)*6) var(--radius-xl) var(--radius-xl) calc(var(--radius-2xl)*6)}
 .tc-shape--quarter{border-radius:var(--radius-xl) var(--radius-xl) var(--radius-xl) calc(var(--radius-2xl)*7)}
 

@@ -38,6 +38,12 @@ navy → maroon-dark · blue → maroon · purple, teal, tan → rose, pink, blu
 | 10 | FAQ | Reviewed, awaiting founder |
 | 11 | Final call to action, then more comparisons | Reviewed, awaiting founder |
 
+## Artwork
+Mascots: Pal (hero), Rupy (payments row), Tara (which one fits), Ankur (closing mosaic). One per section, spaced
+so no two share a screen. Illustrations: reminder and availability (hero), payment (short answer), availability,
+payment and live (steps), reschedule (FAQ), live and availability (closing mosaic).
+The comparison table, pricing cards and "More comparisons" stay free of artwork on purpose.
+
 ## Must not change
 Facts from `data/competitors.js` / `data/plans.js`, SEO title, description, canonical and JSON-LD,
 one h1, FAQ text, the source link and checked date, the "not affiliated" line, "Start free" links.

@@ -18,7 +18,8 @@ export const CHECKED_LABEL = 'December 2026';
 // the PR that ships it (docs/help/whats-not-supported-yet.md has the same list).
 export const NOT_YET = "Meeticulous syncs only with Google Calendar, takes one client per slot, has no repeating bookings, and is built for clients in India paying in rupees. If you need more than that, pick another tool.";
 
-// Read 2026-12-24: https://docs.stripe.com/india-accept-international-payments.
+// Read 2026-12-24.
+export const STRIPE_INDIA_SOURCE = 'https://docs.stripe.com/india-accept-international-payments';
 export const STRIPE_INDIA = `Stripe is invite-only for new accounts in India, according to its own documentation (${CHECKED_LABEL}).`;
 // Read 2026-12-24: https://calendly.com/help/calendly-stripe and https://calendly.com/help/calendly-paypal.
 export const CALENDLY_CURRENCIES = `Calendly's help pages list US, Canadian and Australian dollars, euros and pounds for both, not rupees (${CHECKED_LABEL}).`;

@@ -57,7 +57,7 @@ describe('/compare/tidycal-alternative', () => {
 
   it('gives the short answer as one card per tool, each with its own link', () => {
     show();
-    const section = screen.getByRole('region', { name: 'The short answer' });
+    const section = screen.getByRole('region', { name: 'TidyCal or Meeticulous: the short answer' });
     expect(section.previousElementSibling).toBe(screen.getByRole('region', { name: 'Meeticulous in three facts' }));
     const cards = within(section).getAllByRole('heading', { level: 3 }).map((h) => {
       const card = within(h.parentElement);
@@ -102,7 +102,7 @@ describe('/compare/tidycal-alternative', () => {
   it('keeps the source link and the caveats under the table', () => {
     const { container } = show();
     const note = container.querySelector('#comparison table').parentElement.nextElementSibling;
-    expect(note.textContent).toBe(`“Not listed” means the TidyCal pages we read don’t say. It doesn’t mean they can’t. Payment gateway fees are extra on appointments. ${STRIPE_INDIA} Prices checked ${CHECKED_LABEL} on TidyCal pricing. Meeticulous is not affiliated with TidyCal.`);
+    expect(note.textContent).toBe(`“Not listed” means the TidyCal pages we read don’t say. It doesn’t mean they can’t. Payment gateway fees are extra on appointments. ${STRIPE_INDIA} See Stripe’s India page. Prices checked ${CHECKED_LABEL} on TidyCal pricing. Meeticulous is not affiliated with TidyCal.`);
     const link = within(note).getByRole('link', { name: 'TidyCal pricing' });
     expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')])
       .toEqual([COMPETITORS.tidycal.source, '_blank', 'nofollow noopener noreferrer']);
@@ -141,7 +141,7 @@ describe('/compare/tidycal-alternative', () => {
 
   it('prices both Meeticulous plans from the shared data, with the commission beside each', () => {
     const { container } = show();
-    const section = screen.getByRole('region', { name: 'What you would pay' });
+    const section = screen.getByRole('region', { name: 'TidyCal pricing vs Meeticulous pricing' });
     expect(section.id).toBe('pricing');
     expect(section.previousElementSibling).toBe(screen.getByRole('region', { name: 'Built for how India books and pays' }));
     const card = (name) => within(section).getByRole('heading', { level: 3, name }).parentElement;
@@ -166,7 +166,7 @@ describe('/compare/tidycal-alternative', () => {
   it('shows all four TidyCal plans, its fee and its own pricing page', () => {
     show();
     const c = COMPETITORS.tidycal;
-    const card = within(screen.getByRole('region', { name: 'What you would pay' })).getByRole('heading', { level: 3, name: c.name }).parentElement;
+    const card = within(screen.getByRole('region', { name: 'TidyCal pricing vs Meeticulous pricing' })).getByRole('heading', { level: 3, name: c.name }).parentElement;
     const rows = [...card.querySelectorAll('dl > div')].map((d) => [d.querySelector('dt').textContent, ...[...d.querySelectorAll('dd span')].map((s) => plain(s.textContent))]);
     expect(rows).toEqual([
       ['Free', '$0', 'unlimited bookings, 1 calendar connection'],
@@ -182,7 +182,7 @@ describe('/compare/tidycal-alternative', () => {
   it('lists when to pick each tool after pricing, with one free sign-up button', () => {
     show();
     const section = screen.getByRole('region', { name: 'Which one fits your work?' });
-    expect(section.previousElementSibling).toBe(screen.getByRole('region', { name: 'What you would pay' }));
+    expect(section.previousElementSibling).toBe(screen.getByRole('region', { name: 'TidyCal pricing vs Meeticulous pricing' }));
     const lists = within(section).getAllByRole('heading', { level: 3 })
       .map((h) => [h.textContent, [...h.nextElementSibling.children].map((li) => plain(li.textContent))]);
     expect(lists).toEqual([
@@ -222,6 +222,20 @@ describe('/compare/tidycal-alternative', () => {
     expect(plain(section.textContent)).toContain('about 24 hours after each session');
   });
 
+  it('uses each mascot once and keeps all brand artwork decorative', () => {
+    const { container } = show();
+    const art = [...container.querySelectorAll('img[src*="/about/mascot-"], img[src*="/04-illustrations/"]')];
+    art.forEach((img) => {
+      expect(img.getAttribute('alt')).toBe('');
+      expect(img.closest('[aria-hidden="true"]')).not.toBeNull();
+    });
+    // One mascot per section; the hero holds Pal twice, for its desktop and phone tiles.
+    const mascots = (el) => new Set([...el.querySelectorAll('img[src*="/about/mascot-"]')].map((i) => i.getAttribute('src')));
+    expect(mascots(container).size).toBe(4);
+    container.querySelectorAll('section').forEach((s) => expect(mascots(s).size).toBeLessThanOrEqual(1));
+    expect(container.querySelector('table img')).toBeNull();
+  });
+
   it('quotes three hosts word for word from the shared testimonials', () => {
     show();
     const section = screen.getByRole('region', { name: 'What hosts say about getting paid' });
@@ -242,8 +256,8 @@ describe('/compare/tidycal-alternative', () => {
     const faq = within(container.querySelector('#faq'));
     expect(faq.getByRole('heading', { level: 2, name: 'Frequently asked questions' }).id).toBe('faq-heading');
     const items = [...container.querySelectorAll('#faq details')];
-    expect(items).toHaveLength(4);
-    expect(items.map((d) => d.open)).toEqual([true, false, false, false]);
+    expect(items).toHaveLength(5);
+    expect(items.map((d) => d.open)).toEqual([true, false, false, false, false]);
   });
 
   it('closes with the free sign-up, the Starter price and a decorative mosaic', () => {
