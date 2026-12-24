@@ -1,0 +1,14 @@
+/* Shapes for /for/yoga-instructors (yogaSkin.jsx) that the radius scale can't
+   express: river stones, studio-window arches and arch-topped passes. */
+.yoga-stone { border-radius: 60px 40px 56px 36px / 46px 56px 40px 58px; }
+:nth-child(3n + 2) > .yoga-stone { border-radius: 40px 62px 38px 58px / 58px 42px 56px 40px; }
+:nth-child(3n) > .yoga-stone { border-radius: 52px 36px 62px 42px / 40px 58px 46px 60px; }
+
+.yoga-arch { border-radius: 200px 200px var(--radius-xl, 24px) var(--radius-xl, 24px); }
+.yoga-pass { border-radius: 130px 130px var(--radius-xl, 24px) var(--radius-xl, 24px); }
+
+.yoga-sun { transform-box: view-box; transform-origin: 160px 140px; transition: transform var(--dur-slow, 360ms) var(--ease-out, ease-out); }
+.yoga-petal { transform-box: view-box; transform-origin: 32px 50px; transition: transform 220ms var(--ease-out, ease-out), opacity 220ms var(--ease-out, ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .yoga-sun, .yoga-petal { transition: none; }
+}
