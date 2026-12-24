@@ -124,7 +124,7 @@ const getInvoiceDetail = async (req, res) => {
   try {
     const inv = await engine.fetchInvoiceById(req.params.id);
     if (!inv) return res.status(404).json({ message: 'Invoice not found' });
-    const issues = exceptions.detectRowIssues(inv);
+    const issues = inv.credit_note_number ? [] : exceptions.detectRowIssues(inv); // a note copies its invoice, which has its own item
     // Drill-down links back to the source record.
     const source = { type: inv.source_type, id: inv.source_id, payment_id: inv.payment_id };
     res.json({ invoice: inv, issues, source, ratePct: engine.ratePct(inv) });
@@ -137,8 +137,7 @@ const getInvoiceDetail = async (req, res) => {
 // invoices row (not the engine's shaped view) so the layout matches exactly.
 const downloadInvoice = async (req, res) => {
   try {
-    const { data: inv } = await supabaseAdmin
-      .from('invoices').select('*').eq('id', req.params.id).maybeSingle();
+    const inv = await engine.fetchInvoiceById(req.params.id);
     if (!inv) return res.status(404).json({ message: 'Invoice not found' });
     res
       .set('Content-Type', 'text/html; charset=utf-8')

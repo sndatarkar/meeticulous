@@ -1,6 +1,7 @@
 'use strict';
 const { supabaseAdmin } = require('../config/supabase');
 const { buildTaxInvoiceHTML } = require('../services/invoiceHtml');
+const { fetchInvoiceById } = require('../services/gst/gstEngine');
 const { safeEqual } = require('../utils/safeEqual');
 
 // Public, token-gated: the invoice's unguessable access_token authorises viewing
@@ -9,8 +10,7 @@ async function getInvoice(req, res) {
   try {
     const { id } = req.params;
     const token = req.query.token;
-    const { data: inv } = await supabaseAdmin
-      .from('invoices').select('*').eq('id', id).maybeSingle();
+    const inv = await fetchInvoiceById(id); // an invoice or a credit note
     if (!inv) return res.status(404).send('Invoice not found');
     // Constant-time compare (audit F-12) — the access_token is a 122-bit UUID, so
     // this is belt-and-suspenders, but `!==` is a timing oracle in principle.
@@ -57,7 +57,15 @@ async function listMyInvoices(req, res) {
       .from('bookings').select('id').eq('guest_id', uid);
     const bkIds = (bks || []).map((r) => r.id);
     const ids = [...subIds, ...bkIds];
-    if (!ids.length) return res.json([]);
+    // Credit notes carry their recipient, so no source_id matching (and no leak) here.
+    // Before v3.278 the table is missing: `data` is null and the list is just invoices.
+    const { data: cns } = await supabaseAdmin
+      .from('credit_notes')
+      .select('id, invoice_number:credit_note_number, total, issued_at, access_token, source_type')
+      .eq('recipient_id', uid);
+    const notes = (cns || []).map((n) => ({ ...n, credit_note: true }));
+    const newestFirst = (list) => list.sort((a, b) => new Date(b.issued_at) - new Date(a.issued_at));
+    if (!ids.length) return res.json(newestFirst(notes));
     // Type-scope to the caller's OWN documents. A commission invoice shares its
     // source_id with the guest's booking (buyer = the HOST), so filtering on
     // source_id alone would leak the host's commission invoice — and its
@@ -69,7 +77,7 @@ async function listMyInvoices(req, res) {
       .in('source_id', ids)
       .in('source_type', ['booking', 'subscription'])
       .order('issued_at', { ascending: false });
-    res.json(invs || []);
+    res.json(notes.length ? newestFirst([...notes, ...(invs || [])]) : invs || []);
   } catch (e) {
     res.status(500).json({ message: 'Could not load invoices' });
   }

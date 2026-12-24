@@ -104,7 +104,10 @@ BEGIN
     v_inv.source_type, v_inv.source_id, p_refund_id, p_recipient_id, p_reason, v_inv.payment_id,
     v_inv.buyer_name, v_inv.buyer_address, v_inv.buyer_state, v_inv.buyer_state_code, v_inv.buyer_gstin, v_inv.buyer_pan, v_inv.seller_snapshot,
     v_taxable, v_cgst, CASE WHEN v_inv.igst = 0 THEN v_gst - v_cgst ELSE 0 END, CASE WHEN v_inv.igst = 0 THEN 0 ELSE v_gst END,
-    v_taxable + v_gst, v_inv.gst_rate, v_inv.place_of_supply, v_inv.sac_code
+    v_taxable + v_gst,
+    -- the invoice's rate: worked out from the note's own rounded paise it can read 17.99%
+    coalesce(v_inv.gst_rate, round((v_inv.cgst + v_inv.sgst + v_inv.igst) / nullif(v_inv.taxable_value, 0), 4)),
+    v_inv.place_of_supply, v_inv.sac_code
   ) RETURNING * INTO v_row;
   RETURN v_row;
 END;
