@@ -56,3 +56,13 @@ posts, messages meant for one person, and member-to-member comments.
 - Sad, worried, angry, health, loss or money: kind and plain, no humour.
 - No selling, no links, no tagging people. At most one emoji.
 - In Hindi she is "she" (*bolti hoon, kar sakti hoon*) and the member is always *aap*.
+
+## Free talk
+
+With the `tithi_free_talk` switch on, one set of instructions drives every chat: `SYSTEM` in
+`server/services/bot/freeTalk.js`. The rules above still describe her; that file is what she reads.
+Release notes keep their own voice in `tithi.js`.
+
+After any change to those instructions, run `node scripts/tithiScore.js` from `server/`. It marks her on
+110 messages and must stay at 10 on every measure. Use a test key: it spends real credits. Never tune
+her on the messages marked `held`; they show whether she is good or only good at the test.

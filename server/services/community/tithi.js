@@ -542,7 +542,10 @@ function asComment(res, { route, author, handoff = COMMUNITY_HANDOFF }) {
   if (!body) return { body: '', handle: null };
   if (res.freeTalk) {
     body = personalizeLinks(text.toPlainText(body), author).replace(/(?<![\w.])@(?=[a-z0-9])/gi, '');
-    if (text.checkSafety(body.replace(OWN_EMAIL_RE, ''))) return { body: '', handle: null };
+    if (text.checkSafety(body.replace(OWN_EMAIL_RE, ''))) {
+      if (!res.escalate) return { body: '', handle: null };
+      body = handoff; // a handover is never lost because of its wording
+    }
   } else if (!res.escalate) {
     // Community renders raw text — strip any markdown the bot layers emit, then add ONE
     // route-aware plain-text CTA (comparison/feature) so a product answer has a next step.
@@ -608,6 +611,8 @@ async function replyToPost({ post } = {}) {
 
     const res = free || await botService.askBot({ question: said, audience, channel: 'community', ...(talks ? { viewerId: post.author_id } : {}) });
     if (res.escalate && res.aiDown) return { skipped: 'ai_unavailable' }; // nobody asked her: stay quiet, tag no one
+    // The AI cut out mid-way and the old path answered: it would hand "good morning" to the team.
+    if (friendly && !res.freeTalk) return leaveAlone(post.id, 'nothing_to_say');
     // Can't ground it → honest community handoff (not the doc-centric support line).
     // One reply per post (dedup above) means at most one tag per thread — no extra guard.
     const { body, handle } = asComment(res, { route, author });
@@ -776,6 +781,7 @@ async function replyToMention({ item, comment = null, continued = false } = {}) 
       : aiOff ? (await freeReply(question)) || { escalate: true, escalateReason: 'community' }
         : await botService.askBot({ question, audience, channel: 'community', ...withThread(thread), ...(talks ? { viewerId: target.author_id } : {}) });
 
+    if (talks && !res.freeTalk && res.escalate && !replyGate.asksSomething(question)) return { skipped: 'not_a_question' };
     const { body, handle } = asComment(res, { route, author, handoff: outOfScope ? OUT_OF_SCOPE_HANDOFF : COMMUNITY_HANDOFF });
     if (!body) return { skipped: res.freeTalk ? 'nothing_to_say' : 'empty' };
 

@@ -5,9 +5,22 @@
 _Last updated: 2026-12-23_
 
 
+## Tithi free talk: one chat brain — 2026-12-24
+
+> **Status: PR to `release/2026-12`, both switches OFF.** No migration, no new env. Design: `docs/superpowers/specs/2026-12-24-tithi-free-talk-design.md`.
+
+- `services/bot/freeTalk.js` replaces the greeting, price and ready-made-answer rules in the website chat, the Help chat and the community. Model: Claude Sonnet 5.6. Facts about Meeticulous come only from the help articles.
+- Switches: `tithi_free_talk_team` (Supreme accounts only), then `tithi_free_talk` (everyone). Off = the old path, unchanged. AI unreachable = the old path too.
+- Limits (`lib/talkLimit.js`): 40 messages a day for a visitor, 100 signed in. A message that needs a person still gets through.
+- New in the Help chat: she lists upcoming bookings and says why a page is locked (`list_bookings`, `check_page_access`).
+- Handovers carry her summary. Questions no article answers go on the weekly email (`missing_article`).
+- Community: she carries on when someone replies to her, up to 6 comments a post.
+- Marks: `node scripts/tithiScore.js` (110 messages, 11 measures).
+- **To switch on:** add AI credits, turn on `tithi_free_talk_team`, try her as a team, then `tithi_free_talk`.
+
 ## Tithi reads, answers and chats like a person — 2026-12-23
 
-> **Status: PR to `release/2026-12`.** No migration, no new env. Needs `COMMUNITY_AI_REPLIES_ENABLED=true` (already set on Render).
+> **Status: in `release/2026-12`** (PR #911). No migration, no new env. Needs `COMMUNITY_AI_REPLIES_ENABLED=true` (already set on Render).
 
 - **Community check** (`replyGate.js`): its answer was cut at 40 tokens, so every question counted as "not for us" from 2026-12-15. Now 200, and half an answer counts as "could not check".
 - **Whole post and thread** (`tithi.js`, `store.listCommentsBefore`): she gets the title, the post a comment is on, and the last six comments before an `@tithi`.
