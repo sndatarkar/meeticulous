@@ -1,3 +1,6 @@
+// Below the hero — The night sky: services on reading cards · steps through the moon’s phases · figures joined as a constellation · hosts on a zodiac wheel · clouded against clear sky · star-chart pricing.
+// (Where the older notes below differ, this line wins.)
+//
 // /for/astrologers — bespoke, conversion-focused landing page for astrologers,
 // Vedic astrologers, tarot readers & numerologists in India. (Sept-release rebuild.)
 //
@@ -35,9 +38,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus, Star, Moon, Sun, Sparkles,
-  CalendarCheck, LayoutDashboard, MessageCircle, TrendingUp,
-  Wallet, BellRing, MapPin, Users, Lock, Receipt, BadgePercent,
+  ArrowRight, Check, X, Star, Moon, Sparkles,
+  CalendarCheck, LayoutDashboard, MessageCircle, 
+  BellRing, MapPin, Users, Lock, Receipt, BadgePercent,
   Heart, Briefcase, Compass, Hash, Flame, HandHeart,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
@@ -55,7 +58,9 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import firstNameOf from '../../utils/firstName';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
+import { ServiceCards, StepScene } from './handParts';
+import { tabKeys } from './tabKeys';
 import { FEES_LINE } from './planFacts';
 
 const WHATSAPP_LOGO = '/for/astrologers/whatsapp.svg'; // green WhatsApp mark (public asset)
@@ -67,13 +72,6 @@ const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian astrologers'];
 
-// Hero benefit strip.
-const BENEFITS = [
-  { icon: CalendarCheck, title: 'Get Booked', desc: 'Seekers book and pay for a reading, without the DM back-and-forth.' },
-  { icon: LayoutDashboard, title: 'Stay Organised', desc: 'Calendar, availability and every consultation in one place.' },
-  { icon: MessageCircle, title: 'Automate Follow-Ups', desc: 'Automatic confirmations and reminders, sent over WhatsApp.' },
-  { icon: TrendingUp, title: 'Grow Your Practice', desc: 'See bookings, revenue and repeat seekers with clear insights.' },
-];
 
 // Zodiac-ring services — the consultations an astrologer sells on Meeticulous.
 const SERVICES = [
@@ -148,6 +146,36 @@ const FAQ = [
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
+/* The moon at each step: crescent, half, full. */
+function BigMoon({ i }) {
+  return (
+    <svg viewBox="0 0 140 140" className="h-36 w-36">
+      <circle cx="70" cy="70" r="66" fill="none" stroke="var(--ca-accent)" strokeWidth="2" strokeDasharray="2 9" strokeLinecap="round" /><circle cx="70" cy="70" r="52" fill="var(--ca-primary)" />
+      {i === 0 && <path d="M70 18a52 52 0 0 1 0 104 62 62 0 0 0 0-104Z" fill="var(--ca-accent)" />}
+      {i === 1 && <path d="M70 18a52 52 0 0 1 0 104Z" fill="var(--ca-accent)" />}
+      {i === 2 && <><circle cx="70" cy="70" r="52" fill="var(--ca-accent)" /><g fill="rgba(76,29,149,.16)"><circle cx="54" cy="56" r="10" /><circle cx="86" cy="78" r="13" /><circle cx="60" cy="92" r="7" /></g></>}
+    </svg>
+  );
+}
+/* Rays behind the emblem of a reading card. */
+function Sunburst() {
+  return <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" stroke="var(--ca-accent)" strokeWidth="2" strokeLinecap="round">{Array.from({ length: 24 }, (_, n) => <path key={n} d={`M50 ${n % 2 ? 9 : 3}v${n % 2 ? 7 : 13}`} transform={`rotate(${n * 15} 50 50)`} />)}</svg>;
+}
+/* Clouds across the sky; gone on a clear night. */
+function Clouds() {
+  return <svg aria-hidden="true" viewBox="0 0 640 120" preserveAspectRatio="xMidYMid slice" className="absolute inset-x-0 top-0 h-28 w-full" fill="rgba(255,255,255,0.13)"><path d="M-10 70c0-24 34-32 48-14 12-28 60-24 64 6 26-6 40 24 18 34H-10ZM250 52c0-26 38-34 52-14 14-30 68-24 70 8 30-6 42 28 18 36H264c-18 0-22-22-14-30ZM500 78c0-22 34-30 46-12 14-26 58-20 62 8 26-6 40 24 22 34H512c-16 0-20-22-12-30Z" /></svg>;
+}
+/* A chart of the heavens across the top of a plan. */
+function StarChart({ pro }) {
+  const c = pro ? 'var(--ca-accent)' : 'var(--ca-primary)';
+  return (
+    <svg aria-hidden="true" viewBox="0 0 300 110" className="relative mx-auto mb-5 block h-28 w-full" fill="none" stroke={c}>
+      <circle cx="150" cy="55" r="52" strokeWidth="2.5" /><circle cx="150" cy="55" r="36" strokeWidth="1.5" strokeDasharray="2 5" /><path d="M150 3v104M98 55h104M113 18l74 74M187 18l-74 74" strokeWidth="1" opacity=".5" />
+      <path d="m126 36 20 14 26-16 8 34-34 20" strokeWidth="2" /><g fill={c} stroke="none">{[[126, 36], [146, 50], [172, 34], [180, 68], [146, 88], [40, 30], [66, 78], [246, 24], [266, 76]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="4" />)}</g>
+    </svg>
+  );
+}
+
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
   const styles = {
@@ -158,7 +186,7 @@ function CtaButton({ to, children, variant = 'solid', className = '' }) {
     <Link
       to={to}
       className={`${base} ${styles[variant]} ${className}`}
-      style={variant === 'solid' ? { background: 'linear-gradient(120deg, #7A0A28, var(--ca-primary))' } : undefined}
+      style={variant === 'solid' ? { background: 'linear-gradient(120deg, var(--ca-deep), var(--ca-primary))' } : undefined}
     >
       {children}
     </Link>
@@ -178,35 +206,8 @@ function Constellation({ className = '', stroke = 'rgba(234,179,8,0.55)', dot = 
 }
 
 // Lunar-phase glyph for the step path (crescent → half → full).
-function MoonPhase({ i }) {
-  const bg = [
-    'radial-gradient(circle at 68% 50%, var(--ca-accent) 0 42%, rgba(76,29,149,0.22) 44%)',
-    'linear-gradient(90deg, var(--ca-accent) 50%, rgba(76,29,149,0.22) 50%)',
-    'var(--ca-accent)',
-  ][i] || 'var(--ca-accent)';
-  return <span aria-hidden className="h-4 w-4 rounded-full ring-2 ring-white shadow-sm" style={{ background: bg }} />;
-}
 
 // One zodiac-ring / grid service card (shared by the desktop ring + mobile grid).
-function ServiceCard({ s, compact = false }) {
-  const Icon = s.icon;
-  return (
-    <Link
-      to={START}
-      className={`group relative flex h-full flex-col rounded-[16px] border border-black/[0.07] bg-white transition-colors hover:border-[color:var(--ca-primary)]/40 hover:shadow-[0_18px_40px_-24px_rgba(76,29,149,0.45)] hover:no-underline ${compact ? 'items-center p-4 text-center' : 'p-5'}`}
-    >
-      <Star aria-hidden size={13} className="absolute right-3 top-3" style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />
-      <span
-        className="flex h-11 w-11 items-center justify-center rounded-xl"
-        style={{ background: 'color-mix(in srgb, var(--ca-primary) 9%, transparent)', color: 'var(--ca-primary)' }}
-      >
-        <Icon size={20} />
-      </span>
-      <h3 className={`font-heading font-bold text-[color:var(--ca-ink)] ${compact ? 'mt-3 text-[13px] leading-tight' : 'mt-4 text-[15px]'}`}>{s.label}</h3>
-      <p className={`text-slate-500 ${compact ? 'mt-1 text-[11px] leading-snug' : 'mt-1.5 text-[13px] leading-relaxed'}`}>{s.desc}</p>
-    </Link>
-  );
-}
 
 // Interactive testimonial "avatar picker" — a constellation of hosts; click a
 // face to reveal that quote. Real avatar image, else an initial disc.
@@ -214,26 +215,30 @@ function TestimonialPicker() {
   const [active, setActive] = useState(0);
   const t = TESTIMONIALS[active];
   return (
-    <div className="mt-12 grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
-      <AnimatePresence mode="wait">
-        <motion.figure
-          key={active}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="relative rounded-[22px] border border-black/[0.07] bg-white p-8 shadow-[0_24px_60px_-34px_rgba(76,29,149,0.4)] sm:p-10"
-        >
-          <span aria-hidden className="font-heading text-5xl leading-none" style={{ color: 'color-mix(in srgb, var(--ca-accent) 60%, white)' }}>&ldquo;</span>
-          <blockquote className="mt-2 text-lg leading-relaxed text-[color:var(--ca-ink)] sm:text-xl">{t.quote}</blockquote>
-          <figcaption className="mt-4 border-t border-black/[0.06] pt-4">
-            <div className="font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{t.name}</div>
-            <div className="text-[13px] text-slate-500">{t.role}</div>
-          </figcaption>
-        </motion.figure>
-      </AnimatePresence>
+    <div className="mt-12 grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:min-h-[480px]">
+      <div role="tabpanel" id="host-panel" aria-labelledby={`host-tab-${active}`}>
+        <AnimatePresence mode="wait">
+          <motion.figure
+            key={active}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="relative rounded-3xl border-2 bg-white p-8 sm:p-10" style={{ borderColor: 'var(--ca-accent)' }}
+          >
+            <span aria-hidden className="font-heading text-5xl leading-none" style={{ color: 'color-mix(in srgb, var(--ca-accent) 60%, white)' }}>&ldquo;</span>
+            <blockquote className="mt-2 text-lg leading-relaxed text-[color:var(--ca-ink)] sm:text-xl">{t.quote}</blockquote>
+            <figcaption className="mt-4 border-t border-black/[0.06] pt-4">
+              <div className="font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{t.name}</div>
+              <div className="text-[13px] text-slate-600">{t.role}</div>
+            </figcaption>
+          </motion.figure>
+        </AnimatePresence>
+      </div>
 
-      <div role="tablist" aria-label="Choose a host to read their words" className="grid grid-cols-3 gap-4 sm:grid-cols-6 lg:grid-cols-3">
+      <div role="tablist" aria-label="Choose a host to read their words" className="relative mx-auto grid grid-cols-3 gap-4 sm:max-w-[460px] sm:p-16">
+        {/* the zodiac wheel they sit on */}
+        <svg aria-hidden="true" viewBox="0 0 460 460" className="pointer-events-none absolute left-1/2 top-1/2 hidden h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 sm:block" fill="none" stroke="var(--ca-primary)"><circle cx="230" cy="230" r="226" strokeWidth="3" /><circle cx="230" cy="230" r="192" strokeWidth="1.5" />{Array.from({ length: 12 }, (_, n) => <g key={n} transform={`rotate(${n * 30} 230 230)`}><path d="M230 4v34" strokeWidth="2" /><circle cx="230" cy="21" r="5" transform="rotate(15 230 230)" fill="var(--ca-accent)" stroke="none" /></g>)}</svg>
         {TESTIMONIALS.map((p, i) => {
           const on = i === active;
           return (
@@ -241,7 +246,10 @@ function TestimonialPicker() {
               key={p.name}
               type="button"
               role="tab"
+              id={`host-tab-${i}`}
               aria-selected={on}
+              aria-controls="host-panel"
+              {...tabKeys(i, active, TESTIMONIALS.length, setActive)}
               aria-label={`${p.name}, ${p.role}`}
               onClick={() => setActive(i)}
               className="group flex flex-col items-center gap-2 rounded-2xl p-2 transition-colors hover:bg-[color:var(--ca-cream)]"
@@ -264,7 +272,7 @@ function TestimonialPicker() {
                   {p.name.charAt(0)}
                 </span>
               )}
-              <span className={`text-[11px] font-semibold leading-tight ${on ? 'text-[color:var(--ca-primary)]' : 'text-slate-500'}`}>{firstNameOf(p.name)}</span>
+              <span className={`text-[11px] font-semibold leading-tight ${on ? 'text-[color:var(--ca-primary)]' : 'text-slate-600'}`}>{firstNameOf(p.name)}</span>
             </button>
           );
         })}
@@ -286,14 +294,12 @@ function FaqAccordion() {
           className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-transform duration-300" style={{ backgroundColor: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)', transform: isOpen ? 'rotate(45deg)' : 'none' }}>
-            <Plus size={15} />
-          </span>
+          <Star size={26} aria-hidden="true" className="flex-shrink-0 transition-colors duration-200" style={{ color: 'var(--ca-primary)' }} fill={isOpen ? 'var(--ca-accent)' : 'transparent'} />
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-500">{f.a}</p>
+              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-600">{f.a}</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -342,13 +348,13 @@ export default function Astrologers() {
     '--ca-primary': '#4C1D95', // cosmic violet — text/links/fills, ~10:1 on white
     '--ca-accent': '#EAB308',  // gold / star — fills & on-dark accents (not body text on white)
     '--ca-ink': '#1E1633',     // deep indigo-slate text
-    '--ca-cream': '#FFF1F4',   // violet-50 section bg
+    '--ca-cream': '#F5F3FF',   // violet-50 section bg
     '--ca-grey': '#F3F1F8',    // light section bg
     '--ca-deep': '#170F33',    // night-sky base
   };
 
   return (
-    <div className="astro-cosmic overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="for-theme astro-cosmic overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <style>{`
         .astro-cosmic .cosmic-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
         .astro-cosmic .cosmic-stars::before,.astro-cosmic .cosmic-stars::after{content:'';position:absolute;inset:-12%;background-repeat:no-repeat}
@@ -420,14 +426,14 @@ export default function Astrologers() {
                 Meeticulous is appointment booking software for astrologers — seekers book and pay for readings online, while WhatsApp reminders and one calm dashboard handle the rest.
               </Reveal>
               <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
-                <CtaButton to={START} className="w-full sm:w-auto">Create Your Free Page <ArrowRight size={16} /></CtaButton>
+                <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
                 <Link to="/team/book-a-demo-for-meeticulous" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline">
                   Book A Demo <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </Reveal>
-              <Reveal instant delay={0.14} className="mt-8 hidden lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
+              <Reveal instant delay={0.14} className="lg:max-w-[28rem] mt-8 hidden lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
                 {HERO_TRUST.map((t) => (
-                  <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-500">
+                  <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-600">
                     <Check size={14} style={{ color: 'var(--ca-primary)' }} /> {t}
                   </span>
                 ))}
@@ -437,20 +443,6 @@ export default function Astrologers() {
 
         </div>
 
-        {/* benefit strip */}
-        <div className="relative mx-auto grid max-w-6xl gap-3 px-5 pb-16 pt-12 sm:grid-cols-2 sm:gap-4 sm:px-8 lg:grid-cols-4 lg:pb-24 lg:pt-16">
-          {BENEFITS.map((b, i) => (
-            <Reveal key={b.title} delay={(i % 4) * 0.06}>
-              <div className="flex h-full flex-col rounded-[14px] border border-black/[0.07] bg-white p-4 transition-colors hover:border-[color:var(--ca-primary)]/30">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg" style={{ background: 'color-mix(in srgb, var(--ca-primary) 9%, transparent)', color: 'var(--ca-primary)' }}><b.icon size={18} /></span>
-                  <p className="text-sm font-bold text-[color:var(--ca-ink)]">{b.title}</p>
-                </div>
-                <p className="mt-2 text-xs leading-snug text-slate-500">{b.desc}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
       </section>
 
       {/* ═══════════════ 3 · SERVICES (zodiac ring) ═══════════════ */}
@@ -460,37 +452,24 @@ export default function Astrologers() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for astrologers, <span style={{ color: 'var(--ca-primary)' }}>built around how you work.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-600">
               From birth-chart readings to Vastu, numerology and remedies — set up every service, each with its own price, duration and availability.
             </Reveal>
           </div>
 
-          {/* Desktop — 8 services orbit a gold emblem on a zodiac ring */}
-          <div className="relative mx-auto mt-8 hidden lg:block" style={{ width: 720, height: 720 }}>
-            <div aria-hidden className="zodiac-spin pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 560, height: 560, marginLeft: -280, marginTop: -280, border: '1px dashed color-mix(in srgb, var(--ca-primary) 30%, transparent)' }} />
-            <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 rounded-full" style={{ width: 440, height: 440, marginLeft: -220, marginTop: -220, border: '1px dotted color-mix(in srgb, var(--ca-accent) 45%, transparent)' }} />
-            {/* center emblem */}
-            <div className="absolute left-1/2 top-1/2 flex h-40 w-40 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full text-center text-white shadow-[0_24px_60px_-24px_rgba(76,29,149,0.6)]" style={{ background: "radial-gradient(120% 100% at 50% 0%, var(--mt-maroon-dark), var(--ca-deep))" }}>
-              <Sun size={26} style={{ color: 'var(--ca-accent)' }} />
-              <div className="mt-1.5 font-heading text-2xl font-extrabold leading-none">8</div>
-              <div className="px-4 text-[11px] font-medium leading-tight text-white/75">ways to guide your seekers</div>
-            </div>
-            {SERVICES.map((s, i) => {
-              const angle = (360 / SERVICES.length) * i;
-              return (
-                <div key={s.label} className="absolute left-1/2 top-1/2" style={{ transform: `rotate(${angle}deg) translateY(-280px) rotate(${-angle}deg)` }}>
-                  <div className="w-40" style={{ transform: 'translate(-50%, -50%)' }}>
-                    <ServiceCard s={s} compact />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Mobile / tablet — grid fallback of the same cards */}
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:hidden">
-            {SERVICES.map((s) => <ServiceCard key={s.label} s={s} />)}
-          </div>
+          <ServiceCards items={SERVICES} cols={4} grid="gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {(s) => (
+              // a reading card: gold keyline, emblem in its rays
+              <span className="flex h-full flex-col rounded-2xl p-3 text-center text-white transition-[filter] duration-200 group-hover:brightness-125" style={{ background: 'var(--ca-deep)' }}>
+                <span className="relative flex flex-1 flex-col items-center rounded-lg border-2 px-4 pb-8 pt-7" style={{ borderColor: 'var(--ca-accent)' }}>
+                  {['left-2 top-2', 'right-2 top-2', 'bottom-2 left-2', 'bottom-2 right-2'].map((c) => <Star key={c} size={12} aria-hidden="true" className={`absolute ${c}`} style={{ color: 'var(--ca-accent)' }} fill="currentColor" />)}
+                  <span className="relative flex h-28 w-28 items-center justify-center"><Sunburst /><span className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: 'var(--ca-accent)', color: 'var(--ca-deep)' }}><s.icon size={28} aria-hidden="true" /></span></span>
+                  <span className="mt-5 block font-heading text-[17px] font-bold">{s.label}</span>
+                  <span className="mt-1.5 block text-[13.5px] leading-relaxed text-white/80">{s.desc}</span>
+                </span>
+              </span>
+            )}
+          </ServiceCards>
         </div>
       </section>
 
@@ -501,28 +480,12 @@ export default function Astrologers() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               From &ldquo;when are you free?&rdquo; to <span style={{ color: 'var(--ca-primary)' }}>booked in minutes.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">No DMs, no back-and-forth. Your seekers book themselves.</Reveal>
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">No DMs, no back-and-forth. Your seekers book themselves.</Reveal>
           </div>
-          <div className="relative mt-16 grid gap-8 lg:grid-cols-3 lg:gap-6">
-            {/* connecting gold path (desktop) */}
-            <div aria-hidden className="pointer-events-none absolute left-0 right-0 top-[26px] hidden h-px lg:block" style={{ background: 'linear-gradient(90deg, transparent, color-mix(in srgb, var(--ca-accent) 60%, transparent), transparent)' }} />
-            {STEPS.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.08} className="relative">
-                <div className="flex flex-col items-center text-center">
-                  <div className="relative z-10 flex flex-col items-center">
-                    <MoonPhase i={i} />
-                    <span className="mt-4 flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-[0_12px_28px_-12px_rgba(76,29,149,0.7)]" style={{ background: "linear-gradient(135deg, var(--mt-maroon-dark), var(--ca-primary))" }}>
-                      <s.icon size={22} />
-                    </span>
-                  </div>
-                  <div className="mt-5 rounded-[16px] border border-black/[0.07] bg-white p-6">
-                    <div className="font-heading text-xs font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--ca-accent)' }}>Step {i + 1}</div>
-                    <h3 className="mt-2 font-heading text-lg font-bold text-[color:var(--ca-ink)]">{s.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-500">{s.desc}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
+          <div className="relative">
+            {/* the moon's path across the night */}
+            <svg aria-hidden="true" viewBox="0 0 900 150" preserveAspectRatio="none" className="absolute inset-x-0 top-0 hidden h-[150px] w-full sm:block" fill="none"><path d="M0 130Q450-20 900 130" stroke="var(--ca-accent)" strokeWidth="2" strokeDasharray="2 9" strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>
+            <StepScene steps={STEPS} cols="sm:grid-cols-3" artClass="h-[150px]" art={(i) => <BigMoon i={i} />} />
           </div>
           <Reveal delay={0.1} className="mt-12 text-center">
             <CtaButton to={START}>Claim Your Booking Link <ArrowRight size={16} /></CtaButton>
@@ -537,7 +500,7 @@ export default function Astrologers() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Works with the tools you <span style={{ color: 'var(--ca-primary)' }}>already use.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               Connect your calendar, video meetings, payments and WhatsApp — Meeticulous fits your workflow, no rewiring.
             </Reveal>
           </div>
@@ -550,7 +513,7 @@ export default function Astrologers() {
                     <img src={t.logo} alt={`${t.name} logo`} loading="lazy" width={36} height={36} className="h-9 w-9 flex-shrink-0 object-contain" />
                     <div className="min-w-0">
                       <div className="text-sm font-bold leading-tight text-[color:var(--ca-ink)]">{t.name}</div>
-                      <div className="mt-0.5 text-xs leading-snug text-slate-500">{t.sub}</div>
+                      <div className="mt-0.5 text-xs leading-snug text-slate-600">{t.sub}</div>
                     </div>
                   </div>
                 </Reveal>
@@ -574,23 +537,23 @@ export default function Astrologers() {
               Real impact, <span style={{ color: 'var(--ca-accent)' }}>real numbers.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mx-auto mt-4 max-w-xl text-base text-white/70">
-              Small stats, big difference — what actually changes when you go live with Meeticulous.
+              Small stats, big difference — what actually changes when you go live with Meeticulous. See bookings, revenue and repeat seekers in one place.
             </Reveal>
           </div>
-          <div className="relative mt-16 grid gap-10 sm:grid-cols-3">
-            {/* constellation line joining the nodes (desktop) */}
-            <div aria-hidden className="pointer-events-none absolute left-[16%] right-[16%] top-[6px] hidden h-px sm:block" style={{ background: 'linear-gradient(90deg, transparent, rgba(234,179,8,0.5), transparent)' }} />
-            {IMPACT_STATS.map((s, i) => (
-              <Reveal key={s.value} delay={i * 0.08} className="relative text-center">
-                <span aria-hidden className="mx-auto block h-3 w-3 rounded-full" style={{ background: 'var(--ca-accent)', boxShadow: '0 0 12px 2px rgba(234,179,8,0.6), 0 0 0 6px rgba(234,179,8,0.15)' }} />
-                <div className="mt-6 flex items-center justify-center gap-2">
-                  <s.icon size={20} style={{ color: 'var(--ca-accent)' }} />
-                  <Star size={11} aria-hidden style={{ color: 'var(--ca-accent)', fill: 'var(--ca-accent)' }} />
-                </div>
-                <div className="mt-3 font-heading text-5xl font-extrabold tracking-tight sm:text-6xl" style={{ color: 'var(--ca-accent)' }}>{s.value}</div>
-                <p className="mx-auto mt-3 max-w-[15rem] text-sm leading-relaxed text-white/75">{s.desc}</p>
-              </Reveal>
-            ))}
+          <div className="relative mt-14">
+            {/* three bright stars, one constellation */}
+            <svg aria-hidden="true" viewBox="0 0 900 200" preserveAspectRatio="none" className="absolute inset-x-0 top-0 hidden h-[200px] w-full sm:block" fill="none"><path d="M0 40 150 100 300 170 450 100 600 30 750 100 900 150" stroke="var(--ca-accent)" strokeWidth="1.5" strokeDasharray="4 6" vectorEffect="non-scaling-stroke" /></svg>
+            <div className="relative grid gap-10 sm:grid-cols-3">
+              {IMPACT_STATS.map((s, i) => (
+                <Reveal key={s.value} delay={i * 0.08} className="text-center">
+                  <div className="relative mx-auto flex h-[200px] w-[200px] items-center justify-center">
+                    <svg aria-hidden="true" viewBox="0 0 200 200" className="absolute inset-0 h-full w-full"><path d="M100 0 116 62 171 29 138 84 200 100 138 116 171 171 116 138 100 200 84 138 29 171 62 116 0 100 62 84 29 29 84 62Z" fill="var(--ca-accent)" /><circle cx="100" cy="100" r="58" fill="var(--ca-deep)" stroke="var(--ca-accent)" strokeWidth="3" /></svg>
+                    <span className="relative whitespace-nowrap font-heading text-[26px] font-extrabold tracking-tight text-white">{s.value}</span>
+                  </div>
+                  <p className="mx-auto mt-4 max-w-[16rem] text-[14.5px] leading-relaxed text-white/85">{s.desc}</p>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -599,11 +562,10 @@ export default function Astrologers() {
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
-            <Reveal as="p" className="text-sm font-bold uppercase tracking-[0.22em]" style={{ color: 'var(--ca-primary)' }}>Testimonials</Reveal>
             <Reveal as="h2" delay={0.05} className="mt-3 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Hosts who swapped the <span style={{ color: 'var(--ca-primary)' }}>DMs for a link.</span>
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-3 text-sm text-slate-400">Real Meeticulous hosts on the admin — not the charts.</Reveal>
+            <Reveal as="p" delay={0.08} className="mt-3 text-sm text-slate-600">Real Meeticulous hosts on the admin — not the charts.</Reveal>
           </div>
           <Reveal delay={0.1}><TestimonialPicker /></Reveal>
         </div>
@@ -616,14 +578,14 @@ export default function Astrologers() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               The <span style={{ color: 'var(--ca-primary)' }}>Meeticulous</span> difference.
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">See how a consultation changes from the manual night to a booked dawn.</Reveal>
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">See how a consultation changes from the manual night to a booked dawn.</Reveal>
           </div>
           <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-[22px] border border-black/[0.07] shadow-[0_28px_70px_-40px_rgba(76,29,149,0.4)]">
             {/* night band — without */}
             <div className="relative overflow-hidden px-7 py-8 sm:px-10" style={{ background: 'radial-gradient(120% 140% at 50% 0%, #2c2166, var(--ca-deep))' }}>
-              <div className="cosmic-stars" aria-hidden />
+              <Clouds />
               <div className="relative">
-                <div className="text-xs font-bold uppercase tracking-[0.18em] text-white/55">Without Meeticulous · the long night</div>
+                <div className="text-xs font-bold text-white/70">Without Meeticulous · the long night</div>
                 <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                   {WITHOUT.map((w) => (
                     <li key={w} className="flex items-start gap-3 text-sm text-white/70">
@@ -634,10 +596,11 @@ export default function Astrologers() {
               </div>
             </div>
             {/* horizon — the dawn line */}
-            <div aria-hidden className="h-1.5 w-full" style={{ background: "linear-gradient(90deg, var(--mt-maroon-dark), var(--ca-accent), var(--mt-maroon-dark))" }} />
+            <div aria-hidden className="h-1.5 w-full" style={{ background: "linear-gradient(90deg, var(--ca-primary), var(--ca-accent), var(--ca-primary))" }} />
             {/* dawn band — with */}
-            <div className="bg-white px-7 py-8 sm:px-10">
-              <div className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: 'var(--ca-primary)' }}>With Meeticulous · a booked dawn</div>
+            <div className="relative overflow-hidden bg-white px-7 py-8 sm:px-10">
+              <svg aria-hidden="true" viewBox="0 0 160 120" className="absolute right-0 top-0 hidden h-24 w-32 sm:block" fill="var(--ca-accent)"><circle cx="112" cy="42" r="24" /><path d="m30 20 4 11 11 4-11 4-4 11-4-11-11-4 11-4ZM56 70l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" /></svg>
+              <div className="text-xs font-bold" style={{ color: 'var(--ca-primary)' }}>With Meeticulous · a booked dawn</div>
               <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                 {WITH_BAS.map((w) => (
                   <li key={w} className="flex items-start gap-3 text-sm font-medium text-[color:var(--ca-ink)]">
@@ -657,29 +620,30 @@ export default function Astrologers() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start free. Upgrade to Pro for <span style={{ color: 'var(--ca-primary)' }}>0% appointment commission</span> when you are ready.
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mx-auto mt-4 max-w-xl text-base text-slate-500">Choose a plan that fits your practice today. Upgrade when you need more.</Reveal>
+            <Reveal as="p" delay={0.06} className="mx-auto mt-4 max-w-xl text-base text-slate-600">Choose a plan that fits your practice today. Upgrade when you need more.</Reveal>
           </div>
           <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>Monthly</button>
+            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
             <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
               <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
             </button>
-            <span className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </span>
+            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
+              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
+            </button>
           </Reveal>
-          <div className="mx-auto mt-10 grid auto-rows-fr max-w-3xl gap-5 sm:grid-cols-2 sm:gap-6">
+          <div className="mx-auto mt-10 grid auto-rows-fr max-w-3xl gap-x-6 gap-y-6 sm:grid-cols-2">
             {/* Free — light card */}
-            <Reveal>
-              <div className="flex h-full min-h-[32rem] flex-col rounded-[20px] border border-black/[0.08] bg-white p-7 sm:p-8">
+            <Reveal className="relative">
+              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-2xl border-2 border-black/10 bg-white p-7 sm:p-8">
+                <StarChart />
                 <div className="font-heading text-lg font-bold text-[color:var(--ca-ink)]">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-500">Everything you need to get booked.</p>
+                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold">₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-2 text-sm text-slate-500">/month</span>
+                  <span className="pb-2 text-sm text-slate-600">/month</span>
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">Free forever · 9% per booking</p>
+                <p className="mt-1.5 text-xs font-semibold text-slate-600">Free forever · 9% per booking</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   {FREE_PLAN.features.slice(0, 5).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /><span>{f}</span></li>
@@ -689,19 +653,20 @@ export default function Astrologers() {
               </div>
             </Reveal>
             {/* Pro — starlit night card */}
-            <Reveal delay={0.08}>
-              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[20px] p-7 text-white shadow-[0_28px_70px_-30px_rgba(76,29,149,0.7)] sm:p-8" style={{ background: "radial-gradient(120% 120% at 80% 0%, var(--mt-maroon-dark) 0%, var(--ca-deep) 70%)" }}>
+            <Reveal delay={0.08} className="relative">
+              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-2xl p-7 text-white sm:p-8" style={{ background: "radial-gradient(120% 120% at 80% 0%, var(--ca-primary) 0%, var(--ca-deep) 70%)" }}>
+                <StarChart pro />
                 <div className="cosmic-stars" aria-hidden />
                 <div className="relative flex items-center justify-between">
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'var(--ca-accent)', color: '#3d2a00' }}><Star size={10} style={{ fill: '#3d2a00' }} /> Recommended</span>
+                  <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold" style={{ background: 'var(--ca-accent)', color: '#3d2a00' }}><Star size={10} style={{ fill: '#3d2a00' }} /> Recommended</span>
                 </div>
                 <p className="relative mt-1 text-sm text-white/75">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="relative mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-accent)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-accent)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-white/70">/month</span>
-                  {yearly && <span className="pb-2 ml-1 text-sm text-white/50 line-through">₹{PREMIUM_PLAN.monthly}</span>}
+                  {yearly && <span className="pb-2 ml-1 text-sm text-white/70 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
                 <p className="relative mt-1.5 text-xs font-semibold text-white/70">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
                 <ul className="relative mt-6 flex flex-col gap-3 flex-1">
@@ -716,7 +681,7 @@ export default function Astrologers() {
           </div>
           <Reveal delay={0.12} className="mt-8 text-center">
             <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
-            <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">Compare every feature on the full pricing page</Link>
+            <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">Compare every feature on the full pricing page</Link>
           </Reveal>
         </div>
       </section>
@@ -741,7 +706,7 @@ export default function Astrologers() {
                       <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg" style={{ background: 'color-mix(in srgb, var(--ca-primary) 9%, transparent)', color: 'var(--ca-primary)' }}><w.icon size={17} /></span>
                       <div>
                         <h3 className="text-sm font-bold text-[color:var(--ca-ink)]">{w.title}</h3>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-500">{w.desc}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600">{w.desc}</p>
                       </div>
                     </div>
                   </Reveal>
@@ -774,39 +739,11 @@ export default function Astrologers() {
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Questions? <span style={{ color: 'var(--ca-primary)' }}>Answered.</span>
             </Reveal>
-            <ForFaqIntro accent="var(--ca-accent, var(--ca-primary))" />
+            <ForFaqIntro accent="var(--ca-primary)" />
           </div>
           <div className="min-w-0"><FaqAccordion /></div>
         </div>
       </section>
-
-      {/* ═══════════════ 12 · FINAL CTA (violet night + gold glow) ═══════════════ */}
-      <section className="relative overflow-hidden ft-fade-pad">
-        <FooterFade />
-        <div className="w-full overflow-hidden">
-          <div className="relative overflow-hidden px-8 py-16 text-center sm:px-12 sm:py-20" style={{ background: 'radial-gradient(120% 120% at 50% 0%, #2c2166 0%, var(--ca-deep) 65%)' }}>
-            <div className="cosmic-stars" aria-hidden />
-            {/* gold glow — mix-blend-screen so it lifts off the night sky */}
-            <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 -translate-y-1/3 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(234,179,8,0.5), transparent)' }} />
-            <div className="relative mx-auto w-full lg:w-[70%]">
-              <Reveal as="h2" className="font-heading text-[clamp(1.8rem,4.5vw,2.6rem)] font-extrabold leading-[1.1] tracking-tight text-white">
-                Your next seeker is ready to book.
-              </Reveal>
-              <Reveal as="p" delay={0.06} className="mx-auto mt-4 text-base leading-relaxed text-white/75">
-                Set up your page in minutes and start taking paid bookings today — no credit card required.
-              </Reveal>
-              <Reveal delay={0.1} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              </Reveal>
-              <Reveal delay={0.14} className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2">
-                {['No credit card', 'Free forever', '0% on Pro'].map((t) => (
-                  <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70"><Check size={14} style={{ color: 'var(--ca-accent)' }} /> {t}</span>
-                ))}
-              </Reveal>
-            </div>
-          </div>
-        </div>
-      </section>
-
     </div>
   );
 }
