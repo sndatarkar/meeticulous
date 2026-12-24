@@ -6,14 +6,11 @@
 // sitemapService.js, Navbar "Who it's for" menu.
 //
 // Section ORDER follows CharteredAccountants; each section is its OWN design in a
-// fresh GREEN + citrus system (wholesome, appetizing, editorial nutrition — calm
-// green with a citrus pop, not clinical) — distinct from derm (cyan/rose, 2-tile
-// hero, bento), GP (blue) and physio (lime, arched). Mechanics unique to this page:
-// conic-gradient "balanced plate" hero · editorial ruled service cards with corner
-// index · horizontal "week plan" step strip with a progress track · inline tool
-// logo row · light-green impact band · offset testimonial grid · two side-by-side
-// before/with cards · two-card pricing · about with 2x2 trust grid · dot-texture CTA.
-// Only nav/hero shell chrome/footer (shared shell) may resemble sibling pages.
+// fresh GREEN + citrus system. The balanced plate: portions on plates · four steps
+// as four meals · tools in labelled jars · figures in cut fruit · recipe-card
+// testimonials · a messy fridge against a stocked one · lunchbox pricing · an
+// avocado per FAQ. Only nav/hero shell chrome/footer (shared shell) may resemble
+// sibling pages.
 //
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
 //
@@ -35,7 +32,7 @@ import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus,
+  ArrowRight, Check, 
   CalendarCheck, LayoutDashboard, BellRing, Share2,
   Salad, Scale, Dumbbell, HeartPulse, Apple, Video,
   Landmark, Lock, ShieldCheck, BadgePercent, Leaf,
@@ -54,7 +51,8 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
+import { HAIR, TINT, PALE, MIDTONE, ServiceCards, StepScene, StatRow, ComparePair, ToolMark, Person } from './handParts';
 import { FEES_LINE, GOODS_FAQ } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -158,6 +156,70 @@ const FAQ = [
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
+const ZEST = 'color-mix(in srgb, var(--ca-accent) 38%, white)';
+/* A plate with one portion marked; `share` is that portion in degrees. */
+function Plate({ share, icon: Icon, tone }) {
+  const a = ((share - 90) * Math.PI) / 180;
+  return (
+    <span className="relative flex h-[104px] w-[104px] items-center justify-center">
+      <svg aria-hidden="true" viewBox="0 0 160 160" className="absolute inset-0 h-full w-full">
+        <circle cx="80" cy="80" r="77" fill="#fff" stroke={MIDTONE} strokeWidth="4" /><circle cx="80" cy="80" r="58" fill={PALE} />
+        <path d={`M80 80V22A58 58 0 ${share > 180 ? 1 : 0} 1 ${80 + 58 * Math.cos(a)} ${80 + 58 * Math.sin(a)}Z`} fill={tone} />
+      </svg>
+      <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white" style={{ color: 'var(--ca-primary)' }}><Icon size={19} aria-hidden="true" /></span>
+    </span>
+  );
+}
+/* Breakfast, lunch, a snack, dinner. */
+const MEALS = [
+  <><path d="M22 74h116a58 50 0 0 1-116 0Z" fill="var(--ca-primary)" /><ellipse cx="80" cy="74" rx="58" ry="11" fill={ZEST} /><circle cx="62" cy="70" r="8" fill="var(--ca-accent)" /><circle cx="86" cy="66" r="9" fill={MIDTONE} /><circle cx="106" cy="72" r="7" fill="var(--ca-accent)" /></>,
+  <><ellipse cx="80" cy="112" rx="74" ry="13" fill="var(--ca-primary)" /><path d="M24 108a56 52 0 0 1 112 0Z" fill={TINT} /><path d="M40 106c4-26 24-34 38-14 6-24 36-22 42 14Z" fill={MIDTONE} /><circle cx="68" cy="92" r="9" fill="var(--ca-accent)" /><circle cx="98" cy="94" r="8" fill={ZEST} /></>,
+  <><path d="M80 48c-16-14-46-6-46 28 0 28 22 48 34 48 6 0 8-3 12-3s6 3 12 3c12 0 34-20 34-48 0-34-30-42-46-28Z" fill="var(--ca-accent)" /><path d="M80 48q-2-16 8-24" fill="none" stroke="var(--ca-ink)" strokeWidth="6" strokeLinecap="round" /><path d="M88 34c4-14 18-18 28-14-4 14-18 18-28 14Z" fill="var(--ca-primary)" /></>,
+  <><path d="M20 70h120v34q0 20-20 20H40q-20 0-20-20Z" fill="var(--ca-primary)" /><path d="M12 62h136v12H12Z" fill="var(--ca-ink)" /><path d="M56 50q-10-10 0-20t0-20M80 50q-10-10 0-20t0-20M104 50q-10-10 0-20t0-20" fill="none" stroke={MIDTONE} strokeWidth="6" strokeLinecap="round" /></>,
+];
+/* A cut fruit with the figure at its centre. */
+function Slice({ i, children }) {
+  const rind = ['var(--ca-accent)', 'var(--ca-primary)', 'var(--ca-accent)', 'var(--ca-primary)'][i];
+  const flesh = i % 2 ? MIDTONE : ZEST;
+  return (
+    <div className="relative mx-auto h-[116px] w-[116px]">
+      <svg aria-hidden="true" viewBox="0 0 178 178" className="absolute inset-0 h-full w-full">
+        <circle cx="89" cy="89" r="86" fill={rind} /><circle cx="89" cy="89" r="77" fill="#fff" />
+        {Array.from({ length: 10 }, (_, n) => <path key={n} d="M89 89 74 22a68 68 0 0 1 30 0Z" fill={flesh} stroke={flesh} strokeWidth="4" strokeLinejoin="round" transform={`rotate(${n * 36} 89 89)`} />)}
+        <circle cx="89" cy="89" r="44" fill="#fff" />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center font-heading text-[18px] font-extrabold tracking-tight text-[color:var(--ca-ink)]">{children}</span>
+    </div>
+  );
+}
+/* The fridge, before and after. */
+function Fridge({ good }) {
+  const c = good ? ['var(--ca-primary)', 'var(--ca-accent)', MIDTONE] : ['#94a3b8', '#cbd5e1', '#b6c0cd'];
+  const items = good
+    ? [[18, 14, 0], [40, 14, 0], [62, 14, 0], [18, 50, 0], [40, 50, 0], [62, 50, 0], [18, 86, 0], [40, 86, 0], [62, 86, 0]]
+    : [[14, 18, -20], [38, 12, 14], [66, 20, 32], [22, 54, 48], [58, 46, -24], [14, 90, 12], [44, 84, -38], [68, 92, 20]];
+  return (
+    <svg viewBox="0 0 150 128" className="h-[72px] w-[84px]">
+      <rect x="6" y="2" width="92" height="124" rx="10" fill={good ? PALE : '#f1f5f9'} stroke={good ? 'var(--ca-ink)' : '#94a3b8'} strokeWidth="4" /><path d="M8 42h88M8 78h88" stroke={good ? 'var(--ca-ink)' : '#94a3b8'} strokeWidth="3" />
+      {items.map(([x, y, r], n) => <rect key={n} x={x} y={y} width="16" height="26" rx="5" fill={c[n % 3]} transform={`rotate(${r} ${x + 8} ${y + 13})`} />)}
+      <path d="M98 6l44 12v96l-44 10Z" fill={good ? TINT : '#e2e8f0'} stroke={good ? 'var(--ca-ink)' : '#94a3b8'} strokeWidth="4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+/* Handle and latch of a lunchbox. */
+function LunchHandle({ pro }) {
+  const tone = pro ? 'var(--ca-primary)' : MIDTONE;
+  return <span aria-hidden="true" className="absolute left-1/2 top-0 h-6 w-24 -translate-x-1/2 -translate-y-[22px] rounded-t-2xl border-[6px] border-b-0" style={{ borderColor: tone }} />;
+}
+function Avocado({ open }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48" className="h-7 w-7 flex-shrink-0">
+      <path d="M24 3c7 0 9 8 12 17 5 14-2 25-12 25S7 34 12 20C15 11 17 3 24 3Z" fill="var(--ca-primary)" />
+      {open && <><path d="M24 9c4 0 6 6 8 13 4 11-1 18-8 18s-12-7-8-18c2-7 4-13 8-13Z" fill="color-mix(in srgb, var(--ca-accent) 22%, white)" /><circle cx="24" cy="30" r="6.5" fill="var(--ca-accent)" /></>}
+    </svg>
+  );
+}
+
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
   const styles = {
@@ -192,17 +254,15 @@ function FaqAccordion() {
           type="button"
           onClick={() => setOpen(isOpen ? -1 : i)}
           aria-expanded={isOpen}
-          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
+          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-3 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-transform duration-300" style={{ backgroundColor: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)', transform: isOpen ? 'rotate(45deg)' : 'none' }}>
-            <Plus size={15} />
-          </span>
+          <Avocado open={isOpen} />
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-500">{f.a}</p>
+              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-600">{f.a}</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -210,7 +270,7 @@ function FaqAccordion() {
     );
   };
   return (
-    <div className="space-y-3">{FAQ.map((f, i) => renderItem(f, i))}</div>
+    <div className="space-y-2">{FAQ.map((f, i) => renderItem(f, i))}</div>
   );
 }
 
@@ -258,7 +318,7 @@ export default function Nutritionists() {
   const plateGradient = 'conic-gradient(from -90deg, #22C55E 0deg 150deg, #86EFAC 150deg 240deg, #CA8A04 240deg 315deg, #FDE68A 315deg 360deg)';
 
   return (
-    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="for-theme overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -301,9 +361,9 @@ export default function Nutritionists() {
                 Book A Demo <ArrowRight size={15} />
               </Link>
             </Reveal>
-            <Reveal instant delay={0.14} className="mt-8 hidden lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
+            <Reveal instant delay={0.14} className="mt-8 hidden lg:max-w-[28rem] xl:max-w-none lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
               {HERO_TRUST.map((t) => (
-                <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-500">
+                <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-600">
                   <Check size={14} style={{ color: 'var(--ca-primary)' }} /> {t}
                 </span>
               ))}
@@ -314,107 +374,71 @@ export default function Nutritionists() {
       </section>
 
       {/* ═══════════════ 3 · SERVICES (editorial ruled cards) ═══════════════ */}
-      <section id="usecases" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="usecases" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for nutritionists, <span style={{ color: 'var(--ca-primary)' }}>built around how you work.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mx-auto mt-4 text-base text-slate-600" style={{ maxWidth: '34rem' }}>
               From diet plans to weight management, sports and clinical nutrition — clients book any consult in seconds.
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((s, i) => (
-              <Reveal key={s.label} delay={(i % 3) * 0.05}>
-                <Link to={START} className="group relative flex h-full flex-col overflow-hidden rounded-[14px] border border-black/[0.08] bg-white transition-all hover:border-[color:var(--ca-primary)]/40 hover:shadow-[0_18px_40px_-28px_rgba(20,38,26,0.5)] hover:no-underline">
-                  {/* thin ruled top header: icon + faint corner index */}
-                  <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full" style={{ background: 'color-mix(in srgb, var(--ca-primary) 9%, transparent)', color: 'var(--ca-primary)' }}>
-                      <s.icon size={21} />
-                    </span>
-                    <span aria-hidden className="font-heading text-sm font-extrabold tracking-tight" style={{ color: 'color-mix(in srgb, var(--ca-ink) 16%, transparent)' }}>
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                  </div>
-                  <div className="flex flex-1 flex-col px-6 py-5">
-                    <h3 className="font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{s.label}</h3>
-                    {/* citrus underline accent */}
-                    <span aria-hidden className="mt-2 block h-[3px] w-9 rounded-full" style={{ background: 'var(--ca-accent)' }} />
-                    <p className="mt-3 text-[13px] leading-relaxed text-slate-500">{s.desc}</p>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
+          <ServiceCards items={SERVICES} grid="grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 lg:grid-cols-3" linkClass="items-center">
+            {(s, i) => (
+              <>
+                <span className="relative z-10 -mb-[60px]"><Plate share={[180, 120, 150, 90, 210, 100][i]} icon={s.icon} tone={i % 2 ? ZEST : MIDTONE} /></span>
+                <span className="block w-full flex-1 rounded-3xl px-3 pb-5 pt-[70px] text-center sm:px-5 transition-colors duration-200 group-hover:brightness-[0.97]" style={{ background: PALE }}>
+                  <span className="block font-heading text-[15px] font-bold leading-snug sm:text-[16px]">{s.label}</span>
+                  <span className="mt-1 block text-[13px] leading-relaxed text-slate-600">{s.desc}</span>
+                </span>
+              </>
+            )}
+          </ServiceCards>
         </div>
       </section>
 
       {/* ═══════════════ 4 · HOW IT WORKS ("week plan" strip + progress track) ═══════════════ */}
-      <section id="how" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section id="how" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               From &ldquo;when are you free?&rdquo; to a <span style={{ color: 'var(--ca-primary)' }}>confirmed, paid consult.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-600">
               A simple four-step plan to fill your calendar — no back-and-forth.
             </Reveal>
           </div>
-          <div className="relative mt-14">
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-              {STEPS.map((s, i) => (
-                <Reveal key={s.title} delay={i * 0.08}>
-                  <div className="flex h-full flex-col rounded-[16px] border border-black/[0.08] bg-white p-6">
-                    <div className="flex items-center justify-between">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-xl text-white" style={{ background: 'var(--ca-primary)' }}><s.icon size={19} /></span>
-                      <span className="font-heading text-[12px] font-extrabold uppercase tracking-[0.16em]" style={{ color: 'var(--ca-accent)' }}>Step {String(i + 1).padStart(2, '0')}</span>
-                    </div>
-                    <h3 className="mt-4 font-heading text-base font-bold text-[color:var(--ca-ink)]">{s.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{s.desc}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-            {/* progress track along the bottom */}
-            <div aria-hidden className="relative mt-10 hidden lg:block">
-              <span className="absolute left-[12%] right-[12%] top-1/2 h-[3px] -translate-y-1/2 rounded-full" style={{ background: 'linear-gradient(90deg, var(--ca-primary), var(--ca-accent))' }} />
-              <div className="relative grid grid-cols-4">
-                {STEPS.map((s, i) => (
-                  <div key={s.title} className="flex justify-center">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white text-[13px] font-extrabold text-white shadow-[0_6px_16px_-6px_rgba(20,38,26,0.5)]" style={{ background: i === STEPS.length - 1 ? 'var(--ca-accent)' : 'var(--ca-primary)' }}>{i + 1}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <StepScene steps={STEPS} art={(i) => <svg viewBox="0 0 160 126" className="h-[84px] w-28">{MEALS[i]}</svg>} base={<span aria-hidden="true" className="mx-auto mt-1.5 block h-1 w-full" style={{ background: 'var(--ca-accent)' }} />} cols="grid-cols-2 lg:grid-cols-4" grid="gap-x-0" artClass="h-[88px]" />
         </div>
       </section>
 
       {/* ═══════════════ 5 · INTEGRATIONS (inline tool logo row in a copy card) ═══════════════ */}
-      <section id="features" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="features" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-4xl">
-          <Reveal className="rounded-[22px] border border-black/[0.08] bg-white p-8 shadow-[0_20px_50px_-36px_rgba(20,38,26,0.5)] sm:p-12">
-            <div className="mx-auto max-w-2xl text-center">
+          <Reveal>
+            <div className="mx-auto max-w-3xl text-center">
               <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
                 Works with the tools you <span style={{ color: 'var(--ca-primary)' }}>already use.</span>
               </Reveal>
-              <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+              <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
                 Calendar, video, payments and WhatsApp — Meeticulous fits your practice, no rewiring.
               </Reveal>
             </div>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-x-8 gap-y-6 sm:gap-x-12">
-              {TOOLS.map((t) => (
-                <span key={t.name} className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--ca-grey)]">
-                    {t.logo ? <img src={t.logo} alt={t.name} loading="lazy" className="h-5 w-5 object-contain" /> : <ToolLogo name={t.icon} size={20} className="h-5 w-5" />}
+            {/* a shelf of labelled jars */}
+            <div className="mx-auto mt-9 flex max-w-3xl flex-wrap justify-center gap-x-3 gap-y-5 sm:gap-x-4">
+              {TOOLS.map((t, i) => (
+                <span key={t.name} className="flex w-[100px] flex-col items-center sm:w-[124px]">
+                  <span aria-hidden="true" className="h-3.5 w-[68px] rounded-t-md" style={{ background: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)' }} />
+                  <span className="flex w-full flex-1 flex-col items-center gap-2 rounded-2xl px-1 pb-3.5 pt-3.5" style={{ background: i % 2 ? ZEST : TINT }}>
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white"><ToolMark t={t} size={21} /></span>
+                    <span className="text-center text-[12.5px] font-bold leading-tight text-[color:var(--ca-ink)]">{t.name}</span>
                   </span>
-                  <span className="text-sm font-bold text-[color:var(--ca-ink)]">{t.name}</span>
                 </span>
               ))}
             </div>
           </Reveal>
-          <Reveal delay={0.1} className="mt-10 text-center">
+          <Reveal delay={0.1} className="mt-7 text-center">
             <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
@@ -423,49 +447,39 @@ export default function Nutritionists() {
       </section>
 
       {/* ═══════════════ 6 · IMPACT (light-green band) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-24" style={{ background: 'var(--ca-cream)' }}>
+      <section className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Real impact for a <span style={{ color: 'var(--ca-primary)' }}>modern nutrition practice.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               Less admin, more clients — with 0% Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 lg:divide-x lg:divide-emerald-900/10">
-            {METRICS.map((m, i) => (
-              <Reveal key={m.l} delay={i * 0.06} className="text-center lg:px-4">
-                <div className="font-heading text-5xl font-extrabold tracking-tight sm:text-6xl" style={{ color: 'var(--ca-primary)' }}>{m.v}</div>
-                <div className="mt-3 font-heading text-sm font-bold text-[color:var(--ca-ink)]">{m.l}</div>
-                <p className="mx-auto mt-1.5 max-w-[15rem] text-xs leading-relaxed text-slate-500">{m.note}</p>
-              </Reveal>
-            ))}
-          </div>
+          <StatRow metrics={METRICS} figure={(v, i) => <Slice i={i}>{v}</Slice>} className="mt-9 grid-cols-2" />
         </div>
       </section>
 
       {/* ═══════════════ 7 · TESTIMONIALS (offset 3-up grid) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               What hosts say about <span style={{ color: 'var(--ca-primary)' }}>Meeticulous.</span>
             </Reveal>
           </div>
-          <div className="mt-12 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {TESTIMONIALS.map((t, i) => (
-              <Reveal key={t.name} delay={(i % 3) * 0.06} className={i % 2 === 1 ? 'lg:mt-10' : ''}>
-                <figure className="flex h-full flex-col rounded-[16px] border border-black/[0.08] bg-white p-6">
-                  <span aria-hidden className="font-heading text-5xl leading-[0.6]" style={{ color: 'var(--ca-accent)' }}>&ldquo;</span>
-                  <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-slate-700">{t.quote}</blockquote>
-                  <figcaption className="mt-5 flex items-center gap-3 border-t border-black/5 pt-4">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white" style={{ background: 'var(--ca-primary)' }}>{t.name.charAt(0)}</span>
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-bold text-[color:var(--ca-ink)]">{t.name}</div>
-                      <div className="text-[11px] text-slate-500">{t.role} · {t.company}</div>
-                    </div>
-                  </figcaption>
+              <Reveal key={t.name} delay={(i % 2) * 0.06} className="h-full">
+                {/* a recipe card: index tab, heading rule, ruled lines */}
+                <figure className="flex h-full flex-col">
+                  <span aria-hidden="true" className={`flex h-6 w-14 items-center justify-center rounded-t-md ${i % 2 ? 'ml-auto mr-6' : 'ml-6'}`} style={{ background: i % 2 ? ZEST : TINT, color: 'var(--ca-primary)' }}><Leaf size={14} /></span>
+                  <span className="flex flex-1 flex-col rounded-lg border-2 bg-white px-5 pb-4 pt-2.5" style={{ borderColor: i % 2 ? ZEST : TINT }}>
+                    <span aria-hidden="true" className="block h-0.5 rounded-full" style={{ background: 'var(--ca-accent)' }} />
+                    <blockquote className="flex-1 text-[14.5px] font-medium text-[color:var(--ca-ink)]" style={{ lineHeight: '28px', backgroundImage: `repeating-linear-gradient(180deg, transparent 0 27px, ${HAIR} 27px 28px)` }}>&ldquo;{t.quote}&rdquo;</blockquote>
+                    <Person t={t} className="mt-3" />
+                  </span>
                 </figure>
               </Reveal>
             ))}
@@ -474,119 +488,87 @@ export default function Nutritionists() {
       </section>
 
       {/* ═══════════════ 8 · COMPARISON (two side-by-side cards) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
-        <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+      <section className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
+        <div className="mx-auto max-w-4xl">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Old booking vs <span style={{ color: 'var(--ca-primary)' }}>online booking.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               See what changes for your day when clients book themselves.
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-5 md:grid-cols-2 md:gap-6">
-            {/* muted "Before" card */}
-            <Reveal>
-              <div className="flex h-full flex-col rounded-[18px] border border-black/[0.08] bg-white/60 p-7 sm:p-8">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-400"><X size={16} /></span>
-                  <h3 className="font-heading text-base font-bold text-slate-500">{COMPARE.old.label}</h3>
-                </div>
-                <ul className="mt-6 space-y-3">
-                  {COMPARE.old.points.map((p) => (
-                    <li key={p} className="flex items-start gap-3 text-sm">
-                      <X size={17} className="mt-0.5 flex-shrink-0 text-slate-300" />
-                      <span className="text-slate-500 line-through decoration-slate-300">{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-            {/* green "With Meeticulous" card */}
-            <Reveal delay={0.08}>
-              <div className="flex h-full flex-col rounded-[18px] p-7 text-white shadow-[0_24px_60px_-34px_rgba(21,128,61,0.7)] sm:p-8" style={{ background: 'var(--ca-primary)' }}>
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white"><Check size={16} /></span>
-                  <h3 className="font-heading text-base font-bold text-white">{COMPARE.now.label}</h3>
-                </div>
-                <ul className="mt-6 space-y-3">
-                  {COMPARE.now.points.map((p) => (
-                    <li key={p} className="flex items-start gap-3 text-sm">
-                      <Check size={17} className="mt-0.5 flex-shrink-0" style={{ color: '#FDE68A' }} />
-                      <span className="font-medium text-white/95">{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          </div>
+          <ComparePair old={COMPARE.old.points} now={COMPARE.now.points} oldTitle={COMPARE.old.label} nowTitle={COMPARE.now.label} art={(good) => <Fridge good={good} />} compact />
         </div>
       </section>
 
       {/* ═══════════════ 9 · PRICING (Free + Premium two cards) ═══════════════ */}
-      <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start small. <span style={{ color: 'var(--ca-primary)' }}>Grow as your practice does.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-600">
               Choose a plan that fits your practice today. Upgrade when you need more.
             </Reveal>
           </div>
 
           <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>Monthly</button>
+            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
             <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
               <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
             </button>
-            <span className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </span>
+            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
+              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
+            </button>
           </Reveal>
 
-          <div className="mx-auto mt-10 grid auto-rows-fr max-w-3xl gap-5 sm:grid-cols-2 sm:gap-6">
+          <div className="mx-auto mt-12 grid max-w-3xl gap-x-5 gap-y-10 sm:auto-rows-fr sm:grid-cols-2">
             {/* Free */}
-            <Reveal>
-              <div className="flex h-full min-h-[32rem] flex-col rounded-[18px] border border-black/[0.08] bg-white p-7">
+            <Reveal className="relative">
+              <LunchHandle pro={false} />
+              <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border-2 bg-white p-6 pt-0" style={{ borderColor: HAIR }}>
+                <span aria-hidden="true" className="-mx-6 mb-5 flex h-5 items-end justify-center border-b-[3px]" style={{ borderColor: MIDTONE }}><span className="h-4 w-10 translate-y-2 rounded-md" style={{ background: 'var(--ca-accent)' }} /></span>
                 <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-500">Everything you need to get booked.</p>
-                <div className="mt-6 flex items-end gap-1">
-                  <span className="pb-1.5 text-2xl font-bold">₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-2 text-sm text-slate-500">/month</span>
+                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
+                <div className="mt-4 flex items-end gap-1">
+                  <span className="pb-1 text-xl font-bold">₹</span>
+                  <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
+                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">Free forever · 9% per booking</p>
-                <ul className="mt-6 flex flex-col gap-3">
+                <p className="mt-1.5 text-xs font-semibold text-slate-600">Free forever · 9% per booking</p>
+                <ul className="mt-4 flex flex-col gap-2">
                   {FREE_PLAN.features.slice(0, 5).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
                       <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-auto pt-7">
+                <div className="mt-auto pt-5">
                   <CtaButton to={START} variant="ghost" className="w-full">Start on the Free Plan</CtaButton>
                 </div>
               </div>
             </Reveal>
 
             {/* Premium — recommended */}
-            <Reveal delay={0.08}>
-              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[18px] border-2 bg-white p-7 shadow-[0_24px_60px_-34px_rgba(20,38,26,0.35)]" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, var(--ca-primary), var(--ca-accent))' }} />
+            <Reveal delay={0.08} className="relative">
+              <LunchHandle pro={true} />
+              <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border-2 bg-white p-6 pt-0" style={{ borderColor: 'var(--ca-primary)' }}>
+                <span aria-hidden="true" className="-mx-6 mb-5 flex h-5 items-end justify-center border-b-[3px]" style={{ borderColor: 'var(--ca-primary)' }}><span className="h-4 w-10 translate-y-2 rounded-md" style={{ background: 'var(--ca-accent)' }} /></span>
                 <div className="flex items-center gap-2">
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
+                  <span className="rounded-full px-2 py-0.5 text-[12px] font-bold text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="mt-6 flex items-end gap-1">
-                  <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-2 text-sm text-slate-500">/month</span>
-                  {yearly && <span className="pb-2 ml-1 text-sm text-slate-400 line-through">₹{PREMIUM_PLAN.monthly}</span>}
+                <p className="mt-1 text-sm text-slate-600">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
+                <div className="mt-4 flex items-end gap-1">
+                  <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
+                  <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
+                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
+                  {yearly && <span className="pb-1.5 ml-1 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-6 flex flex-col gap-3">
+                <p className="mt-1.5 text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
+                <ul className="mt-4 flex flex-col gap-2">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
                     <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
                   </li>
@@ -596,7 +578,7 @@ export default function Nutritionists() {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-auto pt-7">
+                <div className="mt-auto pt-5">
                   <CtaButton to={START_PRO} className="w-full">Go Pro</CtaButton>
                 </div>
               </div>
@@ -605,7 +587,7 @@ export default function Nutritionists() {
 
           <Reveal delay={0.12} className="mt-8 text-center">
             <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
-            <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
+            <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
           </Reveal>
@@ -613,7 +595,7 @@ export default function Nutritionists() {
       </section>
 
       {/* ═══════════════ 10 · ABOUT (statement + 2x2 trust grid + ImgSlot cluster) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           {/* About illustration */}
           <Reveal className="order-2 w-full lg:order-1">
@@ -632,7 +614,7 @@ export default function Nutritionists() {
                 <div key={it.value} className="flex flex-col rounded-[14px] border border-black/[0.08] bg-white p-4 text-left">
                   <it.icon size={18} style={{ color: 'var(--ca-primary)' }} />
                   <div className="mt-2 text-sm font-bold text-[color:var(--ca-ink)]">{it.value}</div>
-                  <p className="mt-0.5 text-xs leading-snug text-slate-500">{it.label}</p>
+                  <p className="mt-0.5 text-xs leading-snug text-slate-600">{it.label}</p>
                 </div>
               ))}
             </Reveal>
@@ -649,44 +631,17 @@ export default function Nutritionists() {
       <PageByline />
       <PageGuides />
 
-      <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="faq" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="text-center lg:sticky lg:top-28 lg:text-left lg:[&_.text-center]:text-left lg:[&_.mx-auto]:mx-0">
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Questions? <span style={{ color: 'var(--ca-primary)' }}>We&apos;ve got answers.</span>
             </Reveal>
-            <ForFaqIntro accent="var(--ca-accent, var(--ca-primary))" />
+            <ForFaqIntro accent="var(--ca-primary)" />
           </div>
           <div className="min-w-0"><FaqAccordion /></div>
         </div>
       </section>
-
-      {/* ═══════════════ 12 · FINAL CTA (green + citrus glow + dot texture) ═══════════════ */}
-      <section className="relative overflow-hidden ft-fade-pad">
-        <FooterFade />
-        <div className="relative mx-auto w-full overflow-hidden px-8 py-16 text-center sm:px-12" style={{ background: 'linear-gradient(150deg, #0F4F27 0%, #15803D 100%)' }}>
-          {/* subtle dot texture */}
-          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.10) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
-          {/* citrus glow (mix-blend-screen) */}
-          <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full blur-3xl mix-blend-screen" style={{ background: 'radial-gradient(closest-side, rgba(202,138,4,0.6), transparent)' }} />
-          <div className="relative mx-auto w-full lg:w-[70%]">
-            <Reveal as="h2" className="font-heading text-[clamp(1.8rem,4.5vw,2.5rem)] font-extrabold leading-[1.1] tracking-tight text-white">
-              Spend less time scheduling. Spend more time with clients.
-            </Reveal>
-            <Reveal as="p" delay={0.06} className="mx-auto mt-4 text-base leading-relaxed text-white/80">
-              Set up your booking page today — free forever, ready to share in minutes.
-            </Reveal>
-            <Reveal delay={0.1} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            </Reveal>
-            <Reveal delay={0.14} className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2">
-              {['No credit card', 'Free forever', '0% on Pro'].map((t) => (
-                <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/75"><Check size={14} style={{ color: '#FDE68A' }} /> {t}</span>
-              ))}
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
     </div>
   );
 }
