@@ -5,14 +5,10 @@
 // PRECEDES /for/:profession in App.jsx. Keep in sync: App.jsx route, prerender.mjs,
 // sitemapService.js, Navbar "For professionals" menu.
 //
-// THEME: a precise clinical instrument panel — indigo + cyan, exact, technical,
-// trustworthy. Every content section is its OWN design, distinct from sibling /for/
-// pages. Mechanics unique to this page: audiogram/frequency SVG hero motif ·
-// segmented-tab service switcher · horizontal connected node rail (steps) ·
-// bordered logo-strip integrations · single indigo stat band with vertical rules ·
-// single spotlight testimonial with avatar-thumbnail switcher · row-by-row
-// comparison table · two-card SaaS pricing · split about with stacked ImgSlot +
-// trust facts · two-column FAQ · indigo final CTA with cyan glow + grid lines.
+// THEME: the sound lab — indigo + cyan, exact and trustworthy. Hearing-test console
+// with the service tabs as dials · four steps riding a sound wave · tool sockets ·
+// round level meters · a spotlight quote with its waveform · noise against a clean
+// tone above the row-by-row table · volume-slider pricing · sound bars per FAQ.
 // Only nav/hero shell/footer may resemble sibling pages.
 //
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive alt.
@@ -31,10 +27,10 @@ import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus,
+  ArrowRight, Check, X, 
   CalendarCheck, LayoutDashboard, BellRing, Share2,
   Ear, Stethoscope, Wind, Volume2, Mic, Activity,
-  Landmark, Lock, ShieldCheck, BadgePercent, Zap,
+  Landmark, Lock, ShieldCheck, BadgePercent, 
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
@@ -50,7 +46,9 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
+import { HAIR, TINT, PALE, MIDTONE, StepScene, StatRow, ToolMark } from './handParts';
+import { tabKeys } from './tabKeys';
 import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -146,6 +144,27 @@ const FAQ = [
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
+/* Signals: a clean tone, or noise. Points are fixed so every render matches. */
+const TONE = `M0 30${Array.from({ length: 12 }, (_, n) => `q12.5 ${n % 2 ? 44 : -44} 25 0`).join('')}`;
+const NOISE = `M0 30${[14, -22, 9, 25, -18, -6, 21, -25, 12, 17, -20, 6, 24, -14, -23, 11, 19, -9, 22, -19, 8, -24, 15, 20, -12, -17, 23, 5, -21, 13].map((y, n) => `L${(n + 1) * 10 - 5} ${30 + y}`).join('')}L300 30`;
+function Signal({ clear, className = 'h-12 w-full', stroke }) {
+  return <svg aria-hidden="true" viewBox="0 0 300 60" preserveAspectRatio="none" className={className} fill="none"><path d={clear ? TONE : NOISE} stroke={stroke || (clear ? 'var(--ca-primary)' : '#94a3b8')} strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /></svg>;
+}
+/* A rotary knob; `turn` is where its pointer sits, in degrees. */
+function Knob({ turn = 0, size = 44, on = true }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48" width={size} height={size} className="flex-shrink-0">
+      <circle cx="24" cy="24" r="21" fill="none" stroke={on ? 'var(--ca-accent)' : 'rgba(255,255,255,.45)'} strokeWidth="3.5" strokeDasharray="2 4.6" />
+      <circle cx="24" cy="24" r="15" fill={on ? '#fff' : 'rgba(255,255,255,.75)'} /><path d="M24 12v8" stroke="var(--ca-ink)" strokeWidth="3.6" strokeLinecap="round" transform={`rotate(${turn} 24 24)`} />
+    </svg>
+  );
+}
+/* Fixed-height sound bars. */
+function Bars({ heights, tone = 'currentColor', className = 'h-8' }) {
+  return <span aria-hidden="true" className={`flex items-center gap-[3px] ${className}`}>{heights.map((h, n) => <span key={n} className="w-1 rounded-full transition-[height] duration-200 motion-reduce:transition-none" style={{ height: `${h}%`, background: tone }} />)}</span>;
+}
+const VOICE = [20, 45, 80, 55, 95, 60, 30, 70, 100, 65, 40, 85, 50, 25, 60, 90, 45, 70, 35, 15];
+
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
   const styles = {
@@ -173,17 +192,14 @@ function ImgSlot({ alt, className = '', rounded = 'rounded-[16px]' }) {
 /* Decorative audiogram / frequency readout — the hero's "instrument panel" motif. */
 
 /* Bento-free service tile (no hover uplift). */
-function ServiceCard({ s }) {
+function ServiceCard({ s, turn }) {
   return (
-    <Link to={START} className="group flex h-full flex-col rounded-[14px] border border-black/[0.08] bg-white p-6 transition-all hover:border-[color:var(--ca-primary)]/40 hover:shadow-[0_18px_40px_-28px_rgba(67,56,202,0.4)] hover:no-underline">
-      <div className="flex items-start justify-between">
-        <span className="flex h-12 w-12 items-center justify-center rounded-[16px]" style={{ background: 'color-mix(in srgb, var(--ca-primary) 9%, transparent)', color: 'var(--ca-primary)' }}>
-          <s.icon size={22} />
-        </span>
-        <ArrowRight size={16} className="mt-1 text-slate-300 transition-colors group-hover:text-[color:var(--ca-primary)]" />
-      </div>
-      <h3 className="mt-4 font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{s.label}</h3>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">{s.desc}</p>
+    <Link to={START} aria-label={`${s.label} — create your page`} className="group flex h-full items-start gap-4 rounded-lg bg-white p-6 text-[color:var(--ca-ink)] transition-colors hover:bg-[color:var(--ca-cream)] hover:no-underline">
+      <span className="rounded-full p-1.5" style={{ background: 'var(--ca-ink)' }}><Knob turn={turn} /></span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2 font-heading text-[16px] font-bold"><s.icon size={18} aria-hidden="true" style={{ color: 'var(--ca-primary)' }} />{s.label}</span>
+        <span className="mt-1.5 block text-[13.5px] leading-relaxed text-slate-600">{s.desc}</span>
+      </span>
     </Link>
   );
 }
@@ -193,8 +209,8 @@ function ServicesTabs() {
   const [tab, setTab] = useState(0);
   const group = SERVICE_GROUPS[tab];
   return (
-    <div className="mt-10">
-      <div role="tablist" aria-label="ENT service categories" className="mx-auto flex max-w-xl flex-col gap-1.5 rounded-[14px] border border-black/[0.08] bg-white p-1.5 sm:flex-row">
+    <div className="mx-auto mt-10 max-w-4xl rounded-3xl p-4 sm:p-6" style={{ background: 'var(--ca-ink)' }}>
+      <div role="tablist" aria-label="ENT service categories" className="grid gap-2 sm:grid-cols-3">
         {SERVICE_GROUPS.map((g, i) => {
           const active = tab === i;
           return (
@@ -204,12 +220,13 @@ function ServicesTabs() {
               role="tab"
               id={`svtab-${g.id}`}
               aria-selected={active}
-              aria-controls={`svpanel-${g.id}`}
+              aria-controls={active ? `svpanel-${g.id}` : undefined}
+              {...tabKeys(i, tab, SERVICE_GROUPS.length, setTab)}
               onClick={() => setTab(i)}
-              className="flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold transition-colors"
-              style={active ? { background: 'var(--ca-primary)', color: '#fff' } : { color: '#64748b' }}
+              className="flex items-center justify-center gap-3 rounded-full px-3 py-2 text-[14px] font-bold text-white transition-colors"
+              style={{ background: active ? 'var(--ca-primary)' : 'rgba(255,255,255,0.1)' }}
             >
-              <g.icon size={16} /> {g.label}
+              <Knob size={34} on={active} turn={active ? 40 : -110} /> {g.label}
             </button>
           );
         })}
@@ -224,34 +241,25 @@ function ServicesTabs() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.28 }}
-          className="mx-auto mt-8 grid max-w-3xl gap-4 sm:grid-cols-2"
+          className="mt-4 grid gap-3 sm:grid-cols-2"
         >
-          {group.items.map((s) => <ServiceCard key={s.label} s={s} />)}
+          {group.items.map((s, n) => <ServiceCard key={s.label} s={s} turn={[-60, 75][n]} />)}
         </motion.div>
       </AnimatePresence>
     </div>
   );
 }
 
-/* Horizontal connected node rail — numbered nodes joined by a line, cards hanging below. */
+/* Four steps riding one sound wave. */
 function StepsRail() {
   return (
-    <div className="relative mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-      <span aria-hidden className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-6 hidden h-[2px] lg:block" style={{ background: 'linear-gradient(90deg, transparent, var(--ca-primary) 14%, var(--ca-accent) 86%, transparent)' }} />
-      {STEPS.map((s, i) => (
-        <Reveal key={s.title} delay={i * 0.08} className="relative flex flex-col items-center text-center">
-          <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full font-heading text-base font-extrabold text-white shadow-[0_10px_22px_-10px_rgba(67,56,202,0.7)]" style={{ background: 'var(--ca-primary)' }}>
-            {String(i + 1).padStart(2, '0')}
-          </span>
-          <div className="mt-5 flex w-full flex-col items-center rounded-[14px] border border-black/[0.08] bg-white p-6">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[16px]" style={{ background: 'color-mix(in srgb, var(--ca-accent) 12%, transparent)', color: 'var(--ca-accent)' }}>
-              <s.icon size={18} />
-            </span>
-            <h3 className="mt-3 font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{s.title}</h3>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">{s.desc}</p>
-          </div>
-        </Reveal>
-      ))}
+    <div className="relative">
+      <svg aria-hidden="true" viewBox="0 0 1200 120" preserveAspectRatio="none" className="absolute inset-x-0 top-0 hidden h-[120px] w-full lg:block" fill="none">
+        <path d="M0 60q75-110 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0" stroke="var(--ca-accent)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <StepScene steps={STEPS} artClass="h-[120px] !items-center" art={(i, s) => (
+        <span className="relative flex h-20 w-20 items-center justify-center rounded-full border-[6px]" style={{ background: 'var(--ca-primary)', borderColor: 'var(--ca-grey)', color: '#fff' }}><s.icon size={28} /></span>
+      )} />
     </div>
   );
 }
@@ -259,16 +267,14 @@ function StepsRail() {
 /* One bordered-panel integration item. */
 function ToolItem({ t }) {
   return (
-    <div className="flex items-center gap-3 rounded-[16px] border border-black/[0.07] bg-white px-4 py-3.5 transition-colors hover:border-[color:var(--ca-primary)]/30">
-      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-[color:var(--ca-grey)]">
-        {t.logo
-          ? <img src={t.logo} alt="" loading="lazy" className="h-5 w-5 object-contain" />
-          : <ToolLogo name={t.icon} size={20} className="h-5 w-5" />}
-      </span>
-      <div className="min-w-0">
+    <div className="flex h-full items-center gap-3 rounded-lg p-4" style={{ background: PALE }}>
+      <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-white"><ToolMark t={t} /></span>
+      <div className="min-w-0 flex-1">
         <div className="text-sm font-bold leading-tight text-[color:var(--ca-ink)]">{t.name}</div>
-        <div className="mt-0.5 break-words text-xs leading-snug text-slate-500">{t.sub}</div>
+        <div className="mt-0.5 break-words text-[12.5px] leading-snug text-slate-600">{t.sub}</div>
       </div>
+      {/* the socket it plugs into */}
+      <span aria-hidden="true" className="h-7 w-7 flex-shrink-0 rounded-full border-[7px]" style={{ borderColor: MIDTONE, background: 'var(--ca-ink)' }} />
     </div>
   );
 }
@@ -286,12 +292,13 @@ function TestimonialSpotlight() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.3 }}
-          className="rounded-[20px] border border-black/[0.08] bg-white p-8 text-center shadow-[0_24px_60px_-40px_rgba(30,27,58,0.4)] sm:p-10"
+          className="rounded-3xl border-2 bg-white p-8 text-center sm:p-10" style={{ borderColor: HAIR }}
         >
+          <Bars heights={VOICE} tone="var(--ca-accent)" className="h-12 justify-center" />
           <blockquote className="mt-5 font-heading text-xl font-semibold leading-snug text-[color:var(--ca-ink)] sm:text-2xl">&ldquo;{t.quote}&rdquo;</blockquote>
           <figcaption className="mt-6 text-sm">
             <span className="font-bold text-[color:var(--ca-ink)]">{t.name}</span>
-            <span className="text-slate-500"> · {t.role} · {t.company}</span>
+            <span className="text-slate-600"> · {t.role} · {t.company}</span>
           </figcaption>
         </motion.figure>
       </AnimatePresence>
@@ -315,7 +322,7 @@ function TestimonialSpotlight() {
           );
         })}
       </div>
-      <p className="mt-5 text-center text-xs text-slate-400">Real Meeticulous hosts on scheduling and admin — not patients, and not about treatment.</p>
+      <p className="mt-5 text-center text-xs text-slate-600">Real Meeticulous hosts on scheduling and admin — not patients, and not about treatment.</p>
     </div>
   );
 }
@@ -334,14 +341,12 @@ function FaqAccordion() {
           className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-transform duration-300" style={{ backgroundColor: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)', transform: isOpen ? 'rotate(45deg)' : 'none' }}>
-            <Plus size={15} />
-          </span>
+          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full" style={isOpen ? { background: 'var(--ca-primary)', color: '#fff' } : { background: TINT, color: 'var(--ca-primary)' }}><Bars heights={isOpen ? [45, 100, 65, 85] : [25, 25, 25, 25]} className="h-4" /></span>
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-500">{f.a}</p>
+              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-600">{f.a}</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -395,7 +400,7 @@ export default function EntSpecialists() {
   };
 
   return (
-    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="for-theme overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <style>{`
         @keyframes ent-eqpulse { 0%,100%{transform:scaleY(0.78)} 50%{transform:scaleY(1)} }
         .eq-bar { transform-box: fill-box; transform-origin: bottom; animation: ent-eqpulse 1.8s ease-in-out infinite; }
@@ -445,13 +450,13 @@ export default function EntSpecialists() {
               </Reveal>
               <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
                 <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
-                <a href="#how" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline">
-                  See How It Works <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-                </a>
+                <Link to="/team/book-a-demo-for-meeticulous" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline">
+                  Book A Demo <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+                </Link>
               </Reveal>
               <Reveal instant delay={0.14} className="mt-8 hidden lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
                 {HERO_TRUST.map((t) => (
-                  <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-500">
+                  <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-600">
                     <Check size={14} style={{ color: 'var(--ca-accent)' }} /> {t}
                   </span>
                 ))}
@@ -469,11 +474,12 @@ export default function EntSpecialists() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for ENT specialists, <span style={{ color: 'var(--ca-primary)' }}>built around how you work.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-600">
               From ENT consultations to audiology, sinus care and surgical reviews — switch a category to see what patients can book in seconds.
             </Reveal>
           </div>
           <Reveal delay={0.08}><ServicesTabs /></Reveal>
+          <Reveal delay={0.1} className="mt-10 text-center"><CtaButton to={START}>Create your page <ArrowRight size={15} /></CtaButton></Reveal>
         </div>
       </section>
 
@@ -484,7 +490,7 @@ export default function EntSpecialists() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               From a ringing reception to a <span style={{ color: 'var(--ca-primary)' }}>confirmed, paid consult.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               Four steps. Live in minutes, booked in seconds.
             </Reveal>
           </div>
@@ -499,7 +505,7 @@ export default function EntSpecialists() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Works with the tools you <span style={{ color: 'var(--ca-primary)' }}>already use.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               Connect your calendar, payments and WhatsApp — Meeticulous fits your clinic, no rewiring.
             </Reveal>
           </div>
@@ -518,14 +524,18 @@ export default function EntSpecialists() {
 
       {/* ═══════════════ 6 · IMPACT (single indigo band, vertical rules) ═══════════════ */}
       <section className="px-5 py-16 sm:px-8" style={{ background: 'var(--ca-primary)' }}>
-        <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-white/20">
-          {METRICS.map((m, i) => (
-            <Reveal key={m.l} delay={i * 0.06} className="text-center lg:px-6">
-              <div className="font-heading text-5xl font-extrabold tracking-tight text-white sm:text-6xl">{m.v}</div>
-              <div className="mt-2 text-sm font-bold text-white">{m.l}</div>
-              <p className="mt-1.5 text-xs leading-relaxed text-white/65">{m.note}</p>
-            </Reveal>
-          ))}
+        <div className="mx-auto max-w-6xl">
+          <StatRow dark className="" metrics={METRICS} figure={(v, i) => (
+            <div className="relative mx-auto h-[172px] w-[172px]">
+              {/* a level meter */}
+              <svg aria-hidden="true" viewBox="0 0 172 172" className="absolute inset-0 h-full w-full" fill="none">
+                <circle cx="86" cy="86" r="82" fill="var(--ca-ink)" stroke="rgba(255,255,255,.35)" strokeWidth="3" />
+                <circle cx="86" cy="86" r="68" stroke="rgba(255,255,255,.55)" strokeWidth="9" strokeDasharray="2.5 7.4" pathLength="360" style={{ strokeDasharray: '2 7', strokeDashoffset: 0 }} transform="rotate(135 86 86)" />
+                <path d={`M86 86m0-60v14`} stroke="color-mix(in srgb, var(--ca-accent) 60%, white)" strokeWidth="7" strokeLinecap="round" transform={`rotate(${[118, -118, -60, 40][i]} 86 86)`} />
+              </svg>
+              <span className="absolute inset-0 flex items-center justify-center font-heading text-3xl font-extrabold tracking-tight text-white">{v}</span>
+            </div>
+          )} />
         </div>
       </section>
 
@@ -549,9 +559,10 @@ export default function EntSpecialists() {
               Manual reception vs <span style={{ color: 'var(--ca-primary)' }}>an automated clinic workflow.</span>
             </Reveal>
           </div>
-          <Reveal delay={0.08} className="mx-auto mt-12 max-w-4xl overflow-hidden rounded-[16px] border border-black/[0.08] bg-white shadow-[0_14px_40px_-30px_rgba(30,27,58,0.35)]">
+          <Reveal delay={0.08} className="mx-auto mt-12 max-w-4xl overflow-hidden rounded-2xl border-2 bg-white" style={{ borderColor: HAIR }}>
+            <div aria-hidden="true" className="grid grid-cols-2"><div className="px-4 py-5 sm:px-8" style={{ background: 'var(--ca-grey)' }}><Signal /></div><div className="px-4 py-5 sm:px-8" style={{ background: PALE }}><Signal clear /></div></div>
             <div className="grid grid-cols-2 border-b-2" style={{ borderColor: 'var(--ca-primary)' }}>
-              <div className="flex items-center gap-2 px-5 py-4 sm:px-6"><X size={16} className="text-slate-400" /><span className="font-heading text-sm font-bold text-slate-500">The manual way</span></div>
+              <div className="flex items-center gap-2 px-5 py-4 sm:px-6"><X size={16} className="text-slate-600" /><span className="font-heading text-sm font-bold text-slate-600">The manual way</span></div>
               <div className="flex items-center gap-2 border-l border-black/[0.06] px-5 py-4 sm:px-6" style={{ background: 'color-mix(in srgb, var(--ca-primary) 5%, transparent)' }}><Check size={16} style={{ color: 'var(--ca-primary)' }} /><span className="font-heading text-sm font-bold text-[color:var(--ca-ink)]">With Meeticulous</span></div>
             </div>
             {COMPARE_ROWS.map((row, i) => (
@@ -560,14 +571,14 @@ export default function EntSpecialists() {
                   <X size={16} className="mt-0.5 flex-shrink-0 text-slate-300" />
                   <div>
                     <p className="text-[14px] font-semibold text-slate-600">{row.old.t}</p>
-                    <p className="mt-0.5 text-[13px] leading-snug text-slate-400">{row.old.d}</p>
+                    <p className="mt-0.5 text-[13px] leading-snug text-slate-600">{row.old.d}</p>
                   </div>
                 </div>
                 <div className="flex gap-2.5 border-l border-t border-black/[0.06] px-5 py-4 sm:px-6" style={{ background: 'color-mix(in srgb, var(--ca-primary) 4%, transparent)' }}>
                   <Check size={16} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--ca-primary)' }} />
                   <div>
                     <p className="text-[14px] font-semibold text-[color:var(--ca-ink)]">{row.now.t}</p>
-                    <p className="mt-0.5 text-[13px] leading-snug text-slate-500">{row.now.d}</p>
+                    <p className="mt-0.5 text-[13px] leading-snug text-slate-600">{row.now.d}</p>
                   </div>
                 </div>
               </div>
@@ -583,33 +594,34 @@ export default function EntSpecialists() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start small. <span style={{ color: 'var(--ca-primary)' }}>Grow as your clinic does.</span>
             </Reveal>
-            <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-600">
               Choose a plan that fits your clinic today. Upgrade when you need more.
             </Reveal>
           </div>
 
           <Reveal delay={0.1} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>Monthly</button>
+            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
             <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
               <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
             </button>
-            <span className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </span>
+            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
+              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
+            </button>
           </Reveal>
 
-          <div className="mx-auto mt-10 grid auto-rows-fr max-w-3xl gap-5 sm:grid-cols-2 sm:gap-6">
+          <div className="mx-auto mt-12 grid auto-rows-fr max-w-3xl gap-x-6 gap-y-6 sm:grid-cols-2">
             {/* Starter (free) */}
-            <Reveal>
-              <div className="flex h-full min-h-[32rem] flex-col rounded-[18px] border border-black/[0.08] bg-white p-7">
+            <Reveal className="relative">
+              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-2xl border-2 bg-white p-7 pt-9" style={{ borderColor: HAIR }}>
+                <span aria-hidden="true" className="relative mb-7 block h-2.5 rounded-full" style={{ background: TINT }}><span className="absolute inset-y-0 left-0 rounded-full" style={{ width: '30%', background: 'var(--ca-primary)' }} /><span className="absolute top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-[7px] bg-white" style={{ left: '30%', borderColor: 'var(--ca-primary)' }} /></span>
                 <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-500">Everything you need to get booked.</p>
+                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold">₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-2 text-sm text-slate-500">/month</span>
+                  <span className="pb-2 text-sm text-slate-600">/month</span>
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">Free forever · 9% per booking</p>
+                <p className="mt-1.5 text-xs font-semibold text-slate-600">Free forever · 9% per booking</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   {FREE_PLAN.features.slice(0, 5).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
@@ -623,24 +635,24 @@ export default function EntSpecialists() {
             </Reveal>
 
             {/* Pro (premium) — recommended */}
-            <Reveal delay={0.08}>
-              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[18px] border-2 bg-white p-7 shadow-[0_24px_60px_-32px_rgba(30,27,58,0.28)]" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, var(--ca-primary), var(--ca-accent))' }} />
+            <Reveal delay={0.08} className="relative">
+              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-2xl border-2 bg-white p-7 pt-9" style={{ borderColor: 'var(--ca-primary)' }}>
+                <span aria-hidden="true" className="relative mb-7 block h-2.5 rounded-full" style={{ background: TINT }}><span className="absolute inset-y-0 left-0 rounded-full" style={{ width: '92%', background: 'var(--ca-primary)' }} /><span className="absolute top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-[7px] bg-white" style={{ left: '92%', borderColor: 'var(--ca-primary)' }} /></span>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                    <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
+                    <span className="rounded-full px-2 py-0.5 text-[12px] font-bold text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
                   </div>
-                  {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: 'var(--ca-accent)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
+                  {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: 'var(--ca-primary)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
                 </div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-600">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-2 text-sm text-slate-500">/month</span>
-                  {yearly && <span className="pb-2 ml-1 text-sm text-slate-400 line-through">₹{PREMIUM_PLAN.monthly}</span>}
+                  <span className="pb-2 text-sm text-slate-600">/month</span>
+                  {yearly && <span className="pb-2 ml-1 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
+                <p className="mt-1.5 text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
                     <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
@@ -659,8 +671,8 @@ export default function EntSpecialists() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
-            <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
+            <span className="flex items-center gap-1.5 text-sm text-slate-600"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
+            <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
           </Reveal>
@@ -685,7 +697,7 @@ export default function EntSpecialists() {
                   </span>
                   <div>
                     <div className="text-sm font-bold text-[color:var(--ca-ink)]">{it.value}</div>
-                    <div className="mt-0.5 text-[12px] leading-snug text-slate-500">{it.label}</div>
+                    <div className="mt-0.5 text-[12px] leading-snug text-slate-600">{it.label}</div>
                   </div>
                 </div>
               ))}
@@ -712,30 +724,11 @@ export default function EntSpecialists() {
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Questions? <span style={{ color: 'var(--ca-primary)' }}>We&apos;ve got answers.</span>
             </Reveal>
-            <ForFaqIntro accent="var(--ca-accent, var(--ca-primary))" />
+            <ForFaqIntro accent="var(--ca-primary)" />
           </div>
           <div className="min-w-0"><FaqAccordion /></div>
         </div>
       </section>
-
-      {/* ═══════════════ 12 · FINAL CTA (indigo + cyan glow + grid lines) ═══════════════ */}
-      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: 'linear-gradient(150deg, #312E81 0%, #4338CA 100%)' }}>
-        <FooterFade />
-        <div className="relative mx-auto w-full lg:w-[70%]">
-          <Reveal as="h2" delay={0.04} className="font-heading text-[clamp(1.8rem,4.5vw,2.6rem)] font-extrabold leading-[1.1] tracking-tight text-white">
-              Spend less time scheduling. Spend more time with patients.
-            </Reveal>
-          <Reveal as="p" delay={0.08} className="mx-auto mt-4 text-base leading-relaxed text-white/75">
-              Set up your clinic&apos;s booking page today — free forever, ready to share in minutes.
-            </Reveal>
-          <Reveal delay={0.16} className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2">
-              {['No credit card', 'Free forever', '0% on Pro'].map((t) => (
-                <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70"><Check size={14} style={{ color: '#67E8F9' }} /> {t}</span>
-              ))}
-            </Reveal>
-        </div>
-      </section>
-
     </div>
   );
 }
