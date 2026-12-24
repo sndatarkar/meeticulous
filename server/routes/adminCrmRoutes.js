@@ -79,6 +79,7 @@ router.post('/leads/:id/call', manage, c.logCall);
 router.post('/leads/:id/whatsapp', manage, c.sendWhatsApp);
 router.post('/leads/:id/email', manage, c.sendEmail);
 router.post('/leads/:id/follow-ups', manage, c.createFollowUp);
+router.post('/leads/:id/come-back', manage, c.comeBack);
 router.post('/leads/:id/enroll', manage, c.enroll);
 
 // Relationship Desk — "who to talk to today" (open recs ranked by priority + health).
