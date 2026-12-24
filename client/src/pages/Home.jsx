@@ -863,7 +863,8 @@ export const HomeLayout = ({ content }) => {
                   Google API Services User Data Policy
                 </a>
                 , including the Limited Use requirements. Read more in our{" "}
-                <Link to="/privacy" className="font-medium text-primary-cta hover:underline">Privacy Policy</Link>.
+                <Link to="/privacy" className="font-medium text-primary-cta hover:underline">Privacy Policy</Link>{" "}
+                or on our <Link to="/security" className="font-medium text-primary-cta hover:underline">security page</Link>.
               </p>
             </div>
           </Reveal>
