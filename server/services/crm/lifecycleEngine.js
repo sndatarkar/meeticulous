@@ -112,7 +112,7 @@ function decide(lead, ctx = {}, now = Date.now()) {
     // Onboarded (paid) but no booking yet → help land the first.
     nextAction = 'Enroll: Activated-no-booking'; enroll = SEQ.NO_BOOKING;
   } else if (status === 'qualified' || status === 'replied' || intent === 'high') {
-    nextAction = 'Human contact';
+    nextAction = rules.HUMAN_ACTION;
   } else if (lead.profile_id && !onboardingComplete && daysSince(lead.created_at, now) >= STALE_SIGNUP_DAYS) {
     // Onboarding stalled → nudge the FIRST unfilled step on the go-live path.
     if (!hasPhoto) { nextAction = 'Enroll: add photo'; enroll = SEQ.NO_PHOTO; }
