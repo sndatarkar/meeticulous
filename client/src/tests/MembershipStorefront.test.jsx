@@ -108,6 +108,7 @@ describe('checkout', () => {
     auth.user = { id: 'u', name: 'Riya' };
     checkout(TIERS[3], 'inner-circle');
     expect(screen.getByText('Inner Circle is opening soon')).toBeTruthy();
+    expect(screen.queryByText(/first benefit/)).toBeNull(); // it may be the host who isn't ready
     expect(screen.queryByRole('button', { name: /pay/i })).toBeNull();
   });
   test('flag off: no terms box', () => {

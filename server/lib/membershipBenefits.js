@@ -75,6 +75,12 @@ const ALL_ENTITLEMENTS = Object.freeze(answer(() => true));
 const canSell = (tier) => tier?.type !== 'paid' || !list(tier).length || list(tier).some((x) => x.status === 'active');
 
 /**
+ * Should the page say "Opening soon" instead of offering a paid tier? Also while its host cannot
+ * take payments yet (`hostCanSell`, payoutEligibility.sellerReadiness). Checkout refuses both.
+ */
+const openingSoon = (tier, hostCanSell) => tier?.type === 'paid' && (!hostCanSell || !canSell(tier));
+
+/**
  * The short list older surfaces show (pass cards, checkout, search results). What the host wrote
  * as perks, or else the benefits that are really there. Never a promise that is still coming.
  */
@@ -93,4 +99,4 @@ function cleanFaqs(input) {
   return faqs.some((f) => !f.question || !f.answer) ? { error: 'Every question needs an answer.' } : { faqs };
 }
 
-module.exports = { publicPerks, benefitsOf, cleanFaqs, benefitList: list, ENTITLEMENTS, cleanBenefits, tiersUpTo, entitlementsOf, canSell, NO_ENTITLEMENTS, ALL_ENTITLEMENTS };
+module.exports = { publicPerks, benefitsOf, cleanFaqs, benefitList: list, ENTITLEMENTS, cleanBenefits, tiersUpTo, entitlementsOf, canSell, openingSoon, NO_ENTITLEMENTS, ALL_ENTITLEMENTS };
