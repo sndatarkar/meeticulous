@@ -1,5 +1,5 @@
 /* ============================================================
-   Rival colours: /compare/* pages only (2026-12-23, pending design owner sign-off)
+   Rival colours: /compare/* pages only (2026-12-23, approved 2026-12-24)
    ------------------------------------------------------------
    On a comparison page the other product is shown in ITS colours and
    Meeticulous in ours, so a reader can tell the two sides apart at a glance.
@@ -30,7 +30,7 @@
 
 /* ------------------------------------------------------------
    Page look: a comparison page in the rival's layout and rhythm, in OUR colours
-   (founder brief 2026-12-23, pending design owner sign-off). Goes on the page wrapper
+   (founder brief 2026-12-23, approved 2026-12-24). Goes on the page wrapper
    as data-look="<key>". Gradients are built from brand tokens only.
    ------------------------------------------------------------ */
 [data-look="calendly"]{
