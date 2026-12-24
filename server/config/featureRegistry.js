@@ -38,6 +38,8 @@ const REGISTRY = [
 
   // ── VENDOR · Products ────────────────────────────────────────
   { key: 'digital_products',     label: 'Digital Products',     category: 'Products', scope: 'vendor',   description: 'Sell downloadable digital products. Off = product mutations blocked.' },
+  // Opt-in, ships OFF. Also in FAIL_CLOSED_KEYS and SAFETY_KEYS. Needs the four R2_* variables.
+  { key: 'r2_product_files',     label: 'Large product files (Cloudflare R2)', category: 'Products', scope: 'vendor', enabled: false, description: 'New product files up to 100 MB upload straight to private Cloudflare R2 storage. Ships OFF. Off = new files use the current upload (2 MB). Files already in R2 stay downloadable either way.' },
 
   // ── VENDOR · Clients (Studio CRM) ────────────────────────────
   { key: 'crm',                  label: 'Client CRM',           category: 'Clients',  scope: 'vendor',   description: 'Studio client records, notes, files & walk-ins. Off = Clients section hidden and CRM API blocked.' },
@@ -219,6 +221,7 @@ const SAFETY_KEYS = [
   // degrades; bookings never do.
   'analytics_ingest',
   'host_webhooks',      // sends guest name, email and phone to outside tools: off means off for every plan
+  'r2_product_files',   // where paid files are stored: off means no new uploads there, for every plan
 ];
 
 module.exports = { REGISTRY, KEYS, SAFETY_KEYS };

@@ -8,6 +8,7 @@ const { safeError } = require('../utils/httpError');
 const { fetchAll } = require('../lib/fetchAll');
 const responseCache = require('../services/responseCache');
 const { setPublicCache } = require('../utils/httpCache');
+const { closedHosts } = require('../services/hostPage');
 const { MIN_REAL_HOSTS_TO_INDEX_PROFESSION, fetchInternalHostIds } = require('../lib/professionIndexing');
 
 const DIRECTORY_CACHE_MS = Number(process.env.SERVICES_DIRECTORY_CACHE_MS) || 300_000;
@@ -104,7 +105,8 @@ const getProfession = async (req, res) => {
             .not('username', 'is', null)
             .limit(60);
         }
-        const listed = (h.data || []).filter((p) => p.username);
+        const closed = await closedHosts();
+        const listed = (h.data || []).filter((p) => p.username && !closed.ids.has(p.id));
         hosts = listed.map((p) => ({
           username: p.username, name: p.name || p.username,
           profession: p.profession || null, profile_image: p.profile_image || null,

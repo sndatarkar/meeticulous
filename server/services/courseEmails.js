@@ -8,6 +8,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const { formatInr } = require('../utils/bookingEmailExtras');
+const { isHostPageClosed } = require('./hostPage');
 
 async function sendCourseEnrolled({ courseId, email, phone = null, name, buyerId = null, amountInr = 0 }) {
   try {
@@ -19,7 +20,9 @@ async function sendCourseEnrolled({ courseId, email, phone = null, name, buyerId
     if (!host?.username) return;
     const base = process.env.CLIENT_URL || 'https://meeticulous.com';
     const amountLabel = amountInr > 0 ? formatInr(amountInr) : 'Free';
-    const courseUrl = `${base}/${host.username}/courses/${course.slug || course.id}/enrolled`;
+    // Closed page: the course URL opens only for a signed-in buyer, so send them to the list that signs them in.
+    const courseUrl = await isHostPageClosed({ username: host.username })
+      ? `${base}/user/courses` : `${base}/${host.username}/courses/${course.slug || course.id}/enrolled`;
     const hostName = host.name || host.username;
     await NotificationEngine.send({
       event: 'COURSE_ENROLLED',

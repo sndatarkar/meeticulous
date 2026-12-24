@@ -143,8 +143,8 @@ jobs:
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
-      - name: Analytics store against Postgres
-        run: npx jest tests/integration/intelStore --runInBand
+      - name: Analytics store and credit notes against Postgres
+        run: npx jest tests/integration/intelStore tests/integration/creditNotesSql --runInBand
         env:
           NODE_ENV: test
           DATABASE_URL_TEST: postgres://postgres:test@localhost:5432/mttest

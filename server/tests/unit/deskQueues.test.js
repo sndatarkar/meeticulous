@@ -97,3 +97,21 @@ test('snoozing a host takes them off the desk until the follow-up is due', async
   d = await getDesk();
   expect(d.needs_attention.leads[0].reasons).toEqual(['Follow-up overdue', 'Live — no booking yet']);
 });
+
+test('a snoozed lead stays off every queue, and a newer reply brings it back', async () => {
+  const later = { lead_id: 'x', status: 'open', due_at: '2999-01-01T00:00:00Z', created_at: '2025-03-01T00:00:00Z' };
+  T.lead_follow_ups = [later];
+  const x = { intent: 'high', next_action: 'Human contact', next_action_at: past, expected_value_paise: 100, last_activity_at: past };
+  T.leads = [lead('x', { ...x, last_reply_at: '2025-02-01T00:00:00Z' })];
+  for (const q of Object.values(await getDesk())) expect(q.count).toBe(0);
+  T.leads = [lead('x', { ...x, last_reply_at: '2025-04-01T00:00:00Z' })];
+  const d = await getDesk();
+  expect([ids(d.replies), ids(d.needs_attention), d.high_intent.count]).toEqual([['x'], ['x'], 0]);
+});
+
+test('rows say how a lead can be reached, never the address or number', async () => {
+  T.leads = [lead('x', { intent: 'high', email: 'x@example.test' })];
+  const [row] = (await getDesk()).high_intent.leads;
+  expect(row).toMatchObject({ has_email: true, has_phone: false });
+  expect(JSON.stringify(row)).not.toContain('example.test');
+});

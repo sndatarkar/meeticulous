@@ -6,6 +6,7 @@
 // public/marketing use. An edit sends the review back to 'pending'.
 const { supabaseAdmin } = require("../config/supabase");
 const { safeError } = require("../utils/httpError");
+const { closedHosts } = require("../services/hostPage");
 
 const MAX_TITLE = 120;
 const MIN_BODY = 10;
@@ -90,6 +91,7 @@ const listPublic = async (req, res) => {
       ? await supabaseAdmin.from("profiles").select("id, name, username, profile_image, profession").in("id", ids)
       : { data: [] };
     const pMap = new Map((profiles || []).map((p) => [p.id, p]));
+    const closed = await closedHosts(); // no link to a closed page
 
     // Public shape only — never phone/email. Username/profession only for hosts
     // (a host's public page is the "verified" link; guests have none).
@@ -100,7 +102,7 @@ const listPublic = async (req, res) => {
         ...r,
         name: p.name || (host ? "Meeticulous host" : "Meeticulous guest"),
         avatar: p.profile_image || null,
-        username: host ? p.username || null : null,
+        username: host && !closed.ids.has(user_id) ? p.username || null : null,
         profession: host ? p.profession || null : null,
       };
     });

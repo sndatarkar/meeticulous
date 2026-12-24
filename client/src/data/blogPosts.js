@@ -361,6 +361,324 @@ export const BLOG_POSTS = [
   ]
 },
 {
+  "slug": "cal-com-alternatives-india",
+  "title": "Cal.com Alternatives in India: 8 Tools Compared (2027)",
+  "date": "Dec 24, 2026",
+  "icons": [
+    "scale",
+    "wallet",
+    "calendar"
+  ],
+  "author": "Shubham N Datarkar",
+  "readMins": 10,
+  "category": "Comparison",
+  "image": null,
+  "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/cal-com-alternatives-india.jpg",
+  "excerpt": "Cal.com is free for one person, but takes payment through Stripe, PayPal or Cal Pay. Eight alternatives for India compared on UPI, price and commission.",
+  "summary": [
+    "Cal.com is hard to beat for free scheduling. The gap in India is payment: its pricing page lists Stripe and PayPal, and does not mention UPI.",
+    "UPI at booking: Meeticulous and Topmate have it built in. Zoho Bookings does it through your own Razorpay account, on its Premium plan.",
+    "Calendly, TidyCal, Setmore, SimplyBook.me and Acuity suit people paid from abroad, or who only need the calendar.",
+    "On ₹30,000 of appointments a month, platform cost runs from ₹199 (Meeticulous Pro) to ₹3,540 (Topmate) among the three that take UPI."
+  ],
+  "body": [
+    {
+      "p": "<b>Short answer:</b> the best Cal.com alternatives in India for paid appointments are Meeticulous, Zoho Bookings and Topmate, because clients can pay by UPI when they book. Meeticulous is free on Starter with a 9% commission, or ₹199 a month on Pro with 0% commission on appointments. Zoho Bookings needs its Premium plan and your own Razorpay account. Topmate takes 10% of each sale. If you only need free scheduling, stay with Cal.com, or look at TidyCal and Setmore."
+    },
+    {
+      "info": {
+        "title": "How we compared",
+        "text": "We read each tool’s own pricing page on 24 December 2026, and its product and help pages on 23 and 24 December. Prices are in the currency each company publishes. “Not listed” means the pages we read do not say, not that the tool cannot do it. Disclosure: Meeticulous is our product, so its limits are listed here too."
+      }
+    },
+    {
+      "h2": "Why look for a Cal.com alternative in India?"
+    },
+    {
+      "p": "Cal.com is a good scheduler, and its Individuals plan is free for one user with unlimited links and calendars, according to [Cal.com’s pricing page](https://cal.com/pricing). People in India usually start looking elsewhere when they want to charge for the appointment. Cal.com takes payment through Stripe, PayPal or its own Cal Pay, and each one is awkward for an Indian client paying an Indian professional."
+    },
+    {
+      "ul": [
+        "<b>Stripe:</b> a business in India cannot sign up on the website and has to ask for an invite, according to [Stripe’s India documentation](https://docs.stripe.com/india-accept-international-payments).",
+        "<b>PayPal:</b> it closed payments between Indian buyers and Indian sellers on 1 April 2021 and kept only international sales, as [TechCrunch reported](https://techcrunch.com/2021/02/04/paypal-is-shutting-down-domestic-payments-business-in-india).",
+        "<b>Cal Pay:</b> it needs no Stripe or PayPal account, but fees come out of every payment and every withdrawal. In Cal.com’s own example, a $55 booking reaches the bank as $48.88. The withdrawal options it lists are card, ACH, wire, PayPal and Cash App."
+      ]
+    },
+    {
+      "quote": "“Stripe is available by invite only in India.”",
+      "cite": "Stripe documentation, read on 24 December 2026"
+    },
+    {
+      "p": "If your clients are in the US or Europe and you already have a Stripe account, none of this matters and Cal.com may still be your best choice. If they are in Pune or Patna and want to pay by UPI, it matters on the first booking."
+    },
+    {
+      "h2": "Cal.com alternatives in India compared"
+    },
+    {
+      "table": {
+        "head": [
+          "Tool",
+          "Free plan",
+          "Paid plan from",
+          "UPI at booking",
+          "Commission on appointments"
+        ],
+        "rows": [
+          [
+            "Cal.com (for reference)",
+            "Yes, 1 user",
+            "$12 a user a month, billed yearly (Teams)",
+            "Not listed",
+            "None listed on Stripe or PayPal; Cal Pay charges fees"
+          ],
+          [
+            "Meeticulous",
+            "Yes, unlimited bookings",
+            "₹199 a month or ₹1,199 a year, GST included",
+            "Yes, built in",
+            "9% on Starter, 0% on Pro"
+          ],
+          [
+            "Zoho Bookings",
+            "Yes, 1 user, no payments",
+            "₹360 a user a month billed yearly; ₹540 for Premium, which adds payments",
+            "Through your own Razorpay account",
+            "Not listed"
+          ],
+          [
+            "Topmate",
+            "No subscription",
+            "No subscription",
+            "Yes, built in",
+            "10% on your link, 20% on marketplace sales"
+          ],
+          [
+            "Calendly",
+            "Yes, 1 event type",
+            "$10 a seat a month, billed yearly",
+            "No",
+            "None"
+          ],
+          [
+            "TidyCal",
+            "Yes, unlimited bookings",
+            "$29 once, or $12 a month",
+            "Not listed",
+            "1% on Stripe payments; none on Pro"
+          ],
+          [
+            "Setmore",
+            "Yes, up to 4 users",
+            "$5 a user a month, billed yearly",
+            "No",
+            "None"
+          ],
+          [
+            "SimplyBook.me",
+            "Yes, 10 bookings a month",
+            "€11.90 a month, billed yearly",
+            "Not listed",
+            "None"
+          ],
+          [
+            "Acuity Scheduling",
+            "No, 7-day trial",
+            "$16 a month, billed yearly",
+            "No",
+            "None"
+          ]
+        ]
+      }
+    },
+    {
+      "p": "Payment gateway charges are separate on every tool that uses Stripe, PayPal or Razorpay. Taxes are extra on Zoho Bookings and Acuity."
+    },
+    {
+      "h2": "What each option costs on ₹30,000 a month"
+    },
+    {
+      "p": "Only three tools in this list take UPI at booking, so here is what those three cost one person at different levels of paid appointments. The numbers cover the plan price, the commission and GST on both. Gateway charges and TDS/TCS are left out."
+    },
+    {
+      "table": {
+        "head": [
+          "Appointments sold a month",
+          "Meeticulous Starter (9%)",
+          "Meeticulous Pro (₹199)",
+          "Zoho Bookings Premium (₹540 + GST)",
+          "Topmate (10% + GST)"
+        ],
+        "rows": [
+          [
+            "₹5,000",
+            "₹450",
+            "₹199",
+            "₹637",
+            "₹590"
+          ],
+          [
+            "₹30,000",
+            "₹2,700",
+            "₹199",
+            "₹637",
+            "₹3,540"
+          ],
+          [
+            "₹1,00,000",
+            "₹9,000",
+            "₹199",
+            "₹637",
+            "₹11,800"
+          ]
+        ]
+      }
+    },
+    {
+      "p": "Two things stand out. A flat plan beats a percentage early: Meeticulous Pro costs less than our own free plan once you sell more than about ₹2,200 of appointments a month. And Zoho’s price is per user on yearly billing, so a clinic with three practitioners pays three times that."
+    },
+    {
+      "h2": "1. Meeticulous: UPI at booking, billed in rupees"
+    },
+    {
+      "p": "Meeticulous is an appointment booking app for independent professionals in India. A client picks a slot and pays by UPI or card through Razorpay, and you do not need a Razorpay, Stripe or PayPal account of your own. The same page can sell digital products, courses and memberships, at 12% commission on Starter or 6% on Pro."
+    },
+    {
+      "ul": [
+        "<b>Price:</b> Starter is ₹0 with 9% commission on appointments. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments. Clients pay a ₹10 Platform Fee on appointments of ₹300 or more.",
+        "<b>Reminders:</b> WhatsApp reminders go out on every Pro booking, and for the first 14 days of bookings on Starter.",
+        "<b>Limits:</b> it syncs only with Google Calendar, takes one client per slot and has no repeating bookings. It has no team scheduling and is not open source, and Cal.com is ahead on all of these."
+      ]
+    },
+    {
+      "p": "Read the full [Meeticulous vs Cal.com comparison](/compare/cal-com-alternative), or see [what each plan includes](/pricing)."
+    },
+    {
+      "h2": "2. Zoho Bookings: for teams already using Zoho"
+    },
+    {
+      "p": "Zoho Bookings is the closest match if you want a conventional scheduler with rupee pricing. [Zoho’s pricing page](https://www.zoho.com/bookings/pricing.html) lists Basic at ₹360 and Premium at ₹540 per user a month on yearly billing. Payments and WhatsApp messages are Premium features, and payments run through a gateway account you connect, such as Razorpay. That means doing Razorpay’s KYC first, but the money lands in your own gateway account."
+    },
+    {
+      "p": "Pick it if you have staff to schedule, or already run Zoho CRM. See [Zoho Bookings vs Meeticulous](/compare/zoho-bookings-alternative) for the details."
+    },
+    {
+      "h2": "3. Topmate: for creators who want a marketplace"
+    },
+    {
+      "p": "Topmate has no subscription. It takes 10% of sales through your own link and 20% when a new customer finds you in its marketplace. UPI is built in, and it suits mentors and career coaches selling 1:1 calls. The cost grows with you: on ₹1,00,000 of sales, 10% plus GST is ₹11,800."
+    },
+    {
+      "p": "We compare the two in [Topmate vs Meeticulous](/compare/topmate-alternative), and cover more creator platforms in [Topmate alternatives in India](/blog/topmate-alternatives-india)."
+    },
+    {
+      "h2": "4. Calendly: for clients who pay from abroad"
+    },
+    {
+      "p": "Calendly is the best-known name, and overseas clients will recognise the booking page. The free plan allows one event type, where Cal.com’s is unlimited, so you give something up by moving. Payments work through Stripe or PayPal on paid plans, from $10 a seat a month billed yearly. A Calendly community manager confirmed in December 2025 that it does not support UPI."
+    },
+    {
+      "p": "Our [Calendly vs Meeticulous page](/compare/calendly-alternative) shows where each one fits."
+    },
+    {
+      "h2": "5. TidyCal: pay once instead of monthly"
+    },
+    {
+      "p": "TidyCal sells an Individual Lifetime plan for a single payment of $29, and its free plan already allows unlimited bookings. It takes payments through Stripe or PayPal, with a 1% platform fee on Stripe payments unless you are on Pro. Unlike Cal.com’s free plan, TidyCal’s includes repeating and package bookings. If you have a working Stripe account, it can cost less than almost anything here, including us."
+    },
+    {
+      "p": "See [TidyCal vs Meeticulous](/compare/tidycal-alternative)."
+    },
+    {
+      "h2": "6. Setmore: a free calendar for a small team"
+    },
+    {
+      "p": "Setmore’s free plan covers up to four users with unlimited appointments, which is more generous for a small salon or studio than Cal.com’s one-user free plan. Pro is $5 a user a month billed yearly. Payments run through Square, Stripe, PayPal or LawPay, and Setmore’s SMS reminders are not sent to Indian numbers."
+    },
+    {
+      "p": "More in [Setmore vs Meeticulous](/compare/setmore-alternative)."
+    },
+    {
+      "h2": "7. SimplyBook.me: many features, metered bookings"
+    },
+    {
+      "p": "SimplyBook.me is built for salons, clinics and classes, with extras such as point of sale and a client app on paid plans. You pay by volume: 10 bookings a month on the free plan, then 100 a month on Basic at €11.90 a month billed yearly. WhatsApp and SMS messages use paid credits, at $8 for 100."
+    },
+    {
+      "p": "More in [SimplyBook.me vs Meeticulous](/compare/simplybook-alternative)."
+    },
+    {
+      "h2": "8. Acuity Scheduling: for studios billing in dollars"
+    },
+    {
+      "p": "Acuity has no free plan. After a 7-day trial, Starter costs $16 a month billed yearly or $20 month to month, before taxes. It takes payments and deposits through Stripe, Square, PayPal or Venmo. It is a mature product for studios with overseas clients, and a hard one to justify if your clients pay in rupees."
+    },
+    {
+      "p": "More in [Acuity vs Meeticulous](/compare/acuity-alternative)."
+    },
+    {
+      "h2": "When Cal.com is still the better choice"
+    },
+    {
+      "ul": [
+        "<b>You only need scheduling.</b> One user, unlimited links and unlimited calendars for $0 is a better free scheduler than ours.",
+        "<b>You run a team.</b> Round-robin and collective bookings are on Teams, from $12 a user a month billed yearly.",
+        "<b>You are a developer.</b> Cal.com has an API, and Cal.diy, its community edition, is open source under the MIT licence for people who want to host it themselves.",
+        "<b>You already collect through Stripe.</b> Cal.com lists no commission of its own on Stripe or PayPal payments."
+      ]
+    },
+    {
+      "h2": "How to switch from Cal.com without losing bookings"
+    },
+    {
+      "steps": [
+        "Write down your current event types: name, length, price and the hours you offer.",
+        "Set up the same services on the new tool and connect the same Google Calendar, so existing Cal.com bookings block those times.",
+        "Make one real booking yourself, pay by UPI, and check the confirmation and the calendar entry.",
+        "Replace your link everywhere at once: Instagram bio, WhatsApp, Google Business Profile and email signature.",
+        "Turn off new bookings on Cal.com, but keep the account open until the last booked appointment is over."
+      ]
+    },
+    {
+      "h2": "Which Cal.com alternative should you pick?"
+    },
+    {
+      "p": "Start with how your clients pay. If they pay by UPI, choose between Meeticulous (no gateway account needed), Zoho Bookings (your own Razorpay, good for teams) and Topmate (a marketplace, for a share of each sale). If they pay from abroad by card, Cal.com, Calendly and TidyCal are stronger. If nobody pays at booking, keep Cal.com’s free plan."
+    },
+    {
+      "p": "For a wider list, read [paid appointment booking apps in India](/blog/paid-appointment-booking-apps-india) or the guide to [booking apps that take UPI](/blog/upi-appointment-booking-apps-india). You can also see [every comparison we publish](/compare)."
+    },
+    {
+      "faqTitle": "Cal.com alternatives: FAQ",
+      "faq": [
+        {
+          "q": "What is the best Cal.com alternative in India?",
+          "a": "For paid appointments with Indian clients, Meeticulous is the simplest Cal.com alternative because UPI is built in and you need no gateway account. Zoho Bookings is better for teams that want their own Razorpay account, and Topmate for creators who want a marketplace."
+        },
+        {
+          "q": "Does Cal.com support UPI or Razorpay?",
+          "a": "Cal.com’s pricing page lists Stripe and PayPal payments and does not mention UPI or Razorpay, checked on 24 December 2026. Its own Cal Pay is a third option, with fees on each payment and each withdrawal."
+        },
+        {
+          "q": "Is Cal.com free in India?",
+          "a": "Yes. Cal.com’s Individuals plan is free for one user, with unlimited links and calendars. Teams costs $12 per user a month when billed yearly. Prices are shown in dollars."
+        },
+        {
+          "q": "Is there a free Cal.com alternative with UPI?",
+          "a": "Yes. Meeticulous Starter costs ₹0 and takes UPI at booking, with a 9% commission on paid appointments. Topmate also has no subscription and takes 10% of each sale through your own link."
+        },
+        {
+          "q": "Does Cal.com send WhatsApp reminders?",
+          "a": "Yes. Cal.com workflows can send WhatsApp reminders, and each message uses credits. If the credits run out, Cal.com’s help pages say timed reminders to attendees go by email instead."
+        },
+        {
+          "q": "Can I use Stripe in India with Cal.com?",
+          "a": "Only if Stripe accepts your business. Stripe is invite-only in India, and its documentation says it supports a select number of businesses with a focus on international expansion. If you already have an account, Cal.com can use it."
+        }
+      ]
+    }
+  ]
+},
+{
   "slug": "upi-appointment-booking-apps-india",
   "title": "Appointment Booking Apps That Take UPI in India (2027)",
   "date": "Dec 23, 2026",
@@ -2253,7 +2571,7 @@ export const BLOG_POSTS = [
       "p": "<b>Payment at booking:</b> card only, through Stripe, PayPal or Cal Pay. No Razorpay, Cashfree or UPI. With Stripe you can save a card and charge a no-show fee later, which is useful for clients abroad."
     },
     {
-      "p": "<b>Limits:</b> WhatsApp workflow messages exist, but they use fixed text and message credits. For rupee clients you would add a separate payment link."
+      "p": "<b>Limits:</b> WhatsApp workflow messages exist, but they use fixed text and message credits. For rupee clients you would add a separate payment link. More in our [Cal.com alternative comparison](/compare/cal-com-alternative)."
     },
     {
       "p": "<b>Choose it if</b> you want the best free scheduler for clients who pay by card, or you can self-host."
@@ -2277,7 +2595,7 @@ export const BLOG_POSTS = [
       "p": "<b>Limits:</b> Setmore’s SMS policy lists India (+91) among the countries its text reminders cannot reach, so Indian clients get email only."
     },
     {
-      "p": "<b>Choose it if</b> you need a free shared calendar for a small team and collect payment some other way."
+      "p": "<b>Choose it if</b> you need a free shared calendar for a small team and collect payment some other way. If you want UPI at booking, see this [Setmore alternative for India](/compare/setmore-alternative)."
     },
     {
       "h2": "Picktime: free and unlimited, but PayPal only"
@@ -8275,7 +8593,7 @@ export const BLOG_POSTS = [
       "h2": "4. Cal.com: best free plan if you charge in dollars"
     },
     {
-      "p": "The [Cal.com pricing page](https://cal.com/pricing) lists a free-forever plan for one user with unlimited event types and calendars, email and SMS notifications, and Stripe and PayPal payments included. Teams is US$12 per user a month on yearly billing and Organizations US$28. It is generous for free, but for Indian clients the same gateway problem applies: Stripe accounts are invite-only for Indian businesses, and PayPal in India handles cross-border payments only. Good for freelancers billing international clients."
+      "p": "The [Cal.com pricing page](https://cal.com/pricing) lists a free-forever plan for one user with unlimited event types and calendars, email and SMS notifications, and Stripe and PayPal payments included. Teams is US$12 per user a month on yearly billing and Organizations US$28. It is generous for free, but for Indian clients the same gateway problem applies: Stripe accounts are invite-only for Indian businesses, and PayPal in India handles cross-border payments only. Good for freelancers billing international clients. If your clients pay in rupees, see our [Cal.com alternative for India](/compare/cal-com-alternative)."
     },
     {
       "h2": "5. Topmate: best for creators who want marketplace discovery"
@@ -8287,7 +8605,7 @@ export const BLOG_POSTS = [
       "h2": "6. Setmore: best free plan for a small team"
     },
     {
-      "p": "The [Setmore pricing page](https://www.setmore.com/pricing) lists a Free plan for up to 4 users with unlimited appointments and email reminders. Pro is US$5 per user a month on yearly billing or US$12 monthly, and adds SMS reminders with 500 SMS credits per team member each month, though Setmore notes availability varies by country. Payments run through Square, Stripe and PayPal, and deposits are Pro-only. A good fit for a small salon or studio that does not need UPI at booking."
+      "p": "The [Setmore pricing page](https://www.setmore.com/pricing) lists a Free plan for up to 4 users with unlimited appointments and email reminders. Pro is US$5 per user a month on yearly billing or US$12 monthly, and adds SMS reminders with 500 SMS credits per team member each month, though Setmore notes availability varies by country. Payments run through Square, Stripe and PayPal, and deposits are Pro-only. A good fit for a small salon or studio that does not need UPI at booking. If you do, compare it with a [Setmore alternative that takes UPI](/compare/setmore-alternative)."
     },
     {
       "h2": "7. Picktime: lowest listed per-user price"

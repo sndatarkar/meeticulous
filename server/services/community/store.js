@@ -11,6 +11,7 @@ const { tierRank, requiredRank, postToTeaser, hasAccessNow } = require('./entitl
 const { signItems } = require('./privateMedia');
 const { openingSoon } = require('../../lib/membershipBenefits');
 const { readySellers } = require('../payoutEligibility');
+const { closedHosts } = require('../hostPage');
 
 const MISSING = /relation .* does not exist|Could not find the table/i;
 const PROFILE_COLS = 'id, is_host, is_verified, created_at, username, name, first_name, profile_image, cover_image, profession, location, theme_color, is_banned';
@@ -154,14 +155,15 @@ const searchMentionable = async (q, { limit = 8 } = {}) => {
     .select('id, username, name, first_name, profile_image, is_host')
     .eq('is_banned', false)
     .not('username', 'is', null);
-  const [profiles, members] = await Promise.all([
+  const [profiles, members, closed] = await Promise.all([
     run(term ? base.or(`username.ilike.*${term}*,name.ilike.*${term}*`).limit(40) : base.limit(60)),
     run(db('community_members').select('user_id, badge')),
+    closedHosts(),
   ]);
   const badgeBy = new Map((members || []).map((m) => [m.user_id, m.badge]));
   const memberSet = new Set((members || []).map((m) => m.user_id));
   return (profiles || [])
-    .filter((p) => p.is_host || memberSet.has(p.id))
+    .filter((p) => (p.is_host || memberSet.has(p.id)) && !closed.ids.has(p.id))
     .slice(0, limit)
     .map((p) => ({
       id: p.id,
@@ -327,6 +329,8 @@ const keyset = (q, cur, op, col = 'created_at') => (cur
 // For tithiContext: how many live posts a member has, her latest comments, and whose posts those were on.
 const countVisiblePosts = (authorId) => runCount(db('community_posts')
   .select('id', { count: 'exact', head: true }).eq('author_id', authorId).eq('status', 'visible'));
+const countVisibleComments = (authorId) => runCount(db('community_comments')
+  .select('id', { count: 'exact', head: true }).eq('author_id', authorId).eq('status', 'visible'));
 const listRecentComments = async (authorId, limit) => (await run(db('community_comments')
   .select('body, post_id, created_at').eq('author_id', authorId).eq('status', 'visible')
   .order('created_at', { ascending: false }).limit(limit))) || [];
@@ -465,12 +469,13 @@ async function loadAuthors(ids) {
     run(db('profiles').select('id, name, first_name, username, profile_image, profession, is_host, is_banned, theme_color').in('id', list)),
     run(db('community_members').select('user_id, badge').in('user_id', list)),
   ]);
+  const closed = await closedHosts();
   const hostIds = (p || []).filter((r) => r.is_host).map((r) => r.id);
   const dualRows = hostIds.length
     ? await run(db('bookings').select('guest_id').in('guest_id', hostIds))
     : [];
   return {
-    profiles: new Map((p || []).map((r) => [r.id, r])),
+    profiles: new Map((p || []).map((r) => [r.id, closed.ids.has(r.id) ? { ...r, page_closed: true } : r])),
     members: new Map((m || []).map((r) => [r.user_id, r])),
     dualIds: new Set((dualRows || []).map((r) => r.guest_id)),
   };
@@ -500,6 +505,7 @@ async function loadCollaboratorsByPost(postIds) {
     if (e.code === 'COMMUNITY_UNAVAILABLE') return map;
     throw e;
   }
+  const closed = await closedHosts();
   for (const r of [...(rows || [])].sort((a, b) => (a.position || 0) - (b.position || 0))) {
     const p = r.profile || {};
     if (!map.has(r.post_id)) map.set(r.post_id, []);
@@ -507,7 +513,7 @@ async function loadCollaboratorsByPost(postIds) {
       id: p.id,
       display_name: p.name || p.first_name || 'Member',
       avatar_url: p.profile_image || null,
-      profile_url: p.username ? `/${p.username}` : null,
+      profile_url: p.username && !closed.ids.has(p.id) ? `/${p.username}` : null,
       is_verified: p.is_verified === true,
     });
   }
@@ -643,7 +649,7 @@ async function loadEmbedsByPost(postIds, profilesById) {
   const shapeSvc = (s) => {
     if (!s) return null;
     const host = profilesById?.get(s.host_id);
-    const bookingUrl = serviceBookingUrl(host?.username, s);
+    const bookingUrl = host?.page_closed ? null : serviceBookingUrl(host?.username, s);
     return {
       id: s.id,
       title: s.title,
@@ -668,7 +674,7 @@ async function loadEmbedsByPost(postIds, profilesById) {
         slotDrops.set(e.post_id, { service: shapeSvc(svc), slots: [] });
       }
       const iso = new Date(e.slot_start).toISOString();
-      const isBooked = new Date(iso).getTime() <= nowMs || (svc?.host_id ? bookedKeys.has(`${svc.host_id}:${iso}`) : false);
+      const isBooked = !!profilesById?.get(svc?.host_id)?.page_closed || new Date(iso).getTime() <= nowMs || (svc?.host_id ? bookedKeys.has(`${svc.host_id}:${iso}`) : false);
       slotDrops.get(e.post_id).slots.push({ start: e.slot_start, booked: isBooked });
     }
   }
@@ -766,7 +772,8 @@ async function openTierIds(tierIds) {
     // '*': benefits (v3.273) may not be there yet.
     const rows = (await run(db('community_membership_tiers')
       .select('*, program:community_membership_programs!inner(host_id, status)').in('id', tierIds))) || [];
-    const live = rows.filter((t) => t.status === 'live' && t.program?.status === 'live');
+    const closed = await closedHosts();
+    const live = rows.filter((t) => t.status === 'live' && t.program?.status === 'live' && !closed.ids.has(t.program.host_id));
     const sellers = await readySellers(live.filter((t) => t.type === 'paid').map((t) => t.program.host_id));
     return new Set(live.filter((t) => !openingSoon(t, sellers.has(t.program.host_id))).map((t) => t.id));
   } catch (e) { console.error('[community] open tier read failed:', e.message); return new Set(); }
@@ -831,7 +838,7 @@ module.exports = {
   hydrateItems, hydrateComments, gateItems, unlockedPostIds, listIndexableRows, listTags, listTagRows,
   listSpaces, bannedAuthorIds, listFeedRows, listHeldNotes, searchTerm, searchPostRows, listPinned, getPostBySlug, listCommentRows,
   listAuthorPosts, listAuthorComments, postContexts,
-  countVisiblePosts, listRecentComments, postAuthors, listOwnPosts, countShipPosts,
+  countVisiblePosts, countVisibleComments, listRecentComments, postAuthors, listOwnPosts, countShipPosts,
   loadAuthors, loadMediaByPost, likedIds, resetReadCaches,
   linksAllowed, getProfile, getMember, acceptTerms, updateMemberPrefs, getSpaceByKey, getSpaceById, getOwnedLiveTier,
   insertPost, getPost, updatePost, insertMedia, listMedia, insertCollaborators, loadCollaboratorsByPost, mentionableByIds, resolveUsernames, insertMentions, listMentions, searchMentionable, hostCard,

@@ -270,7 +270,7 @@ export default function CoachSections({ data, wrap, Counter, icons, routeStart }
             </div>
             {/* the paper */}
             <div className="-mt-3 rounded-[24px] border-2 bg-white px-6 pb-10 pt-10 shadow-[0_26px_50px_-32px_rgba(7,32,25,0.5)] sm:px-10" style={{ borderColor: BORDER }}>
-              <p className="text-center font-serif text-[clamp(1.5rem,2.6vw,2rem)] italic" style={{ color: MARKER }}>three steps to a full calendar</p>
+              <p className="text-center font-display text-[clamp(1.35rem,2.4vw,1.85rem)] font-extrabold tracking-[-0.03em]" style={{ color: MARKER }}>three steps to a full calendar</p>
               <ol className="mt-8 grid items-start gap-8 sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:gap-3">
                 {flow.steps.map((st, i) => (
                   <li key={st.title} className="contents">
