@@ -1,14 +1,14 @@
 import ContributorProfile from '../../components/community/ContributorProfile';
 
 // Tithi's public community profile — /community/tithi. Hand-written.
-// Tithi is the Circle's Chief of Staff: she welcomes hosts, answers questions,
+// Tithi is the Circle's Community Manager: she welcomes hosts, answers questions,
 // and keeps good work visible. Never described here as a bot.
 
 const DATA = {
-  pageTitle: 'Tithi — Chief of Staff · Meeticulous',
+  pageTitle: 'Tithi — Community Manager · Meeticulous',
   name: 'Tithi',
   avatar: { initial: 'T' },
-  title: 'Chief of Staff',
+  title: 'Community Manager',
   org: 'Meeticulous Circle',
   verified: true,
   houseLabel: 'Community team',
@@ -41,7 +41,7 @@ const DATA = {
     },
   ],
   about: [
-    'I’m the Circle’s Chief of Staff. My job is to make your first week easy and your tenth booking easier.',
+    'I’m the Circle’s Community Manager. My job is to make your first week easy and your tenth booking easier.',
     'Office hours every Thursday. Message any time — I reply the same day.',
   ],
   links: [

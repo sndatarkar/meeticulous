@@ -91,6 +91,7 @@ const GstCalculator = lazy(() => import('./pages/tools/GstCalculator'));
 const Glossary = lazy(() => import('./pages/Glossary'));
 const GlossaryTerm = lazy(() => import('./pages/GlossaryTerm'));
 const Press = lazy(() => import('./pages/Press'));
+const Security = lazy(() => import('./pages/Security'));
 const Newsletter = lazy(() => import('./pages/Newsletter'));
 const Links = lazy(() => import('./pages/links/Links'));
 const Stats = lazy(() => import('./pages/Stats'));
@@ -355,6 +356,8 @@ const LifeCoaches        = lazy(() => import('./pages/for/LifeCoaches'));
 const Spas               = lazy(() => import('./pages/for/Spas'));
 const SalonPage          = lazy(() => import('./pages/for/SalonPage'));
 const Veterinarians      = lazy(() => import('./pages/for/Veterinarians'));
+const FeaturesIndex = lazy(() => import('./pages/features/FeaturesIndex'));
+const CancellationsFeature = lazy(() => import('./pages/features/CancellationsFeature'));
 const PaymentsFeature = lazy(() => import('./pages/features/PaymentsFeature'));
 const SchedulingFeature       = lazy(() => import('./pages/features/SchedulingFeature'));
 const BookingPagesFeature     = lazy(() => import('./pages/features/BookingPagesFeature'));
@@ -897,6 +900,7 @@ function App() {
           <Route path="/glossary" element={<Glossary />} />
           <Route path="/glossary/:slug" element={<GlossaryTerm />} />
           <Route path="/press" element={<Press />} />
+          <Route path="/security" element={<Security />} />
           <Route path="/newsletter" element={<Newsletter />} />
           <Route path="/links" element={<Links />} />
           <Route path="/stats" element={<Stats />} />
@@ -1216,6 +1220,8 @@ function App() {
 
           {/* Feature marketing pages — one bespoke page per slug, global Navbar + Footer.
               Unknown /features/* slugs fall through to the 404 route. */}
+          <Route path="/features" element={<FeaturesIndex />} />
+          <Route path="/features/cancellations-and-refunds" element={<CancellationsFeature />} />
           <Route path="/features/payments" element={<PaymentsFeature />} />
           <Route path="/features/online-scheduling" element={<SchedulingFeature />} />
           <Route path="/features/booking-pages" element={<BookingPagesFeature />} />
@@ -1236,7 +1242,7 @@ function App() {
           <Route path="/report-a-bug" element={<ReportBug />} />
           <Route path="/enterprise" element={<Enterprise />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
-          {/* Tithi's public profile (Chief of Staff) — linked from her community author chip. */}
+          {/* Tithi's public profile (Community Manager) — linked from her community author chip. */}
           <Route path="/agent-tithi" element={<AgentTithi />} />
           {/* Full-screen shareable product pitch deck (pages/presentation/). */}
           <Route path="/presentation" element={<Presentation />} />
