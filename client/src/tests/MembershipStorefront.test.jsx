@@ -108,6 +108,7 @@ describe('checkout', () => {
     auth.user = { id: 'u', name: 'Riya' };
     checkout(TIERS[3], 'inner-circle');
     expect(screen.getByText('Inner Circle is opening soon')).toBeTruthy();
+    expect(screen.queryByText(/first benefit/)).toBeNull(); // it may be the host who isn't ready
     expect(screen.queryByRole('button', { name: /pay/i })).toBeNull();
   });
   test('flag off: no terms box', () => {
@@ -122,18 +123,40 @@ describe('the member’s own page', () => {
   test('where they stand, what is ready, what is coming, posts and receipts', async () => {
     getMyMembershipWith.mockResolvedValue(mine());
     page(<MyMembership />, '/user/memberships/snd');
-    expect(await screen.findByText(/Renews 20 Jan 2027/)).toBeTruthy();
+    expect(await screen.findByText(/Renews 20 Jan 2027/, { selector: 'dd' })).toBeTruthy();
     expect(within(screen.getByRole('list', { name: 'Open to you now' })).getByText('Monthly workshop')).toBeTruthy();
     expect(within(screen.getByRole('list', { name: 'Coming' })).getByText('Resource library')).toBeTruthy();
     expect(screen.getByRole('link', { name: /December notes/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /MR-1/ }).getAttribute('href')).toBe('/user/memberships/receipts/c1');
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
   });
+  test('their pass, with the pass ID and seat, and no Details button on it', async () => {
+    const m = mine(); Object.assign(m.data.subscription, { pass_id: 'SND-PRO-0042', seat_no: 7, started_at: '2026-09-10', tier: { ...TIERS[2], max_members: 50 } });
+    getMyMembershipWith.mockResolvedValue(m);
+    page(<MyMembership />, '/user/memberships/snd');
+    const pass = await screen.findByRole('article', { name: /^Pro member pass, Shubham/ });
+    expect(within(pass).getByText('Since Sept 2026')).toBeTruthy();
+    expect(within(pass).queryByRole('button')).toBeNull();
+    const row = (label) => screen.getByText(label, { selector: 'dt' }).nextSibling.textContent;
+    expect(row('Pass ID')).toBe('SND-PRO-0042');
+    expect(row('Seat')).toBe('Seat 07 of 50');
+    expect(row('Member since')).toBe('10 Sept 2026');
+    for (const name of ['Payment method', 'Cancel']) expect(screen.getByRole('button', { name })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Change plan' })).toBeTruthy();
+  });
+  test('no pass ID or seat rows when there are none', async () => {
+    getMyMembershipWith.mockResolvedValue(mine());
+    page(<MyMembership />, '/user/memberships/snd');
+    await screen.findByRole('article', { name: /member pass/ });
+    expect(screen.queryByText('Pass ID')).toBeNull();
+    expect(screen.queryByText('Seat')).toBeNull();
+  });
   test('ended: says so, keeps receipts, offers to join again', async () => {
     const m = mine(); m.data.open = false; m.data.benefits = []; m.data.posts = []; m.data.subscription.status = 'canceled';
     getMyMembershipWith.mockResolvedValue(m);
     page(<MyMembership />, '/user/memberships/snd');
     expect(await screen.findByRole('link', { name: /Join again/ })).toBeTruthy();
+    expect(screen.getByRole('article', { name: /member pass/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /MR-1/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   });
@@ -141,7 +164,8 @@ describe('the member’s own page', () => {
     const m = mine(); m.data.subscription.renewal_inr = 399;
     getMyMembershipWith.mockResolvedValue(m);
     page(<MyMembership />, '/user/memberships/snd');
-    expect(await screen.findByText('₹399/mo')).toBeTruthy();
+    expect(await screen.findByText('₹399/mo', { selector: 'dd' })).toBeTruthy();
+    expect(within(screen.getByRole('article')).getByText('₹399/mo')).toBeTruthy();
   });
   test('a failed load can be tried again', async () => {
     getMyMembershipWith.mockRejectedValue(new Error('x'));
