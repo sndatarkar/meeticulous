@@ -324,7 +324,7 @@ export default function BookingDemo() {
         ref={stageRef}
         role="group"
         aria-label="Example Meeticulous booking page"
-        className="cal-demo relative overflow-hidden rounded-xl bg-cream [box-shadow:var(--shadow-lg)]"
+        className="cal-demo relative isolate overflow-hidden rounded-xl bg-cream [box-shadow:var(--shadow-lg)]"
       >
         <div aria-hidden="true" className="flex h-11 items-center gap-3 border-b-2 border-neutral-200 bg-white px-4">
           <span className="flex gap-1.5">
