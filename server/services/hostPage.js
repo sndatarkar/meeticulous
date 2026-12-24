@@ -20,6 +20,7 @@ const { fetchAll } = require('../lib/fetchAll');
 const responseCache = require('./responseCache');
 const { bustPublicReadCaches } = require('./publicCacheBust');
 const { bustSitemapCache } = require('../utils/sitemapCache');
+const { runInBackground } = require('../utils/background');
 
 const TTL_MS = 60_000;
 const RETRY_MS = 5_000; // after a failed read
@@ -161,6 +162,9 @@ async function applyChange(rows) {
 async function suspensionChanged(rows) {
   try {
     const hosts = (rows || []).filter(isHost);
+    const hostIds = hosts.filter((p) => p.is_banned === true).map((p) => p.id);
+    // Their paying members are asked to cancel the payment. After the answer; missed = the hourly run sends it.
+    if (hostIds.length) runInBackground('membership:host-suspended', () => require('./community/suspendedHostEmails').run({ hostIds }));
     if (hosts.length) await applyChange(hosts);
   } catch (e) {
     console.error('[hostPage] caches not cleared after a suspension change:', e.message);
@@ -180,5 +184,5 @@ async function setHostPageClosed(hostId, closed) {
 
 module.exports = {
   closedHosts, closedCode, isHostPageClosed, sendPageClosed, openHostPage, whenHostClosed, refuseClosedSale,
-  setHostPageClosed, suspensionChanged, clear,
+  setHostPageClosed, suspensionChanged, clear, isHost, SUSPENDED,
 };
