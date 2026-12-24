@@ -50,7 +50,8 @@ const signProductFile = async (fileUrl, hostId, title) => {
     return null;
   }
   if (!store) return null; // in R2, but R2 is not set up here
-  const filename = title && `${title}.${objectKey.split('.').pop()}`;
+  const ext = `.${objectKey.split('.').pop()}`;
+  const filename = title && (title.toLowerCase().endsWith(ext.toLowerCase()) ? title : title + ext);
   return store.signedUrl(objectKey, SIGNED_URL_TTL_SECONDS, filename);
 };
 

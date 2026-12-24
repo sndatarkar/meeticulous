@@ -140,6 +140,7 @@ describe('finish', () => {
     mockR2.copy.mockImplementation(async () => { order.push('copy'); return true; });
     mockR2.remove.mockImplementation(async () => { order.push('remove'); return 1; });
     expect(await finish(KEY)).toEqual({ status: 200, body: { url: mockR2.urlFor(FINAL), size: 5000 } });
+    expect(mockR2.firstBytes).toHaveBeenCalledWith(KEY, 16, '"e1"');
     expect(mockR2.copy).toHaveBeenCalledWith(KEY, FINAL, '"e1"');
     expect(mockR2.remove).toHaveBeenCalledWith([KEY]);
     expect(order).toEqual(['copy', 'remove']);
@@ -166,7 +167,19 @@ describe('finish', () => {
     expect(mockR2.remove).not.toHaveBeenCalled();
   });
 
-  test('400 when there is no file, which is also what a repeated finish gets', async () => {
+  test('a repeated finish after success gives the same answer', async () => {
+    mockR2.head.mockImplementation(async (key) => (key === FINAL ? { size: 5000, etag: '"e2"' } : null));
+    expect(await finish(KEY)).toEqual({ status: 200, body: { url: mockR2.urlFor(FINAL), size: 5000 } });
+    expect(mockR2.copy).not.toHaveBeenCalled();
+    expect(mockR2.remove).not.toHaveBeenCalled();
+  });
+
+  test.each([0, MAX + 1])('a final file of size %p is not accepted for a repeated finish', async (size) => {
+    mockR2.head.mockImplementation(async (key) => (key === FINAL ? { size, etag: '"e2"' } : null));
+    expect((await finish(KEY)).status).toBe(400);
+  });
+
+  test('400 when there is no temporary and no final file', async () => {
     mockR2.head.mockResolvedValue(null);
     expect(await finish(KEY)).toEqual({ status: 400, body: { message: 'Upload not found. Please try again.' } });
     expect(mockR2.copy).not.toHaveBeenCalled();

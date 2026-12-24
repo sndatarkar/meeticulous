@@ -9,6 +9,7 @@ const { AwsClient, AwsV4Signer } = require('aws4fetch');
 
 const TYPE = 'application/octet-stream';
 const TIMEOUT_MS = 15000;
+const DELETES_AT_ONCE = 10;
 const COPY_TIMEOUT_MS = 60000; // a server-side copy moves up to 100 MB
 
 // encodeURIComponent, plus the characters it leaves alone. Lone surrogates would make it throw.
@@ -83,8 +84,10 @@ const r2Store = () => {
   });
 
   // Always `attachment`, so a file downloads instead of rendering in the browser.
+  // null when the file is not there, as Supabase does: a dead link must not spend a download.
   const signedUrl = async (key, ttlSeconds, filename) => {
     try {
+      if (!(await head(key))) return null;
       const u = new URL(objectUrl(key));
       u.searchParams.set('response-content-disposition',
         filename ? `attachment; filename*=UTF-8''${enc(filename)}` : 'attachment');
@@ -99,8 +102,9 @@ const r2Store = () => {
   }, 404);
 
   // Reads only `count` bytes, so a server that ignores Range cannot make us hold the whole file.
-  const firstBytes = async (key, count) => call(
-    'firstBytes', objectUrl(key), { headers: { range: `bytes=0-${count - 1}` } },
+  // With `etag` it fails if the file is no longer the one `head` saw.
+  const firstBytes = async (key, count, etag) => call(
+    'firstBytes', objectUrl(key), { headers: { range: `bytes=0-${count - 1}`, ...(etag && { 'if-match': etag }) } },
     async (res) => {
       const chunks = [];
       let got = 0;
@@ -148,13 +152,18 @@ const r2Store = () => {
   // Returns how many were removed. Never throws.
   // ponytail: one request per key; use DeleteObjects if a host ever has thousands of files.
   const remove = async (keys) => {
-    let removed = 0;
-    for (const key of keys) {
+    const removeOne = async (key) => {
       try {
-        removed += await call('remove', objectUrl(key), { method: 'DELETE' }, () => 1);
+        return await call('remove', objectUrl(key), { method: 'DELETE' }, () => 1);
       } catch (e) {
         console.warn('storage: r2 remove failed (non-fatal):', e.message);
+        return 0;
       }
+    };
+    let removed = 0;
+    for (let i = 0; i < keys.length; i += DELETES_AT_ONCE) {
+      const counts = await Promise.all(keys.slice(i, i + DELETES_AT_ONCE).map(removeOne));
+      removed += counts.reduce((a, b) => a + b, 0);
     }
     return removed;
   };

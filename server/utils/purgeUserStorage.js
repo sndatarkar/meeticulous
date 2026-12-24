@@ -13,7 +13,7 @@
  */
 const { supabaseAdmin } = require('../config/supabase');
 const supabaseStore = require('../services/storage/supabaseStore');
-const { stores: productStores } = require('../services/storage/productFiles');
+const { stores: productStores, supabase: supabaseProducts } = require('../services/storage/productFiles');
 
 const IMAGES_BUCKET = 'images'; // public — profile/cover photos
 const KYC_BUCKET = 'kyc'; // private — KYC submissions + admin host documents
@@ -128,15 +128,15 @@ const purgeUserStorage = async (userId, profile = {}) => {
     console.warn('purgeUserStorage: support files failed (non-fatal):', e?.message);
   }
 
-  // 4) Product files, in both folder forms uploads have used. A host with sales is
-  //    never deleted (hasSoldProducts), so no buyer needs any of these. incoming/ holds
-  //    direct uploads that were never finished.
+  // 4) Product files. A host with sales is never deleted (hasSoldProducts), so no buyer
+  //    needs any of these. Supabase holds both folder forms uploads have used; in R2,
+  //    incoming/ holds direct uploads that were never finished.
   for (const store of productStores()) {
-    removed.products += await store.remove([
-      ...(await store.list(`products/${userId}`)),
-      ...(await store.list(userId)),
-      ...(await store.list(`incoming/products/${userId}`)),
-    ]);
+    const folders = store === supabaseProducts
+      ? [`products/${userId}`, userId]
+      : [`products/${userId}`, `incoming/products/${userId}`];
+    const keys = await Promise.all(folders.map((folder) => store.list(folder)));
+    removed.products += await store.remove(keys.flat());
   }
 
   return removed;
