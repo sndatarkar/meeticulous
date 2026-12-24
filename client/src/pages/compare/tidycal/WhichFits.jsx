@@ -3,6 +3,7 @@
 
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
+import { NOT_YET } from '../../../data/competitors';
 import { C, GUTTER, STARTER_NOTE, TITLE, tidy } from './shared';
 import './hero.css';
 
@@ -24,6 +25,7 @@ export default function WhichFits({ chooseUs, chooseThem }) {
 
         <div className="relative">
           <h2 id="choosing" className={TITLE.replace('text-maroon', 'text-white')}>Which one fits your work?</h2>
+          <p className="mx-auto mb-0 mt-4 max-w-[60ch] text-pretty text-center text-base leading-relaxed text-blush">{NOT_YET}</p>
 
           <div className="mx-auto mt-10 grid max-w-[54rem] gap-10 md:grid-cols-2 md:gap-8 lg:mt-12 lg:gap-16">
             {lists.map(([title, points, chip]) => (

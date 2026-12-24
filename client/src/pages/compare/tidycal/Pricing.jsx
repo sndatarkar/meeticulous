@@ -20,7 +20,7 @@ const PLANS = [
     note: FREE_PLAN.tagline,
     commission: STARTER_COMMISSION_PCT,
     goods: STARTER_GOODS_COMMISSION_PCT,
-    features: pick(FREE_PLAN, ['Unlimited services', 'Booking page', '24-hour', 'WhatsApp reminders']),
+    features: pick(FREE_PLAN, ['Unlimited paid services', 'Booking page', '24-hour', 'WhatsApp reminders']),
     to: '/become-a-host',
     cta: 'Start free',
   },

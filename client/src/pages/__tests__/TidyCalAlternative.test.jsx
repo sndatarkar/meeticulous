@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import TidyCalAlternative from '../compare/TidyCalAlternative';
-import { COMPETITORS, CHECKED_LABEL } from '../../data/competitors';
+import { COMPETITORS, CHECKED_LABEL, NOT_YET, STRIPE_INDIA } from '../../data/competitors';
 import {
   FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT,
   STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT,
@@ -102,7 +102,7 @@ describe('/compare/tidycal-alternative', () => {
   it('keeps the source link and the caveats under the table', () => {
     const { container } = show();
     const note = container.querySelector('#comparison table').parentElement.nextElementSibling;
-    expect(note.textContent).toBe(`“Not listed” means the TidyCal pages we read don’t say. It doesn’t mean they can’t. Payment gateway fees are extra on appointments. Prices checked ${CHECKED_LABEL} on TidyCal pricing. Meeticulous is not affiliated with TidyCal.`);
+    expect(note.textContent).toBe(`“Not listed” means the TidyCal pages we read don’t say. It doesn’t mean they can’t. Payment gateway fees are extra on appointments. ${STRIPE_INDIA} Prices checked ${CHECKED_LABEL} on TidyCal pricing. Meeticulous is not affiliated with TidyCal.`);
     const link = within(note).getByRole('link', { name: 'TidyCal pricing' });
     expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')])
       .toEqual([COMPETITORS.tidycal.source, '_blank', 'nofollow noopener noreferrer']);
@@ -197,6 +197,7 @@ describe('/compare/tidycal-alternative', () => {
         'You need SMS reminders for clients in the US or Canada.',
       ]],
     ]);
+    expect(section.textContent).toContain(NOT_YET);
     expect(within(section).getByRole('link', { name: 'Start free' }).getAttribute('href')).toBe('/become-a-host');
     expect(plain(section.textContent)).toContain(`${FREE_PLAN.name} is ₹${FREE_PLAN.monthly} a month, with unlimited bookings.`);
   });
