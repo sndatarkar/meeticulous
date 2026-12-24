@@ -5,22 +5,15 @@
 // PRECEDES /for/:profession in App.jsx. Keep in sync: App.jsx, prerender.mjs,
 // sitemapService.js, Navbar "Who it's for" menu. (The main thread wires those.)
 //
-// Section ORDER follows CharteredAccountants; each section is its OWN design in a
-// deep-blue OPTICS system (--ca-primary sky-900 + --ca-accent amber, eye-chart
-// theme) — distinct from every sibling. Mechanics unique to this page:
-//   HERO         · concentric-RING "lens / focus" motif behind a round ImgSlot
-//   SERVICES     · "focus grid" cards that sharpen on hover (border+shadow, NO
-//                  transform) with an amber corner tick
-//   STEPS        · 4 ring-badge cards joined by a dotted connector line
-//   INTEGRATIONS · real-tools logo grid inside one soft panel
-//   IMPACT       · a Snellen eye-chart descending TYPE SCALE (metrics big→small,
-//                  amber row rules)
-//   TESTIMONIALS · two-column "index card" rows — slim meta column | hairline |
-//                  quote (NOT a slider / masonry / chat-bubble)
-//   COMPARISON   · two cards, manual (muted, X) vs Meeticulous (accent, check)
-//   PRICING      · Free + Premium two cards, monthly/yearly toggle
-//   ABOUT        · split text + ImgSlot with trust facts
-//   FINAL CTA    · deep-blue panel with an amber mix-blend focus-ring glow
+// Section ORDER follows CharteredAccountants; the eye test in deep blue + amber:
+//   SERVICES     · trial lenses with a notched rim
+//   STEPS        · chart letters that come into focus, step by step
+//   INTEGRATIONS · tools slotted into the lens case
+//   IMPACT       · a Snellen eye-chart descending TYPE SCALE (big→small)
+//   TESTIMONIALS · open glasses cases
+//   COMPARISON   · blurred against sharp through the same spectacles
+//   PRICING      · optician's order cards with two lens slots
+//   FAQ          · an eye that opens
 // Only nav/hero-shell/footer (shared shell) may resemble sibling pages.
 //
 // IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
@@ -41,7 +34,7 @@ import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Check, X, Plus,
+  ArrowRight, Check, 
   Eye, Glasses, Focus, Activity, ScanLine, Video,
   CalendarCheck, Wallet, BellRing,
   Lock, Landmark, ShieldCheck, BadgePercent,
@@ -60,7 +53,8 @@ import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
+import { HAIR, TINT, PALE, MIDTONE, ServiceCards, StepScene, ComparePair, ToolMark, Person } from './handParts';
 import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
@@ -156,6 +150,33 @@ const FAQ = [
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
 
+/* Spectacles with an E in each lens; the letters blur until the lens is right. */
+function Specs({ good }) {
+  const tone = good ? 'var(--ca-primary)' : '#94a3b8';
+  return (
+    <svg viewBox="0 0 260 110" className="h-[52px] w-[122px]" fill="none">
+      <g fill={good ? 'var(--ca-ink)' : '#64748b'} style={{ filter: good ? undefined : 'blur(5px)' }}>{[66, 194].map((x) => <path key={x} d={`M${x - 16} 32h32v9h-22v10h20v9h-20v10h22v9h-32Z`} />)}</g>
+      <circle cx="66" cy="56" r="44" stroke={tone} strokeWidth="8" /><circle cx="194" cy="56" r="44" stroke={tone} strokeWidth="8" />
+      <path d="M110 50q20-16 40 0M22 48 4 38M238 48l18-10" stroke={tone} strokeWidth="8" strokeLinecap="round" />
+      {good && <path d="M35 54q1-15 12-24M163 54q1-15 12-24" stroke="var(--ca-accent)" strokeWidth="5" strokeLinecap="round" />}
+    </svg>
+  );
+}
+/* Two trial lenses in their slots, across the top of an order card. */
+function LensSlots({ pro }) {
+  return <span aria-hidden="true" className="-mx-6 -mt-6 mb-5 flex h-14 items-center justify-center gap-3 border-b-2 border-dashed" style={{ background: pro ? 'var(--ca-primary)' : PALE, borderColor: HAIR }}>{[0, 1].map((n) => <span key={n} className="flex h-9 w-9 items-center justify-center rounded-full border-[3px]" style={{ borderColor: pro ? 'var(--ca-accent)' : MIDTONE }}><span className="h-4 w-4 rounded-full" style={{ background: pro ? 'rgba(255,255,255,.3)' : TINT }} /></span>)}</span>;
+}
+/* An eye that opens with the answer. */
+function Lid({ open }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48" className="h-7 w-7 flex-shrink-0" fill="none" stroke="var(--ca-primary)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      {open
+        ? <><path d="M4 24q20-22 40 0-20 22-40 0Z" fill="#fff" /><circle cx="24" cy="24" r="8" fill="var(--ca-accent)" /><circle cx="24" cy="24" r="3" fill="var(--ca-ink)" stroke="none" /></>
+        : <path d="M4 22q20 18 40 0M12 30l-4 5M24 33v6M36 30l4 5" />}
+    </svg>
+  );
+}
+
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
   const styles = {
@@ -190,17 +211,15 @@ function FaqAccordion() {
           type="button"
           onClick={() => setOpen(isOpen ? -1 : i)}
           aria-expanded={isOpen}
-          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
+          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-3 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-transform duration-300" style={{ backgroundColor: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)', transform: isOpen ? 'rotate(45deg)' : 'none' }}>
-            <Plus size={15} />
-          </span>
+          <Lid open={isOpen} />
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-500">{f.a}</p>
+              <p className="px-5 pb-4 text-[14.5px] leading-relaxed text-slate-600">{f.a}</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -208,7 +227,7 @@ function FaqAccordion() {
     );
   };
   return (
-    <div className="space-y-3">{FAQ.map((f, i) => renderItem(f, i))}</div>
+    <div className="space-y-2">{FAQ.map((f, i) => renderItem(f, i))}</div>
   );
 }
 
@@ -254,15 +273,10 @@ export default function Ophthalmologists() {
   };
 
   // Snellen descending sizes — largest row first, smallest last.
-  const CHART_SIZES = [
-    'clamp(3rem, 10vw, 6rem)',
-    'clamp(2.3rem, 7.5vw, 4.4rem)',
-    'clamp(1.8rem, 5.5vw, 3.2rem)',
-    'clamp(1.4rem, 4vw, 2.3rem)',
-  ];
+  const CHART_SIZES = ['46px', '36px', '28px', '22px'];
 
   return (
-    <div className="overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
+    <div className="for-theme overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -299,14 +313,14 @@ export default function Ophthalmologists() {
               Meeticulous is appointment booking software for ophthalmologists — patients book eye exams and consultations in a minute, pay upfront, and get reminders, so your eye clinic runs on time.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
-              <CtaButton to={START} className="w-full sm:w-auto">Create a Free Account <ArrowRight size={16} /></CtaButton>
+              <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
               <Link to="/team/book-a-demo-for-meeticulous" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--ca-ink)] transition-colors hover:text-[color:var(--ca-primary)] hover:no-underline">
                 Book A Demo <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
             </Reveal>
-            <Reveal instant delay={0.14} className="mt-8 hidden lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
+            <Reveal instant delay={0.14} className="mt-8 hidden lg:max-w-[28rem] xl:max-w-none lg:flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-start">
               {HERO_TRUST.map((t) => (
-                <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-500">
+                <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-slate-600">
                   <Check size={14} style={{ color: 'var(--ca-primary)' }} /> {t}
                 </span>
               ))}
@@ -317,91 +331,74 @@ export default function Ophthalmologists() {
       </section>
 
       {/* ═══════════════ 3 · SERVICES (focus grid, amber corner tick) ═══════════════ */}
-      <section id="usecases" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="usecases" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-4xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for ophthalmologists, <span style={{ color: 'var(--ca-primary)' }}>built around how you work.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mx-auto mt-4 text-base text-slate-600" style={{ maxWidth: '32rem' }}>
               From eye exams to cataract, glaucoma and LASIK consultations — patients book any service in seconds.
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((s, i) => (
-              <Reveal key={s.label} delay={(i % 3) * 0.05}>
-                <Link to={START} className="group relative flex h-full flex-col overflow-hidden rounded-[16px] border border-black/[0.08] bg-white p-6 transition-all hover:border-[color:var(--ca-primary)]/40 hover:shadow-[0_18px_40px_-24px_rgba(11,30,42,0.4)] hover:no-underline">
-                  {/* amber corner tick */}
-                  <span aria-hidden className="pointer-events-none absolute right-4 top-4 h-3.5 w-3.5 border-r-2 border-t-2 opacity-70 transition-opacity group-hover:opacity-100" style={{ borderColor: 'var(--ca-accent)' }} />
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl" style={{ background: 'color-mix(in srgb, var(--ca-primary) 8%, transparent)', color: 'var(--ca-primary)' }}>
-                    <s.icon size={22} />
-                  </span>
-                  <h3 className="mt-4 font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{s.label}</h3>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">{s.desc}</p>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
+          <ServiceCards items={SERVICES} grid="grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-3" linkClass="items-center">
+            {(s) => (
+              <>
+                {/* a trial lens: tab, notched rim, glass */}
+                <span aria-hidden="true" className="h-3 w-6 rounded-t" style={{ background: 'var(--ca-primary)' }} />
+                <span aria-hidden="true" className="relative -mt-0.5 flex h-[100px] w-[100px] items-center justify-center rounded-full border-[5px] transition-colors duration-200 group-hover:bg-[color:var(--ca-cream)]" style={{ borderColor: 'var(--ca-primary)' }}>
+                  <span className="absolute inset-1 rounded-full border-2 border-dotted" style={{ borderColor: 'var(--ca-accent)' }} />
+                  <s.icon size={30} style={{ color: 'var(--ca-primary)' }} />
+                </span>
+                <span className="mt-3 block text-center font-heading text-[15px] font-bold leading-snug sm:text-[16.5px]">{s.label}</span>
+                <span className="mt-1 block text-center text-[13px] leading-relaxed text-slate-600 sm:text-[13.5px]" style={{ maxWidth: '17rem' }}>{s.desc}</span>
+              </>
+            )}
+          </ServiceCards>
         </div>
       </section>
 
       {/* ═══════════════ 4 · HOW IT WORKS (ring-badge cards + dotted connector) ═══════════════ */}
-      <section id="how" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section id="how" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               The patient journey, <span style={{ color: 'var(--ca-primary)' }}>made clear.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               From booking an eye exam to the consultation — four simple steps, no phone tag.
             </Reveal>
           </div>
-          <div className="relative mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {/* dotted connector line behind the badges (lg only) */}
-            <span aria-hidden className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-9 hidden lg:block" style={{ borderTop: '2px dashed rgba(12,74,110,0.35)' }} />
-            {STEPS.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.08}>
-                <div className="relative h-full rounded-[16px] border border-black/[0.08] bg-white p-6 text-center">
-                  <span className="relative z-10 mx-auto flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full border-2 bg-white" style={{ borderColor: 'rgba(12,74,110,0.4)', color: 'var(--ca-primary)' }}>
-                    <s.icon size={24} />
-                    <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full font-heading text-[11px] font-extrabold text-[color:var(--ca-ink)] shadow" style={{ background: 'var(--ca-accent)' }}>{i + 1}</span>
-                  </span>
-                  <h3 className="mt-4 font-heading text-base font-bold text-[color:var(--ca-ink)]">{s.title}</h3>
-                  <p className="mx-auto mt-1.5 max-w-[15rem] text-sm leading-relaxed text-slate-500">{s.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          {/* the letters come into focus, step by step */}
+          <StepScene steps={STEPS} cols="grid-cols-2 lg:grid-cols-4" grid="gap-x-4" artClass="" art={(i) => (
+            <span className="flex h-[88px] w-full items-center justify-center rounded-2xl border-2 bg-white font-heading text-[50px] font-extrabold leading-none text-[color:var(--ca-ink)]" style={{ borderColor: i === 3 ? 'var(--ca-accent)' : HAIR }}><span style={{ filter: i === 3 ? undefined : `blur(${[5, 3, 1.3][i]}px)` }}>{'EFPT'[i]}</span></span>
+          )} />
         </div>
       </section>
 
       {/* ═══════════════ 5 · INTEGRATIONS (logo grid in a soft panel) ═══════════════ */}
-      <section id="features" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="features" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Works with the tools you <span style={{ color: 'var(--ca-primary)' }}>already use.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               Calendar, payments and WhatsApp — Meeticulous fits your clinic, no rewiring.
             </Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-12 rounded-[24px] border border-black/[0.06] p-4 sm:p-6" style={{ background: 'var(--ca-grey)' }}>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {/* the trial-lens case */}
+          <Reveal delay={0.08} className="mx-auto mt-8 max-w-4xl rounded-3xl p-3 sm:p-4" style={{ background: 'var(--ca-primary)' }}>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {TOOLS.map((t) => (
-                <div key={t.name} className="flex items-center gap-3 rounded-[14px] border border-black/[0.06] bg-white px-4 py-3.5 shadow-[0_10px_26px_-22px_rgba(11,30,42,0.5)]">
-                  <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[color:var(--ca-cream)]">
-                    {t.logo ? <img src={t.logo} alt="" loading="lazy" className="h-5 w-5 object-contain" /> : <ToolLogo name={t.icon} size={20} className="h-5 w-5" />}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold leading-tight text-[color:var(--ca-ink)]">{t.name}</div>
-                    <div className="mt-0.5 break-words text-xs leading-snug text-slate-500">{t.sub}</div>
-                  </div>
+                <div key={t.name} className="flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-5">
+                  <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border-[3px] bg-white" style={{ borderColor: 'var(--ca-accent)' }}><ToolMark t={t} size={19} /></span>
+                  <span className="min-w-0"><span className="block text-[13.5px] font-bold leading-tight text-[color:var(--ca-ink)]">{t.name}</span><span className="mt-0.5 block text-[12px] leading-snug text-slate-600">{t.sub}</span></span>
                 </div>
               ))}
             </div>
           </Reveal>
-          <Reveal delay={0.1} className="mt-8 text-center">
+          <Reveal delay={0.1} className="mt-6 text-center">
             <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
@@ -410,29 +407,29 @@ export default function Ophthalmologists() {
       </section>
 
       {/* ═══════════════ 6 · IMPACT (Snellen eye-chart descending type scale) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
+      <section className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
         <div className="mx-auto max-w-3xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Real impact, <span style={{ color: 'var(--ca-primary)' }}>in plain sight.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               A dashboard that does the admin, so you can focus on your patients.
             </Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_24px_60px_-34px_rgba(11,30,42,0.35)]">
-            <div className="flex items-center justify-center gap-2 border-b border-black/5 px-6 py-3" style={{ background: 'var(--ca-cream)' }}>
+          <Reveal delay={0.08} className="mx-auto mt-8 max-w-lg overflow-hidden rounded-2xl border-4 bg-white" style={{ borderColor: 'var(--ca-primary)' }}>
+            <div className="flex items-center justify-center gap-2 border-b border-black/5 px-6 py-2" style={{ background: 'var(--ca-cream)' }}>
               <Eye size={15} style={{ color: 'var(--ca-primary)' }} />
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">Clinic acuity chart</span>
+              <span className="text-[13px] font-bold text-slate-600">Clinic acuity chart</span>
             </div>
-            <div className="px-6 py-10 sm:px-10 sm:py-12">
+            <div className="px-5 py-2 sm:px-8">
               {METRICS.map((m, i) => (
                 <Reveal key={m.l} delay={i * 0.06}>
-                  <div className={`flex flex-col items-center gap-1 py-5 text-center ${i > 0 ? 'border-t' : ''}`} style={i > 0 ? { borderColor: 'rgba(245,158,11,0.45)' } : undefined}>
-                    <div className="font-heading font-extrabold leading-none tracking-tight text-[color:var(--ca-ink)]" style={{ fontSize: CHART_SIZES[i], color: i === 0 ? 'var(--ca-primary)' : undefined }}>
+                  <div className={`grid grid-cols-2 items-center gap-5 py-3 ${i > 0 ? 'border-t' : ''}`} style={i > 0 ? { borderColor: 'rgba(245,158,11,0.45)' } : undefined}>
+                    <div className="text-right font-heading font-extrabold leading-none tracking-tight text-[color:var(--ca-ink)]" style={{ fontSize: CHART_SIZES[i], color: i === 0 ? 'var(--ca-primary)' : undefined }}>
                       {m.v}
                     </div>
-                    <div className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 sm:text-xs">{m.l}</div>
+                    <div className="text-[14px] font-semibold leading-snug text-slate-600">{m.l}</div>
                   </div>
                 </Reveal>
               ))}
@@ -442,31 +439,27 @@ export default function Ophthalmologists() {
       </section>
 
       {/* ═══════════════ 7 · TESTIMONIALS (two-column index cards) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Hosts who swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
               Real Meeticulous hosts on the admin relief — no-shows, front desk and billing.
             </Reveal>
           </div>
-          <div className="mt-12 overflow-hidden rounded-[18px] border border-black/[0.08] bg-white">
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
             {TESTIMONIALS.map((t, i) => (
-              <Reveal key={t.name} delay={(i % 3) * 0.05}>
-                <figure className={`grid gap-4 px-6 py-7 sm:grid-cols-[minmax(0,13rem)_1fr] sm:gap-8 sm:px-8 ${i > 0 ? 'border-t border-black/[0.08]' : ''}`}>
-                  {/* left meta column */}
-                  <figcaption className="flex items-start gap-3 sm:border-r sm:border-black/[0.08] sm:pr-8">
-                    <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-[color:var(--ca-ink)]" style={{ background: 'color-mix(in srgb, var(--ca-accent) 30%, transparent)' }}>{t.name.replace('Dr. ', '').charAt(0)}</span>
-                    <div className="min-w-0">
-                      <div className="text-[14px] font-bold leading-tight text-[color:var(--ca-ink)]">{t.name}</div>
-                      <div className="mt-0.5 text-[12px] leading-snug text-slate-500">{t.role}</div>
-                      <div className="text-[12px] leading-snug text-slate-500">{t.company}</div>
-                    </div>
-                  </figcaption>
-                  {/* right quote */}
-                  <blockquote className="text-[15px] leading-relaxed text-slate-700 sm:self-center">&ldquo;{t.quote}&rdquo;</blockquote>
+              <Reveal key={t.name} delay={i * 0.06} className="h-full">
+                {/* an open glasses case: lid, hinge, lining */}
+                <figure className="flex h-full flex-col">
+                  <span aria-hidden="true" className="flex h-11 items-center justify-center rounded-t-3xl" style={{ background: 'var(--ca-primary)', color: 'var(--ca-accent)' }}><Glasses size={26} /></span>
+                  <span aria-hidden="true" className="mx-auto h-1.5 w-14" style={{ background: 'var(--ca-accent)' }} />
+                  <span className="flex flex-1 flex-col rounded-b-3xl border-4 bg-white p-4 text-center sm:p-5" style={{ borderColor: 'var(--ca-primary)' }}>
+                    <blockquote className="flex-1 text-[14.5px] font-medium leading-relaxed text-[color:var(--ca-ink)]">&ldquo;{t.quote}&rdquo;</blockquote>
+                    <Person t={t} className="mt-3" />
+                  </span>
                 </figure>
               </Reveal>
             ))}
@@ -475,109 +468,73 @@ export default function Ophthalmologists() {
       </section>
 
       {/* ═══════════════ 8 · COMPARISON (two cards: manual vs Meeticulous) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
-        <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+      <section className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
+        <div className="mx-auto max-w-4xl">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               The old front desk vs <span style={{ color: 'var(--ca-primary)' }}>an automated clinic.</span>
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-5 lg:grid-cols-2">
-            {/* manual — muted */}
-            <Reveal>
-              <div className="flex h-full flex-col rounded-[18px] border border-black/[0.08] bg-white p-7">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-400"><X size={17} /></span>
-                  <h3 className="font-heading text-base font-bold text-slate-500">{COMPARE.old.label}</h3>
-                </div>
-                <ul className="mt-5 flex flex-col gap-3">
-                  {COMPARE.old.points.map((p) => (
-                    <li key={p} className="flex items-start gap-3 text-sm text-slate-500">
-                      <X size={16} className="mt-0.5 flex-shrink-0 text-slate-300" />
-                      <span className="line-through decoration-slate-300">{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-            {/* Meeticulous — accent */}
-            <Reveal delay={0.08}>
-              <div className="relative flex h-full flex-col overflow-hidden rounded-[18px] border-2 bg-white p-7 shadow-[0_24px_60px_-34px_rgba(11,30,42,0.35)]" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, var(--ca-primary), var(--ca-accent))' }} />
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full text-white" style={{ background: 'var(--ca-primary)' }}><Check size={17} /></span>
-                  <h3 className="font-heading text-base font-bold text-[color:var(--ca-ink)]">{COMPARE.now.label}</h3>
-                </div>
-                <ul className="mt-5 flex flex-col gap-3">
-                  {COMPARE.now.points.map((p) => (
-                    <li key={p} className="flex items-start gap-3 text-sm font-medium text-[color:var(--ca-ink)]">
-                      <Check size={16} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                      <span>{p}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START} className="mt-7 w-full">Claim Your Link — Free</CtaButton>
-              </div>
-            </Reveal>
-          </div>
+          <ComparePair old={COMPARE.old.points} now={COMPARE.now.points} oldTitle={COMPARE.old.label} nowTitle={COMPARE.now.label} art={(good) => <Specs good={good} />} compact />
         </div>
       </section>
 
       {/* ═══════════════ 9 · PRICING (Free + Premium two cards) ═══════════════ */}
-      <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+      <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16">
+        <div className="mx-auto max-w-4xl">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start free. <span style={{ color: 'var(--ca-primary)' }}>Grow as your clinic does.</span>
             </Reveal>
           </div>
           <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>Monthly</button>
+            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
             <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
               <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
             </button>
-            <span className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </span>
+            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
+              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
+            </button>
           </Reveal>
-          <div className="mt-10 grid auto-rows-fr gap-5 sm:grid-cols-2 sm:gap-6">
+          <div className="mt-8 grid gap-5 sm:auto-rows-fr sm:grid-cols-2">
             {/* Free */}
-            <Reveal>
-              <div className="flex h-full min-h-[32rem] flex-col rounded-[20px] border border-black/[0.08] bg-white p-7">
+            <Reveal className="relative">
+              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white p-6" style={{ borderColor: HAIR }}>
+                <LensSlots />
                 <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-500">Everything you need to get booked.</p>
-                <div className="mt-5 flex items-end gap-1">
+                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
+                <div className="mt-4 flex items-end gap-1">
                   <span className="pb-1 text-xl font-bold">₹</span>
                   <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-1.5 text-sm text-slate-500">/mo · 9% per booking</span>
+                  <span className="pb-1.5 text-sm text-slate-600">/mo · 9% per booking</span>
                 </div>
-                <ul className="mt-6 flex flex-col gap-2.5 flex-1">
+                <ul className="mt-4 flex flex-col gap-2 flex-1">
                   {FREE_PLAN.features.slice(0, 5).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
                       <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
                     </li>
                   ))}
                 </ul>
-                <CtaButton to={START} variant="ghost" className="mt-7 w-full">Start on the Free Plan</CtaButton>
+                <CtaButton to={START} variant="ghost" className="mt-5 w-full">Start on the Free Plan</CtaButton>
               </div>
             </Reveal>
             {/* Premium — recommended */}
-            <Reveal delay={0.08}>
-              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[20px] border-2 bg-white p-7 shadow-[0_24px_60px_-30px_rgba(11,30,42,0.28)]" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, var(--ca-primary), var(--ca-accent))' }} />
+            <Reveal delay={0.08} className="relative">
+              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white p-6" style={{ borderColor: 'var(--ca-primary)' }}>
+                <LensSlots pro />
                 <div className="flex items-center gap-2">
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[color:var(--ca-ink)]" style={{ background: 'color-mix(in srgb, var(--ca-accent) 24%, transparent)' }}>Recommended</span>
+                  <span className="rounded-full px-2 py-0.5 text-[12px] font-bold text-[color:var(--ca-ink)]" style={{ background: 'color-mix(in srgb, var(--ca-accent) 24%, transparent)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="mt-5 flex items-end gap-1">
+                <p className="mt-1 text-sm text-slate-600">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
+                <div className="mt-4 flex items-end gap-1">
                   <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-1.5 text-sm text-slate-500">/mo</span>
-                  {yearly && <span className="pb-1.5 ml-1 text-sm text-slate-400 line-through">₹{PREMIUM_PLAN.monthly}</span>}
+                  <span className="pb-1.5 text-sm text-slate-600">/mo</span>
+                  {yearly && <span className="pb-1.5 ml-1 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
-                <p className="mt-1 text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST incl.` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-6 flex flex-col gap-2.5 flex-1">
+                <p className="mt-1 text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST incl.` : 'Billed monthly · GST included'}</p>
+                <ul className="mt-4 flex flex-col gap-2 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
                     <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
                   </li>
@@ -587,13 +544,13 @@ export default function Ophthalmologists() {
                     </li>
                   ))}
                 </ul>
-                <CtaButton to={START_PRO} className="mt-7 w-full">Go Pro</CtaButton>
+                <CtaButton to={START_PRO} className="mt-5 w-full">Go Pro</CtaButton>
               </div>
             </Reveal>
           </div>
           <Reveal delay={0.12} className="mt-6 text-center">
             <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
-            <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
+            <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
           </Reveal>
@@ -601,7 +558,7 @@ export default function Ophthalmologists() {
       </section>
 
       {/* ═══════════════ 10 · ABOUT (split text + ImgSlot + trust facts) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="order-1 text-center lg:text-left">
             <Reveal as="h2" delay={0.04} className="font-heading text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">
@@ -616,7 +573,7 @@ export default function Ophthalmologists() {
                   <it.icon size={18} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--ca-primary)' }} />
                   <div>
                     <div className="text-sm font-bold text-[color:var(--ca-ink)]">{it.value}</div>
-                    <div className="mt-0.5 text-xs leading-snug text-slate-500">{it.label}</div>
+                    <div className="mt-0.5 text-xs leading-snug text-slate-600">{it.label}</div>
                   </div>
                 </div>
               ))}
@@ -637,46 +594,17 @@ export default function Ophthalmologists() {
       <PageByline />
       <PageGuides />
 
-      <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="faq" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="text-center lg:sticky lg:top-28 lg:text-left lg:[&_.text-center]:text-left lg:[&_.mx-auto]:mx-0">
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Questions? <span style={{ color: 'var(--ca-primary)' }}>We&apos;ve got answers.</span>
             </Reveal>
-            <ForFaqIntro accent="var(--ca-accent, var(--ca-primary))" />
+            <ForFaqIntro accent="var(--ca-primary)" />
           </div>
           <div className="min-w-0"><FaqAccordion /></div>
         </div>
       </section>
-
-      {/* ═══════════════ 12 · FINAL CTA (deep-blue + amber focus-ring glow) ═══════════════ */}
-      <section className="relative overflow-hidden ft-fade-pad">
-        <FooterFade />
-        <div className="relative mx-auto w-full overflow-hidden px-8 py-16 text-center sm:px-12 lg:py-20" style={{ background: 'linear-gradient(150deg, #062B44 0%, #0C4A6E 100%)' }}>
-          {/* amber concentric focus-ring glow, blended into the panel */}
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 mix-blend-screen">
-            <span className="absolute inset-0 rounded-full border" style={{ borderColor: 'rgba(245,158,11,0.28)' }} />
-            <span className="absolute inset-[14%] rounded-full border" style={{ borderColor: 'rgba(245,158,11,0.22)' }} />
-            <span className="absolute inset-[30%] rounded-full blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(245,158,11,0.4), transparent)' }} />
-          </div>
-          <div className="relative mx-auto w-full lg:w-[70%]">
-            <Reveal as="h2" className="font-heading text-[clamp(1.8rem,4.5vw,2.6rem)] font-extrabold leading-[1.1] tracking-tight text-white">
-              Give patients a clearer way to book your eye clinic.
-            </Reveal>
-            <Reveal as="p" delay={0.06} className="mx-auto mt-4 text-base leading-relaxed text-white/75">
-              Set up your clinic&apos;s booking page today — free forever, ready to share in minutes.
-            </Reveal>
-            <Reveal delay={0.1} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            </Reveal>
-            <Reveal delay={0.14} className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2">
-              {['No credit card', 'Free forever', '0% on Pro'].map((t) => (
-                <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70"><Check size={14} style={{ color: 'var(--ca-accent)' }} /> {t}</span>
-              ))}
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
     </div>
   );
 }
