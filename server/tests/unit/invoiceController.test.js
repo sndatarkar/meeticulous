@@ -24,6 +24,19 @@ test('404 when not found', async () => {
   expect(res.code).toBe(404);
 });
 
+test('the same link opens a credit note, with its own token', async () => {
+  const note = { id: 'n1', access_token: 'good', credit_note_number: 'BAS-CRN/26/00001', original_invoice_number: 'BAS-COM/26/00001', fiscal_year: '26',
+    source_type: 'commission', buyer_name: 'X', taxable_value: 38.14, igst: 6.86, total: 45, issued_at: '2026-12-24T06:00:00Z', seller_snapshot: {} };
+  const open = async (token) => {
+    mockSingle.mockResolvedValueOnce({ data: null, error: null }).mockResolvedValueOnce({ data: note, error: null });
+    const res = mkRes();
+    await getInvoice({ params: { id: 'n1' }, query: { token } }, res);
+    return res;
+  };
+  expect((await open('bad')).code).toBe(403);
+  expect((await open('good')).body).toContain('BAS-CRN/26/00001');
+});
+
 test('200 HTML when token matches', async () => {
   mockSingle.mockResolvedValue({ data: {
     id: 'i1', access_token: 'good', invoice_number: 'BAS-SUB/26/00001', source_type: 'subscription',
