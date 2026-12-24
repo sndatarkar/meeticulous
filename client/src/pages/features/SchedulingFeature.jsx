@@ -107,7 +107,7 @@ const CAPS = [
   { icon: Timer, title: 'Buffers between bookings', body: 'Leave no gap, or 5, 10, 15, 30 minutes or an hour after each session so back-to-back calls never crowd you.' },
   { icon: ShieldCheck, title: 'No double-bookings', body: 'Two bookings for the same time are blocked at the database level, and a paid slot only confirms once its payment verifies.' },
   { icon: CalendarCheck, title: 'Instant confirmation', body: 'Free sessions confirm the moment they are booked, paid ones the moment payment clears. No approval queue.' },
-  { icon: Video, title: 'Online or in person', body: 'Connect Google Calendar and online bookings get a Google Meet link. In-person services show your location instead.' },
+  { icon: Video, title: 'Online or in person', body: 'Connect Google Calendar and online bookings get a Google Meet link. In-person services, such as a clinic visit, show your location instead.' },
 ];
 
 const LENGTHS = [15, 30, 45, 60, 90];
@@ -389,7 +389,7 @@ export default function SchedulingFeature() {
               Free online appointment <br className="hidden sm:block" />scheduling, <span style={{ color: HEAD_ACCENT }}>minus the <br className="hidden sm:block" />back and forth.</span>
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 lg:text-[17px]">
-              Scheduling software for coaches, consultants and creators in India. Share one link, clients pick a time you are actually free, confirm with a WhatsApp code, and it is booked.
+              Scheduling software for coaches, clinics and consultants in India. Share one link, clients pick a time you are actually free, confirm with a WhatsApp code, and it is booked.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-7 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
               <PrimaryCta>Start free <ArrowRight size={16} /></PrimaryCta>

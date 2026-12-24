@@ -264,8 +264,8 @@ export default function Gynecologists() {
           <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw-80rem)/2))] lg:pr-8">
             <div className="w-full py-14 text-center sm:py-16 lg:max-w-[40rem] lg:py-0 lg:text-left">
               <Reveal as="h1" instant className="font-heading text-[clamp(1.5rem,3.6vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.02em] text-[color:var(--ca-ink)]">
-                Private online appointment booking software for{' '}
-                <span style={{ color: 'var(--ca-primary)' }}>gynecologists</span> and women's health clinics.
+                Online appointment booking software for{' '}
+                <span style={{ color: 'var(--ca-primary)' }}>gynecologists</span> and women's health clinics. Patients book in private.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-md text-base leading-relaxed text-slate-700 sm:text-lg lg:mx-0">
                 Meeticulous is appointment booking software for gynecologists — patients book consultations and antenatal visits privately, pay upfront, and get gentle reminders, with discretion built in.

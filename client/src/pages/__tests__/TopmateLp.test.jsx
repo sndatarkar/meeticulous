@@ -32,7 +32,7 @@ describe("TopmateVsMeeticulous (Topmate-style rebuild)", () => {
     expect(text).toMatch(/isn.t affiliated with Topmate/);
   });
 
-  it("renders the sign-up section only in the site footer", () => {
+  it("has one sign-up link in the hero; the sign-up section stays in the site footer", () => {
     renderPage();
     expect(screen.queryByPlaceholderText("you@email.com")).toBeNull();
     const footer = screen.getByRole("contentinfo");
@@ -40,11 +40,12 @@ describe("TopmateVsMeeticulous (Topmate-style rebuild)", () => {
     const signup = screen.getByRole("link", { name: "Get started for free" });
     expect(footer.contains(signup)).toBe(true);
     expect(signup.getAttribute("href")).toBe("/become-a-host");
-    // Every sign-up link lives in the site footer (its CTA band + Help column);
-    // the page itself draws none.
+    // The page draws one sign-up link, in the hero (founder 2026-12-24); the rest
+    // live in the site footer (its CTA band + Help column).
     const signups = [...document.querySelectorAll('a[href="/become-a-host"]')];
     expect(signups.length).toBeGreaterThan(0);
-    signups.forEach((a) => expect(footer.contains(a)).toBe(true));
+    const onPage = signups.filter((a) => !footer.contains(a));
+    expect(onPage.map((a) => a.textContent)).toEqual(["Start free"]);
   });
 
   it("renders the creators showcase block", () => {
