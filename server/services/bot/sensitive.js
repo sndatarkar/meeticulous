@@ -62,6 +62,25 @@ function isDemand(q) {
   return needsPerson(s) && !DISPUTE_OR_BREACH_RE.test(s) && !/\bcancel/i.test(s) && !STATUS_RE.test(s);
 }
 
+// The net under the free-talking Tithi: she decides handovers herself, and these go to a person
+// even if she forgot. Only the writer's OWN trouble or demand counts, so "write a message to a
+// client who wants a refund" is still a writing job.
+const OWN_TROUBLE_RE = new RegExp([
+  "\\b(?:i|i'm|i've|we|we've|my|me)\\b.{0,40}\\b(?:charged (?:twice|again|wrong|extra)|double ?charged|hacked|compromised|stolen|locked out)\\b",
+  '\\bpaid (?:twice|two times|2 times|2x)\\b',
+  '\\bunauthori[sz]ed (?:payment|charge|transaction|login)\\b.{0,40}\\bmy\\b|\\bmy\\b.{0,40}\\bunauthori[sz]ed\\b',
+  '\\brefund (?:me|us|my)\\b',
+  "\\bmy refund (?:hasn't|has not|didn't|did not|is (?:late|pending|stuck|missing)|never|nahi)\\b",
+  '\\b(?:i|we) (?:want|need|demand) (?:a |my |the |full )*(?:refund|money back)\\b',
+  '\\b(?:please|pls|plz|kindly|(?:can|could|will) you|i (?:want|need) to) (?:please )?(?:delete|close) (?:\\w+ ){0,2}account\\b',
+  '^\\W*(?:delete|close) (?:\\w+ ){0,2}account\\b',
+].join('|'), 'i');
+const HYPOTHETICAL_RE = /\b(?:what if|if|in case|how (?:do|can|to)|avoid|prevent|stop)\b/i;
+function mustReachPerson(q) {
+  const s = clean(q);
+  return OWN_TROUBLE_RE.test(s) && !HYPOTHETICAL_RE.test(s);
+}
+
 // Goes with a rule question to the model. Bookings, courses, products, memberships and Pro
 // each have their own refund rule, and mixing them up is the likely mistake.
 const RULE_NOTE = '[This is a question about a refund or account-deletion rule. '
@@ -69,4 +88,4 @@ const RULE_NOTE = '[This is a question about a refund or account-deletion rule. 
   + 'If they do not say which, answer for appointments and say so. If no Source covers it, hand over. '
   + 'Be calm and exact, no jokes, and never promise that a refund will be paid.]';
 
-module.exports = { SENSITIVE_RE, isSensitiveTopic, needsPerson, isDemand, RULE_NOTE };
+module.exports = { SENSITIVE_RE, isSensitiveTopic, needsPerson, isDemand, mustReachPerson, RULE_NOTE };

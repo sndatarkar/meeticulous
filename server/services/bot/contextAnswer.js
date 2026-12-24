@@ -104,7 +104,7 @@ function bookingAnswer(ctx) {
       : `I don't see any bookings under your number yet. When you book, they'll appear under ${L('My bookings', '/user/my-bookings')}.`;
   }
   const b = bookings[0];
-  const when = b.when ? new Date(b.when).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : null;
+  const when = b.when ? new Date(b.when).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : null;
   const link = ctx.kind === 'host' ? L('Bookings', '/dashboard/bookings') : L('My bookings', '/user/my-bookings');
   return `Your most recent booking **${b.ref}**${b.service ? ` (${b.service})` : ''} is **${b.status || 'pending'}**`
     + `${b.payment_status ? ` and **${b.payment_status}**` : ''}${when ? `, scheduled for **${when}**` : ''}. See all of them under ${link}.`;

@@ -110,20 +110,24 @@ function parseMedia(media) {
   return rows;
 }
 
+// → true when Tithi was tagged.
 async function recordMentions({ item, comment, text, actorId }) {
   const usernames = extractMentions(text);
-  if (!usernames.length) return;
+  if (!usernames.length) return false;
   try {
     // ponytail: exact-case username match; usernames are stored lowercase.
     const users = (await store.resolveUsernames(usernames)).filter((u) => u.id !== actorId);
-    if (!users.length) return;
+    if (!users.length) return false;
     // @tithi anywhere (post, comment, reply at any depth) -> she answers or hands to the team.
-    if (users.some((u) => u.id === tithi._tithiUserId())) bg(() => tithi.replyToMention({ item, comment }));
+    const tagged = users.some((u) => u.id === tithi._tithiUserId());
+    if (tagged) bg(() => tithi.replyToMention({ item, comment }));
     const target = comment ? { comment_id: comment.id } : { post_id: item.id };
     await store.insertMentions(users.map((u) => ({ ...target, mentioned_user_id: u.id })));
     bg(() => notify.onMentions({ item, comment, usernames: users.map((u) => u.username), actorId }));
+    return tagged;
   } catch (e) {
     console.error('[community] mentions', e.message); // the item itself is saved; mentions are extra
+    return false;
   }
 }
 
@@ -458,10 +462,12 @@ const createComment = handle(async (req, res) => {
   if (!v.ok) return fail(res, 400, v.code, v.message);
 
   let parentId = null;
+  let toTithi = false; // a reply to one of her comments
   if (req.body?.parent_id) {
     const parent = UUID.test(String(req.body.parent_id)) ? await store.getComment(req.body.parent_id) : null;
     if (!parent || parent.post_id !== item.id) return fail(res, 400, 'INVALID_PARENT');
     parentId = parent.id;
+    toTithi = !!parent.author_id && parent.author_id === tithi._tithiUserId() && uid !== parent.author_id;
   }
 
   const comment = await store.insertComment({
@@ -470,7 +476,8 @@ const createComment = handle(async (req, res) => {
   });
   if (!v.shadowBanned) {
     bg(() => notify.onComment({ item, comment, actorId: uid }));
-    await recordMentions({ item, comment, text: v.body, actorId: uid });
+    const tagged = await recordMentions({ item, comment, text: v.body, actorId: uid });
+    if (toTithi && !tagged) bg(() => tithi.replyToMention({ item, comment, continued: true })); // she carries on the chat
     await safeRefresh(item.id);
   }
   return res.status(201).json({ comment: serializeComment(comment, { author: profile, member }) });
