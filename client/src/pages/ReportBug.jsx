@@ -77,7 +77,7 @@ export default function ReportBug() {
 
       <div className="mx-auto w-full max-w-xl">
         <h1 className="font-display text-[40px] leading-[1.04] tracking-[-0.04em] text-maroon sm:text-[52px]">
-          Found a bug? <span className="font-serif text-[1.08em] font-normal italic tracking-normal text-rose">Tell us.</span>
+          Found a bug? <span className="text-rose">Tell us.</span>
         </h1>
         <p className="mt-4 text-[16px] leading-relaxed text-muted">
           Say what went wrong and where. A person reads every report, and if you leave your email we’ll tell you when it’s fixed.

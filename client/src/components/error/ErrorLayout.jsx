@@ -46,7 +46,7 @@ export default function ErrorLayout({ eyebrow, title, message, primaryLabel, onP
         </div>
         <div className="ett-col mx-auto lg:mx-0">
           <div className="mb-4">
-            <p className="font-serif italic text-[32px] leading-none text-rose">Fancy a round?</p>
+            <p className="font-display text-[30px] font-extrabold leading-none tracking-[-0.03em] text-rose">Fancy a round?</p>
             <p className="mt-2 text-[14px] text-muted">You go first. Fair warning: we don’t play fair.</p>
           </div>
           <ErrorGame />
