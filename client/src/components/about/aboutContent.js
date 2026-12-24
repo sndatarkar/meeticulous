@@ -9,7 +9,7 @@
 // - Testimonials must come from real hosts — never from team members.
 
 import { DEFINITION } from '../../utils/seo';
-import { BUILT_IN_CITY, PLATFORM_FEE_FLOOR_INR, PLATFORM_FEE_INR, PREMIUM_PLAN, PRO_COMMISSION_PCT, STARTER_COMMISSION_PCT } from '../../data/plans';
+import { BUILT_IN_CITY, PRO_COMMISSION_PCT, STARTER_COMMISSION_PCT } from '../../data/plans';
 
 // Shared CTA destination — matches homepage ROUTE_START.
 export const ROUTE_START = "/become-a-host";
@@ -23,9 +23,6 @@ export const hero = {
   ctaGhost: "More about us",
   // In-page anchor on the story section right under the hero (ProblemSection).
   ctaGhostHref: "#our-story",
-  // Right-hand hero art: the brand silhouette (local asset, transparent PNG).
-  image: "/home/silhouette.png",
-  imageAlt: "Silhouette of people against a colourful backdrop",
 };
 
 // Illustrative booking card shown beside the hero (a UI sketch, not customer data).
@@ -72,6 +69,24 @@ export const problem = {
 
 export const mission = {
   statement: "You do the part only you can do. We'll ask for\u00a0the\u00a0money.",
+  // Small true numbers instead of big ones. Each must hold on every plan.
+  facts: [
+    { value: "₹0", label: "to put up your booking page" },
+    { value: "1", label: "link to send, for everything you offer" },
+    { value: "2", label: "reminders before each booking, sent for you" },
+    { value: "0", label: "messages from you asking to be paid" },
+  ],
+};
+
+// The itemised booking (FeeReceipt.jsx). Figures come from lib/morPricing.js, never from here.
+export const receipt = {
+  heading: "One booking, every rupee.",
+  sub: "Slide the price and read the whole bill, including the parts that aren't ours.",
+  note: "Assumes your PAN is on file and you aren't GST-registered. The gateway's fee depends on how your client pays.",
+  links: [
+    { label: "Work out a whole year", to: "/earnings-calculator" },
+    { label: "See plans & pricing", to: "/pricing" },
+  ],
 };
 
 // Polaroid gallery (after the team). Stock Unsplash photos of the KINDS of work
@@ -102,7 +117,7 @@ export const beliefs = {
     {
       art: "pricing",
       title: "Our price is in print.",
-      body: `Starter is free and takes ${STARTER_COMMISSION_PCT}% of each paid appointment. Pro is ₹${PREMIUM_PLAN.monthly} a month and takes ${PRO_COMMISSION_PCT}%. Clients pay a ₹${PLATFORM_FEE_INR} platform fee on bookings of ₹${PLATFORM_FEE_FLOOR_INR} or more.`,
+      body: `Commission on appointments is ${STARTER_COMMISSION_PCT}% on Starter and ${PRO_COMMISSION_PCT}% on Pro. The receipt below shows the rest.`,
     },
   ],
 };

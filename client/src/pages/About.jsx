@@ -9,6 +9,7 @@ import HostQuotes from "../components/about/HostQuotes";
 import FaqAccordion from "../components/about/FaqAccordion";
 import TeamMasonry from "../components/about/TeamMasonry";
 import BeliefGrid from "../components/about/BeliefGrid";
+import FeeReceipt from "../components/about/FeeReceipt";
 import WorkGallery from "../components/about/WorkGallery";
 import { faq } from "../components/about/aboutContent";
 // Removed (2026-10 About rework): LogoMarquee (third-party brand logos implied
@@ -45,8 +46,8 @@ export default function About() {
         canonical={`${SITE_URL}/about`}
         jsonLd={JSON_LD}
       />
-      {/* Sequence: Hero → Founder's letter → Host quotes → Mission → Promises →
-          Team → Gallery (polaroid line) → FAQ. Proof sits right after the letter; the six
+      {/* Sequence: Hero → Founder's letter → Host quotes → Mission + facts → Promises →
+          Fee receipt → Team → Gallery (polaroid line) → FAQ. Proof sits right after the letter; the six
           "how we're different" cards were removed 2026-12-24 (they repeated the homepage).
           ("Who it's for" and the closing "Make your time bookable." CTA were
           removed 2026-10-31 at the owner's request.) */}
@@ -55,6 +56,7 @@ export default function About() {
       <HostQuotes />
       <MissionBand />
       <BeliefGrid />
+      <FeeReceipt />
       <TeamMasonry />
       <WorkGallery />
       <PageByline className="" />

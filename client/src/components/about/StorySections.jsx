@@ -44,6 +44,14 @@ export function MissionBand() {
     <section className="bg-ink px-5 py-20 text-white sm:px-8 lg:py-24">
       <div className="mx-auto max-w-7xl">
         <p className="mx-auto max-w-4xl text-center font-heading text-3xl font-bold leading-snug text-white sm:text-4xl">{mission.statement}</p>
+        <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 lg:mt-16 lg:grid-cols-4">
+          {mission.facts.map((f) => (
+            <div key={f.label} className="flex flex-col-reverse text-center">
+              <dt className="mx-auto mt-2 max-w-[22ch] text-sm leading-relaxed text-blush sm:text-base">{f.label}</dt>
+              <dd className="font-display text-5xl font-extrabold text-pink sm:text-6xl">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

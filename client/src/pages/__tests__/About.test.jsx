@@ -1,9 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect } from "vitest";
 import About from "../About";
 import * as content from "../../components/about/aboutContent";
-import { PLATFORM_FEE_FLOOR_INR, PLATFORM_FEE_INR, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../../data/plans";
+import { CALC_PLANS, computeMorBreakdown } from "../../lib/morPricing";
 
 describe("About page", () => {
   it("renders the story sections in order with hero CTAs and FAQ", () => {
@@ -17,6 +17,7 @@ describe("About page", () => {
       `${content.problem.heading} ${content.problem.headingLast}`,
       content.testimonials.heading,
       content.beliefs.heading,
+      content.receipt.heading,
       content.team.heading,
       content.faq.heading,
     ].map((h) => h2s.indexOf(h));
@@ -24,12 +25,18 @@ describe("About page", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  it("prints the current fees from the plan data, not typed-in numbers", () => {
+  it("itemises one booking from the shared pricing maths, for either plan and any price", () => {
     render(<About />, { wrapper: MemoryRouter });
-    const fees = screen.getByText(/platform fee on bookings of/i).textContent;
-    expect(fees).toContain(`takes ${STARTER_COMMISSION_PCT}%`);
-    expect(fees).toContain(`₹${PREMIUM_PLAN.monthly} a month`);
-    expect(fees).toContain(`₹${PLATFORM_FEE_INR} platform fee on bookings of ₹${PLATFORM_FEE_FLOOR_INR}`);
+    const [starter, pro] = CALC_PLANS;
+    const money = (n) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const received = () => screen.getByText("You receive").nextSibling.textContent;
+    const keeps = (plan, price) => money(computeMorBreakdown({ targetEarning: price, ...plan.charge }).hostConsideration);
+
+    expect(received()).toBe(keeps(starter, 2000));
+    fireEvent.click(screen.getByRole("radio", { name: pro.name }));
+    expect(received()).toBe(keeps(pro, 2000));
+    fireEvent.change(screen.getByRole("slider", { name: /price of one session/i }), { target: { value: "5000" } });
+    expect(received()).toBe(keeps(pro, 5000));
   });
 
   it("signs the letter with the founder's signature above the printed name", () => {

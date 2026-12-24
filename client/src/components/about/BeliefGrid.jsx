@@ -1,6 +1,4 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { beliefs } from "./aboutContent";
 import useGsapReveal from "./useGsapReveal";
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
@@ -114,13 +112,6 @@ export default function BeliefGrid() {
             );
           })}
         </div>
-
-        <p className="mt-12 text-center">
-          <Link to="/pricing" className="group inline-flex items-center gap-1.5 text-base font-semibold text-primary-cta hover:no-underline">
-            See plans &amp; pricing
-            <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
-          </Link>
-        </p>
       </div>
     </section>
   );
