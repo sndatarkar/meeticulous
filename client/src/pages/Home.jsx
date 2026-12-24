@@ -983,7 +983,7 @@ const HOME_CONTENT = {
   flow: {
     title: "One link.",
     accent: "The rest runs itself.",
-    sub: "Your client books, pays and gets reminded. After the session, a follow-up invites them to book the next one.",
+    sub: "Your client books, pays and gets reminded. After the session, a follow-up invites them to book the next one. The same page can also sell your digital products, courses and memberships.",
   },
   testimonials: {
     title: "No more awkward money talk.",

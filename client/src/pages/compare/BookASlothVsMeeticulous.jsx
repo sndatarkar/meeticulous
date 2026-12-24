@@ -113,6 +113,7 @@ export default function BookASlothVsMeeticulous() {
               {' '}{sloth.monthlyPrice} for Sloth Active.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/become-a-host" className="mt-btn mt-btn--primary hover:no-underline">Start free</Link>
               <a href="#comparison" className="mt-btn mt-btn--secondary hover:no-underline">Compare side by side</a>
             </div>
             <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm">

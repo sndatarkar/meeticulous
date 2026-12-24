@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Avatar } from "./LpKit";
 import { HERO_COL_A, HERO_COL_B, PRICE_LINE } from "./lpData";
 import { PREMIUM_PLAN } from "../../data/plans";
@@ -72,7 +73,11 @@ export default function LpHero() {
             {PRICE_LINE}. Topmate takes 10% of each sale.
           </p>
 
-          <div className="mt-8 flex flex-col items-center gap-5 sm:flex-row lg:items-center">
+          <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
+            <Link to="/become-a-host" className="mt-btn mt-btn--primary hover:no-underline">Start free</Link>
+            <a href="#compare" className="mt-btn mt-btn--secondary hover:no-underline">Compare side by side</a>
+          </div>
+          <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row lg:items-center">
             <div className="flex flex-col gap-1.5 text-sm">
               <span className="inline-flex items-center justify-center rounded-full border border-black/5 bg-white/70 px-3 py-1 font-medium text-neutral-700">
                 0% appointment commission on Pro · {PRICE_LINE}

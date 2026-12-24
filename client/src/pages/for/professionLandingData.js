@@ -22,7 +22,7 @@
  */
 
 import { ogCard } from '../../config/ogImages.js';
-import { REFUND_LINE, WHATSAPP_LINE } from './planFacts.js';
+import { GOODS_FAQ, REFUND_LINE, WHATSAPP_LINE } from './planFacts.js';
 import {
   Scale, PhoneOff, IndianRupee, CalendarX2, MessageSquareX, FileClock,
   ShieldCheck, CalendarCheck, Wallet, BellRing, Landmark,
@@ -1163,6 +1163,7 @@ export const PROFESSION_LANDING = {
         q: 'Is it suitable for yoga teachers, gyms and independent coaches?',
         a: 'Yes. Any fitness professional who takes one-to-one sessions — personal trainers, yoga and pilates teachers, gym trainers and independent coaches — can use Meeticulous for online booking and payments. Group classes with shared seats are not supported today.',
       },
+      GOODS_FAQ,
     ],
 
     // ── Final CTA ────────────────────────────────────────────────────────────
@@ -1260,6 +1261,7 @@ export const PROFESSION_LANDING = {
       { q: 'How does it reduce demo-class no-shows?', a: 'Automatic email and WhatsApp reminders go out before every class, and making demos confirmed or paid means only serious students book your time.' },
       { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
       { q: 'Is it suitable for coaching institutes and online educators?', a: 'Yes, for one teacher’s calendar per account. Tutors, music and language teachers, exam-prep coaches and online educators can take 1:1 bookings and payments from one link. If your institute has several teachers, each one runs their own account and link for now.' },
+      GOODS_FAQ,
     ],
     finalCta: { icon: GraduationCap, urgency: 'Every empty slot is a student who booked elsewhere.', headline: 'More teaching. Less timetabling.', subline: 'Set up your class booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.', ctaText: 'Create My Booking Page' },
     headings: {
@@ -1292,9 +1294,9 @@ export const PROFESSION_LANDING = {
       image: '/images/hero/photographer-hero-wide.webp',
       imageAlt: 'A photographer showing a client the shot on the camera at a studio desk with a lens, laptop and lighting.',
       eyebrow: 'For Photographers, Studios & Videographers',
-      headline: 'Appointment booking software',
-      headlineAccent: 'for photographers',
-      headlineTail: '— shoots booked and secured before you pack the gear.',
+      headline: 'Your shoots,',
+      headlineAccent: 'booked and paid',
+      headlineTail: 'before you pack the gear.',
       subline:
         'You make great images. Meeticulous handles everything around it — clients pick a slot, pay upfront, and get reminded — so you stay behind the lens, not in your inbox.',
       ctaText: 'Set Up My Booking Page',
@@ -1378,9 +1380,9 @@ export const PROFESSION_LANDING = {
     },
     hero: {
       eyebrow: 'For Event Planners, Organisers & Decorators',
-      headline: 'Appointment booking software',
-      headlineAccent: 'for event organisers',
-      headlineTail: '— consultations booked and paid before the first meeting.',
+      headline: 'Your consultations,',
+      headlineAccent: 'booked and paid',
+      headlineTail: 'before the first meeting.',
       subline:
         'You create the celebration. Meeticulous handles everything around it — clients book a consultation, pay upfront, and get reminded — so you plan events, not your calendar.',
       ctaText: 'Set Up My Booking Page',
@@ -1464,9 +1466,9 @@ export const PROFESSION_LANDING = {
     },
     hero: {
       eyebrow: 'For Agencies, Studios & Creative Teams',
-      headline: 'Appointment booking software',
-      headlineAccent: 'for agencies & studios',
-      headlineTail: '— discovery calls booked before the email thread starts.',
+      headline: 'Your discovery calls,',
+      headlineAccent: 'booked',
+      headlineTail: 'before the email thread starts.',
       subline:
         'Your team does the work. Meeticulous handles everything around it — clients pick a slot, pay if you charge, and get reminded — so your team pitches, not schedules.',
       ctaText: 'Set Up My Booking Page',
@@ -1879,6 +1881,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
       q: 'How much does it cost?',
       a: 'You can start free on the Starter plan, which charges 9% per paid booking. Pro costs ₹199 a month or ₹1,199 a year, GST included, with 0% commission on bookings. Students pay a ₹10 Platform Fee, GST included, at checkout for paid classes of ₹300 or more, and gateway charges and TDS/TCS apply separately on both plans.',
     },
+    GOODS_FAQ,
   ],
 
   finalCta: {

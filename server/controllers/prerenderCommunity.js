@@ -64,7 +64,8 @@ async function latest(opts) {
 }
 
 const resolveCommunityHome = gated(async () => {
-  const [items, spaces] = await Promise.all([latest({}), store.listSpaces()]);
+  const spaces = await store.listSpaces();
+  const items = await latest({ withoutNotesIn: spaces.find((s) => s.key === 'updates')?.id }); // same list as the feed
   const canonical = abs('/community');
   const spaceLinks = spaces.map((s) => `<li><a href="${esc(abs(`/community/s/${s.key}`))}">${esc(s.name)}</a></li>`).join('');
   return {

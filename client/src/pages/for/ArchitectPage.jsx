@@ -346,8 +346,8 @@ export default function ArchitectPage() {
           <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
             <div className="w-full py-14 text-center sm:py-16 lg:max-w-[38rem] lg:py-0 lg:text-left">
               <Reveal as="h1" instant className="font-heading text-[clamp(1.5rem,3.6vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.02em] text-[color:var(--ca-ink)]">
-                Flexible appointment booking software for{' '}
-                <span style={{ color: 'var(--ca-primary)' }}>architects and interior designers</span> managing client meetings.
+                Appointment booking software for{' '}
+                <span style={{ color: 'var(--ca-primary)' }}>architects and interior designers.</span> Fees paid before you meet.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
                 Meeticulous is appointment booking software for architects and interior designers — clients book consultations, site visits and reviews online, pay your fee upfront, and get automatic reminders.

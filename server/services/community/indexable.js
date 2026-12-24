@@ -3,7 +3,7 @@
 
 const ALWAYS_INDEXABLE = ['slot_drop', 'service', 'announcement'];
 
-// Tithi's automatic release notes (tithi.js prSlug `<title>-pr-<n>`, deploySlug
+// Tithi's automatic release notes (tithi.js prSlug `<title>-pr-<n>`, shipSlug
 // `shipped-pr-<n>`) are one-paragraph changelog lines. Search Console flagged
 // them as duplicates of each other and, where the note is about error pages, as
 // soft 404s. They stay noindex unless members actually discuss one.

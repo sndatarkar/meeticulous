@@ -15,10 +15,10 @@ const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
 const renderPage = () => render(<MemoryRouter><AcuityAlternative /></MemoryRouter>);
 
 describe('AcuityAlternative (/compare/acuity-alternative)', () => {
-  it('renders exactly one h1 without sign-up CTAs', () => {
+  it('renders exactly one h1 with one sign-up link, in the hero', () => {
     renderPage();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.queryByRole('link', { name: /start free/i })).toBeNull();
+    expect(screen.getByRole('link', { name: /^start free$/i }).getAttribute('href')).toBe('/become-a-host');
     expect(screen.queryByRole('heading', { name: /start free and get paid/i })).toBeNull();
     expect(screen.getByRole('link', { name: /see the comparison/i }).getAttribute('href')).toBe('#side-by-side');
   });
