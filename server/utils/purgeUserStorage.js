@@ -12,16 +12,16 @@
  * roll back) the account deletion. Returns a small summary for the audit log.
  */
 const { supabaseAdmin } = require('../config/supabase');
+const supabaseStore = require('../services/storage/supabaseStore');
+const { stores: productStores } = require('../services/storage/productFiles');
 
 const IMAGES_BUCKET = 'images'; // public — profile/cover photos
 const KYC_BUCKET = 'kyc'; // private — KYC submissions + admin host documents
-const PRODUCTS_BUCKET = 'products'; // private — paid product files
 const SUPPORT_BUCKET = 'support'; // private — support chat screenshots
 const PRIVATE_COMMUNITY_BUCKET = 'community-private'; // members-only post photos
 
 // Folders uploadController writes to. Its file names start with "<uploaderId>_".
 const IMAGE_FOLDERS = ['profiles', 'covers', 'services', 'branding', 'products', 'push', 'uploads'];
-const PAGE = 1000;
 const CHUNK = 100; // keeps the .in() filter address short
 
 // A public images-bucket URL → its in-bucket path (e.g.
@@ -40,37 +40,6 @@ const imagesPathFromUrl = (url) => {
   return decodeURIComponent(u.pathname.slice(i + marker.length)) || null;
 };
 
-// Full storage keys of every file under a folder, sub-folders included. `startsWith`
-// narrows it to names with that start. Never throws; an error returns what was found.
-const listKeysUnder = async (bucket, prefix, startsWith = '') => {
-  const keys = [];
-  try {
-    for (let offset = 0; ; offset += PAGE) {
-      const { data, error } = await supabaseAdmin.storage
-        .from(bucket).list(prefix, { limit: PAGE, offset, ...(startsWith && { search: startsWith }) });
-      if (error || !Array.isArray(data)) return keys;
-      for (const o of data) {
-        // `search` ignores case and reads "_" as any character, so check the name again.
-        if (!o?.name || !o.name.startsWith(startsWith)) continue;
-        if (o.id === null) keys.push(...await listKeysUnder(bucket, `${prefix}/${o.name}`)); // a folder
-        else keys.push(`${prefix}/${o.name}`);
-      }
-      if (data.length < PAGE) return keys;
-    }
-  } catch { return keys; }
-};
-
-const removeKeys = async (bucket, keys) => {
-  if (!keys.length) return 0;
-  try {
-    const { data } = await supabaseAdmin.storage.from(bucket).remove(keys);
-    return Array.isArray(data) ? data.length : 0;
-  } catch (e) {
-    console.warn(`purgeUserStorage: ${bucket} remove failed (non-fatal):`, e?.message);
-    return 0;
-  }
-};
-
 // Community posts outlive their author's account, so the post must stop pointing at a
 // photo before the photo goes. If that fails, the photo stays.
 const purgeCommunityPhotos = async (userId) => {
@@ -81,12 +50,12 @@ const purgeCommunityPhotos = async (userId) => {
     [IMAGES_BUCKET, (k) => `${publicPrefix}${k}`],
     [PRIVATE_COMMUNITY_BUCKET, (k) => `private:${k}`],
   ]) {
-    const keys = await listKeysUnder(bucket, 'community', mine);
+    const keys = await supabaseStore(bucket).list('community', mine);
     for (let i = 0; i < keys.length; i += CHUNK) {
       const part = keys.slice(i, i + CHUNK);
       const { error } = await supabaseAdmin.from('community_media').delete().in('url', part.map(urlOf));
       if (error) console.warn('purgeUserStorage: community photos kept (non-fatal):', error.message);
-      else removed += await removeKeys(bucket, part);
+      else removed += await supabaseStore(bucket).remove(part);
     }
   }
   return removed;
@@ -95,8 +64,9 @@ const purgeCommunityPhotos = async (userId) => {
 const purgeSupportFiles = async (userId) => {
   const { data } = await supabaseAdmin.from('support_threads').select('id').eq('user_id', userId);
   const keys = [];
-  for (const t of data || []) keys.push(...await listKeysUnder(SUPPORT_BUCKET, t.id));
-  return removeKeys(SUPPORT_BUCKET, keys);
+  const store = supabaseStore(SUPPORT_BUCKET);
+  for (const t of data || []) keys.push(...await store.list(t.id));
+  return store.remove(keys);
 };
 
 /**
@@ -134,10 +104,11 @@ const purgeUserStorage = async (userId, profile = {}) => {
   const imageKeys = new Set([profile?.profile_image, profile?.cover_image]
     .map(imagesPathFromUrl)
     .filter(Boolean));
+  const images = supabaseStore(IMAGES_BUCKET);
   for (const folder of IMAGE_FOLDERS) {
-    for (const k of await listKeysUnder(IMAGES_BUCKET, folder, `${userId}_`)) imageKeys.add(k);
+    for (const k of await images.list(folder, `${userId}_`)) imageKeys.add(k);
   }
-  removed.images = await removeKeys(IMAGES_BUCKET, [...imageKeys]);
+  removed.images = await images.remove([...imageKeys]);
   try { removed.images += await purgeCommunityPhotos(userId); } catch (e) {
     console.warn('purgeUserStorage: community photos failed (non-fatal):', e?.message);
   }
@@ -145,11 +116,12 @@ const purgeUserStorage = async (userId, profile = {}) => {
   // 2) Private KYC bucket: submission docs (kyc/<userId>/*) and admin-uploaded
   //    host documents (kyc/host-docs/<userId>/*). Found by prefix so we catch
   //    every file regardless of what the DB rows referenced.
+  const kyc = supabaseStore(KYC_BUCKET);
   const kycKeys = [
-    ...(await listKeysUnder(KYC_BUCKET, userId)),
-    ...(await listKeysUnder(KYC_BUCKET, `host-docs/${userId}`)),
+    ...(await kyc.list(userId)),
+    ...(await kyc.list(`host-docs/${userId}`)),
   ];
-  removed.kyc = await removeKeys(KYC_BUCKET, kycKeys);
+  removed.kyc = await kyc.remove(kycKeys);
 
   // 3) Support chat screenshots.
   try { removed.support = await purgeSupportFiles(userId); } catch (e) {
@@ -158,10 +130,12 @@ const purgeUserStorage = async (userId, profile = {}) => {
 
   // 4) Product files, in both folder forms uploads have used. A host with sales is
   //    never deleted (hasSoldProducts), so no buyer needs any of these.
-  removed.products = await removeKeys(PRODUCTS_BUCKET, [
-    ...(await listKeysUnder(PRODUCTS_BUCKET, `products/${userId}`)),
-    ...(await listKeysUnder(PRODUCTS_BUCKET, userId)),
-  ]);
+  for (const store of productStores()) {
+    removed.products += await store.remove([
+      ...(await store.list(`products/${userId}`)),
+      ...(await store.list(userId)),
+    ]);
+  }
 
   return removed;
 };
