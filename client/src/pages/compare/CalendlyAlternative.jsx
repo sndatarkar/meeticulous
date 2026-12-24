@@ -17,7 +17,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, ChevronsLeftRight, CreditCard, Gift, IndianRupee, Landmark, ShoppingBag, Smartphone, Users, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, ChevronsLeftRight, CreditCard, IndianRupee, Landmark, ShoppingBag, Smartphone, Users, X } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
@@ -35,6 +35,7 @@ import Testimonials from './calendly/Testimonials';
 import Faq, { FAQ } from './calendly/Faq';
 import MoreComparisons from './calendly/MoreComparisons';
 import FinalCta from './calendly/FinalCta';
+import { GiftBox, PaidPhone, RupeeTag } from './calendly/HeroIcons';
 import { C, inr, COMMISSION, CAL_FREE, CAL_STANDARD_USD, CAL_STANDARD_INR, BOOKING_FEE, EXAMPLE_PRICE, EXAMPLE_PAYOUT, TITLE, SECTION, INSET, DS, CAL_PRICE, CAL_PRICE_NOTE, SIDES, FOCUS, CalendlyMark, StartFree } from './calendly/shared';
 import '../../styles/rival-tokens.css';
 
@@ -237,9 +238,9 @@ function Versus({ cal, mt }) {
 
 /* Hero switcher: icon tabs joined to one white card. Every card stays in the HTML. */
 const HERO_TABS = [
-  { key: 'upi', icon: Smartphone, label: 'Payments', title: 'UPI, without the chasing', body: `Clients pay while they book. Calendly's free plan has no payment step, and its paid plans collect through Stripe or PayPal, priced in ${C.currency}.`, link: ['#checkouts', 'See both checkouts'] },
-  { key: 'price', icon: IndianRupee, label: 'Pricing', title: 'One flat price, in rupees', body: `${PREMIUM_PLAN.name} is priced per account with GST included. Calendly is priced per seat, in ${C.currency}.`, link: ['#side-by-side', 'See every price'] },
-  { key: 'free', icon: Gift, label: 'Free plan', title: 'A free plan that gets you paid', body: `${FREE_PLAN.name} costs ₹0 a month and takes UPI too. Commission applies only to paid bookings.`, link: ['#side-by-side', 'See both free plans'] },
+  { key: 'upi', icon: PaidPhone, label: 'Payments', title: 'UPI, without the chasing', body: `Clients pay while they book. Calendly's free plan has no payment step, and its paid plans collect through Stripe or PayPal, priced in ${C.currency}.`, link: ['#checkouts', 'See both checkouts'] },
+  { key: 'price', icon: RupeeTag, label: 'Pricing', title: 'One flat price, in rupees', body: `${PREMIUM_PLAN.name} is priced per account with GST included. Calendly is priced per seat, in ${C.currency}.`, link: ['#side-by-side', 'See every price'] },
+  { key: 'free', icon: GiftBox, label: 'Free plan', title: 'A free plan that gets you paid', body: `${FREE_PLAN.name} costs ₹0 a month and takes UPI too. Commission applies only to paid bookings.`, link: ['#side-by-side', 'See both free plans'] },
 ];
 
 function HeroVisual({ kind }) {
@@ -266,7 +267,7 @@ function HeroSwitcher() {
             const Icon = t.icon;
             return (
               <button key={t.key} type="button" aria-label={t.label} aria-pressed={on} aria-controls={`hero-${t.key}`} onClick={() => setAt(i)} className={`relative mb-4 flex h-14 w-14 items-center justify-center rounded-lg border-4 transition-colors duration-200 motion-reduce:transition-none ${FOCUS} ${on ? 'border-white bg-pink text-maroon-dark' : 'border-white/40 bg-white/20 text-white hover:bg-white/30'}`}>
-                <Icon size={24} aria-hidden />
+                <Icon size={28} detail={on ? 'var(--mt-white)' : 'var(--maroon-200)'} />
                 {/* The flared neck that joins the open tab to the card. */}
                 {on && <svg aria-hidden viewBox="0 0 32 18" className="absolute left-1/2 top-full mt-[3px] h-[18px] w-8 -translate-x-1/2 fill-white"><path d="M10 0h12c0 9 2 15 10 18H0C8 15 10 9 10 0Z" /></svg>}
               </button>
@@ -284,7 +285,7 @@ function HeroSwitcher() {
               <div className="grid gap-6 sm:gap-8 lg:min-h-[476px] lg:grid-cols-[320px_1fr] lg:gap-12">
                 <div className="px-4 pt-6 sm:p-0 lg:self-center">
                   <p className="flex items-center gap-2 text-base font-medium text-ink">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blush text-maroon"><Icon size={16} aria-hidden /></span>{t.label}
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blush text-maroon"><Icon size={20} /></span>{t.label}
                   </p>
                   <h2 className="mb-0 mt-4 font-display text-[clamp(1.75rem,3vw,2.35rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-maroon">{t.title}</h2>
                   <p className="mt-4 text-base leading-relaxed text-neutral-700">{t.body}</p>
