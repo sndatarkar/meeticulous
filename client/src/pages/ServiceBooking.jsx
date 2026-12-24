@@ -35,6 +35,8 @@ import { cancellationSegments } from "../lib/cancellationPolicy";
 import CancellationPolicyNote from "../components/booking/CancellationPolicyNote";
 import BillingStateInput from "../components/ui/BillingStateInput";
 import { toastError } from '../utils/toastError';
+import { isHostClosedError, PAGE_CLOSED_TEXT } from '../utils/fetchError';
+import ErrorPage from './ErrorPage';
 import { slotPartsInTz } from '../utils/slotDeepLink';
 import Seo from '../components/common/Seo';
 import firstNameOf from "../utils/firstName";
@@ -183,6 +185,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     pan: user?.billing_details?.pan || "",
   });
   const [showBilling, setShowBilling] = useState(false); // reveal optional billing address / GSTIN / notes
+  const [pageClosed, setPageClosed] = useState(false);
   const [errors, setErrors] = useState({}); // details form: { name, email, phone, state }
   const clearError = (key) => setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
   const [resendIn, setResendIn] = useOtpCooldown();
@@ -313,8 +316,9 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
           host_id: data.host?.id,
           price: Number(data.service?.price) || 0,
         });
-      } catch {
-        toast.error("Service not found");
+      } catch (err) {
+        if (isHostClosedError(err)) setPageClosed(true);
+        else toast.error("Service not found");
       } finally {
         setLoading(false);
       }
@@ -944,6 +948,10 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         <p className="mt-1 text-sm text-muted">Just a moment while we load the calendar…</p>
       </div>
     );
+  if (pageClosed)
+    return embedded
+      ? <p className="py-16 text-center text-sm text-muted">This booking page isn't available.</p>
+      : <ErrorPage code={404} message={PAGE_CLOSED_TEXT} />;
   if (!service)
     return (
       <div className="min-h-screen flex items-center justify-center">

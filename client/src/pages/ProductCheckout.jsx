@@ -11,6 +11,9 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { Check, Download, Lock, Mail, ReceiptText } from "lucide-react";
 import toast from "react-hot-toast";
 import { toastError } from "../utils/toastError";
+import { isHostClosedError, PAGE_CLOSED_TEXT } from "../utils/fetchError";
+import ErrorPage from "./ErrorPage";
+import LinkAgain from "../components/common/LinkAgain";
 import {
   getProductPublic, sendOtp, createProductOrder, verifyProductPayment,
   freeDownloadProduct, downloadProduct, resendProductLink, validateCoupon,
@@ -55,6 +58,7 @@ export default function ProductCheckout() {
   const utm = useUtm();
 
   const [product, setProduct] = useState(null);
+  const [closedId, setClosedId] = useState(null); // closed page: only the lost link is offered
   const [loading, setLoading] = useState(true);
   // 'details' | 'otp' | 'payment' | 'done'; mode 'resend' = getting a lost link again
   const [step, setStep] = useState("details");
@@ -89,7 +93,7 @@ export default function ProductCheckout() {
   useEffect(() => {
     getProductPublic(username, key)
       .then(({ data }) => setProduct(data))
-      .catch(() => setProduct(null))
+      .catch((err) => { setProduct(null); if (isHostClosedError(err)) setClosedId(err.response.data.product_id); })
       .finally(() => setLoading(false));
   }, [username, key]);
 
@@ -108,6 +112,12 @@ export default function ProductCheckout() {
   }, [otp, step]);
 
   if (loading) return <div className="grid min-h-dvh place-items-center"><EeStroke color={hostSeedColor(username)} label="Opening checkout" /></div>;
+  const closedProduct = closedId || (product?.page_closed && product.id);
+  if (closedProduct) return (
+    <ErrorPage code={404} message={PAGE_CLOSED_TEXT}>
+      <LinkAgain productId={closedProduct} productPath={productPathFor(username, product?.slug || key)} />
+    </ErrorPage>
+  );
   if (!product) return <div className="py-20 text-center text-muted">Product not found</div>;
   if (product.slug && product.slug !== key) return <Navigate to={`${productPathFor(username, product.slug)}/checkout`} replace />;
 
@@ -182,7 +192,9 @@ export default function ProductCheckout() {
       // A field the server refused goes back to that field, under it.
       // The server tags any billing refusal buyer_gstin; with no GSTIN sent it is the state.
       const at = { buyer_gstin: "state", buyer_state: "state" }[field];
-      if (field === "coupon_code") { setCoupon(null); setCouponMsg(msg); setStep("details"); toast.error(msg); }
+      // A free product claimed before, on a page closed since: no new claim, but the link can be sent again.
+      if (isFree && isHostClosedError(err)) { toast.error(msg); setMode("resend"); setStep("details"); }
+      else if (field === "coupon_code") { setCoupon(null); setCouponMsg(msg); setStep("details"); toast.error(msg); }
       else if (at) { setErrors({ [at]: msg }); setStep("details"); }
       else if (signedIn && step === "details") toast.error(msg);
       else setOtpError(msg);

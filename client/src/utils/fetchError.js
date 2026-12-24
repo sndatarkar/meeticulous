@@ -14,6 +14,10 @@
  */
 export const isNotFoundError = (err) => err?.response?.status === 404;
 
+/** The host closed their public page (404 on a page, 409 on a sale). */
+export const isHostClosedError = (err) => err?.response?.data?.code === 'HOST_PAGE_CLOSED';
+export const PAGE_CLOSED_TEXT = "This page isn't available.";
+
 /**
  * For SIGNED-IN pages only (dashboard, guest space): which branded ErrorPage a
  * failed load should show, or null to keep the page's own retry state.

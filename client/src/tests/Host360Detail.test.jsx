@@ -41,11 +41,11 @@ vi.mock('../services/api', () => ({
   adminHost360Notes: vi.fn(() => Promise.resolve({ data: { notes: [] } })),
   adminHost360AddNote: vi.fn(), adminHost360UpdateNote: vi.fn(), adminHost360DeleteNote: vi.fn(),
   adminHost360Suspend: vi.fn(), adminHost360SetPlan: vi.fn(), adminHost360AssignAm: vi.fn(),
-  adminHost360SendEmail: vi.fn(),
+  adminHost360SendEmail: vi.fn(), adminHost360ClosePage: vi.fn(() => Promise.resolve({ data: { ok: true } })),
   adminHost360Managers: vi.fn(() => Promise.resolve({ data: { managers: [] } })),
 }));
 
-import { adminHost360Get, adminHost360Documents, adminHost360UploadDoc, adminHost360DeleteDoc, adminHost360RevealKyc } from '../services/api';
+import { adminHost360Get, adminHost360Documents, adminHost360UploadDoc, adminHost360DeleteDoc, adminHost360RevealKyc, adminHost360ClosePage } from '../services/api';
 
 const setSession = (permissions) =>
   localStorage.setItem('bas_admin', JSON.stringify({ id: 'adm1', email: 'ops@meeticulous.in', permissions }));
@@ -207,4 +207,23 @@ test('an admin without documents.manage gets no upload or delete control', async
   expect(container.querySelector('input[type="file"]')).toBe(null);
   expect(screen.queryByText('Delete')).toBe(null);
   expect(screen.getByText('Download')).toBeInTheDocument(); // read-only access still works
+});
+
+// ── Close / reopen the public page ──────────────────────────────
+test('close page confirms first, then posts closed: true', async () => {
+  setSession(OPS);
+  const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  renderAt();
+  fireEvent.click(await screen.findByRole('button', { name: 'Close page' }));
+  await waitFor(() => expect(adminHost360ClosePage).toHaveBeenCalledWith(HOST_ID, { closed: true }));
+  expect(confirmSpy).toHaveBeenCalled();
+  confirmSpy.mockRestore();
+});
+
+test('a closed host shows the badge and offers Reopen page', async () => {
+  setSession(OPS);
+  adminHost360Get.mockResolvedValueOnce({ data: { ...overview, host: { ...overview.host, page_closed: true } } });
+  renderAt();
+  expect(await screen.findByText('Page closed')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Reopen page' })).toBeInTheDocument();
 });

@@ -31,6 +31,8 @@ import {
 import { useAuth } from "../context/AuthContext";
 import loadRazorpay from "../utils/loadRazorpay";
 import { toastError } from "../utils/toastError";
+import { isHostClosedError, PAGE_CLOSED_TEXT } from "../utils/fetchError";
+import ErrorPage from "./ErrorPage";
 import { isValidHex, DEFAULT_THEME_COLOR, applyProfileTheme } from "../utils/themeUtils";
 import { SITE_URL, coursePath } from "../utils/seo";
 import { gaClientId } from "../services/analytics";
@@ -69,6 +71,7 @@ export default function CourseCheckout() {
   const wide = useCheckoutWide();
 
   const [course, setCourse] = useState(null);
+  const [pageClosed, setPageClosed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState("details"); // details | code | payment
   const [payState, setPayState] = useState(null); // opening | null (closed / failed)
@@ -112,8 +115,8 @@ export default function CourseCheckout() {
             return; // owned: leave loading on while the route changes
           } catch { /* not owned: checkout as normal */ }
         }
-      } catch {
-        if (live) setCourse(null);
+      } catch (err) {
+        if (live) { setCourse(null); setPageClosed(isHostClosedError(err)); }
       } finally {
         if (live) setLoading(false);
       }
@@ -138,6 +141,8 @@ export default function CourseCheckout() {
   }, [otp, step]);
 
   if (loading) return <div className="py-20 text-center text-muted">Loading…</div>;
+  // A buyer with access has already been sent to /enrolled; nothing is sold here.
+  if (pageClosed || course?.page_closed) return <ErrorPage code={404} message={PAGE_CLOSED_TEXT} />;
   if (!course) {
     return (
       <RenamedHostRedirect username={username}>

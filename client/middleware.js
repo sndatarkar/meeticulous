@@ -13,8 +13,8 @@
 //    instead of the 200 SPA shell. Without this every dead/mistyped profile
 //    URL is a soft-404 that stays indexed forever (2026-07-19 audit). Only an
 //    explicit 404 from the resolver triggers it — network errors still fail
-//    open to the SPA. /:username/:slug service URLs are NOT covered (the
-//    resolver only knows usernames); acceptable: the profile 404 is the bulk.
+//    open to the SPA. Two-segment URLs under an unknown or closed host get the
+//    same 404.
 //
 // Requirements:
 //   - Env var API_ORIGIN = your API base WITHOUT trailing /api
@@ -227,14 +227,20 @@ async function route(request) {
     return Response.redirect(url.toString(), 301);
   }
 
-  // ── Renamed host: crawlers get ONE 301 for everything under the profile ───
-  // /old/<service>, /old/products|courses/<slug>, /old/membership … → /new/…
-  // (the single-segment profile is handled below, for everyone). People are
-  // redirected by the SPA (RenamedHostRedirect / HostProfile), which avoids an
-  // extra API round trip on every human page view.
-  if (hostPath && segments.length >= 2 && crawler) {
-    const r = await resolveUsername(first, url.origin);
-    if (r && r.found && r.current && r.current.toLowerCase() !== first) {
+  // ── Under a profile: a host that is not there, and renamed hosts ──────────
+  // Two segments (/:username/<service>, /products, /courses, /membership) are baked
+  // at build time, so everyone asks the resolver: an explicit 404 means the page
+  // must not be served from the bake. Three-segment item URLs are left alone, buyers
+  // open them. A renamed host: crawlers get ONE 301 for everything under the profile
+  // (/old/<service>, /old/products/<slug> … → /new/…); people are redirected by the
+  // SPA (RenamedHostRedirect / HostProfile). Errors and timeouts serve the page.
+  if (hostPath && segments.length >= 2 && (crawler || segments.length === 2) && !VANITY_SLUGS.has(first)) {
+    const r = await resolveUsername(first, url.origin, crawler ? 2000 : 1000);
+    if (r && r.notFound && segments.length === 2) {
+      const gone = await profile404(url.origin);
+      if (gone) return gone;
+    }
+    if (crawler && r && r.found && r.current && r.current.toLowerCase() !== first) {
       url.pathname = `/${[r.current, ...segments.slice(1)].join('/')}`;
       return Response.redirect(url.toString(), 301);
     }
@@ -284,9 +290,9 @@ async function route(request) {
 // (null = network error / timeout / 5xx: callers fail open).
 // Fetched via the site's own origin (the /api rewrite to Render; the matcher excludes api/ so
 // no recursion) so Vercel's CDN can serve it; the server marks FOUND results CDN-cacheable.
-async function resolveUsername(slug, origin) {
+async function resolveUsername(slug, origin, ms = 2000) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 2000);
+  const timeout = setTimeout(() => controller.abort(), ms);
   try {
     const res = await fetch(`${origin}/api/username/resolve/${encodeURIComponent(slug)}`, {
       headers: { accept: 'application/json' },
