@@ -43,7 +43,8 @@ export const heroMock = {
 };
 
 export const problem = {
-  heading: "Why I built this.",
+  heading: "Why I built",
+  headingLast: "this.", // the pink curve runs behind it
   // The founder's letter (approved 2026-12-24). Every fact in it comes from the founder's own
   // published story (/blog/introducing-free-ai-appointment-booking-app); change it only with them.
   letter: [

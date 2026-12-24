@@ -2,21 +2,21 @@ import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
 import fs from "node:fs";
 import path from "node:path";
-import HeadlineLoop from "../components/common/HeadlineLoop";
+import HeadlineFlow from "../components/common/HeadlineFlow";
 
 const src = (f) => fs.readFileSync(path.resolve(__dirname, "..", f), "utf-8");
 
-describe("HeadlineLoop", () => {
+describe("HeadlineFlow", () => {
   it("adds nothing to the headline's text and hides the drawing from screen readers", () => {
-    const { container } = render(<h2>Why <HeadlineLoop>I built this.</HeadlineLoop></h2>);
+    const { container } = render(<h2>Why I built <HeadlineFlow>this.</HeadlineFlow></h2>);
     expect(container.querySelector("h2").textContent).toBe("Why I built this.");
     expect(container.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
   });
 
   it("is used at most twice per page, never the same drawing twice (BRAND_RULES)", () => {
-    const uses = src("pages/Home.jsx").match(/<HeadlineLoop[^>]*>/g);
+    const uses = src("pages/Home.jsx").match(/<HeadlineFlow[^>]*>/g);
     expect(uses.length).toBeLessThanOrEqual(2);
-    const drawings = uses.map((u) => u.match(/drawing="([^"]+)"/)?.[1] || "e");
+    const drawings = uses.map((u) => u.match(/drawing="([^"]+)"/)?.[1] || "wave");
     expect(new Set(drawings).size).toBe(drawings.length);
   });
 
