@@ -14,6 +14,7 @@
      --rival-accent   ticks and the selected option (icons + borders, not text)
      --rival-muted    body text on its side
      --rival-tint     its column / card ground
+     --rival-tint-2/-3  optional extra card grounds, where its brand has several
      --rival-line     2px borders and rules on its side
 
    Text pairs are held at WCAG AA by client/src/tests/rivalTokens.test.js.
@@ -26,4 +27,56 @@
   --rival-muted:#3F5B78;
   --rival-tint:#EFF5FD;
   --rival-line:#CFDDEE;
+}
+/* Sampled from acuityscheduling.com on 2026-12-23: slate on soft pastels, no bright
+   accent. --rival-tint-2/-3 are its sage and lilac card grounds. */
+[data-rival="acuity"]{
+  --rival-ink:#283849;
+  --rival-on-ink:#FFFFFF;
+  --rival-accent:#283849;
+  --rival-muted:#435466;
+  --rival-tint:#E0EBF4;
+  --rival-tint-2:#CFDEDB;
+  --rival-tint-3:#D6D0ED;
+  --rival-line:#C8D3DD;
+}
+
+/* Whole-page palette for /compare/acuity-alternative (owner request, 2026-12-24): the page
+   wears Acuity's colours and keeps our fonts, shapes, logo and mascots. Set with
+   data-palette="acuity" on the page root. The --pal-* values are sampled from
+   acuityscheduling.com; Tailwind reads them as `pal-*` classes. The roles below them
+   re-point our own buttons, slots and focus ring inside that page only. */
+[data-palette="acuity"],
+body:has([data-palette="acuity"]) :is(header,.mt-nav-overlay){
+  --pal-ink:#283849;
+  --pal-deep:#1C2A38;
+  --pal-body:#435466;
+  --pal-blush:#F2CED0;
+  --pal-sky:#E0EBF4;
+  --pal-sage:#CFDEDB;
+  --pal-lilac:#D6D0ED;
+  --pal-clay:#DDC5B9;
+  --pal-mist:#C8D3DD;
+  --pal-paper:#FDF9F7;
+  --pal-fog:#F4F4F4;
+
+  --action-primary:var(--pal-ink);
+  --action-primary-hover:var(--pal-deep);
+  --action-primary-press:var(--pal-deep);
+  --action-secondary-hover:var(--pal-sky);
+  --action-on-brand:var(--pal-sky);
+  --action-on-brand-hover:var(--neutral-0);
+  --mt-maroon-dark:var(--pal-ink);
+  --pink-200:var(--pal-mist);
+  --fg-brand:var(--pal-ink);
+  --border-brand:var(--pal-ink);
+  --fg-3:var(--pal-body);
+  --neutral-100:var(--pal-sky);
+  --slot-line:var(--pal-mist);
+  --status-open:var(--pal-paper);
+  --status-open-line:var(--pal-mist);
+  --status-open-fg:var(--pal-ink);
+  --status-booked-bg:var(--pal-ink);
+  --status-booked:var(--pal-blush);
+  --focus-ring:0 0 0 2px var(--pal-paper),0 0 0 5px var(--pal-ink);
 }
