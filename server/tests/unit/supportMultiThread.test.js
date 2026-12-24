@@ -33,7 +33,7 @@ test('startTopic with no body creates a fresh thread with no greeting (the clien
   expect(chat.createThread).toHaveBeenCalledWith({ participantType: 'host', userId: 'u1', guestPhone: '+9199' });
   expect(chat.postMessage).not.toHaveBeenCalled();
   expect(res.status).toHaveBeenCalledWith(201);
-  expect(res.json).toHaveBeenCalledWith({ thread: fresh, messages: [] });
+  expect(res.json).toHaveBeenCalledWith({ thread: { ...fresh, channel: expect.any(String) }, messages: [] });
 });
 
 test('startTopic keys a guest by phone (participantType guest)', async () => {
@@ -49,5 +49,5 @@ test('listThreads returns the caller topics without creating one', async () => {
   await listThreads(req, res);
   expect(chat.listThreads).toHaveBeenCalledWith({ userId: 'u1', guestPhone: '+9199' });
   expect(chat.createThread).not.toHaveBeenCalled();
-  expect(res.json).toHaveBeenCalledWith({ threads: [{ id: 'a' }, { id: 'b' }] });
+  expect(res.json).toHaveBeenCalledWith({ threads: [{ id: 'a', channel: expect.any(String) }, { id: 'b', channel: expect.any(String) }] });
 });

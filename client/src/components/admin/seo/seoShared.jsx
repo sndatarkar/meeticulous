@@ -5,7 +5,7 @@ import Ic from '../Ic';
 import { IC } from '../adminNav';
 
 export const scoreTone = (n) => (n == null ? 'neutral' : n >= 80 ? 'ok' : n >= 55 ? 'warn' : 'danger');
-const TONE_VAR = { ok: 'var(--adm-ok)', warn: 'var(--adm-warn)', danger: 'var(--adm-danger)', neutral: 'var(--adm-t3, #9ca3af)' };
+const TONE_VAR = { ok: 'var(--adm-ok)', warn: 'var(--adm-warn)', danger: 'var(--adm-danger)', neutral: 'var(--adm-text-3)' };
 export const toneColor = (tone) => TONE_VAR[tone] || TONE_VAR.neutral;
 
 export const fmtNum = (n) => (n == null ? '—' : n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
@@ -42,7 +42,7 @@ export function ScoreDonut({ value, label, size = 60 }) {
         </svg>
         <span className="absolute inset-0 flex items-center justify-center text-[15px] font-bold tabular-nums" style={{ color: c }}>{value ?? '—'}</span>
       </div>
-      {label && <span className="text-[11px] font-semibold adm-t3">{label}</span>}
+      {label && <span className="text-[12px] font-semibold adm-t3">{label}</span>}
     </div>
   );
 }
@@ -60,12 +60,12 @@ export function ScoreBar({ value }) {
 // Delta indicator. goodUp: is a positive change good? (clicks yes; position change is
 // pre-signed so positive already = improved).
 export function Delta({ value, goodUp = true, suffix = '' }) {
-  if (value == null || value === 0) return <span className="adm-t3 text-[11px]">—</span>;
+  if (value == null || value === 0) return <span className="adm-t3 text-[12px]">—</span>;
   const up = value > 0;
   const good = goodUp ? up : !up;
   const c = good ? 'var(--adm-ok)' : 'var(--adm-danger)';
   return (
-    <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold tabular-nums" style={{ color: c }}>
+    <span className="inline-flex items-center gap-0.5 text-[12px] font-semibold tabular-nums" style={{ color: c }}>
       <Ic d={up ? IC.trendUp : IC.trendDn} size={11} />{Math.abs(value)}{suffix}
     </span>
   );
@@ -74,7 +74,7 @@ export function Delta({ value, goodUp = true, suffix = '' }) {
 export function SectionTitle({ icon, children, right }) {
   return (
     <div className="flex items-center justify-between mb-2 mt-5 first:mt-0">
-      <div className="flex items-center gap-2 text-[11px] font-boldr adm-t3">
+      <div className="flex items-center gap-2 text-[12px] font-semibold adm-t3">
         {icon && <Ic d={IC[icon]} size={13} />}{children}
       </div>
       {right}

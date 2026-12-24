@@ -104,7 +104,7 @@ function bookingAnswer(ctx) {
       : `I don't see any bookings under your number yet. When you book, they'll appear under ${L('My bookings', '/user/my-bookings')}.`;
   }
   const b = bookings[0];
-  const when = b.when ? new Date(b.when).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : null;
+  const when = b.when ? new Date(b.when).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : null;
   const link = ctx.kind === 'host' ? L('Bookings', '/dashboard/bookings') : L('My bookings', '/user/my-bookings');
   return `Your most recent booking **${b.ref}**${b.service ? ` (${b.service})` : ''} is **${b.status || 'pending'}**`
     + `${b.payment_status ? ` and **${b.payment_status}**` : ''}${when ? `, scheduled for **${when}**` : ''}. See all of them under ${link}.`;
@@ -133,12 +133,15 @@ function contextAnswer(q, ctx) {
 
 // Compact, PII-light context line injected into the model prompt for general
 // questions (statuses + short refs only — no name/phone/email). Never cached.
-function contextNote(ctx) {
+// `brief` (the tool loop) leaves out KYC, payout and listing status: the tools return those
+// when they matter. Sitting in the prompt they became the reason for everything, and
+// "why can't I open Audience?" was answered with "your KYC is pending".
+function contextNote(ctx, { brief = false } = {}) {
   if (!ctx) return '';
   const p = ctx.profile || {};
   const bits = [`The user is a ${ctx.kind}.`];
   if (p.plan) bits.push(`Plan: ${p.plan}${p.planExpiresAt ? ` (expires ${String(p.planExpiresAt).slice(0, 10)})` : ''}.`);
-  if (ctx.host) {
+  if (ctx.host && !brief) {
     if (ctx.host.kyc) bits.push(`KYC: ${ctx.host.kyc.status}.`);
     if (ctx.host.listingActive != null) bits.push(`Listing active: ${ctx.host.listingActive}.`);
     if (ctx.host.payoutLinked != null) bits.push(`Payout linked: ${ctx.host.payoutLinked}.`);

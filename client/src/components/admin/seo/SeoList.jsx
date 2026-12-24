@@ -70,7 +70,7 @@ export default function SeoList({ type, name = 'pages' }) {
     { key: 'url', label: 'Page', render: (r) => (
       <div className="min-w-0 max-w-[280px]">
         <div className="font-medium adm-t1 truncate text-[13px]">{r.title || r.url}</div>
-        <div className="adm-t3 truncate text-[11px]">{r.url}</div>
+        <div className="adm-t3 truncate text-[12px]">{r.url}</div>
       </div>
     ) },
     { key: 'index', label: 'Idx', className: 'text-center', render: (r) => <Badge tone={INDEX_TONE(r)}>{INDEX_LABEL(r)}</Badge> },

@@ -1,6 +1,6 @@
 ---
 last_verified: 2026-12-23
-verified_against: server/controllers/membershipController.js, server/services/membershipBillingService.js, server/services/community/entitlement.js, server/services/community/membershipNotify.js, client/src/components/profile/MembershipCheckout.jsx, client/src/components/profile/MembershipDetail.jsx, client/src/pages/MyMemberships.jsx, client/src/pages/Refund.jsx
+verified_against: server/controllers/membershipController.js, server/services/membershipBillingService.js, server/services/community/entitlement.js, server/services/community/membershipNotify.js, client/src/components/profile/MembershipCheckout.jsx, client/src/components/profile/MembershipDetail.jsx, client/src/pages/MyMemberships.jsx, client/src/pages/MyMembership.jsx, client/src/components/membership/PassGallery.jsx, client/src/utils/passFolders.js, client/src/pages/Refund.jsx
 product_area: memberships
 ---
 
@@ -24,7 +24,9 @@ If a tier says **Full**, the host has limited its places and none are free right
 
 ## Where do I find my memberships?
 
-Sign in with the same mobile number you joined with and open **Your memberships** ([/user/memberships](/user/memberships)). It lists each membership with its tier, price, renewal date and status. Open one to see what you have, what is coming, the latest members-only posts and a receipt for every payment. A receipt shows what you paid; it is not a tax invoice. Your pass, with your member number, is on the tier's page on the host's profile.
+Sign in with the same mobile number you joined with and open **Your memberships** ([/user/memberships](/user/memberships)). Your member passes are kept in folders: **Free**, **Monthly** and **Yearly**. A **Past** folder appears once a membership has ended; it keeps the last pass for each host you are no longer a member with, with a **Join again** button.
+
+Open a folder to see its passes. The buttons under a pass are what you can do with it: on a paid membership that is renewing, they are **Change plan**, **Payment method** and **Cancel**. Choose **Details** on a pass for that membership's own page: your pass, what you have, what is coming, the latest members-only posts and a receipt for every payment. A receipt shows what you paid; it is not a tax invoice.
 
 ## What do I get as a member?
 
@@ -42,20 +44,20 @@ Your membership renews on the same date every month (or every year) until you ca
 
 We tell you by notification and email. Razorpay tries the payment again on its own, and your access stays open for 3 days after your paid period ends, so a successful retry keeps everything as it was. Make sure your UPI AutoPay or card is still active and has funds.
 
-To pay straight away, open **Your memberships** and choose **Pay now**. To change your card or UPI app before a renewal, choose **Payment method** there. A new AutoPay uses the tier's price today, so check the amount Razorpay shows if the host has changed it since you joined. If your access has already ended, you can join again from the host's page.
+To pay straight away, open **Your memberships** and choose **Pay now** in the notice above your folders. You don't need to open a folder; the button is also under the pass and on the membership's own page. To change your card or UPI app before a renewal, open the folder and choose **Payment method** under the pass. A new AutoPay uses the tier's price today, so check the amount Razorpay shows if the host has changed it since you joined. If your access has already ended, you can join again from the host's page.
 
 ## How do I cancel?
 
-Open **Your memberships** ([/user/memberships](/user/memberships)), choose **Cancel** on the membership, then **Cancel membership**.
+Open **Your memberships** ([/user/memberships](/user/memberships)), open the folder the pass is in, choose **Cancel** under the pass, then **Cancel membership**. You can also cancel from the membership's own page.
 
 - **Paid membership:** it stops renewing. You keep access until the end of the period you've paid for, and nothing more is charged.
 - **Free membership:** it ends straight away, and members-only posts close for you.
 
-Changed your mind? Until your membership ends, choose **Keep membership** and approve AutoPay again. Your next full charge is on your usual renewal date. Razorpay may take a ₹5 check payment and return it. If you want to stop at once instead, choose **End now**; the days left are not refunded.
+Changed your mind? Until your membership ends, choose **Keep membership** under the pass and approve AutoPay again. Your next full charge is on your usual renewal date. Razorpay may take a ₹5 check payment and return it. If you want to stop at once instead, choose **End now**; the days left are not refunded.
 
 ## Can I get a refund?
 
-Cancelling stops future charges, but the current period isn't refunded automatically. If something went wrong with a charge, reach us from the [Help](/help) page and we'll look at it. See [Refunds and failed payments](/help/docs/refunds-and-failed-payments).
+No. Memberships aren't refundable, monthly or yearly, and unused days aren't paid back. Cancelling stops future charges and you keep access until the period you've paid for ends. If you were charged by mistake, for example twice, reach us from the [Help](/help) page and we'll return that charge. See [Refunds and failed payments](/help/docs/refunds-and-failed-payments).
 
 ## Can I change my tier or switch to yearly?
 

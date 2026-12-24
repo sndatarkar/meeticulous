@@ -20,6 +20,7 @@ const ops = require('../controllers/opsAdminController');
 router.get('/stats',                    requireAdmin('ops.view'),             getStats);
 router.get('/provider-plan-analytics',  requireAdmin('professionals.view'),   getProviderPlanAnalytics);
 router.get('/provider-overview',        requireAdmin('professionals.view'),   getProviderOverview);
+router.get('/memberships',              requireAdmin('professionals.view'),   require('../controllers/membershipAdminController').getMemberships); // view only
 router.get('/revenue-trend',            requireAdmin('analytics.view'),      getRevenueTrend);
 router.get('/revenue-breakdown',        requireAdmin('analytics.view'),      getRevenueBreakdown);
 
@@ -181,6 +182,7 @@ router.patch('/feedback/:id',   requireAdmin('feedback.manage'), feedbackAdmin.u
 const supportAdmin = require('../controllers/supportAdminController');
 router.get('/support/queue',              requireAdmin('support.view'),   supportAdmin.queue);
 router.get('/support/insights',           requireAdmin('support.view'),   supportAdmin.insights);
+router.get('/support/channel',            requireAdmin('support.view'),   supportAdmin.channel);
 router.get('/support/reasons',            requireAdmin('support.view'),   supportAdmin.reasons);
 router.get('/support/thread/:id',         requireAdmin('support.view'),   supportAdmin.getThread);
 router.get('/support/thread/:id/context', requireAdmin('support.view'),   supportAdmin.threadContext);

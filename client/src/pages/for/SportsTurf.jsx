@@ -54,8 +54,10 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
+const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
@@ -76,7 +78,7 @@ const USE_CASES = [
   { icon: Dumbbell, label: 'Coaching Sessions', desc: 'One-on-one or squad coaching.' },
   { icon: Users, label: 'Group & Corporate', desc: 'Team outings and office events.' },
   { icon: Trophy, label: 'Tournaments', desc: 'Match-day slot bookings.' },
-  { icon: GraduationCap, label: 'Skills Clinics', desc: 'Camps and skill sessions.' },
+  { icon: GraduationCap, label: 'Skills Clinics', desc: 'Skill sessions, one booking per slot.' },
 ];
 
 const STEPS = [
@@ -469,7 +471,7 @@ export default function SportsTurf() {
           </div>
           <div className="mt-12"><IntegrationHub /></div>
           <Reveal delay={0.1} className="mt-14 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -699,8 +701,8 @@ export default function SportsTurf() {
                       </li>
                     ))}
                   </ul>
-                  <Link to={START} className="relative mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-ink transition-opacity hover:opacity-90 hover:no-underline" style={{ background: '#A3E635' }}>
-                    Get Started Now <ArrowRight size={15} />
+                  <Link to={START_PRO} className="relative mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-ink transition-opacity hover:opacity-90 hover:no-underline" style={{ background: '#A3E635' }}>
+                    Go Pro <ArrowRight size={15} />
                   </Link>
                 </div>
               </Reveal>
@@ -708,7 +710,7 @@ export default function SportsTurf() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} className="text-success-fg" /> Access to all features with no hidden fees</span>
+            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} className="text-success-fg" /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

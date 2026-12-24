@@ -11,6 +11,7 @@
  * Read-only, best-effort: a missing/errored source degrades to the others.
  */
 const { supabaseAdmin } = require('../../config/supabase');
+const { hideLoggedCode } = require('../../utils/codeMask');
 const { normalizePhone } = require('../aisensyService');
 
 const LIMIT = 100;
@@ -52,7 +53,7 @@ async function getTimeline(leadId) {
       at: n.created_at || n.sent_at, meta: { event_key: n.event_key, error: n.error },
     });
   }
-  for (const m of mail.data || []) {
+  for (const m of (mail.data || []).map(hideLoggedCode)) {
     items.push({
       source: 'email_log', type: 'email', channel: 'email',
       title: m.subject || `Email ${m.status || ''}`.trim(), body: m.event_key || null, status: m.status,

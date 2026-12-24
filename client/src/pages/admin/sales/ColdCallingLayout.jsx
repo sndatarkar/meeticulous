@@ -109,7 +109,7 @@ export default function ColdCallingLayout() {
         <>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div className="min-w-0">
-              <h1 className="text-[22px] leading-7 font-bold adm-t1 tracking-tight" style={HEADING}>{title}</h1>
+              <h1 className="!mb-0 text-[22px] leading-7 font-bold adm-t1 tracking-tight" style={HEADING}>{title}</h1>
               <p className="text-[12.5px] adm-t3">{subtitle}</p>
             </div>
             <TodayStrip today={queue?.today} totals={queue?.totals} />
@@ -123,7 +123,7 @@ export default function ColdCallingLayout() {
       )}
 
       {lists === null || (listId && !queue) ? <Skeleton className="h-64 rounded-2xl" />
-        : !listId ? <Card className="p-10 text-center adm-t3">Upload a CSV to start a calling list.</Card>
+        : !listId ? <Card className="!p-10 text-center adm-t3">Upload a CSV to start a calling list.</Card>
         : <Outlet context={{ queue, listId, setListId, lists, reload: loadQueue, now, openUpload: () => setShowUpload(true) }} />}
 
       {showUpload && (

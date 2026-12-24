@@ -41,17 +41,17 @@ export default function ColdCallToday() {
 
   const columns = [
     { key: 'n', label: '#', className: 'w-14', render: (r) => (
-      <div><div className="font-bold adm-t1">{r.n}</div><div className="text-[11px] adm-t3">{r.state === 'done' ? fmtTime(r.at) : ''}</div></div>
+      <div><div className="font-bold adm-t1">{r.n}</div><div className="text-[12px] adm-t3">{r.state === 'done' ? fmtTime(r.at) : ''}</div></div>
     ) },
     { key: 'biz', label: 'Business', render: (r) => {
       const cc = r.lead.attributes?.cold_call || {};
-      return (<div className="min-w-0"><div className="font-semibold adm-t1 truncate">{r.lead.business_name || r.lead.name || 'Lead'}{queue.hot?.[r.lead.id] && <span className="ml-2 text-[11px] font-semibold text-red-600" title={`Clicked a link ${ago(queue.hot[r.lead.id], now)}`}>🔥 clicked</span>}</div>
+      return (<div className="min-w-0"><div className="font-semibold adm-t1 truncate">{r.lead.business_name || r.lead.name || 'Lead'}{queue.hot?.[r.lead.id] && <span className="ml-2 text-[12px] font-semibold text-[color:var(--adm-danger)]" title={`Clicked a link ${ago(queue.hot[r.lead.id], now)}`}>🔥 clicked</span>}</div>
         <div className="text-[12px] adm-t3 truncate">{[r.lead.profession, cc.locality].filter(Boolean).join(' · ')}</div></div>);
     } },
     { key: 'why', label: 'Why today', render: (r) => {
       if (r.state === 'done') return <span className="adm-t3 text-[12px]">—</span>;
       const w = WHY[r.kind](r.item, now);
-      return <div><Badge tone={w.tone}>{w.text}</Badge>{w.sub && <div className="text-[11px] adm-t3 mt-1">{w.sub}</div>}</div>;
+      return <div><Badge tone={w.tone}>{w.text}</Badge>{w.sub && <div className="text-[12px] adm-t3 mt-1">{w.sub}</div>}</div>;
     } },
     { key: 'status', label: 'Status', render: (r) => (r.state === 'done'
       ? <Badge tone={outcomeTone(r.outcome)}>✓ {outcomeLabel(r.outcome)}</Badge>

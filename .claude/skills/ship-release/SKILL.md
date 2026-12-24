@@ -94,6 +94,11 @@ curl -s -H "Authorization: Bearer $RENDER_API_KEY" \
   5.6 KB SPA shell (crawlers see nothing). A redeploy with the API warm baked all 233 in 19 min.
   So: **when the ship touches `server/`, wait for Render `live` first; then judge Vercel's
   pre-render report below and redeploy once if it ran out of budget.**
+- **The founder approves the deploy.** Since PR "protected deploy keys" both jobs with production
+  keys ("Deploy to Vercel (production)" and "Reseed Tithi KB") wait in the GitHub environment
+  `production` (run status `waiting`). Right after the merge, give the founder the link of each
+  waiting run and ask them to press **Review deployments → Approve**. Never approve it yourself,
+  also not through the API. A waiting run is not a failure; nothing deploys until the approval.
 - **Vercel** (GH Actions workflow "Deploy to Vercel (production)"). **The Action's `success` only
   means the remote build was QUEUED** (`vercel deploy --prod --no-wait`) — the site is unchanged
   until the Vercel deployment itself is `READY` (~20–35 min incl. pre-render; up to ~1h50 on slow
@@ -136,7 +141,7 @@ for p in / /pricing /team /sndatarkar /sndatarkar/seo-consultation \
 curl -s -o /dev/null -w "%{http_code} -> %{redirect_url}\n" https://meeticulous.com/aastha-nikhare/product/demo-dsa-tracker
 ```
   Every page must be well over 10 KB (baked pages are ~100–360 KB; ~5.6 KB = bare shell) AND carry a
-  page-specific `<title>` — the generic "Meeticulous — the calm way to sell your time" means a shell.
+  page-specific `<title>` — the generic default `<title>` from `client/index.html` means a shell.
   Also read the pre-render line: route count should not DROP vs the last ship (252 on 2026-11-27).
   Optional score gate: `cd server && node --env-file=.env scripts/scorePageUrl.mjs <url> --type product`
   (profile/service/tabs/product/course/membership target SEO ≥ 90, GEO ≥ 90).

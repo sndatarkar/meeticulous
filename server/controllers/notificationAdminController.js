@@ -5,6 +5,7 @@
  * Secrets never leave the server unmasked.
  */
 const { supabaseAdmin } = require('../config/supabase');
+const { hideLoggedCode, isCodeEvent, CODE_RETRY_MESSAGE } = require('../utils/codeMask');
 const { safeError } = require('../utils/httpError');
 const NotificationEngine = require('../services/notificationEngine');
 const aisensy = require('../services/aisensyService');
@@ -201,7 +202,7 @@ const getLogs = async (req, res) => {
     if (channel)   q = q.eq('channel', channel);
     const { data, error } = await q;
     if (error) return safeError(res, error);
-    let rows = data || [];
+    let rows = (data || []).map(hideLoggedCode);
 
     // Reconcile email rows against their true delivery status in email_logs.
     const ids = [...new Set(
@@ -231,6 +232,7 @@ const retryLog = async (req, res) => {
       .eq('id', req.params.id)
       .single();
     if (error || !log) return res.status(404).json({ message: 'Log entry not found' });
+    if (isCodeEvent(log.event_key)) return res.status(400).json({ message: CODE_RETRY_MESSAGE });
 
     if (log.channel === 'whatsapp') {
       const { data: provider } = await supabaseAdmin

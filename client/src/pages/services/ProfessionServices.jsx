@@ -8,7 +8,7 @@ import { OG_CARDS } from '../../config/ogManifest';
 import { SITE_URL, faqJsonLd, organizationJsonLd } from '../../utils/seo';
 import ServiceCategoryCard from '../../components/services/ServiceCategoryCard';
 import { getProfessionServices } from '../../services/api';
-import { professionSeo, cardBlurb, withArticle } from './professionSeoContent';
+import { professionSeo, cardBlurb, withArticle, lower, plural } from './professionSeoContent';
 import { EeStroke } from '../../components/loaders/MeeticulousLoader';
 
 // Slug → Title Case label ("career-coach" → "Career Coach"). Fallback for the meta
@@ -48,20 +48,25 @@ export default function ProfessionServices() {
   // Thin supply → noindex,follow. The real-host threshold (founder decision SEO-002)
   // lives on the server (server/lib/professionIndexing.js), which also gates the sitemap.
   const robots = prof && data.indexable === false ? 'noindex,follow' : undefined;
-  const description = services.length
-    ? `Browse ${services.length} bookable ${label.toLowerCase()} services — ${services.slice(0, 3).map((s) => s.name).join(', ')} and more. Compare hosts and book online.`
-    : `Browse and book ${label.toLowerCase()} services online on Meeticulous — compare hosts, see pricing, and book instantly.`;
+  // Counts only ever count real hosts; `services` is the catalogue, not supply.
+  const l = lower(label);
+  const empty = Boolean(prof) && hosts.length === 0;
+  let description = `${label} services on Meeticulous: see who is listed, what they offer and how booking works.`;
+  if (empty) description = `No ${plural(l)} are listed on Meeticulous yet. See what ${withArticle(l)} can offer here, or create your own booking page if you are one.`;
+  else if (prof) description = `${hosts.length} ${hosts.length === 1 ? l : plural(l)} on Meeticulous. See services, prices and reviews, pick a time and book online.`;
+  const heading = empty ? `${label} services on Meeticulous` : `Book ${withArticle(label)} online`;
+  const title = empty ? `${label} services | Meeticulous` : `${heading} | Meeticulous`;
   const jsonLd = prof ? [
-    {
+    ...(empty ? [] : [{
       '@context': 'https://schema.org', '@type': 'ItemList',
       itemListElement: services.map((s, i) => ({
         '@type': 'ListItem', position: i + 1,
         item: {
-          '@type': 'Service', name: s.name, description: s.description,
+          '@type': 'Service', name: s.name, description: cardBlurb(s.name, label, i),
           url: `${SITE_URL}/explore?category=${encodeURIComponent(prof.slug)}&service=${encodeURIComponent(s.slug)}`,
         },
       })),
-    },
+    }]),
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [
@@ -73,7 +78,7 @@ export default function ProfessionServices() {
     // to each profile from this indexable hub.
     ...(hosts.length ? [{
       '@context': 'https://schema.org', '@type': 'ItemList',
-      name: `${label}s on Meeticulous`,
+      name: `${plural(label)} on Meeticulous`,
       itemListElement: hosts.map((h, i) => ({
         '@type': 'ListItem', position: i + 1,
         item: { '@type': 'Person', name: h.name, url: `${SITE_URL}/${h.username}` },
@@ -82,20 +87,20 @@ export default function ProfessionServices() {
   ] : undefined;
   const ogImg = OG_CARDS[`for-${profession}`] ? ogCard(`for-${profession}`) : ogCard('services-directory');
   const seo = (
-    <Seo title={`Book ${withArticle(label)} online | Meeticulous`} description={description} canonical={canonical} image={ogImg} robots={robots} jsonLd={jsonLd} />
+    <Seo title={title} description={description} canonical={canonical} image={ogImg} robots={robots} jsonLd={jsonLd} />
   );
 
   if (data?.notFound) return <ErrorPage code={404} />;
   if (loading) return <div className="app-container py-20 flex justify-center">{seo}<EeStroke label="Loading services" /></div>;
   if (!prof) return <div className="app-container py-16">{seo}Could not load this page. Please retry.</div>;
 
-  const { intro, faqs, forLanding } = professionSeo(prof, services);
+  const { intro, faqs, forLanding } = professionSeo(prof, services, hosts.length);
   const faqLd = faqs.length ? faqJsonLd({ faqs }) : null;
 
   return (
     <div className="app-container py-12">
       <Seo
-        title={`Book ${withArticle(label)} online | Meeticulous`}
+        title={title}
         description={description}
         canonical={canonical}
         image={ogImg}
@@ -106,18 +111,21 @@ export default function ProfessionServices() {
         <Link to="/services" className="hover:underline">Services</Link> / {prof.label}
       </nav>
       <h1 className="font-heading text-[2.1rem] font-extrabold leading-[1.12] tracking-tight text-ink xl:text-[2.7rem]">
-        Book {withArticle(prof.label)} online
+        {heading}
       </h1>
-      <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-neutral-700">{intro}</p>
+      <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-neutral-700">
+        {intro}
+        {empty && <> <Link to="/become-a-host" className="font-semibold text-maroon underline underline-offset-4">Create your page</Link>.</>}
+      </p>
 
       <h2 className="mt-12 font-heading text-xl font-bold text-ink">
-        {prof.label} services you can book today
+        {empty ? `What ${withArticle(l)} can offer here` : `Browse ${l} services by type`}
       </h2>
       <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {services.map((s, i) => (
           <ServiceCategoryCard
             key={s.slug}
-            service={{ ...s, description: cardBlurb(s.name, prof.label, i) }}
+            service={{ ...s, description: cardBlurb(s.name, prof.label, i, hosts.length) }}
             profession={prof.slug}
           />
         ))}
@@ -142,7 +150,7 @@ export default function ProfessionServices() {
       {hosts.length > 0 && (
         <section className="mt-14">
           <h2 className="font-heading text-xl font-bold text-ink">
-            {prof.label}s taking bookings on Meeticulous
+            {plural(prof.label)} taking bookings on Meeticulous
           </h2>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {hosts.map((h) => (
@@ -182,7 +190,7 @@ export default function ProfessionServices() {
           </Link>
           {forLanding && (
             <Link to={`/for/${forLanding}`} className="rounded-full border-2 border-ink px-4 py-1.5 font-semibold hover:bg-ink hover:text-white">
-              Why {prof.label.toLowerCase()}s choose Meeticulous
+              Meeticulous for {plural(l)}
             </Link>
           )}
         </div>
