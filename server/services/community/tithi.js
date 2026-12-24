@@ -870,6 +870,19 @@ async function replyToMention({ item, comment = null, continued = false } = {}) 
   }
 }
 
+// A new comment calls her at once, and the sweep may pick the same one while she is still writing.
+// ponytail: one server process; a shared lock if the API ever runs on more than one.
+const answering = new Set();
+function once(reply, target) {
+  return async (args = {}) => {
+    const id = target(args)?.id;
+    if (!id) return reply(args);
+    if (answering.has(id)) return { skipped: 'in_progress' };
+    answering.add(id);
+    try { return await reply(args); } finally { answering.delete(id); }
+  };
+}
+
 module.exports = {
   VOICE, RELEASE_NOTE_RULES, MODEL_SKIP,
   classifyPr, kindFromPrefix, writeReleaseNote, briefNote,
@@ -878,6 +891,9 @@ module.exports = {
   _resetNoteMemory: () => noteMemory.clear(), // test-only
   _resetFriendly: () => { friendlyAt.clear(); leftAlone.clear(); }, // test-only
   postText, friendlyReply,
-  replyToPost, replyToComment, replyToMention, escalateToTeam, personalizeLinks,
+  replyToPost: once(replyToPost, (a) => a.post),
+  replyToComment: once(replyToComment, (a) => a.comment),
+  replyToMention: once(replyToMention, (a) => a.comment || a.item),
+  escalateToTeam, personalizeLinks,
   _tithiUserId: tithiUserId,
 };

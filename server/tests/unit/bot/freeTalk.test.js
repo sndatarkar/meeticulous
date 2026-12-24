@@ -296,8 +296,13 @@ describe('community', () => {
     expect(names()).toEqual(['search_help']);
     mockTurns = [{ ...turn(text('Half a t')), breaks: new Error('cut') }];
     expect(await ask('Write a tip', { channel: 'post' })).toBeNull();
-    mockTurns = [turn(text(''), 'refusal')];
-    expect(await ask('Write a tip', { channel: 'post' })).toMatchObject({ answer: '' });
+    for (const [said, why] of [['', 'refusal'], ['Half a tip that', 'refusal'], ['Half a tip that', 'max_tokens']]) {
+      mockTurns = [turn(text(said), why)];
+      expect(await ask('Write a tip', { channel: 'post' })).toMatchObject({ answer: '' });
+    }
+    const looks = turn([text('Let me look that up.'), use('search_help', { query: 'badges' })]);
+    mockTurns = [looks, turn(text('Badges take a little while.'))];
+    expect(await ask('Write a tip', { channel: 'post' })).toMatchObject({ answer: 'Badges take a little while.' });
   });
   test('she reads the thread as data, with phone numbers hidden', async () => {
     mockTurns = [turn(text('Got it.'))];

@@ -55,6 +55,7 @@ test('at most two photos, and only from a public post', async () => {
   const locked = await go({ ...POST, audience: 'members' });
   expect(locked.images).toEqual([]);
   expect(locked.about).toMatch(/Riya/);
+  await go({ id: 'p1' }, { personId: 'm1' }); // the post could not be read: it may be locked
   expect(mockStore.hydrateItems).toHaveBeenCalledTimes(1);
 });
 

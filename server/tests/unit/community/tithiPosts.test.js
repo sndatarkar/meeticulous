@@ -134,7 +134,7 @@ test('a text that fails a check is written once more, told why, then the slot is
 
 test.each([
   ['a tag', `${TIP} Right @asha?`, /tags/], ['a hashtag', `${TIP} #hosts`, /hashtags/], ['a link', `${TIP} See https://x.com`, /links/],
-  ['a phone number', `${TIP} Call 9876543210.`, /contact/], ['markdown', `**Tip** ${TIP}`, /plain/], ['a price', `${TIP} Charge ₹500.`, /numbers/],
+  ['a competitor link', `${TIP} See calendly.com/x`, /links/], ['a phone number', `${TIP} Call 9876543210.`, /contact/], ['markdown', `**Tip** ${TIP}`, /plain/], ['a price', `${TIP} Charge ₹500.`, /numbers/],
   ['too short', 'Rest today.', /words/], ['a gap where a placeholder was', `${TIP} Say: I reply between  and , so wait for me.`, /in full/], ['a blank to fill in', `${TIP} Say: I reply by ____.`, /in full/], ['a product claim', `${TIP} Meeticulous sends it for you.`, /looking it up/],
   ['options nobody asked for', TIP, /not a poll/, ['a', 'b']],
 ])('never posted: %s', (_n, body, why, options = null) => { expect(posts.problemWith({ body, options })).toMatch(why); });

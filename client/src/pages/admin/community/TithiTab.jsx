@@ -33,7 +33,7 @@ export default function TithiTab() {
         setSaved(now);
         setText(toLines(text).filter((l) => !used.includes(l)).join('\n'));
         toast.error('Tithi just used an idea. The list is updated, please save again.');
-      } else toast.error(errMsg(e));
+      } else toast.error(e?.response?.data?.message || errMsg(e));
     } finally { setBusy(false); }
   };
 

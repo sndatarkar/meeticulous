@@ -273,6 +273,14 @@ describe('ideas for Tithi', () => {
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'IDEAS_CHANGED', ideas: ['Two'] }));
     expect(callsOn('platform_settings', 'upsert')).toHaveLength(0);
   });
+  test('too many or too long: refused, so nothing is lost silently', async () => {
+    for (const ideas of [Array(61).fill('x'), ['x'.repeat(401)]]) {
+      const res = await run(ctrl.putTithiIdeas, { body: { ideas } });
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json.mock.calls[0][0].message).toMatch(/60 ideas.*400 characters/);
+    }
+    expect(callsOn('platform_settings', 'upsert')).toHaveLength(0);
+  });
   test('anything but a list of lines is refused', async () => {
     const res = await run(ctrl.putTithiIdeas, { body: { ideas: [{ x: 1 }] } });
     expect(res.status).toHaveBeenCalledWith(400);

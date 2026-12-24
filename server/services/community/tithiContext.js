@@ -59,7 +59,7 @@ function itemLines(item) {
  *   recent: her own latest comments, newest first.
  */
 async function postContext(post, { tithi, personId = post.author_id, now = Date.now() } = {}) {
-  const isPublic = (post.audience || 'public') === 'public';
+  const isPublic = !!post.author_id && (post.audience || 'public') === 'public'; // { id } alone = it could not be read
   const byAuthor = personId === post.author_id;
   const [who, items, posts, mine] = await Promise.all([
     soft(store.loadAuthors([personId]), {}),

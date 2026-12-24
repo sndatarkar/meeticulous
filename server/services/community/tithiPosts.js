@@ -116,7 +116,8 @@ function problemWith({ body, options }, { recent = [], poll = false, sourced = f
   // "I reply between [time] and [time]" arrives here with the brackets gone.
   if (/\S {2,}\S| [,;]| \.(?!\.)|\[[^\]]*\]|_{2,}/.test(body)) return 'write every example out in full: no blanks, brackets or placeholders';
   if (/(?<![\w.])@\w/.test(body) || /(?:^|\s)#\w/.test(body)) return 'no tags and no hashtags';
-  if (text.checkSafety(`${body}\n${(options || []).join('\n')}`)) return 'no links, contact details or rude words';
+  const all = `${body}\n${(options || []).join('\n')}`;
+  if (text.checkSafety(all) || text.hasCompetitorLink(all)) return 'no links, contact details or rude words';
   if (!sourced && CLAIM_RE.test(body)) return 'no numbers, prices or studies that no article gave you';
   if (!sourced && /\bmeeticulous\b/i.test(body)) return 'do not say what Meeticulous does without looking it up: leave the name out';
   if (poll && (!options || options.length < 2 || options.length > 4 || options.some((o) => o.length > 40))) return 'the last line must be OPTIONS: with two to four short options';
@@ -230,6 +231,6 @@ async function runPostSlot(now = new Date()) {
 }
 
 module.exports = {
-  FLAG, slotAt, briefFor, splitPoll, problemWith, writePost, runPostSlot, readIdeas, saveIdeas,
+  FLAG, IDEAS_MAX, IDEA_CHARS, slotAt, briefFor, splitPoll, problemWith, writePost, runPostSlot, readIdeas, saveIdeas,
   _reset: () => settled.clear(), // test-only
 };
