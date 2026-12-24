@@ -168,9 +168,12 @@ encryption throws at boot.
    - Edit `.github/workflows/deploy-vercel.yml` → replace
      `REPLACE_WITH_VERCEL_ORG_ID` and `REPLACE_WITH_VERCEL_PROJECT_ID` with the
      real IDs (IDs are **not** secrets — they're committed). Commit + push.
-   - Create a Vercel token (Vercel → Account Settings → Tokens) and add it as a
-     **GitHub repo secret**: `Settings → Secrets and variables → Actions →
-     New repository secret → VERCEL_TOKEN`.
+   - Create a Vercel token (Vercel → Account Settings → Tokens) and add it to the
+     protected environment: `Settings → Environments → production → Add environment
+     secret → VERCEL_TOKEN`. Never as a repository secret: a workflow on any branch
+     could read it.
+   - The environment allows only `main` and waits for the owner: open the run, then
+     `Review deployments → production → Approve and deploy`.
 5. Push to `main` (or run the workflow from the **Actions** tab). The Action
    runs `vercel deploy --prod` as a **remote** build (so Vercel's Sensitive env
    vars bake in — never `vercel build --prebuilt` in CI, that white-screens).
@@ -180,8 +183,8 @@ encryption throws at boot.
 > `vercel-build` prerender hard-fails because a published blog post has no OG
 > card, either seed OG cards for those posts or relax the prerender OG guard.
 
-> Optional GitHub secrets `PROD_SUPABASE_URL` / `PROD_SUPABASE_SERVICE_ROLE_KEY`
-> are only needed if you later re-enable the `blog-og` job — skip for now.
+> `PROD_SUPABASE_URL` / `PROD_SUPABASE_SERVICE_ROLE_KEY` / `VOYAGE_API_KEY` go into the
+> same environment. `reseed-bot-kb.yml` uses them (see `docs/bolt-kb-reseed.md`).
 
 ---
 

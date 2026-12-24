@@ -1,16 +1,29 @@
 // competitors.js — what each competitor actually offers, checked against their
-// live pricing page on CHECKED_AT. The /compare hub and every /compare/* page
+// live pricing page (and any extra pages noted per entry) on CHECKED_AT. The /compare hub and every /compare/* page
 // read competitor claims from HERE, so a re-check is one edit.
 //
 // Rules (comparative claims about named companies — get them right):
-//   - Only state what the `source` page says. Prices are as published, in their
+//   - Only state what the `source` page, or an extra page noted on the entry, says. Prices are as published, in their
 //     currency; never convert to ₹ in a way that hides their free plan.
-//   - `null` = not stated on their pricing page → render as "Not listed", never "No".
+//   - `null` = not stated on the pages we read → render as "Not listed", never "No".
 //   - Meeticulous's own column comes from data/plans.js, never from this file.
 //   - Re-check every entry (and bump CHECKED_AT) before shipping a page that uses it.
 
-export const CHECKED_AT = '2026-12-22';
+import { STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT } from './plans.js';
+
+export const CHECKED_AT = '2026-12-23';
 export const CHECKED_LABEL = 'December 2026';
+
+// What we do not do today, said on every "better choice" section. Drop a clause in
+// the PR that ships it (docs/help/whats-not-supported-yet.md has the same list).
+export const NOT_YET = "Meeticulous syncs only with Google Calendar, takes one client per slot, has no repeating bookings, and is built for clients in India paying in rupees. If you need more than that, pick another tool.";
+
+// Read 2026-12-24: https://docs.stripe.com/india-accept-international-payments.
+export const STRIPE_INDIA = `Stripe is invite-only for new accounts in India, according to its own documentation (${CHECKED_LABEL}).`;
+// Read 2026-12-24: https://calendly.com/help/calendly-stripe and https://calendly.com/help/calendly-paypal.
+export const CALENDLY_CURRENCIES = `Calendly's help pages list US, Canadian and Australian dollars, euros and pounds for both, not rupees (${CHECKED_LABEL}).`;
+// What the same Meeticulous page can sell. Rates come from data/plans.js.
+export const SELL_MORE = `You also want to sell products, courses or memberships (${STARTER_GOODS_COMMISSION_PCT}% on Starter, ${PRO_GOODS_COMMISSION_PCT}% on Pro, everything included)`;
 
 const slothActiveMonthly = '₹399';
 const slothActiveYearly = '₹3,599';
@@ -53,6 +66,7 @@ export const COMPETITORS = {
     path: '/compare/setmore-alternative',
     domain: 'setmore.com',
     color: '#009DE0',
+    // SMS countries: support.setmore.com, article 7003313 (India is on the not-supported list).
     source: 'https://www.setmore.com/pricing',
     freePlan: 'Yes: up to 4 users, unlimited appointments',
     paidFrom: '$5 per user / month (Pro, billed yearly)',
@@ -60,7 +74,7 @@ export const COMPETITORS = {
     payments: 'Square, Stripe, PayPal, LawPay',
     upi: false,
     whatsapp: null,
-    sms: 'Pro plan (500 credits / month)',
+    sms: 'Pro plan (500 credits / month), but not to Indian numbers',
     commission: 'None',
     trial: '30-day refund on Pro',
   },
@@ -85,18 +99,19 @@ export const COMPETITORS = {
     path: '/compare/zoho-bookings-alternative',
     domain: 'zoho.com',
     color: '#E42527',
-    // Payment gateways: https://www.zoho.com/bookings/integrations.html
+    // Payment gateways and trial: https://www.zoho.com/bookings/integrations.html
+    // Free plan limits: https://www.zoho.com/bookings/plan-comparison.html
     // Re-read from India 2026-12-23: ₹360 Basic, ₹540 Premium. Payments and WhatsApp are Premium features.
     source: 'https://www.zoho.com/bookings/pricing.html',
-    freePlan: 'Yes: 1 user (Forever Free)',
+    freePlan: 'Yes: 1 user and 1 event type, without payments (Forever Free)',
     paidFrom: '₹360 per user / month (Basic, billed yearly)',
     currency: 'INR in India, taxes extra',
     payments: 'Razorpay, Stripe, PayPal, Authorize.Net and more, on Premium',
     upi: 'Via its Razorpay integration',
     whatsapp: 'Yes, on Premium',
     sms: 'Via SMS provider integrations',
-    commission: 'None',
-    trial: null,
+    commission: 'Not listed',
+    trial: '15 days, no card needed',
   },
   bookasloth: {
     name: 'Book A Sloth',
@@ -115,7 +130,8 @@ export const COMPETITORS = {
     appointments: 'Available on both plans',
     digitalProducts: '3 on Sloth, unlimited on Sloth Active',
   },
-  // Also read: https://cal.com/apps/stripe.
+  // Also read: https://cal.com/apps/stripe, https://cal.com/help/cal-pay,
+  // https://cal.com/features/workflows, https://cal.com/docs/features/workflow-sms-credits.
   calcom: {
     name: 'Cal.com',
     path: '/compare/cal-com-alternative',
@@ -125,11 +141,11 @@ export const COMPETITORS = {
     paidFrom: '$12 per user / month (Teams, billed yearly; $16 monthly)',
     priceSummary: '$0 for one person, Teams from $12 per user / month billed yearly',
     currency: 'Prices shown in $',
-    payments: 'Stripe or PayPal, on every plan',
+    payments: 'Stripe, PayPal or Cal Pay, on every plan',
     upi: null,
-    whatsapp: null,
+    whatsapp: 'Yes, through workflows, using message credits',
     sms: 'SMS notifications listed',
-    commission: null,
+    commission: 'None listed on Stripe or PayPal; Cal Pay takes a platform fee',
     trial: '14 days on Teams',
     digitalProducts: null,
   },
@@ -160,10 +176,11 @@ export const COMPETITORS = {
     freePlan: 'No subscription fee; commission on each sale',
     paidFrom: 'No subscription; takes a cut of each sale',
     currency: 'INR',
-    // topmate.io homepage, read 2026-12-23: "UPI, cards and net banking in India".
+    // Also read 2026-12-23: https://topmate.io (payments, WhatsApp reminders, payout timing)
+    // and https://topmate.io/fees.
     payments: 'UPI, cards and net banking; Topmate collects and pays you out',
     upi: true,
-    whatsapp: null,
+    whatsapp: 'Yes, on paid bookings',
     sms: null,
     commission: '10% of each sale (20% on marketplace sales to new customers)',
     trial: null,

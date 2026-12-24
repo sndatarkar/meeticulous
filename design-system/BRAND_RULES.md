@@ -48,12 +48,22 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   surfaces (owned pass, public tier card face, guest wallet folders) via `data-pass="<family>-<colourway>"`.
   Every text pair is held at AA by `client/src/tests/passTokens.test.js`; the ee badge uses the official
   ink/white ee files. Never use pass tokens anywhere else.
+- **The locked post card is the third exception** (founder call 2026-12-23): the community card for a post the
+  viewer can't open (`.mt-gated`) may use blur, one frosted-glass pill and soft gradients, built from the pink
+  and marigold tokens only. What sits behind the blur is stock art or stock words, never the real photo or text.
+  Never copy these styles to another surface.
 - **Comparison pages show the other product in its own colours** (2026-12-23, pending design owner sign-off): `tokens/rivals.css`,
   applied with `data-rival="<key>"`, ONLY on the rival's column, card or checkout on `/compare/*`. The page ground,
   headings, buttons and everything Meeticulous stay Loop & Slot. No rival logo beyond its favicon, and no gradients.
   Text pairs are held at AA by `client/src/tests/rivalTokens.test.js`.
   **One exception:** `/compare/acuity-alternative` wears Acuity's palette on the whole page (owner request, 2026-12-24),
   through `data-palette="acuity"` in the same file. The top menu matches it there (`acuity-nav.css`). Fonts, radii, logo, mascots and footer stay ours.
+- **A comparison page may be set in the rival's layout** (founder request 2026-12-23, pending design owner sign-off; first used
+  on `/compare/calendly-alternative`): `data-look="<key>"` on the page wrapper supplies the
+  ground and the gradient panels (`--look-*` in `tokens/rivals.css`), built only from brand tokens. Type, buttons, radii and
+  artwork stay ours; see `docs/compare-calendly-redesign.md`. This is the only place those gradients are allowed.
+  Our logo, navbar and footer are unchanged, Meeticulous's product stays maroon + blush, the "not affiliated" line stays on the
+  page, and nothing of the rival's (artwork, logo, copy) is reused beyond its favicon.
 - **Community topic pills are the one multicoloured surface** (`.mt-topic--1..8`): a topic
   hashes its name to a fixed tone so the same topic is always the same colour. The tones are
   existing tokens only — maroon-600, maroon-800, rose-500, pink-400, marigold-400, green-600,
@@ -89,7 +99,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - A form field is one box: the framed `.mt-input` carries the border/background; its inner `input`/`textarea`/`select` is bare (no border, fill, shadow or radius of its own). Never give a nested control its own chrome — it draws a second grey box inside the field. Guarded in `components.css`.
 
 ## Signature elements
-- **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once. One exception: the dashboard InsightBand runs its thread on a diagonal (founder call 2026-11-25). Second exception: every Explore host card has its own thread, running behind its button in `--mt-pink` and redrawn in 600ms on hover (founder design 2026-12-17). Third: the Explore page switcher is one thread of ten loops, the current page's loop in its own colour (founder call 2026-12-17). Fourth: the Explore start page has one line across the first screen that draws what the headline says (founder call 2026-12-17). One line that never lifts, the weight of the headline's ee, beside or under the search box and never behind words. New drawings: `client/src/components/explore/threadScenes.js`.
+- **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once. One exception: the dashboard InsightBand runs its thread on a diagonal (founder call 2026-11-25). Second exception: every Explore host card has its own thread, running behind its button in `--mt-pink` and redrawn in 600ms on hover (founder design 2026-12-17). Third: the Explore page switcher is one thread of ten loops, the current page's loop in its own colour (founder call 2026-12-17). Fourth: the Explore start page has one line across the first screen that draws what the headline says (founder call 2026-12-17). One line that never lifts, the weight of the headline's ee, beside or under the search box and never behind words. New drawings: `client/src/components/explore/threadScenes.js`. Fifth: guest pass folders: one on each folder front (founder design 2026-12-11).
 - **ee clip** (About gallery only, founder call 2026-12-08): the official ee (`assets/02-ee/mt-ee-rose.svg`), turned 90°, is the clip that holds each print on the polaroid line, hung on a maroon string at the clip's own weight (5px). The ONE sanctioned rotation of the ee mark: never turned anywhere else, never redrawn or recoloured. Guarded by `client/src/tests/brandDebt.test.js`.
 - **Pink dot** = booked/live. It is data, not decoration.
 - **Slot cell** states: empty (outline) · open (soft rose: `--status-open` pink-100 fill, `--status-open-line` pink-300 edge, maroon label; hover blush + rose edge) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring). Open slots moved from marigold to rose/blush on 2026-12-10 (founder call).
@@ -163,6 +173,7 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
 - **Hover never moves anything in the dashboard:** no lift, no scale, no wobble, no hover shadow.
   Hover only tints the background (white → pink-50 / cream → blush) and links shift colour. This
   overrides the kit's general "cards lift 2px" rule inside the product (founder call, 2026-11-25).
+  One exception: guest pass folders fan their passes on hover (founder design 2026-12-11).
 - **Hover and press fills take the element's own shape, never a pill.** A row that runs edge to
   edge inside a card (accordion headers, list rows) has a square hover; the card's 24px corner
   clips the first and last rows. An inset row (with space around it inside the card) uses 12px.

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Check, X, Minus } from "lucide-react";
 import { COMPARE_TM, COMPARE_NOTE, COMPARE_SOURCE } from "./lpData";
 
@@ -26,7 +27,7 @@ export default function LpCompareTable() {
                   Feature
                 </th>
                 <th className="px-5 py-4 font-heading text-sm font-extrabold text-primary">
-                  Meeticulous 🇮🇳
+                  Meeticulous
                 </th>
                 <th className="px-5 py-4 text-sm font-semibold text-muted">
                   Topmate
@@ -46,9 +47,9 @@ export default function LpCompareTable() {
                   <td className="bg-primary/[0.06] px-5 py-3">
                     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
                       {row.win === false ? (
-                        <Minus size={14} className="text-neutral-400" />
+                        <Minus size={14} className="shrink-0 text-neutral-400" />
                       ) : (
-                        <Check size={14} />
+                        <Check size={14} className="shrink-0" />
                       )}
                       {row.bas}
                     </span>
@@ -62,11 +63,11 @@ export default function LpCompareTable() {
                       }`}
                     >
                       {row.win === "unlisted" ? (
-                        <Minus size={14} className="text-neutral-300" />
+                        <Minus size={14} className="shrink-0 text-neutral-300" />
                       ) : row.win === true ? (
-                        <X size={14} className="text-neutral-300" />
+                        <X size={14} className="shrink-0 text-neutral-300" />
                       ) : (
-                        <Check size={14} className="text-neutral-400" />
+                        <Check size={14} className="shrink-0 text-neutral-400" />
                       )}
                       {row.tm}
                     </span>
@@ -83,6 +84,9 @@ export default function LpCompareTable() {
             See Topmate&apos;s pricing
           </a>
           . Topmate is a trademark of its owner; Meeticulous isn&apos;t affiliated with Topmate.
+          Comparing more than one tool? See{" "}
+          <Link to="/blog/topmate-alternatives-india" className="underline underline-offset-2 hover:text-ink">Topmate alternatives in India</Link>{" "}
+          or <Link to="/compare" className="underline underline-offset-2 hover:text-ink">every comparison</Link>.
           Spot something out of date? Tell us at team@meeticulous.com.
         </p>
       </div>

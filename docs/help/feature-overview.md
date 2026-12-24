@@ -17,7 +17,7 @@ A straight list of what's here today and what isn't yet — so you can decide if
 - **Automatic confirmations and reminders.** Booking confirmations and reminders go out by email, and on WhatsApp where available — you don't send them by hand.
 - **Reviews and a verified badge.** Clients can leave reviews, and verified hosts get a badge on their page.
 - **Your own branding.** Set your page's theme colour so it looks like you, not a generic template.
-- **Digital products, not just appointments.** Sell downloadable products alongside your bookable services.
+- **Products, courses and memberships, not just appointments.** Sell downloadable files, video courses and memberships alongside your bookable services.
 - **Client CRM and follow-ups.** Your client list builds itself. Starter shows your 50 most recent clients and includes day-3 rebook automation; Pro keeps every client with full history and export, and adds day-21 rebook.
 - **GST tax invoices.** Meeticulous issues GST invoices (CGST/SGST or IGST) only for its own fees: your subscription, the guest Platform Fee and commission. You invoice your own service. See [GST invoices](/help/docs/gst-invoices).
 - **0% appointment commission on Pro.** On Pro there is 0% Meeticulous platform commission on appointments, however much you earn (the gateway fee and TDS/TCS still apply); on the free Starter plan we take 9% of appointments (12% of products, courses and memberships), and only when you actually get paid. See [Plans and upgrading](/help/docs/plans-and-upgrading).

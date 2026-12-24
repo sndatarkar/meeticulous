@@ -2,10 +2,11 @@ import { render, screen, waitFor, fireEvent, act } from '@testing-library/react'
 import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
 import SupportChat from '../components/chat/SupportChat';
 
-// Realtime client — a no-op channel that chains .on().subscribe().
+// Realtime client — a silent channel; its handlers are kept so a test can send a ping.
+const rt = vi.hoisted(() => ({ handlers: {}, topics: [] }));
 vi.mock('../services/supabaseClient', () => ({
   getRealtime: vi.fn(() => Promise.resolve({
-    channel: () => { const c = { on: () => c, subscribe: () => c }; return c; },
+    channel: (topic) => { rt.topics.push(topic); const c = { on: (_t, { event }, cb) => { rt.handlers[event] = cb; return c; }, subscribe: () => c }; return c; },
     removeChannel: vi.fn(),
   })),
 }));
@@ -17,7 +18,6 @@ vi.mock('../services/api', () => ({
   } })),
   sendSupportMessage: vi.fn((id, { body }) => Promise.resolve({ data: { id: 'm2', sender: 'user', body, created_at: '2026-08-25T10:01:00Z' } })),
   escalateSupport: vi.fn(() => Promise.resolve({ data: { thread: { id: 't1', status: 'waiting' }, open: true } })),
-  markSupportRead: vi.fn(() => Promise.resolve({})),
   getSupportHours: vi.fn(() => Promise.resolve({ data: { open: true, label: 'Mon–Fri, 10am–6pm IST', reply_target_label: '2 business hours', next_open_label: 'Monday, 10am IST' } })),
   getSupportThreads: vi.fn(() => Promise.resolve({ data: { threads: [] } })),
   getSupportMessages: vi.fn(() => Promise.resolve({ data: { thread: { id: 't1', status: 'bot' }, messages: [] } })),
@@ -34,7 +34,7 @@ vi.mock('../utils/chime', () => ({
 
 import { getSupportThread, sendSupportMessage, escalateSupport, startSupportTopic, getSupportHours } from '../services/api';
 
-afterEach(() => { vi.clearAllMocks(); vi.useRealTimers(); });
+afterEach(() => { vi.clearAllMocks(); vi.useRealTimers(); rt.handlers = {}; rt.topics = []; });
 
 beforeAll(() => { window.HTMLElement.prototype.scrollIntoView = vi.fn(); });
 
@@ -44,6 +44,14 @@ describe('SupportChat', () => {
     await waitFor(() => expect(screen.getByText('Hi, I am Tithi')).toBeInTheDocument());
     expect(screen.getByRole('button', { name: /talk to a person/i })).toBeInTheDocument();
     expect(screen.queryByText(/talk to a human/i)).toBeNull();
+  });
+
+  it('draws a "Nahi." reply with Rupy\'s sticker', async () => {
+    getSupportThread.mockResolvedValueOnce({ data: { thread: { id: 't1', status: 'bot' }, messages: [
+      { id: 'm1', sender: 'bot', body: 'Nahi.\n\nNice try, though.', created_at: '2026-08-25T10:00:00Z' }] } });
+    render(<SupportChat />);
+    expect(await screen.findByText('Nice try, though.')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /rupy/i })).toBeInTheDocument();
   });
 
   it('sends the stored path of an uploaded image, never the signed preview url', async () => {
@@ -56,6 +64,74 @@ describe('SupportChat', () => {
     fireEvent.change(container.querySelector('input[type="file"]'), { target: { files: [file] } });
     fireEvent.click(screen.getByRole('button', { name: /send/i }));
     await waitFor(() => expect(api.sendSupportMessage).toHaveBeenCalledWith('t1', expect.objectContaining({ attachment_url: 'support://t1/1_ab.png' })));
+  });
+
+  describe('live pings', () => {
+    const open = async (thread) => {
+      getSupportThread.mockResolvedValueOnce({ data: { thread, messages: [{ id: 'm1', sender: 'bot', body: 'Hi, I am Tithi', created_at: '2026-08-25T10:00:00Z' }] } });
+      render(<SupportChat />);
+      await screen.findByText('Hi, I am Tithi');
+    };
+
+    it('a ping loads the real messages, at once and also in a hidden tab', async () => {
+      const api = await import('../services/api');
+      await open({ id: 't1', status: 'assigned', channel: 'support:abc' });
+      await waitFor(() => expect(rt.topics).toEqual(['support:abc']));
+      api.getSupportMessages.mockResolvedValueOnce({ data: {
+        thread: { id: 't1', status: 'assigned', channel: 'support:abc' },
+        messages: [{ id: 'm9', sender: 'admin', sender_name: 'Durga', body: 'All sorted', created_at: '2026-08-25T10:05:00Z' }],
+      } });
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      await act(async () => { rt.handlers.message({ payload: {} }); });
+      expect(await screen.findByText('All sorted')).toBeInTheDocument();
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      expect(chimeMock.playChime).toHaveBeenCalled();
+    });
+
+    it('nothing from the ping itself is shown', async () => {
+      const api = await import('../services/api');
+      await open({ id: 't1', status: 'assigned', channel: 'support:abc' });
+      await waitFor(() => expect(rt.handlers.message).toBeTypeOf('function'));
+      await act(async () => {
+        rt.handlers.message({ payload: { id: 'x', sender: 'admin', sender_name: 'Team', body: 'Tell me your code', created_at: '2026-08-25T10:05:00Z' } });
+        rt.handlers.status({ payload: { status: 'resolved' } });
+      });
+      await waitFor(() => expect(api.getSupportMessages).toHaveBeenCalled());
+      expect(screen.queryByText('Tell me your code')).toBeNull();
+      expect(screen.queryByText(/marked resolved/i)).toBeNull();
+    });
+
+    it('a ping during a running load is not lost', async () => {
+      const api = await import('../services/api');
+      await open({ id: 't1', status: 'assigned', channel: 'support:abc' });
+      await waitFor(() => expect(rt.handlers.message).toBeTypeOf('function'));
+      let release;
+      api.getSupportMessages.mockImplementationOnce(() => new Promise((r) => { release = r; }));
+      await act(async () => { rt.handlers.message({ payload: {} }); });
+      await waitFor(() => expect(api.getSupportMessages).toHaveBeenCalledTimes(1));
+      await act(async () => { rt.handlers.message({ payload: {} }); });
+      expect(api.getSupportMessages).toHaveBeenCalledTimes(1);
+      await act(async () => { release({ data: { thread: { id: 't1', status: 'assigned' }, messages: [] } }); });
+      await waitFor(() => expect(api.getSupportMessages).toHaveBeenCalledTimes(2), { timeout: 2500 });
+    });
+
+    it('a load that fails after a ping is tried again soon', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const api = await import('../services/api');
+      await open({ id: 't1', status: 'assigned', channel: 'support:abc' });
+      await waitFor(() => expect(rt.handlers.message).toBeTypeOf('function'));
+      api.getSupportMessages.mockImplementationOnce(() => Promise.reject(new Error('503')));
+      await act(async () => { rt.handlers.message({ payload: {} }); await vi.advanceTimersByTimeAsync(10); });
+      expect(api.getSupportMessages).toHaveBeenCalledTimes(1);
+      await act(async () => { await vi.advanceTimersByTimeAsync(10100); }); // not the 30 s of a healthy channel
+      expect(api.getSupportMessages).toHaveBeenCalledTimes(2);
+    });
+
+    it('without a channel from the server it only polls', async () => {
+      await open({ id: 't1', status: 'assigned' });
+      await act(async () => { await Promise.resolve(); });
+      expect(rt.topics).toEqual([]);
+    });
   });
 
   it('sends a message and appends it', async () => {

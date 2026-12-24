@@ -16,7 +16,7 @@ const AutomationFlow = () => {
         { icon: Zap, title: 'Instant confirmation', desc: 'Customers receive their booking confirmation the moment they complete checkout.' },
         { icon: BellRing, title: 'Automatic reminders', desc: 'WhatsApp and email reminders go out automatically to reduce no-shows.' },
         { icon: ShieldCheck, title: 'Secure payments', desc: 'Payments are verified and captured securely before the slot is locked in.' },
-        { icon: CalendarClock, title: 'Calendar synchronization', desc: 'Every booking syncs to your calendar so nothing is ever double-booked.' },
+        { icon: CalendarClock, title: 'Calendar synchronization', desc: 'Online bookings are added to your Google Calendar, and your busy times there are never offered.' },
         { icon: Users, title: 'Customer records', desc: 'Bookings build a complete, searchable customer history automatically.' },
         { icon: BarChart3, title: 'Booking analytics', desc: 'Revenues, bookings, and trends are tracked for you in real time.' }
     ];

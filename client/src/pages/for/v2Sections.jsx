@@ -13,6 +13,7 @@ import Reveal from '../../components/home/Reveal';
 import { ArrowRight, Check, Lock, Landmark, ShieldCheck, BadgePercent } from 'lucide-react';
 import { FREE_PLAN, PREMIUM_PLAN, PREMIUM_YEARLY_PER_MONTH, PREMIUM_ANNUAL_SAVE_PCT } from '../../data/plans';
 import ToolLogo from './toolLogos';
+import { FEES_LINE } from './planFacts';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 
 // REAL Meeticulous integrations only — same list as the bespoke /for pages.
@@ -23,7 +24,7 @@ const TOOLS = [
   { name: 'PhonePe (UPI)', logo: '/images/logos/phonepe.svg', sub: 'UPI payments, through Razorpay' },
   { name: 'Email', logo: '/images/logos/email.svg', sub: 'Reminder emails, sent automatically' },
   { name: 'WhatsApp', logo: '/images/logos/whatsapp.svg', sub: 'Reminders and updates on autopilot' },
-  { name: 'Client CRM', logo: '/favicon.svg', sub: 'Every client, note and history in one place' },
+  { name: 'Client CRM', logo: '/favicon.svg', sub: 'Client notes and history in one place' },
 ];
 
 const TRUST = [
@@ -65,7 +66,7 @@ export function V2Integrations({ wrap, Decor = null, cardClass = 'rounded-[24px]
           ))}
         </div>
         <Reveal delay={0.1} className="mt-10 text-center">
-          <Link to="/become-a-host" className="inline-flex items-center gap-2 rounded-full text-sm font-semibold hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose" style={{ color: 'var(--v2-accent-ink)' }}>
+          <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 rounded-full text-sm font-semibold hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose" style={{ color: 'var(--v2-accent-ink)' }}>
             Explore all features <ArrowRight size={16} />
           </Link>
         </Reveal>
@@ -96,7 +97,7 @@ export function V2Pricing({ routeStart, Decor = null, cardClass = 'rounded-[24px
             Start free. <span style={{ color: 'var(--v2-accent-ink)' }}>Upgrade when you are ready.</span>
           </Reveal>
           <Reveal as="p" delay={0.06} className="mt-4 text-[15.5px] leading-relaxed text-black/55">
-            One price, GST included. No setup fee, no lock-in, cancel anytime.
+            One price, GST included. No setup fee, no lock-in, cancel anytime. {FEES_LINE}
           </Reveal>
         </div>
         <div className="mt-8 flex items-center justify-center gap-3">
@@ -139,7 +140,7 @@ export function V2Pricing({ routeStart, Decor = null, cardClass = 'rounded-[24px
                   ))}
                 </ul>
                 <Link
-                  to={routeStart}
+                  to={featured ? `${routeStart}?plan=premium` : routeStart}
                   className={`mt-7 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold ${lift ? 'transition-transform hover:-translate-y-0.5' : ''} hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose`}
                   style={featured ? { background: 'var(--v2-accent-cta)', color: '#fff' } : { border: '2px solid var(--v2-accent)', color: 'var(--v2-accent-ink)' }}
                 >

@@ -16,10 +16,12 @@ are reseeded:
 touches `docs/help/**` or the seed scripts/data. It also has a **Run workflow** button
 (`workflow_dispatch`).
 
-It uses the same secrets as `host-og-cards.yml`:
+It runs in the protected GitHub environment `production`: only from `main`, and only after
+the owner approves the run (**Review deployments**). Its secrets live there
+(`Settings → Environments → production`), never as repository secrets:
 
 - `PROD_SUPABASE_URL`
-- `PROD_SUPABASE_SERVICE_ROLE_KEY`
+- `PROD_SUPABASE_SERVICE_ROLE_KEY` (a Supabase secret key made for this job alone)
 - `VOYAGE_API_KEY` *(optional — without it, `kb_chunks` seed FTS-only, no vector search)*
 
 If the Supabase secrets are missing the job fails fast and changes nothing.

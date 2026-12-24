@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Sprout, Sparkles, Rocket, Crown, Minus, Plus, ArrowRight, Info, Check, Zap, Wallet, Lock, Heart, TrendingUp } from "lucide-react";
+import { Sprout, Sparkles, Rocket, Crown, Minus, Plus, ArrowRight, Info, Check, Zap, Wallet, Lock, Receipt, TrendingUp } from "lucide-react";
 import Seo from "../components/common/Seo";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, toolAppJsonLd } from "../utils/seo";
@@ -30,7 +30,7 @@ const POSITION = {
 
 // Concise, REAL feature highlights — mirrors data/plans.js. Keep in sync if plans change.
 const FEATURES = {
-  free: ["9% per appointment, 12% on products, courses & memberships (all-in)", "Unlimited services, bookings & products", "Booking page + payments", "24-hour and 1-hour reminders", "Email support"],
+  free: ["9% per appointment, 12% on products, courses & memberships (all-in)", "Unlimited paid services, bookings & products", "Booking page + payments", "24-hour and 1-hour reminders", "Email support"],
   premium: ["0% commission on appointments, no limit", "6% on products, courses & memberships, everything included", "Client CRM + full history", "Day-21 rebook automation", "Priority support"],
 };
 
@@ -231,9 +231,9 @@ function PlanCard({ result, cycle, proAdvantage }) {
 
 const REASSURE = [
   { icon: Zap, title: "Free to start", body: "Test the waters at zero cost." },
-  { icon: Wallet, title: "Real payouts", body: "Monthly, not a sales number." },
+  { icon: Wallet, title: "Paid after each session", body: "About 24 hours after each session, once KYC is done." },
   { icon: Lock, title: "Cancel anytime", body: "No lock-in." },
-  { icon: Heart, title: "Same take-home", body: "Whether or not you're GST-registered." },
+  { icon: Receipt, title: "Tax shown", body: "0.1% TDS, plus 0.5% TCS if you're GST-registered." },
 ];
 
 // Module-level (stable identity) so it doesn't remount on every parent render.
@@ -431,7 +431,7 @@ export default function EarningsCalculator() {
 
       {/* Sticky CTA on mobile */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] backdrop-blur sm:hidden">
-        <Link to={ROUTE_START} className="flex items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white">
+        <Link to={winner.plan.key === "premium" ? `${ROUTE_START}?plan=premium` : ROUTE_START} className="flex items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white">
           Start on {winner.plan.name} <ArrowRight size={16} />
         </Link>
       </div>

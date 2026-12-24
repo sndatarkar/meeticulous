@@ -4,6 +4,7 @@
  * (search), settings, and the system event list. No campaigns/newsletters.
  */
 const { supabaseAdmin } = require('../config/supabase');
+const { hideLoggedCode, isCodeEvent, CODE_RETRY_MESSAGE } = require('../utils/codeMask');
 const { safeError } = require('../utils/httpError');
 const { sanitizeLikeTerm } = require('../utils/searchSanitize');
 const communicationEngine = require('../services/email/communicationEngine');
@@ -155,7 +156,7 @@ const listLogs = async (req, res) => {
     const { data, error } = await q;
     if (error) return safeError(res, error);
     // Don't ship full rendered HTML in the list payload
-    res.json((data || []).map(({ html, ...rest }) => rest));
+    res.json((data || []).map(({ html, ...rest }) => hideLoggedCode(rest)));
   } catch (e) { safeError(res, e); }
 };
 
@@ -164,7 +165,7 @@ const getLog = async (req, res) => {
   try {
     const { data, error } = await supabaseAdmin.from('email_logs').select('*').eq('id', req.params.id).single();
     if (error || !data) return res.status(404).json({ message: 'Log not found' });
-    res.json(data);
+    res.json(hideLoggedCode(data));
   } catch (e) { safeError(res, e); }
 };
 
@@ -172,6 +173,8 @@ const getLog = async (req, res) => {
 // Re-queue a failed email for the worker (resets backoff).
 const retryLog = async (req, res) => {
   try {
+    const { data: row } = await supabaseAdmin.from('email_logs').select('event_key').eq('id', req.params.id).maybeSingle();
+    if (isCodeEvent(row?.event_key)) return res.status(400).json({ message: CODE_RETRY_MESSAGE });
     const { data, error } = await supabaseAdmin.from('email_logs')
       .update({ status: 'queued', attempts: 0, next_attempt_at: new Date().toISOString(), error: null, updated_at: new Date().toISOString() })
       .eq('id', req.params.id).select().single();

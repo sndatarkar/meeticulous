@@ -54,4 +54,15 @@ describe('rival tokens', () => {
       expect(ratio(t.accent, ground)).toBeGreaterThanOrEqual(3);
     }
   });
+
+  it('page look: mirror matches the source and uses brand colours only', () => {
+    const look = (css) => css.match(/\[data-look="calendly"\]\s*\{([^}]*)\}/)[1].trim();
+    const css = look(read('../../../design-system/tokens/rivals.css'));
+    expect(look(read('../styles/rival-tokens.css'))).toBe(css);
+    expect(css.match(/--look-page:([^;]+);/)[1]).toMatch(/^#[0-9A-F]{6}$/);
+    // Every gradient is ours: brand tokens only, no hand-picked colours.
+    const gradients = [...css.matchAll(/--look-(?!page)[a-z-]+:([^;]+);/g)].map((m) => m[1]);
+    expect(gradients.length).toBeGreaterThan(0);
+    gradients.forEach((g) => expect(g).not.toMatch(/#[0-9A-F]{3}/i));
+  });
 });

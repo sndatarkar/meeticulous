@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, within, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import CalendlyAlternative, { FAQ } from "../compare/CalendlyAlternative";
-import { COMPETITORS } from "../../data/competitors";
+import { COMPETITORS, SELL_MORE, CALENDLY_CURRENCIES, NOT_YET } from "../../data/competitors";
 import { PREMIUM_PLAN } from "../../data/plans";
 
 vi.mock("../../hooks/useUtm", () => ({ default: () => ({}) }));
@@ -20,10 +20,10 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("has three sign-up CTAs: hero, after the checkouts, after the switch steps", () => {
+  it("has four sign-up CTAs: hero, after the checkouts, above the switch steps, at the end", () => {
     renderPage();
     const ctas = screen.getAllByRole("link", { name: "Start free" });
-    expect(ctas).toHaveLength(3);
+    expect(ctas).toHaveLength(4);
     ctas.forEach((a) => expect(a.getAttribute("href")).toBe("/become-a-host"));
   });
 
@@ -64,7 +64,7 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(std.getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("hero divider moves with the arrow keys and stays inside its limits", () => {
+  it("hero divider moves with the arrow keys and reaches both edges", () => {
     renderPage();
     const slider = screen.getByRole("slider", { name: "Compare Calendly and Meeticulous" });
     expect(slider.getAttribute("aria-valuenow")).toBe("50");
@@ -72,9 +72,20 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(slider.getAttribute("aria-valuenow")).toBe("55");
     fireEvent.keyDown(slider, { key: "Home" });
     fireEvent.keyDown(slider, { key: "ArrowLeft" });
-    expect(slider.getAttribute("aria-valuenow")).toBe("6");
+    expect(slider.getAttribute("aria-valuenow")).toBe("0");
     fireEvent.keyDown(slider, { key: "End" });
-    expect(slider.getAttribute("aria-valuenow")).toBe("94");
+    expect(slider.getAttribute("aria-valuenow")).toBe("100");
+  });
+
+  it("hero switcher shows one card at a time and wraps around", () => {
+    const { container } = renderPage();
+    const shown = () => [...container.querySelectorAll('[id^="hero-"]:not([hidden])')].map((el) => el.id);
+    expect(shown()).toEqual(["hero-upi"]);
+    fireEvent.click(screen.getByRole("button", { name: "Pricing" }));
+    expect(shown()).toEqual(["hero-price"]);
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(shown()).toEqual(["hero-upi"]);
   });
 
   it("feature explorer opens one point at a time and keeps every answer in the page", () => {
@@ -86,5 +97,10 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     fireEvent.click(gst);
     expect(gst.getAttribute("aria-expanded")).toBe("true");
     expect(upi.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("keeps the sourced facts: what we sell, Calendly's currencies and what we don't do yet", () => {
+    const { container } = renderPage();
+    [SELL_MORE, CALENDLY_CURRENCIES, NOT_YET].forEach((fact) => expect(container.textContent).toContain(fact));
   });
 });

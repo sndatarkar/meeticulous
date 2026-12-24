@@ -18,13 +18,25 @@ Meeticulous is built India-first: payments run through Razorpay (UPI, cards, net
 
 Not yet — Meeticulous is single-host today: one person's services, calendar, and payouts. Multi-staff scheduling (several team members, round-robin assignment) isn't available. If you run a studio or clinic with several practitioners, it's on the roadmap but not shipped yet.
 
+## Can several people book the same slot, or can I sell session packages?
+
+Not yet. Each slot takes one booking, so there are no group batches, shared seats or class capacity. There are also no session packages or repeating bookings: each session is booked and paid for on its own.
+
+## Can I take a part payment or ask custom questions at booking?
+
+Not yet. Guests pay the full price when they book. To take only an advance, list a service priced at the advance and collect the rest later. There are no custom question fields, but guests can add a note when they book, so list what you need in the service description.
+
 ## Do you sync with Outlook or iCloud, or pull in my other calendars?
 
 Google Calendar is fully two-way: confirmed bookings are pushed to your Google Calendar (and updated or removed when they change), and your existing Google busy times are read back in so you're never double-booked. The limitation is other providers — Meeticulous doesn't yet sync with Outlook, iCloud, or non-Google calendars.
 
-## Course certificates, course and product reviews, chat with a host
+## Can I use my own domain?
 
-Not yet. Meeticulous doesn't issue certificates when someone finishes a video course, and buyers can't rate or review a course or a digital product yet (reviews come from completed bookings). There's also no in-app chat between a buyer and a host: buyers use the contact links on the host's page. See [Buying and watching a video course](/help/docs/buying-video-courses).
+Not yet. Your page lives at `meeticulous.com/your-name`. See [Custom domain](/help/docs/custom-domain).
+
+## Course certificates, chat with a host
+
+Not yet. Meeticulous doesn't issue certificates when someone finishes a video course. There's also no in-app chat between a buyer and a host: buyers use the contact links on the host's page. See [Buying and watching a video course](/help/docs/buying-video-courses).
 
 ## Something else?
 

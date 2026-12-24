@@ -40,17 +40,17 @@ export default function FaqModal({ initial, onClose, onSaved }) {
         <label className="mb-1 block text-xs font-semibold adm-t2">Question / trigger phrase (matched as a substring of the visitor's question)</label>
         <input value={pattern} onChange={(e) => setPattern(e.target.value)} autoFocus
           placeholder="e.g. how do i reset my password"
-          className="mb-3 w-full rounded-lg border adm-border px-3 py-2 text-sm" />
+          className="mb-3 w-full rounded-sm adm-card adm-t1 px-3 py-2 text-sm" />
 
         <label className="mb-1 block text-xs font-semibold adm-t2">Category</label>
         <input list="faq-cats" value={category} onChange={(e) => setCategory(e.target.value)}
-          className="mb-3 w-full rounded-lg border adm-border px-3 py-2 text-sm" />
+          className="mb-3 w-full rounded-sm adm-card adm-t1 px-3 py-2 text-sm" />
         <datalist id="faq-cats">{CATEGORIES.map((c) => <option key={c} value={c} />)}</datalist>
 
         <label className="mb-1 block text-xs font-semibold adm-t2">Answer (markdown; served verbatim, no AI)</label>
         <textarea value={answer} onChange={(e) => setAnswer(e.target.value)} rows={5}
           placeholder="Keep prices/policy OUT — link the docs instead so it can't go stale."
-          className="mb-4 w-full rounded-lg border adm-border px-3 py-2 text-sm" />
+          className="mb-4 w-full rounded-sm adm-card adm-t1 px-3 py-2 text-sm" />
 
         <div className="flex justify-end gap-2">
           <button onClick={onClose} className="rounded-lg border adm-border px-3 py-1.5 text-sm adm-t2">Cancel</button>

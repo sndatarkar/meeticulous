@@ -344,7 +344,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
         <input id="mb-terms" type="checkbox" checked={agreed} aria-invalid={termsErr} aria-describedby={termsErr ? 'mb-terms-err' : undefined}
           onChange={(e) => { setAgreed(e.target.checked); setTermsErr(false); }} />
         <span className="mt-check__box" />
-        <span>I accept the <Link to={MEMBERSHIP_TERMS_PATH} target="_blank" className="ck-inline">membership terms</Link>. {view.label} is charged every {every} from {renewsOn} until I cancel.</span>
+        <span>I accept the <Link to={MEMBERSHIP_TERMS_PATH} target="_blank" className="ck-inline">membership terms</Link>. {view.label} is charged every {every} from {renewsOn} until I cancel. Memberships are not refundable.</span>
       </label>
       {termsErr && <p id="mb-terms-err" role="alert" className="ck-terms-error">Please accept the membership terms to continue.</p>}
     </div>
@@ -354,7 +354,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     screen = (
       <div className="ck-mid">
         <h2>{tier.name} is opening soon</h2>
-        <p className="ck-sub">You can join once its first benefit is ready. Nothing has been charged.</p>
+        <p className="ck-sub">You can&apos;t join this tier yet. Nothing has been charged.</p>
       </div>
     );
     action = <Link className="ck-go" to={base}>See the other tiers</Link>;

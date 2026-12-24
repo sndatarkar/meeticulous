@@ -20,6 +20,7 @@ const emailDomainMissing = async (email) => {
 };
 // Selfie must be an image; PAN/Aadhaar docs may be image or PDF (allowPdf).
 const { sniff } = require('../utils/fileSniff');
+const { isKycKey } = require('../utils/storageKey');
 
 const KYC_BUCKET = 'kyc';
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB — KYC docs (scans/photos) are larger than avatars
@@ -173,9 +174,8 @@ const submitKyc = async (req, res) => {
     // Documents (selfie / PAN / Aadhaar photos) are OPTIONAL — Razorpay Route
     // verifies the PAN number + bank directly, so uploads aren't required. If a key
     // IS supplied it must belong to the caller (can't attach someone else's upload).
-    const ownKey = (k) => typeof k === 'string' && k.startsWith(`${req.user.id}/`);
     for (const k of ['selfie_url', 'pan_doc_url', 'aadhaar_doc_url']) {
-      if (b[k] && !ownKey(b[k])) errors.push('Invalid document reference.');
+      if (b[k] && !isKycKey(b[k], req.user.id)) errors.push('Invalid document reference.');
     }
 
     if (errors.length) return res.status(400).json({ message: errors[0], errors });

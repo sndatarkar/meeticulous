@@ -29,7 +29,7 @@ const supportActions = require('../supportActions');
 const NONE = 'No matching record found on this account.';
 const NO_IDENTITY = "I can only do that on a signed-in account — if you reached out another way, a teammate can help.";
 
-const fmtDate = (s) => { try { return new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+const fmtDate = (s) => { try { return new Date(s).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
 
 // Human label per write action (used in the preview the model relays).
 const WRITE_LABEL = {
@@ -95,10 +95,11 @@ const TOOLS = {
     hostOnly: true,
     spec: {
       name: 'get_listing_status',
-      description: "A host's public listing state — why it is or isn't live (plan active, KYC/verification, an active service). Use for 'why isn't my listing live', 'am I showing up'.",
+      description: "A host's public listing state — why it is or isn't live (plan active, KYC/verification, an active service). Use for 'why isn't my listing live', 'am I showing up'. About their PUBLIC page only: it says nothing about why a dashboard page or feature is locked or missing.",
       input_schema: { type: 'object', properties: {} },
     },
-    run: (ctx) => ca.listingAnswer(ctx),
+    // Said again next to the result: she used "KYC is pending" to explain any locked page.
+    run: (ctx) => { const a = ca.listingAnswer(ctx); return a && `${a}\n[This is about their public page only. It is NOT the reason a dashboard page or feature is locked or missing.]`; },
   },
   get_payout_status: {
     hostOnly: true,
@@ -154,11 +155,54 @@ const TOOLS = {
   },
 };
 
+// ── Only the free-talking Tithi has these (freeTalk: true) ─────────────────────
+const bookingTime = (s) => new Date(s).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+async function listBookings(ctx, identity) {
+  if (!identity || !(identity.userId || identity.guestPhone)) return NO_IDENTITY;
+  const rows = await require('../supportContextService').upcomingBookings({ userId: identity.userId || null, phone: identity.guestPhone || null, isHost: !!identity.isHost });
+  if (!rows) return 'Their bookings could not be loaded just now. Say so and point them to their bookings page.';
+  if (!rows.length) return 'They have no upcoming bookings.';
+  return `Upcoming bookings, soonest first, India time:\n${rows.map((b, i) => `${i + 1}. ${bookingTime(b.when)} — ${b.service || 'a session'} (${[b.status, b.payment_status].filter(Boolean).join(', ')})`).join('\n')}`;
+}
+
+// Which dashboard pages are locked, and by what. `limit` = the plan limit that opens the page
+// (services/intel/gate.js); null = open on every plan. Add a page here when a new lock ships.
+const PAGES = [
+  { re: /\baudience\b/i, name: 'Audience', limit: 'insights' },
+  { re: /\bdemand\b/i, name: 'Demand', limit: 'insights' },
+  { re: /\b(?:bookings?|calendar|availability|services?|catalog|courses?|products?|payouts?|earnings|revenue|money|community|profile|settings|plans?)\b/i, name: null, limit: null },
+];
+async function checkPageAccess(ctx, _identity, input) {
+  const asked = String((input && input.page) || '').slice(0, 80);
+  const page = PAGES.find((p) => p.re.test(asked));
+  if (!page) return `I do not know a page called "${asked}". Do not guess a reason: ask what they see, or hand over.`;
+  if (!page.limit) return 'That page is open on every plan, so it is not locked. If it does not work for them, ask what they see, or call hand_to_person.';
+  const plans = require('../planService');
+  const p = ctx.profile || {};
+  const open = (await plans.getLimit(plans.resolveVendorPlan({ plan: p.plan, plan_expires_at: p.planExpiresAt }), page.limit)) !== 0;
+  return open
+    ? `${page.name} is a Pro feature and their plan includes it, so it should open. If it is blank there may be no data yet; if it shows a lock or an error, call hand_to_person.`
+    : `${page.name} is a Pro feature. Their current plan does not include it, which is why it is locked. Pro opens it: [Plans](/dashboard/upgrade).`;
+}
+Object.assign(TOOLS, {
+  list_bookings: {
+    freeTalk: true,
+    spec: { name: 'list_bookings', description: "The signed-in person's upcoming bookings, soonest first, with day, time, service and status. Use for 'my schedule', 'what do I have this week', 'when is my next session'.", input_schema: { type: 'object', properties: {} } },
+    run: listBookings,
+  },
+  check_page_access: {
+    freeTalk: true, hostOnly: true,
+    spec: { name: 'check_page_access', description: 'Why a dashboard page is locked or missing for this host, from their real plan. Use before you explain any locked page.', input_schema: { type: 'object', properties: { page: { type: 'string', description: 'The page name, e.g. "Audience".' } }, required: ['page'] } },
+    run: checkPageAccess,
+  },
+});
+
 // Tool specs for this caller. Host-only READ tools are hidden from guests; write tools
 // are available to both (they act on the caller's own booking).
-function toolSpecsFor(ctx) {
+function toolSpecsFor(ctx, { freeTalk = false } = {}) {
   const isHost = !!ctx && ctx.kind === 'host';
   return Object.values(TOOLS)
+    .filter((t) => freeTalk || !t.freeTalk)
     .filter((t) => isHost || !t.hostOnly)
     .map((t) => t.spec);
 }
@@ -170,11 +214,31 @@ async function runTool(name, ctx, identity = null, input = null) {
   if (!t) return NONE;
   if (t.hostOnly && !(ctx && ctx.kind === 'host')) return NONE;
   if (t.write) return runWrite(name, identity, input);
-  const out = t.run(ctx || {});
+  const out = await t.run(ctx || {}, identity, input);
   return (out && String(out).trim()) || NONE;
 }
 
 // Does this tool perform an action? (askBot uses it to require identity + log the write.)
 const isWriteTool = (name) => !!(TOOLS[name] && TOOLS[name].write);
 
-module.exports = { TOOLS, toolSpecsFor, runTool, isWriteTool, NONE, NO_IDENTITY };
+// The yes before an email goes out, for one user message. A write that was only previewed in
+// this message can never be sent in the same message: the person has not answered yet.
+function confirmGate() {
+  let previewed = false;
+  const gate = {
+    didWrite: false,
+    // One call per round of tools → the input to run each one with.
+    round(uses) {
+      const already = previewed;
+      return uses.map((u) => {
+        if (!isWriteTool(u.name)) return u.input;
+        const confirmed = !!u.input && u.input.confirmed === true && !already;
+        if (confirmed) gate.didWrite = true; else previewed = true;
+        return { ...u.input, confirmed };
+      });
+    },
+  };
+  return gate;
+}
+
+module.exports = { TOOLS, toolSpecsFor, runTool, isWriteTool, NONE, NO_IDENTITY, confirmGate };

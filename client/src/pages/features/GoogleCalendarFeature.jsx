@@ -389,7 +389,7 @@ function ConnectFlow() {
                 <div className="font-heading text-xl font-bold" style={{ color: INK }}>Become a host</div>
                 <p className="mt-1 text-sm" style={{ color: MUTED }}>One Google sign-in sets up your account and your calendar.</p>
                 <div className="mt-6 rounded-[16px] border border-black/10 py-2.5 text-sm font-semibold" style={{ color: INK }}>Continue with Google</div>
-                <p className="mt-4 text-xs" style={{ color: MUTED }}>Hosts sign in with Google only. No password to remember.</p>
+                <p className="mt-4 text-xs" style={{ color: MUTED }}>Signed up with LinkedIn? Connect Google Calendar from your dashboard.</p>
               </div>
             )}
             {step === 1 && (

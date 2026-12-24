@@ -107,7 +107,7 @@ const CAPS = [
   { icon: Timer, title: 'Buffers between bookings', body: 'Leave no gap, or 5, 10, 15, 30 minutes or an hour after each session so back-to-back calls never crowd you.' },
   { icon: ShieldCheck, title: 'No double-bookings', body: 'Two bookings for the same time are blocked at the database level, and a paid slot only confirms once its payment verifies.' },
   { icon: CalendarCheck, title: 'Instant confirmation', body: 'Free sessions confirm the moment they are booked, paid ones the moment payment clears. No approval queue.' },
-  { icon: Video, title: 'Online or in person', body: 'Connect Google Calendar and online bookings get a Google Meet link. In-person services show your location instead.' },
+  { icon: Video, title: 'Online or in person', body: 'Connect Google Calendar and online bookings get a Google Meet link. In-person services, such as a clinic visit, show your location instead.' },
 ];
 
 const LENGTHS = [15, 30, 45, 60, 90];
@@ -118,7 +118,7 @@ const PICKED = ['Mukesh Tidke', 'Ar. Pranav Kadoo', 'Vishal Chaware'];
 const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).filter(Boolean);
 
 const FAQ = [
-  { q: 'Is the scheduling software really free?', a: `Yes. ${FREE_PLAN.name} costs ₹0 a month with unlimited services and bookings. Paid appointments carry a 9% commission. ${PREMIUM_PLAN.name} is ₹${PREMIUM_PLAN.monthly} a month or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')} a year with 0% commission on appointments.` },
+  { q: 'Is the scheduling software really free?', a: `Yes. ${FREE_PLAN.name} costs ₹0 a month with unlimited paid services and bookings. Paid appointments carry a 9% commission. ${PREMIUM_PLAN.name} is ₹${PREMIUM_PLAN.monthly} a month or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')} a year with 0% commission on appointments.` },
   { q: 'Do my clients need an account or an app?', a: 'No. They enter their phone number and type the 6-digit code we send them on WhatsApp. No password and nothing to download.' },
   { q: 'Can two people book the same slot?', a: 'No. Booked times disappear from your page, and the database itself rejects any overlapping booking for you. A paid slot is only confirmed once its payment is verified.' },
   { q: 'Does it work with Google Calendar?', a: 'Yes. Busy time on your connected Google Calendar is removed from your booking page, and online bookings get a Google Meet link. If Google is ever unreachable, booking keeps working on your Meeticulous availability.' },
@@ -389,11 +389,11 @@ export default function SchedulingFeature() {
               Free online appointment <br className="hidden sm:block" />scheduling, <span style={{ color: HEAD_ACCENT }}>minus the <br className="hidden sm:block" />back and forth.</span>
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 lg:text-[17px]">
-              Scheduling software for coaches, consultants and creators in India. Share one link, clients pick a time you are actually free, confirm with a WhatsApp code, and it is booked.
+              Scheduling software for coaches, clinics and consultants in India. Share one link, clients pick a time you are actually free, confirm with a WhatsApp code, and it is booked.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-7 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
               <PrimaryCta>Start free <ArrowRight size={16} /></PrimaryCta>
-              <Link to="/contact" className="inline-flex items-center gap-1.5 text-sm font-semibold hover:no-underline hover:opacity-80" style={{ color: HEAD_ACCENT }}>
+              <Link to="/sndatarkar" className="inline-flex items-center gap-1.5 text-sm font-semibold hover:no-underline hover:opacity-80" style={{ color: HEAD_ACCENT }}>
                 See a live booking page <ArrowRight size={15} />
               </Link>
             </Reveal>
