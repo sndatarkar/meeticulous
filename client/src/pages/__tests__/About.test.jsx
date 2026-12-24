@@ -32,6 +32,13 @@ describe("About page", () => {
     expect(fees).toContain(`₹${PLATFORM_FEE_INR} platform fee on bookings of ₹${PLATFORM_FEE_FLOOR_INR}`);
   });
 
+  it("signs the letter with the founder's signature above the printed name", () => {
+    render(<About />, { wrapper: MemoryRouter });
+    const story = document.getElementById("our-story");
+    expect(story.querySelector(`img[src="${content.problem.signature.image}"]`)).not.toBeNull();
+    expect(story.textContent).toContain("Shubham Datarkar, Founder");
+  });
+
   it("has no closing 'Make your time bookable.' CTA (removed at the owner's request)", () => {
     render(<About />, { wrapper: MemoryRouter });
     expect(screen.queryByRole("heading", { name: content.finalCta.heading })).toBeNull();
