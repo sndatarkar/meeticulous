@@ -968,18 +968,19 @@ const HOME_CONTENT = {
     // "For [who] who hate asking for [ask] and sending [send]." Order is fixed; the first
     // items are the headline that gets prerendered. Only name jobs the product really does
     // by itself: payment at booking, slots confirmed only once paid, the review ask after a
-    // session, Meet links, 24h + 1h reminders, the book-again follow-up.
+    // session, Meet links, open times on the page, 24h + 1h reminders,
+    // UPI at checkout instead of a QR code, the book-again follow-up.
     living: {
       pairMs: 5000,
       askMs: 3000,
       // Faces are cropped from our own /for page photos, never real hosts. Logos are the tool
-      // that does the job: Meet links, WhatsApp reminders, follow-ups by email, Razorpay
+      // that does the job: Meet links, Google Calendar times, WhatsApp reminders, follow-ups by email, Razorpay
       // checkout. Reviews live on Meeticulous, so they get a plain gold star, not Google's mark.
       pairs: [
         { who: { label: "professionals", face: "/images/hero/faces/professional.webp" }, send: { label: "meeting links", logo: "/images/logos/google-meet.svg" } },
-        { who: { label: "CAs", face: "/images/hero/faces/ca.webp" }, send: { label: "follow-ups", logo: "/images/logos/gmail.svg" } },
+        { who: { label: "CAs", face: "/images/hero/faces/ca.webp" }, send: { label: "time slots", logo: "/images/logos/google-calendar.svg" } },
         { who: { label: "physios", face: "/images/hero/faces/physio.webp" }, send: { label: "reminders", logo: "/images/logos/whatsapp.svg" } },
-        { who: { label: "career coaches", face: "/images/hero/faces/coach.webp" }, send: { label: "meeting links", logo: "/images/logos/google-meet.svg" } },
+        { who: { label: "career coaches", face: "/images/hero/faces/coach.webp" }, send: { label: "QR codes", logo: "/images/logos/phonepe.svg" } },
         { who: { label: "dentists", face: "/images/hero/faces/dentist.webp" }, send: { label: "reminders", logo: "/images/logos/whatsapp.svg" } },
         { who: { label: "lawyers", face: "/images/hero/faces/lawyer.webp" }, send: { label: "follow-ups", logo: "/images/logos/gmail.svg" } },
       ],
