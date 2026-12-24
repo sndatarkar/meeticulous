@@ -22,6 +22,8 @@ describe("Faq section of /compare/simplybook-alternative", () => {
     const { rows } = renderFaq();
     expect(FAQ.length).toBeGreaterThanOrEqual(6);
     expect(rows.map((r) => r.open)).toEqual(FAQ.map((_, i) => i === 0));
+    // A shared name makes the browser keep one answer open at a time, as on every compare page.
+    expect(rows.map((r) => r.getAttribute("name"))).toEqual(FAQ.map(() => "faq"));
   });
 
   it("puts every question in an h3 inside its summary, with its answer in the row", () => {

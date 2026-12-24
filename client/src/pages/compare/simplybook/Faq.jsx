@@ -21,7 +21,7 @@ export default function Faq() {
       <h2 id="faq-title" className={TITLE}>SimplyBook.me questions, <span className="text-rose">answered</span></h2>
       <div className="mx-auto mt-10 grid max-w-[860px] gap-3 lg:mt-14">
         {FAQ.map((f, i) => (
-          <details key={f.q} className="sbx-faq rounded-lg bg-cream transition-colors hover:bg-blush" open={i === 0}>
+          <details key={f.q} name="faq" className="sbx-faq rounded-lg bg-cream transition-colors hover:bg-blush" open={i === 0}>
             <summary className="sbx-faq__summary flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-5 py-4 sm:px-7">
               <h3 className="m-0 text-pretty font-sans text-[17px] font-semibold leading-snug tracking-normal text-ink sm:text-lg sm:leading-snug">{f.q}</h3>
               <ChevronDown size={24} aria-hidden="true" className="sbx-faq__chevron shrink-0 text-maroon" />
