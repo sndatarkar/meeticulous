@@ -27,6 +27,7 @@ const ROUTES = [
   'tools', // free calculators hub — client /tools + /tools/* routes
   'glossary', 'press', 'stats', // client /glossary(+/:slug), /press, /stats routes
   'newsletter', // client /newsletter sign-up page
+  'links', // client /links link-in-bio page
   'templates', // client /templates hub
   'solutions', 'compare', // SEO discovery hubs — client /solutions + /compare routes
   'appointment-booking-software', // SEO landing — client /appointment-booking-software route
