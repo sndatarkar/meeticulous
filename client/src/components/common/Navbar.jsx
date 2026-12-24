@@ -673,6 +673,8 @@ export const PublicCenterNav = () => {
       <svg aria-hidden="true" viewBox="0 0 46 12" data-open={!!activeKey} style={{ left: box.notch, color: behind }}
         className="mt-mega-notch">
         <path d="M0 12 C12 12 16 1 23 1 C30 1 34 12 46 12" fill="currentColor" />
+        {/* the same dimming the page gets while a menu is open (index.css) */}
+        <path d="M0 12 C12 12 16 1 23 1 C30 1 34 12 46 12" style={{ fill: 'var(--mega-scrim)' }} />
       </svg>
       <div data-navmenu ref={card} data-open={!!activeKey} className="mt-mega mt-nav-overlay"
         style={{ width: `min(${PUBLIC_MENUS[lastKey].width}px, 100%)`, height: box.height || undefined }}
