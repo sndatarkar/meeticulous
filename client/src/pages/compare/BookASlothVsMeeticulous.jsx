@@ -327,7 +327,7 @@ export default function BookASlothVsMeeticulous() {
           </h2>
           <div className="mt-5 divide-y divide-[color:var(--border-1)] rounded-[var(--radius-card)] bg-[var(--bg-surface)] px-5 sm:px-8">
             {faqs.map(({ q, a }) => (
-              <details key={q} className="group py-2">
+              <details key={q} name="faq" className="group py-2">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-[var(--radius-md)] py-2 font-semibold text-[color:var(--fg-brand)] focus-visible:shadow-[var(--focus-ring)] [&::-webkit-details-marker]:hidden">
                   {q}
                   <ChevronDown size={18} aria-hidden="true" className="shrink-0 group-open:rotate-180" />
