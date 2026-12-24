@@ -11,7 +11,7 @@
  * Reads the state the lifecycle engine (P0-4) writes; it never recomputes.
  */
 const { supabaseAdmin } = require('../../config/supabase');
-const { CLOSED } = require('./lifecycleRules');
+const { CLOSED, HUMAN_ACTION } = require('./lifecycleRules');
 
 // Leads no longer needing sales/relations action: converted-past-Won + exits.
 // (Onboarded/`activated` stays in — the activation queue works those toward Won.)
@@ -34,6 +34,14 @@ function activationReason(onboarded, hasBooking) {
   if (onboarded && !hasBooking) return 'Live — no booking yet';
   if (!onboarded) return 'Signed up — not activated';
   return null;                                    // onboarded AND booked → done
+}
+
+/** The first unfinished step between signing up and a paid booking. */
+function setupStep({ onboarded, priced, shared }) {
+  if (!onboarded) return 'Help finish sign-up';
+  if (!priced) return 'Help add a paid service';
+  if (!shared) return 'Ask them to share their booking link';
+  return 'Help get a first paid booking';
 }
 
 /**
@@ -75,6 +83,13 @@ function pack(rows, limit, reasonFor) {
 const openBase = () =>
   supabaseAdmin.from('leads').select('*').not('status', 'in', `(${OPEN_EXCLUDE.join(',')})`);
 
+// Leads linked to our own team accounts. Supreme is the internal, never-sold plan.
+async function teamProfileIds() {
+  const { data } = await supabaseAdmin.from('profiles').select('id').eq('plan', 'supreme');
+  return new Set((data || []).map((p) => p.id));
+}
+const notOurs = (rows, team) => (rows || []).filter((l) => !team.has(l.profile_id));
+
 function endOfTodayIso() {
   const d = new Date();
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).toISOString();
@@ -88,11 +103,11 @@ const intentRank = (l) => INTENT_RANK[l.last_reply_intent] ?? INTENT_RANK.other;
 const replyReason = (l) =>
   (l.last_reply_intent ? `Replied — ${l.last_reply_intent.replace('_', ' ')}` : 'Replied — unanswered');
 
-async function replies(limit) {
+async function replies(limit, team) {
   const { data } = await openBase()
     .not('last_reply_at', 'is', null)
     .order('last_reply_at', { ascending: true }).limit(CANDIDATE_CAP);
-  const rows = (data || []).filter(isUnansweredReply).sort((a, b) => intentRank(a) - intentRank(b));
+  const rows = notOurs(data, team).filter(isUnansweredReply).sort((a, b) => intentRank(a) - intentRank(b));
   return pack(rows, limit, (l) => [replyReason(l)]);
 }
 
@@ -100,23 +115,23 @@ async function replies(limit) {
 // with the agent sales report so both count the same leads.
 const HIGH_INTENT_STATUSES = ['new', 'contacted', 'replied', 'qualified'];
 
-async function highIntent(limit) {
+async function highIntent(limit, team) {
   const { data } = await supabaseAdmin.from('leads').select('*')
     .eq('intent', 'high').is('owner_admin_id', null)
     .in('status', HIGH_INTENT_STATUSES)
     .order('score', { ascending: false }).limit(CANDIDATE_CAP);
-  return pack(data || [], limit, (l) => [`High intent (score ${l.score ?? 0})`]);
+  return pack(notOurs(data, team), limit, (l) => [`High intent (score ${l.score ?? 0})`]);
 }
 
-async function followupsDue(limit) {
+async function followupsDue(limit, team) {
   const end = endOfTodayIso();
-  // Union both mechanisms: explicit follow-up tasks AND the automation's
-  // next_action_at (which carries the real signal — the task table is near-empty).
+  // Union both mechanisms: explicit follow-up tasks AND the leads the automation
+  // hands to a person (never its own "Enroll: …" plans).
   const [{ data: fus }, { data: naLeads }] = await Promise.all([
     supabaseAdmin.from('lead_follow_ups')
       .select('lead_id, due_at, title').eq('status', 'open')
       .lte('due_at', end).order('due_at', { ascending: true }).limit(CANDIDATE_CAP),
-    openBase().not('next_action_at', 'is', null)
+    openBase().eq('next_action', HUMAN_ACTION)
       .lte('next_action_at', end).order('next_action_at', { ascending: true }).limit(CANDIDATE_CAP),
   ]);
   const title = new Map(); const taskIds = [];
@@ -130,36 +145,51 @@ async function followupsDue(limit) {
   // Tasks first (they carry an explicit title), then next_action leads; dedup.
   const entries = [
     ...taskLeads.map((l) => ({ lead: l, reason: `Follow-up due: ${(title.get(l.id) || '').trim()}`.trim() })),
-    ...(naLeads || []).map((l) => ({ lead: l, reason: `Next: ${(l.next_action || 'follow up').trim()}` })),
+    ...(naLeads || []).map((l) => ({ lead: l, reason: 'Needs a person' })),
   ];
-  return pack(mergeById(entries), limit);
+  return pack(notOurs(mergeById(entries), team), limit);
 }
 
-// Linked-account state for a set of leads: onboarding + has-paid-booking.
+// Linked-account state for a set of leads: onboarding, has-paid-booking, and what
+// setupStep needs (an active service that isn't free, the booking link shared).
 async function accountCtx(profileIds) {
   const ids = [...new Set(profileIds.filter(Boolean))];
-  const onboarded = new Map(); const hasBooking = new Set();
-  if (!ids.length) return { onboarded, hasBooking };
-  const { data: profs } = await supabaseAdmin.from('profiles').select('id, onboarding_completed').in('id', ids);
-  const { data: booked } = await supabaseAdmin.from('bookings').select('host_id').eq('payment_status', 'paid').in('host_id', ids);
+  const onboarded = new Map(); const hasBooking = new Set(); const priced = new Set(); const shared = new Set();
+  if (!ids.length) return { onboarded, hasBooking, priced, shared };
+  const [{ data: profs }, { data: booked }, { data: services }] = await Promise.all([
+    supabaseAdmin.from('profiles').select('id, onboarding_completed, first_shared_at').in('id', ids),
+    supabaseAdmin.from('bookings').select('host_id').eq('payment_status', 'paid').in('host_id', ids),
+    supabaseAdmin.from('services').select('host_id, price, price_on_request').eq('is_active', true).in('host_id', ids),
+  ]);
+  for (const s of services || []) if (Number(s.price) > 0 || s.price_on_request) priced.add(s.host_id);
+  for (const p of profs || []) if (p.first_shared_at) shared.add(p.id);
   for (const p of profs || []) onboarded.set(p.id, !!p.onboarding_completed);
   for (const b of booked || []) hasBooking.add(b.host_id);
-  return { onboarded, hasBooking };
+  return { onboarded, hasBooking, priced, shared };
 }
 
-async function activation(limit) {
-  const { data: cands } = await openBase().not('profile_id', 'is', null).limit(CANDIDATE_CAP);
-  if (!cands?.length) return { count: 0, leads: [] };
-  const { onboarded, hasBooking } = await accountCtx(cands.map((l) => l.profile_id));
+/** Signed-up hosts without a paid booking, each with the next setup step as next_action. */
+async function activationRows(team) {
+  const { data } = await openBase().not('profile_id', 'is', null).limit(CANDIDATE_CAP);
+  const mine = notOurs(data, team);
+  if (!mine.length) return [];
+  // Snoozed = an open follow-up that isn't due yet. It comes back through the overdue queue.
+  const { data: later } = await supabaseAdmin.from('lead_follow_ups').select('lead_id')
+    .eq('status', 'open').gt('due_at', new Date().toISOString()).in('lead_id', mine.map((l) => l.id));
+  const snoozed = new Set((later || []).map((f) => f.lead_id));
+  const cands = mine.filter((l) => !snoozed.has(l.id));
+  const { onboarded, hasBooking, priced, shared } = await accountCtx(cands.map((l) => l.profile_id));
   const rows = [];
   for (const l of cands) {
-    const reason = activationReason(onboarded.get(l.profile_id), hasBooking.has(l.profile_id));
-    if (reason) rows.push({ ...l, _reasons: [reason] });
+    const id = l.profile_id;
+    const reason = activationReason(onboarded.get(id), hasBooking.has(id));
+    const next_action = setupStep({ onboarded: onboarded.get(id), priced: priced.has(id), shared: shared.has(id) });
+    if (reason) rows.push({ ...l, next_action, _reasons: [reason] });
   }
-  return pack(rows, limit);
+  return rows;
 }
 
-async function needsAttention(limit) {
+async function needsAttention(limit, team, setupRows) {
   const nowIso = new Date().toISOString();
   const weekAgoIso = new Date(Date.now() - 7 * 864e5).toISOString();
 
@@ -169,10 +199,10 @@ async function needsAttention(limit) {
   const replyRows = (repCand || []).filter(isUnansweredReply)
     .sort((a, b) => intentRank(a) - intentRank(b)).map((l) => ({ lead: l, reason: replyReason(l) }));
 
-  // 2. overdue follow-ups — union tasks with a past next_action_at.
+  // 2. overdue follow-up tasks, and leads the automation hands to a person.
   const [{ data: ovf }, { data: ovNa }] = await Promise.all([
     supabaseAdmin.from('lead_follow_ups').select('lead_id').eq('status', 'open').lt('due_at', nowIso).limit(CANDIDATE_CAP),
-    openBase().not('next_action_at', 'is', null).lt('next_action_at', nowIso).limit(CANDIDATE_CAP),
+    openBase().eq('next_action', HUMAN_ACTION).lt('next_action_at', nowIso).limit(CANDIDATE_CAP),
   ]);
   const ovTaskIds = [...new Set((ovf || []).map((f) => f.lead_id))];
   const overdueRows = [];
@@ -180,24 +210,27 @@ async function needsAttention(limit) {
     const { data: ovLeads } = await openBase().in('id', ovTaskIds);
     for (const l of ovLeads || []) overdueRows.push({ lead: l, reason: 'Follow-up overdue' });
   }
-  for (const l of ovNa || []) overdueRows.push({ lead: l, reason: 'Follow-up overdue' });
+  for (const l of ovNa || []) overdueRows.push({ lead: l, reason: 'Needs a person' });
 
   // 3. high-value, gone quiet 7+ days
   const { data: hv } = await openBase()
     .gt('expected_value_paise', 0).lt('last_activity_at', weekAgoIso).limit(CANDIDATE_CAP);
   const hvRows = (hv || []).map((l) => ({ lead: l, reason: 'High value — no touch 7d' }));
 
-  // Priority order: overdue first, then replies, then stale value.
-  const merged = mergeById([...overdueRows, ...replyRows, ...hvRows]);
-  return pack(merged, limit);
+  // Priority order: overdue first, then replies, then hosts to help set up, then stale value.
+  const setup = setupRows.map((l) => ({ lead: l, reason: l._reasons[0] }));
+  const merged = mergeById([...overdueRows, ...replyRows, ...setup, ...hvRows]);
+  return pack(notOurs(merged, team), limit);
 }
 
 /** All five queues. */
 async function getDesk(limit = DEFAULT_LIMIT) {
-  const [needs_attention, repliesQ, followups, high_intent, activationQ] = await Promise.all([
-    needsAttention(limit), replies(limit), followupsDue(limit), highIntent(limit), activation(limit),
+  const team = await teamProfileIds();
+  const setupRows = await activationRows(team);
+  const [needs_attention, repliesQ, followups, high_intent] = await Promise.all([
+    needsAttention(limit, team, setupRows), replies(limit, team), followupsDue(limit, team), highIntent(limit, team),
   ]);
-  return { needs_attention, replies: repliesQ, followups, high_intent, activation: activationQ };
+  return { needs_attention, replies: repliesQ, followups, high_intent, activation: pack(setupRows, limit) };
 }
 
 // ── Relationship Desk (relationship engine PR-5) ─────────────────────────────
