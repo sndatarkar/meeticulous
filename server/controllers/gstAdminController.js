@@ -41,7 +41,7 @@ const getOverview = async (req, res) => {
     const range = p(req);
     const rows = await engine.fetchInvoiceRows({ from: range.from, to: range.to });
     const summary = engine.summarize(rows);
-    const liability = engine.liability(rows);
+    const liability = engine.liability(rows, await engine.fetchCreditNoteRows({ from: range.from, to: range.to }));
 
     // Health from computed row defects (real data, no fake %).
     let attention = 0, taxMismatch = 0, missingGst = 0;
@@ -101,20 +101,20 @@ const getTransactions = async (req, res) => {
 };
 
 // ── GET /admin/gst/invoices ───────────────────────────────────
-// Tabs: all | sales | purchase | credit | debit | cancelled. Only sales exist;
-// purchase/credit/debit are empty by design (no input GST / no credit notes yet).
+// Tabs: all | sales | purchase | credit | debit | cancelled. Sales and credit notes exist;
+// purchase/debit are empty by design (no input GST / no debit notes).
 const listInvoices = async (req, res) => {
   try {
     const tab = (req.query.tab || 'all').toLowerCase();
-    if (['purchase', 'credit', 'debit', 'cancelled'].includes(tab)) {
+    if (['purchase', 'debit', 'cancelled'].includes(tab)) {
       const note = tab === 'purchase' ? 'No input-GST/purchase invoices are captured (§9).'
         : tab === 'cancelled' ? 'Invoices are immutable and never cancelled in place.'
-          : 'Credit/debit notes are not issued yet — pending CA decision (§7/G2).';
+          : 'Debit notes are not issued.';
       return res.json({ period: p(req), rows: [], total: 0, page: 1, limit: 50, empty: true, note });
     }
     const range = p(req);
     const filters = { from: range.from, to: range.to, gstin: req.query.gstin };
-    const { rows, total, page, limit } = await engine.fetchRegister(filters, { page: req.query.page, limit: req.query.limit });
+    const { rows, total, page, limit } = await engine.fetchRegister(filters, { page: req.query.page, limit: req.query.limit }, tab === 'credit' ? 'credit_notes' : 'invoices');
     res.json({ period: range, rows, total, page, limit });
   } catch (e) { safeError(res, e); }
 };
@@ -268,6 +268,7 @@ const getReport = async (req, res) => {
     const range = p(req);
     const type = (req.params.type || '').toLowerCase();
     const rows = await engine.fetchInvoiceRows({ from: range.from, to: range.to, gstin: req.query.gstin });
+    const notes = await engine.fetchCreditNoteRows({ from: range.from, to: range.to, gstin: req.query.gstin });
     const wantCsv = (req.query.format || '').toLowerCase() === 'csv';
 
     const sendCsv = (name, header, csvRows) => {
@@ -278,16 +279,16 @@ const getReport = async (req, res) => {
 
     switch (type) {
       case 'summary':
-        return res.json({ period: range, summary: engine.summarize(rows), byHead: engine.byHead(rows), byRate: engine.byRate(rows), bySource: engine.bySource(rows), liability: engine.liability(rows) });
+        return res.json({ period: range, summary: engine.summarize(rows), byHead: engine.byHead(rows), byRate: engine.byRate(rows), bySource: engine.bySource(rows), creditNotes: engine.summarize(notes), liability: engine.liability(rows, notes) });
       case 'by-rate':
         return res.json({ period: range, rows: engine.byRate(rows) });
       case 'by-pos':
       case 'place-of-supply':
         return res.json({ period: range, rows: engine.byPos(rows) });
       case 'gstr1':
-        return res.json({ period: range, ...engine.gstr1Working(rows) });
+        return res.json({ period: range, ...engine.gstr1Working(rows, notes) });
       case 'gstr3b':
-        return res.json({ period: range, ...engine.gstr3bWorking(rows) });
+        return res.json({ period: range, ...engine.gstr3bWorking(rows, notes) });
       case 'itc':
         return res.json({ period: range, ...itcReport() });
       case 'reconciliation':
@@ -321,8 +322,10 @@ const getReport = async (req, res) => {
         }
         return res.json({ period: range, rows, total: rows.length });
       case 'credit-notes':
+        if (wantCsv) return sendCsv('gst-credit-notes', engine.CREDIT_NOTE_CSV_HEADER, notes.map(engine.creditNoteCsvRow));
+        return res.json({ period: range, rows: notes, total: notes.length });
       case 'debit-notes':
-        return res.json({ period: range, rows: [], empty: true, note: 'Not issued yet — pending CA decision (§7/G2).' });
+        return res.json({ period: range, rows: [], empty: true, note: 'Debit notes are not issued.' });
       default:
         return res.status(400).json({ message: `Unknown report type "${type}"` });
     }
