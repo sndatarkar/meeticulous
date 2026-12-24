@@ -13,9 +13,10 @@ import {
   adminHost360Support, adminHost360Documents, adminHost360UploadDoc, adminHost360DeleteDoc,
   adminHost360RevealKyc,
   adminHost360Notes, adminHost360AddNote, adminHost360UpdateNote, adminHost360DeleteNote,
-  adminHost360Suspend, adminHost360SetPlan, adminHost360AssignAm, adminHost360SendEmail,
+  adminHost360Suspend, adminHost360ClosePage, adminHost360SetPlan, adminHost360AssignAm, adminHost360SendEmail,
   adminHost360Managers,
 } from '../../services/api';
+import { SUSPEND_HOST_NOTE } from './suspendNote';
 import toast from 'react-hot-toast';
 import { PageHeader, Card, StatCard, Btn, Badge, Table, Skeleton } from '../../components/admin/ui';
 import Ic from '../../components/admin/Ic';
@@ -66,22 +67,22 @@ const Modal = ({ title, onClose, children, footer }) => {
   }, []);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/30" onClick={onClose} />
-      <div className="relative w-full max-w-md rounded-2xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-          <h2 className="text-base font-bold text-gray-900">{title}</h2>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100" aria-label="Close">
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl adm-card">
+        <div className="flex items-center justify-between border-b adm-border px-5 py-4">
+          <h2 className="text-base font-bold adm-t1">{title}</h2>
+          <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 adm-hoverable" aria-label="Close">
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
         <div className="space-y-4 px-5 py-5">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-gray-100 px-5 py-4">{footer}</div>}
+        {footer && <div className="flex justify-end gap-2 border-t adm-border px-5 py-4">{footer}</div>}
       </div>
     </div>
   );
 };
 
-const inputCls = 'mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-maroon focus:outline-none';
+const inputCls = 'mt-1 w-full px-3 py-2 text-sm';
 
 // ── Modals ───────────────────────────────────────────────────────────────────
 const ChangePlanModal = ({ host, onClose, onDone }) => {
@@ -99,11 +100,11 @@ const ChangePlanModal = ({ host, onClose, onDone }) => {
   return (
     <Modal title="Change plan" onClose={onClose}
       footer={<>
-        <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100">Cancel</button>
+        <Btn variant="outline" onClick={onClose}>Cancel</Btn>
         <Btn onClick={submit} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Btn>
       </>}>
       <div className="block">
-        <span className="text-[12px] font-semibold text-gray-700">Plan</span>
+        <span className="text-[12px] font-semibold adm-t2">Plan</span>
         <MeetDropdown ariaLabel="Plan" value={plan} onChange={setPlan}
           options={[
             { value: 'starter', label: 'Starter' }, { value: 'creator', label: 'Pro (Partner)' },
@@ -111,8 +112,8 @@ const ChangePlanModal = ({ host, onClose, onDone }) => {
           ]} />
       </div>
       <label className="block">
-        <span className="text-[12px] font-semibold text-gray-700">Expires at</span>
-        <span className="block text-[11px] text-gray-400">Optional — leave blank for no override.</span>
+        <span className="text-[12px] font-semibold adm-t2">Expires at</span>
+        <span className="block text-[12px] adm-t3">Optional — leave blank for no override.</span>
         <input type="date" value={expires} onChange={e => setExpires(e.target.value)} className={inputCls} />
       </label>
     </Modal>
@@ -140,11 +141,11 @@ const AssignAmModal = ({ host, onClose, onDone }) => {
   return (
     <Modal title="Assign account manager" onClose={onClose}
       footer={<>
-        <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100">Cancel</button>
+        <Btn variant="outline" onClick={onClose}>Cancel</Btn>
         <Btn onClick={submit} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Btn>
       </>}>
       <div className="block">
-        <span className="text-[12px] font-semibold text-gray-700">Account manager</span>
+        <span className="text-[12px] font-semibold adm-t2">Account manager</span>
         <MeetDropdown ariaLabel="Account manager" value={amId} onChange={setAmId}
           options={[{ value: '', label: '— Unassigned —' }, ...managers.map(m => ({ value: m.id, label: m.name || m.email }))]} />
       </div>
@@ -168,15 +169,15 @@ const SendEmailModal = ({ host, onClose }) => {
   return (
     <Modal title={`Email ${host.name || 'host'}`} onClose={onClose}
       footer={<>
-        <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100">Cancel</button>
+        <Btn variant="outline" onClick={onClose}>Cancel</Btn>
         <Btn onClick={submit} disabled={saving}>{saving ? 'Sending…' : 'Send'}</Btn>
       </>}>
       <label className="block">
-        <span className="text-[12px] font-semibold text-gray-700">Subject</span>
+        <span className="text-[12px] font-semibold adm-t2">Subject</span>
         <input value={subject} onChange={e => setSubject(e.target.value)} className={inputCls} />
       </label>
       <label className="block">
-        <span className="text-[12px] font-semibold text-gray-700">Body</span>
+        <span className="text-[12px] font-semibold adm-t2">Body</span>
         <textarea value={body} onChange={e => setBody(e.target.value)} rows={6} className={inputCls} />
       </label>
     </Modal>
@@ -224,7 +225,7 @@ const OverviewTab = ({ overview, goTab }) => {
         <Card>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[13px] font-bold adm-t1">Recent activity</h3>
-            <button onClick={() => goTab('timeline')} className="text-[11px] font-medium text-maroon">View all</button>
+            <button onClick={() => goTab('timeline')} className="text-[12px] font-medium text-maroon">View all</button>
           </div>
           {timeline.length === 0 ? <EmptyText>No recent events.</EmptyText> : (
             <ul className="space-y-2.5">
@@ -233,7 +234,7 @@ const OverviewTab = ({ overview, goTab }) => {
                   <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-maroon flex-shrink-0" />
                   <div>
                     <p className="adm-t1">{ev.label || ev.type}</p>
-                    <p className="adm-t3 text-[11px]">{fmtDateTime(ev.ts)}</p>
+                    <p className="adm-t3 text-[12px]">{fmtDateTime(ev.ts)}</p>
                   </div>
                 </li>
               ))}
@@ -253,7 +254,7 @@ const OverviewTab = ({ overview, goTab }) => {
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {overview.red_flags.map((f, i) => (
-                <span key={i} className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-red-50 text-red-600">{f.label || f}</span>
+                <Badge key={i} tone="danger">{f.label || f}</Badge>
               ))}
             </div>
           )}
@@ -383,7 +384,7 @@ const TimelineTab = ({ hostId, active }) => {
             <span className="mt-1.5 h-2 w-2 rounded-full bg-maroon flex-shrink-0" />
             <div className="min-w-0">
               <p className="adm-t1">{ev.label || ev.type}</p>
-              <p className="adm-t3 text-[11px]">{fmtDateTime(ev.ts)}</p>
+              <p className="adm-t3 text-[12px]">{fmtDateTime(ev.ts)}</p>
             </div>
           </li>
         ))}
@@ -432,7 +433,7 @@ const NotesTab = ({ hostId, active }) => {
     <div className="space-y-4">
       <Card>
         <textarea value={draft} onChange={e => setDraft(e.target.value)} rows={3} placeholder="Add an internal note (never shown to the host)…"
-          className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-maroon focus:outline-none" />
+          className="w-full px-3 py-2 text-sm" />
         <div className="mt-2 flex justify-end">
           <Btn size="sm" onClick={add} disabled={busy || !draft.trim()}>{busy ? 'Saving…' : 'Add note'}</Btn>
         </div>
@@ -444,9 +445,9 @@ const NotesTab = ({ hostId, active }) => {
               {editId === n.id ? (
                 <>
                   <textarea value={editBody} onChange={e => setEditBody(e.target.value)} rows={3}
-                    className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-maroon focus:outline-none" />
+                    className="w-full px-3 py-2 text-sm" />
                   <div className="mt-2 flex justify-end gap-2">
-                    <button onClick={() => setEditId(null)} className="text-[12px] font-medium text-gray-500">Cancel</button>
+                    <button onClick={() => setEditId(null)} className="text-[12px] font-medium adm-t3">Cancel</button>
                     <Btn size="sm" onClick={() => saveEdit(n.id)}>Save</Btn>
                   </div>
                 </>
@@ -454,10 +455,10 @@ const NotesTab = ({ hostId, active }) => {
                 <>
                   <p className="text-[13px] adm-t1 whitespace-pre-wrap">{n.body}</p>
                   <div className="mt-2 flex items-center justify-between">
-                    <p className="text-[11px] adm-t3">{n.admin_email || 'admin'} · {fmtDateTime(n.created_at)}</p>
+                    <p className="text-[12px] adm-t3">{n.admin_email || 'admin'} · {fmtDateTime(n.created_at)}</p>
                     <div className="flex gap-3">
-                      <button onClick={() => { setEditId(n.id); setEditBody(n.body); }} className="text-[11px] font-medium text-gray-500 hover:text-gray-700">Edit</button>
-                      <button onClick={() => del(n.id)} className="text-[11px] font-medium text-red-500 hover:text-red-600">Delete</button>
+                      <button onClick={() => { setEditId(n.id); setEditBody(n.body); }} className="text-[12px] font-medium adm-t3 hover:text-[color:var(--adm-text-1)]">Edit</button>
+                      <button onClick={() => del(n.id)} className="text-[12px] font-medium text-maroon">Delete</button>
                     </div>
                   </div>
                 </>
@@ -519,7 +520,7 @@ const KycCard = ({ hostId, kyc }) => {
         {canReveal && (
           <button onClick={toggle} disabled={busy}
             title={real ? 'Hide the full numbers' : 'Reveal the full numbers — this is recorded in the audit log'}
-            className="inline-flex items-center gap-1.5 text-[11px] font-medium text-maroon disabled:opacity-50">
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-maroon disabled:opacity-50">
             <Ic d={IC.eye} size={13} />
             {busy ? 'Revealing…' : real ? 'Hide' : 'Reveal'}
           </button>
@@ -536,7 +537,7 @@ const KycCard = ({ hostId, kyc }) => {
         </tbody>
       </table>
       {real && (
-        <p className="mt-2 text-[10.5px] adm-t3">Full details shown. This reveal was recorded in the audit log.</p>
+        <p className="mt-2 text-[12px] adm-t3">Full details shown. This reveal was recorded in the audit log.</p>
       )}
       {Array.isArray(kyc.documents) && kyc.documents.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-3 border-t adm-border pt-3">
@@ -608,7 +609,7 @@ const DocumentsTab = ({ hostId, active }) => {
                 render: r => (
                   <div className="flex justify-end gap-3">
                     {r.url && <a href={r.url} target="_blank" rel="noreferrer" className="text-maroon font-medium">Download</a>}
-                    {canManage && <button onClick={() => remove(r)} className="font-medium text-red-500 hover:text-red-600">Delete</button>}
+                    {canManage && <button onClick={() => remove(r)} className="font-medium text-maroon">Delete</button>}
                   </div>
                 ),
               },
@@ -689,8 +690,18 @@ const Host360Detail = () => {
 
   const handleSuspend = async () => {
     const next = !host.is_banned;
-    if (!await confirmDialog(`${next ? 'Suspend' : 'Reactivate'} ${host.name}?`)) return;
+    if (!await confirmDialog(next ? `Suspend ${host.name}? ${SUSPEND_HOST_NOTE}` : `Reactivate ${host.name}?`)) return;
     try { await adminHost360Suspend(hostId, { suspend: next }); toast.success(next ? 'Suspended' : 'Reactivated'); loadOverview(); }
+    catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
+  };
+
+  const handleClosePage = async () => {
+    const closed = !host.page_closed;
+    const ask = closed
+      ? `Close ${host.name}'s public page? New sales stop. Buyers and members keep access, and memberships keep renewing.`
+      : `Reopen ${host.name}'s public page?`;
+    if (!await confirmDialog(ask)) return;
+    try { await adminHost360ClosePage(hostId, { closed }); toast.success(closed ? 'Page closed' : 'Page reopened'); loadOverview(); }
     catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
@@ -729,11 +740,11 @@ const Host360Detail = () => {
           <tbody>
             <tr>
               {['Status', 'Verification', 'Account manager'].map(h => (
-                <th key={h} className="w-1/3 pb-1 text-left text-[10px] font-semibold adm-t3">{h}</th>
+                <th key={h} className="w-1/3 pb-1 text-left text-[12px] font-semibold adm-t3">{h}</th>
               ))}
             </tr>
             <tr>
-              <td className="pt-0.5">{status}</td>
+              <td className="pt-0.5">{status}{host.page_closed && <span className="ml-1.5"><Badge tone="warn">Page closed</Badge></span>}</td>
               <td className="pt-0.5">
                 <Badge tone={host.is_verified ? 'ok' : 'warn'}>{host.is_verified ? 'Verified' : 'Unverified'}</Badge>
               </td>
@@ -746,7 +757,7 @@ const Host360Detail = () => {
         {Array.isArray(host.red_flags) && host.red_flags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {host.red_flags.map((f, i) => (
-              <span key={i} className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-red-50 text-red-600">{f.label || f}</span>
+              <Badge key={i} tone="danger">{f.label || f}</Badge>
             ))}
           </div>
         )}
@@ -758,6 +769,9 @@ const Host360Detail = () => {
       <div className="mb-5 flex flex-wrap gap-2">
         {sessionCan(session, 'users.edit') && (
           <Btn variant="outline" size="sm" icon="ban" onClick={handleSuspend}>{host.is_banned ? 'Reactivate' : 'Suspend'}</Btn>
+        )}
+        {sessionCan(session, 'users.suspend') && (
+          <Btn variant="outline" size="sm" icon="ban" onClick={handleClosePage}>{host.page_closed ? 'Reopen page' : 'Close page'}</Btn>
         )}
         {sessionCan(session, 'plans.manage') && (
           <Btn variant="outline" size="sm" icon="tag" onClick={() => setModal('plan')}>Change plan</Btn>
@@ -776,11 +790,11 @@ const Host360Detail = () => {
       </div>
 
       {/* Tabs */}
-      <div className="mb-4 flex flex-wrap gap-1 adm-card rounded-xl p-1 w-fit">
+      <div className="mb-4 flex flex-wrap gap-1 adm-card rounded-xl p-1 w-fit max-w-full">
         {visibleTabs.map(t => (
           <button key={t.key} onClick={() => goTab(t.key)}
             className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all
-              ${activeTab === t.key ? 'bg-maroon text-white' : 'adm-t2 hover:text-gray-700'}`}>
+              ${activeTab === t.key ? 'bg-maroon text-white' : 'adm-t2 hover:text-[color:var(--adm-text-1)]'}`}>
             {t.label}
           </button>
         ))}

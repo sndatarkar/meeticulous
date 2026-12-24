@@ -15,12 +15,13 @@ import {
 import Seo from "../components/common/Seo";
 import Tooltip from "../components/common/Tooltip";
 import { ogCard } from "../config/ogImages";
-import { SITE_URL, marketingEntityJsonLd } from "../utils/seo";
+import { SITE_URL, DEFINITION, marketingEntityJsonLd } from "../utils/seo";
 import PageByline from "../components/common/PageByline";
 import {
   PLAN_COLUMNS,
   PLAN_MATRIX,
   PREMIUM_PER_DAY,
+  STARTER_CRM_CLIENTS,
   PREMIUM_ANNUAL_SAVE_PCT,
   PREMIUM_YEARLY_MONTHLY_EQUIV,
   FOUNDING_PRICE_LINE,
@@ -80,7 +81,7 @@ const JSON_LD = {
   "@type": "Product",
   name: "Meeticulous",
   description:
-    `Appointment booking for Indian creators — publish services, get booked via OTP or login, collect payments through Razorpay. Starter has ${STARTER_COMMISSION_PCT}% platform commission; Pro offers 0% Meeticulous platform commission on paid appointments.`,
+    `${DEFINITION} Publish services, get booked and collect payments through Razorpay. Starter has ${STARTER_COMMISSION_PCT}% platform commission; Pro offers 0% Meeticulous platform commission on paid appointments.`,
   brand: { "@type": "Brand", name: "Meeticulous" },
   // Prices are GST-INCLUSIVE, matching what the cards show and what Razorpay
   // actually charges. These are indexed into rich results, so a stale number
@@ -162,7 +163,7 @@ export default function Pricing() {
           <p className="mx-auto mt-5 max-w-[640px] text-lg leading-relaxed text-ink/70">
             {feeOnly
               ? "Pick the plan that fits your booking page. Upgrade anytime."
-              : `Start for free. Stay free for as long as you need. When bookings pile up, Pro gives you the tools to run what happens next — for under ${intl ? "$5 a month" : `${PREMIUM_PER_DAY} a day`}.`}
+              : `Start for free. Stay free for as long as you need. When bookings pile up, Pro gives you the tools to run what happens next — for ${intl ? "under $5 a month" : `about ${PREMIUM_PER_DAY} a day`}.`}
           </p>
           {!feeOnly && <OperateGrowPills />}
         </div>
@@ -222,6 +223,8 @@ export default function Pricing() {
           <p className="mt-10 text-center text-sm text-neutral-500">
             Teams, agencies or multi-location practices?{" "}
             <Link to="/enterprise" className="font-semibold text-primary">Talk to sales →</Link>
+            {" "}Want to know how we handle money and data?{" "}
+            <Link to="/security" className="font-semibold text-primary">See our security page →</Link>
           </p>
         </div>
       </section>
@@ -277,7 +280,7 @@ function OperateGrowPills() {
 
 // The four growth stages as one horizontal, connected timeline — replaces the
 // old Operate-vs-Grow panels, the "Your business is growing" band and the stage
-// grid. No fake numbers: the only figure named (₹1,110/mo) is the real breakeven
+// grid. No fake numbers: the only figure named (₹1,111/mo) is the real breakeven
 // Cadence-aware break-even: ₹1,111/mo on annual Pro (~₹99.92/mo), ₹2,212/mo on monthly Pro (₹199/mo).
 const STAGES = [
   {
@@ -370,7 +373,7 @@ const VALUES = [
   {
     icon: Users,
     title: "Know your customers",
-    body: "A full client CRM — records, notes and history for everyone you've served, not just your last ten.",
+    body: `A full client CRM — records, notes and history for everyone you've served, not just your ${STARTER_CRM_CLIENTS} most recent.`,
     accent: "#E0506F",
   },
   {

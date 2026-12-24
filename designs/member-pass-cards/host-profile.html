@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeticulous — Host Public Membership Page (3 Families)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page-bg:#F6F3EE;
+  --ink:#141016;
+  --muted:#5E5663;
+  --surface:#FFFFFF;
+  --border:#E4DDD5;
+  --maroon:#960D32;
+  --pink:#FF9FB0;
+
+  --font-display:"Bricolage Grotesque",system-ui,sans-serif;
+  --font-mono:"Space Grotesk",system-ui,sans-serif;
+  --font-sans:"Poppins",system-ui,sans-serif;
+  --font-serif:"Instrument Serif",Georgia,serif;
+
+  --radius-card:24px;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --shadow-card:0 18px 42px -16px rgba(15,10,25,.20),0 4px 14px -4px rgba(15,10,25,.10);
+  --shadow-card-hover:0 26px 56px -16px rgba(15,10,25,.28),0 8px 20px -6px rgba(15,10,25,.14);
+}
+
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{
+  margin:0;
+  background:var(--page-bg);
+  color:var(--ink);
+  font:400 15px/1.6 var(--font-sans);
+  overflow-x:hidden;
+}
+
+.wrap{max-width:1060px;margin:0 auto;padding:40px 36px 110px}
+@media (max-width:640px){.wrap{padding:24px 16px 72px}}
+
+/* Top nav link back to wallet passes */
+.top-nav{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:28px;
+}
+.crumb{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--ink);color:#fff;
+  font:600 11px/1 var(--font-sans);letter-spacing:.14em;text-transform:uppercase;
+  padding:7px 13px;border-radius:999px;
+}
+.crumb i{width:7px;height:7px;border-radius:50%;background:#B8FF1A;display:inline-block}
+.nav-link{
+  font:600 13px/1 var(--font-sans);color:var(--ink);text-decoration:none;
+  padding:9px 15px;border-radius:999px;background:#fff;border:1.5px solid var(--border);
+  transition:border-color 150ms var(--ease-out);
+}
+.nav-link:hover{border-color:var(--ink)}
+
+/* Hero */
+.hero{max-width:720px;margin-bottom:32px}
+h1{
+  font:800 clamp(34px,5vw,56px)/1 var(--font-display);
+  letter-spacing:-.04em;color:var(--ink);margin:0 0 12px;
+}
+h1 em{font:italic 400 1.08em/1 var(--font-serif);letter-spacing:0;color:var(--maroon)}
+.lede{margin:0;color:var(--muted);font-size:15px}
+
+/* Controls panel */
+.panel{
+  background:var(--surface);border:1.5px solid var(--border);border-radius:20px;
+  padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px 16px;align-items:center;
+  justify-content:space-between;margin-bottom:52px;
+  box-shadow:0 10px 26px -12px rgba(20,16,22,.08);
+}
+.tabs{display:inline-flex;flex-wrap:wrap;background:#F3EFE9;border:1.5px solid var(--border);border-radius:999px;padding:3px;gap:2px}
+.tabs button{
+  font:600 13px var(--font-sans);border:0;background:none;color:var(--muted);
+  padding:7px 14px;border-radius:999px;cursor:pointer;min-height:34px;
+  transition:background 150ms var(--ease-out),color 150ms var(--ease-out);
+}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+.panel-right{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.host-input{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted);
+}
+.host-input input{
+  font:600 13.5px var(--font-sans);color:var(--ink);background:#F9F7F4;
+  border:1.5px solid var(--border);border-radius:10px;padding:7px 11px;width:180px;
+}
+.host-input input:focus-visible{outline:none;background:#fff;border-color:var(--ink)}
+
+/* Family sections */
+.family{margin-bottom:84px}
+.family.is-hidden{display:none}
+.family > header{
+  display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;
+  border-top:2px solid var(--ink);padding-top:20px;margin-bottom:28px;
+}
+.family .tag{
+  font:700 11px/1 var(--font-sans);letter-spacing:.14em;text-transform:uppercase;
+  background:var(--tag-bg,var(--ink));color:var(--tag-fg,#fff);
+  padding:5px 10px;border-radius:999px;
+}
+.family > header h2{
+  font:800 clamp(24px,3vw,32px)/1.05 var(--font-display);
+  letter-spacing:-.035em;margin:0;
+}
+.family > header p{flex-basis:100%;margin:2px 0 0;color:var(--muted);font-size:14.5px}
+
+/* Simulated host profile header strip */
+.profile-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 18px;border-radius:16px;background:#fff;border:1.5px solid var(--border);
+  margin-bottom:22px;
+}
+.profile-id{display:flex;align-items:center;gap:12px}
+.profile-av{
+  width:40px;height:40px;border-radius:50%;background:var(--maroon);color:#fff;
+  display:grid;place-items:center;font:800 14px/1 var(--font-display);
+}
+.profile-name{font:700 15px/1.2 var(--font-display);color:var(--ink)}
+.profile-handle{font:500 12.5px/1.2 var(--font-mono);color:var(--muted)}
+.profile-badge{
+  font:600 11.5px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);background:#F6F3EE;padding:6px 11px;border-radius:999px;
+}
+
+.tier-list{display:flex;flex-direction:column;gap:22px}
+
+/* =====================================================================
+   SHARED PUBLIC TIER CARD FOUNDATION
+   Matches /sndatarkar/membership behaviours:
+     - Top header bar: Tier title + Popular badge + Monthly/Yearly toggle
+     - Left column: Tagline + 2-column checkmark perks
+     - Right column: Big Price + Savings note + Details + Join [Tier] CTA
+     - Expandable Details drawer showing extra info + pass preview
+   ===================================================================== */
+.tier-card{
+  position:relative;
+  border-radius:var(--radius-card);
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--fg);
+  box-shadow:var(--shadow-card);
+  transition:transform 200ms var(--ease-out),box-shadow 200ms var(--ease-out);
+  isolation:isolate;
+}
+.tier-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-card-hover)}
+.tier-card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 0 0 1.5px var(--edge,rgba(255,255,255,.16));
+  pointer-events:none;z-index:6;
+}
+.card-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+/* Billing toggle pill (exact screenshot behaviour) */
+.bill-seg{
+  display:inline-flex;align-items:center;gap:2px;
+  background:var(--seg-bg);border:1.25px solid var(--seg-border);
+  border-radius:999px;padding:3px;
+}
+.bill-seg button{
+  font:600 12px/1 var(--font-sans);border:0;background:transparent;
+  color:var(--seg-fg);padding:7px 13px;border-radius:999px;cursor:pointer;
+  transition:background 150ms var(--ease-out),color 150ms var(--ease-out);
+  white-space:nowrap;
+}
+.bill-seg button[aria-pressed="true"]{
+  background:var(--seg-active-bg);color:var(--seg-active-fg);
+}
+
+/* Perks 2-column checklist */
+.perks{
+  list-style:none;margin:16px 0 0;padding:0;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;
+}
+@media (max-width:620px){.perks{grid-template-columns:1fr;gap:8px}}
+.perks li{
+  display:flex;align-items:flex-start;gap:9px;
+  font:500 13.5px/1.38 var(--font-sans);color:var(--perk-fg,var(--fg));
+}
+.perks li svg{width:16px;height:16px;flex-shrink:0;margin-top:2px;color:var(--check-fg)}
+
+/* Price & CTA block */
+.price-big{
+  font:800 clamp(26px,3vw,34px)/1 var(--font-display);
+  letter-spacing:-.035em;color:var(--price-fg,var(--fg));
+  font-variant-numeric:tabular-nums;
+}
+.price-unit{font:500 14px/1 var(--font-sans);color:var(--sub);margin-left:3px}
+.price-note{font:500 12.5px/1.3 var(--font-sans);color:var(--sub);margin-top:5px}
+
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn-sec{
+  font:600 13.5px/1 var(--font-sans);cursor:pointer;
+  background:var(--btn-sec-bg);color:var(--btn-sec-fg);
+  border:1.5px solid var(--btn-sec-border);
+  padding:12px 18px;border-radius:999px;min-height:42px;
+  transition:transform 140ms var(--ease-out),background 140ms var(--ease-out);
+}
+.btn-sec:hover{transform:translateY(-1px);background:var(--btn-sec-hover,var(--btn-sec-bg))}
+.btn-pri{
+  font:700 13.5px/1 var(--font-sans);cursor:pointer;
+  background:var(--btn-pri-bg);color:var(--btn-pri-fg);
+  border:0;padding:12px 22px;border-radius:999px;min-height:42px;
+  transition:transform 140ms var(--ease-out),filter 140ms var(--ease-out);
+  white-space:nowrap;
+}
+.btn-pri:hover{transform:translateY(-1px);filter:brightness(1.06)}
+
+.tier-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--badge-bg);color:var(--badge-fg);
+  font:700 10.5px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;
+}
+
+/* Expandable details drawer */
+.drawer{
+  display:none;position:relative;z-index:4;
+  border-top:1px solid var(--divider);
+  padding:16px 26px 20px;
+  background:var(--drawer-bg);color:var(--fg);
+  font-size:13.5px;
+}
+.tier-card.is-open .drawer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+.drawer-copy{max-width:580px;color:var(--sub)}
+.drawer-copy strong{color:var(--fg)}
+.drawer-pill{
+  font:700 11.5px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  padding:8px 13px;border-radius:999px;background:var(--badge-bg);color:var(--badge-fg);
+}
+
+/* =====================================================================
+   FAMILY A — GROOVY POP (Balanced Storefront Cards)
+   Sweet spot: full-saturation Groovy Pop organic blob art across the
+   top header banner + crisp flat solid body below (zero glass blur)
+   for effortless perks/price scannability.
+   ===================================================================== */
+.fa-card .fa-head{
+  position:relative;z-index:3;overflow:hidden;
+  background:var(--head-bg);color:var(--head-fg);
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+  padding:22px 26px;
+}
+.fa-card .fa-head .card-art{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.fa-card .fa-title-wrap,.fa-card .fa-head-right{position:relative;z-index:2;display:flex;align-items:center;gap:12px}
+.fa-card .fa-title{
+  font:800 clamp(24px,2.7vw,30px)/1 var(--font-display);
+  letter-spacing:-.035em;margin:0;color:var(--head-fg);
+  text-shadow:0 2px 12px rgba(0,0,0,.22);
+}
+.fa-card .fa-mini-price{
+  font:700 13.5px/1 var(--font-display);
+  background:var(--mini-pill-bg);color:var(--mini-pill-fg);
+  padding:6px 12px;border-radius:999px;
+}
+
+.fa-card .fa-body{
+  position:relative;z-index:3;
+  background:var(--bg);color:var(--fg);
+  padding:22px 26px 24px;
+  display:grid;grid-template-columns:1.35fr auto 1fr;gap:20px 26px;align-items:center;
+}
+.fa-card .fa-vdiv{width:1px;align-self:stretch;background:var(--divider)}
+.fa-card .fa-desc{margin:0;font-size:14.5px;color:var(--sub)}
+.fa-card .fa-buy{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+@media (max-width:760px){
+  .fa-card .fa-body{grid-template-columns:1fr;gap:18px}
+  .fa-card .fa-vdiv{display:none}
+  .fa-card .fa-buy{align-items:flex-start;text-align:left;padding-top:14px;border-top:1px solid var(--divider)}
+}
+
+/* =====================================================================
+   FAMILY B — MASCOT SQUAD (Public Storefront Cards)
+   Vibrant candy-coloured card with a dedicated left mascot stage
+   (Ankur, Pal, Rupy, Tara peeking right beside the tier!), clean
+   header bar with billing toggle, and crisp 2-column perks + CTA.
+   ===================================================================== */
+.fb-card{display:grid;grid-template-columns:190px 1fr}
+.fb-stage{
+  position:relative;z-index:3;display:flex;flex-direction:column;
+  justify-content:flex-end;align-items:center;padding:16px 12px 0;
+  overflow:hidden;
+}
+.fb-stage img{
+  width:154px;height:auto;position:relative;z-index:3;bottom:-8px;
+  filter:drop-shadow(0 12px 18px rgba(15,10,25,.28));
+  transition:transform 260ms var(--ease-out);
+}
+.fb-card:hover .fb-stage img{transform:translateY(-6px) scale(1.04)}
+.fb-main{
+  position:relative;z-index:3;display:flex;flex-direction:column;
+  padding:20px 26px 22px 10px;
+}
+.fb-head{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+  padding-bottom:14px;border-bottom:1px solid var(--divider);
+}
+.fb-title-wrap{display:flex;align-items:center;gap:10px}
+.fb-title{font:800 clamp(22px,2.5vw,28px)/1 var(--font-display);letter-spacing:-.035em;margin:0}
+.fb-grid{
+  display:grid;grid-template-columns:1.35fr 1fr;gap:18px 24px;
+  align-items:center;padding-top:16px;
+}
+.fb-desc{margin:0;font-size:14px;color:var(--sub)}
+.fb-buy{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.fb-card .drawer{grid-column:1 / -1}
+@media (max-width:780px){
+  .fb-card{grid-template-columns:1fr}
+  .fb-stage{flex-direction:row;justify-content:flex-start;padding:16px 20px 0;height:110px}
+  .fb-stage img{width:104px;bottom:-4px}
+  .fb-main{padding:14px 20px 20px}
+  .fb-grid{grid-template-columns:1fr}
+  .fb-buy{align-items:flex-start;text-align:left;padding-top:12px;border-top:1px solid var(--divider)}
+}
+
+/* =====================================================================
+   FAMILY C — STAMP CLUB (Public Storefront Cards)
+   Unified two-zone loyalty storefront:
+     - Left ~66%: Poster face with Title, Tagline, 2-col Perks, AND
+       a funky horizontal preview strip of custom perk stamps!
+     - Right ~34%: Contrasting perforated Purchase Stub carrying the
+       Monthly/Yearly toggle, Hero Price, Savings, Details & Join CTA.
+   ===================================================================== */
+.fc-card{display:grid;grid-template-columns:1.85fr 1fr}
+.fc-left{
+  position:relative;z-index:3;padding:24px 26px;display:flex;flex-direction:column;
+}
+.fc-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
+.fc-title{font:800 clamp(24px,2.7vw,30px)/1 var(--font-display);letter-spacing:-.035em;margin:0}
+.fc-desc{margin:0;font-size:14.5px;color:var(--sub);max-width:520px}
+
+.fc-stamp-preview{
+  display:inline-flex;align-items:center;gap:8px;margin-top:18px;
+  padding:8px 12px;border-radius:999px;background:var(--strip-pill-bg);
+  align-self:flex-start;
+}
+.fc-stamp-preview span.lbl{
+  font:700 10.5px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--strip-pill-fg);margin-right:4px;
+}
+.mini-stamp{
+  width:24px;height:24px;border-radius:50%;
+  background:var(--mini-bg);color:var(--mini-fg);
+  display:grid;place-items:center;
+}
+.mini-stamp svg{width:13px;height:13px}
+
+.fc-stub{
+  position:relative;z-index:3;
+  background:var(--stub-bg);color:var(--stub-fg);
+  border-left:2px dashed var(--stub-seam);
+  padding:22px 24px;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;text-align:right;
+}
+.fc-stub .price-big{color:var(--stub-fg)}
+.fc-stub .price-unit,.fc-stub .price-note{color:var(--stub-sub)}
+.fc-card .drawer{grid-column:1 / -1}
+@media (max-width:780px){
+  .fc-card{grid-template-columns:1fr}
+  .fc-stub{
+    border-left:0;border-top:2px dashed var(--stub-seam);
+    align-items:flex-start;text-align:left;gap:14px;
+  }
+}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <nav class="top-nav">
+    <div class="crumb"><i></i>Host Profile · Public Membership List</div>
+    <a class="nav-link" href="./index.html">← View Guest &amp; Admin Wallet Passes</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Public membership cards people <em>want to join.</em></h1>
+    <p class="lede">Designed specifically for the public Host Profile page (<code>/sndatarkar/membership</code>)—pre-purchase descriptions, 2-column perks, interactive <strong>Monthly / Yearly −20%</strong> billing toggles, expandable <strong>Details</strong>, and bold <strong>Join</strong> CTAs, matching each of the 3 wallet pass families 1-to-1.</p>
+  </header>
+
+  <section class="panel" aria-label="Preview controls">
+    <div class="tabs" role="group" aria-label="Filter family">
+      <button type="button" data-fam="all" aria-pressed="true">All 3 families</button>
+      <button type="button" data-fam="a" aria-pressed="false">A · Groovy Pop</button>
+      <button type="button" data-fam="b" aria-pressed="false">B · Mascot Squad</button>
+      <button type="button" data-fam="c" aria-pressed="false">C · Stamp Club</button>
+    </div>
+    <div class="panel-right">
+      <label class="host-input">Host <input id="in-host" value="Shubham Datarkar"></label>
+    </div>
+  </section>
+
+  <!-- FAMILY A -->
+  <section class="family" id="fam-a">
+    <header>
+      <span class="tag" style="--tag-bg:#B81D66;--tag-fg:#FFFFFF">Family A</span>
+      <h2>Groovy Pop — Balanced Storefront List</h2>
+      <p>Right in the sweet spot: full-saturation Groovy Pop blob banners across each header paired with a calm, flat, zero-blur purchase body underneath.</p>
+    </header>
+    <div class="profile-bar"></div>
+    <div class="tier-list"></div>
+  </section>
+
+  <!-- FAMILY B -->
+  <section class="family" id="fam-b">
+    <header>
+      <span class="tag" style="--tag-bg:#FF7661;--tag-fg:#141016">Family B</span>
+      <h2>Mascot Squad — Storefront List</h2>
+      <p>Ankur, Pal, Rupy, and Tara welcome prospective members on each tier with candy-bright stages, clear 2-column perks, and instant Monthly/Yearly switching.</p>
+    </header>
+    <div class="profile-bar"></div>
+    <div class="tier-list"></div>
+  </section>
+
+  <!-- FAMILY C -->
+  <section class="family" id="fam-c">
+    <header>
+      <span class="tag" style="--tag-bg:#116A33;--tag-fg:#FFFFFF">Family C</span>
+      <h2>Stamp Club — Storefront List</h2>
+      <p>Bold two-zone loyalty storefront: perks &amp; stamp-unlock preview on the left, perforated contrasting purchase stub with billing toggle &amp; Join CTA on the right.</p>
+    </header>
+    <div class="profile-bar"></div>
+    <div class="tier-list"></div>
+  </section>
+</main>
+
+<script>
+const TIERS = [
+  {
+    id:'friends', name:'Friends', badge:'', monthly:0,
+    desc:'Say hi and get the monthly notes.',
+    perks:['Public member updates','Monthly notes PDF'],
+    cta:'Join Free',
+    detail:'Zero commitment—unlock your Friends wallet pass immediately and get monthly essays right in your inbox.'
+  },
+  {
+    id:'circle', name:'Circle', badge:'Entry', monthly:199,
+    desc:'Behind-the-scenes teardowns, templates, and direct Q&A threads.',
+    perks:['Monthly teardown pack','Private member posts','Starter Notion sheets','Community Q&A thread'],
+    cta:'Join Circle',
+    detail:'Cancel anytime in one click. Includes instant access to the last 6 months of Circle archives plus your Circle pass.'
+  },
+  {
+    id:'inner', name:'Inner Circle', badge:'Popular', monthly:599,
+    desc:'The complete creator vault: weekly teardowns, sheets and live rooms.',
+    perks:['Every teardown and template','Monthly live Q&A','Private member posts','48h early videos'],
+    cta:'Join Inner Circle',
+    detail:'Our most-loved membership. Unlock all live rooms, priority Q&A seats, full archive access, and your flagship Inner Circle pass.'
+  },
+  {
+    id:'patron', name:'Patron', badge:'Limited · 50 spots', monthly:1499,
+    desc:'Direct 1:1 office hours, private Slack room, and founding member credit.',
+    perks:['1:1 quarterly strategy call','Private founders channel','All Inner Circle perks','Founding pass #01–#50'],
+    cta:'Join Patron',
+    detail:'Capped at 50 active patrons so every member gets real 1:1 time. Includes your numbered Founding Patron wallet pass.'
+  }
+];
+
+const CHECK = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>`;
+const IC = {
+  heart:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-9.6-9.1C.8 8.4 3 4.5 6.8 4.5c2.1 0 3.7 1.2 5.2 2.9 1.5-1.7 3.1-2.9 5.2-2.9 3.8 0 6 3.9 4.4 7.4C19.5 16.3 12 21 12 21z"/></svg>`,
+  bolt:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>`,
+  star:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8-5.1-4.7 6.9-.8z"/></svg>`,
+  crown:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2l2-10 4.5 4.5L12 4l2.5 6.5L19 6l2 10H3z"/></svg>`,
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtINR = n => '₹' + n.toLocaleString('en-IN');
+const styleStr = vars => Object.entries(vars).map(([k,v]) => `${k}:${v}`).join(';');
+
+// Billing state per card (default monthly, matches screenshot)
+const billingState = {};
+function isYearly(key){ return !!billingState[key]; }
+
+function priceParts(tier, yearly) {
+  if (tier.monthly === 0) {
+    return {
+      mini:'Free',
+      big:'Free',
+      unit:'/ forever',
+      note:'No card needed'
+    };
+  }
+  const yrMo = Math.round(tier.monthly * 0.8);
+  const save = Math.round(tier.monthly * 12 * 0.2);
+  if (yearly) {
+    return {
+      mini:`${fmtINR(yrMo)} / mo`,
+      big:fmtINR(yrMo),
+      unit:'/ month',
+      note:`Billed ${fmtINR(yrMo * 12)}/yr · Saving ${fmtINR(save)}`
+    };
+  }
+  return {
+    mini:`${fmtINR(tier.monthly)} / mo`,
+    big:fmtINR(tier.monthly),
+    unit:'/ month',
+    note:`Save ${fmtINR(save)} a year on yearly`
+  };
+}
+
+// Vibrant full-saturation Groovy Pop header banner (viewBox 960x110)
+// Left zone (x=0..350) stays pure dark --head-bg so white titles always clear 11:1+ contrast;
+// vibrant blobs live strictly in the center-right (x=340..960) behind solid-pill right controls.
+function groovyBanner({ base, wave, blob1, blob2, hatchBg, hatchStroke }) {
+  return `<g>
+    <rect width="960" height="110" fill="${base}"/>
+    <path d="M340 120 C395 40 490 22 590 54 C690 86 795 14 980 34 L980 130 L320 130 Z" fill="${wave}"/>
+    <path d="M430 -14 C480 30 546 34 576 -14 Z" fill="${hatchBg}"/>
+    <g stroke="${hatchStroke}" stroke-width="2.4" stroke-linecap="round" opacity=".55">
+      <path d="M468 4 l12 10 M498 2 l-8 14 M526 6 l12 8"/>
+    </g>
+    <path d="M600 18 C652 -6 718 26 698 76 C678 118 596 108 584 68 C574 40 582 26 600 18 Z" fill="${blob1}"/>
+    <path d="M792 44 C848 16 922 36 934 116 L754 116 C756 80 768 56 792 44 Z" fill="${blob2}"/>
+  </g>`;
+}
+
+// ── FAMILY A CONFIGS (WCAG AA verified >= 4.5:1 everywhere) ──────────────────
+const FAM_A = [
+  {
+    vars:{
+      '--head-bg':'#121216','--head-fg':'#FFFFFF',
+      '--mini-pill-bg':'#121216','--mini-pill-fg':'#FFFFFF',
+      '--bg':'#FFFFFF','--fg':'#141016','--sub':'#524A57','--perk-fg':'#141016','--check-fg':'#B81D66',
+      '--badge-bg':'#FF8A00','--badge-fg':'#121216',
+      '--divider':'#ECE6DF','--drawer-bg':'#FAF8F5',
+      '--seg-bg':'#121216','--seg-border':'rgba(255,255,255,.32)','--seg-fg':'#FFFFFF','--seg-active-bg':'#FF4D9E','--seg-active-fg':'#121216',
+      '--btn-sec-bg':'#FFFFFF','--btn-sec-fg':'#141016','--btn-sec-border':'#8A808E',
+      '--btn-pri-bg':'#141016','--btn-pri-fg':'#FFFFFF','--edge':'rgba(20,16,22,.14)'
+    },
+    art: groovyBanner({ base:'#121216', wave:'#FF3E9D', blob1:'#FF8A00', blob2:'#FF3B1D', hatchBg:'#1698E8', hatchStroke:'#0A4F7D' })
+  },
+  {
+    vars:{
+      '--head-bg':'#1424A6','--head-fg':'#FFFFFF',
+      '--mini-pill-bg':'#0C144C','--mini-pill-fg':'#B8FF1A',
+      '--bg':'#F8FAFF','--fg':'#10183A','--sub':'#3D486B','--perk-fg':'#10183A','--check-fg':'#1D4ED8',
+      '--badge-bg':'#B8FF1A','--badge-fg':'#0F172A',
+      '--divider':'#DDE5F7','--drawer-bg':'#EEF3FF',
+      '--seg-bg':'#0C144C','--seg-border':'rgba(184,255,26,.48)','--seg-fg':'#FFFFFF','--seg-active-bg':'#B8FF1A','--seg-active-fg':'#0F172A',
+      '--btn-sec-bg':'#FFFFFF','--btn-sec-fg':'#10183A','--btn-sec-border':'#7B8DB8',
+      '--btn-pri-bg':'#1424A6','--btn-pri-fg':'#B8FF1A','--edge':'rgba(20,36,166,.18)'
+    },
+    art: groovyBanner({ base:'#1424A6', wave:'#2563EB', blob1:'#B8FF1A', blob2:'#FACC15', hatchBg:'#06B6D4', hatchStroke:'#0E4F63' })
+  },
+  {
+    vars:{
+      '--head-bg':'#4A051A','--head-fg':'#FFFFFF',
+      '--mini-pill-bg':'#2B0A14','--mini-pill-fg':'#FFE4EA',
+      '--bg':'#960D32','--fg':'#FFFFFF','--sub':'#FFF1F4','--perk-fg':'#FFFFFF','--check-fg':'#FFD6E0',
+      '--badge-bg':'#F6C35A','--badge-fg':'#2B0A14',
+      '--divider':'rgba(255,228,234,.24)','--drawer-bg':'#7A0A28',
+      '--seg-bg':'#2B0A14','--seg-border':'rgba(255,159,176,.48)','--seg-fg':'#FFE4EA','--seg-active-bg':'#FF9FB0','--seg-active-fg':'#2B0A14',
+      '--btn-sec-bg':'transparent','--btn-sec-fg':'#FFFFFF','--btn-sec-border':'rgba(255,228,234,.62)',
+      '--btn-pri-bg':'#FF9FB0','--btn-pri-fg':'#2B0A14','--edge':'rgba(255,159,176,.28)'
+    },
+    art: groovyBanner({ base:'#4A051A', wave:'#960D32', blob1:'#FF5C8A', blob2:'#F6C35A', hatchBg:'#FF9FB0', hatchStroke:'#7A0A28' })
+  },
+  {
+    vars:{
+      '--head-bg':'#0D0F18','--head-fg':'#FFFFFF',
+      '--mini-pill-bg':'#0D0F18','--mini-pill-fg':'#A3E635',
+      '--bg':'#161224','--fg':'#FFFFFF','--sub':'#E4DDF5','--perk-fg':'#FFFFFF','--check-fg':'#A3E635',
+      '--badge-bg':'#A3E635','--badge-fg':'#0D0F18',
+      '--divider':'rgba(255,255,255,.16)','--drawer-bg':'#0F0C1A',
+      '--seg-bg':'#0D0F18','--seg-border':'rgba(192,132,252,.52)','--seg-fg':'#F3E8FF','--seg-active-bg':'#A3E635','--seg-active-fg':'#0D0F18',
+      '--btn-sec-bg':'transparent','--btn-sec-fg':'#FFFFFF','--btn-sec-border':'rgba(216,180,254,.55)',
+      '--btn-pri-bg':'#A3E635','--btn-pri-fg':'#0D0F18','--edge':'rgba(192,132,252,.32)'
+    },
+    art: groovyBanner({ base:'#0D0F18', wave:'#7C3AED', blob1:'#A3E635', blob2:'#EC4899', hatchBg:'#38BDF8', hatchStroke:'#0C4A6E' })
+  }
+];
+
+// ── FAMILY B CONFIGS (WCAG AA verified >= 4.5:1 everywhere) ──────────────────
+const FAM_B = [
+  {
+    mascot:'../../client/public/about/mascot-ankur.png',
+    vars:{
+      '--bg':'#FFD426','--fg':'#141016','--sub':'#3B1D05','--perk-fg':'#141016','--check-fg':'#14532D',
+      '--badge-bg':'#14532D','--badge-fg':'#FEF08A','--divider':'rgba(20,16,22,.16)','--drawer-bg':'rgba(255,255,255,.42)',
+      '--seg-bg':'rgba(20,16,22,.10)','--seg-border':'rgba(20,16,22,.28)','--seg-fg':'#141016','--seg-active-bg':'#141016','--seg-active-fg':'#FFD426',
+      '--btn-sec-bg':'rgba(255,255,255,.48)','--btn-sec-fg':'#141016','--btn-sec-border':'#141016',
+      '--btn-pri-bg':'#141016','--btn-pri-fg':'#FFD426','--edge':'rgba(20,16,22,.16)'
+    },
+    art:`<circle cx="95" cy="180" r="115" fill="#FDE047"/><circle cx="95" cy="180" r="78" fill="#22C55E" opacity=".2"/>`
+  },
+  {
+    mascot:'../../client/public/about/mascot-pal.png',
+    vars:{
+      '--bg':'#FF7661','--fg':'#141016','--sub':'#2B0A14','--perk-fg':'#141016','--check-fg':'#102A83',
+      '--badge-bg':'#1E3A8A','--badge-fg':'#FFFFFF','--divider':'rgba(20,16,22,.18)','--drawer-bg':'rgba(255,255,255,.28)',
+      '--seg-bg':'rgba(20,16,22,.10)','--seg-border':'rgba(20,16,22,.32)','--seg-fg':'#141016','--seg-active-bg':'#141016','--seg-active-fg':'#FFFFFF',
+      '--btn-sec-bg':'rgba(255,255,255,.32)','--btn-sec-fg':'#141016','--btn-sec-border':'#141016',
+      '--btn-pri-bg':'#1E3A8A','--btn-pri-fg':'#FFFFFF','--edge':'rgba(20,16,22,.18)'
+    },
+    art:`<path d="M-10 300 A110 110 0 0 1 200 300 Z" fill="#1E3A8A"/><circle cx="152" cy="48" r="16" fill="none" stroke="#FEF08A" stroke-width="5"/>`
+  },
+  {
+    mascot:'../../client/public/about/mascot-rupy.png',
+    vars:{
+      '--bg':'#0057D9','--fg':'#FFFFFF','--sub':'#EFF6FF','--perk-fg':'#FFFFFF','--check-fg':'#FDE047',
+      '--badge-bg':'#FF8A5B','--badge-fg':'#141016','--divider':'rgba(255,255,255,.22)','--drawer-bg':'#0A2558',
+      '--seg-bg':'#0A2558','--seg-border':'rgba(255,255,255,.38)','--seg-fg':'#EFF6FF','--seg-active-bg':'#FF8A5B','--seg-active-fg':'#141016',
+      '--btn-sec-bg':'rgba(255,255,255,.10)','--btn-sec-fg':'#FFFFFF','--btn-sec-border':'rgba(255,255,255,.55)',
+      '--btn-pri-bg':'#FF8A5B','--btn-pri-fg':'#141016','--edge':'rgba(255,255,255,.24)'
+    },
+    art:`<path d="M0 300 L0 160 A100 100 0 0 1 196 160 L196 300 Z" fill="#0A2558"/><circle cx="164" cy="60" r="10" fill="#FFE4D6"/>`
+  },
+  {
+    mascot:'../../client/public/about/mascot-tara.png',
+    vars:{
+      '--bg':'#4C1D95','--fg':'#FFFFFF','--sub':'#F3E8FF','--perk-fg':'#FFFFFF','--check-fg':'#FDE047',
+      '--badge-bg':'#FDE047','--badge-fg':'#1E1B4B','--divider':'rgba(255,255,255,.20)','--drawer-bg':'#3B0764',
+      '--seg-bg':'#3B0764','--seg-border':'rgba(253,224,71,.48)','--seg-fg':'#F3E8FF','--seg-active-bg':'#FDE047','--seg-active-fg':'#1E1B4B',
+      '--btn-sec-bg':'rgba(255,255,255,.10)','--btn-sec-fg':'#FFFFFF','--btn-sec-border':'rgba(253,224,71,.58)',
+      '--btn-pri-bg':'#FDE047','--btn-pri-fg':'#1E1B4B','--edge':'rgba(253,224,71,.36)'
+    },
+    art:`<path d="M-20 20 L160 -20 L210 140 L40 200 Z" fill="#6D28D9"/><path d="M0 140 L200 100 L200 320 L0 320 Z" fill="#3B0764"/>`
+  }
+];
+
+// ── FAMILY C CONFIGS (WCAG AA verified >= 4.5:1 everywhere) ──────────────────
+const FAM_C = [
+  {
+    icon:IC.heart, stamps:2,
+    vars:{
+      '--bg':'#FFFDF0','--fg':'#14532D','--sub':'#365314','--perk-fg':'#14532D','--check-fg':'#116A33',
+      '--badge-bg':'#DCFCE7','--badge-fg':'#14532D','--divider':'rgba(20,83,45,.16)','--drawer-bg':'#F7F5E6',
+      '--strip-pill-bg':'#DCFCE7','--strip-pill-fg':'#14532D','--mini-bg':'#116A33','--mini-fg':'#FFFFFF',
+      '--stub-bg':'#116A33','--stub-fg':'#FFFDF0','--stub-sub':'#ECFDF5','--stub-seam':'rgba(255,253,240,.42)',
+      '--seg-bg':'rgba(255,253,240,.16)','--seg-border':'rgba(255,253,240,.44)','--seg-fg':'#FFFDF0','--seg-active-bg':'#FACC15','--seg-active-fg':'#141016',
+      '--btn-sec-bg':'transparent','--btn-sec-fg':'#FFFDF0','--btn-sec-border':'rgba(255,253,240,.65)',
+      '--btn-pri-bg':'#FACC15','--btn-pri-fg':'#141016','--edge':'rgba(20,83,45,.18)'
+    }
+  },
+  {
+    icon:IC.bolt, stamps:4,
+    vars:{
+      '--bg':'#18181B','--fg':'#FFFFFF','--sub':'#E4E4E7','--perk-fg':'#FFFFFF','--check-fg':'#FACC15',
+      '--badge-bg':'#84CC16','--badge-fg':'#141016','--divider':'rgba(255,255,255,.15)','--drawer-bg':'#111114',
+      '--strip-pill-bg':'#27272A','--strip-pill-fg':'#FACC15','--mini-bg':'#FACC15','--mini-fg':'#18181B',
+      '--stub-bg':'#FACC15','--stub-fg':'#141016','--stub-sub':'#3B1D05','--stub-seam':'rgba(24,24,27,.32)',
+      '--seg-bg':'rgba(24,24,27,.12)','--seg-border':'rgba(24,24,27,.32)','--seg-fg':'#141016','--seg-active-bg':'#18181B','--seg-active-fg':'#FACC15',
+      '--btn-sec-bg':'transparent','--btn-sec-fg':'#141016','--btn-sec-border':'#18181B',
+      '--btn-pri-bg':'#18181B','--btn-pri-fg':'#FACC15','--edge':'rgba(250,204,21,.28)'
+    }
+  },
+  {
+    icon:IC.star, stamps:6,
+    vars:{
+      '--bg':'#1E3A8A','--fg':'#FFFFFF','--sub':'#DBEAFE','--perk-fg':'#FFFFFF','--check-fg':'#FDE047',
+      '--badge-bg':'#FDE047','--badge-fg':'#1E3A8A','--divider':'rgba(255,255,255,.18)','--drawer-bg':'#172554',
+      '--strip-pill-bg':'rgba(255,255,255,.14)','--strip-pill-fg':'#FDE047','--mini-bg':'#FDE047','--mini-fg':'#1E3A8A',
+      '--stub-bg':'#FF7661','--stub-fg':'#141016','--stub-sub':'#2B0A14','--stub-seam':'rgba(20,16,22,.28)',
+      '--seg-bg':'rgba(20,16,22,.12)','--seg-border':'rgba(20,16,22,.32)','--seg-fg':'#141016','--seg-active-bg':'#141016','--seg-active-fg':'#FFFFFF',
+      '--btn-sec-bg':'rgba(255,255,255,.28)','--btn-sec-fg':'#141016','--btn-sec-border':'#141016',
+      '--btn-pri-bg':'#1E3A8A','--btn-pri-fg':'#FFFFFF','--edge':'rgba(255,255,255,.22)'
+    }
+  },
+  {
+    icon:IC.crown, stamps:8,
+    vars:{
+      '--bg':'#2B0A14','--fg':'#FFFFFF','--sub':'#FFF1F4','--perk-fg':'#FFFFFF','--check-fg':'#FF9FB0',
+      '--badge-bg':'#FF9FB0','--badge-fg':'#2B0A14','--divider':'rgba(255,159,176,.22)','--drawer-bg':'#1E060E',
+      '--strip-pill-bg':'rgba(255,159,176,.16)','--strip-pill-fg':'#FFE4EA','--mini-bg':'#FF9FB0','--mini-fg':'#2B0A14',
+      '--stub-bg':'#960D32','--stub-fg':'#FFFFFF','--stub-sub':'#FFF1F4','--stub-seam':'rgba(255,159,176,.42)',
+      '--seg-bg':'#2B0A14','--seg-border':'rgba(255,159,176,.48)','--seg-fg':'#FFE4EA','--seg-active-bg':'#FF9FB0','--seg-active-fg':'#2B0A14',
+      '--btn-sec-bg':'transparent','--btn-sec-fg':'#FFFFFF','--btn-sec-border':'rgba(255,228,234,.62)',
+      '--btn-pri-bg':'#FF9FB0','--btn-pri-fg':'#2B0A14','--edge':'rgba(255,159,176,.32)'
+    }
+  }
+];
+
+function billingToggleHtml(key, tier, yearly) {
+  if (tier.monthly === 0) return '';
+  return `<div class="bill-seg" role="group" aria-label="Billing interval">
+    <button type="button" data-key="${key}" data-yr="0" aria-pressed="${!yearly}">Monthly</button>
+    <button type="button" data-key="${key}" data-yr="1" aria-pressed="${yearly}">Yearly −20%</button>
+  </div>`;
+}
+
+function renderTierCard(fam, cfg, tier, i) {
+  const key = `${fam}-${tier.id}`;
+  const yearly = isYearly(key);
+  const p = priceParts(tier, yearly);
+  const perksHtml = `<ul class="perks">${tier.perks.map(x => `<li>${CHECK}<span>${esc(x)}</span></li>`).join('')}</ul>`;
+  const badgeHtml = tier.badge ? `<span class="tier-badge">${esc(tier.badge)}</span>` : '';
+  const toggleHtml = billingToggleHtml(key, tier, yearly);
+  const ctasHtml = `<div class="cta-row">
+    <button type="button" class="btn-sec" data-details="${key}">Details</button>
+    <button type="button" class="btn-pri">${esc(tier.cta)}</button>
+  </div>`;
+  const drawerHtml = `<div class="drawer">
+    <div class="drawer-copy"><strong>Included with ${esc(tier.name)}:</strong> ${esc(tier.detail)}</div>
+    <span class="drawer-pill">Unlocks ${esc(tier.name)} Wallet Pass</span>
+  </div>`;
+
+  if (fam === 'a') {
+    const art = `<svg class="card-art" viewBox="0 0 960 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${cfg.art}</svg>`;
+    return `<article class="tier-card fa-card" data-card="${key}" style="${styleStr(cfg.vars)}">
+      <div class="fa-head">
+        ${art}
+        <div class="fa-title-wrap"><h3 class="fa-title">${esc(tier.name)}</h3>${badgeHtml}</div>
+        <div class="fa-head-right">${toggleHtml}<span class="fa-mini-price">${p.mini}</span></div>
+      </div>
+      <div class="fa-body">
+        <div><p class="fa-desc">${esc(tier.desc)}</p>${perksHtml}</div>
+        <div class="fa-vdiv" aria-hidden="true"></div>
+        <div class="fa-buy">
+          <div><span class="price-big">${p.big}</span><span class="price-unit">${p.unit}</span></div>
+          <div class="price-note">${p.note}</div>
+          ${ctasHtml}
+        </div>
+      </div>
+      ${drawerHtml}
+    </article>`;
+  }
+
+  if (fam === 'b') {
+    const art = `<svg class="card-art" viewBox="0 0 960 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${cfg.art}</svg>`;
+    return `<article class="tier-card fb-card" data-card="${key}" style="${styleStr(cfg.vars)}">
+      ${art}
+      <div class="fb-stage"><img src="${cfg.mascot}" alt=""></div>
+      <div class="fb-main">
+        <div class="fb-head">
+          <div class="fb-title-wrap"><h3 class="fb-title">${esc(tier.name)}</h3>${badgeHtml}</div>
+          ${toggleHtml}
+        </div>
+        <div class="fb-grid">
+          <div><p class="fb-desc">${esc(tier.desc)}</p>${perksHtml}</div>
+          <div class="fb-buy">
+            <div><span class="price-big">${p.big}</span><span class="price-unit">${p.unit}</span></div>
+            <div class="price-note">${p.note}</div>
+            ${ctasHtml}
+          </div>
+        </div>
+      </div>
+      ${drawerHtml}
+    </article>`;
+  }
+
+  // Family C: Stamp Club 2-zone storefront
+  const miniStamps = Array.from({ length: Math.min(4, cfg.stamps) }, () => `<span class="mini-stamp">${cfg.icon}</span>`).join('');
+  return `<article class="tier-card fc-card" data-card="${key}" style="${styleStr(cfg.vars)}">
+    <div class="fc-left">
+      <div class="fc-head"><h3 class="fc-title">${esc(tier.name)}</h3>${badgeHtml}</div>
+      <p class="fc-desc">${esc(tier.desc)}</p>
+      ${perksHtml}
+      <div class="fc-stamp-preview">
+        <span class="lbl">${cfg.stamps} stamps/mo</span>
+        ${miniStamps}
+      </div>
+    </div>
+    <div class="fc-stub">
+      ${toggleHtml || '<span class="tier-badge">Free forever</span>'}
+      <div style="margin-top:16px">
+        <div><span class="price-big">${p.big}</span><span class="price-unit">${p.unit}</span></div>
+        <div class="price-note">${p.note}</div>
+      </div>
+      ${ctasHtml}
+    </div>
+    ${drawerHtml}
+  </article>`;
+}
+
+function renderAll() {
+  const host = document.getElementById('in-host').value.trim() || 'Shubham Datarkar';
+  const handle = '@' + host.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14) || '@host';
+  const initials = host.split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase();
+
+  const barHtml = `
+    <div class="profile-id">
+      <span class="profile-av">${esc(initials)}</span>
+      <div>
+        <div class="profile-name">${esc(host)}</div>
+        <div class="profile-handle">${esc(handle)}/membership</div>
+      </div>
+    </div>
+    <span class="profile-badge">4 membership tiers</span>`;
+
+  [['a', FAM_A], ['b', FAM_B], ['c', FAM_C]].forEach(([fam, list]) => {
+    const sec = document.getElementById(`fam-${fam}`);
+    sec.querySelector('.profile-bar').innerHTML = barHtml;
+    sec.querySelector('.tier-list').innerHTML = TIERS.map((t, i) => renderTierCard(fam, list[i], t, i)).join('');
+  });
+}
+
+// Event delegation for per-card Monthly/Yearly toggles and Details drawers
+document.addEventListener('click', e => {
+  const billBtn = e.target.closest('.bill-seg button');
+  if (billBtn) {
+    const key = billBtn.dataset.key;
+    billingState[key] = billBtn.dataset.yr === '1';
+    const openCards = [...document.querySelectorAll('.tier-card.is-open')].map(el => el.dataset.card);
+    renderAll();
+    openCards.forEach(k => document.querySelector(`[data-card="${k}"]`)?.classList.add('is-open'));
+    return;
+  }
+  const detBtn = e.target.closest('[data-details]');
+  if (detBtn) {
+    const card = document.querySelector(`[data-card="${detBtn.dataset.details}"]`);
+    if (card) card.classList.toggle('is-open');
+  }
+});
+
+// Family filter tabs
+document.querySelectorAll('.tabs button').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  const target = btn.dataset.fam;
+  ['a','b','c'].forEach(f => {
+    document.getElementById(`fam-${f}`).classList.toggle('is-hidden', target !== 'all' && target !== f);
+  });
+}));
+
+document.getElementById('in-host').addEventListener('input', renderAll);
+renderAll();
+</script>
+</body>
+</html>

@@ -18,7 +18,7 @@ const INDEX_LABEL = (p) => (p.http_status && p.http_status !== 200 ? `HTTP ${p.h
 function Metric({ label, value, delta }) {
   return (
     <div className="rounded-xl adm-card px-3 py-2.5">
-      <p className="text-[10px] font-semibold adm-t3">{label}</p>
+      <p className="text-[12px] font-semibold adm-t3">{label}</p>
       <div className="flex items-baseline gap-1.5 mt-0.5">
         <span className="text-[17px] font-bold adm-t1 tabular-nums">{value}</span>
         {delta}
@@ -74,7 +74,7 @@ function QueryPill({ q, active, onClick }) {
   return (
     <button onClick={onClick}
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] adm-hoverable ${active ? 'ring-2' : ''}`}
-      style={{ borderColor: 'var(--adm-border, #e5e7eb)' }}>
+      style={{ borderColor: 'var(--adm-border)' }}>
       <span className="adm-t1 truncate max-w-[180px]">{q.query}</span>
       <span className="font-semibold tabular-nums" style={{ color: c }}>#{fmtPos(q.position)}</span>
       {q.position_change != null && q.position_change !== 0 && (
@@ -134,7 +134,7 @@ export default function SeoInspector({ pageId, onClose }) {
           </div>
 
           {/* PERFORMANCE */}
-          <SectionTitle icon="bars" right={<span className="text-[10px] adm-t3 normal-case font-normal">Search Console · 28d vs prev 28d</span>}>Performance</SectionTitle>
+          <SectionTitle icon="bars" right={<span className="text-[12px] adm-t3 normal-case font-normal">Search Console · 28d vs prev 28d</span>}>Performance</SectionTitle>
           {g ? (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <Metric label="Clicks" value={fmtNum(g.clicks)} delta={<Delta value={g.clicks_change} goodUp />} />
@@ -158,11 +158,11 @@ export default function SeoInspector({ pageId, onClose }) {
               {q && (
                 <div className="mt-2 rounded-lg adm-card p-3 grid grid-cols-2 sm:grid-cols-5 gap-2 text-[12px]">
                   <div className="col-span-2 sm:col-span-5 font-semibold adm-t1">{q.query}</div>
-                  <div><span className="adm-t3 block text-[10px]">Position</span>{fmtPos(q.position)}</div>
-                  <div><span className="adm-t3 block text-[10px]">Prev</span>{fmtPos(q.prev_position)}</div>
-                  <div><span className="adm-t3 block text-[10px]">Change</span><Delta value={q.position_change} goodUp /></div>
-                  <div><span className="adm-t3 block text-[10px]">Clicks</span>{fmtNum(q.clicks)}</div>
-                  <div><span className="adm-t3 block text-[10px]">Impr.</span>{fmtNum(q.impressions)}</div>
+                  <div><span className="adm-t3 block text-[12px]">Position</span>{fmtPos(q.position)}</div>
+                  <div><span className="adm-t3 block text-[12px]">Prev</span>{fmtPos(q.prev_position)}</div>
+                  <div><span className="adm-t3 block text-[12px]">Change</span><Delta value={q.position_change} goodUp /></div>
+                  <div><span className="adm-t3 block text-[12px]">Clicks</span>{fmtNum(q.clicks)}</div>
+                  <div><span className="adm-t3 block text-[12px]">Impr.</span>{fmtNum(q.impressions)}</div>
                 </div>
               )}
             </>
@@ -186,7 +186,7 @@ export default function SeoInspector({ pageId, onClose }) {
                     <Badge tone={TIER_TONE[r.tier]}>{r.tier}</Badge>
                     <div className="min-w-0">
                       <p className="text-[12.5px] font-medium adm-t1">{r.title}</p>
-                      <p className="text-[11px] adm-t3 mt-0.5">
+                      <p className="text-[12px] adm-t3 mt-0.5">
                         {r.axis} · {r.label} · impact {r.impact} · confidence {(r.confidence * 100).toFixed(0)}%
                       </p>
                     </div>
@@ -201,12 +201,12 @@ export default function SeoInspector({ pageId, onClose }) {
           {page.previous ? (
             <div className="grid grid-cols-2 gap-2 text-[12px]">
               <div className="rounded-lg adm-card p-2.5">
-                <span className="adm-t3 block text-[10px]">SEO — prev → now</span>
+                <span className="adm-t3 block text-[12px]">SEO — prev → now</span>
                 <span className="font-semibold adm-t1">{page.previous.seo_score} → {page.seo_score}</span>{' '}
                 <Delta value={page.seo_score - page.previous.seo_score} goodUp />
               </div>
               <div className="rounded-lg adm-card p-2.5">
-                <span className="adm-t3 block text-[10px]">GEO — prev → now</span>
+                <span className="adm-t3 block text-[12px]">GEO — prev → now</span>
                 <span className="font-semibold adm-t1">{page.previous.geo_score} → {page.geo_score}</span>{' '}
                 <Delta value={page.geo_score - page.previous.geo_score} goodUp />
               </div>

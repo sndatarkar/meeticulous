@@ -9,7 +9,7 @@ import ContinueWithLinkedIn, { useLinkedinEnabled } from '../components/Continue
 import { ogCard } from '../config/ogImages';
 import { SITE_URL, faqJsonLd, marketingEntityJsonLd } from '../utils/seo';
 import PageByline from '../components/common/PageByline';
-import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT, PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR } from '../data/plans';
+import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, STARTER_GOODS_COMMISSION_PCT, PRO_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT, PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR } from '../data/plans';
 import { peekHeroSlug } from '../utils/heroSlug';
 import { savePlanIntent } from '../utils/planIntent';
 import useFeatureFlags from '../hooks/useFeatureFlags';
@@ -101,10 +101,10 @@ const BecomeAHost = () => {
           </Link>
 
           <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-maroon sm:text-3xl">
-            Become a host
+            Create your booking page, free.
           </h1>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
-            Publish your services, share your booking page and get paid — calendar and Google Meet links set up automatically.
+            Sign in, add a service and share your link. Your calendar and Google Meet links are set up for you.
           </p>
 
           {desiredUsername && (
@@ -200,7 +200,7 @@ const STEPS = [
 ];
 
 export const HOST_FAQS = [
-  { q: 'Is it free to become a host?', a: `Yes. The Starter plan costs ₹0 a month. Meeticulous takes a ${STARTER_COMMISSION_PCT}% platform commission on each paid booking, so you pay only when you earn.` },
+  { q: 'Is it free to become a host?', a: `Yes. The Starter plan costs ₹0 a month. Meeticulous takes a ${STARTER_COMMISSION_PCT}% platform commission on paid appointments and ${STARTER_GOODS_COMMISSION_PCT}% on products, courses and memberships, so you pay only when you earn.` },
   { q: 'What does Pro cost, and what changes?', a: `Pro is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included. You pay ${PRO_COMMISSION_PCT}% platform commission on appointments on Pro, and ${PRO_GOODS_COMMISSION_PCT}% on products, courses and memberships, everything included. WhatsApp reminders go out on every booking.` },
   { q: 'When do I get paid?', a: 'The transfer is created when your guest pays and held until about 24 hours after the session ends. It is then released to your bank through Razorpay.' },
   { q: 'Do guests pay anything extra?', a: `On appointments of ${inr(PLATFORM_FEE_FLOOR_INR)} or more, guests pay a ${inr(PLATFORM_FEE_INR)} Platform Fee, GST included. It is shown before they pay.` },
@@ -244,7 +244,7 @@ const HostPitch = () => (
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <div className="mt-card">
             <h3 className="font-display text-lg font-bold text-ink">Starter · ₹0 a month</h3>
-            <p className="text-sm leading-relaxed text-muted">{STARTER_COMMISSION_PCT}% platform commission on each paid booking. Unlimited services and bookings, UPI payments and reminders.</p>
+            <p className="text-sm leading-relaxed text-muted">{STARTER_COMMISSION_PCT}% platform commission on appointments, {STARTER_GOODS_COMMISSION_PCT}% on products, courses and memberships, everything included. Unlimited paid services and bookings, UPI payments and reminders.</p>
           </div>
           <div className="mt-card mt-card--brand">
             <h3 className="font-display text-lg font-bold">Pro · {inr(PREMIUM_PLAN.monthly)} a month or {inr(PREMIUM_PLAN.yearly)} a year</h3>

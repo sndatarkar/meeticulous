@@ -22,6 +22,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const {
   calculateVendorPayout, calculateTds, calculateTcs, calculateCommissionTaxable, resolveBookingServicePrice,
 } = require('../lib/pricingEngine');
+const { keepsPayout, splitPolicyRefund } = require('../lib/hostPayoutDue');
 
 const round2 = (n) => Math.round(Number(n) * 100) / 100;
 const isMissingCol = (err) => /Could not find the|column.*does not exist/i.test(err?.message || '');
@@ -157,6 +158,25 @@ function refundSourceId(refundId) {
 }
 
 /**
+ * The split when this refund is exactly the one a guest cancellation earned and the host
+ * keeps the rest; null for any other refund (goodwill, full, a second one), which takes the
+ * payout away as before.
+ */
+async function keptPayoutSplit(bk, amount) {
+  if (!keepsPayout(bk)) return null;
+  const split = splitPolicyRefund(bk);
+  if (amount !== split.refund) return null;
+  try {
+    const rz = await require('./razorpayConfig').getClient();
+    const pay = await rz.payments.fetch(bk.razorpay_payment_id);
+    if (Number(pay?.amount_refunded) > Math.round(split.refund * 100)) return null;
+  } catch (e) {
+    console.error('recordBookingRefund: refund total not checked', bk.id, e.message);
+  }
+  return split;
+}
+
+/**
  * recordBookingRefund — post the REFUND journal entry for a refund issued in the
  * Razorpay dashboard (the only refund path), and (optionally) reverse the
  * booking's held Route transfer so a refunded booking never also pays the host.
@@ -175,23 +195,26 @@ function refundSourceId(refundId) {
  * @param {string} [a.refundId]          Razorpay refund id / admin reference (idempotency)
  * @param {string} [a.reason]
  * @param {boolean}[a.reverseTransfer]   also reverse the held payout (default true)
- * @returns {{ posted:boolean, transferReversed:boolean, reason?:string, bookingId?:string }}
+ * @returns {{ posted:boolean, transferReversed:boolean, payoutKept?:boolean, reason?:string, bookingId?:string }}
  */
 async function recordBookingRefund({
   bookingId, paymentId, refundAmount, refundAmountPaise, refundId, reason, reverseTransfer = true,
 }) {
-  const baseCols = 'id, host_id, razorpay_payment_id, vendor_amount, commission_taxable, commission_gst, platform_fee_amount, platform_fee_gst, tds_amount, tcs_amount, customer_total, services(price)';
+  const baseCols = 'id, host_id, guest_id, razorpay_payment_id, vendor_amount, commission_taxable, commission_gst, platform_fee_amount, platform_fee_gst, tds_amount, tcs_amount, customer_total, services(price)';
   const fetchBk = (cols) => {
     const q = supabaseAdmin.from('bookings').select(cols);
     return bookingId ? q.eq('id', bookingId).maybeSingle() : q.eq('razorpay_payment_id', paymentId).maybeSingle();
   };
-  let { data: bk, error: selErr } = await fetchBk(`${baseCols}, service_price, discount_amount, platform_fee_gross, status`);
+  let { data: bk, error: selErr } = await fetchBk(`${baseCols}, service_price, discount_amount, platform_fee_gross, status, settlement_status, cancelled_at, scheduled_at, cancellation_policy, razorpay_transfer_id, transfer_status`);
   if (selErr && isMissingCol(selErr)) {
     ({ data: bk } = await fetchBk(baseCols));
   }
   // Not a booking payment (e.g. a subscription/product refund) or unknown id →
   // needs a manual decision; caller alerts. We never guess legs we can't map.
   if (!bk) return { posted: false, transferReversed: false, reason: bookingId ? 'booking_not_found' : 'no_booking_for_payment' };
+
+  const amount = refundAmount != null ? round2(refundAmount) : round2(Number(refundAmountPaise || 0) / 100);
+  const kept = await keptPayoutSplit(bk, amount);
 
   // Stop the host being paid for a refunded booking (idempotent; no-op if there
   // is no held transfer). Mirrors the dispute path. Keyed on the booking's
@@ -200,37 +223,44 @@ async function recordBookingRefund({
   const pid = paymentId || bk.razorpay_payment_id;
   if (reverseTransfer && pid) {
     try {
-      const rev = await require('./routeAutoPayoutService').reverseByPaymentId(pid, reason || `refund ${refundId || ''}`.trim());
+      const route = require('./routeAutoPayoutService');
+      const rev = kept
+        ? await route.trimHeldTransfer(bk) // the host keeps the part not refunded
+        : await route.reverseByPaymentId(pid, reason || `refund ${refundId || ''}`.trim());
       transferReversed = !!rev.ok;
     } catch (e) {
       console.error('recordBookingRefund: held-transfer reverse failed', bk.id, e.message);
     }
   }
 
-  const amount = refundAmount != null ? round2(refundAmount) : round2(Number(refundAmountPaise || 0) / 100);
   if (!(amount > 0)) return { posted: false, transferReversed, reason: 'zero_refund_amount', bookingId: bk.id };
 
   const { post } = require('./ledger/postingService');
   const { refundEntry } = require('./ledger/journalTemplates');
+  const template = refundEntry({
+    booking_id: bk.id,
+    host_id: bk.host_id,
+    refund_amount: amount,
+    refund_id: refundId,
+    service_price: resolveBookingServicePrice(bk),
+    vendor_amount: Number(bk.vendor_amount) || 0,
+    commission_taxable: Number(bk.commission_taxable) || 0,
+    commission_gst: Number(bk.commission_gst) || 0,
+    platform_fee_amount: Number(bk.platform_fee_amount) || 0,
+    platform_fee_gst: Number(bk.platform_fee_gst) || 0,
+    tds_amount: Number(bk.tds_amount) || 0,
+    tcs_amount: Number(bk.tcs_amount) || 0,
+    // Host keeps a share: each leg gives back only its share of the refund.
+    ...(kept ? kept.legs : {}),
+  });
   await post({
     sourceType: 'REFUND',
     sourceId: refundId ? refundSourceId(refundId) : `${bk.id}`,
     journalDate: new Date().toISOString().slice(0, 10),
-    template: refundEntry({
-      booking_id: bk.id,
-      host_id: bk.host_id,
-      refund_amount: amount,
-      refund_id: refundId,
-      service_price: resolveBookingServicePrice(bk),
-      vendor_amount: Number(bk.vendor_amount) || 0,
-      commission_taxable: Number(bk.commission_taxable) || 0,
-      commission_gst: Number(bk.commission_gst) || 0,
-      platform_fee_amount: Number(bk.platform_fee_amount) || 0,
-      platform_fee_gst: Number(bk.platform_fee_gst) || 0,
-      tds_amount: Number(bk.tds_amount) || 0,
-      tcs_amount: Number(bk.tcs_amount) || 0,
-    }),
+    template,
   });
+  // GST credit notes for the income this entry reversed. Never throws; one per refund.
+  await require('./creditNotes').issueCreditNotes({ booking: bk, refundId: refundId || bk.id, reversed: template.reversed });
 
   // F-04: A dashboard or manual refund MUST also mark the booking row ineligible
   // for settlement so settlementService / payoutRail never treat a refunded booking
@@ -239,7 +269,7 @@ async function recordBookingRefund({
   const isFullRefund = customerTotal > 0 && amount >= customerTotal;
   const nowIso = new Date().toISOString();
   const patch = {
-    settlement_status: isFullRefund ? 'cancelled' : 'not_eligible',
+    ...(kept ? {} : { settlement_status: isFullRefund ? 'cancelled' : 'not_eligible' }),
     refunded_amount: amount,
     refunded_at: nowIso,
     updated_at: nowIso,
@@ -250,18 +280,14 @@ async function recordBookingRefund({
     if (q && typeof q.update === 'function') {
       let { error: upErr } = await q.update(patch).eq('id', bk.id);
       if (upErr && isMissingCol(upErr)) {
-        const minimal = {
-          settlement_status: patch.settlement_status,
-          updated_at: nowIso,
-          ...(isFullRefund ? { payment_status: 'refunded' } : {}),
-        };
+        const { refunded_amount: _ra, refunded_at: _rt, ...minimal } = patch;
         await supabaseAdmin.from('bookings').update(minimal).eq('id', bk.id);
       }
     }
   } catch (upEx) {
     console.error('recordBookingRefund: booking status sync failed (non-fatal):', bk.id, upEx.message);
   }
-  return { posted: true, transferReversed, bookingId: bk.id };
+  return { posted: true, transferReversed, payoutKept: !!kept, bookingId: bk.id };
 }
 
 module.exports = { finalizeBookingCapture, recordBookingRefund, refundSourceId, resolveBookingServicePrice };

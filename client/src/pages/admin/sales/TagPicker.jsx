@@ -33,13 +33,13 @@ export default function TagPicker({ tags = [], exclude = [], onSelect, onCreate,
       </div>
 
       {query && !exactExists && (
-        <div className="mt-2 pt-2 border-t border-gray-100">
-          <p className="text-[11px] adm-t3 mb-1">Create <span className={`px-1.5 py-0.5 rounded-full border ${chipClass('gray')}`}>{query}</span> with colour:</p>
+        <div className="mt-2 pt-2 border-t adm-border">
+          <p className="text-[12px] adm-t3 mb-1">Create <span className={`px-1.5 py-0.5 rounded-full border ${chipClass('gray')}`}>{query}</span> with colour:</p>
           <div className="flex flex-wrap gap-1.5">
             {TAG_PALETTE.map((c) => (
               <button key={c} type="button" title={c}
                 onClick={() => { onCreate(query, c); onClose?.(); }}
-                className={`w-5 h-5 min-h-0 shrink-0 rounded-full ${swatchClass(c)} ring-offset-1 hover:ring-2 ring-gray-300`} />
+                className={`w-5 h-5 min-h-0 shrink-0 rounded-full ${swatchClass(c)} ring-offset-[color:var(--adm-card)] ring-offset-1 hover:ring-2 ring-[color:var(--adm-text-3)]`} />
             ))}
           </div>
         </div>

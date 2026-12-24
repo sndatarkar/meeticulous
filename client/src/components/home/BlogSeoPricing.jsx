@@ -125,7 +125,7 @@ function OdometerPrice({ value, currency, locale }) {
 
 const compactLists = {
   free: [
-    "Unlimited services & bookings",
+    "Unlimited paid services & bookings",
     "Booking page & UPI payments",
     "24h and 1h reminders",
     "WhatsApp reminders (14 days)",

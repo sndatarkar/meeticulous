@@ -13,7 +13,7 @@ const seoProps = vi.fn();
 vi.mock('../../components/common/Seo', () => ({ default: (p) => { seoProps(p); return null; } }));
 
 import BecomeAHost, { HOST_FAQS } from '../BecomeAHost';
-import { PREMIUM_PLAN, STARTER_COMMISSION_PCT } from '../../data/plans';
+import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, STARTER_GOODS_COMMISSION_PCT } from '../../data/plans';
 
 const page = () => render(<MemoryRouter><BecomeAHost /></MemoryRouter>);
 
@@ -31,7 +31,7 @@ describe('/become-a-host content', () => {
   it('prices come from plans.js and every 0% claim names Pro', () => {
     const { container } = page();
     const text = container.textContent;
-    expect(text).toContain(`${STARTER_COMMISSION_PCT}% platform commission on each paid booking`);
+    expect(text).toContain(`${STARTER_COMMISSION_PCT}% platform commission on appointments, ${STARTER_GOODS_COMMISSION_PCT}% on products, courses and memberships`);
     expect(text).toContain(`₹${PREMIUM_PLAN.monthly} a month`);
     expect(text).not.toMatch(/paid instantly/i);
     (text.match(/0% [^.]*?commission[^.]*/gi) || []).forEach((s) => expect(s).toMatch(/Pro/));

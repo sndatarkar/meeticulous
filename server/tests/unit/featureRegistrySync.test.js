@@ -19,3 +19,9 @@ test('syncRegistry seeds host_linkedin_login disabled on an empty table', async 
   // a normal kill-switch still seeds ON
   expect(inserted.find((r) => r.key === 'cover_photo').enabled).toBe(true);
 });
+
+test('syncRegistry seeds r2_product_files disabled, and no plan can bypass it', async () => {
+  await syncRegistry();
+  expect(inserted.find((r) => r.key === 'r2_product_files').enabled).toBe(false);
+  expect(require('../../config/featureRegistry').SAFETY_KEYS).toContain('r2_product_files');
+});

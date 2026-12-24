@@ -12,7 +12,7 @@ const prerender = read('../../scripts/prerender.mjs');
 const sitemap = read('../../../server/services/sitemapService.js');
 
 describe('S-7: baked + sitemapped', () => {
-  it.each(['/how-it-works', '/agents'])('%s is prerendered and in sitemap STATIC_ROUTES', (route) => {
+  it.each(['/how-it-works', '/agents', '/security', '/features', '/features/cancellations-and-refunds'])('%s is prerendered and in sitemap STATIC_ROUTES', (route) => {
     expect(prerender).toContain(`'${route}',`);
     expect(sitemap).toMatch(new RegExp(`path: '${route}',`));
   });
@@ -28,7 +28,6 @@ describe('S-7: edge redirects', () => {
   const to = (source) => vercel.redirects.find((r) => r.source === source);
 
   it.each([
-    ['/features', '/appointment-booking-software'],
     ['/for', '/solutions'],
     ['/get-in-touch', '/contact'],
     ['/register', '/become-a-host'],
@@ -51,7 +50,8 @@ describe('S-7: noindex,follow on thin / promo pages', () => {
     '../pages/Opening.jsx',
     '../pages/Inaugurators.jsx',
     '../pages/community/CommunityTeam.jsx',
-    // shared by /agent-tithi, /community/tithi, /community/sndatarkar
+    // /community/tithi and /agent-tithi are one page; the other is /community/sndatarkar
+    '../pages/community/ContributorTithi.jsx',
     '../components/community/ContributorProfile.jsx',
   ])('%s', (file) => {
     expect(read(file)).toContain('robots="noindex,follow"');

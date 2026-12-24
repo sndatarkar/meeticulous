@@ -9,6 +9,9 @@ const { bustSitemapCache } = require('../../utils/sitemapCache');
 const { serializeItem, serializeComment } = require('./serialize');
 const { tierRank, requiredRank, postToTeaser, hasAccessNow } = require('./entitlement');
 const { signItems } = require('./privateMedia');
+const { openingSoon } = require('../../lib/membershipBenefits');
+const { readySellers } = require('../payoutEligibility');
+const { closedHosts } = require('../hostPage');
 
 const MISSING = /relation .* does not exist|Could not find the table/i;
 const PROFILE_COLS = 'id, is_host, is_verified, created_at, username, name, first_name, profile_image, cover_image, profession, location, theme_color, is_banned';
@@ -152,14 +155,15 @@ const searchMentionable = async (q, { limit = 8 } = {}) => {
     .select('id, username, name, first_name, profile_image, is_host')
     .eq('is_banned', false)
     .not('username', 'is', null);
-  const [profiles, members] = await Promise.all([
+  const [profiles, members, closed] = await Promise.all([
     run(term ? base.or(`username.ilike.*${term}*,name.ilike.*${term}*`).limit(40) : base.limit(60)),
     run(db('community_members').select('user_id, badge')),
+    closedHosts(),
   ]);
   const badgeBy = new Map((members || []).map((m) => [m.user_id, m.badge]));
   const memberSet = new Set((members || []).map((m) => m.user_id));
   return (profiles || [])
-    .filter((p) => p.is_host || memberSet.has(p.id))
+    .filter((p) => (p.is_host || memberSet.has(p.id)) && !closed.ids.has(p.id))
     .slice(0, limit)
     .map((p) => ({
       id: p.id,
@@ -322,9 +326,28 @@ const keyset = (q, cur, op, col = 'created_at') => (cur
   ? q.or(`${col}.${op}.${cur.ts},and(${col}.eq.${cur.ts},id.${op}.${cur.id})`)
   : q);
 
+// For tithiContext: how many live posts a member has, her latest comments, and whose posts those were on.
+const countVisiblePosts = (authorId) => runCount(db('community_posts')
+  .select('id', { count: 'exact', head: true }).eq('author_id', authorId).eq('status', 'visible'));
+const countVisibleComments = (authorId) => runCount(db('community_comments')
+  .select('id', { count: 'exact', head: true }).eq('author_id', authorId).eq('status', 'visible'));
+const listRecentComments = async (authorId, limit) => (await run(db('community_comments')
+  .select('body, post_id, created_at').eq('author_id', authorId).eq('status', 'visible')
+  .order('created_at', { ascending: false }).limit(limit))) || [];
+// For tithiPosts: what she posted herself lately (slug `tithi-<date>-<slot>`), and today's ship post.
+const listOwnPosts = async (authorId, limit) => ((await run(db('community_posts')
+  .select('body').eq('author_id', authorId).like('slug', 'tithi-20%')
+  .order('created_at', { ascending: false }).limit(limit))) || []).map((p) => p.body);
+const countShipPosts = (authorId, since) => runCount(db('community_posts')
+  .select('id', { count: 'exact', head: true }).eq('author_id', authorId).eq('status', 'visible')
+  .like('slug', 'shipped-pr-%').gte('created_at', since));
+const postAuthors = async (ids) => (await run(db('community_posts').select('id, author_id').in('id', ids))) || [];
+
 // Feed pages, newest first. spaceId = one space's threads; updates = updates space OR announcements.
 // sortCol: 'created_at' (feed) or 'last_activity_at' (space threads); the cursor encodes that column.
-async function listFeedRows({ cur, limit, spaceId, updates, updatesSpaceId, sortCol = 'created_at' }) {
+// withoutNotesIn = the updates space's id: leaves out Tithi's single release notes
+// (`<title>-pr-<n>`), which live in the Updates tab. The one post per ship (`shipped-pr-<n>`) stays.
+async function listFeedRows({ cur, limit, spaceId, updates, updatesSpaceId, withoutNotesIn, sortCol = 'created_at' }) {
   let q = db('community_posts').select('*').eq('status', 'visible');
   if (spaceId) q = q.eq('space_id', spaceId).eq('kind', 'thread');
   if (updates) {
@@ -334,6 +357,7 @@ async function listFeedRows({ cur, limit, spaceId, updates, updatesSpaceId, sort
       ? q.or(`and(${scope},or(${sortCol}.lt.${cur.ts},and(${sortCol}.eq.${cur.ts},id.lt.${cur.id})))`)
       : q.or(scope);
   } else {
+    if (withoutNotesIn) q = q.or(`space_id.is.null,space_id.neq.${withoutNotesIn},slug.not.like.*-pr-*,slug.like.shipped-pr-*`);
     q = keyset(q, cur, 'lt', sortCol);
   }
   return (await run(q.order(sortCol, { ascending: false }).order('id', { ascending: false }).limit(limit))) || [];
@@ -359,6 +383,11 @@ async function searchPostRows({ term, cur, limit }) {
 }
 
 // Currently pinned posts, cached 60s (a pin expiring mid-window is fine for a minute).
+// Release notes that wait, hidden, for their ship, oldest first. One a moderator hid is theirs to decide.
+const listHeldNotes = async (authorId, marker) => (await run(db('community_posts')
+  .select('id, title, body, created_at').eq('author_id', authorId).eq('status', 'hidden').eq('admin_note', marker)
+  .is('moderated_by', null).order('created_at', { ascending: true }).limit(200))) || [];
+
 async function listPinned(limit = 5) {
   if (fresh(cache.pinned)) return cache.pinned.v;
   const nowIso = new Date().toISOString();
@@ -410,6 +439,15 @@ async function listCommentRows(postId, cur, limit) {
   return (await run(q.order('created_at', { ascending: true }).order('id', { ascending: true }).limit(limit))) || [];
 }
 
+// The last few visible comments before a moment, oldest first: what was being said when
+// someone tagged Tithi.
+async function listCommentsBefore(postId, createdAt, limit = 6) {
+  const rows = await run(db('community_comments').select('author_id, body')
+    .eq('post_id', postId).eq('status', 'visible').lt('created_at', createdAt)
+    .order('created_at', { ascending: false }).limit(limit));
+  return (rows || []).reverse();
+}
+
 // Recent top-level comments (parent_id null), newest first — the Phase 2 comment-sweep's
 // candidate questions. We trust the comment's own 'visible' status; parent-post visibility
 // is left to the caller. ponytail: a visible comment under a removed post is rare.
@@ -431,12 +469,13 @@ async function loadAuthors(ids) {
     run(db('profiles').select('id, name, first_name, username, profile_image, profession, is_host, is_banned, theme_color').in('id', list)),
     run(db('community_members').select('user_id, badge').in('user_id', list)),
   ]);
+  const closed = await closedHosts();
   const hostIds = (p || []).filter((r) => r.is_host).map((r) => r.id);
   const dualRows = hostIds.length
     ? await run(db('bookings').select('guest_id').in('guest_id', hostIds))
     : [];
   return {
-    profiles: new Map((p || []).map((r) => [r.id, r])),
+    profiles: new Map((p || []).map((r) => [r.id, closed.ids.has(r.id) ? { ...r, page_closed: true } : r])),
     members: new Map((m || []).map((r) => [r.user_id, r])),
     dualIds: new Set((dualRows || []).map((r) => r.guest_id)),
   };
@@ -466,6 +505,7 @@ async function loadCollaboratorsByPost(postIds) {
     if (e.code === 'COMMUNITY_UNAVAILABLE') return map;
     throw e;
   }
+  const closed = await closedHosts();
   for (const r of [...(rows || [])].sort((a, b) => (a.position || 0) - (b.position || 0))) {
     const p = r.profile || {};
     if (!map.has(r.post_id)) map.set(r.post_id, []);
@@ -473,7 +513,7 @@ async function loadCollaboratorsByPost(postIds) {
       id: p.id,
       display_name: p.name || p.first_name || 'Member',
       avatar_url: p.profile_image || null,
-      profile_url: p.username ? `/${p.username}` : null,
+      profile_url: p.username && !closed.ids.has(p.id) ? `/${p.username}` : null,
       is_verified: p.is_verified === true,
     });
   }
@@ -609,7 +649,7 @@ async function loadEmbedsByPost(postIds, profilesById) {
   const shapeSvc = (s) => {
     if (!s) return null;
     const host = profilesById?.get(s.host_id);
-    const bookingUrl = serviceBookingUrl(host?.username, s);
+    const bookingUrl = host?.page_closed ? null : serviceBookingUrl(host?.username, s);
     return {
       id: s.id,
       title: s.title,
@@ -634,7 +674,7 @@ async function loadEmbedsByPost(postIds, profilesById) {
         slotDrops.set(e.post_id, { service: shapeSvc(svc), slots: [] });
       }
       const iso = new Date(e.slot_start).toISOString();
-      const isBooked = new Date(iso).getTime() <= nowMs || (svc?.host_id ? bookedKeys.has(`${svc.host_id}:${iso}`) : false);
+      const isBooked = !!profilesById?.get(svc?.host_id)?.page_closed || new Date(iso).getTime() <= nowMs || (svc?.host_id ? bookedKeys.has(`${svc.host_id}:${iso}`) : false);
       slotDrops.get(e.post_id).slots.push({ start: e.slot_start, booked: isBooked });
     }
   }
@@ -706,6 +746,39 @@ async function unlockedPostIds(rows, viewerId) {
   return open;
 }
 
+// Current members per host, for the locked card. One read for a whole page. Display only: it never
+// decides access, and a failed read gives no number.
+// ponytail: counts rows, so past the API's 1000-row limit it shows no number rather than a wrong
+// one. Move to a grouped count in SQL when a page of hosts gets near that.
+const MEMBER_ROWS_MAX = 1000;
+async function memberCounts(hostIds) {
+  try {
+    const rows = (await run(db('community_membership_subscriptions')
+      .select('host_id, current_period_end, cancel_at_period_end')
+      .in('host_id', hostIds).in('status', ['active', 'past_due']))) || [];
+    if (rows.length >= MEMBER_ROWS_MAX) return {};
+    const counts = Object.fromEntries(hostIds.map((id) => [id, 0]));
+    rows.filter((r) => hasAccessNow(r)).forEach((r) => { counts[r.host_id] += 1; });
+    return counts;
+  } catch (e) { console.error('[community] member count read failed:', e.message); return {}; }
+}
+
+// Tiers someone can join right now, for the locked card: what joinFree and loadJoinablePaidTier
+// (membershipController) would accept. Display only: it never decides access. A failed read gives
+// none, so the card shows no price rather than one checkout would refuse.
+async function openTierIds(tierIds) {
+  if (!tierIds.length) return new Set();
+  try {
+    // '*': benefits (v3.273) may not be there yet.
+    const rows = (await run(db('community_membership_tiers')
+      .select('*, program:community_membership_programs!inner(host_id, status)').in('id', tierIds))) || [];
+    const closed = await closedHosts();
+    const live = rows.filter((t) => t.status === 'live' && t.program?.status === 'live' && !closed.ids.has(t.program.host_id));
+    const sellers = await readySellers(live.filter((t) => t.type === 'paid').map((t) => t.program.host_id));
+    return new Set(live.filter((t) => !openingSoon(t, sellers.has(t.program.host_id))).map((t) => t.id));
+  } catch (e) { console.error('[community] open tier read failed:', e.message); return new Set(); }
+}
+
 // Membership gate (M4): turn every post the viewer isn't entitled to into a locked
 // teaser BEFORE it leaves the server. Runs on any hydrated list (feed/space/detail).
 // Fail CLOSED — on any error, gated posts are withheld, never leaked (brief §4/§10).
@@ -714,10 +787,16 @@ async function gateItems(items, viewerId) {
   const locked = (it) => isGated(it) && !(viewerId && it.author?.id === viewerId); // the author always sees their own
   const gated = items.filter(locked);
   if (!gated.length) return items;
-  let gate;
-  try { gate = await loadGate(gated.map(ref), viewerId); } catch (e) { gate = { tierById: {}, opens: () => false }; }
+  const [gate, counts, openTiers] = await Promise.all([
+    loadGate(gated.map(ref), viewerId).catch(() => ({ tierById: {}, opens: () => false })),
+    memberCounts(uniq(gated.map((it) => it.author?.id))),
+    openTierIds(uniq(gated.map((it) => it.audience_tier_id))),
+  ]);
   return items.map((it) => (locked(it) && !gate.opens(ref(it))
-    ? postToTeaser(it, { requiredTier: gate.tierById[it.audience_tier_id] || null, teaserLine: it.teaser_line })
+    ? postToTeaser(it, {
+      requiredTier: gate.tierById[it.audience_tier_id] || null, teaserLine: it.teaser_line,
+      memberCount: counts[it.author?.id] ?? null, tierOpen: openTiers.has(it.audience_tier_id),
+    })
     : it));
 }
 
@@ -757,14 +836,15 @@ async function listTagRows({ cur, limit, tag, sortCol = 'last_activity_at' }) {
 
 module.exports = {
   hydrateItems, hydrateComments, gateItems, unlockedPostIds, listIndexableRows, listTags, listTagRows,
-  listSpaces, bannedAuthorIds, listFeedRows, searchTerm, searchPostRows, listPinned, getPostBySlug, listCommentRows,
+  listSpaces, bannedAuthorIds, listFeedRows, listHeldNotes, searchTerm, searchPostRows, listPinned, getPostBySlug, listCommentRows,
   listAuthorPosts, listAuthorComments, postContexts,
+  countVisiblePosts, countVisibleComments, listRecentComments, postAuthors, listOwnPosts, countShipPosts,
   loadAuthors, loadMediaByPost, likedIds, resetReadCaches,
   linksAllowed, getProfile, getMember, acceptTerms, updateMemberPrefs, getSpaceByKey, getSpaceById, getOwnedLiveTier,
   insertPost, getPost, updatePost, insertMedia, listMedia, insertCollaborators, loadCollaboratorsByPost, mentionableByIds, resolveUsernames, insertMentions, listMentions, searchMentionable, hostCard,
   insertPoll, loadPollsByPost, votePoll, getOwnedService, insertEmbeds, loadEmbedsByPost, serviceBookingUrl,
   getComment, insertComment, countCommentsByAuthorOnPost, countReplies, countRepliesByAuthor,
-  listRecentTopLevelComments, updateComment, addReaction, removeReaction,
+  listRecentTopLevelComments, listCommentsBefore, updateComment, addReaction, removeReaction,
   addSave, removeSave, savedIds, addBlock, removeBlock,
   insertReport, countOpenReports, viewContext, refreshIndexable, run, runCount,
 };

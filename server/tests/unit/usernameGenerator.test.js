@@ -35,6 +35,15 @@ describe('usernameGenerator', () => {
     expect(baseFromName('someone@example.com')).toBeNull();
   });
 
+  it('a phone number never becomes the base, from an email or a name', () => {
+    expect(baseFromEmail('9876543210@gmail.com')).toBeNull();
+    expect(baseFromEmail('p919876543210@example.com')).toBeNull();
+    expect(baseFromEmail('98765.43210@gmail.com')).toBeNull();
+    expect(baseFromName('Ravi 98765 43210')).toBeNull();
+    expect(baseFor({ name: 'Guest', email: '9876543210@gmail.com' })).toBe('user');
+    expect(baseFromEmail('rahul1998@gmail.com')).toBe('rahul1998');
+  });
+
   it('generateUnique returns the bare base when it is free', async () => {
     const existsFn = takenSet();
     const u = await generateUnique(existsFn, { name: 'Mohini Daf', email: 'mohinidaf5@gmail.com' });

@@ -45,8 +45,7 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
   FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT,
-} from '../../data/plans';
+  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -54,8 +53,10 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
+import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';      // real host signup funnel
+const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
@@ -76,7 +77,7 @@ const USE_CASES = [
   { icon: Dumbbell, label: 'Coaching Sessions', desc: 'One-on-one or squad coaching.' },
   { icon: Users, label: 'Group & Corporate', desc: 'Team outings and office events.' },
   { icon: Trophy, label: 'Tournaments', desc: 'Match-day slot bookings.' },
-  { icon: GraduationCap, label: 'Skills Clinics', desc: 'Camps and skill sessions.' },
+  { icon: GraduationCap, label: 'Skills Clinics', desc: 'Skill sessions, one booking per slot.' },
 ];
 
 const STEPS = [
@@ -371,8 +372,8 @@ export default function SportsTurf() {
           <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
             <div className="w-full py-14 text-center sm:py-16 lg:max-w-[38rem] lg:py-0 lg:text-left">
               <Reveal as="h1" instant className="text-[clamp(1.5rem,3.6vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-white">
-                Instant online booking software for{' '}
-                <span style={{ color: '#A3E635' }}>sports turfs and arenas</span> with open slots.
+                Online booking software for{' '}
+                <span style={{ color: '#A3E635' }}>sports turfs and arenas.</span> Slots paid before the game.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg lg:mx-0">
                 Meeticulous is booking software for sports turfs and arenas — players see open slots, book and pay online for box cricket, football turf and courts, with reminders.
@@ -469,7 +470,7 @@ export default function SportsTurf() {
           </div>
           <div className="mt-12"><IntegrationHub /></div>
           <Reveal delay={0.1} className="mt-14 text-center">
-            <Link to="/become-a-host" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
+            <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -682,7 +683,7 @@ export default function SportsTurf() {
                   <p className="relative mt-1 text-sm text-white/60">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                   <div className="relative mt-6 flex items-end gap-1">
                     <span className="pb-1.5 text-2xl font-bold" style={{ color: '#A3E635' }}>₹</span>
-                    <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: '#A3E635' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
+                    <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: '#A3E635' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                     <span className="pb-2 text-sm text-white/60">/month</span>
                     {yearly && <span className="pb-2 ml-1 text-sm text-white/45 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                   </div>
@@ -690,7 +691,7 @@ export default function SportsTurf() {
                   <ul className="relative mt-6 flex flex-col gap-3 flex-1">
                     <li className="flex items-start gap-2.5 text-sm font-semibold text-white">
                       <Check size={16} className="mt-0.5 shrink-0" style={{ color: '#A3E635' }} />
-                      <span>Everything in Free</span>
+                      <span>Everything in Starter</span>
                     </li>
                     {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-sm text-white/80">
@@ -699,8 +700,8 @@ export default function SportsTurf() {
                       </li>
                     ))}
                   </ul>
-                  <Link to={START} className="relative mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-ink transition-opacity hover:opacity-90 hover:no-underline" style={{ background: '#A3E635' }}>
-                    Get Started Now <ArrowRight size={15} />
+                  <Link to={START_PRO} className="relative mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-ink transition-opacity hover:opacity-90 hover:no-underline" style={{ background: '#A3E635' }}>
+                    Go Pro <ArrowRight size={15} />
                   </Link>
                 </div>
               </Reveal>
@@ -708,7 +709,7 @@ export default function SportsTurf() {
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} className="text-success-fg" /> Access to all features with no hidden fees</span>
+            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} className="text-success-fg" /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

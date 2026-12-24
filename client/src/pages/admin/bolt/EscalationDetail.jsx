@@ -59,16 +59,16 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
     <div>
       <button onClick={onBack} className="mb-3 text-sm font-medium text-maroon">← Back to inbox</button>
       <div className="space-y-4">
-        <div className="rounded-xl border adm-border p-3">
+        <div className="rounded-xl adm-card p-4">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <code className="rounded bg-maroon-50 px-1.5 py-0.5 text-sm font-semibold text-ink">{e.reference}</code>
+            <code className="rounded bg-[var(--adm-hover)] px-1.5 py-0.5 text-sm font-semibold adm-t1">{e.reference}</code>
             <Badge tone={STATUS_TONE[e.status] || 'neutral'}>{e.status}</Badge>
             <Badge tone="neutral">Tithi</Badge>
             {e.contact_verified && <Badge tone="ok">verified</Badge>}
             <span className="text-xs adm-t3">{fmtDateTime(e.created_at)}</span>
           </div>
           <p className="mb-2 text-sm font-semibold adm-t1">{e.summary || '—'}</p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs adm-t2">
+          <div className="grid gap-x-4 gap-y-1 sm:grid-cols-2 text-xs adm-t2">
             <div><span className="adm-t3">Who:</span> {e.logged_in ? `${e.name || '—'} · ${e.is_host ? 'Host' : 'Guest'}` : 'Anonymous'}</div>
             <div><span className="adm-t3">Channel:</span> {e.contact_channel || '—'}</div>
             <div><span className="adm-t3">Email:</span> {e.email || '—'}</div>
@@ -78,12 +78,12 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
             <div className="truncate"><span className="adm-t3">Page:</span> {e.page_url || '—'}</div>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
-            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded-lg border adm-border px-2.5 py-1 text-xs font-medium text-[#25D366]">Reply on WhatsApp ↗</a>}
+            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-lg border adm-border px-2.5 py-1 text-xs font-medium text-[var(--adm-ok)]">Reply on WhatsApp ↗</a>}
             {e.status !== 'closed' && <button onClick={() => setCloseOpen((v) => !v)} className="rounded-lg border adm-border px-2.5 py-1 text-xs adm-t2">Mark closed</button>}
             {e.status === 'closed' && <button onClick={() => setEscalationStatus('open')} className="rounded-lg border adm-border px-2.5 py-1 text-xs adm-t2">Reopen</button>}
           </div>
           {closeOpen && e.status !== 'closed' && (
-            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-canvas px-3 py-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-[var(--adm-hover)] px-3 py-2">
               <span className="text-xs font-medium adm-t2">Why did they need us?</span>
               <MeetDropdown ariaLabel="Reason" size="sm" value={reasonCode} onChange={setReasonCode} placeholder="Reason (optional)…"
                 options={REASON_GROUPS.flatMap((g) => g.items.map((r) => ({ value: r.code, label: r.label, sublabel: g.category })))} />
@@ -98,7 +98,7 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
           <div className="space-y-1.5">
             {sel.transcript.length === 0 ? <p className="text-sm adm-t3">No transcript stored.</p> :
               sel.transcript.map((m, i) => (
-                <div key={i} className={'rounded-lg p-2 text-xs ' + (m.role === 'user' ? 'bg-maroon-50' : 'border adm-border')}>
+                <div key={i} className={'rounded-sm px-3 py-2 text-xs ' + (m.role === 'user' ? 'bg-[var(--adm-hover)]' : 'adm-card')}>
                   <span className="font-semibold adm-t2">{m.role === 'user' ? 'Visitor' : 'Tithi'}:</span> <span className="adm-t1">{m.content}</span>
                 </div>
               ))}
@@ -110,7 +110,7 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
             <p className="mb-1.5 text-xs font-semibold adm-t3">Replies</p>
             <div className="space-y-1.5">
               {sel.replies.map((r) => (
-                <div key={r.id} className="rounded-lg border adm-border p-2 text-xs">
+                <div key={r.id} className="rounded-sm adm-card px-3 py-2 text-xs">
                   <div className="mb-0.5 flex items-center gap-2 adm-t3">
                     <Badge tone={r.channel === 'note' ? 'neutral' : 'ok'}>{r.channel}{r.delivered ? ' · sent' : ''}</Badge>
                     <span>{r.sent_by || '—'}</span><span>·</span><span>{fmtDateTime(r.created_at)}</span>
@@ -122,8 +122,8 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
           </div>
         )}
 
-        <div className="rounded-xl border adm-border p-3">
-          <div className="mb-2 flex gap-2">
+        <div className="rounded-xl adm-card p-4">
+          <div className="mb-2 flex flex-wrap gap-2">
             {['email', 'whatsapp', 'note'].map((ch) => {
               const disabled = (ch === 'email' && !e.email) || (ch === 'whatsapp' && !e.phone);
               const label = ch === 'email' ? 'Email reply' : ch === 'whatsapp' ? 'Log WhatsApp' : 'Internal note';
@@ -137,7 +137,7 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
           </div>
           <textarea value={reply.body} onChange={(ev) => setReply((r) => ({ ...r, body: ev.target.value }))} rows={3}
             placeholder={reply.channel === 'email' ? `Reply to ${e.email || 'the visitor'}…` : reply.channel === 'whatsapp' ? 'Paste what you sent on WhatsApp (logs it to the thread)…' : 'Log an internal note (not sent to the visitor)…'}
-            className="mb-2 w-full rounded-lg border adm-border px-3 py-2 text-sm" />
+            className="mb-2 w-full rounded-sm adm-card adm-t1 px-3 py-2 text-sm" />
           <button onClick={sendReply} disabled={reply.busy || !reply.body.trim()}
             className="rounded-lg bg-maroon px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40">
             {reply.busy ? 'Saving…' : reply.channel === 'email' ? 'Send email' : reply.channel === 'whatsapp' ? 'Log WhatsApp reply' : 'Save note'}

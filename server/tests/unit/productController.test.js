@@ -178,3 +178,101 @@ describe('updateProduct — v2.9 link fields', () => {
     expect(calls[1].title).toBe('New');
   });
 });
+
+describe('file_url — a link into our storage must be the host\'s own upload', () => {
+  const HOST = '11111111-2222-3333-4444-555555555555';
+  const OTHER = '99999999-8888-7777-6666-555555555555';
+  const ours = 'https://x.supabase.co/storage/v1/object/public/products/';
+  const bad = [
+    `${ours}products/${OTHER}/a.pdf`, `${ours}../kyc/a.pdf`, `${ours}demo/a.pdf`, `${ours}products/${HOST}/%2e%2e/a.pdf`,
+    'https://elsewhere.example/object/public/products/../../kyc/a.pdf',
+  ];
+
+  test.each(bad)('create refuses %s before any database call', async (file_url) => {
+    const r = res();
+    await createProduct(req({ title: 'Guide', price: 0, file_url }, {}, { id: HOST }), r);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(supabaseAdmin.from).not.toHaveBeenCalled();
+  });
+
+  const saved = (file_url) => {
+    const save = jest.fn().mockReturnThis();
+    supabaseAdmin.from.mockReturnValue({
+      update: save, eq: jest.fn().mockReturnThis(), select: jest.fn().mockReturnThis(),
+      maybeSingle: jest.fn().mockResolvedValue({ data: { file_url }, error: null }),
+      single: jest.fn().mockResolvedValue({ data: { id: 'p1' }, error: null }),
+    });
+    return save;
+  };
+
+  test.each(bad)('update refuses a change to %s and writes nothing', async (file_url) => {
+    const save = saved(`${ours}products/${HOST}/1_a.pdf`);
+    const r = res();
+    await updateProduct(req({ file_url }, { id: 'p1' }, { id: HOST }), r);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  test('an older link that the editor sends back unchanged does not block other edits', async () => {
+    const old = `${ours}demo/a.pdf`;
+    const save = saved(old);
+    const r = res();
+    await updateProduct(req({ title: 'New title', file_url: old }, { id: 'p1' }, { id: HOST }), r);
+    expect(r.status).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ title: 'New title' }));
+  });
+
+  test.each([`${ours}products/${HOST}/1_a.pdf`, `${ours}${HOST}/a.pdf`, 'https://drive.google.com/file/d/abc/view?usp=sharing'])(
+    'update keeps %s', async (file_url) => {
+      const save = jest.fn().mockReturnThis();
+      supabaseAdmin.from.mockReturnValue({
+        update: save, eq: jest.fn().mockReturnThis(), select: jest.fn().mockReturnThis(),
+        single: jest.fn().mockResolvedValue({ data: { id: 'p1' }, error: null }),
+      });
+      const r = res();
+      await updateProduct(req({ file_url }, { id: 'p1' }, { id: HOST }), r);
+      expect(save).toHaveBeenCalledWith(expect.objectContaining({ file_url }));
+    },
+  );
+});
+
+describe('file_url — a link into our R2 bucket must be the host\'s own finished upload', () => {
+  const HOST = '11111111-2222-3333-4444-555555555555';
+  const OTHER = '99999999-8888-7777-6666-555555555555';
+  const r2 = 'https://acct1.r2.cloudflarestorage.com/files/';
+  const ENV = { R2_ACCOUNT_ID: 'acct1', R2_ACCESS_KEY_ID: 'id', R2_SECRET_ACCESS_KEY: 'dummy', R2_PRIVATE_BUCKET: 'files' };
+  const saved = Object.fromEntries(Object.keys(ENV).map((k) => [k, process.env[k]]));
+  const clear = () => { for (const k of Object.keys(ENV)) delete process.env[k]; };
+  beforeEach(() => Object.assign(process.env, ENV));
+  afterEach(() => { clear(); for (const [k, v] of Object.entries(saved)) if (v !== undefined) process.env[k] = v; });
+
+  const create = async (file_url) => {
+    const insert = jest.fn(() => ({ select: () => ({ single: async () => ({ data: { id: 'p1' }, error: null }) }) }));
+    supabaseAdmin.from.mockReturnValue({ select: () => ({ eq: () => ({ like: async () => ({ data: [] }) }) }), insert });
+    const r = res();
+    await createProduct(req({ title: 'Guide', price: 0, file_url }, {}, { id: HOST }), r);
+    return { r, insert };
+  };
+  const bad = [
+    `${r2}products/${OTHER}/a.pdf`, `${r2}incoming/products/${HOST}/a.pdf`, `${r2}products/${HOST}/%2e%2e/${OTHER}/a.pdf`,
+    `${r2}products/${HOST}/a.pdf?x=1`, `${r2}kyc/a.pdf`,
+    `${r2}products/${HOST}/a.pdf`.replace('https:', 'http:'), `${r2}products/${HOST}/a.pdf`.replace('/files/', '/other/'),
+  ];
+
+  test.each(bad)('refuses %s', async (file_url) => {
+    const { r, insert } = await create(file_url);
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(r.json.mock.calls[0][0].message).toBe('That file link is not one of your uploads. Please upload the file again.');
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  test('refuses a temporary link while R2 is not set up', async () => {
+    clear();
+    expect((await create(bad[1])).insert).not.toHaveBeenCalled();
+  });
+
+  test('keeps the host\'s own file', async () => {
+    const file_url = `${r2}products/${HOST}/1_a.pdf`;
+    expect((await create(file_url)).insert).toHaveBeenCalledWith(expect.objectContaining({ file_url }));
+  });
+});

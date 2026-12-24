@@ -212,7 +212,7 @@ const AdminPlans = () => {
               <div className="flex gap-2 text-xs">
                 <Btn variant="outline" size="sm" className="flex-1" onClick={() => openEdit(plan)}>Edit</Btn>
                 <Btn variant="outline" size="sm" className="flex-1" onClick={() => clone(plan)}>Clone</Btn>
-                <Btn variant="outline" size="sm" className={`flex-1 ${plan.active ? '!text-amber-600' : '!text-emerald-600'}`} onClick={() => archive(plan)}>
+                <Btn variant="outline" size="sm" className="flex-1" onClick={() => archive(plan)}>
                   {plan.active ? 'Archive' : 'Restore'}
                 </Btn>
               </div>
@@ -226,7 +226,7 @@ const AdminPlans = () => {
         <h2 className="text-sm font-bold adm-t1 mb-1">Assign Plan to Host</h2>
         <p className="text-xs adm-t3 mb-3">Manual override for comp plans and support resolutions — activates immediately, 1-year expiry for paid plans.</p>
         <div className="flex flex-wrap gap-2 mb-3">
-          <input className="fb-input text-sm flex-1 min-w-[200px]" placeholder="Search host by name/email…"
+          <input className="fb-input adm-t1 text-sm flex-1 min-w-[200px]" placeholder="Search host by name/email…"
             value={assignQuery} onChange={(e) => setAssignQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && searchVendors()} />
           {/* Active plans + hidden bypass tiers (Supreme): assignable here only.
               Supreme stays active=false so it's invisible everywhere else. */}
@@ -234,13 +234,13 @@ const AdminPlans = () => {
             options={[{ value: '', label: 'Target plan…' }, ...plans.filter((p) => p.active || p.bypasses_kill_switches).map((p) => ({ value: p.slug, label: `${p.name}${p.bypasses_kill_switches ? ' (hidden)' : ''}` }))]} />
           <Btn variant="outline" size="sm" onClick={searchVendors}>Search</Btn>
         </div>
-        <input className="fb-input text-sm w-full mb-3" placeholder="Reason (optional) — saved to the audit log"
+        <input className="fb-input adm-t1 text-sm w-full mb-3" placeholder="Reason (optional) — saved to the audit log"
           value={assignReason} onChange={(e) => setAssignReason(e.target.value)} />
         <div className="space-y-1.5">
           {assignResults.map((v) => (
             <div key={v.id} className="flex items-center justify-between text-sm px-3 py-2 rounded-lg bg-[var(--adm-hover)]">
               <span className="adm-t2">{v.name} <span className="text-xs adm-t3">({v.email}) — current: {getPlanBorderLabel(normalizePlan(v.plan))}</span></span>
-              <button onClick={() => assign(v)} className="text-xs font-bold text-indigo-600 hover:underline">Assign</button>
+              <button onClick={() => assign(v)} className="text-xs font-bold text-maroon hover:underline">Assign</button>
             </div>
           ))}
         </div>
@@ -266,41 +266,41 @@ const AdminPlans = () => {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
               <div className="col-span-2"><label className="block text-xs font-semibold adm-t3 mb-1">Name</label>
-                <input className="fb-input text-sm" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} /></div>
+                <input className="fb-input adm-t1 text-sm" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} /></div>
               <div><label className="block text-xs font-semibold adm-t3 mb-1">Price (₹/yr)</label>
-                <input type="number" min="0" className="fb-input text-sm" value={form.annual_price}
+                <input type="number" min="0" className="fb-input adm-t1 text-sm" value={form.annual_price}
                   onChange={(e) => setForm((f) => ({ ...f, annual_price: Number(e.target.value) }))} /></div>
               <div><label className="block text-xs font-semibold adm-t3 mb-1">Price (₹/mo)</label>
-                <input type="number" min="0" className="fb-input text-sm" value={form.monthly_price}
+                <input type="number" min="0" className="fb-input adm-t1 text-sm" value={form.monthly_price}
                   onChange={(e) => setForm((f) => ({ ...f, monthly_price: Number(e.target.value) }))} /></div>
             </div>
             <p className="text-xs font-semibold adm-t3 mb-1">Commission % (GST included)</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
               {RATE_KEYS.map(([k, label]) => (
                 <label key={k} className="block text-xs adm-t3">{label}
-                  <input type="number" min="0" max="100" step="0.5" className="fb-input text-sm mt-1" value={form.commission_rates[k]}
+                  <input type="number" min="0" max="100" step="0.5" className="fb-input adm-t1 text-sm mt-1" value={form.commission_rates[k]}
                     onChange={(e) => setForm((f) => ({ ...f, commission_rates: { ...f.commission_rates, [k]: Number(e.target.value) } }))} />
                 </label>
               ))}
             </div>
 
             {(grossWithGst(form.annual_price) > AUTO_DEBIT_THRESHOLD || grossWithGst(form.monthly_price) > AUTO_DEBIT_THRESHOLD) && (
-              <div className="mb-4 -mt-1 text-[12px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                ⚠ A cadence gross (price + 18% GST) exceeds ₹{AUTO_DEBIT_THRESHOLD.toLocaleString('en-IN')}.
+              <div className="mb-4 -mt-1 text-[12px] text-[var(--adm-warn)] bg-[var(--adm-warn-bg)] rounded-sm px-3 py-2">
+                A cadence gross (price + 18% GST) exceeds ₹{AUTO_DEBIT_THRESHOLD.toLocaleString('en-IN')}.
                 Above this, RBI requires the host to approve <strong>every</strong> auto-debit — auto-renew won't be frictionless for that cadence.
               </div>
             )}
 
-            <p className="text-xs font-bold adm-t3r mb-2">Limits <span className="normal-case font-normal">(-1 = unlimited)</span></p>
+            <p className="text-xs font-bold adm-t3 mb-2">Limits <span className="normal-case font-normal">(-1 = unlimited)</span></p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
               {LIMIT_KEYS.map(([k, label]) => (
-                <div key={k}><label htmlFor={`limit-${k}`} className="block text-[10px] font-semibold adm-t3 mb-1">{label}</label>
-                  <input id={`limit-${k}`} type="number" min="-1" className="fb-input text-sm" value={form.limits[k] ?? 0}
+                <div key={k}><label htmlFor={`limit-${k}`} className="block text-[12px] font-semibold adm-t3 mb-1">{label}</label>
+                  <input id={`limit-${k}`} type="number" min="-1" className="fb-input adm-t1 text-sm" value={form.limits[k] ?? 0}
                     onChange={(e) => setForm((f) => ({ ...f, limits: { ...f.limits, [k]: Number(e.target.value) } }))} /></div>
               ))}
             </div>
 
-            <p className="text-xs font-bold adm-t3r mb-2">Calendar integrations</p>
+            <p className="text-xs font-bold adm-t3 mb-2">Calendar integrations</p>
             <div className="flex gap-4 mb-4">
               {CALENDAR_APPS.map((app) => (
                 <label key={app} className="flex items-center gap-1.5 text-sm adm-t2">
@@ -319,7 +319,7 @@ const AdminPlans = () => {
               ))}
             </div>
 
-            <p className="text-xs font-bold adm-t3r mb-2">Feature toggles <span className="normal-case font-normal">Display only — no code reads these.</span></p>
+            <p className="text-xs font-bold adm-t3 mb-2">Feature toggles <span className="normal-case font-normal">Display only — no code reads these.</span></p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 mb-4 text-[12px] adm-t2">
               {FEATURE_KEYS.map((k) => (
                 <label key={k} className="flex items-center gap-1.5">

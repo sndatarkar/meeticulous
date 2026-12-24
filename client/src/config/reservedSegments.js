@@ -20,8 +20,10 @@ export const RESERVED_FIRST_SEGMENTS = [
   'tools', // free calculators hub (pages/tools/*): /tools, /tools/no-show-cost-calculator, /tools/gst-calculator
   'glossary', // booking & scheduling glossary (pages/Glossary.jsx + /glossary/:slug)
   'templates', // message & policy templates hub (pages/TemplatesIndex.jsx)
+  'security', // how we handle money and data (pages/Security.jsx)
   'press', // press / media kit (pages/Press.jsx)
   'newsletter', // newsletter sign-up (pages/Newsletter.jsx), linked from the site footer
+  'links', // Meeticulous's own link-in-bio page (pages/links/)
   'stats', // "by the numbers" fast-facts page (pages/Stats.jsx)
   'lists', // weekly "Best <profession> in <city>" lists (pages/lists/) — server HTML for crawlers
   'badges', // every host badge and who earned it first (pages/badges/) — server HTML for crawlers

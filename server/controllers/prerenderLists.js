@@ -170,7 +170,7 @@ const renderIndex = async (req, res) => {
     const m = await resolveIndex();
     if (m.status === 404) return res.status(404).send('Not found');
     res.set('Content-Type', 'text/html');
-    res.set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400');
+    res.set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=600');
     return res.send(buildHtml(m.buildHtmlArgs));
   } catch (err) {
     console.error('[prerender] lists index error:', err.message);
@@ -183,7 +183,7 @@ const renderList = async (req, res) => {
     const m = await resolveList(req.params.slug);
     if (m.status === 404) { res.set('Cache-Control', 'public, max-age=60'); return res.status(404).send('Not found'); }
     res.set('Content-Type', 'text/html');
-    res.set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400');
+    res.set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=600');
     return res.send(buildHtml(m.buildHtmlArgs));
   } catch (err) {
     console.error('[prerender] list error:', err.message);

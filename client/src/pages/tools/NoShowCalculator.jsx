@@ -26,11 +26,11 @@ const FAQS = [
   },
   {
     q: "What is an average no-show rate for appointments?",
-    a: "It varies widely by industry — many service businesses see 10–30% of booked appointments turn into no-shows, and it is higher for free-to-book slots with no reminder. Enter your own rate for an accurate figure; use 15–20% as a starting estimate if you don't track it yet.",
+    a: "We found no reliable published figure for private practices in India, and it varies by the kind of work you do. Count your own missed bookings over the last month or two and enter that rate. If you don't track it yet, start with 10% and replace it later.",
   },
   {
     q: "How do I reduce no-shows?",
-    a: "The two biggest levers are taking payment upfront at the time of booking (a paid slot is rarely skipped) and sending automatic reminders — WhatsApp reminders in particular see 95%+ open rates in India. Meeticulous does both out of the box.",
+    a: "The two biggest levers are taking payment upfront at the time of booking (a paid slot is rarely skipped) and sending automatic reminders before the session. Meeticulous does both.",
   },
   {
     q: "Is this calculator free?",

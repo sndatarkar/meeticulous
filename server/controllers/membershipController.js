@@ -13,7 +13,7 @@ const planChange = require('../services/membershipPlanChange');
 const { isFeatureEnabled } = require('../services/featureFlags');
 const { MEMBERSHIP_TERMS_VERSION } = require('../config/membershipTerms');
 const {
-  ENTITLEMENTS, cleanBenefits, cleanFaqs, canSell, publicPerks, benefitsOf, benefitList,
+  ENTITLEMENTS, cleanBenefits, cleanFaqs, canSell, openingSoon, publicPerks, benefitsOf, benefitList,
 } = require('../lib/membershipBenefits');
 const { auditLog, securityLog } = require('../utils/logger');
 const { normCadence, tierPriceFor, yearlyPriceError } = require('../lib/membershipCadence');
@@ -23,6 +23,7 @@ const {
 const { hasAccessNow } = require('../services/community/entitlement');
 const payoutEligibility = require('../services/payoutEligibility');
 const planService = require('../services/planService');
+const { closedHosts, refuseClosedSale } = require('../services/hostPage');
 
 const { consentValue } = require('../utils/trackServer');
 
@@ -128,6 +129,37 @@ const assignPassNumbers = async ({ hostId, memberId, subId }) => {
   }
 };
 
+// ── Pass style lock (founder, 2026-12-23) ─────────────────────
+// The style can change until the first member joins, so a member's card never changes.
+// "Ever" includes ended memberships: guests keep those cards in their Past folder.
+const SUBS = 'community_membership_subscriptions';
+const STYLE_UNREADABLE = { message: "Couldn't check who has joined. Nothing was changed; please try again." };
+
+// Every membership row, whatever its status, with this value.
+const countSubs = (col, value) => supabaseAdmin.from(SUBS).select('id', { count: 'exact', head: true }).eq(col, value);
+// People moving to a tier. Not a head count: those come back without an error text, and before
+// v3.272 the text is how we know the column is simply not there yet (so no change can exist).
+const countMovingTo = (tierId) => supabaseAdmin.from(SUBS).select('id').eq('pending_tier_id', tierId)
+  .then((r) => (r.error && !MISSING_COL_RE.test(r.error.message || '') ? r : { count: (r.data || []).length }));
+
+// true / false, or null when it could not be read.
+const anyRows = (r) => (r.error || typeof r.count !== 'number' ? null : r.count > 0);
+const familyLocked = async (hostId) => anyRows(await countSubs('host_id', hostId));
+const tierColourLocked = async (tierId) => {
+  const found = (await Promise.all([countSubs('tier_id', tierId), countMovingTo(tierId)])).map(anyRows);
+  if (found.includes(true)) return true;
+  return found.includes(null) ? null : false;
+};
+
+// What the host's editor shows as locked, or null when it could not be read.
+const styleLock = async (hostId, tiers) => {
+  try {
+    const [family, ...colours] = await Promise.all([familyLocked(hostId), ...tiers.map((t) => tierColourLocked(t.id))]);
+    if (family === null || colours.includes(null)) return null;
+    return { family, tiers: tiers.filter((_t, i) => colours[i]).map((t) => t.id) };
+  } catch (_) { return null; }
+};
+
 // ── GET /api/memberships/mine ─────────────────────────────────
 // Host's own program + tiers (draft or live). Returns { program: null } when none.
 const getMyMembership = async (req, res) => {
@@ -143,7 +175,8 @@ const getMyMembership = async (req, res) => {
     }
     if (program?.tiers) program.tiers.sort((a, b) => (a.position || 0) - (b.position || 0));
     const { maxTiers, maxPaidTiers } = await tierLimitsForHost(req.user.id);
-    res.json({ program: program || null, max_tiers: maxTiers, max_paid_tiers: maxPaidTiers, entitlements: ENTITLEMENTS });
+    const style_lock = program ? await styleLock(req.user.id, program.tiers || []) : { family: false, tiers: [] };
+    res.json({ program: program || null, max_tiers: maxTiers, max_paid_tiers: maxPaidTiers, entitlements: ENTITLEMENTS, style_lock });
   } catch (error) { safeError(res, error); }
 };
 
@@ -164,6 +197,18 @@ const upsertProgram = async (req, res) => {
     if (req.body.pass_family !== undefined) {
       const fam = cleanPassFamily(req.body.pass_family);
       if (fam === undefined) return res.status(400).json({ message: 'Unknown pass style.' });
+      // Count only when the family really changes. No stored family draws as groovy.
+      const { data: current, error: readErr } = await supabaseAdmin
+        .from('community_membership_programs').select('pass_family').eq('host_id', req.user.id).maybeSingle();
+      // A missing column (v3.255) or table: there is no stored style to protect.
+      if (readErr && !MISSING_COL_RE.test(readErr.message || '') && !isMissingTable(readErr)) {
+        return res.status(503).json(STYLE_UNREADABLE);
+      }
+      if (current && (fam || 'groovy') !== (current.pass_family || 'groovy')) {
+        const locked = await familyLocked(req.user.id);
+        if (locked === null) return res.status(503).json(STYLE_UNREADABLE);
+        if (locked) return res.status(409).json({ message: 'Your pass style is locked because someone has joined.', style_locked: true });
+      }
       row.pass_family = fam;
     }
     if (req.body.tagline !== undefined) row.tagline = String(req.body.tagline || '').trim().slice(0, 160) || null;
@@ -303,6 +348,11 @@ const updateTier = async (req, res) => {
     if (req.body.pass_colourway !== undefined) {
       const cw = cleanColourway(req.body.pass_colourway);
       if (cw === undefined) return res.status(400).json({ message: 'Unknown pass colour.' });
+      if (cw !== (owned.pass_colourway ?? null)) {
+        const locked = await tierColourLocked(req.params.id);
+        if (locked === null) return res.status(503).json(STYLE_UNREADABLE);
+        if (locked) return res.status(409).json({ message: "This tier's colour is locked because someone has joined it.", style_locked: true });
+      }
       patch.pass_colourway = cw;
     }
     if (req.body.max_members !== undefined) {
@@ -338,14 +388,10 @@ const deleteTier = async (req, res) => {
     // So do past members (their charges point here), people moving here at the end of their
     // period, and posts. A count we can't read refuses the delete.
     const count = (table, col) => supabaseAdmin.from(table).select('id', { count: 'exact', head: true }).eq(col, req.params.id);
-    const SUBS = 'community_membership_subscriptions';
     const [members, everMembers, movingHere, posts] = await Promise.all([
       count(SUBS, 'tier_id').in('status', ['active', 'past_due']),
       count(SUBS, 'tier_id'),
-      // Not a head count: those come back without an error text, and before v3.272 the text is
-      // how we know the column is simply not there yet (so no change can exist).
-      supabaseAdmin.from(SUBS).select('id').eq('pending_tier_id', req.params.id)
-        .then((r) => (r.error && !MISSING_COL_RE.test(r.error.message || '') ? r : { count: (r.data || []).length })),
+      countMovingTo(req.params.id),
       count('community_posts', 'audience_tier_id'),
     ]);
     if ([members, everMembers, movingHere, posts].some((r) => r.error || typeof r.count !== 'number')) {
@@ -414,12 +460,13 @@ const getPublicSpace = async (req, res) => {
       .from('community_membership_subscriptions')
       .select('tier_id').eq('host_id', host.id).in('status', ['active', 'past_due']);
     const perTier = (held || []).reduce((m, r) => { m[r.tier_id] = (m[r.tier_id] || 0) + 1; return m; }, {});
+    const hostCanSell = (await payoutEligibility.sellerReadiness(host.id).catch(() => ({ ready: false }))).ready;
     const tiers = (program.tiers || [])
       .filter((t) => t.status === 'live').sort((a, b) => (a.position || 0) - (b.position || 0))
       .map((t) => {
         const pt = publicTier(t);
         const taken = perTier[t.id] || 0;
-        return { ...pt, member_count: taken, seats: seatState({ cap: pt.max_members, taken }) };
+        return { ...pt, opening_soon: openingSoon(t, hostCanSell), member_count: taken, seats: seatState({ cap: pt.max_members, taken }) };
       });
 
     // Recent posts as teasers (hydrateItems gates per viewer). Soft-fail if community isn't live.
@@ -496,6 +543,7 @@ const joinFree = async (req, res) => {
     }
     const hostId = tier.program.host_id;
     if (hostId === req.user.id) return res.status(400).json({ message: 'You cannot join your own membership.' });
+    if (await refuseClosedSale(res, hostId)) return;
     if (await tierIsFull(tier)) return res.status(409).json(FULL);
 
     if (!(await endIfLapsed(res, await loadCurrentMembership(req.user.id, hostId)))) return;
@@ -536,6 +584,8 @@ const loadJoinablePaidTier = async (req, res, tierId) => {
     res.status(400).json({ message: 'This tier is not open to join.' }); return null;
   }
   if (tier.program.host_id === req.user.id) { res.status(400).json({ message: 'You cannot join your own membership.' }); return null; }
+  // New joins and moves to another tier. Renewals and renewMandate never pass through here.
+  if (await refuseClosedSale(res, tier.program.host_id)) return null;
   // Everything this tier adds is still coming, so there is nothing to charge for yet.
   if (!canSell(tier)) {
     res.status(409).json({ message: `${tier.name} is opening soon. You can't join it yet.`, code: 'opening_soon' }); return null;
@@ -749,7 +799,7 @@ const getHostMembers = async (req, res) => {
 };
 
 // One membership as its member sees it: the pass, the dates, and what is about to change.
-const memberView = (s, { host, program, memberNo, tierNames = {}, renewsAt = null }) => ({
+const memberView = (s, { host, program, memberNo, tierNames = {}, renewsAt = null, pageClosed = false }) => ({
   renewal_inr: renewsAt, // what their own AutoPay charges; null = unknown, show the tier's price
   id: s.id, host_id: s.host_id, status: s.status,
   current_period_end: s.current_period_end, started_at: s.started_at,
@@ -761,7 +811,7 @@ const memberView = (s, { host, program, memberNo, tierNames = {}, renewsAt = nul
   seat_no: s.seat_no || null,
   member_no: formatMemberNo(memberNo),
   pass_id: passId({ hostUsername: host?.username, tierName: s.tier?.name, memberNo }),
-  host: host ? { name: host.name || host.username || 'Host', username: host.username, avatar_url: host.profile_image || null } : null,
+  host: host ? { name: host.name || host.username || 'Host', username: host.username, avatar_url: host.profile_image || null, ...(pageClosed && { page_closed: true }) } : null,
   program: program ? { name: program.name, pass_family: program.pass_family || null } : null,
   tier: s.tier ? publicTier(s.tier) : null,
 });
@@ -807,8 +857,9 @@ const getMySubscriptions = async (req, res) => {
       (next || []).forEach((t) => { tierNames[t.id] = t.name; });
     }
     const amounts = await Promise.all((subs || []).map(ownPrice));
+    const closed = await closedHosts();
     const subscriptions = (subs || []).map((s, i) => memberView(s, {
-      renewsAt: amounts[i], host: profiles[s.host_id], program: programs[s.host_id], memberNo: numbers[s.host_id] || null, tierNames,
+      renewsAt: amounts[i], host: profiles[s.host_id], program: programs[s.host_id], memberNo: numbers[s.host_id] || null, tierNames, pageClosed: closed.ids.has(s.host_id),
     }));
     res.json({ subscriptions });
   } catch (error) { safeError(res, error); }
@@ -861,7 +912,7 @@ const getMyMembershipWith = async (req, res) => {
     res.json({
       subscription: memberView(sub, {
         renewsAt: await ownPrice(sub), host, program, memberNo: await memberNumber(host.id, req.user.id),
-        tierNames: Object.fromEntries(tiers.map((t) => [t.id, t.name])),
+        tierNames: Object.fromEntries(tiers.map((t) => [t.id, t.name])), pageClosed: (await closedHosts()).ids.has(host.id),
       }),
       open,
       benefits: open ? benefitsOf(tiers, sub.tier_id) : [],

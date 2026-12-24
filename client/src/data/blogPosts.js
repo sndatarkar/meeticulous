@@ -361,6 +361,324 @@ export const BLOG_POSTS = [
   ]
 },
 {
+  "slug": "cal-com-alternatives-india",
+  "title": "Cal.com Alternatives in India: 8 Tools Compared (2027)",
+  "date": "Dec 24, 2026",
+  "icons": [
+    "scale",
+    "wallet",
+    "calendar"
+  ],
+  "author": "Shubham N Datarkar",
+  "readMins": 10,
+  "category": "Comparison",
+  "image": null,
+  "ogImage": "https://spquowzrefozmrzoszkf.supabase.co/storage/v1/object/public/images/blog-og/cal-com-alternatives-india.jpg",
+  "excerpt": "Cal.com is free for one person, but takes payment through Stripe, PayPal or Cal Pay. Eight alternatives for India compared on UPI, price and commission.",
+  "summary": [
+    "Cal.com is hard to beat for free scheduling. The gap in India is payment: its pricing page lists Stripe and PayPal, and does not mention UPI.",
+    "UPI at booking: Meeticulous and Topmate have it built in. Zoho Bookings does it through your own Razorpay account, on its Premium plan.",
+    "Calendly, TidyCal, Setmore, SimplyBook.me and Acuity suit people paid from abroad, or who only need the calendar.",
+    "On ₹30,000 of appointments a month, platform cost runs from ₹199 (Meeticulous Pro) to ₹3,540 (Topmate) among the three that take UPI."
+  ],
+  "body": [
+    {
+      "p": "<b>Short answer:</b> the best Cal.com alternatives in India for paid appointments are Meeticulous, Zoho Bookings and Topmate, because clients can pay by UPI when they book. Meeticulous is free on Starter with a 9% commission, or ₹199 a month on Pro with 0% commission on appointments. Zoho Bookings needs its Premium plan and your own Razorpay account. Topmate takes 10% of each sale. If you only need free scheduling, stay with Cal.com, or look at TidyCal and Setmore."
+    },
+    {
+      "info": {
+        "title": "How we compared",
+        "text": "We read each tool’s own pricing page on 24 December 2026, and its product and help pages on 23 and 24 December. Prices are in the currency each company publishes. “Not listed” means the pages we read do not say, not that the tool cannot do it. Disclosure: Meeticulous is our product, so its limits are listed here too."
+      }
+    },
+    {
+      "h2": "Why look for a Cal.com alternative in India?"
+    },
+    {
+      "p": "Cal.com is a good scheduler, and its Individuals plan is free for one user with unlimited links and calendars, according to [Cal.com’s pricing page](https://cal.com/pricing). People in India usually start looking elsewhere when they want to charge for the appointment. Cal.com takes payment through Stripe, PayPal or its own Cal Pay, and each one is awkward for an Indian client paying an Indian professional."
+    },
+    {
+      "ul": [
+        "<b>Stripe:</b> a business in India cannot sign up on the website and has to ask for an invite, according to [Stripe’s India documentation](https://docs.stripe.com/india-accept-international-payments).",
+        "<b>PayPal:</b> it closed payments between Indian buyers and Indian sellers on 1 April 2021 and kept only international sales, as [TechCrunch reported](https://techcrunch.com/2021/02/04/paypal-is-shutting-down-domestic-payments-business-in-india).",
+        "<b>Cal Pay:</b> it needs no Stripe or PayPal account, but fees come out of every payment and every withdrawal. In Cal.com’s own example, a $55 booking reaches the bank as $48.88. The withdrawal options it lists are card, ACH, wire, PayPal and Cash App."
+      ]
+    },
+    {
+      "quote": "“Stripe is available by invite only in India.”",
+      "cite": "Stripe documentation, read on 24 December 2026"
+    },
+    {
+      "p": "If your clients are in the US or Europe and you already have a Stripe account, none of this matters and Cal.com may still be your best choice. If they are in Pune or Patna and want to pay by UPI, it matters on the first booking."
+    },
+    {
+      "h2": "Cal.com alternatives in India compared"
+    },
+    {
+      "table": {
+        "head": [
+          "Tool",
+          "Free plan",
+          "Paid plan from",
+          "UPI at booking",
+          "Commission on appointments"
+        ],
+        "rows": [
+          [
+            "Cal.com (for reference)",
+            "Yes, 1 user",
+            "$12 a user a month, billed yearly (Teams)",
+            "Not listed",
+            "None listed on Stripe or PayPal; Cal Pay charges fees"
+          ],
+          [
+            "Meeticulous",
+            "Yes, unlimited bookings",
+            "₹199 a month or ₹1,199 a year, GST included",
+            "Yes, built in",
+            "9% on Starter, 0% on Pro"
+          ],
+          [
+            "Zoho Bookings",
+            "Yes, 1 user, no payments",
+            "₹360 a user a month billed yearly; ₹540 for Premium, which adds payments",
+            "Through your own Razorpay account",
+            "Not listed"
+          ],
+          [
+            "Topmate",
+            "No subscription",
+            "No subscription",
+            "Yes, built in",
+            "10% on your link, 20% on marketplace sales"
+          ],
+          [
+            "Calendly",
+            "Yes, 1 event type",
+            "$10 a seat a month, billed yearly",
+            "No",
+            "None"
+          ],
+          [
+            "TidyCal",
+            "Yes, unlimited bookings",
+            "$29 once, or $12 a month",
+            "Not listed",
+            "1% on Stripe payments; none on Pro"
+          ],
+          [
+            "Setmore",
+            "Yes, up to 4 users",
+            "$5 a user a month, billed yearly",
+            "No",
+            "None"
+          ],
+          [
+            "SimplyBook.me",
+            "Yes, 10 bookings a month",
+            "€11.90 a month, billed yearly",
+            "Not listed",
+            "None"
+          ],
+          [
+            "Acuity Scheduling",
+            "No, 7-day trial",
+            "$16 a month, billed yearly",
+            "No",
+            "None"
+          ]
+        ]
+      }
+    },
+    {
+      "p": "Payment gateway charges are separate on every tool that uses Stripe, PayPal or Razorpay. Taxes are extra on Zoho Bookings and Acuity."
+    },
+    {
+      "h2": "What each option costs on ₹30,000 a month"
+    },
+    {
+      "p": "Only three tools in this list take UPI at booking, so here is what those three cost one person at different levels of paid appointments. The numbers cover the plan price, the commission and GST on both. Gateway charges and TDS/TCS are left out."
+    },
+    {
+      "table": {
+        "head": [
+          "Appointments sold a month",
+          "Meeticulous Starter (9%)",
+          "Meeticulous Pro (₹199)",
+          "Zoho Bookings Premium (₹540 + GST)",
+          "Topmate (10% + GST)"
+        ],
+        "rows": [
+          [
+            "₹5,000",
+            "₹450",
+            "₹199",
+            "₹637",
+            "₹590"
+          ],
+          [
+            "₹30,000",
+            "₹2,700",
+            "₹199",
+            "₹637",
+            "₹3,540"
+          ],
+          [
+            "₹1,00,000",
+            "₹9,000",
+            "₹199",
+            "₹637",
+            "₹11,800"
+          ]
+        ]
+      }
+    },
+    {
+      "p": "Two things stand out. A flat plan beats a percentage early: Meeticulous Pro costs less than our own free plan once you sell more than about ₹2,200 of appointments a month. And Zoho’s price is per user on yearly billing, so a clinic with three practitioners pays three times that."
+    },
+    {
+      "h2": "1. Meeticulous: UPI at booking, billed in rupees"
+    },
+    {
+      "p": "Meeticulous is an appointment booking app for independent professionals in India. A client picks a slot and pays by UPI or card through Razorpay, and you do not need a Razorpay, Stripe or PayPal account of your own. The same page can sell digital products, courses and memberships, at 12% commission on Starter or 6% on Pro."
+    },
+    {
+      "ul": [
+        "<b>Price:</b> Starter is ₹0 with 9% commission on appointments. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments. Clients pay a ₹10 Platform Fee on appointments of ₹300 or more.",
+        "<b>Reminders:</b> WhatsApp reminders go out on every Pro booking, and for the first 14 days of bookings on Starter.",
+        "<b>Limits:</b> it syncs only with Google Calendar, takes one client per slot and has no repeating bookings. It has no team scheduling and is not open source, and Cal.com is ahead on all of these."
+      ]
+    },
+    {
+      "p": "Read the full [Meeticulous vs Cal.com comparison](/compare/cal-com-alternative), or see [what each plan includes](/pricing)."
+    },
+    {
+      "h2": "2. Zoho Bookings: for teams already using Zoho"
+    },
+    {
+      "p": "Zoho Bookings is the closest match if you want a conventional scheduler with rupee pricing. [Zoho’s pricing page](https://www.zoho.com/bookings/pricing.html) lists Basic at ₹360 and Premium at ₹540 per user a month on yearly billing. Payments and WhatsApp messages are Premium features, and payments run through a gateway account you connect, such as Razorpay. That means doing Razorpay’s KYC first, but the money lands in your own gateway account."
+    },
+    {
+      "p": "Pick it if you have staff to schedule, or already run Zoho CRM. See [Zoho Bookings vs Meeticulous](/compare/zoho-bookings-alternative) for the details."
+    },
+    {
+      "h2": "3. Topmate: for creators who want a marketplace"
+    },
+    {
+      "p": "Topmate has no subscription. It takes 10% of sales through your own link and 20% when a new customer finds you in its marketplace. UPI is built in, and it suits mentors and career coaches selling 1:1 calls. The cost grows with you: on ₹1,00,000 of sales, 10% plus GST is ₹11,800."
+    },
+    {
+      "p": "We compare the two in [Topmate vs Meeticulous](/compare/topmate-alternative), and cover more creator platforms in [Topmate alternatives in India](/blog/topmate-alternatives-india)."
+    },
+    {
+      "h2": "4. Calendly: for clients who pay from abroad"
+    },
+    {
+      "p": "Calendly is the best-known name, and overseas clients will recognise the booking page. The free plan allows one event type, where Cal.com’s is unlimited, so you give something up by moving. Payments work through Stripe or PayPal on paid plans, from $10 a seat a month billed yearly. A Calendly community manager confirmed in December 2025 that it does not support UPI."
+    },
+    {
+      "p": "Our [Calendly vs Meeticulous page](/compare/calendly-alternative) shows where each one fits."
+    },
+    {
+      "h2": "5. TidyCal: pay once instead of monthly"
+    },
+    {
+      "p": "TidyCal sells an Individual Lifetime plan for a single payment of $29, and its free plan already allows unlimited bookings. It takes payments through Stripe or PayPal, with a 1% platform fee on Stripe payments unless you are on Pro. Unlike Cal.com’s free plan, TidyCal’s includes repeating and package bookings. If you have a working Stripe account, it can cost less than almost anything here, including us."
+    },
+    {
+      "p": "See [TidyCal vs Meeticulous](/compare/tidycal-alternative)."
+    },
+    {
+      "h2": "6. Setmore: a free calendar for a small team"
+    },
+    {
+      "p": "Setmore’s free plan covers up to four users with unlimited appointments, which is more generous for a small salon or studio than Cal.com’s one-user free plan. Pro is $5 a user a month billed yearly. Payments run through Square, Stripe, PayPal or LawPay, and Setmore’s SMS reminders are not sent to Indian numbers."
+    },
+    {
+      "p": "More in [Setmore vs Meeticulous](/compare/setmore-alternative)."
+    },
+    {
+      "h2": "7. SimplyBook.me: many features, metered bookings"
+    },
+    {
+      "p": "SimplyBook.me is built for salons, clinics and classes, with extras such as point of sale and a client app on paid plans. You pay by volume: 10 bookings a month on the free plan, then 100 a month on Basic at €11.90 a month billed yearly. WhatsApp and SMS messages use paid credits, at $8 for 100."
+    },
+    {
+      "p": "More in [SimplyBook.me vs Meeticulous](/compare/simplybook-alternative)."
+    },
+    {
+      "h2": "8. Acuity Scheduling: for studios billing in dollars"
+    },
+    {
+      "p": "Acuity has no free plan. After a 7-day trial, Starter costs $16 a month billed yearly or $20 month to month, before taxes. It takes payments and deposits through Stripe, Square, PayPal or Venmo. It is a mature product for studios with overseas clients, and a hard one to justify if your clients pay in rupees."
+    },
+    {
+      "p": "More in [Acuity vs Meeticulous](/compare/acuity-alternative)."
+    },
+    {
+      "h2": "When Cal.com is still the better choice"
+    },
+    {
+      "ul": [
+        "<b>You only need scheduling.</b> One user, unlimited links and unlimited calendars for $0 is a better free scheduler than ours.",
+        "<b>You run a team.</b> Round-robin and collective bookings are on Teams, from $12 a user a month billed yearly.",
+        "<b>You are a developer.</b> Cal.com has an API, and Cal.diy, its community edition, is open source under the MIT licence for people who want to host it themselves.",
+        "<b>You already collect through Stripe.</b> Cal.com lists no commission of its own on Stripe or PayPal payments."
+      ]
+    },
+    {
+      "h2": "How to switch from Cal.com without losing bookings"
+    },
+    {
+      "steps": [
+        "Write down your current event types: name, length, price and the hours you offer.",
+        "Set up the same services on the new tool and connect the same Google Calendar, so existing Cal.com bookings block those times.",
+        "Make one real booking yourself, pay by UPI, and check the confirmation and the calendar entry.",
+        "Replace your link everywhere at once: Instagram bio, WhatsApp, Google Business Profile and email signature.",
+        "Turn off new bookings on Cal.com, but keep the account open until the last booked appointment is over."
+      ]
+    },
+    {
+      "h2": "Which Cal.com alternative should you pick?"
+    },
+    {
+      "p": "Start with how your clients pay. If they pay by UPI, choose between Meeticulous (no gateway account needed), Zoho Bookings (your own Razorpay, good for teams) and Topmate (a marketplace, for a share of each sale). If they pay from abroad by card, Cal.com, Calendly and TidyCal are stronger. If nobody pays at booking, keep Cal.com’s free plan."
+    },
+    {
+      "p": "For a wider list, read [paid appointment booking apps in India](/blog/paid-appointment-booking-apps-india) or the guide to [booking apps that take UPI](/blog/upi-appointment-booking-apps-india). You can also see [every comparison we publish](/compare)."
+    },
+    {
+      "faqTitle": "Cal.com alternatives: FAQ",
+      "faq": [
+        {
+          "q": "What is the best Cal.com alternative in India?",
+          "a": "For paid appointments with Indian clients, Meeticulous is the simplest Cal.com alternative because UPI is built in and you need no gateway account. Zoho Bookings is better for teams that want their own Razorpay account, and Topmate for creators who want a marketplace."
+        },
+        {
+          "q": "Does Cal.com support UPI or Razorpay?",
+          "a": "Cal.com’s pricing page lists Stripe and PayPal payments and does not mention UPI or Razorpay, checked on 24 December 2026. Its own Cal Pay is a third option, with fees on each payment and each withdrawal."
+        },
+        {
+          "q": "Is Cal.com free in India?",
+          "a": "Yes. Cal.com’s Individuals plan is free for one user, with unlimited links and calendars. Teams costs $12 per user a month when billed yearly. Prices are shown in dollars."
+        },
+        {
+          "q": "Is there a free Cal.com alternative with UPI?",
+          "a": "Yes. Meeticulous Starter costs ₹0 and takes UPI at booking, with a 9% commission on paid appointments. Topmate also has no subscription and takes 10% of each sale through your own link."
+        },
+        {
+          "q": "Does Cal.com send WhatsApp reminders?",
+          "a": "Yes. Cal.com workflows can send WhatsApp reminders, and each message uses credits. If the credits run out, Cal.com’s help pages say timed reminders to attendees go by email instead."
+        },
+        {
+          "q": "Can I use Stripe in India with Cal.com?",
+          "a": "Only if Stripe accepts your business. Stripe is invite-only in India, and its documentation says it supports a select number of businesses with a focus on international expansion. If you already have an account, Cal.com can use it."
+        }
+      ]
+    }
+  ]
+},
+{
   "slug": "upi-appointment-booking-apps-india",
   "title": "Appointment Booking Apps That Take UPI in India (2027)",
   "date": "Dec 23, 2026",
@@ -842,7 +1160,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "<b>How much advance to ask for:</b> for sessions under ₹1,000, take the full fee. For longer or costlier work, such as a ₹5,000 assessment, an advance of 20% to 30% is common and still filters out casual bookings. Whatever you choose, say on the booking page whether the advance counts towards the final fee."
+      "p": "<b>How much advance to ask for:</b> for sessions under ₹1,000, take the full fee. For longer or costlier work, such as a ₹5,000 assessment, an advance of 20% to 30% is common and still filters out casual bookings. Whatever you choose, say on the booking page whether the advance counts towards the final fee. On Meeticulous the client pays the full service price at booking. To take only an advance, list a service priced at the advance and collect the rest later."
     },
     {
       "h2": "Set your refund rule first"
@@ -855,7 +1173,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "Show the rule on the booking page before payment, not after. Clients accept a clear rule; they argue with a surprise one. To see what no-shows cost you today, try the [no-show cost calculator](/tools/no-show-cost-calculator)."
+      "p": "Show the rule on the booking page before payment, not after. Clients accept a clear rule; they argue with a surprise one. Bookings paid on Meeticulous follow one rule for every host: full refund 24 hours or more before, half from 6 to 24 hours, and none under 6 hours. To see what no-shows cost you today, try the [no-show cost calculator](/tools/no-show-cost-calculator)."
     },
     {
       "quote": "“Accept payments without a website or app.”",
@@ -1505,14 +1823,14 @@ export const BLOG_POSTS = [
       "h2": "How clinics use Meeticulous"
     },
     {
-      "p": "Patients choose a slot on your page, verify their phone number and pay the fee or an advance by UPI. You and the patient get WhatsApp and email confirmations and reminders 24 hours and 1 hour before. It does not store prescriptions or medical records. See [booking for doctors](/for/doctors) and [appointment reminders](/features/notifications)."
+      "p": "Patients choose a slot on your page, verify their phone number and pay the full fee by UPI when they book. To take only an advance, list a service priced at the advance and collect the rest at the clinic. You and the patient get WhatsApp and email confirmations and reminders 24 hours and 1 hour before (on the free Starter plan, WhatsApp reminders run for your first 14 days of bookings, then email). It does not store prescriptions or medical records. See [booking for doctors](/for/doctors) and [appointment reminders](/features/notifications)."
     },
     {
       "faqTitle": "Clinic booking software: FAQ",
       "faq": [
         {
           "q": "Which software is best for clinic appointment booking in India?",
-          "a": "For a multi-doctor clinic that needs records and billing, a clinic-management system such as DocPulse, MocDoc or Eka Care. For a single practitioner who wants online booking with advance UPI payment, a booking tool such as Meeticulous is cheaper and faster to set up."
+          "a": "For a multi-doctor clinic that needs records and billing, a clinic-management system such as DocPulse, MocDoc or Eka Care. For a single practitioner who wants online booking with UPI payment at the time of booking, a booking tool such as Meeticulous is cheaper and faster to set up."
         },
         {
           "q": "How can a clinic reduce patient no-shows?",
@@ -1548,7 +1866,7 @@ export const BLOG_POSTS = [
     "A paid consultation booking page lets clients pick a slot and pay your fee by UPI before the call.",
     "Consulting fees carry 18% GST once you are registered; registration is required above ₹20 lakh turnover.",
     "Booking tools rarely issue your GST invoice to the client; you still raise it from your own billing.",
-    "Within ICAI rules, keep the booking page factual: services, fees and times, no solicitation."
+    "To be careful with ICAI rules, send the link one-to-one to clients who have asked to meet you, and keep the priced page off your website and social media."
   ],
   "body": [
     {
@@ -1641,7 +1959,7 @@ export const BLOG_POSTS = [
         "Ask for PAN and GSTIN in the booking form if clients will need a B2B invoice.",
         "Take the fee by UPI at booking, so the slot is confirmed only once paid.",
         "Raise your GST invoice from your billing software after the session.",
-        "Share the link with existing clients and on your firm’s own website."
+        "Send the link one-to-one, only to clients who have already asked to meet you. Keep it off your firm’s website and social media, because the page shows your fees."
       ]
     },
     {
@@ -1684,13 +2002,13 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "Keep compliance work you price per engagement, such as audits, off the booking page; use it for advice sessions with a fixed length and fee. Add a short intake question, such as the client’s business type and turnover band, so you arrive prepared."
+      "p": "Keep compliance work you price per engagement, such as audits, off the booking page; use it for advice sessions with a fixed length and fee. In the service description, ask clients to add a note when they book with their business type and turnover band, so you arrive prepared."
     },
     {
       "h2": "Stay within ICAI rules"
     },
     {
-      "p": "ICAI restricts how chartered accountants advertise and solicit work. A booking page that lists services, fees and available times is information for clients who already want to consult you; keep it factual and avoid claims of superiority. Our guide on [getting clients for a CA firm within ICAI rules](/blog/how-to-get-clients-for-ca-firm) covers this in detail."
+      "p": "ICAI restricts how chartered accountants advertise and solicit work, and its 2020 website advisory lists professional fees among the content a firm’s website should not carry. So treat a priced booking page as something you send one-to-one, to a client who has already asked to meet you. Do not link it from your firm’s website or post it on social media. Keep the page factual and avoid claims of superiority. The rules have been under revision, so check the current ICAI guidance for your own practice. Our guide on [getting clients for a CA firm within ICAI rules](/blog/how-to-get-clients-for-ca-firm) covers this in detail."
     },
     {
       "p": "On Meeticulous, clients pick a slot, verify their phone and pay by UPI; Pro takes 0% Meeticulous platform commission on appointments for ₹199 a month. See [booking for chartered accountants](/for/chartered-accountants) and work out tax with the [GST calculator](/tools/gst-calculator)."
@@ -1712,7 +2030,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "Can a chartered accountant use an online booking page?",
-          "a": "Yes, as long as the page stays factual: services, fees and available times. ICAI rules restrict solicitation and claims of superiority, not giving clients a way to book."
+          "a": "The careful way is to use it privately. Share the link one-to-one with clients who have already asked to meet you, and do not put a priced page on your firm’s website or social media. ICAI restricts solicitation and advertising, and its guidance changes, so check the current version before you start."
         }
       ]
     }
@@ -1839,7 +2157,7 @@ export const BLOG_POSTS = [
             "₹0, no subscription",
             "Yes, built in",
             "10% on your own link, 20% for marketplace buyers, + 18% GST; about 2% transaction charge",
-            "WhatsApp booking confirmation; reminders not stated",
+            "Yes, on paid bookings",
             "Not stated",
             "Yes"
           ],
@@ -1884,7 +2202,7 @@ export const BLOG_POSTS = [
             "₹0",
             "No",
             "0% on Stripe and PayPal",
-            "Workflow messages with fixed text",
+            "Yes, through workflows, using message credits",
             "Not stated",
             "Card only (Stripe, PayPal), in practice clients abroad"
           ],
@@ -2127,7 +2445,7 @@ export const BLOG_POSTS = [
       "p": "<b>Strengths:</b> pay-at-booking by UPI without opening your own gateway account; 0% platform commission on Pro appointments; WhatsApp and email reminders 24 hours and 1 hour before (WhatsApp on every booking on Pro, for your first 14 days of bookings on Starter); TDS and TCS worked out for you and shown on your dashboard."
     },
     {
-      "p": "<b>Limits:</b> payouts wait until your KYC is complete. Meeticulous issues a GST invoice for its own commission, not for your fee to your client. It is single-host (no multi-staff or round-robin), syncs with Google Calendar only (no Outlook or iCloud), has no mobile app, Zapier or public API, and is built for clients paying in India. It is also a young product with no marketplace audience of the size Topmate has. Full list: [what Meeticulous does not do yet](/help/docs/whats-not-supported-yet)."
+      "p": "<b>Limits:</b> payouts wait until your KYC is complete. Meeticulous issues a GST invoice for its own commission, not for your fee to your client. It is single-host (no multi-staff or round-robin), takes one client per slot (no group classes), syncs with Google Calendar only (no Outlook or iCloud), has no mobile app, Zapier or public API, and is built for clients paying in India. It is also a young product with no marketplace audience of the size Topmate has. Full list: [what Meeticulous does not do yet](/help/docs/whats-not-supported-yet)."
     },
     {
       "p": "<b>Choose it if</b> your clients pay in rupees. Stay on Starter until your paid bookings pass about ₹1,111 a month (Pro yearly) or ₹2,212 a month (Pro monthly); above that, Pro costs less than the 9%."
@@ -2145,7 +2463,7 @@ export const BLOG_POSTS = [
       "p": "<b>Payment at booking:</b> yes, by UPI or card; Topmate collects the money and processes INR withdrawals within 7 days of your request."
     },
     {
-      "p": "<b>Strengths:</b> nothing to pay until you earn; UPI built in; WhatsApp booking confirmation; pages for therapists, astrologers, CAs and tutors, and a marketplace that can send you new clients."
+      "p": "<b>Strengths:</b> nothing to pay until you earn; UPI built in; WhatsApp reminders on paid bookings; pages for therapists, astrologers, CAs and tutors, and a marketplace that can send you new clients."
     },
     {
       "p": "<b>Limits:</b> the cost grows with every booking. At 50 bookings of ₹1,000 a month you pay about ₹7,080. It is Google Calendar only. It issues a monthly tax invoice for its own fee to creators with a GSTIN, but not, as far as its pages say, a GST invoice to your client."
@@ -2253,7 +2571,7 @@ export const BLOG_POSTS = [
       "p": "<b>Payment at booking:</b> card only, through Stripe, PayPal or Cal Pay. No Razorpay, Cashfree or UPI. With Stripe you can save a card and charge a no-show fee later, which is useful for clients abroad."
     },
     {
-      "p": "<b>Limits:</b> WhatsApp workflow messages exist but use fixed text. For rupee clients you would add a separate payment link."
+      "p": "<b>Limits:</b> WhatsApp workflow messages exist, but they use fixed text and message credits. For rupee clients you would add a separate payment link. More in our [Cal.com alternative comparison](/compare/cal-com-alternative)."
     },
     {
       "p": "<b>Choose it if</b> you want the best free scheduler for clients who pay by card, or you can self-host."
@@ -2277,7 +2595,7 @@ export const BLOG_POSTS = [
       "p": "<b>Limits:</b> Setmore’s SMS policy lists India (+91) among the countries its text reminders cannot reach, so Indian clients get email only."
     },
     {
-      "p": "<b>Choose it if</b> you need a free shared calendar for a small team and collect payment some other way."
+      "p": "<b>Choose it if</b> you need a free shared calendar for a small team and collect payment some other way. If you want UPI at booking, see this [Setmore alternative for India](/compare/setmore-alternative)."
     },
     {
       "h2": "Picktime: free and unlimited, but PayPal only"
@@ -2385,7 +2703,7 @@ export const BLOG_POSTS = [
             "Yoga and fitness",
             "Meeticulous Pro",
             "Picktime",
-            "Paid sessions by UPI. Picktime if you mostly need a free class timetable and collect fees separately."
+            "Paid 1:1 sessions by UPI. Picktime if you mostly need a free class timetable and collect fees separately."
           ],
           [
             "Fitness trainers",
@@ -2403,7 +2721,7 @@ export const BLOG_POSTS = [
             "Lawyers and CAs",
             "Meeticulous Pro",
             "Zoho Bookings",
-            "A paid consultation by UPI from your own link, with no marketplace listing (the Bar Council and ICAI restrict soliciting work); Zoho for a firm with several partners."
+            "A paid consultation by UPI from a link you send one-to-one, with no marketplace listing (the Bar Council and ICAI restrict soliciting work); Zoho for a firm with several partners."
           ],
           [
             "Creators",
@@ -2492,7 +2810,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "Do booking apps send WhatsApp appointment reminders?",
-          "a": "DaySchedule sends WhatsApp reminders on paid plans, Zoho Bookings on Premium with your own WhatsApp Business account, and SimplyBook.me through paid credits. Topmate sends a WhatsApp booking confirmation. Meeticulous sends WhatsApp and email reminders 24 hours and 1 hour before: on every booking on Pro, and for your first 14 days of bookings on Starter."
+          "a": "DaySchedule sends WhatsApp reminders on paid plans, Zoho Bookings on Premium with your own WhatsApp Business account, and SimplyBook.me through paid credits. Topmate lists WhatsApp reminders on paid bookings, and Cal.com sends them through workflows, using message credits. Meeticulous sends WhatsApp and email reminders 24 hours and 1 hour before: on every booking on Pro, and for your first 14 days of bookings on Starter."
         },
         {
           "q": "Do I need to issue a GST invoice for online consultations?",
@@ -2500,7 +2818,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "How do refunds and no-shows work when clients pay at booking?",
-          "a": "You set the policy. Meeticulous’s standard policy refunds 100% if the client cancels 24 hours or more ahead, 50% at 6 to 24 hours, and nothing later or for a no-show. On Topmate you can keep the fee for no-shows on non-refundable sessions. DaySchedule refunds are manual in Razorpay."
+          "a": "Meeticulous refunds 100% if the client cancels 24 hours or more ahead, 50% at 6 to 24 hours, and nothing later or for a no-show. That is the same for every host today. On Topmate you can keep the fee for no-shows on non-refundable sessions. DaySchedule refunds are manual in Razorpay."
         },
         {
           "q": "When do I get paid?",
@@ -2682,7 +3000,7 @@ export const BLOG_POSTS = [
     },
     {
       "ul": [
-        "<b>Payment not finished:</b> if the guest closes Razorpay, they land on a calm screen with Rupy, our mascot, and a Pay button. Nothing is lost.",
+        "<b>Payment not finished:</b> if the guest closes Razorpay, they land on a clear screen with Rupy, our mascot, and a Pay button. Nothing is lost.",
         "<b>Swipe to pay on phones:</b> a swipe is harder to trigger by accident than a tap while scrolling.",
         "<b>Confirming:</b> while we check the payment with Razorpay, the guest sees our four-mascot crew instead of a spinner.",
         "<b>Done:</b> each checkout ends on its own short line: \"You're booked.\", \"It's yours.\", \"You're enrolled.\", \"You're in.\" or \"You're on Pro.\""
@@ -2825,7 +3143,7 @@ export const BLOG_POSTS = [
           ],
           [
             "Service",
-            "Anything bookable you offer: a session, a consult, a class or a review. Each has a title, duration, price and mode (online, in person or both)."
+            "Anything one client can book with you: a session, a consult, a one-to-one class or a review. Each has a title, duration, price and mode (online, in person or both)."
           ],
           [
             "Booking link",
@@ -3923,7 +4241,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "Meeticulous is a booking page for Indian professionals that takes payment by UPI and card through Razorpay and sends reminders. For foreign clients, you may still invoice through a card link, PayPal or wire, but a booking link saves the back and forth on time slots. Starter is free with a 9% platform commission; Pro is ₹199 a month with 0% commission on appointments. See [how it works](/how-it-works)."
+      "p": "Meeticulous is a booking page for Indian professionals that takes payment by UPI and card through Razorpay and sends reminders. For foreign clients, you may still invoice through a card link, PayPal or wire, but a booking link saves the back and forth on time slots. Slots show in your own time zone, so say IST when you send the link. Starter is free with a 9% platform commission; Pro is ₹199 a month with 0% commission on appointments. See [how it works](/how-it-works)."
     },
     {
       "faq": [
@@ -4093,7 +4411,7 @@ export const BLOG_POSTS = [
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "[Meeticulous](/for/architects) gives you one booking page for paid site visits and consultations. The client picks a time, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 6% on products, courses and memberships, everything included. Guests pay a ₹10 Platform Fee, GST included. See [pricing](/pricing) for details."
+      "p": "[Meeticulous](/for/architects) gives you one booking page for paid site visits and consultations. The client picks a time, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 6% on products, courses and memberships, everything included. Guests pay a ₹10 Platform Fee, GST included, on appointments of ₹300 or more. See [pricing](/pricing) for details."
     },
     {
       "h2": "Frequently asked questions"
@@ -4299,7 +4617,7 @@ export const BLOG_POSTS = [
       "h2": "Make booking and paying the easy part"
     },
     {
-      "p": "Once someone says yes, do not lose them in \"which time suits you?\" messages and a UPI screenshot hunt. Send one link where they pick a slot and pay. That is what [Meeticulous for business consultants](/for/business-consultant) and coaches does: the client books, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 6% on products, courses and memberships, everything included. Clients pay a ₹10 Platform Fee, GST included."
+      "p": "Once someone says yes, do not lose them in \"which time suits you?\" messages and a UPI screenshot hunt. Send one link where they pick a slot and pay. That is what [Meeticulous for business consultants](/for/business-consultant) and coaches does: the client books, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments and 6% on products, courses and memberships, everything included. Clients pay a ₹10 Platform Fee, GST included, on appointments of ₹300 or more."
     },
     {
       "p": "If one-on-one sessions are your plan, our [setup guide](/blog/get-started-with-meeticulous) covers publishing your first service."
@@ -4560,7 +4878,7 @@ export const BLOG_POSTS = [
     {
       "info": {
         "title": "Where Meeticulous fits",
-        "text": "Meeticulous gives you one booking page: clients pick a slot, pay by UPI or card through Razorpay, and get WhatsApp or email reminders. Starter is free with a 9% platform commission; Pro is ₹199 a month (or ₹1,199 a year) with 0% commission on appointments. Guests pay a ₹10 Platform Fee, GST included. See [how it works](/how-it-works) or the [pricing page](/pricing)."
+        "text": "Meeticulous gives you one booking page: clients pick a slot, pay by UPI or card through Razorpay, and get WhatsApp or email reminders. Starter is free with a 9% platform commission; Pro is ₹199 a month (or ₹1,199 a year) with 0% commission on appointments. Guests pay a ₹10 Platform Fee, GST included, on appointments of ₹300 or more. See [how it works](/how-it-works) or the [pricing page](/pricing)."
       }
     },
     {
@@ -4774,7 +5092,7 @@ export const BLOG_POSTS = [
       "p": "For the paid discovery call. Meeticulous gives you one booking link where a business owner picks a slot, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. No back and forth on timings, and the call is paid before it starts."
     },
     {
-      "p": "Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments, and 6% (everything included) on digital products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included. See [pricing](/pricing)."
+      "p": "Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments, and 6% (everything included) on digital products, courses and memberships. Guests pay a ₹10 Platform Fee, GST included, on appointments of ₹300 or more. See [pricing](/pricing)."
     },
     {
       "p": "If you build sites for clinics or salons, you can also point them to a [booking page with online payments](/features/payments) instead of building a booking system from scratch."
@@ -5000,7 +5318,7 @@ export const BLOG_POSTS = [
       "p": "For the paid strategy call. Meeticulous gives you one booking link where a business owner picks a slot, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders, so the call actually happens."
     },
     {
-      "p": "Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments, and 6% (everything included) on digital products, courses and memberships if you also sell, say, an audit template. Guests pay a ₹10 Platform Fee, GST included. Details are on the [pricing page](/pricing)."
+      "p": "Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year with 0% Meeticulous platform commission on appointments, and 6% (everything included) on digital products, courses and memberships if you also sell, say, an audit template. Guests pay a ₹10 Platform Fee, GST included, on appointments of ₹300 or more. Details are on the [pricing page](/pricing)."
     },
     {
       "faq": [
@@ -5185,7 +5503,7 @@ export const BLOG_POSTS = [
       "p": "Two cautions. The advisory bars fees on your website, so do not link a priced booking page from the website or post it on social media. Share the link one-to-one, only with someone who has already asked to meet you. And check the current ICAI guidelines for your own setup, because the rules on write-ups have been under revision."
     },
     {
-      "p": "If you set one up, [Meeticulous for chartered accountants](/for/chartered-accountants) gives you a booking link where the client picks a slot, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. The Starter plan is free with a 9% Meeticulous platform commission. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments. Clients pay a ₹10 Platform Fee, GST included. For quick sums during a call, our [GST calculator](/tools/gst-calculator) is free."
+      "p": "If you set one up, [Meeticulous for chartered accountants](/for/chartered-accountants) gives you a booking link where the client picks a slot, pays by UPI or card through Razorpay, and gets WhatsApp and email reminders. The Starter plan is free with a 9% Meeticulous platform commission. Pro is ₹199 a month or ₹1,199 a year with 0% commission on appointments. Clients pay a ₹10 Platform Fee, GST included, on appointments of ₹300 or more. For quick sums during a call, our [GST calculator](/tools/gst-calculator) is free."
     },
     {
       "faq": [
@@ -5396,7 +5714,7 @@ export const BLOG_POSTS = [
       "p": "Many freelancers start with a paid discovery call or a fixed first session: a 30-minute brand review, a website audit, a makeup trial. [Meeticulous](/pricing) gives you one booking link where the client picks a time and pays by UPI or card through Razorpay, and both of you get WhatsApp and email reminders."
     },
     {
-      "p": "Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year, with 0% commission on appointments and 6% on products, courses and memberships, everything included. Guests pay a ₹10 Platform Fee, GST included. If you sell templates or presets as well, they can go on the same page."
+      "p": "Starter is free, with a 9% Meeticulous platform commission on appointments and 12% on products, courses and memberships. Pro is ₹199 a month or ₹1,199 a year, with 0% commission on appointments and 6% on products, courses and memberships, everything included. Guests pay a ₹10 Platform Fee, GST included, on appointments of ₹300 or more. If you sell templates or presets as well, they can go on the same page."
     },
     {
       "h2": "Frequently asked questions"
@@ -7903,7 +8221,7 @@ export const BLOG_POSTS = [
       "p": "The tedious part of any meeting isn't the notice — it's the back-and-forth to lock a time everyone can make. A notice fixes one time and hopes it works. A booking link flips it: you offer the open slots and people claim one."
     },
     {
-      "p": "That's the calmer way, and it's what I built [Meeticulous](/become-a-host) for — one link that lets people book, with email and WhatsApp reminders sent automatically so you're not the one chasing. For recurring committee or team meetings, learning [how to book an appointment online](/blog/how-to-book-an-appointment-online) can replace the confirmation thread entirely. And when you're wrangling a group's availability, a [scheduling poll](/blog/scheduling-poll-group-meeting) beats a wall of \"I'm free Tuesday\" replies."
+      "p": "That's the easier way, and it's what I built [Meeticulous](/become-a-host) for — one link that lets people book, with email and WhatsApp reminders sent automatically so you're not the one chasing. For recurring committee or team meetings, learning [how to book an appointment online](/blog/how-to-book-an-appointment-online) can replace the confirmation thread entirely. And when you're wrangling a group's availability, a [scheduling poll](/blog/scheduling-poll-group-meeting) beats a wall of \"I'm free Tuesday\" replies."
     },
     {
       "faq": [
@@ -8275,7 +8593,7 @@ export const BLOG_POSTS = [
       "h2": "4. Cal.com: best free plan if you charge in dollars"
     },
     {
-      "p": "The [Cal.com pricing page](https://cal.com/pricing) lists a free-forever plan for one user with unlimited event types and calendars, email and SMS notifications, and Stripe and PayPal payments included. Teams is US$12 per user a month on yearly billing and Organizations US$28. It is generous for free, but for Indian clients the same gateway problem applies: Stripe accounts are invite-only for Indian businesses, and PayPal in India handles cross-border payments only. Good for freelancers billing international clients."
+      "p": "The [Cal.com pricing page](https://cal.com/pricing) lists a free-forever plan for one user with unlimited event types and calendars, email and SMS notifications, and Stripe and PayPal payments included. Teams is US$12 per user a month on yearly billing and Organizations US$28. It is generous for free, but for Indian clients the same gateway problem applies: Stripe accounts are invite-only for Indian businesses, and PayPal in India handles cross-border payments only. Good for freelancers billing international clients. If your clients pay in rupees, see our [Cal.com alternative for India](/compare/cal-com-alternative)."
     },
     {
       "h2": "5. Topmate: best for creators who want marketplace discovery"
@@ -8287,7 +8605,7 @@ export const BLOG_POSTS = [
       "h2": "6. Setmore: best free plan for a small team"
     },
     {
-      "p": "The [Setmore pricing page](https://www.setmore.com/pricing) lists a Free plan for up to 4 users with unlimited appointments and email reminders. Pro is US$5 per user a month on yearly billing or US$12 monthly, and adds SMS reminders with 500 SMS credits per team member each month, though Setmore notes availability varies by country. Payments run through Square, Stripe and PayPal, and deposits are Pro-only. A good fit for a small salon or studio that does not need UPI at booking."
+      "p": "The [Setmore pricing page](https://www.setmore.com/pricing) lists a Free plan for up to 4 users with unlimited appointments and email reminders. Pro is US$5 per user a month on yearly billing or US$12 monthly, and adds SMS reminders with 500 SMS credits per team member each month, though Setmore notes availability varies by country. Payments run through Square, Stripe and PayPal, and deposits are Pro-only. A good fit for a small salon or studio that does not need UPI at booking. If you do, compare it with a [Setmore alternative that takes UPI](/compare/setmore-alternative)."
     },
     {
       "h2": "7. Picktime: lowest listed per-user price"
@@ -10567,7 +10885,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "You can set up a booking page in five minutes and let people pay for your time the moment they book. That's the calm version of \"make money from home\" — no audience to build, no funnel, no chasing. Just your craft, and a way to charge for it."
+      "p": "You can set up a booking page in five minutes and let people pay for your time the moment they book. That's the honest version of \"make money from home\" — no audience to build, no funnel, no chasing. Just your craft, and a way to charge for it."
     },
     {
       "faq": [
@@ -10828,7 +11146,7 @@ export const BLOG_POSTS = [
       "p": "Cross-check credentials on the RCI register, ask a GP or a trusted friend for a referral, and read reviews with a pinch of salt. For a wider method that applies to any professional you hire, see our guide on [how to find and book an expert online](/blog/how-to-find-book-expert-online)."
     },
     {
-      "h2": "A calmer way to book — for clients and practitioners"
+      "h2": "An easier way to book, for clients and practitioners"
     },
     {
       "p": "Booking a first session should take one link, not five WhatsApp messages. For practitioners, that same link removes the back-and-forth that eats your evenings. If you are just setting up, see [how to start an online consultation practice](/blog/start-online-consultation-practice-india)."
@@ -11719,7 +12037,7 @@ export const BLOG_POSTS = [
       "h2": "Why we write these down"
     },
     {
-      "p": "Shipping is not just features; it is the hundred small corrections that make the product feel calm. Writing the boring fixes down keeps us honest and gives you a real record of what changed. It is the same reason we [build in public](/blog/building-in-public-why-we-blog). For the bigger October items, see [product OTP and verification badges](/blog/product-otp-and-verification-badges). Ready to put it to use? [Set up your page](/become-a-host). The craft is yours; the machinery is ours."
+      "p": "Shipping is not just features; it is the hundred small corrections that make the product feel finished. Writing the boring fixes down keeps us honest and gives you a real record of what changed. It is the same reason we [build in public](/blog/building-in-public-why-we-blog). For the bigger October items, see [product OTP and verification badges](/blog/product-otp-and-verification-badges). Ready to put it to use? [Set up your page](/become-a-host). The craft is yours; the machinery is ours."
     },
     {
       "faq": [
@@ -12403,7 +12721,7 @@ export const BLOG_POSTS = [
       "h2": "Book a call people can actually pay for"
     },
     {
-      "p": "Once your 30 minute call has a link, an agenda, and reminders, you have built a small product: a bookable, repeatable slot. That is the calm way to sell your time."
+      "p": "Once your 30 minute call has a link, an agenda, and reminders, you have built a small product: a bookable, repeatable slot. That is how you sell your time without chasing anyone for it."
     },
     {
       "p": "Stop the \"when are you free?\" thread — set up a bookable 30-min slot people pay for. With [Meeticulous](/become-a-host), one link books the call, collects payment over UPI or Razorpay, and sends the reminders, so the half hour is the only thing you have to show up for. See [how to book an appointment online](/blog/how-to-book-an-appointment-online) to get the slot live. The craft is yours. The machinery is ours."
@@ -12595,7 +12913,7 @@ export const BLOG_POSTS = [
       "p": "A good poll flow is just three moves: [pick your times, share the link, and book the winner](https://calendly.com/scheduling/meeting-polls.html). That's it. If you find yourself building a grid in Google Sheets, color-coding cells, and pinging people to fill their row, you've rebuilt a worse version of a tool that already exists."
     },
     {
-      "p": "For the meetings that are really one-on-one — client calls, mentoring, interviews — skip the poll entirely. Send a booking link and let people self-serve. That's the calm path: [group scheduling without the spreadsheet](/blog/how-to-book-an-appointment-online) for the group case, and a [personal booking page](/become-a-host) for the rest. If you're weighing tools for the solo-creator version of this, our [Topmate alternative](/compare/topmate-alternative) breakdown covers the options, and a simple [30-minute call setup](/blog/30-minute-call-setup) is often all you need."
+      "p": "For the meetings that are really one-on-one — client calls, mentoring, interviews — skip the poll entirely. Send a booking link and let people self-serve. That's the short path: [group scheduling without the spreadsheet](/blog/how-to-book-an-appointment-online) for the group case, and a [personal booking page](/become-a-host) for the rest. If you're weighing tools for the solo-creator version of this, our [Topmate alternative](/compare/topmate-alternative) breakdown covers the options, and a simple [30-minute call setup](/blog/30-minute-call-setup) is often all you need."
     },
     {
       "h2": "Conclusion: poll for groups, link for one-on-ones"
@@ -13818,16 +14136,16 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "That is exactly what [Meeticulous](/become-a-host) does: one link books the slot, collects the payment, and fires the reminders. UPI and Razorpay for money in, Google Calendar and Meet built in, and 0% platform commission on Pro appointments. The craft is yours. The machinery is ours."
+      "p": "That is exactly what [Meeticulous](/become-a-host) does: one link books the slot, collects the payment, and fires the reminders. UPI and Razorpay for money in, Google Calendar and Meet built in, and 0% platform commission on Pro appointments. Each booking is one client and one session, so track packages and group batches separately. The craft is yours. The machinery is ours."
     },
     {
       "info": {
         "title": "The quiet win: you stop asking to be paid",
-        "text": "When payment is built into the booking, the most awkward conversation in the job disappears — chasing the fee. If you still bill by hand, here are [polite payment reminder messages](/templates#payment-reminders). But the calmer fix is to collect at booking so the ask never happens."
+        "text": "When payment is built into the booking, the most awkward conversation in the job disappears — chasing the fee. If you still bill by hand, here are [polite payment reminder messages](/templates#payment-reminders). But the better fix is to collect at booking so the ask never happens."
       }
     },
     {
-      "h2": "Staying calm as you grow"
+      "h2": "Staying in control as you grow"
     },
     {
       "p": "The moment you have more than a handful of clients, the admin compounds. Reschedules, package tracking, invoices, chasing payment, remembering who is due. This is the point where good trainers quietly burn out — not from the training, but from the machinery around it."
@@ -15973,7 +16291,7 @@ export const BLOG_POSTS = [
       "p": "This is exactly what [Meeticulous](/) gives the expert's side: [one link that books the slot and collects payment](/features/online-scheduling), UPI and Razorpay, Google Meet built in, and email plus WhatsApp reminders. If the expert you want does not have a link like this yet, that is fine — but the smoothest ones already do. Choosing between platforms? This [Topmate alternative breakdown](/compare/topmate-alternative) covers what to look for. Paying also changes the relationship: when you make a fair exchange for their time, you both treat the session as real work. Free advice gets free effort."
     },
     {
-      "h2": "The calm way to do this"
+      "h2": "The easy way to do this"
     },
     {
       "p": "Stop cold-DMing experts and hoping. Decide your problem, find someone vetted, run the ten-minute checks, ask two sharp questions, and book a small paid session you can actually pay for. If it works, book again. If not, you are out one session, not one month."
@@ -16977,7 +17295,7 @@ export const BLOG_POSTS = [
       "h2": "Where Meeticulous fits"
     },
     {
-      "p": "Meeticulous gives yoga teachers a booking page at meeticulous.com/yourname for trial classes, 1:1 sessions and workshops. Students pay up-front by UPI, card or netbanking, the booking confirms automatically on payment, and Google Meet links are generated for online sessions. Email and WhatsApp confirmations and reminders go out automatically, and students book with a phone OTP, with no app to download. See the [Meeticulous page for yoga instructors](/for/yoga-instructors) for how teachers set it up."
+      "p": "Meeticulous gives yoga teachers a booking page at meeticulous.com/yourname for 1:1 sessions and trial classes, booked by one student at a time. Each slot takes one student, so keep monthly group batches on your own UPI routine. Students pay up-front by UPI, card or netbanking, the booking confirms automatically on payment, and Google Meet links are generated for online sessions. Email and WhatsApp confirmations and reminders go out automatically (on the free Starter plan, WhatsApp reminders run for your first 14 days of bookings, then email), and students book with a phone OTP, with no app to download. See the [Meeticulous page for yoga instructors](/for/yoga-instructors) for how teachers set it up."
     },
     {
       "h2": "Online yoga class FAQs"
@@ -18194,7 +18512,7 @@ export const BLOG_POSTS = [
       "p": "That is the whole idea behind Meeticulous. The craft is yours — reading people, asking the right questions. The machinery is ours. You send [one link that books the slot and sends the reminders](/blog/how-to-book-an-appointment-online), and it syncs to Google Calendar and Meet on its own. No back-and-forth, no \"does 3pm still work,\" no becoming the admin of your own calendar."
     },
     {
-      "p": "For a recruiter running ten interviews a week, that is hours back. The template above tells you what to plan; a booking link means you stop being the person who chases every confirmation. [Set up online scheduling](/features/online-scheduling), [start free](/become-a-host), and let [Meeticulous](/) keep the calendar calm while you focus on the hiring."
+      "p": "For a recruiter running ten interviews a week, that is hours back. The template above tells you what to plan; a booking link means you stop being the person who chases every confirmation. [Set up online scheduling](/features/online-scheduling), [start free](/become-a-host), and let [Meeticulous](/) keep the calendar straight while you focus on the hiring."
     },
     {
       "faq": [
@@ -18337,7 +18655,7 @@ export const BLOG_POSTS = [
       "p": "If you are the one sending these invitations, chasing confirmations is its own part-time job. Candidates go quiet, time zones get muddled, and you end up refreshing your inbox instead of hiring. It helps to start with a clear [interview calling message](/blog/interview-calling-message) that includes a slot link."
     },
     {
-      "p": "There is a calmer way. Instead of proposing a time and hoping for a \"yes,\" you share one link, the candidate picks a slot that is actually free, and the confirmation and reminders send themselves. The time saved is not small: availability-based back-and-forth burns [243 minutes of coordination per hire versus 27 minutes when the candidate self-schedules](https://candidate.fyi/post/interview-confirmation-email). That is what Meeticulous does — a [Topmate-style booking link that removes the back-and-forth](/compare/topmate-alternative) and syncs straight to your calendar. You send [one link that books and confirms the slot](/blog/how-to-book-an-appointment-online), the schedule fills itself, and the acknowledgement email you were waiting for stops being something you have to chase. [Set up online scheduling](/features/online-scheduling), [start free](/become-a-host), and let [Meeticulous](/) do the chasing for you."
+      "p": "There is an easier way. Instead of proposing a time and hoping for a \"yes,\" you share one link, the candidate picks a slot that is actually free, and the confirmation and reminders send themselves. The time saved is not small: availability-based back-and-forth burns [243 minutes of coordination per hire versus 27 minutes when the candidate self-schedules](https://candidate.fyi/post/interview-confirmation-email). That is what Meeticulous does — a [Topmate-style booking link that removes the back-and-forth](/compare/topmate-alternative) and syncs straight to your calendar. You send [one link that books and confirms the slot](/blog/how-to-book-an-appointment-online), the schedule fills itself, and the acknowledgement email you were waiting for stops being something you have to chase. [Set up online scheduling](/features/online-scheduling), [start free](/become-a-host), and let [Meeticulous](/) do the chasing for you."
     },
     {
       "faq": [
@@ -18523,7 +18841,7 @@ export const BLOG_POSTS = [
       "p": "You can memorise every answer above and still freeze when an engineer asks, \"So walk me through how you'd design the Silver layer.\" Interviews are won in the saying, not the reading. And if you have already cleared a loop like this, you can [become a paid mentor](/blog/how-to-become-paid-mentor) for the next candidate."
     },
     {
-      "p": "The fix is reps. Practise these out loud, then do [a mock round with an expert](/blog/how-to-find-book-expert-online) who has actually cleared a Databricks loop and can push back on a vague answer. A short [message to line up that practice call](/blog/interview-calling-message) is all it takes to start, and [Meeticulous](/) makes booking that expert calm: [one scheduling link](/features/online-scheduling), one payment, one slot on the calendar. The craft is yours; the machinery is ours."
+      "p": "The fix is reps. Practise these out loud, then do [a mock round with an expert](/blog/how-to-find-book-expert-online) who has actually cleared a Databricks loop and can push back on a vague answer. A short [message to line up that practice call](/blog/interview-calling-message) is all it takes to start, and [Meeticulous](/) makes booking that expert simple: [one scheduling link](/features/online-scheduling), one payment, one slot on the calendar. The craft is yours; the machinery is ours."
     },
     {
       "faq": [
@@ -18580,7 +18898,7 @@ export const BLOG_POSTS = [
       "p": "A digital product is anything you make once, deliver as a file or a login, and sell again and again without shipping a box. E-books, online courses, Notion templates, Lightroom presets, Excel models, stock photos and paid memberships all count. Physical retail pays for manufacturing, storage and delivery on every unit. A digital product pays for those once."
     },
     {
-      "p": "One honest catch: files are easy to copy. Expiring download links, watermarks and a buyer check at checkout are a cost of doing business here, not extras. On Meeticulous, each buyer confirms a WhatsApp one-time code before the download."
+      "p": "One honest catch: files are easy to copy. Expiring download links, watermarks and a buyer check at checkout are a cost of doing business here, not extras. On Meeticulous, each buyer confirms a WhatsApp one-time code before the download, and each file can be up to 2 MB."
     },
     {
       "h2": "Which type of digital product should you make first?"
@@ -18626,7 +18944,7 @@ export const BLOG_POSTS = [
       "h2": "Where should you sell digital products in India?"
     },
     {
-      "p": "Sell where your buyers can pay the way they already pay. For Indian buyers that means UPI at checkout, a GST invoice, and money landing in an Indian bank account. Platforms fall into three groups: marketplaces with their own traffic and a higher cut, storefront and course platforms with a monthly fee, and your own page connected to a payment gateway."
+      "p": "Sell where your buyers can pay the way they already pay. For Indian buyers that means UPI at checkout and money landing in an Indian bank account. If you are GST-registered, you issue the invoice for your product yourself. Platforms fall into three groups: marketplaces with their own traffic and a higher cut, storefront and course platforms with a monthly fee, and your own page connected to a payment gateway."
     },
     {
       "table": {
@@ -18726,7 +19044,7 @@ export const BLOG_POSTS = [
       "faq": [
         {
           "q": "What is the best way to sell digital products online in India?",
-          "a": "Sell from a page that takes UPI, issues a GST invoice and pays out to an Indian bank. That can be your own booking page with a gateway such as Razorpay, a creator platform, or a marketplace like Gumroad if most buyers are abroad. Test demand with a pre-sale before choosing."
+          "a": "Sell from a page that takes UPI and pays out to an Indian bank. That can be your own booking page with a gateway such as Razorpay, a creator platform, or a marketplace like Gumroad if most buyers are abroad. Test demand with a pre-sale before choosing."
         },
         {
           "q": "Where can I sell digital products?",

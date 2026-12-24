@@ -127,6 +127,20 @@ const TEMPLATES = [
   },
 
   {
+    event_key: 'SECURITY_EMAIL_CHANGED', sender_key: 'verify', audience: 'all', category: 'Security',
+    name: 'Sign-in Email Changed', subject: 'The sign-in email of your Meeticulous account was changed',
+    preview_text: 'This address no longer signs in to your account.',
+    email_category: 'Security Alert',
+    email_reason: 'You received this email because this address was the sign-in email of a Meeticulous account.',
+    html_content:
+      design({ family: 'transactional', status: 'security' }) +
+      D.EmailHero({ variant: 'transactional', headline: 'Your sign-in email was changed', subtext: 'Our team changed the email that signs in to your Meeticulous account. This address no longer works, and you are signed out on all devices.' }) +
+      D.EmailDetails([['Old email', '{{email}}']]) +
+      D.EmailNotice({ tone: 'error', title: 'Did you not ask for this?', body: 'Write to {{support_email}} right away, so that we can check it and secure your account.' }),
+    cta_label: '', cta_url: '',
+  },
+
+  {
     event_key: 'SECURITY_LOGIN_ALERT', sender_key: 'verify', audience: 'all', category: 'Security',
     name: 'Login Alert', subject: 'New sign-in to your Meeticulous account',
     preview_text: 'Check that this sign-in was you.',
@@ -1747,7 +1761,7 @@ const TEMPLATES = [
   {
     event_key: 'MEMBERSHIP_ENDED', audience: 'all', category: 'Payments', sender_key: 'payments',
     name: 'Membership — Ended', subject: 'Your {{tier_name}} membership has ended',
-    preview_text: '{{#free_tier}}You are now on {{free_tier}}, which is free.{{/free_tier}}{{^free_tier}}You can join again any time.{{/free_tier}}',
+    preview_text: '{{#free_tier}}You are now on {{free_tier}}, which is free.{{/free_tier}}{{^free_tier}}{{#page_closed}}Your receipts stay in Your memberships.{{/page_closed}}{{^page_closed}}You can join again any time.{{/page_closed}}{{/free_tier}}',
     email_category: 'Ended',
     email_reason: 'You received this because a membership on Meeticulous ended.',
     html_content:
@@ -1755,7 +1769,26 @@ const TEMPLATES = [
       hero('Your membership has ended', 'Hi {{first_name}}, your {{tier_name}} membership with {{host_name}} has ended. You will not be charged again for it.') +
       '{{#free_tier}}' + para('You are now on {{free_tier}}, which is free, so you still hear from {{host_name}}.') + '{{/free_tier}}' + CTA +
       small('Your receipts stay in Your memberships.'),
-    cta_label: 'See the membership page', cta_url: '{{join_url}}',
+    // page_closed: the host closed their public page, so join_url is the member's own list.
+    cta_label: '{{#page_closed}}Open my memberships{{/page_closed}}{{^page_closed}}See the membership page{{/page_closed}}', cta_url: '{{join_url}}',
+  },
+
+  // Sent up to four times, always the same (services/community/suspendedHostEmails.js). renews_on
+  // is empty while a failed payment is being retried. No reason for the suspension, no promises.
+  {
+    event_key: 'MEMBERSHIP_HOST_SUSPENDED', audience: 'all', category: 'Payments', sender_key: 'payments',
+    name: 'Membership — Host Suspended', subject: 'Please cancel your {{tier_name}} membership payment',
+    preview_text: "{{host_name}}'s account is suspended. Your next payment is {{#renews_on}}on {{renews_on}}{{/renews_on}}{{^renews_on}}due now{{/renews_on}}.",
+    email_category: 'Action Needed',
+    email_reason: 'You received this because you have an automatic payment for a membership on Meeticulous.',
+    html_content:
+      design({ family: 'transactional', status: 'pending', label: 'Action needed' }) +
+      hero('Please cancel this payment', "Hi {{first_name}}, {{host_name}}'s account on Meeticulous is suspended, so their members-only posts are not available. Your automatic payment for {{tier_name}} is still on. To stop it, cancel it in your payment app.") +
+      D.EmailDetails([['Next payment', '{{#renews_on}}{{renews_on}}{{/renews_on}}{{^renews_on}}Due now{{/renews_on}}'], ['Amount', '{{#amount_due}}{{amount_due}}{{/amount_due}}{{^amount_due}}See your payment app{{/amount_due}}']]) +
+      D.EmailNotice({ title: 'How to cancel', body: 'UPI: open the app you paid with (Google Pay, PhonePe, Paytm or another), go to Autopay or Mandates, find this payment and cancel it.' }) +
+      D.EmailNotice({ body: "Card: open your bank's app or website, find automatic or recurring card payments, and cancel this one.", top: 8 }) +
+      small("Can't find it there? You can also cancel from your membership page.") + CTA,
+    cta_label: 'Open my membership', cta_url: '{{action_url}}',
   },
 
   // will_retry: Razorpay is still retrying. Without it the retries have run out.
@@ -1769,9 +1802,10 @@ const TEMPLATES = [
       design({ family: 'transactional', status: 'failed', label: 'Action required' }) +
       hero('Your membership payment did not go through', 'Hi {{first_name}}, we could not charge {{amount_due}} for your {{tier_name}} membership with {{host_name}}.') +
       '{{#will_retry}}' + para('We will try again automatically. Please check that your card or UPI account has enough balance and that the automatic payment is still switched on there.') + '{{/will_retry}}' +
-      '{{^will_retry}}' + para('We have stopped trying for this payment. Once your access ends, you can join again any time from the membership page.') + '{{/will_retry}}' +
+      '{{^will_retry}}' + '{{^page_closed}}' + para('We have stopped trying for this payment. Once your access ends, you can join again any time from the membership page.') + '{{/page_closed}}' +
+      '{{#page_closed}}' + para('We have stopped trying for this payment.{{#access_until}} To keep your membership, open it and choose Pay now before your access ends.{{/access_until}}') + '{{/page_closed}}' + '{{/will_retry}}' +
       '{{#access_until}}' + D.EmailNotice({ title: 'Your access', body: 'Members-only posts stay open to you until {{access_until}}.' }) + '{{/access_until}}' + CTA,
-    cta_label: '{{#will_retry}}Open my memberships{{/will_retry}}{{^will_retry}}View the membership page{{/will_retry}}', cta_url: '{{action_url}}',
+    cta_label: '{{#will_retry}}Open my memberships{{/will_retry}}{{^will_retry}}{{#page_closed}}Open my membership{{/page_closed}}{{^page_closed}}View the membership page{{/page_closed}}{{/will_retry}}', cta_url: '{{action_url}}',
   },
 
   {

@@ -321,10 +321,9 @@ async function loadAccountFacts(profileId) {
   });
 }
 
-// A lead is "due" from EITHER mechanism: an open lead_follow_ups task, or the
-// leads.next_action_at the lifecycle automation writes. The task table is nearly
-// empty in practice while next_action_at carries the real signal, so the work
-// queue must union both or it reads as dead. Pure window bounds so it's testable.
+// A lead is "due" from EITHER mechanism: an open lead_follow_ups task, or a
+// next_action the lifecycle automation leaves for a person (rules.HUMAN_ACTION; its
+// own "Enroll: …" plans are not follow-ups). Pure window bounds so it's testable.
 function followupWindow(window, now = new Date()) {
   const dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toISOString();
   if (window === 'overdue') return { to: now.toISOString(), inclusive: false };
@@ -341,7 +340,8 @@ async function leadIdsWithFollowup(window) {
 
   let taskQ = supabaseAdmin.from('lead_follow_ups').select('lead_id').eq('status', 'open');
   let naQ = supabaseAdmin.from('leads').select('id')
-    .not('next_action_at', 'is', null).not('status', 'in', rules.CLOSED_SQL);
+    .not('next_action_at', 'is', null).eq('next_action', rules.HUMAN_ACTION)
+    .not('status', 'in', rules.CLOSED_SQL);
   if (to) {
     taskQ = inclusive ? taskQ.lte('due_at', to) : taskQ.lt('due_at', to);
     naQ = inclusive ? naQ.lte('next_action_at', to) : naQ.lt('next_action_at', to);
@@ -374,9 +374,8 @@ async function leadFollowupTaskIds(window) {
 // the next_action_at arm excludes CLOSED statuses; the task arm matches regardless
 // of status (a task can be due on an already-closed lead). Unit-tested.
 function buildFollowupOr({ to, inclusive, taskIds = [], closedSql }) {
-  const naArm = to
-    ? `and(next_action_at.${inclusive ? 'lte' : 'lt'}.${to},status.not.in.${closedSql})`
-    : `and(next_action_at.not.is.null,status.not.in.${closedSql})`;
+  const due = to ? `next_action_at.${inclusive ? 'lte' : 'lt'}.${to}` : 'next_action_at.not.is.null';
+  const naArm = `and(${due},next_action.eq."${rules.HUMAN_ACTION}",status.not.in.${closedSql})`;
   const arms = [naArm];
   if (taskIds.length) arms.push(`id.in.(${taskIds.join(',')})`);
   return arms.join(',');

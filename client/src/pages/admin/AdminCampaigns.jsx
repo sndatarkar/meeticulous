@@ -152,7 +152,7 @@ const AdminCampaigns = () => {
             {waTemplates.map((t) => (
               <div key={t.id} className="flex items-center justify-between text-sm border-b adm-border last:border-0 py-1.5">
                 <span className="font-medium adm-t1">{t.name} <span className="adm-t3 font-mono text-xs">({t.aisensy_campaign_name})</span></span>
-                <span className="text-[11px] adm-t3">{t.param_count} vars · {t.approval_status}</span>
+                <span className="text-[12px] adm-t3">{t.param_count} vars · {t.approval_status}</span>
               </div>
             ))}
             {waTemplates.length === 0 && <p className="text-xs adm-t3">No WhatsApp templates yet.</p>}
@@ -162,7 +162,7 @@ const AdminCampaigns = () => {
             <input className="fb-input text-sm" placeholder="AiSensy campaign name" value={waForm.aisensy_campaign_name} onChange={(e) => setWaForm({ ...waForm, aisensy_campaign_name: e.target.value })} />
             <input className="fb-input text-sm" placeholder="Fields for {{1}},{{2}}… (comma-sep)" value={waForm.fields} onChange={(e) => setWaForm({ ...waForm, fields: e.target.value })} />
           </div>
-          <p className="text-[11px] adm-t3 mt-1">e.g. <code>first_name, service_name, vendor_name</code> maps to {'{{1}} {{2}} {{3}}'}.</p>
+          <p className="text-[12px] adm-t3 mt-1">e.g. <code>first_name, service_name, vendor_name</code> maps to {'{{1}} {{2}} {{3}}'}.</p>
           <Btn size="sm" onClick={saveWaTemplate} className="mt-3">Add template</Btn>
         </Card>
       )}
@@ -179,7 +179,7 @@ const AdminCampaigns = () => {
             <MeetDropdown size="sm" ariaLabel="Audience segment" value={form.segment_id} placeholder="Select a segment…"
               onChange={(v) => { setForm({ ...form, segment_id: v }); previewCount(v, form.channel); }}
               options={segments.map((s) => ({ value: s.id, label: s.name }))} />
-            {count !== null && <p className="text-[11px] adm-t2 mt-1">≈ {count} consented {isWa ? 'WhatsApp' : 'email'} recipients</p>}
+            {count !== null && <p className="text-[12px] adm-t2 mt-1">≈ {count} consented {isWa ? 'WhatsApp' : 'email'} recipients</p>}
           </div>
 
           {isWa ? (
@@ -187,7 +187,7 @@ const AdminCampaigns = () => {
               <MeetDropdown size="sm" ariaLabel="WhatsApp template" value={form.whatsapp_template_id} placeholder="Select a template…"
                 onChange={(v) => setForm({ ...form, whatsapp_template_id: v })}
                 options={waTemplates.map((t) => ({ value: t.id, label: `${t.name} (${t.param_count} vars)` }))} />
-              {waTemplates.length === 0 && <p className="text-[11px] text-amber-600 mt-1">No WhatsApp templates yet — add one via “WhatsApp templates”.</p>}
+              {waTemplates.length === 0 && <p className="text-[12px] text-[color:var(--adm-warn)] mt-1">No WhatsApp templates yet — add one via “WhatsApp templates”.</p>}
             </div>
           ) : (
             <>
@@ -209,7 +209,7 @@ const AdminCampaigns = () => {
 
       <div className="adm-card rounded-xl overflow-hidden">
         <table className="adm-table w-full text-sm">
-          <thead><tr className="text-left text-[11px]r adm-t3 border-b adm-border">
+          <thead><tr className="text-left text-[12px] adm-t3 border-b adm-border">
             <th className="px-4 py-2.5">Campaign</th><th className="px-4 py-2.5">Channel</th><th className="px-4 py-2.5">Status</th>
             <th className="px-4 py-2.5">Sent/Total</th><th className="px-4 py-2.5">Created</th><th className="px-4 py-2.5">Actions</th>
           </tr></thead>
@@ -225,7 +225,7 @@ const AdminCampaigns = () => {
                 <td className="px-4 py-2.5 text-xs adm-t3">{c.created_at ? new Date(c.created_at).toLocaleDateString('en-IN') : '—'}</td>
                 <td className="px-4 py-2.5 text-xs">
                   {['draft', 'scheduled'].includes(c.status)
-                    ? <button onClick={() => openLaunch(c)} className="text-indigo-600 font-semibold hover:underline">Launch</button>
+                    ? <button onClick={() => openLaunch(c)} className="text-maroon font-semibold hover:underline">Launch</button>
                     : <span className="adm-t3">—</span>}
                 </td>
               </tr>
@@ -242,7 +242,7 @@ const AdminCampaigns = () => {
             <div className="flex items-center justify-between px-4 py-3 border-b adm-border">
               <div>
                 <p className="text-sm font-semibold adm-t1">{detailTarget.name}</p>
-                <p className="text-[11px] adm-t3 capitalize">{detailTarget.channel} · {detailTarget.status}</p>
+                <p className="text-[12px] adm-t3 capitalize">{detailTarget.channel} · {detailTarget.status}</p>
               </div>
               <button onClick={() => setDetailTarget(null)} className="adm-t3 text-lg leading-none">×</button>
             </div>
@@ -261,7 +261,7 @@ const AdminCampaigns = () => {
                       const pct = (k === 'opened' || k === 'clicked') && d ? ` (${Math.round((detail.summary[k] / d) * 100)}%)`
                         : k === 'converted_pro' && detail.summary.clicked ? ` (${Math.round((detail.summary[k] / detail.summary.clicked) * 100)}% of taps)` : '';
                       return (
-                        <span key={k} className="text-[11px] px-2 py-1 rounded border adm-border adm-t2">
+                        <span key={k} className="text-[12px] px-2 py-1 rounded border adm-border adm-t2">
                           {label}: <span className="font-semibold adm-t1">{detail.summary[k]}{pct}</span>
                         </span>
                       );
@@ -287,7 +287,7 @@ const AdminCampaigns = () => {
                     </tbody>
                   </table>
                 </div>
-                {detail.truncated && <p className="text-[11px] adm-t3 px-4 py-2 border-t adm-border">Showing first 1000.</p>}
+                {detail.truncated && <p className="text-[12px] adm-t3 px-4 py-2 border-t adm-border">Showing first 1000.</p>}
               </>
             )}
           </div>
@@ -302,13 +302,13 @@ const AdminCampaigns = () => {
             {launchCount === null ? (
               <p className="text-xs adm-t3 py-3">Counting recipients…</p>
             ) : launchCount === -1 ? (
-              <p className="text-xs text-amber-600 py-2">Couldn’t resolve the recipient count. You can still send, but double-check the audience first.</p>
+              <p className="text-xs text-[color:var(--adm-warn)] py-2">Couldn’t resolve the recipient count. You can still send, but double-check the audience first.</p>
             ) : (
               <p className="text-sm adm-t2 my-2">
                 This sends to <span className="font-bold adm-t1">{launchCount}</span> consented recipient{launchCount === 1 ? '' : 's'}
                 {!['whatsapp', 'push'].includes(launchTarget.channel) && <> as <span className="font-medium">Shubham &lt;shubham@meeticulous.in&gt;</span></>}.
-                {launchTarget.channel === 'push' && <span className="block text-[11px] adm-t3 mt-1">Phones get it between 9am and 9pm IST, max 1 a day and 3 a week per host.</span>}
-                {launchCount === 0 && <span className="block text-amber-600 mt-1">No consented recipients — nothing to send.</span>}
+                {launchTarget.channel === 'push' && <span className="block text-[12px] adm-t3 mt-1">Phones get it between 9am and 9pm IST, max 1 a day and 3 a week per host.</span>}
+                {launchCount === 0 && <span className="block text-[color:var(--adm-warn)] mt-1">No consented recipients — nothing to send.</span>}
               </p>
             )}
             {needsTyped && (

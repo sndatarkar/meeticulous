@@ -27,10 +27,11 @@
 //   - Free WhatsApp reminders: bookingController.whatsappRemindersAllowed, 14 days
 //     from the first booking (60 if grandfathered; services/proTaste.js), then email-only.
 //     Confirmations/cancellations are NOT gated by it.
-//   - Reschedule email/WhatsApp: planService.rescheduleNotifyForPlan (Pro
-//     only); Starter still gets the in-app notice.
+//   - Reschedule WhatsApp + host email: planService.rescheduleNotifyForPlan (Pro
+//     only). The guest is emailed the new time on every plan; a Starter host gets
+//     the in-app notice.
 //   - Cancellation notices are NOT plan-gated in code (bookingController cancel path).
-//   - Rebook nudge: followups/flowRegistry, days 3 + 21, followup_flows (Pro).
+//   - Rebook nudge: followups/flowRegistry, day 3 on both plans, day 21 on Pro (followup_flows 1 / -1).
 //   - STOP opt-out: notificationEngine honours contacts.whatsapp_suppressed.
 // No usage stats, no open rates, no no-show percentages.
 //
@@ -114,7 +115,7 @@ const STEPS = [
   { title: 'Your client books', desc: 'They pick a slot on your booking page and verify their phone with an OTP. That number is where WhatsApp messages go.' },
   { title: 'Both of you get a confirmation', desc: 'A WhatsApp message and an email go to your client, and a new-booking notice comes to you. With Google Calendar connected, online sessions get a Meet link.' },
   { title: 'Reminders fire on schedule', desc: `${REMINDER_TIMES} the session, on both plans, for both of you, with the Meet link or your directions.` },
-  { title: 'The thank-you follows', desc: `After the session your client gets a thank-you with a link to review you. On ${PREMIUM_PLAN.name}, rebook nudges by email follow on day 3 and day 21.` },
+  { title: 'The thank-you follows', desc: `After the session your client gets a thank-you with a link to review you. A rebook nudge by email follows on day 3, and on ${PREMIUM_PLAN.name} another on day 21.` },
 ];
 
 // Channel × event matrix. Only cells verified in server/ (see header).
@@ -123,10 +124,12 @@ const MATRIX = [
   { event: 'Booking confirmation', icon: CalendarCheck, wa: true, email: true, who: 'Client + you', plan: BOTH },
   { event: '24-hour reminder', icon: BellRing, wa: 'note', email: true, who: 'Client + you', plan: BOTH },
   { event: '1-hour reminder', icon: Bell, wa: 'note', email: true, who: 'Client + you', plan: BOTH },
-  { event: 'Reschedule notice', icon: RefreshCw, wa: true, email: true, who: 'Client + you', plan: PREMIUM_PLAN.name },
+  { event: 'New time after a reschedule', icon: RefreshCw, wa: false, email: true, who: 'Client', plan: BOTH },
+  { event: 'Reschedule alert', icon: RefreshCw, wa: true, email: true, who: 'Client + you', plan: PREMIUM_PLAN.name },
   { event: 'Cancellation notice', icon: CalendarX2, wa: true, email: true, who: 'Client + you', plan: BOTH },
   { event: 'Thank-you + review link', icon: Star, wa: true, email: true, who: 'Client', plan: BOTH },
-  { event: 'Rebook nudge, day 3 + day 21', icon: Repeat, wa: false, email: true, who: 'Client', plan: PREMIUM_PLAN.name },
+  { event: 'Rebook nudge, day 3', icon: Repeat, wa: false, email: true, who: 'Client', plan: BOTH },
+  { event: 'Rebook nudge, day 21', icon: Repeat, wa: false, email: true, who: 'Client', plan: PREMIUM_PLAN.name },
 ];
 
 const EXTRAS = [
@@ -140,10 +143,11 @@ const FLOW = [
   { k: 'confirm', label: 'Booking confirmation', when: 'The moment they book', free: 'on', note: null },
   { k: '24h', label: '24-hour reminder', when: 'A day before', free: 'on', note: 'WhatsApp for your first 14 days of bookings, then by email' },
   { k: '1h', label: '1-hour reminder', when: 'An hour before', free: 'on', note: 'WhatsApp for your first 14 days of bookings, then by email' },
-  { k: 'resched', label: 'Reschedule on WhatsApp + email', when: 'When a time changes', free: 'off', note: 'Starter shows an in-app notice instead' },
+  { k: 'resched', label: 'Reschedule on WhatsApp + email', when: 'When a time changes', free: 'off', note: 'On Starter your client is emailed the new time and you see an in-app notice' },
   { k: 'cancel', label: 'Cancellation notice', when: 'When a booking is cancelled', free: 'on', note: null },
   { k: 'thanks', label: 'Thank-you + review link', when: 'After the session', free: 'on', note: null },
-  { k: 'rebook', label: 'Rebook nudges', when: 'Day 3 and day 21 after', free: 'off', note: null },
+  { k: 'rebook3', label: 'Rebook nudge', when: 'Day 3 after', free: 'on', note: null },
+  { k: 'rebook21', label: 'Second rebook nudge', when: 'Day 21 after', free: 'off', note: null },
 ];
 
 const PICKED = ['Dr. Yukta Bawankar', 'Mukesh Tidke', 'Ar. Pranav Kadoo'];
@@ -154,9 +158,9 @@ const FAQ = [
   { q: `Are WhatsApp reminders free on ${FREE_PLAN.name}?`, a: `For your first 14 days of bookings, yes. After that, ${FREE_PLAN.name} reminders go out by email only. Hosts whose first booking came before 1 January 2027 keep 60 days. On ${PREMIUM_PLAN.name}, reminders stay on WhatsApp for as long as you subscribe. Booking confirmations and cancellations go out on WhatsApp on both plans.` },
   { q: 'What happens if a client books at the last minute?', a: 'If the session is already inside the reminder window when they book, a reminder goes out straight after the confirmation, so no one is skipped.' },
   { q: 'Do I get notified too?', a: 'Yes. You get your own confirmation for every new booking, the same reminders before each session, and notices when a booking is cancelled. They also appear in your dashboard.' },
-  { q: 'What happens when a booking is rescheduled or cancelled?', a: `Cancellations notify both of you on WhatsApp and email on every plan. Reschedules go out on WhatsApp and email on ${PREMIUM_PLAN.name}. On ${FREE_PLAN.name}, a reschedule shows up as an in-app notice instead.` },
+  { q: 'What happens when a booking is rescheduled or cancelled?', a: `Cancellations notify both of you on WhatsApp and email on every plan. When a booking moves, your client is always emailed the new time and you see it in your dashboard. On ${PREMIUM_PLAN.name}, both of you also get it on WhatsApp, and you get an email.` },
   { q: 'Can I change when reminders are sent?', a: `Not at the moment. Reminders run at fixed times: 24 hours and 1 hour before, on every plan. Times are written in your time zone.` },
-  { q: 'Will my client get emails as well?', a: 'If they added an email when booking, yes. Clients book with their phone number, so WhatsApp always goes to the number they verified, and email goes wherever one was given.' },
+  { q: 'Will my client get emails as well?', a: 'Yes. Clients give an email and a phone number when they book. Email goes to that address, and WhatsApp goes to the phone number.' },
   { q: 'Can a client stop the WhatsApp messages?', a: 'Yes. Replying STOP turns off WhatsApp messages for that number. One-time booking codes still arrive so they can keep booking.' },
 ];
 
@@ -362,7 +366,7 @@ export default function NotificationsFeature() {
             <nav aria-label="Breadcrumb" className="text-xs text-cream/55">
               <Link to="/" className="text-cream/55 hover:text-cream hover:no-underline">Home</Link>
               <span aria-hidden className="mx-2">/</span>
-              <span>Features</span>
+              <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" className="text-cream/85">Notifications</span>
             </nav>
@@ -370,7 +374,7 @@ export default function NotificationsFeature() {
               The appointment reminder system that <span style={{ color: GREEN }}>texts clients for you.</span>
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-cream/75 lg:text-[17px]">
-              Automated WhatsApp and email reminders for coaches, therapists, tutors and consultants in India. Every booking is confirmed, reminded and followed up without you typing a word.
+              Automated WhatsApp and email reminders for clinics, coaches and consultants in India. Every booking is confirmed, reminded and followed up without you typing a word.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-7 flex items-center gap-3 sm:gap-6 max-sm:[&>a:first-child]:px-4 [&_svg]:shrink-0">
               <PrimaryCta>Start free <ArrowRight size={16} /></PrimaryCta>

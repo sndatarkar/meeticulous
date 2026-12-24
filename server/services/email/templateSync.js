@@ -27,6 +27,7 @@ const { supabaseAdmin } = require('../../config/supabase');
 const EMAIL_ONLY_EVENTS = [
   ['AUTH_EMAIL_VERIFICATION', 'Email Verification'],
   ['SECURITY_PASSWORD_CHANGED', 'Password Changed'],
+  ['SECURITY_EMAIL_CHANGED', 'Sign-in Email Changed'],
   ['SECURITY_LOGIN_ALERT', 'Login Alert'],
   ['BOOKING_COMPLETED_VENDOR', 'Booking Completed — Vendor'],
   ['PROFILE_COMPLETION_REMINDER', 'Profile Completion Reminder'],
@@ -115,6 +116,7 @@ const EMAIL_ONLY_EVENTS = [
   ['MEMBERSHIP_PLAN_CHANGED', 'Membership — plan changed'],
   ['MEMBERSHIP_CANCELLED', 'Membership — cancelled'],
   ['MEMBERSHIP_ENDED', 'Membership — ended'],
+  ['MEMBERSHIP_HOST_SUSPENDED', 'Membership — host suspended'],
 ];
 
 // The fields this sync owns. Order is part of the hash — changing it re-hashes

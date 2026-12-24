@@ -5,15 +5,16 @@ const {
   getCoursePublic, getHostCoursesPublic, getCourseContent, getPurchasedCourses,
   createCourseOrder, verifyCoursePayment, enrollFreeCourse, getCourseBuyers, validateCourseCoupon,
 } = require('../controllers/courseController');
-const { protect, requireHost } = require('../middleware/authMiddleware');
+const { protect, optionalProtect, requireHost } = require('../middleware/authMiddleware');
+const { openHostPage, whenHostClosed } = require('../services/hostPage');
 const { slotsLimiter } = require('../middleware/security');
 const { requireFeature } = require('../middleware/requireFeature');
 const { makeReorderHandler } = require('../services/catalogOrder');
 
 // Public course page (lesson titles only — no video_url).
-router.get('/p/:username/:slug', getCoursePublic);
+router.get('/p/:username/:slug', whenHostClosed(optionalProtect), getCoursePublic);
 // Public list for the profile's Courses tab (lesson count only).
-router.get('/host/:username', getHostCoursesPublic);
+router.get('/host/:username', openHostPage, getHostCoursesPublic);
 // Promo-code preview (public, throttled like the booking one to blunt code-guessing).
 router.post('/coupon/validate', slotsLimiter, validateCourseCoupon);
 

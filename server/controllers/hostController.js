@@ -4,6 +4,7 @@ const { safeError } = require('../utils/httpError');
 const { setPublicCache } = require('../utils/httpCache');
 const responseCache = require('../services/responseCache');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
+const { setHostPageClosed } = require('../services/hostPage');
 
 // Server-side read-through cache TTL for the assembled public host profile.
 const HOST_PROFILE_CACHE_MS = Number(process.env.HOST_PROFILE_CACHE_MS) || 120_000;
@@ -404,7 +405,11 @@ const updateProfile = async (req, res) => {
       reschedule_fee,
       date_of_birth,
       is_indexable,
+      page_closed,
     } = req.body;
+    if (page_closed !== undefined && typeof page_closed !== 'boolean') {
+      return res.status(400).json({ message: 'page_closed must be true or false' });
+    }
 
     // Username is NOT editable here. Changes go through the gated, rate-limited
     // PUT /api/host/username (WhatsApp-verified, max 2/year, 6-month gap). Any
@@ -554,6 +559,13 @@ const updateProfile = async (req, res) => {
     }
     if ('cover_image' in updates) {
       await cleanupReplacedImage(existingProfile?.cover_image, updates.cover_image);
+    }
+
+    // Closing or reopening the page is its own write, after the rest is safely saved.
+    if (page_closed !== undefined) {
+      const r = await setHostPageClosed(req.user.id, page_closed);
+      if (!r.ok) return res.status(503).json({ message: "Closing your page isn't available yet. Your other changes were saved.", code: 'PAGE_CLOSE_UNAVAILABLE' });
+      result.data.page_closed = r.page_closed;
     }
 
     // The client merges this row into the session user: send the EFFECTIVE plan, as

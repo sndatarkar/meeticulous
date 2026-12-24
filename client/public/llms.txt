@@ -1,15 +1,15 @@
 # Meeticulous
 
-> Meeticulous is an India-first appointment-booking platform for creators and professionals — coaches, tutors, consultants, designers, wellness practitioners and more (called "hosts"). Hosts publish services, share one short booking link, and get paid up-front — with 0% Meeticulous platform commission on appointments on Pro. Guests book in seconds via OTP or a free account; payments run through Razorpay (UPI, cards, netbanking).
+> Meeticulous is appointment booking infrastructure for coaches, clinics, consultants and independent professionals in India. It is appointment booking software that works as an appointment booking app in the browser, with nothing to install. Professionals (called "hosts") publish services, share one short booking link, and get paid up-front — with 0% Meeticulous platform commission on appointments on Pro. Guests book in seconds via OTP or a free account; payments run through Razorpay (UPI, cards, netbanking).
 
 Key facts:
 
 - **Plans:** Starter (free forever; 9% commission on paid appointments, 12% on products, courses and memberships) and Pro (₹199/month, or ₹899/year for the first 100 Pro customers and ₹1,199/year after that, GST included; 0% commission on appointments, 6% on products, courses and memberships). The 12% / 6% on products, courses and memberships is everything included: gateway fees and taxes are covered by Meeticulous, and the invoice shows the full breakdown. Guests pay a flat ₹10 Platform Fee (GST included) on appointments of ₹300 or more. On appointments, a payment gateway fee of about 2.4% applies (Razorpay's, not Meeticulous's), and TDS/TCS is withheld as the law requires.
 - **0% Meeticulous platform commission on Pro appointments** — gateway charges and TDS/TCS apply separately.
 - **India-native:** INR pricing and UPI built in.
-- **Runs the whole booking:** payments up-front, email + WhatsApp reminders 24 hours and 1 hour before every booking on both plans, Google Calendar sync (reads your busy times and adds each booking with a Google Meet link).
+- **Runs the whole booking:** payments up-front, email reminders 24 hours and 1 hour before every booking on both plans (also on WhatsApp for every Pro booking, and for the first 14 days of bookings on Starter), Google Calendar sync (reads your busy times and adds each booking with a Google Meet link).
 - **Personal page:** every host gets `meeticulous.com/their-username` — a mini-site that books, bills and brands them.
-- Positioned as a calmer, India-first alternative to tools like Topmate, Calendly, Setmore, Acuity, SimplyBook.me and Zoho Bookings.
+- Positioned as an India-first alternative to tools like Topmate, Calendly, Setmore, Acuity, SimplyBook.me, Zoho Bookings, Cal.com and TidyCal.
 
 ## Main pages
 
@@ -28,8 +28,7 @@ Key facts:
 - [Browse products](https://meeticulous.com/explore/products): Templates, eBooks, PDFs and prompt packs to download, filtered by type and price.
 - [Services directory](https://meeticulous.com/services): Services grouped by profession.
 - [Become a host](https://meeticulous.com/become-a-host): Why and how to start taking bookings on Meeticulous.
-- [Enterprise](https://meeticulous.com/enterprise): For teams, studios and larger practices.
-- [About](https://meeticulous.com/about): The company, mission and the "calm economy" positioning.
+- [About](https://meeticulous.com/about): The founder's letter, what we promise, and the team.
 - [Blog](https://meeticulous.com/blog): Product updates and guides.
 - [Help](https://meeticulous.com/help): Common questions for hosts and guests, with a full article index at [/help/docs](https://meeticulous.com/help/docs).
 - [Templates](https://meeticulous.com/templates): Free WhatsApp, SMS and email templates for service businesses (confirmations, reminders, payment follow-ups, cancellation policies), including Hindi.
@@ -64,6 +63,9 @@ Popular answered questions:
 
 ## Features
 
+- [All features](https://meeticulous.com/features)
+- [Cancellations and refunds](https://meeticulous.com/features/cancellations-and-refunds)
+- [Security: payments, data and privacy](https://meeticulous.com/security)
 - [Online scheduling](https://meeticulous.com/features/online-scheduling)
 - [Online payments](https://meeticulous.com/features/payments)
 - [Google Calendar sync](https://meeticulous.com/features/google-calendar)
@@ -82,7 +84,7 @@ Popular answered questions:
 - [Meeticulous vs Topmate](https://meeticulous.com/compare/topmate-alternative)
 - [Meeticulous vs Book A Sloth](https://meeticulous.com/compare/bookasloth-vs-meeticulous)
 - [Calendly alternative](https://meeticulous.com/compare/calendly-alternative)
-- [Setmore alternative](https://meeticulous.com/compare/setmore-alternative)
+- [Setmore alternative](https://meeticulous.com/compare/setmore-alternative): Setmore vs Meeticulous on UPI, price and reminders, when Setmore is the better choice, and eight other alternatives compared
 - [Acuity alternative](https://meeticulous.com/compare/acuity-alternative)
 - [SimplyBook.me alternative](https://meeticulous.com/compare/simplybook-alternative)
 - [Zoho Bookings alternative](https://meeticulous.com/compare/zoho-bookings-alternative)

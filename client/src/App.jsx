@@ -91,7 +91,9 @@ const GstCalculator = lazy(() => import('./pages/tools/GstCalculator'));
 const Glossary = lazy(() => import('./pages/Glossary'));
 const GlossaryTerm = lazy(() => import('./pages/GlossaryTerm'));
 const Press = lazy(() => import('./pages/Press'));
+const Security = lazy(() => import('./pages/Security'));
 const Newsletter = lazy(() => import('./pages/Newsletter'));
+const Links = lazy(() => import('./pages/links/Links'));
 const Stats = lazy(() => import('./pages/Stats'));
 const Unsubscribe    = lazy(() => import('./pages/Unsubscribe'));
 const About          = lazy(() => import('./pages/About'));
@@ -286,6 +288,7 @@ const SuperDashboard = lazy(() => import('./pages/admin/SuperDashboard'));
 // Admin — Core
 const AdminBookings = lazy(() => import('./pages/admin/AdminBookings'));
 const AdminServices = lazy(() => import('./pages/admin/AdminServices'));
+const AdminMemberships = lazy(() => import('./pages/admin/AdminMemberships'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 const AdminPaymentSettings = lazy(() => import('./pages/admin/AdminPaymentSettings'));
 
@@ -353,6 +356,8 @@ const LifeCoaches        = lazy(() => import('./pages/for/LifeCoaches'));
 const Spas               = lazy(() => import('./pages/for/Spas'));
 const SalonPage          = lazy(() => import('./pages/for/SalonPage'));
 const Veterinarians      = lazy(() => import('./pages/for/Veterinarians'));
+const FeaturesIndex = lazy(() => import('./pages/features/FeaturesIndex'));
+const CancellationsFeature = lazy(() => import('./pages/features/CancellationsFeature'));
 const PaymentsFeature = lazy(() => import('./pages/features/PaymentsFeature'));
 const SchedulingFeature       = lazy(() => import('./pages/features/SchedulingFeature'));
 const BookingPagesFeature     = lazy(() => import('./pages/features/BookingPagesFeature'));
@@ -733,8 +738,12 @@ function App() {
   // live in its refund policy sheet.
   const isBookingPage = /^\/[^/]+\/(?:booking\/[^/]+|products\/[^/]+\/checkout|courses?\/[^/]+\/(?:checkout|enrolled)|membership\/[^/]+\/checkout)\/?$/.test(location.pathname);
 
+  // Link-in-bio page: its own top bar and footer, nothing floating over the links.
+  const isLinksPage = /^\/links\/?$/.test(location.pathname);
+
   const hideNavbar =
     chromeHidden ||
+    isLinksPage ||
     isBookingPage ||
     isProfilePath ||
     (communityV2 && inCommunityShell(location.pathname)) ||
@@ -779,6 +788,7 @@ function App() {
   // auth, or the stripped error/offline chrome.
   const hideBot =
     chromeHidden ||
+    isLinksPage ||
     isAuthPage ||
     location.pathname.startsWith('/admin') ||
     location.pathname.startsWith('/super-dashboard') ||
@@ -804,7 +814,7 @@ function App() {
       {/* Keep error / offline pages a clean single card — consent is still
           surfaced on every normal page. */}
       {!chromeHidden && (
-        <ConsentBanner variant={location.pathname.startsWith('/lp') || isBookingPage ? 'slim' : 'full'} />
+        <ConsentBanner variant={location.pathname.startsWith('/lp') || isBookingPage || isLinksPage ? 'slim' : 'full'} />
       )}
       {/* Service, product and course pages carry the host's own bar (HostHeader), not the site's. */}
       {!hideNavbar && !routeLoading && !serviceChrome && !isProductPage && <Navbar />}
@@ -828,7 +838,7 @@ function App() {
           <Route path="/compare/tidycal-alternative" element={<TidyCalAlternative />} />
           {/* Old /lp/* URLs (Oct 2026 move). vercel.json 301s them at the edge;
               these cover in-app navigation from a stale link or cached bundle. */}
-          {['calendly', 'setmore', 'acuity', 'simplybook', 'zoho-bookings'].map((c) => (
+          {['calendly', 'topmate', 'setmore', 'acuity', 'simplybook', 'zoho-bookings'].map((c) => (
             <Route key={c} path={`/lp/${c}-alternative`} element={<Navigate to={`/compare/${c}-alternative`} replace />} />
           ))}
           {/* Unknown /lp/* and /compare/* slugs → branded noindex 404, not a redirect
@@ -890,7 +900,9 @@ function App() {
           <Route path="/glossary" element={<Glossary />} />
           <Route path="/glossary/:slug" element={<GlossaryTerm />} />
           <Route path="/press" element={<Press />} />
+          <Route path="/security" element={<Security />} />
           <Route path="/newsletter" element={<Newsletter />} />
+          <Route path="/links" element={<Links />} />
           <Route path="/stats" element={<Stats />} />
           {/* Public leaderboards (flag `leaderboard`; the API 404s while off). "all" = every profession. */}
           <Route path="/leaderboard" element={<Leaderboard />} />
@@ -1030,6 +1042,7 @@ function App() {
           {/* Operations — Services */}
           <Route path="/admin/services" element={<AdminWrapper><AdminServices /></AdminWrapper>} />
           <Route path="/admin/services/categories" element={<AdminWrapper><AdminServiceCategories /></AdminWrapper>} />
+          <Route path="/admin/memberships" element={<AdminWrapper><AdminMemberships /></AdminWrapper>} />
 
           {/* Operations */}
           <Route path="/admin/addons" element={<AdminWrapper><AdminAddons /></AdminWrapper>} />
@@ -1207,6 +1220,8 @@ function App() {
 
           {/* Feature marketing pages — one bespoke page per slug, global Navbar + Footer.
               Unknown /features/* slugs fall through to the 404 route. */}
+          <Route path="/features" element={<FeaturesIndex />} />
+          <Route path="/features/cancellations-and-refunds" element={<CancellationsFeature />} />
           <Route path="/features/payments" element={<PaymentsFeature />} />
           <Route path="/features/online-scheduling" element={<SchedulingFeature />} />
           <Route path="/features/booking-pages" element={<BookingPagesFeature />} />
@@ -1227,7 +1242,7 @@ function App() {
           <Route path="/report-a-bug" element={<ReportBug />} />
           <Route path="/enterprise" element={<Enterprise />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
-          {/* Tithi's public profile (Chief of Staff) — linked from her community author chip. */}
+          {/* Tithi's public profile (Community Manager) — linked from her community author chip. */}
           <Route path="/agent-tithi" element={<AgentTithi />} />
           {/* Full-screen shareable product pitch deck (pages/presentation/). */}
           <Route path="/presentation" element={<Presentation />} />

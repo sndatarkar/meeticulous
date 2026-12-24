@@ -74,7 +74,7 @@ const PROOF = [
 ];
 
 const LEDGER = [
-  { row: 'When you get paid', old: 'After the session, if they remember', now: 'Before the slot is even held' },
+  { row: 'When you get paid', old: 'After the session, if they remember', now: 'Before the booking is confirmed' },
   { row: 'The receipt', old: 'You type it up, or skip it', now: 'Meeticulous invoices its Platform Fee; you invoice your service' },
   { row: 'A no-show', old: 'An empty hour and nothing earned', now: 'They paid when they booked' },
   { row: 'Tax season', old: 'Scrolling for payment screenshots', now: 'Every booking and deduction in one dashboard' },
@@ -84,7 +84,7 @@ const LEDGER = [
 const TIMELINE = [
   { t: '4:02 PM', title: 'Your client picks a slot', desc: 'From your booking page. No message, no "are you free?"' },
   { t: '4:03 PM', title: 'They pay at checkout', desc: 'UPI, card, netbanking or wallet, through Razorpay.' },
-  { t: '4:03 PM', title: 'The payment is verified, the slot locks', desc: 'We check the Razorpay signature on our server before the booking is confirmed. Unpaid attempts never hold your time.' },
+  { t: '4:03 PM', title: 'The payment is verified, the slot locks', desc: 'We check the Razorpay signature on our server before the booking is confirmed. If someone leaves checkout without paying, the slot opens again after about 45 minutes.' },
   { t: '4:03 PM', title: 'Confirmation goes out', desc: 'Your client gets a WhatsApp and email confirmation.' },
   { t: '+24 hrs', title: 'Your payout is released', desc: 'The transfer to your bank is created at payment and held until about 24 hours after the session ends, then released through Razorpay Route.' },
 ];
@@ -106,9 +106,10 @@ const FAQ = [
   { q: 'What does it cost?', a: `Your client pays your price plus a ₹10 Platform Fee, GST included, on appointments of ₹300 or more. Separately from platform commission, indicative payment-gateway charges (~2%) and statutory TDS of 0.1% (plus 0.5% TCS if you are GST-registered, credited to your PAN) apply. On ${FREE_PLAN.name} the Meeticulous platform commission is 9% of paid appointments; on ${PREMIUM_PLAN.name} it is 0% Meeticulous platform commission.` },
   { q: 'Which payment methods can my clients use?', a: 'UPI, credit and debit cards, netbanking and wallets, all through Razorpay.' },
   { q: 'Are GST invoices automatic?', a: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
-  { q: 'What happens if a payment fails?', a: 'The booking is not confirmed and the slot stays open. Nobody can hold your time without paying.' },
+  { q: 'What happens if a payment fails?', a: 'The booking is not confirmed. The slot is kept for about 45 minutes so your client can finish paying, then it opens for everyone again.' },
+  { q: 'What if my client cancels?', a: 'They get the full price back 24 hours or more before the session, half from 6 to 24 hours, and nothing after that or if they don’t come. The Platform Fee is not returned.' },
   { q: 'What if I have to cancel?', a: 'Your client is refunded in full, including the Platform Fee, and no payout is made for that booking.' },
-  { q: 'Do I need a PAN?', a: 'Yes. A valid PAN is needed before you can accept paid bookings, because TDS and TCS are deposited against it.' },
+  { q: 'Do I need a PAN?', a: 'Add it before your first paid booking. You can take paid bookings without one, but TDS is then withheld at 5% instead of 0.1%, and payouts wait until your KYC is approved. To sell products, courses or paid memberships, you need approved KYC first.' },
 ];
 
 /* ─────────────────────────────  PIECES  ────────────────────────────── */
@@ -314,7 +315,7 @@ export default function PaymentsFeature() {
             <nav aria-label="Breadcrumb" className="text-xs text-cream/55">
               <Link to="/" className="text-cream/55 hover:text-cream hover:no-underline">Home</Link>
               <span aria-hidden className="mx-2">/</span>
-              <span>Features</span>
+              <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" className="text-cream/85">Payments</span>
             </nav>

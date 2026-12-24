@@ -95,3 +95,31 @@ describe('buildTaxInvoiceHTML', () => {
     expect(h).toContain('to be provided');
   });
 });
+
+describe('credit note', () => {
+  const note = {
+    ...base, invoice_number: undefined, credit_note_number: 'BAS-CRN/26/00001', fiscal_year: '26',
+    original_invoice_number: 'BAS-COM/26/00007', original_issued_at: '2026-12-10T06:00:00Z',
+    source_type: 'commission', taxable_value: 38.14, igst: 6.86, total: 45, gst_rate: 0.18, reason: 'Booking refund',
+    issued_at: '2026-12-23T20:00:00Z', // 24 December, 1:30 am in India
+  };
+  const h = buildTaxInvoiceHTML(note);
+
+  test('is titled and numbered as a credit note, and names the invoice it corrects', () => {
+    expect(h).toContain('<title>Credit Note BAS-CRN/26/00001</title>');
+    expect(h).toContain('CREDIT NOTE');
+    expect(h).toContain('BAS-COM/26/00007');
+    expect(h).toContain('10 Dec 2026');
+    expect(h).not.toMatch(/tax invoice/i);
+  });
+  test('carries the reversed tax and total, and the Indian date and financial year', () => {
+    expect(h).toContain('38.14');
+    expect(h).toContain('IGST @ 18%');
+    expect(h).toContain('45.00');
+    expect(h).toContain('24 Dec 2026');
+    expect(h).toContain('FY 2026-27');
+  });
+  test('never reads as a payment', () => {
+    expect(h).not.toMatch(/>PAID<|>DEDUCTED<|Bank Details/);
+  });
+});

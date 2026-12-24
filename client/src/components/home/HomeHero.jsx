@@ -2,10 +2,11 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import Reveal from "./Reveal";
+import LivingHeadline, { headlineText } from "./LivingHeadline";
 import { cleanSlug, saveHeroSlug } from "../../utils/heroSlug";
 
 /* Homepage hero — owner reference (2026-11-02): full-screen crimson block, copy
-   + "Claim my link" box on the left, the silhouette art on the right, and the
+   + "Claim my link" box on the left, one mascot (Pal, bookings) on the right, and the
    thick pink ribbon that runs in from the left edge, loops into a cursive "ee"
    and exits right across both. Sizing lives in `.home-hero` (index.css) so the
    art, ribbon, padding and full-screen height stay in one place.
@@ -26,8 +27,10 @@ const EE_PATH =
   "C200,30 172,75 178,120 C185,170 230,195 280,175 C320,160 360,150 400,150 L4000,150";
 const RIBBON = "var(--mt-pink)"; // the pink ee from the app icon
 // `long` = a headline with many words (/appointment-booking-software): smaller type, same design.
-export default function HomeHero({ title, accent, sub, cta, long = false }) {
+// `living` = the headline with changing words (homepage only), instead of title + accent.
+export default function HomeHero({ title, accent, sub, cta, long = false, living }) {
   const [slug, setSlug] = useState("");
+  const [claiming, setClaiming] = useState(false); // the words stop once someone starts on the link box
   const navigate = useNavigate();
 
   const claim = (e) => {
@@ -39,8 +42,9 @@ export default function HomeHero({ title, accent, sub, cta, long = false }) {
   };
 
   return (
-    <section className="home-hero relative overflow-hidden bg-primary px-5 pt-14 text-white sm:px-8 sm:pt-20">
-      {/* Silhouette: small desktop-only art just above the pink "ee".
+    <section className="home-hero relative overflow-hidden bg-primary px-5 pt-14 text-white sm:px-8 sm:pt-20 lg:pt-12">
+      {/* Pal with a booked calendar: desktop-only art just above the pink "ee". One mascot and
+          no corner icon (founder, 2026-12-24).
           Lives behind the copy and the ribbon (see .home-hero-figure). */}
       <div aria-hidden className="home-hero-figure">
         {/* On desktop this image is the LCP element, so it loads eagerly at high priority.
@@ -48,12 +52,12 @@ export default function HomeHero({ title, accent, sub, cta, long = false }) {
             1x1 placeholder instead, so they still never download the art. */}
         <picture>
           <source
-            media="(min-width: 1024px)" type="image/webp" sizes="min(50vw, 600px)"
-            srcSet="/home/hero-mascots-600.webp 600w, /home/hero-mascots.webp 1200w"
+            media="(min-width: 1024px)" type="image/webp" sizes="min(32vw, 560px)"
+            srcSet="/home/hero-pal-540.webp 540w, /home/hero-pal.webp 1080w"
           />
           <img
             src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-            alt="" loading="eager" fetchPriority="high" decoding="async" width="1200" height="800"
+            alt="" loading="eager" fetchPriority="high" decoding="async" width="1080" height="856"
           />
         </picture>
       </div>
@@ -88,23 +92,20 @@ export default function HomeHero({ title, accent, sub, cta, long = false }) {
         }}
       />
 
-      {/* Brand camera+calendar illustration (official DS file, untouched) in the
-          top-right of the hero. */}
-      <img
-        src="/brand/ds/04-illustrations/mt-camcal-white.svg"
-        alt=""
-        aria-hidden
-        className="pointer-events-none absolute right-5 top-20 z-[1] hidden w-24 opacity-90 sm:right-8 sm:top-24 sm:block lg:right-12 lg:top-28 lg:w-32"
-      />
-
       <div className="home-hero-grid relative z-10 mx-auto w-full max-w-6xl">
         <div>
-          <Reveal instant as="h1" delay={0.05} className={`home-hero-h1 ${long ? "home-hero-h1--long " : ""}font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-white`}>
-            {title}{" "}
-            <span className="font-serif font-normal italic tracking-[-0.02em]" style={{ color: RIBBON }}>
-              {accent}
-            </span>
-          </Reveal>
+          {living ? (
+            <h1 aria-label={headlineText(living)} className="home-hero-h1 home-hero-h1--long home-hero-h1--living font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-white">
+              <LivingHeadline {...living} stopped={claiming} />
+            </h1>
+          ) : (
+            <Reveal instant as="h1" delay={0.05} className={`home-hero-h1 ${long ? "home-hero-h1--long " : ""}font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-white`}>
+              {title}{" "}
+              <span style={{ color: RIBBON }}>
+                {accent}
+              </span>
+            </Reveal>
+          )}
 
           <Reveal instant as="p" delay={0.12} className="home-hero-sub mt-6 max-w-[32rem] leading-relaxed text-[var(--fg-on-brand-2)]">
             {sub}
@@ -121,6 +122,7 @@ export default function HomeHero({ title, accent, sub, cta, long = false }) {
                 <input
                   id="hero-slug"
                   value={slug}
+                  onFocus={() => setClaiming(true)}
                   onChange={(e) => setSlug(cleanSlug(e.target.value))}
                   placeholder="yourname"
                   autoComplete="off"

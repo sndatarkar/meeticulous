@@ -41,15 +41,21 @@ async function usernameOwner(slug) {
 // Resolve a slug to its owner + the owner's CURRENT username.
 // Returns null if the slug was never used.
 //   { userId, currentUsername, isCurrent }
+// Throws when a lookup fails: null means "nobody has this name", and the edge turns that
+// into a 404, so a database fault must never look like one.
 async function resolve(slug) {
   const s = String(slug || '').toLowerCase();
-  if (!s) return null;
+  // `*` is a wildcard in PostgREST's ilike and cannot be escaped; no username has one.
+  if (!s || s.includes('*')) return null;
+  // ilike only for the letter case: escape its wildcards so one name matches exactly.
+  const exact = s.replace(/[\\%_]/g, '\\$&');
 
-  const { data: row } = await supabaseAdmin
+  const { data: row, error } = await supabaseAdmin
     .from('username_history')
     .select('user_id, is_current')
-    .ilike('username', s)
+    .ilike('username', exact)
     .maybeSingle();
+  if (error) throw error;
   if (!row) {
     // History is written best-effort (see recordInitialUsername) and was never
     // backfilled for pre-v3.17 accounts — 28 of 59 live prod usernames have no
@@ -57,21 +63,23 @@ async function resolve(slug) {
     // "never existed": fall back to profiles before saying not-found. This
     // matters since the edge middleware turns an explicit resolver 404 into a
     // real HTTP 404 for the profile URL.
-    const { data: profile } = await supabaseAdmin
+    const { data: profile, error: profileErr } = await supabaseAdmin
       .from('profiles')
       .select('id, username')
-      .ilike('username', s)
+      .ilike('username', exact)
       .maybeSingle();
+    if (profileErr) throw profileErr;
     if (!profile) return null;
     return { userId: profile.id, currentUsername: profile.username, isCurrent: true };
   }
 
-  const { data: current } = await supabaseAdmin
+  const { data: current, error: currentErr } = await supabaseAdmin
     .from('username_history')
     .select('username')
     .eq('user_id', row.user_id)
     .eq('is_current', true)
     .maybeSingle();
+  if (currentErr) throw currentErr;
 
   return {
     userId: row.user_id,

@@ -13,6 +13,7 @@ import {
 } from '../../services/api';
 import { useFeature } from '../../context/FeatureContext';
 import PassHero from '../../components/membership/PassHero';
+import { ColourPicker } from '../../components/membership/PassStylePicker';
 import { formatInr } from '../../utils/membershipPricing';
 import { passView } from '../../utils/memberPass';
 import { PASS_FAMILIES, passStyleFor } from '../../utils/passStyles';
@@ -71,6 +72,7 @@ export default function TierEditor() {
   const [form, setForm] = useState(null);
   const { user } = useAuth() || {};
   const [programData, setProgramData] = useState(null);
+  const [styleLock, setStyleLock] = useState(null); // what the server says is locked
   const [base, setBase] = useState(null); // the form as it opened
   const [slots, setSlots] = useState({ paid: false, free: false });
   const [status, setStatus] = useState('loading'); // loading | ready | missing | full | noProgram | error
@@ -88,6 +90,7 @@ export default function TierEditor() {
         const program = data?.program;
         if (!program) { setStatus('noProgram'); return; }
         setProgramData(program);
+        setStyleLock(data.style_lock || null);
         setCanBenefit('tagline' in program);
         const tiers = program.tiers || [];
         const max = { maxTiers: Number(data?.max_tiers) || MAX_TIERS, maxPaidTiers: Number(data?.max_paid_tiers) || MAX_PAID_TIERS };
@@ -120,6 +123,8 @@ export default function TierEditor() {
   const addPerk = () => setForm((s) => ({ ...s, perks: [...s.perks, ''] }));
   const removePerk = (i) => setForm((s) => ({ ...s, perks: s.perks.length > 1 ? s.perks.filter((_, idx) => idx !== i) : [''] }));
 
+  const dropPickedColour = () => setForm(({ pass_colourway, ...rest }) => rest); // eslint-disable-line no-unused-vars
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (previewOnly) return;
@@ -134,7 +139,8 @@ export default function TierEditor() {
       perks: form.benefits ? [] : form.perks.map((p) => p.trim()).filter(Boolean),
       ...(form.benefits ? { benefits: written.map(({ text, status, note, key }) => ({ text: text.trim(), status, ...(note?.trim() && { note: note.trim() }), ...(key && { key }) })) } : {}),
       description: form.description.trim() || null,
-      ...(!isEdit && { pass_colourway: selected }),
+      // On edit, only a colour the host changed: a locked tier refuses anything else.
+      ...((!isEdit || selected !== original) && { pass_colourway: selected }),
     };
     if (!payload.name) { toast.error('Give the tier a name'); return; }
     if (form.type === 'paid' && !(payload.price_inr > 0)) { toast.error('Set a monthly price for the paid tier'); return; }
@@ -153,6 +159,17 @@ export default function TierEditor() {
       navigate(back);
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Could not save tier');
+      // Someone joined while the form was open: put the saved colour back and show the lock.
+      if (err?.response?.data?.style_locked) {
+        dropPickedColour();
+        setStyleLock((known) => ({ ...known, tiers: [...(known?.tiers || []), current.id] })); // holds if the reload fails
+        getMyMembership()
+          .then(({ data }) => {
+            if (data?.program) setProgramData(data.program);
+            setStyleLock((known) => data?.style_lock || known);
+          })
+          .catch(() => {});
+      }
     } finally {
       setSaving(false);
     }
@@ -200,8 +217,17 @@ export default function TierEditor() {
     used.add(colour);
   });
   const preferred = form.type === 'free' ? choices : [...choices.slice(1), choices[0]];
-  // Use the saved design on edits, even when restoring an older form draft.
-  const selected = isEdit ? original : previewOnly ? preferred[0] : preferred.find(colour => !used.has(colour));
+  const startsOn = isEdit ? original : previewOnly ? preferred[0]
+    : [...preferred, ...designs.colourways].find(colour => !used.has(colour)) || designs.colourways[0];
+  // A lock that could not be read counts as locked. A new tier has no members, so it is never locked.
+  const colourLocked = isEdit && (!styleLock || styleLock.tiers.includes(current?.id));
+  // A locked tier keeps the saved colour, even when restoring an older form draft.
+  const selected = !colourLocked && designs.colourways.includes(form.pass_colourway) ? form.pass_colourway : startsOn;
+  const usedBy = {};
+  tiers.forEach((tier, index) => {
+    if (tier === current || tier.status === 'archived') return;
+    usedBy[passStyleFor(family, tier.pass_colourway, tier.position ?? index).split('-')[1]] = tier.name;
+  });
   const preview = passView({
     program: programData,
     host: { name: user?.name || user?.first_name || programData.name, avatar_url: user?.profile_image },
@@ -233,6 +259,9 @@ export default function TierEditor() {
             )}
           </div>
         )}
+        {/* Back on the starting colour is no change at all, so no draft is kept for it. */}
+        <ColourPicker family={family} value={selected} locked={colourLocked} unread={!styleLock} usedBy={usedBy}
+          onChange={(colour) => (colour === startsOn ? dropPickedColour() : set('pass_colourway', colour))} />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <FormField required label="Name" htmlFor="tier-name" className="mb-0">
             <Input id="tier-name" required maxLength={80} placeholder="e.g. Inner circle" value={form.name} onChange={(e) => set('name', e.target.value)} />

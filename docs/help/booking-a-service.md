@@ -177,7 +177,7 @@ Payments are processed securely through Razorpay using the payment options avail
 
 ## Can I get a refund if I cancel my booking?
 
-Yes, automatically, back to your original payment method. Cancel 24 hours or more before the session and you get 100% of the service price; 6–24 hours before, 50%; under 6 hours, nothing. The Platform Fee and gateway fee aren't refunded. See [Refunds and failed payments](/help/docs/refunds-and-failed-payments).
+Yes, and you don't need to ask. Our team reviews it and sends it back to your original payment method. Cancel 24 hours or more before the session and you get 100% of the service price; 6–24 hours before, 50%; under 6 hours, nothing. The Platform Fee and gateway fee aren't refunded. See [Refunds and failed payments](/help/docs/refunds-and-failed-payments).
 
 ## How long does booking confirmation take?
 
@@ -381,7 +381,7 @@ Yes. Free services also receive booking reminders, provided the booking has been
 
 ## Can I cancel immediately after booking?
 
-Yes, provided the booking meets the cancellation conditions set by the platform or the host.
+Yes, as long as the session hasn't started. The refund follows the standard policy, the same for every host: full refund 24 hours or more before, half from 6 to 24 hours, and none under 6 hours.
 
 ## Can I reschedule after missing my appointment?
 
