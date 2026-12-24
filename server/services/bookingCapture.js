@@ -200,7 +200,7 @@ async function keptPayoutSplit(bk, amount) {
 async function recordBookingRefund({
   bookingId, paymentId, refundAmount, refundAmountPaise, refundId, reason, reverseTransfer = true,
 }) {
-  const baseCols = 'id, host_id, razorpay_payment_id, vendor_amount, commission_taxable, commission_gst, platform_fee_amount, platform_fee_gst, tds_amount, tcs_amount, customer_total, services(price)';
+  const baseCols = 'id, host_id, guest_id, razorpay_payment_id, vendor_amount, commission_taxable, commission_gst, platform_fee_amount, platform_fee_gst, tds_amount, tcs_amount, customer_total, services(price)';
   const fetchBk = (cols) => {
     const q = supabaseAdmin.from('bookings').select(cols);
     return bookingId ? q.eq('id', bookingId).maybeSingle() : q.eq('razorpay_payment_id', paymentId).maybeSingle();
@@ -237,27 +237,30 @@ async function recordBookingRefund({
 
   const { post } = require('./ledger/postingService');
   const { refundEntry } = require('./ledger/journalTemplates');
+  const template = refundEntry({
+    booking_id: bk.id,
+    host_id: bk.host_id,
+    refund_amount: amount,
+    refund_id: refundId,
+    service_price: resolveBookingServicePrice(bk),
+    vendor_amount: Number(bk.vendor_amount) || 0,
+    commission_taxable: Number(bk.commission_taxable) || 0,
+    commission_gst: Number(bk.commission_gst) || 0,
+    platform_fee_amount: Number(bk.platform_fee_amount) || 0,
+    platform_fee_gst: Number(bk.platform_fee_gst) || 0,
+    tds_amount: Number(bk.tds_amount) || 0,
+    tcs_amount: Number(bk.tcs_amount) || 0,
+    // Host keeps a share: each leg gives back only its share of the refund.
+    ...(kept ? kept.legs : {}),
+  });
   await post({
     sourceType: 'REFUND',
     sourceId: refundId ? refundSourceId(refundId) : `${bk.id}`,
     journalDate: new Date().toISOString().slice(0, 10),
-    template: refundEntry({
-      booking_id: bk.id,
-      host_id: bk.host_id,
-      refund_amount: amount,
-      refund_id: refundId,
-      service_price: resolveBookingServicePrice(bk),
-      vendor_amount: Number(bk.vendor_amount) || 0,
-      commission_taxable: Number(bk.commission_taxable) || 0,
-      commission_gst: Number(bk.commission_gst) || 0,
-      platform_fee_amount: Number(bk.platform_fee_amount) || 0,
-      platform_fee_gst: Number(bk.platform_fee_gst) || 0,
-      tds_amount: Number(bk.tds_amount) || 0,
-      tcs_amount: Number(bk.tcs_amount) || 0,
-      // Host keeps a share: each leg gives back only its share of the refund.
-      ...(kept ? kept.legs : {}),
-    }),
+    template,
   });
+  // GST credit notes for the income this entry reversed. Never throws; one per refund.
+  await require('./creditNotes').issueCreditNotes({ booking: bk, refundId: refundId || bk.id, reversed: template.reversed });
 
   // F-04: A dashboard or manual refund MUST also mark the booking row ineligible
   // for settlement so settlementService / payoutRail never treat a refunded booking
