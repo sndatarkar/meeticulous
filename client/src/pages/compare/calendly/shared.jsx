@@ -1,7 +1,7 @@
 // Facts, class names and small pieces shared by the sections of /compare/calendly-alternative.
 
 import { Link } from 'react-router-dom';
-import { COMPETITORS } from '../../../data/competitors';
+import { COMPETITORS, CALENDLY_STANDARD } from '../../../data/competitors';
 import { STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../../data/plans';
 
 export const C = COMPETITORS.calendly;
@@ -11,6 +11,9 @@ export const C = COMPETITORS.calendly;
 export const inr = (n, dp = 0) => `₹${n.toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp })}`;
 export const COMMISSION = { free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISSION_PCT}%` };
 export const CAL_FREE = C.freePlan.replace(/^Yes:\s*/, ''); // "1 event type, 1 calendar"
+// Calendly Standard, per seat a month, in dollars and in rupees.
+export const CAL_STANDARD_USD = `$${CALENDLY_STANDARD.yearly} per seat a month billed yearly, or $${CALENDLY_STANDARD.monthly} billed monthly`;
+export const CAL_STANDARD_INR = [CALENDLY_STANDARD.yearly, CALENDLY_STANDARD.monthly].map((usd) => inr(Math.round(usd * CALENDLY_STANDARD.inrPerUsd))).join(' or ');
 export const favicon = (domain) => `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
 
 // /host-fees (pricing v2): client pays price + ₹10 booking fee, GST included

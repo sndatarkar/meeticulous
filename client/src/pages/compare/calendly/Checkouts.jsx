@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Check, Minus } from 'lucide-react';
+import { CALENDLY_UPI_REPLY } from '../../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN } from '../../../data/plans';
 import { C, inr, CAL_FREE, BOOKING_FEE_TAXABLE, BOOKING_FEE_GST, EXAMPLE_PRICE, EXAMPLE_TOTAL, EXAMPLE_PAYOUT, EXAMPLE_PAYOUT_FREE, COMMISSION, TITLE, INSET, FOCUS, SIDES, CalendlyMark, StartFree, Lines } from './shared';
 
@@ -171,7 +172,7 @@ export default function Checkouts() {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-maroon">Same booking, two checkouts</p>
           <h2 id="checkouts-title" className={`mt-4 [text-wrap:balance] ${TITLE}`}>Can clients pay by UPI on Calendly?</h2>
           <p className="mt-5 text-base leading-relaxed text-neutral-700 [text-wrap:balance] lg:text-lg lg:leading-relaxed">
-            No, not with the options Calendly lists. On Calendly Standard your client pays through Stripe or PayPal, and on the free plan there&rsquo;s no payment step. On Meeticulous they pay by UPI or card while booking. Here&rsquo;s one 30-minute booking on each.
+            No. <a href={CALENDLY_UPI_REPLY.url} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-maroon underline underline-offset-4">Calendly&rsquo;s community manager confirmed it</a> in {CALENDLY_UPI_REPLY.date}. On Calendly Standard your client pays through Stripe or PayPal, and on the free plan there&rsquo;s no payment step. On Meeticulous they pay by UPI or card while booking. Here&rsquo;s one 30-minute booking on each.
           </p>
         </div>
         <TwoCheckouts />

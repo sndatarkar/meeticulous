@@ -4,6 +4,9 @@ Founder brief, 2026-12-23. Reference: calendly.com and calendly.com/pricing. Fol
 proportions and rhythm; keep Meeticulous's logo, colours, type (Bricolage + Poppins), patterns,
 illustrations and mascots. Never reuse Calendly's logo, artwork, photos or copy.
 
+**Goal (2026-12-24):** someone who uses Calendly should trust this page as much as they trust Calendly's own
+design: the same order, space and polish. Judge every change to the page against that.
+
 **One component per round:** build, check at 1280 / 768 / 375, compare with the reference, commit,
 then wait for the founder's approval before the next. Steps 4 to 9 were built together and
 cross-checked, at the founder's request (2026-12-23). The earlier blue look is gone.
