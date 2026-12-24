@@ -28,8 +28,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const razorpayConfig = require('./razorpayConfig');
 const { recordBookingRefund } = require('./bookingCapture');
-const { resolveBookingServicePrice } = require('../lib/pricingEngine');
-const { refundPctFor } = require('../lib/cancellationPolicy');
+const { policyRefund } = require('../lib/hostPayoutDue');
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 
@@ -67,7 +66,7 @@ async function issueBookingRefund({ bookingId, mode = 'tiered', reason, actorEma
     const BASE_COLS = 'id, payment_status, transfer_status, razorpay_payment_id, customer_total, scheduled_at, services(price)';
     let { data: bk, error: selErr } = await supabaseAdmin
       .from('bookings')
-      .select(`${BASE_COLS}, cancellation_policy, service_price, discount_amount, platform_fee_amount, platform_fee_gst, platform_fee_gross`)
+      .select(`${BASE_COLS}, cancelled_at, cancellation_policy, service_price, discount_amount, platform_fee_amount, platform_fee_gst, platform_fee_gross`)
       .eq('id', bookingId)
       .maybeSingle();
     if (selErr && isMissingColumn(selErr)) {
@@ -85,16 +84,16 @@ async function issueBookingRefund({ bookingId, mode = 'tiered', reason, actorEma
     // would leave the platform out of pocket. Recover from the host first (manual).
     if (bk.transfer_status === 'processed') return { ok: false, blocked: 'payout_settled' };
 
-    const servicePrice = resolveBookingServicePrice(bk);
     const customerTotal = Number(bk.customer_total) || 0;
     let amount;
     if (mode === 'full') {
       amount = round2(customerTotal);
     } else {
-      const hoursToStart = bk.scheduled_at ? (new Date(bk.scheduled_at).getTime() - Date.now()) / 3600000 : -1;
       // Use the booking's snapshot tiers (v3.206); refundPctFor falls back to the
       // default 24h/6h tiers for pre-snapshot bookings or when the column is absent.
-      amount = round2(servicePrice * refundPctFor(hoursToStart, bk.cancellation_policy?.tiers));
+      // Counted from the cancellation time when there is one, so the refund and the
+      // host's kept share always sit in the same window.
+      amount = policyRefund(bk);
     }
     if (!(amount > 0)) return { ok: false, reason: 'not_eligible' };
 
@@ -134,7 +133,8 @@ async function issueBookingRefund({ bookingId, mode = 'tiered', reason, actorEma
     const patch = {
       refunded_amount: amount,
       refunded_at: nowIso,
-      settlement_status: isFull ? 'cancelled' : 'not_eligible',
+      // The host keeps the part of the price that was not refunded: still payable.
+      ...(rec.payoutKept ? {} : { settlement_status: isFull ? 'cancelled' : 'not_eligible' }),
       updated_at: nowIso,
     };
     if (isFull) { patch.payment_status = 'refunded'; paymentStatus = 'refunded'; }
@@ -142,9 +142,7 @@ async function issueBookingRefund({ bookingId, mode = 'tiered', reason, actorEma
     if (upErr && isMissingColumn(upErr)) {
       // Pre-v3.141 DB: refunded_amount/refunded_at not yet applied — still flip
       // payment_status on a full refund so the row isn't left saying "paid".
-      const minimal = patch.payment_status
-        ? { payment_status: patch.payment_status, settlement_status: patch.settlement_status, updated_at: patch.updated_at }
-        : { settlement_status: patch.settlement_status, updated_at: patch.updated_at };
+      const { refunded_amount: _ra, refunded_at: _rt, ...minimal } = patch;
       ({ error: upErr } = await supabaseAdmin.from('bookings').update(minimal).eq('id', bk.id));
     }
     if (upErr) console.error('issueBookingRefund: booking row update failed (refund already issued):', bk.id, upErr.message);

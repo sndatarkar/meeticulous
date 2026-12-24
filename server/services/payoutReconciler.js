@@ -53,6 +53,7 @@ const route = require('./routeAutoPayoutService');
 const { SOURCES, SALE_SOURCES, SALE_FLAG } = require('./payoutSources');
 const { isFeatureEnabled } = require('./featureFlags');
 const { isDemoPayment } = require('../lib/demoPayment');
+const { PAYOUT_DUE_COLS, keepsPayout, hostPayoutDue } = require('../lib/hostPayoutDue');
 const routeAccountService = require('./routeAccountService');
 const { adminAlert } = require('../utils/adminAlert');
 const { securityLog } = require('../utils/logger');
@@ -166,7 +167,7 @@ async function reconcileSource(src, { s, reasonCounts, live, rz, eligByHost }) {
   // ---- 1. Rows owed money with no transfer yet (never attempted OR failed) ----
   const { data: owed, error: owedErr } = await supabaseAdmin
     .from(src.table)
-    .select(src.sale ? src.cols : 'id, host_id, scheduled_at, service_id, razorpay_payment_id, vendor_amount, settlement_status, transfer_status, transfer_attempts, services(duration)')
+    .select(src.sale ? src.cols : `id, host_id, ${PAYOUT_DUE_COLS}, service_id, razorpay_payment_id, transfer_status, transfer_attempts, services(duration)`)
     .eq('payment_status', 'paid')
     .is('razorpay_transfer_id', null)
     .limit(SCAN_LIMIT);
@@ -178,7 +179,7 @@ async function reconcileSource(src, { s, reasonCounts, live, rz, eligByHost }) {
   }
 
   for (const b of owed || []) {
-    const amt = Number(b.vendor_amount) || 0;
+    const amt = src.sale ? Number(b.vendor_amount) || 0 : hostPayoutDue(b);
     if (amt < MIN_TRANSFER_RUPEES) continue;                 // below Razorpay's ₹1 reversal floor
     if (SKIP_SETTLE.has(b.settlement_status)) continue;      // cancelled / not eligible
     if ((Number(b.transfer_attempts) || 0) >= MAX_ATTEMPTS) {
@@ -243,7 +244,7 @@ async function reconcileSource(src, { s, reasonCounts, live, rz, eligByHost }) {
   // add a 'settled' flag / recent-window filter if this list ever grows large.
   const { data: matured, error: mErr } = await supabaseAdmin
     .from(src.table)
-    .select(src.sale ? src.cols : 'id, host_id, vendor_amount, razorpay_transfer_id, transfer_status, transfer_hold_until, settlement_status')
+    .select(src.sale ? src.cols : `id, host_id, ${PAYOUT_DUE_COLS}, razorpay_transfer_id, transfer_status, transfer_hold_until`)
     .not('razorpay_transfer_id', 'is', null)
     .in('transfer_status', ['pending', 'processed'])
     .lt('transfer_hold_until', new Date().toISOString())
@@ -285,6 +286,12 @@ async function reconcileSource(src, { s, reasonCounts, live, rz, eligByHost }) {
             s.clawbackNeeded++;
             securityLog('payout_reconcile_clawback_needed', { source: src.key, bookingId: b.id, transferId: b.razorpay_transfer_id });
           }
+          continue;
+        }
+        // Guest cancelled late: the transfer may pay only the host's kept share. Normally
+        // cut down at the cancel; if that failed, do it now or leave the hold on.
+        if (!src.sale && keepsPayout(b) && !(await route.trimHeldTransfer(b, t)).ok) {
+          s.clawbackNeeded++;
           continue;
         }
         // Non-cancelled, matured, still held at Razorpay → LIFT the hold so it settles.
