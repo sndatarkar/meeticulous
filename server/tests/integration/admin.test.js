@@ -128,8 +128,10 @@ describe('DELETE /api/admin/users/:id', () => {
       select:      jest.fn().mockReturnThis(),
       delete:      jest.fn().mockReturnThis(),
       eq:          jest.fn().mockReturnThis(),
+      in:          jest.fn().mockReturnThis(),
+      not:         jest.fn().mockReturnThis(),
       maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
-      then:        (resolve) => resolve({ error: null }), // delete().eq() awaits this
+      then:        (resolve) => resolve({ count: 0, error: null }), // no sales; delete().eq() awaits this too
     });
     const res = await request(app)
       .delete('/api/admin/users/user-uuid')
