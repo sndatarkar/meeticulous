@@ -63,6 +63,9 @@ Popular answered questions:
 
 ## Features
 
+- [All features](https://meeticulous.com/features)
+- [Cancellations and refunds](https://meeticulous.com/features/cancellations-and-refunds)
+- [Security: payments, data and privacy](https://meeticulous.com/security)
 - [Online scheduling](https://meeticulous.com/features/online-scheduling)
 - [Online payments](https://meeticulous.com/features/payments)
 - [Google Calendar sync](https://meeticulous.com/features/google-calendar)

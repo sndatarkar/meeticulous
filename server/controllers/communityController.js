@@ -462,12 +462,13 @@ const createComment = handle(async (req, res) => {
   if (!v.ok) return fail(res, 400, v.code, v.message);
 
   let parentId = null;
-  let toTithi = false; // a reply to one of her comments
+  const isHers = (row) => !!row.author_id && row.author_id === tithi._tithiUserId() && uid !== row.author_id;
+  let toTithi = isHers(item); // a comment on her own post, or below, a reply to one of her comments
   if (req.body?.parent_id) {
     const parent = UUID.test(String(req.body.parent_id)) ? await store.getComment(req.body.parent_id) : null;
     if (!parent || parent.post_id !== item.id) return fail(res, 400, 'INVALID_PARENT');
     parentId = parent.id;
-    toTithi = !!parent.author_id && parent.author_id === tithi._tithiUserId() && uid !== parent.author_id;
+    toTithi = isHers(parent);
   }
 
   const comment = await store.insertComment({
@@ -701,8 +702,8 @@ const feed = handleRead(async (req, res) => {
   if (!c) return null;
   const ctx = await ctxFor(req);
   const updates = tab === 'updates';
-  const updatesSpace = updates ? (await store.listSpaces()).find((s) => s.key === 'updates') : null;
-  const raw = await store.listFeedRows({ cur: c.cur, limit: FEED_FETCH, updates, updatesSpaceId: updatesSpace?.id });
+  const updatesSpace = (await store.listSpaces()).find((s) => s.key === 'updates');
+  const raw = await store.listFeedRows({ cur: c.cur, limit: FEED_FETCH, ...(updates ? { updates, updatesSpaceId: updatesSpace?.id } : { withoutNotesIn: updatesSpace?.id }) });
   // Pinned prefix: page 1 of "everyone" only; pinned ids leave the regular list on EVERY page so nothing shows twice.
   const allPinned = updates ? [] : await store.listPinned();
   const lead = c.cur ? [] : filterVisible(allPinned, ctx);
@@ -858,6 +859,15 @@ const authorActivity = handleRead(async (req, res) => {
   return res.json({ posts, comments: withParent });
 }, { posts: [], comments: [] });
 
+// GET /tithi/stats — her id and real counts, for her public page (/community/tithi).
+const tithiStats = handleRead(async (req, res) => {
+  const id = tithi._tithiUserId();
+  if (!id) return fail(res, 404, 'NOT_FOUND');
+  const [posts, replies] = await Promise.all([store.countVisiblePosts(id), store.countVisibleComments(id)]);
+  setCache(req, res);
+  return res.json({ id, posts, replies });
+});
+
 // GET /mentions — posts/comments that @mention the signed-in member, newest first. Private.
 const listMentions = handle(async (req, res) => {
   const items = (await store.listMentions(req.user.id, 30)).filter((m) => m.post);
@@ -974,7 +984,7 @@ const linkPreview = handle(async (req, res) => {
 });
 
 module.exports = {
-  listSpaces, feed, search, spaceThreads, tags, tagThreads, itemDetail, itemComments, me, myCard, authorActivity, listMentions, mentionSuggest, linkPreview, updatePrefs,
+  listSpaces, feed, search, spaceThreads, tags, tagThreads, itemDetail, itemComments, me, myCard, authorActivity, tithiStats, listMentions, mentionSuggest, linkPreview, updatePrefs,
   acceptTerms, createItem, votePoll, updateItem, deleteItem, createComment, updateComment, deleteComment,
   acceptAnswer, addReaction, removeReaction, createReport,
   createSave, removeSave, createBlock, removeBlock,

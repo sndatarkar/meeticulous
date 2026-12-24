@@ -559,7 +559,7 @@ export default function ZohoBookingsAlternative() {
           </p>
           <div className="mt-10 border-t border-black/10">
             {FAQ.map((f, i) => (
-              <details key={f.q} className="group border-b border-black/10" open={i === 0}>
+              <details key={f.q} name="faq" className="group border-b border-black/10" open={i === 0}>
                 <summary className="flex min-h-[44px] cursor-pointer list-none items-start gap-4 py-5 [&::-webkit-details-marker]:hidden">
                   <span className="flex-1 font-heading text-[17px] font-bold text-[color:var(--zb-ink)]">{f.q}</span>
                   <span aria-hidden className="text-xl leading-none text-[color:var(--zb-crimson)] transition-transform group-open:rotate-45 motion-reduce:transition-none">+</span>

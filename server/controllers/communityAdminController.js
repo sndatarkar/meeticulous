@@ -6,6 +6,8 @@
 const store = require('../services/community/store');
 const admin = require('../services/community/adminStore');
 const notify = require('../services/community/notify');
+const tithiPosts = require('../services/community/tithiPosts');
+const { isFeatureEnabled } = require('../services/featureFlags');
 const { audit } = require('../services/auditService');
 const { serializeAuthor } = require('../services/community/serialize');
 const { encodeCursor, decodeCursor } = require('../services/community/cursor');
@@ -276,4 +278,24 @@ const patchSpace = handle(async (req, res) => {
   res.json({ space: after });
 });
 
-module.exports = { listReports, resolveReport, searchContent, moderate, pin, listMembers, patchMember, patchSpace };
+// ---- Tithi: the founder's ideas for her own posts, used from the top, one a post ----
+const getTithiIdeas = handle(async (req, res) => {
+  const [ideas, enabled] = await Promise.all([tithiPosts.readIdeas(), isFeatureEnabled(tithiPosts.FLAG)]);
+  res.json({ ideas, enabled });
+});
+// `before` is the list the page loaded. She uses ideas up by herself, so a list that changed
+// meanwhile is not overwritten: a used idea would come back and be posted twice.
+const putTithiIdeas = handle(async (req, res) => {
+  const { ideas, before } = req.body || {};
+  if (!Array.isArray(ideas) || ideas.some((i) => typeof i !== 'string')) return bad(res, 'ideas');
+  if (ideas.length > tithiPosts.IDEAS_MAX || ideas.some((i) => i.trim().length > tithiPosts.IDEA_CHARS)) {
+    return fail(res, 400, 'IDEAS_TOO_LONG', { message: `Keep it to ${tithiPosts.IDEAS_MAX} ideas of up to ${tithiPosts.IDEA_CHARS} characters each. Nothing was saved.` });
+  }
+  const current = await tithiPosts.readIdeas();
+  if (Array.isArray(before) && JSON.stringify(before) !== JSON.stringify(current)) return fail(res, 409, 'IDEAS_CHANGED', { ideas: current });
+  const after = await tithiPosts.saveIdeas(ideas);
+  await audit(req, { action: 'community.tithi_ideas', resource_type: 'platform_settings', resource_id: 'tithi_post_ideas', before: { ideas: current }, after: { ideas: after } });
+  res.json({ ideas: after });
+});
+
+module.exports = { getTithiIdeas, putTithiIdeas, listReports, resolveReport, searchContent, moderate, pin, listMembers, patchMember, patchSpace };

@@ -366,7 +366,7 @@ export default function NotificationsFeature() {
             <nav aria-label="Breadcrumb" className="text-xs text-cream/55">
               <Link to="/" className="text-cream/55 hover:text-cream hover:no-underline">Home</Link>
               <span aria-hidden className="mx-2">/</span>
-              <span>Features</span>
+              <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" className="text-cream/85">Notifications</span>
             </nav>
