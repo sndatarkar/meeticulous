@@ -9,16 +9,16 @@ describe("About page", () => {
   it("renders the story sections in order with hero CTAs and FAQ", () => {
     render(<About />, { wrapper: MemoryRouter });
     expect(screen.getAllByRole("link", { name: /join the team/i }).length).toBeGreaterThan(0);
-    // "More about us" jumps to the story section right under the hero.
+    // "More about us" jumps to the founder's letter, just above the FAQ.
     expect(screen.getByRole("link", { name: /more about us/i }).getAttribute("href")).toBe("#our-story");
     expect(document.getElementById("our-story")).not.toBeNull();
     const h2s = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     const order = [
-      `${content.problem.heading} ${content.problem.headingLast}`,
       content.testimonials.heading,
       content.beliefs.heading,
       content.receipt.heading,
       content.team.heading,
+      `${content.problem.heading} ${content.problem.headingLast}`,
       content.faq.heading,
     ].map((h) => h2s.indexOf(h));
     expect(order.every((i) => i >= 0)).toBe(true);
