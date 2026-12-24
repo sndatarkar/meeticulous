@@ -24,8 +24,9 @@ import { hostSeedColor, rememberHost } from '../utils/hostSeed';
 import Footer from '../components/common/Footer';
 import Seo from '../components/common/Seo';
 import ErrorPage from './ErrorPage';
+import HostPageClosed from '../components/common/HostPageClosed';
 import TransientError from '../components/error/TransientError';
-import { isNotFoundError } from '../utils/fetchError';
+import { isNotFoundError, isClosedCode, closedReason } from '../utils/fetchError';
 import { SOCIAL_ORDER } from '../utils/socialLinks';
 import {
   resolveProfileSeo,
@@ -916,7 +917,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
       } catch (err) {
         if (!alive) return;
         if (isNotFoundError(err)) {
-          setError('notfound');
+          setError(closedReason(err) || 'notfound');
           setLoading(false);
           return;
         }
@@ -1072,6 +1073,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
           ];
 
   if (isVanity) return <Navigate to={`/${VANITY_TARGET}`} replace />;
+  if (isClosedCode(error)) return <HostPageClosed code={error} />;
   if (error === 'notfound') return <ErrorPage code={404} />;
   if (error === 'transient')
     return <TransientError message="This profile didn’t load. Please try again." />;

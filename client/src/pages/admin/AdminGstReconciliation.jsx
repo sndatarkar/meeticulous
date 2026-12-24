@@ -1,5 +1,5 @@
 // AdminGstReconciliation.jsx — /admin/gst/reconciliation.
-// Internal cross-check: invoices (GST source of truth) vs the ledger's GST
+// Internal cross-check: invoices less credit notes (GST source of truth) vs the ledger's GST
 // Payable control account (2100). External GST-portal/GSP source is not
 // connected (framework hook only).
 import React, { useState, useEffect, useCallback } from 'react';
@@ -41,9 +41,9 @@ export default function AdminGstReconciliation() {
         <>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <Card>
-              <div className="text-[12px] adm-t3">Our GST (invoices)</div>
+              <div className="text-[12px] adm-t3">Our GST (invoices less credit notes)</div>
               <div className="text-2xl font-semibold tabular-nums mt-1">{inr(data.ours?.gst)}</div>
-              <div className="text-xs adm-t3 mt-1">{data.ours?.invoices} invoices</div>
+              <div className="text-xs adm-t3 mt-1">{`${data.ours?.invoices} invoices${data.ours?.creditNotes ? `, less ${data.ours.creditNotes} credit note${data.ours.creditNotes === 1 ? '' : 's'} (${inr(data.ours.creditNoteGst)})` : ''}`}</div>
             </Card>
             <Card>
               <div className="text-[12px] adm-t3">Ledger GST movement (2100)</div>
@@ -61,7 +61,7 @@ export default function AdminGstReconciliation() {
             <Card className="mb-4">
               <div className="text-sm font-semibold mb-1">Why they differ</div>
               <div className="text-sm adm-t2">{data.reason}</div>
-              <div className="text-xs adm-t3 mt-2">Refunds reverse GST in the ledger but the invoice is never credit-noted (pending CA), so a period with refunds is expected to differ.</div>
+              <div className="text-xs adm-t3 mt-2">A booking refund reverses GST in the ledger and issues a credit note for the same amount. Refunds from before credit notes have none, so they still show as a difference.</div>
             </Card>
           )}
 

@@ -34,6 +34,11 @@ describe('serializeProfile', () => {
     expect(out.role).toBe('host'); // role still returned during shim phases
   });
 
+  test('returns the visibility setting: listed by default, hidden and closed when set', async () => {
+    expect(await serializeProfile({ id: 'u1' }, null)).toMatchObject({ is_indexable: true, page_closed: false });
+    expect(await serializeProfile({ id: 'u1', is_indexable: false, page_closed: true }, null)).toMatchObject({ is_indexable: false, page_closed: true });
+  });
+
   test('is_host defaults to false when absent', async () => {
     const out = await serializeProfile({ id: 'u2', role: 'guest' }, null);
     expect(out.is_host).toBe(false);

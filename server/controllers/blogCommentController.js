@@ -16,6 +16,7 @@ const otpStore = require('../utils/otpStore');
 const communicationEngine = require('../services/email/communicationEngine');
 const { isPlaceholderEmail } = require('../services/email/placeholderEmail');
 const { subscribeEmail } = require('./emailPublicController');
+const { closedHosts } = require('../services/hostPage');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -57,9 +58,10 @@ const listComments = handle('comments', async (req, res) => {
       .order('created_at', { ascending: false }).limit(200);
     if (isMissingTable(error)) return { open: false, comments: [] };
     if (error) throw error;
+    const closed = await closedHosts(); // no link to a closed page
     return {
       open: true,
-      comments: data.map(publicComment),
+      comments: data.map(publicComment).map((c) => (closed.usernames.has(String(c.handle || '').toLowerCase()) ? { ...c, handle: null } : c)),
     };
   });
   setPublicCache(res, 60);

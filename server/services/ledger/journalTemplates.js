@@ -402,16 +402,18 @@ function refundEntry({
   if (!(total > 0)) throw new Error(`refundEntry needs a positive refund_amount (got ${refund_amount})`);
 
   const debits = [];
+  const reversed = {}; // what came off our own GST-bearing income: the GST credit notes are issued for exactly this
   // Reclaim a bucket of the refund from OUR credits in order; each debit is
   // capped at what the credit holds AND at what is left in the bucket. Whatever
   // the bucket can't map to a credit falls to Refund Losses (the MDR BAS eats).
   const runBucket = (bucketAmount, legs) => {
     let remaining = round2(bucketAmount);
     if (!(remaining > 0)) return;
-    for (const [account, available] of legs) {
+    for (const [account, available, name] of legs) {
       const amt = round2(Math.min(remaining, round2(Number(available) || 0)));
       if (amt > 0) {
         debits.push(line(account, 'debit', amt, tags));
+        if (name) reversed[name] = amt;
         remaining = round2(remaining - amt);
       }
     }
@@ -431,14 +433,14 @@ function refundEntry({
     [ACCOUNTS.VENDOR_PAYABLES, vendor_amount],       // Host pass-through — no longer owed to host
     [ACCOUNTS.TDS_PAYABLE, tds_amount],              // Government payable — 194-O reversed
     [ACCOUNTS.TCS_PAYABLE, tcs_amount],              // Government payable — §52 reversed
-    [ACCOUNTS.COMMISSION_REVENUE, commission_taxable], // BAS revenue — commission un-earned
-    [ACCOUNTS.GST_PAYABLE, commission_gst],          // Government payable — commission GST reversed
+    [ACCOUNTS.COMMISSION_REVENUE, commission_taxable, 'commission_taxable'], // BAS revenue — commission un-earned
+    [ACCOUNTS.GST_PAYABLE, commission_gst, 'commission_gst'],          // Government payable — commission GST reversed
   ]);
   // FEE bucket (refund above the price) — only a full refund reaches it. Reverses
   // the booking fee BAS earned and its GST.
   runBucket(round2(total - priceBucket), [
-    [ACCOUNTS.PLATFORM_FEE_REVENUE, platform_fee_amount], // BAS revenue — fee un-earned
-    [ACCOUNTS.GST_PAYABLE, platform_fee_gst],             // Government payable — fee GST reversed
+    [ACCOUNTS.PLATFORM_FEE_REVENUE, platform_fee_amount, 'platform_fee_amount'], // BAS revenue — fee un-earned
+    [ACCOUNTS.GST_PAYABLE, platform_fee_gst, 'platform_fee_gst'],             // Government payable — fee GST reversed
   ]);
 
   const lines = [
@@ -449,6 +451,7 @@ function refundEntry({
   return {
     description: `Refund — booking ${booking_id}${refund_id ? ` (${refund_id})` : ''}`,
     lines,
+    reversed,
   };
 }
 

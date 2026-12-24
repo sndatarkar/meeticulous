@@ -6,6 +6,7 @@ const { normalizeSlug } = require('../utils/slugNormalize');
 const { formatError } = require('../utils/slugFormat');
 const { safeError } = require('../utils/httpError');
 const { bustSitemapCache } = require('../utils/sitemapCache');
+const hostPage = require('../services/hostPage');
 
 // Validate an ALREADY-NORMALIZED slug: unified format gate (3–30, single
 // hyphens) then the L1 reserved guard. The full L2 (admin/premium) + L3 (taken)
@@ -43,6 +44,9 @@ const resolveUsername = async (req, res) => {
   try {
     const result = await usernameService.resolve(req.params.slug);
     if (!result) return res.status(404).json({ found: false });
+    // A closed page is a real 404 at the edge. An OLD name still answers: a buyer's emailed link
+    // may carry it, and has to reach the current one.
+    if (result.isCurrent && await hostPage.isHostPageClosed({ id: result.userId })) return res.status(404).json({ found: false });
     // CDN-only cache for a FOUND result (the edge middleware calls this on every profile
     // hit). Never on the 404 — a brand-new username must not 404 for minutes — or errors.
     res.set('CDN-Cache-Control', 'max-age=300');
@@ -69,6 +73,7 @@ const changeUsername = async (req, res) => {
     // gate, and the 2/365-day + 6-month rate window — atomically.
     const result = await usernameService.changeUsername(req.user.id, slug);
     if (result.ok) {
+      hostPage.clear(); // it remembers usernames
       bustSitemapCache(); // host + all their service URLs moved to the new username
       return res.json({ success: true, username: result.username });
     }

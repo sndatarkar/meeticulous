@@ -170,7 +170,7 @@ export default function PassGallery({ folder, origin, actions, onClose, animate 
                 <div className="pgal-under pgal-fade">
                   {note(s) && <p className="pgal-note">{note(s)}</p>}
                   {isLive(s) ? <div className="pgal-actions">{actions(s)}</div>
-                    : page && <Link to={`/${page}/membership`} className={btnSoft}>Join again</Link>}
+                    : page && !s.host.page_closed && <Link to={`/${page}/membership`} className={btnSoft}>Join again</Link>}
                 </div>
               </li>
             );
