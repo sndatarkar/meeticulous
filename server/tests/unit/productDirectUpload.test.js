@@ -167,6 +167,26 @@ describe('finish', () => {
     expect(mockR2.remove).not.toHaveBeenCalled();
   });
 
+  // Two finish calls can overlap: the other one copies the file and removes the temporary one.
+  test.each(['firstBytes', 'copy'])('when %s fails but the file is already final, it answers with it', async (step) => {
+    mockR2.head.mockImplementation(async (k) => (k === KEY ? { size: 5000, etag: '"e1"' } : { size: 5000 }));
+    mockR2[step].mockRejectedValue(new Error(`r2 ${step} failed: 404`));
+    expect(await finish(KEY)).toEqual({ status: 200, body: { url: mockR2.urlFor(FINAL), size: 5000 } });
+    expect(mockR2.remove).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['is missing', async () => null],
+    ['is too large', async () => ({ size: MAX + 1 })],
+    ['cannot be read', async () => { throw new Error('r2 head failed: 500'); }],
+  ])('a failed copy stays an error when the final file %s', async (_name, final) => {
+    mockR2.head.mockImplementation(async (k) => (k === KEY ? { size: 5000, etag: '"e1"' } : final()));
+    mockR2.copy.mockRejectedValue(new Error('r2 copy failed: 412'));
+    expect(await finish(KEY)).toEqual({ status: 500, body: { message: FAILED } });
+    expect(mockR2.head).toHaveBeenCalledWith(FINAL);
+    expect(mockR2.remove).not.toHaveBeenCalled();
+  });
+
   test('a repeated finish after success gives the same answer', async () => {
     mockR2.head.mockImplementation(async (key) => (key === FINAL ? { size: 5000, etag: '"e2"' } : null));
     expect(await finish(KEY)).toEqual({ status: 200, body: { url: mockR2.urlFor(FINAL), size: 5000 } });
@@ -209,6 +229,7 @@ describe('finish', () => {
   });
 
   test.each(['head', 'firstBytes', 'copy'])('a failed %s gives the plain message and keeps the temporary file', async (op) => {
+    mockR2.head.mockImplementation(async (k) => (k === KEY ? { size: 5000, etag: '"e1"' } : null)); // no final file yet
     mockR2[op].mockRejectedValue(new Error(`r2 ${op} failed: TimeoutError`));
     expect(await finish(KEY)).toEqual({ status: 500, body: { message: FAILED } });
     expect(mockR2.remove).not.toHaveBeenCalled();

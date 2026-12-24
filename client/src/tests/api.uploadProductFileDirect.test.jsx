@@ -111,3 +111,26 @@ test('does not retry an answer from finish', async () => {
   expect(err.response.data.message).toBe('File upload failed. Please try again.');
   expect(sent).toHaveLength(3);
 });
+
+test('an abort stops the upload, and finish is not asked again', async () => {
+  replies = [started, [200, ''], [200, {}]];
+  const controller = new AbortController();
+  // Abort while the PUT is running.
+  const err = await uploadProductFileDirect(file, () => controller.abort(), controller.signal).catch((e) => e);
+  expect(err.code).toBe('ERR_CANCELED');
+  expect(sent).toHaveLength(2);
+});
+
+test('an abort during finish does not retry it', async () => {
+  replies = [started, [200, ''], finished, finished];
+  const controller = new AbortController();
+  const send = FakeXHR.prototype.send;
+  vi.spyOn(FakeXHR.prototype, 'send').mockImplementation(function abortOnFinish(body) {
+    send.call(this, body);
+    if (this.url.endsWith('/finish')) controller.abort();
+  });
+  await expect(uploadProductFileDirect(file, undefined, controller.signal)).rejects.toMatchObject({ code: 'ERR_CANCELED' });
+  await new Promise((r) => setTimeout(r, 20));
+  expect(sent).toHaveLength(3);
+  vi.restoreAllMocks();
+});

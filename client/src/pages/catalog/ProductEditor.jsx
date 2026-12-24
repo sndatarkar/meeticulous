@@ -4,7 +4,7 @@ import { overviewHtml, overviewText } from '../../utils/productOverview';
 //   /dashboard/product/add-new     /dashboard/product/edit/:id
 // Replaces the side-drawer editor on the Products page (and the add-new hook that
 // raced itself shut). Same fields, same API calls, same server validation.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { toastError } from '../../utils/toastError';
@@ -82,6 +82,22 @@ export default function ProductEditor() {
   const maxBytes = directMaxBytes || MAX_PRODUCT_FILE_BYTES;
   const maxLabel = `${Math.round(maxBytes / (1024 * 1024))} MB`;
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const uploadRef = useRef(null); // AbortController of the running upload
+
+  // Leaving the page or opening another product stops the upload.
+  useEffect(() => () => {
+    if (!uploadRef.current) return;
+    uploadRef.current.abort();
+    uploadRef.current = null;
+    setFileUploading(false);
+  }, [sourceId, isEdit]);
+
+  useEffect(() => {
+    if (!fileUploading) return undefined;
+    const warn = (event) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [fileUploading]);
 
   const load = () => {
     setStatus('loading');
@@ -110,7 +126,11 @@ export default function ProductEditor() {
   useEffect(() => {
     Promise.resolve()
       .then(() => getProductFileOptions())
-      .then(({ data }) => { if (data?.direct) setDirectMaxBytes(data.max_bytes); })
+      .then(({ data }) => {
+        if (!data?.direct) return;
+        setDirectMaxBytes(data.max_bytes);
+        setFileError((error) => (error.startsWith('File must be under') ? '' : error));
+      })
       .catch(() => {});
   }, []);
 
@@ -130,18 +150,23 @@ export default function ProductEditor() {
     if (file.size > maxBytes) { setFileError(`File must be under ${maxLabel}.`); return; }
     setFileUploading(true);
     setProgress(null);
+    const controller = new AbortController();
+    const { signal } = controller;
+    uploadRef.current = controller;
     try {
       const { data } = directMaxBytes
-        ? await uploadProductFileDirect(file, setProgress)
+        ? await uploadProductFileDirect(file, setProgress, signal)
         : await uploadProductFile(file);
+      if (signal.aborted) return;
       setForm((f) => ({ ...f, file_url: data.url, file_name: data.name, file_size_bytes: data.size }));
       toast.success('File uploaded');
     } catch (err) {
+      if (signal.aborted) return;
       setFileError(err.putFailed
         ? 'Upload failed. Check your connection and try again.'
         : err.response?.data?.message || 'Upload failed');
     } finally {
-      setFileUploading(false);
+      if (!signal.aborted) setFileUploading(false);
     }
   };
 
@@ -282,13 +307,17 @@ export default function ProductEditor() {
             >
               <input type="file" data-testid="product-file-input"
                 accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.epub,.mp3,.png,.jpg"
-                className={fileInputCls} disabled={fileUploading} onChange={(e) => handleFilePick(e.target.files?.[0])} />
-              {fileUploading && (
-                <p className="mt-1 animate-pulse text-[13px] text-maroon">
-                  {/* Only the word is a live region, so the percentage is not read out at every step. */}
-                  <span role="status">Uploading…</span>{progress != null && ` ${progress}%`}
-                </p>
-              )}
+                className={fileInputCls} disabled={fileUploading}
+                onChange={(e) => {
+                  handleFilePick(e.target.files?.[0]);
+                  e.target.value = ''; // so the same file can be picked again after a failure
+                }} />
+              <p className={fileUploading ? 'mt-1 animate-pulse text-[13px] text-maroon' : undefined}>
+                {/* Always mounted, so it is announced when filled. Only the word is a live
+                    region, so the percentage is not read out at every step. */}
+                <span role="status">{fileUploading ? 'Uploading…' : ''}</span>
+                {fileUploading && progress != null && ` ${progress}%`}
+              </p>
               {fileError && <p className="mt-1 text-[13px] text-error-fg">{fileError}</p>}
               {!fileUploading && form.file_name && (
                 <p className="mt-1 text-[13px] text-muted">
