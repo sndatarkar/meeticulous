@@ -12,7 +12,21 @@ _Last updated: 2026-12-24_
 - When a guest cancels inside a window that is not fully refundable, the booking stays payable for the part of the price that is not refunded. Rule and amounts: `docs/payment-model.md` §5.4.
 - `server/lib/hostPayoutDue.js` is the one place that works out the amount. `trimHeldTransfer` cuts the held Route transfer down to it before the refund is issued; the payout reconciler checks again before it lifts the hold.
 - Host cancellations, no-shows and cancellations 24 hours or more ahead are unchanged.
-- The TDS/TCS report counts the retained share too, when the cancellation falls in the month of payment (founder-CA ruling, 2026-12-24). Not built: a credit note for commission already invoiced on the full price, and automatic adjustment of tax already deposited.
+- The TDS/TCS report counts the retained share too (nothing when the whole price was refunded), when the cancellation falls in the month of payment (founder-CA ruling, 2026-12-24). Not built: a credit note for commission already invoiced on the full price, and automatic adjustment of tax already deposited.
+
+## Tithi is the community manager — 2026-12-24
+
+> **Status: PR to `release/2026-12`, switches OFF.** No migration, no new env. Design: `docs/superpowers/specs/2026-12-24-tithi-community-manager-design.md`. Voice: `docs/tithi-voice.md`.
+
+- **Replies.** With free talk on she reads every new post herself (words, up to two photos, poll, service, slots, first post or not, her own last lines: `services/community/tithiContext.js`) and picks words, a like, or silence. The advert check, "someone already answered" and "one friendly reply a day" rules are only for the old path now.
+- **Members-only posts:** she stays out unless tagged.
+- **Her own posts** (`services/community/tithiPosts.js`, switch `tithi_posts`): a tip about 10:00 and a conversation about 18:30 India time, checked by code, no approval. Unique slug per slot, so never twice.
+- **Ideas box:** Admin → Community → Tithi. One idea per line, used from the top (`platform_settings.tithi_post_ideas`).
+- A comment on her own post counts as a word to her, up to six replies per post, then a like.
+- Her daily posts stay out of search engines until two replies. The daily team email says how they did.
+- Title "Chief of Staff" is now "Community Manager" (pages, share image, seed). **At ship time** the live `community_members.title` row needs the same change.
+- Marks: measure 13, 20 community messages (140 in all).
+- **To switch on:** `tithi_free_talk_team`, `tithi_free_talk`, then `tithi_posts`.
 
 ## Tithi: replies reach people, updates wait until they are live — 2026-12-24
 
