@@ -292,15 +292,6 @@
   .smx-faq[open]::details-content{height:auto}
 }
 
-/* More comparisons: the whole card is the link, so its edge and arrow answer the pointer. */
-.smx-more{border:1px solid var(--border-1);box-shadow:var(--shadow-sm);transition:border-color var(--dur-fast) var(--ease-out)}
-.smx-more:focus-visible{outline:2px solid transparent;box-shadow:var(--focus-ring)}
-.smx-more__go{transition:transform var(--dur-fast) var(--ease-out)}
-@media (hover:hover){
-  .smx-more:hover{border-color:var(--border-brand)}
-  .smx-more:hover .smx-more__go{transform:translateX(4px)}
-}
-
 /* Final call to action: the official slot pattern stands either side of the words, never
    behind them. Its cells are 96px: the band is a whole number of rows high, and each side
    starts on a whole cell and runs off the page. */
