@@ -917,16 +917,17 @@ input:where([type='checkbox'], [type='radio']) {
    the pink ribbon sitting on its foot. --ee-w sizes the ee loop, --ee-r places
    it. The ee svg box is 220 units tall (1 unit = --ee-w/400): the loops' lowest
    edge is at ~y=200, the straight band's top at y=113. --ee-b drops the box so
-   the maroon ends 5px under the loops.
+   the maroon ends 15px under the loops.
    ════════════════════════════════════════════════════════════ */
 .home-hero {
-  --ee-w: 190px; --ee-r: 0px;
-  --ee-b: calc(5px - var(--ee-w) * 20 / 400);
+  --ee-w: 190px; --ee-r: -5px;
+  --ee-b: calc(15px - var(--ee-w) * 20 / 400);
+  padding-bottom: 10px; /* 10px more maroon under the ribbon (founder, 2026-12-24); nothing else moves */
   display: flex; flex-direction: column; justify-content: center;
   /* Tucked 1px under the navbar and run 1px past the fold: at fractional display
      scaling (125%) both edges otherwise show a white hairline. */
   margin-top: -1px;
-  min-height: calc(100svh - var(--public-nav-h) + 2px);
+  min-height: calc(100svh - var(--public-nav-h) + 12px);
 }
 /* Phones/tablets: copy spans the full width, so clear the whole ee. */
 .home-hero-grid {
@@ -944,7 +945,7 @@ input:where([type='checkbox'], [type='radio']) {
   .home-hero-sub { font-size: 1.125rem; }
 }
 @media (min-width: 1024px) {
-  .home-hero { --ee-w: 280px; --ee-r: 6vw; }
+  .home-hero { --ee-w: 280px; --ee-r: calc(6vw - 5px); }
   /* Copy keeps the left column; the silhouette fills the right one. */
   .home-hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
 }
