@@ -6,7 +6,7 @@ import path from 'node:path';
 // back as what we promise. Plain uses stay fine: a spa sells calm, a yoga class calms your week.
 const SRC = path.resolve(__dirname, '..');
 const PUBLIC = path.resolve(__dirname, '../../public');
-const BRAND_CALM = /keep your calm|the calm (way|starts|dispatch|economy)|calm by design|\bcalm(er)?,? (\w+,? )?(way|link|platform|dashboard|booking|scheduling|place|clinic|clinics|helpers|software|team|view|hours)\b|stays? calm/i;
+const BRAND_CALM = /keep your calm|the calm (way|starts|dispatch|economy)|calm by design|\bcalm(er)?,? (\w+,? )?(way|link|platform|dashboard|booking|scheduling|place|clinic|clinics|helpers|software|team|view|hours)\b|stays? calm|calmly/i;
 const SKIP = /[\\/](tests|__tests__|dev|admin)[\\/]|blogPosts\.js$|\.test\./; // the blog tells the story of dropping "calm"; admin holds email drafts
 
 const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

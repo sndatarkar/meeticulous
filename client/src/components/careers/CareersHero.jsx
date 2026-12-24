@@ -40,7 +40,7 @@ export default function CareersHero() {
         </div>
         <div className="js-rise careers-hero__frame">
           <span className="careers-hero__tag careers-hero__tag--remote"><Sparkles size={14} aria-hidden="true" />Remote-first</span>
-          <span className="careers-hero__tag careers-hero__tag--calm"><Sun size={14} aria-hidden="true" />Clear over clever</span>
+          <span className="careers-hero__tag careers-hero__tag--clear"><Sun size={14} aria-hidden="true" />Clear over clever</span>
           <a href="#open-roles" className="careers-hero__tag careers-hero__tag--roles"><Flame size={14} aria-hidden="true" />{openRoles ? `${openRoles} open role${openRoles === 1 ? '' : 's'}` : 'No open roles right now'}</a>
           <img src="/images/careers/mascot-team.webp" alt="Meeticulous mascots collaborating around a table" width="1100" height="733" loading="eager" fetchPriority="high" className="careers-hero__scene" />
           <span className="careers-hero__tag careers-hero__tag--creators"><Heart size={14} aria-hidden="true" />Creators first</span>
