@@ -948,136 +948,136 @@
     "colour": 94
   },
   "pages/for/ArchitectPage.jsx": {
-    "colour": 35,
+    "colour": 34,
     "offPalette": 31,
     "radius": 10,
-    "shadow": 3,
-    "lowContrast": 2
+    "shadow": 3
   },
   "pages/for/Astrologers.jsx": {
-    "colour": 37,
-    "offPalette": 23,
-    "radius": 10,
-    "shadow": 11,
-    "lowContrast": 1
+    "colour": 31,
+    "offPalette": 20,
+    "radius": 4,
+    "shadow": 5
   },
   "pages/for/BusinessConsultants.jsx": {
-    "colour": 26,
-    "radius": 11,
-    "shadow": 11,
-    "lowContrast": 1
+    "colour": 22,
+    "offPalette": 1,
+    "radius": 4,
+    "shadow": 6
   },
   "pages/for/CharteredAccountants.jsx": {
-    "colour": 13,
-    "offPalette": 34,
-    "radius": 18,
-    "shadow": 8
+    "colour": 11,
+    "offPalette": 32,
+    "radius": 11,
+    "shadow": 5
   },
   "pages/for/DentistPage.jsx": {
     "colour": 11,
     "offPalette": 30,
-    "radius": 9,
-    "shadow": 7
-  },
-  "pages/for/Dermatologists.jsx": {
-    "colour": 16,
-    "offPalette": 24,
-    "radius": 7,
-    "shadow": 3
-  },
-  "pages/for/EntSpecialists.jsx": {
-    "colour": 14,
-    "offPalette": 34,
-    "radius": 14,
-    "shadow": 8
-  },
-  "pages/for/GeneralPhysicians.jsx": {
-    "colour": 19,
-    "offPalette": 30,
-    "radius": 10,
+    "radius": 2,
     "shadow": 2
   },
-  "pages/for/Gynecologists.jsx": {
+  "pages/for/Dermatologists.jsx": {
+    "colour": 24,
+    "offPalette": 22,
+    "radius": 4,
+    "shadow": 1
+  },
+  "pages/for/EntSpecialists.jsx": {
     "colour": 18,
-    "offPalette": 27,
-    "radius": 12,
+    "offPalette": 32,
+    "radius": 4,
+    "shadow": 3
+  },
+  "pages/for/GeneralPhysicians.jsx": {
+    "colour": 11,
+    "offPalette": 29,
+    "radius": 2,
+    "shadow": 1
+  },
+  "pages/for/Gynecologists.jsx": {
+    "colour": 16,
+    "offPalette": 26,
+    "radius": 2,
     "shadow": 2
   },
   "pages/for/LawyersPage.jsx": {
-    "colour": 32,
-    "radius": 9,
-    "shadow": 4
+    "colour": 26,
+    "radius": 3,
+    "shadow": 1
   },
   "pages/for/LifeCoaches.jsx": {
     "colour": 18,
-    "radius": 6,
-    "shadow": 4
+    "radius": 3,
+    "shadow": 1
   },
   "pages/for/Nutritionists.jsx": {
-    "colour": 24,
-    "offPalette": 35,
-    "radius": 11,
-    "shadow": 6
+    "colour": 29,
+    "offPalette": 24,
+    "radius": 3,
+    "shadow": 1
   },
   "pages/for/Ophthalmologists.jsx": {
-    "colour": 18,
-    "offPalette": 35,
-    "radius": 13,
-    "shadow": 6
+    "colour": 15,
+    "offPalette": 25,
+    "radius": 3,
+    "shadow": 1
   },
   "pages/for/Pediatricians.jsx": {
-    "colour": 16,
-    "offPalette": 25,
-    "radius": 10,
-    "shadow": 2
+    "colour": 21,
+    "offPalette": 18,
+    "radius": 4,
+    "shadow": 1
   },
   "pages/for/Physiotherapists.jsx": {
-    "colour": 23,
-    "radius": 13,
-    "shadow": 3,
-    "lowContrast": 1
+    "colour": 21,
+    "offPalette": 1,
+    "radius": 3,
+    "shadow": 1
   },
   "pages/for/ProfessionLanding.jsx": {
     "colour": 1,
     "radius": 9,
-    "shadow": 7,
-    "lowContrast": 2
-  },
-  "pages/for/ProfessionLandingV2.jsx": {
-    "colour": 5,
-    "radius": 11,
-    "shadow": 3,
-    "lowContrast": 2
-  },
-  "pages/for/SalonPage.jsx": {
-    "colour": 11,
-    "radius": 4,
-    "shadow": 3,
-    "lowContrast": 1
-  },
-  "pages/for/Spas.jsx": {
-    "colour": 15,
-    "offPalette": 27,
-    "radius": 7,
-    "shadow": 4
-  },
-  "pages/for/SportsTurf.jsx": {
-    "colour": 76,
-    "radius": 11,
-    "shadow": 8,
-    "lowContrast": 2
-  },
-  "pages/for/Veterinarians.jsx": {
-    "colour": 18,
-    "offPalette": 34,
-    "radius": 10,
     "shadow": 7
   },
-  "pages/for/coachSkin.jsx": {
-    "colour": 24,
-    "radius": 12,
-    "shadow": 3,
+  "pages/for/ProfessionLandingV2.jsx": {
+    "colour": 7,
+    "radius": 11,
+    "shadow": 2,
     "lowContrast": 1
+  },
+  "pages/for/SalonPage.jsx": {
+    "colour": 17,
+    "offPalette": 1,
+    "radius": 2,
+    "shadow": 2
+  },
+  "pages/for/Spas.jsx": {
+    "colour": 14,
+    "offPalette": 19,
+    "radius": 2,
+    "shadow": 1
+  },
+  "pages/for/SportsTurf.jsx": {
+    "colour": 55,
+    "radius": 2,
+    "shadow": 3
+  },
+  "pages/for/Veterinarians.jsx": {
+    "colour": 17,
+    "offPalette": 25,
+    "radius": 3,
+    "shadow": 1
+  },
+  "pages/for/agencySkin.jsx": {
+    "colour": 10,
+    "radius": 1,
+    "shadow": 1
+  },
+  "pages/for/coachSkin.jsx": {
+    "colour": 22,
+    "radius": 12,
+    "shadow": 3
   },
   "pages/for/conferenceSkin.jsx": {
     "colour": 19,
@@ -1086,11 +1086,10 @@
   "pages/for/coworkingSkin.jsx": {
     "colour": 19,
     "radius": 18,
-    "shadow": 1,
-    "lowContrast": 1
+    "shadow": 1
   },
   "pages/for/creatorSkin.jsx": {
-    "colour": 29,
+    "colour": 28,
     "radius": 11,
     "shadow": 1
   },
@@ -1102,37 +1101,57 @@
     "colour": 12,
     "radius": 16
   },
+  "pages/for/eventSkin.jsx": {
+    "colour": 11
+  },
+  "pages/for/fitnessSkin.jsx": {
+    "colour": 16
+  },
   "pages/for/freelanceSkin.jsx": {
     "colour": 12,
     "radius": 24
   },
+  "pages/for/handParts.jsx": {
+    "offPalette": 7
+  },
   "pages/for/languageSkin.jsx": {
-    "colour": 9,
+    "colour": 8,
     "radius": 13
   },
   "pages/for/musicSkin.jsx": {
-    "colour": 22,
-    "radius": 15,
-    "shadow": 5,
-    "lowContrast": 4
+    "colour": 20,
+    "radius": 14,
+    "shadow": 5
   },
   "pages/for/photoStudioSkin.jsx": {
-    "colour": 9,
+    "colour": 8,
     "radius": 15,
-    "lowContrast": 5
+    "lowContrast": 2
+  },
+  "pages/for/photographerSkin.jsx": {
+    "colour": 5
   },
   "pages/for/professionLandingData.js": {
     "colour": 72
   },
   "pages/for/professionLandingV2Data.js": {
-    "colour": 73
+    "colour": 134
+  },
+  "pages/for/therapistSkin.jsx": {
+    "colour": 15
   },
   "pages/for/toolLogos.jsx": {
     "colour": 64
   },
+  "pages/for/tutorSkin.jsx": {
+    "colour": 19
+  },
   "pages/for/v2Sections.jsx": {
     "colour": 3,
     "radius": 3
+  },
+  "pages/for/yogaSkin.jsx": {
+    "colour": 11
   },
   "pages/grow/GrowCommunity.jsx": {
     "radius": 9
