@@ -61,7 +61,7 @@ Naming: `mt-<family>-<variant>-<tone|ground>.svg`
 - **Corner radii:** nothing is square. xs 6 (checkbox) · sm 10 · md 16 · input 8 (`--radius-input`: inputs and textareas are rectangles, retuned from 16 in PR #411) · lg 20 (slots, toasts) · xl 24 (cards) · 2xl 32 (dialogs) · pill (buttons, tags, badges). The radii come from the icon body (corner ≈ 18% of the short side).
 - **Cards:** flat fills (white on cream, blush, maroon), 24px radius, no border by default. The outline variant uses a 2px `--border-1`. Shadows are reserved for overlays and hover lift.
 - **Borders:** 2px is the UI default, 3px for selected or strong states, 1px hairlines only inside dense tables.
-- **Shadows:** warm maroon-tinted `--shadow-sm/md/lg`; no grey shadows and no inner shadows.
+- **Shadows:** warm maroon-tinted `--shadow-sm/md/lg`, plus `--shadow-bar` (public navbar only); no grey shadows and no inner shadows.
 - **Hover:** primary buttons darken one ramp step (600→700). Outline and ghost buttons get a pink-100 tint. Cards lift 2px with shadow-md. Links shift to rose-600.
 - **Press:** one more step darker (→800) plus a 1px translateY. No shrink.
 - **Focus:** a 3px rose ring (`--focus-ring`) on every interactive element. Never the browser blue.

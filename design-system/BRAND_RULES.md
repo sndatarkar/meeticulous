@@ -96,18 +96,22 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - Nothing is square-cornered. Radii: inputs 8 (`--radius-input`, a rectangle, PR #411) · slots 20 · cards 24 · dialogs 32 · buttons/tags/badges pill.
 - 12-col grid, 24 gutter, 80 margin (20 mobile), 1280 container. Spacing on a 4px scale (`--space-*`).
 - Slot grid: 96px cells, 10px gap, 20px radius.
-- Borders 2px (3px selected). Shadows only for overlays and hover lift (`--shadow-*`). Cards are flat fills.
+- Borders 2px (3px selected). Shadows only for overlays and hover lift (`--shadow-*`), plus one very light one under the public navbar (`--shadow-bar`, founder call 2026-12-24). Cards are flat fills.
 - Use a 2px ink rule between major document sections.
 - A form field is one box: the framed `.mt-input` carries the border/background; its inner `input`/`textarea`/`select` is bare (no border, fill, shadow or radius of its own). Never give a nested control its own chrome — it draws a second grey box inside the field. Guarded in `components.css`.
 
 ## Signature elements
 - **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once. One exception: the dashboard InsightBand runs its thread on a diagonal (founder call 2026-11-25). Second exception: every Explore host card has its own thread, running behind its button in `--mt-pink` and redrawn in 600ms on hover (founder design 2026-12-17). Third: the Explore page switcher is one thread of ten loops, the current page's loop in its own colour (founder call 2026-12-17). Fourth: the Explore start page has one line across the first screen that draws what the headline says (founder call 2026-12-17). One line that never lifts, the weight of the headline's ee, beside or under the search box and never behind words. New drawings: `client/src/components/explore/threadScenes.js`. Fifth: guest pass folders: one on each folder front (founder design 2026-12-11).
-- **Headline flow** (founder design 2026-12-24): one short pink curve behind the last three or four letters of a public-page headline,
+- **Headline flow** (founder design 2026-12-24): one short marigold curve (pink until the founder call later that day) behind the last three or four letters of a public-page headline,
   running off its end. A free wave: no e, no knot, no loop, and never as long as the word (that reads as an underline). The line is 80% as
-  thick as the letters, `--mt-pink` on light grounds, and the words stay in front, in maroon or ink (never rose on pink). At most two per
+  thick as the letters, `--mt-marigold` on light grounds, and the words stay in front, in maroon or ink. At most two per
   page, each a different drawing, and never on a screen that already shows the ee ribbon. It draws in once.
   Use `client/src/components/common/HeadlineFlow.jsx`.
 - **ee clip** (About gallery only, founder call 2026-12-08): the official ee (`assets/02-ee/mt-ee-rose.svg`), turned 90°, is the clip that holds each print on the polaroid line, hung on a maroon string at the clip's own weight (5px). The ONE sanctioned rotation of the ee mark: never turned anywhere else, never redrawn or recoloured. Guarded by `client/src/tests/brandDebt.test.js`.
+- **Navbar on top** (founder rule 2026-12-24): an open navbar menu (mega menu, account, alerts, phone menu) sits above everything
+  on the page. The bar carries `.mt-sitenav`, which lifts it to `--z-overlay` while a menu is open; dialogs, toasts and the cookie
+  notice stay higher. An open mega menu also dims the page behind it (`--mega-scrim`, ink at 16%, faded in), so its notch shows on any ground. Nothing on a page may use a z-index of `--z-overlay` or more unless it is one of those. A demo or preview that
+  shows real product screens inside a page takes `isolate` on its outer box, so its own layers never escape it.
 - **Pink dot** = booked/live. It is data, not decoration.
 - **Slot cell** states: empty (outline) · open (soft rose: `--status-open` pink-100 fill, `--status-open-line` pink-300 edge, maroon label; hover blush + rose edge) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring). Open slots moved from marigold to rose/blush on 2026-12-10 (founder call).
 - **Patterns** (`assets/03-patterns/`): tone-on-tone only, behind headlines, empty states, email headers or social posts. Never behind paragraphs.
@@ -214,6 +218,7 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
 
 ## Before shipping any page, check
 - [ ] Only tokens, no stray hexes or fonts
+- [ ] Open the mega menu and scroll: nothing on the page shows over it
 - [ ] At most one thread; no italic headline on a public page; at most two headline flows
 - [ ] Open slots in soft rose/blush (`--status-open*`); marigold only as a rare highlight / attention
 - [ ] All corners rounded per the radius scale

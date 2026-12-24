@@ -673,6 +673,8 @@ export const PublicCenterNav = () => {
       <svg aria-hidden="true" viewBox="0 0 46 12" data-open={!!activeKey} style={{ left: box.notch, color: behind }}
         className="mt-mega-notch">
         <path d="M0 12 C12 12 16 1 23 1 C30 1 34 12 46 12" fill="currentColor" />
+        {/* the same dimming the page gets while a menu is open (index.css) */}
+        <path d="M0 12 C12 12 16 1 23 1 C30 1 34 12 46 12" style={{ fill: 'var(--mega-scrim)' }} />
       </svg>
       <div data-navmenu ref={card} data-open={!!activeKey} className="mt-mega mt-nav-overlay"
         style={{ width: `min(${PUBLIC_MENUS[lastKey].width}px, 100%)`, height: box.height || undefined }}
@@ -870,7 +872,7 @@ const Navbar = () => {
     {/* <header> carries the sticky positioning: a sticky <nav> inside it would be
         pinned only within the header's own height and scroll away. On the public bar
         it paints nothing and lets clicks through beside the bar. */}
-    <header className={`sticky top-0 z-50 ${publicBar ? 'pointer-events-none [&>*]:pointer-events-auto' : ''}`}>
+    <header className={`mt-sitenav sticky top-0 z-50 ${publicBar ? 'pointer-events-none [&>*]:pointer-events-auto' : ''}`}>
     {/* First focusable element on every public page: jumps past the nav to the
         single <main id="content"> that App.jsx renders. Hidden until focused. */}
     <a
@@ -880,7 +882,7 @@ const Navbar = () => {
       Skip to content
     </a>
     <nav
-      className={`${publicBar ? 'relative mx-[10px] max-w-[1360px] rounded-b-3xl bg-white sm:mx-auto' : 'border-b-2 border-[var(--border-1)] bg-white'} ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : ''} transition-shadow duration-200 ${!publicBar && navScrolled ? 'mt-nav-scrolled' : ''}`}
+      className={`${publicBar ? 'relative mx-[10px] max-w-[1360px] rounded-b-3xl bg-white [box-shadow:var(--shadow-bar)] sm:mx-auto' : 'border-b-2 border-[var(--border-1)] bg-white'} ${onExplore ? 'explore-nav pb-0.5 pt-px sm:border-transparent sm:bg-[var(--bg-surface)]' : ''} transition-shadow duration-200 ${!publicBar && navScrolled ? 'mt-nav-scrolled' : ''}`}
       data-scrolled={(onExplore && navScrolled) || undefined}
       aria-label="Main navigation"
     >
@@ -1000,10 +1002,11 @@ const Navbar = () => {
 
             {user ? (
               <>
+                {/* Desktop only: on a phone the menu already has Open App (founder, 2026-12-24). */}
                 {publicBar && (
                   <Link
                     to={appHref}
-                    className="btn hidden h-10 items-center whitespace-nowrap rounded-full bg-primary px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-dark hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose min-[360px]:inline-flex lg:h-9"
+                    className="btn hidden h-9 items-center whitespace-nowrap rounded-full bg-primary px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-dark hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose lg:inline-flex"
                   >
                     Open App
                   </Link>
@@ -1140,8 +1143,8 @@ const Navbar = () => {
           <>
             {publicBar ? (
               <>
-                <div className="fixed inset-0 top-[56px] z-40 bg-ink/45 lg:hidden" onClick={() => setMenuOpen(false)} aria-hidden="true" />
-                <div id="mobile-menu" data-lenis-prevent aria-label="Mobile navigation" className="mt-nav-overlay fixed inset-x-[10px] top-[62px] z-50 max-h-[min(680px,calc(100dvh-74px))] overflow-y-auto rounded-xl border-2 border-[var(--border-1)] bg-white p-5 sm:inset-x-5 lg:hidden">
+                <div className="fixed inset-0 top-[56px] z-[var(--z-overlay)] bg-ink/45 lg:hidden" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+                <div id="mobile-menu" data-lenis-prevent aria-label="Mobile navigation" className="mt-nav-overlay fixed inset-x-[10px] top-[62px] z-[var(--z-overlay)] max-h-[min(680px,calc(100dvh-74px))] overflow-y-auto rounded-xl border-2 border-[var(--border-1)] bg-white p-5 sm:inset-x-5 lg:hidden">
                   {mobileSection ? (
                     <>
                       <div className="mb-4 flex items-center justify-between border-b-2 border-[var(--border-1)] pb-3">
@@ -1183,7 +1186,7 @@ const Navbar = () => {
             ) : <>
             {/* Backdrop: dims + blocks the page behind the drawer (below the bar) */}
             <div
-              className="fixed left-0 right-0 top-[59px] bottom-0 z-50 bg-black/40 md:hidden"
+              className="fixed left-0 right-0 top-[59px] bottom-0 z-[var(--z-overlay)] bg-black/40 md:hidden"
               data-lenis-prevent
               onClick={() => setMenuOpen(false)}
               aria-hidden="true"
@@ -1191,7 +1194,7 @@ const Navbar = () => {
             {/* Fixed full-height drawer */}
             <div
               id="mobile-menu"
-              className="fixed top-[59px] right-0 bottom-0 z-50 flex w-[82%] max-w-xs flex-col overflow-y-auto overscroll-contain bg-white pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl md:hidden"
+              className="fixed top-[59px] right-0 bottom-0 z-[var(--z-overlay)] flex w-[82%] max-w-xs flex-col overflow-y-auto overscroll-contain bg-white pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl md:hidden"
               style={menuSwipe.style}
               {...menuSwipe.handlers}
               data-lenis-prevent
