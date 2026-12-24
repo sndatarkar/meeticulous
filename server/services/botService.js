@@ -333,7 +333,7 @@ const normalize = (s) => String(s || '').toLowerCase().replace(/[^\w\s]/g, ' ').
 // prices are GST-inclusive, matching client/src/data/plans.js (pricing v2: ₹199/₹1,199).
 // Update here if the pricing page changes.
 const PRICING = {
-  free:    '**Starter — ₹0, free forever.** Unlimited services and bookings, your booking page, UPI payments and 24-hour + 1-hour reminders. We take 9% on appointments (12% on products, courses and memberships) only when you actually get paid. Your guest pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more — it isn\'t taken from you. [Start free](/pricing).',
+  free:    '**Starter — ₹0, free forever.** Unlimited paid services and bookings, up to 2 free (₹0) services, your booking page, UPI payments and 24-hour + 1-hour reminders. We take 9% on appointments (12% on products, courses and memberships) only when you actually get paid. Your guest pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more — it isn\'t taken from you. [Start free](/pricing).',
   premium: '**Pro — about ₹3 a day.** ₹1,199/year (save 50%), or ₹199/month. 0% Meeticulous platform commission on appointments with no monthly limit, 6% on products, courses and memberships (everything included — gateway fees and taxes are on us), plus the full Client CRM, rebook automation and priority support. All prices include GST. [See Pro](/pricing).',
 };
 // Pricing intent — deliberately excludes bare "plan"/"plans" so it doesn't hijack
@@ -361,7 +361,7 @@ const pricingReply = (question) => {
   if (asksPro && !asksFree) return PRICING.premium;
   if (asksFree && !asksPro) return PRICING.free;
   return 'Two plans, that\'s it:\n\n' +
-    '- **Starter** — ₹0 forever. Unlimited services and bookings; we take 9% on appointments and 12% on products, courses and memberships, only when you get paid.\n' +
+    '- **Starter** — ₹0 forever. Unlimited paid services and bookings, up to 2 free ones; we take 9% on appointments and 12% on products, courses and memberships, only when you get paid.\n' +
     '- **Pro** — about ₹3/day. ₹1,199/yr (save 50%) or ₹199/mo; appointment commission drops to 0% and products, courses and memberships to 6%.\n\n' +
     'The 12% / 6% on products, courses and memberships is everything included (gateway fee and taxes are on us), and buyers pay no Platform Fee on them; the ₹10 Platform Fee is only on appointments of ₹300 or more.\n\n' +
     'All prices include GST. Paying yearly? Pro costs less than Starter\'s 9% once you take about ₹1,110 a month in appointments (about ₹2,210 on monthly Pro). [See both plans](/pricing).';
