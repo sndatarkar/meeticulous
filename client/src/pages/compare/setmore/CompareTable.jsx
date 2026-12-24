@@ -38,7 +38,7 @@ const GROUPS = [
 ];
 
 // The answer is bold; anything after a colon, semicolon or bracket is regular weight.
-function Value({ value }) {
+export function Value({ value }) {
   if (value == null) return <span className="text-muted">Not listed</span>;
   if (value === false) return <b>No</b>;
   if (value === true) return <b className="inline-flex items-center gap-2 align-top"><Check size={20} className="text-primary" aria-hidden />Yes</b>;
@@ -88,6 +88,7 @@ export default function CompareTable() {
           <p id="side-by-side-note" className="max-w-2xl">
             Checked against {S.name}&rsquo;s pricing page in {CHECKED_LABEL}. Prices as published, in their currency.{' '}
             <a href={S.source} target="_blank" rel="noopener noreferrer nofollow" className="py-3 font-semibold text-primary underline underline-offset-4">Read {S.name}&rsquo;s pricing page</a>.
+            {' '}SMS countries come from <a href={S.smsSource} target="_blank" rel="noopener noreferrer nofollow" className="py-3 font-semibold text-primary underline underline-offset-4">{S.name}&rsquo;s SMS policy</a>.
             {' '}&ldquo;Not listed&rdquo; means the pages of theirs we read don&rsquo;t say.
           </p>
           <p className="lg:pl-7">{S.name} is a trademark of its owner. Meeticulous isn&rsquo;t affiliated with {S.name}.</p>

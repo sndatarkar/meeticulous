@@ -32,7 +32,7 @@ describe('SetmoreAlternative (/compare/setmore-alternative)', () => {
 
   it("shows Setmore's paidFrom and Pro's monthly price in the table", () => {
     renderPage();
-    const table = screen.getByRole('table');
+    const table = screen.getByRole('table', { name: /meeticulous compared with setmore/i });
     expect(table.textContent).toContain(S.paidFrom);
     expect(table.textContent).toContain(`₹${PREMIUM_PLAN.monthly}`);
     expect(table.querySelector('caption')).toBeTruthy();
@@ -202,14 +202,41 @@ describe('SetmoreAlternative (/compare/setmore-alternative)', () => {
     expect(cards[0].querySelector('figcaption').textContent).toBe('PKAr. Pranav KadooArchitect');
   });
 
-  it('links to every other comparison and to the hub', () => {
+  it('answers "Setmore alternatives": compares every tool we cover, UPI first, and links to each', () => {
     renderPage();
-    const section = screen.getByRole('region', { name: /^more comparisons$/i });
-    const links = within(section).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]);
-    expect(links).toEqual([
-      ...COMPETITOR_LIST.filter((c) => c.key !== 'setmore').map((c) => [`Meeticulous vs ${c.name}`, c.path]),
-      ['All booking tool comparisons', '/compare'],
-    ]);
+    const section = screen.getByRole('region', { name: 'What are the best Setmore alternatives in India?' });
+    const rows = within(section).getAllByRole('row').slice(1);
+    const others = COMPETITOR_LIST.filter((c) => c.key !== 'setmore');
+    expect(rows).toHaveLength(others.length + 1);
+    expect(rows[0].textContent).toContain('Meeticulous');
+    others.forEach((c) => {
+      const link = within(section).getByRole('link', { name: `${c.name} vs Meeticulous` });
+      expect(link.getAttribute('href')).toBe(c.path);
+      const text = link.closest('tr').textContent;
+      if (c.upi === true) expect(text).toContain('Yes');
+      if (c.upi == null) expect(text).toContain('Not listed');
+      if (typeof c.upi === 'string') expect(text).toContain(c.upi);
+    });
+    // Tools that take UPI come before the ones that don't, or don't say.
+    const takesUpi = rows.map((r) => !/^(No|Not listed)$/.test(r.querySelector('td').textContent.replace('UPI at booking', '')));
+    expect(takesUpi.lastIndexOf(true)).toBeLessThan(takesUpi.indexOf(false));
+    // The answer names only tools whose facts back it up.
+    COMPETITOR_LIST.filter((c) => c.upi === true).forEach((c) => expect(section.querySelector('p').textContent).toContain(c.name));
+    // Never point an Indian host at Stripe without saying new accounts are invite-only.
+    expect(section.querySelector('p').textContent).toContain(STRIPE_INDIA);
+    expect(within(section).getByRole('link', { name: 'All booking tool comparisons' }).getAttribute('href')).toBe('/compare');
+  });
+
+  it("links the SMS claim to Setmore's own policy page", () => {
+    renderPage();
+    const link = screen.getByRole('link', { name: /setmore’s sms policy/i });
+    expect(link.getAttribute('href')).toBe(S.smsSource);
+    expect(S.smsSource).toMatch(/^https:\/\/support\.setmore\.com\//);
+  });
+
+  it('says plainly that clients cannot be imported', () => {
+    const { a } = FAQ.find((f) => /bring my clients/i.test(f.q));
+    expect(a).toContain('no client import');
   });
 
   it('closes the page with one call to action, after everything else', () => {
@@ -224,7 +251,7 @@ describe('SetmoreAlternative (/compare/setmore-alternative)', () => {
 
   it("says wherever it matters that Setmore's SMS reminders don't reach Indian numbers", () => {
     const { container } = renderPage();
-    const row = within(screen.getByRole('table')).getByRole('rowheader', { name: 'SMS reminders' }).closest('tr');
+    const row = within(screen.getByRole('region', { name: /side by side/i })).getByRole('rowheader', { name: 'SMS reminders' }).closest('tr');
     expect(row.textContent).toMatch(/not to Indian numbers/);
     expect(container.querySelector('#free-plans').textContent).toContain(`SMS reminders: ${S.sms}.`);
     const better = screen.getByRole('region', { name: /when is setmore the better choice/i });

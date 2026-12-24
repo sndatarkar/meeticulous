@@ -26,7 +26,7 @@ import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import { CHECKED_LABEL } from '../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, STARTER_CRM_CLIENTS } from '../../data/plans';
 import Intro from './setmore/Intro';
 import CompareTable from './setmore/CompareTable';
 import Different from './setmore/Different';
@@ -45,7 +45,7 @@ const SLUG = 'setmore-alternative';
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
 const TITLE = 'Setmore Alternative for India (UPI + GST) | Meeticulous';
-const DESCRIPTION = "Setmore and Meeticulous both have free plans. Meeticulous's takes UPI at booking and bills in rupees. Compare both plans side by side.";
+const DESCRIPTION = 'Looking for a Setmore alternative in India? Compare Meeticulous and Setmore on UPI, price and reminders, then see eight other tools side by side.';
 
 const HERO_SUB = `Meeticulous is a ${S.name} alternative for India if your clients pay by UPI. Both have free plans.`;
 const HERO_DETAIL = `${S.name}'s free plan covers ${SET_FREE[0]} and unlimited appointments. Meeticulous's ${FREE_PLAN.name} plan takes UPI and cards at booking, for ${commission.free} per paid booking.`;
@@ -70,6 +70,10 @@ export const FAQ = [
   {
     q: 'Can I move from Setmore to Meeticulous?',
     a: 'Yes. Sign in with Google or LinkedIn, add your services and weekly availability, then share your new booking link. You can keep using Setmore while you move clients over, then switch fully once your link is live. Paid services need a price of ₹100 or more.',
+  },
+  {
+    q: 'Can I bring my clients over from Setmore?',
+    a: `Partly. ${S.name}'s pricing page lists importing and exporting contacts, so you can keep a copy of your client list. Meeticulous has no client import today, so you can't upload that file. Your client list here builds itself as people book (${FREE_PLAN.name} shows your ${STARTER_CRM_CLIENTS} most recent clients), so send your clients the new link.`,
   },
   {
     q: 'Does Meeticulous work for teams?',
