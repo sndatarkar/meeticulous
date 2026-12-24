@@ -110,7 +110,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - **ee clip** (About gallery only, founder call 2026-12-08): the official ee (`assets/02-ee/mt-ee-rose.svg`), turned 90°, is the clip that holds each print on the polaroid line, hung on a maroon string at the clip's own weight (5px). The ONE sanctioned rotation of the ee mark: never turned anywhere else, never redrawn or recoloured. Guarded by `client/src/tests/brandDebt.test.js`.
 - **Navbar on top** (founder rule 2026-12-24): an open navbar menu (mega menu, account, alerts, phone menu) sits above everything
   on the page. The bar carries `.mt-sitenav`, which lifts it to `--z-overlay` while a menu is open; dialogs, toasts and the cookie
-  notice stay higher. Nothing on a page may use a z-index of `--z-overlay` or more unless it is one of those. A demo or preview that
+  notice stay higher. An open mega menu also dims the page behind it (`--mega-scrim`, ink at 16%, faded in), so its notch shows on any ground. Nothing on a page may use a z-index of `--z-overlay` or more unless it is one of those. A demo or preview that
   shows real product screens inside a page takes `isolate` on its outer box, so its own layers never escape it.
 - **Pink dot** = booked/live. It is data, not decoration.
 - **Slot cell** states: empty (outline) · open (soft rose: `--status-open` pink-100 fill, `--status-open-line` pink-300 edge, maroon label; hover blush + rose edge) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring). Open slots moved from marigold to rose/blush on 2026-12-10 (founder call).
