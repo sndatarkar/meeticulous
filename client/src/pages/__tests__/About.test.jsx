@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect } from "vitest";
 import About from "../About";
 import * as content from "../../components/about/aboutContent";
+import { PLATFORM_FEE_FLOOR_INR, PLATFORM_FEE_INR, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../../data/plans";
 
 describe("About page", () => {
   it("renders the story sections in order with hero CTAs and FAQ", () => {
@@ -14,11 +15,21 @@ describe("About page", () => {
     const h2s = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     const order = [
       `${content.problem.heading} ${content.problem.headingLast}`,
-      content.difference.heading,
+      content.testimonials.heading,
+      content.beliefs.heading,
+      content.team.heading,
       content.faq.heading,
     ].map((h) => h2s.indexOf(h));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("prints the current fees from the plan data, not typed-in numbers", () => {
+    render(<About />, { wrapper: MemoryRouter });
+    const fees = screen.getByText(/platform fee on bookings of/i).textContent;
+    expect(fees).toContain(`takes ${STARTER_COMMISSION_PCT}%`);
+    expect(fees).toContain(`₹${PREMIUM_PLAN.monthly} a month`);
+    expect(fees).toContain(`₹${PLATFORM_FEE_INR} platform fee on bookings of ₹${PLATFORM_FEE_FLOOR_INR}`);
   });
 
   it("has no closing 'Make your time bookable.' CTA (removed at the owner's request)", () => {
