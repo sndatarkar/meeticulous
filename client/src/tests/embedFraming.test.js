@@ -44,3 +44,13 @@ describe('vercel.json framing headers', () => {
     expect(embed).toBe(site.replace("frame-ancestors 'self'", 'frame-ancestors *'));
   });
 });
+
+// Product files upload from the browser straight to R2.
+test('every policy that lets the page reach Supabase also lets it reach R2', () => {
+  const policies = vercel.headers.flatMap((h) => h.headers)
+    .filter((h) => h.key === 'Content-Security-Policy')
+    .map((h) => h.value.match(/connect-src [^;]*/)?.[0])
+    .filter((src) => src?.includes('https://*.supabase.co'));
+  expect(policies.length).toBeGreaterThan(0);
+  for (const src of policies) expect(src).toContain('https://*.r2.cloudflarestorage.com');
+});

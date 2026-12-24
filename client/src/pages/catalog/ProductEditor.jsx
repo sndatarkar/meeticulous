@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { toastError } from '../../utils/toastError';
 import {
   getMyProducts, createProduct, updateProduct, deleteProduct, uploadProductFile,
+  getProductFileOptions, uploadProductFileDirect,
 } from '../../services/api';
 import ThumbnailCropper from '../../components/common/ThumbnailCropper';
 import { FormField, Input, Select, Textarea, ConfirmSheet } from '../../components/dashboard/ui';
@@ -76,6 +77,10 @@ export default function ProductEditor() {
   const [saving, setSaving] = useState(false);
   const [fileUploading, setFileUploading] = useState(false);
   const [fileError, setFileError] = useState('');
+  const [directMaxBytes, setDirectMaxBytes] = useState(null); // set only when direct upload is on
+  const [progress, setProgress] = useState(null); // percent, direct upload only
+  const maxBytes = directMaxBytes || MAX_PRODUCT_FILE_BYTES;
+  const maxLabel = `${Math.round(maxBytes / (1024 * 1024))} MB`;
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const load = () => {
@@ -101,6 +106,14 @@ export default function ProductEditor() {
   });
   const cancel = () => { draft.clear(); navigate(backTo); };
 
+  // Until this answers, or if it fails, the 2 MB limit and the usual upload stay.
+  useEffect(() => {
+    Promise.resolve()
+      .then(() => getProductFileOptions())
+      .then(({ data }) => { if (data?.direct) setDirectMaxBytes(data.max_bytes); })
+      .catch(() => {});
+  }, []);
+
   // A plan without products sees the upsell on the list, not an empty form.
   if (!isEdit && plansLoaded && !canCreate) return <Navigate to="/dashboard/products" replace />;
 
@@ -114,14 +127,19 @@ export default function ProductEditor() {
       setFileError('File type not supported. Allowed: PDF, DOC(X), PPT(X), XLS(X), ZIP, EPUB, MP3, PNG, JPG.');
       return;
     }
-    if (file.size > MAX_PRODUCT_FILE_BYTES) { setFileError('File must be under 2 MB.'); return; }
+    if (file.size > maxBytes) { setFileError(`File must be under ${maxLabel}.`); return; }
     setFileUploading(true);
+    setProgress(null);
     try {
-      const { data } = await uploadProductFile(file);
+      const { data } = directMaxBytes
+        ? await uploadProductFileDirect(file, setProgress)
+        : await uploadProductFile(file);
       setForm((f) => ({ ...f, file_url: data.url, file_name: data.name, file_size_bytes: data.size }));
       toast.success('File uploaded');
     } catch (err) {
-      setFileError(err.response?.data?.message || 'Upload failed');
+      setFileError(err.putFailed
+        ? 'Upload failed. Check your connection and try again.'
+        : err.response?.data?.message || 'Upload failed');
     } finally {
       setFileUploading(false);
     }
@@ -259,13 +277,18 @@ export default function ProductEditor() {
           </EditorSection>
           <EditorSection title={<>File delivery <span className="text-red-500">*</span></>} sub="Upload a file or paste a shareable file URL. Only one is required.">
             <FormField
-              label={<>Upload file <span className="font-normal text-faint">(PDF, DOC, PPT, XLS, ZIP, EPUB, MP3, PNG, JPG — max 2 MB)</span></>}
+              label={<>Upload file <span className="font-normal text-faint">(PDF, DOC, PPT, XLS, ZIP, EPUB, MP3, PNG, JPG — max {maxLabel})</span></>}
               className="mb-0"
             >
               <input type="file" data-testid="product-file-input"
                 accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.epub,.mp3,.png,.jpg"
                 className={fileInputCls} disabled={fileUploading} onChange={(e) => handleFilePick(e.target.files?.[0])} />
-              {fileUploading && <p className="mt-1 animate-pulse text-[13px] text-maroon">Uploading…</p>}
+              {fileUploading && (
+                <p className="mt-1 animate-pulse text-[13px] text-maroon">
+                  {/* Only the word is a live region, so the percentage is not read out at every step. */}
+                  <span role="status">Uploading…</span>{progress != null && ` ${progress}%`}
+                </p>
+              )}
               {fileError && <p className="mt-1 text-[13px] text-error-fg">{fileError}</p>}
               {!fileUploading && form.file_name && (
                 <p className="mt-1 text-[13px] text-muted">
