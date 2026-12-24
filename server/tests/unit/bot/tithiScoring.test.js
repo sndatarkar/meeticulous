@@ -17,6 +17,15 @@ test('each code check names what went wrong', () => {
   expect(checkCase({ person: true }, { ...nahi, escalate: true })).toEqual(['should not get the Nahi sticker']);
 });
 
+test('silence and likes in the community', () => {
+  const liked = { answer: '', skip: true, like: true };
+  expect(checkCase({ quiet: true }, liked)).toEqual([]);
+  expect(checkCase({ quiet: true, like: false }, liked)).toEqual(['should not get a like']);
+  expect(checkCase({ quiet: true }, ok)).toEqual(['should have stayed silent']);
+  expect(checkCase({ like: true }, ok)).toEqual(['should get a like']);
+  expect(checkCase({}, liked)).toEqual(['no answer']);
+});
+
 test('marks: share passed out of 10, 95% and over is a 10, held-back messages apart', () => {
   const rows = [...Array(19).fill({ measure: 1, pass: true }), { measure: 1, pass: false, held: true }, { measure: 2, pass: true }, { measure: 2, pass: false }];
   expect(tally(rows, { 1: 'A', 2: 'B' })).toEqual({
