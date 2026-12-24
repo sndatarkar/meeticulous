@@ -196,6 +196,7 @@ describe('/compare/cal-com-alternative sections', () => {
     expect(rows).toHaveLength(4);
     rows.forEach((row) => {
       expect(row.open).toBe(false);
+      expect(row.getAttribute('name')).toBe('calcom-faq'); // a shared name = one open at a time
       expect(row.querySelector('p').textContent.length).toBeGreaterThan(40);
     });
   });
