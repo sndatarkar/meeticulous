@@ -270,6 +270,10 @@ async function runDailyDigest() {
   const unanswered = memberPosts.filter((r) => (r.comment_count || 0) === 0);
 
   const metrics = { newPosts: memberPosts.length, tithiPosts: tithiPosts.length, unanswered: unanswered.length };
+  // Her own daily posts (tithiPosts.js): are people talking to her?
+  const own = tithiPosts.filter((r) => /^tithi-\d{4}-/.test(r.slug || ''));
+  const sum = (k) => own.reduce((n, r) => n + (r[k] || 0), 0);
+  const ownLine = own.length ? `<p>Tithi's own ${own.length === 1 ? 'post' : `${own.length} posts`}: ${sum('like_count')} likes, ${sum('comment_count')} comments.</p>` : '';
   try {
     const list = unanswered.slice(0, 10)
       .map((r) => `<li><a href="/community/${r.kind === 'thread' ? 't' : 'p'}/${esc(r.slug)}">${esc(r.title || r.body || '(post)').slice(0, 80)}</a></li>`)
@@ -278,7 +282,7 @@ async function runDailyDigest() {
       to: SUPPORT_EMAIL, internal: true,
       subject: `[Tithi] Daily community digest — ${metrics.newPosts} new, ${metrics.unanswered} unanswered`,
       html: `<h2>Community — last 24h</h2>`
-        + `<p>${metrics.newPosts} new member posts · ${metrics.tithiPosts} Tithi posts · ${metrics.unanswered} still unanswered.</p>`
+        + `<p>${metrics.newPosts} new member posts · ${metrics.tithiPosts} Tithi posts · ${metrics.unanswered} still unanswered.</p>${ownLine}`
         + `<h3>Unanswered</h3><ul>${list}</ul>`,
     });
   } catch (_) { /* digest email is best-effort */ }
