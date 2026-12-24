@@ -75,6 +75,11 @@ describeDb('credit notes (real Postgres)', () => {
     expect([full.cgst, full.sgst, full.igst].map(Number)).toEqual([6.87, 6.86, 0]);
   });
 
+  test('an old invoice with no stored rate: the note still carries the invoice rate', async () => {
+    const cn = await mint(await invoice({ gst_rate: null }), 'rfnd_1', 38.14, 6.86);
+    expect(Number(cn.gst_rate)).toBe(RATE);
+  });
+
   test('the same refund twice: same note, no serial used', async () => {
     const inv = await invoice();
     const first = await mint(inv, 'rfnd_1', 38.14, 6.86);

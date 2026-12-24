@@ -199,11 +199,13 @@ async function fetchRegister(filters = {}, { page = 1, limit = 50 } = {}, table 
   return { rows: data || [], total: count || 0, page: p, limit: l };
 }
 
+// An invoice or a credit note, full row (`credit_note_number` tells them apart).
 async function fetchInvoiceById(id) {
   const { supabaseAdmin } = require('../../config/supabase');
-  const { data, error } = await supabaseAdmin.from('invoices').select('*').eq('id', id).single();
-  if (error) return null;
-  return data;
+  const { data: inv } = await supabaseAdmin.from('invoices').select('*').eq('id', id).maybeSingle();
+  if (inv) return inv;
+  const { data: note } = await supabaseAdmin.from('credit_notes').select('*').eq('id', id).maybeSingle();
+  return note ? { ...note, invoice_number: note.credit_note_number } : null;
 }
 
 module.exports = {
