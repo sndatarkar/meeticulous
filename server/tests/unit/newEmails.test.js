@@ -177,6 +177,16 @@ describe('course enrolment (buyer)', () => {
       'Naman', 'Pricing basics', 'Aastha Rao', expect.stringContaining('999'), expect.stringMatching(/\/aastha\/courses\/pricing-basics\/enrolled$/),
     ]);
   });
+  test('the host closed their page meanwhile: links to the buyer’s own courses, which asks them to sign in', async () => {
+    const hostPage = require('../../services/hostPage');
+    mockTables.courses = [course];
+    mockTables.profiles = [{ id: 'h', username: 'aastha', page_closed: true }];
+    hostPage.clear();
+    await sendCourseEnrolled({ courseId: 'c1', email: 'b@x.com', name: 'Naman', amountInr: 0 });
+    hostPage.clear();
+    expect(mockSent[0].data.emailData.course_url).toMatch(/\/user\/courses$/);
+    expect(mockSent[0].data.templateParams[4]).toMatch(/\/user\/courses$/);
+  });
   test('without a number, no phone goes to the engine', async () => {
     mockTables.courses = [course];
     await sendCourseEnrolled({ courseId: 'c1', email: 'b@x.com', name: 'Naman', amountInr: 0 });
