@@ -75,8 +75,8 @@ const GLOSSARY_SLUGS = [
 ];
 
 // Open roles (/careers/:jobSlug). KEEP IN SYNC with
-// client/src/components/careers/careersContent.js (same ESM/CJS constraint).
-const JOB_SLUGS = ['digital-marketeer', 'mern-stack-developer', 'sales-associate'];
+// client/src/components/careers/careersContent.js, open roles only (same ESM/CJS constraint).
+const JOB_SLUGS = [];
 
 // Moment archive pages (/moments/:slug). KEEP IN SYNC with the MOMENTS array in
 // client/src/data/moments.js (ESM data file, mirrored here by hand like above).
@@ -152,6 +152,7 @@ const STATIC_ROUTES = [
   { path: '/press',                    changefreq: 'monthly', priority: '0.4' },
   { path: '/stats',                    changefreq: 'monthly', priority: '0.4' },
   { path: '/newsletter',               changefreq: 'monthly', priority: '0.4' },
+  { path: '/links',                    changefreq: 'monthly', priority: '0.3' },
   { path: '/wall-of-love',             changefreq: 'weekly',  priority: '0.5' },
   { path: '/moments',                  changefreq: 'weekly',  priority: '0.5' },
   ...MOMENT_SLUGS.map((s) => ({ path: `/moments/${s}`, changefreq: 'monthly', priority: '0.5' })),

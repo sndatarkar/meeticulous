@@ -35,6 +35,8 @@ export const STARTER_COMMISSION_PCT = 9;
 export const PRO_COMMISSION_PCT = 0;
 export const STARTER_GOODS_COMMISSION_PCT = 12;
 export const PRO_GOODS_COMMISSION_PCT = 6;
+// Clients listed in the Starter CRM. Mirrors limits.crm in server/services/planService.js.
+export const STARTER_CRM_CLIENTS = 50;
 export const STARTER_COMMISSION_RATE = STARTER_COMMISSION_PCT / 100;
 export const PRO_COMMISSION_RATE = PRO_COMMISSION_PCT / 100;
 

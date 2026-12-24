@@ -30,9 +30,9 @@ const VERDICT = {
   acuity: 'Acuity has no free plan and bills in USD. Meeticulous is free to start and takes UPI at booking.',
   setmore: 'Setmore has a generous free plan and takes payments through Square, Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
   simplybook: 'SimplyBook.me’s free plan stops at 10 bookings a month, and plans bill in euros. Meeticulous’s free plan has no booking cap.',
-  zoho: 'Zoho Bookings bills per user in USD and connects to Razorpay. Meeticulous includes UPI payments on its free plan, priced in rupees.',
+  zoho: 'Zoho Bookings takes payments only on its Premium plan, through your own gateway account. Meeticulous takes UPI on its free plan, with no gateway account to open.',
   bookasloth: 'Both offer UPI and unlimited bookings. Meeticulous Pro has a lower monthly and yearly subscription price than Sloth Active.',
-  calcom: 'Cal.com is free for one person and takes payments through Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
+  calcom: 'Cal.com is free for one person and takes payments through Stripe, PayPal or Cal Pay. Meeticulous takes UPI and bills in rupees.',
   tidycal: 'TidyCal sells one-time lifetime plans in USD and takes payments through Stripe or PayPal. Meeticulous takes UPI and bills in rupees.',
   topmate: `Topmate takes a cut of every sale. ${PREMIUM_PLAN.name} takes ${commission.premium} commission on appointments for a flat ${inr(PREMIUM_PLAN.monthly)} a month.`,
 };
@@ -150,7 +150,7 @@ export default function Compare() {
             Side by <span className="text-primary-cta">side</span>
           </h2>
           <p className="mt-4 max-w-2xl text-neutral-600">
-            &ldquo;Not listed&rdquo; means the company&rsquo;s pricing page doesn&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
+            &ldquo;Not listed&rdquo; means the company&rsquo;s pages we read don&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
           </p>
           <div className="mt-10 overflow-x-auto rounded-[16px] border border-black/5 bg-white shadow-[0_8px_30px_rgba(26,26,26,0.04)]">
             <table className="w-full min-w-[1240px] border-collapse text-left text-sm">

@@ -9,6 +9,9 @@ export const PASS_FAMILIES = [
 ];
 export const DEFAULT_FAMILY = 'groovy';
 
+/** `vip` reads as VIP; every other colourway id is its own name. */
+export const colourwayName = (id) => (id === 'vip' ? 'VIP' : id.charAt(0).toUpperCase() + id.slice(1));
+
 export const passKey = (family, colourway) => `${family}-${colourway}`;
 
 /** The data-pass key for a tier: its colourway in the host's family, else by tier order. */

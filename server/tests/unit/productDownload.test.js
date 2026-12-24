@@ -82,6 +82,39 @@ describe('downloadProduct — file location', () => {
   });
 });
 
+describe('downloadProduct — only a plain file of this host is signed', () => {
+  const HOST = '11111111-2222-3333-4444-555555555555';
+  const OTHER = '99999999-8888-7777-6666-555555555555';
+  const ours = 'https://x.supabase.co/storage/v1/object/public/products/';
+  const of = (fileUrl) => ({ ...purchase(fileUrl), products: { file_url: fileUrl, title: 'Guide', host_id: HOST } });
+
+  test.each([
+    `${ours}products/${HOST}/1700000000000_ab12cd.pdf`,
+    `${ours}${HOST}/guide.pdf`,
+    'demo/guide.pdf',
+  ])('signs %s', async (fileUrl) => {
+    setup(of(fileUrl));
+    const r = await call();
+    expect(createSignedUrl).toHaveBeenCalledTimes(1);
+    expect(r.status).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    `${ours}../kyc/${HOST}/pan_1_a.pdf`,
+    `${ours}%2e%2e/kyc/${HOST}/pan_1_a.pdf`,
+    `${ours}products/${HOST}/../../../kyc/x.pdf`,
+    `https://elsewhere.example/object/public/products/../../bucket/kyc/empty`,
+    `${ours}products/${OTHER}/1700000000000_ab12cd.pdf`,
+    '../kyc/x.pdf',
+  ])('refuses %s without calling storage or spending a download', async (fileUrl) => {
+    setup(of(fileUrl));
+    const r = await call();
+    expect(createSignedUrl).not.toHaveBeenCalled();
+    expect(r.status).toHaveBeenCalledWith(404);
+    expect(update).not.toHaveBeenCalled();
+  });
+});
+
 describe('downloadProduct — lapsed grant points at self-serve resend', () => {
   test('expired link', async () => {
     setup(purchase('h1/guide.pdf', { download_token_expires_at: PAST }));

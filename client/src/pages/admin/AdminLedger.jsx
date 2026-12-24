@@ -54,7 +54,7 @@ const AdminLedger = () => {
 
       <div className="flex flex-wrap items-end gap-3 mb-4">
         <div>
-          <label className="block text-[11px] font-medium adm-t3 mb-1">Account</label>
+          <label className="block text-[12px] font-medium adm-t3 mb-1">Account</label>
           <div className="min-w-[280px]">
             <MeetDropdown size="sm" searchable ariaLabel="Account" value={accountId}
               onChange={(v) => { setPage(1); setAccountId(v); }}
@@ -73,10 +73,10 @@ const AdminLedger = () => {
       ) : entries.length === 0 ? (
         <div className="adm-card rounded-2xl py-16 text-center adm-t3">No ledger entries for this account yet.</div>
       ) : (
-        <div className="adm-card rounded-2xl overflow-hidden">
+        <div className="adm-card rounded-2xl overflow-x-auto">
           <table className="adm-table w-full text-sm">
             <thead>
-              <tr className="text-left text-[11px] adm-t3 border-b adm-border">
+              <tr className="text-left text-[12px] adm-t3 border-b adm-border">
                 <th className="px-4 py-3 font-semibold">When</th>
                 <th className="px-4 py-3 font-semibold">Journal</th>
                 <th className="px-4 py-3 font-semibold hidden md:table-cell">Description</th>
@@ -89,7 +89,7 @@ const AdminLedger = () => {
               {entries.map((e) => (
                 <tr key={e.id} className="border-b adm-border last:border-0 adm-hoverable">
                   <td className="px-4 py-3 text-[12px] adm-t3 whitespace-nowrap">{fmt(e.created_at)}</td>
-                  <td className="px-4 py-3 font-mono text-[12px] adm-t2">{e.journal_entries?.journal_number}</td>
+                  <td className="px-4 py-3 whitespace-nowrap font-mono text-[12px] adm-t2">{e.journal_entries?.journal_number}</td>
                   <td className="px-4 py-3 hidden md:table-cell text-[12px] adm-t3 truncate max-w-[240px]">{e.journal_entries?.description || '—'}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{Number(e.debit) > 0 ? inr(e.debit) : ''}</td>
                   <td className="px-4 py-3 text-right tabular-nums adm-t3">{Number(e.credit) > 0 ? inr(e.credit) : ''}</td>

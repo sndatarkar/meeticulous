@@ -174,14 +174,12 @@ const PRERENDER_ROUTES = [
   '/press',
   '/stats',
   '/newsletter',
+  '/links',
   '/wall-of-love',
   '/careers',
-  // KEEP IN SYNC with careersContent.js `jobs` slugs (it imports lucide-react,
+  // Add '/careers/<slug>' here for each OPEN role in careersContent.js `jobs` (it imports lucide-react,
   // so this node script can't import it the way it does featureData/helpDocsList).
   // Without prerender, a job page's raw HTML has no JobPosting JSON-LD at all.
-  '/careers/digital-marketeer',
-  '/careers/mern-stack-developer',
-  '/careers/sales-associate',
   '/contact',
   // Moments archive + each moment. Imported from the static data file (pure ESM,
   // no lucide) so this list never drifts as moments are added.

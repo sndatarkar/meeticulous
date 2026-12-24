@@ -137,6 +137,7 @@ export const NAV = [
   { key:'operations', label:'Operations', icon:'calCheck', color:'#36D8FF', children:[
     { label:'Bookings',           icon:'calCheck',  to:'/admin/bookings', perm:'bookings.view', badge:'stale_unpaid_bookings' },
     { label:'Services',           icon:'layers',    to:'/admin/services', perm:'services.view' },
+    { label:'Memberships',        icon:'card',      to:'/admin/memberships', perm:'professionals.view' },
     { label:'Service Categories', icon:'layers',    to:'/admin/services/categories', perm:'services.view' },
     { label:'Professions',        icon:'layers',    to:'/admin/professions', perm:'settings.manage' },
     { key:'search-console-mod', label:'Guest Search', icon:'search', children:[

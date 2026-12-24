@@ -28,6 +28,9 @@ function toBase(raw) {
     .replace(/-+/g, '-')
     .slice(0, MAX_BASE)
     .replace(/^-+|-+$/g, '');
+  // The username is public, so a phone number (98…@gmail.com, or the placeholder
+  // email of a phone account) must never become one.
+  if (/\d{10}/.test(base.replace(/-/g, ''))) return null;
   if (base.length < MIN || isReserved(base) || isBlocked(base)) return null;
   return base;
 }

@@ -11,7 +11,7 @@ const columns = (label) => [
   { key: 'key', label, render: (r) => <span className="font-semibold adm-t1">{r.key}</span> },
   { key: 'calls', label: 'Calls' },
   { key: 'connected', label: 'Connected', render: (r) => `${r.connected} · ${pct(r.connected, r.calls)}%` },
-  { key: 'interested', label: 'Interested', render: (r) => <span className={r.interested ? 'text-emerald-600 font-semibold' : ''}>{r.interested} · {pct(r.interested, r.calls)}%</span> },
+  { key: 'interested', label: 'Interested', render: (r) => <span className={r.interested ? 'text-[color:var(--adm-ok)] font-semibold' : ''}>{r.interested} · {pct(r.interested, r.calls)}%</span> },
   { key: 'signedUp', label: 'Signed up' },
 ];
 
@@ -33,7 +33,7 @@ export default function ColdCallReports() {
       <Chips label="Period" value={days} onChange={setDays} options={[
         { value: 7, label: '7 days' }, { value: 30, label: '30 days' }, { value: 90, label: '90 days' }, { value: 365, label: 'Year' },
       ]} />
-      {r === null ? <Skeleton className="h-64 rounded-2xl" /> : !r ? <Card className="p-10 text-center adm-t3">Couldn't load reports.</Card> : (
+      {r === null ? <Skeleton className="h-64 rounded-2xl" /> : !r ? <Card className="!p-10 text-center adm-t3">Couldn't load reports.</Card> : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Kpi icon="phone" value={t.calls} label="Calls" />
@@ -41,7 +41,7 @@ export default function ColdCallReports() {
             <Kpi icon="star" value={t.interested} label="Interested" sub={`${pct(t.interested, t.calls)}% of calls`} tone="green" />
             <Kpi icon="activity" value={`${pct(t.interested, t.connected)}%`} label="Interested when connected" tone="amber" />
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card className="!p-5">
               <SectionTitle>Outcomes</SectionTitle>
               {OUTCOMES.map((o) => (
@@ -57,8 +57,8 @@ export default function ColdCallReports() {
               {t.objections.length === 0 ? <div className="text-[12.5px] adm-t3">None tagged yet. Tag them in the Objections tab on the lead page.</div>
                 : t.objections.map((o) => (
                   <div key={o.label} className="flex items-center gap-3 text-[12.5px] mb-2">
-                    <span className="w-48 adm-t2 truncate" title={o.label}>{o.label}</span>
-                    <div className="flex-1"><Bar value={(o.n / maxObj) * 100} color="#fdba74" /></div>
+                    <span className="w-32 sm:w-48 adm-t2 truncate" title={o.label}>{o.label}</span>
+                    <div className="flex-1"><Bar value={(o.n / maxObj) * 100} color="var(--mt-marigold)" /></div>
                     <b className="w-8 text-right adm-t1">{o.n}</b>
                   </div>
                 ))}
@@ -73,18 +73,18 @@ export default function ColdCallReports() {
                     const rate = pct(h.connected, h.calls);
                     return (
                       <div key={h.hour} className="flex-1 min-w-[22px] flex flex-col items-center justify-end h-full" title={`${h.connected} of ${h.calls} connected`}>
-                        <span className="text-[10.5px] font-semibold adm-t2">{rate}%</span>
+                        <span className="text-[12px] font-semibold adm-t2">{rate}%</span>
                         <div className="w-full rounded-t-md bg-maroon" style={{ height: `${Math.max(rate, 3)}%`, opacity: h.calls < 5 ? 0.45 : 1 }} />
-                        <span className="text-[10.5px] adm-t3 mt-1">{h.hour % 12 || 12}{h.hour < 12 ? 'a' : 'p'}</span>
+                        <span className="text-[12px] adm-t3 mt-1">{h.hour % 12 || 12}{h.hour < 12 ? 'a' : 'p'}</span>
                       </div>
                     );
                   })}
                 </div>
-                <div className="text-[11.5px] adm-t3 mt-2">Connect rate by hour you called. Faded bars have fewer than 5 calls, so don't trust them yet.</div>
+                <div className="text-[12px] adm-t3 mt-2">Connect rate by hour you called. Faded bars have fewer than 5 calls, so don't trust them yet.</div>
               </>
             )}
           </Card>
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <div><SectionTitle>By category</SectionTitle>
               <Table columns={columns('Category')} rows={r.byCategory} rowKey={(x) => x.key} empty={<div className="p-8 text-center adm-t3 text-[13px]">No calls in this period.</div>} /></div>
             <div><SectionTitle>By area</SectionTitle>

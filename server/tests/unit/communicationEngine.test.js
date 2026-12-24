@@ -130,12 +130,36 @@ describe('communicationEngine.send', () => {
     const r = await engine.send({ event: 'BOOKING_OTP', to: 'a@x.test', immediate: true, data: { otp: '123456' } });
     expect(r.status).toBe('sent');
     expect(db.email_logs[0].status).toBe('sent');
-    expect(db.email_logs[0].subject).toBe('Code 123456');
+    expect(mockProviderState.calls[0]).toMatchObject({ subject: 'Code 123456' });
+    expect(mockProviderState.calls[0].html).toContain('123456');
   });
 
-  test('immediate send failure falls back to queued for retry', async () => {
+  test.each([
+    ['sent', { success: true }, {}],
+    ['failed', { success: false }, {}],
+    ['a test send', { success: true }, { isTest: true, immediate: false }],
+    ['queued by mistake', { success: true }, { immediate: false }],
+  ])('a code is in no column of its log row: %s', async (_n, state, over) => {
+    mockProviderState = { ...state };
+    await engine.send({ event: 'BOOKING_OTP', to: 'a@x.test', immediate: true, data: { otp: '482 913' }, ...over });
+    expect(db.email_logs).toHaveLength(1);
+    expect(JSON.stringify(db.email_logs)).not.toMatch(/482/);
+    expect(db.email_logs[0].subject).toBe('Code ••••••');
+    expect(db.email_logs[0].status).not.toBe('queued');
+  });
+
+  test('a code that could not be sent is a failure with an alert, never a later retry', async () => {
     mockProviderState.success = false;
-    const r = await engine.send({ event: 'BOOKING_OTP', to: 'a@x.test', immediate: true, data: { otp: '1' } });
+    const r = await engine.send({ event: 'BOOKING_OTP', to: 'a@x.test', immediate: true, data: { otp: '482913' } });
+    expect(r).toMatchObject({ ok: false, status: 'failed' });
+    expect(db.email_logs[0]).toMatchObject({ status: 'failed', next_attempt_at: null });
+    expect(adminAlert).toHaveBeenCalledWith(expect.objectContaining({ key: 'email_fail:BOOKING_OTP' }));
+    expect(JSON.stringify(adminAlert.mock.calls)).not.toContain('482913');
+  });
+
+  test('another immediate email that fails still goes to the queue', async () => {
+    mockProviderState.success = false;
+    const r = await engine.send({ event: 'BOOKING_CONFIRMED_CUSTOMER', to: 'a@x.test', immediate: true, data: { service_name: 'SEO' } });
     expect(r.status).toBe('queued');
     expect(db.email_logs[0].status).toBe('queued');
   });
@@ -158,7 +182,7 @@ describe('communicationEngine.send', () => {
     db.email_senders = [{ sender_key: 'news', from_email: 'hello@news.x.test', provider: 'smtp', active: true }];
     mockProviderState.down = ['smtp'];
     const r = await engine.send({ event: 'BOOKING_OTP', to: 'a@x.test', immediate: true, data: { otp: '9' } });
-    expect(r.status).toBe('queued');
+    expect(r.status).toBe('failed');
     expect(mockProviderState.calls).toHaveLength(1);
   });
 

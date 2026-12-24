@@ -24,7 +24,7 @@ async function ownsConversation(conversationId, userId) {
   return !error && data?.session_ref === userId;
 }
 
-async function routeWidgetHandoff({ identity, conversationId, question }) {
+async function routeWidgetHandoff({ identity, conversationId, question, summary = null }) {
   if (!identity?.logged_in || !identity.user_id || typeof identity.is_host !== 'boolean') return null;
   const q = String(question || '').trim();
   const ack = (t) => ({
@@ -64,7 +64,7 @@ async function routeWidgetHandoff({ identity, conversationId, question }) {
     await chat.postMessage({ threadId: thread.id, sender: 'system', body: HANDOFF_NOTE });
     // escalate() can come back without reaching 'waiting' (a status write that failed
     // silently). Then the topic is outside the queue, SLA and digest: fall back.
-    const escalated = await chat.escalate(thread.id, q || null);
+    const escalated = await chat.escalate(thread.id, summary || q || null);
     if (escalated?.status !== 'waiting') throw new Error(`escalate left status ${escalated?.status}`);
     return ack(thread);
   } catch (e) {

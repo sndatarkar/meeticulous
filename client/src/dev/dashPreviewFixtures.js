@@ -328,4 +328,13 @@ export const buildFixtures = ({ pro = false } = {}) => ({
   ...catalogUpgradeFixtures(),
   ...profileFixtures(),
   ...guestFixtures(),
+  // Admin → Memberships (sample programs).
+  '/admin/memberships': { programs: [
+    { id: 'mp-1', name: 'Inner Circle', status: 'live', pass_family: 'stamp', members: 62, host: { id: 'preview-host', name: 'Sample Host', username: 'samplehost', avatar_url: null }, tiers: [
+      { id: 'mt-1', name: 'Friends', type: 'free', status: 'live', position: 0, price_inr: 0, price_inr_yearly: null, pass_colourway: 'emerald', max_members: null, members: 12, past_members: 3 },
+      { id: 'mt-2', name: 'Founding', type: 'paid', status: 'live', position: 1, price_inr: 199, price_inr_yearly: null, pass_colourway: 'cobalt', max_members: 50, members: 50, past_members: 0 },
+      { id: 'mt-3', name: 'Backstage', type: 'paid', status: 'draft', position: 2, price_inr: 999, price_inr_yearly: null, pass_colourway: 'vip', max_members: null, members: 0, past_members: 0 },
+    ] },
+    { id: 'mp-2', name: 'Studio Pass', status: 'draft', pass_family: null, members: 0, host: null, tiers: [] },
+  ] },
 });

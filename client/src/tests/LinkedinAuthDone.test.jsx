@@ -92,6 +92,15 @@ describe('success', () => {
     expect(window.location.hash).toBe('');
   });
 
+  test('a new session in the answer replaces the one from LinkedIn, which the server ended', async () => {
+    h.linkedinHostAuth.mockResolvedValueOnce({ data: { profile: {}, new: '0', session: { token: 'new-at', refresh_token: 'new-rt' } } });
+    renderAt('/auth/linkedin/done?code=abc');
+    await landedAt('/dashboard');
+    expect(h.setSession).toHaveBeenCalledWith({ access_token: 'new-at', refresh_token: 'new-rt' });
+    expect(h.adoptSession).toHaveBeenCalledWith({ token: 'new-at', refresh_token: 'new-rt' });
+    expect(h.calls.at(-1)).toBe('adopt');
+  });
+
   test('new=1 → onboarding-guarded /dashboard (ignores a resume path)', async () => {
     sessionStorage.setItem('mt_after_host_login', '/submit-review');
     h.linkedinHostAuth.mockResolvedValueOnce({ data: { profile: {}, new: '1' } });

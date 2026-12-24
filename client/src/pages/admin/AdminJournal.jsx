@@ -155,19 +155,19 @@ const AdminJournal = () => {
       {/* Filters */}
       <div className="flex flex-wrap items-end gap-3 mb-4">
         <div>
-          <label className="block text-[11px] font-medium adm-t3 mb-1">Source</label>
+          <label className="block text-[12px] font-medium adm-t3 mb-1">Source</label>
           <MeetDropdown size="sm" ariaLabel="Source" value={filters.source_type}
             onChange={(v) => { setPage(1); setFilters((f) => ({ ...f, source_type: v })); }}
             options={[{ value: '', label: 'All sources' }, ...SOURCES.map((s) => ({ value: s, label: s }))]} />
         </div>
         <div>
-          <label className="block text-[11px] font-medium adm-t3 mb-1">From</label>
-          <input type="date" className="fb-input text-sm" value={filters.from}
+          <label className="block text-[12px] font-medium adm-t3 mb-1">From</label>
+          <input type="date" className="fb-input adm-t1 text-sm" value={filters.from}
             onChange={(e) => { setPage(1); setFilters((f) => ({ ...f, from: e.target.value })); }} />
         </div>
         <div>
-          <label className="block text-[11px] font-medium adm-t3 mb-1">To</label>
-          <input type="date" className="fb-input text-sm" value={filters.to}
+          <label className="block text-[12px] font-medium adm-t3 mb-1">To</label>
+          <input type="date" className="fb-input adm-t1 text-sm" value={filters.to}
             onChange={(e) => { setPage(1); setFilters((f) => ({ ...f, to: e.target.value })); }} />
         </div>
       </div>
@@ -177,10 +177,10 @@ const AdminJournal = () => {
       ) : journals.length === 0 ? (
         <div className="adm-card rounded-2xl py-16 text-center adm-t3">No journal entries match these filters.</div>
       ) : (
-        <div className="adm-card rounded-2xl overflow-hidden">
+        <div className="adm-card rounded-2xl overflow-x-auto">
           <table className="adm-table w-full text-sm">
             <thead>
-              <tr className="text-left text-[11px] adm-t3 border-b adm-border">
+              <tr className="text-left text-[12px] adm-t3 border-b adm-border">
                 <th className="px-4 py-3 font-semibold">Entry</th>
                 <th className="px-4 py-3 font-semibold">Date</th>
                 <th className="px-4 py-3 font-semibold">Source</th>
@@ -192,12 +192,12 @@ const AdminJournal = () => {
               {journals.map((j) => (
                 <Fragment key={j.id}>
                   <tr className="border-b adm-border last:border-0 adm-hoverable cursor-pointer" onClick={() => toggle(j.id)}>
-                    <td className="px-4 py-3 font-mono text-[12px] font-semibold adm-t2">{j.journal_number}</td>
+                    <td className="px-4 py-3 whitespace-nowrap font-mono text-[12px] font-semibold adm-t2">{j.journal_number}</td>
                     <td className="px-4 py-3 text-[12px] adm-t3 whitespace-nowrap">{fmt(j.journal_date)}</td>
-                    <td className="px-4 py-3"><span className="text-[11px] font-mono px-2 py-1 rounded adm-chip adm-t2">{j.source_type}</span></td>
+                    <td className="px-4 py-3"><span className="text-[12px] font-mono px-2 py-1 rounded adm-chip adm-t2">{j.source_type}</span></td>
                     <td className="px-4 py-3 hidden md:table-cell text-[12px] adm-t3 truncate max-w-[280px]">{j.description || '—'}</td>
                     <td className="px-4 py-3 text-right">
-                      <button className="text-[11px] adm-t3 underline min-h-[44px] px-2" onClick={(e) => { e.stopPropagation(); reverse(j.id); }}>Reverse</button>
+                      <button className="text-[12px] adm-t3 underline min-h-[44px] px-2" onClick={(e) => { e.stopPropagation(); reverse(j.id); }}>Reverse</button>
                     </td>
                   </tr>
                   {expanded === j.id && (
@@ -208,7 +208,7 @@ const AdminJournal = () => {
                         ) : (
                           <table className="w-full text-[12px]">
                             <thead>
-                              <tr className="text-left text-[10px] adm-t3">
+                              <tr className="text-left text-[12px] adm-t3">
                                 <th className="py-1 pr-3 font-semibold">Account</th>
                                 <th className="py-1 pr-3 font-semibold" />
                                 <th className="py-1 pr-3 font-semibold">Who gets it</th>
@@ -222,7 +222,7 @@ const AdminJournal = () => {
                                   <td className="py-1 pr-3 font-mono adm-t3">{l.chart_of_accounts?.code}</td>
                                   <td className="py-1 pr-3 adm-t2">{l.chart_of_accounts?.name}</td>
                                   <td className="py-1 pr-3">
-                                    <span className="text-[11px] px-2 py-0.5 rounded adm-chip adm-t2">{ownerOf(l.chart_of_accounts?.code)}</span>
+                                    <span className="text-[12px] px-2 py-0.5 rounded adm-chip adm-t2">{ownerOf(l.chart_of_accounts?.code)}</span>
                                   </td>
                                   <td className="py-1 pr-3 text-right tabular-nums">{Number(l.debit) > 0 ? inr(l.debit) : ''}</td>
                                   <td className="py-1 text-right tabular-nums adm-t3">{Number(l.credit) > 0 ? inr(l.credit) : ''}</td>
@@ -266,14 +266,14 @@ const AdminJournal = () => {
                   from the booking snapshot (host price → Vendor Payables/TDS/TCS/commission,
                   fee only on a full refund, non-recoverable gateway → Refund Losses).
                 </p>
-                <label className="block text-[11px] font-medium adm-t3 mb-1">Booking ID</label>
-                <input type="text" className="fb-input text-sm w-full mb-3 font-mono" value={refund.booking_id} placeholder="booking uuid"
+                <label className="block text-[12px] font-medium adm-t3 mb-1">Booking ID</label>
+                <input type="text" className="fb-input adm-t1 text-sm w-full mb-3 font-mono" value={refund.booking_id} placeholder="booking uuid"
                   onChange={(e) => setRefund((r) => ({ ...r, booking_id: e.target.value }))} />
-                <label className="block text-[11px] font-medium adm-t3 mb-1">Refund amount (₹)</label>
-                <input type="number" min="0.01" step="0.01" className="fb-input text-sm w-full mb-3 tabular-nums" value={refund.amount}
+                <label className="block text-[12px] font-medium adm-t3 mb-1">Refund amount (₹)</label>
+                <input type="number" min="0.01" step="0.01" className="fb-input adm-t1 text-sm w-full mb-3 tabular-nums" value={refund.amount}
                   onChange={(e) => setRefund((r) => ({ ...r, amount: e.target.value }))} />
-                <label className="block text-[11px] font-medium adm-t3 mb-1">Razorpay refund id / reference <span className="adm-t3">(optional, dedupes)</span></label>
-                <input type="text" className="fb-input text-sm w-full mb-3" value={refund.reference} placeholder="rfnd_..."
+                <label className="block text-[12px] font-medium adm-t3 mb-1">Razorpay refund id / reference <span className="adm-t3">(optional, dedupes)</span></label>
+                <input type="text" className="fb-input adm-t1 text-sm w-full mb-3" value={refund.reference} placeholder="rfnd_..."
                   onChange={(e) => setRefund((r) => ({ ...r, reference: e.target.value }))} />
                 <label className="flex items-center gap-2 text-[12px] adm-t2 mb-5 cursor-pointer">
                   <input type="checkbox" checked={refund.reverse_payout}
@@ -291,11 +291,11 @@ const AdminJournal = () => {
               <>
                 <h2 className="font-bold adm-t1 mb-1">Record bank transfer</h2>
                 <p className="text-[12px] adm-t3 mb-4">Razorpay settlement received in the bank account. DR Bank / CR Razorpay Receivable.</p>
-                <label className="block text-[11px] font-medium adm-t3 mb-1">Amount (₹)</label>
-                <input type="number" min="0.01" step="0.01" className="fb-input text-sm w-full mb-3" value={transfer.amount}
+                <label className="block text-[12px] font-medium adm-t3 mb-1">Amount (₹)</label>
+                <input type="number" min="0.01" step="0.01" className="fb-input adm-t1 text-sm w-full mb-3" value={transfer.amount}
                   onChange={(e) => setTransfer((t) => ({ ...t, amount: e.target.value }))} />
-                <label className="block text-[11px] font-medium adm-t3 mb-1">Settlement reference</label>
-                <input type="text" className="fb-input text-sm w-full mb-5" value={transfer.reference} placeholder="setl_..."
+                <label className="block text-[12px] font-medium adm-t3 mb-1">Settlement reference</label>
+                <input type="text" className="fb-input adm-t1 text-sm w-full mb-5" value={transfer.reference} placeholder="setl_..."
                   onChange={(e) => setTransfer((t) => ({ ...t, reference: e.target.value }))} />
                 <div className="flex justify-end gap-2">
                   <Btn variant="ghost" size="sm" onClick={() => setModal(null)}>Cancel</Btn>
@@ -308,23 +308,23 @@ const AdminJournal = () => {
               <>
                 <h2 className="font-bold adm-t1 mb-1">New adjustment entry</h2>
                 <p className="text-[12px] adm-t3 mb-4">Debits must equal credits. Posted entries are permanent.</p>
-                <label className="block text-[11px] font-medium adm-t3 mb-1">Description</label>
-                <input type="text" className="fb-input text-sm w-full mb-3" value={adjDesc} onChange={(e) => setAdjDesc(e.target.value)} />
+                <label className="block text-[12px] font-medium adm-t3 mb-1">Description</label>
+                <input type="text" className="fb-input adm-t1 text-sm w-full mb-3" value={adjDesc} onChange={(e) => setAdjDesc(e.target.value)} />
                 {adjLines.map((l, i) => (
-                  <div key={i} className="flex gap-2 mb-2">
-                    <div className="flex-1 min-w-0">
+                  <div key={i} className="flex flex-wrap gap-2 mb-2">
+                    <div className="flex-1 min-w-full sm:min-w-0">
                       <MeetDropdown size="sm" searchable ariaLabel="Account" placeholder="Account…" value={l.account_code}
                         onChange={(v) => setAdjLines((ls) => ls.map((x, j) => (j === i ? { ...x, account_code: v } : x)))}
                         options={accounts.map((a) => ({ value: a.code, label: `${a.code} — ${a.name}` }))} />
                     </div>
-                    <input type="number" min="0" step="0.01" placeholder="Debit" className="fb-input text-sm w-24 tabular-nums" value={l.debit}
+                    <input type="number" min="0" step="0.01" placeholder="Debit" className="fb-input adm-t1 text-sm w-24 tabular-nums" value={l.debit}
                       onChange={(e) => setAdjLines((ls) => ls.map((x, j) => (j === i ? { ...x, debit: e.target.value, credit: '' } : x)))} />
-                    <input type="number" min="0" step="0.01" placeholder="Credit" className="fb-input text-sm w-24 tabular-nums" value={l.credit}
+                    <input type="number" min="0" step="0.01" placeholder="Credit" className="fb-input adm-t1 text-sm w-24 tabular-nums" value={l.credit}
                       onChange={(e) => setAdjLines((ls) => ls.map((x, j) => (j === i ? { ...x, credit: e.target.value, debit: '' } : x)))} />
                   </div>
                 ))}
-                <button className="text-[11px] adm-t3 underline mb-4" onClick={() => setAdjLines((ls) => [...ls, emptyLine()])}>+ Add line</button>
-                <div className={`text-[12px] mb-4 tabular-nums ${adjBalanced ? 'text-green-600' : 'adm-t3'}`}>
+                <button className="text-[12px] adm-t3 underline mb-4" onClick={() => setAdjLines((ls) => [...ls, emptyLine()])}>+ Add line</button>
+                <div className={`text-[12px] mb-4 tabular-nums ${adjBalanced ? 'text-[var(--adm-ok)]' : 'adm-t3'}`}>
                   Debits {inr(adjDebit)} · Credits {inr(adjCredit)}
                   {!adjBalanced && <span className="ml-1 adm-t3">— must balance (≥2 lines, debits = credits)</span>}
                 </div>

@@ -805,16 +805,16 @@ const createProductOrder = async (req, res) => {
 // ── POST /api/payment/reschedule-fee/create-order ────────────
 const createRescheduleFeeOrder = async (req, res) => {
   try {
-    const { booking_id } = req.body;
+    const { booking_id, scheduled_at } = req.body;
     const { data: booking } = await supabaseAdmin
       .from("bookings")
-      .select("id, guest_id, reschedule_count, profiles!bookings_host_id_fkey(reschedule_fee, plan, plan_expires_at)")
+      .select("*, services(*), profiles!bookings_host_id_fkey(*)")
       .eq("id", booking_id).single();
     if (!booking) return res.status(404).json({ message: "Booking not found" });
     if (req.user?.id !== booking.guest_id) return res.status(403).json({ message: "Not authorized" });
     // Same gate as rescheduleBooking: a guest of a Starter host (or a lapsed Pro) cannot
     // reschedule, so never take a fee for a move that will then be refused (audit F20).
-    if (planService.isFreeSlug(planService.resolveVendorPlan(booking["profiles!bookings_host_id_fkey"] || {}))) {
+    if (planService.isFreeSlug(planService.resolveVendorPlan(hostOf(booking)))) {
       return res.status(403).json({
         message: "This host doesn't offer self-serve rescheduling. Please contact them to move your booking.",
         code: "GUEST_RESCHEDULE_PRO_ONLY",
@@ -824,14 +824,24 @@ const createRescheduleFeeOrder = async (req, res) => {
     if (!(await featureFlags.isFeatureEnabled('reschedule_fee'))) {
       return res.status(400).json({ message: 'Reschedule fee is not enabled', fee: 0 });
     }
-    const fee = Number(booking["profiles!bookings_host_id_fkey"]?.reschedule_fee) || 0;
+    const fee = Number(hostOf(booking).reschedule_fee) || 0;
     if (fee <= 0 || (Number(booking.reschedule_count) || 0) < 1) {
       return res.status(400).json({ message: "No reschedule fee due", fee: 0 });
     }
+    const { receiptFor, checkGuestMove, findUnusedFeePayment } = require('../services/rescheduleFee');
+    // Check the chosen time BEFORE taking money. Older clients don't send it; for them
+    // an unused fee is still picked up below on the next try.
+    if (scheduled_at) {
+      const check = await checkGuestMove(booking, scheduled_at);
+      if (!check.ok) return res.status(409).json({ message: check.reason });
+    }
+    // Never charge twice: a fee paid earlier but not used covers this move. If Razorpay
+    // can't be read this throws, and we charge nothing.
+    if (await findUnusedFeePayment(booking.id, fee)) return res.json({ already_paid: true, fee });
     const razorpay = await razorpayConfig.getClient();
     const order = await razorpay.orders.create({
       amount: Math.round(fee * 100), currency: "INR",
-      receipt: `rsf_${booking_id.slice(0, 20)}`,
+      receipt: receiptFor(booking.id),
       notes: { booking_id, kind: "reschedule_fee" },
     });
     res.json({ razorpay_order_id: order.id, amount: order.amount, currency: order.currency, fee,
@@ -1150,6 +1160,45 @@ const materializeProductPurchase = async ({ product, notes, orderId, paymentId, 
   } catch (e) { console.error('product commission invoice (non-fatal):', e.message); }
 
   return { reused: false, downloadToken, purchase };
+};
+
+// Webhook half of verifyProductPayment, for a buyer whose browser died after paying.
+// `order` is fetched from Razorpay, so its notes are ours; payment.notes can be set
+// from the browser and are never read here. Returns { problem } when the capture must
+// not issue the product and a retry cannot help; throws when a retry can.
+const captureProductOrder = async ({ order, payment }) => {
+  const notes = order?.notes || {};
+  if (notes.kind || notes.booking_id || !notes.product_id) return { problem: 'The Razorpay order is not for a product' };
+  const expectedPaise = Math.round((Number(notes.product_price) + (Number(notes.platform_fee) || 0) + (Number(notes.platform_fee_gst) || 0)) * 100);
+  if (Number(order.amount) !== expectedPaise || Number(payment.amount) !== expectedPaise || (payment.currency || "INR") !== "INR") {
+    return { problem: `Amount mismatch: expected ${expectedPaise} paise INR, order ${order.amount}, payment ${payment.amount} ${payment.currency || ''}` };
+  }
+  const { data: product, error } = await supabaseAdmin
+    .from("products").select("id, host_id, title, profiles!products_host_id_fkey(username, name)")
+    .eq("id", notes.product_id).maybeSingle();
+  if (error) throw new Error(`Product lookup failed: ${error.message}`);
+  if (!product) return { problem: `Product ${notes.product_id} no longer exists` };
+  const issued = await materializeProductPurchase({
+    product, notes, orderId: order.id, paymentId: payment.id, buyerId: null,
+  });
+  return { ...issued, product, notes };
+};
+
+// A captured payment that could not be tied to what its order says was bought.
+const alertCaptureBlocked = (label, payment, problem) => {
+  const kind = label.toLowerCase();
+  securityLog(`WEBHOOK_${label.toUpperCase()}_BINDING_MISMATCH`, { payment_id: payment.id, order_id: payment.order_id, reason: problem });
+  adminAlert({
+    key: `${kind}_capture_blocked:${payment.id}`,
+    subject: `${label} payment captured but access NOT granted`,
+    lines: [
+      `Payment: ${payment.id}`,
+      `Order: ${payment.order_id || '—'}`,
+      `Amount: ₹${(Number(payment.amount) || 0) / 100}`,
+      `Reason: ${problem}`,
+      `Check it in the Razorpay dashboard, then refund the buyer or grant the ${kind} by hand.`,
+    ],
+  });
 };
 
 // ── POST /api/payment/verify-product ────────────────────────
@@ -1559,8 +1608,8 @@ const handleWebhook = async (req, res) => {
       // flipped an unpaid booking to paid. Bail on any kinded payment here, except
       // courses, which have their own capture below.
       //
-      // Courses are identified by the Razorpay ORDER: payment notes may be empty
-      // (inheritance from the order is undocumented) and can be set from the browser.
+      // Courses and products are identified by the Razorpay ORDER: payment notes may be
+      // empty (inheritance from the order is undocumented) and can be set from the browser.
       // A membership upgrade pays its difference on a subscription invoice, and that payment
       // carries no notes at all: only the invoice says whose it is.
       if (payment.invoice_id && !notes.booking_id && !notes.kind
@@ -1569,7 +1618,7 @@ const handleWebhook = async (req, res) => {
         return res.json({ received: true });
       }
       let order = null;
-      if (payment.order_id && (notes.kind === 'course' || Object.keys(notes).length === 0)) {
+      if (payment.order_id && (notes.kind === 'course' || notes.product_id || Object.keys(notes).length === 0)) {
         const razorpay = await razorpayConfig.getClient();
         order = await razorpay.orders.fetch(payment.order_id); // throws → 500 → Razorpay retries
       }
@@ -1579,18 +1628,7 @@ const handleWebhook = async (req, res) => {
         const { captureCourseOrder } = require("./courseController");
         const issued = await captureCourseOrder({ order, payment });
         if (issued.problem) {
-          securityLog('WEBHOOK_COURSE_BINDING_MISMATCH', { payment_id: payment.id, order_id: payment.order_id, reason: issued.problem });
-          adminAlert({
-            key: `course_capture_blocked:${payment.id}`,
-            subject: 'Course payment captured but access NOT granted',
-            lines: [
-              `Payment: ${payment.id}`,
-              `Order: ${payment.order_id || '—'}`,
-              `Amount: ₹${(Number(payment.amount) || 0) / 100}`,
-              `Reason: ${issued.problem}`,
-              'Check it in the Razorpay dashboard, then refund the buyer or grant the course by hand.',
-            ],
-          });
+          alertCaptureBlocked('Course', payment, issued.problem);
         } else if (!issued.reused) {
           auditLog('WEBHOOK_COURSE_PAID', null, { course_id: order.notes.course_id, payment_id: payment.id });
         }
@@ -1651,51 +1689,46 @@ const handleWebhook = async (req, res) => {
             eventId: payment.id,              // same id browser pixel used → de-dupe
           });
         }
-      } else if (notes.product_id) {
+      } else if (notes.product_id || order?.notes?.product_id) {
         // Product-purchase safety net: verify-product may have died after Razorpay
         // captured (DB blip, client closed the tab). The order notes carry the
-        // buyer + price snapshot, so reconcile straight from them. Idempotent on
+        // buyer + price snapshot, so reconcile from the fetched order. Idempotent on
         // razorpay_order_id — if verify-product already issued the purchase, this
         // is a no-op and no second email/analytics fire.
-        const { data: product } = await supabaseAdmin
-          .from("products")
-          .select("id, host_id, title, profiles!products_host_id_fkey(username, name)")
-          .eq("id", notes.product_id).single();
-        if (product) {
-          const issued = await materializeProductPurchase({
-            product, notes, orderId: payment.order_id, paymentId: payment.id, buyerId: null,
+        const issued = await captureProductOrder({ order, payment });
+        if (issued.problem) {
+          alertCaptureBlocked('Product', payment, issued.problem);
+        } else if (!issued.reused) {
+          const { product, notes: bought } = issued;
+          auditLog('WEBHOOK_PRODUCT_PAID', null, { product_id: bought.product_id, payment_id: payment.id });
+          const buyerEmail = String(bought.buyer_email || '').toLowerCase().trim();
+          runInBackground("product:download-email", () => sendProductDownloadEmail({
+            to: buyerEmail,
+            username: product.profiles?.username,
+            productId: product.id,
+            productTitle: product.title,
+            hostName: product.profiles?.name,
+            downloadToken: issued.downloadToken,
+            isFree: false,
+          }));
+          runInBackground("product:whatsapp", () => notifyProductWhatsApp({
+            product, buyer: { name: bought.buyer_name, phone: bought.buyer_phone },
+            downloadToken: issued.downloadToken, isFree: false, amount: Number(bought.product_price) || 0,
+          }));
+          trackServer(resolveGuestId({ guestId: null, guestEmail: buyerEmail }), "product_purchased", {
+            product_id: bought.product_id,
+            host_id: product.host_id,
+            amount: Number(bought.product_price) || 0,
+            currency: "INR",
+            razorpay_payment_id: payment.id,
+            source: "webhook",
+          }, {
+            value: Number(bought.product_price) || 0,
+            currency: "INR",
+            email: buyerEmail,
+            phone: bought.buyer_phone,
+            eventId: payment.id,            // same id verify path uses → de-dupe
           });
-          if (!issued.reused) {
-            auditLog('WEBHOOK_PRODUCT_PAID', null, { product_id: notes.product_id, payment_id: payment.id });
-            const buyerEmail = String(notes.buyer_email || '').toLowerCase().trim();
-            runInBackground("product:download-email", () => sendProductDownloadEmail({
-              to: buyerEmail,
-              username: product.profiles?.username,
-              productId: product.id,
-              productTitle: product.title,
-              hostName: product.profiles?.name,
-              downloadToken: issued.downloadToken,
-              isFree: false,
-            }));
-            runInBackground("product:whatsapp", () => notifyProductWhatsApp({
-              product, buyer: { name: notes.buyer_name, phone: notes.buyer_phone },
-              downloadToken: issued.downloadToken, isFree: false, amount: Number(notes.product_price) || 0,
-            }));
-            trackServer(resolveGuestId({ guestId: null, guestEmail: buyerEmail }), "product_purchased", {
-              product_id: notes.product_id,
-              host_id: product.host_id,
-              amount: Number(notes.product_price) || 0,
-              currency: "INR",
-              razorpay_payment_id: payment.id,
-              source: "webhook",
-            }, {
-              value: Number(notes.product_price) || 0,
-              currency: "INR",
-              email: buyerEmail,
-              phone: notes.buyer_phone,
-              eventId: payment.id,            // same id verify path uses → de-dupe
-            });
-          }
         }
       }
     } else if (event.event === 'payment.failed') {

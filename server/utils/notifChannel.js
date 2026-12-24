@@ -19,9 +19,14 @@ const SECRET =
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
   'bas-notif-fallback-secret';
 
-function notifChannelTopic(userId) {
-  const h = crypto.createHmac('sha256', SECRET).update(String(userId)).digest('hex').slice(0, 32);
-  return `notif:${h}`;
-}
+const sign = (value) => crypto.createHmac('sha256', SECRET).update(String(value)).digest('hex').slice(0, 32);
 
-module.exports = { notifChannelTopic };
+const notifChannelTopic = (userId) => `notif:${sign(userId)}`;
+
+// Support chat, same rules: a Realtime topic is public, so its name is the only key and
+// a ping carries nothing private. The thread topic goes out with the thread (its owner
+// and staff), the station topic only to staff who may see support.
+const supportThreadTopic = (threadId) => `support:${sign(`support-thread:${threadId}`)}`;
+const supportStationTopic = () => `support:${sign('support-station')}`;
+
+module.exports = { notifChannelTopic, supportThreadTopic, supportStationTopic };
