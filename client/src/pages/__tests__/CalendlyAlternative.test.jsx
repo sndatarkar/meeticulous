@@ -20,10 +20,10 @@ describe("CalendlyAlternative (/compare/calendly-alternative)", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("has three sign-up CTAs: hero, after the checkouts, above the switch steps", () => {
+  it("has four sign-up CTAs: hero, after the checkouts, above the switch steps, at the end", () => {
     renderPage();
     const ctas = screen.getAllByRole("link", { name: "Start free" });
-    expect(ctas).toHaveLength(3);
+    expect(ctas).toHaveLength(4);
     ctas.forEach((a) => expect(a.getAttribute("href")).toBe("/become-a-host"));
   });
 
