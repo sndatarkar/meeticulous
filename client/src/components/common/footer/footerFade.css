@@ -7,11 +7,14 @@
   position: absolute;
   inset: auto 0 0 0;
   height: 75%;
+  z-index: 1; /* over the section's glows, so none is cut off in a line at the footer */
   pointer-events: none;
   background: linear-gradient(to bottom, color-mix(in oklab, var(--mt-maroon-dark) 0.0%, transparent) 0.0%, color-mix(in oklab, var(--mt-maroon-dark) 1.0%, transparent) 6.25%, color-mix(in oklab, var(--mt-maroon-dark) 3.8%, transparent) 12.5%, color-mix(in oklab, var(--mt-maroon-dark) 8.4%, transparent) 18.75%, color-mix(in oklab, var(--mt-maroon-dark) 14.6%, transparent) 25.0%, color-mix(in oklab, var(--mt-maroon-dark) 22.2%, transparent) 31.25%, color-mix(in oklab, var(--mt-maroon-dark) 30.9%, transparent) 37.5%, color-mix(in oklab, var(--mt-maroon-dark) 40.2%, transparent) 43.75%, color-mix(in oklab, var(--mt-maroon-dark) 50.0%, transparent) 50.0%, color-mix(in oklab, var(--mt-maroon-dark) 59.8%, transparent) 56.25%, color-mix(in oklab, var(--mt-maroon-dark) 69.1%, transparent) 62.5%, color-mix(in oklab, var(--mt-maroon-dark) 77.8%, transparent) 68.75%, color-mix(in oklab, var(--mt-maroon-dark) 85.4%, transparent) 75.0%, color-mix(in oklab, var(--mt-maroon-dark) 91.6%, transparent) 81.25%, color-mix(in oklab, var(--mt-maroon-dark) 96.2%, transparent) 87.5%, color-mix(in oklab, var(--mt-maroon-dark) 99.0%, transparent) 93.75%, color-mix(in oklab, var(--mt-maroon-dark) 100.0%, transparent) 100.0%);
   background: linear-gradient(to bottom in oklab, color-mix(in oklab, var(--mt-maroon-dark) 0.0%, transparent) 0.0%, color-mix(in oklab, var(--mt-maroon-dark) 1.0%, transparent) 6.25%, color-mix(in oklab, var(--mt-maroon-dark) 3.8%, transparent) 12.5%, color-mix(in oklab, var(--mt-maroon-dark) 8.4%, transparent) 18.75%, color-mix(in oklab, var(--mt-maroon-dark) 14.6%, transparent) 25.0%, color-mix(in oklab, var(--mt-maroon-dark) 22.2%, transparent) 31.25%, color-mix(in oklab, var(--mt-maroon-dark) 30.9%, transparent) 37.5%, color-mix(in oklab, var(--mt-maroon-dark) 40.2%, transparent) 43.75%, color-mix(in oklab, var(--mt-maroon-dark) 50.0%, transparent) 50.0%, color-mix(in oklab, var(--mt-maroon-dark) 59.8%, transparent) 56.25%, color-mix(in oklab, var(--mt-maroon-dark) 69.1%, transparent) 62.5%, color-mix(in oklab, var(--mt-maroon-dark) 77.8%, transparent) 68.75%, color-mix(in oklab, var(--mt-maroon-dark) 85.4%, transparent) 75.0%, color-mix(in oklab, var(--mt-maroon-dark) 91.6%, transparent) 81.25%, color-mix(in oklab, var(--mt-maroon-dark) 96.2%, transparent) 87.5%, color-mix(in oklab, var(--mt-maroon-dark) 99.0%, transparent) 93.75%, color-mix(in oklab, var(--mt-maroon-dark) 100.0%, transparent) 100.0%);
 }
 /* Room under the section's text so the copy never sits on the dark end. */
-.ft-fade-pad { padding-bottom: clamp(5rem, 7vw, 6rem) !important; }
-/* Keep the section's own content above the fade without editing every page. */
-.ft-fade-pad > :not(.ft-fade) { position: relative; }
+.ft-fade-pad { isolation: isolate; padding-bottom: clamp(5rem, 7vw, 6rem) !important; }
+/* Keep the section's own content above the fade without editing every page.
+   Decorative glows are `absolute` children: they must stay out of the flow, or each
+   one becomes an empty block above the heading (up to 600px on /for/gynecologists). */
+.ft-fade-pad > :not(.ft-fade):not(.absolute) { position: relative; z-index: 2; }
