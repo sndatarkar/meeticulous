@@ -6,7 +6,7 @@ Meeticulous is a scheduling and appointment-booking platform for professionals w
 
 ## Sources
 - `meeticulous-logo-kit/` (local folder supplied by the user): wordmarks, ee mark, M monogram, camera+calendar icon, app icons, favicons, social/print/banner files, README with colours and logo rules. The originals are not modified; the files we use are copied into `assets/01-logo/` and `assets/06-favicon/` under the `mt-` naming scheme.
-- Brand answers from the user: personality is warm & human, calm & focused, confident & bold. Fonts: a grotesque (primary), Poppins (secondary), Instrument Serif (script, used rarely).
+- Brand answers from the user: personality is warm & human, plain & focused, confident & bold ("calm" dropped 2026-12-24, it was the old brand). Fonts: a grotesque (primary), Poppins (secondary), Instrument Serif (script, used rarely).
 - Note: the "Modernist" system attached to this project (square corners, red, Archivo) conflicts with the Meeticulous logo. We borrowed only its structural ideas: visible grid, strong 2px rules, flush-left type.
 
 ## Index
@@ -39,10 +39,10 @@ Naming: `mt-<family>-<variant>-<tone|ground>.svg`
 ---
 
 ## CONTENT FUNDAMENTALS
-- **Voice:** warm, calm, confident, like a well-organised friend who respects your time. Short sentences. Plain words.
+- **Voice:** warm, plain, confident, like a well-organised friend who respects your time. Short sentences. Plain words.
 - **Person:** speak to the user as *you*. Meeticulous is *we* only when owning a mistake or an action ("We'll send the reminder").
 - **Casing:** sentence case everywhere, including headlines, buttons and nav. No Title Case and no ALL CAPS, except overlines (CSS-uppercased).
-- **Headlines:** two-beat lines with a practical half and a human half: "Sell your time. *Keep your calm.*", "Every booking, beautifully kept.", "Booked, without the back-and-forth." The human half may take the Instrument Serif accent.
+- **Headlines:** two-beat lines with a practical half and a human half: "Get booked. Get paid. *Skip asking for anything and everything.*", "Every booking, beautifully kept.", "Booked, without the back-and-forth." The human half may take the Instrument Serif accent.
 - **Buttons:** verb first, specific: "Get your booking link", "Add to calendar", "Reschedule". Avoid "Submit", "Click here" or "Learn more" on their own.
 - **Product copy:** state facts and times: "Tue 14 Nov · 10:30–11:15 GMT · Paid £120". Use a middle dot (·) as the separator.
 - **No emoji.** No exclamation marks in UI, at most one per marketing email.

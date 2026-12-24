@@ -14,7 +14,7 @@ export default function S03Idea({ hostCtx }) {
   const tc = hostCtx?.activeHost?.accent_color || DEFAULT_THEME_COLOR;
   return (
     <div className="text-center">
-      <Reveal><h2 className="font-heading text-3xl sm:text-4xl">One calm link connects <span className="text-primary">all of it</span>.</h2></Reveal>
+      <Reveal><h2 className="font-heading text-3xl sm:text-4xl">One link connects <span className="text-primary">all of it</span>.</h2></Reveal>
       <Reveal delay={0.1}><p className="mt-3 text-muted">Made for India. Not adapted for it.</p></Reveal>
 
       <Reveal delay={0.2}>

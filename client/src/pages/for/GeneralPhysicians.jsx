@@ -445,7 +445,7 @@ export default function GeneralPhysicians() {
         <div className="mx-auto max-w-4xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              From busy desk to <span style={{ color: 'var(--ca-ink)' }}>calm clinic.</span>
+              From ringing desk to <span style={{ color: 'var(--ca-ink)' }}>booked clinic.</span>
             </Reveal>
           </div>
           <div className="mt-12 overflow-hidden rounded-[16px] border border-black/[0.08] bg-white">

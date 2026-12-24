@@ -127,7 +127,7 @@ function JoinCard({ i }) {
             Join the team <ArrowRight size={16} aria-hidden="true" />
           </span>
         }
-        body={roles ? `${roles} — come build the calm way to get booked.` : "Come build the calm way to get booked."}
+        body={roles ? `${roles}. Come build the link that does the asking.` : "Come build the link that does the asking."}
       />
       <Link
         to="/careers"

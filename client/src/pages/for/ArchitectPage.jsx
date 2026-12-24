@@ -276,7 +276,7 @@ export default function ArchitectPage() {
     description: 'Appointment booking software for architects and interior designers in India. Clients book consultations and site visits online. Free to start.',
     keywords: 'architect appointment software, interior designer booking software india, design studio scheduling, consultation booking software, architecture practice scheduling',
     ogTitle: 'Your studio runs on client meetings. Let Meeticulous schedule them.',
-    ogDescription: 'Clients book consultations and site visits online, pay upfront, and get WhatsApp reminders — while you keep one clear diary. A calm scheduling page for architects and interior designers in India.',
+    ogDescription: 'Clients book consultations and site visits online, pay upfront, and get WhatsApp reminders — while you keep one clear diary. One booking page for architects and interior designers in India.',
   };
 
   // One @graph (WebSite · Organization · WebPage · SoftwareApplication · Service ·
@@ -723,10 +723,10 @@ export default function ArchitectPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="order-1 text-center lg:text-left">
             <Reveal as="h2" delay={0.04} className="mt-3 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              We&apos;re on a mission to make studios <span style={{ color: 'var(--ca-primary)' }}>run calmer.</span>
+              We&apos;re on a mission to make studios <span style={{ color: 'var(--ca-primary)' }}>run without the chasing.</span>
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-slate-600">
-              Great design work shouldn&apos;t get lost in scheduling. Meeticulous was built so a studio can manage every client consultation, site visit and review from one calm platform — instead of stitching together calendars, WhatsApp, email threads and payment tools.
+              Great design work shouldn&apos;t get lost in scheduling. Meeticulous was built so a studio can manage every client consultation, site visit and review from one place — instead of stitching together calendars, WhatsApp, email threads and payment tools.
             </Reveal>
             <div className="mt-8 flex flex-col gap-5 text-left">
               {ABOUT_FEATURES.map((f, i) => (
