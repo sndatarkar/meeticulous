@@ -257,6 +257,7 @@ describe('deleteUser', () => {
       delete:      jest.fn().mockReturnThis(),
       eq:          jest.fn().mockReturnThis(),
       in:          jest.fn().mockReturnThis(),
+      not:         jest.fn().mockReturnThis(),
       maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
       then:        (resolve) => resolve({ count: 0, error: null }), // no sales
     });
@@ -273,16 +274,17 @@ describe('deleteUser', () => {
 
   // Deleting the profile cascades to products, courses and their purchases, so a host
   // with sales is never deleted.
-  const withSales = (purchases, coursePurchases = { count: 0, error: null }) => {
+  const withSales = (purchases, coursePurchases = { count: 0, error: null }, members = { count: 0, error: null }) => {
     const deleted = [];
     supabaseAdmin.from.mockImplementation((table) => {
       const q = {
-        select: () => q, eq: () => q, in: () => q,
+        select: () => q, eq: () => q, in: () => q, not: () => q,
         delete: () => { deleted.push(table); return q; },
         maybeSingle: () => Promise.resolve({ data: null, error: null }),
         then: (ok) => Promise.resolve(table === 'products' ? { data: [{ id: 'p1' }], error: null }
           : table === 'product_purchases' ? purchases
-            : table === 'course_purchases' ? coursePurchases : { data: [], error: null }).then(ok),
+            : table === 'course_purchases' ? coursePurchases
+            : table === 'community_membership_subscriptions' ? members : { data: [], error: null }).then(ok),
       };
       return q;
     });
@@ -296,7 +298,7 @@ describe('deleteUser', () => {
     await deleteUser(req({ id: 'u1' }), r);
     expect(r.status).toHaveBeenCalledWith(409);
     expect(r.json).toHaveBeenCalledWith({
-      message: 'People have bought products from this host. Suspend the account instead, so buyers keep their downloads.',
+      message: 'People have bought products from this host. Hide the host from search instead, so buyers keep their downloads.',
     });
     expect(deleted).toEqual([]);
     expect(supabaseAdmin.storage.from).not.toHaveBeenCalled();
@@ -309,8 +311,20 @@ describe('deleteUser', () => {
     await deleteUser(req({ id: 'u1' }), r);
     expect(r.status).toHaveBeenCalledWith(409);
     expect(r.json).toHaveBeenCalledWith({
-      message: 'People have bought courses from this host. Suspend the account instead, so buyers keep their access.',
+      message: 'People have bought courses from this host. Hide the host from search instead, so buyers keep their access.',
     });
+    expect(deleted).toEqual([]);
+    expect(supabaseAdmin.storage.from).not.toHaveBeenCalled();
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  test('refuses with 409 and deletes nothing when the host has active paid members', async () => {
+    const none = { count: 0, error: null };
+    const deleted = withSales(none, none, { count: 1, error: null });
+    const r = res();
+    await deleteUser(req({ id: 'u1' }), r);
+    expect(r.status).toHaveBeenCalledWith(409);
+    expect(r.json).toHaveBeenCalledWith({ message: 'This host has active paid members. Hide the host from search instead, so members keep their access.' });
     expect(deleted).toEqual([]);
     expect(supabaseAdmin.storage.from).not.toHaveBeenCalled();
     expect(audit).not.toHaveBeenCalled();
@@ -320,7 +334,8 @@ describe('deleteUser', () => {
   test.each([
     ['product', [down]],
     ['course', [{ count: 0, error: null }, down]],
-  ])('deletes nothing when the %s sales lookup fails', async (_kind, sales) => {
+    ['membership', [{ count: 0, error: null }, { count: 0, error: null }, down]],
+  ])('deletes nothing when the %s lookup fails', async (_kind, sales) => {
     const deleted = withSales(...sales);
     const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
     const r = res();

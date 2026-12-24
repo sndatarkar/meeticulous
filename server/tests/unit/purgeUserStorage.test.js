@@ -24,7 +24,7 @@ jest.mock('../../config/supabase', () => ({
 }));
 
 const { supabaseAdmin } = require('../../config/supabase');
-const { purgeUserStorage, hasSoldProducts, hasSoldCourses, imagesPathFromUrl } = require('../../utils/purgeUserStorage');
+const { purgeUserStorage, hasSoldProducts, hasSoldCourses, hasPaidMembers, imagesPathFromUrl } = require('../../utils/purgeUserStorage');
 
 const PUBLIC = 'https://proj.supabase.co/storage/v1/object/public/images/';
 
@@ -41,6 +41,7 @@ const query = (result, seen = {}) => {
   const q = {
     select: () => q, delete: () => { seen.deleted = true; return q; },
     eq: (c, v) => { seen[c] = v; return q; }, in: (c, v) => { seen[c] = v; return q; },
+    not: (c, op, v) => { seen[c] = `not ${op} ${v}`; return q; },
     then: (ok, bad) => Promise.resolve(result).then(ok, bad),
   };
   return q;
@@ -173,6 +174,29 @@ describe('hasSoldCourses', () => {
     await expect(hasSoldCourses('u1')).rejects.toMatchObject({ message: 'down' });
     mockFrom = () => query({ count: null, error: null });
     await expect(hasSoldCourses('u1')).rejects.toThrow('sales count unavailable');
+  });
+});
+
+describe('hasPaidMembers', () => {
+  test('true when a member with a Razorpay subscription is active or past due', async () => {
+    const seen = {};
+    const tables = [];
+    mockFrom = (t) => { tables.push(t); return query({ count: 1, error: null }, seen); };
+    await expect(hasPaidMembers('u1')).resolves.toBe(true);
+    expect(tables).toEqual(['community_membership_subscriptions']);
+    expect(seen).toEqual({ host_id: 'u1', status: ['active', 'past_due'], razorpay_subscription_id: 'not is null' });
+  });
+
+  test('false when there is none', async () => {
+    mockFrom = () => query({ count: 0, error: null });
+    await expect(hasPaidMembers('u1')).resolves.toBe(false);
+  });
+
+  test('throws when the lookup fails or the count is missing', async () => {
+    mockFrom = () => query({ count: null, error: { message: 'down' } });
+    await expect(hasPaidMembers('u1')).rejects.toMatchObject({ message: 'down' });
+    mockFrom = () => query({ count: null, error: null });
+    await expect(hasPaidMembers('u1')).rejects.toThrow('count unavailable');
   });
 });
 
