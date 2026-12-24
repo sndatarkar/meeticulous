@@ -12,6 +12,10 @@
 export const CHECKED_AT = '2026-12-23';
 export const CHECKED_LABEL = 'December 2026';
 
+// What we do not do today, said on every "better choice" section. Drop a clause in
+// the PR that ships it (docs/help/whats-not-supported-yet.md has the same list).
+export const NOT_YET = "Meeticulous syncs only with Google Calendar, takes one client per slot, has no repeating bookings, and is built for clients in India paying in rupees. If you need more than that, pick another tool.";
+
 const slothActiveMonthly = '₹399';
 const slothActiveYearly = '₹3,599';
 

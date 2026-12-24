@@ -26,7 +26,7 @@ export default function LpCompareTable() {
                   Feature
                 </th>
                 <th className="px-5 py-4 font-heading text-sm font-extrabold text-primary">
-                  Meeticulous 🇮🇳
+                  Meeticulous
                 </th>
                 <th className="px-5 py-4 text-sm font-semibold text-muted">
                   Topmate

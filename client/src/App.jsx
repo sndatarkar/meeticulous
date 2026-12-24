@@ -835,7 +835,7 @@ function App() {
           <Route path="/compare/tidycal-alternative" element={<TidyCalAlternative />} />
           {/* Old /lp/* URLs (Oct 2026 move). vercel.json 301s them at the edge;
               these cover in-app navigation from a stale link or cached bundle. */}
-          {['calendly', 'setmore', 'acuity', 'simplybook', 'zoho-bookings'].map((c) => (
+          {['calendly', 'topmate', 'setmore', 'acuity', 'simplybook', 'zoho-bookings'].map((c) => (
             <Route key={c} path={`/lp/${c}-alternative`} element={<Navigate to={`/compare/${c}-alternative`} replace />} />
           ))}
           {/* Unknown /lp/* and /compare/* slugs → branded noindex 404, not a redirect

@@ -51,8 +51,7 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
   FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT,
-} from '../../data/plans';
+  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -621,7 +620,7 @@ export default function DentistPage() {
                   <p className="mt-1 text-sm text-white/80">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                   <div className="mt-5 flex items-end gap-1 pb-6">
                     <span className="pb-1 text-xl font-bold">₹</span>
-                    <span className="font-heading text-4xl font-extrabold tracking-tight">{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
+                    <span className="font-heading text-4xl font-extrabold tracking-tight">{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                     <span className="pb-1.5 text-sm text-white/80">/mo</span>
                     {yearly && <span className="pb-1.5 ml-1 text-sm text-white/60 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                   </div>
@@ -630,7 +629,7 @@ export default function DentistPage() {
                   <p className="text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST incl.` : 'Billed monthly · GST included'}</p>
                   <ul className="mt-5 flex flex-col gap-2.5 flex-1">
                     <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                      <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Free</span>
+                      <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
                     </li>
                     {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">

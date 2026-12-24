@@ -18,6 +18,8 @@ You don't need to. Payouts are **automatic** through Razorpay Route — there's 
 
 Your share of each booking is held until **24 hours after the session ends** (sooner if the guest marks it complete), then it's sent to your bank account.
 
+Sales of **products, courses and memberships** are held for **7 days** after the buyer pays, then sent the same way.
+
 You need to finish **KYC** first, so Razorpay can set up your payout account. Until then, your earnings keep adding up and are paid out once your payout account is active. See [KYC and identity verification](/help/docs/kyc-and-verification).
 
 ## Why is my payout delayed?

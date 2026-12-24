@@ -25,7 +25,7 @@ import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
-import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
@@ -107,7 +107,7 @@ const DIFFERENT = [
   },
   {
     icon: GaugeIcon, title: 'No booking cap on either plan',
-    body: `Unlimited services and bookings on ${FREE} and ${PREM}. ${FREE} is free with ${commission.free} commission per paid booking; ${PREM} takes ${commission.premium} on appointments.`,
+    body: `Unlimited paid services and bookings on ${FREE} and ${PREM}. ${FREE} is free with ${commission.free} commission per paid booking; ${PREM} takes ${commission.premium} on appointments.`,
   },
   {
     icon: Wallet, title: 'Every fee, written down',
@@ -163,7 +163,7 @@ export const FAQ = [
   },
   {
     q: 'Can I move from SimplyBook.me to Meeticulous?',
-    a: `Yes. Sign in with Google, add your services and availability, and share your new booking link with clients. Paid services need a price of ₹100 or more. Both plans include unlimited services and bookings, plus Google Calendar and Meet, so you can start on the free ${FREE} plan and move to ${PREM} later.`,
+    a: `Yes. Sign in with Google, add your services and availability, and share your new booking link with clients. Paid services need a price of ₹100 or more. Both plans include unlimited paid services and bookings, plus Google Calendar and Meet, so you can start on the free ${FREE} plan and move to ${PREM} later.`,
   },
 ];
 
@@ -465,7 +465,7 @@ const SimplybookAlternative = () => {
             Where SimplyBook.me is the <span style={{ color: C.onDark }}>better choice</span>
           </h2>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/75">
-            For some setups it fits better. Here is where, going by its own pricing page.
+            {NOT_YET} Here is where SimplyBook.me fits better, going by its own pricing page.
           </p>
           <div className="mt-12 grid gap-5 md:grid-cols-3 md:gap-6">
             {BETTER.map(({ icon: Icon, title, body }) => (

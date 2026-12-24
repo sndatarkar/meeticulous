@@ -196,7 +196,7 @@ export const PUBLIC_MENUS = {
     ] },
     { header: 'Get in Touch', items: [
       { label: 'Contact', href: '/contact', icon: Mail }, { label: 'Enterprise', href: '/enterprise', icon: Building2 },
-      { label: 'Help & Support', href: '/support', icon: Headset }, { label: 'FAQ', href: '/#faq', icon: HelpCircle },
+      { label: 'Help & Support', href: '/help', icon: Headset }, { label: 'FAQ', href: '/#faq', icon: HelpCircle },
     ] },
     { header: 'Socials', items: SOCIALS.map(([label, href]) => ({ label, href })) },
   ], featured: { label: 'See how we compare to Calendly, Topmate & more', href: '/compare', illo: 'illo-company-compare-meeticulous.svg' } },
