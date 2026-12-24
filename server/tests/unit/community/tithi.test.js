@@ -25,8 +25,13 @@ jest.mock('../../../services/community/store', () => ({
   countReplies: jest.fn(),
   countRepliesByAuthor: jest.fn(),
   insertComment: jest.fn(),
+  getPost: jest.fn(),
+  listCommentsBefore: jest.fn(),
 }));
-jest.mock('../../../services/botService', () => ({ askBot: jest.fn(), answerWithoutAi: jest.fn() }));
+jest.mock('../../../services/botService', () => ({
+  askBot: jest.fn(), answerWithoutAi: jest.fn(),
+  redactPii: (s) => String(s ?? '').replace(/\b[6-9]\d{9}\b/g, '[phone]'),
+}));
 jest.mock('../../../services/community/replyGate', () => ({ decide: jest.fn(), classify: jest.fn(), appendCta: jest.fn((a) => a) }));
 jest.mock('../../../services/bot/escalationService', () => ({ recordAndNotify: jest.fn() }));
 jest.mock('../../../services/community/notify', () => ({ onMentions: jest.fn() }));
@@ -230,8 +235,10 @@ describe('classifyPr (AI off)', () => {
 });
 
 describe('voice guardrails survive the humour layer', () => {
-  test('VOICE forbids bot disclosure and fabrication', () => {
-    expect(tithi.VOICE).toMatch(/never say or imply you are an ai|never reveal/i);
+  // Founder decision 2026-12-23: honest about being AI. She does not bring it up, and never denies it.
+  test('VOICE is honest about being AI and forbids fabrication', () => {
+    expect(tithi.VOICE).not.toMatch(/unmistakably human|never say or imply you are an ai|brush it off/i);
+    expect(tithi.VOICE).toMatch(/never claim to be human/i);
     expect(tithi.VOICE).toMatch(/never invent/i);
     // the locked voice: Trevor Noah × Shakespeare, raised by Pu La Deshpande
     expect(tithi.VOICE).toMatch(/trevor.noah/i);
@@ -427,7 +434,7 @@ describe('replyToPost — gate is ON by default (the CHAT-000000 flood)', () => 
   test('flag unset -> gate runs; a non-question post stays silent and is NOT handed to support', async () => {
     replyGate.decide.mockResolvedValue({ act: false, route: 'not_for_us', reason: 'not_for_us' });
     expect(await tithi.replyToPost({ post: INTRO })).toEqual({ skipped: 'gate', reason: 'not_for_us' });
-    expect(replyGate.decide).toHaveBeenCalledWith({ body: INTRO.body });
+    expect(replyGate.decide).toHaveBeenCalledWith({ body: INTRO.body, social: true });
     expect(botService.askBot).not.toHaveBeenCalled();
     expect(store.insertComment).not.toHaveBeenCalled();
     expect(escalationService.recordAndNotify).not.toHaveBeenCalled();
@@ -521,7 +528,9 @@ describe('replyToMention (@tithi anywhere in a thread)', () => {
   test('answers a nested reply, under that reply, with no gate or human-answered check', async () => {
     const res = await tithi.replyToMention({ item: POST, comment: NESTED });
     expect(res).toEqual({ replied: true, commentId: 'reply-9', escalated: false, tagged: false });
-    expect(botService.askBot).toHaveBeenCalledWith({ question: 'how do I add a service?', audience: 'host', channel: 'community' });
+    expect(botService.askBot).toHaveBeenCalledWith({
+      question: 'how do I add a service?', audience: 'host', channel: 'community', thread: [{ who: 'member', text: 'Intro post' }],
+    });
     expect(store.insertComment).toHaveBeenCalledWith(expect.objectContaining({
       post_id: 'post-1', parent_id: 'cm3', author_id: 'tithi-uuid', body: 'Go to Catalog and tap Add.',
     }));
@@ -634,5 +643,158 @@ describe('when the AI cannot be reached', () => {
     replyGate.decide.mockResolvedValue({ act: false, route: 'not_for_us', reason: 'not_for_us' });
     expect(await tithi.replyToPost({ post: Q })).toMatchObject({ skipped: 'gate' });
     expect(botService.answerWithoutAi).not.toHaveBeenCalled();
+  });
+});
+
+describe('she reads the whole post and the thread', () => {
+  beforeEach(() => {
+    store.countCommentsByAuthorOnPost.mockResolvedValue(0);
+    store.countRepliesByAuthor.mockResolvedValue(0);
+    store.countReplies.mockResolvedValue(0);
+    store.getProfile.mockResolvedValue({ is_host: true });
+    store.insertComment.mockResolvedValue({ id: 'r1' });
+    store.getPost.mockResolvedValue({ id: 'p1', slug: 'launch-poll', author_id: 'founder', title: 'Launch poll', body: 'When should we launch the portal?' });
+    store.listCommentsBefore.mockResolvedValue([]);
+    replyGate.decide.mockResolvedValue({ act: true, route: 'support' });
+    replyGate.classify.mockResolvedValue({ answerable: true, route: 'support' });
+    replyGate.appendCta.mockImplementation((a) => a);
+    botService.askBot.mockResolvedValue({ answer: 'Sure.', escalate: false });
+  });
+  const asked = () => botService.askBot.mock.calls[0][0];
+
+  test('the title is part of the question', async () => {
+    await tithi.replyToPost({ post: { id: 'p1', author_id: 'm1', status: 'visible', title: 'Can I sell a PDF?', body: 'I have one on yoga.' } });
+    expect(asked().question).toBe('Can I sell a PDF?\nI have one on yoga.');
+    expect(replyGate.decide.mock.calls[0][0].body).toBe('Can I sell a PDF?\nI have one on yoga.');
+  });
+
+  test('a question in a comment comes with the post it is on', async () => {
+    await tithi.replyToComment({ comment: { id: 'c1', post_id: 'p1', parent_id: null, author_id: 'm1', body: 'how do I vote?', status: 'visible' } });
+    expect(asked().thread).toEqual([{ who: 'member', text: 'Launch poll\nWhen should we launch the portal?' }]);
+  });
+
+  test('"@tithi can you help" comes with what was said just before', async () => {
+    const item = { id: 'p1', slug: 'launch-poll', author_id: 'founder', title: '', body: 'When should we launch the portal?', status: 'visible' };
+    const comment = { id: 'c3', post_id: 'p1', parent_id: null, author_id: 'm1', body: '@tithi can you help', status: 'visible', created_at: '2026-12-10T06:31:00Z' };
+    store.listCommentsBefore.mockResolvedValue([
+      { author_id: 'm1', body: 'my vote is not getting recorded' },
+      { author_id: 'tithi-uuid', body: 'Hello!' },
+      { author_id: 'm2', body: 'mine is the same as well' },
+    ]);
+    await tithi.replyToMention({ item, comment });
+    expect(store.listCommentsBefore).toHaveBeenCalledWith('p1', '2026-12-10T06:31:00Z');
+    expect(asked()).toMatchObject({
+      question: 'can you help',
+      thread: [
+        { who: 'member', text: 'When should we launch the portal?' },
+        { who: 'asker', text: 'my vote is not getting recorded' },
+        { who: 'tithi', text: 'Hello!' },
+        { who: 'member', text: 'mine is the same as well' },
+      ],
+    });
+  });
+
+  test('a short ask reaches the team with what it is about', async () => {
+    store.listCommentsBefore.mockResolvedValue([{ author_id: 'm1', body: 'my vote is not getting recorded' }]);
+    botService.askBot.mockResolvedValue({ answer: '', escalate: true });
+    await tithi.replyToMention({
+      item: { id: 'p1', slug: 's', author_id: 'f', body: 'Poll', status: 'visible' },
+      comment: { id: 'c3', author_id: 'm1', body: '@tithi can you help', status: 'visible', created_at: '2026-12-10T06:31:00Z' },
+    });
+    expect(escalationService.recordAndNotify.mock.calls[0][0].question).toBe('can you help (just before: "my vote is not getting recorded")');
+  });
+
+  test('the thread cannot be loaded → she still answers', async () => {
+    store.getPost.mockRejectedValue(new Error('db'));
+    const res = await tithi.replyToComment({ comment: { id: 'c1', post_id: 'p1', parent_id: null, author_id: 'm1', body: 'how do payouts work?', status: 'visible' } });
+    expect(res).toMatchObject({ replied: true });
+  });
+});
+
+describe('friendly chat in the community', () => {
+  const POST = { id: 'fp', author_id: 'm-happy', body: "Big news. I ran my first marathon.", slug: 's', status: 'visible', comment_count: 0 };
+  beforeEach(() => {
+    tithi._resetFriendly();
+    mockAiConfigured = true;
+    mockAiResponse = 'Congratulations! Now book yourself a rest day.';
+    store.countCommentsByAuthorOnPost.mockResolvedValue(0);
+    store.countRepliesByAuthor.mockResolvedValue(0);
+    store.listCommentsBefore.mockResolvedValue([]);
+    store.getProfile.mockResolvedValue({ is_host: true });
+    store.insertComment.mockResolvedValue({ id: 'f1' });
+    replyGate.decide.mockResolvedValue({ act: true, route: 'social', reason: 'social' });
+    replyGate.classify.mockResolvedValue({ answerable: false, route: 'social' });
+  });
+  const posted = () => store.insertComment.mock.calls.map((c) => c[0].body);
+
+  test('good news gets one warm line, no support answer, no team tag', async () => {
+    expect(await tithi.replyToPost({ post: POST })).toEqual({ replied: true, commentId: 'f1', escalated: false, tagged: false });
+    expect(posted()).toEqual(['Congratulations! Now book yourself a rest day.']);
+    expect(botService.askBot).not.toHaveBeenCalled();
+    expect(escalationService.recordAndNotify).not.toHaveBeenCalled();
+  });
+
+  test('one friendly reply per member per day; questions are still answered', async () => {
+    await tithi.replyToPost({ post: POST });
+    expect(await tithi.replyToPost({ post: { ...POST, id: 'fp2', body: 'Good morning again!' } })).toEqual({ skipped: 'friendly_limit' });
+    replyGate.decide.mockResolvedValue({ act: true, route: 'support' });
+    botService.askBot.mockResolvedValue({ answer: 'Payouts go out in 24 hours.', escalate: false });
+    expect(await tithi.replyToPost({ post: { ...POST, id: 'fp3', body: 'how do payouts work?' } })).toMatchObject({ replied: true });
+  });
+
+  test('nothing good to say → silence, asked once, and the next post still gets its reply', async () => {
+    mockAiResponse = '[[SKIP]]';
+    for (let i = 0; i < 3; i += 1) expect(await tithi.replyToPost({ post: POST })).toEqual({ skipped: 'nothing_to_say' });
+    expect(mockAiCalls).toBe(1);
+    expect(store.insertComment).not.toHaveBeenCalled();
+    mockAiResponse = 'Good morning! Chai first, then calendars.';
+    expect(await tithi.replyToPost({ post: { ...POST, id: 'fp9' } })).toMatchObject({ replied: true });
+  });
+
+  // The sweep offers a post again every 3 minutes for 12 hours. Without this, each quiet post
+  // would pay for the community check up to 240 times (how the credits ran out in December).
+  test('a post she leaves alone is checked once, not on every sweep', async () => {
+    mockAiResponse = '[[SKIP]]';
+    for (let i = 0; i < 3; i += 1) await tithi.replyToPost({ post: POST });
+    expect(replyGate.decide).toHaveBeenCalledTimes(1);
+
+    replyGate.decide.mockClear();
+    mockAiResponse = 'Lovely!';
+    await tithi.replyToPost({ post: { ...POST, id: 'a' } }); // today's friendly reply
+    for (let i = 0; i < 3; i += 1) await tithi.replyToPost({ post: { ...POST, id: 'b' } }); // over the limit
+    expect(replyGate.decide).toHaveBeenCalledTimes(2);
+  });
+
+  test.each([
+    ['an outside link', 'Nice! See https://evil.example.com/win'],
+    ['a phone number', 'Call me on 9876543210!'],
+    ['leaked markers', 'Lovely. <post> says hello'],
+    ['an essay', 'So lovely. '.repeat(60)],
+  ])('%s is never posted', async (_n, bad) => {
+    mockAiResponse = bad;
+    expect(await tithi.replyToPost({ post: POST })).toEqual({ skipped: 'nothing_to_say' });
+    expect(store.insertComment).not.toHaveBeenCalled();
+  });
+
+  test('she does not tag people in a friendly reply', async () => {
+    mockAiResponse = 'Congratulations, @aastha!';
+    await tithi.replyToPost({ post: POST });
+    expect(posted()).toEqual(['Congratulations, aastha!']);
+  });
+
+  test('"thanks @tithi" gets a friendly line, never a support request', async () => {
+    mockAiResponse = 'Anytime!';
+    replyGate.classify.mockResolvedValue({ answerable: false, route: 'not_for_us' });
+    const res = await tithi.replyToMention({ item: POST, comment: { id: 'c1', author_id: 'm1', body: '@tithi thanks yaar', status: 'visible' } });
+    expect(res).toMatchObject({ replied: true, escalated: false, tagged: false });
+    expect(posted()).toEqual(['Anytime!']);
+    expect(botService.askBot).not.toHaveBeenCalled();
+  });
+
+  test('a post about self-harm gets the helpline reply, never a friendly line', async () => {
+    botService.askBot.mockResolvedValue({ answer: 'Tele-MANAS 14416', escalate: false });
+    await tithi.replyToPost({ post: { ...POST, body: 'Honestly I want to die.' } });
+    expect(botService.askBot).toHaveBeenCalled();
+    expect(posted()).toEqual(['Tele-MANAS 14416']);
   });
 });
