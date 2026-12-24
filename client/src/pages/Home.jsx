@@ -51,6 +51,7 @@ import AppointmentFlow from "../components/home/AppointmentFlow";
 import AudienceCarousel from "../components/home/AudienceCarousel";
 import IntegrationsMarquee from "../components/home/IntegrationsMarquee";
 import HomeHero from "../components/home/HomeHero";
+import HeadlineLoop from "../components/common/HeadlineLoop";
 import razorpayLogo from "./enterprise-v2/assets/logo/razorpay.png";
 import ProblemGlyph from "../components/home/ProblemGlyph";
 import { pickTestimonials } from "../data/testimonials";
@@ -548,7 +549,7 @@ export const HomeLayout = ({ content }) => {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <Reveal as="h2" delay={0.05} className="text-4xl font-extrabold leading-tight text-ink sm:text-5xl">
+              <Reveal as="h2" delay={0.05} className="isolate text-4xl font-extrabold leading-tight text-ink sm:text-5xl">
                 {problems.title} <span className="text-primary-cta">{problems.accent}</span>
               </Reveal>
               <Reveal as="p" delay={0.1} className="mt-5 max-w-md text-base leading-relaxed text-neutral-600 sm:text-lg">
@@ -610,7 +611,7 @@ export const HomeLayout = ({ content }) => {
       {/* ════════════════ HOW THE CALM WORKS ════════════════ */}
       <section id="how-it-works" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-7xl">
-          <Reveal as="h2" delay={0.05} className="mx-auto max-w-[750px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
+          <Reveal as="h2" delay={0.05} className="isolate mx-auto max-w-[750px] text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
             {flow.title} <span className="text-rose">{flow.accent}</span>
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-[680px] text-center text-base leading-relaxed text-muted sm:text-lg">
@@ -1001,13 +1002,13 @@ const HOME_CONTENT = {
   },
   problems: {
     title: "You didn't go independent",
-    accent: "to check payment screenshots.",
+    accent: <>to check payment <HeadlineLoop drawing="knot" width={6.5}>screenshots.</HeadlineLoop></>,
     sub: "You write “no hurry”. They take you at your word. Most practices run on DMs, UPI screenshots and memory, and it works until someone forgets to pay, forgets to come, or you forget to follow up.",
     cards: PROBLEMS,
   },
   flow: {
     title: "They book. They pay. They turn up.",
-    accent: "You do the part only you can do.",
+    accent: <span className="text-maroon lg:block">You do the part <HeadlineLoop className="headline-loop--wide">only you can do.</HeadlineLoop></span>,
     sub: "It all runs from one link. Your client books, pays and gets reminded. After the session, a follow-up invites them to book the next one. The same page can also sell your digital products, courses and memberships.",
   },
   testimonials: {

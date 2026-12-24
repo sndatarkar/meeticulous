@@ -934,7 +934,7 @@ input:where([type='checkbox'], [type='radio']) {
   padding-bottom: calc(var(--ee-w) * 200 / 400 + 5px + 1.5rem);
 }
 .home-hero-h1 { font-size: clamp(2.4rem, 6.5vw, 4.25rem); max-width: 17ch; }
-.home-hero-h1--long { font-size: clamp(2rem, 4.4vw, 3.25rem); max-width: 21ch; } /* long search headline */
+.home-hero-h1--long { font-size: clamp(2rem, 4.4vw, 3.25rem); max-width: 21ch; text-wrap: balance; } /* long search headline */
 .home-hero-sub { font-size: 1rem; }
 @media (min-width: 640px) {
   .home-hero { --ee-w: 260px; }
@@ -979,6 +979,24 @@ input:where([type='checkbox'], [type='radio']) {
   .home-hero-h1--living { font-size: clamp(1.875rem, 3vw, 3.25rem); }
   /* .home-wide lifts every max-width; this keeps the text under the headline off the mascots. */
   .home-hero .home-hero-h1--living + .home-hero-sub { max-width: clamp(22rem, 39vw, 38rem); }
+}
+
+/* The loop behind the foot of a headline's last words (components/common/HeadlineLoop.jsx).
+   --loop-w is its width in em. The stroke is worked out from it, so the line stays at 80% of
+   a Bricolage 800 stem (0.18em) however wide the loop is drawn. */
+.headline-loop { --loop-w: 9; position: relative; display: inline-block; white-space: nowrap; }
+.headline-loop svg {
+  position: absolute; z-index: -1; right: -0.35em; bottom: -0.5em;
+  width: calc(var(--loop-w) * 1em); max-width: none; height: auto; overflow: visible; pointer-events: none;
+}
+.headline-loop path {
+  fill: none; stroke: var(--mt-pink); stroke-width: calc(86.4px / var(--loop-w));
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.headline-loop--knot svg { bottom: -0.3em; }
+@media (min-width: 1024px) {
+  .headline-loop--wide { --loop-w: 14.6; }
+  .headline-loop--wide svg { bottom: -0.62em; }
 }
 
 /* Silhouette art (client/public/silhouette.png). Desktop only: a small,

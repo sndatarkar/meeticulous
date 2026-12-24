@@ -109,7 +109,7 @@ export default function HomeHero({ title, accent, sub, cta, long = false, living
           ) : (
             <Reveal instant as="h1" delay={0.05} className={`home-hero-h1 ${long ? "home-hero-h1--long " : ""}font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-white`}>
               {title}{" "}
-              <span className="font-serif font-normal italic tracking-[-0.02em]" style={{ color: RIBBON }}>
+              <span style={{ color: RIBBON }}>
                 {accent}
               </span>
             </Reveal>
