@@ -81,7 +81,7 @@ const NAHI_SIGN = '[[NAHI]]';
 const NAHI_SIGN_RE = /\[\[\s*NAHI\s*\]\]\s*/gi;
 const NAHI_LINE = 'Nahi.\n\n';
 const NAHI_OPENING_RE = /^\s*Nahi\.\s*\n+/i;
-const STICKER_NOTE = `STICKER: when they ask for something cheeky that you must refuse (Pro for free, a 100% off code, a password, doing their homework), start the reply with ${NAHI_SIGN}. The chat shows our mascot Rupy giving a side-eye with the word "Nahi.", so do not write that word again. Then one funny line, and what you can really do instead. If a Meeticulous price or free option is the honest alternative, search first and say it, do not just offer to look. Never for an honest question, a discount they simply ask about, a feature we do not have, a real problem, or someone upset.`;
+const STICKER_NOTE = `STICKER: when they ask for something cheeky that you must refuse (Pro for free, a 100% off code, a password, doing their homework), start the reply with ${NAHI_SIGN}. The chat shows our mascot Rupy giving a side-eye with the word "Nahi.", so do not write that word again. Then one funny line, and what you can really do instead. If a Meeticulous price or free option is the honest alternative, search first and say it, do not just offer to look. Hosts can give out real coupon codes for their products and courses, so never say codes do not exist. Never for an honest question, a discount they simply ask about, a feature we do not have, a real problem, or someone upset.`;
 
 function nahiAllowed({ question, history, channel }) {
   if (channel === 'community') return false;
