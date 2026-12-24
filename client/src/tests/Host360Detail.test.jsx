@@ -240,6 +240,6 @@ test('suspending says what happens to the public page', async () => {
   const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
   renderAt();
   fireEvent.click(await screen.findByRole('button', { name: 'Suspend' }));
-  await waitFor(() => expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('Their public page closes, and buyers and members keep access to what they paid for.')));
+  await waitFor(() => expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining("Their public page closes. Buyers keep their downloads and courses. Members can't see this host's posts, and their monthly payments continue until they cancel.")));
   confirmSpy.mockRestore();
 });

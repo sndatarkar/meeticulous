@@ -167,6 +167,15 @@ describe('suspended hosts', () => {
     expect(await hostPage.closedCode({ id: 'h3' })).toBe('HOST_SUSPENDED');
   });
 
+  test('a cache that cannot be cleared is logged; the saved suspension stands', async () => {
+    use(fakeDb({ profiles: [who()] }));
+    const broken = jest.spyOn(require('../../services/karma/karmaService'), 'invalidate').mockImplementation(() => { throw new Error('cache down'); });
+    await expect(hostPage.suspensionChanged([who()])).resolves.toBeUndefined();
+    broken.mockRestore();
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('[hostPage]'), 'cache down');
+    expect(await hostPage.closedCode({ id: 'h3' })).toBe('HOST_SUSPENDED');
+  });
+
   test('a suspended guest clears nothing', async () => {
     const responseCache = require('../../services/responseCache');
     await responseCache.getOrSet('hostprofile:x', 60_000, async () => 1);

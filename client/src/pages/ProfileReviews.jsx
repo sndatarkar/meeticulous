@@ -58,7 +58,7 @@ function Reviews({ username }) {
   return (
     <div className="min-h-screen bg-cream text-ink">
       <div className="mx-auto max-w-[1064px] px-3 py-6 sm:px-8 sm:py-10">
-        <h1 className="sr-only">Reviews for {host?.name || username}</h1>
+        <h1 className="sr-only">{host ? `Reviews for ${host.name || username}` : 'Reviews'}</h1>
         <div role="group" aria-label="Filter reviews" className="mb-4 flex gap-1 overflow-x-auto sm:gap-2.5">
           {Object.entries(filters).map(([kind, Icon]) => (
             <button type="button" key={kind} aria-pressed={filter === kind}
