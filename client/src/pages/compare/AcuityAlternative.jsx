@@ -747,7 +747,7 @@ export default function AcuityAlternative() {
           </div>
           <div className="divide-y divide-pal-mist border-y border-pal-mist">
             {FAQ.map((f) => (
-              <details key={f.q} className="group">
+              <details key={f.q} name="faq" className="group">
                 <summary className={`flex cursor-pointer list-none items-center gap-4 rounded-md py-5 sm:py-6 lg:py-8 ${FOCUS} [&::-webkit-details-marker]:hidden`}>
                   <h3 className="mb-0 flex-1 text-lg font-semibold leading-snug text-pal-ink group-hover:underline lg:text-[22px]">{f.q}</h3>
                   <Plus size={24} aria-hidden className="shrink-0 text-pal-ink transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" />
