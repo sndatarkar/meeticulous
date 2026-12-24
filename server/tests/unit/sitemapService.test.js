@@ -70,7 +70,8 @@ describe('staticEntries', () => {
     expect(byLoc['https://meeticulous.com/changelog/1.2.3']).toBe('2026-12-12');
     expect(byLoc['https://meeticulous.com/changelog/1.3.3']).toBe('2026-12-19');
     expect(byLoc['https://meeticulous.com/changelog/1.3.5']).toBe('2026-12-23');
-    expect(byLoc['https://meeticulous.com/changelog']).toBe('2026-12-23');
+    expect(byLoc['https://meeticulous.com/changelog/1.4.0']).toBe('2026-12-24');
+    expect(byLoc['https://meeticulous.com/changelog']).toBe('2026-12-24');
     const raw = require('fs').readFileSync(require('path').join(__dirname, '../../../docs/help/what-is-meeticulous.md'), 'utf8');
     const verified = raw.match(/^last_verified:\s*(\d{4}-\d{2}-\d{2})/m)[1];
     expect(byLoc['https://meeticulous.com/help/docs/what-is-meeticulous']).toBe(verified);
