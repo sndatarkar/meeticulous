@@ -24,6 +24,11 @@ const istMonth = (ts) => new Date(new Date(ts).getTime() + 330 * 60000).toISOStr
  * the paid month as it was; the excess is adjusted by hand against the host's next sale.
  */
 function keptPart(r) {
+  // Everything refunded, with or without a cancellation: same rule, by the refund date.
+  if (r.payment_status === 'refunded') {
+    const closedMonth = r.refunded_at && r.paid_at && istMonth(r.refunded_at) !== istMonth(r.paid_at);
+    return closedMonth ? r : { ...r, tds_amount: 0, tcs_amount: 0 };
+  }
   if (r.status !== 'cancelled' || !r.cancelled_at || !r.paid_at) return r;
   if (istMonth(r.cancelled_at) !== istMonth(r.paid_at)) return r;
   if (!keepsPayout(r)) {
@@ -97,14 +102,14 @@ async function buildWithholdingReport({ from, to, revealPan = false, hostId = nu
   const LEGACY_COLS = 'host_id, tds_amount, tcs_amount, paid_at, customer_total, platform_fee_amount, platform_fee_gst';
   const isMissingCol = (err) => /Could not find the|column.*does not exist/i.test(err?.message || '');
 
-  const runPaged = async (cols) => {
+  const runPaged = async (cols, statuses = ['paid']) => {
     const PAGE = 1000;
     const all = [];
     for (let offset = 0; ; offset += PAGE) {
       let q = supabaseAdmin
         .from('bookings')
         .select(cols)
-        .eq('payment_status', 'paid')
+        .in('payment_status', statuses)
         .not('tds_amount', 'is', null);
       if (hostId) q = q.eq('host_id', hostId);
       if (from) q = q.gte('paid_at', from);
@@ -119,7 +124,10 @@ async function buildWithholdingReport({ from, to, revealPan = false, hostId = nu
     return { data: all, error: null };
   };
 
-  let { data: rows, error } = await runPaged(`host_id, paid_at, tds_rate, platform_fee_gross, refunded_amount, ${PAYOUT_DUE_COLS}`);
+  let { data: rows, error } = await runPaged(
+    `host_id, paid_at, tds_rate, platform_fee_gross, payment_status, refunded_amount, refunded_at, ${PAYOUT_DUE_COLS}`,
+    ['paid', 'refunded'], // keptPart() drops a refund made in the month of payment
+  );
   if (error && isMissingCol(error)) {
     ({ data: rows, error } = await runPaged(EXTENDED_COLS));
   }

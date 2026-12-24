@@ -94,6 +94,52 @@ describe('late guest cancellation: tax follows the amount kept', () => {
     expect(report({ ...priceBack, refunded_amount: null })).toMatchObject({ grossSales: 1000, tds: 2, tcs: 20 });
   });
 
+  // Everything refunded, platform fee included (payment_status 'refunded').
+  describe('full refund', () => {
+    const full = { settlement_status: 'cancelled', payment_status: 'refunded', refunded_amount: 1010, refunded_at: '2026-11-20T06:00:01Z' };
+
+    test('in the month it was paid: not in the report', () => {
+      expect(report(full)).toBeUndefined();
+    });
+
+    test('in a later month: the paid month stays as filed (founder-CA, 2026-12-24)', () => {
+      expect(report({ ...full, cancelled_at: '2026-12-01T06:00:00Z', refunded_at: '2026-12-01T06:00:01Z' }))
+        .toMatchObject({ grossSales: 1000, tds: 2, tcs: 20 });
+    });
+
+    test('refunded without a cancellation: the refund date decides', () => {
+      const done = { ...full, status: 'completed', cancelled_at: null };
+      expect(report(done)).toBeUndefined();
+      expect(report({ ...done, refunded_at: '2026-12-05T06:00:00Z' })).toMatchObject({ grossSales: 1000, tds: 2 });
+    });
+
+    test('refund date never recorded: left out, as before', () => {
+      expect(report({ ...full, refunded_at: null })).toBeUndefined();
+    });
+
+    test('the report reads refunded bookings too; without refund columns, only paid ones', async () => {
+      const row = { ...booking, ...full, refunded_at: '2026-12-01T06:00:01Z' };
+      const run = async (hasRefundCols) => {
+        jest.resetModules();
+        jest.doMock('../../config/supabase', () => ({ supabaseAdmin: { from: (table) => {
+          let rows = table === 'bookings' ? [row] : [];
+          let error = null;
+          const q = {
+            select: (cols) => { if (!hasRefundCols && /refunded_at/.test(cols)) error = { message: 'column bookings.refunded_at does not exist' }; return q; },
+            in: (c, v) => { if (table === 'bookings') rows = rows.filter((r) => v.includes(r[c])); return q; },
+            eq: (c, v) => { rows = rows.filter((r) => r[c] === v); return q; },
+            not: () => q, gte: () => q, lte: () => q,
+            then: (ok) => ok({ data: error ? null : rows, error }),
+          };
+          return q;
+        } } }));
+        return require('../../services/withholdingReportService').buildWithholdingReport({});
+      };
+      expect(await run(true)).toEqual([expect.objectContaining({ host_id: 'h1', tds: 2, tcs: 20 })]);
+      expect(await run(false)).toEqual([]);
+    });
+  });
+
   test('any other booking is untouched', () => {
     expect(report({ status: 'completed' })).toMatchObject({ grossSales: 1000, tds: 2, tcs: 20 });
   });

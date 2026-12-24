@@ -12,7 +12,7 @@ _Last updated: 2026-12-24_
 - When a guest cancels inside a window that is not fully refundable, the booking stays payable for the part of the price that is not refunded. Rule and amounts: `docs/payment-model.md` §5.4.
 - `server/lib/hostPayoutDue.js` is the one place that works out the amount. `trimHeldTransfer` cuts the held Route transfer down to it before the refund is issued; the payout reconciler checks again before it lifts the hold.
 - Host cancellations, no-shows and cancellations 24 hours or more ahead are unchanged.
-- The TDS/TCS report counts the retained share too (nothing when the whole price was refunded), when the cancellation falls in the month of payment (founder-CA ruling, 2026-12-24). Not built: a credit note for commission already invoiced on the full price, and automatic adjustment of tax already deposited.
+- The TDS/TCS report counts the retained share too (nothing when the whole price was refunded), when the cancellation falls in the month of payment. After that the paid month stays as filed, also for a full refund, which used to drop out of it (founder-CA rulings, 2026-12-24). Not built: a credit note for commission already invoiced on the full price, and automatic adjustment of tax already deposited.
 
 ## Tithi is the community manager — 2026-12-24
 
