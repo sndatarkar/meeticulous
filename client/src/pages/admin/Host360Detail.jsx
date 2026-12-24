@@ -689,7 +689,7 @@ const Host360Detail = () => {
 
   const handleSuspend = async () => {
     const next = !host.is_banned;
-    if (!await confirmDialog(`${next ? 'Suspend' : 'Reactivate'} ${host.name}?`)) return;
+    if (!await confirmDialog(next ? `Suspend ${host.name}? Their public page closes, and buyers and members keep access to what they paid for.` : `Reactivate ${host.name}?`)) return;
     try { await adminHost360Suspend(hostId, { suspend: next }); toast.success(next ? 'Suspended' : 'Reactivated'); loadOverview(); }
     catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };

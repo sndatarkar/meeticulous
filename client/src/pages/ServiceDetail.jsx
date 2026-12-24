@@ -13,8 +13,9 @@ import { applyProfileTheme, isValidHex, DEFAULT_THEME_COLOR } from '../utils/the
 import Seo from '../components/common/Seo';
 import RenamedHostRedirect from '../components/common/RenamedHostRedirect';
 import ErrorPage from './ErrorPage';
+import HostPageClosed from '../components/common/HostPageClosed';
 import TransientError from '../components/error/TransientError';
-import { isNotFoundError, isHostClosedError, PAGE_CLOSED_TEXT } from '../utils/fetchError';
+import { isNotFoundError, isClosedCode, closedReason } from '../utils/fetchError';
 import { useMinimalFooter, useServiceChrome, useHostFooterColor } from '../context/ChromeContext';
 import HostHeader from '../components/profile/HostHeader';
 import { hostSeed, hostSeedColor, rememberHost } from '../utils/hostSeed';
@@ -807,7 +808,7 @@ export default function ServiceDetail() {
         })
         .catch((err) => {
           if (!alive) return;
-          if (isNotFoundError(err)) { setError(isHostClosedError(err) ? 'closed' : 'notfound'); setLoading(false); return; }
+          if (isNotFoundError(err)) { setError(closedReason(err) || 'notfound'); setLoading(false); return; }
           if (attempt < 2) { setTimeout(() => { if (alive) load(attempt + 1); }, 800 * (attempt + 1)); return; }
           if (!baked) setError('transient'); // baked copy stays on a transient failure
           setLoading(false);
@@ -852,7 +853,7 @@ export default function ServiceDetail() {
   // non-noindex fallback. A genuinely gone service (404, or an empty payload) still
   // renders the branded noindex ErrorPage, avoiding the thin-200 "soft 404".
   if (error === 'transient') return <TransientError message="This service didn’t load. Please try again." />;
-  if (error === 'closed') return <ErrorPage code={404} message={PAGE_CLOSED_TEXT} />;
+  if (isClosedCode(error)) return <HostPageClosed code={error} />;
   // A 404 may just be an OLD username: RenamedHostRedirect sends /old/<service>
   // to /new/<service>, else shows the real 404.
   if (error === 'notfound') return <RenamedHostRedirect username={profileSlug}><ErrorPage code={404} /></RenamedHostRedirect>;

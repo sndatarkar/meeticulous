@@ -1,5 +1,5 @@
 /**
- * A host's page can be closed: visitors see "not available", a buyer keeps what
+ * A host's page can be closed: visitors see that it is closed, a buyer keeps what
  * they paid for with nothing for sale, and the host closes it from settings.
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -32,7 +32,7 @@ import MyMembership from '../pages/MyMembership';
 import ProfileSetup from '../pages/ProfileSetup';
 import GatedPostCard from '../components/community/GatedPostCard';
 
-const closed = (extra) => Promise.reject({ response: { status: 404, data: { code: 'HOST_PAGE_CLOSED', message: "This page isn't available.", ...extra } } });
+const closed = (extra) => Promise.reject({ response: { status: 404, data: { code: 'HOST_PAGE_CLOSED', message: 'This host has closed their page.', ...extra } } });
 const HOST = { name: 'Jane Doe', username: 'jane', social_links: {} };
 const PRODUCT = { id: 'p1', slug: 'brand-kit', title: 'Brand kit', type: 'template', price: 499, description: 'Fonts and colours.', profiles: HOST, total: 499 };
 const COURSE = { id: 'c1', slug: 'ux-101', title: 'UX 101', price: 999, lesson_count: 1, course_lessons: [{ id: 'a', title: 'One' }], profiles: HOST, total: 999 };
@@ -41,7 +41,7 @@ const at = (path, route, el) => render(
   <MemoryRouter initialEntries={[path]}><Routes><Route path={route} element={el} /></Routes></MemoryRouter>,
 );
 const gone = async () => {
-  await screen.findByText("This page isn't available.");
+  await screen.findByText('The host has closed this page.');
   await waitFor(() => expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/noindex/));
 };
 
@@ -54,14 +54,14 @@ describe('a visitor on a closed host', () => {
     ['booking', 'getServiceBySlug', '/jane/booking/call', '/:profileSlug/booking/:serviceSlug', <ServiceBooking />],
     ['course', 'getCoursePublic', '/jane/courses/ux-101', '/:username/courses/:slug', <CoursePage />],
     ['course checkout', 'getCoursePublic', '/jane/courses/ux-101/checkout', '/:username/courses/:slug/checkout', <CourseCheckout />],
-  ])('%s shows the not-available page', async (_, fn, path, route, el) => {
+  ])('%s shows the closed page', async (_, fn, path, route, el) => {
     api[fn].mockImplementation(() => closed());
     at(path, route, el);
     await gone();
     expect(screen.queryByLabelText('Email you bought with')).toBeNull();
   });
 
-  test('reviews page shows the not-available page', async () => {
+  test('reviews page shows the closed page', async () => {
     api.getHostProfile.mockImplementation(() => closed());
     api.getProfileReviewPage.mockImplementation(() => closed());
     at('/jane/review', '/:profileSlug/review', <ProfileReviews />);
@@ -177,6 +177,7 @@ test('the member page of a closed host offers no way to join again', async () =>
 test('the full profile form never resends an unchanged page_closed', async () => {
   auth.value = { user: { id: 'h1', name: 'Jane', username: 'jane', page_closed: false, social_links: {} }, updateUser: vi.fn() };
   api.updateProfile.mockResolvedValue({ data: {} });
+  api.getCategories.mockResolvedValue({ data: [] }); // CategoriesSection lists these
   const { container } = render(<MemoryRouter><ProfileSetup /></MemoryRouter>);
   fireEvent.submit(container.querySelector('form'));
   await waitFor(() => expect(api.updateProfile).toHaveBeenCalled());

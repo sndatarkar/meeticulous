@@ -116,9 +116,9 @@ describe('edge: renamed host — one 301 for everything under the profile', () =
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('people on a three-segment item page cost no API call', async () => {
+  it('so are people on a three-segment item page', async () => {
     expect(await middleware(req('/old-jane/courses/ux-101', CHROME))).toBeUndefined();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('a current username is not redirected', async () => {

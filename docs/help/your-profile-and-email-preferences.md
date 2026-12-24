@@ -96,7 +96,7 @@ Yes. Hosts choose one of three settings under **Profile visibility**, and can ch
 
 - **Listed:** your page shows in Explore and in search engines. This is the usual setting.
 - **Hidden:** your page leaves Explore and search, but anyone with your link can still open it and book.
-- **Closed:** your page, services, products, courses and memberships are no longer public, and nobody can make a new booking, order or join.
+- **Closed:** your page, services, products, courses and memberships are no longer public, and nobody can make a new booking, order or join. Visitors see a plain grey page that says "This page is closed", without your name, photo or prices.
 
 ## What happens to my buyers and members when I close my page?
 

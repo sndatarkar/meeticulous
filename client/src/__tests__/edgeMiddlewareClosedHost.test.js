@@ -1,9 +1,9 @@
-// Two-segment host URLs (/:username/:slug and the tabs) are baked at build time: the edge
-// asks the username resolver so a page that has gone since is not served from the bake.
+// Host URLs of two segments (/:username/:slug and the tabs) and item pages of three are baked
+// at build time: the edge asks the username resolver so a page that has gone since is not served from the bake.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import middleware from '../../middleware.js';
 
-const SHELL = '<!doctype html><html><body><div id="root"></div></body></html>';
+const SHELL = '<!doctype html><html><head><title>M</title></head><body><div id="root"></div></body></html>';
 const AGENTS = {
   person: 'Mozilla/5.0 Chrome/130',
   'social bot': 'facebookexternalhit/1.1',
@@ -27,15 +27,31 @@ const resolved = (mock) => mock.mock.calls.filter(([u]) => String(u).includes('/
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
-describe('two-segment URLs of a closed host', () => {
+const MARKED = SHELL.replace('<head>', '<head><meta name="mt-host-gone" content="jane">');
+
+describe('URLs of a closed host', () => {
   it.each(Object.keys(AGENTS))('answers %s with a real 404 + noindex', async (who) => {
     for (const path of ['/jane/call', '/jane/products', '/jane/courses', '/jane/membership']) {
       stub(closedHost);
       const res = await middleware(req(path, who));
       expect(res.status).toBe(404);
       expect(res.headers.get('x-robots-tag')).toBe('noindex');
-      expect(await res.text()).toBe(SHELL);
+      expect(await res.text()).toBe(MARKED);
     }
+  });
+
+  // The shell still boots the app, so a buyer's link opens; only the baked page is not served.
+  it.each(['/jane', '/jane/products/kit', '/jane/products/kit?dl=tok', '/jane/courses/ux', '/jane/membership/gold'])('%s: a person gets the shell, not the baked page', async (path) => {
+    stub(closedHost);
+    const res = await middleware(req(path));
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe(MARKED);
+  });
+
+  it('a name that is not plain never reaches the page', async () => {
+    stub(closedHost);
+    const res = await middleware(req('/%22%3E%3Cscript%3E'));
+    expect(await res.text()).toBe(SHELL);
   });
 });
 
@@ -68,7 +84,7 @@ describe('everything else is served as before', () => {
     expect(resolved(mock)).toHaveLength(0);
   });
 
-  it.each(['/jane/products/kit', '/jane/courses/ux', '/jane/courses/ux/enrolled'])('buyer URL %s stays open for a person', async (path) => {
+  it.each(['/jane/courses/ux/enrolled', '/jane/products/kit/checkout', '/jane/booking/call'])('%s is not baked: no resolver call', async (path) => {
     const mock = stub(closedHost);
     expect(await middleware(req(path))).toBeUndefined();
     expect(resolved(mock)).toHaveLength(0);

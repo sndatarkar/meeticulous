@@ -24,8 +24,8 @@ import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import { EeStroke } from "../components/loaders/MeeticulousLoader";
 import toast from "react-hot-toast";
-import { isHostClosedError, PAGE_CLOSED_TEXT } from "../utils/fetchError";
-import ErrorPage from "./ErrorPage";
+import { closedReason } from "../utils/fetchError";
+import HostPageClosed from "../components/common/HostPageClosed";
 import LinkAgain from "../components/common/LinkAgain";
 import { toastError } from "../utils/toastError";
 import StickyBuyBar from "../components/common/StickyBuyBar";
@@ -177,15 +177,16 @@ const ProductPurchase = () => {
 
 
   const dl = searchParams.get("dl");
-  const [closedId, setClosedId] = useState(null); // closed page: only the lost link is offered
+  const [closed, setClosed] = useState(null); // { code, id }: only the lost link is offered
 
   useEffect(() => {
-    setClosedId(null);
+    setClosed(null);
     setLoading(true);
     getProductPublic(username, productKey, dl || undefined)
       .then(({ data }) => setProduct(data))
       .catch((err) => {
-        if (isHostClosedError(err)) setClosedId(err.response.data.product_id);
+        const code = closedReason(err);
+        if (code) setClosed({ code, id: err.response.data.product_id });
         else toast.error("Product not found");
       })
       .finally(() => setLoading(false));
@@ -250,11 +251,11 @@ const ProductPurchase = () => {
         </div>
       </>
     );
-  if (closedId)
+  if (closed)
     return (
-      <ErrorPage code={404} message={PAGE_CLOSED_TEXT}>
-        <LinkAgain productId={closedId} productPath={productPathFor(username, productKey)} />
-      </ErrorPage>
+      <HostPageClosed code={closed.code}>
+        {closed.id && <LinkAgain productId={closed.id} productPath={productPathFor(username, productKey)} />}
+      </HostPageClosed>
     );
   if (!product)
     return (

@@ -14,9 +14,13 @@
  */
 export const isNotFoundError = (err) => err?.response?.status === 404;
 
-/** The host closed their public page (404 on a page, 409 on a sale). */
-export const isHostClosedError = (err) => err?.response?.data?.code === 'HOST_PAGE_CLOSED';
-export const PAGE_CLOSED_TEXT = "This page isn't available.";
+/** Why a host's page is shut (404 on a page, 409 on a sale): the API's code, or null. */
+export const HOST_SUSPENDED = 'HOST_SUSPENDED';
+export const isClosedCode = (code) => code === HOST_SUSPENDED || code === 'HOST_PAGE_CLOSED';
+export const closedReason = (err) => {
+  const code = err?.response?.data?.code;
+  return isClosedCode(code) ? code : null;
+};
 
 /**
  * For SIGNED-IN pages only (dashboard, guest space): which branded ErrorPage a

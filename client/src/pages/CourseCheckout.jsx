@@ -31,8 +31,8 @@ import {
 import { useAuth } from "../context/AuthContext";
 import loadRazorpay from "../utils/loadRazorpay";
 import { toastError } from "../utils/toastError";
-import { isHostClosedError, PAGE_CLOSED_TEXT } from "../utils/fetchError";
-import ErrorPage from "./ErrorPage";
+import { closedReason } from "../utils/fetchError";
+import HostPageClosed from "../components/common/HostPageClosed";
 import { isValidHex, DEFAULT_THEME_COLOR, applyProfileTheme } from "../utils/themeUtils";
 import { SITE_URL, coursePath } from "../utils/seo";
 import { gaClientId } from "../services/analytics";
@@ -116,7 +116,7 @@ export default function CourseCheckout() {
           } catch { /* not owned: checkout as normal */ }
         }
       } catch (err) {
-        if (live) { setCourse(null); setPageClosed(isHostClosedError(err)); }
+        if (live) { setCourse(null); setPageClosed(closedReason(err)); }
       } finally {
         if (live) setLoading(false);
       }
@@ -142,7 +142,7 @@ export default function CourseCheckout() {
 
   if (loading) return <div className="py-20 text-center text-muted">Loading…</div>;
   // A buyer with access has already been sent to /enrolled; nothing is sold here.
-  if (pageClosed || course?.page_closed) return <ErrorPage code={404} message={PAGE_CLOSED_TEXT} />;
+  if (pageClosed || course?.page_closed) return <HostPageClosed code={pageClosed || course.closed_code} />;
   if (!course) {
     return (
       <RenamedHostRedirect username={username}>

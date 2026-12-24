@@ -29,8 +29,8 @@ import { catalogFaqs, catalogSections } from "../utils/profileFaqs";
 import "../styles/service-detail-upgrade.css";
 import "../styles/course-detail.css";
 import { toEmbedUrl } from "../utils/embedUrl";
-import { isHostClosedError, PAGE_CLOSED_TEXT } from "../utils/fetchError";
-import ErrorPage from "./ErrorPage";
+import { closedReason } from "../utils/fetchError";
+import HostPageClosed from "../components/common/HostPageClosed";
 import TransientError from "../components/error/TransientError";
 import { EeStroke } from "../components/loaders/MeeticulousLoader";
 
@@ -66,7 +66,7 @@ const CoursePage = () => {
 
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [pageClosed, setPageClosed] = useState(false);
+  const [pageClosed, setPageClosed] = useState(null); // the reason code
   const [content, setContent] = useState(null); // paywalled lessons, if access granted
   const [more, setMore] = useState([]);
   const [active, setActive] = useState(0);
@@ -86,7 +86,7 @@ const CoursePage = () => {
 
   useEffect(() => {
     let alive = true;
-    setPageClosed(false); // signing in can turn "not available" into the buyer's course
+    setPageClosed(null); // signing in can turn the closed screen into the buyer's course
     (async () => {
       try {
         const { data } = sample ? { data: sampleCourse } : await getCoursePublic(username, slug);
@@ -99,7 +99,8 @@ const CoursePage = () => {
           } catch { /* not purchased — show the buy card */ }
         }
       } catch (err) {
-        if (isHostClosedError(err)) { if (alive) setPageClosed(true); }
+        const closed = closedReason(err);
+        if (closed) { if (alive) setPageClosed(closed); }
         else toast.error("Course not found");
       } finally {
         if (alive) setLoading(false);
@@ -155,15 +156,15 @@ const CoursePage = () => {
   if (loading) return <><HostHeader host={hostSeed(username)} username={username} /><div className="min-h-[60vh] flex items-center justify-center"><EeStroke color={hostSeedColor(username)} label="Loading course" /></div></>;
   // A buyer who is signed out looks like any visitor: offer the way back in. state.from is /enrolled.
   if (pageClosed) return (
-    <ErrorPage code={404} message={PAGE_CLOSED_TEXT}>
+    <HostPageClosed code={pageClosed}>
       {!user && (
-        <p className="mb-6 text-[16px] text-muted">
+        <p className="text-[16px] text-muted">
           Bought this course?{" "}
           <Link className="font-semibold text-maroon underline underline-offset-4"
             to={`/login?as=guest&redirect=${encodeURIComponent(state?.from || pathname)}`}>Sign in to open it.</Link>
         </p>
       )}
-    </ErrorPage>
+    </HostPageClosed>
   );
   if (!course) return <RenamedHostRedirect username={username}><HostHeader host={hostSeed(username)} username={username} /><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
 

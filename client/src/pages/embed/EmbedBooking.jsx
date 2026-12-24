@@ -14,8 +14,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import ServiceBooking from "../ServiceBooking";
 import { EeStroke } from "../../components/loaders/MeeticulousLoader";
+import HostPageClosed from "../../components/common/HostPageClosed";
 import PoweredByMeeticulous from "../../components/common/PoweredByMeeticulous";
 import { getHostProfile } from "../../services/api";
+import { closedReason } from "../../utils/fetchError";
 import { DEFAULT_THEME_COLOR, isValidHex } from "../../utils/themeUtils";
 import { formatInrPrice } from "../../components/profile/ProfileIcons";
 
@@ -133,11 +135,12 @@ function EmbedServiceList({ onHostLoaded }) {
         setState({ loading: false, host: data.host, services: data.services || [] });
         onHostLoaded(data.host);
       })
-      .catch(() => alive && setState({ loading: false, host: null, services: [] }));
+      .catch((err) => alive && setState({ loading: false, host: null, services: [], closed: closedReason(err) }));
     return () => { alive = false; };
   }, [profileSlug, navigate, onHostLoaded]);
 
   if (state.loading) return <div className="grid place-items-center py-20"><EeStroke label="Loading booking page" /></div>;
+  if (state.closed) return <HostPageClosed code={state.closed} />;
   if (!state.host) return <p className="py-16 text-center text-sm text-muted">This booking page isn't available.</p>;
 
   const { host, services } = state;
