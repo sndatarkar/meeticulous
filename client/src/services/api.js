@@ -666,6 +666,7 @@ export const adminGetActivation  = (all)        => API.get('/admin/activation', 
 export const adminTestNudges     = (body)       => API.post('/admin/activation/test-send', body);
 export const adminGetProviderPlanAnalytics = (params) => API.get('/admin/provider-plan-analytics', { params });
 export const adminGetProviderOverview = ()      => API.get('/admin/provider-overview');
+export const adminGetMemberships = ()          => API.get('/admin/memberships');
 export const adminGetRevenueTrend = ()          => API.get('/admin/revenue-trend');
 export const adminGetRevenueBreakdown = ()      => API.get('/admin/revenue-breakdown');
 export const adminGetUsers       = (params)    => API.get('/admin/users', { params });
