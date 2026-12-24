@@ -139,6 +139,9 @@ whole price was refunded. For a later cancellation the paid month
 keeps the full amount, because the tax may already be deposited; adjust the excess by hand against the
 host's next sale in the same financial year.
 
+**Credit note.** The commission invoice was for the full price, so a refund also issues a GST credit note
+for the commission it reversed (₹1,000 Starter, 6 to 24 h: ₹45 of the ₹90). See §6 item 7.
+
 ### 5.5 — Host no-show / cancels
 Guest is refunded in full, **including the booking fee and gateway charge**. No payout to the
 host. BAS recovers the refund's processing cost + a ₹250 handling charge from the host under
@@ -182,7 +185,7 @@ These are the guards that keep every booking non-loss-making:
 4. **Broad set-off** (Host Agreement cl 9): refunds, chargebacks, denied ITC, tax demands, handling charges, off-platform liquidated damages.
 5. **PAN gate** before first payout; **GST name-match** before releasing the GST component.
 6. **Chargeback prevention**: 3DS, `meeticulous` descriptor, evidence retention.
-7. **Credit note on refund** issued against the reversed invoice before **30 November** following that FY, or the GST cannot be adjusted.
+7. **Credit note on refund** issued against the reversed invoice before **30 November** following that FY, or the GST cannot be adjusted. Issued automatically for booking refunds, dated the day of the refund (`server/services/creditNotes.js`, v3.278); rules in `docs/gst-finance-module-architecture.md` §7.2.
 
 ---
 
