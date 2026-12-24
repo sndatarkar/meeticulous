@@ -55,7 +55,9 @@ test('in the community she also gets the post itself, and a like comes back even
   expect(await askBot({ question: 'Good night', channel: 'community', viewerId: 'u1', seen })).toMatchObject({ skip: true, like: true, answer: '' });
   expect(mockTalk.mock.calls[0][0]).toMatchObject({ channel: 'community', ...seen });
   mockTalk.mockResolvedValue(reply({ like: true }));
-  expect(await askBot({ question: 'My studio opened', channel: 'community', viewerId: 'u1', seen })).toMatchObject({ skip: undefined, like: true });
+  const both = await askBot({ question: 'My studio opened', channel: 'community', viewerId: 'u1', seen });
+  expect(both.like).toBe(true);
+  expect(both.skip).toBeFalsy();
 });
 
 test('she gets the earlier turns, oldest first', async () => {

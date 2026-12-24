@@ -1,6 +1,6 @@
 'use strict';
 // Seed Tithi's community identity: point this at an EXISTING account (her profile) and it
-// names her "Tithi", gives her a community_members row as "Chief of Staff" (badge staff,
+// names her "Tithi", gives her a community_members row as "Community Manager" (badge staff,
 // early access, terms accepted) so she can post before launch. It does NOT create an auth
 // user — create/choose Tithi's account first, then pass its id.
 //
@@ -33,13 +33,13 @@ async function seedTithi(userId, { name = 'Tithi', avatar = process.env.COMMUNIT
     terms_version: CURRENT_TERMS_VERSION, terms_accepted_at: new Date().toISOString(),
   };
   let titleApplied = true;
-  let { error } = await supabaseAdmin.from('community_members').upsert({ ...base, title: 'Chief of Staff' }, { onConflict: 'user_id' });
+  let { error } = await supabaseAdmin.from('community_members').upsert({ ...base, title: 'Community Manager' }, { onConflict: 'user_id' });
   if (error && /title/i.test(error.message || '') && /column|could not find|does not exist/i.test(error.message || '')) {
     titleApplied = false; // v3.199 not applied yet — seed without the title
     ({ error } = await supabaseAdmin.from('community_members').upsert(base, { onConflict: 'user_id' }));
   }
   if (error) throw error;
-  return { userId, name, title: titleApplied ? 'Chief of Staff' : null, titleApplied };
+  return { userId, name, title: titleApplied ? 'Community Manager' : null, titleApplied };
 }
 
 if (require.main === module) {
