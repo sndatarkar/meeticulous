@@ -27,7 +27,7 @@ import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
-import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 
@@ -479,7 +479,7 @@ const SetmoreAlternative = () => {
           <h2 className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
             When is {S.name} <span className="text-[color:var(--mg-glow)]">the better choice?</span>
           </h2>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/80">Plenty of people should stay on {S.name}. Here&rsquo;s when it&rsquo;s the better fit.</p>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/80">{NOT_YET} Here&rsquo;s when {S.name} is the better fit.</p>
           <div className="mt-12 grid gap-5 sm:gap-6 md:grid-cols-3">
             {BETTER.map(({ Icon, title, body }) => (
               <div key={title} className="rounded-[24px] border border-white/10 bg-white/[0.04] p-7">

@@ -48,8 +48,7 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
   FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT,
-} from '../../data/plans';
+  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -693,13 +692,13 @@ export default function ArchitectPage() {
                 <p className="relative mt-1 text-sm text-white/70">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="relative mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold">₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight">{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
+                  <span className="font-heading text-5xl font-extrabold tracking-tight">{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-white/60">/month</span>
                   {yearly && <span className="pb-2 ml-1 text-sm text-white/50 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
                 <p className="relative mt-1.5 text-xs font-semibold text-white/60">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
                 <ul className="relative mt-6 flex flex-col gap-3 flex-1">
-                  <li className="flex items-start gap-2.5 text-sm font-semibold"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /><span>Everything in Free</span></li>
+                  <li className="flex items-start gap-2.5 text-sm font-semibold"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /><span>Everything in Starter</span></li>
                   {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-white/85"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /><span>{f}</span></li>
                   ))}

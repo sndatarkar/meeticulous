@@ -6,6 +6,7 @@
  */
 import { computeMorBreakdown, CALC_PLANS, DEFAULT_GST_RATE } from './morPricing';
 import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../data/plans';
+import { CHECKED_LABEL } from '../data/competitors';
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 
@@ -128,10 +129,10 @@ export function otherPlatformAnnual(earning, sessionsPerMonth, goodsMonthly = 0)
 }
 
 // Topmate's published fees, as stated in the pricing FAQ on topmate.io (checked
-// 10 Oct 2026): 10% of sales through your own link, 20% through its marketplace,
+// 10 Oct 2026, again on competitors.js CHECKED_AT): 10% of sales through your own link, 20% through its marketplace,
 // with GST charged on Topmate's fee. Gateway charges apply on every platform, so
 // the comparison below leaves them out for all rows. Re-check when Topmate moves.
-export const TOPMATE_FEES = { ownLink: 0.10, marketplace: 0.20, gstOnFee: 0.18, source: 'https://topmate.io/', checked: 'October 2026' };
+export const TOPMATE_FEES = { ownLink: 0.10, marketplace: 0.20, gstOnFee: 0.18, source: 'https://topmate.io/fees', checked: CHECKED_LABEL };
 
 // What each option costs a host per year in platform fees for the same price and
 // volume — the "per ₹ earned" view people compare Topmate and Meeticulous on.

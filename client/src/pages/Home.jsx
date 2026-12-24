@@ -328,7 +328,7 @@ export const PROBLEMS = [
   },
   {
     title: "Two clients, one slot",
-    fixes: ["Times you are busy on Google Calendar stay hidden.", "Bookings land on your calendar with a Meet link."],
+    fixes: ["Times you are busy on Google Calendar stay hidden.", "Online bookings land on your calendar with a Meet link."],
     icon: CalendarCheck,
     tile: "bg-pink-100 text-pink-500",
     band: "bg-pink-900",

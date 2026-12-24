@@ -42,8 +42,7 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import {
   FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT,
-} from '../../data/plans';
+  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -132,7 +131,7 @@ const FAQ = [
   { q: 'Can I collect session fees online?', a: 'Yes. Collect fees upfront through Razorpay — UPI, cards or netbanking — before the session.' },
   { q: 'Can I sell coaching packages or run group sessions?', a: 'You can offer as many 1:1 session types as you like, each with its own duration, fee and availability, and sell courses or digital products alongside them. Multi-session packages, recurring bookings and group sessions are not available yet; each session is booked and paid for on its own.' },
   { q: 'Can I run online sessions?', a: 'Yes. Offer online sessions with automatic Google Meet links, or mark a service as in-person — or both. The client picks the mode that suits them.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
 ];
 
 
@@ -590,7 +589,7 @@ export default function LifeCoaches() {
                 <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? Math.round(PREMIUM_PLAN.yearly / 12) : PREMIUM_PLAN.monthly}</span>
+                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-neutral-500">/month</span>
                   {yearly && <span className="ml-1 pb-2 text-sm text-muted line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
@@ -598,7 +597,7 @@ export default function LifeCoaches() {
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
                     <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                    <span>Everything in Free</span>
+                    <span>Everything in Starter</span>
                   </li>
                   {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">

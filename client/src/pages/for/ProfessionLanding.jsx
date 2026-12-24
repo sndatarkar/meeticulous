@@ -26,7 +26,7 @@ import ErrorPage from '../ErrorPage';
 import { SITE_URL, faqJsonLd } from '../../utils/seo';
 import { HERO_FACES } from '../../components/home/images';
 import { TESTIMONIALS } from '../../data/testimonials';
-import { FREE_PLAN, PAID_PLANS } from '../../data/plans';
+import { FREE_PLAN, PAID_PLANS, PREMIUM_PER_DAY } from '../../data/plans';
 import useFeeOnly from '../../hooks/useFeeOnly';
 import { getProfessionLanding } from './professionLandingData';
 import ProfessionLandingV2 from './ProfessionLandingV2';
@@ -122,6 +122,8 @@ function TAvatar({ src, name }) {
 /* Hero product mockup — a themed booking page for this profession. Pure CSS,
    no screenshot needed; reads the practice + service names from config. */
 function BookingMock({ mock, label }) {
+  const handle = mock.practice.toLowerCase().replace(/[’'.]/g, '').replace(/[^a-z0-9]+/g, '-');
+  const paid = mock.services.filter((s) => s.price.startsWith('₹')).at(-1)?.price;
   return (
     <div className="relative mx-auto w-full max-w-sm">
       {/* Browser chrome */}
@@ -133,7 +135,7 @@ function BookingMock({ mock, label }) {
             <span className="h-2.5 w-2.5 rounded-full bg-neutral-300" />
           </span>
           <div className="ml-2 flex-1 truncate rounded-full bg-white px-3 py-1 text-[11px] text-muted ring-1 ring-inset ring-black/5">
-            meeticulous.com/meera-law
+            meeticulous.com/{handle}
           </div>
         </div>
         {/* Page body */}
@@ -175,7 +177,7 @@ function BookingMock({ mock, label }) {
       {/* Floating "paid" chip */}
       <div className="absolute -right-3 top-16 hidden rounded-2xl bg-white px-3 py-2 shadow-xl ring-1 ring-black/5 sm:block">
         <div className="text-[10px] font-medium text-muted">Fee received</div>
-        <div className="text-sm font-bold" style={{ color: 'var(--lp-accent-cta)' }}>₹2,500</div>
+        <div className="text-sm font-bold" style={{ color: 'var(--lp-accent-cta)' }}>{paid}</div>
       </div>
     </div>
   );
@@ -220,10 +222,6 @@ function ProfessionLandingV1() {
 
   const { theme, seo, hero, socialProof, trust, stats, painPoints, features, headings, pricing, faq, finalCta, midCtas = {}, madeFor, label } = data;
   const canonical = `${SITE_URL}/for/${data.slug}`;
-  // Headline "₹X/day" sells the paid plan. ₹1,199/yr = ₹3.28/day; rounding UP to
-  // ₹10 is deliberate — advertise at or above what we actually charge, never below.
-  const topPlan = PAID_PLANS[PAID_PLANS.length - 1];
-  const perDay = Math.max(1, Math.round(topPlan.yearly / 365));
 
   // ── JSON-LD graph — SEO + AEO + GEO ──────────────────────────────────────
   const jsonLd = [
@@ -575,10 +573,10 @@ function ProfessionLandingV1() {
             <Sparkles size={13} /> {pricing.hook}
           </Reveal>
           <Reveal as="h2" delay={0.05} className="mt-5 text-3xl font-bold leading-tight sm:text-4xl">
-            About <span style={{ color: 'var(--lp-accent-cta)' }}>₹{perDay}/day</span> for a page that books &amp; bills for you.
+            About <span style={{ color: 'var(--lp-accent-cta)' }}>{PREMIUM_PER_DAY} a day</span> for a page that books &amp; bills for you.
           </Reveal>
           <Reveal as="p" delay={0.08} className="mt-2 text-xs text-muted">
-            {topPlan.name} plan, billed yearly (₹{topPlan.yearly.toLocaleString('en-IN')}/year) · incl. GST
+            {PAID_PLANS[0].name} plan, billed yearly (₹{PAID_PLANS[0].yearly.toLocaleString('en-IN')}/year) · incl. GST
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-xl text-base text-neutral-500">
             {pricing.line} {FEES_LINE}
