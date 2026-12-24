@@ -30,6 +30,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const notificationEngine = require('./notificationEngine');
 const { alreadyNotified } = require('../utils/notificationDedupe');
+const { nudgeRecipient } = require('../utils/nudgeRecipients');
 
 const DEDUPE_DAYS = 365 * 5; // effectively forever
 const LOW_STAR = 3;
@@ -70,9 +71,8 @@ async function runLowRatingsScan() {
   let processed = 0, skipped = 0;
   for (const [hostId, ratings] of byHost) {
     if (!isLowRatingsRun(ratings)) { skipped++; continue; }
-    const { data: host } = await supabaseAdmin.from('profiles')
-      .select('id, name, email, is_internal, is_banned').eq('id', hostId).maybeSingle();
-    if (!host || host.is_internal || host.is_banned || !host.email) { skipped++; continue; }
+    const host = await nudgeRecipient(hostId);
+    if (!host) { skipped++; continue; }
 
     if (await alreadySent('HOST_LOW_RATINGS_RUN', host.email)) { skipped++; continue; }
 

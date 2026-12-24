@@ -26,11 +26,6 @@
       "statusCode": 301
     },
     {
-      "source": "/features",
-      "destination": "/appointment-booking-software",
-      "statusCode": 301
-    },
-    {
       "source": "/for",
       "destination": "/solutions",
       "statusCode": 301

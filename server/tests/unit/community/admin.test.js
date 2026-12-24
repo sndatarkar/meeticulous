@@ -256,3 +256,33 @@ describe('ops summary', () => {
     expect(row.to).toBe('/admin/community');
   });
 });
+
+describe('ideas for Tithi', () => {
+  const stored = (ideas) => db.on('platform_settings', () => ({ data: { value: JSON.stringify(ideas) }, error: null }));
+  test('saved, and written to the audit log', async () => {
+    stored(['One']);
+    const res = await run(ctrl.putTithiIdeas, { body: { ideas: [' One ', '', 'Two'], before: ['One'] } });
+    expect(res.json).toHaveBeenCalledWith({ ideas: ['One', 'Two'] });
+    expect(arg(callsOn('platform_settings', 'upsert')[0].ops, 'upsert')).toMatchObject({ key: 'tithi_post_ideas', value: '["One","Two"]' });
+    expect(audit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ action: 'community.tithi_ideas', before: { ideas: ['One'] }, after: { ideas: ['One', 'Two'] } }));
+  });
+  test('a list that changed meanwhile is not overwritten', async () => {
+    stored(['Two']);
+    const res = await run(ctrl.putTithiIdeas, { body: { ideas: ['One', 'Two', 'Three'], before: ['One', 'Two'] } });
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'IDEAS_CHANGED', ideas: ['Two'] }));
+    expect(callsOn('platform_settings', 'upsert')).toHaveLength(0);
+  });
+  test('too many or too long: refused, so nothing is lost silently', async () => {
+    for (const ideas of [Array(61).fill('x'), ['x'.repeat(401)]]) {
+      const res = await run(ctrl.putTithiIdeas, { body: { ideas } });
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json.mock.calls[0][0].message).toMatch(/60 ideas.*400 characters/);
+    }
+    expect(callsOn('platform_settings', 'upsert')).toHaveLength(0);
+  });
+  test('anything but a list of lines is refused', async () => {
+    const res = await run(ctrl.putTithiIdeas, { body: { ideas: [{ x: 1 }] } });
+    expect(res.status).toHaveBeenCalledWith(400);
+  });
+});

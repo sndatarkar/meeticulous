@@ -341,7 +341,7 @@ export default function DigitalProductsFeature() {
             <nav aria-label="Breadcrumb" className="text-xs text-[#F6E3C6]/55">
               <Link to="/" className="text-[#F6E3C6]/55 hover:text-[#F6E3C6] hover:no-underline">Home</Link>
               <span aria-hidden className="mx-2">/</span>
-              <span>Features</span>
+              <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" className="text-[#F6E3C6]/85">Digital products</span>
             </nav>
