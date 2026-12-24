@@ -26,6 +26,7 @@ import { analytics, EVENTS } from '../../services/analytics';
 import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET, SELL_MORE } from '../../data/competitors';
 import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT, PLATFORM_FEE_INR } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
+import { CATEGORIES } from '../../data/solutionProfessions';
 import Hero from './zoho/Hero';
 import ShortAnswer from './zoho/ShortAnswer';
 import CompareTable from './zoho/CompareTable';
@@ -35,6 +36,8 @@ import Testimonials from './zoho/Testimonials';
 import Faq from './zoho/Faq';
 import WhatsDifferent from './zoho/WhatsDifferent';
 import PaymentLanes from './zoho/PaymentLanes';
+import ProductPanel from './zoho/ProductPanel';
+import Professions from './zoho/Professions';
 import PlanPrices from './zoho/PlanPrices';
 import ClosingCta from './zoho/ClosingCta';
 import MoreComparisons from './zoho/MoreComparisons';
@@ -156,26 +159,28 @@ const ZOHO_WINS = [
 ];
 
 // "Who handles the payment?" — each step tagged with who does it.
+// The gateways Z.payments names, for the picture beside step 1.
+const ZOHO_GATEWAYS = ['Razorpay', 'Stripe', 'PayPal', 'Authorize.Net'].filter((g) => Z.payments.includes(g));
 const LANES = {
   zoho: {
     name: Z.name,
     summary: `On ${Z.name}, you handle the payment: you choose, open and run the gateway account the money goes into.`,
     steps: [
-      { who: 'You', title: 'Pick a payment integration', body: `${Z.payments}.` },
-      { who: 'You', title: 'Open an account with that gateway', body: 'You sign up with it directly and manage the account yourself.' },
-      { who: 'You', title: `Connect it to ${Z.name}`, body: 'So clients can pay when they book.' },
-      { who: 'Your client', title: 'Client pays at booking', body: `UPI works ${lc1(Z.upi)}.` },
-      { who: 'Your gateway', title: 'Money lands in your gateway account', body: 'Settlements happen in the account you run.' },
+      { who: 'You', title: 'Pick a payment integration', body: `${Z.payments}.`, pic: 'gateways' },
+      { who: 'You', title: 'Open an account with that gateway', body: 'You sign up with it directly and manage the account yourself.', pic: 'signup' },
+      { who: 'You', title: `Connect it to ${Z.name}`, body: 'So clients can pay when they book.', pic: 'connect' },
+      { who: 'Your client', title: 'Client pays at booking', body: `UPI works ${lc1(Z.upi)}.`, pic: 'pays' },
+      { who: 'Your gateway', title: 'Money lands in your gateway account', body: 'Settlements happen in the account you run.', pic: 'gatewayAccount' },
     ],
   },
   bas: {
     name: 'Meeticulous',
     summary: 'On Meeticulous, we handle the payment: we collect it and settle it to your bank. Your part is a one-time KYC.',
     steps: [
-      { who: 'You', title: 'Sign in with Google, finish a one-time KYC', body: 'No payment gateway account to open.' },
-      { who: 'Your client', title: 'Client pays by UPI or card at booking', body: 'Through Razorpay, on both plans.' },
-      { who: 'Meeticulous', title: 'Meeticulous collects the payment', body: 'It never passes through an account you run.' },
-      { who: 'Meeticulous', title: 'Settled to your Indian bank account', body: `Minus the gateway charge (about 2%, at cost), TDS 0.1% (plus 0.5% TCS if GST-registered), and ${commission.free} commission on appointments on ${FREE_PLAN.name} (${commission.premium} on ${PREMIUM_PLAN.name}).` },
+      { who: 'You', title: 'Sign in with Google, finish a one-time KYC', body: 'No payment gateway account to open.', pic: 'kyc' },
+      { who: 'Your client', title: 'Client pays by UPI or card at booking', body: 'Through Razorpay, on both plans.', pic: 'checkout' },
+      { who: 'Meeticulous', title: 'Meeticulous collects the payment', body: 'It never passes through an account you run.', pic: 'collected' },
+      { who: 'Meeticulous', title: 'Settled to your Indian bank account', body: `Minus the gateway charge (about 2%, at cost), TDS 0.1% (plus 0.5% TCS if GST-registered), and ${commission.free} commission on appointments on ${FREE_PLAN.name} (${commission.premium} on ${PREMIUM_PLAN.name}).`, pic: 'payout' },
     ],
   },
 };
@@ -242,6 +247,31 @@ export const FAQ = [
   },
 ];
 
+// Real captures of the live booking page and checkout, filled with a sample host. Re-take them if either changes.
+const SCREENS = [
+  {
+    id: 'page',
+    tab: 'Booking page',
+    title: 'Everything you offer, on one link',
+    body: 'Each service shows its length, how you meet and its price, so clients know what they are booking before they start.',
+    img: '/images/compare/booking-page',
+    alt: 'A sample Meeticulous booking page with four services: a ₹1,000 career session, a ₹500 CV review, a ₹800 mock interview and a free intro call.',
+  },
+  {
+    id: 'checkout',
+    tab: 'Checkout',
+    title: 'Pick a time, see the full price',
+    body: 'Clients choose an open time and see the total, Platform Fee included, before they pay.',
+    img: '/images/compare/checkout',
+    alt: 'The Meeticulous checkout: 24 December at 11 am is chosen for a ₹1,000 session with a ₹10 Platform Fee.',
+  },
+];
+
+// Professions with their own page, in this order. Labels, links and pictures come from data/solutionProfessions.js.
+const PROFESSIONS = ['/for/coaches', '/for/doctors', '/for/lawyers', '/for/chartered-accountants', '/for/architects', '/for/therapists', '/for/fitness', '/for/tutors', '/for/photographers', '/for/astrologers']
+  .map((to) => CATEGORIES.find((c) => c.to === to))
+  .filter(Boolean);
+
 const RELATED = COMPETITOR_LIST.filter((c) => c.key !== 'zoho').map((c) => ({ ...c, icon: favicon(c.domain) }));
 
 /* ─────────────────────────────  PAGE  ────────────────────────────── */
@@ -278,28 +308,34 @@ export default function ZohoBookingsAlternative() {
       <WhatsDifferent items={DIFFERENT} figures={FIGURES} plans={PLAN_CARDS} />
 
       {/* ═══════════ 5 · WHO HANDLES THE PAYMENT? ═══════════ */}
-      <PaymentLanes lanes={LANES} />
+      <PaymentLanes lanes={LANES} ours="bas" figures={FIGURES} gateways={ZOHO_GATEWAYS} />
 
-      {/* ═══════════ 6 · WHERE ZOHO BOOKINGS IS THE BETTER CHOICE ═══════════ */}
+      {/* ═══════════ 6 · THE PRODUCT ═══════════ */}
+      <ProductPanel screens={SCREENS} />
+
+      {/* ═══════════ 7 · WHERE ZOHO BOOKINGS IS THE BETTER CHOICE ═══════════ */}
       <ZohoWins rival={Z.name} notYet={NOT_YET} items={ZOHO_WINS} />
 
-      {/* ═══════════ 7 · SWITCH IN 3 STEPS ═══════════ */}
+      {/* ═══════════ 8 · SWITCH IN 3 STEPS ═══════════ */}
       <SwitchSteps steps={SWITCH} />
 
-      {/* ═══════════ 8 · PLANS AND PRICES ═══════════ */}
+      {/* ═══════════ 9 · PLANS AND PRICES ═══════════ */}
       <PlanPrices ours={OUR_PLANS} rival={ZOHO_PLANS} fees={FEES_NOTE} checked={`${Z.name} prices checked in ${CHECKED_LABEL}, as published on its pricing page.`} />
 
-      {/* ═══════════ 9 · TESTIMONIALS ═══════════ */}
+      {/* ═══════════ 10 · TESTIMONIALS ═══════════ */}
       {QUOTES.length > 0 && <Testimonials quotes={QUOTES} />}
 
-      {/* ═══════════ 10 · FAQ ═══════════ */}
+      {/* ═══════════ 11 · PROFESSIONS ═══════════ */}
+      <Professions items={PROFESSIONS} />
+
+      {/* ═══════════ 12 · FAQ ═══════════ */}
       <PageByline className="bg-cream" />
       <Faq items={FAQ} />
 
-      {/* ═══════════ 11 · CLOSING CALL TO ACTION ═══════════ */}
+      {/* ═══════════ 13 · CLOSING CALL TO ACTION ═══════════ */}
       <ClosingCta line={`${FREE_PLAN.name} is ${FREE_MO} a month, with ${commission.free} commission on appointments. Sign in with Google, add your services and share your link.`} />
 
-      {/* ═══════════ 12 · RELATED ═══════════ */}
+      {/* ═══════════ 14 · RELATED ═══════════ */}
       <MoreComparisons items={RELATED} />
     </div>
   );

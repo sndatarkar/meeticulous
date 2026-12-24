@@ -108,4 +108,27 @@ describe("ZohoBookingsAlternative", () => {
     expect(bas.getAttribute("aria-pressed")).toBe("true");
     expect(zoho.getAttribute("aria-pressed")).toBe("false");
   });
+
+  it("keeps every payment step's text in the page, for both products", () => {
+    const { container } = renderPage();
+    const text = container.querySelector("#who-handles-payment").textContent;
+    ["3 of 5 steps on you", "1 of 4 steps on you", "Settlements happen in the account you run", "TDS 0.1%"].forEach((t) => expect(text).toContain(t));
+  });
+
+  it("switches product screens with a click and the arrow keys", () => {
+    renderPage();
+    const [page, checkout] = screen.getAllByRole("tab");
+    expect(page.getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(checkout);
+    expect(checkout.getAttribute("aria-selected")).toBe("true");
+    fireEvent.keyDown(checkout, { key: "ArrowRight" });
+    expect(page.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(page);
+  });
+
+  it("links every profession card to its page", () => {
+    const { container } = renderPage();
+    const links = [...container.querySelectorAll('main a[href^="/for/"], section a[href^="/for/"]')].map((a) => a.getAttribute("href"));
+    expect(new Set(links).size).toBe(10);
+  });
 });
