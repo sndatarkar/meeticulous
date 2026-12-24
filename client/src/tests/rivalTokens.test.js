@@ -10,7 +10,7 @@ const read = (p) => fs.readFileSync(path.resolve(__dirname, p), 'utf8');
 const blocks = (css) => Object.fromEntries(
   [...css.matchAll(/\[data-rival="([a-z-]+)"\]\s*\{([^}]*)\}/g)].map(([, key, body]) => [
     key,
-    Object.fromEntries([...body.matchAll(/--rival-([a-z-]+)\s*:\s*([^;]+);/g)].map(([, k, v]) => [k, v.trim()])),
+    Object.fromEntries([...body.matchAll(/--rival-([a-z0-9-]+)\s*:\s*([^;]+);/g)].map(([, k, v]) => [k, v.trim()])),
   ]),
 );
 const lum = (hex) => {
@@ -23,6 +23,7 @@ const ratio = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
+const palette = (css) => Object.fromEntries([...css.matchAll(/--pal-([a-z]+)\s*:\s*(#[0-9A-F]{6});/gi)].map(([, k, v]) => [k, v]));
 const tokens = blocks(read('../../../design-system/tokens/rivals.css'));
 
 describe('rival tokens', () => {
@@ -31,10 +32,23 @@ describe('rival tokens', () => {
     expect(blocks(read('../styles/rival-tokens.css'))).toEqual(tokens);
   });
 
+  it('the Acuity page palette is mirrored and its text clears AA on every ground', () => {
+    const pal = palette(read('../../../design-system/tokens/rivals.css'));
+    expect(palette(read('../styles/rival-tokens.css'))).toEqual(pal);
+    const { ink, deep, body, ...grounds } = pal;
+    expect(Object.keys(grounds)).toHaveLength(8);
+    for (const ground of [...Object.values(grounds), '#FFFFFF']) {
+      expect(ratio(ink, ground)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(body, ground)).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const dark of [ink, deep]) expect(ratio(pal.sky, dark)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio('#FFFFFF', body)).toBeGreaterThanOrEqual(4.5); // charged slots on Acuity's side
+  });
+
   it.each(Object.entries(tokens))('%s: brand colour matches competitors.js and text clears AA', (key, t) => {
     expect(t.accent).toBe(COMPETITORS[key].color);
     expect(ratio(t['on-ink'], t.ink)).toBeGreaterThanOrEqual(4.5);
-    for (const ground of [t.tint, '#FFFFFF']) {
+    for (const ground of [t.tint, t['tint-2'], t['tint-3'], '#FFFFFF'].filter(Boolean)) {
       expect(ratio(t.ink, ground)).toBeGreaterThanOrEqual(4.5);
       expect(ratio(t.muted, ground)).toBeGreaterThanOrEqual(4.5);
       expect(ratio(t.accent, ground)).toBeGreaterThanOrEqual(3);
