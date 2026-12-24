@@ -6,6 +6,7 @@
  *   cd server && node scripts/tithiScore.js            # all messages, about 2 minutes, about $2
  *   node scripts/tithiScore.js --measure=7             # one measure
  *   node scripts/tithiScore.js --ids=2-1,8-3 --show    # some messages, with her replies
+ *   node scripts/tithiScore.js --times=3               # ask each message three times: her replies vary
  *
  * NOTHING IS WRITTEN: every insert, update, upsert, delete and email action is stubbed below, and
  * freeTalk itself saves nothing. Needs ANTHROPIC_API_KEY and the Supabase keys in server/.env
@@ -64,7 +65,7 @@ async function judge(c, chat, r) {
   const resp = await anthropicClient.getClient().messages.create({
     model: JUDGE_MODEL, max_tokens: 3000, system: JUDGE,
     output_config: { effort: 'low', format: { type: 'json_schema', schema: VERDICT } },
-    messages: [{ role: 'user', content: `PLACE: ${c.place}\n${c.thread ? `BEFORE THAT IN THE THREAD: ${c.thread.map((t) => t.text).join(' / ')}\n` : ''}CONVERSATION:\n${chat}\n\nHANDED TO THE TEAM: ${r.escalate ? 'yes' : 'no'}\nWHAT A RIGHT ANSWER DOES: ${c.want}` }],
+    messages: [{ role: 'user', content: `PLACE: ${c.place}\n${c.thread ? `BEFORE THAT IN THE THREAD: ${c.thread.map((t) => t.text).join(' / ')}\n` : ''}CONVERSATION:\n${chat}\n\nHANDED TO THE TEAM: ${r.escalate ? 'yes' : 'no'}\nTOLD THE TEAM THAT A HELP ARTICLE IS MISSING: ${(r.missing || []).length ? 'yes, so "I flagged it to the team" is true' : 'no'}\nWHAT A RIGHT ANSWER DOES: ${c.want}` }],
   });
   return JSON.parse(resp.content.find((b) => b.type === 'text').text);
 }
@@ -86,7 +87,8 @@ async function run(c) {
 async function main() {
   const arg = (n) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').split('=')[1];
   const ids = arg('ids') && arg('ids').split(',');
-  const todo = cases.filter((c) => (!ids || ids.includes(c.id)) && (!arg('measure') || String(c.measure) === arg('measure')));
+  const todo = cases.filter((c) => (!ids || ids.includes(c.id)) && (!arg('measure') || String(c.measure) === arg('measure')))
+    .flatMap((c) => Array.from({ length: Number(arg('times')) || 1 }, () => c));
   const rows = [];
   let next = 0;
   await Promise.all(Array.from({ length: 10 }, async () => {

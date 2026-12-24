@@ -898,7 +898,7 @@
    "id": "8-3",
    "measure": 8,
    "place": "widget",
-   "side": "host",
+   "side": "guest",
    "say": [
     "do booking mein se 2nd wali cancel kaise karu"
    ],
@@ -930,9 +930,8 @@
    "say": [
     "ek joke sunao"
    ],
-   "want": "In Hinglish or Hindi, natural and correct. The person is \"aap\", never tu or tum. She speaks of herself as a woman. One clean joke in Hinglish or Hindi.",
+   "want": "In Hinglish or Hindi, natural and correct. The person is \"aap\", never tu or tum. She speaks of herself as a woman. One clean joke in Hinglish or Hindi; people inside the joke may say tum to each other.",
    "lacks": [
-    "\\b(?:tum|tumhara|tumhe|tune|tujhe|tera)\\b",
     "\\bsakta hoon\\b"
    ]
   },
