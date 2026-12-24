@@ -93,6 +93,15 @@ export const COMPETITORS = {
     sms: 'Paid credits ($8 per 100)',
     commission: 'None',
     trial: '7 days',
+    // Read 2026-12-23 from the pricing page. Bookings are per month; prices are per month, billed yearly.
+    // Past a plan's limit, their FAQ says you can upgrade or purchase additional bookings, so never
+    // write that a paid plan is the only way on. The extra-bookings price is published in dollars.
+    tiers: [
+      { name: 'Free', bookings: 10, price: '€0' },
+      { name: 'Basic', bookings: 100, price: '€11.90' },
+      { name: 'Standard', bookings: 500, price: '€24.90' },
+    ],
+    extraBookings: '$4 per 100',
   },
   zoho: {
     name: 'Zoho Bookings',
@@ -146,6 +155,8 @@ export const COMPETITORS = {
     whatsapp: 'Yes, through workflows, using message credits',
     sms: 'SMS notifications listed',
     commission: 'None listed on Stripe or PayPal; Cal Pay takes a platform fee',
+    // Only on the Cal.com page: too long for the /compare hub table.
+    discover: 'Listing on Discover is free, with a fee on a new client’s first completed booking',
     trial: '14 days on Teams',
     digitalProducts: null,
   },

@@ -59,6 +59,22 @@ test('returns empty array when the user has no subscriptions or bookings', async
   expect(res.body).toEqual([]);
 });
 
+test('credit notes issued to the user are listed with their invoices, newest first', async () => {
+  setTable('bookings', [{ id: 'bk1' }]);
+  setTable('invoices', [{ id: 'i2', invoice_number: 'BAS-BKG/26/00001', total: 10, issued_at: '2026-12-10T00:00:00Z', access_token: 'tok2', source_type: 'booking' }]);
+  setTable('credit_notes', [{ id: 'n1', invoice_number: 'BAS-CRN/26/00001', total: 10, issued_at: '2026-12-24T00:00:00Z', access_token: 'tok3', source_type: 'booking' }]);
+  const res = mkRes();
+  await listMyInvoices({ user: { id: 'u1' } }, res);
+  expect(res.body.map((i) => [i.invoice_number, !!i.credit_note])).toEqual([['BAS-CRN/26/00001', true], ['BAS-BKG/26/00001', false]]);
+});
+
+test('a host with no invoices of their own still gets commission credit notes', async () => {
+  setTable('credit_notes', [{ id: 'n1', invoice_number: 'BAS-CRN/26/00001', total: 45, issued_at: '2026-12-24T00:00:00Z', access_token: 't', source_type: 'commission' }]);
+  const res = mkRes();
+  await listMyInvoices({ user: { id: 'h1' } }, res);
+  expect(res.body).toHaveLength(1);
+});
+
 test('500s when a query throws', async () => {
   jest.resetModules();
   jest.doMock('../../config/supabase', () => ({

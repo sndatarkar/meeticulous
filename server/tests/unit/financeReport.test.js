@@ -146,7 +146,7 @@ describe('buildFinanceReport', () => {
   });
 
   test('missing Route columns → route_held null, report still served', async () => {
-    failCols = 'vendor_amount';
+    failCols = require('../../lib/hostPayoutDue').PAYOUT_DUE_COLS;
     const r = await buildFinanceReport({ now: NOW });
     expect(r.metrics.host_payouts.route_held).toBeNull();
   });

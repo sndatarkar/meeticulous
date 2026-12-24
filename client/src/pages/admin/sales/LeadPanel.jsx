@@ -735,7 +735,7 @@ function Combobox({ options, value, onChange, placeholder }) {
 // by the icon + colour) → click a card → a live preview with the lead's details
 // already filled in → one Send. The send routes by the picked template's OWN
 // channel, so the two entry points open the same unified picker.
-function ActionModal({ type, lead, templates = [], onClose, onDone }) {
+export function ActionModal({ type, lead, templates = [], onClose, onDone }) {
   const id = lead.id;
   const isMsg = type === 'wa' || type === 'email';
   const [busy, setBusy] = useState(false);
@@ -776,16 +776,17 @@ function ActionModal({ type, lead, templates = [], onClose, onDone }) {
     if (!tpl) return;
     setBusy(true);
     try {
+      let r;
       if (tpl.channel === 'whatsapp') {
         const params = (tpl.variables || []).map((d) => vars[d.key] ?? '');
-        const r = await crmSendWhatsApp(id, { templateKey: tpl.name, params });
+        r = await crmSendWhatsApp(id, { templateKey: tpl.name, params });
         toast[r.data?.status === 'skipped' ? 'error' : 'success'](r.data?.status === 'skipped' ? `Skipped: ${r.data.error}` : 'WhatsApp queued');
       } else {
         if (!v.subject || !v.html) { toast.error('Subject and body required'); setBusy(false); return; }
-        const r = await crmSendEmail(id, { subject: v.subject, html: v.html });
+        r = await crmSendEmail(id, { subject: v.subject, html: v.html });
         toast[r.data?.status === 'skipped' ? 'error' : 'success'](r.data?.status === 'skipped' ? `Skipped: ${r.data.error}` : 'Email queued');
       }
-      onDone();
+      onDone(r.data);
     } catch (e) { toast.error(e.response?.data?.message || 'Failed'); } finally { setBusy(false); }
   };
 
