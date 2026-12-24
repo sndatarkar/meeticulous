@@ -2,7 +2,7 @@
 // Refund and account-deletion messages: a question about the RULE is answered from the help
 // articles, the person's own case goes to a human. Default is the human, so a sentence this
 // file has never seen fails safe. Most sentences are real ones from Nov-Dec 2026 chats.
-const { needsPerson, isDemand } = require('../../../services/bot/sensitive');
+const { needsPerson, isDemand, mustReachPerson } = require('../../../services/bot/sensitive');
 
 describe('needsPerson — rule questions are answered', () => {
   test.each([
@@ -59,4 +59,18 @@ describe('isDemand — skip the account tools and go straight to a person', () =
   test.each(['where is my refund', 'did my refund go through?', 'just cancel it and refund my money'])(
     'no: %s', (q) => { expect(isDemand(q)).toBe(false); },
   );
+});
+
+// The free-talking Tithi decides most handovers herself. This is the net under her, so it must
+// catch a person's own trouble and leave their work questions alone.
+describe('mustReachPerson — a person takes it even if she forgot', () => {
+  test.each([
+    'I was charged twice', 'i paid 2 times for the same booking pls help', 'my account was hacked',
+    'someone made an unauthorised payment from my card', 'refund me', 'delete my account', 'I am locked out of my account',
+  ])('yes: %s', (q) => { expect(mustReachPerson(q)).toBe(true); });
+  test.each([
+    'write a message to a client who wants a refund', 'what if my account gets hacked',
+    'clients dispute my fee, what do I say', 'how do I report fraud', 'if the host cancels do i get a refund',
+    'how do I stop my page being hacked', 'tell me a joke', '',
+  ])('no: %s', (q) => { expect(mustReachPerson(q)).toBe(false); });
 });
