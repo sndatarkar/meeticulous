@@ -9,7 +9,7 @@ export default function LpFaq() {
         </h2>
         <div className="mt-10 divide-y divide-black/5 rounded-[16px] border border-black/5 bg-white px-6 shadow-sm">
           {FAQ.map((item) => (
-            <details key={item.q} className="group py-5">
+            <details key={item.q} name="faq" className="group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-base font-semibold text-ink marker:content-none">
                 {item.q}
                 <span className="text-primary transition-transform duration-200 group-open:rotate-45">
