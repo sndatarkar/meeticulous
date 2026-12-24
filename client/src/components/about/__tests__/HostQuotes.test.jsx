@@ -1,33 +1,30 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import HostQuotes from "../HostQuotes";
 import { testimonials, team } from "../aboutContent";
 
+const current = () => document.querySelector('figure[aria-hidden="false"]');
+
 describe("HostQuotes", () => {
-  it("renders every host's name and quote visibly (no hover required)", () => {
+  it("keeps every host's quote in the page and shows one at a time", () => {
     render(<HostQuotes />);
     testimonials.items.forEach((t) => {
-      expect(screen.getByText(t.name)).toBeInTheDocument();
       expect(screen.getByText((text) => text.includes(t.quote))).toBeInTheDocument();
     });
+    expect(document.querySelectorAll('figure[aria-hidden="false"]')).toHaveLength(1);
+    expect(current().textContent).toContain(testimonials.items[0].quote);
   });
 
-  it("highlights one quote at a time; arrows, keys and side-card clicks move it (looping)", () => {
+  it("choosing a host shows that host's quote", () => {
     render(<HostQuotes />);
-    const current = () => document.querySelector('figure[aria-current="true"]');
-    const items = testimonials.items;
-    expect(current().textContent).toContain(items[0].name);
-
-    fireEvent.click(screen.getByRole("button", { name: "Next testimonial" }));
-    expect(current().textContent).toContain(items[1].name);
-
-    fireEvent.keyDown(screen.getByRole("region", { name: /what hosts tell us/i }), { key: "ArrowLeft" });
-    fireEvent.click(screen.getByRole("button", { name: "Previous testimonial" }));
-    expect(current().textContent).toContain(items[items.length - 1].name);
-
-    // Clicking a side card brings it to the centre.
-    fireEvent.click(screen.getByText(items[1].name).closest("figure"));
-    expect(current().textContent).toContain(items[1].name);
+    const list = within(screen.getByRole("list", { name: /choose a host/i }));
+    testimonials.items.forEach((t) => {
+      const button = list.getByRole("button", { name: new RegExp(t.name.replace(/\./g, "\\.")) });
+      fireEvent.click(button);
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+      expect(current().textContent).toContain(t.quote);
+      expect(current().textContent).toContain(t.name);
+    });
   });
 
   it("renders the section heading", () => {

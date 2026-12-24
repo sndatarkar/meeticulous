@@ -21,7 +21,7 @@ export const hero = {
   ctaPrimary: "Create your booking page, free",
   ctaPrimaryHref: ROUTE_START,
   ctaGhost: "More about us",
-  // In-page anchor on the story section right under the hero (ProblemSection).
+  // In-page anchor on the founder's letter, just above the FAQ (ProblemSection).
   ctaGhostHref: "#our-story",
 };
 
@@ -57,6 +57,9 @@ export const problem = {
   ],
   // The founder's own signature (supplied 2026-12-24, kept in its blue ink), above the printed name.
   signature: { image: "/about/founder-signature.webp", name: "Shubham Datarkar", role: "Founder" },
+  // The four prints beside the letter. null = blank print. Real photos arrive with the
+  // release: replace a null with { src: "/about/<file>.webp", alt: "what it shows" }.
+  photos: [null, null, null, null],
   // Before/after cards: each row is one pain ("The old way") and its fix
   // ("A smoother way"), each with a short title + one line.
   rows: [
