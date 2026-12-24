@@ -4,7 +4,7 @@
 
 import { Fragment } from 'react';
 import { Check } from 'lucide-react';
-import { CHECKED_LABEL } from '../../../data/competitors';
+import { CHECKED_LABEL, STRIPE_INDIA } from '../../../data/competitors';
 import {
   FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT,
   STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT,
@@ -101,7 +101,7 @@ export default function ComparisonTable() {
         </div>
         <p className="mx-auto mb-0 mt-6 max-w-[45rem] text-pretty text-center text-sm leading-relaxed text-[color:var(--fg-2)]">
           &ldquo;Not listed&rdquo; means the {C.name} pages we read don&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
-          Payment gateway fees are extra on appointments. Prices checked {CHECKED_LABEL} on{' '}
+          Payment gateway fees are extra on appointments. {STRIPE_INDIA} Prices checked {CHECKED_LABEL} on{' '}
           <a href={C.source} target="_blank" rel="nofollow noopener noreferrer" className="underline underline-offset-2">{C.name} pricing</a>.
           Meeticulous is not affiliated with {C.name}.
         </p>
