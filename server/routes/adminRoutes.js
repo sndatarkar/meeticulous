@@ -169,6 +169,8 @@ router.post('/community/reports/:id/resolve',          requireAdmin('community.m
 router.get('/community/content',                       requireAdmin('community.view'),     communityAdmin.searchContent);
 router.post('/community/content/posts/:id/pin',        requireAdmin('community.moderate'), communityAdmin.pin);
 router.post('/community/content/:type/:id/moderate',   requireAdmin('community.moderate'), communityAdmin.moderate);
+router.get('/community/tithi-ideas',                   requireAdmin('community.view'),     communityAdmin.getTithiIdeas);
+router.put('/community/tithi-ideas',                   requireAdmin('community.moderate'), communityAdmin.putTithiIdeas);
 router.get('/community/members',                       requireAdmin('community.view'),     communityAdmin.listMembers);
 router.patch('/community/members/:userId',             requireAdmin('community.moderate'), communityAdmin.patchMember);
 router.patch('/community/spaces/:key',                 requireAdmin('community.moderate'), communityAdmin.patchSpace);

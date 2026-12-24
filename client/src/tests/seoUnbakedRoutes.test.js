@@ -12,7 +12,7 @@ const prerender = read('../../scripts/prerender.mjs');
 const sitemap = read('../../../server/services/sitemapService.js');
 
 describe('S-7: baked + sitemapped', () => {
-  it.each(['/how-it-works', '/agents'])('%s is prerendered and in sitemap STATIC_ROUTES', (route) => {
+  it.each(['/how-it-works', '/agents', '/security', '/features', '/features/cancellations-and-refunds'])('%s is prerendered and in sitemap STATIC_ROUTES', (route) => {
     expect(prerender).toContain(`'${route}',`);
     expect(sitemap).toMatch(new RegExp(`path: '${route}',`));
   });
@@ -28,7 +28,6 @@ describe('S-7: edge redirects', () => {
   const to = (source) => vercel.redirects.find((r) => r.source === source);
 
   it.each([
-    ['/features', '/appointment-booking-software'],
     ['/for', '/solutions'],
     ['/get-in-touch', '/contact'],
     ['/register', '/become-a-host'],
