@@ -24,8 +24,8 @@
 .careers-hero__tag { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid #e5e6ec; border-radius: 7px; background: #ffffffef; color: #656d7b; font-size: clamp(9px, 2.1cqw, 12px); line-height: 1.2; white-space: nowrap; box-shadow: 0 3px 7px #41475c05; text-decoration: none; }
 .careers-hero__tag--remote { left: 14%; top: 19%; }
 .careers-hero__tag--remote svg { color: #dfbd49; }
-.careers-hero__tag--calm { left: 46%; top: 11%; }
-.careers-hero__tag--calm svg { color: #df87ba; }
+.careers-hero__tag--clear { left: 46%; top: 11%; }
+.careers-hero__tag--clear svg { color: #df87ba; }
 .careers-hero__tag--roles { right: 7%; top: 23%; }
 .careers-hero__tag--roles svg { color: #ee9345; }
 .careers-hero__tag--roles:hover { color: var(--mt-maroon); border-color: #c7869b; text-decoration: none; }

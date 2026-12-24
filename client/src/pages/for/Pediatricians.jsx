@@ -97,7 +97,7 @@ const METRICS = [
 const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 4);
 
 const OLD_WAY = ['Parents call to book', 'Forgotten vaccination visits', 'Fees chased at the desk', 'A paper appointment register', 'Double-booked slots'];
-const NEW_WAY = ['A booking link parents use in a minute', 'Reminders before every booked vaccination visit', 'Fees paid upfront over UPI', 'One calm, synced clinic calendar', 'Conflict-free slots, always accurate'];
+const NEW_WAY = ['A booking link parents use in a minute', 'Reminders before every booked vaccination visit', 'Fees paid upfront over UPI', 'One synced clinic calendar', 'Conflict-free slots, always accurate'];
 
 const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
@@ -107,7 +107,7 @@ const TRUST_STRIP = [
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for paediatricians and child-care clinics?', a: 'Yes, for one paediatrician’s calendar per account. If your clinic has several doctors, each one runs their own account and link for now. Meeticulous manages your services, availability, appointments and communication from one place — so parents can book without calling and your reception stays calm. It is a scheduling and payment tool, not a medical-records system.' },
+  { q: 'Is Meeticulous suitable for paediatricians and child-care clinics?', a: 'Yes, for one paediatrician’s calendar per account. If your clinic has several doctors, each one runs their own account and link for now. Meeticulous manages your services, availability, appointments and communication from one place — so parents can book without calling and your reception isn’t tied to the phone. It is a scheduling and payment tool, not a medical-records system.' },
   { q: 'Can parents book appointments online?', a: 'Yes. A parent opens your booking link, chooses a service such as a consultation or vaccination, picks a convenient time and confirms — in under a minute, no calls needed.' },
   { q: 'Can I send vaccination reminders?', a: 'Meeticulous reminds parents 24 hours and 1 hour before a booked visit, by email and WhatsApp (WhatsApp on every Pro booking, and for your first 14 days of bookings on Starter). It does not track when the next dose is due.' },
   { q: 'Can I offer same-day sick visits and online consultations?', a: 'Yes. Open same-day slots for sick visits, and offer online consultations with automatic Google Meet links for quick follow-ups — or mark a service as in-clinic.' },
@@ -260,7 +260,7 @@ export default function Pediatricians() {
                 <span style={{ color: 'var(--ca-primary)' }}>pediatricians and child-care clinics.</span> Parents book without calling.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
-                Meeticulous is appointment booking software for pediatricians — parents book consultations and vaccinations, pay upfront, and get gentle reminders, so your waiting room stays calm.
+                Meeticulous is appointment booking software for pediatricians — parents book consultations and vaccinations, pay upfront, and get gentle reminders, so your front desk stops chasing.
               </Reveal>
               <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
                 <CtaButton to={START} className="w-full sm:w-auto">Set Up My Clinic Page <ArrowRight size={16} /></CtaButton>
@@ -409,7 +409,7 @@ export default function Pediatricians() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              From a busy front desk to <span style={{ color: 'var(--ca-ink)' }}>a calm one.</span>
+              From a ringing front desk to <span style={{ color: 'var(--ca-ink)' }}>a booked one.</span>
             </Reveal>
           </div>
           <div className="mt-12 space-y-6">
@@ -517,7 +517,7 @@ export default function Pediatricians() {
 
         <div className="mx-auto max-w-none rounded-[28px] px-6 py-12 text-center sm:px-12 sm:py-16" style={{ background: 'var(--ca-cream)' }}>
           <Reveal as="h2" delay={0.04} className="mx-auto max-w-2xl font-heading text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">
-            Children&apos;s clinics deserve tools as caring as their care. Meeticulous turns a ringing phone and a paper register into <span style={{ color: 'var(--ca-ink)' }}>one friendly booking platform</span> — calm for your desk, easy for parents.
+            Children&apos;s clinics deserve tools as caring as their care. Meeticulous turns a ringing phone and a paper register into <span style={{ color: 'var(--ca-ink)' }}>one friendly booking platform</span> — less work for your desk, easy for parents.
           </Reveal>
           <Reveal delay={0.1} className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {TRUST_STRIP.map((it) => (

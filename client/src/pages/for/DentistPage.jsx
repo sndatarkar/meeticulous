@@ -261,7 +261,7 @@ export default function DentistPage() {
     description: 'Appointment booking software for dentists and dental clinics in India. Patients book and pay online, with reminders before every visit. Free to start.',
     keywords: 'dental clinic appointment software, dentist booking software india, dental practice scheduling, patient appointment booking, dental clinic management booking',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
-    ogDescription: 'Patients book and pay online, get WhatsApp reminders, and your front desk spends less time on the phone. A calm scheduling page for dental clinics in India.',
+    ogDescription: 'Patients book and pay online, get WhatsApp reminders, and your front desk spends less time on the phone. One booking page for dental clinics in India.',
   };
 
   // One @graph (WebSite · Organization · WebPage · SoftwareApplication · Service ·
@@ -661,7 +661,7 @@ export default function DentistPage() {
           <div className="order-1 text-center lg:order-2 lg:text-left">
             <Reveal as="h2" delay={0.05} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Small practices deserve better tools.</Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-slate-600">
-              Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, WhatsApp messages, a paper register and payment tools, your clinic manages patient appointments from one calm platform — a scheduling and payment tool, not a dental-records system.
+              Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, WhatsApp messages, a paper register and payment tools, your clinic manages patient appointments from one place — a scheduling and payment tool, not a dental-records system.
             </Reveal>
             <Reveal delay={0.12} className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:flex-nowrap lg:justify-start">
               {TRUST_STRIP.map((it) => (

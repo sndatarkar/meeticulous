@@ -130,7 +130,7 @@ function renderCardHtml(card) {
   const kickerHtml = card.kicker ? `<div class="kicker">${esc(card.kicker)}</div>` : '';
 
   if (card.archetype === 'crimson') {
-    const fsPx = fontSizeFor(card.line1, card.line2, 82);
+    const fsPx = card.fontSize || fontSizeFor(card.line1, card.line2, 82);
     const w = card.assetWidth || 500;
     return `<!DOCTYPE html><html><head><style>${BASE_CSS}
       .stage { position: relative; width: 1200px; height: 630px; background: #960D32; overflow: hidden; }
@@ -142,7 +142,7 @@ function renderCardHtml(card) {
         mask-image: radial-gradient(120% 110% at 100% 0%, #000 0%, transparent 58%);
       }
       .wordmark { position: absolute; top: 56px; left: 72px; height: 34px; z-index: 10; }
-      .copy { position: absolute; left: 72px; top: ${card.kicker ? 158 : 190}px; z-index: 10; max-width: 575px; }
+      .copy { position: absolute; left: 72px; top: ${card.kicker ? 158 : 190}px; z-index: 10; max-width: ${card.copyWidth || 575}px; }
       .kicker { color: #FF9FB0; }
       .art {
         position: absolute; right: 40px; bottom: 54px;
