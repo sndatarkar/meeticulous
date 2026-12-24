@@ -33,7 +33,7 @@ import ProfessionLandingV2 from './ProfessionLandingV2';
 import { getV2Landing } from './professionLandingV2Data';
 import { FEES_LINE } from './planFacts';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
-import FooterFade from '../../components/common/footer/FooterFade';
+import './forTheme.css';
 
 const ROUTE_START = '/become-a-host';
 
@@ -149,7 +149,7 @@ function BookingMock({ mock, label }) {
           </div>
           <div className="pl-1 pt-6">
             <div className="text-sm font-bold text-[color:var(--lp-primary)]">{mock.practice}</div>
-            <span className="mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: 'color-mix(in srgb, var(--lp-accent) 14%, transparent)', color: 'var(--lp-accent-cta)' }}>
+            <span className="mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: 'color-mix(in srgb, var(--lp-accent) 14%, transparent)', color: 'var(--lp-primary)' }}>
               {mock.practiceTag}
             </span>
           </div>
@@ -170,7 +170,7 @@ function BookingMock({ mock, label }) {
           </div>
           <div className="mt-3 flex items-center gap-1.5 pl-0.5 text-[10px] font-medium text-neutral-500">
             <ShieldCheck size={12} style={{ color: 'var(--lp-accent-cta)' }} />
-            Fee paid securely before the consultation
+            Fee paid securely at booking
           </div>
         </div>
       </div>
@@ -220,7 +220,7 @@ function ProfessionLandingV1() {
   // to an unrelated page), which is exactly what we're clearing from Search Console.
   if (!data) return <ErrorPage code={404} />;
 
-  const { theme, seo, hero, socialProof, trust, stats, painPoints, features, headings, pricing, faq, finalCta, midCtas = {}, madeFor, label } = data;
+  const { theme, seo, hero, socialProof, trust, stats, painPoints, features, headings, pricing, faq, midCtas = {}, madeFor, label } = data;
   const canonical = `${SITE_URL}/for/${data.slug}`;
 
   // ── JSON-LD graph — SEO + AEO + GEO ──────────────────────────────────────
@@ -276,7 +276,7 @@ function ProfessionLandingV1() {
   };
 
   return (
-    <div className="overflow-x-clip bg-white text-[color:var(--lp-primary)]" style={styleVars}>
+    <div className="for-theme overflow-x-clip bg-white text-[color:var(--lp-primary)]" style={styleVars}>
       <Seo
         title={seo.title}
         description={seo.description}
@@ -302,7 +302,7 @@ function ProfessionLandingV1() {
               className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full object-cover object-center lg:block"
             />
             <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
-              <div className="w-full py-14 text-center sm:py-16 lg:max-w-[40rem] lg:py-0 lg:text-left">
+              <div className="w-full py-14 text-center sm:py-16 lg:max-w-[32rem] xl:max-w-[40rem] lg:py-0 lg:text-left">
                 <Reveal as="p" className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--lp-accent-cta)' }}>
                   {hero.eyebrow}
                 </Reveal>
@@ -341,7 +341,7 @@ function ProfessionLandingV1() {
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           {/* LEFT — copy */}
           <div className="text-center text-white lg:text-left">
-            <Reveal as="p" className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--lp-accent)' }}>
+            <Reveal as="p" className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: 'color-mix(in srgb, var(--lp-accent) 55%, white)' }}>
               {hero.eyebrow}
             </Reveal>
             <Reveal instant as="h1" delay={0.05} className="mt-5 text-[clamp(2rem,5.4vw,3.6rem)] font-bold leading-[1.08] tracking-[-0.02em] text-white">
@@ -362,7 +362,7 @@ function ProfessionLandingV1() {
                 {hero.ctaText}
                 <ArrowRight size={16} />
               </Link>
-              <span className="hidden lg:flex items-center gap-1.5 text-xs text-white/50">
+              <span className="hidden lg:flex items-center gap-1.5 text-xs text-white/70">
                 <Check size={13} style={{ color: 'var(--lp-accent)' }} />
                 {hero.microcopy}
               </span>
@@ -374,7 +374,7 @@ function ProfessionLandingV1() {
                 {HERO_FACES.map((f, i) => <HeroFace key={i} src={f} />)}
               </div>
               <div className="text-left">
-                <p className="max-w-xs text-xs text-white/50">{socialProof}</p>
+                <p className="max-w-xs text-xs text-white/70">{socialProof}</p>
               </div>
             </Reveal>
           </div>
@@ -534,14 +534,14 @@ function ProfessionLandingV1() {
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="text-center lg:text-left">
-            <Reveal as="span" className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide" style={{ backgroundColor: 'color-mix(in srgb, var(--lp-accent) 14%, transparent)', color: 'var(--lp-accent-cta)' }}>
+            <Reveal as="span" className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide" style={{ backgroundColor: 'color-mix(in srgb, var(--lp-accent) 14%, transparent)', color: 'var(--lp-primary)' }}>
               <span className="inline-block h-2 w-2 rounded-full" style={{ background: 'var(--lp-accent-cta)' }} /> Live right now
             </Reveal>
             <Reveal as="h2" delay={0.05} className="mt-5 text-3xl font-bold leading-tight sm:text-4xl">
               Not a mockup. <span style={{ color: 'var(--lp-accent-cta)' }}>A real Meeticulous page.</span>
             </Reveal>
             <Reveal as="p" delay={0.08} className="mx-auto mt-4 max-w-md text-base leading-relaxed text-neutral-500 lg:mx-0">
-              Everything you have seen is the actual product — profile, services, prices and a working Book Now button. Here is a live page you can open and book this second.
+              This is a live host profile with its own services and prices. Open it, pick a service and book.
             </Reveal>
             <Reveal delay={0.14} className="mt-7">
               <Link to="/sndatarkar" className="inline-flex items-center justify-center gap-2 rounded-full border px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline" style={{ borderColor: 'var(--lp-accent-cta)', color: 'var(--lp-accent-cta)' }}>
@@ -554,7 +554,7 @@ function ProfessionLandingV1() {
               <source media="(max-width: 640px)" srcSet="/images/real-page-mobile.webp" />
               <img
                 src="/images/real-page.webp"
-                alt="A real, live Meeticulous booking page — profile, services, prices and a Book Now button"
+                alt="A live Meeticulous host profile showing the host, their services and prices"
                 width="1440"
                 height="900"
                 loading="lazy"
@@ -569,7 +569,7 @@ function ProfessionLandingV1() {
       {/* ════════════════ PRICING TEASER ════════════════ */}
       <section id="pricing" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--lp-tint)' }}>
         <div className="mx-auto max-w-3xl text-center">
-          <Reveal as="span" className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wide" style={{ backgroundColor: 'color-mix(in srgb, var(--lp-accent) 14%, transparent)', color: 'var(--lp-accent-cta)' }}>
+          <Reveal as="span" className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wide" style={{ backgroundColor: 'color-mix(in srgb, var(--lp-accent) 14%, transparent)', color: 'var(--lp-primary)' }}>
             <Sparkles size={13} /> {pricing.hook}
           </Reveal>
           <Reveal as="h2" delay={0.05} className="mt-5 text-3xl font-bold leading-tight sm:text-4xl">
@@ -609,31 +609,6 @@ function ProfessionLandingV1() {
           </div>
         </div>
       </section>
-
-      {/* ════════════════ FINAL CTA (dark, themed, urgency) ════════════════ */}
-      <section
-        className="relative overflow-hidden ft-fade-pad px-5 py-24 text-center text-white sm:px-8"
-        style={{ background: 'linear-gradient(160deg, var(--lp-hero-from), var(--lp-hero-to))' }}
-      >
-        <FooterFade />
-        <div className="mx-auto w-full lg:w-[70%]">
-
-          {finalCta.urgency && (
-            <Reveal as="p" delay={0.04} className="mt-6 text-sm font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--lp-accent)' }}>
-              {finalCta.urgency}
-            </Reveal>
-          )}
-          <Reveal as="h2" delay={0.08} className="text-3xl font-bold leading-tight text-white sm:text-4xl">
-            {finalCta.headline}
-          </Reveal>
-          <Reveal as="p" delay={0.12} className="mx-auto mt-4 text-base text-white/70">
-            {finalCta.subline}
-          </Reveal>
-          <Reveal delay={0.18} className="mt-8">
-          </Reveal>
-        </div>
-      </section>
-
     </div>
   );
 }

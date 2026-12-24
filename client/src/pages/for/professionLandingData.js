@@ -22,6 +22,7 @@
  */
 
 import { ogCard } from '../../config/ogImages.js';
+import { PREMIUM_PER_DAY } from '../../data/plans.js';
 import { GOODS_FAQ, REFUND_LINE, WHATSAPP_LINE } from './planFacts.js';
 import {
   Scale, PhoneOff, IndianRupee, CalendarX2, MessageSquareX, FileClock,
@@ -99,7 +100,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: Clock3, value: '24/7', label: 'Consultations booked, even mid-hearing' },
       { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: PREMIUM_PER_DAY, label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
 
@@ -208,14 +209,6 @@ export const PROFESSION_LANDING = {
       },
     },
 
-    // ── Final CTA ────────────────────────────────────────────────────────────
-    finalCta: {
-      icon: Landmark,
-      urgency: 'Every missed call is a client who booked someone else.',
-      headline: 'Run a practice, not an inbox.',
-      subline: 'Set up your consultation booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Create My Booking Page',
-    },
 
     // ── Section headings (profession-specific, not homepage reuse) ───────────
     headings: {
@@ -293,7 +286,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Appointments booked, even after clinic hours' },
       { icon: TrendingDown, value: '1 in 5', label: 'Appointments go no-show industry-wide — reminders win them back' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: PREMIUM_PER_DAY, label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your clinic page' },
     ],
 
@@ -401,14 +394,6 @@ export const PROFESSION_LANDING = {
       },
     ],
 
-    // ── Final CTA ────────────────────────────────────────────────────────────
-    finalCta: {
-      icon: HeartPulse,
-      urgency: 'Every missed call is a patient who booked another clinic.',
-      headline: 'More care, less front desk.',
-      subline: 'Set up your clinic’s booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Create My Clinic Page',
-    },
 
     // ── Section headings ─────────────────────────────────────────────────────
     headings: {
@@ -484,7 +469,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Sessions booked, even between engagements' },
       { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: PREMIUM_PER_DAY, label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
 
@@ -592,14 +577,6 @@ export const PROFESSION_LANDING = {
       },
     ],
 
-    // ── Final CTA ────────────────────────────────────────────────────────────
-    finalCta: {
-      icon: TrendingUp,
-      urgency: 'Every slow email reply is a client who booked another consultant.',
-      headline: 'Advise more. Schedule less.',
-      subline: 'Set up your consulting booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Create My Booking Page',
-    },
 
     // ── Section headings ─────────────────────────────────────────────────────
     headings: {
@@ -675,7 +652,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Appointments booked, even after closing' },
       { icon: TrendingDown, value: 'Fewer', label: 'No-shows, thanks to upfront payment + reminders' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: PREMIUM_PER_DAY, label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your salon page' },
     ],
 
@@ -783,14 +760,6 @@ export const PROFESSION_LANDING = {
       },
     ],
 
-    // ── Final CTA ────────────────────────────────────────────────────────────
-    finalCta: {
-      icon: Sparkles,
-      urgency: 'Every missed call is a client who booked another salon.',
-      headline: 'More time behind the chair.',
-      subline: 'Set up your salon’s booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Create My Salon Page',
-    },
 
     // ── Section headings ─────────────────────────────────────────────────────
     headings: {
@@ -866,7 +835,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Calls booked, across any client time zone' },
       { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: PREMIUM_PER_DAY, label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
 
@@ -974,14 +943,6 @@ export const PROFESSION_LANDING = {
       },
     ],
 
-    // ── Final CTA ────────────────────────────────────────────────────────────
-    finalCta: {
-      icon: Laptop,
-      urgency: 'Every unpaid invoice is time you’ll never bill again.',
-      headline: 'Do the work. Skip the admin.',
-      subline: 'Set up your freelance booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Create My Booking Page',
-    },
 
     // ── Section headings ─────────────────────────────────────────────────────
     headings: {
@@ -1057,7 +1018,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Sessions booked, any hour' },
       { icon: TrendingDown, value: 'Fewer', label: 'No-shows, thanks to prepaid + reminders' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: PREMIUM_PER_DAY, label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
 
@@ -1166,14 +1127,6 @@ export const PROFESSION_LANDING = {
       GOODS_FAQ,
     ],
 
-    // ── Final CTA ────────────────────────────────────────────────────────────
-    finalCta: {
-      icon: Zap,
-      urgency: 'Every empty slot is income you can’t make back.',
-      headline: 'More reps. Less admin.',
-      subline: 'Set up your training booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.',
-      ctaText: 'Create My Booking Page',
-    },
 
     // ── Section headings ─────────────────────────────────────────────────────
     headings: {
@@ -1232,7 +1185,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Lessons & demos booked, any hour' },
       { icon: TrendingDown, value: 'Fewer', label: 'No-shows, thanks to prepaid + reminders' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: PREMIUM_PER_DAY, label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
@@ -1263,12 +1216,11 @@ export const PROFESSION_LANDING = {
       { q: 'Is it suitable for coaching institutes and online educators?', a: 'Yes, for one teacher’s calendar per account. Tutors, music and language teachers, exam-prep coaches and online educators can take 1:1 bookings and payments from one link. If your institute has several teachers, each one runs their own account and link for now.' },
       GOODS_FAQ,
     ],
-    finalCta: { icon: GraduationCap, urgency: 'Every empty slot is a student who booked elsewhere.', headline: 'More teaching. Less timetabling.', subline: 'Set up your class booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.', ctaText: 'Create My Booking Page' },
+    madeFor: "India's Tutors & Educators",
     headings: {
       problems: { eyebrow: 'The daily friction', title: 'Teaching well is the job.', titleAccent: 'The timetable shouldn’t be.' },
       features: { eyebrow: 'What you get', title: 'A booking page that works like your', titleAccent: 'own class coordinator.' },
     },
-    madeFor: "India's Tutors & Educators",
   },
 
   photographers: {
@@ -1320,7 +1272,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Shoots booked, even between sessions' },
       { icon: TrendingDown, value: 'Fewer', label: 'Cancellations, thanks to upfront payment' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: PREMIUM_PER_DAY, label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
@@ -1350,13 +1302,12 @@ export const PROFESSION_LANDING = {
       { q: 'Do clients need an app to book?', a: 'No. Clients open your link, pick a slot and pay — no app or account needed. It works straight from your Instagram bio or website.' },
       { q: 'Is it suitable for wedding, portrait and event photographers?', a: 'Yes. Wedding, portrait, product, event and pre-wedding photographers, plus videographers and studios, can all use Meeticulous for shoot bookings and payments.' },
     ],
-    finalCta: { icon: Camera, urgency: 'Every unbooked slot is a shoot that went to another photographer.', headline: 'More shooting. Less scheduling.', subline: 'Set up your photography booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.', ctaText: 'Create My Booking Page' },
+    madeFor: "India's Photographers",
     headings: {
       problems: { eyebrow: 'The daily friction', title: 'Making great images is the job.', titleAccent: 'The booking shouldn’t be.' },
       features: { eyebrow: 'What you get', title: 'Appointment booking software that works like your', titleAccent: 'own studio manager.' },
       testimonials: { title: 'Built for how shoots really get booked.', subtitle: 'Photographers and studios — shoots booked and paid, without the back-and-forth.' },
     },
-    madeFor: "India's Photographers",
   },
 
   events: {
@@ -1406,7 +1357,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Consultations booked, any hour' },
       { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: PREMIUM_PER_DAY, label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
@@ -1436,13 +1387,12 @@ export const PROFESSION_LANDING = {
       { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
       { q: 'Is it suitable for wedding planners and decorators?', a: 'Yes. Wedding and event planners, decorators, caterers and venue managers can all use Meeticulous for consultation bookings and payments from one link.' },
     ],
-    finalCta: { icon: Sparkles, urgency: 'Every unanswered enquiry is an event that went to another planner.', headline: 'More celebrations. Less coordination.', subline: 'Set up your event booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.', ctaText: 'Create My Booking Page' },
+    madeFor: "India's Event Planners",
     headings: {
       problems: { eyebrow: 'The daily friction', title: 'Creating memorable events is the job.', titleAccent: 'Event scheduling shouldn’t be.' },
       features: { eyebrow: 'What you get', title: 'Appointment booking software that works like your', titleAccent: 'own event coordinator.' },
       testimonials: { title: 'Built for how events really come together.', subtitle: 'Planners and organisers — consultations booked and paid, without the chaos.' },
     },
-    madeFor: "India's Event Planners",
   },
 
   agencies: {
@@ -1492,7 +1442,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Discovery calls booked, any hour' },
       { icon: Wallet, value: 'Upfront', label: 'Paid strategy sessions, money in first' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: PREMIUM_PER_DAY, label: 'A day for the top, unlimited plan' },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
@@ -1522,13 +1472,12 @@ export const PROFESSION_LANDING = {
       { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
       { q: 'Is it suitable for design, marketing and dev studios?', a: 'Yes. Design, branding, marketing, development and creative studios can use Meeticulous to take discovery calls and collect payments from one link, with one calendar per account.' },
     ],
-    finalCta: { icon: TrendingUp, urgency: 'Every slow reply is a lead that booked a competitor.', headline: 'More pitches. Less scheduling.', subline: 'Set up your agency booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.', ctaText: 'Create My Booking Page' },
+    madeFor: "India's Agencies & Studios",
     headings: {
       problems: { eyebrow: 'The daily friction', title: 'Winning great clients is the job.', titleAccent: 'Client scheduling shouldn’t be.' },
       features: { eyebrow: 'What you get', title: 'Appointment booking software that works like your', titleAccent: 'own client-services lead.' },
       testimonials: { title: 'Built for how agencies really run.', subtitle: 'Studios and teams — discovery calls booked without the admin.' },
     },
-    madeFor: "India's Agencies & Studios",
   },
 };
 
@@ -1700,14 +1649,6 @@ PROFESSION_LANDING.therapists = {
       a: 'You can start free on the Starter plan, which charges 9% per paid appointment. Pro costs ₹199 a month or ₹1,199 a year, GST included, with 0% commission on appointments. Clients pay a ₹10 Platform Fee, GST included, on appointments of ₹300 or more, and gateway charges and TDS/TCS apply separately on both plans.',
     },
   ],
-
-  finalCta: {
-    icon: HeartPulse,
-    urgency: 'Every unanswered enquiry is a client who may look elsewhere.',
-    headline: 'More sessions. Less admin.',
-    subline: 'Set up your therapy booking page in minutes. Free to start, no card required, cancel anytime.',
-    ctaText: 'Create My Booking Page',
-  },
 
   headings: {
     problems: { eyebrow: 'The daily friction', title: 'Holding space for clients is the job.', titleAccent: 'The scheduling shouldn’t be.' },
@@ -1883,14 +1824,6 @@ PROFESSION_LANDING['yoga-instructors'] = {
     },
     GOODS_FAQ,
   ],
-
-  finalCta: {
-    icon: Sparkles,
-    urgency: 'Every unanswered enquiry is a student who may join another class.',
-    headline: 'More practice. Less admin.',
-    subline: 'Set up your yoga booking page in minutes. Free to start, no card required, cancel anytime.',
-    ctaText: 'Create My Booking Page',
-  },
 
   headings: {
     problems: { eyebrow: 'The daily friction', title: 'Teaching a good class is the job.', titleAccent: 'Fee follow-ups shouldn’t be.' },
