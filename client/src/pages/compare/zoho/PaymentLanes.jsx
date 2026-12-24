@@ -111,7 +111,7 @@ function Lane({ lane, other, ours, shown, data }) {
   const picture = (i) => <Picture pic={lane.steps[i].pic} ours={ours} {...data} />;
   return (
     <div className={shown ? '' : 'hidden'}>
-      <h3 className="mb-0 text-center text-[21px] font-semibold leading-[1.3] text-ink lg:text-[27px]">{lane.name}: {mineOf(lane)} of {lane.steps.length} steps on you</h3>
+      <h3 className="mb-0 text-center text-[21px] font-semibold leading-[1.3] text-ink [text-wrap:balance] lg:text-[27px]">{lane.name}: {mineOf(lane)} of {lane.steps.length} steps on you</h3>
       <p className="mt-1.5 text-center text-[15px] text-muted">{other.name}: {mineOf(other)} of {other.steps.length}</p>
       <div className="mt-6 grid gap-10 rounded-xl border-2 border-neutral-200 bg-white p-[12px] sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-[40px] lg:p-[30px]">
         <ol className="grid content-center divide-y divide-neutral-200">
