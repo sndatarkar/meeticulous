@@ -1773,6 +1773,24 @@ const TEMPLATES = [
     cta_label: '{{#page_closed}}Open my memberships{{/page_closed}}{{^page_closed}}See the membership page{{/page_closed}}', cta_url: '{{join_url}}',
   },
 
+  // Sent up to four times, always the same (services/community/suspendedHostEmails.js). renews_on
+  // is empty while a failed payment is being retried. No reason for the suspension, no promises.
+  {
+    event_key: 'MEMBERSHIP_HOST_SUSPENDED', audience: 'all', category: 'Payments', sender_key: 'payments',
+    name: 'Membership — Host Suspended', subject: 'Please cancel your {{tier_name}} membership payment',
+    preview_text: "{{host_name}}'s account is suspended. Your next payment is {{#renews_on}}on {{renews_on}}{{/renews_on}}{{^renews_on}}due now{{/renews_on}}.",
+    email_category: 'Action Needed',
+    email_reason: 'You received this because you have an automatic payment for a membership on Meeticulous.',
+    html_content:
+      design({ family: 'transactional', status: 'pending', label: 'Action needed' }) +
+      hero('Please cancel this payment', "Hi {{first_name}}, {{host_name}}'s account on Meeticulous is suspended, so their members-only posts are not available. Your automatic payment for {{tier_name}} is still on. To stop it, cancel it in your payment app.") +
+      D.EmailDetails([['Next payment', '{{#renews_on}}{{renews_on}}{{/renews_on}}{{^renews_on}}Due now{{/renews_on}}'], ['Amount', '{{#amount_due}}{{amount_due}}{{/amount_due}}{{^amount_due}}Same as your last payment{{/amount_due}}']]) +
+      D.EmailNotice({ title: 'How to cancel', body: 'UPI: open the app you paid with (Google Pay, PhonePe, Paytm or another), go to Autopay or Mandates, find this payment and cancel it.' }) +
+      D.EmailNotice({ body: "Card: open your bank's app or website, find automatic or recurring card payments, and cancel this one.", top: 8 }) +
+      small("Can't find it there? You can also cancel from your membership page.") + CTA,
+    cta_label: 'Open my membership', cta_url: '{{action_url}}',
+  },
+
   // will_retry: Razorpay is still retrying. Without it the retries have run out.
   {
     event_key: 'MEMBERSHIP_PAYMENT_FAILED', audience: 'all', category: 'Payments', sender_key: 'payments',
