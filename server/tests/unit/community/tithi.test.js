@@ -32,7 +32,7 @@ jest.mock('../../../services/botService', () => ({
   askBot: jest.fn(), answerWithoutAi: jest.fn(),
   redactPii: (s) => String(s ?? '').replace(/\b[6-9]\d{9}\b/g, '[phone]'),
 }));
-jest.mock('../../../services/community/replyGate', () => ({ decide: jest.fn(), classify: jest.fn(), appendCta: jest.fn((a) => a) }));
+jest.mock('../../../services/community/replyGate', () => ({ decide: jest.fn(), classify: jest.fn(), asksSomething: jest.fn(() => true), appendCta: jest.fn((a) => a) }));
 jest.mock('../../../services/bot/escalationService', () => ({ recordAndNotify: jest.fn() }));
 jest.mock('../../../services/bot/freeTalk', () => ({ isOn: jest.fn(async () => false) }));
 jest.mock('../../../lib/talkLimit', () => ({ take: jest.fn(async () => ({ allowed: true })) }));
@@ -856,6 +856,23 @@ describe('with free talk on', () => {
     botService.askBot.mockResolvedValue(answer({ answer: 'Write to team@meeticulous.com, @asha.' }));
     await tithi.replyToPost({ post: { ...POST, id: 'ft9' } });
     expect(posted().map((c) => c.body)).toEqual(['Write to team@meeticulous.com, asha.']);
+  });
+
+  test('a handover is never lost because her words could not be posted', async () => {
+    botService.askBot.mockResolvedValue(answer({ answer: 'Call 9876543210, our team is on it.', escalate: true }));
+    expect(await tithi.replyToMention({ item: POST, comment: { id: 'x', author_id: 'm2', body: '@tithi paid twice', status: 'visible' } })).toMatchObject({ escalated: true, tagged: true });
+    expect(posted()[0].body).toMatch(/pulling in the team[\s\S]*@team/i);
+    expect(posted()[0].body).not.toContain('9876543210');
+  });
+
+  test('AI cut out and the old path took over: chatter never becomes a support request', async () => {
+    botService.askBot.mockResolvedValue({ answer: 'x', escalate: true, source: 'escalation' }); // no freeTalk
+    replyGate.asksSomething.mockReturnValue(false);
+    expect(await tithi.replyToPost({ post: POST })).toEqual({ skipped: 'nothing_to_say' });
+    expect(await tithi.replyToMention({ item: POST, comment: { id: 'x', author_id: 'm2', body: '@tithi thanks!', status: 'visible' } })).toEqual({ skipped: 'not_a_question' });
+    expect(store.insertComment).not.toHaveBeenCalled();
+    replyGate.asksSomething.mockReturnValue(true);
+    expect(await tithi.replyToMention({ item: POST, comment: { id: 'y', author_id: 'm2', body: '@tithi refund?', status: 'visible' } })).toMatchObject({ escalated: true });
   });
 
   describe('when someone replies to her without a tag', () => {
