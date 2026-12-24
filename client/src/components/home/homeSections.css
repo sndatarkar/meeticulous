@@ -1,0 +1,41 @@
+/* Motion for the homepage sections: HowSteps drawings and the FreeOrPro path.
+   Loops run only while `.is-live` is set (the drawing is on screen). */
+.hs-art * { animation-play-state: paused; }
+.hs-art.is-live * { animation-play-state: running; }
+.hs-art text, .fop-map text { font-family: Poppins, sans-serif; }
+
+.hs-pick { animation: hs-pick 5s var(--ease-in-out) infinite; }
+.hs-cursor { animation: hs-cursor 5s var(--ease-in-out) infinite; }
+.hs-coin { animation: hs-coin 4.5s var(--ease-in-out) infinite; }
+.hs-paid { animation: hs-paid 4.5s var(--ease-out) infinite; }
+.hs-draw { stroke-dasharray: 1; animation: hs-draw 5s var(--ease-in-out) infinite; }
+.hs-leaf { animation: hs-leaf 5s var(--ease-out) infinite; }
+.hs-run { animation: hs-run 6s linear infinite; }
+.hs-day { animation: hs-day 6s var(--ease-out) infinite; }
+.hs-hour { animation: hs-hour 6s var(--ease-out) infinite; }
+@keyframes hs-pick { 0%, 20% { opacity: 0 } 32%, 90% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes hs-cursor { 0% { transform: translate(120px, 70px) } 26%, 100% { transform: none } }
+@keyframes hs-coin { 0%, 8% { transform: none } 45%, 100% { transform: translateX(212px) } }
+@keyframes hs-paid { 0%, 42% { opacity: 0; transform: translateY(8px) } 54%, 94% { opacity: 1; transform: none } 100% { opacity: 0 } }
+@keyframes hs-draw { 0%, 8% { stroke-dashoffset: 1 } 38%, 100% { stroke-dashoffset: 0 } }
+@keyframes hs-leaf { 0%, 30% { opacity: .25 } 44%, 94% { opacity: 1 } 100% { opacity: .25 } }
+@keyframes hs-run { 0% { transform: none } 80%, 100% { transform: translateX(420px) } }
+@keyframes hs-day { 0%, 20% { opacity: 0; transform: translateY(8px) } 27%, 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+@keyframes hs-hour { 0%, 49% { opacity: 0; transform: translateY(8px) } 56%, 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+
+/* FreeOrPro: a dot travels the chosen route while the route itself flows. */
+.fop-dim { opacity: .38; transition: opacity 300ms var(--ease-out); }
+.fop-dim.is-on { opacity: 1; }
+.fop-flow { stroke-dasharray: 1 17; animation: fop-flow 900ms linear infinite; }
+.fop-token { offset-rotate: 0deg; animation: fop-go 1.6s var(--ease-in-out) both; }
+.fop-ring { transform-box: fill-box; transform-origin: center; animation: fop-ring 2.4s var(--ease-out) infinite; }
+@keyframes fop-flow { to { stroke-dashoffset: -18 } }
+@keyframes fop-go { from { offset-distance: 0% } to { offset-distance: 100% } }
+@keyframes fop-ring { 0% { opacity: .7; transform: scale(1) } 70%, 100% { opacity: 0; transform: scale(1.9) } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-art *, .fop-map * { animation: none !important; }
+  .hs-draw { stroke-dasharray: none; }
+  .fop-token { offset-distance: 100%; }
+  .fop-ring { opacity: 0; }
+}
