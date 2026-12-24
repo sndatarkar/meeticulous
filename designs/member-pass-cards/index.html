@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeticulous — Guest &amp; Admin Member Passes (3 Unified Families)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page-bg:#F6F3EE;
+  --ink:#141016;
+  --muted:#5E5663;
+  --surface:#FFFFFF;
+  --border:#E4DDD5;
+  --maroon:#960D32;
+  --pink:#FF9FB0;
+
+  --font-display:"Bricolage Grotesque",system-ui,sans-serif;
+  --font-mono:"Space Grotesk",system-ui,sans-serif;
+  --font-sans:"Poppins",system-ui,sans-serif;
+  --font-serif:"Instrument Serif",Georgia,serif;
+
+  --radius-card:24px;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --shadow-card:0 22px 48px -16px rgba(15,10,25,.26),0 6px 16px -4px rgba(15,10,25,.12);
+  --shadow-card-hover:0 32px 64px -16px rgba(15,10,25,.36),0 12px 24px -6px rgba(15,10,25,.18);
+}
+
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{
+  margin:0;
+  background:var(--page-bg);
+  color:var(--ink);
+  font:400 15px/1.6 var(--font-sans);
+  overflow-x:hidden;
+}
+
+.wrap{max-width:1320px;margin:0 auto;padding:40px 64px 110px}
+@media (max-width:960px){.wrap{padding:32px 28px 80px}}
+@media (max-width:640px){.wrap{padding:24px 18px 64px}}
+
+/* Top nav */
+.top-nav{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:28px;
+}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--ink);color:#fff;
+  font:600 11px/1 var(--font-sans);letter-spacing:.14em;text-transform:uppercase;
+  padding:7px 13px;border-radius:999px;
+}
+.kicker i{width:7px;height:7px;border-radius:50%;background:#B8FF1A;display:inline-block}
+.nav-link{
+  font:600 13px/1 var(--font-sans);color:var(--ink);text-decoration:none;
+  padding:9px 15px;border-radius:999px;background:#fff;border:1.5px solid var(--border);
+  transition:border-color 150ms var(--ease-out);
+}
+.nav-link:hover{border-color:var(--ink)}
+
+/* Hero header */
+.hero{max-width:720px;margin-bottom:34px}
+h1{
+  font:800 clamp(38px,5.2vw,60px)/.98 var(--font-display);
+  letter-spacing:-.04em;color:var(--ink);margin:0 0 12px;
+}
+h1 em{font:italic 400 1.08em/1 var(--font-serif);letter-spacing:0;color:var(--maroon)}
+.lede{margin:0;color:var(--muted);font-size:15.5px;max-width:620px}
+
+/* Preview controls */
+.panel{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:22px;
+  padding:18px 22px;
+  display:flex;flex-wrap:wrap;gap:14px 16px;align-items:flex-end;
+  margin-bottom:60px;
+  box-shadow:0 10px 28px -12px rgba(20,16,22,.10);
+}
+.field{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted);flex:1 1 160px}
+.field input{
+  font:500 14px var(--font-sans);color:var(--ink);
+  background:#F9F7F4;border:1.5px solid var(--border);
+  border-radius:10px;padding:9px 12px;min-height:42px;
+  transition:border-color 150ms var(--ease-out),background 150ms var(--ease-out);
+}
+.field input:focus-visible{outline:none;background:#fff;border-color:var(--ink);box-shadow:0 0 0 3px rgba(20,16,22,.12)}
+
+.toggle{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:13.5px;font-weight:600;color:var(--ink);
+  min-height:42px;cursor:pointer;padding:0 4px;user-select:none;
+}
+.toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.toggle span{
+  width:44px;height:26px;border-radius:999px;border:1.5px solid var(--border);
+  position:relative;background:#EAE5DE;transition:background 180ms var(--ease-out),border-color 180ms var(--ease-out);
+}
+.toggle span::after{
+  content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform 180ms var(--ease-out);
+}
+.toggle input:checked+span{background:var(--ink);border-color:var(--ink)}
+.toggle input:checked+span::after{transform:translateX(18px);background:#B8FF1A}
+
+.seg{
+  display:inline-flex;background:#F3EFE9;border:1.5px solid var(--border);
+  border-radius:999px;padding:3px;gap:2px;
+}
+.seg button{
+  font:600 13px var(--font-sans);border:0;background:none;color:var(--muted);
+  padding:7px 16px;border-radius:999px;cursor:pointer;min-height:34px;
+  transition:background 150ms var(--ease-out),color 150ms var(--ease-out);
+}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+/* Family sections (STRICTLY scoped to > header so nothing leaks into cards!) */
+.family{margin-bottom:84px}
+.family > header{
+  display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;
+  border-top:2px solid var(--ink);padding-top:22px;margin-bottom:32px;
+}
+.family > header .tag{
+  font:700 11px/1 var(--font-sans);letter-spacing:.14em;text-transform:uppercase;
+  background:var(--tag-bg,var(--ink));color:var(--tag-fg,#fff);
+  padding:5px 10px;border-radius:999px;
+}
+.family > header h2{
+  font:800 clamp(26px,3vw,36px)/1.05 var(--font-display);
+  letter-spacing:-.035em;margin:0;
+}
+.family > header p{flex-basis:100%;max-width:720px;margin:4px 0 0;color:var(--muted);font-size:14.5px}
+
+/* Spacious 2-column grid */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 34px}
+@media (max-width:880px){.cards{grid-template-columns:1fr;gap:34px}}
+
+.slot-meta{
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  margin-top:14px;padding:0 6px;font-size:13px;color:var(--muted);
+}
+.slot-meta b{font-weight:700;color:var(--ink)}
+.slot-meta .code{
+  font:700 11px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--maroon);
+}
+
+/* Fanned Wallet Stack mode */
+.is-stack .cards{
+  display:grid;grid-template-columns:1fr;
+  padding:64px 0 84px;justify-items:center;
+}
+.is-stack .pass-wrap{
+  grid-area:1/1;width:min(490px,88vw);
+  transition:transform 280ms var(--ease-out);
+}
+.is-stack .slot-meta{display:none}
+.is-stack .pass-wrap:nth-child(1){transform:translate(-48%,7%) rotate(-8deg);z-index:1;--hx:-44%}
+.is-stack .pass-wrap:nth-child(2){transform:translate(-16%,-4%) rotate(-3deg);z-index:2;--hx:-14%}
+.is-stack .pass-wrap:nth-child(3){transform:translate(16%,4%) rotate(3deg);z-index:3;--hx:14%}
+.is-stack .pass-wrap:nth-child(4){transform:translate(48%,-6%) rotate(8deg);z-index:4;--hx:44%}
+.is-stack .pass-wrap:hover{
+  z-index:20;
+  transform:translate(var(--hx,0%),-14%) rotate(0deg) scale(1.04);
+}
+@media (max-width:900px){
+  .is-stack .pass-wrap:nth-child(1){transform:translate(-10%,-10%) rotate(-6deg);--hx:-6%}
+  .is-stack .pass-wrap:nth-child(2){transform:translate(-3%,-3%) rotate(-2deg);--hx:-2%}
+  .is-stack .pass-wrap:nth-child(3){transform:translate(3%,4%) rotate(2deg);--hx:2%}
+  .is-stack .pass-wrap:nth-child(4){transform:translate(10%,10%) rotate(6deg);--hx:6%}
+}
+
+/* =====================================================================
+   GUEST & ADMIN PASS FOUNDATION
+   - Circular high-contrast ee badge (no wordmark text)
+   - Host + Member Since + Price moved up & vertically center-aligned
+   - Bottom utility bar: What you get + Expiry/Renewal + View details btn
+   ===================================================================== */
+.pass-stage{perspective:1100px}
+.pass{
+  position:relative;
+  aspect-ratio:1.586/1;
+  border-radius:var(--radius-card);
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--fg);
+  box-shadow:var(--shadow-card);
+  container-type:inline-size;
+  transform-style:preserve-3d;
+  transition:transform 180ms var(--ease-out),box-shadow 220ms var(--ease-out);
+  isolation:isolate;
+}
+.pass:hover{box-shadow:var(--shadow-card-hover)}
+.pass::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 0 0 1.25px var(--edge,rgba(255,255,255,.18));
+  pointer-events:none;z-index:8;
+}
+.sheen{
+  position:absolute;inset:0;pointer-events:none;z-index:7;
+  opacity:0;transition:opacity 220ms var(--ease-out);
+  background:radial-gradient(circle 55cqw at var(--mx,50%) var(--my,50%), rgba(255,255,255,.22), transparent 65%);
+  mix-blend-mode:soft-light;
+}
+.pass:hover .sheen{opacity:1}
+
+.art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.hud{position:absolute;inset:0;padding:5cqw 5.6cqw;display:flex;flex-direction:column;z-index:4}
+
+/* Top bar: Circular ee badge + Status pill */
+.top-row{display:flex;justify-content:space-between;align-items:center;gap:2cqw}
+.ee-badge{
+  width:8.2cqw;height:8.2cqw;min-width:28px;min-height:28px;
+  border-radius:50%;
+  background:var(--ee-bg);
+  box-shadow:0 2px 8px rgba(0,0,0,.18), inset 0 0 0 1.5px var(--ee-ring,transparent);
+  display:grid;place-items:center;flex-shrink:0;
+}
+.ee-badge svg{width:58%;height:auto;display:block}
+
+.status-pill{
+  display:inline-flex;align-items:center;gap:1.4cqw;
+  background:var(--pill-bg);color:var(--pill-fg);
+  border:1.25px solid var(--pill-border,transparent);
+  font:700 max(8px,2cqw)/1 var(--font-sans);
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:1.3cqw 2.5cqw;border-radius:999px;white-space:nowrap;
+}
+.status-pill .dot{
+  width:1.65cqw;height:1.65cqw;min-width:6px;min-height:6px;
+  border-radius:50%;background:var(--dot-bg,#B8FF1A);
+}
+
+/* Tier title */
+.tier{
+  font:800 var(--tsize,10.2cqw)/.94 var(--font-display);
+  letter-spacing:-.04em;margin:0;color:var(--fg);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Host + Price row (moved UP, price center-aligned vertically to host block) */
+.host-price-row{
+  display:flex;justify-content:space-between;align-items:center;gap:2.4cqw;
+}
+.host-pill{display:inline-flex;align-items:center;gap:2cqw;min-width:0}
+.av{
+  width:6.6cqw;height:6.6cqw;min-width:24px;min-height:24px;
+  border-radius:50%;display:grid;place-items:center;flex-shrink:0;
+  background:var(--av-bg);color:var(--av-fg);
+  font:700 max(9px,2.35cqw)/1 var(--font-display);
+}
+.host-meta{display:flex;flex-direction:column;gap:.4cqw;min-width:0}
+.host-name{
+  font:700 max(10px,2.85cqw)/1.12 var(--font-sans);
+  color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.host-fact{
+  font:500 max(8.5px,2.1cqw)/1.15 var(--font-sans);
+  color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.price-tag{
+  font:800 max(11px,3.2cqw)/1 var(--font-display);
+  letter-spacing:-.025em;color:var(--price-fg,var(--fg));
+  background:var(--price-bg,transparent);
+  padding:var(--price-pad,0);border-radius:999px;
+  white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0;
+}
+
+/* Bottom Pass Details utility strip (Perks summary + Expiry + View Details button) */
+.pass-foot{
+  margin-top:auto;
+  display:flex;justify-content:space-between;align-items:center;gap:2cqw;
+  padding-top:2.2cqw;
+  border-top:1px solid var(--foot-rule,rgba(255,255,255,.18));
+}
+.pass-meta{display:flex;flex-direction:column;gap:.5cqw;min-width:0}
+.pass-perk{
+  font:600 max(8.5px,2.15cqw)/1.15 var(--font-sans);
+  color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pass-exp{
+  font:600 max(8px,1.95cqw)/1 var(--font-mono);
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--sub);white-space:nowrap;
+}
+.btn-detail{
+  font:700 max(8.5px,2.05cqw)/1 var(--font-sans);
+  background:var(--det-bg);color:var(--det-fg);
+  border:1.25px solid var(--det-border,transparent);
+  padding:1.5cqw 2.8cqw;border-radius:999px;
+  cursor:pointer;white-space:nowrap;flex-shrink:0;
+  transition:transform 140ms var(--ease-out),filter 140ms var(--ease-out);
+}
+.btn-detail:hover{transform:translateY(-1px);filter:brightness(1.08)}
+
+/* =====================================================================
+   FAMILY A — GROOVY POP (Opaque crisp HUD card over vibrant blobs)
+   ===================================================================== */
+.fa .fa-dock{
+  margin-top:auto;
+  background:var(--dock-bg);
+  border:1px solid var(--dock-border);
+  border-radius:4cqw;
+  padding:3.2cqw 3.8cqw;
+  display:flex;flex-direction:column;gap:2.4cqw;
+}
+.fa .tier{margin-top:2.2cqw;text-shadow:0 3px 16px rgba(0,0,0,.45)}
+.fa .pass-foot{margin-top:0;padding-top:2cqw}
+
+/* =====================================================================
+   FAMILY B — MASCOT SQUAD
+   ===================================================================== */
+.fb .mascot{
+  position:absolute;right:1cqw;bottom:-2.2cqw;
+  width:39cqw;height:auto;z-index:3;pointer-events:none;
+  filter:drop-shadow(0 14px 20px rgba(15,10,25,.28));
+  transition:transform 260ms var(--ease-out);
+}
+.fb:hover .mascot{transform:translateY(-1.6cqw) scale(1.03)}
+.fb .hud{padding:5cqw 5.6cqw}
+.fb .tier{margin-top:3.2cqw;padding-right:32cqw}
+.fb .host-price-row{margin-top:2.8cqw;padding-right:32cqw}
+.fb .pass-foot{padding-top:2.2cqw;padding-right:32cqw}
+
+/* =====================================================================
+   FAMILY C — STAMP CLUB (Two-zone poster + vertical stamp strip)
+   ===================================================================== */
+.fc{display:flex}
+.fc-left{
+  flex:1 1 68%;padding:4.8cqw 4.2cqw 4.8cqw 5.4cqw;
+  display:flex;flex-direction:column;position:relative;z-index:4;min-width:0;
+}
+.fc-left .tier{margin-top:3.4cqw}
+.fc-left .host-price-row{margin-top:2.8cqw}
+
+.fc-strip{
+  flex:0 0 30%;background:var(--strip-bg);color:var(--strip-fg);
+  padding:4.2cqw 2.4cqw;
+  display:grid;place-items:center;
+  position:relative;z-index:4;
+  border-left:1.5px dashed var(--strip-seam);
+}
+.stamp-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:2cqw;
+  width:20cqw;
+}
+.stamp-slot{
+  aspect-ratio:1/1;border-radius:50%;
+  background:var(--slot-filled);color:var(--slot-filled-fg);
+  display:grid;place-items:center;
+}
+.stamp-slot.alt{background:var(--slot-open);color:var(--slot-open-fg)}
+.stamp-slot svg{width:54%;height:54%}
+
+/* =====================================================================
+   PASS DETAILS MODAL (What guest sees when clicking "Details")
+   ===================================================================== */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(20,16,22,.56);
+  display:none;place-items:center;padding:20px;
+}
+.modal-backdrop.is-open{display:grid}
+.modal{
+  width:min(520px,100%);background:#FFFFFF;color:#141016;
+  border-radius:26px;padding:26px 28px;
+  box-shadow:0 30px 70px rgba(15,10,25,.35);
+}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:16px;border-bottom:1px solid #EAE4DC}
+.modal-kicker{font:700 11px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--maroon);margin-bottom:6px}
+.modal-title{font:800 26px/1.05 var(--font-display);letter-spacing:-.03em;margin:0}
+.modal-close{
+  width:36px;height:36px;border-radius:50%;border:1.5px solid #E4DDD5;background:#F6F3EE;
+  color:#141016;font:700 16px/1 var(--font-sans);cursor:pointer;flex-shrink:0;
+}
+.modal-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0;
+}
+.m-cell{background:#F8F5F1;border-radius:14px;padding:12px 14px}
+.m-cell span{display:block;font:600 11px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#5E5663;margin-bottom:5px}
+.m-cell b{font:700 14px/1.2 var(--font-sans);color:#141016}
+.modal-perks-title{font:700 12px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:#5E5663;margin:18px 0 10px}
+.modal-perks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.modal-perks li{display:flex;align-items:center;gap:9px;font:500 14px/1.35 var(--font-sans)}
+.modal-perks li svg{width:16px;height:16px;color:var(--maroon);flex-shrink:0}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid #EAE4DC}
+.m-btn-sec{font:600 13.5px var(--font-sans);padding:10px 16px;border-radius:999px;border:1.5px solid #D4CBC2;background:#fff;color:#141016;cursor:pointer}
+.m-btn-pri{font:700 13.5px var(--font-sans);padding:10px 18px;border-radius:999px;border:0;background:var(--ink);color:#fff;cursor:pointer}
+
+@media (prefers-reduced-motion:reduce){
+  .pass,.sheen,.fb .mascot,.is-stack .pass-wrap{transition:none !important;transform:none !important}
+}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <nav class="top-nav">
+    <div class="kicker"><i></i>Guest &amp; Admin Dashboard · Owned Passes</div>
+    <a class="nav-link" href="./host-profile.html">View Host Public Membership List →</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Owned passes that <em>actually work.</em></h1>
+    <p class="lede">Built for the Guest &amp; Admin dashboard: contrasting circular <code>ee</code> badge on all 12 passes, host info + center-aligned price up top, what you unlock + renewal/expiry at the bottom, and an interactive <strong>Details</strong> view.</p>
+  </header>
+
+  <section class="panel" aria-label="Live preview controls">
+    <label class="field">Tier override<input id="in-tier" placeholder="Keep each card's tier"></label>
+    <label class="field">Host name<input id="in-host" value="Shubham Datarkar"></label>
+    <label class="field">Price override<input id="in-price" placeholder="Keep each card's price"></label>
+    <label class="toggle"><input type="checkbox" id="in-active" checked><span></span>Active pass</label>
+    <div class="seg" role="group" aria-label="View mode">
+      <button type="button" data-view="grid" aria-pressed="true">Grid</button>
+      <button type="button" data-view="stack" aria-pressed="false">Wallet stack</button>
+    </div>
+  </section>
+
+  <!-- FAMILY A -->
+  <section class="family" id="fam-a">
+    <header>
+      <span class="tag" style="--tag-bg:#B81D66;--tag-fg:#FFFFFF">Family A</span>
+      <h2>Groovy Pop</h2>
+      <p>Full-bleed liquid blobs &amp; hand-hatched doodles across four colourways with crisp white typography, circular <code>ee</code> mark, and an opaque high-contrast pass dock.</p>
+    </header>
+    <div class="cards"></div>
+  </section>
+
+  <!-- FAMILY B -->
+  <section class="family" id="fam-b">
+    <header>
+      <span class="tag" style="--tag-bg:#FF7661;--tag-fg:#141016">Family B</span>
+      <h2>Mascot Squad</h2>
+      <p>Candy-bright worlds starring Ankur, Pal, Rupy, and Tara—host details + price up top, unlocked perks &amp; renewal info below, and high-contrast WCAG AA typography.</p>
+    </header>
+    <div class="cards"></div>
+  </section>
+
+  <!-- FAMILY C -->
+  <section class="family" id="fam-c">
+    <header>
+      <span class="tag" style="--tag-bg:#116A33;--tag-fg:#FFFFFF">Family C</span>
+      <h2>Stamp Club</h2>
+      <p>Two-zone loyalty pass: host info, center-aligned price, perks &amp; expiry on the left, paired with a live 2×4 custom-icon session stamp strip on the right.</p>
+    </header>
+    <div class="cards"></div>
+  </section>
+</main>
+
+<!-- Interactive Pass Details Modal -->
+<div class="modal-backdrop" id="modal-bg" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker" id="m-kicker">Member pass</div>
+        <h3 class="modal-title" id="m-title">Inner Circle</h3>
+      </div>
+      <button type="button" class="modal-close" id="m-close" aria-label="Close">×</button>
+    </div>
+    <div class="modal-grid" id="m-grid"></div>
+    <div class="modal-perks-title">What you get with this pass</div>
+    <ul class="modal-perks" id="m-perks"></ul>
+    <div class="modal-foot">
+      <button type="button" class="m-btn-sec" id="m-close-2">Close</button>
+      <button type="button" class="m-btn-pri" id="m-close-3">Visit host page</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TIERS = [
+  {
+    name:'Friends', price:'Free', role:'Free tier', no:'0142',
+    summary:'Monthly notes PDF · Public updates',
+    expiry:'No expiry · Free forever',
+    perks:['Public member updates','Monthly notes PDF','Host announcements']
+  },
+  {
+    name:'Circle', price:'₹199/mo', role:'Entry tier', no:'0042',
+    summary:'Teardowns · Starter sheets · Q&A',
+    expiry:'Renews 11 Jan 2027',
+    perks:['Monthly teardown pack','Private member posts','Starter Notion sheets','Community Q&A thread']
+  },
+  {
+    name:'Inner Circle', price:'₹599/mo', role:'Popular tier', no:'0019',
+    summary:'Weekly vault · Live Q&A · Early videos',
+    expiry:'Renews 11 Jan 2027',
+    perks:['Every teardown and template','Monthly live Q&A','Private member posts','48h early videos']
+  },
+  {
+    name:'Patron', price:'₹1,499/mo', role:'VIP tier', no:'0007',
+    summary:'1:1 office hours · Private Slack · VIP',
+    expiry:'Renews 11 Nov 2027 (Yearly)',
+    perks:['1:1 quarterly strategy call','Private founders channel','All Inner Circle perks','Founding pass #01–#50']
+  },
+];
+
+// Official Meeticulous ee mark
+const EE = (stroke) => `<svg viewBox="0 0 156 106" fill="none" aria-hidden="true"><path transform="translate(-4 0) skewX(5)" d="M14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74" stroke="${stroke}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const CHECK = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>`;
+const IC = {
+  star:  `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8-5.1-4.7 6.9-.8z"/></svg>`,
+  bolt:  `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-9.6-9.1C.8 8.4 3 4.5 6.8 4.5c2.1 0 3.7 1.2 5.2 2.9 1.5-1.7 3.1-2.9 5.2-2.9 3.8 0 6 3.9 4.4 7.4C19.5 16.3 12 21 12 21z"/></svg>`,
+  crown: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2l2-10 4.5 4.5L12 4l2.5 6.5L19 6l2 10H3z"/></svg>`,
+  spark: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>`,
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const styleStr = vars => Object.entries(vars).map(([k,v]) => `${k}:${v}`).join(';');
+const tSize = (txt, max, k) => Math.min(max, k / Math.max(5, txt.length)).toFixed(2) + 'cqw';
+
+function groovyArt({ base, wave, blob1, blob2, hatchBg, hatchStroke, cutout, corner }) {
+  return `<g>
+    <rect width="428" height="270" fill="${base}"/>
+    <path d="M140 -14 C200 44 275 8 345 48 C395 76 420 20 448 36 L448 280 L180 280 C130 210 190 156 135 126 C85 98 115 26 140 -14 Z" fill="${wave}"/>
+    <path d="M220 -10 C252 24 298 30 318 -10 Z" fill="${hatchBg}"/>
+    <g stroke="${hatchStroke}" stroke-width="2.4" stroke-linecap="round" opacity=".55">
+      <path d="M246 4 l10 10 M270 2 l-6 12 M290 4 l10 8"/>
+    </g>
+    <path d="M276 58 C316 38 364 74 344 116 C326 156 266 142 256 106 C248 78 256 68 276 58 Z" fill="${blob1}"/>
+    <path d="M298 176 C352 154 416 184 406 236 C398 276 298 272 276 232 C264 208 276 186 298 176 Z" fill="${blob2}"/>
+    <path d="M196 86 C248 58 282 118 352 134 C398 144 404 192 342 198 C278 204 256 162 204 162 C164 162 164 106 196 86 Z" fill="${cutout}"/>
+    <path d="M368 22 C402 30 426 88 442 122 L442 10 Z" fill="${corner}"/>
+  </g>`;
+}
+
+// ── FAMILY A: GROOVY POP (Crisp white text + contrasting ee circle badge) ────
+const FAM_A = [
+  {
+    label:'Bubblegum Pop colorway', ee:'#121216',
+    vars:{
+      '--bg':'#121216','--fg':'#FFFFFF','--sub':'#F3E8EE',
+      '--ee-bg':'#FFFFFF','--ee-ring':'rgba(18,18,22,.2)',
+      '--pill-bg':'#121216','--pill-fg':'#FFFFFF','--pill-border':'rgba(255,255,255,.34)',
+      '--dot-bg':'#FF4D9E','--av-bg':'#FF8A00','--av-fg':'#121216',
+      '--dock-bg':'#121216','--dock-border':'rgba(255,255,255,.20)','--foot-rule':'rgba(255,255,255,.16)',
+      '--price-fg':'#FFFFFF','--det-bg':'#FFFFFF','--det-fg':'#121216',
+      '--edge':'rgba(255,255,255,.22)'
+    },
+    art: groovyArt({ base:'#121216', wave:'#FF3E9D', blob1:'#FF8A00', blob2:'#FF3B1D', hatchBg:'#1698E8', hatchStroke:'#0A4F7D', cutout:'#121216', corner:'#FF8A00' })
+  },
+  {
+    label:'Acid Volt colorway', ee:'#1424A6',
+    vars:{
+      '--bg':'#1424A6','--fg':'#FFFFFF','--sub':'#EFF6FF',
+      '--ee-bg':'#B8FF1A','--ee-ring':'rgba(15,23,42,.2)',
+      '--pill-bg':'#0C144C','--pill-fg':'#FFFFFF','--pill-border':'rgba(184,255,26,.48)',
+      '--dot-bg':'#B8FF1A','--av-bg':'#B8FF1A','--av-fg':'#0F172A',
+      '--dock-bg':'#0C144C','--dock-border':'rgba(184,255,26,.28)','--foot-rule':'rgba(255,255,255,.18)',
+      '--price-fg':'#B8FF1A','--det-bg':'#B8FF1A','--det-fg':'#0F172A',
+      '--edge':'rgba(184,255,26,.34)'
+    },
+    art: groovyArt({ base:'#1424A6', wave:'#2563EB', blob1:'#B8FF1A', blob2:'#FACC15', hatchBg:'#06B6D4', hatchStroke:'#0E4F63', cutout:'#0F1B6E', corner:'#B8FF1A' })
+  },
+  {
+    label:'Maroon Heat colorway', ee:'#4A051A',
+    vars:{
+      '--bg':'#4A051A','--fg':'#FFFFFF','--sub':'#FFF1F4',
+      '--ee-bg':'#FF9FB0','--ee-ring':'rgba(43,10,20,.2)',
+      '--pill-bg':'#2B0A14','--pill-fg':'#FFFFFF','--pill-border':'rgba(255,159,176,.48)',
+      '--dot-bg':'#F6C35A','--av-bg':'#F6C35A','--av-fg':'#2B0A14',
+      '--dock-bg':'#2B0A14','--dock-border':'rgba(255,159,176,.28)','--foot-rule':'rgba(255,228,234,.20)',
+      '--price-fg':'#FF9FB0','--det-bg':'#FF9FB0','--det-fg':'#2B0A14',
+      '--edge':'rgba(255,159,176,.30)'
+    },
+    art: groovyArt({ base:'#4A051A', wave:'#960D32', blob1:'#FF5C8A', blob2:'#F6C35A', hatchBg:'#FF9FB0', hatchStroke:'#7A0A28', cutout:'#340413', corner:'#E0506F' })
+  },
+  {
+    label:'Ultraviolet Chrome colorway', ee:'#0D0F18',
+    vars:{
+      '--bg':'#0D0F18','--fg':'#FFFFFF','--sub':'#F3E8FF',
+      '--ee-bg':'#A3E635','--ee-ring':'rgba(13,15,24,.2)',
+      '--pill-bg':'#0D0F18','--pill-fg':'#FFFFFF','--pill-border':'rgba(192,132,252,.55)',
+      '--dot-bg':'#A3E635','--av-bg':'#A3E635','--av-fg':'#0D0F18',
+      '--dock-bg':'#131126','--dock-border':'rgba(192,132,252,.32)','--foot-rule':'rgba(255,255,255,.16)',
+      '--price-fg':'#A3E635','--det-bg':'#A3E635','--det-fg':'#0D0F18',
+      '--edge':'rgba(192,132,252,.35)'
+    },
+    art: groovyArt({ base:'#0D0F18', wave:'#7C3AED', blob1:'#A3E635', blob2:'#EC4899', hatchBg:'#38BDF8', hatchStroke:'#0C4A6E', cutout:'#131126', corner:'#F472B6' })
+  },
+];
+
+// ── FAMILY B: MASCOT SQUAD (WCAG AA verified + contrasting ee circle badge) ──
+const FAM_B = [
+  {
+    label:'Sunny Ankur',
+    mascot:'../../client/public/about/mascot-ankur.png', ee:'#FEF08A',
+    vars:{
+      '--bg':'#FFD426','--fg':'#141016','--sub':'#3B1D05',
+      '--ee-bg':'#14532D','--ee-ring':'rgba(20,16,22,.16)',
+      '--pill-bg':'#14532D','--pill-fg':'#FEF08A','--pill-border':'transparent',
+      '--dot-bg':'#A3E635','--av-bg':'#14532D','--av-fg':'#FEF08A',
+      '--price-bg':'#141016','--price-fg':'#FFD426','--price-pad':'1.1cqw 2.4cqw',
+      '--foot-rule':'rgba(20,16,22,.16)','--det-bg':'#141016','--det-fg':'#FFD426',
+      '--edge':'rgba(20,16,22,.16)'
+    },
+    art:`
+      <rect width="428" height="270" fill="#FFD426"/>
+      <circle cx="348" cy="184" r="122" fill="#FDE047"/>
+      <circle cx="348" cy="184" r="88" fill="#22C55E" opacity=".20"/>
+      <path d="M276 48 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" fill="#15803D"/>`
+  },
+  {
+    label:'Coral Pal',
+    mascot:'../../client/public/about/mascot-pal.png', ee:'#FFFFFF',
+    vars:{
+      '--bg':'#FF7661','--fg':'#141016','--sub':'#2B0A14',
+      '--ee-bg':'#1E3A8A','--ee-ring':'rgba(20,16,22,.16)',
+      '--pill-bg':'#1E3A8A','--pill-fg':'#FFFFFF','--pill-border':'transparent',
+      '--dot-bg':'#FDE047','--av-bg':'#1E3A8A','--av-fg':'#FFFFFF',
+      '--price-bg':'#141016','--price-fg':'#FFFFFF','--price-pad':'1.1cqw 2.4cqw',
+      '--foot-rule':'rgba(20,16,22,.18)','--det-bg':'#1E3A8A','--det-fg':'#FFFFFF',
+      '--edge':'rgba(20,16,22,.16)'
+    },
+    art:`
+      <rect width="428" height="270" fill="#FF7661"/>
+      <path d="M254 270 A94 94 0 0 1 442 270 Z" fill="#1E3A8A"/>
+      <circle cx="288" cy="66" r="20" fill="none" stroke="#FEF08A" stroke-width="6"/>`
+  },
+  {
+    label:'Cobalt Sculpture Rupy',
+    mascot:'../../client/public/about/mascot-rupy.png', ee:'#141016',
+    vars:{
+      '--bg':'#0057D9','--fg':'#FFFFFF','--sub':'#EFF6FF',
+      '--ee-bg':'#FFFFFF','--ee-ring':'rgba(10,37,88,.2)',
+      '--pill-bg':'#0A2558','--pill-fg':'#FFFFFF','--pill-border':'rgba(255,255,255,.32)',
+      '--dot-bg':'#FB923C','--av-bg':'#FF8A5B','--av-fg':'#141016',
+      '--price-bg':'#FF8A5B','--price-fg':'#141016','--price-pad':'1.1cqw 2.4cqw',
+      '--foot-rule':'rgba(255,255,255,.22)','--det-bg':'#FFFFFF','--det-fg':'#0A2558',
+      '--edge':'rgba(255,255,255,.24)'
+    },
+    art:`
+      <rect width="428" height="270" fill="#0057D9"/>
+      <path d="M248 270 L248 176 A96 96 0 0 1 440 176 L440 270 Z" fill="#0A2558"/>
+      <path d="M264 138 L406 154 A74 74 0 0 1 264 138 Z" fill="#FDA481"/>`
+  },
+  {
+    label:'Cosmic Violet Tara',
+    mascot:'../../client/public/about/mascot-tara.png', ee:'#1E1B4B',
+    vars:{
+      '--bg':'#4C1D95','--fg':'#FFFFFF','--sub':'#F3E8FF',
+      '--ee-bg':'#FDE047','--ee-ring':'rgba(30,27,75,.2)',
+      '--pill-bg':'#3B0764','--pill-fg':'#FDE047','--pill-border':'rgba(253,224,71,.48)',
+      '--dot-bg':'#FDE047','--av-bg':'#FDE047','--av-fg':'#1E1B4B',
+      '--price-bg':'#FDE047','--price-fg':'#1E1B4B','--price-pad':'1.1cqw 2.4cqw',
+      '--foot-rule':'rgba(255,255,255,.20)','--det-bg':'#FFFFFF','--det-fg':'#3B0764',
+      '--edge':'rgba(253,224,71,.36)'
+    },
+    art:`
+      <rect width="428" height="270" fill="#4C1D95"/>
+      <path d="M236 18 L346 -10 L428 110 L298 152 Z" fill="#6D28D9"/>
+      <path d="M266 140 L428 96 L428 270 L238 270 Z" fill="#3B0764"/>
+      <path d="M276 52 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4 z" fill="#FDE047"/>`
+  },
+];
+
+// ── FAMILY C: STAMP CLUB (WCAG AA verified + contrasting ee circle badge) ────
+const FAM_C = [
+  {
+    label:'Cream & Emerald Strip', ee:'#FFFFFF',
+    filled:2, open:2, fillIcon:IC.heart, openIcon:IC.spark, stripTitle:'Session club', count:'2 / 8',
+    vars:{
+      '--bg':'#FFFDF0','--fg':'#14532D','--sub':'#365314',
+      '--ee-bg':'#116A33','--ee-ring':'rgba(20,83,45,.16)',
+      '--pill-bg':'#116A33','--pill-fg':'#FFFFFF','--pill-border':'transparent',
+      '--dot-bg':'#FACC15','--av-bg':'#116A33','--av-fg':'#FFFFFF',
+      '--foot-rule':'rgba(20,83,45,.16)','--det-bg':'#116A33','--det-fg':'#FFFFFF',
+      '--strip-bg':'#116A33','--strip-fg':'#FFFDF0','--strip-seam':'rgba(255,253,240,.38)',
+      '--slot-empty':'#FFFDF0','--slot-num':'#116A33',
+      '--slot-filled':'#FACC15','--slot-filled-fg':'#141016',
+      '--slot-open':'#86EFAC','--slot-open-fg':'#141016',
+      '--count-bg':'#0A4722','--count-fg':'#FFFFFF',
+      '--edge':'rgba(20,83,45,.18)'
+    },
+    art:`<circle cx="220" cy="240" r="92" fill="#DCFCE7" opacity=".75"/>`
+  },
+  {
+    label:'Charcoal & Mustard Strip', ee:'#18181B',
+    filled:4, open:2, fillIcon:IC.bolt, openIcon:IC.star, stripTitle:'Reward stamps', count:'4 / 8',
+    vars:{
+      '--bg':'#18181B','--fg':'#FFFFFF','--sub':'#E4E4E7',
+      '--ee-bg':'#FACC15','--ee-ring':'rgba(24,24,27,.2)',
+      '--pill-bg':'#84CC16','--pill-fg':'#141016','--pill-border':'transparent',
+      '--dot-bg':'#141016','--av-bg':'#FACC15','--av-fg':'#141016',
+      '--price-fg':'#FACC15','--foot-rule':'rgba(255,255,255,.16)',
+      '--det-bg':'#FFFFFF','--det-fg':'#141016',
+      '--strip-bg':'#FACC15','--strip-fg':'#141016','--strip-seam':'rgba(24,24,27,.30)',
+      '--slot-empty':'rgba(24,24,27,.12)','--slot-num':'#141016','--slot-empty-border':'rgba(24,24,27,.28)',
+      '--slot-filled':'#18181B','--slot-filled-fg':'#FACC15',
+      '--slot-open':'#FFFFFF','--slot-open-fg':'#141016',
+      '--count-bg':'#18181B','--count-fg':'#FACC15',
+      '--edge':'rgba(250,204,21,.28)'
+    },
+    art:`<rect width="428" height="270" fill="#18181B"/><circle cx="242" cy="246" r="84" fill="#27272A"/>`
+  },
+  {
+    label:'Cobalt & Coral Strip', ee:'#1E3A8A',
+    filled:6, open:2, fillIcon:IC.star, openIcon:IC.spark, stripTitle:'Priority slots', count:'6 / 8',
+    vars:{
+      '--bg':'#1E3A8A','--fg':'#FFFFFF','--sub':'#DBEAFE',
+      '--ee-bg':'#FFFFFF','--ee-ring':'rgba(30,58,138,.2)',
+      '--pill-bg':'#FDE047','--pill-fg':'#141016','--pill-border':'transparent',
+      '--dot-bg':'#1E3A8A','--av-bg':'#FDE047','--av-fg':'#141016',
+      '--price-fg':'#FDE047','--foot-rule':'rgba(255,255,255,.18)',
+      '--det-bg':'#FFFFFF','--det-fg':'#1E3A8A',
+      '--strip-bg':'#FF7661','--strip-fg':'#141016','--strip-seam':'rgba(20,16,22,.28)',
+      '--slot-empty':'rgba(255,255,255,.55)','--slot-num':'#141016',
+      '--slot-filled':'#1E3A8A','--slot-filled-fg':'#FFFFFF',
+      '--slot-open':'#FEF08A','--slot-open-fg':'#141016',
+      '--count-bg':'#141016','--count-fg':'#FFFFFF',
+      '--edge':'rgba(255,255,255,.22)'
+    },
+    art:`<rect width="428" height="270" fill="#1E3A8A"/><path d="M180 270 A92 92 0 0 1 320 270 Z" fill="#1D4ED8"/>`
+  },
+  {
+    label:'Maroon & Pink VIP Strip', ee:'#2B0A14',
+    filled:8, open:0, fillIcon:IC.crown, openIcon:IC.star, stripTitle:'VIP unlocked', count:'8 / 8',
+    vars:{
+      '--bg':'#2B0A14','--fg':'#FFFFFF','--sub':'#FFF1F4',
+      '--ee-bg':'#FF9FB0','--ee-ring':'rgba(43,10,20,.2)',
+      '--pill-bg':'#960D32','--pill-fg':'#FFFFFF','--pill-border':'rgba(255,159,176,.50)',
+      '--dot-bg':'#FF9FB0','--av-bg':'#FF9FB0','--av-fg':'#2B0A14',
+      '--price-fg':'#FF9FB0','--foot-rule':'rgba(255,159,176,.22)',
+      '--det-bg':'#FF9FB0','--det-fg':'#2B0A14',
+      '--strip-bg':'#960D32','--strip-fg':'#FFFFFF','--strip-seam':'rgba(255,159,176,.38)',
+      '--slot-empty':'rgba(255,255,255,.18)','--slot-num':'#FFFFFF',
+      '--slot-filled':'#FF9FB0','--slot-filled-fg':'#2B0A14',
+      '--slot-open':'#F6C35A','--slot-open-fg':'#2B0A14',
+      '--count-bg':'#2B0A14','--count-fg':'#FF9FB0',
+      '--edge':'rgba(255,159,176,.32)'
+    },
+    art:`<rect width="428" height="270" fill="#2B0A14"/><circle cx="240" cy="240" r="94" fill="#5C0820" opacity=".65"/>`
+  },
+];
+
+let currentState = {};
+
+function renderCard(fam, cfg, i, st) {
+  const t = TIERS[i];
+  const rawTier = st.tier || t.name;
+  const tier = esc(rawTier);
+  const price = esc(st.price || t.price);
+  const host = esc(st.host || 'Shubham Datarkar');
+  const initials = esc((st.host || 'S D').trim().split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase());
+  const status = st.active
+    ? '<span class="status-pill"><span class="dot"></span>Active</span>'
+    : '<span class="status-pill">Preview</span>';
+  const fact = st.active ? 'Member since Nov 2026' : 'Instant access on join';
+  const art = `<svg class="art" viewBox="0 0 428 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${cfg.art}</svg>`;
+
+  const eeBadge = `<span class="ee-badge" aria-label="Meeticulous">${EE(cfg.ee)}</span>`;
+  const hostPriceRow = `
+    <div class="host-price-row">
+      <div class="host-pill">
+        <span class="av">${initials}</span>
+        <div class="host-meta">
+          <span class="host-name">${host}</span>
+          <span class="host-fact">${fact}</span>
+        </div>
+      </div>
+      <span class="price-tag">${price}</span>
+    </div>`;
+
+  const passFoot = `
+    <div class="pass-foot">
+      <div class="pass-meta">
+        <span class="pass-perk">${esc(t.summary)}</span>
+        <span class="pass-exp">${esc(t.expiry)}</span>
+      </div>
+      <button type="button" class="btn-detail" data-open="${fam}-${i}">Details</button>
+    </div>`;
+
+  let content = '';
+
+  if (fam === 'a') {
+    content = `
+      ${art}
+      <div class="sheen"></div>
+      <div class="hud">
+        <div class="top-row">${eeBadge}${status}</div>
+        <p class="tier" style="--tsize:${tSize(rawTier, 10.6, 110)}">${tier}</p>
+        <div class="fa-dock">
+          ${hostPriceRow}
+          ${passFoot}
+        </div>
+      </div>`;
+  } else if (fam === 'b') {
+    content = `
+      ${art}
+      <img class="mascot" src="${cfg.mascot}" alt="">
+      <div class="sheen"></div>
+      <div class="hud">
+        <div class="top-row">${eeBadge}${status}</div>
+        <p class="tier" style="--tsize:${tSize(rawTier, 9.4, 92)}">${tier}</p>
+        ${hostPriceRow}
+        ${passFoot}
+      </div>`;
+  } else {
+    const slots = Array.from({ length: 8 }, (_, idx) => {
+      const isAlt = (idx + Math.floor(idx / 2)) % 2 === 1;
+      return `<span class="stamp-slot ${isAlt ? 'alt' : ''}">${isAlt ? cfg.openIcon : cfg.fillIcon}</span>`;
+    }).join('');
+    content = `
+      ${art}
+      <div class="sheen"></div>
+      <div class="fc-left">
+        <div class="top-row">${eeBadge}${status}</div>
+        <p class="tier" style="--tsize:${tSize(rawTier, 9.4, 90)}">${tier}</p>
+        ${hostPriceRow}
+        ${passFoot}
+      </div>
+      <div class="fc-strip" aria-hidden="true">
+        <div class="stamp-grid">${slots}</div>
+      </div>`;
+  }
+
+  return `
+    <div class="pass-wrap">
+      <div class="pass-stage">
+        <article class="pass f${fam}" style="${styleStr(cfg.vars)}">${content}</article>
+      </div>
+      <div class="slot-meta">
+        <span><span class="code">${fam.toUpperCase()}${i + 1}</span> &nbsp;<b>${t.name}</b> · ${t.role}</span>
+        <span>${cfg.label}</span>
+      </div>
+    </div>`;
+}
+
+// Pass details modal
+const modalBg = document.getElementById('modal-bg');
+function openModal(fam, idx) {
+  const t = TIERS[idx];
+  const host = currentState.host || 'Shubham Datarkar';
+  const handle = '@' + host.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14);
+  const tier = currentState.tier || t.name;
+  const price = currentState.price || t.price;
+  document.getElementById('m-kicker').textContent = `Pass #${t.no} · ${currentState.active ? 'Active' : 'Preview'}`;
+  document.getElementById('m-title').textContent = tier;
+  document.getElementById('m-grid').innerHTML = `
+    <div class="m-cell"><span>Host</span><b>${esc(host)} (${esc(handle)})</b></div>
+    <div class="m-cell"><span>Plan &amp; Price</span><b>${esc(price)}</b></div>
+    <div class="m-cell"><span>Member since</span><b>Nov 2026</b></div>
+    <div class="m-cell"><span>Validity / Renewal</span><b>${esc(t.expiry)}</b></div>`;
+  document.getElementById('m-perks').innerHTML = t.perks.map(p => `<li>${CHECK}<span>${esc(p)}</span></li>`).join('');
+  modalBg.classList.add('is-open');
+}
+function closeModal(){ modalBg.classList.remove('is-open'); }
+['m-close','m-close-2','m-close-3'].forEach(id => document.getElementById(id).addEventListener('click', closeModal));
+modalBg.addEventListener('click', e => { if (e.target === modalBg) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-open]');
+  if (btn) {
+    const [fam, idx] = btn.dataset.open.split('-');
+    openModal(fam, Number(idx));
+  }
+});
+
+// Interactive 3D tilt + sheen
+function bindTilt() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.pass').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const rx = (0.5 - py) * 8;
+      const ry = (px - 0.5) * 10;
+      card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+      card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+      card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
+}
+
+const $ = id => document.getElementById(id);
+function update() {
+  currentState = {
+    tier: $('in-tier').value.trim(),
+    host: $('in-host').value.trim(),
+    price: $('in-price').value.trim(),
+    active: $('in-active').checked,
+  };
+  document.querySelector('#fam-a .cards').innerHTML = FAM_A.map((c,i) => renderCard('a', c, i, currentState)).join('');
+  document.querySelector('#fam-b .cards').innerHTML = FAM_B.map((c,i) => renderCard('b', c, i, currentState)).join('');
+  document.querySelector('#fam-c .cards').innerHTML = FAM_C.map((c,i) => renderCard('c', c, i, currentState)).join('');
+  bindTilt();
+}
+
+['in-tier','in-host','in-price','in-active'].forEach(id => $(id).addEventListener('input', update));
+document.querySelectorAll('.seg button').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  document.querySelectorAll('.family').forEach(f => f.classList.toggle('is-stack', btn.dataset.view === 'stack'));
+}));
+
+update();
+</script>
+</body>
+</html>
