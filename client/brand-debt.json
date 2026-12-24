@@ -858,11 +858,6 @@
     "radius": 8,
     "shadow": 3
   },
-  "pages/compare/SetmoreAlternative.jsx": {
-    "colour": 12,
-    "radius": 11,
-    "shadow": 2
-  },
   "pages/compare/ZohoBookingsAlternative.jsx": {
     "colour": 6,
     "radius": 6,
