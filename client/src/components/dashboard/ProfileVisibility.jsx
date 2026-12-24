@@ -7,7 +7,9 @@ import ConfirmSheet from './ui/ConfirmSheet';
 const CLOSED_HINT = 'Your page, services, products, courses and memberships close to the public. Buyers and members keep access, existing bookings stay, and memberships keep renewing.';
 const HIDDEN_HINT = 'Hidden removes you from Explore, on-site search and search engines (noindex). Your booking link keeps working — anyone you share it with can still book you.';
 
-export const visibilityHint = (v) => (v.page_closed ? CLOSED_HINT : HIDDEN_HINT);
+const LISTED_HINT = 'Guests can find you on Meeticulous and on Google.';
+
+export const visibilityHint = (v) => (v.page_closed ? CLOSED_HINT : v.is_indexable ? LISTED_HINT : HIDDEN_HINT);
 
 export default function ProfileVisibility({ id, value, onChange }) {
   const [asking, setAsking] = useState(false);

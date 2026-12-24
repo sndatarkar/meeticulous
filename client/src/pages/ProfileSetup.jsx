@@ -361,6 +361,7 @@ const ProfileSetup = ({ embedded = false } = {}) => {
       const payload = { ...form, background_key: backgroundKey, social_links: sanitizeSocialLinks(form.social_links) };
       // Sent only when changed here, so an old screen never reopens a page closed elsewhere.
       if (payload.page_closed === (user.page_closed === true)) delete payload.page_closed;
+      if (payload.is_indexable === (user.is_indexable !== false)) delete payload.is_indexable;
       const { data } = await updateProfile(payload);
       updateUser({ ...data, token: user.token, refresh_token: user.refresh_token });
       toast.success("Profile saved!");

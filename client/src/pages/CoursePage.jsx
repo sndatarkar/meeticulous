@@ -153,7 +153,18 @@ const CoursePage = () => {
 
   // Loading and not-found keep the host's bar (the site bar is off on course URLs).
   if (loading) return <><HostHeader host={hostSeed(username)} username={username} /><div className="min-h-[60vh] flex items-center justify-center"><EeStroke color={hostSeedColor(username)} label="Loading course" /></div></>;
-  if (pageClosed) return <ErrorPage code={404} message={PAGE_CLOSED_TEXT} />;
+  // A buyer who is signed out looks like any visitor: offer the way back in. state.from is /enrolled.
+  if (pageClosed) return (
+    <ErrorPage code={404} message={PAGE_CLOSED_TEXT}>
+      {!user && (
+        <p className="mb-6 text-[16px] text-muted">
+          Bought this course?{" "}
+          <Link className="font-semibold text-maroon underline underline-offset-4"
+            to={`/login?as=guest&redirect=${encodeURIComponent(state?.from || pathname)}`}>Sign in to open it.</Link>
+        </p>
+      )}
+    </ErrorPage>
+  );
   if (!course) return <RenamedHostRedirect username={username}><HostHeader host={hostSeed(username)} username={username} /><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
 
   // An id or legacy slug in the URL → the canonical slug URL.
