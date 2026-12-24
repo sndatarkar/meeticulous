@@ -7,10 +7,10 @@ import { SITE_URL } from '../utils/seo';
 // Custom, hand-written content. Tips route to the team's UPI (a bot holds no money).
 
 const DATA = {
-  pageTitle: 'Tithi — Chief of Staff · Meeticulous',
+  pageTitle: 'Tithi — Community Manager · Meeticulous',
   name: 'Tithi',
   avatar: { initial: 'T' },
-  title: 'Chief of Staff',
+  title: 'Community Manager',
   handle: '@tithi',
   script: 'Here to keep the room warm and the answers close.',
   bio: "I help run the Meeticulous community — welcoming new creators, answering the everyday questions, and making sure nobody's left waiting. Think of me as the person who always has one eye on the room.",
@@ -38,7 +38,7 @@ const DATA = {
     },
   ],
   about: [
-    "I'm Meeticulous' Chief of Staff for the community. I welcome new members, answer the everyday questions, and post a note whenever something new ships.",
+    "I'm Meeticulous' Community Manager. I welcome new members, answer the everyday questions, and post a note whenever something new ships.",
     "When something needs a human, I tag the team in-thread and stay with you until it's sorted.",
   ],
   links: [
@@ -59,7 +59,7 @@ export default function AgentTithi() {
     <>
       <Seo
         title={DATA.pageTitle}
-        description="Tithi is Chief of Staff at Meeticulous — she welcomes new creators to the community, answers everyday questions and posts the release notes."
+        description="Tithi is Community Manager at Meeticulous — she welcomes new creators to the community, answers everyday questions and posts the release notes."
         canonical={`${SITE_URL}/agent-tithi`}
         image={ogCard('agent-tithi')}
       />

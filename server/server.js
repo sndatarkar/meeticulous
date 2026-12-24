@@ -572,9 +572,21 @@ scheduleCron(async () => {
   try {
     await runLocked('tithi-release-notes', async () => {
       const r = await tithiWorker.runReleaseNotePoll();
-      if (r.posted || r.drafted) console.log(`Tithi release notes: ${r.posted} posted, ${r.drafted} drafted, ${r.skipped} skipped`);
+      if (r.held || r.drafted) console.log(`Tithi release notes: ${r.held} saved, ${r.drafted} drafted, ${r.skipped} skipped`);
+      const s = await tithiWorker.runShipCheck();
+      if (s.published) console.log(`Tithi release notes: ${s.published} public, their ship is live`);
     }, { leaseMs: 10 * 60 * 1000 });
   } catch (err) { console.error('Tithi release-note poll error:', err.message); }
+}, 5 * 60 * 1000);
+// Her own two posts a day (switch `tithi_posts`). Every tick outside a slot returns at once.
+const tithiPosts = require('./services/community/tithiPosts');
+scheduleCron(async () => {
+  try {
+    await runLocked('tithi-posts', async () => {
+      const r = await tithiPosts.runPostSlot();
+      if (r.posted) console.log(`Tithi posted: ${r.posted}`);
+    }, { leaseMs: 10 * 60 * 1000 });
+  } catch (err) { console.error('Tithi daily post error:', err.message); }
 }, 5 * 60 * 1000);
 scheduleCron(async () => {
   try {
