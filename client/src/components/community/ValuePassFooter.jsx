@@ -4,8 +4,8 @@ import { Sparkles } from 'lucide-react';
 // Below this a count makes a new host look empty, so the tray names who the post is for instead.
 const MIN_MEMBERS = 3;
 
-// `priceInr`: 0 = free, null = not known (then no price is shown).
-export default function ValuePassFooter({ tierName, freeSubscribers, priceInr, memberCount, commentCount, joinTo }) {
+// `priceInr`: 0 = free, null = not known (then no price is shown). `closed`: nobody can join the tier now.
+export default function ValuePassFooter({ tierName, freeSubscribers, closed, priceInr, memberCount, commentCount, joinTo }) {
   const free = priceInr === 0;
   const showCount = memberCount >= MIN_MEMBERS;
   const audience = freeSubscribers ? 'For free subscribers' : tierName ? `Exclusive to ${tierName}` : 'Members only';
@@ -14,7 +14,7 @@ export default function ValuePassFooter({ tierName, freeSubscribers, priceInr, m
     commentCount > 0 && `${commentCount} ${commentCount === 1 ? 'reply' : 'replies'}`,
     free ? 'Free' : priceInr != null && `₹${Number(priceInr).toLocaleString('en-IN')}/mo`,
   ].filter(Boolean).join(' · ');
-  const cta = free ? 'Subscribe free' : tierName ? `Unlock with ${tierName}` : 'Join to unlock';
+  const cta = closed ? 'See membership' : free ? 'Subscribe free' : tierName ? `Unlock with ${tierName}` : 'Join to unlock';
 
   return (
     <div className="mt-gated__tray">

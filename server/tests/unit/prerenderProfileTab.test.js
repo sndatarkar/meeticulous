@@ -5,6 +5,8 @@ process.env.PUBLIC_SITE_URL = 'https://meeticulous.com';
 jest.mock('../../controllers/hostController', () => ({ buildHostProfile: jest.fn() }));
 jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn() }));
 jest.mock('../../services/catalogOrder', () => ({ applyHostOrder: jest.fn(async (_t, _h, rows) => rows) }));
+let mockReady = true;
+jest.mock('../../services/payoutEligibility', () => ({ sellerReadiness: async () => ({ ready: mockReady }) }));
 jest.mock('../../config/supabase', () => {
   const state = { result: { data: [], error: null } };
   const q = {};
@@ -28,7 +30,7 @@ const HOST = {
 const UUID = '3f2b8c1e-9d4a-4e6b-8f1a-2c3d4e5f6a7b';
 const node = (ld, t) => ld['@graph'].find((n) => n['@type'] === t);
 
-beforeEach(() => { jest.clearAllMocks(); __state.result = { data: [], error: null }; });
+beforeEach(() => { jest.clearAllMocks(); mockReady = true; __state.result = { data: [], error: null }; });
 
 test('products tab: own title, description, canonical and CollectionPage + ItemList of slug URLs', async () => {
   buildHostProfile.mockResolvedValueOnce(HOST);
@@ -97,6 +99,20 @@ test('membership tab: program title, a Product per live tier with a monthly pric
   expect(items[0].item.url).toBe('https://meeticulous.com/jane/membership#pro');
   expect(items[0].item.offers.priceSpecification).toMatchObject({ billingDuration: 'P1M', unitCode: 'MON' });
   expect(m.faqs.map((f) => f.q)).toContain('Can I cancel?');
+});
+
+test('membership tab: a host who cannot take payments yet has no tier in stock, like the page', async () => {
+  const tiers = [{ id: 't1', name: 'Pro', type: 'paid', price_inr: 299, status: 'live', position: 1, perks: ['Critique'] }];
+  const offer = async () => {
+    buildHostProfile.mockResolvedValueOnce(HOST);
+    isFeatureEnabled.mockResolvedValueOnce(true);
+    __state.result = { data: { name: 'Design Circle', tiers }, error: null };
+    const m = await resolveProfileTabMeta('jane', 'membership');
+    return node(m.buildHtmlArgs.jsonLd, 'ItemList').itemListElement[0].item.offers.availability;
+  };
+  expect(await offer()).toBe('https://schema.org/InStock');
+  mockReady = false;
+  expect(await offer()).toBe('https://schema.org/PreOrder');
 });
 
 test('a renamed host 301s to the new username, keeping the tab', async () => {

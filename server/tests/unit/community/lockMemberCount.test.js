@@ -16,7 +16,8 @@ let db;
 const lockOf = (items, id) => items.find((i) => i.id === id).lock;
 beforeEach(() => {
   db = fakeDb({
-    community_membership_tiers: [{ id: 't1', name: 'Pro', type: 'paid', price_inr: 499 }],
+    community_membership_tiers: [{ id: 't1', name: 'Pro', type: 'paid', price_inr: 499, status: 'live', program: { host_id: 'h1', status: 'live' } }],
+    kyc_submissions: [{ user_id: 'h1', status: 'approved', pan_number: 'enc' }], profiles: [{ id: 'h1' }],
     [SUBS]: [
       sub('m1', 'h1'), sub('m2', 'h1', { status: 'past_due' }), sub('m3', 'h1', { current_period_end: null, tier: { type: 'free' } }),
       sub('gone', 'h1', { current_period_end: days(-30) }), sub('left', 'h1', { status: 'cancelled' }),

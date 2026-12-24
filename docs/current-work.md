@@ -5,6 +5,18 @@
 _Last updated: 2026-12-23_
 
 
+## Tithi reads, answers and chats like a person — 2026-12-23
+
+> **Status: PR to `release/2026-12`.** No migration, no new env. Needs `COMMUNITY_AI_REPLIES_ENABLED=true` (already set on Render).
+
+- **Community check** (`replyGate.js`): its answer was cut at 40 tokens, so every question counted as "not for us" from 2026-12-15. Now 200, and half an answer counts as "could not check".
+- **Whole post and thread** (`tithi.js`, `store.listCommentsBefore`): she gets the title, the post a comment is on, and the last six comments before an `@tithi`.
+- **Our notes** go with the system prompt, no longer inside `<user_question>`.
+- **Refunds and account deletion** (`services/bot/sensitive.js`): a question about the rule is answered from the articles; a real case, a dispute or a hacked account goes to a person. The default is a person.
+- **Signed-in chat** (`runToolLoop`): new `search_help` tool, two look-ups at most, hands over when nothing covers the question. Check it with `node scripts/botToolLoopEval.js`.
+- **Friendly chat**: route `social`, one warm line per member per day. Honest about being AI. Voice: `docs/tithi-voice.md`.
+- **Next:** search with the new question first in the public chat; list upcoming bookings; an article on Audience and Demand.
+
 ## The Collective opens: tiers, page, receipts, emails (release 2) — 2026-12-23
 
 > **Status: in `release/2026-12`.** New page behind `membership_storefront_v2` (OFF). Merged (PR #886). Migration v3.273 applied and verified 2026-12-23.
@@ -34,6 +46,7 @@ _Last updated: 2026-12-23_
 - Clearing the blur in dev tools only finds a joke (`public/images/gated-peek.webp`, a cartoon we drew, founder call), never the post.
 - The peek is stock art or stock words. `postToTeaser` still withholds the body, photos and replies; `lock` now also carries `tier_price_inr` (0 = free, null = not known), `media_count`, `read_minutes` and `member_count`.
 - `member_count` is one read per page (`memberCounts` in `store.js`), everyone with access on any of the host's tiers. Under 3, or when the read fails, the card names the tier instead.
+- `tier_open` is false when nobody can join the tier now: archived, draft programme, every benefit still coming, or a host without approved KYC. The card then shows no price and its button says "See membership". The membership page says "Opening soon" for those hosts too, instead of a Subscribe button that checkout refuses (`openingSoon` in `lib/membershipBenefits.js`).
 - Below a locked post, the page shows no reply count, list or box (the server withholds replies and refuses new ones). Logged out it offers "Log in", because a member may be reading.
 - Blur, glass and gradients are allowed on this card only (`BRAND_RULES.md`, "Colour").
 - **Not built (phase 2):** a free trial or one free unlock, and a real blurred thumbnail.
