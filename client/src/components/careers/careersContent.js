@@ -7,9 +7,9 @@ export const HIRING_EMAIL = 'team@meeticulous.com';
 
 export const company = {
   missionBlurb:
-    'We help India’s creators and professionals get booked and paid, without the back-and-forth. Come build the calm way to get booked.',
+    'We help India’s creators and professionals get booked and paid, without the back-and-forth. Come build the link that does the asking.',
   values: [
-    { image: '/images/careers/ship-fast.webp', tone: 'border-[#f1d8d5] bg-[#fff2f2]', title: 'Ship fast, stay calm', body: 'Small team, real ownership. You’ll see your work live in days, not quarters.' },
+    { image: '/images/careers/ship-fast.webp', tone: 'border-[#f1d8d5] bg-[#fff2f2]', title: 'Ship fast, own it', body: 'Small team, real ownership. You’ll see your work live in days, not quarters.' },
     { image: '/images/careers/creators-first.webp', tone: 'border-[#e8dcf5] bg-[#f7f1ff]', title: 'Creators first', body: 'Every decision starts with the people who put food on the table with their craft.' },
     { image: '/images/careers/grow-with-us.webp', tone: 'border-[#d6e4d8] bg-[#eef7f2]', title: 'Grow with us', body: 'Early team, wide scope. Your role expands as fast as you do.' },
   ],
@@ -22,7 +22,7 @@ export const company = {
   culture: [
     { img: '', alt: 'The Meeticulous team', caption: 'Building in the open.' },
     { img: '', alt: 'Creators we serve', caption: 'For India’s creators.' },
-    { img: '', alt: 'Calm by design', caption: 'Calm by design.' },
+    { img: '', alt: 'Careful by design', caption: 'Careful by design.' },
   ],
   // Stand-in Unsplash photo (same CDN the homepage uses) for the Perks section —
   // swap for a real team photo.
@@ -30,7 +30,7 @@ export const company = {
     perks: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=900&h=760&q=80',
   },
   aboutTeam:
-    'Meeticulous is a small, remote-first team building booking pages + payments for India’s creators and professionals. We move fast, care about craft, and keep things calm.',
+    'Meeticulous is a small, remote-first team building booking pages + payments for India’s creators and professionals. We move fast, care about craft, and say things plainly.',
 };
 
 // To reopen a role: set status 'open' and a future validThrough here, then add its slug back to

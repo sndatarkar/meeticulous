@@ -117,7 +117,7 @@ const OLD_WAY = [
   { title: 'Double-booked chairs', desc: 'Two clients booked into the same stylist by hand.' },
 ];
 const NEW_WAY = [
-  { title: 'A booking link that never rings', desc: 'Clients pick a slot themselves, 24/7 — the desk stays calm.' },
+  { title: 'A booking link that never rings', desc: 'Clients pick a slot themselves, 24/7, and your hands stay free.' },
   { title: 'Prepaid means fewer no-shows', desc: 'Payment at booking keeps your chairs full.' },
   { title: 'Paid upfront', desc: 'The full price is taken online, over UPI or card.' },
   { title: 'One neat calendar', desc: 'Every appointment in a single view.' },
@@ -439,7 +439,7 @@ export default function SalonPage() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-black leading-tight tracking-tight sm:text-5xl">
-              The old front desk vs <span style={{ color: 'var(--ca-accent)' }}>a calmer salon day.</span>
+              The old front desk vs <span style={{ color: 'var(--ca-accent)' }}>a salon day with no chasing.</span>
             </Reveal>
           </div>
           <div className="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-16">

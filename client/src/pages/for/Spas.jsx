@@ -123,7 +123,7 @@ const NEW_WAY = [
   'One booking link — guests self-serve 24/7',
   'Payment at booking cuts no-shows',
   'Fees collected upfront over UPI or card',
-  'One calm, calendar-synced spa view',
+  'One calendar-synced spa view',
   'Conflict-free slots — no double-booked appointments',
 ];
 
@@ -216,7 +216,7 @@ export default function Spas() {
     title: 'Appointment Booking for Spas & Wellness | Meeticulous',
     description: 'Appointment booking software for spas and wellness centres in India. Guests book massages and treatments online and pay upfront. Free to start.',
     keywords: 'spa appointment booking software, wellness centre booking system india, book spa treatment online, massage booking software, spa scheduling app india, wellness spa booking page',
-    ogTitle: 'The calm you sell — starting at your spa booking page.',
+    ogTitle: 'You sell the calm. We handle the asking.',
     ogDescription: 'Guests book massages, facials and spa journeys, pay upfront and get WhatsApp reminders — automatically. A serene booking page for spas and wellness centres in India. Free forever, no card required.',
   };
 
@@ -350,7 +350,7 @@ export default function Spas() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               From a ringing phone to a <span style={{ color: 'var(--ca-primary)' }}>confirmed treatment.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">Four calm steps — live in minutes, booked in seconds.</Reveal>
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-500">Four steps. Live in minutes, booked in seconds.</Reveal>
           </div>
           <div className="relative mt-16 grid gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             <span aria-hidden className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-6 hidden h-px lg:block" style={{ background: 'linear-gradient(90deg, transparent, color-mix(in srgb, var(--ca-primary) 32%, transparent) 18%, color-mix(in srgb, var(--ca-primary) 32%, transparent) 82%, transparent)' }} />
@@ -445,7 +445,7 @@ export default function Spas() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              The old front desk vs <span style={{ color: 'var(--ca-primary)' }}>a calmer spa day.</span>
+              The old front desk vs <span style={{ color: 'var(--ca-primary)' }}>a spa day with no chasing.</span>
             </Reveal>
           </div>
           <div className="mt-12 grid gap-5 md:grid-cols-2 md:gap-6">
@@ -567,7 +567,7 @@ export default function Spas() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="order-2 text-center lg:order-1 lg:text-left">
             <Reveal as="h2" delay={0.04} className="font-heading text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">
-              Wellness businesses deserve tools as calm as the care they give.
+              You look after people. Your booking page should look after you.
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-slate-600">
               Meeticulous was built to make appointment-based businesses easier to run. Instead of a ringing phone, a paper diary and scattered payments, spas manage their appointments, guests and money from one serene platform — built for the way Indian practices actually work.
@@ -622,7 +622,7 @@ export default function Spas() {
           <div className="relative mx-auto w-full lg:w-[70%]">
 
             <Reveal as="h2" delay={0.06} className="font-heading text-[clamp(1.8rem,4.5vw,2.5rem)] font-extrabold leading-[1.1] tracking-tight text-white">
-              Spend less time on the phone. Spend more time creating calm.
+              Spend less time on the phone. Spend more time with your guests.
             </Reveal>
             <Reveal as="p" delay={0.1} className="mx-auto mt-4 text-base leading-relaxed text-white/75">
               Set up your spa&apos;s booking page today — free forever, ready to share in minutes.

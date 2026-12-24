@@ -20,7 +20,7 @@ describe('Careers page', () => {
 
   it('renders the hero + open-roles heading', () => {
     renderPage();
-    expect(screen.getByRole('heading', { name: /build the calm way to get booked/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /build the link that does the asking/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /open roles/i })).toBeInTheDocument();
   });
 
