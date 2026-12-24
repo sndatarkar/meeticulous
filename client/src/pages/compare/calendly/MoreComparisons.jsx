@@ -30,6 +30,9 @@ export default function MoreComparisons() {
             </li>
           ))}
         </ul>
+        <p className="mt-6 text-base leading-relaxed text-neutral-700">
+          Comparing more than one tool? See <Link to="/blog/paid-appointment-booking-apps-india" className="font-semibold text-maroon underline underline-offset-4">11 paid appointment booking apps in India, compared in ₹</Link>.
+        </p>
       </div>
     </section>
   );
