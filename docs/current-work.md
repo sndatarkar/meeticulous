@@ -5,6 +5,16 @@
 _Last updated: 2026-12-23_
 
 
+## Reschedule fee: no charge for a slot that has gone, no second charge — 2026-12-23
+
+> **Status: PR open into `release/2026-12`.** No migration.
+
+- `POST /payment/reschedule-fee/create-order` takes `scheduled_at` and checks the slot, host caps and booking state before creating an order (409 if the move would be refused).
+- `server/services/rescheduleFee.js` finds a captured fee for the same booking that no move has used. The order endpoint then answers `{ already_paid: true }`, and `rescheduleBooking` accepts the move without checkout details.
+- **This makes the fee chargeable again.** The order endpoint read the host only under the hinted join key, which supabase-js does not return (see `utils/hostOf.js`), so every host looked like Starter and every guest got a 403. It now uses `hostOf`.
+- Known limit: the slot is checked, not held, during checkout. If it goes in those seconds, the fee carries over to the next try. A fee paid and never used is not refunded automatically.
+- **Next:** the "three good times" guest reschedule screen, which adds a real 10-minute hold.
+
 ## Tithi reads, answers and chats like a person — 2026-12-23
 
 > **Status: PR to `release/2026-12`.** No migration, no new env. Needs `COMMUNITY_AI_REPLIES_ENABLED=true` (already set on Render).
