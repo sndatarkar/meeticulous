@@ -100,7 +100,7 @@ Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.
 - Tithi now reads the whole post and thread before replying, and answers refund questions from the help articles <!-- #911 -->
 - Tithi’s profile now shows her real posts and replies, and says clearly that she is an AI <!-- #938 #940 -->
 - Members of a suspended host are told by email how to stop their payment <!-- #949 -->
-- Every page now says the same thing about membership refunds, and tells hosts when a membership is not live yet <!-- #890 #891 -->
+- Membership refund wording now matches on every page, and hosts see a notice when their membership is not live yet <!-- #890 #891 -->
 - Updated plan, reminder, payout and pricing details across public pages, help and the blog <!-- #897 #898 #899 #919 #921 #937 #952 -->
 **Fixed**
 - Fixed festival greetings and three other kinds of email to hosts and guests never being sent <!-- #933 -->
@@ -111,11 +111,10 @@ Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.
 - Product downloads are now checked against the paid order <!-- #904 -->
 - Live support chat now uses private channels <!-- #907 -->
 - One-time codes no longer appear in our message logs <!-- #908 -->
-- One suspicious request no longer blocks a visitor for a day; repeated ones do <!-- #906 -->
 **Internal, not in the public notes**
 - Admin restyle, Dashboard, Finance, Sales Desk, Pipeline, feature switches, Memberships list <!-- #888 #889 #892 #894 #895 #900 #901 #902 #903 #910 #917 #929 #935 -->
 - Browser table reads closed, one purchase per order (v3.274, v3.275) <!-- #896 -->; sign-in email changes by the super admin only <!-- #908 -->
-- Storage clean-up on account deletion <!-- #926 -->; production keys behind an approval <!-- #909 -->; Meta Graph v27.0 <!-- #943 -->; activation test defaults <!-- #913 -->; migration log <!-- #947 -->
+- No automatic IP ban on a single request (already in the 1.2.3 notes) <!-- #906 -->; storage clean-up on account deletion <!-- #926 -->; production keys behind an approval <!-- #909 -->; Meta Graph v27.0 <!-- #943 -->; activation test defaults <!-- #913 -->; migration log <!-- #947 -->
 - Reschedule fee: slot checked before charging, never charged twice (`reschedule_fee` OFF) <!-- #912 -->
 
 ### 1.3.5 — Dhanush · Dec 23 (#857, and the follow-up ship the same day)

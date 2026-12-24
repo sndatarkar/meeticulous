@@ -52,7 +52,7 @@ const RAW_RELEASES = [
         'Tithi now reads the whole post and thread before replying, and answers refund questions from the help articles.',
         'Tithi’s profile now shows her real posts and replies, and says clearly that she is an AI.',
         'Members of a suspended host are told by email how to stop their payment.',
-        'Every page now says the same thing about membership refunds, and tells hosts when a membership is not live yet.',
+        'Membership refund wording now matches on every page, and hosts see a notice when their membership is not live yet.',
         'Updated plan, reminder, payout and pricing details across public pages, help and the blog.',
       ],
       Fixed: [
@@ -65,7 +65,6 @@ const RAW_RELEASES = [
         'Product downloads are now checked against the paid order.',
         'Live support chat now uses private channels.',
         'One-time codes no longer appear in our message logs.',
-        'One suspicious request no longer blocks a visitor for a day; repeated ones do.',
       ],
     },
   },
