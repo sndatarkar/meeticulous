@@ -8,6 +8,7 @@ const { bustSitemapCache } = require('../utils/sitemapCache');
 const { validateCategorySelection } = require('../lib/categoryRules');
 const { clearHostServiceCategories } = require('../lib/serviceCategory');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
+const { suspensionChanged } = require('../services/hostPage');
 const { purgeUserStorage, hasSoldProducts, hasSoldCourses, hasPaidMembers } = require('../utils/purgeUserStorage');
 const { isValidBookingTransition } = require('./bookingController');
 const { runInBackground } = require('../utils/background');
@@ -270,6 +271,7 @@ const updateUser = async (req, res) => {
     }
     if (emailChanges) runInBackground('admin:email-changed-notice', () => notifyEmailChanged(current.email, current.name));
     if (visibilityChanged) bustSitemapCache();
+    if (is_banned !== undefined) await suspensionChanged([data]); // a host's public page closes or comes back at once
     await audit(req, { action: 'user.update', resource_type: 'profile', resource_id: req.params.id,
       before: { role: current.role, is_verified: current.is_verified, is_banned: current.is_banned,
         name: current.name, email: current.email },

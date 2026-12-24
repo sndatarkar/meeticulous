@@ -29,7 +29,7 @@ const couponService = require('../services/couponService');
 const payoutEligibility = require('../services/payoutEligibility');
 const { runInBackground } = require('../utils/background');
 const { sendCourseEnrolled } = require('../services/courseEmails');
-const { isHostPageClosed, sendPageClosed, refuseClosedSale } = require('../services/hostPage');
+const { closedCode, sendPageClosed, refuseClosedSale } = require('../services/hostPage');
 
 // ponytail: schema-fallback — if the v3.214 tables aren't applied yet, Supabase
 // returns a "relation does not exist" error. Treat that as "no courses" for
@@ -281,11 +281,11 @@ const getCoursePublic = async (req, res) => {
     if (isMissingCol(error)) ({ data, error } = await resolveCatalogItem('courses', host.id, slug, LEGACY_PUBLIC_COLS));
     if (error && isMissingTable(error)) return res.status(404).json({ message: 'Course not found' });
     if (error) return safeError(res, error);
-    const closed = await isHostPageClosed({ id: host.id });
-    if (!data) return closed ? sendPageClosed(res) : res.status(404).json({ message: 'Course not found' });
+    const closed = await closedCode({ id: host.id });
+    if (!data) return closed ? sendPageClosed(res, closed) : res.status(404).json({ message: 'Course not found' });
     if (closed) {
       const access = req.user?.id ? await hasAccess(req.user.id, data.id) : {};
-      if (!access.ok || access.isHost) return sendPageClosed(res); // paid buyers only
+      if (!access.ok || access.isHost) return sendPageClosed(res, closed); // paid buyers only
       res.set('Cache-Control', 'private, no-store'); // this buyer's answer, never anyone else's
     }
 
@@ -321,7 +321,7 @@ const getCoursePublic = async (req, res) => {
       compare_price: sanitizeCompare(data.compare_price, price),
       platform_fee: 0, platform_fee_gst: 0, gst_rate: cfg.gstRate,
       total: round2(price),
-      ...(closed && { page_closed: true }),
+      ...(closed && { page_closed: true, closed_code: closed }),
     });
   } catch (error) { safeError(res, error); }
 };

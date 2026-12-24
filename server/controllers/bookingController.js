@@ -31,7 +31,7 @@ const { hostOf } = require("../utils/hostOf");
 const profileSecrets = require("../utils/profileSecrets");
 const guestGrant = require("../utils/bookingGrant");
 const { inAppNotify } = require("../utils/inAppNotify");
-const { isHostPageClosed, sendPageClosed, refuseClosedSale } = require("../services/hostPage");
+const { closedCode, sendPageClosed, refuseClosedSale } = require("../services/hostPage");
 
 // F13: the booking lifecycle state graph, in ONE place. The host/guest handlers
 // enforce their slice of it inline (P0-2/P1-5/M-1), but the admin editor wrote
@@ -219,7 +219,8 @@ const getServiceById = async (req, res) => {
     const { data: service, error } = serviceResult;
     if (error || !service)
       return res.status(404).json({ message: "Service not found" });
-    if (await isHostPageClosed({ id: service.host_id })) return sendPageClosed(res);
+    const closed = await closedCode({ id: service.host_id });
+    if (closed) return sendPageClosed(res, closed);
     const { data: host } = await supabaseAdmin
       .from("profiles")
       // P2-13: no host email on this public/unauthenticated endpoint — service

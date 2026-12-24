@@ -16,6 +16,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
 const { isUuid } = require('../utils/searchSanitize');
 const { audit } = require('../services/auditService');
+const { suspensionChanged } = require('../services/hostPage');
 const communicationEngine = require('../services/email/communicationEngine');
 const { getProvider } = require('../services/email/providers');
 const { aggregateGuests, filterBookingsForKey, redFlags, customerKey } = require('../services/guestResolver');
@@ -267,8 +268,9 @@ const suspendGuest = async (req, res) => {
     const suspend = !!req.body?.suspend;
     const patch = { is_banned: suspend, updated_at: new Date().toISOString() };
     if (suspend) patch.sessions_valid_after = new Date().toISOString();
-    const { error } = await supabaseAdmin.from('profiles').update(patch).in('id', guest.guest_ids);
+    const { data: saved, error } = await supabaseAdmin.from('profiles').update(patch).in('id', guest.guest_ids).select('*');
     if (error) return safeError(res, error);
+    await suspensionChanged(saved); // someone who books can also be a host
     await audit(req, { action: 'guest.suspend', resource_type: 'guest', resource_id: guest.key,
       after: { is_banned: suspend, profile_ids: guest.guest_ids } });
     res.json({ ok: true, is_banned: suspend });
