@@ -178,4 +178,24 @@ async function runTool(name, ctx, identity = null, input = null) {
 // Does this tool perform an action? (askBot uses it to require identity + log the write.)
 const isWriteTool = (name) => !!(TOOLS[name] && TOOLS[name].write);
 
-module.exports = { TOOLS, toolSpecsFor, runTool, isWriteTool, NONE, NO_IDENTITY };
+// The yes before an email goes out, for one user message. A write that was only previewed in
+// this message can never be sent in the same message: the person has not answered yet.
+function confirmGate() {
+  let previewed = false;
+  const gate = {
+    didWrite: false,
+    // One call per round of tools → the input to run each one with.
+    round(uses) {
+      const already = previewed;
+      return uses.map((u) => {
+        if (!isWriteTool(u.name)) return u.input;
+        const confirmed = !!u.input && u.input.confirmed === true && !already;
+        if (confirmed) gate.didWrite = true; else previewed = true;
+        return { ...u.input, confirmed };
+      });
+    },
+  };
+  return gate;
+}
+
+module.exports = { TOOLS, toolSpecsFor, runTool, isWriteTool, NONE, NO_IDENTITY, confirmGate };
