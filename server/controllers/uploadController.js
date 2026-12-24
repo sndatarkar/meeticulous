@@ -1,6 +1,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
 const { canCommunityUpload } = require('../middleware/communityGate');
+const { stores } = require('../services/storage/productFiles');
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 const ALLOWED_FOLDERS = ['profiles', 'covers', 'services', 'branding', 'products', 'community', 'push'];
@@ -167,28 +168,18 @@ const uploadProductFile = async (req, res) => {
     const rand = Math.random().toString(36).slice(2, 8);
     const key = `products/${hostId}/${Date.now()}_${rand}.${sniffed.ext}`;
 
-    // Pin the stored content-type to the sniffed type (never the spoofable
-    // client mimetype) and force `attachment` so the object always downloads
-    // rather than rendering inline in the browser. Defense-in-depth: the
-    // magic-byte allowlist already rejects HTML/SVG, but this guarantees even a
-    // future allowlisted type can't be served as an inline/active document.
-    const { error } = await supabaseAdmin.storage
-      .from('products')
-      .upload(key, buffer, {
-        upsert: true,
-        contentType: sniffed.mime || 'application/octet-stream',
-        contentDisposition: 'attachment',
-      });
-
-    if (error) {
+    // The store saves every file as an `attachment` download with a generic type,
+    // never the spoofable client mimetype. Defense-in-depth: the magic-byte
+    // allowlist already rejects HTML/SVG, but this guarantees even a future
+    // allowlisted type can't be served as an inline/active document.
+    const [store] = stores(); // this upload path saves to Supabase
+    try {
+      await store.put(key, buffer);
+    } catch (error) {
       return safeError(res, error, 500, 'File upload failed. Please try again.');
     }
 
-    const { data: { publicUrl } } = supabaseAdmin.storage
-      .from('products')
-      .getPublicUrl(key);
-
-    res.json({ url: publicUrl, name: originalname, size });
+    res.json({ url: store.urlFor(key), name: originalname, size });
   } catch (error) {
     console.error('uploadProductFile error:', error);
     safeError(res, error);

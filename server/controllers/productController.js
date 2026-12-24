@@ -14,27 +14,21 @@ const { canActivateMore } = require('../middleware/planMiddleware');
 const { resolveCatalogItem } = require('../services/catalogSlug');
 const { isPlainKey, namesOtherOwner, inOwnFolder } = require('../utils/storageKey');
 const { securityLog } = require('../utils/logger');
+const { locate } = require('../services/storage/productFiles');
 
 
-const PRODUCTS_BUCKET = 'products';
 const SIGNED_URL_TTL_SECONDS = 60; // short-lived: link is single-use-ish, expires fast
-
-// Stored file_url is a PUBLIC Supabase Storage URL of the form
-//   <SUPABASE_URL>/storage/v1/object/public/products/<objectKey>
-// Extract <objectKey> (the path relative to the bucket) so we can mint a signed
-// URL. If the stored value is already a bare key (no public prefix), use it as-is.
-const BUCKET_MARKER = `/object/public/${PRODUCTS_BUCKET}/`;
-const extractObjectKey = (fileUrl) => {
-  const idx = fileUrl.indexOf(BUCKET_MARKER);
-  if (idx !== -1) return fileUrl.slice(idx + BUCKET_MARKER.length);
-  return fileUrl;
-};
 
 // A saved link into our bucket must be this host's own upload. External links
 // (e.g. Google Drive) are the host's business and are never signed.
 const FOREIGN_FILE = 'That file link is not one of your uploads. Please upload the file again.';
-const isForeignFile = (fileUrl, hostId) =>
-  typeof fileUrl === 'string' && fileUrl.includes(BUCKET_MARKER) && !inOwnFolder(extractObjectKey(fileUrl.trim()), hostId);
+const isForeignFile = (fileUrl, hostId) => {
+  if (typeof fileUrl !== 'string') return false;
+  const value = fileUrl.trim();
+  const found = locate(value);
+  // A bare key is its own key: only a link is checked here.
+  return !!found && found.key !== value && !inOwnFolder(found.key, hostId);
+};
 
 // Mint a short-lived signed URL for the product file. Works whether the bucket
 // is public or private, so it is safe to ship before flipping the bucket private.
@@ -47,17 +41,14 @@ const isForeignFile = (fileUrl, hostId) =>
 // role. Older rows hold keys without a host folder, so only an unsafe key or one
 // that names another host is refused.
 const signProductFile = async (fileUrl, hostId) => {
-  if (/^https?:\/\//i.test(fileUrl) && !fileUrl.includes(BUCKET_MARKER)) return fileUrl;
-  const objectKey = extractObjectKey(fileUrl);
+  const found = locate(fileUrl);
+  if (!found) return fileUrl;
+  const { store, key: objectKey } = found;
   if (!isPlainKey(objectKey) || namesOtherOwner(objectKey, hostId)) {
     securityLog('PRODUCT_FILE_KEY_REFUSED', { host_id: hostId });
     return null;
   }
-  const { data: signed, error } = await supabaseAdmin.storage
-    .from(PRODUCTS_BUCKET)
-    .createSignedUrl(objectKey, SIGNED_URL_TTL_SECONDS);
-  if (error || !signed?.signedUrl) return null;
-  return signed.signedUrl;
+  return store.signedUrl(objectKey, SIGNED_URL_TTL_SECONDS);
 };
 
 // Build a slug that is unique within a host's catalogue, so a product can be
