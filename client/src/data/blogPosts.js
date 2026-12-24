@@ -2277,7 +2277,7 @@ export const BLOG_POSTS = [
       "p": "<b>Limits:</b> Setmore’s SMS policy lists India (+91) among the countries its text reminders cannot reach, so Indian clients get email only."
     },
     {
-      "p": "<b>Choose it if</b> you need a free shared calendar for a small team and collect payment some other way."
+      "p": "<b>Choose it if</b> you need a free shared calendar for a small team and collect payment some other way. If you want UPI at booking, see this [Setmore alternative for India](/compare/setmore-alternative)."
     },
     {
       "h2": "Picktime: free and unlimited, but PayPal only"
@@ -8287,7 +8287,7 @@ export const BLOG_POSTS = [
       "h2": "6. Setmore: best free plan for a small team"
     },
     {
-      "p": "The [Setmore pricing page](https://www.setmore.com/pricing) lists a Free plan for up to 4 users with unlimited appointments and email reminders. Pro is US$5 per user a month on yearly billing or US$12 monthly, and adds SMS reminders with 500 SMS credits per team member each month, though Setmore notes availability varies by country. Payments run through Square, Stripe and PayPal, and deposits are Pro-only. A good fit for a small salon or studio that does not need UPI at booking."
+      "p": "The [Setmore pricing page](https://www.setmore.com/pricing) lists a Free plan for up to 4 users with unlimited appointments and email reminders. Pro is US$5 per user a month on yearly billing or US$12 monthly, and adds SMS reminders with 500 SMS credits per team member each month, though Setmore notes availability varies by country. Payments run through Square, Stripe and PayPal, and deposits are Pro-only. A good fit for a small salon or studio that does not need UPI at booking. If you do, compare it with a [Setmore alternative that takes UPI](/compare/setmore-alternative)."
     },
     {
       "h2": "7. Picktime: lowest listed per-user price"
