@@ -16,6 +16,7 @@ import {
   adminHost360Suspend, adminHost360ClosePage, adminHost360SetPlan, adminHost360AssignAm, adminHost360SendEmail,
   adminHost360Managers,
 } from '../../services/api';
+import { SUSPEND_HOST_NOTE } from './suspendNote';
 import toast from 'react-hot-toast';
 import { PageHeader, Card, StatCard, Btn, Badge, Table, Skeleton } from '../../components/admin/ui';
 import Ic from '../../components/admin/Ic';
@@ -689,7 +690,7 @@ const Host360Detail = () => {
 
   const handleSuspend = async () => {
     const next = !host.is_banned;
-    if (!await confirmDialog(next ? `Suspend ${host.name}? Their public page closes, and buyers and members keep access to what they paid for.` : `Reactivate ${host.name}?`)) return;
+    if (!await confirmDialog(next ? `Suspend ${host.name}? ${SUSPEND_HOST_NOTE}` : `Reactivate ${host.name}?`)) return;
     try { await adminHost360Suspend(hostId, { suspend: next }); toast.success(next ? 'Suspended' : 'Reactivated'); loadOverview(); }
     catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };

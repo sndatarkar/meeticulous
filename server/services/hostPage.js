@@ -156,10 +156,15 @@ async function applyChange(rows) {
   await Promise.all([responseCache.bust('explore:'), responseCache.bust('svcdir:')]);
 }
 
-/** Call after every write of is_banned, with the saved profile rows. Guests are ignored. */
+/** Call after every write of is_banned, with the saved profile rows. Guests are ignored.
+ *  Never throws: the change is already saved, so a cache fault must not fail the admin's action. */
 async function suspensionChanged(rows) {
-  const hosts = (rows || []).filter(isHost);
-  if (hosts.length) await applyChange(hosts);
+  try {
+    const hosts = (rows || []).filter(isHost);
+    if (hosts.length) await applyChange(hosts);
+  } catch (e) {
+    console.error('[hostPage] caches not cleared after a suspension change:', e.message);
+  }
 }
 
 /** Close or reopen. { ok: true, page_closed } or { ok: false } before v3.279; other errors throw. */

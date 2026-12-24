@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { adminGetUsers, adminUpdateUser, adminGetUser, adminDeleteUser } from '../../services/api';
+import { SUSPEND_HOST_NOTE } from './suspendNote';
 import toast from 'react-hot-toast';
 import AdminEmptyState from '../../components/admin/AdminEmptyState';
 import SeoDrawer from '../../components/admin/SeoDrawer';
@@ -229,7 +230,7 @@ const AdminProviders = () => {
   };
 
   const handleBan = async (u) => {
-    if (!await confirmDialog(u.is_banned ? `Unban ${u.name}?` : `Suspend ${u.name}? Their public page closes, and buyers and members keep access to what they paid for.`)) return;
+    if (!await confirmDialog(u.is_banned ? `Unban ${u.name}?` : `Suspend ${u.name}? ${SUSPEND_HOST_NOTE}`)) return;
     try {
       await adminUpdateUser(u.id, { is_banned: !u.is_banned });
       toast.success(u.is_banned ? 'Unbanned' : 'Suspended');
