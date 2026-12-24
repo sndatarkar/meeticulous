@@ -21,7 +21,11 @@ describe('signed-in public navbar', () => {
     auth.mode = 'hosting';
     setup('/pricing');
     expect(screen.getByRole('button', { name: 'Product' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Open App' }).getAttribute('href')).toBe('/dashboard');
+    const openApp = screen.getByRole('link', { name: 'Open App' });
+    expect(openApp.getAttribute('href')).toBe('/dashboard');
+    // Desktop only: the phone menu has its own (next test).
+    expect(openApp.className).toMatch(/\bhidden\b.*\blg:inline-flex\b/);
+    expect(openApp.className).not.toMatch(/min-\[/);
     const menu = openMenu();
     expect(menu.getByRole('link', { name: 'View public page' }).getAttribute('href')).toBe('/asha');
     expect(menu.getByRole('link', { name: /Account & Billing/ }).getAttribute('href')).toBe('/dashboard/settings/account');
