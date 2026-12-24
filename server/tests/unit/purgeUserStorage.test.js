@@ -141,12 +141,14 @@ describe('purgeUserStorage', () => {
 describe('hasSoldProducts', () => {
   // p2 has no file: a sale of it still counts.
   const products = { data: [{ id: 'p1' }, { id: 'p2' }], error: null };
-  const answer = (purchases, seen) => (t) => (t === 'products' ? query(products) : query(purchases, seen));
+  const answer = (purchases, seen, filters) => (t) => (t === 'products' ? query(products, filters) : query(purchases, seen));
 
   test('true when any of the host\'s products has a paid or refunded purchase', async () => {
     const seen = {};
-    mockFrom = answer({ count: 1, error: null }, seen);
+    const filters = {};
+    mockFrom = answer({ count: 1, error: null }, seen, filters);
     await expect(hasSoldProducts('u1')).resolves.toBe(true);
+    expect(filters.host_id).toBe('u1');
     expect(seen.product_id).toEqual(['p1', 'p2']);
     expect(seen.payment_status).toEqual(['paid', 'refunded']);
   });
@@ -161,6 +163,11 @@ describe('hasSoldProducts', () => {
     mockFrom = (t) => { tables.push(t); return query({ data: [], error: null }); };
     await expect(hasSoldProducts('u1')).resolves.toBe(false);
     expect(tables).toEqual(['products']);
+  });
+
+  test('throws when the count is missing, instead of reading it as not sold', async () => {
+    mockFrom = answer({ count: null, error: null });
+    await expect(hasSoldProducts('u1')).rejects.toThrow('sales count unavailable');
   });
 
   test('throws when a lookup fails', async () => {

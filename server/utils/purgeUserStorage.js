@@ -113,6 +113,7 @@ const hasSoldProducts = async (userId) => {
     .select('id', { count: 'exact', head: true })
     .in('product_id', products.map((p) => p.id)).in('payment_status', ['paid', 'refunded']);
   if (soldErr) throw soldErr;
+  if (typeof count !== 'number') throw new Error('sales count unavailable');
   return count > 0;
 };
 
