@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-09
+last_verified: 2026-12-24
 verified_against: server/lib/cancellationPolicy.js, server/services/refundService.js, server/controllers/bookingController.js, client/src/pages/Refund.jsx
 product_area: payments
 ---
