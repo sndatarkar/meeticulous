@@ -1,21 +1,28 @@
 'use strict';
 // A host is suspended: their paying members are asked to cancel the payment themselves. At once,
 // then 7, 3 and 1 days before the next payment; four at most, one a day, and never a write.
-const mockHolder = {}; const mockSent = []; const mockClock = { now: 0, sendFails: false };
+const mockHolder = {}; const mockSent = []; const mockClock = { now: 0, sendFails: false, logBroken: false };
 const mockWrites = [];
 jest.mock('../../../config/supabase', () => ({ supabaseAdmin: { from: (t) => mockHolder.from(t), rpc: async () => ({}) }, supabase: {} }));
 jest.mock('../../../services/notificationEngine', () => ({
   // Logs like the real engine, one row per channel, failed or not.
   send: jest.fn(async (p) => {
     mockSent.push({ ...p, at: mockClock.now });
-    const log = (channel, destination, status) => mockHolder.db.tables.notification_logs.push({ id: `n${mockSent.length}${channel}`, event_key: p.event, channel, destination, status, created_at: new Date(mockClock.now).toISOString(), payload: { dedupe_key: p.data.dedupeKey } });
+    // A log that cannot be written is swallowed there too.
+    const log = (channel, destination, status) => !mockClock.logBroken && mockHolder.db.tables.notification_logs.push({ id: `n${mockSent.length}${channel}`, event_key: p.event, channel, destination, status, created_at: new Date(mockClock.now).toISOString(), payload: { dedupe_key: p.data.dedupeKey } });
     if (p.data.email) log('email', p.data.email, mockClock.sendFails ? 'failed' : 'pending');
     log('in_app', p.data.recipientUserId, 'sent');
-    return {};
+    return { email: { attempted: !!p.data.email } };
   }),
 }));
-const mockRazorpay = jest.fn(() => { throw new Error('Razorpay must not be called'); });
-jest.mock('../../../services/razorpayConfig', () => ({ getClient: mockRazorpay }));
+// Razorpay may be asked what a payment will take. Any other call is a fault.
+const mockAmounts = {}; const mockForbidden = [];
+const mockRead = (area) => new Proxy({}, { get: (_t, call) => async (id) => {
+  if (call !== 'fetch' || !['subscriptions', 'plans'].includes(area)) { mockForbidden.push(`${area}.${String(call)}`); throw new Error('not a read'); }
+  if (!(id in mockAmounts)) throw new Error('not found');
+  return area === 'subscriptions' ? { plan_id: id } : { item: { amount: mockAmounts[id] * 100 } };
+} });
+jest.mock('../../../services/razorpayConfig', () => ({ getClient: async () => new Proxy({}, { get: (_t, area) => (area === 'then' ? undefined : mockRead(area)) }) }));
 
 const fakeDb = require('../../helpers/fakeDb');
 const TEMPLATES = require('../../../config/emailTemplates');
@@ -47,7 +54,7 @@ const setup = (row = {}, suspendedAt = '2027-01-01T12:00:00') => {
     return q;
   };
 };
-const runAt = async (text, opts) => { mockClock.now = ist(text); return mod.run({ now: mockClock.now, ...opts }); };
+const runAt = async (text, opts) => { mockClock.now = ist(text); jest.spyOn(Date, 'now').mockReturnValue(mockClock.now); return mod.run({ now: mockClock.now, ...opts }); };
 // The hourly job, on every day of a stretch, several times a day.
 const live = async (from, days, onDay = () => {}) => {
   for (let d = 0; d < days; d += 1) {
@@ -60,13 +67,15 @@ const days = () => mockSent.map((s) => new Date(s.at + 330 * 60000).toISOString(
 const render = (s) => renderEmail(TEMPLATES.find((t) => t.event_key === EVENT), { data: s.data.emailData, user: { name: s.data.name, email: s.data.email }, settings });
 
 beforeEach(() => {
-  mockSent.length = 0; mockWrites.length = 0; mockClock.sendFails = false; mockRazorpay.mockClear();
+  mockSent.length = 0; mockWrites.length = 0; mockForbidden.length = 0; mockClock.sendFails = false; mockClock.logBroken = false;
+  for (const k of Object.keys(mockAmounts)) delete mockAmounts[k];
+  Object.assign(mockAmounts, { rz1: 499, rz2: 99 });
   jest.spyOn(console, 'error').mockImplementation(() => {});
   setup(); restart();
 });
 afterEach(() => {
   expect(mockWrites).toEqual([]); // no subscription, or anything else, is written
-  expect(mockRazorpay).not.toHaveBeenCalled();
+  expect(mockForbidden).toEqual([]);
   jest.restoreAllMocks();
 });
 
@@ -276,6 +285,55 @@ test('no email address: the bell only', async () => {
   expect(mockSent[0].data.inApp).toMatchObject({ link: '/user/memberships/asha', dedupeKey: expect.stringContaining('s1') });
 });
 
+describe('the log cannot be written', () => {
+  const second = () => {
+    table('profiles').push({ id: 'm2', first_name: 'Ravi', email: 'r@x.com' });
+    table('community_membership_subscriptions').push({ ...sub(), id: 's2', member_id: 'm2' });
+  };
+  const other = (day) => table('notification_logs').push({ id: `o${day}`, event_key: 'BOOKING_CONFIRMED_CUSTOMER', channel: 'email', status: 'sent', created_at: iso(`${day}T12:00:00`), payload: {} });
+  const to = (email) => mockSent.filter((s) => s.data.email === email).length;
+
+  test('one member is told, then nobody, on any later day; it says so', async () => {
+    second(); mockClock.logBroken = true;
+    await live('2027-01-01', 25);
+    expect(mockSent).toHaveLength(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('[suspended-host-emails]'), expect.stringMatching(/log/));
+  });
+  test('two runs at once: at most one member each', async () => {
+    second(); mockClock.logBroken = true;
+    await Promise.all([runAt('2027-01-01T12:00:00'), runAt('2027-01-01T12:00:00')]);
+    await live('2027-01-02', 10);
+    expect(mockSent.length).toBeLessThanOrEqual(2);
+    expect(to('p@x.com')).toBeLessThanOrEqual(1);
+  });
+  test('it works again: the rest are told, and what was sent is not repeated', async () => {
+    second(); mockClock.logBroken = true;
+    await live('2027-01-01', 2);
+    mockClock.logBroken = false; other('2027-01-03');
+    await live('2027-01-03', 22);
+    expect([to('p@x.com'), to('r@x.com')]).toEqual([4, 4]);
+  });
+  test('it keeps losing only our rows: still four at most', async () => {
+    second(); mockClock.logBroken = true;
+    await live('2027-01-01', 25, other);
+    expect(to('p@x.com')).toBeLessThanOrEqual(4); expect(to('r@x.com')).toBeLessThanOrEqual(4);
+    expect(mockSent.length).toBeGreaterThan(2);
+  });
+  test('a lost row after a failed send does not open the step again and again', async () => {
+    mockClock.sendFails = true; await runAt('2027-01-01T12:00:00');
+    mockClock.sendFails = false; mockClock.logBroken = true;
+    await live('2027-01-02', 5, other);
+    expect(days()).toEqual(['01-01', '01-02']);
+  });
+  test('email switched off for this event: the bell goes to everyone, and that is not a fault', async () => {
+    second();
+    require('../../../services/notificationEngine').send.mockImplementation(async (p) => { mockSent.push({ ...p, at: mockClock.now }); return { email: { attempted: false } }; });
+    await live('2027-01-01', 2);
+    expect(mockSent).toHaveLength(2);
+    expect(console.error).not.toHaveBeenCalled();
+  });
+});
+
 describe('what it says', () => {
   test('all four are the same email, with the date and the amount', async () => {
     await live('2027-01-01', 25);
@@ -290,11 +348,27 @@ describe('what it says', () => {
   });
   test('the amount is what their payment really takes, even after the host changed the price', async () => {
     table('membership_charges').push({ id: 'c0', kind: 'subscription', razorpay_subscription_id: 'rz1', customer_total: 399, paid_at: iso('2026-12-21T10:00:00') });
+    // The host has since raised the tier price: Razorpay still takes what was agreed.
+    table('community_membership_tiers')[0].price_inr = 799; mockAmounts.rz1 = 449;
+    await runAt('2027-01-01T12:00:00');
+    expect(render(mockSent[0]).html).toContain('₹449');
+  });
+  test('Razorpay does not answer: the last charge, else no amount, never the tier price', async () => {
+    delete mockAmounts.rz1; delete mockAmounts.rz2;
+    table('membership_charges').push({ id: 'c0', kind: 'subscription', razorpay_subscription_id: 'rz1', customer_total: 399, paid_at: iso('2026-12-21T10:00:00') });
     await runAt('2027-01-01T12:00:00');
     expect(render(mockSent[0]).html).toContain('₹399');
+    for (const change of [{}, { pending_subscription_id: 'rz2', pending_approved_at: iso('2026-12-30T10:00:00'), pending_tier_id: 't2' }]) {
+      setup(change); restart(); mockSent.length = 0;
+      if (change.pending_tier_id) table('membership_charges').push({ id: 'c0', kind: 'subscription', razorpay_subscription_id: 'rz1', customer_total: 399, paid_at: iso('2026-12-21T10:00:00') });
+      await runAt('2027-01-01T12:00:00');
+      const { html, missing } = render(mockSent[0]);
+      expect(missing).toEqual([]);
+      expect(html).toContain('See your payment app'); expect(html).not.toContain('₹');
+    }
   });
   test('yearly: the yearly amount', async () => {
-    setup({ billing_cadence: 'annual' }); await runAt('2027-01-01T12:00:00');
+    setup({ billing_cadence: 'annual' }); mockAmounts.rz1 = 4990; await runAt('2027-01-01T12:00:00');
     expect(render(mockSent[0]).html).toContain('₹4,990');
   });
   test('an approved plan change: the plan that will be charged', async () => {

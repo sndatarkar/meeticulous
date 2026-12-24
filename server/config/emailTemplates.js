@@ -1784,7 +1784,7 @@ const TEMPLATES = [
     html_content:
       design({ family: 'transactional', status: 'pending', label: 'Action needed' }) +
       hero('Please cancel this payment', "Hi {{first_name}}, {{host_name}}'s account on Meeticulous is suspended, so their members-only posts are not available. Your automatic payment for {{tier_name}} is still on. To stop it, cancel it in your payment app.") +
-      D.EmailDetails([['Next payment', '{{#renews_on}}{{renews_on}}{{/renews_on}}{{^renews_on}}Due now{{/renews_on}}'], ['Amount', '{{#amount_due}}{{amount_due}}{{/amount_due}}{{^amount_due}}Same as your last payment{{/amount_due}}']]) +
+      D.EmailDetails([['Next payment', '{{#renews_on}}{{renews_on}}{{/renews_on}}{{^renews_on}}Due now{{/renews_on}}'], ['Amount', '{{#amount_due}}{{amount_due}}{{/amount_due}}{{^amount_due}}See your payment app{{/amount_due}}']]) +
       D.EmailNotice({ title: 'How to cancel', body: 'UPI: open the app you paid with (Google Pay, PhonePe, Paytm or another), go to Autopay or Mandates, find this payment and cancel it.' }) +
       D.EmailNotice({ body: "Card: open your bank's app or website, find automatic or recurring card payments, and cancel this one.", top: 8 }) +
       small("Can't find it there? You can also cancel from your membership page.") + CTA,
