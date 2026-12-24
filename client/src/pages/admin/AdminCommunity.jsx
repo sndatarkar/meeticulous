@@ -4,12 +4,14 @@ import ReportsTab from './community/ReportsTab';
 import ContentTab from './community/ContentTab';
 import MembersTab from './community/MembersTab';
 import SpacesTab from './community/SpacesTab';
+import TithiTab from './community/TithiTab';
 
 const TABS = [
   { key: 'reports', label: 'Reports', Panel: ReportsTab },
   { key: 'content', label: 'Content', Panel: ContentTab },
   { key: 'members', label: 'Members', Panel: MembersTab },
   { key: 'spaces',  label: 'Spaces',  Panel: SpacesTab },
+  { key: 'tithi',   label: 'Tithi',   Panel: TithiTab },
 ];
 
 // Community moderation (spec 9.1/18). community.view = read-only; community.moderate = actions
