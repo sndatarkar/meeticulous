@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeticulous — Guest Dashboard · Membership Folders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page-bg:#FBF5F3;
+  --dot-color:rgba(43,10,20,.08);
+  --surface:#FFFFFF;
+  --ink:#1A0D12;
+  --muted:#5E5258;
+  --border:#E9DFDC;
+  --maroon:#960D32;
+  --pink:#FF9FB0;
+
+  --font-display:"Bricolage Grotesque",system-ui,sans-serif;
+  --font-mono:"Space Grotesk",system-ui,sans-serif;
+  --font-sans:"Poppins",system-ui,sans-serif;
+  --font-serif:"Instrument Serif",Georgia,serif;
+
+  --spring:cubic-bezier(.22,1,.36,1);
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+}
+
+/* Optional Dark Studio mode to preview the exact dark dotted canvas from the reference */
+body.is-dark{
+  --page-bg:#0B0A0E;
+  --dot-color:rgba(255,255,255,.09);
+  --surface:#16141C;
+  --ink:#FFFFFF;
+  --muted:#B6AEBF;
+  --border:rgba(255,255,255,.12);
+}
+
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{
+  margin:0;
+  min-height:100vh;
+  background-color:var(--page-bg);
+  background-image:radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+  background-size:24px 24px;
+  color:var(--ink);
+  font:400 15px/1.6 var(--font-sans);
+  overflow-x:hidden;
+  transition:background-color 260ms var(--ease-out),color 260ms var(--ease-out);
+}
+
+/* ── Guest Dashboard Top Chrome (solid, zero blur) ──────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:var(--page-bg);
+  border-bottom:1.5px solid var(--border);
+}
+.topbar-in{
+  max-width:1240px;margin:0 auto;padding:14px 48px;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+}
+@media (max-width:720px){.topbar-in{padding:12px 18px}}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:800 18px/1 var(--font-display);letter-spacing:-.03em}
+.brand-dot{
+  width:32px;height:32px;border-radius:10px;background:var(--maroon);
+  display:grid;place-items:center;
+}
+.brand-dot svg{width:20px;height:auto}
+.nav-pills{display:flex;align-items:center;gap:6px}
+.nav-pills a{
+  text-decoration:none;color:var(--muted);font:600 13.5px/1 var(--font-sans);
+  padding:9px 14px;border-radius:999px;transition:background 150ms,color 150ms;
+}
+.nav-pills a:hover{color:var(--ink)}
+.nav-pills a.active{background:var(--maroon);color:#FFFFFF}
+@media (max-width:720px){.nav-pills{display:none}}
+
+.top-right{display:flex;align-items:center;gap:10px}
+.mode-btn{
+  font:600 12.5px/1 var(--font-sans);cursor:pointer;
+  background:var(--surface);color:var(--ink);
+  border:1.5px solid var(--border);padding:8px 13px;border-radius:999px;
+  transition:border-color 150ms;
+}
+.mode-btn:hover{border-color:var(--ink)}
+.user-av{
+  width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--page-bg);
+  display:grid;place-items:center;font:700 12px/1 var(--font-display);
+}
+
+/* ── Page Layout ────────────────────────────────────────────────────────── */
+.wrap{max-width:1240px;margin:0 auto;padding:44px 48px 110px}
+@media (max-width:720px){.wrap{padding:28px 18px 80px}}
+
+.page-head{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;
+  gap:20px;margin-bottom:52px;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font:700 11px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--maroon);margin-bottom:10px;
+}
+body.is-dark .eyebrow{color:#FF9FB0}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--pink);display:inline-block}
+h1{
+  font:800 clamp(34px,4.5vw,52px)/1 var(--font-display);
+  letter-spacing:-.04em;margin:0 0 8px;
+}
+h1 em{font:italic 400 1.08em/1 var(--font-serif);letter-spacing:0;color:var(--maroon)}
+body.is-dark h1 em{color:#FF9FB0}
+.sub-copy{margin:0;color:var(--muted);font-size:15px}
+
+.stats-strip{display:flex;flex-wrap:wrap;gap:10px}
+.stat-chip{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:16px;padding:11px 16px;
+}
+.stat-chip span{display:block;font:600 10.5px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat-chip b{font:800 16px/1 var(--font-display);color:var(--ink)}
+
+/* ── 3 SOLID CARDSTOCK FOLDERS ──────────────────────────────────────────── */
+.folders-band{position:relative;margin-bottom:64px}
+.folders-grid{
+  position:relative;z-index:1;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:40px 32px;
+}
+@media (max-width:980px){.folders-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.folders-grid{grid-template-columns:1fr;gap:48px}}
+
+.folder-wrap{
+  display:flex;flex-direction:column;align-items:center;
+}
+
+.folder-btn{
+  position:relative;
+  width:100%;
+  aspect-ratio:1.22 / 1;
+  border:0;padding:0;background:none;text-align:left;cursor:pointer;
+  perspective:1200px;
+  outline:none;
+}
+.folder-btn:focus-visible .folder-front{
+  box-shadow:0 0 0 3px var(--page-bg), 0 0 0 6px #E0506F;
+}
+
+/* Back plate of the solid cardstock folder (with right-hand tab) */
+.folder-back{
+  position:absolute;left:0;right:0;bottom:0;top:14%;
+  border-radius:24px;
+  background:var(--f-back);
+  box-shadow:0 18px 38px -16px rgba(43,10,20,.22);
+}
+.folder-back::before{
+  content:"";position:absolute;right:0;top:-20px;width:42%;height:32px;
+  background:var(--f-back);border-radius:16px 20px 0 0;
+}
+.folder-back::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  border:2px solid var(--f-edge);pointer-events:none;
+}
+
+/* Peeking mini member passes tucked inside the folder */
+.folder-cards{
+  position:absolute;left:7%;right:7%;top:12%;bottom:20%;
+  pointer-events:none;z-index:2;
+}
+.peek-card{
+  position:absolute;left:0;right:0;top:0;
+  aspect-ratio:1.586/1;
+  border-radius:16px;
+  background:var(--p-bg);
+  color:var(--p-fg);
+  padding:12px 14px;
+  box-shadow:0 10px 24px -8px rgba(15,10,25,.35), inset 0 0 0 1px rgba(255,255,255,.22);
+  transform-origin:50% 95%;
+  transition:transform 420ms var(--spring);
+  overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.peek-card .pk-top{display:flex;justify-content:space-between;align-items:center}
+.peek-card .pk-ee{
+  width:22px;height:22px;border-radius:50%;background:var(--p-ee-bg);
+  display:grid;place-items:center;
+}
+.peek-card .pk-ee svg{width:13px;height:auto}
+.peek-card .pk-tier{font:800 15px/1 var(--font-display);letter-spacing:-.03em}
+.peek-card .pk-host{font:600 10.5px/1 var(--font-sans);opacity:.88}
+
+/* Resting stacked peek offsets */
+.peek-card:nth-child(1){transform:translateY(2px) scale(.91) rotate(-3deg);z-index:1}
+.peek-card:nth-child(2){transform:translateY(12px) scale(.95) rotate(1.5deg);z-index:2}
+.peek-card:nth-child(3){transform:translateY(22px) scale(.99) rotate(-1deg);z-index:3}
+.peek-card:nth-child(4){transform:translateY(30px) scale(1) rotate(1.5deg);z-index:4}
+
+/* Hover fan-out! (Inspired by Screenshot 2: Photography.gallery) */
+.folder-btn:hover .peek-card:nth-child(1){transform:translate(-14%,-24%) rotate(-13deg) scale(.95)}
+.folder-btn:hover .peek-card:nth-child(2){transform:translate(-4%,-32%) rotate(-4deg) scale(.98)}
+.folder-btn:hover .peek-card:nth-child(3){transform:translate(6%,-30%) rotate(5deg) scale(1)}
+.folder-btn:hover .peek-card:nth-child(4){transform:translate(15%,-22%) rotate(13deg) scale(1.02)}
+
+/* Front solid matte cardstock pocket flap (ZERO glassmorphism / ZERO blur) */
+.folder-front{
+  position:absolute;left:0;right:0;bottom:0;height:66%;z-index:5;
+  border-radius:24px;
+  background:var(--f-front);
+  border:2px solid var(--f-front-border);
+  box-shadow:0 16px 34px -14px rgba(43,10,20,.24);
+  padding:20px 24px 22px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transform-origin:50% 100%;
+  transition:transform 380ms var(--spring),box-shadow 260ms var(--ease-out);
+  color:var(--f-fg);
+}
+/* Solid rounded top-left folder shoulder tab */
+.folder-front::before{
+  content:"";position:absolute;left:-2px;top:-15px;width:42%;height:20px;
+  background:var(--f-front);
+  border-top:2px solid var(--f-front-border);
+  border-left:2px solid var(--f-front-border);
+  border-right:2px solid var(--f-front-border);
+  border-radius:16px 20px 0 0;
+}
+/* Subtle recessed slot-grip notch centered at top of the pocket */
+.folder-front::after{
+  content:"";position:absolute;right:24px;top:12px;width:36px;height:4px;
+  border-radius:999px;background:var(--f-grip);
+}
+.folder-btn:hover .folder-front,
+.folder-btn.is-receiving .folder-front{
+  transform:rotateX(-14deg) translateY(3px);
+  box-shadow:0 26px 48px -16px rgba(43,10,20,.32);
+}
+
+/* End-to-end ee loop thread ON the front face of each folder */
+.f-thread-clip{
+  position:absolute;inset:0;border-radius:inherit;overflow:hidden;
+  pointer-events:none;z-index:1;
+}
+.f-thread-svg{
+  position:absolute;left:0;bottom:14px;width:100%;height:62px;
+  display:block;
+}
+.f-thread-svg path{
+  stroke:var(--f-thread);
+}
+
+.f-top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.f-badge{
+  font:700 10.5px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;
+  background:var(--f-pill-bg);color:var(--f-pill-fg);
+  padding:6px 10px;border-radius:999px;
+}
+.f-bottom{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.f-title{
+  font:800 clamp(22px,2.4vw,28px)/1.05 var(--font-display);
+  letter-spacing:-.035em;margin:0;color:var(--f-fg);
+}
+.f-count{font:500 13px/1.3 var(--font-sans);color:var(--f-sub);margin-top:3px}
+
+.folder-caption{
+  margin-top:16px;font:500 13px/1.4 var(--font-sans);color:var(--muted);text-align:center;
+}
+
+/* ── Quick Glance Footer Section (makes page feel like real Guest Dashboard) ─ */
+.glance{
+  background:var(--surface);border:1.5px solid var(--border);border-radius:24px;
+  padding:22px 26px;display:flex;flex-wrap:wrap;justify-content:space-between;
+  align-items:center;gap:18px;
+}
+.glance h3{font:800 17px/1.2 var(--font-display);letter-spacing:-.02em;margin:0 0 4px}
+.glance p{margin:0;font-size:13.5px;color:var(--muted)}
+.glance-links{display:flex;flex-wrap:wrap;gap:10px}
+.g-link{
+  text-decoration:none;font:600 13px/1 var(--font-sans);
+  padding:10px 16px;border-radius:999px;border:1.5px solid var(--border);
+  color:var(--ink);background:transparent;transition:border-color 150ms;
+}
+.g-link:hover{border-color:var(--ink)}
+
+/* =========================================================================
+   INTERACTIVE FOLDER GALLERY OVERLAY (Screenshots 2 & 3!)
+   On click: passes spring out of the folder into a spread horizontal
+   interactive gallery. Hover/click brings a pass forward; drag any pass
+   down (or press Esc / click backdrop) to close back into the folder!
+   ========================================================================= */
+/* Solid flat ink overlay scrim (zero blur, per BRAND_RULES.md) */
+.gallery-overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(20,10,16,.90);
+  display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+  padding:32px 24px 36px;
+  opacity:0;pointer-events:none;
+  transition:opacity 260ms var(--ease-out),background-color 300ms var(--ease-out);
+}
+.gallery-overlay.is-open{opacity:1;pointer-events:auto}
+.gallery-overlay.is-returning{
+  background:rgba(20,10,16,0);
+  pointer-events:none;
+}
+.gallery-overlay.is-returning .gal-top,
+.gallery-overlay.is-returning .gal-hint{
+  opacity:0;transform:translateY(-8px);
+  transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out);
+}
+
+.gal-top{
+  width:min(1120px,100%);display:flex;justify-content:space-between;align-items:center;gap:16px;
+  color:#FFFFFF;
+}
+.gal-title-wrap{display:flex;align-items:center;gap:12px}
+.gal-pill{
+  font:700 11px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;
+  background:rgba(255,255,255,.14);color:#FFFFFF;padding:6px 12px;border-radius:999px;
+}
+.gal-title{font:800 clamp(24px,3vw,32px)/1 var(--font-display);letter-spacing:-.035em;margin:0}
+.gal-close{
+  width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.24);
+  background:rgba(255,255,255,.10);color:#FFFFFF;font:700 20px/1 var(--font-sans);
+  cursor:pointer;display:grid;place-items:center;transition:background 150ms;
+}
+.gal-close:hover{background:rgba(255,255,255,.22)}
+
+/* Responsive 3-col / 2-col / 1-col grid gallery (zero clipping or overlap!) */
+.gal-stage{
+  position:relative;width:100%;max-width:1280px;flex:1;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px 8px;
+  overflow-y:auto;
+}
+.gal-track{
+  width:100%;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:24px;
+  padding:12px 4px;
+  align-content:center;
+}
+@media (max-width:1080px){
+  .gal-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+}
+@media (max-width:640px){
+  .gal-stage{align-items:flex-start}
+  .gal-track{grid-template-columns:1fr;gap:18px}
+}
+.gal-item{
+  width:100%;
+  position:relative;
+  cursor:grab;
+  user-select:none;
+  touch-action:pan-y;
+  will-change:transform,opacity;
+}
+.gal-item.is-animating{
+  transition:
+    transform 560ms var(--spring),
+    opacity 320ms var(--ease-out);
+}
+.gal-item.is-closing{
+  transition:
+    transform 440ms cubic-bezier(.32,0,.18,1),
+    opacity 380ms cubic-bezier(.4,0,.2,1);
+}
+.gal-item.is-ready:hover,.gal-item.is-focused{
+  z-index:25 !important;
+  transition:transform 220ms var(--spring);
+  transform:translateY(-6px) scale(1.02) !important;
+}
+.gal-item.is-dragging{transition:none !important;cursor:grabbing}
+
+/* Full member pass inside the open gallery (matches our finalized index.html pass!) */
+.gpass{
+  position:relative;aspect-ratio:1.586/1;border-radius:24px;overflow:hidden;
+  background:var(--bg);color:var(--fg);
+  box-shadow:0 28px 60px -14px rgba(0,0,0,.58), inset 0 0 0 1.25px rgba(255,255,255,.22);
+  container-type:inline-size;isolation:isolate;
+}
+.gpass .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.gpass .mascot{position:absolute;right:1cqw;bottom:-2cqw;width:39cqw;height:auto;z-index:2;pointer-events:none;filter:drop-shadow(0 12px 18px rgba(0,0,0,.3))}
+.gpass .hud{position:absolute;inset:0;padding:5.2cqw 5.8cqw;display:flex;flex-direction:column;z-index:4}
+.gpass .top-row{display:flex;justify-content:space-between;align-items:center}
+.gpass .ee-badge{
+  width:8.2cqw;height:8.2cqw;min-width:28px;min-height:28px;border-radius:50%;
+  background:var(--ee-bg);display:grid;place-items:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+.gpass .ee-badge svg{width:58%;height:auto}
+.gpass .status-pill{
+  display:inline-flex;align-items:center;gap:1.4cqw;
+  background:var(--pill-bg);color:var(--pill-fg);
+  font:700 max(8px,2.05cqw)/1 var(--font-sans);letter-spacing:.1em;text-transform:uppercase;
+  padding:1.3cqw 2.5cqw;border-radius:999px;
+}
+.gpass .status-pill .dot{width:1.6cqw;height:1.6cqw;min-width:6px;min-height:6px;border-radius:50%;background:var(--dot-bg)}
+.gpass .tier{font:800 9.8cqw/.94 var(--font-display);letter-spacing:-.04em;margin:3.2cqw 0 0;color:var(--fg)}
+.gpass .host-row{display:flex;justify-content:space-between;align-items:center;gap:2cqw;margin-top:2.8cqw}
+.gpass .host-id{display:inline-flex;align-items:center;gap:2cqw;min-width:0}
+.gpass .av{
+  width:6.6cqw;height:6.6cqw;min-width:24px;min-height:24px;border-radius:50%;
+  background:var(--av-bg);color:var(--av-fg);display:grid;place-items:center;
+  font:700 max(9px,2.3cqw)/1 var(--font-display);flex-shrink:0;
+}
+.gpass .hname{font:700 max(10px,2.8cqw)/1.12 var(--font-sans);color:var(--fg);display:block;white-space:nowrap}
+.gpass .hfact{font:500 max(8.5px,2.1cqw)/1.1 var(--font-sans);color:var(--sub);display:block;white-space:nowrap}
+.gpass .price{
+  font:800 max(11px,3.1cqw)/1 var(--font-display);color:var(--price-fg,var(--fg));
+  background:var(--price-bg,transparent);padding:var(--price-pad,0);border-radius:999px;white-space:nowrap;
+}
+.gpass .pfoot{
+  margin-top:auto;padding-top:2.2cqw;border-top:1px solid var(--foot-rule,rgba(255,255,255,.2));
+  display:flex;justify-content:space-between;align-items:center;gap:2cqw;
+}
+.gpass .pperk{font:600 max(8.5px,2.1cqw)/1.15 var(--font-sans);color:var(--fg);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gpass .pexp{font:600 max(8px,1.9cqw)/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sub);display:block;margin-top:.4cqw}
+.gpass .pdet{
+  font:700 max(8.5px,2.05cqw)/1 var(--font-sans);background:var(--det-bg);color:var(--det-fg);
+  border:0;padding:1.5cqw 2.8cqw;border-radius:999px;cursor:pointer;white-space:nowrap;flex-shrink:0;
+}
+.gpass.is-mascot .tier,.gpass.is-mascot .host-row,.gpass.is-mascot .pfoot{padding-right:32cqw}
+.gpass.is-groovy .dock{
+  margin-top:auto;background:var(--dock-bg);border:1px solid rgba(255,255,255,.18);
+  border-radius:3.8cqw;padding:3cqw 3.6cqw;display:flex;flex-direction:column;gap:2.2cqw;
+}
+.gpass.is-groovy .host-row,.gpass.is-groovy .pfoot{margin-top:0}
+
+/* Bottom "DRAG ANY PASS DOWN TO CLOSE" hint pill (Screenshot 3!) */
+.gal-hint{
+  display:inline-flex;align-items:center;gap:10px;
+  font:700 11.5px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.82);
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+  padding:12px 22px;border-radius:999px;
+}
+
+/* Detail Toast / Sheet when clicking Details on a pass */
+.detail-sheet{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,130%);z-index:120;
+  width:min(480px,calc(100vw - 32px));background:#FFFFFF;color:#141016;
+  border-radius:22px;padding:20px 22px;box-shadow:0 28px 64px rgba(0,0,0,.5);
+  transition:transform 320ms var(--spring);
+}
+.detail-sheet.is-open{transform:translate(-50%,0)}
+.ds-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ds-head h4{font:800 20px/1.1 var(--font-display);margin:0}
+.ds-close{border:0;background:#F3EFE9;width:30px;height:30px;border-radius:50%;font:700 16px var(--font-sans);cursor:pointer}
+.ds-meta{font-size:13px;color:#5E5663;margin:0 0 12px}
+.ds-perks{display:flex;flex-wrap:wrap;gap:6px}
+.ds-perks span{font:600 12px var(--font-sans);background:#F6F3EE;color:#141016;padding:6px 11px;border-radius:999px}
+
+@media (prefers-reduced-motion:reduce){
+  .peek-card,.folder-front,.gal-item,.detail-sheet{transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#">
+      <span class="brand-dot" aria-hidden="true">
+        <svg viewBox="0 0 156 106" fill="none"><path transform="translate(-4 0) skewX(5)" d="M14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74" stroke="#FF9FB0" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      Meeticulous
+    </a>
+    <nav class="nav-pills" aria-label="Guest dashboard">
+      <a href="#">Bookings</a>
+      <a href="#" class="active">Memberships</a>
+      <a href="#">Explore</a>
+    </nav>
+    <div class="top-right">
+      <button type="button" class="mode-btn" id="mode-btn">Dark studio</button>
+      <span class="user-av" title="Guest account">SD</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>Guest Dashboard · Pass Wallet</div>
+      <h1>Your membership <em>folders.</em></h1>
+      <p class="sub-copy">Hover any pass folder to fan your passes out. Click to open the responsive gallery, inspect perks, or drag any pass down to close.</p>
+    </div>
+    <div class="stats-strip">
+      <div class="stat-chip"><span>Active passes</span><b>10 passes</b></div>
+      <div class="stat-chip"><span>Next renewal</span><b>11 Jan 2027</b></div>
+      <div class="stat-chip"><span>Yearly savings</span><b>₹4,196 / yr</b></div>
+    </div>
+  </section>
+
+  <!-- 3 SOLID CARDSTOCK FOLDER CARD-HOLDERS -->
+  <section class="folders-band" aria-label="Membership pass folders">
+    <div class="folders-grid" id="folders-grid"></div>
+  </section>
+
+  <!-- Dashboard footer quick links -->
+  <section class="glance">
+    <div>
+      <h3>Connected design set</h3>
+      <p>Every pass inside these folders uses your finalized Guest Pass cards, paired 1-to-1 with the public Host Profile membership list.</p>
+    </div>
+    <div class="glance-links">
+      <a class="g-link" href="./index.html">View all 12 Wallet Passes →</a>
+      <a class="g-link" href="./host-profile.html">View Host Public Page →</a>
+    </div>
+  </section>
+</main>
+
+<!-- Interactive Folder Gallery Overlay -->
+<div class="gallery-overlay" id="gal-overlay" role="dialog" aria-modal="true" aria-labelledby="gal-title">
+  <div class="gal-top">
+    <div class="gal-title-wrap">
+      <span class="gal-pill" id="gal-count">3 passes</span>
+      <h2 class="gal-title" id="gal-title">Monthly</h2>
+    </div>
+    <button type="button" class="gal-close" id="gal-close" aria-label="Close gallery">×</button>
+  </div>
+  <div class="gal-stage">
+    <div class="gal-track" id="gal-track"></div>
+  </div>
+  <div class="gal-hint">↓ &nbsp; Drag any pass down to close &nbsp; · &nbsp; Esc</div>
+</div>
+
+<!-- Quick Pass Details Sheet -->
+<div class="detail-sheet" id="detail-sheet">
+  <div class="ds-head">
+    <h4 id="ds-title">Inner Circle</h4>
+    <button type="button" class="ds-close" id="ds-close" aria-label="Close">×</button>
+  </div>
+  <p class="ds-meta" id="ds-meta"></p>
+  <div class="ds-perks" id="ds-perks"></div>
+</div>
+
+<script>
+const EE = (stroke) => `<svg viewBox="0 0 156 106" fill="none" aria-hidden="true"><path transform="translate(-4 0) skewX(5)" d="M14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74" stroke="${stroke}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>`;
+
+function groovyArt(base, wave, b1, b2) {
+  return `<rect width="428" height="270" fill="${base}"/>
+    <path d="M140 -14 C200 44 275 8 345 48 C395 76 420 20 448 36 L448 280 L180 280 C130 210 190 156 135 126 C85 98 115 26 140 -14 Z" fill="${wave}"/>
+    <path d="M276 58 C316 38 364 74 344 116 C326 156 266 142 256 106 C248 78 256 68 276 58 Z" fill="${b1}"/>
+    <path d="M298 176 C352 154 416 184 406 236 C398 276 298 272 276 232 C264 208 276 186 298 176 Z" fill="${b2}"/>`;
+}
+
+// 3 Folders: Free (3 passes), Monthly (4 passes), Yearly (3 passes)
+const FOLDERS = [
+  {
+    id:'free',
+    title:'Free',
+    badge:'No expiry',
+    caption:'Community & newsletter passes — free forever',
+    theme:{
+      '--f-back':'#E8DDD7',
+      '--f-edge':'#D6C6BF',
+      '--f-front':'#FFFFFF',
+      '--f-front-border':'#E2D6D1',
+      '--f-grip':'#E2D6D1',
+      '--f-fg':'#2B0A14',
+      '--f-sub':'#5E5258',
+      '--f-pill-bg':'#F5ECEA',
+      '--f-pill-fg':'#2B0A14',
+      '--f-thread':'#E0506F'
+    },
+    passes:[
+      {
+        style:'mascot', tier:'Friends', host:'Shubham Datarkar', av:'SD', since:'Member since Nov 2026', price:'Free',
+        perk:'Monthly notes PDF · Public updates', exp:'No expiry · Free forever',
+        perks:['Public member updates','Monthly notes PDF','Host announcements'],
+        mascot:'../../client/public/about/mascot-ankur.png', ee:'#FEF08A',
+        vars:{'--bg':'#FFD426','--fg':'#141016','--sub':'#3B1D05','--ee-bg':'#14532D','--pill-bg':'#14532D','--pill-fg':'#FEF08A','--dot-bg':'#A3E635','--av-bg':'#14532D','--av-fg':'#FEF08A','--price-bg':'#141016','--price-fg':'#FFD426','--price-pad':'1.1cqw 2.4cqw','--foot-rule':'rgba(20,16,22,.16)','--det-bg':'#141016','--det-fg':'#FFD426'},
+        art:`<rect width="428" height="270" fill="#FFD426"/><circle cx="348" cy="184" r="122" fill="#FDE047"/>`
+      },
+      {
+        style:'groovy', tier:'Open Studio', host:'Aarav Mehta', av:'AM', since:'Member since Oct 2026', price:'Free',
+        perk:'Weekly design notes · Open drops', exp:'No expiry · Free forever',
+        perks:['Weekly design essay','Open Figma templates','Community feed'],
+        ee:'#121216',
+        vars:{'--bg':'#121216','--fg':'#FFFFFF','--sub':'#F3E8EE','--ee-bg':'#FFFFFF','--pill-bg':'#121216','--pill-fg':'#FFFFFF','--dot-bg':'#FF4D9E','--av-bg':'#FF8A00','--av-fg':'#121216','--dock-bg':'#121216','--price-fg':'#FFFFFF','--det-bg':'#FFFFFF','--det-fg':'#121216'},
+        art:groovyArt('#121216','#FF3E9D','#FF8A00','#FF3B1D')
+      },
+      {
+        style:'mascot', tier:'Community', host:'Meera Nair', av:'MN', since:'Member since Sep 2026', price:'Free',
+        perk:'Public essays · Event invites', exp:'No expiry · Free forever',
+        perks:['Public essays','Monthly open livestream','Event RSVP'],
+        mascot:'../../client/public/about/mascot-pal.png', ee:'#FFFFFF',
+        vars:{'--bg':'#FF7661','--fg':'#141016','--sub':'#2B0A14','--ee-bg':'#1E3A8A','--pill-bg':'#1E3A8A','--pill-fg':'#FFFFFF','--dot-bg':'#FDE047','--av-bg':'#1E3A8A','--av-fg':'#FFFFFF','--price-bg':'#141016','--price-fg':'#FFFFFF','--price-pad':'1.1cqw 2.4cqw','--foot-rule':'rgba(20,16,22,.18)','--det-bg':'#1E3A8A','--det-fg':'#FFFFFF'},
+        art:`<rect width="428" height="270" fill="#FF7661"/><path d="M254 270 A94 94 0 0 1 442 270 Z" fill="#1E3A8A"/>`
+      }
+    ]
+  },
+  {
+    id:'monthly',
+    title:'Monthly',
+    badge:'Next: 11 Jan',
+    caption:'Flexible month-to-month creator memberships',
+    theme:{
+      '--f-back':'#960D32',
+      '--f-edge':'#7A0A28',
+      '--f-front':'#FFE4EA',
+      '--f-front-border':'#F2B8C6',
+      '--f-grip':'#E8A0B2',
+      '--f-fg':'#2B0A14',
+      '--f-sub':'#6E122B',
+      '--f-pill-bg':'#960D32',
+      '--f-pill-fg':'#FFFFFF',
+      '--f-thread':'#960D32'
+    },
+    passes:[
+      {
+        style:'mascot', tier:'Inner Circle', host:'Shubham Datarkar', av:'SD', since:'Member since Nov 2026', price:'₹599/mo',
+        perk:'Weekly vault · Live Q&A · Early videos', exp:'Renews 11 Jan 2027',
+        perks:['Every teardown & template','Monthly live Q&A','Private member posts','48h early videos'],
+        mascot:'../../client/public/about/mascot-rupy.png', ee:'#141016',
+        vars:{'--bg':'#0057D9','--fg':'#FFFFFF','--sub':'#EFF6FF','--ee-bg':'#FFFFFF','--pill-bg':'#0A2558','--pill-fg':'#FFFFFF','--dot-bg':'#FB923C','--av-bg':'#FF8A5B','--av-fg':'#141016','--price-bg':'#FF8A5B','--price-fg':'#141016','--price-pad':'1.1cqw 2.4cqw','--foot-rule':'rgba(255,255,255,.22)','--det-bg':'#FFFFFF','--det-fg':'#0A2558'},
+        art:`<rect width="428" height="270" fill="#0057D9"/><path d="M248 270 L248 176 A96 96 0 0 1 440 176 L440 270 Z" fill="#0A2558"/>`
+      },
+      {
+        style:'groovy', tier:'Circle', host:'Rohan Kulkarni', av:'RK', since:'Member since Oct 2026', price:'₹199/mo',
+        perk:'Monthly teardown pack · Notion sheets', exp:'Renews 18 Jan 2027',
+        perks:['Monthly teardown pack','Starter Notion sheets','Community Q&A'],
+        ee:'#1424A6',
+        vars:{'--bg':'#1424A6','--fg':'#FFFFFF','--sub':'#EFF6FF','--ee-bg':'#B8FF1A','--pill-bg':'#0C144C','--pill-fg':'#FFFFFF','--dot-bg':'#B8FF1A','--av-bg':'#B8FF1A','--av-fg':'#0F172A','--dock-bg':'#0C144C','--price-fg':'#B8FF1A','--det-bg':'#B8FF1A','--det-fg':'#0F172A'},
+        art:groovyArt('#1424A6','#2563EB','#B8FF1A','#FACC15')
+      },
+      {
+        style:'groovy', tier:'Inner Circle', host:'Ananya Rao', av:'AR', since:'Member since Aug 2026', price:'₹499/mo',
+        perk:'Live critiques · Archive vault', exp:'Renews 22 Jan 2027',
+        perks:['Weekly design critiques','Full video archive','Private Slack channel'],
+        ee:'#4A051A',
+        vars:{'--bg':'#4A051A','--fg':'#FFFFFF','--sub':'#FFF1F4','--ee-bg':'#FF9FB0','--pill-bg':'#2B0A14','--pill-fg':'#FFFFFF','--dot-bg':'#F6C35A','--av-bg':'#F6C35A','--av-fg':'#2B0A14','--dock-bg':'#2B0A14','--price-fg':'#FF9FB0','--det-bg':'#FF9FB0','--det-fg':'#2B0A14'},
+        art:groovyArt('#4A051A','#960D32','#FF5C8A','#F6C35A')
+      },
+      {
+        style:'mascot', tier:'Studio Club', host:'Kabir Verma', av:'KV', since:'Member since Nov 2026', price:'₹299/mo',
+        perk:'Bi-weekly workshops · Office hours', exp:'Renews 28 Jan 2027',
+        perks:['Bi-weekly live workshops','Recorded replays','Member templates'],
+        mascot:'../../client/public/about/mascot-pal.png', ee:'#FFFFFF',
+        vars:{'--bg':'#FF7661','--fg':'#141016','--sub':'#2B0A14','--ee-bg':'#1E3A8A','--pill-bg':'#1E3A8A','--pill-fg':'#FFFFFF','--dot-bg':'#FDE047','--av-bg':'#1E3A8A','--av-fg':'#FFFFFF','--price-bg':'#141016','--price-fg':'#FFFFFF','--price-pad':'1.1cqw 2.4cqw','--foot-rule':'rgba(20,16,22,.18)','--det-bg':'#1E3A8A','--det-fg':'#FFFFFF'},
+        art:`<rect width="428" height="270" fill="#FF7661"/><path d="M254 270 A94 94 0 0 1 442 270 Z" fill="#1E3A8A"/>`
+      }
+    ]
+  },
+  {
+    id:'yearly',
+    title:'Yearly',
+    badge:'Saving 20%',
+    caption:'Annual & founding VIP passes with priority perks',
+    theme:{
+      '--f-back':'#5C0820',
+      '--f-edge':'#7A0A28',
+      '--f-front':'#2B0A14',
+      '--f-front-border':'#5C0820',
+      '--f-grip':'#7A0A28',
+      '--f-fg':'#FFFFFF',
+      '--f-sub':'#FFE4EA',
+      '--f-pill-bg':'#FF9FB0',
+      '--f-pill-fg':'#2B0A14',
+      '--f-thread':'#FF9FB0'
+    },
+    passes:[
+      {
+        style:'mascot', tier:'Patron', host:'Shubham Datarkar', av:'SD', since:'Member since Nov 2026', price:'₹14,390/yr',
+        perk:'1:1 office hours · Private Slack · VIP', exp:'Renews 11 Nov 2027',
+        perks:['1:1 quarterly strategy call','Private founders channel','All Inner Circle perks','Founding pass #07/50'],
+        mascot:'../../client/public/about/mascot-tara.png', ee:'#1E1B4B',
+        vars:{'--bg':'#4C1D95','--fg':'#FFFFFF','--sub':'#F3E8FF','--ee-bg':'#FDE047','--pill-bg':'#3B0764','--pill-fg':'#FDE047','--dot-bg':'#FDE047','--av-bg':'#FDE047','--av-fg':'#1E1B4B','--price-bg':'#FDE047','--price-fg':'#1E1B4B','--price-pad':'1.1cqw 2.4cqw','--foot-rule':'rgba(255,255,255,.20)','--det-bg':'#FFFFFF','--det-fg':'#3B0764'},
+        art:`<rect width="428" height="270" fill="#4C1D95"/><path d="M236 18 L346 -10 L428 110 L298 152 Z" fill="#6D28D9"/><path d="M266 140 L428 96 L428 270 L238 270 Z" fill="#3B0764"/>`
+      },
+      {
+        style:'groovy', tier:'Founding VIP', host:'Neha Deshmukh', av:'ND', since:'Member since Jul 2026', price:'₹9,999/yr',
+        perk:'Priority 1:1 reviews · All cohorts', exp:'Renews 14 Jul 2027',
+        perks:['All yearly cohorts included','Priority 1:1 reviews','Lifetime resource vault'],
+        ee:'#0D0F18',
+        vars:{'--bg':'#0D0F18','--fg':'#FFFFFF','--sub':'#F3E8FF','--ee-bg':'#A3E635','--pill-bg':'#0D0F18','--pill-fg':'#FFFFFF','--dot-bg':'#A3E635','--av-bg':'#A3E635','--av-fg':'#0D0F18','--dock-bg':'#131126','--price-fg':'#A3E635','--det-bg':'#A3E635','--det-fg':'#0D0F18'},
+        art:groovyArt('#0D0F18','#7C3AED','#A3E635','#EC4899')
+      },
+      {
+        style:'groovy', tier:'Annual Vault', host:'Vikram Sen', av:'VS', since:'Member since Jun 2026', price:'₹5,748/yr',
+        perk:'Full archive · Quarterly AMA', exp:'Renews 04 Jun 2027',
+        perks:['Complete archive unlock','Quarterly founder AMA','Early product betas'],
+        ee:'#4A051A',
+        vars:{'--bg':'#4A051A','--fg':'#FFFFFF','--sub':'#FFF1F4','--ee-bg':'#FF9FB0','--pill-bg':'#2B0A14','--pill-fg':'#FFFFFF','--dot-bg':'#F6C35A','--av-bg':'#F6C35A','--av-fg':'#2B0A14','--dock-bg':'#2B0A14','--price-fg':'#FF9FB0','--det-bg':'#FF9FB0','--det-fg':'#2B0A14'},
+        art:groovyArt('#4A051A','#960D32','#FF5C8A','#F6C35A')
+      }
+    ]
+  }
+];
+
+const styleStr = vars => Object.entries(vars).map(([k,v]) => `${k}:${v}`).join(';');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Render the 3 Glass Folders
+function renderFolders() {
+  document.getElementById('folders-grid').innerHTML = FOLDERS.map(f => {
+    const peeks = f.passes.slice(0, 4).map(p => `
+      <div class="peek-card" style="--p-bg:${p.vars['--bg']};--p-fg:${p.vars['--fg']};--p-ee-bg:${p.vars['--ee-bg']}">
+        <div class="pk-top">
+          <span class="pk-ee">${EE(p.ee)}</span>
+          <span class="pk-host">${esc(p.price)}</span>
+        </div>
+        <div>
+          <div class="pk-tier">${esc(p.tier)}</div>
+          <div class="pk-host">${esc(p.host)}</div>
+        </div>
+      </div>`).join('');
+
+    return `
+      <div class="folder-wrap">
+        <button type="button" class="folder-btn" data-folder="${f.id}" style="${styleStr(f.theme)}" aria-label="Open ${f.title} folder (${f.passes.length} passes)">
+          <div class="folder-back" aria-hidden="true"></div>
+          <div class="folder-cards" aria-hidden="true">${peeks}</div>
+          <div class="folder-front">
+            <div class="f-thread-clip" aria-hidden="true">
+              <svg class="f-thread-svg" viewBox="0 0 420 110" preserveAspectRatio="xMaxYMid slice">
+                <!-- End-to-end ee thread across the folder face; ee loop sits cleanly on the right -->
+                <path transform="translate(274 14) scale(0.71) skewX(5)" d="M-460 63 L14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74 C150 66 164 63 190 63 L300 63"
+                  fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity=".24"/>
+                <path transform="translate(274 14) scale(0.71) skewX(5)" d="M14 63 C30 62 55 56 62 44 C68 30 55 18 42 22 C25 27 18 50 22 68 C26 86 50 92 72 78 C90 66 110 58 122 46 C130 34 118 18 104 22 C88 27 80 50 84 68 C88 86 112 92 138 74"
+                  fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="f-top">
+              <span class="f-badge">${esc(f.badge)}</span>
+            </div>
+            <div class="f-bottom">
+              <div>
+                <h2 class="f-title">${esc(f.title)}</h2>
+                <div class="f-count">${f.passes.length} ${f.passes.length === 1 ? 'pass' : 'passes'}</div>
+              </div>
+            </div>
+          </div>
+        </button>
+        <div class="folder-caption">${esc(f.caption)}</div>
+      </div>`;
+  }).join('');
+}
+
+// Render full pass inside the interactive gallery
+function renderGalleryPass(p, idx) {
+  const art = `<svg class="art" viewBox="0 0 428 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${p.art}</svg>`;
+  const mascot = p.mascot ? `<img class="mascot" src="${p.mascot}" alt="">` : '';
+  const hostRow = `
+    <div class="host-row">
+      <div class="host-id">
+        <span class="av">${esc(p.av)}</span>
+        <div>
+          <span class="hname">${esc(p.host)}</span>
+          <span class="hfact">${esc(p.since)}</span>
+        </div>
+      </div>
+      <span class="price">${esc(p.price)}</span>
+    </div>`;
+  const foot = `
+    <div class="pfoot">
+      <div style="min-width:0">
+        <span class="pperk">${esc(p.perk)}</span>
+        <span class="pexp">${esc(p.exp)}</span>
+      </div>
+      <button type="button" class="pdet" data-pidx="${idx}">Details</button>
+    </div>`;
+
+  const body = p.style === 'groovy'
+    ? `<p class="tier">${esc(p.tier)}</p><div class="dock">${hostRow}${foot}</div>`
+    : `<p class="tier">${esc(p.tier)}</p>${hostRow}${foot}`;
+
+  return `
+    <div class="gal-item" style="z-index:${idx + 1}">
+      <article class="gpass is-${p.style}" style="${styleStr(p.vars)}">
+        ${art}${mascot}
+        <div class="hud">
+          <div class="top-row">
+            <span class="ee-badge">${EE(p.ee)}</span>
+            <span class="status-pill"><span class="dot"></span>Active</span>
+          </div>
+          ${body}
+        </div>
+      </article>
+    </div>`;
+}
+
+// Gallery FLIP open/close (passes fly directly OUT of the clicked folder into their grid slots, and back IN on close!)
+const overlay = document.getElementById('gal-overlay');
+const track = document.getElementById('gal-track');
+const sheet = document.getElementById('detail-sheet');
+let activeFolder = null;
+let originFolderEl = null;
+let isClosing = false;
+
+function folderDelta(item, fRect, idx, total) {
+  const iRect = item.getBoundingClientRect();
+  const dx = (fRect.left + fRect.width / 2) - (iRect.left + iRect.width / 2);
+  const dy = (fRect.top + fRect.height * 0.38) - (iRect.top + iRect.height / 2);
+  const sc = Math.max(0.42, Math.min(0.72, (fRect.width * 0.84) / Math.max(1, iRect.width)));
+  const rot = (idx - (total - 1) / 2) * 5.5;
+  return `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+}
+
+function openFolder(id, btnEl) {
+  activeFolder = FOLDERS.find(f => f.id === id);
+  if (!activeFolder) return;
+  originFolderEl = btnEl || document.querySelector(`[data-folder="${id}"]`);
+  isClosing = false;
+
+  document.getElementById('gal-title').textContent = `${activeFolder.title} memberships`;
+  document.getElementById('gal-count').textContent = `${activeFolder.passes.length} passes`;
+  track.innerHTML = activeFolder.passes.map((p, i) => renderGalleryPass(p, i)).join('');
+
+  const items = [...track.querySelectorAll('.gal-item')];
+  const fRect = originFolderEl.getBoundingClientRect();
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1. Show overlay so grid slots have real geometry, invert every card back into the clicked folder
+  overlay.classList.add('is-open');
+  if (!reduced) {
+    items.forEach((item, idx) => {
+      item.style.transitionDelay = '0ms';
+      item.style.transform = folderDelta(item, fRect, idx, items.length);
+      item.style.opacity = '0.15';
+    });
+    // Force reflow so browser registers the starting folder position
+    track.offsetHeight;
+
+    // 2. Play: fly each card out of the folder to its exact grid slot with a slight stagger
+    requestAnimationFrame(() => {
+      items.forEach((item, idx) => {
+        item.classList.add('is-animating');
+        item.style.transitionDelay = `${idx * 48}ms`;
+        item.style.transform = 'translate(0px, 0px) scale(1) rotate(0deg)';
+        item.style.opacity = '1';
+      });
+      setTimeout(() => {
+        if (!isClosing) {
+          items.forEach(item => {
+            item.classList.remove('is-animating');
+            item.classList.add('is-ready');
+            item.style.transitionDelay = '';
+            item.style.transform = '';
+          });
+        }
+      }, 620 + items.length * 48);
+    });
+  } else {
+    items.forEach(item => item.classList.add('is-ready'));
+  }
+
+  bindDragToClose();
+}
+
+function closeFolder() {
+  if (isClosing || !overlay.classList.contains('is-open')) return;
+  isClosing = true;
+  sheet.classList.remove('is-open');
+
+  const items = [...track.querySelectorAll('.gal-item')];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduced && originFolderEl && items.length) {
+    const fRect = originFolderEl.getBoundingClientRect();
+    // Fade the scrim away immediately so you WATCH the passes fly back into the open folder pocket!
+    overlay.classList.add('is-returning');
+    originFolderEl.classList.add('is-receiving');
+
+    items.forEach((item, idx) => {
+      item.classList.remove('is-ready', 'is-animating');
+      item.classList.add('is-closing');
+      item.style.transitionDelay = `${(items.length - 1 - idx) * 35}ms`;
+      item.style.transform = folderDelta(item, fRect, idx, items.length);
+      item.style.opacity = '0';
+    });
+
+    const totalMs = 440 + (items.length - 1) * 35;
+    setTimeout(() => {
+      originFolderEl.classList.remove('is-receiving');
+      overlay.classList.remove('is-open', 'is-returning');
+      overlay.style.opacity = '';
+      isClosing = false;
+    }, totalMs);
+  } else {
+    overlay.classList.remove('is-open', 'is-returning');
+    overlay.style.opacity = '';
+    isClosing = false;
+  }
+}
+
+function bindDragToClose() {
+  track.querySelectorAll('.gal-item').forEach(item => {
+    let startY = 0, dy = 0, dragging = false;
+    item.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      dragging = true; startY = e.clientY; dy = 0;
+      item.classList.add('is-dragging');
+      item.setPointerCapture(e.pointerId);
+    });
+    item.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      dy = Math.max(0, e.clientY - startY);
+      const scale = Math.max(0.86, 1 - dy / 900);
+      item.style.transform = `translateY(${dy}px) scale(${scale})`;
+      overlay.style.opacity = String(Math.max(0.25, 1 - dy / 340));
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      item.classList.remove('is-dragging');
+      if (dy > 110) {
+        overlay.style.opacity = '';
+        closeFolder();
+      } else {
+        item.style.transform = '';
+        overlay.style.opacity = '';
+      }
+    };
+    item.addEventListener('pointerup', endDrag);
+    item.addEventListener('pointercancel', endDrag);
+  });
+}
+
+document.addEventListener('click', e => {
+  const fBtn = e.target.closest('[data-folder]');
+  if (fBtn) { openFolder(fBtn.dataset.folder, fBtn); return; }
+
+  const det = e.target.closest('[data-pidx]');
+  if (det && activeFolder) {
+    const p = activeFolder.passes[Number(det.dataset.pidx)];
+    document.getElementById('ds-title').textContent = `${p.tier} · ${p.host}`;
+    document.getElementById('ds-meta').textContent = `${p.price} · ${p.since} · ${p.exp}`;
+    document.getElementById('ds-perks').innerHTML = p.perks.map(x => `<span>✓ ${esc(x)}</span>`).join('');
+    sheet.classList.add('is-open');
+    return;
+  }
+});
+
+document.getElementById('gal-close').addEventListener('click', closeFolder);
+document.getElementById('ds-close').addEventListener('click', () => sheet.classList.remove('is-open'));
+// Clicking ANYWHERE outside a pass card (including gaps between cards!) returns all passes into the folder
+overlay.addEventListener('click', e => {
+  if (!e.target.closest('.gpass') && !e.target.closest('.gal-top') && !e.target.closest('.gal-hint')) {
+    closeFolder();
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFolder(); });
+
+// Light / Dark studio toggle
+const modeBtn = document.getElementById('mode-btn');
+modeBtn.addEventListener('click', () => {
+  const dark = document.body.classList.toggle('is-dark');
+  modeBtn.textContent = dark ? 'Light dashboard' : 'Dark studio';
+});
+
+renderFolders();
+</script>
+</body>
+</html>
