@@ -29,7 +29,7 @@ function statusOf(m) {
  * @param {object} [p.membership] viewer's membership (status, started_at, current_period_end, billing_cadence, cancel_at_period_end, member_no, pass_id, seat_no)
  * @param {string} [p.billing]   'monthly' | 'yearly' — the toggle, for a preview
  */
-export function passView({ tier, program, host, membership = null, billing = 'monthly', now = new Date() }) { // eslint-disable-line no-unused-vars
+export function passView({ tier, program, host, membership = null, billing = 'monthly' }) {
   const m = membership;
   const free = tier.type === 'free' || !(Number(tier.price_inr) > 0);
   const cadence = m ? (m.billing_cadence === 'annual' ? 'yearly' : 'monthly') : billing;
@@ -38,10 +38,11 @@ export function passView({ tier, program, host, membership = null, billing = 'mo
   const perks = Array.isArray(tier.perks) ? tier.perks.filter(Boolean) : [];
 
   let expiry;
-  if (status.tone === 'ended') expiry = m.current_period_end ? `Ended ${day(m.current_period_end)}` : 'Ended';
+  // No date: current_period_end is the paid-through date, which is not the day it ended.
+  if (status.tone === 'ended') expiry = 'Ended';
   else if (free) expiry = 'No expiry · Free forever';
   else if (!m) expiry = bv.billing === 'yearly' ? 'Renews yearly · cancel anytime' : 'Renews monthly · cancel anytime';
-  else if (status.tone === 'due') expiry = 'Payment due · update in Razorpay';
+  else if (status.tone === 'due') expiry = 'Payment due';
   else if (status.tone === 'cancelling') expiry = m.current_period_end ? `Cancels ${day(m.current_period_end)}` : 'Cancels at period end';
   else expiry = m.current_period_end
     ? `Renews ${day(m.current_period_end)}${bv.billing === 'yearly' ? ' · Yearly' : ''}`
