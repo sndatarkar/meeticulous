@@ -106,7 +106,8 @@ existing **withholding report** (`withholdingReportService.js`, feeds 26Q + GSTR
 - **G1 — No GST summary / GSTR working reports.** Only per-invoice + withholding CSV.
 - **G2 — No credit/debit notes.** Refunds reduce `bookings.refunded_amount` and post a ledger REFUND
   entry, but the immutable invoice is never reversed. Under GST, an output-tax reduction on a refund
-  normally needs a **credit note**. **This is a genuine compliance gap — CA decision required (§7).**
+  normally needs a **credit note**. **Closed for bookings by v3.278 (founder-CA ruling, 2026-12-24, §7.2).**
+  Debit notes are still not issued.
 - **G3 — No ITC / input GST.** Confirmed out of system. ITC modules become honest stubs.
 - **G4 — Ledger collapses GST heads.** Head-wise CGST/SGST/IGST for GSTR-3B must come from `invoices`,
   not the ledger. (Decision: invoices are authoritative — §3.)
@@ -160,7 +161,7 @@ Net GST liability  →  Output GST by head  →  invoice row  →  source (booki
 - **`gst_settings`** *(optional, Phase later)* — promote seller identity + rate config from
   `sellerIdentity.js` into a DB row so Finance can view (not necessarily edit) it. Until then §15 settings
   is **read-only display** of the existing config.
-- **Deferred, CA-gated:** `credit_notes` (G2). **Stub-only:** ITC tables (G3).
+- **`credit_notes`** (v3.278): one row per invoice and refund, immutable, series `BAS-CRN` (§7.2). **Stub-only:** ITC tables (G3).
 
 ### Calculation timing & immutability
 - Reports are **derived at read time** by indexed aggregation queries over `invoices` (server-side
@@ -236,13 +237,13 @@ keeps the old set until re-login (same pattern as v3.81).
 
 ## 6. Reports & CA pack (labels are honest)
 - Reports: GST Summary, GST Transaction Register, Sales Invoice Register, Credit/Debit Note Registers
-  (empty until G2 resolved), CGST/SGST/IGST reports, Tax-Rate Summary (only rates actually configured —
+  (debit notes: always empty), CGST/SGST/IGST reports, Tax-Rate Summary (only rates actually configured —
   18% today), Place-of-Supply, Customer/Vendor GSTIN, ITC (stub), Reconciliation, **GSTR-1 Working** and
   **GSTR-3B Working**.
 - **GSTR-1/3B outputs are labelled "working papers", not government filing files.** They will not claim to
   be the official GSTN JSON/format unless/until validated against the live spec with the CA.
 - **CA pack** = ZIP with the numbered folder structure from spec §11; files present only where data exists
-  (credit/debit/ITC files are included as clearly-labelled empty/"not-applicable" placeholders, not omitted
+  (debit/ITC files, and credit notes in a month without any, are included as clearly-labelled empty/"not-applicable" placeholders, not omitted
   silently). Monthly / Quarterly / Annual / Full-Accounting presets.
 
 ---
@@ -250,10 +251,20 @@ keeps the old set until re-login (same pattern as v3.81).
 ## 7. Open questions for the CA / GST professional (do not guess — flagged)
 1. **Service-price GST scope.** Confirm the platform correctly does **not** charge/report GST on the host's
    service price (pure marketplace facilitation; host owns service GST). The whole module assumes this.
-2. **Credit notes on refunds (G2).** When a booking is refunded, is a GST **credit note** required to reduce
-   output tax, and against which invoice (the booking-fee `BAS-BKG` and/or commission `BAS-COM`)? Current
-   system reverses GST in the ledger but issues no credit note. This changes whether refunds appear in
-   GSTR-1 credit-note tables.
+2. **Credit notes on refunds (G2): answered by the founder-CA, 2026-12-24.**
+   - **Which invoice:** the commission invoice (`BAS-COM`) whenever commission is reversed; the platform fee
+     invoice (`BAS-BKG`) only when that fee is refunded too.
+   - **Amount:** exactly what the ledger's REFUND entry took off commission or platform fee income and its GST.
+   - **Date:** the day of the refund. It counts in that month's GST papers; the invoice's month never changes.
+   - **Time limit:** 30 November after the invoice's financial year. Later than that no note is issued and an
+     admin is alerted.
+   - **Number:** one gap-free series for both kinds, `BAS-CRN/<FY>/<serial>`, restarting each financial year.
+   - **Scope:** bookings only. Courses, memberships and products are not refunded.
+   - **Returns:** GSTR-3B is net of notes. In GSTR-1 a note to a registered buyer is listed; one to anyone
+     else reduces the B2C totals.
+   - **Code:** `services/creditNotes.js` (issued from `recordBookingRefund`), RPC `create_credit_note`,
+     `fetchCreditNoteRows` in `gstEngine.js`. A refund that reversed our income with no note is the
+     `REFUND_NO_CREDIT_NOTE` issue. Refunds from before v3.278 are not backfilled and stay listed there.
 3. **Commission GST is inclusive vs booking-fee GST exclusive** — confirm both treatments and that the
    extracted commission GST is reported correctly.
 4. **TDS/TCS in GST returns.** TCS (§52) feeds GSTR-8, TDS (194-O) feeds 26Q — confirm these stay in the
@@ -276,7 +287,7 @@ keeps the old set until re-login (same pattern as v3.81).
 - **P3 — Reports + Reconciliation + Returns + ITC-stub pages.**
 - **P4 — Exports + CA pack** (adds `exceljs`/`archiver`, background generation, export history).
 - **P5 — Audit log surfacing + settings display + hardening + production-style audit.**
-- **Deferred, CA-gated:** credit/debit notes (G2), external GSP reconciliation, ITC (needs an input-GST
+- **Deferred, CA-gated:** debit notes (credit notes: done, §7.2), external GSP reconciliation, ITC (needs an input-GST
   data source that does not exist yet).
 
 ## 9. Known limitations (stated, not hidden)
