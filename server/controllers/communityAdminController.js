@@ -288,6 +288,9 @@ const getTithiIdeas = handle(async (req, res) => {
 const putTithiIdeas = handle(async (req, res) => {
   const { ideas, before } = req.body || {};
   if (!Array.isArray(ideas) || ideas.some((i) => typeof i !== 'string')) return bad(res, 'ideas');
+  if (ideas.length > tithiPosts.IDEAS_MAX || ideas.some((i) => i.trim().length > tithiPosts.IDEA_CHARS)) {
+    return fail(res, 400, 'IDEAS_TOO_LONG', { message: `Keep it to ${tithiPosts.IDEAS_MAX} ideas of up to ${tithiPosts.IDEA_CHARS} characters each. Nothing was saved.` });
+  }
   const current = await tithiPosts.readIdeas();
   if (Array.isArray(before) && JSON.stringify(before) !== JSON.stringify(current)) return fail(res, 409, 'IDEAS_CHANGED', { ideas: current });
   const after = await tithiPosts.saveIdeas(ideas);

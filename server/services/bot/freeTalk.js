@@ -219,6 +219,7 @@ async function talk(args) {
   const say = (t) => { if (t) { out.answer += t; onDelta(t); } };
   // The first words after each lookup wait until we know whether they are the sticker sign, so
   // nobody sees it. The sticker itself only ever opens the whole reply.
+  let roundStart = 0; // her own post is only what she writes last, not "let me look that up"
   let opening = '';
   let opened = false;
   let sticker = false;
@@ -265,6 +266,7 @@ async function talk(args) {
         ...(last ? { tool_choice: { type: 'none' } } : {}), // time to answer
       });
       let first = true;
+      roundStart = out.answer.length;
       if (opened) { opened = false; opening = ''; }
       for await (const ev of stream) {
         if (ev.type !== 'content_block_delta' || ev.delta?.type !== 'text_delta') continue;
@@ -273,7 +275,8 @@ async function talk(args) {
         hear(ev.delta.text);
       }
       const resp = await stream.finalMessage();
-      if (resp.stop_reason === 'refusal') { out.escalate = false; if (!out.answer && !posting) say(DECLINED_LINE); break; }
+      if (posting && ['refusal', 'max_tokens'].includes(resp.stop_reason)) return { ...out, answer: '' }; // cut off: never published
+      if (resp.stop_reason === 'refusal') { out.escalate = false; if (!out.answer) say(DECLINED_LINE); break; }
       const uses = (resp.content || []).filter((b) => b.type === 'tool_use');
       if (last || !uses.length || resp.stop_reason !== 'tool_use') break;
       const inputs = gate.round(uses);
@@ -298,7 +301,7 @@ async function talk(args) {
     out.answer = out.answer.replace(/\[\[\s*SKIP\s*\]\]/gi, '').trim();
   }
   if (posting) {
-    const post = sanitizeAnswer(out.answer);
+    const post = sanitizeAnswer(out.answer.slice(roundStart));
     return { ...out, answer: post.safe ? post.text.trim() : '' };
   }
   const wantsLike = LIKE_SIGN.test(out.answer);

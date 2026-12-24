@@ -1000,6 +1000,15 @@ describe('with free talk on', () => {
     expect(store.addReaction).not.toHaveBeenCalled();
   });
 
+  test('the sweep and the instant reply never both answer one comment', async () => {
+    const own = { ...POST, id: 'own2', author_id: 'tithi-uuid' };
+    const comment = { id: 'c20', post_id: 'own2', author_id: 'm2', body: 'How do I pay?', status: 'visible' };
+    store.getPost.mockResolvedValue(own);
+    const both = await Promise.all([tithi.replyToMention({ item: own, comment, continued: true }), tithi.replyToComment({ comment })]);
+    expect(both[0]).toMatchObject({ replied: true });
+    expect(both[1]).toEqual({ skipped: 'in_progress' });
+  });
+
   test('a like alone, or a like with a reply', async () => {
     botService.askBot.mockResolvedValue(answer({ answer: '', skip: true, like: true }));
     expect(await tithi.replyToPost({ post: POST })).toEqual({ skipped: 'liked' });
