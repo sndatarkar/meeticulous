@@ -56,3 +56,27 @@ posts, messages meant for one person, and member-to-member comments.
 - Sad, worried, angry, health, loss or money: kind and plain, no humour.
 - No selling, no links, no tagging people. At most one emoji.
 - In Hindi she is "she" (*bolti hoon, kar sakti hoon*) and the member is always *aap*.
+
+## Free talk
+
+With the `tithi_free_talk` switch on, one set of instructions drives every chat: `SYSTEM` in
+`server/services/bot/freeTalk.js`. The rules above still describe her; that file is what she reads.
+Release notes keep their own voice in `tithi.js`.
+
+After any change to those instructions, run `node scripts/tithiScore.js` from `server/`. It marks her on
+120 messages and must stay at 10 on every measure. Use a test key: it spends real credits. Never tune
+her on the messages marked `held`; they show whether she is good or only good at the test.
+
+### The "Nahi" sticker
+
+A cheeky ask she must refuse gets Rupy's side-eye with "Nahi.", one funny line, and what she can really do.
+Good asks for it: Pro free for life, a 100% off code, homework, a password.
+
+- Never on a refund, a payment, an account or a complaint, and never twice running. The code checks this
+  (`nahiAllowed`), because some of those people are owed their money.
+- Never on an honest question ("any discount on Pro?", "kya group classes hain?").
+- In the community she says it in words only.
+
+A plain, polite "please issue my refund" may open with one light line about **herself** ("this AI has zero
+pockets"), never about their money. Then the team has it, as always. A late refund, a double payment or an
+angry message gets a short sorry and no joke.

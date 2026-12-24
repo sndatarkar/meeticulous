@@ -136,7 +136,7 @@
       "statusCode": 301
     },
     {
-      "source": "/lp/:competitor(calendly|setmore|acuity|simplybook|zoho-bookings)-alternative",
+      "source": "/lp/:competitor(calendly|topmate|setmore|acuity|simplybook|zoho-bookings)-alternative",
       "destination": "/compare/:competitor-alternative",
       "statusCode": 301
     },

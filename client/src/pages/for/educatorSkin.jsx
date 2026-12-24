@@ -257,7 +257,7 @@ export default function EducatorSections({ data, wrap, Counter, icons, routeStar
       {/* ════════ TESTIMONIALS — notes torn from a spiral pad ════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className={`mx-auto ${wrap}`}>
-          <SectionHead title="Notes from" accent="the staff room." lead="What hosts say." oneLine />
+          <SectionHead title="What hosts say" accent="about Meeticulous." lead="In their own words." oneLine />
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {testimonials.map((t, i) => (
               <Reveal key={t.name} delay={i * 0.06} className="h-full">

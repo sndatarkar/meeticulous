@@ -9,8 +9,21 @@
 //   - Meeticulous's own column comes from data/plans.js, never from this file.
 //   - Re-check every entry (and bump CHECKED_AT) before shipping a page that uses it.
 
+import { STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT } from './plans.js';
+
 export const CHECKED_AT = '2026-12-23';
 export const CHECKED_LABEL = 'December 2026';
+
+// What we do not do today, said on every "better choice" section. Drop a clause in
+// the PR that ships it (docs/help/whats-not-supported-yet.md has the same list).
+export const NOT_YET = "Meeticulous syncs only with Google Calendar, takes one client per slot, has no repeating bookings, and is built for clients in India paying in rupees. If you need more than that, pick another tool.";
+
+// Read 2026-12-24: https://docs.stripe.com/india-accept-international-payments.
+export const STRIPE_INDIA = `Stripe is invite-only for new accounts in India, according to its own documentation (${CHECKED_LABEL}).`;
+// Read 2026-12-24: https://calendly.com/help/calendly-stripe and https://calendly.com/help/calendly-paypal.
+export const CALENDLY_CURRENCIES = `Calendly's help pages list US, Canadian and Australian dollars, euros and pounds for both, not rupees (${CHECKED_LABEL}).`;
+// What the same Meeticulous page can sell. Rates come from data/plans.js.
+export const SELL_MORE = `You also want to sell products, courses or memberships (${STARTER_GOODS_COMMISSION_PCT}% on Starter, ${PRO_GOODS_COMMISSION_PCT}% on Pro, everything included)`;
 
 const slothActiveMonthly = '₹399';
 const slothActiveYearly = '₹3,599';

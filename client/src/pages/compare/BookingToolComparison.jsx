@@ -7,7 +7,7 @@ import { ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
-import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
+import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET, STRIPE_INDIA } from '../../data/competitors';
 import {
   FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT,
   STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT,
@@ -109,7 +109,7 @@ export default function BookingToolComparison({ competitor, og, description, lea
           </div>
           <p className="mt-4 max-w-3xl text-sm">
             &ldquo;Not listed&rdquo; means the {c.name} pages we read don&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
-            Payment gateway fees are extra on appointments. Prices checked {CHECKED_LABEL} on{' '}
+            Payment gateway fees are extra on appointments. {/Stripe/.test(c.payments) && `${STRIPE_INDIA} `}Prices checked {CHECKED_LABEL} on{' '}
             <a href={c.source} target="_blank" rel="nofollow noopener noreferrer" className="underline underline-offset-2">{c.name} pricing</a>.
             Meeticulous is not affiliated with {c.name}.
           </p>
@@ -117,6 +117,7 @@ export default function BookingToolComparison({ competitor, og, description, lea
 
         <section className={SECTION} aria-labelledby="choosing">
           <h2 id="choosing" className={H2}>Which one fits your work?</h2>
+          <p className="mt-3 max-w-3xl leading-relaxed">{NOT_YET}</p>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             {[
               ['Choose Meeticulous if', chooseUs, 'mt-card mt-card--blush'],
