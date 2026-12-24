@@ -5,6 +5,15 @@
 _Last updated: 2026-12-23_
 
 
+## Settlement after a late guest cancellation — 2026-12-24
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env. Applies to cancellations made after it ships.
+
+- When a guest cancels inside a window that is not fully refundable, the booking stays payable for the part of the price that is not refunded. Rule and amounts: `docs/payment-model.md` §5.4.
+- `server/lib/hostPayoutDue.js` is the one place that works out the amount. `trimHeldTransfer` cuts the held Route transfer down to it before the refund is issued; the payout reconciler checks again before it lifts the hold.
+- Host cancellations, no-shows and cancellations 24 hours or more ahead are unchanged.
+- For the founder-CA's review: TDS/TCS and the commission invoice on a retained amount.
+
 ## Tithi says "Nahi" with a sticker — 2026-12-24
 
 > **Status: PR to `release/2026-12`, on top of free talk (#918).** Works only where free talk is on. No migration, no new env.

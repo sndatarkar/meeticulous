@@ -14,6 +14,7 @@ const { sanitizeLikeTerm } = require('../utils/searchSanitize');
 const { canActivateMore, canAddFreeService } = require('../middleware/planMiddleware');
 const { parseListRange } = require('../utils/pagination');
 const { redactBookingContact } = require('../lib/contactVisibility');
+const { withPayoutDue } = require('../lib/hostPayoutDue');
 const planService = require('../services/planService');
 
 // ─── TRANSACTIONS ─────────────────────────────────────────────────────────────
@@ -73,7 +74,7 @@ const getTransactions = async (req, res) => {
       .from('profiles').select('plan, plan_expires_at').eq('id', req.user.id).single();
     const hostPlan = planService.resolveVendorPlan(host || {});
     const now = Date.now();
-    const rows = (data || []).map((b) => redactBookingContact(b, { role: 'host', plan: hostPlan }, now));
+    const rows = (data || []).map((b) => redactBookingContact(withPayoutDue(b), { role: 'host', plan: hostPlan }, now));
 
     res.json({ data: rows, total: count || 0, page: Math.max(1, parseInt(page) || 1), limit: pageSize });
   } catch (error) {
