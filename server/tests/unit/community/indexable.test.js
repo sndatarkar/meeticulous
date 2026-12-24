@@ -19,5 +19,7 @@ test.each([
   [{ kind: 'post', format: 'announcement', slug: 'drop-dead-cdn-pr-38', body: b(300) }, false],
   [{ kind: 'post', format: 'announcement', slug: 'shipped-pr-475', body: b(127) }, false],
   [{ kind: 'post', format: 'announcement', slug: 'shipped-pr-475', visibleReplies: 2 }, true],
+  [{ kind: 'post', format: 'text', slug: 'tithi-2026-12-28-tip', body: b(300) }, false],
+  [{ kind: 'post', format: 'poll', slug: 'tithi-2026-12-29-talk', body: b(300), visibleReplies: 2 }, true],
   [{ kind: 'post', format: 'announcement', slug: 'pr-review-tips' }, true],
 ])('%j -> %s', (o, want) => expect(computeIndexable({ ...base, ...o })).toBe(want));
