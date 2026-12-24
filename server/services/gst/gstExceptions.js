@@ -16,6 +16,8 @@
 const { isValidGstin } = require('../stateService');
 const { seller, isCommissionSource } = require('../../config/sellerIdentity');
 const { formatInr } = require('../../utils/bookingEmailExtras');
+const { ACCOUNTS } = require('../../lib/ledgerAccounts');
+const { round2 } = require('../../lib/pricingEngine');
 
 const SEVERITY = { HIGH: 'high', MEDIUM: 'medium', LOW: 'low' };
 
@@ -81,20 +83,34 @@ async function buildIssues({ from, to } = {}) {
   let issues = [];
   for (const r of rows) issues = issues.concat(detectRowIssues(r));
 
-  // Refund-without-credit-note (gap G2): no credit_notes exist, so every refunded
-  // booking in the period is flagged until the CA decides the treatment (§7).
+  // Refund-without-credit-note: read from the ledger, because a note is due exactly when a
+  // refund entry took back our commission or platform fee. Matched per refund, so an earlier
+  // note on the same booking does not hide a later miss. One item per booking.
   try {
-    let rq = supabaseAdmin.from('bookings')
-      .select('id, refunded_amount, paid_at')
-      .gt('refunded_amount', 0);
-    if (from) rq = rq.gte('paid_at', from);
-    if (to) rq = rq.lt('paid_at', to);
-    const { data: refunded } = await rq;
-    for (const b of refunded || []) {
+    const { refundSourceId } = require('../bookingCapture');
+    const incomeSource = { [ACCOUNTS.COMMISSION_REVENUE]: 'commission', [ACCOUNTS.PLATFORM_FEE_REVENUE]: 'booking' };
+    let lq = supabaseAdmin.from('ledger_entries')
+      .select('debit, order_item_id, chart_of_accounts!inner(code), journal_entries!inner(source_type, source_id)')
+      .eq('journal_entries.source_type', 'REFUND').in('chart_of_accounts.code', Object.keys(incomeSource)).gt('debit', 0);
+    if (from) lq = lq.gte('created_at', from);
+    if (to) lq = lq.lt('created_at', to);
+    const { data: lines, error: lineErr } = await lq;
+    if (lineErr) throw lineErr;
+    const bookingIds = [...new Set((lines || []).map((l) => l.order_item_id))];
+    const { data: notes } = bookingIds.length
+      ? await supabaseAdmin.from('credit_notes').select('source_type, refund_id').in('source_id', bookingIds) : { data: [] };
+    // The journal is keyed on the hashed refund id, or on the booking when there was none.
+    const noted = new Set((notes || []).flatMap((n) => [n.refund_id, refundSourceId(n.refund_id)].map((id) => `${n.source_type}:${id}`)));
+    const missing = new Map();
+    for (const l of lines || []) {
+      if (noted.has(`${incomeSource[l.chart_of_accounts.code]}:${l.journal_entries.source_id}`)) continue;
+      missing.set(l.order_item_id, (missing.get(l.order_item_id) || 0) + num(l.debit));
+    }
+    for (const [bookingId, amount] of missing) {
       issues.push({
         type: 'REFUND_NO_CREDIT_NOTE', severity: SEVERITY.MEDIUM,
-        message: `Refund of ${formatInr(num(b.refunded_amount))} has no GST credit note (treatment pending CA §7)`,
-        amount: num(b.refunded_amount), sourceType: 'booking', sourceId: b.id,
+        message: `A refund took back ${formatInr(round2(amount), { decimals: 2 })} of our invoiced fees (before GST) and has no GST credit note`,
+        amount: round2(amount), sourceType: 'booking', sourceId: bookingId,
       });
     }
   } catch (e) { console.error('[gstExceptions] refund scan failed (non-fatal):', e.message); }

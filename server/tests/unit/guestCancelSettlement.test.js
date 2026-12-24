@@ -10,7 +10,7 @@
  * share of commission and withholding, less the whole gateway charge. ₹1,000 booking,
  * gateway ₹20.20 borne by the host (withholding here is a non-statutory fixture amount).
  */
-const mockDb = { bookings: [], journal: [] };
+const mockDb = { bookings: [], journal: [], invoices: [], credit_notes: [] };
 jest.mock('../../config/supabase', () => {
   const from = (table) => {
     const filters = []; let patch = null;
@@ -31,7 +31,13 @@ jest.mock('../../config/supabase', () => {
     q.update = (p) => { patch = p; return q; };
     return q;
   };
-  const rpc = async (_name, { p }) => {
+  const rpc = async (name, args) => {
+    if (name === 'create_credit_note') { // one per invoice and refund, like the SQL
+      const has = (n) => n.p_invoice_id === args.p_invoice_id && n.p_refund_id === args.p_refund_id;
+      if (!mockDb.credit_notes.some(has)) mockDb.credit_notes.push(args);
+      return { data: {}, error: null };
+    }
+    const { p } = args;
     const paise = (side) => p.lines.reduce((s, l) => s + Math.round(l[side] * 100), 0);
     if (paise('debit') !== paise('credit')) return { data: null, error: { message: 'unbalanced' } };
     if (!mockDb.journal.some((e) => e.source_type === p.source_type && e.source_id === p.source_id)) mockDb.journal.push(p);
@@ -110,6 +116,9 @@ function seed({ pct = 9, tcsRate = 0, hoursToStart, ...over }) {
   mockState.transfer = { id: 'trf_1', amount: Math.round(b.vendor_amount * 100), amount_reversed: 0, on_hold: true, status: 'processed', notes: { booking_id: 'b1' } };
   const entry = orderPaymentEntry({ ...b, booking_id: b.id });
   mockDb.journal = [{ source_type: 'ORDER_PAYMENT', source_id: b.id, lines: entry.lines }];
+  mockDb.credit_notes = [];
+  mockDb.invoices = ['booking', ...(m.commission > 0 ? ['commission'] : [])]
+    .map((source_type) => ({ id: `inv-${source_type}`, source_type, source_id: 'b1', invoice_number: source_type, issued_at: new Date().toISOString() }));
   return b;
 }
 
@@ -196,6 +205,51 @@ describe.each(PLANS)('$plan: guest cancels a paid ₹1,000 booking', ({ pct, tcs
     expect(refundedPaise()).toEqual([101000]);
     expect(heldRupees()).toBe(0);
     expect(await hostStands()).toBe(0);
+  });
+});
+
+describe('GST credit notes: exactly what the refund took off our income', () => {
+  const notes = () => mockDb.credit_notes.map((n) => [n.p_invoice_id, n.p_recipient_id, n.p_taxable, n.p_gst]);
+  // Net effect of the REFUND entries on our two GST-bearing incomes.
+  const reversedIn = (code) => round2(mockDb.journal.filter((e) => e.source_type === 'REFUND').flatMap((e) => e.lines)
+    .filter((l) => l.account_code === code).reduce((s, l) => s + l.debit, 0));
+
+  test('6 to 24 h, Starter: half the commission, to the host; the guest fee is kept', async () => {
+    await guestCancels({ hoursToStart: 10 });
+    expect(notes()).toEqual([['inv-commission', 'h1', 38.14, 6.86]]);
+  });
+
+  test('24 h or more, Starter: all of the commission', async () => {
+    await guestCancels({ hoursToStart: 30 });
+    expect(notes()).toEqual([['inv-commission', 'h1', 76.27, 13.73]]);
+  });
+
+  test('the host cancels: the commission to the host and the platform fee to the guest', async () => {
+    const b = await cancels('host', { hoursToStart: 10 });
+    expect(notes()).toEqual([
+      ['inv-commission', 'h1', 76.27, 13.73],
+      ['inv-booking', 'g1', b.platform_fee_amount, b.platform_fee_gst],
+    ]);
+  });
+
+  test('no refund, or no commission on the plan: no note', async () => {
+    await guestCancels({ hoursToStart: 2 });
+    expect(notes()).toEqual([]);
+    await guestCancels({ pct: 0, hoursToStart: 10 });
+    expect(notes()).toEqual([]);
+  });
+
+  test.each([['guest', 10], ['guest', 30], ['host', 10]])('%s cancels %i h ahead: notes equal the ledger', async (who, hoursToStart) => {
+    await cancels(who, { hoursToStart });
+    expect(round2(mockDb.credit_notes.reduce((s, n) => s + n.p_taxable, 0)))
+      .toBe(round2(reversedIn(ACCOUNTS.COMMISSION_REVENUE) + reversedIn(ACCOUNTS.PLATFORM_FEE_REVENUE)));
+    expect(round2(mockDb.credit_notes.reduce((s, n) => s + n.p_gst, 0))).toBe(reversedIn(ACCOUNTS.GST_PAYABLE));
+  });
+
+  test('the webhook for the same refund asks for the same note again', async () => {
+    await guestCancels({ hoursToStart: 10 });
+    await recordBookingRefund({ paymentId: 'pay_1', refundAmountPaise: 50000, refundId: 'rfnd_1' });
+    expect(notes()).toHaveLength(1);
   });
 });
 

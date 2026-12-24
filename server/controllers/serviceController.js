@@ -11,6 +11,7 @@ const { getConfig: getPlatformConfig } = require('../services/platformConfig');
 const { splitInclusiveFee, calculatePlatformFee } = require('../lib/pricingEngine');
 const { bustSitemapCache } = require('../utils/sitemapCache');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
+const { closedCode, sendPageClosed } = require('../services/hostPage');
 const { sortHostOrder, makeReorderHandler } = require('../services/catalogOrder');
 const { withGuestPrices } = require('../services/guestPrice');
 const responseCache = require('../services/responseCache');
@@ -591,6 +592,8 @@ const getPublicServiceBySlug = async (req, res) => {
       () => buildPublicServiceBySlug(req.params.slug),
     );
     if (outcome.notFound) return res.status(404).json({ message: 'Service not found' });
+    const closed = await closedCode({ id: outcome.payload.service.host_id });
+    if (closed) return sendPageClosed(res, closed);
 
     // Public, anonymous service page — cacheable with a short TTL.
     setPublicCache(res, 120);

@@ -9,6 +9,7 @@ const { displayName, initials, firstName, snippet } = require('./notify');
 const { alreadyNotified, claimOnce } = require('../../utils/notificationDedupe');
 const { tierPriceFor, normCadence } = require('../../lib/membershipCadence');
 const { formatInr } = require('../../utils/bookingEmailExtras');
+const { isHostPageClosed, closedCode, SUSPENDED } = require('../hostPage');
 
 const NEW_POST_PAGE = 500; // ponytail: one process walks the pages; move to a queue if a programme reaches many thousands.
 
@@ -73,6 +74,9 @@ function paymentFailed({ memberId, rzpSub }) {
   safe((async () => {
     const row = rzpSub?.id ? await one(supabaseAdmin.from('community_membership_subscriptions')
       .select('*').eq('razorpay_subscription_id', rzpSub.id)).catch(() => null) : null;
+    // A suspended host's members are asked to cancel the payment, not to fix it (suspendedHostEmails.js).
+    const hostId = row?.host_id || rzpSub?.notes?.host_id;
+    if (hostId && await closedCode({ id: hostId }) === SUSPENDED) return;
     await notifyOnce({
       event: 'MEMBERSHIP_PAYMENT_FAILED', recipientUserId: memberId, audience: 'customer',
       key: row && `${rzpSub.id}:${String(row.current_period_end).slice(0, 10)}:${willRetry ? 'retrying' : 'stopped'}`,
@@ -82,13 +86,17 @@ function paymentFailed({ memberId, rzpSub }) {
         const price = tierPriceFor(tier, row.billing_cadence);
         if (!host || !tier || !price) return null;
         const until = Date.parse(row.current_period_end) + MEMBERSHIP_GRACE_DAYS * 24 * 3600 * 1000;
+        // Closed page: nothing to join there, so the member pays from their own page of it.
+        const closed = await isHostPageClosed({ id: row.host_id });
+        const hostsPage = closed ? `/user/memberships/${host.username}` : `/${host.username}/membership`;
         return {
           to: member,
           emailData: {
             host_name: displayName(host), tier_name: tier.name, amount_due: formatInr(price),
             will_retry: willRetry ? '1' : '',
             access_until: until > Date.now() ? day(until) : '',
-            action_url: willRetry || !host.username ? `${BASE()}/user/memberships` : `${BASE()}/${host.username}/membership`,
+            page_closed: closed ? '1' : '',
+            action_url: `${BASE()}${willRetry || !host.username ? '/user/memberships' : hostsPage}`,
           },
         };
       },
@@ -126,6 +134,7 @@ function renewed({ memberId, hostId, tierId, cadence = 'monthly', periodEnd, sta
 async function newPost(post) {
   if (!post || !post.audience || post.audience === 'public') return;
   try {
+    if (await closedCode({ id: post.author_id }) === SUSPENDED) return; // members cannot open it
     const tier = await loadTier(post.audience_tier_id); // for requiredRank and the tier's name
     const req = requiredRank({ audience: post.audience, audience_tier_id: post.audience_tier_id }, tier ? { [tier.id]: tier } : {});
 
@@ -221,7 +230,11 @@ const cancelled = ({ key, endsOn, ...who }) => tellMember({
 const ended = ({ key, freeTierName, ...who }) => tellMember({
   event: 'MEMBERSHIP_ENDED', key, ...who,
   bell: ({ host, tier }) => ({ title: 'Membership ended', body: `Your ${tier} membership with ${host} has ended.` }),
-  fields: ({ host }) => ({ free_tier: freeTierName || '', join_url: host.username ? `${BASE()}/${host.username}/membership` : `${BASE()}/explore` }),
+  fields: async ({ host }) => {
+    const closed = await isHostPageClosed({ id: host.id }); // nowhere to join again: their own list instead
+    const joinUrl = closed ? `${BASE()}/user/memberships` : `${BASE()}/${host.username ? `${host.username}/membership` : 'explore'}`;
+    return { free_tier: freeTierName || '', page_closed: closed ? '1' : '', join_url: joinUrl };
+  },
 });
 
 // `row` = a subscription row. With an approved change waiting, remind about what will really

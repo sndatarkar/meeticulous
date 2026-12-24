@@ -23,6 +23,7 @@ const {
 const { hasAccessNow } = require('../services/community/entitlement');
 const payoutEligibility = require('../services/payoutEligibility');
 const planService = require('../services/planService');
+const { closedHosts, refuseClosedSale } = require('../services/hostPage');
 
 const { consentValue } = require('../utils/trackServer');
 
@@ -542,6 +543,7 @@ const joinFree = async (req, res) => {
     }
     const hostId = tier.program.host_id;
     if (hostId === req.user.id) return res.status(400).json({ message: 'You cannot join your own membership.' });
+    if (await refuseClosedSale(res, hostId)) return;
     if (await tierIsFull(tier)) return res.status(409).json(FULL);
 
     if (!(await endIfLapsed(res, await loadCurrentMembership(req.user.id, hostId)))) return;
@@ -582,6 +584,8 @@ const loadJoinablePaidTier = async (req, res, tierId) => {
     res.status(400).json({ message: 'This tier is not open to join.' }); return null;
   }
   if (tier.program.host_id === req.user.id) { res.status(400).json({ message: 'You cannot join your own membership.' }); return null; }
+  // New joins and moves to another tier. Renewals and renewMandate never pass through here.
+  if (await refuseClosedSale(res, tier.program.host_id)) return null;
   // Everything this tier adds is still coming, so there is nothing to charge for yet.
   if (!canSell(tier)) {
     res.status(409).json({ message: `${tier.name} is opening soon. You can't join it yet.`, code: 'opening_soon' }); return null;
@@ -795,7 +799,7 @@ const getHostMembers = async (req, res) => {
 };
 
 // One membership as its member sees it: the pass, the dates, and what is about to change.
-const memberView = (s, { host, program, memberNo, tierNames = {}, renewsAt = null }) => ({
+const memberView = (s, { host, program, memberNo, tierNames = {}, renewsAt = null, pageClosed = false }) => ({
   renewal_inr: renewsAt, // what their own AutoPay charges; null = unknown, show the tier's price
   id: s.id, host_id: s.host_id, status: s.status,
   current_period_end: s.current_period_end, started_at: s.started_at,
@@ -807,7 +811,7 @@ const memberView = (s, { host, program, memberNo, tierNames = {}, renewsAt = nul
   seat_no: s.seat_no || null,
   member_no: formatMemberNo(memberNo),
   pass_id: passId({ hostUsername: host?.username, tierName: s.tier?.name, memberNo }),
-  host: host ? { name: host.name || host.username || 'Host', username: host.username, avatar_url: host.profile_image || null } : null,
+  host: host ? { name: host.name || host.username || 'Host', username: host.username, avatar_url: host.profile_image || null, ...(pageClosed && { page_closed: true }) } : null,
   program: program ? { name: program.name, pass_family: program.pass_family || null } : null,
   tier: s.tier ? publicTier(s.tier) : null,
 });
@@ -853,8 +857,9 @@ const getMySubscriptions = async (req, res) => {
       (next || []).forEach((t) => { tierNames[t.id] = t.name; });
     }
     const amounts = await Promise.all((subs || []).map(ownPrice));
+    const closed = await closedHosts();
     const subscriptions = (subs || []).map((s, i) => memberView(s, {
-      renewsAt: amounts[i], host: profiles[s.host_id], program: programs[s.host_id], memberNo: numbers[s.host_id] || null, tierNames,
+      renewsAt: amounts[i], host: profiles[s.host_id], program: programs[s.host_id], memberNo: numbers[s.host_id] || null, tierNames, pageClosed: closed.ids.has(s.host_id),
     }));
     res.json({ subscriptions });
   } catch (error) { safeError(res, error); }
@@ -907,7 +912,7 @@ const getMyMembershipWith = async (req, res) => {
     res.json({
       subscription: memberView(sub, {
         renewsAt: await ownPrice(sub), host, program, memberNo: await memberNumber(host.id, req.user.id),
-        tierNames: Object.fromEntries(tiers.map((t) => [t.id, t.name])),
+        tierNames: Object.fromEntries(tiers.map((t) => [t.id, t.name])), pageClosed: (await closedHosts()).ids.has(host.id),
       }),
       open,
       benefits: open ? benefitsOf(tiers, sub.tier_id) : [],

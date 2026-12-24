@@ -23,12 +23,20 @@ const DESCRIPTION = 'Compare Cal.com and Meeticulous on price, commission, UPI p
 
 const FAQS = [
   {
+    q: 'What is the best Cal.com alternative in India?',
+    a: `It depends on how your clients pay. If they pay in rupees by UPI, Meeticulous is built for that: clients pay by UPI or card when they book. ${FREE_PLAN.name} has no subscription and takes ${STARTER_COMMISSION_PCT}% on each paid appointment. ${PREMIUM_PLAN.name} is ₹${PREMIUM_PLAN.monthly} a month with ${PRO_COMMISSION_PCT}% Meeticulous commission on appointments. If your clients pay in dollars, or you only need free scheduling, Cal.com is still a good choice.`,
+  },
+  {
     q: 'Is Cal.com free?',
     a: `Yes, for one person. Its Individuals plan is free with no usage limits. Teams starts at $12 per user a month billed yearly, or $16 billed monthly (checked ${CHECKED_LABEL}).`,
   },
   {
     q: 'Can clients pay by UPI on Cal.com?',
     a: 'Its pricing page and Stripe app page list Stripe and PayPal and do not mention UPI. On Meeticulous, clients pay by UPI or card through Razorpay when they book, on both plans.',
+  },
+  {
+    q: 'Does Cal.com work with Razorpay?',
+    a: `Razorpay is not in Cal.com's list of payment apps, which shows ${C.paymentApps} (checked ${CHECKED_LABEL}). Meeticulous takes payments through Razorpay on both plans, and you do not need a Razorpay account of your own.`,
   },
   {
     q: 'Which one costs less?',

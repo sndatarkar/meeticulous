@@ -16,6 +16,7 @@ const followUpService = require('../services/crm/followUpService');
 const sequenceService = require('../services/crm/sequenceService');
 const attribution = require('../services/crm/attribution');
 const deskService = require('../services/crm/deskService');
+const { isFeatureEnabled } = require('../services/featureFlags');
 const reportService = require('../services/crm/reportService');
 const touchRecommendationService = require('../services/crm/touchRecommendationService');
 const coldCallService = require('../services/crm/coldCallService');
@@ -26,7 +27,9 @@ const actor = (req) => req.admin?.id || null;
 const getDesk = async (req, res) => {
   try {
     const limit = Math.min(Number(req.query.limit) || 25, 100);
-    res.json(await deskService.getDesk(limit));
+    // sending_on: the CRM master switch, so the desk can say up front when a message would not go out.
+    const [desk, sending_on] = await Promise.all([deskService.getDesk(limit), isFeatureEnabled('crm_admin_sends')]);
+    res.json({ ...desk, sending_on });
   } catch (e) { safeError(res, e); }
 };
 
@@ -215,6 +218,13 @@ const createFollowUp = async (req, res) => {
     res.status(201).json(await followUpService.create({
       leadId: req.params.id, ownerAdminId: ownerAdminId || actor(req), title, dueAt, remind, createdBy: actor(req),
     }));
+  } catch (e) { res.status(400).json({ message: e.message }); }
+};
+// Sales Desk: the lead was dealt with, or snoozed. Back on a working day (workingDays) or a date (dueAt).
+const comeBack = async (req, res) => {
+  try {
+    const { workingDays, dueAt, title, remind } = req.body || {};
+    res.status(201).json(await followUpService.comeBack({ leadId: req.params.id, workingDays, dueAt, title, remind, actorAdminId: actor(req) }));
   } catch (e) { res.status(400).json({ message: e.message }); }
 };
 const completeFollowUp = async (req, res) => {
@@ -602,7 +612,7 @@ module.exports = {
   setStatus, setOwner, mergeLead, addTag, removeTag, setDnc, addNote, logCall,
   sendWhatsApp, sendEmail,
   getRelationships, completeRecommendation, snoozeRecommendation, dismissRecommendation,
-  listFollowUps, createFollowUp, completeFollowUp, cancelFollowUp,
+  listFollowUps, createFollowUp, comeBack, completeFollowUp, cancelFollowUp,
   listSequences, createSequence, enroll,
   bulk, importPreview, importCommit, exportCsv, refreshAttribution, jobStatus, runJob, cleanEmail,
   listLists, createList, getListById,

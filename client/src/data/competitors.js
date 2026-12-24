@@ -23,6 +23,15 @@ export const STRIPE_INDIA_SOURCE = 'https://docs.stripe.com/india-accept-interna
 export const STRIPE_INDIA = `Stripe is invite-only for new accounts in India, according to its own documentation (${CHECKED_LABEL}).`;
 // Read 2026-12-24: https://calendly.com/help/calendly-stripe and https://calendly.com/help/calendly-paypal.
 export const CALENDLY_CURRENCIES = `Calendly's help pages list US, Canadian and Australian dollars, euros and pounds for both, not rupees (${CHECKED_LABEL}).`;
+// Read 2026-12-24: Calendly's community manager, 16 December 2025, on Calendly's own forum.
+export const CALENDLY_UPI_REPLY = {
+  quote: 'Calendly does not currently support UPI payments.',
+  date: 'December 2025',
+  url: 'https://community.calendly.com/api-webhook-help-61/how-can-i-accept-upi-payments-for-india-bookings-in-calendly-without-setting-up-a-local-entity-5134',
+};
+// Read 2026-12-24 on calendly.com/pricing (yearly / monthly toggle). The rupee rate is the ECB reference rate
+// /blog/paid-appointment-booking-apps-india uses, before tax and card charges; change both together.
+export const CALENDLY_STANDARD = { yearly: 10, monthly: 12, inrPerUsd: 92.31, rateDate: '18 December 2026' };
 // What the same Meeticulous page can sell. Rates come from data/plans.js.
 export const SELL_MORE = `You also want to sell products, courses or memberships (${STARTER_GOODS_COMMISSION_PCT}% on Starter, ${PRO_GOODS_COMMISSION_PCT}% on Pro, everything included)`;
 
@@ -50,7 +59,7 @@ export const COMPETITORS = {
     name: 'Acuity Scheduling',
     path: '/compare/acuity-alternative',
     domain: 'acuityscheduling.com',
-    color: '#1B7FA8',
+    color: '#283849',
     source: 'https://acuityscheduling.com/signup.php',
     freePlan: 'No (7-day free trial)',
     paidFrom: '$16 / month (Starter, billed yearly; $20 monthly)',
@@ -67,7 +76,8 @@ export const COMPETITORS = {
     path: '/compare/setmore-alternative',
     domain: 'setmore.com',
     color: '#009DE0',
-    // SMS countries: support.setmore.com, article 7003313 (India is on the not-supported list).
+    // SMS countries: India (+91) is on the not-supported list. Read 2026-12-24.
+    smsSource: 'https://support.setmore.com/en/articles/7003313-sms-regulation-and-fair-usage-policy',
     source: 'https://www.setmore.com/pricing',
     freePlan: 'Yes: up to 4 users, unlimited appointments',
     paidFrom: '$5 per user / month (Pro, billed yearly)',
@@ -142,6 +152,7 @@ export const COMPETITORS = {
   },
   // Also read: https://cal.com/apps/stripe, https://cal.com/help/cal-pay,
   // https://cal.com/features/workflows, https://cal.com/docs/features/workflow-sms-credits.
+  // paymentApps: read 2026-12-24 at https://cal.com/apps/categories/payment (no Razorpay there).
   calcom: {
     name: 'Cal.com',
     path: '/compare/cal-com-alternative',
@@ -152,6 +163,7 @@ export const COMPETITORS = {
     priceSummary: '$0 for one person, Teams from $12 per user / month billed yearly',
     currency: 'Prices shown in $',
     payments: 'Stripe, PayPal or Cal Pay, on every plan',
+    paymentApps: 'Stripe, PayPal, Cal Pay, HitPay and BTCPay Server',
     upi: null,
     whatsapp: 'Yes, through workflows, using message credits',
     sms: 'SMS notifications listed',

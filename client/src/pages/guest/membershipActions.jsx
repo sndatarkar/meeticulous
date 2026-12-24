@@ -76,7 +76,7 @@ export function useMembershipActions(reload) {
     if (s.status === 'past_due') return [payNow(s), cancel];
     if (s.cancel_at_period_end) return [b('Keep membership', () => renew(s)), b('End now', () => setConfirming({ sub: s, now: true }))];
     return [
-      !s.scheduled_change && s.host?.username && <Link key="change" to={`/${s.host.username}/membership`} className={btnQuiet}>Change plan</Link>,
+      !s.scheduled_change && s.host?.username && !s.host.page_closed && <Link key="change" to={`/${s.host.username}/membership`} className={btnQuiet}>Change plan</Link>,
       !s.scheduled_change && b('Payment method', () => renew(s)),
       cancel,
     ];

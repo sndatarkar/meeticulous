@@ -27,7 +27,7 @@ const fmtDate = (iso) => {
 
 export default function CourseEnrolled() {
   const { username, slug } = useParams();
-  const { state } = useLocation();
+  const { state, pathname } = useLocation();
   const { user, loading: authLoading } = useAuth();
   const [view, setView] = useState({ status: "loading" }); // loading | owned | out
 
@@ -53,7 +53,7 @@ export default function CourseEnrolled() {
   }, [view.course, themeColor]);
 
   const path = coursePath(username, slug);
-  if (view.status === "out") return <Navigate to={path} replace />;
+  if (view.status === "out") return <Navigate to={path} replace state={{ from: pathname }} />;
   if (view.status === "loading") return <div className="py-20 text-center text-muted">Loading…</div>;
 
   const { course, access } = view;
@@ -106,7 +106,7 @@ export default function CourseEnrolled() {
   return (
     <>
       <Seo title={`You're enrolled · ${course.title}`} description={`${course.title} by ${hostName}.`} canonical={`${SITE_URL}${path}`} robots="noindex" />
-      <CheckoutFrame byline="Courses by" host={{ ...host, name: hostName }} back={{ to: `/${host.username || username}`, label: "Close", close: true }}
+      <CheckoutFrame byline="Courses by" host={{ ...host, name: hostName }} back={{ to: course.page_closed ? "/user/courses" : `/${host.username || username}`, label: "Close", close: true }}
         progress={1} total={receipt ? (paid ? rupees(receipt.amount_paid) : "Free") : "Yours"} sheetTitle="Your course" stepKey="enrolled"
         summary={summary} action={action}
         note={<p className="ck-next">{online ? "Saved in My courses, with the folder link." : "Pick up where you left off, any time, from My courses."}</p>}>

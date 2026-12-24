@@ -22,7 +22,7 @@ function serializeAuthor(profile, member, dual = false) {
     // Tithi (Community Manager) links to her custom profile page, not /<username>.
     profile_url: profile.id === (process.env.COMMUNITY_TITHI_USER_ID || null)
       ? '/agent-tithi'
-      : (host && profile.username ? `/${profile.username}` : null),
+      : (host && profile.username && !profile.page_closed ? `/${profile.username}` : null), // null = don't link the name
   };
 }
 

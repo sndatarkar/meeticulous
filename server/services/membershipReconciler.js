@@ -12,6 +12,7 @@ const billing = require('./membershipBillingService');
 const planChange = require('./membershipPlanChange');
 const { hasAccessNow } = require('./community/entitlement');
 const membershipNotify = require('./community/membershipNotify');
+const { closedCode, SUSPENDED } = require('./hostPage');
 
 const ABANDONED_MS = 2 * 60 * 60 * 1000;
 const LOOK_BACK_DAYS = 30; // past this a lapsed row is history; access already ended at read time
@@ -85,6 +86,8 @@ async function reconcile() {
     if (row.cancel_at_period_end) continue;
     const days = row.billing_cadence === 'annual' ? 7 : 3;
     if (Date.parse(row.current_period_end) - now > days * 864e5) continue;
+    // A suspended host's members are asked to cancel instead (community/suspendedHostEmails.js).
+    if (await closedCode({ id: row.host_id }) === SUSPENDED) continue;
     // Say what their AutoPay will really charge. If that is unknown, ask again next hour.
     const amountInr = await razorpay.mandateAmount((row.pending_approved_at && row.pending_subscription_id) || row.razorpay_subscription_id);
     if (amountInr) membershipNotify.renewalReminder(row, amountInr);

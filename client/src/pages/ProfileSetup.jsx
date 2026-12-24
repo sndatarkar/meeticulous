@@ -7,6 +7,7 @@ import { updateProfile } from "../services/api";
 import ImageCropper from "../components/common/ImageCropper";
 import FeatureGate from "../components/common/FeatureGate";
 import UsernameField from "../components/dashboard/UsernameField";
+import ProfileVisibility, { visibilityHint } from "../components/dashboard/ProfileVisibility";
 import CategoriesSection from "../components/dashboard/CategoriesSection";
 import toast from "react-hot-toast";
 import { fieldError } from "../utils/apiError";
@@ -279,6 +280,7 @@ const ProfileSetup = ({ embedded = false } = {}) => {
     reschedule_fee: 0,
     date_of_birth: "",
     is_indexable: true, // listed in Explore + search by default
+    page_closed: false,
     social_links: {
       instagram: "", youtube: "", linkedin: "", facebook: "",
       twitter: "", whatsapp: "", website: "", github: "", email: "",
@@ -305,6 +307,7 @@ const ProfileSetup = ({ embedded = false } = {}) => {
         reschedule_fee: Number(user.reschedule_fee ?? 0),
         date_of_birth:  user.date_of_birth || "",
         is_indexable:   user.is_indexable !== false, // default listed unless explicitly hidden
+        page_closed:    user.page_closed === true,
         social_links: {
           instagram: sl.instagram || "",
           youtube:   sl.youtube   || "",
@@ -356,12 +359,18 @@ const ProfileSetup = ({ embedded = false } = {}) => {
       // Strip any non-http(s) scheme (javascript:, data:, …) before persisting —
       // these values render as href on public pages and would be stored XSS.
       const payload = { ...form, background_key: backgroundKey, social_links: sanitizeSocialLinks(form.social_links) };
+      // Sent only when changed here, so an old screen never reopens a page closed elsewhere.
+      if (payload.page_closed === (user.page_closed === true)) delete payload.page_closed;
+      if (payload.is_indexable === (user.is_indexable !== false)) delete payload.is_indexable;
       const { data } = await updateProfile(payload);
       updateUser({ ...data, token: user.token, refresh_token: user.refresh_token });
       toast.success("Profile saved!");
       setDirty(false);
       navigate("/dashboard");
     } catch (err) {
+      if (err?.response?.data?.code === 'PAGE_CLOSE_UNAVAILABLE') {
+        setForm((f) => ({ ...f, page_closed: user.page_closed === true }));
+      }
       toast.error(fieldError(err, "Failed to save profile"));
     } finally {
       setLoading(false);
@@ -714,17 +723,11 @@ const ProfileSetup = ({ embedded = false } = {}) => {
               <FormField
                 label="Profile visibility"
                 htmlFor="is_indexable"
-                hint="Hidden removes you from Explore, on-site search and search engines (noindex). Your booking link keeps working — anyone you share it with can still book you."
+                hint={visibilityHint(form)}
                 className="mb-0"
               >
-                <Select
-                  id="is_indexable"
-                  value={form.is_indexable ? 'listed' : 'hidden'}
-                  onChange={(e) => { setForm({ ...form, is_indexable: e.target.value === 'listed' }); setDirty(true); }}
-                >
-                  <option value="listed">Listed — discoverable in Explore &amp; search (default)</option>
-                  <option value="hidden">Hidden — reachable only by direct link</option>
-                </Select>
+                <ProfileVisibility id="is_indexable" value={form}
+                  onChange={(patch) => { setForm((f) => ({ ...f, ...patch })); setDirty(true); }} />
               </FormField>
             </Card>
           </div>

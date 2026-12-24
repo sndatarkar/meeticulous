@@ -9,13 +9,14 @@ const {
 const { protect, optionalProtect, requireHost } = require('../middleware/authMiddleware');
 const { attachPlan, checkProductLimit } = require('../middleware/planMiddleware');
 const { requireFeature } = require('../middleware/requireFeature');
+const { openHostPage, whenHostClosed } = require('../services/hostPage');
 const { freeDownloadLimiter, freeDownloadIpLimiter, downloadTokenLimiter } = require('../middleware/security');
 const { validate, createProductRules, updateProductRules } = require('../middleware/validate');
 const validateProductDetails = require('../middleware/productDetails');
 const { makeReorderHandler } = require('../services/catalogOrder');
 
 // Public
-router.get('/host/:username', getHostProducts);
+router.get('/host/:username', openHostPage, getHostProducts);
 router.get('/download/:token', downloadTokenLimiter, downloadProduct);
 // Authenticated buyer Downloads library (/user/downloads). Declared before '/:id'
 // so 'purchased' is never captured as a product id.
@@ -24,7 +25,7 @@ router.post('/purchased/:purchaseId/refresh-token', protect, refreshPurchasedPro
 
 // Slug-first public detail (/p/:username/:slug) with id fallback. Declared
 // before '/:id' — distinct path depth, but kept explicit for clarity.
-router.get('/p/:username/:key', getProductPublic);
+router.get('/p/:username/:key', whenHostClosed(optionalProtect), getProductPublic);
 router.get('/:id', getProduct);
 // optionalProtect: links the download to the logged-in buyer if present;
 // buyer_id is never taken from the body.

@@ -14,7 +14,7 @@ jest.mock('../../config/supabase', () => ({
       const filters = [];
       let single = false;
       const c = {};
-      for (const m of ['select', 'gt', 'gte', 'lt', 'not', 'order', 'range', 'limit', 'update', 'insert']) c[m] = jest.fn(() => c);
+      for (const m of ['select', 'or', 'gt', 'gte', 'lt', 'not', 'order', 'range', 'limit', 'update', 'insert']) c[m] = jest.fn(() => c);
       c.eq = (k, v) => { filters.push((r) => (k === 'payload->>dedupe_key' ? r.dedupe_key === v : r[k] === undefined || r[k] === v)); return c; };
       c.in = (k, vs) => { filters.push((r) => r[k] === undefined || vs.includes(r[k])); return c; };
       c.maybeSingle = () => { single = true; return c; };
@@ -64,6 +64,7 @@ const NEW = {
   MEMBERSHIP_RENEWED: ['community', false],
   MEMBERSHIP_PAYMENT_FAILED: ['transactional', false],
   COMMUNITY_COLLABORATOR_ADDED: ['community', true],
+  MEMBERSHIP_HOST_SUSPENDED: ['transactional', false],
 };
 const tpl = (key) => TEMPLATES.find((t) => t.event_key === key);
 const render = (key, data = {}, u = user) => renderEmail(tpl(key), { data: { ...fixtures, ...data }, user: u, settings });
@@ -176,6 +177,16 @@ describe('course enrolment (buyer)', () => {
     expect(mockSent[0].data.templateParams).toEqual([
       'Naman', 'Pricing basics', 'Aastha Rao', expect.stringContaining('999'), expect.stringMatching(/\/aastha\/courses\/pricing-basics\/enrolled$/),
     ]);
+  });
+  test.each([['closed their page', { page_closed: true }], ['was suspended', { role: 'host', is_banned: true }]])('the host %s meanwhile: links to the buyer’s own courses, which asks them to sign in', async (_n, state) => {
+    const hostPage = require('../../services/hostPage');
+    mockTables.courses = [course];
+    mockTables.profiles = [{ id: 'h', username: 'aastha', ...state }];
+    hostPage.clear();
+    await sendCourseEnrolled({ courseId: 'c1', email: 'b@x.com', name: 'Naman', amountInr: 0 });
+    hostPage.clear();
+    expect(mockSent[0].data.emailData.course_url).toMatch(/\/user\/courses$/);
+    expect(mockSent[0].data.templateParams[4]).toMatch(/\/user\/courses$/);
   });
   test('without a number, no phone goes to the engine', async () => {
     mockTables.courses = [course];
@@ -294,6 +305,16 @@ describe('memberships', () => {
       expect(subject).toBe('Aastha Rao posted for Inner Circle members');
       expect(html).toContain('/community/p/s-p1');
       expect(html).not.toContain('x'.repeat(300)); // a taste, not the whole paid post
+    });
+    test('the host is suspended: no email and no bell', async () => {
+      const hostPage = require('../../services/hostPage');
+      const { post } = setup();
+      Object.assign(mockTables.profiles[0], { is_banned: true });
+      hostPage.clear();
+      await membershipNotify.newPost(post('p8'));
+      await flush();
+      hostPage.clear();
+      expect(mockSent).toHaveLength(0);
     });
     test('a member below the tier gets neither', async () => {
       const { p, post } = setup();
