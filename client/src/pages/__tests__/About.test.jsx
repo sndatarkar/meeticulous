@@ -13,7 +13,7 @@ describe("About page", () => {
     expect(document.getElementById("our-story")).not.toBeNull();
     const h2s = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     const order = [
-      content.problem.heading,
+      `${content.problem.heading} ${content.problem.headingLast}`,
       content.difference.heading,
       content.faq.heading,
     ].map((h) => h2s.indexOf(h));

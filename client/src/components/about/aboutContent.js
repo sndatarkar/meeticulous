@@ -14,9 +14,9 @@ import { DEFINITION } from '../../utils/seo';
 export const ROUTE_START = "/become-a-host";
 
 export const hero = {
-  title: "Your time is the product.",
-  titleAccent: "We make it bookable.",
-  sub: `${DEFINITION} One page to list your services, take bookings, collect payment upfront and send the reminders, so the admin stops eating into the work.`,
+  title: "Nobody gets good at something",
+  titleAccent: "so they can chase payments for it.",
+  sub: `${DEFINITION} One page lists your services, takes the booking, asks for the fee and sends the reminder.`,
   ctaPrimary: "Create your booking page, free",
   ctaPrimaryHref: ROUTE_START,
   ctaGhost: "More about us",
@@ -43,9 +43,20 @@ export const heroMock = {
 };
 
 export const problem = {
-  heading: "Selling your time shouldn't feel like a second job.",
-  intro:
-    "Most people who sell their time run their bookings out of WhatsApp chats, Instagram DMs and a UPI QR code. It works — until the week gets busy.",
+  heading: "Why I built",
+  headingLast: "this.", // the pink curve runs behind it
+  // The founder's letter (approved 2026-12-24). Every fact in it comes from the founder's own
+  // published story (/blog/introducing-free-ai-appointment-booking-app); change it only with them.
+  letter: [
+    "Watch someone who is very good at their job. They know exactly what to do until the session ends. Then they say “pay whenever you like”, and look at the floor.",
+    "I've watched people I admire lose their evenings to what comes next: ten messages to settle one hour, the reminder nobody sent, the payment that came late or never came. I've lost evenings to it too.",
+    "I once helped build something in this same corner of the world. In the end, we disagreed about who it was for. I thought it should be for the person doing the work. So I built that.",
+    "Meeticulous does the awkward part. It finds the time, asks for the fee and sends the reminder. It has never once felt shy.",
+    "We charge for this, and we print the price where you can read it.",
+    "The name is “meet” and “meticulous”. The spelling is deliberate. We try to make everything else deliberate too.",
+    "If we do this well, you'll forget we're here. We'd take that as a compliment.",
+  ],
+  signature: "Shubham, founder",
   // Before/after cards: each row is one pain ("The old way") and its fix
   // ("A smoother way"), each with a short title + one line.
   rows: [
@@ -57,12 +68,12 @@ export const problem = {
 };
 
 export const mission = {
-  statement: "Make every skill bookable — so the people who create, teach, coach and heal spend their time on the work, not the admin around it.",
+  statement: "You do the part only you can do. We'll ask for\u00a0the\u00a0money.",
 };
 
 export const difference = {
-  heading: "A booking platform, not just a calendar.",
-  sub: "A calendar link helps two people find a time. Selling that time takes more — so that's what we built.",
+  heading: "A calendar finds the time. We also ask for the fee.",
+  sub: "Agreeing on a time is the easy part. Getting paid for it is the part we built.",
   items: [
     { title: "Services, not meetings", body: "Each service gets its own price, duration and description on your booking page — the way clients actually shop for your time." },
     { title: "Paid before the session", body: "Clients pay when they book, through Razorpay with UPI, cards or netbanking. No chasing after the call." },
@@ -77,8 +88,8 @@ export const difference = {
 // people sell with Meeticulous — captioned by activity, never as named customers.
 // `id` = Unsplash photo id (checked to load and to match its caption).
 export const gallery = {
-  heading: "Made for every kind of booked time.",
-  sub: "Classes, sessions, shoots and lessons — the work people sell with one booking link.",
+  heading: "Work you can't put in a box.",
+  sub: "Classes, sessions, shoots and lessons, each sold with one booking link.",
   items: [
     { id: "1544367567-0f2fcb009e0b", title: "Yoga", caption: "Sunrise flows, booked by the slot." },
     { id: "1571019613454-1cb2f99b2d8b", title: "Fitness", caption: "Personal training, at home or in the studio." },
@@ -92,7 +103,7 @@ export const gallery = {
 };
 
 export const beliefs = {
-  heading: "What we believe.",
+  heading: "Three things we won't argue about.",
   sub: "A few ideas that shape every feature we build.",
   // Three columns, each paired with an illustration in BeliefGrid (art: time, clients, pricing — keep the order).
   items: [

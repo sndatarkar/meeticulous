@@ -7,6 +7,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { readySellers } = require('./payoutEligibility');
 const { loadHidden } = require('./searchControls');
+const { closedHosts } = require('./hostPage');
 const { loadTrustInputs } = require('./exploreTrustInputs');
 const { trustOf } = require('../lib/exploreTrust');
 const { norm, professionName } = require('../lib/exploreSearch');
@@ -95,7 +96,8 @@ async function load(table, columns) {
   ]);
   const itemType = table === 'courses' ? 'course' : 'product';
   if (items.error) throw items.error;
-  const rows = (items.data || []).filter((row) => row.slug && !hidden.has(`host:${row.host_id}`)
+  const closed = await closedHosts();
+  const rows = (items.data || []).filter((row) => row.slug && !hidden.has(`host:${row.host_id}`) && !closed.ids.has(row.host_id)
     && !hidden.has(`${itemType}:${row.id}`));
   const isPaid = (row) => Number(row.price) > 0;
   // A check that breaks hides paid items only; free ones need no check.

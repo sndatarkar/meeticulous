@@ -25,9 +25,11 @@ export default function ValuePassFooter({ tierName, freeSubscribers, closed, pri
         </p>
         <p className="mt-gated__inside">{inside}</p>
       </div>
-      <Link to={joinTo} className="mt-btn mt-btn--primary mt-gated__cta">
-        <Sparkles size={16} aria-hidden="true" /><span>{cta}</span>
-      </Link>
+      {joinTo && (
+        <Link to={joinTo} className="mt-btn mt-btn--primary mt-gated__cta">
+          <Sparkles size={16} aria-hidden="true" /><span>{cta}</span>
+        </Link>
+      )}
     </div>
   );
 }

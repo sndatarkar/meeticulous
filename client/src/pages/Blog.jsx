@@ -138,7 +138,7 @@ const Blog = () => {
             <div>
               <h1 className="m-0 font-display font-extrabold text-white">
                 More clients.{' '}
-                <span className="font-serif text-[1.08em] font-normal italic tracking-tight text-pink">Less chasing.</span>
+                <span className="text-pink">Less chasing.</span>
               </h1>
               <p className="mb-0 mt-2 text-blush sm:text-lg">Plain guides for people in India who sell their time.</p>
             </div>

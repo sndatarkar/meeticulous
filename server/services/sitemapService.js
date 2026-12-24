@@ -21,6 +21,7 @@ const { spaceIndexable } = require('./community/indexable');
 const { MIN_REAL_HOSTS_TO_INDEX_PROFESSION, realHostCountsByProfession } = require('../lib/professionIndexing');
 const { logger } = require('../utils/logger');
 const { fetchAll } = require('../lib/fetchAll');
+const { closedHosts } = require('./hostPage');
 
 // ── Pure helpers ─────────────────────────────────────────────────────────────
 
@@ -344,7 +345,8 @@ const fetchHosts = async () => {
       .order('updated_at', { ascending: false });
   }
   if (r.error) throw r.error;
-  return r.data || [];
+  const closed = await closedHosts();
+  return (r.data || []).filter((h) => !closed.ids.has(h.id)); // their tabs, products and courses go with them
 };
 
 // Profile tab pages (/:username/products|courses|membership) — one row per host
@@ -441,10 +443,12 @@ const fetchServices = async () => {
   }
   if (r.error) throw r.error;
 
+  const closed = await closedHosts();
   return (r.data || []).filter((s) => {
     const p = s.profiles;
     if (!p) return false;
     if (p.role !== 'host' || !p.is_verified || p.is_banned) return false;
+    if (closed.usernames.has(String(p.username || '').toLowerCase())) return false;
     if (p.is_indexable === false) return false; // host noindex cascades; missing col => true
     return true;
   });

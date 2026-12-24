@@ -181,6 +181,9 @@ const serializeProfile = async (profile, session) => {
   google_calendar_connected:!!profile.google_calendar_connected,
   calendar_skipped:         !!profile.calendar_skipped,
   is_verified:              !!profile.is_verified,
+  // The host's own visibility setting: listed, hidden (not indexable) or closed (services/hostPage.js).
+  is_indexable:             profile.is_indexable !== false,
+  page_closed:              profile.page_closed === true,
   whatsapp_verified:        !!profile.whatsapp_verified,
   whatsapp_number:          profile.whatsapp_number || null,
   // LinkedIn ownership verified (Supabase linkedin_oidc identity link → v3.170).

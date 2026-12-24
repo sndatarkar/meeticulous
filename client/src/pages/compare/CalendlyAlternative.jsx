@@ -462,7 +462,7 @@ export default function CalendlyAlternative() {
           </nav>
           <h1 className="mx-auto mb-0 mt-8 max-w-[720px] px-2 font-display text-[clamp(2.6rem,6.2vw,4.75rem)] font-extrabold leading-[1.02] tracking-[-0.04em] text-white lg:mt-12">
             Calendly alternative for India,{' '}
-            <span className="whitespace-nowrap font-serif text-[1.08em] font-normal italic tracking-[-0.02em]">with UPI</span>
+            <span className="whitespace-nowrap">with UPI</span>
           </h1>
           <p className="mx-auto mt-5 max-w-[600px] px-3 text-base leading-relaxed text-white [text-wrap:balance] lg:text-lg lg:leading-relaxed">
             Meeticulous is a Calendly alternative built for India. Clients pay by UPI or card when they book, and plans are billed in rupees.

@@ -7,6 +7,7 @@ const {
   recordProfileView, getMyProfileViews,
 } = require('../controllers/hostController');
 const { gone } = require('../middleware/gone');
+const { openHostPage } = require('../services/hostPage');
 const { changeUsername } = require('../controllers/usernameController');
 const { getHostNudges, dismissHostNudge } = require('../controllers/hostNudgeController');
 const { recordFeatureInterest } = require('../controllers/featureInterestController');
@@ -54,8 +55,8 @@ router.put('/testimonials/:id', protect, requireHost, updateTestimonial);
 router.delete('/testimonials/:id', protect, requireHost, deleteTestimonial);
 router.post('/:username/view', recordProfileView);
 // Public proof wall — MUST stay above /:username/:slug or it reads as a service slug.
-router.get('/:username/testimonials', getPublicTestimonials);
-router.get('/:username/:slug', getServiceBySlug);
-router.get('/:username', getHostProfile);
+router.get('/:username/testimonials', openHostPage, getPublicTestimonials);
+router.get('/:username/:slug', openHostPage, getServiceBySlug);
+router.get('/:username', openHostPage, getHostProfile);
 
 module.exports = router;

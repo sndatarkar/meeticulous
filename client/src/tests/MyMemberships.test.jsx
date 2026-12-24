@@ -313,3 +313,10 @@ describe('dragging down to close', () => {
     expect(screen.getByTestId('path').textContent).toBe('/');
   });
 });
+
+test('a member of a host whose page is closed gets no Change plan link, but can still cancel', async () => {
+  await show({ host: { name: 'Shubham', username: 'snd', page_closed: true } });
+  const g = openFolder();
+  expect(g.queryByRole('link', { name: 'Change plan' })).toBeNull();
+  expect(g.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+});

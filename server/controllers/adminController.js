@@ -8,7 +8,8 @@ const { bustSitemapCache } = require('../utils/sitemapCache');
 const { validateCategorySelection } = require('../lib/categoryRules');
 const { clearHostServiceCategories } = require('../lib/serviceCategory');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
-const { purgeUserStorage } = require('../utils/purgeUserStorage');
+const { suspensionChanged } = require('../services/hostPage');
+const { purgeUserStorage, hasSoldProducts, hasSoldCourses, hasPaidMembers } = require('../utils/purgeUserStorage');
 const { isValidBookingTransition } = require('./bookingController');
 const { runInBackground } = require('../utils/background');
 const { platformNetFromBooking } = require('../lib/pricingEngine');
@@ -270,6 +271,7 @@ const updateUser = async (req, res) => {
     }
     if (emailChanges) runInBackground('admin:email-changed-notice', () => notifyEmailChanged(current.email, current.name));
     if (visibilityChanged) bustSitemapCache();
+    if (is_banned !== undefined) await suspensionChanged([data]); // a host's public page closes or comes back at once
     await audit(req, { action: 'user.update', resource_type: 'profile', resource_id: req.params.id,
       before: { role: current.role, is_verified: current.is_verified, is_banned: current.is_banned,
         name: current.name, email: current.email },
@@ -283,6 +285,19 @@ const updateUser = async (req, res) => {
 
 const deleteUser = async (req, res) => {
   try {
+    // Before any delete: the profile delete cascades to products, courses,
+    // memberships and their purchases, and buyers would lose what they paid for. A failed lookup throws, so
+    // nothing is deleted.
+    if (await hasSoldProducts(req.params.id)) {
+      return res.status(409).json({ message: 'People have bought products from this host. Close the host\'s public page instead, so buyers keep their downloads.' });
+    }
+    if (await hasSoldCourses(req.params.id)) {
+      return res.status(409).json({ message: 'People have bought courses from this host. Close the host\'s public page instead, so buyers keep their access.' });
+    }
+    if (await hasPaidMembers(req.params.id)) {
+      return res.status(409).json({ message: 'This host has active paid members. Close the host\'s public page instead, so members keep their access.' });
+    }
+
     // Read the image URLs BEFORE the row is gone — storage cleanup below needs
     // them (the public images-bucket keys are random, derivable only from the
     // stored URL). Best-effort; a miss just means those two images aren't purged.
@@ -300,7 +315,7 @@ const deleteUser = async (req, res) => {
     if (error) return safeError(res, error);
 
     // FK cascade clears DB rows but never touches Storage, so a deleted user's
-    // profile/cover images (public) and KYC + host documents (private) would
+    // images (public) and KYC, support and product files (private) would
     // linger forever. Purge them — best-effort, never fails the delete.
     const storage_removed = await purgeUserStorage(req.params.id, profile || {});
 

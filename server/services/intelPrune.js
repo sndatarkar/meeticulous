@@ -27,16 +27,25 @@ function dayBefore(n, now = Date.now()) {
   return istDay(new Date(now - n * 24 * 60 * 60 * 1000));
 }
 
+// Read in pages: the API returns at most 1000 rows a time, and pruneDay deletes the
+// whole day, so a short read here would delete rows that were never archived.
+const PAGE = 1000;
 async function rowsForDay(day) {
   const { from, to } = istDayBounds(day);
-  const { data, error } = await supabaseAdmin
-    .from('analytics_events')
-    .select('*')
-    .gte('occurred_at', from)
-    .lt('occurred_at', to)
-    .order('occurred_at', { ascending: true });
-  if (error) throw error;
-  return data || [];
+  const rows = [];
+  for (;;) {
+    const { data, error } = await supabaseAdmin
+      .from('analytics_events')
+      .select('*')
+      .gte('occurred_at', from)
+      .lt('occurred_at', to)
+      .order('occurred_at', { ascending: true })
+      .order('id', { ascending: true })
+      .range(rows.length, rows.length + PAGE - 1);
+    if (error) throw error;
+    if (!data?.length) return rows;
+    rows.push(...data);
+  }
 }
 
 /**
@@ -97,6 +106,10 @@ async function runIntelPrune({ retentionDays = RETENTION_DAYS, maxDays = 14, now
     }
   }
   const bytes = await refreshSizeCache();
+  // Throw so the job is recorded as an error and retried. Returning normally here hid
+  // a missing archive bucket behind an "ok" for weeks.
+  const failed = results.find((r) => r.error);
+  if (failed) throw new Error(`intel-prune ${failed.day}: ${failed.error}`);
   return { pruned: results, sizeBytes: bytes };
 }
 

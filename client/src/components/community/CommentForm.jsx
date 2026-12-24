@@ -85,7 +85,7 @@ export default function CommentForm({ itemId, parent, focusTick = 0, guard = run
         avatar_url: user?.profile_image || null,
         role: user?.role || 'host',
         badge: null,
-        profile_url: user?.username ? `/${user.username}` : null,
+        profile_url: user?.username && !user.page_closed ? `/${user.username}` : null,
       },
       created_at: new Date().toISOString(),
       like_count: 0,

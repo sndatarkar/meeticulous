@@ -142,7 +142,7 @@ export default function ProblemCompare() {
               with "A smoother way" (which sits lower via lg:mt-3); rows spread evenly. */}
           <div className="relative flex flex-col rounded-[16px] border border-neutral-200 bg-neutral-100 px-5 pb-4 pt-8 sm:px-6 lg:mr-[-12px] lg:h-full lg:pb-2 lg:pt-6">
             <span aria-hidden className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 -rotate-2 rounded-[2px] bg-neutral-300/80" />
-            <h3 className="text-center font-display text-2xl font-extrabold italic text-neutral-600 lg:text-xl">The old way</h3>
+            <h3 className="text-center font-display text-2xl font-extrabold text-neutral-600 lg:text-xl">The old way</h3>
             <Underline className="mx-auto mt-1 h-2.5 w-36 text-neutral-400" />
             <div className="mx-auto mt-4 max-w-[300px] lg:mt-2 lg:max-w-[210px]">
               <ChaosDoodle />
@@ -159,7 +159,7 @@ export default function ProblemCompare() {
         <div className="relative z-20 lg:mt-3 lg:rotate-[2deg]">
           <div className="relative rounded-[16px] border border-primary/15 bg-white px-5 pb-4 pt-7 sm:px-6 lg:ml-[-12px] lg:h-full lg:pb-2 lg:pt-5">
             <div className="relative text-center">
-              <h3 className="font-display text-2xl font-extrabold italic text-primary lg:text-xl">A smoother way</h3>
+              <h3 className="font-display text-2xl font-extrabold text-primary lg:text-xl">A smoother way</h3>
               <Underline className="mx-auto mt-1 h-2.5 w-44 text-primary" />
             </div>
             <div className="mt-5 lg:mt-3">
