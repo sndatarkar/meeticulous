@@ -363,11 +363,12 @@ const AdminBadges = () => {
                     options={meta.categories.map((c) => ({ value: c.id, label: c.name }))} /></div>
                 <div className="flex flex-wrap gap-x-5 gap-y-3 pt-1">
                   <label className="flex items-center gap-2 text-sm adm-t2"><input type="checkbox" checked={form.is_bas_team} onChange={(e) => setForm((f) => ({ ...f, is_bas_team: e.target.checked }))} /> Team badge</label>
-                  <label className="flex items-center gap-2 text-sm adm-t2">Rarity
+                  <label className="flex items-center gap-2 text-sm adm-t2">Karma value and starting rarity
                     <select value={form.rarity} onChange={(e) => setForm((f) => ({ ...f, rarity: e.target.value }))} className="rounded-md border adm-border bg-transparent px-2 py-1 text-sm adm-t1">
                       {[['common', 'Common (+10 karma)'], ['uncommon', 'Uncommon (+25)'], ['rare', 'Rare (+50)'], ['very_rare', 'Very rare (+100)'], ['legendary', 'Legendary (+250)']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                     </select>
                   </label>
+                  <p className="w-full text-xs adm-t3">Visitors see this label only for badges you give by hand, or until the first host earns one. After that, rarity comes from how many hosts have it. The karma stays as set here.</p>
                   <label className="flex items-center gap-2 text-sm adm-t2"><input type="checkbox" checked={form.is_negative} onChange={(e) => setForm((f) => ({ ...f, is_negative: e.target.checked }))} /> Negative (admin-only)</label>
                 </div>
               </div>

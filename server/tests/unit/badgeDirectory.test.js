@@ -22,7 +22,7 @@ jest.mock('../../services/karma/karmaService', () => ({ HIDDEN_USERNAMES: new Se
 
 const express = require('express');
 const request = require('supertest');
-const { getBadgeIndex, getBadgePage, indexableBadgePaths } = require('../../services/badgeDirectory');
+const { getBadgeIndex, getBadgePage, indexableBadgePaths, rarityOf } = require('../../services/badgeDirectory');
 const { copyFor } = require('../../config/badgeCopy');
 const ctrl = require('../../controllers/badgeDirectoryController');
 
@@ -64,6 +64,29 @@ test('page: first to earn it is first; leaderboard opt-outs are listed; holders 
   expect(p.holders.map((h) => [h.place, h.username])).toEqual([[1, 'asha'], [2, 'meera'], [3, 'ravi']]);
   expect(p.holders[0]).toMatchObject({ profession: 'Life Coach', city: 'Nagpur', earned_on: '4 Nov 2026' });
   expect(JSON.stringify(p)).not.toMatch(/onboarding_completed|is_banned|vendor_id|b-linkedin/);
+});
+
+// Listed hosts in the fixture: asha, ravi, meera, zoya, kabir. Tithi, the guest, the banned host and the unfinished one don't count.
+test('rarity is the share of listed hosts who hold the badge, whatever label is stored', async () => {
+  const find = async (slug) => (await getBadgeIndex()).badges.find((b) => b.slug === slug);
+  expect(await find('linkedin-verified')).toMatchObject({ holders: 3, rarity: 'common' }); // 60%, stored as rare
+  expect((await getBadgePage('linkedin-verified')).badge).toMatchObject({ holders: 3, rarity: 'common' });
+  tables.vendor_badges = tables.vendor_badges.filter((a) => a.vendor_id !== 'meera');
+  expect(await find('linkedin-verified')).toMatchObject({ holders: 2, rarity: 'uncommon' }); // 40%
+  expect(await find('linkedin-verified')).not.toHaveProperty('hosts'); // how many hosts we have is not shown (founder, 2026-12-25)
+});
+
+test('rarity bands, edges included', () => {
+  const at = (holders, hosts) => rarityOf(badge('x'), holders, hosts);
+  expect([at(51, 100), at(50, 100), at(20, 100), at(19, 100), at(5, 100), at(4, 100), at(1, 100), at(1, 101)])
+    .toEqual(['common', 'uncommon', 'uncommon', 'rare', 'rare', 'very_rare', 'very_rare', 'legendary']);
+});
+
+test('badges given by hand, and badges nobody holds, keep the label set in admin', async () => {
+  tables.badges = [badge('vendor-of-the-month', { badge_type: 'manual', rarity: 'legendary' }), badge('five-star-host'), badge('odd', { rarity: 'shiny' })];
+  tables.vendor_badges = ['asha', 'ravi', 'zoya'].map((u) => award(u, 'vendor-of-the-month', '2026-12-01T10:00:00Z'));
+  const by = Object.fromEntries((await getBadgeIndex()).badges.map((b) => [b.slug, b.rarity]));
+  expect(by).toEqual({ 'vendor-of-the-month': 'legendary', 'five-star-host': 'rare', odd: 'common' });
 });
 
 test('hidden, negative, archived and unknown badges have no page', async () => {

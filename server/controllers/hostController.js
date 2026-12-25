@@ -276,8 +276,8 @@ const buildHostProfile = async (username) => {
   delete host.otp_code;
   delete host.otp_expires_at;
 
-  // Task 10: Show unverified status but don't block -- client shows a banner
-  // (flip host.is_verified to true in Admin -> Users to go fully live)
+  // An unverified host's page works as normal. Visitors are not told (founder, 2026-12-25): they only miss the
+  // verified seal, and the page stays out of search engines until Admin -> Users sets is_verified.
 
   // Fetch services + availability + booking counts in parallel. Bookings is a lean
   // service_id-only read used purely for the public "booked N times" social proof;
