@@ -309,7 +309,7 @@ export default function EducatorSections({ data, wrap, Counter, icons, routeStar
       </section>
 
       {/* ════════ PRICING ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={MarginDecor} cardClass={CARD} lift={false} />
+      <V2Pricing Decor={MarginDecor} decorFills cardClass={CARD} lift={false} />
 
       {/* ════════ ABOUT ════════ */}
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" compact />

@@ -390,7 +390,7 @@ export default function CoachSections({ data, wrap, Counter, icons, routeStart }
       </section>
 
       {/* ════════ PRICING ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={FlagDecor} cardClass={CARD} lift={false} />
+      <V2Pricing Decor={FlagDecor} cardClass={CARD} lift={false} />
 
       {/* ════════ ABOUT ════════ */}
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" compact />

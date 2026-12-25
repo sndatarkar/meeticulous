@@ -338,7 +338,7 @@ export default function StudioSections({ data, wrap, Counter, icons, routeStart 
       </section>
 
       {/* ════════ PRICING — framed plan cards ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={Corners} cardClass={STUDIO_CARD} lift={false} />
+      <V2Pricing Decor={Corners} decorFills cardClass={STUDIO_CARD} lift={false} />
 
       {/* ════════ ABOUT — framed trust cards ════════ */}
       <V2About wrap={wrap} label={data.label} background="transparent" Decor={Corners} cardClass={STUDIO_CARD} cardsOnLeft />

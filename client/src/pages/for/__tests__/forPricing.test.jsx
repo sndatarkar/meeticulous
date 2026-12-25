@@ -1,0 +1,31 @@
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import DentistPage from "../DentistPage";
+import ProfessionLanding from "../ProfessionLanding";
+
+vi.mock("../../../hooks/useFoundingSpots", () => ({ default: () => null }));
+vi.mock("../../../hooks/useLenis", () => ({ default: () => {} }));
+
+// One page from each group: its own file, the v2 template, the v1 template.
+describe("pricing on the /for/* pages", () => {
+  beforeAll(() => {
+    window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+  });
+
+  it.each([
+    ["dentists", DentistPage, "var(--ca-primary)"],
+    ["coaches", ProfessionLanding, "var(--v2-accent-cta)"],
+    ["fitness", ProfessionLanding, "var(--lp-primary)"],
+  ])("/for/%s shows the shared cards in its own colour", (slug, Page, theme) => {
+    const { container } = render(
+      <MemoryRouter initialEntries={[`/for/${slug}`]}>
+        <Routes><Route path="/for/:profession" element={<Page />} /></Routes>
+      </MemoryRouter>,
+    );
+    const cards = container.querySelector("#pricing .plan-cards--themed");
+    expect(cards.style.getPropertyValue("--plan-theme")).toBe(theme);
+    expect(cards.querySelectorAll(".plan-card")).toHaveLength(2);
+    expect(container.querySelector('#pricing a[href="/pricing"]')).not.toBeNull();
+  });
+});

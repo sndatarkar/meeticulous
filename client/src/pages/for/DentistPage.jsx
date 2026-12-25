@@ -17,7 +17,7 @@
 //   · IMPACT    — frosted stat tiles on a sky→ink gradient band
 //   · TESTIMONIALS — manual scroll-snap review carousel (arrow controls, no dots)
 //   · COMPARISON — a 3-column aspect matrix (task · manual · Meeticulous)
-//   · PRICING   — two clean cards, sky header strip, monthly/yearly toggle
+//   · PRICING   — the shared plan cards in sky
 //   · ABOUT     — editorial + a real photo gallery (main + thumbnail rail)
 // Only nav/hero-shell/footer (shared shell) may resemble sibling pages.
 //
@@ -49,8 +49,8 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { PRICES, FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -61,7 +61,6 @@ import FooterFade from '../../components/common/footer/FooterFade';
 import { FEES_LINE } from './planFacts';
 
 const START = '/become-a-host';
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
@@ -252,7 +251,6 @@ function ReviewCarousel() {
 
 export default function DentistPage() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/dentists`;
   const seo = {
@@ -567,81 +565,16 @@ export default function DentistPage() {
 
       {/* ═══════════════ 10 · PRICING (two clean cards, sky header strip) ═══════════════ */}
       <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start small. <span style={{ color: 'var(--ca-primary)' }}>Grow as your clinic does.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-500">Choose a plan that fits your clinic today. Upgrade when you need more.</Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <span className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </span>
+          <Reveal delay={0.08} amount={0.05} className="mt-10">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-          <div className="mt-10 grid auto-rows-fr gap-6 sm:grid-cols-2">
-            {/* Free */}
-            <Reveal>
-              <div className="flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[20px] border border-black/[0.08] bg-white">
-                <div className="border-b border-black/5 px-8 pt-8" style={{ background: 'var(--ca-grey)' }}>
-                  <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                  <p className="mt-1 text-sm text-slate-500">Everything you need to get booked.</p>
-                  <div className="mt-5 flex items-end gap-1 pb-6">
-                    <span className="pb-1 text-xl font-bold">₹</span>
-                    <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                    <span className="pb-1.5 text-sm text-slate-500">/mo · {PRICES.starterCut} per booking</span>
-                  </div>
-                </div>
-                <div className="flex flex-1 flex-col p-8">
-                  <ul className="flex flex-col gap-2.5 flex-1">
-                    {FREE_PLAN.features.slice(0, 5).map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                        <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <CtaButton to={START} variant="ghost" className="mt-7 w-full">Start on the Free Plan</CtaButton>
-                </div>
-              </div>
-            </Reveal>
-            {/* Premium */}
-            <Reveal delay={0.08}>
-              <div className="flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[20px] border-2 bg-white shadow-[0_24px_60px_-34px_rgba(3,105,161,0.4)]" style={{ borderColor: 'var(--ca-primary)' }}>
-                <div className="border-b border-black/5 px-8 pt-8 text-white" style={{ background: 'var(--ca-primary)' }}>
-                  <div className="flex items-center gap-2">
-                    <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">Recommended</span>
-                  </div>
-                  <p className="mt-1 text-sm text-white/80">{PRICES.proCut} Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                  <div className="mt-5 flex items-end gap-1 pb-6">
-                    {yearly && <span className="pb-2 text-sm">about</span>}
-                    <span className="pb-1 text-xl font-bold">₹</span>
-                    <span className="font-heading text-4xl font-extrabold tracking-tight">{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                    <span className="pb-1.5 text-sm text-white/80">/mo</span>
-                    {yearly && <span className="pb-1.5 ml-1 text-sm text-white/60 line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                  </div>
-                </div>
-                <div className="flex flex-1 flex-col p-8">
-                  <p className="text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST incl.` : 'Billed monthly · GST included'}</p>
-                  <ul className="mt-5 flex flex-col gap-2.5 flex-1">
-                    <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                      <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
-                    </li>
-                    {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                        <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <CtaButton to={START_PRO} className="mt-7 w-full">Go Pro</CtaButton>
-                </div>
-              </div>
-            </Reveal>
-          </div>
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
             <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
