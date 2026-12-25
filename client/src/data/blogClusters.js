@@ -15,6 +15,8 @@ export const POST_TAGS = {
   'how-to-market-digital-products': ['dp-pillar', 'digital-products', 'dp-4', 'dp-3'],
   // Beginner guide: rides the get-clients cluster (pillar links up; it's the next step after signup).
   'get-started-with-meeticulous': ['get-clients', 'india-pricing'],
+  // Founder's launch letter: why Meeticulous exists, what it costs, who should skip it.
+  'introducing-free-ai-appointment-booking-app': ['india-pricing', 'get-paid'],
   // Product story (Dec 2026): the five checkouts moved onto one frame.
   'checkout-redesign-case-study': ['dp-pillar', 'digital-products', 'get-paid'],
   // Scheduled for 1 Feb 2027. True only while explore_ranker_v2 is on; keep it in step with lib/exploreRank.js.
