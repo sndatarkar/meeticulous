@@ -102,7 +102,7 @@
 .tp-ground--help{display:grid;place-items:end center}
 .tp-ground--help img{width:auto;height:190px}
 .tp-card__in{padding:16px 20px 20px}
-.tp .tp-card h3{font:800 27px/1.08 var(--font-display);letter-spacing:-.035em;color:var(--fg-heading);margin-bottom:9px}
+.tp .tp-card h3{font:800 27px/1.08 var(--font-display);letter-spacing:var(--ls-heading);color:var(--fg-heading);margin-bottom:9px}
 .tp .tp-card p{font-size:14px;margin:12px 0 16px}
 .tp-tip{grid-column:span 4;scroll-margin-top:88px}
 .tp-tip>*{height:100%}

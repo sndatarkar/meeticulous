@@ -37,7 +37,7 @@ volume** (see §2 — a headline off 49 bookings is malpractice).
 **P5 SEO automation** — what skills exist (`.claude/skills/`), what's missing in audit→plan→write→measure.
 
 ## 2. The DB checks that change conclusions (read-only, aggregates only, NO PII)
-Prod project `ayjhlwyzszykqtnaktpb` (staging `xwvciqkayammbvsidqig`). Always run these — they have
+Live project `spquowzrefozmrzoszkf` (the only one reachable). Always run these — they have
 overturned "looks fine" audits before:
 - **Review honesty:** `select count(*), round(avg(rating),2) from reviews` — compare against any
   hardcoded `aggregateRating.reviewCount` (e.g. `Home.jsx`). A big gap = a structured-data policy risk,
