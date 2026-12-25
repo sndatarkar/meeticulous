@@ -10566,7 +10566,7 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "Add platform commission if you pay one. If Ananya also paid a 10% commission per booking, her total fee would be 12.36%, and ₹1,650 ÷ 0.8764 gives about ₹1,883. She would publish ₹1,900. Check whether the commission already covers the payment charge: on Meeticulous Starter the 9% does, so ₹1,650 ÷ 0.91 gives about ₹1,813. Above about ₹3,050 a month in bookings, Meeticulous Pro at a flat ₹199 costs less than the 9%, so check which plan fits your volume."
+      "p": "Add platform commission if you pay one. If Ananya used an app that takes 10% of each booking, her total fee would be 12.36%, and ₹1,650 ÷ 0.8764 gives about ₹1,883. She would publish ₹1,900. Check whether the commission already covers the payment charge: on Meeticulous Starter the 9% does, so ₹1,650 ÷ 0.91 gives about ₹1,813. Above about ₹3,050 a month in bookings, Meeticulous Pro at a flat ₹199 costs less than the 9%, so check which plan fits your volume."
     },
     {
       "h2": "Consultation fee kitna lena chahiye? Public ₹ benchmarks"

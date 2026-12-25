@@ -38,7 +38,7 @@ import { PRICES, PLAN_COLUMNS,
   PLATFORM_FEE_FLOOR_INR,
   PLATFORM_FEE_LABEL,
 } from "../data/plans";
-import { ALL_IN_LINE, PRO_LINE } from "../data/allIn";
+import { PRO_LINE } from "../data/allIn";
 import { WholeBillSection } from "../components/pricing/WholeBill";
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
 import "../components/pricing/Comparison.css";

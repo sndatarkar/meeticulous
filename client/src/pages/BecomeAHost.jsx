@@ -49,7 +49,6 @@ const googleCta =
 // + calendar access, the account is created automatically in the callback.
 // LinkedIn (Supabase linkedin_oidc) is offered too while host_linkedin_login is ON.
 const BecomeAHost = () => {
-  const [india] = useState(() => getPricingRegion() !== 'INTL');
   const { startVendorGoogleAuth, user } = useAuth();
   const [loading, setLoading] = useState(false);
   const linkedinOn = useLinkedinEnabled();
@@ -212,7 +211,9 @@ export const HOST_FAQS = [
   { q: 'Who is Meeticulous for?', a: 'Coaches, consultants, tutors, trainers and other professionals who sell their time, in one-on-one sessions held online or in person.' },
 ];
 
-const HostPitch = () => (
+const HostPitch = () => {
+  const [india] = useState(() => getPricingRegion() !== 'INTL');
+  return (
   <div className="bg-cream px-5 py-16 text-ink sm:py-20">
     <div className="mx-auto max-w-5xl">
       <section aria-labelledby="host-gets">
@@ -290,7 +291,8 @@ const HostPitch = () => (
       </nav>
     </div>
   </div>
-);
+  );
+};
 
 // Instant click feedback — swaps in for the Google mark while the OAuth URL loads.
 const Spinner = () => (

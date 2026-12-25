@@ -247,7 +247,7 @@ describe("SimplybookAlternative (/compare/simplybook-alternative)", () => {
         ["See both plans", "/pricing"],
       ]);
       expect(section.querySelector("p").textContent).toBe(
-        `The ${FREE_PLAN.name} plan has no monthly fee and takes UPI and cards at booking. You pay ${STARTER_COMMISSION_PCT}% per paid booking.`,
+        `The ${FREE_PLAN.name} plan has no monthly fee and takes UPI and cards at booking. You pay ${STARTER_COMMISSION_PCT}% per paid booking, payment charge and tax included.`,
       );
     });
 

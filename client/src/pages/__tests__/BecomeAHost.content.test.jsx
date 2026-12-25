@@ -13,7 +13,8 @@ const seoProps = vi.fn();
 vi.mock('../../components/common/Seo', () => ({ default: (p) => { seoProps(p); return null; } }));
 
 import BecomeAHost, { HOST_FAQS } from '../BecomeAHost';
-import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, STARTER_GOODS_COMMISSION_PCT } from '../../data/plans';
+import { PREMIUM_PLAN, STARTER_GOODS_COMMISSION_PCT } from '../../data/plans';
+import { ALL_IN_LINE, ALL_IN_EXAMPLE_LINE, ALL_IN_SHORT, PRO_LINE } from '../../data/allIn';
 
 const page = () => render(<MemoryRouter><BecomeAHost /></MemoryRouter>);
 
@@ -22,7 +23,7 @@ describe('/become-a-host content', () => {
     const { container } = page();
     expect(screen.getByRole('button', { name: /continue with google/i })).toBeTruthy();
     expect(container.querySelector('input[type="password"]')).toBeNull();
-    for (const h of ['What you get as a host', 'How it works', 'What it costs', 'Questions hosts ask']) {
+    for (const h of ['What you get as a host', 'How it works', ALL_IN_LINE, 'Questions hosts ask']) {
       expect(screen.getByRole('heading', { level: 2, name: h })).toBeTruthy();
     }
     expect(container.textContent.split(/\s+/).length).toBeGreaterThan(400);
@@ -31,10 +32,12 @@ describe('/become-a-host content', () => {
   it('prices come from plans.js and every 0% claim names Pro', () => {
     const { container } = page();
     const text = container.textContent;
-    expect(text).toContain(`${STARTER_COMMISSION_PCT}% platform commission on appointments, ${STARTER_GOODS_COMMISSION_PCT}% on products, courses and memberships`);
+    expect(text).toContain(ALL_IN_EXAMPLE_LINE);
+    expect(text).toContain(`${ALL_IN_SHORT} On products, courses and memberships it’s ${STARTER_GOODS_COMMISSION_PCT}%`);
+    expect(text).toContain(`On Pro appointments: ${PRO_LINE}`);
     expect(text).toContain(`₹${PREMIUM_PLAN.monthly} a month`);
     expect(text).not.toMatch(/paid instantly/i);
-    (text.match(/0% [^.]*?commission[^.]*/gi) || []).forEach((s) => expect(s).toMatch(/Pro/));
+    (text.match(/[^.]*\b0% [^.]*?commission[^.]*/gi) || []).forEach((s) => expect(s).toMatch(/Pro/));
   });
 
   it('FAQPage JSON-LD is exactly the visible FAQ', () => {

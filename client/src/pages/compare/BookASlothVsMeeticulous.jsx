@@ -5,7 +5,7 @@ import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
-import { PRICES, FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
+import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import './bookASlothComparison.css';
