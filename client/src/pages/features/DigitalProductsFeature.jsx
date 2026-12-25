@@ -43,8 +43,7 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
+import { PRICES, FREE_PLAN, PREMIUM_PLAN,
   STARTER_GOODS_COMMISSION_PCT as STARTER_PRODUCT_PCT, PRO_GOODS_COMMISSION_PCT as PRO_PRODUCT_PCT,
 } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
@@ -108,7 +107,7 @@ const FAQ = [
   { q: 'How does the buyer get the file?', a: 'Right after payment, a download link appears on screen and a copy is emailed to them. The link works for 24 hours and up to 3 downloads. If it lapses, the buyer verifies their email with a code and gets a new one.' },
   { q: 'Do buyers need an account?', a: 'No. They enter their name, email and WhatsApp number, confirm a 6-digit code sent on WhatsApp, and pay. No password and no app.' },
   { q: 'What does the buyer pay?', a: 'Exactly your price. Digital products carry no Platform Fee, on either plan.' },
-  { q: 'Do you take a commission on product sales?', a: `Yes: ${STARTER_PRODUCT_PCT}% on ${FREE_PLAN.name} and ${PRO_PRODUCT_PCT}% on ${PREMIUM_PLAN.name}, everything included. The gateway fee and taxes are on us, so you keep exactly 88% or 94% of each sale. Your invoice shows the full breakdown.` },
+  { q: 'Do you take a commission on product sales?', a: `Yes: ${STARTER_PRODUCT_PCT}% on ${FREE_PLAN.name} and ${PRO_PRODUCT_PCT}% on ${PREMIUM_PLAN.name}, everything included. The gateway fee and taxes are on us, so you keep exactly ${PRICES.starterGoodsKept} or ${PRICES.proGoodsKept} of each sale. Your invoice shows the full breakdown.` },
   { q: 'When do I get paid?', a: 'Each sale is held for 7 days after the buyer pays, then sent to your bank automatically. Your KYC needs to be approved and your payout account active first.' },
   { q: 'Do I need KYC?', a: 'For paid products, yes: approved KYC with your PAN, plus your GSTIN if you are GST registered. Free products work without it.' },
   { q: 'How many products can I sell?', a: `As many as you like, on ${FREE_PLAN.name} and ${PREMIUM_PLAN.name}. There is no product cap on either plan.` },

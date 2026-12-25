@@ -49,7 +49,7 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN, REMINDER_TIMES } from '../../data/plans';
+import { PRICES, STARTER_WHATSAPP_DAYS, FREE_PLAN, PREMIUM_PLAN, REMINDER_TIMES } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -141,8 +141,8 @@ const EXTRAS = [
 // Plan toggle: which messages fire on each plan.
 const FLOW = [
   { k: 'confirm', label: 'Booking confirmation', when: 'The moment they book', free: 'on', note: null },
-  { k: '24h', label: '24-hour reminder', when: 'A day before', free: 'on', note: 'WhatsApp for your first 14 days of bookings, then by email' },
-  { k: '1h', label: '1-hour reminder', when: 'An hour before', free: 'on', note: 'WhatsApp for your first 14 days of bookings, then by email' },
+  { k: '24h', label: '24-hour reminder', when: 'A day before', free: 'on', note: `WhatsApp for ${STARTER_WHATSAPP_DAYS} days from your first confirmed booking, then by email` },
+  { k: '1h', label: '1-hour reminder', when: 'An hour before', free: 'on', note: `WhatsApp for ${STARTER_WHATSAPP_DAYS} days from your first confirmed booking, then by email` },
   { k: 'resched', label: 'Reschedule on WhatsApp + email', when: 'When a time changes', free: 'off', note: 'On Starter your client is emailed the new time and you see an in-app notice' },
   { k: 'cancel', label: 'Cancellation notice', when: 'When a booking is cancelled', free: 'on', note: null },
   { k: 'thanks', label: 'Thank-you + review link', when: 'After the session', free: 'on', note: null },
@@ -154,8 +154,8 @@ const PICKED = ['Dr. Yukta Bawankar', 'Mukesh Tidke', 'Ar. Pranav Kadoo'];
 const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).filter(Boolean);
 
 const FAQ = [
-  { q: 'Does Meeticulous send automatic appointment reminders on WhatsApp?', a: `Yes. Every booking gets reminders 24 hours and 1 hour before the session, sent to your client and to you on WhatsApp and email. On ${FREE_PLAN.name}, WhatsApp reminders run for your first 14 days of bookings, then go by email.` },
-  { q: `Are WhatsApp reminders free on ${FREE_PLAN.name}?`, a: `For your first 14 days of bookings, yes. After that, ${FREE_PLAN.name} reminders go out by email only. Hosts whose first booking came before 1 January 2027 keep 60 days. On ${PREMIUM_PLAN.name}, reminders stay on WhatsApp for as long as you subscribe. Booking confirmations and cancellations go out on WhatsApp on both plans.` },
+  { q: 'Does Meeticulous send automatic appointment reminders on WhatsApp?', a: `Yes. Every booking gets reminders 24 hours and 1 hour before the session, sent to your client and to you on WhatsApp and email. ${PRICES.starterWhatsApp}` },
+  { q: `Are WhatsApp reminders free on ${FREE_PLAN.name}?`, a: `At first, yes. ${PRICES.starterWhatsApp} On ${PREMIUM_PLAN.name}, reminders stay on WhatsApp for as long as you subscribe. Booking confirmations and cancellations go out on WhatsApp on both plans.` },
   { q: 'What happens if a client books at the last minute?', a: 'If the session is already inside the reminder window when they book, a reminder goes out straight after the confirmation, so no one is skipped.' },
   { q: 'Do I get notified too?', a: 'Yes. You get your own confirmation for every new booking, the same reminders before each session, and notices when a booking is cancelled. They also appear in your dashboard.' },
   { q: 'What happens when a booking is rescheduled or cancelled?', a: `Cancellations notify both of you on WhatsApp and email on every plan. When a booking moves, your client is always emailed the new time and you see it in your dashboard. On ${PREMIUM_PLAN.name}, both of you also get it on WhatsApp, and you get an email.` },
@@ -256,7 +256,7 @@ function Cell({ v }) {
     return (
       <span className="flex items-start gap-1.5">
         <Check size={16} className="mt-0.5 shrink-0 text-[#8E5BC7]" aria-hidden />
-        <span className="text-[12px] leading-snug text-neutral-500">{FREE_PLAN.name}: first 14 days of bookings, then email</span>
+        <span className="text-[12px] leading-snug text-neutral-500">{FREE_PLAN.name}: {STARTER_WHATSAPP_DAYS} days from your first confirmed booking, then email</span>
       </span>
     );
   }
@@ -312,7 +312,7 @@ function PlanToggle() {
         })}
       </ol>
       <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-cream/65">
-        {PREMIUM_PLAN.name} is ₹{PREMIUM_PLAN.monthly} a month or ₹{PREMIUM_PLAN.yearly.toLocaleString('en-IN')} a year, GST included, with 0% commission on your bookings.
+        {PREMIUM_PLAN.name} is ₹{PREMIUM_PLAN.monthly} a month or ₹{PREMIUM_PLAN.yearly.toLocaleString('en-IN')} a year, GST included, with {PRICES.proCut} commission on your bookings.
         {' '}<Link to="/pricing" className="font-semibold underline decoration-white/30 underline-offset-4 hover:decoration-white" style={{ color: GREEN }}>Compare plans</Link>
       </p>
     </div>
@@ -370,7 +370,7 @@ export default function NotificationsFeature() {
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" className="text-cream/85">Notifications</span>
             </nav>
-            <Reveal as="h1" instant className="mt-4 font-heading text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-cream">
+            <Reveal as="h1" instant className="mt-4 font-heading text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.035em] text-cream">
               The appointment reminder system that <span style={{ color: GREEN }}>texts clients for you.</span>
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-cream/75 lg:text-[17px]">

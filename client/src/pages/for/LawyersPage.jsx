@@ -51,8 +51,7 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
+import { PRICES, FREE_PLAN, PREMIUM_PLAN,
   PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
@@ -104,7 +103,7 @@ const TOOLS = [
 // Case-file impact ledger (figures + notes from the old page's stat rows).
 const METRICS = [
   { v: '24/7', l: 'Bookings, day or night', note: 'Your booking page never sleeps — clients reserve consultations any time.' },
-  { v: '0%', l: 'Appointment commission on Pro', note: 'No Meeticulous platform commission per booking.' },
+  { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'No Meeticulous platform commission per booking.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
@@ -133,7 +132,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: FileText, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -144,7 +143,7 @@ const FAQ = [
   { q: 'Can I collect consultation fees online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the consultation.' },
   { q: 'Can I offer virtual consultations?', a: 'Yes. Offer online consultations or mark a service as in-chambers — or both. The client picks the mode that suits the matter.' },
   { q: 'Is my client information kept private?', a: 'Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023. You control what appears on your booking page and what details a client provides when booking.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -206,6 +205,7 @@ function TestimonialRoster() {
             <blockquote className="relative mt-4 text-lg font-medium leading-relaxed text-[color:var(--ca-ink)] sm:text-xl">
               &ldquo;{t.quote}&rdquo;
             </blockquote>
+            {t.note && <p className="mt-2 text-xs opacity-70">{t.note}</p>}
             <figcaption className="mt-6 border-t border-black/10 pt-4">
               <span className="block text-sm font-bold text-[color:var(--ca-ink)]">{t.name}</span>
               <span className="block text-xs text-neutral-500">{t.role}</span>
@@ -259,7 +259,7 @@ export default function LawyersPage() {
   const canonical = `${SITE_URL}/for/lawyers`;
   const seo = {
     title: 'Appointment Booking for Advocates & Law Firms | Meeticulous',
-    description: 'Appointment booking software for lawyers, advocates and law firms in India. Clients book consultations online, fees upfront. 0% appointment commission on Pro.',
+    description: `Appointment booking software for lawyers, advocates and law firms in India. Clients book consultations online, fees upfront. ${PRICES.proCut} appointment commission on Pro.`,
     keywords: 'appointment booking software for advocates, law firm scheduling software india, book legal consultation online, lawyer appointment scheduling, advocate practice management, consultation booking for law firms',
     ogTitle: 'Your practice runs on consultations. Let Meeticulous schedule them.',
     ogDescription: 'Clients book consultations, pay upfront and get WhatsApp reminders — automatically. One booking page for advocates and law firms in India.',
@@ -478,7 +478,7 @@ export default function LawyersPage() {
                   Real impact for a modern law practice.
                 </h2>
                 <p className="mt-4 max-w-sm text-base leading-relaxed text-white/70">
-                  Less time on admin, more time on your matters — with 0% Meeticulous platform commission on Pro appointments.
+                  Less time on admin, more time on your matters — with {PRICES.proCut} Meeticulous platform commission on Pro appointments.
                 </p>
               </div>
               {/* right — the ledger */}
@@ -599,7 +599,7 @@ export default function LawyersPage() {
                   <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
                   <span className="pb-2 text-sm text-neutral-500">/month</span>
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-neutral-500">Free forever · 9% per booking</p>
+                <p className="mt-1.5 text-xs font-semibold text-neutral-500">Free forever · {PRICES.starterCut} per booking</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   {FREE_PLAN.features.slice(0, 5).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">
@@ -620,8 +620,9 @@ export default function LawyersPage() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
+                <p className="mt-1 text-sm text-neutral-500">{PRICES.proCut} Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
+                  {yearly && <span className="pb-2 text-sm">about</span>}
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-neutral-500">/month</span>
@@ -718,7 +719,7 @@ export default function LawyersPage() {
           </Reveal>
           <Reveal delay={0.14} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
           </Reveal>
-          <Reveal as="p" delay={0.18} className="mt-5 text-xs text-white/60">No credit card required · Free forever · 0% appointment commission on Pro</Reveal>
+          <Reveal as="p" delay={0.18} className="mt-5 text-xs text-white/60">No credit card required · Free forever · {PRICES.proCut} appointment commission on Pro</Reveal>
         </div>
       </section>
 

@@ -8,7 +8,7 @@ import { SETTINGS_NAV } from '../dashboardNav';
 
 const STATE = {
   pending:  { icon: Clock,        color: 'text-marigold-800', bg: 'bg-marigold-100', title: 'Verification in review', desc: "Your documents are being reviewed. Payouts unlock once approved." },
-  approved: { icon: CheckCircle2, color: 'text-c-emerald',    bg: 'bg-c-emerald/10', title: 'Verified', desc: 'Your identity is verified. You can request payouts.' },
+  approved: { icon: CheckCircle2, color: 'text-c-emerald',    bg: 'bg-c-emerald/10', title: 'Verified', desc: 'Your identity is verified. Your payouts are sent to your bank automatically.' },
   rejected: { icon: XCircle,      color: 'text-rose-700',     bg: 'bg-rose/10',      title: 'Verification rejected', desc: 'Please review the note below and re-submit.' },
 };
 

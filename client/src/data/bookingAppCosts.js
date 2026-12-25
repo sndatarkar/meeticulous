@@ -9,13 +9,15 @@
 // Fees the CLIENT pays on top (Meeticulous ₹10, Topmate ₹5–₹10) and TDS/TCS (a tax
 // credited to you, not a cost) are left out on purpose.
 
+import { GATEWAY_RATE, PRICES, PRO_YEARLY_INR, STARTER_COMMISSION_RATE, PRO_COMMISSION_RATE } from './plans.js';
+
 export const PRICES_CHECKED_ON = '20 December 2026';
 // ECB euro reference rates, 18 Dec 2026: EUR/INR 98.8130, EUR/USD 1.0704 → USD/INR 92.31 (cross).
 export const FX = { usd: 92.31, eur: 98.81, date: '18 December 2026' };
 
 const GST = 0.18;
 const FOREX_MARKUP = 0.035 * (1 + GST); // 3.5% + GST, SBI Card / ICICI on foreign-currency charges
-export const GATEWAY = 0.02 * (1 + GST); // Razorpay standard 2% + GST, the assumed charge on every rupee collected
+export const GATEWAY = GATEWAY_RATE; // Razorpay standard 2% + GST, the assumed charge on every rupee collected
 
 // A plan price → rupees a month, with 18% GST and (for foreign currency) the card's forex markup.
 const sub = (amount, { cur = 'inr', gstIncluded = false } = {}) => {
@@ -29,8 +31,8 @@ const sub = (amount, { cur = 'inr', gstIncluded = false } = {}) => {
 //                  at the same 2.36%; the booking and the payment are not tied together.
 // tiers: cheapest plan that takes paid bookings at that volume (upTo = bookings a month).
 export const APP_COSTS = [
-  { name: 'Meeticulous', group: 'booking', commission: 0, tiers: [{ upTo: Infinity, plan: 'Pro, yearly', monthly: 1199 / 12 }] },
-  { name: 'Meeticulous', group: 'booking', commission: 0.09, tiers: [{ upTo: Infinity, plan: 'Starter, free', monthly: 0 }] },
+  { name: 'Meeticulous', group: 'booking', commission: PRO_COMMISSION_RATE, tiers: [{ upTo: Infinity, plan: 'Pro, yearly', monthly: PRO_YEARLY_INR / 12 }] },
+  { name: 'Meeticulous', group: 'booking', commission: STARTER_COMMISSION_RATE, tiers: [{ upTo: Infinity, plan: 'Starter, free', monthly: 0 }] },
   { name: 'Topmate', group: 'booking', commission: 0.10 * (1 + GST), tiers: [{ upTo: Infinity, plan: 'own link', monthly: 0 }] },
   { name: 'SuperProfile', group: 'booking', commission: 0.05 * (1 + GST), tiers: [{ upTo: Infinity, plan: 'Basic, yearly', monthly: 4999 / 12 }] },
   { name: 'Zoho Bookings', group: 'booking', commission: 0, tiers: [{ upTo: Infinity, plan: 'Premium, yearly', monthly: sub(540) }] },
@@ -62,5 +64,5 @@ export const monthlyCost = (app, bookings, price) => {
 export const ASSUMPTIONS = `Prices checked ${PRICES_CHECKED_ON}. Subscriptions at the cheapest published plan that takes paid bookings, `
   + 'with 18% GST added where the price excludes it. USD and EUR plans converted at ECB rates of '
   + `${FX.date} (US$1 = ₹${FX.usd}, €1 = ₹${FX.eur}), plus a 3.5% + GST card forex markup. `
-  + 'Every rupee collected pays a 2.36% gateway charge (Razorpay standard 2% + GST); SuperProfile does not publish its rate, so the same is assumed. '
+  + `Every rupee collected pays a ${PRICES.gateway} gateway charge (Razorpay standard 2% + GST); SuperProfile does not publish its rate, so the same is assumed. `
   + 'Client-paid fees and TDS/TCS are not included.';

@@ -139,7 +139,7 @@ const BalanceCard = ({ balance, status }) => {
         onClick={() => navigate('/dashboard/payments/payouts')}
         className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-maroon px-4 py-2.5 text-[13px] font-bold text-white shadow-sm transition hover:bg-maroon-dark"
       >
-        Withdraw funds
+        See your payouts
         <ArrowRight className="h-4 w-4" strokeWidth={2.4} />
       </button>
     </div>

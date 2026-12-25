@@ -162,7 +162,7 @@ const ReferEarn = ({ embedded = false } = {}) => {
         <span>
           Rewards are paid in cash to your{" "}
           <Link to="/dashboard/payments/payouts" className="font-semibold text-primary hover:underline">payout balance</Link>{" "}
-          once released. Complete KYC to withdraw.
+          once released. Complete KYC so we can pay you.
         </span>
       </p>
 

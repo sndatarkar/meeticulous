@@ -5,7 +5,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from '../data/plans.js';
+import { fillPrices, FREE_PLAN, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from '../data/plans.js';
+import { resolvePrices } from '../__tests__/helpers/priceText';
 
 const ROOT = path.resolve(__dirname, '../../..');
 const CLIENT = path.join(ROOT, 'client');
@@ -148,10 +149,10 @@ describe('Middleware & internal-link hygiene', () => {
       'src/pages/tools/GstCalculator.jsx',
     ];
     for (const p of pages) {
-      const txt = read(path.join(CLIENT, p));
+      const txt = resolvePrices(read(path.join(CLIENT, p)));
       const seoBlock = txt.match(/<Seo\b[\s\S]*?\/>/)?.[0] || '';
       // A page on HomeLayout passes its meta as `seo: { description: "…" }`.
-      const desc = (seoBlock.match(/\bdescription=["']([^"']+)["']/) || txt.match(/\bseo: \{[\s\S]*?\bdescription: "([^"]+)"/))?.[1];
+      const desc = (seoBlock.match(/\bdescription=\{?["'`]([^"'`]+)["'`]/) || txt.match(/\bseo: \{[\s\S]*?\bdescription: "([^"]+)"/))?.[1];
       expect(desc, `${p} missing static description`).toBeTruthy();
       expect(desc.length, `${p} description too long (${desc.length}c)`).toBeLessThanOrEqual(160);
     }
@@ -159,7 +160,7 @@ describe('Middleware & internal-link hygiene', () => {
 });
 
 describe('AI visibility manifests and prompt bank', () => {
-  const llms = read(path.join(CLIENT, 'public/llms.txt'));
+  const llms = fillPrices(read(path.join(CLIENT, 'public/llms.txt')));
   const aiCatalog = JSON.parse(read(path.join(CLIENT, 'public/ai-catalog.json')));
   const ard = JSON.parse(read(path.join(CLIENT, 'public/.well-known/ard.json')));
   const promptBank = JSON.parse(read(path.join(ROOT, 'docs/seo-ai/ai-visibility-prompt-bank.json')));
