@@ -81,7 +81,7 @@ No. Meeticulous doesn't issue course certificates today. If a host offers one, t
 
 ## Can I leave a review for a course?
 
-Not yet. Reviews on Meeticulous are for completed bookings today; there's no rating for courses.
+Yes. Open the course in your library and choose **Write a review**. Some hosts don't take reviews; you won't see the option for those.
 
 ## Will I get an invoice for a course?
 
