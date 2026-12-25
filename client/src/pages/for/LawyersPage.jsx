@@ -60,6 +60,7 @@ import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';        // real host signup funnel
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
@@ -139,7 +140,7 @@ const FAQ = [
   { q: 'Can I collect consultation fees online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the consultation.' },
   { q: 'Can I offer virtual consultations?', a: 'Yes. Offer online consultations or mark a service as in-chambers — or both. The client picks the mode that suits the matter.' },
   { q: 'Is my client information kept private?', a: 'Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023. You control what appears on your booking page and what details a client provides when booking.' },
-  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -572,7 +573,7 @@ export default function LawyersPage() {
             <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
+            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> <span>{FEES_LINE}<AllInNote /></span></span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

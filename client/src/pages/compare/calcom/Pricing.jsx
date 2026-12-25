@@ -164,10 +164,10 @@ export default function Pricing() {
         </div>
 
         <p className="mt-8 max-w-3xl text-sm leading-relaxed text-neutral-700">
-          These are subscription prices only. Commission is separate. On Meeticulous appointments, payment gateway fees are extra
-          and tax held back by law (TDS/TCS) may apply. Your client also pays a {inr(PLATFORM_FEE_INR)} {PLATFORM_FEE_LABEL}, GST
+          These are subscription prices only. Commission is separate. On {FREE_PLAN.name}, our {STARTER_COMMISSION_PCT}% on appointments
+          covers the payment charge, GST, TDS and TCS. On {PREMIUM_PLAN.name} appointments, you pay only the payment charge and tax. Your client also pays a {inr(PLATFORM_FEE_INR)} {PLATFORM_FEE_LABEL}, GST
           included, on appointments of {inr(PLATFORM_FEE_FLOOR_INR)} or more. On products, courses and memberships, our commission
-          already covers gateway fees and TDS/TCS.
+          covers them on both plans.
         </p>
         <Link to="/host-fees" className={`mt-1 inline-flex min-h-11 items-center rounded-md font-semibold text-maroon underline ${FOCUS}`}>
           See all host fees

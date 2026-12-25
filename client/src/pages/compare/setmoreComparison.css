@@ -135,9 +135,7 @@
 .smx-payout__column{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--radius-sm);background:var(--bg-brand)}
 .smx-payout__column i{flex:none}
 .smx-payout__column i:nth-child(1){height:9%;background:var(--mt-pink)}
-.smx-payout__column i:nth-child(2){height:2%;background:var(--mt-rose)}
-.smx-payout__column i:nth-child(3){height:1px;background:var(--mt-ink)}
-.smx-payout__column i:nth-child(4){flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg-on-brand)}
+.smx-payout__column i:nth-child(2){flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg-on-brand)}
 .smx-payout__column svg{width:3.2em;height:3.2em}
 .smx-payout__split > svg{width:100%;height:100%;fill:none;stroke:var(--border-2);stroke-width:1.5px}
 .smx-payout__split path{vector-effect:non-scaling-stroke}

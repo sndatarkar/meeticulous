@@ -136,8 +136,8 @@ function PayoutScreen({ f }) {
         <div className="mt-5 grid divide-y divide-neutral-200 [&>*]:py-3 xl:[&>*]:py-3.5">
           <Line label="Your client pays" value={f.total} />
           <Line label="Platform Fee" note="Paid by your client, GST included" value={f.platformFee} />
-          <Line label="Gateway charge" note="Indicative, deducted on payout" value={f.gateway} />
-          <Line label="TDS" note="Statutory, deducted on payout" value={f.tds} />
+          <Line label="Payment charge" note="On Pro, deducted on payout" value={f.gateway} />
+          <Line label="TDS" note="On Pro, deducted on payout" value={f.tds} />
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-maroon px-[20px] py-5 text-white sm:px-7 xl:px-9 xl:py-8">

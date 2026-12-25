@@ -19,7 +19,8 @@ const CANONICAL = `${SITE_URL}/stats`;
 const TOOLS_COUNT = 3; // /tools: no-show, GST, earnings — keep in sync with ToolsIndex
 
 const FACTS = [
-  { icon: Percent, value: PRICES.proCut, label: "Commission on Pro appointments", sub: `Gateway fee and TDS/TCS apply separately. Products, courses and memberships: ${PRICES.proGoods}, everything included` },
+  { icon: Percent, value: PRICES.starterCut, label: "Commission on Starter appointments", sub: `Covers the payment charge, GST, TDS and TCS: ${PRICES.starterOn1000} of ₹1,000 reaches the host, with a PAN on file` },
+  { icon: Percent, value: PRICES.proCut, label: "Commission on Pro appointments", sub: `The host pays only the payment charge and tax. Products, courses and memberships: ${PRICES.proGoods}, everything included` },
   { icon: Smartphone, value: "UPI", label: "Payments, India-native", sub: "PhonePe, Google Pay, Paytm, cards & net banking via Razorpay" },
   { icon: FileText, value: "Clear", label: "GST on fees", sub: "GST invoice for the Meeticulous platform fee; you invoice your own service" },
   { icon: MapPin, value: "🇮🇳", label: "Made in India", sub: `Built in ${BUILT_IN_CITY} for Indian professionals` },
@@ -72,6 +73,7 @@ const Stats = () => (
         <p className="mt-2 leading-relaxed text-neutral-700">
           One link that lets a professional show their services, take bookings and get paid upfront
           over UPI — with automatic WhatsApp and email reminders and Google Calendar sync.
+          Starter is free and takes {PRICES.starterCut} of a paid appointment, payment charge and tax included.
           On Pro there's {PRICES.proCut} Meeticulous platform commission on appointments. Also {TOOLS_COUNT}{" "}
           free <Link to="/tools" className="text-primary hover:underline">calculators</Link> and a{" "}
           <Link to="/glossary" className="text-primary hover:underline">glossary</Link> of booking terms.
