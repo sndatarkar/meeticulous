@@ -111,6 +111,12 @@ test('a title that is only the cut-off start of the text gives way to the text',
   expect(d.items[0].text).toBe('Hosts can now pick a style for their member passes.');
 });
 
+test('a long line is cut at a word, without a stray full stop', () => {
+  const body = "Good question, I want to get this exactly right, so I'm pulling in the team to confirm. Hang tight for me.";
+  const [d] = buildDays([post('x', '2026-12-24T10:00:00Z', { title: null, body })], [], new Map());
+  expect(d.items[0].text).toBe("Good question, I want to get this exactly right, so I'm pulling in the team to confirm…");
+});
+
 test('no month given: the last month they were seen in', async () => {
   setup({ posts: [post('old', '2026-11-05T10:00:00Z')] });
   expect((await call({ slug: 'tithi' })).body.month).toBe('2026-11');
