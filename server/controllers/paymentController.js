@@ -709,7 +709,7 @@ const createProductOrder = async (req, res) => {
     if (!req.user?.id) {
       const otpResult = await otpStore.verifyContact({ email: buyerEmail, phone: buyer_phone, otp });
       if (!otpResult.valid) {
-        return res.status(400).json({ message: otpResult.reason || 'Invalid or expired code' });
+        return res.status(400).json({ message: otpResult.reason || 'Invalid or expired code', field: 'otp' });
       }
     }
 
