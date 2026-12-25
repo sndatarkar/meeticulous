@@ -40,7 +40,7 @@ export default function UpgradeWallet({ onDismiss, onNavigate, position }) {
             ×
           </button>
         </div>
-        <p className="mt-1 text-[12px] leading-relaxed text-muted">Pro takes {PRICES.proCut} commission on appointments. You also get courses, memberships &amp; your own domain.</p>
+        <p className="mt-1 text-[12px] leading-relaxed text-muted">Pro takes {PRICES.proCut} commission on appointments: you pay only the payment charge and tax. You also get courses, memberships &amp; your own domain.</p>
         <Link to="/dashboard/upgrade" onClick={onNavigate} className={`font-semibold mt-2.5 block w-full rounded-sm bg-maroon py-1.5 text-center text-[12px] text-white no-underline transition hover:bg-maroon-dark hover:text-white ${ring}`}>
           Upgrade to Pro
         </Link>

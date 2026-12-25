@@ -15,8 +15,6 @@
 // trust facts · two-column FAQ · indigo final CTA with cyan glow + grid lines.
 // Only nav/hero shell/footer may resemble sibling pages.
 //
-// IMAGES: intentional EMPTY ImgSlot placeholders with descriptive alt.
-//
 // HONESTY (medical, strict): scheduling + payment tool, NOT medical records / advice
 // / treatment. No clinical outcome claims. Testimonials are
 // real, consented Meeticulous hosts (data/testimonials.js) — never patients about treatment. Trust facts emphasise payment security + India data
@@ -26,23 +24,21 @@
 // VALUES change per palette.
 
 import { useState } from 'react';
-import { Ear as EarIcon } from 'lucide-react';
-import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, Check, X, Plus,
   CalendarCheck, LayoutDashboard, BellRing, Share2,
   Ear, Stethoscope, Wind, Volume2, Mic, Activity,
-  Landmark, Lock, ShieldCheck, BadgePercent, Zap,
+  Landmark, Lock, ShieldCheck, BadgePercent,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { PRICES, FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -51,13 +47,11 @@ import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';      // real host signup funnel
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
-const SLOT_ICON = EarIcon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian clinics'];
 
 // Services grouped for the segmented-tab switcher (Ear / Nose & Throat / Consult & Surgery).
@@ -106,7 +100,7 @@ const TOOLS = [
 // Indigo stat band.
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night', note: 'Your booking page never sleeps.' },
-  { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
+  { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'You pay only the payment charge and tax.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
@@ -139,7 +133,7 @@ const FAQ = [
   { q: 'Can I manage multiple surgeons and services?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two surgeons cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — consultation, audiology, sinus care, surgical reviews — each with its own duration, fee and availability. Until team scheduling ships, each surgeon can run their own account and booking link.' },
   { q: 'Is our clinic and patient information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and clinic hours, and your booking page is ready to share — your patients need nothing more than the link.' },
-  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -156,17 +150,6 @@ function CtaButton({ to, children, variant = 'solid', className = '' }) {
       {children}
     </Link>
   );
-}
-
-function ImgSlot({ alt, className = '', rounded = 'rounded-[16px]' }) {
-  const layout = className
-    .replace(/shadow-\[[^\]]*\]/g, '')
-    .replace(/shadow-\w+/g, '')
-    .replace(/rounded-\[[^\]]*\]/g, '')
-    .replace(/\bborder\b(-[^\s]+)?/g, '')
-    .replace(/bg-\[[^\]]*\]/g, '');
-  const pos = /\b(absolute|fixed)\b/.test(layout) ? '' : 'relative';
-  return <IconArt icon={SLOT_ICON} label={alt} rounded={rounded} className={`${pos} z-40 ${layout}`} />;
 }
 
 /* Decorative audiogram / frequency readout — the hero's "instrument panel" motif. */
@@ -356,7 +339,6 @@ function FaqAccordion() {
 
 export default function EntSpecialists() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/ent-specialists`;
   const seo = {
@@ -378,10 +360,7 @@ export default function EntSpecialists() {
     serviceType: 'Appointment booking software for ENT specialists and surgeons',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Precise clinical instrument palette — indigo + cyan. Legacy --ca-* names kept.
@@ -575,7 +554,7 @@ export default function EntSpecialists() {
         </div>
       </section>
 
-      {/* ═══════════════ 9 · PRICING (two-card SaaS) ═══════════════ */}
+      {/* ═══════════════ 9 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
@@ -586,80 +565,11 @@ export default function EntSpecialists() {
               Choose a plan that fits your clinic today. Upgrade when you need more.
             </Reveal>
           </div>
-
-          <Reveal delay={0.1} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <span className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-500'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </span>
+          <Reveal delay={0.08} amount={0.05} className="mt-10">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-
-          <div className="mx-auto mt-10 grid auto-rows-fr max-w-3xl gap-5 sm:grid-cols-2 sm:gap-6">
-            {/* Starter (free) */}
-            <Reveal>
-              <div className="flex h-full min-h-[32rem] flex-col rounded-[18px] border border-black/[0.08] bg-white p-7">
-                <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-500">Everything you need to get booked.</p>
-                <div className="mt-6 flex items-end gap-1">
-                  <span className="pb-1.5 text-2xl font-bold">₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-2 text-sm text-slate-500">/month</span>
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">Free forever · {PRICES.starterCut} per booking</p>
-                <ul className="mt-6 flex flex-col gap-3 flex-1">
-                  {FREE_PLAN.features.slice(0, 5).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START} variant="ghost" className="mt-7 w-full">Start on the Free Plan</CtaButton>
-              </div>
-            </Reveal>
-
-            {/* Pro (premium) — recommended */}
-            <Reveal delay={0.08}>
-              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[18px] border-2 bg-white p-7 shadow-[0_24px_60px_-32px_rgba(30,27,58,0.28)]" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, var(--ca-primary), var(--ca-accent))' }} />
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                    <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
-                  </div>
-                  {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: 'var(--ca-accent)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
-                </div>
-                <p className="mt-1 text-sm text-slate-500">{PRICES.proCut} Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="mt-6 flex items-end gap-1">
-                  {yearly && <span className="pb-2 text-sm">about</span>}
-                  <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-2 text-sm text-slate-500">/month</span>
-                  {yearly && <span className="pb-2 ml-1 text-sm text-slate-400 line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-6 flex flex-col gap-3 flex-1">
-                  <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                    <span>Everything in Starter</span>
-                  </li>
-                  {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START_PRO} className="mt-7 w-full">Go Pro</CtaButton>
-              </div>
-            </Reveal>
-          </div>
-
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
+            <span className="flex items-center gap-1.5 text-sm text-slate-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> <span>{FEES_LINE}<AllInNote /></span></span>
             <Link to="/pricing" className="text-sm font-semibold text-slate-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

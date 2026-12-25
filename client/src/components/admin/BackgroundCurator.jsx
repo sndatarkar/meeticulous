@@ -24,7 +24,7 @@ export default function BackgroundCurator({ value, onChange }) {
         const cfg = backgrounds[b.key] || { enabled: false, params: {} };
         const params = { ...b.defaultParams, ...(cfg.params || {}) };
         return (
-          <div key={b.key} className="rounded-xl adm-card p-4">
+          <div key={b.key} className="rounded-md adm-card p-4">
             <div className="relative h-28 mb-3 overflow-hidden rounded-lg bg-[var(--adm-hover)]">
               <HostBackground typeKey={b.key} color={SAMPLE} params={params} />
             </div>

@@ -140,8 +140,8 @@ function TwoCheckouts() {
         name="Meeticulous"
         above={<p className="text-center text-base font-semibold text-white">On {FREE_PLAN.name} or {PREMIUM_PLAN.name}</p>}
         outcome={(
-          <Outcome side={mt} label={`Indicative payout, on ${PREMIUM_PLAN.name}`} value={EXAMPLE_PAYOUT} also={`On ${FREE_PLAN.name}: ${EXAMPLE_PAYOUT_FREE}, after the ${COMMISSION.free} commission`}>
-            Of the {inr(EXAMPLE_PRICE)}, after a gateway charge of {PRICES.gatewayFull} and {PRICES.tds} TDS with your PAN on file ({PRICES.tdsNoPan} without). {PRICES.tcs} TCS also comes off if you&rsquo;re GST-registered.
+          <Outcome side={mt} label={`Indicative payout, on ${PREMIUM_PLAN.name}`} value={EXAMPLE_PAYOUT} also={`On ${FREE_PLAN.name}: ${EXAMPLE_PAYOUT_FREE}. The ${COMMISSION.free} covers everything`}>
+            Of the {inr(EXAMPLE_PRICE)} on {PREMIUM_PLAN.name}, after a payment charge of {PRICES.gatewayFull} and {PRICES.tds} TDS with your PAN on file ({PRICES.tdsNoPan} without). {PRICES.tcs} TCS also comes off if you&rsquo;re GST-registered.
           </Outcome>
         )}
       >

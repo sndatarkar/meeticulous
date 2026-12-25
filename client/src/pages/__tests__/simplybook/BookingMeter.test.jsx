@@ -81,7 +81,7 @@ describe("booking-cap meter (/compare/simplybook-alternative)", () => {
     const ours = card("Meeticulous");
     expect(ours).toMatchObject({
       figure: "₹0", plan: "Starter plan", included: "No cap", price: "₹0 / month",
-      sentence: `Starter has no booking cap, so ${n} bookings stay on the free plan at 9% commission per paid booking. Or move to Pro at ₹199 a month for 0% commission on appointments.`,
+      sentence: `Starter has no booking cap, so ${n} bookings stay on the free plan at 9% commission per paid booking, payment charge and tax included. Or move to Pro at ₹199 a month for 0% commission on appointments.`,
     });
     expect(within(ours.el).getByText("Free plan covers it")).toBeTruthy();
   });

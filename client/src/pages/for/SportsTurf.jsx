@@ -37,14 +37,12 @@ import {
   BadgePercent, Lock, Zap, Share2, IndianRupee,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
-import { Trophy as TrophyArt } from 'lucide-react';
-import IconArt from '../../components/common/IconArt';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { PRICES, FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -53,10 +51,9 @@ import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';      // real host signup funnel
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian venues'];
@@ -137,45 +134,11 @@ const FAQ = [
   { q: 'What if I run more than one turf or court?', a: 'Right now Meeticulous is built for a single bookable ground or court per account — two facilities on one account share the same calendar, so they cannot be booked in parallel. If you run a multi-court arena, true parallel-court booking is on our roadmap; in the meantime a separate account per court is the workaround. We would rather tell you this upfront than have it surprise you after setup.' },
   { q: 'Can I set different prices for peak and off-peak hours?', a: 'Each service has its own fixed price, so automatic time-based (peak vs off-peak) pricing is not built yet. You can create separate listings — for example an off-peak morning slot and an evening slot at different prices — as a manual workaround.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your ground, slots and availability, and your booking page is ready to share — players need nothing more than the link.' },
-  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited slots and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited slots and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
-
-// Anchor that respects on-page (#) vs route links.
-function CtaButton({ to, children, variant = 'solid', className = '' }) {
-  const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
-  const styles = {
-    solid: 'text-white shadow-[0_4px_14px_rgba(16,24,40,0.16)] hover:brightness-105',
-    ghost: 'border-2 border-[color:var(--ca-ink)]/12 bg-white text-[color:var(--ca-ink)] hover:border-[color:var(--ca-ink)]/25',
-  };
-  return (
-    <Link to={to} className={`${base} ${styles[variant]} ${className}`} style={variant === 'solid' ? { background: 'var(--ca-primary)' } : undefined}>
-      {children}
-    </Link>
-  );
-}
-
-/* Floating glass card over the hero — mirrors the homepage hero. */
-function GlassCard({ icon: Icon, label, value, accent, className = '', float = '' }) {
-  return (
-    <div className={`brand-glass ${float} absolute flex items-center gap-3 rounded-2xl px-4 py-3 ${className}`}>
-      <span
-        className="flex h-10 w-10 items-center justify-center rounded-xl"
-        style={accent
-          ? { backgroundColor: 'color-mix(in srgb, var(--ca-accent) 16%, transparent)', color: 'var(--ca-accent)' }
-          : { backgroundColor: 'rgba(17,17,17,0.05)', color: '#404040' }}
-      >
-        <Icon size={18} />
-      </span>
-      <div>
-        <div className="text-[11px] font-medium text-neutral-500">{label}</div>
-        <div className="text-sm font-semibold" style={{ color: accent ? 'var(--ca-accent)' : 'var(--ca-ink)' }}>{value}</div>
-      </div>
-    </div>
-  );
-}
 
 /* Sport-category "scoreboard tile" — uniform dark floodlit card with a lime
    top-accent bar and a faint diagonal stripe; the icon lights up lime on hover.
@@ -297,7 +260,6 @@ function FaqAccordion() {
 
 export default function SportsTurf() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/sports-turf`;
   const seo = {
@@ -319,10 +281,7 @@ export default function SportsTurf() {
     serviceType: 'Online slot booking software for sports turf and arenas',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Floodlit-night palette — legacy --ca-* var names kept so shared classNames work.
@@ -494,7 +453,7 @@ export default function SportsTurf() {
           <div className="mt-12 grid gap-px overflow-hidden rounded-[20px] border border-white/10 bg-white/10 sm:grid-cols-3">
             {[
               { v: '24/7', l: 'Bookings taken, day or night', note: 'Your page never sleeps' },
-              { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'On appointments; gateway and TDS/TCS apply' },
+              { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'You pay only the payment charge and tax' },
               { v: '₹0', l: 'To get started', note: 'Free forever, no card' },
             ].map((s, i) => (
               <Reveal key={s.l} delay={i * 0.08} className="bg-ink p-8 text-center">
@@ -632,84 +591,11 @@ export default function SportsTurf() {
               Choose a plan that fits your ground today. Upgrade when you need more.
             </Reveal>
           </div>
-
-          {/* billing toggle */}
-          <Reveal delay={0.1} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-neutral-500'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#d4d4d4', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <span className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-neutral-500'}`}>
-              Yearly <span className="ml-1 rounded-full bg-[#15803D]/12 px-2 py-0.5 text-xs font-bold text-success-fg">Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </span>
+          <Reveal delay={0.08} amount={0.05} className="mt-10">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-
-          <div className="relative mx-auto mt-10 max-w-3xl">
-            {/* faint grid backdrop */}
-            <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(17,17,17,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(17,17,17,0.05) 1px, transparent 1px)', backgroundSize: '38px 38px', maskImage: 'radial-gradient(circle at center, black, transparent 78%)', WebkitMaskImage: 'radial-gradient(circle at center, black, transparent 78%)' }} />
-            <div className="relative grid auto-rows-fr gap-5 sm:grid-cols-2 sm:gap-6">
-              {/* Starter (free) */}
-              <Reveal>
-                <div className="flex h-full min-h-[32rem] flex-col rounded-[18px] border border-black/[0.08] bg-white p-7">
-                  <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                  <p className="mt-1 text-sm text-neutral-500">Everything you need to get booked.</p>
-                  <div className="mt-6 flex items-end gap-1">
-                    <span className="pb-1.5 text-2xl font-bold">₹</span>
-                    <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
-                    <span className="pb-2 text-sm text-neutral-500">/month</span>
-                  </div>
-                  <p className="mt-1.5 text-xs font-semibold text-neutral-500">Free forever · {PRICES.starterCut} per booking</p>
-                  <ul className="mt-6 flex flex-col gap-3 flex-1">
-                    {FREE_PLAN.features.slice(0, 5).map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">
-                        <Check size={16} className="mt-0.5 shrink-0 text-success-fg" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <CtaButton to={START} variant="ghost" className="mt-7 w-full">Get Started</CtaButton>
-                </div>
-              </Reveal>
-
-              {/* Pro (premium) — recommended, dark floodlit */}
-              <Reveal delay={0.08}>
-                <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[18px] border-2 p-7 text-white shadow-[0_24px_60px_-24px_rgba(21,128,61,0.5)]" style={{ background: 'var(--ca-ink)', borderColor: '#A3E635' }}>
-                  <span aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(163,230,53,0.06) 0 1.5px, transparent 1.5px 12px)', maskImage: 'radial-gradient(circle at 90% 8%, #000, transparent 62%)', WebkitMaskImage: 'radial-gradient(circle at 90% 8%, #000, transparent 62%)' }} />
-                  <div className="relative flex items-center justify-between">
-                    <div className="font-heading text-lg font-bold text-white">{PREMIUM_PLAN.name}</div>
-                    {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-ink" style={{ background: '#A3E635' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
-                  </div>
-                  <p className="relative mt-1 text-sm text-white/60">{PRICES.proCut} Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                  <div className="relative mt-6 flex items-end gap-1">
-                    {yearly && <span className="pb-2 text-sm">about</span>}
-                    <span className="pb-1.5 text-2xl font-bold" style={{ color: '#A3E635' }}>₹</span>
-                    <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: '#A3E635' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                    <span className="pb-2 text-sm text-white/60">/month</span>
-                    {yearly && <span className="pb-2 ml-1 text-sm text-white/45 line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                  </div>
-                  <p className="relative mt-1.5 text-xs font-semibold text-white/60">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                  <ul className="relative mt-6 flex flex-col gap-3 flex-1">
-                    <li className="flex items-start gap-2.5 text-sm font-semibold text-white">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: '#A3E635' }} />
-                      <span>Everything in Starter</span>
-                    </li>
-                    {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 text-sm text-white/80">
-                        <Check size={16} className="mt-0.5 shrink-0" style={{ color: '#A3E635' }} />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link to={START_PRO} className="relative mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-ink transition-opacity hover:opacity-90 hover:no-underline" style={{ background: '#A3E635' }}>
-                    Go Pro <ArrowRight size={15} />
-                  </Link>
-                </div>
-              </Reveal>
-            </div>
-          </div>
-
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} className="text-success-fg" /> {FEES_LINE}</span>
+            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} className="text-success-fg" /> <span>{FEES_LINE}<AllInNote /></span></span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

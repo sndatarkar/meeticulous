@@ -14,6 +14,10 @@ import { STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT } from './plans.
 export const CHECKED_AT = '2026-12-23';
 export const CHECKED_LABEL = 'December 2026';
 
+// Topmate's fees, read 2026-12-25 in the FAQ on topmate.io: 10% of sales through your own link, 20% through its
+// marketplace, and "Gateway charges and GST on Topmate's fees also apply." The 18% is India's GST rate on services.
+export const TOPMATE_FEES = { ownLink: 0.10, marketplace: 0.20, gstOnFee: 0.18, source: 'https://topmate.io', checked: CHECKED_LABEL };
+
 // What we do not do today, said on every "better choice" section. Drop a clause in
 // the PR that ships it (docs/help/whats-not-supported-yet.md has the same list).
 export const NOT_YET = "Meeticulous syncs only with Google Calendar, takes one client per slot, has no repeating bookings, and is built for clients in India paying in rupees. If you need more than that, pick another tool.";

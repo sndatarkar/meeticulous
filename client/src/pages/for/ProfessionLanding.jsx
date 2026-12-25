@@ -23,16 +23,17 @@ import { ogCard } from '../../config/ogImages';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ErrorPage from '../ErrorPage';
-import { SITE_URL, faqJsonLd } from '../../utils/seo';
+import { SITE_URL, faqJsonLd, offersJsonLd } from '../../utils/seo';
 import { HERO_FACES } from '../../components/home/images';
 import { TESTIMONIALS } from '../../data/testimonials';
-import { FREE_PLAN, PAID_PLANS, PREMIUM_PER_DAY } from '../../data/plans';
-import useFeeOnly from '../../hooks/useFeeOnly';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PLAN_OFFERS } from '../../data/plans';
 import { getProfessionLanding } from './professionLandingData';
 import ProfessionLandingV2 from './ProfessionLandingV2';
 import { FlowLast } from '../../components/common/HeadlineFlow';
 import { getV2Landing } from './professionLandingV2Data';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import FooterFade from '../../components/common/footer/FooterFade';
 
@@ -202,9 +203,6 @@ function ProfessionLandingV1() {
   useLenis();
   const { profession } = useParams();
   const data = getProfessionLanding(profession);
-  // Interim (fee-only): a single honest banner caveats the earn/commission copy
-  // below (which stays as-is), and we drop the free Starter offer from JSON-LD.
-  const feeOnly = useFeeOnly();
 
   // Prefer profession-specific testimonials; fall back to weighted shared set.
   const testimonials = useMemo(() => {
@@ -235,12 +233,7 @@ function ProfessionLandingV1() {
       operatingSystem: 'Web',
       url: canonical,
       description: seo.description,
-      offers: feeOnly
-        ? [{ '@type': 'Offer', price: String(PAID_PLANS[0].yearly), priceCurrency: 'INR', name: `${PAID_PLANS[0].name} plan (yearly)` }]
-        : [
-            { '@type': 'Offer', price: '0', priceCurrency: 'INR', name: `${FREE_PLAN.name} plan` },
-            { '@type': 'Offer', price: String(PAID_PLANS[0].yearly), priceCurrency: 'INR', name: `${PAID_PLANS[0].name} plan (yearly)` },
-          ],
+      offers: offersJsonLd(PLAN_OFFERS),
       // No aggregateRating: a testimonial-derived 5.0 self-rating is exactly the
       // "self-serving review" markup Google's policy flags (enterpriseSeo.js made
       // the same call). Re-add only if backed by genuine on-page review data.
@@ -569,25 +562,22 @@ function ProfessionLandingV1() {
         </div>
       </section>
 
-      {/* ════════════════ PRICING TEASER ════════════════ */}
+      {/* ════════════════ PRICING ════════════════ */}
       <section id="pricing" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--lp-tint)' }}>
-        <div className="mx-auto max-w-3xl text-center">
+        <div className="mx-auto max-w-5xl text-center">
           <Reveal as="span" className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wide" style={{ backgroundColor: 'color-mix(in srgb, var(--lp-accent) 14%, transparent)', color: 'var(--lp-accent-cta)' }}>
             <Sparkles size={13} /> {pricing.hook}
           </Reveal>
           <Reveal as="h2" delay={0.05} className="mt-5 text-3xl font-bold leading-tight sm:text-4xl">
-            About <span style={{ color: 'var(--lp-accent-cta)' }}>{PREMIUM_PER_DAY} a day</span> for a page that books &amp; bills for you.
-          </Reveal>
-          <Reveal as="p" delay={0.08} className="mt-2 text-xs text-muted">
-            {PAID_PLANS[0].name} plan, billed yearly (₹{PAID_PLANS[0].yearly.toLocaleString('en-IN')}/year) · incl. GST
+            Start free. <span style={{ color: 'var(--lp-accent-cta)' }}>Go Pro when it pays for itself.</span>
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-xl text-base text-neutral-500">
-            {pricing.line} {FEES_LINE}
+            {pricing.line} {FEES_LINE}<AllInNote />
           </Reveal>
-          <Reveal delay={0.16} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link to={ROUTE_START} className="inline-flex items-center justify-center gap-2 rounded-full px-7 py-4 text-sm font-semibold text-white transition-all hover:no-underline" style={{ background: 'var(--lp-accent-cta)' }}>
-              Start free <ArrowRight size={16} />
-            </Link>
+          <Reveal delay={0.08} amount={0.05} className="mt-10">
+            <BlogSeoPricing theme="var(--lp-primary)" />
+          </Reveal>
+          <Reveal delay={0.1} className="mt-8">
             <Link to="/pricing" className="text-sm font-semibold text-[color:var(--lp-primary)] underline-offset-4 hover:underline">
               See full pricing
             </Link>

@@ -20,6 +20,10 @@ describe('Kept catalog model', () => {
     // host_earnings ("You'll get") is the server's figure too, never derived here.
     expect(normalise({ id: 's', title: 'A', price: 1000, host_earnings: 950 }, 'service').hostEarnings).toBe(950);
     expect(normalise({ id: 's', title: 'A', price: 1000 }, 'service').hostEarnings).toBeNull();
+    // host_extra_tds is there only while the host has no PAN; nothing to show at 0.
+    expect(normalise({ id: 's', title: 'A', price: 1000, host_earnings: 861, host_extra_tds: 49 }, 'service').hostExtraTds).toBe(49);
+    expect(normalise({ id: 's', title: 'A', price: 1000, host_earnings: 910, host_extra_tds: 0 }, 'service').hostExtraTds).toBeNull();
+    expect(normalise({ id: 's', title: 'A', price: 1000, host_earnings: 910 }, 'service').hostExtraTds).toBeNull();
     // A discount or a membership tier has no booking fee on top.
     expect(normalise({ id: 'c', code: 'X', discount_type: 'percent', discount_value: 5, active: true }, 'coupon').guestTotal).toBeNull();
     expect(normalise({ id: 'm', name: 'T', type: 'paid', price_inr: 99, status: 'live' }, 'membership').guestTotal).toBeNull();

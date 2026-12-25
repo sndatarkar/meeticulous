@@ -21,7 +21,8 @@ You set up your services once, share one link, and clients pick a time and pay i
 
 - **Get paid at the moment of booking**, not chased for it afterward.
 - **Phone-first for guests, Google for hosts** — identity that matches how people actually work, no extra passwords.
-- **{{proCut}} Meeticulous platform commission on appointments on Pro** — the payment gateway fee and TDS/TCS still apply.
+- **One simple cut on the free plan** — Starter takes {{starterCut}} of a paid appointment, and it covers the payment charge, GST, TDS and TCS. You charge ₹1,000, you get {{starterOn1000}} (with your PAN on file).
+- **{{proCut}} Meeticulous platform commission on appointments on Pro** — you pay only the payment charge and tax.
 - **Built for India** — payments through Razorpay (UPI, cards, netbanking), and confirmations by email, and on WhatsApp where available.
 
 ## Getting started

@@ -151,6 +151,7 @@ One row per host. JSONB schedule.
 | notes | TEXT | Guest notes |
 | vendor_amount | NUMERIC | Pricing snapshot: vendor payout |
 | platform_fee_amount | NUMERIC | Pricing snapshot: platform fee |
+| all_in | BOOLEAN | Default false. Pricing snapshot: the commission also covered the payment charge and standard TDS/TCS (v3.283, `pricingEngine.isAllInBooking`) |
 | commission_applied | NUMERIC | Pricing snapshot: commission (v1.7 — applied live) |
 | customer_total | NUMERIC | v2.2 money model: service + platform fee + GST (amount charged online) |
 | platform_fee_gst | NUMERIC | v2.2: 18% GST on the platform fee |
@@ -777,6 +778,11 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.284** (`v3.284_starter_all_in_values.sql`) — **NOT APPLIED.** Data only: sets `commission_rates.appointments_all_in = true` on `free`, `starter`, `starter_legacy`.
+  Apply AFTER v3.283 and after the server release that reads the key is live. New bookings then store `all_in = true`; bookings already made do not change. Rollback in file header.
+  Stops with an error if `bookings.all_in` is missing. The admin plan switch refuses in the same case.
+- **v3.283** (`v3.283_booking_all_in.sql`) — **NOT APPLIED.** `bookings.all_in` boolean, NOT NULL, default false. Additive. Apply BEFORE the deploy. Ends with a PostgREST schema reload.
+  The server also runs without it: `createBooking` drops only that column and retries, and capture, refunds and payouts read the terms back from the stored amounts.
 - **v3.282** (`v3.282_host_reviews_enabled.sql`) — **APPLIED 2026-12-25** on the Meeticulous DB (run by the founder in the SQL editor): `profiles.reviews_enabled` boolean, NOT NULL, default true; their check showed all 30 profiles on. Additive. On a database without it every host has reviews on, and switching them off answers 503 `REVIEWS_SETTING_UNAVAILABLE` (the rest of the save is kept).
 - **v3.281** (`v3.281_bot_message_routing.sql`) — **APPLIED 2026-12-25** on the Meeticulous DB (founder approved) and verified: 7 new columns and the index present, RLS still on, all 528 rows kept. Adds route, matched answer, score, tokens and cost to `bot_messages`. Additive.
 - **v3.280** (`v3.280_membership_host_suspended_event.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: event `MEMBERSHIP_HOST_SUSPENDED` present with email and bell on, WhatsApp off. Additive.

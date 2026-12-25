@@ -20,7 +20,7 @@ A straight list of what's here today and what isn't yet — so you can decide if
 - **Products, courses and memberships, not just appointments.** Sell downloadable files, video courses and memberships alongside your bookable services.
 - **Client CRM and follow-ups.** Your client list builds itself. Starter shows your 50 most recent clients and includes day-3 rebook automation; Pro keeps every client with full history and export, and adds day-21 rebook.
 - **GST tax invoices.** Meeticulous issues GST invoices (CGST/SGST or IGST) only for its own fees: your subscription, the guest Platform Fee and commission. You invoice your own service. See [GST invoices](/help/docs/gst-invoices).
-- **{{proCut}} appointment commission on Pro.** On Pro there is {{proCut}} Meeticulous platform commission on appointments, however much you earn (the gateway fee and TDS/TCS still apply); on the free Starter plan we take {{starterCut}} of appointments ({{starterGoods}} of products, courses and memberships), and only when you actually get paid. See [Plans and upgrading](/help/docs/plans-and-upgrading).
+- **{{proCut}} appointment commission on Pro.** On Pro there is {{proCut}} Meeticulous platform commission on appointments, however much you earn; you pay only the payment charge and tax. On the free Starter plan we take {{starterCut}} of appointments, payment charge and tax included ({{starterGoods}} of products, courses and memberships), and only when you actually get paid. See [Plans and upgrading](/help/docs/plans-and-upgrading).
 
 ## What it doesn't do yet
 

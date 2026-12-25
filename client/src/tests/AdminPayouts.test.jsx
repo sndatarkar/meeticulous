@@ -25,7 +25,7 @@ beforeEach(() => vi.clearAllMocks());
 test('renders a pending payout row with vendor + amount', async () => {
   renderPayouts();
   await waitFor(() => expect(screen.getByText('Asha')).toBeInTheDocument());
-  expect(screen.getByText(/500/)).toBeInTheDocument();
+  expect((screen.getByText('Asha').closest('tr')).textContent).toContain('₹500');
   expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
 });
 
@@ -45,4 +45,17 @@ test('approved row exposes "Pay via Route" which calls the API', async () => {
   await waitFor(() => screen.getByRole('button', { name: 'Pay via Route' }));
   fireEvent.click(screen.getByRole('button', { name: 'Pay via Route' }));
   await waitFor(() => expect(adminReleasePayoutRoute).toHaveBeenCalledWith('p2'));
+});
+
+test('cards add up every loaded request by status, and a failed total shows a dash, not zero', async () => {
+  adminGetPayouts.mockResolvedValue({ data: [
+    { id: 'a', amount: 500, status: 'pending' }, { id: 'b', amount: 250, status: 'pending' }, { id: 'c', amount: 900, status: 'paid' },
+  ] });
+  renderPayouts(); // the clearing read is not mocked, so it fails
+  const card = async (label) => (await screen.findByRole('button', { name: `${label}: open details` })).parentElement;
+  expect((await card('Pending Requests')).textContent).toContain('₹750');
+  expect((await card('Pending Requests')).textContent).toContain('2 requests');
+  expect((await card('Paid Requests')).textContent).toContain('₹900');
+  expect((screen.getByRole('alert')).textContent).toContain('Some payout totals could not be loaded.');
+  expect(screen.getByText('—', { selector: 'p' })).toBeInTheDocument();
 });

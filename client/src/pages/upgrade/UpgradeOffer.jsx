@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronDown, Minus } from 'lucide-react';
 import { Button, buttonClasses, cn } from '../../components/dashboard/ui';
 import PlanComparison from '../../components/pricing/PlanComparison';
-import { FOUNDING, PLAN_MATRIX } from '../../data/plans';
+import { FOUNDING, PLAN_MATRIX, aboutRupees } from '../../data/plans';
 import { PinnedBar } from '../grow/GrowShell';
 import { BackToSettings } from '../settings/SettingsShell';
 import { PLAN_DIFFERENCES, breakEven, chargeFor, offerFor } from './offerModel';
@@ -68,7 +68,7 @@ export default function UpgradeOffer({ plan, loading, founding, cadence, onCaden
           <h1 className="mb-0 text-balance font-display text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[34px]">{headline}</h1>
           {ready && (
             <p className="mb-0 mt-3 text-[14px] text-muted lg:text-[15px]">
-              Pays for itself at about {inr(breakEven(charge, cadence))} a month in paid appointments.
+              Pays for itself at about {aboutRupees(breakEven(charge, cadence))} a month in paid appointments, after the payment charge and tax you pay on Pro.
             </p>
           )}
         </header>

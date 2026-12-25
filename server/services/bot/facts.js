@@ -12,10 +12,12 @@ const foundingSpots = require('../foundingSpots');
 const { getConfig } = require('../platformConfig');
 const { DEFAULT_TIERS } = require('../../lib/cancellationPolicy');
 const { DEFAULTS } = require('../../lib/pricingEngine');
+const { proBreakEven } = require('../../lib/proSaving');
 
 const BANK_DAYS = '5–10';
 const SESSION_HOURS = 24; // services/routeAutoPayoutService.js HOLD_BUFFER_MS
 const SALE_DAYS = 7; // docs/help/getting-paid.md
+const EXAMPLE_PRICE = 1000; // the appointment every fee example uses
 
 const rupees = (n) => Math.round(n).toLocaleString('en-IN');
 const withGst = (n) => Math.round(Number(n) * 1.18); // the table is without GST, people see it with
@@ -30,6 +32,7 @@ async function load() {
   const month = withGst(pro.monthly_price);
   const year = withGst(pro.annual_price);
   const cut = Number(starter.commission_rates?.appointments);
+  const allIn = starter.commission_rates?.appointments_all_in === true;
   const [full, half] = DEFAULT_TIERS;
   const all = {
     proMonth: month && rupees(month),
@@ -38,8 +41,11 @@ async function load() {
     starterGoods: starter.commission_rates?.products,
     proCut: pro.commission_rates?.appointments,
     proGoods: pro.commission_rates?.products,
-    proCheaperYear: year && cut && rupees(toTen(year / 12 / (cut / 100))),
-    proCheaperMonth: month && cut && rupees(toTen(month / (cut / 100))),
+    // What a Starter host gets, PAN on file. Only while the plan covers the payment charge and tax.
+    examplePrice: rupees(EXAMPLE_PRICE),
+    starterKeeps: allIn && cut && rupees(EXAMPLE_PRICE * (1 - cut / 100)),
+    proCheaperYear: year && cut && rupees(toTen(proBreakEven(year / 12, cut))),
+    proCheaperMonth: month && cut && rupees(toTen(proBreakEven(month, cut))),
     offerYear: offer?.open ? rupees(foundingSpots.FOUNDING_PRICE_ANNUAL) : null,
     offerSpots: offer?.open ? offer.limit : null,
     guestFee: platform && rupees(platform.platformFee),
@@ -66,7 +72,8 @@ async function sheet() {
   const v = await load();
   return [
     `Starter: free. We take {starterCut}% of paid appointments and {starterGoods}% of products, courses and memberships.`,
-    `Pro: ₹{proMonth} a month or ₹{proYear} a year, GST included. {proCut}% of appointments, {proGoods}% of products, courses and memberships.`,
+    `Starter's {starterCut}% covers the payment charge, GST, TDS and TCS with the host's PAN on file: on ₹{examplePrice} the host gets ₹{starterKeeps}. Without a PAN, TDS is higher and the extra comes off the payout.`,
+    `Pro: ₹{proMonth} a month or ₹{proYear} a year, GST included. {proCut}% of appointments, {proGoods}% of products, courses and memberships. On Pro appointments the payment charge and any TDS/TCS come off the payout.`,
     `Offer: ₹{offerYear} a year for the first {offerSpots} Pro customers.`,
     `Guests pay a ₹{guestFee} Platform Fee, GST included, on appointments of ₹{guestFeeFrom} or more.`,
     `Pro costs less than Starter above about ₹{proCheaperYear} of appointments a month (yearly plan) or ₹{proCheaperMonth} (monthly plan).`,

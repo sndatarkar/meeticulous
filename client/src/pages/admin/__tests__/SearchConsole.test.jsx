@@ -39,7 +39,7 @@ test('listings show state and filter by it', async () => {
   show(<SearchListings />);
   expect(await screen.findByText('Payment test')).toBeInTheDocument();
   expect(screen.getByText('Host is not verified')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: /^Hidden 1/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Hidden\s?1/ }));
   expect(screen.getByText('Old item')).toBeInTheDocument();
   expect(screen.queryByText('Payment test')).toBeNull();
 });

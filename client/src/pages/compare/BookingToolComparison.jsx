@@ -81,7 +81,7 @@ export default function BookingToolComparison({ competitor, og, description, lea
                 <dd className="mt-1 text-lg font-semibold">{c.priceSummary}</dd>
               </div>
             </dl>
-            <p className="text-sm">Subscription prices only. Commission and payment gateway fees are separate.</p>
+            <p className="text-sm">Subscription prices only. Our {FREE_PLAN.name} commission covers the payment charge and tax; on {PREMIUM_PLAN.name} they are separate.</p>
           </aside>
         </section>
 
@@ -109,7 +109,7 @@ export default function BookingToolComparison({ competitor, og, description, lea
           </div>
           <p className="mt-4 max-w-3xl text-sm">
             &ldquo;Not listed&rdquo; means the {c.name} pages we read don&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
-            Payment gateway fees are extra on appointments. {/Stripe/.test(c.payments) && `${STRIPE_INDIA} `}Prices checked {CHECKED_LABEL} on{' '}
+            On {FREE_PLAN.name}, our {STARTER_COMMISSION_PCT}% on appointments covers the payment charge and tax; on {PREMIUM_PLAN.name}, you pay them. {/Stripe/.test(c.payments) && `${STRIPE_INDIA} `}Prices checked {CHECKED_LABEL} on{' '}
             <a href={c.source} target="_blank" rel="nofollow noopener noreferrer" className="underline underline-offset-2">{c.name} pricing</a>.
             Meeticulous is not affiliated with {c.name}.
           </p>

@@ -94,7 +94,7 @@ export function buildLlmsFull({ intro = '', posts = [], helpDocs = [], glossary 
     out.push('');
   }
   out.push(
-    `Guests pay a flat ₹${PLATFORM_FEE_INR} Platform Fee (GST included) on appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more; none below that and none on products, courses or memberships. On appointments, a gateway charge of ${PRICES.gatewayFull} of what the guest pays and TDS/TCS apply separately.`,
+    `Guests pay a flat ₹${PLATFORM_FEE_INR} Platform Fee (GST included) on appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more; none below that and none on products, courses or memberships. On Starter appointments, the ${PRICES.starterCut} commission covers the payment charge, GST, TDS and TCS at standard rates, with a PAN on file: the host gets ${PRICES.starterOn1000} of ₹1,000. On Pro appointments, the host pays only the payment charge of ${PRICES.gatewayFull} of what the guest pays, and TDS/TCS: ${PRICES.proOn1000} of ₹1,000.`,
     '',
     PRICES.foundingLine,
     '',

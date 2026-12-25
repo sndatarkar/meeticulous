@@ -9,7 +9,7 @@ import { PRICES } from '../../../data/plans.js';
 import { EXAMPLE_PAYOUTS } from '../../../lib/morPricing.js';
 
 // The worked example in "Every fee, written down": the text and the receipt read the same figures.
-export const EXAMPLE = { price: '₹1,000', gateway: `About ${PRICES.gateway}`, tds: PRICES.tds, tcs: PRICES.tcs, payout: EXAMPLE_PAYOUTS.pro };
+export const EXAMPLE = { price: '₹1,000', gateway: `About ${PRICES.gateway}`, tds: PRICES.tds, tcs: PRICES.tcs, payout: EXAMPLE_PAYOUTS.pro, starter: EXAMPLE_PAYOUTS.starter };
 
 const PRICE = 'block whitespace-nowrap font-display font-extrabold leading-none tracking-[-0.03em]';
 
@@ -120,7 +120,7 @@ function Fees() {
       <span className="mt-2 block divide-y divide-[color:var(--border-1)]">
         <Line label="Your price" value={EXAMPLE.price} />
         <Line label="Commission" value={commission.premium} />
-        <Line label="Gateway charge" sub="On what the client pays" value={EXAMPLE.gateway} />
+        <Line label="Payment charge" sub="On what the client pays" value={EXAMPLE.gateway} />
         <Line label="TDS" sub={`Plus ${EXAMPLE.tcs} TCS if GST-registered`} value={EXAMPLE.tds} />
       </span>
       <span className="sbx-art__tear" />

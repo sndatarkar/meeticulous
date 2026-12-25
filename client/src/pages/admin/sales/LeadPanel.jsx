@@ -14,8 +14,8 @@ import TagChip from './TagChip';
 import TagPicker from './TagPicker';
 import {
   Check, CheckCircle2, ChevronDown, Mail, Phone, MessageCircle, FileText,
-  CalendarClock, Clock, Flame, Plus, ArrowRight, ArrowLeft, IndianRupee, Tag, Activity, StickyNote, GitMerge, Search,
-} from 'lucide-react';
+  CalendarClock, Clock, Flame, Plus, ArrowRight, ArrowLeft, IndianRupee, Tag, Activity, StickyNote, GitMerge, Search, X,
+} from '../../../components/admin/MtIcons';
 import toast from 'react-hot-toast';
 import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 import { toastError } from '../../../utils/toastError';
@@ -98,7 +98,7 @@ function EnrollControl({ leadId, onDone }) {
     <div className="relative inline-block">
       <Btn variant="outline" size="sm" onClick={() => setOpen((v) => !v)}>Enrol</Btn>
       {open && (
-        <div className="absolute z-20 mt-1 w-60 rounded-xl adm-card shadow-lg max-h-60 overflow-auto">
+        <div className="absolute z-20 mt-1 w-60 rounded-md adm-card shadow-lg max-h-60 overflow-auto">
           {seqs === null ? <SkeletonRows />
             : seqs.length === 0 ? <p className="px-3 py-2 text-[12px] adm-t3">No active sequences. <a href="/admin/sales/sequences" className="text-maroon">Create one</a>.</p>
             : seqs.map((s) => (
@@ -114,8 +114,8 @@ function EnrollControl({ leadId, onDone }) {
 // Stat tile with a coloured icon chip (Revenue / Deal value / Stage).
 function StatCard({ icon: Icon, iconCls, label, children }) {
   return (
-    <div className="flex-[1_1_165px] min-w-0 rounded-2xl adm-card p-3.5 flex items-start gap-3">
-      <span className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${iconCls}`}><Icon size={18} /></span>
+    <div className="flex-[1_1_165px] min-w-0 rounded-md adm-card p-3.5 flex items-start gap-3">
+      <span className={`w-10 h-10 rounded-sm grid place-items-center shrink-0 ${iconCls}`}><Icon size={18} /></span>
       <div className="min-w-0">
         <p className="text-[12px] adm-t3 font-semibold">{label}</p>
         <div className="mt-0.5">{children}</div>
@@ -137,7 +137,7 @@ function PlanInterestPicker({ value, onPick }) {
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute z-20 mt-1 w-44 rounded-xl adm-card shadow-lg overflow-hidden">
+          <div className="absolute z-20 mt-1 w-44 rounded-md adm-card shadow-lg overflow-hidden">
             <button type="button" onClick={() => { onPick(null); setOpen(false); }} className="w-full text-left px-3 py-2 adm-hoverable text-[13px] adm-t3">— (none)</button>
             {PLAN_INTEREST.map((p) => (
               <button key={p.value} type="button" onClick={() => { onPick(p.value); setOpen(false); }}
@@ -250,7 +250,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
   ) : (
     <button onClick={() => { setValInput(String(Math.round((lead.expected_value_paise || 0) / 100))); setEditVal(true); }}
       className="!min-h-0 text-lg font-bold adm-t1 hover:text-[color:var(--adm-accent)] block">
-      {lead.expected_value_paise ? rupees(lead.expected_value_paise) : 'Set ✎'}
+      {lead.expected_value_paise ? rupees(lead.expected_value_paise) : 'Set'}
     </button>
   );
 
@@ -287,9 +287,9 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
           {lead.phone && <p className="flex items-center gap-1.5"><Phone size={12} className="adm-t3" />{lead.phone}</p>}
           {(isHttpUrl(lead.website) || isHttpUrl(lead.linkedin) || isHttpUrl(lead.instagram)) && (
             <p className="flex items-center gap-2 flex-wrap">
-              {isHttpUrl(lead.website) && <a className="text-maroon" href={lead.website} target="_blank" rel="noreferrer">Website ↗</a>}
-              {isHttpUrl(lead.linkedin) && <a className="text-maroon" href={lead.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>}
-              {isHttpUrl(lead.instagram) && <a className="text-maroon" href={lead.instagram} target="_blank" rel="noreferrer">Instagram ↗</a>}
+              {isHttpUrl(lead.website) && <a className="text-maroon" href={lead.website} target="_blank" rel="noreferrer">Website</a>}
+              {isHttpUrl(lead.linkedin) && <a className="text-maroon" href={lead.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
+              {isHttpUrl(lead.instagram) && <a className="text-maroon" href={lead.instagram} target="_blank" rel="noreferrer">Instagram</a>}
             </p>
           )}
           <p className="flex items-center gap-1.5 adm-t3"><Clock size={12} />Source: {lead.source}{lead.city ? ` · ${lead.city}` : ''}</p>
@@ -303,8 +303,8 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
   );
 
   const NextAction = (
-    <div className="rounded-2xl adm-card self-start p-3.5 flex flex-wrap items-start gap-3">
-      <span className="w-9 h-9 rounded-lg adm-badge-info grid place-items-center shrink-0"><CalendarClock size={18} /></span>
+    <div className="rounded-md adm-card self-start p-3.5 flex flex-wrap items-start gap-3">
+      <span className="w-9 h-9 rounded-sm adm-badge-info grid place-items-center shrink-0"><CalendarClock size={18} /></span>
       <div className="min-w-[140px] flex-1">
         <p className="text-[12px] text-maroon font-semibold">Next action</p>
         {nextFu ? (
@@ -336,9 +336,9 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
   );
 
   const NotesCard = (
-    <div className="rounded-2xl adm-card p-4">
+    <div className="rounded-md adm-card p-4">
       <div className="flex items-center gap-2.5 mb-2">
-        <span className="w-8 h-8 rounded-lg adm-badge-warn grid place-items-center shrink-0"><StickyNote size={16} /></span>
+        <span className="w-8 h-8 rounded-sm adm-badge-warn grid place-items-center shrink-0"><StickyNote size={16} /></span>
         <p className="text-[12px] adm-t3 font-semibold flex-1">Notes</p>
         <Btn variant="outline" size="sm" onClick={() => setModal('note')}>Add note</Btn>
       </div>
@@ -366,15 +366,12 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
   if (isDrawer) {
     return (
       <div className="space-y-4">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
-          {Identity}
-          {NextAction}
-        </div>
+        <div className="rounded-md adm-card p-4">{Identity}</div>
 
         {/* Cold-list actions — only for a lead sitting in a list (status='list'). */}
         {lead.status === 'list' && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border adm-border p-2.5">
-            <Btn size="sm" onClick={() => setStatus('new')}>Promote → New</Btn>
+          <div className="flex flex-wrap items-center gap-2 rounded-md adm-card p-2.5">
+            <Btn size="sm" onClick={() => setStatus('new')}>Promote to New</Btn>
             <Btn variant="outline" size="sm" onClick={() => setStatus('disqualified')}>Disqualify</Btn>
             <Btn variant="outline" size="sm" onClick={toggleDnc}>{lead.do_not_contact ? 'Clear DNC' : 'Do Not Contact'}</Btn>
             <div className="relative">
@@ -382,7 +379,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
               {moveOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setMoveOpen(false)} />
-                  <div className="absolute z-20 mt-1 w-56 rounded-xl adm-card shadow-lg max-h-56 overflow-auto">
+                  <div className="absolute z-20 mt-1 w-56 rounded-md adm-card shadow-lg max-h-56 overflow-auto">
                     {lists === null ? <SkeletonRows />
                       : lists.filter((l) => l.id !== lead.list_id).length === 0 ? <p className="px-3 py-2 text-[12px] adm-t3">No other lists.</p>
                       : lists.filter((l) => l.id !== lead.list_id).map((l) => (
@@ -400,18 +397,25 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
 
         {editing && <EditDetails form={form} setForm={setForm} />}
 
-        <div className="flex flex-wrap gap-2.5">
-          <StatCard icon={IndianRupee} iconCls="adm-badge-ok" label="Revenue">
-            <p className="text-lg font-bold adm-t1">{rupees(lead.revenue_paise)}</p>
-          </StatCard>
-          <StatCard icon={Tag} iconCls="adm-badge-info" label="Deal value">{DealValue}</StatCard>
-          <StatCard icon={Activity} iconCls="adm-badge-info" label="Stage">
-            <Badge tone={STATUS_TONE[lead.status] || 'neutral'}>{STATUS_LABEL[lead.status] || lead.status}</Badge>
-          </StatCard>
+        <div className="grid items-start gap-4 lg:grid-cols-12">
+          <div className="min-w-0 space-y-4 lg:col-span-7">
+            <div className="flex flex-wrap gap-2.5">
+              <StatCard icon={IndianRupee} iconCls="adm-badge-ok" label="Revenue">
+                <p className="text-lg font-bold adm-t1">{rupees(lead.revenue_paise)}</p>
+              </StatCard>
+              <StatCard icon={Tag} iconCls="adm-badge-info" label="Deal value">{DealValue}</StatCard>
+              <StatCard icon={Activity} iconCls="adm-badge-info" label="Stage">
+                <Badge tone={STATUS_TONE[lead.status] || 'neutral'}>{STATUS_LABEL[lead.status] || lead.status}</Badge>
+              </StatCard>
+            </div>
+            {NotesCard}
+          </div>
+          <div className="min-w-0 space-y-4 lg:col-span-5">
+            {NextAction}
+            <div className="rounded-md adm-card p-4">{QuickActions}</div>
+            <div className="rounded-md adm-card p-4">{Tags}</div>
+          </div>
         </div>
-        {QuickActions}
-        {Tags}
-        {NotesCard}
         {Footer}
         {modalEl}
       </div>
@@ -441,11 +445,11 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
             <Stepper status={lead.status} onPick={setStatus} />
             <div className="flex flex-wrap gap-2 mt-3">
               <button onClick={() => setStatus('paid')}
-                className={`text-[12px] px-3 py-1.5 rounded-lg border transition ${lead.status === 'paid' ? 'bg-[var(--green-600)] text-white border-[var(--green-600)]' : 'adm-t2 border-[color:var(--adm-border)] hover:border-[var(--green-600)]'}`}>Subscribed</button>
+                className={`text-[12px] px-3 py-1.5 rounded-sm border transition-colors sm:!min-h-0 ${lead.status === 'paid' ? 'bg-[var(--green-600)] text-white border-[var(--green-600)]' : 'adm-t2 border-[color:var(--adm-border)] hover:border-[var(--green-600)]'}`}>Subscribed</button>
               <button onClick={() => setStatus('lost')}
-                className={`text-[12px] px-3 py-1.5 rounded-lg border transition ${lead.status === 'lost' ? 'bg-red-600 text-white border-red-600' : 'adm-t2 border-[color:var(--adm-border)] hover:border-red-400'}`}>Lost</button>
+                className={`text-[12px] px-3 py-1.5 rounded-sm border transition-colors sm:!min-h-0 ${lead.status === 'lost' ? 'bg-red-600 text-white border-red-600' : 'adm-t2 border-[color:var(--adm-border)] hover:border-red-400'}`}>Lost</button>
               <button onClick={toggleDnc}
-                className={`text-[12px] px-3 py-1.5 rounded-lg border transition ${lead.do_not_contact ? 'bg-red-600 text-white border-red-600' : 'adm-t2 border-[color:var(--adm-border)] hover:border-red-400'}`}>{lead.do_not_contact ? 'Clear DNC' : 'Do Not Contact'}</button>
+                className={`text-[12px] px-3 py-1.5 rounded-sm border transition-colors sm:!min-h-0 ${lead.do_not_contact ? 'bg-red-600 text-white border-red-600' : 'adm-t2 border-[color:var(--adm-border)] hover:border-red-400'}`}>{lead.do_not_contact ? 'Clear DNC' : 'Do Not Contact'}</button>
             </div>
           </div>
           {QuickActions}
@@ -453,7 +457,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
         </div>
 
         {/* RIGHT: about this lead */}
-        <div className="rounded-2xl adm-card p-4 space-y-3 flex-[1_1_320px] min-w-0">
+        <div className="rounded-md adm-card p-4 space-y-3 flex-[1_1_320px] min-w-0">
           <p className="text-[12px] adm-t3 font-semibold">About this lead</p>
           <AboutRow label="Lead Source" value={lead.source || '—'} />
           <AboutRow label="Lead Score" value={<span className={`font-semibold ${scoreTone}`}>{temp === 'hot' && <Flame size={13} className="inline -mt-0.5 mr-0.5" aria-hidden="true" />}{score} ({temp})</span>} />
@@ -571,7 +575,7 @@ function AboutRow({ label, value }) {
 const EDIT_FIELDS = [['Name', 'name'], ['Business', 'business_name'], ['Email', 'email'], ['Phone', 'phone'], ['Website', 'website'], ['LinkedIn', 'linkedin'], ['Instagram', 'instagram'], ['City', 'city'], ['Profession', 'profession']];
 function EditDetails({ form, setForm }) {
   return (
-    <div className="rounded-2xl adm-card p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <div className="rounded-md adm-card p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       {EDIT_FIELDS.map(([label, k]) => (
         <div key={k}>
           <label className="block text-[12px] adm-t3 font-semibold mb-0.5">{label}</label>
@@ -620,9 +624,9 @@ function MergeModal({ lead, onClose, onDone }) {
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={onClose}>
-      <div className="w-full max-w-md rounded-2xl adm-card p-5" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-md rounded-md adm-card p-5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 mb-1"><GitMerge size={18} className="text-maroon" /><h3 className="text-base font-bold adm-t1">Merge duplicate</h3></div>
-        <p className="text-[12.5px] adm-t2 mb-3">
+        <p className="text-[13px] adm-t2 mb-3">
           Find the duplicate lead. It gets folded into <span className="font-semibold adm-t1">{lead.name || lead.email || 'this lead'}</span> (kept) and removed. Its notes, tags, timeline and messages move over.
         </p>
         <div className="relative mb-2">
@@ -658,13 +662,13 @@ function AddActivityMenu({ onPick }) {
   return (
     <div className="relative flex-1">
       <button type="button" onClick={() => setOpen((v) => !v)}
-        className="w-full inline-flex items-center justify-center gap-1.5 text-[12.5px] font-medium adm-card adm-t2 adm-hoverable rounded-lg px-3 py-1.5">
+        className="w-full inline-flex items-center justify-center gap-1.5 text-[13px] font-medium adm-card adm-t2 adm-hoverable rounded-sm px-3 py-1.5">
         <Plus size={13} /> Add activity <ChevronDown size={13} className="adm-t3" />
       </button>
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute z-20 mt-1 w-44 rounded-xl adm-card shadow-lg overflow-hidden">
+          <div className="absolute z-20 mt-1 w-44 rounded-md adm-card shadow-lg overflow-hidden">
             <button type="button" onClick={() => pick('note')} className="w-full text-left px-3 py-2 adm-hoverable text-[13px] adm-t1 flex items-center gap-2"><FileText size={14} className="adm-t3" /> Add note</button>
             <button type="button" onClick={() => pick('followup')} className="w-full text-left px-3 py-2 adm-hoverable text-[13px] adm-t1 flex items-center gap-2"><CalendarClock size={14} className="adm-t3" /> Schedule follow-up</button>
             <button type="button" onClick={() => pick('call')} className="w-full text-left px-3 py-2 adm-hoverable text-[13px] adm-t1 flex items-center gap-2"><Phone size={14} className="adm-t3" /> Log call</button>
@@ -688,7 +692,7 @@ function QuickAction({ icon: Icon, label, onClick, color = 'card', size = 'lg' }
   const pad = size === 'sm' ? 'py-2 gap-1.5 text-[12px]' : 'py-3 gap-2 text-[13px]';
   return (
     <button type="button" onClick={onClick}
-      className={`flex items-center justify-center rounded-xl border font-semibold transition ${palettes[color] || palettes.card} ${pad}`}>
+      className={`flex items-center justify-center rounded-sm border font-semibold transition-colors ${palettes[color] || palettes.card} ${pad}`}>
       <Icon size={size === 'sm' ? 15 : 18} />
       <span>{label}</span>
     </button>
@@ -716,7 +720,7 @@ function Combobox({ options, value, onChange, placeholder }) {
         <span className={selected ? 'adm-t1' : 'adm-t3'}>{selected ? selected.label : (placeholder || 'Select…')}</span><span className="adm-t3">▾</span>
       </button>
       {open && (
-        <div className="absolute z-10 mt-1 w-full rounded-xl adm-card shadow-lg max-h-64 overflow-auto">
+        <div className="absolute z-10 mt-1 w-full rounded-md adm-card shadow-lg max-h-64 overflow-auto">
           <div className="p-2 sticky top-0 adm-card"><input autoFocus className="fb-input text-sm w-full" placeholder="Search templates…" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
           {filtered.length === 0 ? <p className="px-3 py-2 text-[12px] adm-t3">No templates. Add some in Templates.</p> :
             filtered.map((o) => (
@@ -805,7 +809,7 @@ export function ActionModal({ type, lead, templates = [], onClose, onDone }) {
     const CH = [{ id: 'all', label: 'All' }, { id: 'wa', label: 'WhatsApp' }, { id: 'email', label: 'Email' }];
     return (
       <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-        <Card className="rounded-2xl !p-0 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
+        <Card className="!p-0 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
           {mView === 'grid' ? (
             <>
               <div className="flex items-center gap-3 px-5 pt-5 pb-3 border-b adm-border">
@@ -813,7 +817,7 @@ export function ActionModal({ type, lead, templates = [], onClose, onDone }) {
                   <h2 className="font-bold adm-t1 text-[17px]">Send message</h2>
                   <p className="text-[12px] adm-t3 truncate">to <span className="adm-t2 font-medium">{lead.name || 'lead'}</span>{lead.phone ? ` · ${lead.phone}` : ''}{lead.email ? ` · ${lead.email}` : ''}</p>
                 </div>
-                <button onClick={onClose} className="ml-auto adm-t3 text-xl leading-none">×</button>
+                <button type="button" aria-label="Close" onClick={onClose} className="ml-auto grid h-9 w-9 place-items-center rounded-sm adm-t2 adm-hoverable adm-focus sm:!min-h-0"><X size={16} /></button>
               </div>
               <div className="flex flex-wrap items-center gap-2 px-5 py-3">
                 <div className="inline-flex adm-canvas border adm-border rounded-lg p-0.5 gap-0.5">
@@ -835,9 +839,9 @@ export function ActionModal({ type, lead, templates = [], onClose, onDone }) {
                   const nVar = (t.variables || []).length;
                   return (
                     <button key={t.id} type="button" onClick={() => openTpl(t)}
-                      className="group flex h-full flex-col text-left rounded-xl adm-card p-4 transition-colors adm-hoverable">
+                      className="group flex h-full flex-col text-left rounded-md adm-card p-4 transition-colors adm-hoverable">
                       <div className="flex items-start gap-2.5">
-                        <span className={`w-9 h-9 min-h-0 shrink-0 rounded-lg grid place-items-center ${wa ? 'adm-badge-ok' : 'adm-badge-info'}`}><Icon size={17} /></span>
+                        <span className={`w-9 h-9 min-h-0 shrink-0 rounded-sm grid place-items-center ${wa ? 'adm-badge-ok' : 'adm-badge-info'}`}><Icon size={17} /></span>
                         <h3 className="text-[13.5px] font-bold adm-t1 leading-snug">{t.label || t.name}</h3>
                       </div>
                       <p className="mt-2 text-[12px] adm-t3 line-clamp-2">{wa ? (t.body || t.name || '') : (t.subject || t.body || '')}</p>
@@ -855,12 +859,12 @@ export function ActionModal({ type, lead, templates = [], onClose, onDone }) {
           ) : (
             <>
               <div className="flex items-center gap-3 px-5 pt-5 pb-3 border-b adm-border">
-                <button onClick={() => setMView('grid')} className="w-8 h-8 min-h-0 rounded-lg border adm-border adm-canvas grid place-items-center adm-t2"><ArrowLeft size={16} /></button>
+                <button onClick={() => setMView('grid')} className="w-8 h-8 min-h-0 rounded-sm border adm-border adm-canvas grid place-items-center adm-t2"><ArrowLeft size={16} /></button>
                 <div className="min-w-0">
                   <h2 className="font-bold adm-t1 text-[16px] truncate">{tpl?.label || tpl?.name}</h2>
                   <p className="text-[12px] adm-t3">Preview exactly what the lead receives</p>
                 </div>
-                <button onClick={onClose} className="ml-auto adm-t3 text-xl leading-none">×</button>
+                <button type="button" aria-label="Close" onClick={onClose} className="ml-auto grid h-9 w-9 place-items-center rounded-sm adm-t2 adm-hoverable adm-focus sm:!min-h-0"><X size={16} /></button>
               </div>
               <div className="px-5 py-4 overflow-auto space-y-4">
                 {tpl && (() => {
@@ -868,7 +872,7 @@ export function ActionModal({ type, lead, templates = [], onClose, onDone }) {
                   return (
                     <>
                       <div className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 ${wa ? 'bg-[var(--adm-ok-bg)]' : 'bg-[var(--adm-info-bg)]'}`}>
-                        <span className={`w-8 h-8 rounded-lg grid place-items-center text-white ${wa ? 'bg-[var(--green-600)]' : 'bg-maroon-600'}`}>{wa ? <MessageCircle size={16} /> : <Mail size={16} />}</span>
+                        <span className={`w-8 h-8 rounded-sm grid place-items-center text-white ${wa ? 'bg-[var(--green-600)]' : 'bg-maroon-600'}`}>{wa ? <MessageCircle size={16} /> : <Mail size={16} />}</span>
                         <div className="min-w-0">
                           <p className="text-[13px] font-bold adm-t1">{wa ? 'WhatsApp' : 'Email'}</p>
                           <p className="text-[12px] adm-t3 truncate">to {wa ? (lead.phone || '—') : (lead.email || '—')}</p>
@@ -929,9 +933,9 @@ export function ActionModal({ type, lead, templates = [], onClose, onDone }) {
   const T = { note: 'Add note', call: 'Log call', followup: 'Add follow-up' }[type];
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <Card className="rounded-2xl p-5 w-full max-w-lg max-h-[90vh] overflow-auto">
+      <Card className="w-full max-w-lg max-h-[90vh] overflow-auto">
         <div onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center justify-between mb-4"><h2 className="font-bold adm-t1">{T}</h2><button onClick={onClose} className="adm-t3 text-xl leading-none">×</button></div>
+          <div className="flex items-center justify-between mb-4"><h2 className="font-bold adm-t1">{T}</h2><button type="button" aria-label="Close" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-sm adm-t2 adm-hoverable adm-focus sm:!min-h-0"><X size={16} /></button></div>
           <div className="space-y-3">
             {type === 'note' && <textarea className="fb-input text-sm w-full" rows={4} placeholder="Internal note…" value={v.body} onChange={set('body')} />}
             {type === 'call' && <>

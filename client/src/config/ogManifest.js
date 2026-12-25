@@ -1003,8 +1003,8 @@ const EXACT_ROUTES = {
   },
   '/pricing': {
     card: 'pricing',
-    title: `Pricing — ${PRICES.proCut} Commission on Pro Appointments | Meeticulous`,
-    description: `Start free on Starter or upgrade to Pro for ${PRICES.proCut} Meeticulous platform commission on appointments. Transparent Indian rupee pricing.`,
+    title: `Pricing: Start Free, ${PRICES.starterCut} Is the Whole Bill | Meeticulous`,
+    description: `Start free on Starter: ${PRICES.starterCut} of each paid appointment covers the payment charge, GST, TDS and TCS. Pro takes ${PRICES.proCut} commission on appointments.`,
   },
   '/how-it-works': {
     card: 'how-it-works',
@@ -1078,8 +1078,8 @@ const EXACT_ROUTES = {
   },
   '/compare/topmate-alternative': {
     card: 'lp-topmate-alternative',
-    title: `Topmate Alternative — ${PRICES.proCut} Commission on Pro Appointments`,
-    description: `Compare Topmate vs Meeticulous for creators, coaches and consultants: ${PRICES.proCut} appointment commission on Pro and full booking control.`,
+    title: `Topmate Alternative: ${PRICES.starterCut} Is the Whole Bill | Meeticulous`,
+    description: `Topmate takes 10%, then adds GST and a payment charge. Meeticulous Starter takes ${PRICES.starterCut} of an appointment with all of that included. Compare the two bills.`,
   },
   '/compare/bookasloth-vs-meeticulous': {
     card: 'lp-bookasloth-vs-meeticulous',
@@ -1279,7 +1279,7 @@ const EXACT_ROUTES = {
   '/host-fees': {
     card: 'host-fees',
     title: 'Host Fee Schedule | Meeticulous',
-    description: 'Complete schedule of platform fees, commissions, Razorpay processing and statutory taxes on Meeticulous.',
+    description: 'What Meeticulous charges hosts on each plan, what each rate covers, and worked examples of what you receive.',
   },
   '/leaderboard': {
     card: 'leaderboard-default',

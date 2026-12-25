@@ -29,7 +29,7 @@ const data = {
   resume_url: `${W}/book/sample`, become_host_url: `${W}/login-as-vendor`, community_url: `${W}/community`,
   invoice_url: `${W}/invoice/sample.pdf`, invoice_block: '', slug: 'aastha',
   amount_charged: '₹1,199', earned_amount: '₹2,400', payout_amount: '₹2,184', reward_amount: '₹199',
-  commission_total: '₹216', commission_line: '₹216 of this booking went to commission. On Pro it is 0% Meeticulous commission on appointments.',
+  commission_total: '₹216', pro_saving: '₹157', commission_line: '₹216 of this booking went to commission, payment charge included. On Pro you would have kept about ₹157 more.',
   gift_headline: 'Aastha gifted you 3 months of Pro', gift_note: 'Thank you for helping out last month.',
   spots_left: '12', spots_line: '12 founding spots left', days_left: '3', ends_in: 'in 3 days',
   expected_date: '21 Oct 2026', holiday: 'Diwali', holiday_date: '20 Oct 2026', month_name: 'February',

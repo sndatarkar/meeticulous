@@ -341,7 +341,7 @@ function PlanLens() {
     ['CSV export', `Those ${FREE_CRM_CLIENTS}`, 'Your whole list'],
     ['Phone numbers', 'Last 4 digits', 'Full number'],
     ['Search, sort and Lapsed filter', 'Included', 'Included'],
-    ['Commission on bookings', PRICES.starterCut, `${PRICES.proCut} Meeticulous platform commission`], // Starter | Pro columns
+    ['Commission on bookings', `${PRICES.starterCut}, payment charge and tax included`, `${PRICES.proCut} Meeticulous platform commission`], // Starter | Pro columns
     ['Price', '₹0', `₹${PREMIUM_PLAN.monthly}/mo or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/yr`],
   ];
 

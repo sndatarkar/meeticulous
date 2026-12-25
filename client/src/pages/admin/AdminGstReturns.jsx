@@ -7,7 +7,8 @@ import toast from 'react-hot-toast';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { PageHeader, Card, Badge, Btn, Skeleton } from '../../components/admin/ui';
 import { adminGstReturns, adminGstSetReturnStatus } from '../../services/api';
-import { MONTHS } from './gstShared';
+import { MONTHS, GstTabs } from './gstShared';
+import { FIELD, Field, LoadError } from './pageBits';
 
 const STATUSES = ['not_started', 'preparing', 'needs_review', 'ready', 'filed'];
 const TONE = { not_started: 'neutral', preparing: 'info', needs_review: 'warn', ready: 'ok', filed: 'ok' };
@@ -28,6 +29,7 @@ export default function AdminGstReturns() {
   const [fy, setFy] = useState(currentFy2);
   const [byKey, setByKey] = useState({});
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [edit, setEdit] = useState(null); // { calMonth, return_type, status, arn }
 
   const fyOptions = [0, 1, 2].map((b) => {
@@ -36,7 +38,7 @@ export default function AdminGstReturns() {
   });
 
   const load = useCallback(async () => {
-    setLoading(true);
+    setLoading(true); setFailed(false);
     try {
       const res = await adminGstReturns({ fy });
       const map = {};
@@ -44,7 +46,7 @@ export default function AdminGstReturns() {
       setByKey(map);
     } catch (e) {
       toast.error(e.response?.data?.message || 'Failed to load returns');
-      setByKey({});
+      setByKey({}); setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -72,7 +74,7 @@ export default function AdminGstReturns() {
     const status = r?.status || 'not_started';
     return (
       <button
-        className="w-full text-left px-3 py-2 rounded-xl border adm-border adm-hoverable"
+        className="w-full text-left px-3 py-2 rounded-sm border adm-border bg-[var(--adm-bg)] adm-hoverable adm-focus"
         onClick={() => setEdit({ calMonth, return_type: rt, status, arn: r?.arn || '' })}
       >
         <div className="flex items-center justify-between gap-2">
@@ -85,24 +87,23 @@ export default function AdminGstReturns() {
   };
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader title="GST Returns" subtitle="Preparation & filing status per period (monthly filer)" />
 
-      <div className="mb-4">
-        <label className="flex flex-col gap-1 text-[12px] adm-t3 w-fit">
-          Financial year
+      <GstTabs />
+
+      <Field label="Financial year" className="w-fit">
           <MeetDropdown size="sm" ariaLabel="Financial year" value={fy} onChange={setFy}
             options={fyOptions.map((o) => ({ value: o.fy2, label: o.label }))} />
-        </label>
-      </div>
+      </Field>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-24" />)}</div>
-      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">{FY_MONTHS.map((m) => <Skeleton key={m} className="h-[156px] !rounded-md" />)}</div>
+      ) : failed ? <LoadError onRetry={load}>Could not load the return statuses.</LoadError> : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {FY_MONTHS.map((m) => (
             <Card key={m}>
-              <div className="text-sm font-semibold mb-2">{MONTHS[m - 1]}</div>
+              <h2 className="!mb-2 text-[14px] leading-5 font-bold adm-t1">{MONTHS[m - 1]}</h2>
               <div className="space-y-2">
                 {RETURN_TYPES.map((rt) => <div key={rt}>{cell(m, rt)}</div>)}
               </div>
@@ -113,7 +114,7 @@ export default function AdminGstReturns() {
 
       {edit && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" onClick={() => setEdit(null)}>
-          <div className="adm-card rounded-2xl p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+          <div className="adm-card rounded-md p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
             <div className="text-lg font-semibold mb-1">{MONTHS[edit.calMonth - 1]} · {edit.return_type.replace('GSTR', 'GSTR-')}</div>
             <div className="text-xs adm-t3 mb-4">Set the preparation / filing status for this return.</div>
 
@@ -126,7 +127,7 @@ export default function AdminGstReturns() {
             {edit.status === 'filed' && (
               <>
                 <label className="block text-[12px] adm-t3 mb-1">ARN (required to file)</label>
-                <input className="fb-input adm-t1 text-sm w-full mb-3" value={edit.arn} placeholder="Acknowledgement Reference Number" onChange={(e) => setEdit({ ...edit, arn: e.target.value })} />
+                <input className={`${FIELD} mb-3`} value={edit.arn} placeholder="Acknowledgement Reference Number" onChange={(e) => setEdit({ ...edit, arn: e.target.value })} />
               </>
             )}
 

@@ -1082,7 +1082,7 @@ const P2_TEMPLATES = [
         }) +
         EmailNotice({
           title: 'Honest fee note',
-          body: 'Standard payment gateway charges and applicable statutory TDS/TCS show clearly on every payout statement. No hidden markups.',
+          body: 'On Starter, 9% of each appointment includes the payment charge, GST, TDS and TCS once your PAN is on file. On Pro, commission on appointments is 0%, and the payment charge and TDS/TCS come off your payout. Every payout statement shows the full breakdown.',
           tone: 'neutral',
         }) +
         EmailAction({
@@ -1170,7 +1170,7 @@ const P2_TEMPLATES = [
         EmailHero({
           headline: `Your calendar is picking up speed, ${d.first_name}.`,
           subtext:
-            'Starter is built to get you live cleanly. Once bookings become a steady weekly rhythm, Pro takes 0% Meeticulous platform commission on appointments (Starter takes 9%) and adds deeper analytics.',
+            'Starter is built to get you live cleanly. Once bookings become a steady weekly rhythm, Pro takes 0% Meeticulous platform commission on appointments and adds deeper analytics.',
           variant: 'lifecycle',
         }) +
         EmailIllustration({
@@ -1181,7 +1181,7 @@ const P2_TEMPLATES = [
         }) +
         EmailNotice({
           title: 'Transparent fee note',
-          body: 'Payment gateway charges and applicable TDS/TCS apply on both plans and appear separately on every payout statement.',
+          body: "Starter's 9% includes the payment charge, GST, TDS and TCS once your PAN is on file. On Pro, the payment charge and TDS/TCS come off your payout. Every payout statement shows the full breakdown.",
           tone: 'neutral',
         }) +
         EmailAction({
