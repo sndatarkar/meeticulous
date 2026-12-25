@@ -294,11 +294,11 @@ const CoursePage = () => {
                   <span>{mode.strip}</span>
                 </button>
               )}
-              <a href="#reviews" className="cd-strip-cell"
+              {!course.reviews_off && <a href="#reviews" className="cd-strip-cell"
                 aria-label={stripRating ? `Rated ${stripRating.avg.toFixed(1)} out of 5, ${reviewsText}` : undefined}>
                 <Star size={24} aria-hidden="true" />
                 <span>{stripRating ? `${stripRating.avg.toFixed(1)} (${reviewCount.toLocaleString("en-IN")})` : reviewsText}</span>
-              </a>
+              </a>}
               <div className="cd-strip-cell">
                 <Clock size={24} aria-hidden="true" />
                 {/* No lesson lengths from the host: recorded parts are watched at the buyer's own pace. */}

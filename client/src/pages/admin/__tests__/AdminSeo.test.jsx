@@ -4,6 +4,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import AdminSeo from '../AdminSeo';
+import { DetailHost } from '../../../components/admin/ui';
+import { scoreRows } from '../../../components/admin/seo/SeoDashboard';
 import * as api from '../../../services/api';
 
 const PAGE_DETAIL = {
@@ -31,6 +33,7 @@ vi.mock('../../../services/api', () => ({
     by_type: [{ type: 'service', count: 5, avg_seo: 80, avg_geo: 60 }],
     opportunities: [{ key: 'low_ctr', label: 'High impressions but low CTR — rewrite title/description', count: 2, pages: [{ id: 'p1', url: 'https://meeticulous.com/pricing', page_type: 'static', seo_score: 70, geo_score: 50, gsc: {} }] }],
   } })),
+  adminSeoScoreHistory: vi.fn(() => Promise.resolve({ data: { history: [] } })),
   adminSeoList: vi.fn(() => Promise.resolve({ data: { crawlId: 'c1', total: 1, page: 1, pageSize: 50, pages: [
     { id: 'p1', url: 'https://meeticulous.com/asha/career-coaching', title: 'Career Coaching', page_type: 'service', indexable: true, http_status: 200, seo_score: 86, geo_score: 72, issue_count: 1, opportunities_count: 3, query_count: 4, gsc: { clicks: 5, impressions: 100, ctr: 0.05, position: 7.2, position_change: 1.3 }, seo_caps: 0, geo_caps: 0 },
   ] } })),
@@ -60,8 +63,20 @@ vi.mock('react-hot-toast', () => ({ default: { error: vi.fn(), success: vi.fn() 
 const renderAt = (view) => render(
   <MemoryRouter initialEntries={[`/admin/seo/${view}`]}>
     <Routes><Route path="/admin/seo/:view" element={<AdminSeo />} /></Routes>
+    <DetailHost />
   </MemoryRouter>,
 );
+
+describe('scoreRows', () => {
+  it('keeps the last crawl of each India day, oldest first', () => {
+    const rows = scoreRows([
+      { taken_at: '2026-12-02T12:00:00Z', overall: 90 },
+      { taken_at: '2026-12-01T19:00:00Z', overall: 80 }, // already 2 Dec in India
+      { taken_at: '2026-12-01T10:00:00Z', overall: 70 },
+    ]);
+    expect(rows.map((r) => [r.date, r.overall])).toEqual([['2026-12-01', 70], ['2026-12-02', 90]]);
+  });
+});
 
 describe('AdminSeo control center', () => {
   it('dashboard shows SEO/GEO health and top opportunities', async () => {

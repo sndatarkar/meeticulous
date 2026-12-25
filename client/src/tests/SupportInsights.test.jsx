@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 const base = { window_days: 30, total_resolved: 0, tagged: 0, coverage_rate: 0, product_caused_rate: 0,
   csat: null, csat_responses: 0, by_reason: [], by_category: [] };
 let payload;
-vi.mock('../services/api', () => ({ adminSupportInsights: () => Promise.resolve({ data: payload }) }));
+vi.mock('../services/api', () => ({ adminSupportInsights: () => Promise.resolve({ data: payload }), adminGetHistory: () => Promise.resolve({ data: { rows: [] } }) }));
 vi.mock('react-hot-toast', () => ({ default: { error: vi.fn() } }));
 import SupportInsights from '../pages/admin/SupportInsights';
 

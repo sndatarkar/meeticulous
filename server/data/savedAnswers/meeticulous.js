@@ -119,7 +119,7 @@ module.exports = [
     hi: ['Sirf woh host jise aapne book kiya hai: naam, email, phone, time aur notes. Aapka data kabhi becha nahi jaata.'] },
   { key: 'review', from: 'leaving-a-review', side: 'guest', reviewed: '2026-12-25',
     ask: ['how can i rate the session', 'how do i leave a review', 'how can customer submit reviews', 'how to give a review', 'where can i write a review', 'how do i rate a host', 'review kaise de', 'review kaise likhe', 'review', 'leave a review', 'rating kaise de'],
-    say: ["After the session is marked completed, open it in [My Bookings](/user/my-bookings) and choose **Leave a Review**. Give 1 to 5 stars and a few words; you can edit it later.", "Once your booking is completed, a **Leave a Review** option appears on it in [My Bookings](/user/my-bookings). One review per booking."],
+    say: ["After the session is marked completed, open it in [My Bookings](/user/my-bookings) and choose **Leave a Review**. Give 1 to 5 stars and a few words; you can edit it later.", "Once your booking is completed, a **Leave a Review** option appears on it in [My Bookings](/user/my-bookings). One review per booking. If it isn't there, that host may not take reviews."],
     hi: ['Session complete hone ke baad [My Bookings](/user/my-bookings) mein us booking par **Leave a Review** dikhega. 1 se 5 rating aur kuch shabd likh dijiye.'] },
   { key: 'find_course', from: 'buying-video-courses', side: 'guest', reviewed: '2026-12-25',
     ask: ['where do i find the course i bought', 'where are my courses', 'how do i watch a course i bought', 'how to open my course', 'where can i see my purchased course', 'kharida hua course kahan milega', 'mera course kahan hai', 'my courses', 'course kaha milega'],

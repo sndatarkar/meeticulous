@@ -288,18 +288,19 @@ function WhatYouKeep() {
   );
 }
 
-// DRAFT for the founder to edit (2026-12-25). It uses only what he has already said in
-// components/about/aboutContent.js. Never add an event, client or number he didn't give us.
+// The founder approved these words on 2026-12-25. Change them only with the founder's OK, and
+// never add an event, client or number they didn't give us.
 function FounderNote() {
   return (
     <section aria-labelledby="note-title" className="px-5 pb-20 sm:px-8 lg:pb-28">
       <div className="mx-auto grid max-w-[1040px] gap-8 lg:grid-cols-[4fr_7fr] lg:gap-16">
         <h2 id="note-title" className="pricing-h2">Why it&apos;s priced this way.</h2>
         <div className="founder-note">
-          <p>I&apos;m shy about chasing payments, so writing a page that asks you for money feels odd. I&apos;d rather explain it once and leave it here.</p>
-          <p><b>Why {PRICES.starterCut}.</b> When you&apos;re starting out, a monthly fee is a bill for work you haven&apos;t got yet. So Starter has none. If nobody books you this month, you owe us nothing.</p>
-          <p><b>Why {PRICES.proCut}.</b> Once people book you every week, a percentage starts to feel like a fine for doing well. So Pro is one flat price, and we stop taking a share of your appointments.</p>
-          <p><b>What we won&apos;t do.</b> We won&apos;t sell your clients&apos; details, or yours. We won&apos;t delete your work if you leave Pro. And we won&apos;t hide what we take. It&apos;s all on this page.</p>
+          <p>I built Meeticulous for the person doing the work. The price has to be on their side too.</p>
+          <p>A monthly bill doesn&apos;t care whether anyone booked you. Starter does. If nobody books you this month, you owe us nothing. When you get paid, we take {PRICES.starterCut} of the appointment.</p>
+          <p>Then we should get out of your way. Once people book you every week, a percentage starts to feel like a fine for doing well. So Pro is one flat price, with {PRICES.proCut} commission on appointments. The more of them you take, the smaller our share gets.</p>
+          <p>Here is what I want. If you&apos;re good at your work, that should be enough to live on, in any city in India. You shouldn&apos;t also have to be good at asking for money. I never was.</p>
+          <p>So hold me to three things. We won&apos;t sell your clients&apos; details, or yours. We won&apos;t delete your work if you leave Pro. And we won&apos;t hide what we take. It&apos;s all on this page.</p>
           <img src="/about/founder-signature.webp" alt="" loading="lazy" className="mt-7 h-16 w-auto" />
           <p className="!mt-3 text-base"><b>Shubham Datarkar</b><br />Founder</p>
         </div>
