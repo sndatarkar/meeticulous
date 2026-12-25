@@ -29,7 +29,7 @@ import firstNameOf from '../utils/firstName';
 const lower = (s) => String(s || '').toLowerCase();
 const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const monthYear = (iso) => new Date(iso).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-const serif = 'font-serif font-normal italic text-pink';
+const bandAccent = 'not-italic text-pink';
 const control = `rounded-[12px] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose ${press}`;
 
 // The newest booking that has already happened (not cancelled). last_booking_at
@@ -344,7 +344,7 @@ const ClientDetail = () => {
         title={(
           <>
             {c.name || 'Name not given'}
-            {c.bookings_count > 1 && <> <em className={serif}>{lapsing ? 'misses you.' : 'keeps coming back.'}</em></>}
+            {c.bookings_count > 1 && <> <em className={bandAccent}>{lapsing ? 'misses you.' : 'keeps coming back.'}</em></>}
           </>
         )}
         sub={(c.tags?.length || c.no_show_count > 0) ? (

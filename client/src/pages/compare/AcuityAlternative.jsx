@@ -599,7 +599,7 @@ export default function AcuityAlternative() {
           </nav>
           <h1 className="mx-auto mt-2 max-w-4xl font-display text-[clamp(2.6rem,6.4vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-pal-ink">
             Acuity Scheduling alternative{' '}
-            <span className="whitespace-nowrap font-serif text-[1.08em] font-normal italic tracking-[-0.02em]">for India</span>
+            <span className="whitespace-nowrap">for India</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-pal-body lg:text-[17px]">{HERO_SUB}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
