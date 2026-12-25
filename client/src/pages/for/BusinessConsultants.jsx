@@ -45,8 +45,7 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
+import { PRICES, FREE_PLAN, PREMIUM_PLAN,
   PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
@@ -107,7 +106,7 @@ const TOOLS = [
 // Dashboard-style impact metrics.
 const METRICS = [
   { v: '24/7', l: 'Bookings, day or night', note: 'Your booking page never sleeps — clients reserve calls any time.' },
-  { v: '0%', l: 'Appointment commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
+  { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
@@ -140,7 +139,7 @@ const FAQ = [
   { q: 'Can I collect consulting fees online?', a: 'Yes. Collect fees upfront through Razorpay — UPI, cards or netbanking — before the session.' },
   { q: 'Can I run virtual consultations?', a: 'Yes. Offer online sessions with automatic Google Meet links, or mark a service as in-person — or both. The client picks the mode that suits the engagement.' },
   { q: 'Can I manage multiple services and a team?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two consultants cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — strategy, coaching, advisory, discovery calls — each with its own duration, fee and availability. Until team scheduling ships, each consultant can run their own account and booking link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
   GOODS_FAQ,
 ];
 
@@ -383,7 +382,7 @@ function TestimonialSlider() {
         <div className="relative flex min-h-[280px] flex-col justify-center overflow-hidden rounded-[18px] px-8 py-10 text-white sm:px-10" style={{ background: 'var(--ca-primary)' }}>
           <span aria-hidden className="font-heading text-6xl leading-none" style={{ color: 'var(--ca-accent)' }}>&ldquo;</span>
           <AnimatePresence mode="wait">
-            <motion.blockquote key={i} {...fade} className="-mt-3 text-lg leading-relaxed text-white/90">{t.quote}</motion.blockquote>
+            <motion.blockquote key={i} {...fade} className="-mt-3 text-lg leading-relaxed text-white/90">{t.quote}{t.note && <span className="mt-2 block text-xs text-white/70">{t.note}</span>}</motion.blockquote>
           </AnimatePresence>
           <span className="absolute bottom-6 right-8 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">Meeticulous</span>
         </div>
@@ -448,7 +447,7 @@ export default function BusinessConsultants() {
   const canonical = `${SITE_URL}/for/business-consultant`;
   const seo = {
     title: 'Appointment Booking for Business Consultants | Meeticulous',
-    description: 'Appointment booking software for business consultants and advisory firms in India. Clients book advisory calls online. 0% appointment commission on Pro.',
+    description: `Appointment booking software for business consultants and advisory firms in India. Clients book advisory calls online. ${PRICES.proCut} appointment commission on Pro.`,
     keywords: 'appointment booking software for consultants, consultant scheduling software india, book advisory call online, management consultant booking page, paid discovery call scheduling, business advisory appointment software',
     ogTitle: 'Make Every Meeting Easier — Booking Software for Consultants',
     ogDescription: 'Let clients book advisory calls, pay upfront over UPI and get WhatsApp reminders — automatically. A professional booking page for consultants & advisory firms in India. Free forever, no card required.',
@@ -519,7 +518,7 @@ export default function BusinessConsultants() {
                 <span style={{ color: 'var(--ca-primary)' }}>consultants.</span> Paid before the call.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-neutral-500 sm:text-lg lg:mx-0">
-                Meeticulous is appointment booking software for consultants — let clients book advisory calls, pay upfront, and get automatic reminders, so you spend time advising, not chasing calendars. Pro takes 0% commission on appointments.
+                Meeticulous is appointment booking software for consultants — let clients book advisory calls, pay upfront, and get automatic reminders, so you spend time advising, not chasing calendars. Pro takes {PRICES.proCut} commission on appointments.
               </Reveal>
               <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-5 lg:justify-start">
                 <Link
@@ -744,7 +743,7 @@ export default function BusinessConsultants() {
                     <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
                     <span className="pb-2 text-sm text-neutral-500">/month</span>
                   </div>
-                  <p className="mt-1.5 text-xs font-semibold text-neutral-500">Free forever · 9% per booking</p>
+                  <p className="mt-1.5 text-xs font-semibold text-neutral-500">Free forever · {PRICES.starterCut} per booking</p>
                   <ul className="mt-6 flex flex-col gap-3 flex-1">
                     {FREE_PLAN.features.slice(0, 5).map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">
@@ -768,8 +767,9 @@ export default function BusinessConsultants() {
                     </div>
                     {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: 'var(--ca-accent)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
                   </div>
-                  <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
+                  <p className="mt-1 text-sm text-neutral-500">{PRICES.proCut} Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                   <div className="mt-6 flex items-end gap-1">
+                    {yearly && <span className="pb-2 text-sm">about</span>}
                     <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                     <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                     <span className="pb-2 text-sm text-neutral-500">/month</span>
@@ -825,7 +825,7 @@ export default function BusinessConsultants() {
                 { icon: ShieldCheck, title: 'Razorpay', sub: 'Every payment signature-verified on our servers.' },
                 { icon: Landmark, title: 'Encrypted', sub: 'In transit and at rest, under India’s DPDP Act 2023.' },
                 { icon: Lock, title: 'DPDP 2023', sub: "Operated under India's data protection law." },
-                { icon: BadgePercent, title: '0% commission', sub: 'Meeticulous platform commission on paid appointments, on Pro.' },
+                { icon: BadgePercent, title: `${PRICES.proCut} commission`, sub: 'Meeticulous platform commission on paid appointments, on Pro.' },
               ].map((it) => (
                 <div key={it.title} className="flex items-start gap-3">
                   <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-white" style={{ background: 'var(--ca-primary)' }}>

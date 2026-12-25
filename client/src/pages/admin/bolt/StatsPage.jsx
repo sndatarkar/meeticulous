@@ -3,8 +3,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { adminBotAnalytics, adminBotGraph } from '../../../services/api';
-import { Card, StatRow, SkeletonRows, openDetail } from '../../../components/admin/ui';
+import { Card, StatRow, Table, SkeletonRows, openDetail } from '../../../components/admin/ui';
 import { LoadError, H2 } from '../pageBits';
+
+// server/services/bot/answerRouter.js
+const ROUTE_LABEL = {
+  limit: 'Stopped: limit', spam: 'Stopped: spam or off-topic', person: 'Sent to a person', personal: 'Account question, pointed on',
+  lookup: 'Account question, looked up', greeting: 'Saved greeting', button: 'Saved answer: button', words: 'Saved answer: same words',
+  typo: 'Saved answer: typo fixed', ask: 'Asked which one, with buttons', close: 'Saved answer: close match', ai: 'AI',
+};
+const ROUTE_COLUMNS = [
+  { key: 'route', label: 'Route', render: ([name]) => <span className="font-semibold adm-t1">{ROUTE_LABEL[name] || name}</span> },
+  { key: 'replies', label: 'Replies', className: 'text-right tabular-nums', render: ([, r]) => r.replies },
+  { key: 'cost', label: 'AI cost', className: 'text-right tabular-nums', render: ([, r]) => `$${r.cost_usd.toFixed(2)}` },
+];
 
 const LOADING = Array.from({ length: 8 }, (_, i) => ({ label: `card-${i}` }));
 const REVIEW = [{ label: 'Review Needs Answer', to: '/admin/support/bolt/needs-answer' }];
@@ -59,10 +71,18 @@ export default function StatsPage() {
 
   if (failed) return <LoadError onRetry={load}>Could not load Tithi's numbers.</LoadError>;
 
+  const routes = Object.entries(stats?.routes || {}).sort((x, y) => y[1].replies - x[1].replies);
   const max = topDocs[0]?.answers || 1;
   return (
     <>
       <StatRow loading={!stats} cards={stats ? cardsFor(stats) : LOADING} />
+      {routes.length > 0 && (
+        <section className="mb-5">
+          <h2 className={H2}>How replies were made and what they cost</h2>
+          <p className="mb-3 text-[12px] adm-t3">Last 30 days.</p>
+          <Table columns={ROUTE_COLUMNS} rows={routes} rowKey={([name]) => name} />
+        </section>
+      )}
       <Card>
         <h2 className={H2}>Which help page answers the most</h2>
         <p className="mb-4 text-[12px] adm-t3">Counted from the last 1,000 answers that used a help page.</p>

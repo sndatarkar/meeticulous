@@ -34,6 +34,7 @@ const payoutPanel = (r) => ({
   badge: cap(r.status), badgeTone: STATUS_TONE[r.status] || 'warn', value: inr(r.amount), caption: `Requested ${fmt(r.created_at)}`,
   fields: [
     { label: 'Email', value: r.profiles?.email || '—' },
+    ...(r.notes ? [{ label: 'For', value: r.notes }] : []),
     { label: 'Requested', value: fmt(r.created_at) },
     ...(r.approved_at ? [{ label: 'Approved', value: fmt(r.approved_at) }] : []),
     { label: 'Payment reference', value: r.payment_reference || '—' },
@@ -48,7 +49,7 @@ const clearingPanel = (h, threshold) => ({
   title: h.name || 'Host', subtitle: h.username ? `@${h.username}` : 'Funds in clearing', icon: 'clock',
   badge: h.eligible ? 'Eligible' : `Below ${inr(threshold)}`, badgeTone: h.eligible ? 'ok' : 'warn', value: inr(h.available), caption: 'Available',
   fields: [{ label: 'In Clearing', value: inr(h.clearing) }, { label: 'Pending Completion', value: inr(h.pendingCompletion) }, { label: 'Available', value: inr(h.available) }],
-  notes: [`A host can request a payout once Available reaches the ${inr(threshold)} minimum.`],
+  notes: [`Payouts are automatic. Available is money with no transfer yet (minimum ${inr(threshold)}).`],
   actions: [{ label: 'Open Host 360', to: `/admin/host360/${h.host_id}` }],
 });
 
@@ -146,8 +147,8 @@ const AdminPayouts = () => {
     };
   };
   const cards = [
-    requestCard('pending', { label: 'Pending Requests', icon: 'clock', iconColor: 'amber', info: 'Payouts hosts have asked for that nobody has approved or rejected yet.' }),
-    requestCard('approved', { label: 'Approved, Not Paid', icon: 'checkCircle', info: 'Approved requests that still have to be paid through Route or marked as paid.' }),
+    requestCard('pending', { label: 'Pending Requests', icon: 'clock', iconColor: 'amber', info: 'Payouts that nobody has approved or rejected yet.' }),
+    requestCard('approved', { label: 'Approved, Not Paid', icon: 'checkCircle', info: 'Approved requests that still have to be paid.' }),
     requestCard('paid', { label: 'Paid Requests', icon: 'payout', iconColor: 'green', info: 'Every payout request marked as paid so far.' }),
     {
       label: 'In Clearing', icon: 'wallet', value: hosts ? inr(total(hosts, 'clearing')) : '—',
@@ -167,7 +168,7 @@ const AdminPayouts = () => {
   const clearingList = usePaged(clearing.hosts);
   const money = 'text-right tabular-nums whitespace-nowrap';
   const columns = [
-    { key: 'host', label: 'Host', render: (r) => <Host row={r.profiles} /> },
+    { key: 'host', label: 'Host', render: (r) => <><Host row={r.profiles} />{r.notes && <span className="block text-[12px] adm-t2">{r.notes}</span>}</> },
     { key: 'amount', label: 'Amount', className: money, render: (r) => <span className="font-bold adm-t1">{inr(r.amount)}</span> },
     { key: 'created_at', label: 'Requested', className: 'whitespace-nowrap tabular-nums', render: (r) => fmt(r.created_at) },
     { key: 'status', label: 'Status', render: (r) => <Badge tone={STATUS_TONE[r.status] || 'warn'}>{cap(r.status)}</Badge> },
@@ -181,7 +182,7 @@ const AdminPayouts = () => {
         )}
         {r.status === 'approved' && (
           <>
-            <Btn size="sm" onClick={() => act(adminReleasePayoutRoute, r.id)}>Pay via Route</Btn>
+            {r.notes !== 'Referral reward' && <Btn size="sm" onClick={() => act(adminReleasePayoutRoute, r.id)}>Pay via Route</Btn>}
             <Btn variant="outline" size="sm" onClick={() => setModal({ kind: 'pay', id: r.id })}>Mark Paid</Btn>
           </>
         )}
@@ -202,7 +203,7 @@ const AdminPayouts = () => {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Payouts" subtitle="Approve, reject, and mark host payout requests as paid."
+      <PageHeader title="Payouts" subtitle="Booking and sale payouts are automatic. Referral rewards land here: approve, pay by bank transfer, then mark as paid."
         actions={(
           <Btn size="sm" icon="refresh" disabled={reconciling} onClick={runReconcile}
             title="Run the payout reconciler now (create/finalize transfers, sync bank-settlement status)">
@@ -225,8 +226,8 @@ const AdminPayouts = () => {
                 Funds owed to hosts that are <strong className="adm-t2">not yet in the payout queue</strong>.
                 {' '}<span className="font-medium text-[color:var(--adm-warn)]">In Clearing</span> and
                 {' '}<span className="font-medium text-[color:var(--adm-info)]">Pending Completion</span> mature over the settlement window (time-based).
-                A host can request a payout once <span className="font-medium text-[color:var(--adm-ok)]">Available</span> reaches the
-                {' '}{inr(clearing.threshold)} minimum.
+                Payouts are automatic; <span className="font-medium text-[color:var(--adm-ok)]">Available</span> is money with no transfer yet
+                {' '}(minimum {inr(clearing.threshold)}).
               </p>
               <Table columns={clearingColumns} rows={clearingList.rows} rowKey={(h) => h.host_id} onRowClick={(h) => openDetail(clearingPanel(h, clearing.threshold))}
                 empty={<Empty>No host funds in clearing right now.</Empty>} footer={<Pager {...clearingList.pager} noun="hosts" />} />

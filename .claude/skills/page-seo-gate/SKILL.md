@@ -37,6 +37,17 @@ blog optimizer use. The checklist below IS that engine's dimensions.
    schema, it lands in both per `bas-seo-schema`. New route → register the first segment in BOTH
    reserved lists (`client/src/config/reservedSegments.js`, `server/config/reservedNamespaces.js`).
 
+## Writing rules — load first
+Before writing or rewriting ANY reader-facing text (title, description, body, FAQ, CTA), load the
+team writing skill `meeticulous-skills:meeticulous` (private repo `sndatarkar/meeticulous-skills`).
+It owns the facts, prices and voice; this skill owns scoring and shipping.
+- Run its `check_copy.py` on the new text. An ERROR blocks the PR, whatever the score.
+- **Facts beat score.** Never reword a price, fee or limit, or add a claim, to win a point.
+- Prices in code come from `client/src/data/plans.js` (`PRICES`). If it disagrees with the skill's
+  `facts.md`, STOP and ask the founder.
+- That skill hands finished drafts back to this one. If you came from it, don't load it again.
+- Not installed? Say so in the report, use `PRICES` for every number, and list the copy as NEEDS YOU.
+
 ## The checklist = the scorer's dimensions (fix location in parens)
 **SEO axis** (`server/services/seo/scoring/seoScore.js`):
 - `indexability` — HTTP 200, not `noindex`, not robots-blocked (`client/public/robots.txt`).
@@ -87,6 +98,7 @@ blog optimizer use. The checklist below IS that engine's dimensions.
 - No score caps tripped (HTTP≠200, noindex, robots block, cross-canonical, thin content).
 - ≥1 valid entity JSON-LD present; FAQPage only if a visible FAQ exists; no duplicate `@type`.
 - Canonical self-referential + absolute; one non-generic H1; title/description within limits.
+- Any copy changed here passes the writing skill's `check_copy.py` with 0 errors.
 - No fabricated rating/stat/URL used to clear a dimension.
 - Bot curl shows the scored content in the shipped HTML (rule 2).
 Any failure → FAIL, no PR.

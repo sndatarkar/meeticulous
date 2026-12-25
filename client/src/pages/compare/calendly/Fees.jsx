@@ -3,7 +3,7 @@
 
 import { Link } from 'react-router-dom';
 import { Check, ShieldCheck } from 'lucide-react';
-import { FREE_PLAN, PREMIUM_PLAN, STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT } from '../../../data/plans';
+import { GATEWAY_FEE_PCT, PRICES, FREE_PLAN, PREMIUM_PLAN, STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT } from '../../../data/plans';
 import { inr, COMMISSION, BOOKING_FEE, EXAMPLE_PRICE, EXAMPLE_PAYOUT, TITLE, INSET, FOCUS } from './shared';
 
 const PLANS = [
@@ -26,9 +26,9 @@ const PLANS = [
 ];
 
 const FEES = [
-  [inr(BOOKING_FEE), 'Clients pay this per paid appointment of ₹300+, GST included'],
-  ['~2%', 'Gateway charge, passed through at cost'],
-  ['0.1%', 'TDS on payout with your PAN on file, 5% without. Plus 0.5% TCS if GST-registered'],
+  [inr(BOOKING_FEE), `Clients pay this per paid appointment of ${PRICES.feeFloor}+, GST included`],
+  [PRICES.gateway, `Gateway charge (Razorpay's ${GATEWAY_FEE_PCT}% plus 18% GST), passed through at cost`],
+  [PRICES.tds, `TDS on payout with your PAN on file, ${PRICES.tdsNoPan} without. Plus ${PRICES.tcs} TCS if GST-registered`],
   [EXAMPLE_PAYOUT, `Indicative payout on ${inr(EXAMPLE_PRICE)}, on ${PREMIUM_PLAN.name}`],
 ];
 

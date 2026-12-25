@@ -62,9 +62,9 @@ describe('<Footer>', () => {
     expect(a.getAttribute('rel')).toContain('noopener');
   });
 
-  test('Membership and Marketplace are "Soon": text, not links', () => {
+  test('Browse memberships and Marketplace are "Soon": text, not links', () => {
     renderFooter();
-    ['Membership', 'Marketplace'].forEach((t) => {
+    ['Browse memberships', 'Marketplace'].forEach((t) => {
       expect(linkIn('Explore', t)).toBeUndefined();
       const li = [...col('Explore').querySelectorAll('li')].find((x) => x.textContent.startsWith(t));
       expect(li.textContent).toBe(`${t} · Soon`);

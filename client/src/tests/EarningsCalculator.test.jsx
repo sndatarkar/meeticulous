@@ -79,7 +79,7 @@ describe('EarningsCalculator', () => {
 
   it('shows Pro prices GST-inclusive, never the ex-GST base', () => {
     setup();
-    expect(screen.getByText(/₹1,199\/yr \(₹99\/mo\), GST included/)).toBeTruthy();
+    expect(screen.getByText(/₹1,199\/yr \(about ₹100 a month\), GST included/)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/1,016|168\.64/);
   });
 });

@@ -54,7 +54,7 @@ Think Topmate.io or Cal.com, but with an opinionated Indian payment stack (Razor
 **Money flow example (Starter host, ₹1,000 appointment, PAN on file, not GST-registered):**
 ```
 Guest pays:    ₹1,010.00  (₹1,000 + ₹10 Platform Fee, GST included)
-Host gets:     ₹888.80    (₹1,000 − ₹90 commission − ~₹20.20 gateway − ₹1 TDS)
+Host gets:     ₹885.16    (₹1,000 − ₹90 commission − ~₹23.84 gateway − ₹1 TDS)
 Platform keeps: ₹84.74    (₹8.47 fee + ₹76.27 commission, both ex-GST)
 ```
 

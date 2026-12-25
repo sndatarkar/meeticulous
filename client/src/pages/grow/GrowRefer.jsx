@@ -26,7 +26,7 @@ const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numer
 
 const STEPS = [
   { icon: Link2, text: 'Another creator signs up as a host with your link.' },
-  { icon: UserPlus, text: 'They pay for a plan.' },
+  { icon: UserPlus, text: 'They pay for Pro. On a monthly plan, it counts from the second payment.' },
   { icon: Gift, text: 'After a short review, your cash reward lands in your payout balance.' },
 ];
 
@@ -131,7 +131,7 @@ export default function GrowRefer() {
               <Banknote className="h-5 w-5 shrink-0 text-faint" strokeWidth={2} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-semibold text-ink">Rewards go to your payout balance</span>
-                <span className="block truncate text-[12.5px] text-muted">Verify your PAN and bank to withdraw</span>
+                <span className="block truncate text-[12.5px] text-muted">Verify your PAN and bank so we can pay you</span>
               </span>
               <ChevronRight className="h-5 w-5 shrink-0 text-faint" strokeWidth={2} />
             </Link>
