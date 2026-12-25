@@ -111,18 +111,6 @@
           "taking over about ₹1,530 a month in appointments? Pro already costs less than Starter."
         ]
       ]
-    },
-    {
-      "table": "blogs",
-      "column": "body",
-      "id": "20b76e87-87c2-4c84-84bf-2607420d2cc5",
-      "label": "introducing-free-ai-appointment-booking-app",
-      "edits": [
-        [
-          "Starter is free and takes a 9% platform commission only when a client actually pays you, and Pro takes 0% commission on appointments for a flat monthly or yearly price.",
-          "Starter is free and takes 9% only when a client actually pays you, with the payment charge, GST, TDS and TCS included once your PAN is on file. Pro takes 0% commission on appointments for a flat monthly or yearly price, and you pay only the payment charge and tax."
-        ]
-      ]
     }
   ],
   "newFaqs": [
@@ -153,6 +141,7 @@
     "how-to-market-digital-products": "de8ab6aa6d98822361a1ea2f2e07b7ee",
     "how-to-sell-digital-products-online": "86994574c5a475aafe179d64f0960b8e",
     "how-to-thank-customers-for-feedback": "8f91e8b3f21104f968e75767984044d5",
+    "introducing-free-ai-appointment-booking-app": "4e4b88bbf588b48c1231a507f2e8babb",
     "paid-appointment-booking-apps-india": "321db31004a28a5a8ea6d6d9897757b9",
     "sell-courses-and-consultations-india": "a6b59b40497fa4513d99c070dca5e68f",
     "topmate-alternatives-india": "1e20041deec235e65e2ac5b0e8119d7b",
