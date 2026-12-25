@@ -51,7 +51,7 @@ export default function LinkAgain({ productId, productPath }) {
         <input id="link-email" type="email" required inputMode="email" autoComplete="email" value={email}
           onChange={(e) => { setEmail(e.target.value); setSent(false); }} />
       </div>
-      {sent && <OtpSlots value={otp} autoFocus aria-label="6-digit code" disabled={busy} answer={answer}
+      {sent && <OtpSlots className="w-full [&_.otp-slots]:justify-start" value={otp} autoFocus aria-label="6-digit code" disabled={busy} answer={answer}
         onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} />}
       <button type="submit" className="mt-btn" disabled={busy || !address || (sent && otp.length !== 6)}>
         {sent ? 'Get my link' : 'Send my code'}
