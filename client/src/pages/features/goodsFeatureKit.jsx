@@ -68,7 +68,7 @@ export function PlanKeep({ unitPrice, unitLabel, countLabel, start = 10, max = 2
         {card(PREMIUM_PLAN.name, `${inr(PREMIUM_PLAN.monthly)} / month or ${inr(PREMIUM_PLAN.yearly)} / year`, PRO_GOODS_COMMISSION_PCT, true)}
       </div>
       <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-ink/75">
-        Buyers pay exactly your price, with no Platform Fee. The gateway fee and TDS/TCS are on us; your invoice shows the full breakdown.
+        Buyers pay exactly your price, with no Platform Fee. The gateway fee and TDS/TCS are included in the commission; your invoice shows the full breakdown.
         {' '}<Link to="/pricing" className="font-semibold text-maroon underline underline-offset-4">Compare plans</Link>
       </p>
     </div>

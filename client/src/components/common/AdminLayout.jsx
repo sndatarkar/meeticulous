@@ -8,6 +8,7 @@ import CommandPalette from '../admin/CommandPalette';
 import NotificationBell from '../admin/NotificationBell';
 import AdminEscalationRinger from '../admin/AdminEscalationRinger';
 import { ConfirmHost } from '../admin/ui/ConfirmDialog';
+import { DetailHost } from '../admin/ui/DetailPanel';
 import { useAdminTheme } from '../admin/useAdminTheme';
 import { adminOpsSummary } from '../../services/api';
 
@@ -36,6 +37,8 @@ const AdminLayout = ({ children }) => {
   const [mobileOpen,  setMobileOpen]  = useState(false);
   const [theme, toggleTheme] = useAdminTheme();
   const dark = theme === 'dark';
+  const [collapsed,   setCollapsed]   = useState(() => { try { return localStorage.getItem('adm_nav') === 'rail'; } catch { return false; } });
+  const toggleNav = () => setCollapsed(c => { try { localStorage.setItem('adm_nav', c ? 'full' : 'rail'); } catch { /* private mode */ } return !c; });
   const [showQuick,   setShowQuick]   = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -106,10 +109,11 @@ const AdminLayout = ({ children }) => {
     <div className={`admin-shell adm-canvas min-h-screen ${dark ? 'dark' : ''}`} style={{ fontFamily:"var(--font-body)" }}>
       <AdminEscalationRinger />
       <ConfirmHost />
+      <DetailHost />
 
       {/* Desktop stacked sidebar (lg+) */}
       <StackSidebar nav={nav} pathname={location.pathname} counts={counts}
-        onOpenPalette={() => setPaletteOpen(true)} onLogout={handleLogout} />
+        onOpenPalette={() => setPaletteOpen(true)} onLogout={handleLogout} collapsed={collapsed} onToggle={toggleNav} />
 
       {/* Mobile drawer — every visible section stacked (rail + sidebar collapse into one) */}
       {mobileOpen && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={() => setMobileOpen(false)} />}
@@ -133,7 +137,7 @@ const AdminLayout = ({ children }) => {
         </div>
       </aside>
 
-      <div className="min-w-0 flex flex-col min-h-screen lg:ml-[272px]">
+      <div className={`min-w-0 flex flex-col min-h-screen ${collapsed ? 'lg:ml-[72px]' : 'lg:ml-[272px]'}`}>
         <header className="adm-header sticky top-0 z-20 h-[60px] flex items-center gap-3 px-4 md:px-5 flex-shrink-0">
           <button onClick={() => setMobileOpen(o => !o)} aria-label="Open menu"
             className="grid h-10 w-10 place-items-center rounded-lg adm-t3 adm-hoverable transition-colors flex-shrink-0 lg:hidden">

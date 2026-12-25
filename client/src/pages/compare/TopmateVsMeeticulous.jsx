@@ -8,7 +8,9 @@ import Footer from "../../components/common/Footer";
 import { ogCard } from "../../config/ogImages";
 import { SITE_URL, comparisonGraphJsonLd } from "../../utils/seo";
 import { FAQ as TOPMATE_FAQ, PRICE_LINE } from "../../components/lp/lpData";
-import { PREMIUM_PLAN } from "../../data/plans";
+import { PRICES, PREMIUM_PLAN } from "../../data/plans";
+import { ALL_IN_EXAMPLE_LINE, ALL_IN_LINE, TOPMATE_BILL } from "../../data/allIn";
+import { WholeBillSection } from "../../components/pricing/WholeBill";
 
 import LpHero from "../../components/lp/LpHero";
 import LpCreatorsCarousel from "../../components/lp/LpCreatorsCarousel";
@@ -29,8 +31,8 @@ import { useHideChrome } from "../../context/ChromeContext";
 // Analytics slug kept from the old /lp URL so LP_VIEWED / LP_CTA_CLICKED history stays continuous.
 const SLUG = "topmate-vs-meeticulous";
 const CANONICAL = `${SITE_URL}/compare/topmate-alternative`;
-const TITLE = "Topmate Alternative: 0% Commission on Pro Appointments";
-const DESCRIPTION = `Meeticulous is a Topmate alternative for Indian creators: 0% appointment commission on ${PREMIUM_PLAN.name} (${PRICE_LINE}) and UPI at booking.`;
+const TITLE = `Topmate Alternative: ${PRICES.starterCut} Is the Whole Bill | Meeticulous`;
+const DESCRIPTION = `On a ₹1,000 session you'd get about ${TOPMATE_BILL.hostGets} on Topmate and ${PRICES.starterOn1000} on Meeticulous Starter. ${PREMIUM_PLAN.name} takes ${PRICES.proCut} of appointments for ${PRICE_LINE}.`;
 
 const TopmateVsMeeticulous = () => {
   useHideChrome();
@@ -52,7 +54,7 @@ const TopmateVsMeeticulous = () => {
         canonical={CANONICAL}
         jsonLd={comparisonGraphJsonLd({
           canonical: CANONICAL,
-          name: "Topmate Alternative: 0% Commission on Pro Appointments",
+          name: TITLE,
           description: DESCRIPTION,
           breadcrumbName: "Topmate Alternative",
           faqs: TOPMATE_FAQ,
@@ -66,7 +68,7 @@ const TopmateVsMeeticulous = () => {
               Meeticulous
             </span>
             <span className="hidden rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary sm:inline">
-              0% appointment commission on Pro
+              {ALL_IN_LINE}
             </span>
           </div>
         </div>
@@ -74,6 +76,10 @@ const TopmateVsMeeticulous = () => {
 
       {/* ───── Blocks ───── */}
       <LpHero />
+      <WholeBillSection
+        title={`Topmate says ${TOPMATE_BILL.pct}. Here is the whole bill.`}
+        sub={`Then it adds GST and the payment charge. Our ${PRICES.starterCut} on Starter already covers both, and TDS and TCS. ${ALL_IN_EXAMPLE_LINE}`}
+      />
       <LpCreatorsCarousel />
       <LpFlash />
       <LpAccordion />

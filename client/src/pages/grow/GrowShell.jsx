@@ -36,7 +36,7 @@ export const useCopyPageLink = (username, onCopied) => useCallback(async () => {
 
 export const ring = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 export const card = 'rounded-[24px] bg-white';
-export const serif = 'font-serif font-normal italic text-pink';
+export const bandAccent = 'not-italic text-pink';
 // Sideways-scrolling rows on a phone: fade both ends so a cut-off chip reads as
 // "swipe for more", not as a broken label (MOBILE_APP_UI 3.5). Off from lg up.
 const edgeFade = '[mask-image:linear-gradient(90deg,transparent,black_16px,black_calc(100%_-_16px),transparent)] lg:[mask-image:none]';
@@ -49,7 +49,7 @@ export const BandPrimary = ({ children, to, ...p }) => (to
   ? <Link to={to} className={cn(bandBtn, tappable, 'bg-white text-maroon hover:bg-pink-100')}>{children}</Link>
   : <button type="button" className={cn(bandBtn, 'bg-white text-maroon hover:bg-pink-100')} {...p}>{children}</button>);
 export const BandGhost = ({ children, href, ...p }) => (href
-  ? <a href={href} target="_blank" rel="noreferrer" className={cn(bandBtn, tappable, 'bg-maroon-700 text-white ring-2 ring-inset ring-white/35 hover:ring-white/60')}>{children}</a>
+  ? <a href={href} target="_blank" rel="noreferrer" className={cn(bandBtn, tappable, 'bg-maroon-700 text-white ring-2 ring-inset ring-white/35 hover:ring-white/60')} {...p}>{children}</a>
   : <button type="button" className={cn(bandBtn, 'bg-maroon-700 text-white ring-2 ring-inset ring-white/35 hover:ring-white/60')} {...p}>{children}</button>);
 
 /* ── Tabs — real links over the old routes. ─────────────────────────────── */

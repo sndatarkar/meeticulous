@@ -62,7 +62,7 @@ A membership doesn't include one-to-one sessions or discounts on your services. 
 
 ## How much commission does Meeticulous take on memberships?
 
-**12% on Starter and 6% on Pro, everything included.** The payment gateway fee and TDS/TCS are on us, so you keep 88% (Starter) or 94% (Pro) of every charge, renewals included. On a ₹500 monthly membership that's ₹440 or ₹470 a month per member. Members pay no Platform Fee. The rate follows your plan on the day of each charge. See [Pricing and commission](/help/docs/pricing-and-commission).
+**{{starterGoods}} on Starter and {{proGoods}} on Pro, everything included.** The payment gateway fee and TDS/TCS are included in the commission, so you keep {{starterGoodsKept}} (Starter) or {{proGoodsKept}} (Pro) of every charge, renewals included. On a ₹1,000 monthly membership that's {{starterGoodsOn1000}} or {{proGoodsOn1000}} a month per member. Members pay no Platform Fee. The rate follows your plan on the day of each charge. See [Pricing and commission](/help/docs/pricing-and-commission).
 
 ## Do I need KYC to sell memberships?
 

@@ -79,7 +79,7 @@ export default function Hero({ lead }) {
             </div>
           ))}
         </dl>
-        <p className="mb-0 mt-5 text-sm text-[color:var(--fg-2)]">Subscription prices only. Commission, the {PLATFORM_FEE_LABEL} and payment gateway fees are separate.</p>
+        <p className="mb-0 mt-5 text-sm text-[color:var(--fg-2)]">Subscription prices only. Commission and the {PLATFORM_FEE_LABEL} are separate, and so is the payment charge on Meeticulous {PREMIUM_PLAN.name} and {C.name}.</p>
       </div>
 
       <div className="tc-tiles tc-tiles--row grid pb-8 lg:hidden" aria-hidden="true">

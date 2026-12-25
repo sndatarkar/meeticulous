@@ -8,8 +8,10 @@
 
    PROFILES + COHORTS use real testimonial hosts (data/testimonials.js).
    ════════════════════════════════════════════════════════════════════ */
-import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, GST_INVOICE_LINE } from "../../data/plans";
+import { PRICES, FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, GST_INVOICE_LINE } from "../../data/plans";
 import { COMPETITORS, CHECKED_LABEL } from "../../data/competitors";
+import { ALL_IN_LINE, ALL_IN_NO_PAN, ALL_IN_VS_TOPMATE, PRO_LINE, TOPMATE_BILL } from "../../data/allIn";
+import { EXAMPLE_PAYOUTS } from '../../lib/morPricing.js';
 
 const CDN = "/images/testimonials";
 const TM = COMPETITORS.topmate;
@@ -19,7 +21,8 @@ const COMMISSION = { free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISS
 const PRODUCT_COMMISSION = ROW("Commission on products, courses & memberships");
 // Free-plan limits as plans.js words them, e.g. "2 free services".
 const FREE_SERVICES = ROW("Free (₹0) services").free.tip.split(" — ")[0];
-// Monthly sales at which a flat Pro fee equals Topmate's 10% cut.
+// Monthly sales at which a flat Pro fee equals Topmate's 10% cut. Both hosts pay a payment charge
+// on top, so it cancels out; Topmate's GST is left out, which makes this figure cautious.
 const BREAKEVEN = PREMIUM_PLAN.monthly * 10;
 export const PRICE_LINE = `${inr(PREMIUM_PLAN.monthly)} a month`;
 export const PER_DAY_LINE = `under ₹4 a day billed yearly (${inr(PREMIUM_PLAN.yearly)} a year)`;
@@ -80,21 +83,12 @@ export const CAPABILITIES = [
 ];
 
 /* ─── Block 5: testimonials (reused from Home.jsx — real hosts) ─── */
-export const TESTIMONIALS = [
-  { quote: "Half my day used to go in 'is a cabin free at 4?' WhatsApps. Now people just book it themselves.", name: "Mukesh Tidke", role: "Coworking Space Owner", avatar: `${CDN}/mukesh-tidke.webp` },
-  { quote: "Clients book site-visit slots straight off my link and pay upfront. No more chasing dates over WhatsApp.", name: "Ar. Pranav Kadoo", role: "Architect", avatar: `${CDN}/pranav-kadoo.webp` },
-  { quote: "I send the link, they pick a slot, payment's sorted before the call. No more awkward money talk.", name: "Vishal Chaware", role: "Salesforce Developer", avatar: `${CDN}/vishal-chaware.webp` },
-  { quote: "Set up my weekend mentoring in one evening and kind of forgot about it. Slots fill, money's already in.", name: "Sangharata Somkuvar", role: "DevOps Engineer", avatar: `${CDN}/sangharata-somkuvar.webp` },
-  { quote: "My patients forget appointments easily. The reminder texts have honestly been a lifesaver.", name: "Dr. Yukta Bawankar", role: "Physiotherapist", avatar: `${CDN}/yukta-bawankar.webp` },
-  { quote: "Stuck the link in my Insta bio. Looks way better than sending a GPay QR after the call.", name: "Happy Singh", role: "Creative Lead", avatar: `${CDN}/happy-singh.webp` },
-  { quote: "Honestly I picked it because 0% commission. I charge for audits and Meeticulous doesn't take a cut.", name: "Arjun Ravikumar", role: "Performance Marketer", avatar: `${CDN}/arjun-ravikumar.webp` },
-  { quote: "I run mentoring calls on the side — slots fill, payment's sorted, zero admin after work hours.", name: "Tushar Malvi", role: "Management Trainee, ECL", avatar: `${CDN}/tushar-malvi.webp` },
-];
+export { TESTIMONIALS } from '../../data/testimonials';
 
 /* ─── Block 6: bento grid ("What you get") ─── */
 export const BENTO = [
   { big: COMMISSION.premium, label: `appointment commission on ${PREMIUM_PLAN.name}`, sub: `A flat ${PRICE_LINE}, ${PER_DAY_LINE}.`, color: "c-pink", span: false },
-  { big: COMMISSION.free, label: `on the free ${FREE_PLAN.name} plan`, sub: `Move to ${PREMIUM_PLAN.name} whenever it pays off.`, color: "c-violet", span: false },
+  { big: COMMISSION.free, label: `on the free ${FREE_PLAN.name} plan`, sub: `The payment charge, GST, TDS and TCS are in it. Move to ${PREMIUM_PLAN.name} whenever it pays off.`, color: "c-violet", span: false },
   { big: "UPI", label: "and cards at booking", sub: "Razorpay checkout, settled to your Indian bank after a one-time KYC.", color: "c-blue", span: false },
   { big: "GST", label: "invoices for our own fees", sub: GST_INVOICE_LINE, color: "c-emerald", span: false },
   { big: "1 link", label: "for everything you sell", sub: "Sign in with Google, claim your page, add services and share it.", color: "c-amber", span: false },
@@ -109,6 +103,8 @@ export const BENTO = [
    ──────────────────────────────────────────────────────────────────── */
 export const COMPARE_TM = [
   { f: "Commission on 1:1 sessions", bas: `${COMMISSION.premium} on ${PREMIUM_PLAN.name}, ${COMMISSION.free} on ${FREE_PLAN.name}`, tm: "10% of each sale", win: true },
+  { f: "Payment charge and GST on 1:1 sessions", bas: `Included in the ${COMMISSION.free} on ${FREE_PLAN.name}; at cost on ${PREMIUM_PLAN.name}`, tm: "Added on top of the 10%", win: true },
+  { f: "You charge ₹1,000 for a session, you get", bas: `${PRICES.starterOn1000} on ${FREE_PLAN.name}, ${EXAMPLE_PAYOUTS.pro} on ${PREMIUM_PLAN.name}`, tm: `About ${TOPMATE_BILL.hostGets}`, win: true },
   // Products are a trade-off, not a win: Pro is below Topmate's 10%, Starter is above it.
   { f: "Commission on digital products, courses & memberships", bas: `${PRODUCT_COMMISSION.premium} on ${PREMIUM_PLAN.name}, ${PRODUCT_COMMISSION.free} on ${FREE_PLAN.name}`, tm: "10% of each sale", win: null },
   { f: "Marketplace sales to new customers", bas: `Same rates as above`, tm: "20% of each sale", win: true },
@@ -121,15 +117,16 @@ export const COMPARE_TM = [
   { f: "Creator marketplace", bas: "Explore page, growing", tm: "Yes, larger today", win: false },
 ];
 
-export const COMPARE_NOTE = `Checked against Topmate's homepage, pricing page and fees page in ${CHECKED_LABEL}.`;
+export const COMPARE_NOTE = `Checked against Topmate's homepage, pricing page and fees page in ${CHECKED_LABEL}. Payouts are for your own link, with your PAN on file and a ${PRICES.gateway} payment charge on Topmate, which doesn't publish an exact one.`;
 export const COMPARE_SOURCE = TM.source;
 
 /* ─── Block 7: FAQ (answer-first, facts only; feeds the FAQPage JSON-LD) ─── */
 export const FAQ = [
-  { q: "Is Meeticulous a good Topmate alternative?", a: `Yes, if most of your income is 1:1 sessions. Meeticulous takes ${COMMISSION.premium} commission on appointments on ${PREMIUM_PLAN.name} for a flat ${PRICE_LINE}, or ${COMMISSION.free} on the free ${FREE_PLAN.name} plan. Digital products, courses and memberships carry ${PRODUCT_COMMISSION.premium} on ${PREMIUM_PLAN.name} and ${PRODUCT_COMMISSION.free} on ${FREE_PLAN.name}. Clients pay by UPI or card at booking. Topmate takes 10% of each sale, with no subscription.` },
-  { q: "How much commission does Topmate take?", a: `Topmate's pricing page lists 10% of each sale made through your profile or link, and 20% on marketplace sales to new customers (checked ${CHECKED_LABEL}). Meeticulous takes ${COMMISSION.free} on appointments on the free ${FREE_PLAN.name} plan and ${COMMISSION.premium} on ${PREMIUM_PLAN.name}; on digital products, courses and memberships it is ${PRODUCT_COMMISSION.free} on ${FREE_PLAN.name} and ${PRODUCT_COMMISSION.premium} on ${PREMIUM_PLAN.name}.` },
-  { q: "When does Pro cost less than Topmate?", a: `For 1:1 sessions, once you sell more than about ${inr(BREAKEVEN)} a month. At that point Topmate's 10% equals the flat ${PRICE_LINE} for ${PREMIUM_PLAN.name}, and every rupee above it costs you nothing extra in commission. Below that, the free ${FREE_PLAN.name} plan at ${COMMISSION.free} costs less than Topmate's 10%.` },
-  { q: "Are there any other fees on Meeticulous?", a: `Your client pays a flat ₹10 Platform Fee (GST included, appointments of ₹300+) on each paid booking. Separately, indicative payment gateway charges (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) apply on payout as Indian tax law requires. On a ₹1,000 booking on ${PREMIUM_PLAN.name}, indicative payout is ₹978.80.` },
+  { q: "Is Meeticulous a good Topmate alternative?", a: `Yes, if most of your income is 1:1 sessions. Meeticulous takes ${COMMISSION.premium} commission on appointments on ${PREMIUM_PLAN.name} for a flat ${PRICE_LINE}, or ${COMMISSION.free} on the free ${FREE_PLAN.name} plan, with the payment charge and tax included. Digital products, courses and memberships carry ${PRODUCT_COMMISSION.premium} on ${PREMIUM_PLAN.name} and ${PRODUCT_COMMISSION.free} on ${FREE_PLAN.name}. Clients pay by UPI or card at booking. Topmate takes 10% of each sale, then GST and a payment charge, with no subscription.` },
+  { q: "How much commission does Topmate take?", a: `Topmate's pricing page lists 10% of each sale made through your profile or link, and 20% on marketplace sales to new customers (checked ${CHECKED_LABEL}). Topmate adds GST on its fee and a payment charge on top. Meeticulous takes ${COMMISSION.free} on appointments on the free ${FREE_PLAN.name} plan, with all of that included, and ${COMMISSION.premium} on ${PREMIUM_PLAN.name}; on digital products, courses and memberships it is ${PRODUCT_COMMISSION.free} on ${FREE_PLAN.name} and ${PRODUCT_COMMISSION.premium} on ${PREMIUM_PLAN.name}.` },
+  { q: "How much do I get from a ₹1,000 session?", a: `${ALL_IN_VS_TOPMATE} That is on the free ${FREE_PLAN.name} plan, with your PAN on file. On ${PREMIUM_PLAN.name}, you'd get ${EXAMPLE_PAYOUTS.pro}. Topmate doesn't publish an exact payment charge, so we used ${PRICES.gateway}.` },
+  { q: "When does Pro cost less than Topmate?", a: `For 1:1 sessions, once you sell more than about ${inr(BREAKEVEN)} a month. At that point Topmate's 10% equals the flat ${PRICE_LINE} for ${PREMIUM_PLAN.name}, before the GST Topmate adds. You pay a payment charge on both. Below that, the free ${FREE_PLAN.name} plan costs less: ${COMMISSION.free} with everything in it, against Topmate's 10% plus GST and a payment charge.` },
+  { q: "Are there any other fees on Meeticulous?", a: `Your client pays a flat ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+) on each paid booking. On ${FREE_PLAN.name}, nothing else: ${ALL_IN_LINE} It covers the payment charge, GST, TDS and TCS. ${ALL_IN_NO_PAN} On ${PREMIUM_PLAN.name} appointments: ${PRO_LINE} That is a payment charge of ${PRICES.gatewayFull}, TDS of ${PRICES.tds}, and ${PRICES.tcs} TCS if you are GST-registered. On a ₹1,000 booking on ${PREMIUM_PLAN.name}, you get ${EXAMPLE_PAYOUTS.pro}.` },
   { q: "Can my clients pay by UPI, and do I get paid in rupees?", a: "Yes. Clients pay upfront by UPI or card through Razorpay, and your earnings settle to your Indian bank account in rupees after a one-time KYC. There's no foreign-currency conversion." },
   { q: "Do I get GST invoices automatically?", a: `Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.` },
   { q: "How do payouts work?", a: `Clients pay upfront when they book. Meeticulous pays your earnings to your bank account about 24 hours after the session, once your one-time KYC is done. On Topmate you ask for a withdrawal: payouts in India arrive within 7 days, and your first withdrawal opens 7 days after your first sale (checked ${CHECKED_LABEL}).` },

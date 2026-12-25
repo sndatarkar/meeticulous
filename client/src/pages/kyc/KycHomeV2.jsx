@@ -10,7 +10,7 @@ import { Skeleton } from '../../components/dashboard/ui';
 import { InsightBand, Panel, cn, inr } from '../../components/dashboard/ui/v2';
 import { PinnedAction, ring, tappable } from '../money/MoneyV2';
 
-const serif = 'font-serif font-normal italic text-pink';
+const bandAccent = 'not-italic text-pink';
 
 // What the page says for each KYC state. Exported for tests.
 export const kycCopy = (kyc) => {
@@ -78,7 +78,7 @@ export default function KycHomeV2() {
     <div className="flex flex-col gap-5 lg:gap-6">
       {head}
       <InsightBand mascot="rupy" compact className="sm:py-6" eyebrow={c.eyebrow}
-        title={<>{c.title[0]} <em className={serif}>{c.title[1]}</em></>} sub={c.sub}
+        title={<>{c.title[0]} <em className={bandAccent}>{c.title[1]}</em></>} sub={c.sub}
         actions={(c.action || c.secondary) ? (
           <span className={cn(c.action ? 'hidden lg:contents' : 'contents')}>
             <button type="button" onClick={start}

@@ -12,7 +12,7 @@ import '../simplybookComparison.css';
 
 // Table rows: [label, Meeticulous (plans.js / verified facts), SimplyBook.me (competitors.js)].
 const ROWS = [
-  ['Free plan', `Yes: unlimited bookings, ${commission.free} commission`, SB.freePlan],
+  ['Free plan', `Yes: unlimited bookings, ${commission.free} commission, payment charge and tax included`, SB.freePlan],
   ['Bookings a month on the free plan', 'No cap', `Up to ${CAP}`],
   ['Paid plan from', `${MONTHLY} / month (${YEARLY} / year)`, SB.paidFrom],
   ['Billing currency', 'INR, GST included', SB.currency],

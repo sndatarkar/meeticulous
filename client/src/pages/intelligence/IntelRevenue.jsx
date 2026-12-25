@@ -15,7 +15,7 @@ import { getIntelligenceMoney } from '../../services/api';
 import { Skeleton } from '../../components/dashboard/ui';
 import { BarChart, InsightBand, Panel, RankedBars, Tile, cn, inr } from '../../components/dashboard/ui/v2';
 import { periodStart } from '../money/earningsModel';
-import { BandLink, Failed, Fact, Loading, Notice, linkBtn, monthLabel, monthLong, plural, serif, useInsight } from './insightsUi';
+import { BandLink, Failed, Fact, Loading, Notice, linkBtn, monthLabel, monthLong, plural, bandAccent, useInsight } from './insightsUi';
 
 const PERIODS = [
   { value: 'all', label: 'All time', phrase: '' },
@@ -24,13 +24,16 @@ const PERIODS = [
   { value: 'year', label: 'This year', phrase: ' this year' },
 ];
 
-// Pure, tested: the deduction lines worth showing — ₹0 lines hidden.
+// Pure, tested: the deduction lines worth showing — ₹0 lines hidden. On all-in bookings the
+// payment charge was ours: with nothing else to show there, the line says so (4th item).
 export const deductionLines = (s) => [
   ['Commission', s.commission || 0, 'Including GST'], // commissionGst is already inside it
   ['Platform fee', (s.platformFee || 0) + (s.platformFeeGst || 0), 'Including GST'],
-  ['Payment gateway', s.razorpayFee || 0, 'Fee and tax'],
+  s.razorpayPaidByUs > 0 && !(s.razorpayFee > 0)
+    ? ['Payment gateway', 0, 'Fee and tax', 'Paid by us']
+    : ['Payment gateway', s.razorpayFee || 0, s.razorpayPaidByUs > 0 ? 'Fee and tax, older or Pro bookings' : 'Fee and tax'],
   ['Refunded', s.refunded || 0, 'Returned to guests'],
-].filter(([, v]) => v > 0);
+].filter(([, v, , note]) => v > 0 || note);
 
 // Pure, tested: chart labels for the monthly series ("Oct", or "Oct 25" across years).
 export const monthSeries = (byMonth = []) => {
@@ -67,10 +70,10 @@ const WentPanel = ({ s }) => {
           <span className="text-[14px] text-ink">Guests paid</span>
           <span className="text-[14.5px] font-semibold tabular-nums text-ink">{inr(s.gross)}</span>
         </li>
-        {lines.map(([label, v, hint]) => (
+        {lines.map(([label, v, hint, note]) => (
           <li key={label} className="flex items-baseline justify-between gap-3 py-2.5">
             <span className="min-w-0 text-[14px] text-ink">{label} <span className="text-[12.5px] text-faint">· {hint}</span></span>
-            <span className="shrink-0 text-[14.5px] font-semibold tabular-nums text-rose-600">−{inr(v)}</span>
+            <span className="shrink-0 text-[14.5px] font-semibold tabular-nums text-rose-600">{note ? <span className="text-ink">{note}</span> : <>−{inr(v)}</>}</span>
           </li>
         ))}
         {taxed && (
@@ -208,8 +211,8 @@ const IntelRevenue = () => {
   const band = !data ? null : has ? (
     <InsightBand mascot="tara" eyebrow={`Revenue${p.phrase ? ` · ${p.label}` : ''}`}
       title={kept != null
-        ? <>You keep {inr(kept)} <em className={serif}>of every ₹100 guests pay.</em></>
-        : <>{plural(s.bookings, 'paid booking')} <em className={serif}>{p.phrase ? p.phrase.trim() : 'so far'}.</em></>}
+        ? <>You keep {inr(kept)} <em className={bandAccent}>of every ₹100 guests pay.</em></>
+        : <>{plural(s.bookings, 'paid booking')} <em className={bandAccent}>{p.phrase ? p.phrase.trim() : 'so far'}.</em></>}
       sub={[
         commission > 0 && `Commission took ${inr(commission)}${p.phrase}.`,
         pending > 0 && `${inr(pending)} is on its way to your bank.`,
@@ -217,7 +220,7 @@ const IntelRevenue = () => {
       actions={<BandLink to="/dashboard/payments/payouts">See payouts <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></BandLink>} />
   ) : (
     <InsightBand mascot="tara" eyebrow="Revenue"
-      title={period === 'all' ? <>No paid bookings <em className={serif}>yet.</em></> : <>No paid bookings <em className={serif}>{p.phrase.trim()}.</em></>}
+      title={period === 'all' ? <>No paid bookings <em className={bandAccent}>yet.</em></> : <>No paid bookings <em className={bandAccent}>{p.phrase.trim()}.</em></>}
       sub={period === 'all' ? 'What guests pay, what comes out and what reaches you fills in here once a guest pays.' : 'Try a longer period to see more.'}
       actions={period === 'all' ? <BandLink to="/dashboard/bookings">See bookings <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></BandLink> : null} />
   );

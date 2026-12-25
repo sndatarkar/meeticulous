@@ -4,13 +4,14 @@
 import { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { adminGetEscalation, adminReplyEscalation, adminUpdateEscalation } from '../../../services/api';
-import { Badge } from '../../../components/admin/ui';
+import { Badge, Btn, Card, Skeleton } from '../../../components/admin/ui';
+import Ic from '../../../components/admin/Ic';
+import { IC } from '../../../components/admin/icons';
 import { REASON_GROUPS } from '../../../utils/supportReasons';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
-import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
+import { LoadError, FIELD, H2 } from '../pageBits';
 
 const STATUS_TONE = { open: 'warn', replied: 'ok', closed: 'neutral' };
-const RATING_EMOJI = { 1: '😠', 2: '😕', 3: '😐', 4: '🙂', 5: '🤩' };
 const fmtDateTime = (s) => (s ? new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 
 export default function EscalationDetail({ id, onBack, onChanged }) {
@@ -18,10 +19,12 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
   const [reply, setReply] = useState({ channel: 'email', body: '', busy: false });
   const [closeOpen, setCloseOpen] = useState(false);
   const [reasonCode, setReasonCode] = useState('');
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
+    setFailed(false);
     try { const { data } = await adminGetEscalation(id); setSel(data); }
-    catch { toast.error('Could not open escalation'); }
+    catch { toast.error('Could not open escalation'); setFailed(true); }
   }, [id]);
   useEffect(() => { setReply({ channel: 'email', body: '', busy: false }); load(); }, [load]);
 
@@ -51,100 +54,129 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
     } catch { toast.error('Update failed'); }
   };
 
-  if (!sel) return <SkeletonRows />;
+  const back = (
+    <button type="button" onClick={onBack} className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-maroon adm-focus">
+      <Ic d={IC.arrowL} size={14} /> Back to inbox
+    </button>
+  );
+  if (!sel) {
+    return (
+      <div>
+        {back}
+        {failed ? <LoadError onRetry={load}>Could not open this conversation.</LoadError> : (
+          <div role="status" aria-busy="true" className="grid gap-4 xl:grid-cols-12">
+            <span className="sr-only">Loading…</span>
+            <div className="space-y-4 xl:col-span-7"><Skeleton className="h-72 !rounded-md" /><Skeleton className="h-44 !rounded-md" /></div>
+            <Skeleton className="h-64 !rounded-md xl:col-span-5" />
+          </div>
+        )}
+      </div>
+    );
+  }
   const e = sel.escalation;
   const wa = e.phone ? `https://wa.me/${String(e.phone).replace(/[^\d]/g, '')}` : null;
+  const facts = [
+    ['Who', e.logged_in ? `${e.name || '—'} · ${e.is_host ? 'Host' : 'Guest'}` : 'Anonymous'],
+    ['Channel', e.contact_channel || '—'], ['Email', e.email || '—'], ['Phone', e.phone || '—'],
+    ['Reason', e.reason || '—'], ['Rating', e.rating ? `${e.rating}/5` : '—'], ['Page', e.page_url || '—'],
+  ];
+  // A channel with no contact detail cannot be used.
+  const channels = [['email', 'Email reply', !e.email], ['whatsapp', 'Log WhatsApp', !e.phone], ['note', 'Internal note', false]];
 
   return (
     <div>
-      <button onClick={onBack} className="mb-3 text-sm font-medium text-maroon">← Back to inbox</button>
-      <div className="space-y-4">
-        <div className="rounded-xl adm-card p-4">
+      {back}
+      <div className="grid items-start gap-4 xl:grid-cols-12">
+        <div className="min-w-0 space-y-4 xl:col-span-7">
+          <Card>
+            <h2 className={H2}>Transcript</h2>
+            <div className="mt-3 space-y-2">
+              {sel.transcript.length === 0 ? <p className="text-[13px] adm-t3">No transcript stored.</p>
+                : sel.transcript.map((m, i) => (
+                  <div key={i} className={`rounded-sm px-3 py-2 text-[13px] leading-relaxed ${m.role === 'user' ? 'bg-[var(--adm-hover)]' : 'border adm-border'}`}>
+                    <p className="text-[12px] font-semibold adm-t3">{m.role === 'user' ? 'Visitor' : 'Tithi'}</p>
+                    <p className="whitespace-pre-wrap break-words adm-t1">{m.content}</p>
+                  </div>
+                ))}
+            </div>
+          </Card>
+
+          {sel.replies.length > 0 && (
+            <Card>
+              <h2 className={H2}>Replies</h2>
+              <div className="mt-3 space-y-2">
+                {sel.replies.map((r) => (
+                  <div key={r.id} className="rounded-sm border adm-border px-3 py-2 text-[13px]">
+                    <div className="mb-1 flex flex-wrap items-center gap-2 text-[12px] adm-t3">
+                      <Badge tone={r.channel === 'note' ? 'neutral' : 'ok'}>{r.channel}{r.delivered ? ' · sent' : ''}</Badge>
+                      <span>{r.sent_by || '—'}</span><span>·</span><span>{fmtDateTime(r.created_at)}</span>
+                    </div>
+                    <p className="whitespace-pre-wrap adm-t1">{r.body}</p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          <Card>
+            <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="How to reply">
+              {channels.map(([ch, label, off]) => (
+                <Btn key={ch} size="sm" variant={reply.channel === ch ? 'primary' : 'outline'} aria-pressed={reply.channel === ch} disabled={off}
+                  onClick={() => setReply((r) => ({ ...r, channel: ch }))}>{label}</Btn>
+              ))}
+            </div>
+            <textarea value={reply.body} onChange={(ev) => setReply((r) => ({ ...r, body: ev.target.value }))} rows={4} aria-label="Reply"
+              placeholder={reply.channel === 'email' ? `Reply to ${e.email || 'the visitor'}…` : reply.channel === 'whatsapp' ? 'Paste what you sent on WhatsApp (logs it to the thread)…' : 'Log an internal note (not sent to the visitor)…'}
+              className={`${FIELD} !h-auto py-2`} />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <p className="min-w-0 flex-1 text-[12px] adm-t3">
+                {reply.channel === 'email' && !e.email && 'No verified email — use WhatsApp or a note.'}
+                {reply.channel === 'whatsapp' && 'Send the message with the "Reply on WhatsApp" button first, then log it here for the record.'}
+              </p>
+              <Btn size="sm" onClick={sendReply} disabled={reply.busy || !reply.body.trim()}>
+                {reply.busy ? 'Saving…' : reply.channel === 'email' ? 'Send email' : reply.channel === 'whatsapp' ? 'Log WhatsApp reply' : 'Save note'}
+              </Btn>
+            </div>
+          </Card>
+        </div>
+
+        <Card className="min-w-0 xl:col-span-5">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <code className="rounded bg-[var(--adm-hover)] px-1.5 py-0.5 text-sm font-semibold adm-t1">{e.reference}</code>
-            <Badge tone={STATUS_TONE[e.status] || 'neutral'}>{e.status}</Badge>
+            <span className="text-[13px] font-semibold adm-t1">{e.reference}</span>
+            <Badge tone={STATUS_TONE[e.status] || 'neutral'}><span className="capitalize">{e.status}</span></Badge>
             <Badge tone="neutral">Tithi</Badge>
-            {e.contact_verified && <Badge tone="ok">verified</Badge>}
-            <span className="text-xs adm-t3">{fmtDateTime(e.created_at)}</span>
+            {e.contact_verified && <Badge tone="ok">Verified</Badge>}
+            <span className="ml-auto text-[12px] adm-t3">{fmtDateTime(e.created_at)}</span>
           </div>
-          <p className="mb-2 text-sm font-semibold adm-t1">{e.summary || '—'}</p>
-          <div className="grid gap-x-4 gap-y-1 sm:grid-cols-2 text-xs adm-t2">
-            <div><span className="adm-t3">Who:</span> {e.logged_in ? `${e.name || '—'} · ${e.is_host ? 'Host' : 'Guest'}` : 'Anonymous'}</div>
-            <div><span className="adm-t3">Channel:</span> {e.contact_channel || '—'}</div>
-            <div><span className="adm-t3">Email:</span> {e.email || '—'}</div>
-            <div><span className="adm-t3">Phone:</span> {e.phone || '—'}</div>
-            <div><span className="adm-t3">Reason:</span> {e.reason || '—'}</div>
-            <div><span className="adm-t3">Rating:</span> {e.rating ? `${RATING_EMOJI[e.rating]} ${e.rating}/5` : '—'}</div>
-            <div className="truncate"><span className="adm-t3">Page:</span> {e.page_url || '—'}</div>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-lg border adm-border px-2.5 py-1 text-xs font-medium text-[var(--adm-ok)]">Reply on WhatsApp ↗</a>}
-            {e.status !== 'closed' && <button onClick={() => setCloseOpen((v) => !v)} className="rounded-lg border adm-border px-2.5 py-1 text-xs adm-t2">Mark closed</button>}
-            {e.status === 'closed' && <button onClick={() => setEscalationStatus('open')} className="rounded-lg border adm-border px-2.5 py-1 text-xs adm-t2">Reopen</button>}
+          <h2 className={H2}>{e.summary || '—'}</h2>
+          <dl className="mt-3">
+            {facts.map(([k, v]) => (
+              <div key={k} className="flex items-start justify-between gap-4 border-b adm-border py-2 text-[13px]">
+                <dt className="flex-shrink-0 adm-t3">{k}</dt><dd className="min-w-0 break-words text-right font-medium adm-t1">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {wa && (
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="adm-card adm-hoverable adm-focus inline-flex items-center gap-2 rounded-sm px-3 py-1.5 text-[13px] font-semibold adm-t1">
+                <Ic d={IC.external} size={13} /> Reply on WhatsApp
+              </a>
+            )}
+            {e.status !== 'closed' && <Btn size="sm" variant="outline" icon="check" onClick={() => setCloseOpen((v) => !v)}>Mark closed</Btn>}
+            {e.status === 'closed' && <Btn size="sm" variant="outline" icon="refresh" onClick={() => setEscalationStatus('open')}>Reopen</Btn>}
           </div>
           {closeOpen && e.status !== 'closed' && (
-            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-[var(--adm-hover)] px-3 py-2">
-              <span className="text-xs font-medium adm-t2">Why did they need us?</span>
+            <div className="mt-3 space-y-3 rounded-sm bg-[var(--adm-hover)] p-3">
+              <p className="text-[13px] font-medium adm-t2">Why did they need us?</p>
               <MeetDropdown ariaLabel="Reason" size="sm" value={reasonCode} onChange={setReasonCode} placeholder="Reason (optional)…"
                 options={REASON_GROUPS.flatMap((g) => g.items.map((r) => ({ value: r.code, label: r.label, sublabel: g.category })))} />
-              <button onClick={() => setEscalationStatus('closed', reasonCode)} className="rounded-lg bg-maroon px-2.5 py-1 text-xs font-medium text-white">Close</button>
-              <button onClick={() => { setCloseOpen(false); setReasonCode(''); }} className="text-xs adm-t3">Cancel</button>
+              <div className="flex gap-2">
+                <Btn size="sm" onClick={() => setEscalationStatus('closed', reasonCode)}>Close</Btn>
+                <Btn size="sm" variant="ghost" onClick={() => { setCloseOpen(false); setReasonCode(''); }}>Cancel</Btn>
+              </div>
             </div>
           )}
-        </div>
-
-        <div>
-          <p className="mb-1.5 text-xs font-semibold adm-t3">Transcript</p>
-          <div className="space-y-1.5">
-            {sel.transcript.length === 0 ? <p className="text-sm adm-t3">No transcript stored.</p> :
-              sel.transcript.map((m, i) => (
-                <div key={i} className={'rounded-sm px-3 py-2 text-xs ' + (m.role === 'user' ? 'bg-[var(--adm-hover)]' : 'adm-card')}>
-                  <span className="font-semibold adm-t2">{m.role === 'user' ? 'Visitor' : 'Tithi'}:</span> <span className="adm-t1">{m.content}</span>
-                </div>
-              ))}
-          </div>
-        </div>
-
-        {sel.replies.length > 0 && (
-          <div>
-            <p className="mb-1.5 text-xs font-semibold adm-t3">Replies</p>
-            <div className="space-y-1.5">
-              {sel.replies.map((r) => (
-                <div key={r.id} className="rounded-sm adm-card px-3 py-2 text-xs">
-                  <div className="mb-0.5 flex items-center gap-2 adm-t3">
-                    <Badge tone={r.channel === 'note' ? 'neutral' : 'ok'}>{r.channel}{r.delivered ? ' · sent' : ''}</Badge>
-                    <span>{r.sent_by || '—'}</span><span>·</span><span>{fmtDateTime(r.created_at)}</span>
-                  </div>
-                  <p className="adm-t1 whitespace-pre-wrap">{r.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="rounded-xl adm-card p-4">
-          <div className="mb-2 flex flex-wrap gap-2">
-            {['email', 'whatsapp', 'note'].map((ch) => {
-              const disabled = (ch === 'email' && !e.email) || (ch === 'whatsapp' && !e.phone);
-              const label = ch === 'email' ? 'Email reply' : ch === 'whatsapp' ? 'Log WhatsApp' : 'Internal note';
-              return (
-                <button key={ch} onClick={() => setReply((r) => ({ ...r, channel: ch }))} disabled={disabled}
-                  className={'rounded-lg px-2.5 py-1 text-xs font-medium ' + (reply.channel === ch ? 'bg-maroon text-white' : 'border adm-border adm-t2') + (disabled ? ' opacity-40' : '')}>
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-          <textarea value={reply.body} onChange={(ev) => setReply((r) => ({ ...r, body: ev.target.value }))} rows={3}
-            placeholder={reply.channel === 'email' ? `Reply to ${e.email || 'the visitor'}…` : reply.channel === 'whatsapp' ? 'Paste what you sent on WhatsApp (logs it to the thread)…' : 'Log an internal note (not sent to the visitor)…'}
-            className="mb-2 w-full rounded-sm adm-card adm-t1 px-3 py-2 text-sm" />
-          <button onClick={sendReply} disabled={reply.busy || !reply.body.trim()}
-            className="rounded-lg bg-maroon px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40">
-            {reply.busy ? 'Saving…' : reply.channel === 'email' ? 'Send email' : reply.channel === 'whatsapp' ? 'Log WhatsApp reply' : 'Save note'}
-          </button>
-          {reply.channel === 'email' && !e.email && <p className="mt-1 text-xs adm-t3">No verified email — use WhatsApp or a note.</p>}
-          {reply.channel === 'whatsapp' && <p className="mt-1 text-xs adm-t3">Send the message via the "Reply on WhatsApp ↗" link above, then log it here for the record.</p>}
-        </div>
+        </Card>
       </div>
     </div>
   );

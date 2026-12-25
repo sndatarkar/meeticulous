@@ -3,12 +3,14 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import AuthBrandPanel from '../components/auth/AuthBrandPanel';
-import AuthMobilePattern from '../components/auth/AuthMobilePattern';
 import Seo from '../components/common/Seo';
 import ContinueWithLinkedIn, { useLinkedinEnabled } from '../components/ContinueWithLinkedIn';
 import { ogCard } from '../config/ogImages';
 import { SITE_URL, faqJsonLd, marketingEntityJsonLd } from '../utils/seo';
 import PageByline from '../components/common/PageByline';
+import WholeBill from '../components/pricing/WholeBill';
+import { ALL_IN_EXAMPLE_LINE, ALL_IN_LINE, ALL_IN_SHORT, PRO_LINE } from '../data/allIn';
+import { getPricingRegion } from '../lib/pricingRegion';
 import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, STARTER_GOODS_COMMISSION_PCT, PRO_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT, PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR } from '../data/plans';
 import { peekHeroSlug } from '../utils/heroSlug';
 import { savePlanIntent } from '../utils/planIntent';
@@ -82,7 +84,6 @@ const BecomeAHost = () => {
   return (
     <div className="w-full">
     <div className="relative grid h-[100dvh] w-full overflow-hidden lg:grid-cols-[1.05fr_1fr]">
-      <AuthMobilePattern />
       <Seo
         title="Get booked and paid — become a host on Meeticulous"
         description="Start taking bookings in minutes. Create your Meeticulous host page, publish services, and get paid — sign up free with Google."
@@ -200,15 +201,17 @@ const STEPS = [
 ];
 
 export const HOST_FAQS = [
-  { q: 'Is it free to become a host?', a: `Yes. The Starter plan costs ₹0 a month. Meeticulous takes a ${STARTER_COMMISSION_PCT}% platform commission on paid appointments and ${STARTER_GOODS_COMMISSION_PCT}% on products, courses and memberships, so you pay only when you earn.` },
-  { q: 'What does Pro cost, and what changes?', a: `Pro is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included. You pay ${PRO_COMMISSION_PCT}% platform commission on appointments on Pro, and ${PRO_GOODS_COMMISSION_PCT}% on products, courses and memberships, everything included. WhatsApp reminders go out on every booking.` },
+  { q: 'Is it free to become a host?', a: `Yes. The Starter plan costs ₹0 a month. Meeticulous takes a ${STARTER_COMMISSION_PCT}% platform commission on paid appointments, payment charge and tax included, and ${STARTER_GOODS_COMMISSION_PCT}% on products, courses and memberships, so you pay only when you earn. ${ALL_IN_EXAMPLE_LINE}` },
+  { q: 'What does Pro cost, and what changes?', a: `Pro is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included. You pay ${PRO_COMMISSION_PCT}% platform commission on appointments on Pro, only the payment charge and tax, and ${PRO_GOODS_COMMISSION_PCT}% on products, courses and memberships, everything included. WhatsApp reminders go out on every booking.` },
   { q: 'When do I get paid?', a: 'The transfer is created when your guest pays and held until about 24 hours after the session ends. It is then released to your bank through Razorpay.' },
   { q: 'Do guests pay anything extra?', a: `On appointments of ${inr(PLATFORM_FEE_FLOOR_INR)} or more, guests pay a ${inr(PLATFORM_FEE_INR)} Platform Fee, GST included. It is shown before they pay.` },
   { q: 'Do I need a password?', a: 'No. You sign up with your Google account, which also connects your Google Calendar so busy times never get booked.' },
   { q: 'Who is Meeticulous for?', a: 'Coaches, consultants, tutors, trainers and other professionals who sell their time, in one-on-one sessions held online or in person.' },
 ];
 
-const HostPitch = () => (
+const HostPitch = () => {
+  const [india] = useState(() => getPricingRegion() !== 'INTL');
+  return (
   <div className="bg-cream px-5 py-16 text-ink sm:py-20">
     <div className="mx-auto max-w-5xl">
       <section aria-labelledby="host-gets">
@@ -240,15 +243,21 @@ const HostPitch = () => (
       </section>
 
       <section aria-labelledby="host-pricing" className="mt-16">
-        <h2 id="host-pricing" className="font-display text-2xl font-extrabold tracking-tight text-maroon sm:text-3xl">What it costs</h2>
+        <h2 id="host-pricing" className="font-display text-2xl font-extrabold tracking-tight text-maroon sm:text-3xl">{india ? ALL_IN_LINE : 'What it costs'}</h2>
+        {india && (
+          <>
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">{ALL_IN_EXAMPLE_LINE} The payment charge, GST, TDS and TCS are already in it.</p>
+            <WholeBill className="mt-8" />
+          </>
+        )}
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <div className="mt-card">
             <h3 className="font-display text-lg font-bold text-ink">Starter · ₹0 a month</h3>
-            <p className="text-sm leading-relaxed text-muted">{STARTER_COMMISSION_PCT}% platform commission on appointments, {STARTER_GOODS_COMMISSION_PCT}% on products, courses and memberships, everything included. Unlimited paid services and bookings, UPI payments and reminders.</p>
+            <p className="text-sm leading-relaxed text-muted">{ALL_IN_SHORT} On products, courses and memberships it&rsquo;s {STARTER_GOODS_COMMISSION_PCT}%, everything included. Unlimited paid services and bookings, UPI payments and reminders.</p>
           </div>
           <div className="mt-card mt-card--brand">
             <h3 className="font-display text-lg font-bold">Pro · {inr(PREMIUM_PLAN.monthly)} a month or {inr(PREMIUM_PLAN.yearly)} a year</h3>
-            <p className="text-sm leading-relaxed text-white/80">{PRO_COMMISSION_PCT}% platform commission on appointments on Pro, {PRO_GOODS_COMMISSION_PCT}% on products, courses and memberships, everything included. GST included in the price.</p>
+            <p className="text-sm leading-relaxed text-white/80">On Pro appointments: {PRO_LINE} On products, courses and memberships it&rsquo;s {PRO_GOODS_COMMISSION_PCT}%, everything included. GST is included in the price.</p>
           </div>
         </div>
         <p className="mt-4 text-sm text-muted">
@@ -280,7 +289,8 @@ const HostPitch = () => (
       </nav>
     </div>
   </div>
-);
+  );
+};
 
 // Instant click feedback — swaps in for the Google mark while the OAuth URL loads.
 const Spinner = () => (

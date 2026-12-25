@@ -1,5 +1,5 @@
 // Money › Invoices & tax (Kept).
-// Tax: the TDS / TCS already withheld from this host's payouts, FY-scoped (1 Apr–31 Mar,
+// Tax: the TDS / TCS already withheld for this host, FY-scoped (1 Apr–31 Mar,
 // computed server-side in /vendor/intelligence/money). Presentation of persisted
 // withholding only — no amount is derived here, so no CA sign-off is involved.
 // Invoices: GST invoices the host is the BUYER of (plan renewals + bookings they paid
@@ -29,7 +29,7 @@ const TaxPanel = () => {
   return (
     <Panel title="Tax withheld" subtitle={w?.fyLabel || 'This financial year'} flush={lines.length > 0}>
       {w === null && <p className="mb-0 text-[14px] text-muted">Tax figures aren&apos;t available right now. Your payouts aren&apos;t affected.</p>}
-      {w && !lines.length && <p className="mb-0 text-[14px] text-muted">No tax has been withheld from your payouts this financial year.</p>}
+      {w && !lines.length && <p className="mb-0 text-[14px] text-muted">No tax has been withheld on your bookings this financial year.</p>}
       {lines.length > 0 && (
         <>
           <ul>

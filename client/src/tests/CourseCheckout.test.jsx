@@ -6,7 +6,7 @@
  * Desktop layout (summary beside the step); the phone sheet is covered by ServiceBooking.
  */
 import { useEffect } from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, configure } from '@testing-library/react';
 import { vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
@@ -37,6 +37,9 @@ import {
   validateCourseCoupon, updateMe,
 } from '../services/api';
 import CourseCheckout from '../pages/CourseCheckout';
+
+// The green boxes hold the page for OTP_GOOD_MS before it moves on.
+configure({ asyncUtilTimeout: 3000 });
 
 const course = (over = {}) => ({
   id: 'c1', slug: 'ux-101', title: 'UX 101', price: 999, total: 999, host_id: 'h1', delivery_mode: 'watch',
@@ -452,4 +455,39 @@ test('paid checkout promises no invoice and asks for no GSTIN (no Meeticulous in
   expect(createCourseOrder.mock.calls[0][0]).not.toHaveProperty('buyer_gstin');
   await payNow();
   expect(verifyCoursePayment.mock.calls[0][0]).not.toHaveProperty('buyer_address');
+});
+
+describe('code boxes', () => {
+  const toCode = async () => {
+    renderAt(course());
+    await ready();
+    fillGuest();
+    click('Send my code');
+    await screen.findByRole('heading', { level: 2, name: 'Enter the code' });
+    return document.querySelector('.otp-slots');
+  };
+
+  test('green after the server accepts the code, with the screen held still, then the payment', async () => {
+    auth.loginWithOtp.mockImplementation(async () => { auth.user = { id: 'u1', name: 'Riya', phone: '+919876543210' }; return auth.user; });
+    const boxes = await toCode();
+    type('6-digit code', '123456');
+    await waitFor(() => expect(boxes.className).toContain('is-good'));
+    expect(screen.getByText('Step 2 of 2')).toBeTruthy(); // signing in must not move the boxes
+    expect(createCourseOrder).not.toHaveBeenCalled();
+    await waitFor(() => expect(rzp.open).toHaveBeenCalled());
+  });
+
+  test('a wrong code shakes; a lost connection does not', async () => {
+    auth.loginWithOtp.mockRejectedValueOnce({ response: { status: 400, data: { message: 'Invalid code' } } });
+    const boxes = await toCode();
+    type('6-digit code', '000000');
+    await waitFor(() => expect(boxes.className).toContain('is-bad'));
+    expect(screen.getByRole('alert').textContent).toBe('Invalid code');
+    await waitFor(() => expect(boxes.className).not.toMatch(/is-/));
+    auth.loginWithOtp.mockRejectedValueOnce(new Error('Network Error'));
+    type('6-digit code', '111111');
+    await waitFor(() => expect(auth.loginWithOtp).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByLabelText('6-digit code').disabled).toBe(false));
+    expect(boxes.className).not.toMatch(/is-/);
+  });
 });

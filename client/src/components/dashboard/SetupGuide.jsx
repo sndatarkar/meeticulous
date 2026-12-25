@@ -37,7 +37,7 @@ export const buildSetupSteps = ({ hasService, availabilitySet, user, kyc, linkSh
       key: 'payouts', done: payoutsDone, title: 'Set up payouts',
       body: held > 0 && !payoutsDone
         ? `${rupees(held)} is waiting. Verify your PAN and bank once and we'll release it.`
-        : 'A one-time PAN and bank check, so paid bookings reach your account.',
+        : 'A one-time PAN and bank check, so paid bookings reach your account. Without a PAN, more tax comes off each payout.',
       cta: payoutsDone ? 'See payouts' : 'Verify now', to: payoutsDone ? '/dashboard/payments/payouts' : '/dashboard/kyc',
     },
     {

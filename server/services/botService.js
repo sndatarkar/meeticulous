@@ -29,7 +29,13 @@ const { SENSITIVE_RE, isSensitiveTopic, needsPerson, isDemand, mustReachPerson, 
 const botTools = require('./bot/botTools'); // read-only account status tools (authenticated tool-loop)
 const institutionalMemory = require('./bot/institutionalMemory'); // Slice 6: recall prior community answers
 const freeTalk = require('./bot/freeTalk'); // the free-talking Tithi (tithi_free_talk, ships OFF)
+const greetings = require('./bot/greetings'); // saved replies to a plain hello
+const answerRouter = require('./bot/answerRouter'); // limits, lookups and saved answers before the AI (tithi_saved_answers, ships OFF)
+const facts = require('./bot/facts');
+const spend = require('./bot/spend');
+const tithiLimits = require('../config/tithiLimits');
 const talkLimit = require('../lib/talkLimit');
+const { PRO_PAYS_FROM } = require('../lib/planCopy');
 const { isFeatureEnabled } = require('./featureFlags'); // gates the account tool-loop (bot_tool_loop)
 
 // Pull a generous top-N so the authoritative chunk survives noisier docs; the
@@ -268,6 +274,7 @@ const VOICE = [
   // Rules below came from the 2026-12-09 transcript review (see docs/tithi-kb-plan.md).
   'Memory: the earlier turns of THIS chat are in front of you. Use them. Never claim you cannot see or remember earlier messages in this conversation. Questions about the chat itself ("what did I ask before?", "did you get what I meant?") are on-topic — answer them from those turns. You only see the most recent few messages; if asked about something older, say so plainly.',
   'Never promise an action you cannot take: you cannot pass feedback to the team, contact a host, issue or speed up a refund, cancel, reschedule, or change anything in an account. Say what the user can do (the Help page, My Bookings, or a human handoff) instead of "I\'ll pass this on".',
+  'Payout figures: an exact amount for a Starter host ("you charge ₹1,000, you get ₹910") is only true with the host\'s PAN on file, so say that with it. Without a PAN the law sets a higher TDS, and the extra comes off the payout. If asked how the 9% can cover the payment charge and tax, keep it short: the 9% covers it, and the full breakdown is on each payout statement.',
   'Money safety: if someone may already have paid, never tell them to book or pay again — tell them to check My Bookings first and reach support with the payment details.',
   'Language: reply in the language and register the user writes in — English, or Hindi/Hinglish typed in English letters. Do not label it ("Hindi mein:"). In Hindi/Hinglish the person is always "aap" (aapko, aapne, kijiye), never "tu", "tum", "tune" or "tujhe", and you are "she" (bolti hoon, kar sakti hoon). If they ask whether you speak Hindi, say yes, in Hindi.',
 ].join(' ');
@@ -333,8 +340,8 @@ const normalize = (s) => String(s || '').toLowerCase().replace(/[^\w\s]/g, ' ').
 // prices are GST-inclusive, matching client/src/data/plans.js (pricing v2: ₹199/₹1,199).
 // Update here if the pricing page changes.
 const PRICING = {
-  free:    '**Starter — ₹0, free forever.** Unlimited services and bookings, your booking page, UPI payments and 24-hour + 1-hour reminders. We take 9% on appointments (12% on products, courses and memberships) only when you actually get paid. Your guest pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more — it isn\'t taken from you. [Start free](/pricing).',
-  premium: '**Pro — about ₹3 a day.** ₹1,199/year (save 50%), or ₹199/month. 0% Meeticulous platform commission on appointments with no monthly limit, 6% on products, courses and memberships (everything included — gateway fees and taxes are on us), plus the full Client CRM, rebook automation and priority support. All prices include GST. [See Pro](/pricing).',
+  free:    '**Starter — ₹0, free forever.** Unlimited paid services and bookings, up to 2 free (₹0) services, your booking page, UPI payments and 24-hour + 1-hour reminders. We take 9% on appointments, only when you actually get paid, and it covers the payment charge, GST, TDS and TCS: you charge ₹1,000, you get ₹910 (with your PAN on file). Products, courses and memberships are 12%, with the same included. Your guest pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more — it isn\'t taken from you. [Start free](/pricing).',
+  premium: '**Pro — about ₹3 a day.** ₹1,199/year (save 50%), or ₹199/month. 0% Meeticulous platform commission on appointments with no monthly limit (the payment charge and TDS/TCS come off your payout), 6% on products, courses and memberships with everything included, plus the full Client CRM, rebook automation and priority support. All prices include GST. [See Pro](/pricing).',
 };
 // Pricing intent — deliberately excludes bare "plan"/"plans" so it doesn't hijack
 // plan-management questions ("how do I change my plan"). Plan name alone isn't enough.
@@ -343,9 +350,12 @@ const PRICING = {
 const PRICING_INTENT = /\bpric\w*|\bcosts?\b|\bcharg\w*|\bfees?\b|\bhow much\b|\bper (?:month|year)\b|\bmonthly\b|\byearly\b|\bannual\b|\bsubscription\b|\bupgrade\b|\brupees?\b|\brs\b|\bcomm?iss?ions?\b|\bpercent\w*|\bcut\b/;
 const ITEM_RE = /\b(?:courses?|products?|services?|memberships?)\b/;
 const ITEM_HOWTO_RE = /\b(?:change|changing|edit|update|badal\w*|free of charge)\b/;
+// "What does the 9% cover?" has its own written answer (bot_faqs, English and Hinglish).
+const COVERS_RE = /\b(?:cover\w*|includ\w*|shamil)\b|\b9 me(?:in)? kya\b/;
 const pricingReply = (question) => {
   const nq = normalize(question);
   if (!nq) return null;
+  if (/\b(?:9|commission)\b/.test(nq) && COVERS_RE.test(nq)) return null;
   const raw = String(question || '').toLowerCase();
   if (!PRICING_INTENT.test(nq) && !raw.includes('₹') && !raw.includes('%')) return null;
   // Changing an item's price, or making an item free, is a how-to the help docs answer
@@ -361,10 +371,10 @@ const pricingReply = (question) => {
   if (asksPro && !asksFree) return PRICING.premium;
   if (asksFree && !asksPro) return PRICING.free;
   return 'Two plans, that\'s it:\n\n' +
-    '- **Starter** — ₹0 forever. Unlimited services and bookings; we take 9% on appointments and 12% on products, courses and memberships, only when you get paid.\n' +
-    '- **Pro** — about ₹3/day. ₹1,199/yr (save 50%) or ₹199/mo; appointment commission drops to 0% and products, courses and memberships to 6%.\n\n' +
-    'The 12% / 6% on products, courses and memberships is everything included (gateway fee and taxes are on us), and buyers pay no Platform Fee on them; the ₹10 Platform Fee is only on appointments of ₹300 or more.\n\n' +
-    'All prices include GST. Paying yearly? Pro costs less than Starter\'s 9% once you take about ₹1,110 a month in appointments (about ₹2,210 on monthly Pro). [See both plans](/pricing).';
+    '- **Starter** — ₹0 forever. Unlimited paid services and bookings, up to 2 free ones; we take 9% on appointments and 12% on products, courses and memberships, only when you get paid. Both cover the payment charge, GST, TDS and TCS (with your PAN on file).\n' +
+    '- **Pro** — about ₹3/day. ₹1,199/yr (save 50%) or ₹199/mo; appointment commission drops to 0%, where you pay only the payment charge and TDS/TCS, and products, courses and memberships drop to 6%, everything included.\n\n' +
+    'Buyers pay no Platform Fee on products, courses and memberships; the ₹10 Platform Fee is only on appointments of ₹300 or more.\n\n' +
+    `All prices include GST. Paying yearly? Pro costs less than Starter once you take about ${PRO_PAYS_FROM.yearly} a month in appointments (about ${PRO_PAYS_FROM.monthly} on monthly Pro). [See both plans](/pricing).`;
 };
 
 // A canned FAQ answers only when its pattern IS most of the question, on whole words.
@@ -843,7 +853,7 @@ function redactPii(text) {
 // Best-effort persistence — a logging failure must never break the user's reply.
 // `source` names the layer that answered (analytics); tolerated-absent so this stays
 // safe before the v3.87 column exists. Content is PII-redacted before storage.
-async function persist({ conversationId, sessionRef, question, answer, cited_sources, escalate, source = null }) {
+async function persist({ conversationId, sessionRef, question, answer, cited_sources, escalate, source = null, how = null }) {
   try {
     let convId = conversationId;
     if (!convId) {
@@ -857,7 +867,8 @@ async function persist({ conversationId, sessionRef, question, answer, cited_sou
       conversation_id: convId, role: 'assistant', content: redactPii(answer),
       cited_sources: cited_sources.length ? cited_sources : null, escalated: escalate, source,
     };
-    let ins = await supabaseAdmin.from('bot_messages').insert(row).select('id').single();
+    let ins = await supabaseAdmin.from('bot_messages').insert({ ...row, ...(how || {}) }).select('id').single();
+    if (how && ins.error && _isMissingSchema(ins.error)) ins = await supabaseAdmin.from('bot_messages').insert(row).select('id').single(); // before v3.281
     if (ins.error && _isMissingSchema(ins.error) && /source/.test(ins.error.message || '')) {
       delete row.source; // pre-v3.87 DB — retry without the new column
       ins = await supabaseAdmin.from('bot_messages').insert(row).select('id').single();
@@ -947,7 +958,7 @@ async function answerWithoutAi(question, { community = false } = {}) {
 
 // ── The free-talking Tithi takes the whole turn ───────────────────────────────
 // null = switched off, or the AI could not be reached: the ladder below answers as before.
-// Order: self-harm reply, then the person's daily limit, then the AI.
+// Order: self-harm reply, a saved greeting (free), the person's daily limit, the AI.
 const LIMIT_MSG = "That's all my chatting for today, you wore me out! Come back tomorrow. If something can't wait, a person on our team can still help.";
 const FREE_TALK_HISTORY = 20;
 const REASON_CODE = { their_case: 'sensitive', asked_for_person: 'user_asked', stuck: 'model_unsure' };
@@ -965,6 +976,12 @@ async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, conte
 
   const gate = await abuseGuard.evaluate({ q, conversationId, ip });
   if (gate) return fixed({ answer: gate.answer, escalate: false, locked: !!gate.locked }, gate.source);
+
+  // Only a message that is nothing but a greeting costs this look at the earlier turns.
+  if (place !== 'community' && greetings.match(q)) {
+    const hello = greetings.reply(q, { history: history || (conversationId ? await getRecentMessages(conversationId, FREE_TALK_HISTORY) : []) });
+    if (hello) return fixed({ answer: hello, escalate: false, freeTalk: true }, 'smalltalk');
+  }
 
   if (place !== 'community' && !(await talkLimit.take({ userId: who, visitorId: visitorId || null, ip: ip || null })).allowed) {
     return needsPerson(q) || mustReachPerson(q)
@@ -989,6 +1006,69 @@ async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, conte
   return out;
 }
 
+// ── Saved answers first, the AI last ──────────────────────────────────────────
+// null = the switch is off or this is the community: everything below answers as before.
+// With the switch on, nothing falls through to the older path, whose AI replies can end up in
+// the shared cache. bot/answerRouter.js decides; this runs the AI, saves the turn and logs it.
+const AI_FULL_LINE = "I can't look that one up right now. The [help articles](/help/docs) may have it, or reach our team from the [Help](/help) page.";
+const SOURCE_OF = { limit: 'daily_limit', spam: 'blocked', person: 'escalation', personal: 'context', lookup: 'context', greeting: 'smalltalk', ask: 'smalltalk', ai: 'model' };
+async function routedTurn({ q, key = null, conversationId, sessionRef, ip, audience, context = null, identity = null, channel, history, viewerId, visitorId, onDelta = () => {} }) {
+  if (!q || channel === 'community' || !(await isFeatureEnabled('tithi_saved_answers'))) return null;
+  const support = !!identity;
+  const side = support ? (identity.isHost ? 'host' : 'guest') : audience;
+  const who = viewerId || (identity && (identity.userId || identity.guestPhone)) || visitorId || ip || null;
+  const past = history || (conversationId ? await getRecentMessages(conversationId, FREE_TALK_HISTORY) : []);
+  const d = await answerRouter.decide({
+    q, key, history: past, audience: side, context: support ? (context || { kind: side }) : null,
+    signedIn: !support && viewerId ? (audience || 'guest') : false,
+    who: who && `p:${who}`, chat: support ? `d:${who}` : conversationId && `c:${conversationId}`,
+  });
+  let r = { cited_sources: [], pills: d.pills || [], escalate: !!d.escalate, answer: d.answer, summary: null };
+  const usage = [];
+  const missing = [];
+  if (!d.answer) {
+    const person = await talkLimit.take({ userId: viewerId || (identity && identity.userId) || null, visitorId: visitorId || null, ip: ip || null });
+    const room = person.allowed ? await spend.reserve() : { allowed: false, done: () => {} };
+    let t = null;
+    if (room.allowed) {
+      try {
+        t = await freeTalk.talk({
+          question: q, channel: support ? 'support' : 'widget', audience: side, context, identity, history: past,
+          brief: { sheet: await facts.sheet(), turns: tithiLimits.HISTORY_TURNS, chars: tithiLimits.HISTORY_CHARS, maxTokens: tithiLimits.AI_MAX_TOKENS, lookups: tithiLimits.AI_LOOKUPS, articles: tithiLimits.AI_ARTICLES, usage },
+        });
+      } catch (e) { console.error('[tithi] the AI step failed:', e.message); }
+      room.done(usage.reduce((n, u) => n + spend.costOf(u.model, u), 0));
+    }
+    if (t) {
+      r = { ...r, answer: t.answer, escalate: !!t.escalate, summary: t.summary, cited_sources: (t.cited_sources || []).slice(0, 2), didWrite: t.didWrite };
+      missing.push(...t.missing);
+      if (t.missing.length && !t.escalate && !r.answer.includes(answerRouter.NO_ANSWER)) r.answer = `${answerRouter.NO_ANSWER} ${r.answer}`;
+    } else r.answer = AI_FULL_LINE;
+  }
+  const sum = (k) => usage.reduce((n, u) => n + (u[k] || 0), 0);
+  const how = {
+    route: d.route, matched_key: d.matched || null, match_score: d.score ?? null,
+    silent_key: d.silent ? d.silent.key : null, silent_score: d.silent ? d.silent.score : null,
+    tokens: usage.length ? { in: sum('input_tokens'), out: sum('output_tokens'), read: sum('cache_read_input_tokens'), write: sum('cache_creation_input_tokens'), model: usage[0].model } : null,
+    cost_usd: usage.length ? Number(usage.reduce((n, u) => n + spend.costOf(u.model, u), 0).toFixed(6)) : null,
+  };
+  console.info('[tithi-route]', JSON.stringify({ ...how, kind: d.kind, would_answer: d.silent ? !!d.silent.fits : undefined })); // never the message itself
+  onDelta(r.answer);
+  const source = r.escalate ? 'escalation' : SOURCE_OF[d.route] || 'faq';
+  // A flood is not stored: that is what it wants.
+  const saved = d.route === 'limit' && d.kind === 'too_fast' ? { conversationId: conversationId || null, messageId: null }
+    : await persist({ conversationId, sessionRef, question: q.slice(0, 2000), answer: r.answer, cited_sources: r.cited_sources, escalate: r.escalate, source, how });
+  // The review list: what the AI had to answer. Admin shows a question once it has come up twice.
+  if (d.route === 'ai' && !missing.length) await logGap({ question: q, reason: 'ai_answered', conversationId: saved.conversationId, messageId: null });
+  for (const m of missing) await logGap({ question: m, reason: 'missing_article', conversationId: saved.conversationId });
+  return {
+    answer: r.answer, cited_sources: r.cited_sources, pills: r.pills, followups: [], locked: false,
+    freeTalk: ['greeting', 'ask', 'limit', 'spam', 'personal'].includes(d.route) || (d.matched && !d.from),
+    escalate: r.escalate, escalateReason: r.escalate ? (d.kind === 'asked' ? 'user_asked' : 'sensitive') : undefined, summary: r.summary,
+    conversationId: saved.conversationId, messageId: saved.messageId, source, route: d.route, ...(r.didWrite ? { didWrite: true } : {}),
+  };
+}
+
 /**
  * askBot({ question, conversationId?, sessionRef? })  — non-streaming, structured.
  * Kept for POST /api/bot/ask (backward-compatible) and unit/integration tests.
@@ -999,10 +1079,13 @@ async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, conte
  * `thread` ([{ who, text }], community only) is what was said before this message.
  * `seen` ({ about, images, recent }, community only): the post itself, from community/tithiContext.js.
  * `viewerId` / `visitorId`: the signed-in person / the browser, for the free-talking Tithi.
+ * `key`: the saved answer behind a tapped button (bot/answerRouter.js).
  */
-async function askBot({ question, conversationId = null, sessionRef = null, ip = null, context = null, audience = null, identity = null, channel = null, history: threadHistory = null, thread = null, seen = null, viewerId = null, visitorId = null } = {}) {
+async function askBot({ question, key = null, conversationId = null, sessionRef = null, ip = null, context = null, audience = null, identity = null, channel = null, history: threadHistory = null, thread = null, seen = null, viewerId = null, visitorId = null } = {}) {
   const isCommunity = channel === 'community';
   const q = String(question || '').trim();
+  const routed = await routedTurn({ q, key, conversationId, sessionRef, ip, audience, context, identity, channel, history: threadHistory, viewerId, visitorId });
+  if (routed) return routed;
   const free = await freeTalkTurn({ q, conversationId, sessionRef, ip, audience, context, identity, channel, history: threadHistory, thread, seen, viewerId, visitorId });
   if (free) return free;
   const qSafe = q ? redactPii(q) : q; // PII-redacted copy for third parties (Voyage embed, Claude, cache)
@@ -1227,8 +1310,10 @@ async function askBot({ question, conversationId = null, sessionRef = null, ip =
  * is produced (small-talk / FAQ arrive as a single delta; the model path streams
  * token-by-token). Resolves to the same shape as askBot once persistence is done.
  */
-async function askBotStream({ question, conversationId = null, sessionRef = null, ip = null, onDelta = () => {}, audience = null, viewerId = null, visitorId = null } = {}) {
+async function askBotStream({ question, key = null, conversationId = null, sessionRef = null, ip = null, onDelta = () => {}, audience = null, viewerId = null, visitorId = null } = {}) {
   const q = String(question || '').trim();
+  const routed = await routedTurn({ q, key, conversationId, sessionRef, ip, audience, viewerId, visitorId, onDelta });
+  if (routed) return routed;
   const free = await freeTalkTurn({ q, conversationId, sessionRef, ip, audience, viewerId, visitorId, onDelta });
   if (free) return free;
   const qSafe = q ? redactPii(q) : q; // PII-redacted copy for third parties (Voyage embed, Claude, cache)

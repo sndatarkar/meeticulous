@@ -145,8 +145,8 @@ const ReferEarn = ({ embedded = false } = {}) => {
           </div>
         </div>
         <p className="mt-3 text-xs text-muted">
-          Share it with other creators. When someone signs up as a host through your link and pays for a plan,
-          you earn a cash reward that lands in your payout balance after a short review window.
+          Share it with other creators. When someone signs up as a host through your link and pays for Pro,
+          you earn a cash reward that lands in your payout balance after a short review window. On a monthly plan, it counts from the second payment.
         </p>
       </div>
 
@@ -162,7 +162,7 @@ const ReferEarn = ({ embedded = false } = {}) => {
         <span>
           Rewards are paid in cash to your{" "}
           <Link to="/dashboard/payments/payouts" className="font-semibold text-primary hover:underline">payout balance</Link>{" "}
-          once released. Complete KYC to withdraw.
+          once released. Complete KYC so we can pay you.
         </span>
       </p>
 

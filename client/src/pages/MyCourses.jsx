@@ -69,6 +69,8 @@ const MyCourses = ({ kind = "course" }) => {
                   <div className="px-5 pb-5">
                     {c.reviews_available === false ? (
                       <p className="text-sm text-muted">Reviews are currently unavailable.</p>
+                    ) : c.host_reviews_off && !c.review ? (
+                      <p className="text-sm text-muted">This host doesn&apos;t take reviews.</p>
                     ) : (
                       <button type="button" className={btnSoft} onClick={() => setEditing(c)}>
                         {c.review ? "Edit review" : "Write a review"}

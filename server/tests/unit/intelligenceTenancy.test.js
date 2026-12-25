@@ -63,6 +63,26 @@ describe('every query is scoped to the signed-in host', () => {
     expect(calls).toContainEqual({ col: 'host_id', val: HOST });
   });
 
+  it('a database without bookings.all_in still answers, and stays scoped', async () => {
+    calls.length = 0;
+    const row = { id: 'b1', payment_status: 'paid', customer_total: 100, vendor_amount: 91, commission_applied: 9 };
+    const selects = [];
+    supabaseAdmin.from.mockImplementation(() => {
+      const q = makeQuery([row]);
+      q.select = jest.fn((cols) => {
+        selects.push(cols);
+        if (/all_in/.test(cols)) q.then = (ok) => Promise.resolve({ data: null, error: { message: 'column bookings.all_in does not exist' } }).then(ok);
+        return q;
+      });
+      return q;
+    });
+    const res = { json: jest.fn(() => res), status: jest.fn(() => res) };
+    await getMoney({ user: { id: HOST }, query: {} }, res);
+    expect(selects.some((c) => /all_in/.test(c))).toBe(true);
+    expect(res.json.mock.calls[0][0].summary.net).toBe(91);
+    expect(calls.filter((c) => c.col === 'host_id' && c.val === HOST).length).toBe(2);
+  });
+
   it('scopes the overview endpoint', async () => {
     await run(getOverview);
     expect(calls).toContainEqual({ col: 'host_id', val: HOST });

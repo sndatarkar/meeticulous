@@ -117,6 +117,14 @@ describe('HostProfile — profile info', () => {
     await waitFor(() => expect(screen.getAllByText(/Mumbai/i).length).toBeGreaterThan(0));
   });
 
+  test('an unverified host: the page shows as normal and visitors get no warning', async () => {
+    getHostProfile.mockResolvedValueOnce({ data: { host: { ...HOST, is_verified: false }, services: SERVICES, availability: null } });
+    const { container } = renderProfile();
+    await waitFor(() => expect(container.querySelector('.hp-main')).toBeTruthy());
+    expect(container.textContent).toContain(HOST.name);
+    expect(container.textContent).not.toMatch(/pending|admin verification/i);
+  });
+
   test('renders verified badge icon', async () => {
     renderProfile();
     await waitFor(() => {

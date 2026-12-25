@@ -76,7 +76,7 @@ const rowBase = 'flex min-h-[64px] w-full items-center gap-3 px-5 py-3 text-left
 const bandBtn = cn('inline-flex h-11 items-center gap-2 rounded-[12px] px-5 text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-pink', pressable);
 const bandPrimary = cn(bandBtn, 'bg-white text-maroon hover:bg-pink-100');
 const bandGhost = cn(bandBtn, 'bg-maroon-700 text-white ring-2 ring-inset ring-white/35 hover:ring-white/60');
-const serif = 'font-serif font-normal italic text-pink';
+const bandAccent = 'not-italic text-pink';
 
 // Day switch, 44×24 with a 20px knob that stays inside the track. (The shared v2
 // Toggle's knob runs 2px past its bordered track and clips into a crescent.)
@@ -157,7 +157,7 @@ const ScheduleBand = ({ ed, username }) => {
     const openWeekdays = () => DAYS.slice(0, 5).forEach((d) => { if (!ed.isDayOpen(d)) ed.toggleDay(d); });
     return (
       <InsightBand mascot="pal" compact className="sm:py-6" eyebrow="Your schedule"
-        title={<>Guests can&apos;t book you yet. <em className={serif}>Let&apos;s open your week.</em></>}
+        title={<>Guests can&apos;t book you yet. <em className={bandAccent}>Let&apos;s open your week.</em></>}
         sub="Turn on the days you work below, or start with weekdays, 9 am to 5 pm, and adjust."
         actions={<button type="button" className={bandPrimary} onClick={openWeekdays}><Plus className="h-4 w-4" strokeWidth={2.4} /> Open Mon–Fri, 9 to 5</button>} />
     );

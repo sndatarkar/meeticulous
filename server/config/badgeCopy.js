@@ -182,6 +182,7 @@ const copyFor = (badge) => {
 const indexFaqs = (total, manual) => [
   { q: 'How does a host earn a badge?', a: `${total - manual} of the ${total} badges arrive on their own once a host meets the rule, usually within the hour. Our team gives the other ${manual} by hand, for work a rule can’t measure.` },
   { q: 'Can a host lose a badge?', a: 'Yes. An automatic badge goes away when its rule stops being true, such as after the host cancels on a guest.' },
+  { q: 'What makes a badge common or rare?', a: 'How many hosts have it. Over half of hosts: Common. 20% to 50%: Uncommon. 5% to 20%: Rare. 1% to 5%: Very rare. Under 1%: Legendary. It changes as hosts join and earn badges. For a badge our team gives by hand, or one nobody has yet, we choose the label.' },
   { q: 'Can a host buy a badge?', a: 'No badge is sold. Founding Member is the one tied to a plan: it marks the first 100 hosts on Pro.' },
 ];
 

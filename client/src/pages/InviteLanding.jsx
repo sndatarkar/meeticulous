@@ -23,6 +23,7 @@ import Seo from '../components/common/Seo';
 import ContinueWithLinkedIn from '../components/ContinueWithLinkedIn';
 import { ogCard } from '../config/ogImages';
 import { readInvite, stashInvite } from '../utils/inviteStash';
+import { PRICES } from '../data/plans.js';
 
 /* ── Google CTA ─────────────────────────────────────────────────────────── */
 const GoogleG = ({ className = 'h-4 w-4' }) => (
@@ -102,7 +103,7 @@ const TRUST = [
 ];
 
 const FAQS = [
-  { q: 'Is Meeticulous really free?', a: 'Yes. The free plan has no time limit — you pay a 9% commission only when you get paid. Upgrade to Pro for 0% appointment commission once you’re booking regularly.' },
+  { q: 'Is Meeticulous really free?', a: `Yes. The free plan has no time limit — you pay a ${PRICES.starterCut} commission only when you get paid, payment charge and tax included. Upgrade to Pro for ${PRICES.proCut} appointment commission once you’re booking regularly.` },
   { q: 'Can clients pay while booking?', a: 'Yes — that’s the point. Clients pay via UPI, card or netbanking at checkout, so you’re paid before the session starts.' },
   { q: 'Do clients need an account?', a: 'No. Clients book and pay without creating an account.' },
   { q: 'Can I connect Google Calendar?', a: 'Yes. Two-way sync keeps your availability accurate and adds Meet links to online bookings automatically.' },
@@ -294,7 +295,7 @@ export default function InviteLanding() {
             Simple, <span className="text-primary-cta">honest</span> pricing
           </h2>
           <p className="mx-auto mb-10 max-w-[560px] text-center text-neutral-500">
-            Start free. Upgrade to Pro only when you're earning enough that its 0% appointment commission beats the 9%.
+            Start free. Upgrade to Pro only when you're earning enough that its {PRICES.proCut} appointment commission beats the {PRICES.starterCut}.
           </p>
           <PricingCards />
         </div>

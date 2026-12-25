@@ -8,7 +8,7 @@
 import { Sparkles } from 'lucide-react';
 import { getHostBookings, getIntelligenceDemand } from '../../services/api';
 import { BarChart, InsightBand, Panel, SourceDonut } from '../../components/dashboard/ui/v2';
-import { BandLink, Failed, Ghost, Loading, hourLabel, plural, serif, useInsight } from './insightsUi';
+import { BandLink, Failed, Ghost, Loading, hourLabel, plural, bandAccent, useInsight } from './insightsUi';
 
 const DAY_NAME = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 const plain = (v) => String(Math.round(v));
@@ -69,7 +69,7 @@ const IntelDemand = () => {
     return (
       <div className="flex flex-col gap-4 sm:gap-5">
         <InsightBand mascot="tara" eyebrow="Demand · Pro"
-          title={<>See when guests book, <em className={serif}>and plan around it.</em></>}
+          title={<>See when guests book, <em className={bandAccent}>and plan around it.</em></>}
           sub="Pro shows the days and hours guests book most, and how often they come back."
           actions={<BandLink to="/dashboard/upgrade?src=insights_demand"><Sparkles className="h-4 w-4" strokeWidth={2.4} /> See Pro</BandLink>} />
         <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
@@ -92,8 +92,8 @@ const IntelDemand = () => {
     <div className="flex flex-col gap-4 sm:gap-5">
       <InsightBand mascot="tara" eyebrow="Demand"
         title={days.length
-          ? <>Guests book most <em className={serif}>on {days.length > 2 ? 'several days' : days.map((d) => `${d}s`).join(' and ')}.</em></>
-          : <>Busy days show up here <em className={serif}>after a few bookings.</em></>}
+          ? <>Guests book most <em className={bandAccent}>on {days.length > 2 ? 'several days' : days.map((d) => `${d}s`).join(' and ')}.</em></>
+          : <>Busy days show up here <em className={bandAccent}>after a few bookings.</em></>}
         sub={peaks.length === 1
           ? `Busiest time to book: ${blockName(peaks[0])}. Share your link just before.`
           : peaks.length === 2

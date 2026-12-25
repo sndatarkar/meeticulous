@@ -19,7 +19,7 @@ export default function Closing() {
         <div className="text-center lg:text-left">
           <h2 id="closing-title" className={`${TITLE} max-[359px]:text-[30px] lg:text-left`}>Start free, with <span className="whitespace-nowrap text-rose">no booking cap</span></h2>
           <p className="mx-auto mb-0 mt-5 max-w-[500px] text-balance text-base leading-relaxed text-ink sm:text-lg sm:leading-relaxed lg:mx-0">
-            The {FREE} plan has no monthly fee and takes UPI and cards at booking. You pay {commission.free} per paid booking.
+            The {FREE} plan has no monthly fee and takes UPI and cards at booking. You pay {commission.free} per paid booking, payment charge and tax included.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
             <Link to="/become-a-host" className="mt-btn mt-btn--l hover:text-white hover:no-underline">Start free</Link>

@@ -2,6 +2,7 @@ import { useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import ProblemGlyph from "./ProblemGlyph";
+import { PRICES } from '../../data/plans.js';
 
 /* The problem/feature cards as tabs: words on the left, a small product picture on the
    right (founder, 2026-12-24; used on /appointment-booking-software). Every panel stays in
@@ -102,7 +103,7 @@ export default function ProblemTabs({ title, accent, sub, cards, prices }) {
 export const PriceScene = ({ starterPct, proYear }) => (
   <>
     <Card row><div><b className="font-semibold">Starter</b><Meta>₹0 a month</Meta></div><b className="font-display text-3xl font-extrabold">{starterPct}%</b></Card>
-    <Card row><div><b className="font-semibold">Pro</b><Meta>{proYear} a year</Meta></div><b className="font-display text-3xl font-extrabold">0%</b></Card>
+    <Card row><div><b className="font-semibold">Pro</b><Meta>{proYear} a year</Meta></div><b className="font-display text-3xl font-extrabold">{PRICES.proCut}</b></Card>
     <Tint><span>Platform commission on appointments</span></Tint>
   </>
 );

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { PRICES } from '../../data/plans.js';
 
 const ring = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 
@@ -14,7 +15,7 @@ export default function UpgradeWallet({ onDismiss, onNavigate, position }) {
         </div>
         <div className="absolute left-5 top-3 h-[52px] w-[114px] -rotate-[2deg] rounded-sm border border-ink/10 bg-marigold px-2 py-1.5 text-ink shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[8.5px] font-semibold tracking-tight">0% on appointments</span>
+            <span className="text-[8.5px] font-semibold tracking-tight">{PRICES.proCut} on appointments</span>
             <span className="text-[8.5px] font-bold">₹0</span>
           </div>
         </div>
@@ -39,7 +40,7 @@ export default function UpgradeWallet({ onDismiss, onNavigate, position }) {
             ×
           </button>
         </div>
-        <p className="mt-1 text-[12px] leading-relaxed text-muted">Pro takes 0% commission on appointments. You also get courses, memberships &amp; your own domain.</p>
+        <p className="mt-1 text-[12px] leading-relaxed text-muted">Pro takes {PRICES.proCut} commission on appointments: you pay only the payment charge and tax. You also get courses, memberships &amp; your own domain.</p>
         <Link to="/dashboard/upgrade" onClick={onNavigate} className={`font-semibold mt-2.5 block w-full rounded-sm bg-maroon py-1.5 text-center text-[12px] text-white no-underline transition hover:bg-maroon-dark hover:text-white ${ring}`}>
           Upgrade to Pro
         </Link>
