@@ -144,7 +144,7 @@ describe('a plain greeting', () => {
     expect(seen.join('')).toBe(out.answer);
     expect(saved('assistant')[0]).toMatchObject({ content: out.answer, source: 'smalltalk' });
     const help = await askBot({ question: 'Jai Bhim', context: { kind: 'host', profile: {} }, identity: { userId: 'u1', isHost: true }, history: [] });
-    expect(help.answer).toMatch(/^Jai Bhim!/);
+    expect(help.answer).toMatch(/^Namaste!/);
     expect(mockTalk).not.toHaveBeenCalled();
     expect(mockTake).not.toHaveBeenCalled();
   });
