@@ -25,16 +25,17 @@ const readDismissed = () => {
  * Props:
  *   commissionPaid — commission paid on appointments (₹), from GET /host/nudges
  *   isFree         — true if the host is on the free (Starter) plan
+ *   proSaving      — what Pro would have saved (₹), from the same reply; may be absent → worked out here
  *   src            — attribution tag → /dashboard/upgrade?src=<src> (default "commission")
  */
-export default function CommissionMeter({ commissionPaid, isFree, src = 'commission' }) {
+export default function CommissionMeter({ commissionPaid, proSaving, isFree, src = 'commission' }) {
   const [dismissed, setDismissed] = useState(readDismissed);
   if (!isFree) return null;
   const paid = Number(commissionPaid) || 0;
   if (paid <= 0 || dismissed) return null;
 
   // Blunt only once Pro would have saved STRICTLY more than its yearly price.
-  const saved = proSavingFromCommission(paid);
+  const saved = Number(proSaving) > 0 ? Number(proSaving) : proSavingFromCommission(paid);
   const headline = saved > PREMIUM_PLAN.yearly
     ? `Pro would have saved you ${rupees(saved)}, more than it costs (${rupees(PREMIUM_PLAN.yearly)} a year)`
     : `You've paid ${rupees(paid)} in commission. Pro would have saved you about ${rupees(saved)}`;
