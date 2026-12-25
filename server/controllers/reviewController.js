@@ -4,6 +4,7 @@
 const { supabaseAdmin } = require("../config/supabase");
 const { safeError } = require('../utils/httpError');
 const { inAppNotify } = require("../utils/inAppNotify");
+const { reviewsOff, refuseReview } = require("../services/hostReviews");
 
 // Ceiling for review lists. count/avg are computed over the returned rows, so
 // these endpoints cap only (no offset paging) — capping the window would skew
@@ -48,6 +49,7 @@ const createReview = async (req, res) => {
     if (direction === "guest_to_host") {
       if (req.user.id !== booking.guest_id)
         return res.status(403).json({ message: "Only the guest can review the host for this booking" });
+      if (await refuseReview(res, booking.host_id)) return; // the host can still review the guest
       subjectId = booking.host_id;
     } else {
       if (req.user.id !== booking.host_id)
@@ -183,6 +185,9 @@ const getHostReviews = async (req, res) => {
     if (!Number.isSafeInteger(page) || page < 0 || page > 1000000) {
       return res.status(400).json({ message: "Invalid page" });
     }
+    if (await reviewsOff({ id: host.id })) {
+      return res.json({ reviews: [], reviews_off: true, ...(paged ? { name: host.name, hasMore: false } : { count: 0, avg: 0 }) });
+    }
     const query = fields => supabaseAdmin
       .from("reviews")
       .select("id, rating, comment, created_at, profiles!reviews_reviewer_id_fkey(name, profile_image)" + fields)
@@ -291,6 +296,7 @@ async function savePurchaseReview(req, res, kind, id, editing) {
     return res.status(403).json({ message: "Only the verified buyer can review this purchase" });
   if (purchase.payment_status !== "paid")
     return res.status(400).json({ message: "Only completed purchases can be reviewed" });
+  if (!editing && await refuseReview(res, purchase.host_id)) return;
 
   const patch = {};
   if (rating != null) {

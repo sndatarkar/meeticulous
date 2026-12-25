@@ -10,6 +10,7 @@
 // exist; that lookup then errors and is treated as "not found", so this works
 // on both sides of the migration.
 const { supabaseAdmin } = require('../config/supabase');
+const { reviewsOff } = require('./hostReviews');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // Only plain slugs reach the array filter (no PostgREST syntax in a URL key).
@@ -36,6 +37,8 @@ async function resolveCatalogItem(table, hostId, key, cols) {
   return { data: null, error: null };
 }
 
+// For the prerendered product page. The reviews filter, limit and average match
+// loadProductPublicExtras in productController, so bots see the live page's rating.
 async function loadProductSeoExtras(hostId, productId) {
   const out = { reviews: [], avgRating: 0, reviewCount: 0, moreProducts: [] };
   if (!productId) return out;
@@ -45,9 +48,10 @@ async function loadProductSeoExtras(hostId, productId) {
         .from('reviews')
         .select('rating, comment, created_at')
         .eq('product_id', productId)
-        .or('is_hidden.is.null,is_hidden.eq.false')
+        .eq('direction', 'guest_to_host')
+        .neq('status', 'hidden')
         .order('created_at', { ascending: false })
-        .limit(10),
+        .limit(30),
       hostId
         ? supabaseAdmin
             .from('products')
@@ -59,11 +63,11 @@ async function loadProductSeoExtras(hostId, productId) {
             .limit(4)
         : Promise.resolve({ data: [] }),
     ]);
-    if (!revRes.error && Array.isArray(revRes.data) && revRes.data.length > 0) {
+    if (!revRes.error && Array.isArray(revRes.data) && revRes.data.length > 0 && !(await reviewsOff({ id: hostId }))) {
       out.reviews = revRes.data;
       out.reviewCount = revRes.data.length;
       const sum = revRes.data.reduce((s, r) => s + (Number(r.rating) || 0), 0);
-      out.avgRating = Number((sum / out.reviewCount).toFixed(1));
+      out.avgRating = Number((sum / out.reviewCount).toFixed(2));
     }
     if (!moreRes.error && Array.isArray(moreRes.data)) {
       out.moreProducts = moreRes.data;

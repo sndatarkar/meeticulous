@@ -196,7 +196,7 @@ Giving it to your own patients is the safer use, because medical council rules r
 
 ### Can patient reviews appear on a doctor's page?
 
-Yes, a patient can review a completed booking, and you cannot switch this off or delete the review yourself. New medical council guidance is reported to bar doctors from asking for or sharing testimonials, so do neither. Our support team can look at a review that should not be public.
+Yes, a patient can review a completed booking unless you switch off Guest reviews in your settings. New medical council guidance is reported to bar doctors from asking for or sharing testimonials. With the switch off, patients are not asked, and no reviews or ratings show on your page.
 
 ### Can elderly patients use it?
 
@@ -247,7 +247,7 @@ Add a first consultation and a follow-up, set OPD hours and give the link to you
 ## Needs you
 
 - The council wording was checked against online reports on 25 December 2026, including reports of new National Medical Commission guidelines dated 6 October 2026. The official text could not be opened. The copy takes the cautious side.
-- Product gap: a doctor cannot switch off reviews. This affects every clinic page.
+- Reviews: a doctor can switch them off since `v3.282` (Guest reviews in settings). Publish the review answers on the clinic pages only once that is live.
 - A real quote from a physician or clinic owner, with their consent. Until then the page shows hosts from other professions, named as such.
 
 ## Needs design
