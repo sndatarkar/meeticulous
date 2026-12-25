@@ -704,7 +704,7 @@ const SCHEDULED_JOBS = [
   // Idempotent: a host is only flipped/nudged once. 2026-12-10 incident fix.
   { name: 'google-token-health', min: 24 * 60, retryOnError: true, run: async () => { const r = await require('./services/googleCalendarHealth').checkHostTokens(); if (r.broken) console.log(`Google token health: ${r.broken}/${r.checked} host(s) disconnected`); } },
   { name: 'payout-holiday-notice', min: 24 * 60, run: async () => { const r = await payoutHolidayNotice.run(); if (r.notified) console.log(`Payout holiday notice: ${r.notified} host(s) for ${r.holiday}`); } },
-  { name: 'referral-release', min: 60, run: async () => { const r = await referralService.releaseDue(); if (r.released || r.clawed) console.log(`Referral release: +${r.released} rewarded, ${r.clawed} clawed back`); } },
+  { name: 'referral-release', min: 60, run: async () => { const r = await referralService.releaseDue(); if (r.released || r.clawed) console.log(`Referral release: +${r.released} rewarded, ${r.clawed} clawed back`); const q = await referralService.queueRewardPayouts(); if (q.queued) console.log(`Referral payouts: ${q.queued} queued for an admin`); } },
   { name: 'rate-limit-cleanup', min: 60, retryOnError: true, run: async () => { const n = await cleanupRateLimitHits(); if (n > 0) console.log(`Rate-limit store: pruned ${n} expired rows`); } },
   { name: 'ip-block-prune', min: 60, retryOnError: true, run: async () => { const n = await ipBlocklist.pruneExpired(); if (n > 0) console.log(`IP blocklist: pruned ${n} expired bans`); } },
   { name: 'seo-crawl', min: Number(process.env.SEO_CRAWL_INTERVAL_MIN) || 24 * 60, run: () => require('./services/seo/seoCrawler').run({ trigger: 'nightly' }) },
