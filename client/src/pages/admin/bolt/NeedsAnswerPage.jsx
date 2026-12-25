@@ -3,7 +3,7 @@
 // to a FAQ (server marks it resolved) and it drops off this list.
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { adminListBotGaps } from '../../../services/api';
+import { adminListBotGaps, adminResolveBotGap } from '../../../services/api';
 import { Badge, Skeleton } from '../../../components/admin/ui';
 import FaqModal from './FaqModal';
 
@@ -23,6 +23,13 @@ export default function NeedsAnswerPage() {
   };
   useEffect(() => { load(); }, []);
 
+  // Asked several times and answered by the AI. Approved answers live in the code
+  // (server/data/savedAnswers), so this only clears it from the list.
+  const markDone = async (g) => {
+    try { await adminResolveBotGap(g.id, { resolved: true, ids: g.ids }); load(); }
+    catch { toast.error('Could not save'); }
+  };
+
   const makeFaq = (g) => setModal({
     pattern: (g.question || '').toLowerCase().slice(0, 120),
     answer: g.question ? '' : (g.downvoted_answer || ''),
@@ -38,7 +45,7 @@ export default function NeedsAnswerPage() {
         {gaps.map((g) => (
           <div key={g.id} className="adm-card flex flex-col rounded-xl p-4">
             <div className="mb-2 flex items-center gap-2">
-              <Badge tone={REASON_TONE[g.reason] || 'neutral'}>{g.reason === 'thumbs_down' ? 'Answer Disliked' : 'Tithi Gave Up'}</Badge>
+              <Badge tone={REASON_TONE[g.reason] || 'neutral'}>{g.reason === 'ai_answered' ? `Asked ${g.times} times` : g.reason === 'thumbs_down' ? 'Answer Disliked' : 'Tithi Gave Up'}</Badge>
               <span className="ml-auto text-xs adm-t3">{fmtDate(g.created_at)}</span>
             </div>
             <p className="flex-1 text-sm adm-t1">
@@ -47,8 +54,13 @@ export default function NeedsAnswerPage() {
                 : <span className="adm-t3">—</span>)}
             </p>
             <div className="mt-3">
-              <button onClick={() => makeFaq(g)}
-                className="rounded-lg bg-maroon px-3 py-1.5 text-xs font-medium text-white">Make FAQ</button>
+              {g.reason === 'ai_answered' ? (
+                <button onClick={() => markDone(g)}
+                  className="rounded-lg border adm-border px-3 py-1.5 text-xs font-medium adm-t2">Done</button>
+              ) : (
+                <button onClick={() => makeFaq(g)}
+                  className="rounded-lg bg-maroon px-3 py-1.5 text-xs font-medium text-white">Make FAQ</button>
+              )}
             </div>
           </div>
         ))}

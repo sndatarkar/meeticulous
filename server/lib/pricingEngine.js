@@ -415,7 +415,7 @@ function resolveBookingServicePrice(bk) {
  * less what actually came off the host. 0 on a host-borne booking.
  *
  * Works on a row read without `all_in` too (payout and refund reads never ask for it, so a
- * database without v3.281 cannot break them): a host-borne payout is always at least the
+ * database without v3.282 cannot break them): a host-borne payout is always at least the
  * whole TDS + TCS below price − commission. That needs the exact price snapshot, so a row
  * without `service_price` is only trusted when `all_in` says so.
  */

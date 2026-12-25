@@ -37,7 +37,7 @@ const PREMIUM_LIMITS = { services: -1, free_services: -1, bookings_per_year: -1,
 // Per-surface commission % (v3.229 `commission_rates`). GST-INCLUSIVE, like the
 // scalar it replaces — pricingEngine backs the GST out. Only free + Pro rows carry
 // a map; every other row falls back to its commission_percentage scalar.
-// appointments_all_in (v3.282): the appointments rate also covers the payment charge and
+// appointments_all_in (v3.283): the appointments rate also covers the payment charge and
 // standard TDS/TCS. Goods are all-in on every plan and need no switch.
 const STARTER_RATES = { appointments: 9, products: 12, courses: 12, memberships: 12, appointment_band_inr: null, appointment_rate_above_band: null, appointments_all_in: true };
 // No appointment band (founder ruling 2026-11-28, v3.232): 0% however much the host earns.

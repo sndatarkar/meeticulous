@@ -1,71 +1,107 @@
 'use strict';
-// savedAnswers.js: the layer between a person and the AI. Common questions get an answer we wrote
-// and read beforehand: free, instant, and still there when the AI credit runs out.
-// Switch: `tithi_saved_answers` (ships OFF). Website chat and Help chat only.
+// savedAnswers.js: answers we wrote and approved beforehand, used instead of the AI.
+//   data/savedAnswers/meeticulous.js   facts, each from one help article (explains the fields)
+//   data/savedAnswers/smalltalk.js     jokes, thanks, "are you a bot"
+//   data/savedAnswers/twoMeanings.js   "cancel": a booking or a plan? She asks, with two buttons
+//   data/savedAnswers/leaveToAi.js     look-alikes that need another answer
+// An AI reply is never added here by itself.
 //
-// How a message is matched:
-//   1. by wording: the whole message is one of the saved questions (case, punctuation, repeated
-//      letters and a leading "hi tithi" do not matter);
-//   2. by meaning: Voyage compares it with every saved question, and with the look-alikes in
-//      leaveToAi.js. It must be close, and clearly closer to one entry than to any other. Without Voyage only step 1 works.
-// Anything else goes to the AI. These never get a saved answer by meaning: a message about the
-// person's own booking, money or account, a follow-up ("what about that one?"), a long message,
-// and anything that must reach a person.
-//
-// Try it on real past questions before switching it on: node scripts/savedAnswersTrial.js
-// The questions and answers live in data/savedAnswers/ (smalltalk.js, meeticulous.js). Entry:
-//   key   unique name            ask   ways to ask it, English and Hinglish together
-//   say   answers in English     hi    answers in Hinglish (left out = the AI answers Hinglish)
-//   ack   a short "ok"/"thanks": wording only, and never right after she asked something
-//   chat  true = small talk: after two saved lines in a row the AI takes over
+// Three ways to match, in this order: a button (byKey), the same words once typos and case are
+// cleaned up (byWords), and a similar meaning (byMeaning, config/tithiLimits.js CLOSE_MATCH).
+// Test every change: node --env-file=.env scripts/tithiAnswerTest.js
 
 const { canon, ALL_LINES } = require('./greetings');
-const { isSensitiveTopic, mustReachPerson } = require('./sensitive');
+const { isSensitiveTopic } = require('./sensitive');
+const facts = require('./facts');
 const voyage = require('../ai/voyageClient');
-const planService = require('../planService');
 
-const ENTRIES = [
-  ...require('../../data/savedAnswers/smalltalk').map((e) => ({ ...e, chat: true })),
-  ...require('../../data/savedAnswers/meeticulous'),
-];
+const SMALLTALK = require('../../data/savedAnswers/smalltalk').map((e) => ({ ...e, chat: true }));
+const ENTRIES = [...SMALLTALK, ...require('../../data/savedAnswers/meeticulous')];
+const TWO = require('../../data/savedAnswers/twoMeanings').map((e) => ({ ...e, two: true }));
+const LEAVE = require('../../data/savedAnswers/leaveToAi').map((q) => ({ leave: true, key: `leave: ${q}`, ask: [q] }));
+const BY_KEY = new Map(ENTRIES.map((e) => [e.key, e]));
 
-const MIN_SCORE = { chat: 0.8, fact: 0.85 }; // how close a question must be; set with scripts/savedAnswersTrial.js
-const MIN_LEAD = 0.04; // and how much closer than the next entry
-const MAX_CHARS = 120;
 const EMBED_BATCH = 100;
 const RETRY_MS = 5 * 60 * 1000;
 const QUERY_TIMEOUT_MS = 1500; // a slow match must not hold up the real answer
 
-const LEAD_IN = /^(?:(?:hi|hey|hello|ok|okay|so|please|pls|plz|tithi|achha|acha|are|arre|bhai|yaar)\s+)+/;
-const TAIL = /(?:\s+(?:tithi|please|pls|plz|yaar|ji|na))+$/;
-const phrase = (s) => canon(s).replace(LEAD_IN, '').replace(TAIL, '');
-
-// Each one stands alone: being close to any of them counts against every saved answer.
-const LEAVE = require('../../data/savedAnswers/leaveToAi').map((q) => ({ leave: true, key: `leave: ${q}`, ask: [q] }));
+// ── The same words ──────────────────────────────────────────────────────────
+const LEAD_IN = /^(?:(?:hi|hey|helo|namaste|namaskar|ok|okay|so|please|pls|plz|tithi|acha|are|arey|bhai|yaar|sir|madam|mam)\s+)+/;
+const TAIL = /(?:\s+(?:tithi|please|pls|plz|yaar|ji|na|sir|madam|mam|bhai|thanks|thank you))+$/;
+// Short forms and common misspellings, in canon() spelling (double letters are already single).
+const SHORT = { u: 'you', ur: 'your', r: 'are', hw: 'how', wat: 'what', wht: 'what', whn: 'when', wen: 'when', plz: 'please', cn: 'can', hav: 'have', '2': 'to', '4': 'for', acc: 'acount', nd: 'and', d: 'the', kese: 'kaise', kse: 'kaise', krna: 'karna', kre: 'kare', nhi: 'nahi', nahin: 'nahi', h: 'hai', pese: 'paise', kaha: 'kahan', rha: 'raha', calender: 'calendar', payed: 'paid', becom: 'become', paymnt: 'payment' };
+// Different ways to begin the same question, and words that change nothing.
+const SAME_START = [
+  [/^(?:(?:can|could|wil|would) you (?:please )?(?:tel|show|explain) (?:me )?|i (?:want|need|would like) to know |tel me |do you know )/, ''],
+  [/^(?:what is the (?:way|proces|procedure) (?:to|for)|how (?:to|do i|can i|do we|can we|should i|could i|may i|wil i)|i (?:want|wana|need|would like|wish) to know how to|steps to|way to|ways to)\b/, 'how'],
+  [/^(?:whats|wats) /, 'what is '],
+  [/^(?:do you have|is there|have you got|you have|have you)\b/, 'have'],
+];
+function phrase(s) {
+  let t = canon(s).split(' ').map((w) => SHORT[w] || w).join(' ').replace(LEAD_IN, '').replace(TAIL, '');
+  for (const [from, to] of SAME_START) t = t.replace(from, to).trim();
+  return t.replace(/\b(?:a|an|the|my|your)\b/g, ' ').replace(/\s+/g, ' ').trim();
+}
 
 const BY_WORDS = new Map();
-ENTRIES.forEach((e) => e.ask.forEach((q) => { [canon(q), phrase(q)].forEach((k) => { if (k && !BY_WORDS.has(k)) BY_WORDS.set(k, e); }); }));
-const ANSWERS = new Set(ENTRIES.flatMap((e) => [...e.say, ...(e.hi || [])]));
+[...ENTRIES, ...TWO].forEach((e) => e.ask.forEach((q) => { [canon(q), phrase(q)].forEach((k) => { if (k && !BY_WORDS.has(k)) BY_WORDS.set(k, e); }); }));
+LEAVE.forEach((e) => { const k = phrase(e.ask[0]); if (!BY_WORDS.has(k)) BY_WORDS.set(k, e); });
+const VOCAB = new Set([...ENTRIES, ...TWO, ...LEAVE].flatMap((e) => e.ask.flatMap((q) => phrase(q).split(' '))));
+const LONG_WORDS = [...VOCAB].filter((w) => w.length > 3 && /^[a-z]+$/.test(w));
 
-const OWN_CASE = /\b(?:my|mine|mera|meri|mere|mujhe|hamara|i (?:paid|booked|bought|cancell?ed|tried|have|had|did|am|was|got|need|want)|i'?m|i'?ve)\b/i;
-// "How do I cancel my booking?" asks for the way to do it, not about one booking.
-const HOW_TO = /^(?:how (?:do|can|to|does)|can i|where (?:do|can) i)\b/i;
-const DONE = /\bi(?:'ve| have| already| just)? (?:paid|booked|bought|cancell?ed|tried)\b/i;
+// One slip in a word of 4 letters or more, two in 8 or more. Swapped letters count as one.
+function near(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return false;
+  const d = [Array.from({ length: b.length + 1 }, (_, j) => j)];
+  for (let i = 1; i <= a.length; i += 1) {
+    d[i] = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length] <= max;
+}
+/** Every reading of a message with its unknown words put right: one word at a time, at most 40. */
+function readings(message) {
+  const words = phrase(message).split(' ');
+  if (words.length > 14) return [];
+  let out = [[]];
+  let fixed = 0;
+  for (const w of words) {
+    let options = [w];
+    if (!VOCAB.has(w) && w.length > 3 && /^[a-z]+$/.test(w)) {
+      const close = LONG_WORDS.filter((v) => near(w, v, w.length > 7 ? 2 : 1)).slice(0, 5);
+      if (close.length) { options = close; fixed += 1; }
+    }
+    out = out.flatMap((o) => options.map((x) => [...o, x])).slice(0, 40);
+  }
+  return fixed > 2 ? [] : out.map((o) => phrase(o.join(' ')));
+}
+
+/** The entry whose question this is, word for word or with a typo: { entry, how } or null. */
+function byWords(message) {
+  const p = phrase(message);
+  const exact = BY_WORDS.get(canon(message)) || BY_WORDS.get(p) || BY_WORDS.get(p.replace(/^how /, '')); // "how to add a service" = "add service"
+  if (exact) return { entry: exact, how: 'words' };
+  const found = new Set(readings(message).map((r) => BY_WORDS.get(r)).filter(Boolean));
+  return found.size === 1 ? { entry: [...found][0], how: 'typo' } : null; // two readings: not sure
+}
+
+// ── A similar meaning ───────────────────────────────────────────────────────
 const FOLLOW_UP = /^(?:and|but|then|or|what about|how about|aur|phir|fir|lekin|matlab)\b|\b(?:that|this|those|these|them|its?|same|usse|uska|iska|woh|wo|ye|yeh)\b/i;
-const HINGLISH = /\b(?:kya|kyu|kyun|kaise|kaisi|kab|kaha|kahan|kaun|kon|kitna|kitne|kitni|hai|hain|ho|hoon|hu|nahi|nahin|nhi|mat|mujhe|tum|tumhara|tumhari|tu|aap|aapka|aapki|karo|karte|karti|kar|sunao|batao|bolo|sakte|sakti|kuch|ek|acha|accha|theek|thik|shukriya|dhanyavad|yaar|bhai|se|ka|ki|ke|mein)\b/i;
 
 let vectors = null; // [{ entry, v }]
 let warming = null;
 let retryAt = 0;
-
 const unit = (v) => { const n = Math.hypot(...v) || 1; return Float32Array.from(v, (x) => x / n); };
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 1) s += a[i] * b[i]; return s; };
 
-/** Turns every saved question into numbers, once per start. Until then only wording matches. */
+/** Turns every saved question into numbers, once per start. Until then byMeaning finds nothing. */
 function warm() {
   if (vectors || warming || !voyage.isConfigured() || Date.now() < retryAt) return warming || Promise.resolve();
   warming = (async () => {
-    const all = [...ENTRIES.filter((e) => !e.ack), ...LEAVE].flatMap((entry) => entry.ask.map((q) => ({ entry, q })));
+    const all = [...ENTRIES.filter((e) => !e.ack), ...TWO, ...LEAVE].flatMap((entry) => entry.ask.filter((q) => q.includes(' ')).map((q) => ({ entry, q })));
     const out = [];
     for (let i = 0; i < all.length; i += EMBED_BATCH) {
       const part = all.slice(i, i + EMBED_BATCH);
@@ -74,7 +110,7 @@ function warm() {
       part.forEach((p, n) => out.push({ entry: p.entry, v: unit(got[n]) }));
     }
     vectors = out;
-  })().catch((e) => { retryAt = Date.now() + RETRY_MS; console.error('[tithi] saved answers: matching by meaning is off for now:', e.message); })
+  })().catch((e) => { retryAt = Date.now() + RETRY_MS; console.error('[tithi] saved answers: close match is off for now:', e.message); })
     .finally(() => { warming = null; });
   return warming;
 }
@@ -84,20 +120,11 @@ const withTimeout = (p, ms) => {
   return Promise.race([p, new Promise((ok) => { t = setTimeout(ok, ms, null); })]).finally(() => clearTimeout(t));
 };
 
-/** Which saved question a message is: { entry, how: 'words' | 'meaning', score } or null. */
-async function find(message, { history = [], audience = null, signedIn = false, timeoutMs = QUERY_TIMEOUT_MS } = {}) {
-  const text = String(message || '').replace(/[‘’]/g, "'").trim();
-  if (!text || text.length > MAX_CHARS || mustReachPerson(text)) return null;
-  const last = [...history].reverse().find((m) => m.role === 'assistant');
-  const exact = BY_WORDS.get(canon(text)) || BY_WORDS.get(phrase(text));
-  const otherSide = (e) => !!(audience && e.side && e.side !== audience);
-  // Signed in, "my booking" can be looked up: that beats a general answer.
-  if (signedIn && OWN_CASE.test(text) && !(exact && exact.chat)) return null;
-  if (exact) return otherSide(exact) || (exact.ack && last && /\?/.test(last.content)) ? null : { entry: exact, how: 'words', score: 1 };
-
-  if (/\d/.test(text) || isSensitiveTopic(text) || (last && FOLLOW_UP.test(text))) return null;
-  if (HOW_TO.test(text) ? DONE.test(text) : OWN_CASE.test(text)) return null;
-  if (canon(text).split(' ').length < 3) return null; // too short to be sure of its meaning
+/** The nearest saved question: { entry, score, lead } or null. The caller decides if it is near enough. */
+async function byMeaning(message, { history = [], timeoutMs = QUERY_TIMEOUT_MS } = {}) {
+  const text = String(message || '');
+  if (canon(text).split(' ').length < 3 || /\d/.test(text)) return null; // too short, or about a figure
+  if (history.length && FOLLOW_UP.test(text)) return null;
   if (!vectors) { warm(); return null; }
   const got = await withTimeout(voyage.embedQuery(text).catch(() => null), timeoutMs);
   if (!got) return null;
@@ -105,43 +132,36 @@ async function find(message, { history = [], audience = null, signedIn = false, 
   const best = new Map();
   for (const p of vectors) { const s = dot(v, p.v); if (s > (best.get(p.entry) ?? -1)) best.set(p.entry, s); }
   const [[entry, score], [, next] = [null, 0]] = [...best].sort((a, b) => b[1] - a[1]);
-  return { entry, how: 'meaning', score, lead: score - next, sure: !entry.leave && score >= MIN_SCORE[entry.chat ? 'chat' : 'fact'] && score - next >= MIN_LEAD && !otherSide(entry) };
+  return { entry, score, lead: score - next };
 }
 
-// The live values an answer may name. GST is added the way client/src/data/plans.js shows prices.
-async function liveValues() {
-  const [pro, starter] = await Promise.all([planService.getPlan('premium'), planService.getPlan('free')]);
-  const withGst = (n) => Math.round(Number(n) * 1.18).toLocaleString('en-IN');
-  return {
-    proMonth: withGst(pro.monthly_price), proYear: withGst(pro.annual_price),
-    starterCut: starter.commission_rates?.appointments, starterGoods: starter.commission_rates?.products,
-    proGoods: pro.commission_rates?.products,
-    // What a Starter host gets from a ₹1,000 appointment, PAN on file: say that with it.
-    starterKeeps: String(1000 - 10 * Number(starter.commission_rates?.appointments)),
-  };
-}
-const HAS_VALUE = /\{(\w+)\}/g;
+/** Prices, refunds and payouts are answered word for word or by the AI, never by a close match. */
+const closeEnough = (hit, { minScore, minLead }, message) => !!hit && !hit.entry.leave && !hit.entry.two && !hit.entry.money
+  && !isSensitiveTopic(message) && hit.score >= minScore && hit.lead >= minLead;
 
-/** A line for this entry that was not said in this chat yet, in the person's language, or null. */
-async function pick(entry, message, { history = [], random = Math.random } = {}) {
-  if (/[^\p{Script=Latin}\P{L}]/u.test(message)) return null; // another script: she writes it herself
+// ── The reply ───────────────────────────────────────────────────────────────
+const HINGLISH = /\b(?:kya|kyu|kyun|kaise|kaisi|kab|kaha|kahan|kaun|kon|kaunsa|kitna|kitne|kitni|hai|hain|ho|hoon|hu|nahi|nahin|nhi|mat|mujhe|tum|tumhara|tumhari|tu|aap|aapka|aapki|apna|apni|karo|karte|karti|karna|karni|kare|karu|kar|sunao|batao|bolo|sakte|sakti|sakta|kuch|ek|acha|accha|theek|thik|shukriya|dhanyavad|yaar|bhai|se|ka|ki|ke|mein|milega|milta|chahiye|lagta|gaya)\b/i;
+const OTHER_SCRIPT = /[^\p{Script=Latin}\P{L}]/u;
+const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); // India
+
+const live = (entry, now = today()) => !entry.expires || now <= entry.expires;
+const forSide = (entry, audience) => !audience || !entry.side || entry.side === 'both' || entry.side === audience;
+
+/** The text for an entry, or null when the AI should answer (no line in this language or left to say). */
+async function lineFor(entry, message, { history = [], random = Math.random } = {}) {
+  if (OTHER_SCRIPT.test(message)) return null; // Hindi and other scripts: she writes it herself
   const said = history.filter((m) => m.role === 'assistant').map((m) => String(m.content || '').trim());
-  if (entry.chat && said.length > 1 && said.slice(-2).every((l) => ANSWERS.has(l) || ALL_LINES.has(l))) return null;
+  if (entry.chat && said.length > 1 && said.slice(-2).every((l) => ALL_LINES.has(l) || CHAT_LINES.has(l))) return null;
   let lines = HINGLISH.test(message) ? entry.hi || [] : entry.say;
   if (lines.some((l) => l.includes('{'))) {
-    const v = await liveValues();
-    lines = lines.map((l) => l.replace(HAS_VALUE, (all, k) => (v[k] == null || v[k] === 'NaN' ? all : v[k]))).filter((l) => !l.includes('{'));
+    const values = await facts.load();
+    lines = lines.map((l) => facts.fill(l, values)).filter(Boolean);
   }
-  lines = lines.filter((l) => !said.includes(l));
-  return lines.length ? lines[Math.floor(random() * lines.length)] : null;
+  if (!entry.chat) lines = lines.map((l) => (/\]\(\//.test(l) ? l : `${l} [Read more](/help/docs/${entry.from}).`));
+  if (!entry.chat) return lines.some((l) => said.includes(l)) ? null : lines[0] || null; // asked again: it did not help, so the AI tries
+  const fresh = lines.filter((l) => !said.includes(l));
+  return fresh.length ? fresh[Math.floor(random() * fresh.length)] : null;
 }
+const CHAT_LINES = new Set(SMALLTALK.flatMap((e) => [...e.say, ...(e.hi || [])]));
 
-/** → { answer, key, chat } or null when the AI should answer. */
-async function answer(message, opts = {}) {
-  const hit = await find(message, opts);
-  if (!hit || (hit.how === 'meaning' && !hit.sure)) return null;
-  const line = await pick(hit.entry, message, opts);
-  return line ? { answer: line, key: hit.entry.key, chat: !!hit.entry.chat } : null;
-}
-
-module.exports = { answer, find, pick, warm, ENTRIES, ANSWERS, MIN_SCORE, MIN_LEAD };
+module.exports = { byKey: (k) => BY_KEY.get(String(k)) || null, byWords, byMeaning, closeEnough, lineFor, live, forSide, warm, ENTRIES, TWO, LEAVE, CHAT_LINES, HINGLISH };
