@@ -92,7 +92,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Lesson slots bookable, even after the office shuts' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your school online' },
-      { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -248,7 +248,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Slots booked, even when the sales desk is closed' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your venue online' },
-      { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -403,7 +403,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Shoots booked, even while you are mid-session' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your studio online' },
-      { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -555,7 +555,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Sessions booked, even while you are with a client' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your practice online' },
-      { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -715,7 +715,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Paid calls booked while you are editing, travelling or asleep' },
       { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To turn your bio link into a bookable page' },
-      { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -876,7 +876,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Class slots booked, even while you are mid-lesson' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your classes online' },
-      { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -1034,7 +1034,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Lessons and gigs booked, even mid-soundcheck' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your music online' },
-      { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -1194,7 +1194,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Lessons booked, even while you are mid-class' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your lessons online' },
-      { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -1350,7 +1350,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Room slots booked, even after the front desk clocks off' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your room online' },
-      { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -1509,7 +1509,7 @@ export const V2_LANDING = {
     stats: [
       { to: 24, suffix: '/7', label: 'Calls booked, any hour' },
       { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
-      { to: 4, prefix: '~₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
     ],
 

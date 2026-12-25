@@ -4,6 +4,8 @@ import { render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import DentistPage from "../DentistPage";
 import ProfessionLanding from "../ProfessionLanding";
+import PROFESSION_LANDING from "../professionLandingData";
+import PROFESSION_LANDING_V2 from "../professionLandingV2Data";
 
 vi.mock("../../../hooks/useFoundingSpots", () => ({ default: () => null }));
 vi.mock("../../../hooks/useLenis", () => ({ default: () => {} }));
@@ -36,5 +38,13 @@ describe("pricing on the /for/* pages", () => {
       ["Starter plan", "0"], ["Pro plan (monthly)", "199"], ["Pro plan (yearly)", "1199"],
     ]);
     expect(app.offers[2].description).toBe(PRICES.foundingLine);
+  });
+
+  // The cards price Pro by the month. A price per day beside them ("~₹4 a day") did not match.
+  it("no profession page shows a price per day in its numbers", () => {
+    const pages = [...Object.values(PROFESSION_LANDING), ...Object.values(PROFESSION_LANDING_V2)];
+    const shown = pages.flatMap((p) => p.stats || []).map((s) => `${s.prefix ?? ""}${s.to ?? s.value}${s.suffix ?? ""} ${s.label}`);
+    expect(shown.length).toBeGreaterThan(40);
+    expect(shown.filter((t) => /₹\s?[1-9]/.test(t))).toEqual([]);
   });
 });
