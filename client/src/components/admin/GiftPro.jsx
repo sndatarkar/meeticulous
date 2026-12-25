@@ -200,7 +200,7 @@ export const GiftsTable = ({ refreshKey = 0 }) => {
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 className="text-sm font-bold adm-t1">Gifts</h2>
-        <div className="flex flex-wrap gap-1 adm-card rounded-xl p-1">
+        <div className="flex flex-wrap gap-1 adm-card rounded-md p-1">
           {TABS.map(([key, label]) => (
             <button key={key} onClick={() => setTab(key)}
               className={`px-2.5 py-1 rounded-lg text-[12px] font-medium ${tab === key ? 'bg-maroon text-white' : 'adm-t2'}`}>

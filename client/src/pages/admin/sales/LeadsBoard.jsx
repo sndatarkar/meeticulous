@@ -1,10 +1,9 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Card } from '../../../components/admin/ui';
+import { Card, Skeleton } from '../../../components/admin/ui';
 import { crmListLeads } from '../../../services/api';
 import { FUNNEL, STATUS_LABEL, rupees, relTime } from './salesConstants';
 import { guardedSetStatus } from './statusMove';
 import toast from 'react-hot-toast';
-import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 const PER_COL = 40;
 
@@ -43,24 +42,29 @@ export default function LeadsBoard({ filters = {}, onOpen }) {
     } catch { toast.error('Move failed'); load(); }
   };
 
-  if (loading) return <SkeletonRows />;
+  if (loading) return (
+    <div role="status" aria-busy="true" className="flex gap-3 overflow-hidden pb-4">
+      <span className="sr-only">Loading leads…</span>
+      {FUNNEL.slice(0, 5).map((s) => <div key={s} className="w-64 flex-shrink-0 space-y-2"><Skeleton className="h-5 w-24" /><Skeleton className="h-20 w-full !rounded-md" /><Skeleton className="h-20 w-full !rounded-md" /></div>)}
+    </div>
+  );
   return (
     <div className="flex gap-3 overflow-x-auto pb-4">
       {FUNNEL.map((s) => {
         const col = cols[s] || { rows: [], total: 0 };
         return (
-          <div key={s} className={`flex-shrink-0 w-64 rounded-xl p-1 transition ${over === s ? 'bg-maroon/10 ring-1 ring-maroon/40' : ''}`}
+          <div key={s} className={`w-64 flex-shrink-0 rounded-md border adm-border p-2 transition-colors ${over === s ? 'bg-maroon/10 ring-1 ring-maroon/40' : 'bg-[var(--adm-hover)]'}`}
             onDragOver={(e) => { e.preventDefault(); setOver(s); }}
             onDragLeave={() => setOver((d) => (d === s ? null : d))}
             onDrop={() => onDrop(s)}>
             <div className="flex items-center justify-between mb-2 px-2 pt-1">
-              <h3 className="text-[12px] font-bold adm-t1">{STATUS_LABEL[s]}</h3>
+              <h3 className="!mb-0 text-[13px] leading-5 font-bold adm-t1">{STATUS_LABEL[s]}</h3>
               <span className="text-[12px] adm-t3">{col.total}</span>
             </div>
             <div className="space-y-2 min-h-[40px]">
               {col.rows.length === 0 && <p className="text-[12px] adm-t3 px-2">—</p>}
               {col.rows.map((r) => (
-                <Card key={r.id} className="rounded-xl p-3 cursor-grab active:cursor-grabbing adm-hoverable"
+                <Card key={r.id} className="!rounded-sm !p-3 cursor-grab active:cursor-grabbing adm-hoverable"
                   draggable onDragStart={() => { window.__crmDrag = { id: r.id, from: s }; }}
                   onClick={() => onOpen?.(r.id)}>
                   <p className="text-[13px] font-semibold adm-t1 truncate">{r.name || 'Unnamed'}</p>

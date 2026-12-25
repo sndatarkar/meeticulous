@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { adminGetTithiIdeas, adminSaveTithiIdeas } from '../../../services/communityApi';
-import { Btn, Card, Skeleton } from '../../../components/admin/ui';
+import { Btn, Card, SkeletonRows } from '../../../components/admin/ui';
 import { toastError } from '../../../utils/toastError';
+import { FIELD, H2, LoadError } from '../pageBits';
 import { canModerate, errMsg } from './shared';
 
 const toLines = (text) => text.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -38,19 +39,19 @@ export default function TithiTab() {
     } finally { setBusy(false); }
   };
 
-  if (error) return <p role="alert" className="text-[12.5px] text-error-fg">Could not load the ideas: {error}</p>;
-  if (!saved) return <Skeleton className="h-40" />;
+  if (error) return <LoadError>Could not load the ideas: {error}</LoadError>;
+  if (!saved) return <SkeletonRows rows={5} />;
   const can = canModerate();
   const count = toLines(text).length;
   return (
-    <Card className="!p-4 space-y-3 text-[12.5px] adm-t2">
-      <label htmlFor="tithi-ideas" className="block text-[14px] font-semibold adm-t1">Ideas for Tithi</label>
+    <Card className="space-y-3 text-[13px] adm-t2">
+      <label htmlFor="tithi-ideas" className={`block ${H2}`}>Ideas for Tithi</label>
       <p id="tithi-ideas-help">
         One idea per line. Tithi takes the top one for her next post (a tip about 10 am, a conversation about 6:30 pm)
         and writes it in her own words. Used ideas leave the list. With no ideas left, she picks the topic herself.
         For a poll, write “poll” in the line.
       </p>
-      <textarea id="tithi-ideas" aria-describedby="tithi-ideas-help" className="fb-input w-full" rows={10} value={text} disabled={!can}
+      <textarea id="tithi-ideas" aria-describedby="tithi-ideas-help" className={`${FIELD} !h-auto py-2`} rows={10} value={text} disabled={!can}
         onChange={(e) => setText(e.target.value)}
         placeholder={'Offer a free 15 minute call to new clients, and how to end it well\nPoll: morning person or night owl?'} />
       <div className="flex items-center justify-between gap-3">
