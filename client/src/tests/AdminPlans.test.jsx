@@ -10,6 +10,7 @@ vi.mock('../services/api', () => ({
 }));
 vi.mock('../components/admin/GiftPro', () => ({ GiftForm: () => null, GiftsTable: () => null }));
 
+import * as api from '../services/api';
 import AdminPlans from '../pages/admin/AdminPlans';
 
 test('the editor has inputs for crm, ai_generations and insights; unenforced keys say so', async () => {
@@ -20,4 +21,18 @@ test('the editor has inputs for crm, ai_generations and insights; unenforced key
   expect(screen.getByLabelText('Creator Intelligence (-1 on, 0 off)')).toBeTruthy();
   expect(screen.getByLabelText(/Calendar integrations — not enforced/)).toBeTruthy();
   expect(screen.getByText(/Display only — no code reads these\./)).toBeTruthy();
+});
+
+test('the all-in switch shows the plan\'s value and is saved with the rates', async () => {
+  const rates = { appointments: 9, products: 12, courses: 12, memberships: 12, appointments_all_in: true };
+  api.adminListPlans.mockResolvedValue({ data: { plans: [{ id: 'p1', name: 'Starter', slug: 'free', active: true, commission_percentage: 9, commission_rates: rates }], rules: { min_active_plans: 2, max_active_plans: 3 } } });
+  api.adminUpdatePlan.mockResolvedValue({ data: {} });
+  render(<AdminPlans />);
+  expect(await screen.findByText(/covers the payment charge and tax/i)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: /^edit/i }));
+  const sw = screen.getByLabelText(/appointments commission also covers the payment charge/i);
+  expect(sw.checked).toBe(true);
+  fireEvent.click(sw);
+  fireEvent.click(screen.getByRole('button', { name: /save plan/i }));
+  expect(api.adminUpdatePlan).toHaveBeenCalledWith('p1', expect.objectContaining({ commission_rates: { ...rates, appointments_all_in: false } }));
 });

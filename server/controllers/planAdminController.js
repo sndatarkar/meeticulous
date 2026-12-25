@@ -52,9 +52,12 @@ const commissionPatch = (body, currentRates) => {
     if (!currentRates && !Object.keys(picked).length) return { commission_percentage: Number(body.commission_percentage) };
     picked.appointments = body.commission_percentage;
   }
-  if (!Object.keys(picked).length) return {};
+  // Whether the appointments rate also covers the payment charge and the tax (v3.282).
+  const allIn = 'appointments_all_in' in sent ? { appointments_all_in: sent.appointments_all_in } : {};
+  if ('appointments_all_in' in allIn && typeof allIn.appointments_all_in !== 'boolean') return { error: 'appointments_all_in must be true or false' };
+  if (!Object.keys(picked).length && !Object.keys(allIn).length) return {};
   if (!Object.values(picked).every(validRate)) return { error: 'Commission must be a number from 0 to 100' };
-  const rates = { ...(currentRates || {}), ...Object.fromEntries(Object.entries(picked).map(([k, v]) => [k, Number(v)])) };
+  const rates = { ...(currentRates || {}), ...Object.fromEntries(Object.entries(picked).map(([k, v]) => [k, Number(v)])), ...allIn };
   return { commission_rates: rates, ...(rates.appointments != null ? { commission_percentage: rates.appointments } : {}) };
 };
 

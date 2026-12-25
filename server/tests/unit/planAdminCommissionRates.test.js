@@ -85,3 +85,31 @@ test('the public plan list carries the rates checkout uses', async () => {
   await ctrl.publicPlans({}, res);
   expect(res.json.mock.calls[0][0][0].commission_rates).toEqual(RATES);
 });
+
+describe('appointments_all_in (the commission covers the payment charge and tax)', () => {
+  const ALL_IN = { ...RATES, appointments_all_in: true };
+
+  test('editing a rate or the name never drops the switch', async () => {
+    expect((await update({ commission_rates: ALL_IN }, { commission_percentage: 8 })).written.commission_rates)
+      .toEqual({ ...ALL_IN, appointments: 8 });
+    expect((await update({ commission_rates: ALL_IN }, { name: 'Starter' })).written).not.toHaveProperty('commission_rates');
+  });
+
+  test('the switch is saved on and off, as a boolean', async () => {
+    expect((await update({ commission_rates: RATES }, { commission_rates: { appointments_all_in: true } })).written.commission_rates).toEqual(ALL_IN);
+    expect((await update({ commission_rates: ALL_IN }, { commission_rates: { appointments_all_in: false } })).written.commission_rates)
+      .toEqual({ ...RATES, appointments_all_in: false });
+  });
+
+  test('anything but true or false is refused', async () => {
+    const { written, res } = await update({ commission_rates: RATES }, { commission_rates: { appointments_all_in: 'yes' } });
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(written).toEqual({});
+  });
+
+  test('on a row with no rate map, the scalar still sets every rate', async () => {
+    const { written } = await update({ commission_rates: null, commission_percentage: 9 }, { commission_rates: { appointments_all_in: true } });
+    expect(written).toEqual(expect.objectContaining({ commission_rates: { appointments_all_in: true } }));
+    expect(written).not.toHaveProperty('commission_percentage');
+  });
+});
