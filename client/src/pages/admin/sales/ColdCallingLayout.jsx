@@ -4,8 +4,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Btn, Skeleton, Card } from '../../../components/admin/ui';
-import { TodayStrip, HEADING } from './ccUi';
+import { PageHeader, Btn, StatCardSkeleton, TableSkeleton, Card } from '../../../components/admin/ui';
+import { TodayStrip } from './ccUi';
 import { crmListLists, crmColdCallQueue } from '../../../services/api';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
 import ColdCallUpload from './ColdCallUpload';
@@ -90,15 +90,15 @@ export default function ColdCallingLayout() {
   useEffect(() => {
     if (!queue) return;
     const items = [
-      ...Object.keys(queue.hot || {}).map((id) => [`hot:${id}`, id, '🔥 Clicked your link']),
-      ...(queue.setup || []).map((x) => [`setup:${x.lead.id}`, x.lead.id, '✓ Signed up', x.lead]),
+      ...Object.keys(queue.hot || {}).map((id) => [`hot:${id}`, id, 'Clicked your link']),
+      ...(queue.setup || []).map((x) => [`setup:${x.lead.id}`, x.lead.id, 'Signed up', x.lead]),
     ];
     if (!signals.current) { signals.current = new Set(items.map(([k]) => k)); return; }
     for (const [k, id, what, lead] of items) {
       if (signals.current.has(k)) continue;
       signals.current.add(k);
       beep();
-      toast(`${what}${lead ? ` — ${lead.business_name || lead.name || ''}` : ''}`, { icon: '🔔', duration: 8000, id: k });
+      toast(`${what}${lead ? `: ${lead.business_name || lead.name || ''}` : ''}`, { duration: 8000, id: k });
       if ('Notification' in window && Notification.permission === 'granted') new Notification(what, { body: lead?.business_name || 'Open Cold Calling', tag: id });
     }
   }, [queue]);
@@ -107,22 +107,21 @@ export default function ColdCallingLayout() {
     <div className={onLead ? '-mt-3 md:-mt-5' : ''}>
       {!onLead && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-            <div className="min-w-0">
-              <h1 className="!mb-0 text-[22px] leading-7 font-bold adm-t1 tracking-tight" style={HEADING}>{title}</h1>
-              <p className="text-[12.5px] adm-t3">{subtitle}</p>
-            </div>
-            <TodayStrip today={queue?.today} totals={queue?.totals} />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[10fr_7fr_3fr] gap-2 mb-4">
+          <PageHeader title={title} subtitle={subtitle} actions={<TodayStrip today={queue?.today} totals={queue?.totals} />} />
+          <div className="grid grid-cols-1 sm:grid-cols-[10fr_7fr_3fr] gap-3 mb-5">
             <ColdCallSearch onPick={(lead) => navigate(`/admin/sales/cold-calling/lead/${lead.id}`)} />
             <MeetDropdown value={listId} onChange={setListId} placeholder="Choose a list…" ariaLabel="Calling list" searchable options={(lists || []).map((l) => ({ value: String(l.id), label: l.name }))} />
-            <Btn variant="outline" className="w-full justify-center" onClick={() => setShowUpload(true)}>Upload CSV</Btn>
+            <Btn variant="outline" icon="upload" className="w-full" onClick={() => setShowUpload(true)}>Upload CSV</Btn>
           </div>
         </>
       )}
 
-      {lists === null || (listId && !queue) ? <Skeleton className="h-64 rounded-2xl" />
+      {lists === null || (listId && !queue) ? (
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[1, 2, 3, 4].map((n) => <StatCardSkeleton key={n} />)}</div>
+          <TableSkeleton rows={5} cols={5} />
+        </div>
+      )
         : !listId ? <Card className="!p-10 text-center adm-t3">Upload a CSV to start a calling list.</Card>
         : <Outlet context={{ queue, listId, setListId, lists, reload: loadQueue, now, openUpload: () => setShowUpload(true) }} />}
 

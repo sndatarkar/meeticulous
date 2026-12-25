@@ -14,7 +14,7 @@ const Btn = ({ variant = 'primary', size = 'md', icon, children, className = '',
     className={`inline-flex items-center justify-center gap-2 rounded-[12px] font-semibold transition-colors
       adm-focus
       disabled:opacity-50 disabled:cursor-not-allowed
-      ${size === 'sm' ? 'px-3 py-1.5 text-[13px]' : 'px-4 py-2.5 text-sm'}
+      ${size === 'sm' ? 'px-3 py-1.5 text-[13px] sm:!min-h-[34px]' : 'px-4 py-2.5 text-sm'}
       ${VARIANTS[variant]} ${className}`}
     {...rest}
   >

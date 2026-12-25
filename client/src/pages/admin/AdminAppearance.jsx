@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { adminGetAppearance, adminUpdateAppearance, adminUploadImage } from "../../services/api";
 import toast from "react-hot-toast";
 import BackgroundCurator from "../../components/admin/BackgroundCurator";
-import { PageHeader, Card, Btn } from "../../components/admin/ui";
-import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import { PageHeader, Card, Btn, Tabs } from "../../components/admin/ui";
+import { LoadError, FormSkeleton, H2 } from "./pageBits";
 
 const MODES = [
   { key: "icon_text", label: "Icon + Text", hint: "Brand mark plus the “Meeticulous” wordmark." },
@@ -35,7 +35,8 @@ const AdminAppearance = () => {
     setDefaultBackground(data?.default_background || null);
   };
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoading(true);
     adminGetAppearance()
       .then(({ data }) => {
         setForm(data);
@@ -44,6 +45,7 @@ const AdminAppearance = () => {
       .catch(() => toast.error("Failed to load appearance settings"))
       .finally(() => setLoading(false));
   }, []);
+  useEffect(() => { load(); }, [load]);
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -86,41 +88,35 @@ const AdminAppearance = () => {
     }
   };
 
-  if (loading || !form) return <SkeletonRows />;
+  const header = (
+    <PageHeader title="Appearance" subtitle="Manage the navbar logo shown across the website."
+      actions={form && <Btn size="sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save appearance settings"}</Btn>} />
+  );
+  if (loading || !form) {
+    return <div className="space-y-5">{header}{loading ? <FormSkeleton rows={5} /> : <LoadError onRetry={load}>Could not load the appearance settings.</LoadError>}</div>;
+  }
 
   const activeUrl = form[SLOT[form.navbar_logo_mode]];
 
   return (
-    <div className="max-w-2xl">
-      <PageHeader title="Appearance" subtitle="Manage the navbar logo shown across the website." />
+    <div className="space-y-5">
+      {header}
 
+      <div className="grid items-start gap-5 xl:grid-cols-2">
       <Card className="space-y-6">
         {/* Mode selector */}
         <div>
-          <label className="block text-sm font-medium adm-t1 mb-2">Active navbar logo</label>
-          <div className="grid grid-cols-3 gap-2">
-            {MODES.map((m) => (
-              <button
-                key={m.key}
-                onClick={() => set("navbar_logo_mode", m.key)}
-                className={`btn px-3 py-2 text-sm font-medium border ${
-                  form.navbar_logo_mode === m.key
-                    ? "bg-maroon text-white border-maroon"
-                    : "adm-card adm-t2 adm-border adm-hoverable"
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-          <p className="text-xs adm-t3 mt-1.5">
+          <h2 className={H2}>Active navbar logo</h2>
+          <Tabs label="Active navbar logo" className="mt-3" options={MODES.map((m) => [m.key, m.label])}
+            value={form.navbar_logo_mode} onChange={(k) => set("navbar_logo_mode", k)} />
+          <p className="mt-2 text-[12px] adm-t3">
             {MODES.find((m) => m.key === form.navbar_logo_mode)?.hint}
           </p>
         </div>
 
         {/* Live preview */}
         <div>
-          <label className="block text-sm font-medium adm-t1 mb-2">Preview</label>
+          <h3 className="!mb-2 text-[13px] font-semibold adm-t1">Preview</h3>
           <div className="border adm-border rounded-lg p-4 bg-cream flex items-center gap-2.5 min-h-[56px]">
             {form.navbar_logo_mode === "icon_text" ? (
               <>
@@ -145,10 +141,10 @@ const AdminAppearance = () => {
                   : <span className="text-[12px] adm-t3">none</span>}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium adm-t1">{label}</p>
-                <p className="text-xs adm-t3">{note}</p>
+                <p className="text-[13px] font-semibold adm-t1">{label}</p>
+                <p className="text-[12px] adm-t3">{note}</p>
               </div>
-              <label className="adm-card rounded px-3 py-2 text-sm font-semibold adm-t1 adm-hoverable cursor-pointer whitespace-nowrap">
+              <label className="adm-card rounded-sm px-3 py-2 text-[13px] font-semibold adm-t1 adm-hoverable cursor-pointer whitespace-nowrap">
                 {uploading === field ? "Uploading…" : "Upload"}
                 <input
                   type="file"
@@ -161,28 +157,22 @@ const AdminAppearance = () => {
             </div>
           ))}
         </div>
-
-        {/* Backgrounds */}
-        <div className="border-t adm-border pt-4">
-          <label className="block text-sm font-medium adm-t1 mb-1">Backgrounds</label>
-          <p className="text-xs adm-t3 mb-3">
-            Curate the animated host-page backgrounds. Enable a type, tune its look, and pick a default.
-          </p>
-          <BackgroundCurator
-            value={{ backgrounds, default_background: defaultBackground }}
-            onChange={(v) => {
-              setBackgrounds(v.backgrounds);
-              setDefaultBackground(v.default_background);
-            }}
-          />
-        </div>
-
-        <div className="flex justify-end pt-2 border-t adm-border">
-          <Btn onClick={save} disabled={saving}>
-            {saving ? "Saving…" : "Save appearance settings"}
-          </Btn>
-        </div>
       </Card>
+
+      <Card>
+        <h2 className={H2}>Backgrounds</h2>
+        <p className="mb-4 mt-1 text-[12px] adm-t3">
+          Curate the animated host-page backgrounds. Enable a type, tune its look, and pick a default.
+        </p>
+        <BackgroundCurator
+          value={{ backgrounds, default_background: defaultBackground }}
+          onChange={(v) => {
+            setBackgrounds(v.backgrounds);
+            setDefaultBackground(v.default_background);
+          }}
+        />
+      </Card>
+      </div>
     </div>
   );
 };

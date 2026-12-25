@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { adminGetActivation, adminTestNudges } from '../../services/api';
-import { PageHeader, Card, Btn } from '../../components/admin/ui';
-import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import { PageHeader, Card, Btn, Badge, Table, HistoryChart, Pager, usePaged, openDetail, SkeletonRows, TableSkeleton } from '../../components/admin/ui';
 
 // Host activation funnel board. Reads /admin/activation (host_activation views).
 // North Star: % of new hosts who reach their first payout. The stuck list =
@@ -17,6 +16,27 @@ const STAGES = [
   { key: 'payout', label: 'Payout' },
   { key: 'activated', label: 'Activated (2+)' },
 ];
+
+const SERIES = [
+  { key: 'signups', label: 'Signed up' },
+  { key: 'services', label: 'New services' },
+  { key: 'firstPaid', label: 'First paid booking' },
+];
+
+const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+const waLink = (phone) => `https://wa.me/${String(phone).replace(/\D/g, '')}`;
+const stageName = (h) => (h.stage === '3b_shared' ? 'shared' : 'listed');
+
+const stuckPanel = (h) => ({
+  title: h.name || h.email || 'Host', subtitle: h.profession || h.email, icon: 'users', badge: stageName(h), badgeTone: h.stage === '3b_shared' ? 'info' : 'warn',
+  value: `${h.days_since_signup} days`, caption: 'Since sign-up, no booking yet',
+  fields: [{ label: 'Email', value: h.email || '—' }, { label: 'Phone', value: h.phone || '—' }, { label: 'Priced services', value: h.priced_services }],
+  notes: ['Ask what stopped them sharing their link or getting booked.'],
+  actions: [
+    ...(h.phone ? [{ label: 'Message on WhatsApp', onClick: () => window.open(waLink(h.phone), '_blank', 'noopener,noreferrer'), variant: 'outline' }] : []),
+    { label: 'Open Host 360', to: `/admin/host360/${h.host_id}` },
+  ],
+});
 
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
 
@@ -49,16 +69,26 @@ export default function AdminActivation() {
   const funnel = data?.funnel;
   const stuck = data?.stuck || [];
   const top = funnel?.total || 0;
+  const { rows, pager } = usePaged(stuck, 10);
+  const columns = [
+    { key: 'host', label: 'Host', render: (h) => <><span className="block font-semibold adm-t1">{h.name || '—'}</span><span className="block text-[12px] adm-t3">{h.email}{h.profession ? ` · ${h.profession}` : ''}</span></> },
+    { key: 'phone', label: 'Phone', className: 'whitespace-nowrap', render: (h) => (h.phone
+      ? <a className="text-maroon hover:underline" href={waLink(h.phone)} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>{h.phone}</a>
+      : <span className="adm-t3">—</span>) },
+    { key: 'stage', label: 'Stage', render: (h) => <Badge tone={h.stage === '3b_shared' ? 'info' : 'warn'}>{stageName(h)}</Badge> },
+    { key: 'svcs', label: 'Services', className: 'tabular-nums', render: (h) => h.priced_services },
+    { key: 'days', label: 'Days', className: 'tabular-nums', render: (h) => h.days_since_signup },
+  ];
 
   return (
-    <div className="max-w-5xl">
+    <div className="space-y-5">
       <PageHeader title="Host Activation" subtitle={<>North Star: new hosts reaching their <strong>first payout</strong>. Not signups.</>}
-        actions={<label className="flex items-center gap-2 text-sm adm-t2">
-          <input type="checkbox" checked={includeInternal} onChange={(e) => setIncludeInternal(e.target.checked)} />
+        actions={<label className="flex cursor-pointer items-center gap-2 text-[13px] adm-t2">
+          <input type="checkbox" className="h-4 !min-h-0 !w-4 accent-[var(--mt-maroon)]" checked={includeInternal} onChange={(e) => setIncludeInternal(e.target.checked)} />
           Include internal/test
         </label>} />
 
-      {loading && <SkeletonRows />}
+      {loading && !data && <><Card><SkeletonRows rows={8} /></Card><TableSkeleton rows={5} cols={5} /></>}
       {err && <p className="mt-8 text-sm text-[color:var(--adm-danger)]">{err}</p>}
       {data?.pending_migration && (
         <p className="mt-8 rounded-sm adm-badge-warn p-4 text-sm">
@@ -68,32 +98,45 @@ export default function AdminActivation() {
 
       {funnel && (
         <>
-          {/* Funnel bars */}
+          {/* Each stage is part of the one before it, so these are bars, not slices of a whole. */}
           <Card>
-            {STAGES.map((s) => {
-              const v = funnel[s.key] ?? 0;
-              return (
-                <div key={s.key} className="flex items-center gap-3 py-1.5">
-                  <div className="w-24 sm:w-32 flex-shrink-0 text-right text-xs font-medium adm-t3">{s.label}</div>
-                  <div className="relative h-6 flex-1 overflow-hidden rounded bg-[var(--adm-hover)]">
-                    <div
-                      className="h-full rounded bg-maroon-500"
-                      style={{ width: `${pct(v, top)}%`, minWidth: v ? '2px' : 0 }}
-                    />
-                  </div>
-                  <div className="w-20 sm:w-24 flex-shrink-0 text-sm font-semibold adm-t1">
-                    {v} <span className="text-xs font-normal adm-t3">({pct(v, top)}%)</span>
-                  </div>
-                </div>
-              );
-            })}
-            <div className="mt-3 border-t adm-border pt-3 text-sm adm-t3">
-              Lifetime GMV (paid): <strong className="adm-t1">₹{Number(funnel.total_gmv || 0).toLocaleString('en-IN')}</strong>
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b adm-border pb-4">
+              <div>
+                <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">Activation funnel</h2>
+                <p className="text-[12px] adm-t3">How many hosts reach each stage, from sign-up to repeat payout</p>
+              </div>
+              <p className="rounded-sm border adm-border bg-[var(--adm-bg)] px-3 py-1.5 text-[12px] adm-t2">
+                Lifetime GMV (paid): <strong className="adm-t1 tabular-nums">{inr(funnel.total_gmv)}</strong>
+              </p>
+            </div>
+            <div className={`grid gap-x-6 gap-y-2.5 lg:grid-cols-2 ${loading ? 'opacity-60' : ''}`}>
+              {STAGES.map((s, i) => {
+                const v = funnel[s.key] ?? 0;
+                const lost = i ? Math.max(0, (funnel[STAGES[i - 1].key] ?? 0) - v) : 0;
+                return (
+                  <button key={s.key} type="button" className="rounded-sm border adm-border bg-[var(--adm-bg)] px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--adm-hover)] adm-focus"
+                    onClick={() => openDetail({
+                      title: s.label, subtitle: 'Host activation stage', icon: 'trendUp', value: v.toLocaleString('en-IN'), caption: `${pct(v, top)}% of hosts who signed up`,
+                      fields: [{ label: 'Signed up', value: top.toLocaleString('en-IN') }, ...(i ? [{ label: 'Stage before', value: STAGES[i - 1].label }, { label: 'Fewer than the stage before', value: lost.toLocaleString('en-IN'), tone: lost ? 'warn' : 'ok' }] : [])],
+                    })}>
+                    <span className="flex items-center justify-between gap-3 text-[13px]">
+                      <span className="font-medium adm-t1">{s.label}</span>
+                      <span className="font-bold adm-t1 tabular-nums">{v} <span className="text-[12px] font-normal adm-t3">({pct(v, top)}%)</span></span>
+                    </span>
+                    <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-[var(--adm-hover)]">
+                      <span className="block h-full rounded-full bg-[var(--adm-accent)]" style={{ width: `${pct(v, top)}%`, minWidth: v ? '2px' : 0 }} />
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </Card>
 
+          <HistoryChart area="activation" title="Host activation over time" subtitle="Sign-ups, new services and first paid bookings by day" series={SERIES}
+            note="Internal and test hosts are counted here, whatever the box at the top says." />
+
           {/* Test send */}
-          <div className="mt-6 rounded-2xl bg-[var(--adm-warn-bg)] p-5">
+          <div className="rounded-md bg-[var(--adm-warn-bg)] p-5">
             <h2 className="!mb-1 text-sm font-bold text-[color:var(--adm-warn)]">Test send — all 4 nudges to one recipient</h2>
             <p className="mb-3 text-xs text-[color:var(--adm-warn)]">Bypasses the on/off gates; sends only to who you enter. WhatsApp needs the AiSensy templates approved first.</p>
             <div className="flex flex-wrap items-end gap-2">
@@ -106,50 +149,14 @@ export default function AdminActivation() {
           </div>
 
           {/* Stuck worklist */}
-          <div className="mt-8">
-            <h2 className="!mb-1 text-lg font-bold adm-t1">
+          <section aria-labelledby="stuck-title">
+            <h2 id="stuck-title" className="!mb-0 text-base leading-6 font-bold adm-t1">
               Stuck: priced, no booking yet <span className="adm-t3">({stuck.length})</span>
             </h2>
-            <p className="mb-3 text-sm adm-t3">The concierge call-list. Ask each: what stopped you sharing / getting booked?</p>
-            <div className="adm-card rounded-2xl overflow-x-auto">
-              <table className="adm-table w-full text-sm">
-                <thead className="text-left text-xs adm-t2">
-                  <tr>
-                    <th className="px-4 py-2.5">Host</th>
-                    <th className="px-4 py-2.5">Phone</th>
-                    <th className="px-4 py-2.5">Stage</th>
-                    <th className="px-4 py-2.5">Svcs</th>
-                    <th className="px-4 py-2.5">Days</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stuck.map((h) => (
-                    <tr key={h.host_id}>
-                      <td className="px-4 py-2.5">
-                        <div className="font-medium adm-t1">{h.name || '—'}</div>
-                        <div className="text-xs adm-t3">{h.email}{h.profession ? ` · ${h.profession}` : ''}</div>
-                      </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap">
-                        {h.phone
-                          ? <a className="text-maroon hover:underline" href={`https://wa.me/${String(h.phone).replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">{h.phone}</a>
-                          : <span className="adm-t3">—</span>}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${h.stage === '3b_shared' ? 'adm-badge-info' : 'adm-badge-warn'}`}>
-                          {h.stage === '3b_shared' ? 'shared' : 'listed'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 adm-t2">{h.priced_services}</td>
-                      <td className="px-4 py-2.5 adm-t2">{h.days_since_signup}</td>
-                    </tr>
-                  ))}
-                  {stuck.length === 0 && (
-                    <tr><td colSpan={5} className="px-3 py-6 text-center adm-t3">Nobody stuck here</td></tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+            <p className="mb-3 text-[12px] adm-t3">The concierge call-list. Ask each: what stopped you sharing / getting booked?</p>
+            <Table columns={columns} rows={rows} rowKey={(h) => h.host_id} onRowClick={(h) => openDetail(stuckPanel(h))}
+              footer={<Pager {...pager} noun="hosts" />} empty={<p className="px-3 py-6 text-center adm-t3">Nobody stuck here</p>} />
+          </section>
         </>
       )}
     </div>

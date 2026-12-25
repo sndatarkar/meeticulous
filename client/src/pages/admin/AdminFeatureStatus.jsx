@@ -2,24 +2,21 @@ import { useEffect, useMemo, useState } from 'react';
 import { adminGetFeatures, adminToggleFeature, adminCreateFeature } from '../../services/api';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import toast from 'react-hot-toast';
-import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
+import { PageHeader, Card, Btn, Badge, StatRow, FilterBar, SearchBox, Tabs, openDetail } from '../../components/admin/ui';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const SCOPE_LABEL = { vendor: 'Host', customer: 'Customer', both: 'Shared' };
 const SCOPE_ORDER = ['vendor', 'customer', 'both'];
 const scopeOf = (f) => (SCOPE_ORDER.includes(f.scope) ? f.scope : 'both');
 
-const FilterPills = ({ label, value, onChange, options }) => (
-  <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
-    {options.map(([v, text, count]) => (
-      <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
-        className={`adm-focus px-3 py-1.5 rounded-full text-[13px] font-medium border transition-colors ${
-          value === v ? 'bg-maroon text-white border-transparent' : 'adm-t2 adm-border adm-hoverable'}`}>
-        {text} <span className="tabular-nums">{count}</span>
-      </button>
-    ))}
-  </div>
-);
+const switchPanel = (f) => ({
+  title: f.label, subtitle: f.key, icon: 'swap', badge: f.enabled ? 'On' : 'Off', badgeTone: f.enabled ? 'ok' : 'neutral', description: f.description,
+  fields: [
+    { label: 'Used by', value: SCOPE_LABEL[scopeOf(f)] }, { label: 'Category', value: f.category || '—' }, { label: 'Key', value: f.key },
+    ...(f.updated_at ? [{ label: 'Last changed', value: new Date(f.updated_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }] : []),
+  ],
+  notes: ['Turn it on or off with the switch in the list.'],
+});
 
 const emptyNew = { key: '', label: '', description: '', category: '', scope: 'both' };
 
@@ -84,6 +81,16 @@ export default function AdminFeatureStatus() {
   const onCount = flags.filter((f) => f.enabled).length;
   const pickState = (v) => { setState(v); setFlipped([]); };
 
+  const inScope = (s) => flags.filter((f) => scopeOf(f) === s).length;
+  const cards = [
+    { label: 'All switches', value: flags.length, sub: SCOPE_ORDER.map((s) => `${inScope(s)} ${SCOPE_LABEL[s].toLowerCase()}`).join(' · '), icon: 'swap', info: 'Every feature that can be turned on or off without a release.',
+      onClick: () => openDetail({ title: 'All switches', subtitle: 'Who each switch is for', icon: 'swap', value: flags.length, caption: 'Switches',
+        share: { title: 'Used by', items: SCOPE_ORDER.map((s) => ({ label: SCOPE_LABEL[s], value: inScope(s) })) } }) },
+    { label: 'Switches on', value: onCount, sub: `${flags.length ? Math.round((onCount / flags.length) * 100) : 0}% of all switches`, icon: 'checkCircle', iconColor: 'green', info: 'Press to see only these.', onClick: () => pickState('on') },
+    { label: 'Switches off', value: flags.length - onCount, sub: 'Hidden from people for now', icon: 'pause', iconColor: 'amber', info: 'Press to see only these.', onClick: () => pickState('off') },
+    { label: 'Shared switches', value: inScope('both'), sub: 'Change things for hosts and guests', icon: 'layers', info: 'Press to see only these.', onClick: () => setScope('both') },
+  ];
+
   // Group flags by scope for a scannable layout.
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -100,11 +107,11 @@ export default function AdminFeatureStatus() {
     <div key={f.key} className="flex items-start justify-between gap-4 px-4 sm:px-5 py-4">
       <div className="min-w-0">
         <div className="flex items-center gap-x-2 gap-y-1 flex-wrap">
-          <p className="font-semibold adm-t1">{f.label}</p>
+          <button type="button" onClick={() => openDetail(switchPanel(f))} className="rounded-xs text-left text-[14px] font-semibold adm-t1 hover:underline sm:!min-h-0 adm-focus">{f.label}</button>
           {f.category && <Badge tone="neutral">{f.category}</Badge>}
           <code className="text-[12px] adm-t3 break-all">{f.key}</code>
         </div>
-        <p className="text-sm adm-t2 mt-1">{f.description}</p>
+        <p className="text-[13px] adm-t2 mt-1">{f.description}</p>
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
         <span aria-hidden="true" className={`w-6 text-right text-[12px] font-medium ${f.enabled ? 'adm-t1' : 'adm-t3'}`}>{f.enabled ? 'On' : 'Off'}</span>
@@ -123,12 +130,12 @@ export default function AdminFeatureStatus() {
   );
 
   return (
-    <div className="max-w-4xl">
+    <div className="space-y-5">
       <PageHeader title="Feature Status" subtitle="Turn platform features on or off. New switches always start ON."
-        actions={<Btn variant="outline" size="sm" onClick={() => setShowNew((v) => !v)}>{showNew ? 'Close' : '+ New switch'}</Btn>} />
+        actions={<Btn size="sm" variant={showNew ? 'outline' : 'primary'} icon={showNew ? 'x' : 'plus'} onClick={() => setShowNew((v) => !v)}>{showNew ? 'Close' : 'New switch'}</Btn>} />
 
       {showNew && (
-        <Card className="mb-6">
+        <Card>
           <form onSubmit={create} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -171,26 +178,27 @@ export default function AdminFeatureStatus() {
       )}
 
       {loading ? (
-        <SkeletonRows />
+        <>
+          <StatRow className="!mb-0" loading cards={cards} />
+          <Card><SkeletonRows rows={8} /></Card>
+        </>
       ) : failed ? (
         <Card className="text-center py-10">
           <p className="adm-t1 font-semibold mb-3">Couldn’t load the switches</p>
           <Btn variant="outline" size="sm" onClick={() => { setLoading(true); load(); }}>Retry</Btn>
         </Card>
       ) : flags.length === 0 ? (
-        <p className="adm-t3">No feature flags yet.</p>
+        <Card className="py-10 text-center"><p className="text-[13px] adm-t3">No switches yet. Add the first one with New switch.</p></Card>
       ) : (
         <>
-          <Card className="p-4 mb-6 space-y-3">
-            <input type="search" className="fb-input text-sm w-full" aria-label="Search switches"
-              placeholder="Search by name, key or category" value={query} onChange={(e) => setQuery(e.target.value)} />
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <FilterPills label="Status" value={state} onChange={pickState}
-                options={[['all', 'All', flags.length], ['on', 'On', onCount], ['off', 'Off', flags.length - onCount]]} />
-              <FilterPills label="Used by" value={scope} onChange={setScope}
-                options={[['all', 'Everyone', flags.length], ...SCOPE_ORDER.map((s) => [s, SCOPE_LABEL[s], flags.filter((f) => scopeOf(f) === s).length])]} />
-            </div>
-          </Card>
+          <StatRow className="!mb-0" cards={cards} />
+          <FilterBar className="!mb-0">
+            <SearchBox value={query} onChange={setQuery} placeholder="Search by name, key or category" className="w-full lg:w-80" />
+            <Tabs label="Used by" className="lg:ml-auto" value={scope} onChange={setScope}
+              options={[['all', 'Everyone', flags.length], ...SCOPE_ORDER.map((s) => [s, SCOPE_LABEL[s], inScope(s)])]} />
+            <Tabs label="Status" value={state} onChange={pickState}
+              options={[['all', 'All', flags.length], ['on', 'On', onCount], ['off', 'Off', flags.length - onCount]]} />
+          </FilterBar>
 
           {groups.length === 0 && (
             <Card className="text-center py-10">
@@ -198,12 +206,13 @@ export default function AdminFeatureStatus() {
               <Btn variant="outline" size="sm" onClick={() => { setQuery(''); setScope('all'); pickState('all'); }}>Clear filters</Btn>
             </Card>
           )}
-          <div className="space-y-8">
+          <div className="space-y-5">
             {groups.map(({ scope: s, items }) => (
               <section key={s}>
-                <h2 className="text-lg leading-6 font-semibold adm-t1 mb-3">
-                  {SCOPE_LABEL[s]} <span className="text-sm adm-t3 font-normal">{items.length}</span>
-                </h2>
+                <div className="mb-3 flex items-baseline justify-between gap-3">
+                  <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">{SCOPE_LABEL[s]} <span className="text-[13px] adm-t3 font-normal">({items.length})</span></h2>
+                  <span className="text-[12px] adm-t3 tabular-nums">{items.filter((f) => f.enabled).length} on · {items.filter((f) => !f.enabled).length} off</span>
+                </div>
                 <Card className="!p-0 divide-y divide-[var(--adm-border)]">{items.map(renderSwitch)}</Card>
               </section>
             ))}
