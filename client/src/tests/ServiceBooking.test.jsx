@@ -3,7 +3,7 @@
  * Service checkout on the shared frame (CheckoutFrame): time → details → code →
  * Razorpay → booked. jsdom has no media queries, so this is the phone layout.
  */
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within, configure } from '@testing-library/react';
 import { vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
@@ -46,8 +46,12 @@ vi.mock('../services/analytics', async () => {
 import {
   getServiceBySlug, sendOtp, verifyOtp, createBooking, getAvailableSlots, createPaymentOrder,
 } from '../services/api';
+import toast from 'react-hot-toast';
 import ServiceBooking from '../pages/ServiceBooking';
 import { analytics, EVENTS } from '../services/analytics';
+
+// The green boxes hold the page for OTP_GOOD_MS before it moves on.
+configure({ asyncUtilTimeout: 3000 });
 
 const HOST = {
   id: 'v1', name: 'Jane Vendor', username: 'jane-vendor',
@@ -112,7 +116,7 @@ const countOf = (name) => names().filter((n) => n === name).length;
 
 let razorpay;
 beforeEach(() => {
-  analytics.track.mockClear();
+  analytics.track.mockClear(); toast.error.mockClear();
   sendOtp.mockReset(); verifyOtp.mockReset(); createBooking.mockReset(); createPaymentOrder.mockReset();
   getAvailableSlots.mockResolvedValue({ data: { slots: [] } });
   mockUser = null;
@@ -496,5 +500,92 @@ describe('ServiceBooking — funnel step analytics', () => {
     expect(propsOf(EVENTS.BOOKING_SLOT_PICKED)).toEqual([
       { service_id: 's1', host_id: 'v1' }, { service_id: 's1', host_id: 'v1' },
     ]);
+  });
+});
+
+describe('ServiceBooking — code boxes and phone', () => {
+  const toCode = async () => {
+    sendOtp.mockResolvedValue({ data: { channels: { whatsapp: true } } });
+    const utils = await toDetails();
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    await screen.findByText('Enter the code');
+    return { ...utils, boxes: utils.container.querySelector('.otp-slots') };
+  };
+
+  test('green only after the server accepts the code, and before the booking screen', async () => {
+    let accept;
+    verifyOtp.mockReturnValue(new Promise((ok) => { accept = ok; }));
+    createBooking.mockResolvedValue({ data: { id: 'b1', scheduled_at: SLOT, status: 'confirmed' } });
+    const { container, boxes } = await toCode();
+    enterOtp(container);
+    await waitFor(() => expect(verifyOtp).toHaveBeenCalled());
+    expect(boxes.className).not.toMatch(/is-/);
+    accept({ data: { verified: true, bookingGrant: 'g' } });
+    await waitFor(() => expect(boxes.className).toContain('is-good'));
+    expect(screen.getByText('Enter the code')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText('Enter the code')).toBeNull());
+    expect(createBooking).toHaveBeenCalledTimes(1);
+  });
+
+  test('a wrong code shakes and is kept for a fix; a lost connection does not shake', async () => {
+    verifyOtp.mockRejectedValueOnce({ response: { status: 400, data: { message: 'Invalid OTP. 2 attempt(s) left.' } } });
+    const { container, boxes } = await toCode();
+    enterOtp(container);
+    await waitFor(() => expect(boxes.className).toContain('is-bad'));
+    // The reason sits under the boxes, not in a pop-up over the button.
+    expect(screen.getByRole('alert').textContent).toBe('Invalid OTP. 2 attempt(s) left.');
+    expect(toast.error).not.toHaveBeenCalled();
+    await waitFor(() => expect(boxes.className).not.toMatch(/is-/));
+    expect(screen.getByRole('alert')).toBeTruthy(); // stays until they type again
+    const input = container.querySelector('input[autocomplete="one-time-code"]');
+    expect(input.value).toBe('123456');
+    verifyOtp.mockRejectedValueOnce(new Error('Network Error'));
+    fireEvent.change(input, { target: { value: '65432' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.change(input, { target: { value: '654321' } });
+    await waitFor(() => expect(verifyOtp).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(input.disabled).toBe(false));
+    expect(boxes.className).not.toMatch(/is-/);
+    expect(createBooking).not.toHaveBeenCalled();
+  });
+
+  test('right code but the booking fails: the boxes never blame the code', async () => {
+    verifyOtp.mockResolvedValue({ data: { verified: true, bookingGrant: 'g' } });
+    createBooking.mockRejectedValue({ response: { status: 409, data: { message: 'That time was just taken' } } });
+    const { container, boxes } = await toCode();
+    const seen = [];
+    new MutationObserver(() => seen.push(boxes.className)).observe(boxes, { attributes: true });
+    enterOtp(container);
+    await waitFor(() => expect(countOf(EVENTS.BOOKING_CREATE_FAILED)).toBe(1));
+    await waitFor(() => expect(boxes.className).not.toMatch(/is-/));
+    expect(seen.join(' ')).not.toContain('is-bad');
+  });
+
+  test('a wrong Indian number is stopped at the field; a number from abroad is not', async () => {
+    sendOtp.mockResolvedValue({ data: { channels: { whatsapp: true } } });
+    const { container } = await toDetails();
+    const phone = container.querySelector('#bk-phone');
+    for (const v of ['98765432', '5876543210']) {
+      fireEvent.change(phone, { target: { value: v } });
+      fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+      expect(screen.getByText('Enter a valid mobile number.')).toBeTruthy();
+    }
+    expect(sendOtp).not.toHaveBeenCalled();
+    fireEvent.change(container.querySelector('select[aria-label="Country code"]'), { target: { value: '+1' } });
+    fireEvent.change(phone, { target: { value: '(415) 555-0100' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    await waitFor(() => expect(sendOtp).toHaveBeenCalledWith(expect.objectContaining({ phone: '+14155550100' })));
+  });
+
+  test('signed in with a number whose country is not in the list: it is sent whole', async () => {
+    mockUser = { id: 'u1', name: 'Ann', email: 'ann@example.com', phone: '+61412345678' };
+    createBooking.mockResolvedValue({ data: { id: 'b1', scheduled_at: SLOT, status: 'confirmed' } });
+    serve(); getAvailableSlots.mockResolvedValue({ data: { slots: ['10:00'] } });
+    const { container } = renderAt(`/jane-vendor/booking/consultation?slot=${encodeURIComponent(SLOT)}`);
+    const book = await screen.findByRole('button', { name: 'Confirm booking' }, { timeout: 5000 });
+    const state = container.querySelector('#bk-state');
+    if (state) fireEvent.change(state, { target: { value: 'Maharashtra' } });
+    fireEvent.click(book);
+    await waitFor(() => expect(createBooking).toHaveBeenCalledWith(expect.objectContaining({ guest_phone: '+61412345678' })));
   });
 });

@@ -11,6 +11,7 @@
 // amount. The upgrade figure shown is a preview: startMembershipJoin compares it with
 // the server's quote and stops for a look when they differ.
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarClock, Check, CreditCard, FileText, Lock, Users } from 'lucide-react';
 import { sendOtp, updateMe } from '../../services/api';
@@ -23,12 +24,12 @@ import { DEFAULT_THEME_COLOR, isValidHex, applyProfileTheme } from '../../utils/
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from '../checkout/CheckoutFrame';
 import CheckoutCrew, { CheckoutField } from '../checkout/CheckoutCrew';
 import SwipeToPay from '../checkout/SwipeToPay';
-import OtpSlots from '../common/OtpSlots';
+import OtpSlots, { useOtpAnswer } from '../common/OtpSlots';
+import { isPhone, PHONE_HINT } from '../../utils/phone';
 import MemberPass from '../membership/MemberPass';
 import { passView } from '../../utils/memberPass';
 
 const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const isPhone = (v) => String(v || '').replace(/\D/g, '').length >= 10;
 const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const firstName = (n) => String(n || '').trim().split(/\s+/)[0];
 
@@ -58,6 +59,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   const [reviewDue, setReviewDue] = useState(null);
   const [task, setTask] = useState(null);
   const verifying = useRef(false);
+  const answer = useOtpAnswer();
   // Asked for while the page that shows the terms is on (the server checks the same flag).
   const termsOn = data.storefront_v2 === true;
   const [agreed, setAgreed] = useState(false);
@@ -126,8 +128,9 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     const next = {};
     if (!name.trim()) next.name = 'Enter your name';
     if (email.trim() && !EMAIL_OK.test(email.trim())) next.email = 'Check your email';
-    if (!isPhone(phone)) next.phone = 'Enter your mobile number';
-    setErrs(next);
+    if (!isPhone(phone)) next.phone = phone.trim() ? PHONE_HINT : 'Enter your mobile number';
+    // Drawn before the scroll below, which must leave room for the message above the pinned button.
+    flushSync(() => setErrs(next));
     const bad = Object.keys(next)[0];
     if (bad) {
       // On a phone the fields sit under the pass: take them to the first one that needs
@@ -143,6 +146,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
       const { data: sent } = await sendOtp({ phone, purpose: 'login' });
       setOtpVia(sent?.channels?.whatsapp === false ? 'sms' : 'whatsapp');
       setOtp('');
+      answer.clear();
       setStep('code');
     } catch (err) {
       toastError(err, 'Could not send the code');
@@ -202,14 +206,17 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     loginWithOtp(phone, otp)
       .then(async (who) => {
         setMode?.('traveling');
-        if (name.trim() && !who?.name) { try { await updateMe({ name: name.trim() }); } catch { /* keep going */ } }
+        await Promise.all([
+          answer.good(),
+          name.trim() && !who?.name && updateMe({ name: name.trim() }).catch(() => { /* keep going */ }),
+        ]);
         // Name + email prefill Razorpay; the email is not saved to the account here.
         const u = { ...who, name: who?.name || name.trim(), email: email.trim() || who?.email };
         setMe(u);
         // They asked to join: no second tap. Razorpay opens (or the free join runs) now.
         await pay(u);
       })
-      .catch((err) => { toastError(err, 'That code did not work'); setOtp(''); setBusy(false); })
+      .catch(async (err) => { await answer.bad(err); setOtp(''); setBusy(false); })
       .finally(() => { verifying.current = false; });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [otp, step]);
@@ -330,7 +337,8 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
   const cancelNote = !view.free
     ? <p className="ck-note">Renews by UPI AutoPay or card. Cancel any time; access stays until the paid period ends.</p>
     : <p className="ck-note">Nothing to pay. Leave any time.</p>;
-  const FLOW = user || me ? ['confirm'] : ['details', 'code'];
+  // The code signs them in while it is still on screen: keep its step count, or the boxes jump.
+  const FLOW = (user || me) && step !== 'code' ? ['confirm'] : ['details', 'code'];
   const stepNo = FLOW.indexOf(step) + 1;
   const count = FLOW.length > 1 && stepNo > 0 && <p className="ck-count">Step {stepNo} of {FLOW.length}</p>;
   const payWord = view.free ? 'Join free' : isScheduled ? 'Approve AutoPay' : `Pay ${totalText}`;
@@ -402,9 +410,9 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
         {count}
         <h2>Enter the code</h2>
         <p className="ck-sub">Sent {otpVia === 'whatsapp' ? 'on WhatsApp ' : ''}to <b>+91 {phone.replace(/\D/g, '').slice(-10)}</b></p>
-        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={busy}
+        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={busy} answer={answer}
           onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} />
-        <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>
+        {!answer.error && <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>}
         <button type="button" className="ck-link" disabled={busy} onClick={sendCode}>Send it again</button>
         <button type="button" className="ck-link" disabled={busy} onClick={() => setStep('details')}>Change number</button>
       </div>
