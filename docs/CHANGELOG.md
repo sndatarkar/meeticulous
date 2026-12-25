@@ -26,17 +26,11 @@ The public, user-facing release notes live in `client/src/data/changelog.js` (re
 | H | Himalaya | Q | Qila | Z | Zorawar |
 | I | Indra | R | Rudra | | |
 
-### Waiting for the next release
-
-Add this to `client/src/data/changelog.js` in the ship that switches the new Starter rate on (with its version, date and the matching line in `server/services/sitemapService.js`), not before:
-
-- **New:** On Starter, our 9% on appointments now covers the payment charge, GST, TDS and TCS. You charge ₹1,000, you get ₹910, with your PAN on file. It applies to bookings made from this release on.
-- **Improved:** Pricing, plan and fee pages, help articles and guides now show the full bill on a ₹1,000 booking.
-
 ### Calendar so far
 
 | Version | Name | Prod date | Old public version(s) |
 |---|---|---|---|
+| 1.4.1 | Dhanush | 2026-12-25 | — |
 | 1.4.0 | Dhanush | 2026-12-24 | — |
 | 1.3.5 | Dhanush | 2026-12-23 | — |
 | 1.3.4 | Dhanush | 2026-12-20 | — |
@@ -84,10 +78,32 @@ Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.
 
 ### Built, not live · Built, not live (do not announce)
 - Product files up to 100 MB (`r2_product_files` OFF, no R2 keys) <!-- #941 -->
-- Tithi free talk and her own daily posts (`tithi_free_talk`, `tithi_posts` OFF) <!-- #918 #920 #928 -->
+- Tithi’s own daily posts (`tithi_posts` OFF) <!-- #928 -->
+- Tithi’s saved answers before the AI (`tithi_saved_answers` OFF) <!-- #966 #973 -->
 - Explore relevance + trust ranking (`explore_ranker_v2` OFF) <!-- #737 -->
 - Host webhooks for Pro (`host_webhooks` OFF) <!-- #740 -->
 - Host signup that builds the page before sign-in (`onboarding_v2` not switched on) <!-- #819 #821 -->
+
+### 1.4.1 — Dhanush · Dec 25 (#994)
+**New**
+- On the free Starter plan, our 9% on appointments now covers the payment charge, GST, TDS and TCS. You charge ₹1,000, you get ₹910, with your PAN on file. Without a PAN, a higher TDS applies and the extra comes off your payout. It applies to bookings made from this release on <!-- #981 #991 #982 -->
+- Hosts whose profession doesn’t allow client reviews can turn guest reviews off in Settings. Nothing is deleted, and they can be turned back on <!-- #986 -->
+- Tithi and Shubham have new Community profiles that say what each can help with, with a calendar of their posts <!-- #962 -->
+- Blog articles now show how many readers picked each reaction <!-- #989 -->
+**Improved**
+- Redesigned the pricing page, with a full bill for a ₹1,000 appointment and a one-year comparison of Starter and Pro <!-- #969 #983 #991 -->
+- All 36 profession pages now show both plans side by side, with Pro’s monthly price and the yearly charge below it <!-- #987 #992 -->
+- Redesigned Refer & earn: see what you earn, follow each invite, and pick from three ready-made WhatsApp messages <!-- #993 #971 -->
+- At login and checkout, a wrong code now shows the reason right under the boxes, and a correct one turns them green <!-- #968 #990 -->
+- On phones, pop-up messages now appear at the top of the screen, clear of the buttons and keyboard <!-- #990 -->
+- Badge rarity now comes from how many hosts hold the badge <!-- #967 -->
+- Tithi now replies to greetings in 13 languages <!-- #963 -->
+- Pricing, plan and fee pages, help articles and guides now agree on prices and fees <!-- #960 #961 #972 #982 #984 -->
+**Fixed**
+- Fixed the Pro card on the pricing page showing ₹1,199 a year while checkout charged the founding price of ₹899 <!-- #969 -->
+- Fixed checkout adding +91 twice when a phone filled in the number with its country code <!-- #990 -->
+- Fixed product pages leaving out buyers’ star ratings in the version search engines read <!-- #988 -->
+- Fixed visitors seeing that a host was waiting for our approval <!-- #964 -->
 
 ### 1.4.0 — Dhanush · Dec 24 (#955)
 **New**
