@@ -42,7 +42,7 @@ import PageByline from '../../components/common/PageByline';
 import FeatureFaq from '../../components/features/FeatureFaq';
 import AllInNote from '../../components/pricing/AllInNote';
 import { WholeBillSection } from '../../components/pricing/WholeBill';
-import { ALL_IN_EXAMPLE_LINE, ALL_IN_LINE, PRO_LINE } from '../../data/allIn';
+import { ALL_IN_EXAMPLE_LINE, PRO_LINE } from '../../data/allIn';
 
 const START = '/become-a-host';
 const GOLD = '#E8772E';       // Rupy orange — accent on dark brown only

@@ -112,7 +112,7 @@ describe("ZohoBookingsAlternative", () => {
   it("keeps every payment step's text in the page, for both products", () => {
     const { container } = renderPage();
     const text = container.querySelector("#who-handles-payment").textContent;
-    ["3 of 5 steps on you", "1 of 4 steps on you", "Settlements happen in the account you run", "TDS 0.1%"].forEach((t) => expect(text).toContain(t));
+    ["3 of 5 steps on you", "1 of 4 steps on you", "Settlements happen in the account you run", "payment charge and tax included"].forEach((t) => expect(text).toContain(t));
   });
 
   it("switches product screens with a click and the arrow keys", () => {
