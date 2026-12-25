@@ -167,3 +167,18 @@ export function premiumCrossover(earning) {
   if (price <= 0) return Infinity;
   return Math.ceil(ANNUAL_FEE.premium / (rate * price * 12));
 }
+
+// The /pricing calculator: what each plan has cost you, month by month, over a year of
+// the same sales. Yearly Pro is paid on day one, monthly Pro as you go. Gateway charges
+// and TDS on appointments are the same on both plans, so they are left out.
+export function yearRace({ appointments, goods = 0, proPrice, yearly }) {
+  const cut = (plan) => (Number(appointments) || 0) * plan.charge.commissionRate + (Number(goods) || 0) * plan.goodsRate;
+  const upfront = yearly ? proPrice : 0;
+  const starterRate = cut(CALC_PLANS[0]);
+  const proRate = cut(CALC_PLANS[1]) + (yearly ? 0 : proPrice);
+  const starterAt = (m) => round2(starterRate * m);
+  const proAt = (m) => round2(upfront + proRate * m);
+  // The month in which Starter's running total passes Pro's. null = not within the year.
+  const crossesAt = starterRate > proRate ? upfront / (starterRate - proRate) : Infinity;
+  return { starterAt, proAt, saves: round2(starterAt(12) - proAt(12)), crossesAt: crossesAt < 12 ? crossesAt : null };
+}
