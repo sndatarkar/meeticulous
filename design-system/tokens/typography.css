@@ -11,10 +11,14 @@
   --text-display-l:72px;    --lh-display-l:.95;   --ls-display-l:-.04em;
   --text-display-m:56px;    --lh-display-m:1;     --ls-display-m:-.03em;
   /* Headings — Bricolage 800/700 */
-  --text-h1:44px; --lh-h1:1.05; --ls-h1:-.03em;
-  --text-h2:36px; --lh-h2:1.1;  --ls-h2:-.025em;
-  --text-h3:28px; --lh-h3:1.15; --ls-h3:-.02em;
-  --text-h4:22px; --lh-h4:1.2;  --ls-h4:-.01em;
+  /* The one letter spacing of every Bricolage H1/H2/H3, same as the home hero (founder 2026-12-25):
+     -.035em from 20px up, -.02em below, where tight letters get hard to read. The middle term
+     only does the switch: -.7px at 20px, past the -.02em cap by 19px. */
+  --ls-heading:clamp(-.035em, 5.7px - .32em, -.02em);
+  --text-h1:44px; --lh-h1:1.05; --ls-h1:var(--ls-heading);
+  --text-h2:36px; --lh-h2:1.1;  --ls-h2:var(--ls-heading);
+  --text-h3:28px; --lh-h3:1.15; --ls-h3:var(--ls-heading);
+  --text-h4:22px; --lh-h4:1.2;  --ls-h4:var(--ls-heading);
   /* Body — Poppins */
   --text-body-l:18px; --lh-body-l:1.6;
   --text-body:16px;   --lh-body:1.6;

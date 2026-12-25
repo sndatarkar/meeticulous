@@ -31,3 +31,9 @@ export default function HeadlineFlow({ children, drawing = "wave" }) {
     </span>
   );
 }
+
+/* For a headline that arrives as one string: the curve goes behind its last word. */
+export function FlowLast({ text, drawing }) {
+  const cut = text.lastIndexOf(" ") + 1;
+  return <>{text.slice(0, cut)}<HeadlineFlow drawing={drawing}>{text.slice(cut)}</HeadlineFlow></>;
+}

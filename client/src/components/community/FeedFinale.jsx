@@ -57,7 +57,7 @@ export default function FeedFinale({ onCompose }) {
 
         <h2 className="mt-5 font-display text-[32px] font-extrabold leading-[1.12] tracking-tight text-white sm:text-[42px]">
           That’s everything in the Circle.{' '}
-          <span className="font-serif font-normal italic text-pink">
+          <span className="text-pink">
             Your turn to spark the next thread.
           </span>
         </h2>

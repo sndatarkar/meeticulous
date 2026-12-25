@@ -48,15 +48,17 @@ const LAUNCHER_ICONS = [
   <path key="spark" d="M12 3v6M12 15v6M3 12h6M15 12h6M6 6l3 3M18 18l-3-3M18 6l-3 3M6 18l3-3" />,
 ];
 
-// Starter prompts on the welcome screen — one tap sends the question.
+// Starter prompts on the welcome screen — one tap sends the question. `key` names the approved
+// answer on the server (server/data/savedAnswers/meeticulous.js); it is ignored while that is off.
 const SUGGESTIONS = [
-  'How do I book a service?',
-  'Payments & refunds',
-  'Plans & pricing',
-  'Become a host',
-  'Reschedule or cancel',
-  'Calendar sync',
+  { label: 'How do I book a service?', key: 'how_to_book' },
+  { label: 'Payments & refunds', key: 'refund_rules' },
+  { label: 'Plans & pricing', key: 'plans' },
+  { label: 'Become a host', key: 'become_host' },
+  { label: 'Reschedule or cancel', key: 'reschedule' },
+  { label: 'Calendar sync', key: 'calendar' },
 ];
+const MAX_CHARS = 500; // server/config/tithiLimits.js
 
 const sourceLabel = (s) => {
   const file = (s.source_file || '').replace(/^docs\/(help\/)?/, '').replace(/\.md$/, '').replace(/-/g, ' ');
@@ -159,7 +161,7 @@ export default function BotWidget() {
     return () => clearInterval(id);
   }, [open]);
 
-  const send = async (text) => {
+  const send = async (text, key) => {
     const question = (text ?? input).trim();
     // Cool-off / IP lockout from the abuse gate freezes the composer for this convo.
     if (messages[messages.length - 1]?.locked) return;
@@ -172,7 +174,7 @@ export default function BotWidget() {
     ]);
     setStreaming(true);
     await streamBot(
-      { question, conversationId, visitorId, pageUrl: window.location.href },
+      { question, key, conversationId, visitorId, pageUrl: window.location.href },
       {
         onDelta: (t) => setMessages((m) => patchLastAssistant(m, (a) => ({ ...a, content: a.content + t }))),
         onDone: (d) => {
@@ -343,12 +345,12 @@ export default function BotWidget() {
                   Ask me about bookings, payments, plans, or hosting. If I can't crack it, I'll grab a human.
                 </p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  {SUGGESTIONS.map((s) => (
+                  {SUGGESTIONS.map(({ label, key }) => (
                     <button
-                      key={s} type="button" onClick={() => send(s)}
+                      key={key} type="button" onClick={() => send(label, key)}
                       className="rounded-md border border-primary/70 bg-transparent px-2 py-px text-[10px] font-medium text-primary transition-colors hover:bg-primary-light hover:border-primary"
                     >
-                      {s}
+                      {label}
                     </button>
                   ))}
                 </div>
@@ -437,7 +439,7 @@ export default function BotWidget() {
                               {p.label}
                             </a>
                           ) : (
-                            <button key={pi} type="button" disabled={streaming} onClick={() => send(p.action?.value || p.label)}
+                            <button key={pi} type="button" disabled={streaming} onClick={() => send(p.action?.value || p.label, p.action?.key)}
                               className="rounded-md border border-primary/70 px-2 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary-light disabled:opacity-50">
                               {p.label}
                             </button>
@@ -589,6 +591,10 @@ export default function BotWidget() {
             )}
           </div>
 
+          {input.length > MAX_CHARS - 50 && (
+            <p role="status" className="bg-white px-3.5 pt-1.5 text-[11px] text-ink/60">{MAX_CHARS - input.length} characters left</p>
+          )}
+
           {/* Composer */}
           <div className="flex items-end gap-2 bg-white px-3 py-2.5" style={{ borderTop: `2px solid ${INK}` }}>
             <textarea
@@ -596,6 +602,7 @@ export default function BotWidget() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={onKeyDown}
+              maxLength={MAX_CHARS}
               disabled={locked}
               placeholder={locked ? 'Chat paused — email team@meeticulous.com' : 'Ask anything…'}
               aria-label="Type your question"

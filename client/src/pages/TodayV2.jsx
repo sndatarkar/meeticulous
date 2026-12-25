@@ -94,7 +94,7 @@ const waLink = (phone) => { const d = (phone || '').replace(/\D/g, ''); return d
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
 const PROFILE_TO = '/dashboard/profile';
 const SHARE_KEY = 'mt_golive_link_shared'; // same key GoLiveChecklist reads
-const serif = 'font-serif font-normal italic text-pink';
+const bandAccent = 'not-italic text-pink';
 const card = 'rounded-[24px] bg-white';
 
 /* Copy the public booking link — the one control every creator reaches for. Also
@@ -147,7 +147,7 @@ const BookingBand = ({ focus, onOpen }) => {
     : `Next booking · ${isToday ? 'today' : whenWord(b.scheduled_at)}`;
   return (
     <InsightBand mascot="pal" compact mobileStack className="sm:py-5" eyebrow={eyebrow}
-      title={<>{b.guest_name || 'Guest'} <em className={serif}>at {fmtTime(b.scheduled_at)}</em></>}
+      title={<>{b.guest_name || 'Guest'} <em className={bandAccent}>at {fmtTime(b.scheduled_at)}</em></>}
       sub={(
         <span className="mt-1 flex flex-wrap gap-1.5">
           <Chip>{b.services?.title || 'Booking'}</Chip>
@@ -176,7 +176,7 @@ const ProAdBand = ({ proPlan, go }) => {
   const price = monthly ? `${inr(Math.round(monthly * 1.18))}/month` : annual ? `${inr(Math.round(annual * 1.18))}/year` : null;
   return (
     <InsightBand mascot="tara" compact mobileStack className="sm:py-5" eyebrow="Meeticulous Pro"
-      title={<>Your calendar is open. <em className={serif}>Fill it faster.</em></>}
+      title={<>Your calendar is open. <em className={bandAccent}>Fill it faster.</em></>}
       sub={(
         <span className="mt-1 flex flex-col gap-1">
           {['Revenue forecast and a win-back list of guests to rebook', 'Your own branding on your booking page', 'Priority support from a real person'].map((t) => (
@@ -198,7 +198,7 @@ const GrowBand = ({ username, views, onCopy, isNew }) => {
   const share = url ? `https://wa.me/?text=${encodeURIComponent(`Book a session with me: ${url}`)}` : null;
   return (
     <InsightBand mascot="ankur" compact mobileStack className="sm:py-5" eyebrow={isNew ? 'Your page is live' : 'Your calendar is open'}
-      title={isNew ? 'Send your booking link to five people.' : <>Nothing booked yet. <em className={serif}>Let&apos;s change that.</em></>}
+      title={isNew ? 'Send your booking link to five people.' : <>Nothing booked yet. <em className={bandAccent}>Let&apos;s change that.</em></>}
       sub={isNew ? 'Start with people who already know your work. One message each is enough.' : views ? `${views.toLocaleString('en-IN')} people have seen your page. Put your link where your audience already is.` : 'Put your link where your audience already is: bio, WhatsApp status, email signature.'}
       actions={(
         <>
