@@ -67,7 +67,7 @@ function FlowCard({ payout }) {
           <span className="text-sm font-medium text-ink">Indicative payout</span>
           <span className="text-2xl font-semibold tabular-nums text-maroon">{payout}</span>
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-muted">After the {PRICES.platformFee} Platform Fee, a gateway charge of {PRICES.gatewayFull} and {PRICES.tds} TDS.</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted">On Pro, after the payment charge of {PRICES.gatewayFull} and {PRICES.tds} TDS. On Starter, you get {PRICES.starterOn1000}: our {PRICES.starterCut} covers both.</p>
       </div>
     </div>
   );

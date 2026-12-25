@@ -161,7 +161,7 @@ describe('SetmoreAlternative (/compare/setmore-alternative)', () => {
     expect(within(ours).getByRole('link', { name: /^start free$/i }).getAttribute('href')).toBe('/become-a-host');
     expect(within(theirs).queryByRole('link')).toBeNull();
     // Withholding amounts are asserted elsewhere, never here.
-    [`${STARTER_COMMISSION_PCT}% per paid booking`, '₹10 Platform Fee', 'gateway charge', 'TDS', 'TCS'].forEach((text) => expect(ours.textContent).toContain(text));
+    [`${STARTER_COMMISSION_PCT}%, payment charge and tax included`, '₹10 Platform Fee', 'payment charge', 'TDS', 'TCS'].forEach((text) => expect(ours.textContent).toContain(text));
   });
 
   it("lists Setmore's payment tools for both of its plans", () => {

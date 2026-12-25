@@ -65,7 +65,7 @@ export const FAQ = [
   },
   {
     q: 'What is a free Setmore alternative with UPI?',
-    a: `Meeticulous's ${FREE_PLAN.name} plan costs ${inr(FREE_PLAN.monthly)} a month and takes UPI at booking. You pay a ${commission.free} commission on paid bookings, plus the indicative gateway charge of ${PRICES.gatewayFull} and statutory TDS ${PRICES.tds} (plus ${PRICES.tcs} TCS if GST-registered) on payouts. Clients pay a ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+). ${PREMIUM_PLAN.name} at ${inr(PREMIUM_PLAN.monthly)} a month drops the Meeticulous platform commission on appointments to ${commission.premium}.`,
+    a: `Meeticulous's ${FREE_PLAN.name} plan costs ${inr(FREE_PLAN.monthly)} a month and takes UPI at booking. You pay ${commission.free} of each paid booking, and that covers the payment charge, GST, TDS and TCS. Clients pay a ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+). ${PREMIUM_PLAN.name} at ${inr(PREMIUM_PLAN.monthly)} a month drops the Meeticulous platform commission on appointments to ${commission.premium}.`,
   },
   {
     q: 'Can I move from Setmore to Meeticulous?',
@@ -85,7 +85,7 @@ export const FAQ = [
   },
   {
     q: 'How much does Meeticulous cost?',
-    a: `${FREE_PLAN.name} is ${inr(FREE_PLAN.monthly)} a month with ${commission.free} commission on paid bookings. ${PREMIUM_PLAN.name} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included, with ${commission.premium} Meeticulous platform commission on appointments. On each paid booking the client pays a ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+), and the indicative gateway charge of ${PRICES.gatewayFull} plus statutory TDS ${PRICES.tds} (plus ${PRICES.tcs} TCS if GST-registered) come out of your payout.`,
+    a: `${FREE_PLAN.name} is ${inr(FREE_PLAN.monthly)} a month with ${commission.free} commission on paid bookings, payment charge and tax included. ${PREMIUM_PLAN.name} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included, with ${commission.premium} Meeticulous platform commission on appointments. On each paid booking the client pays a ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+). On ${PREMIUM_PLAN.name} appointments, the payment charge of ${PRICES.gatewayFull} and TDS of ${PRICES.tds} (plus ${PRICES.tcs} TCS if GST-registered) come out of your payout.`,
   },
 ];
 

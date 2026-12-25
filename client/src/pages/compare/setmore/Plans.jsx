@@ -37,12 +37,12 @@ const OURS = {
     ['Payments', 'UPI + cards via Razorpay'],
     ['Payouts', 'To your Indian bank (KYC)'],
     ['Team seats', 'Just you'],
-    ['Commission', `${commission.free} per paid booking`],
+    ['Commission', `${commission.free}, payment charge and tax included`],
   ],
   notes: [
     <>Clients pay a <b>flat {PRICES.platformFee} Platform Fee</b> (GST included, appointments of {PRICES.feeFloor}+) per paid booking.</>,
-    <>The indicative <b>gateway charge of {PRICES.gatewayFull}</b> and statutory <b>TDS {PRICES.tds}</b> (plus <b>{PRICES.tcs} TCS</b> if <span className="whitespace-nowrap">GST-registered</span>) come off your payout.</>,
-    <>{PREMIUM_PLAN.name}: {inr(PREMIUM_PLAN.monthly)} / month, {commission.premium} Meeticulous platform commission on appointments.</>,
+    <>The <b>{commission.free}</b> covers the payment charge, GST, TDS and TCS, with your PAN on file.</>,
+    <>{PREMIUM_PLAN.name}: {inr(PREMIUM_PLAN.monthly)} / month, {commission.premium} commission on appointments. You pay the payment charge of {PRICES.gatewayFull} and TDS of {PRICES.tds} (plus {PRICES.tcs} TCS if <span className="whitespace-nowrap">GST-registered</span>).</>,
   ],
 };
 

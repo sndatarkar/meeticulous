@@ -63,8 +63,7 @@ export function resultsFor(earning, sessionsPerMonth, cycle = 'annual', goodsMon
     // this is always the full year.
     const earnableBookings = cap == null ? yearly : Math.min(yearly, cap);
     const uncollectedBookings = yearly - earnableBookings;
-    // All-in (founder 2026-12-11): the host keeps exactly sales × (1 − rate);
-    // gateway fee and TDS/TCS on goods are borne by Meeticulous.
+    // All-in (founder 2026-12-11): the host keeps exactly sales × (1 − rate).
     const goodsAnnual = round2(goods * (1 - plan.goodsRate) * 12);
     const grossAnnual = round2(monthGross * 12 + goodsAnnual);
     const fee = cycle === 'annual' ? ANNUAL_FEE[plan.key] : plan.monthly * 12;

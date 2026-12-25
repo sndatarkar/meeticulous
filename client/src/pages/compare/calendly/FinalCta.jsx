@@ -18,7 +18,7 @@ export default function FinalCta() {
       <div className="mx-auto max-w-[760px] px-5 text-center">
         <h2 id="start-title" className={TITLE}>Let clients pay by UPI when they book</h2>
         <p className="mx-auto mt-5 max-w-[560px] text-base leading-relaxed text-neutral-700 [text-wrap:balance] lg:text-lg lg:leading-relaxed">
-          {FREE_PLAN.name} is {inr(FREE_PLAN.monthly)} a month, with a {COMMISSION.free} commission on paid appointments. Sign in with Google, add your services and share your link.
+          {FREE_PLAN.name} is {inr(FREE_PLAN.monthly)} a month, with a {COMMISSION.free} commission on paid appointments, payment charge and tax included. Sign in with Google, add your services and share your link.
         </p>
         <div className="mt-8"><StartFree /></div>
       </div>

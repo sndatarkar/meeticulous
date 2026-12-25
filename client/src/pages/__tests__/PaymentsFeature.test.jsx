@@ -15,7 +15,7 @@ describe('payoutBreakdown', () => {
   });
 
   it('matches the Starter (9%) example', () => {
-    expect(payoutBreakdown(1000, 9).keep).toBe(885.16);
+    expect(payoutBreakdown(1000, 9).keep).toBe(910);
   });
 });
 
@@ -43,6 +43,6 @@ describe('Payments feature page', () => {
     renderPage();
     fireEvent.change(screen.getByLabelText(/your price for one session/i), { target: { value: '1000' } });
     expect(screen.getByText('₹975.16')).toBeTruthy();
-    expect(screen.getByText('₹885.16')).toBeTruthy();
+    expect(screen.getByText('₹910.00')).toBeTruthy();
   });
 });
