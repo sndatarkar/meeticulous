@@ -34,6 +34,13 @@ describe("/pricing", () => {
     expect(keep).toContain(EXAMPLE_PAYOUTS.starter);
     expect(keep).toContain(EXAMPLE_PAYOUTS.pro);
     expect(keep).toContain(PRICES.gateway);
+    expect(keep.match(/Included/g)).toHaveLength(2); // Starter's 9% covers the payment charge and TDS
+  });
+
+  it("shows the whole bill in India only", () => {
+    expect(setup().container.querySelector("#whole-bill").textContent).toBe(`${PRICES.starterCut}. That's the whole bill.`);
+    region.mockReturnValue("INTL");
+    expect(setup().container.querySelector("#whole-bill")).toBeNull();
   });
 
   // Search engines and AI assistants read the page's own text: it has to say what is

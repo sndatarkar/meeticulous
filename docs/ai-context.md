@@ -38,10 +38,11 @@ result = await supabaseAdmin.from('table').insert(safePayload);
 
   | | Appointments | Products, courses, memberships |
   |---|---|---|
-  | Starter (`free`) | 9% | 12% all-in |
+  | Starter (`free`) | 9% all-in | 12% all-in |
   | Pro (`premium`, `premium_founding`) | 0%, no monthly limit | 6% all-in |
 
-  Appointments: the host also bears the gateway fee and TDS/TCS. All-in: the host keeps exactly 88% / 94% and Meeticulous bears both.
+  All-in: the rate includes the gateway fee and TDS/TCS at standard rates, so the host keeps exactly 91% (Starter appointments, PAN on file) or 88% / 94% (goods). On Pro appointments the gateway fee and TDS/TCS come off the host's payout.
+  Copy for the 9% lives in `client/src/data/allIn.js`; `client/src/__tests__/allInCopy.test.js` blocks the old wording.
   `commission_percentage` is only the fallback scalar and always equals the appointments rate. The website's copy of these numbers is
   `client/src/data/plans.js`; `client/src/__tests__/commissionRates.test.js` fails if the two differ. Never type a rate anywhere else.
 - `commission_gst` is the tax already **inside** `commission_applied` — never add the two

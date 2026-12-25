@@ -27,11 +27,11 @@ const DIFFERENT = [
   },
   {
     id: 'cap', icon: Gauge, title: 'No booking cap on either plan',
-    body: `Unlimited paid services and bookings on ${FREE} and ${PREM}. ${FREE} is free with ${commission.free} commission per paid booking; ${PREM} takes ${commission.premium} on appointments.`,
+    body: `Unlimited paid services and bookings on ${FREE} and ${PREM}. ${FREE} is free with ${commission.free} commission per paid booking, payment charge and tax included; ${PREM} takes ${commission.premium} on appointments.`,
   },
   {
     id: 'fees', icon: Wallet, title: 'Every fee, written down',
-    body: `Clients pay a flat ${inr(PLATFORM_FEE_INR)} Platform Fee (GST included, appointments of ${inr(PLATFORM_FEE_FLOOR_INR)}+) on top of your price. Separately, the indicative gateway charge of ${PRICES.gatewayFull} and statutory TDS ${EXAMPLE.tds} (plus ${EXAMPLE.tcs} TCS if GST-registered) are deducted on payout. On ${EXAMPLE.price} on ${PREM}, indicative payout is ${EXAMPLE.payout}.`,
+    body: `Clients pay a flat ${inr(PLATFORM_FEE_INR)} Platform Fee (GST included, appointments of ${inr(PLATFORM_FEE_FLOOR_INR)}+) on top of your price. On ${FREE}, our ${commission.free} covers the payment charge, GST, TDS and TCS: you get ${EXAMPLE.starter} of ${EXAMPLE.price}. On ${PREM}, you pay only the payment charge of ${PRICES.gatewayFull} and TDS of ${EXAMPLE.tds} (plus ${EXAMPLE.tcs} TCS if GST-registered): you get ${EXAMPLE.payout}.`,
     link: { to: '/host-fees', label: 'Read the host fees' },
   },
 ];

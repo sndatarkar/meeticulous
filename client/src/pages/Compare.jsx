@@ -39,7 +39,7 @@ const VERDICT = {
 
 // Matrix rows: [label, Meeticulous value, competitor field].
 const ROWS = [
-  ['Free plan', `Yes: unlimited bookings, ${commission.free} commission on appointments`, 'freePlan'],
+  ['Free plan', `Yes: unlimited bookings, ${commission.free} on appointments, payment charge and tax included`, 'freePlan'],
   ['Paid plan from', `${inr(PREMIUM_PLAN.monthly)} / month (${inr(PREMIUM_PLAN.yearly)} / year)`, 'paidFrom'],
   ['Billing currency', 'INR, GST included', 'currency'],
   ['Commission on appointments', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, 'commission'],

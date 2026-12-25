@@ -10,7 +10,7 @@ product_area: kyc
 
 **What is KYC?** KYC ("Know Your Customer") is identity verification — you upload your ID so we can confirm who you are before money moves.
 
-**Who needs it?** **Hosts only**, and only to **receive payouts**. Guests never do KYC. You can sign up, set up your profile, publish services, and take bookings *without* KYC. Add your **PAN** before your first paid booking, though: without one, TDS is withheld at {{tdsNoPan}} instead of {{tds}}. Selling a paid product, course or membership needs approved KYC first.
+**Who needs it?** **Hosts only**, and only to **receive payouts**. Guests never do KYC. You can sign up, set up your profile, publish services, and take bookings *without* KYC. Add your **PAN** before your first paid booking, though: without one, TDS is withheld at {{tdsNoPan}} instead of {{tds}}, and the difference comes off your payout. Selling a paid product, course or membership needs approved KYC first.
 
 **So do I need KYC to book, or to become a host?** No. Booking a service needs no KYC. Becoming a host and going live needs no KYC either. KYC gates **payouts** — payouts are automatic, but they can only reach your bank once your KYC is done and Razorpay has activated your payout account. Until then, your earnings keep adding up and are paid out once it's active. See [Getting paid](/help/docs/getting-paid).
 

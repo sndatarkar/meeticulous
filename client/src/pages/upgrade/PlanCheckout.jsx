@@ -26,7 +26,9 @@ import { DEFAULT_THEME_COLOR, isFreePlan } from '../../utils/themeUtils';
 import { fireCelebration } from '../../utils/celebration';
 import { analytics, EVENTS } from '../../services/analytics';
 import { needsCalendar } from '../onboarding/needsCalendar';
-import { FOUNDING, STARTER_COMMISSION_PCT, STARTER_GOODS_COMMISSION_PCT } from '../../data/plans';
+import {
+  FOUNDING, GATEWAY_RATE, STARTER_COMMISSION_PCT, STARTER_COMMISSION_RATE, STARTER_GOODS_COMMISSION_PCT, TDS_RATE, aboutRupees,
+} from '../../data/plans';
 import { breakEven } from './offerModel';
 import firstNameOf from '../../utils/firstName';
 import '../../styles/checkout.css';
@@ -56,7 +58,7 @@ const renewDate = (cadence) => {
 };
 
 // Starter's commission, as the founder wants it said (2026-12-18).
-const STARTER_FEES = `${STARTER_COMMISSION_PCT}% on appointments, ${STARTER_GOODS_COMMISSION_PCT}% on the rest`;
+const STARTER_FEES = `${STARTER_COMMISSION_PCT}% on appointments, ${STARTER_GOODS_COMMISSION_PCT}% on the rest, everything included`;
 
 const PRO_ADDS = ['WhatsApp reminders on every booking', 'Guests reschedule themselves', 'Your full client book, with history'];
 
@@ -264,7 +266,8 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
     //  • Order and default: Pro yearly first and picked; Starter last, as a quiet row.
     //  • Decoy: Pro monthly sits beside yearly with its yearly cost, so yearly reads as the deal.
     //  • Anchor: yearly shows monthly's price struck through, and the real saving.
-    //  • Loss: the commission Starter keeps taking, and where Pro pays for itself.
+    //  • Loss: what each plan really leaves on ₹10,000 (Starter's 9% covers the payment charge and
+    //    tax, Pro's 0% doesn't), and where Pro pays for itself.
     //  • Scarcity: the live founding count, never a timer.
     // Both Pro options lead with a monthly price, exact to the paisa (₹899 / 12 = ₹74.92), never rounded.
     const monthlyYear = r2(monthly.total * 12);
@@ -290,7 +293,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
       <>
         {count(1)}
         <h2>{onboarding ? 'Go live on Pro' : 'Choose how you pay for Pro'}</h2>
-        <p className="ck-sub">0% appointment commission on Pro. Pays for itself at {rupees(breakEven(yearly.total, 'annual'))} a month in bookings.</p>
+        <p className="ck-sub">0% appointment commission on Pro. Pays for itself at about {aboutRupees(breakEven(yearly.total, 'annual'))} a month in bookings.</p>
         <div className="ck-opts" role="radiogroup" aria-label="Plan">
           {tiles.map((o) => pick(o))}
           {starter && pick(starter, 'ck-opt ck-opt--free')}
@@ -300,7 +303,7 @@ export default function PlanCheckout({ mode = 'dashboard' }) {
             {PRO_ADDS.map((t) => <li key={t}><Check size={16} strokeWidth={2.4} aria-hidden="true" />{t}</li>)}
           </ul>
         ) : (
-          <p className="ck-loss">₹10,000 in bookings: {rupees(10000 * STARTER_COMMISSION_PCT / 100)} commission on Starter, ₹0 on Pro.</p>
+          <p className="ck-loss">₹10,000 in bookings leaves you {rupees(10000 * (1 - STARTER_COMMISSION_RATE))} on Starter. On Pro it&rsquo;s about {rupees(Math.round(10000 * (1 - GATEWAY_RATE - TDS_RATE)))}, after the payment charge and tax.</p>
         )}
       </>
     );

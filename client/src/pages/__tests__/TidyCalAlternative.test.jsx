@@ -102,7 +102,7 @@ describe('/compare/tidycal-alternative', () => {
   it('keeps the source link and the caveats under the table', () => {
     const { container } = show();
     const note = container.querySelector('#comparison table').parentElement.nextElementSibling;
-    expect(note.textContent).toBe(`“Not listed” means the TidyCal pages we read don’t say. It doesn’t mean they can’t. Payment gateway fees are extra on appointments. ${STRIPE_INDIA} See Stripe’s India page. Prices checked ${CHECKED_LABEL} on TidyCal pricing. Meeticulous is not affiliated with TidyCal.`);
+    expect(note.textContent).toBe(`“Not listed” means the TidyCal pages we read don’t say. It doesn’t mean they can’t. Our ${STARTER_COMMISSION_PCT}% on ${FREE_PLAN.name} appointments covers the payment charge and tax; on ${PREMIUM_PLAN.name}, you pay them. ${STRIPE_INDIA} See Stripe’s India page. Prices checked ${CHECKED_LABEL} on TidyCal pricing. Meeticulous is not affiliated with TidyCal.`);
     const link = within(note).getByRole('link', { name: 'TidyCal pricing' });
     expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')])
       .toEqual([COMPETITORS.tidycal.source, '_blank', 'nofollow noopener noreferrer']);
@@ -160,7 +160,7 @@ describe('/compare/tidycal-alternative', () => {
     check(PREMIUM_PLAN, PRO_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT, 4, 'Get Pro', '/pricing');
     expect(plain(card('Meeticulous Pro').textContent)).toContain(`or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')} a year`);
     const note = plain(container.querySelector('#pricing > div > p:last-child').textContent);
-    expect(note).toBe(`Payment gateway fees are extra on appointments with either tool. Clients also pay a ₹${PLATFORM_FEE_INR} ${PLATFORM_FEE_LABEL} on Meeticulous appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more, on both plans. TidyCal prices checked ${CHECKED_LABEL}.`);
+    expect(note).toBe(`Our ${STARTER_COMMISSION_PCT}% on ${FREE_PLAN.name} appointments covers the payment charge, GST, TDS and TCS. On ${PREMIUM_PLAN.name}, you pay only the payment charge and tax. Clients also pay a ₹${PLATFORM_FEE_INR} ${PLATFORM_FEE_LABEL} on Meeticulous appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more, on both plans. TidyCal prices checked ${CHECKED_LABEL}.`);
   });
 
   it('shows all four TidyCal plans, its fee and its own pricing page', () => {

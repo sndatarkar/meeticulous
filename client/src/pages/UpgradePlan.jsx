@@ -17,6 +17,7 @@ import { chargeFor } from "./upgrade/offerModel";
 import GiftedProCard from "../components/dashboard/GiftedProCard";
 import PlanComparison from "../components/pricing/PlanComparison";
 import { commissionLines, FOUNDING } from "../data/plans";
+import { ALL_IN_SHORT } from "../data/allIn";
 import { validPlan, clearPlanIntent } from '../utils/planIntent';
 import { toastError } from '../utils/toastError';
 
@@ -27,7 +28,7 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 // paid-plan feature set — only perks the server actually gates; Starter already has
 // unlimited services and bookings). Kept short so the whole case reads at a glance.
 const UPGRADE_REASONS = [
-  { Icon: Wallet,        title: "0% appointment commission on Pro", body: "Drop to 0% Meeticulous platform commission on paid appointments." },
+  { Icon: Wallet,        title: "0% appointment commission on Pro", body: "0% Meeticulous platform commission on paid appointments: you pay only the payment charge and tax." },
   { Icon: MessageCircle, title: "WhatsApp reminders, always", body: "Every guest gets a WhatsApp reminder — not just for your first 14 days." },
   { Icon: BellRing,      title: "Guests reschedule themselves", body: "They pick a new time, and you get an alert when a booking moves." },
   { Icon: Users,         title: "Your full client list", body: "Every client with notes and history, plus automatic rebook follow-ups." },
@@ -44,6 +45,7 @@ const featureLines = (plan) => {
     L.bookings_per_year === -1 ? "Unlimited bookings" : `${(L.bookings_per_year ?? 0).toLocaleString("en-IN")} bookings / year`,
     lim(L.digital_products, "digital products"),
     ...commissionLines(plan),
+    ...(isFreePlan(plan.slug) ? [ALL_IN_SHORT] : []),
   ];
   const cals = plan.integrations?.calendar_apps || [];
   if (cals.length) lines.push(`Calendars: ${cals.map((c) => c.replace(/_/g, " ")).join(", ")}`);
@@ -180,7 +182,7 @@ const UpgradePlan = ({ embedded = false, offer = false } = {}) => {
   const freeRow = plans.find((p) => isFreePlan(p.slug));
   const fmtLong = (d) => d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
   const starterLine = freeRow
-    ? ` After ${expiry ? fmtLong(expiry) : "this period"} you move to Starter: ${Number(freeRow.commission_rates?.appointments ?? freeRow.commission_percentage) || 0}% on appointments, ${freeRow.limits?.crm ?? 0} most recent clients, phone numbers masked.`
+    ? ` After ${expiry ? fmtLong(expiry) : "this period"} you move to Starter: ${Number(freeRow.commission_rates?.appointments ?? freeRow.commission_percentage) || 0}% on appointments (payment charge and tax included), ${freeRow.limits?.crm ?? 0} most recent clients, phone numbers masked.`
     : "";
 
   return (

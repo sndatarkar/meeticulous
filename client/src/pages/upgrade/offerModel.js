@@ -3,7 +3,7 @@
 //
 // Display only. The server picks the plan row and the price at checkout
 // (paymentController.createVendorSubscription → foundingSpots.routesToFounding).
-import { FOUNDING, PLAN_MATRIX, STARTER_COMMISSION_PCT } from '../../data/plans';
+import { FOUNDING, PLAN_MATRIX, proBreakEven } from '../../data/plans';
 
 const GST_RATE = 0.18; // subscription_plans stores the ex-GST base
 
@@ -19,9 +19,8 @@ export const chargeFor = (plan, cadence, foundingOpen = false) => {
   return Math.round(basePrice(plan, cadence) * (1 + GST_RATE));
 };
 
-/** Paid appointments a month at which Starter's commission equals this charge. */
-export const breakEven = (charge, cadence) =>
-  Math.round((cadence === 'annual' ? charge / 12 : charge) / (STARTER_COMMISSION_PCT / 100));
+/** Paid appointments a month past which this charge leaves the host with more than Starter. */
+export const breakEven = (charge, cadence) => proBreakEven(cadence === 'annual' ? charge / 12 : charge);
 
 // Every line maps to a PLAN_MATRIX row where Starter and Pro differ. Never add a
 // benefit Starter already has (the 1-hour reminder was listed here once; it is free).

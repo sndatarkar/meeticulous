@@ -86,7 +86,7 @@ export const mission = {
 export const receipt = {
   heading: "One booking, every rupee.",
   sub: "Slide the price and read the whole bill, including the parts that aren't ours.",
-  note: "Assumes your PAN is on file and you aren't GST-registered. The gateway's fee depends on how your client pays.",
+  note: "Assumes your PAN is on file and you aren't GST-registered. On Pro, the payment charge depends on how your client pays.",
   links: [
     { label: "Work out a whole year", to: "/earnings-calculator" },
     { label: "See plans & pricing", to: "/pricing" },
@@ -121,7 +121,7 @@ export const beliefs = {
     {
       art: "pricing",
       title: "Our price is in print.",
-      body: `Commission on appointments is ${STARTER_COMMISSION_PCT}% on Starter and ${PRO_COMMISSION_PCT}% on Pro. The receipt below shows the rest.`,
+      body: `Commission on appointments is ${STARTER_COMMISSION_PCT}% on Starter, with the payment charge and tax included, and ${PRO_COMMISSION_PCT}% on Pro. The receipt below shows every line.`,
     },
   ],
 };
@@ -214,7 +214,7 @@ export const faq = {
     },
     {
       q: "Does Meeticulous take a commission?",
-      a: `Yes. Starter takes ${PRICES.starterCut} of each paid appointment and ${PRICES.starterGoods} of products, courses and memberships. Pro takes ${PRICES.proCut} of appointments and ${PRICES.proGoods} of the rest. On appointments, gateway charges and taxes are separate.`,
+      a: `Yes. Starter takes ${PRICES.starterCut} of each paid appointment and ${PRICES.starterGoods} of products, courses and memberships. Pro takes ${PRICES.proCut} of appointments and ${PRICES.proGoods} of the rest. The ${PRICES.starterCut} on Starter covers the payment charge, GST, TDS and TCS. On Pro appointments you pay only the payment charge and tax.`,
     },
     {
       q: "Do clients get reminders?",
