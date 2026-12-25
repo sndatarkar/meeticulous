@@ -19,18 +19,18 @@ test.each(['Hi, my payment failed', 'hello can you help', 'booking', 'ok', 'Good
   expect(match(m)).toBeNull();
 });
 
-test('Jai Bhim and every other greeting of faith or community is returned as itself, with nothing clever', () => {
+test('a greeting of faith or community gets a plain reply, with nothing clever', () => {
   const kept = GREETINGS.filter((g) => g.kept);
   expect(kept.map((g) => g.key)).toEqual(expect.arrayContaining(['jai_bhim', 'namo_buddhay', 'salaam', 'sat_sri_akal', 'jai_shri_ram', 'jai_jinendra', 'praise_the_lord']));
   kept.forEach((g) => every(g).forEach((l) => {
     expect(l).not.toMatch(/\p{Extended_Pictographic}/u);
     Object.values(CHAT).forEach((c) => expect(l).not.toContain(c));
   }));
-  every(GREETINGS.find((g) => g.key === 'jai_bhim')).forEach((l) => expect(l).toMatch(/^(Jai Bhim!|जय भीम!) /));
+  every(GREETINGS.find((g) => g.key === 'jai_bhim')).forEach((l) => expect(l).toMatch(/^(Namaste!|नमस्ते!) /));
 });
 
 test('she answers in the script the person used', () => {
-  expect(reply('जय भीम')).toMatch(/^जय भीम! [\p{Script=Devanagari}]/u);
+  expect(reply('जय भीम')).toMatch(/^नमस्ते! [\p{Script=Devanagari}]/u);
   expect(reply('kem cho')).toMatch(/^[\p{Script=Latin}\P{L}]+$/u);
   expect(reply('السلام علیکم')).toMatch(/^وعلیکم السلام!/);
 });

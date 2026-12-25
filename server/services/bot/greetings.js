@@ -71,8 +71,9 @@ const CHAT = {
 // Most telling first: "hello, jai bhim" is answered as Jai Bhim, "hi good morning" as good morning.
 const GREETINGS = [
   // ── Faith, community and region: return it, with respect ──────────────────
-  // Jai Bhim is the Ambedkarite greeting (Dr. B. R. Ambedkar), so it is returned as Jai Bhim.
-  { kept: true, key: 'jai_bhim', say: ['jai bhim', 'jay bhim', 'jai bheem', 'jay bheem', 'jaibhim', 'jaybhim', 'jai bhim namo buddhay', 'krantikari jai bhim', 'जय भीम'], back: ['Jai Bhim!'], then: 'hinglish', native: { back: ['जय भीम!'], then: 'hi' } },
+  // Jai Bhim is the Ambedkarite greeting (Dr. B. R. Ambedkar). Founder, 2026-12-25: answer it with a
+  // neutral Namaste. Never a pun on the name.
+  { kept: true, key: 'jai_bhim', say: ['jai bhim', 'jay bhim', 'jai bheem', 'jay bheem', 'jaibhim', 'jaybhim', 'jai bhim namo buddhay', 'krantikari jai bhim', 'जय भीम'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi' } },
   { kept: true, key: 'namo_buddhay', say: ['namo buddhay', 'namo buddhaya', 'namo budhay', 'नमो बुद्धाय'], back: ['Namo Buddhay!'], then: 'hinglish', native: { back: ['नमो बुद्धाय!'], then: 'hi' } },
   { kept: true, key: 'salaam', say: ['assalamualaikum', 'assalam alaikum', 'assalamu alaikum', 'as salamu alaykum', 'asalam alekum', 'salam alaikum', 'salam walekum', 'salaam alaikum', 'aslam alekum', 'assalamualaikum warahmatullahi wabarakatuh', 'السلام علیکم', 'السلام عليكم', 'अस्सलामु अलैकुम', 'अस्सलाम वालेकुम'], back: ['Wa alaikum assalam!'], then: 'urLatin', native: { back: ['وعلیکم السلام!'], then: 'ur', script: 'Arabic' } },
   { kept: true, key: 'adaab', say: ['adaab', 'aadab', 'adab arz hai', 'salaam', 'salam', 'آداب', 'سلام', 'आदाब', 'सलाम'], back: ['Adaab!'], then: 'urLatin', native: { back: ['آداب!'], then: 'ur', script: 'Arabic' } },
