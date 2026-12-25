@@ -160,7 +160,7 @@ Audiograms, scans and prescriptions stay in your clinic. Meeticulous only makes 
 
 - [Set buffers after procedures](/features/availability)
 - [What buffer time means](/glossary/buffer-time)
-- [Digital marketing for clinics](/blog/digital-marketing-for-clinics)
+- [A guide to booking software for clinics](/blog/clinic-appointment-booking-software-india)
 - [Booking for doctors and clinics](/for/doctors)
 - [Booking for eye clinics](/for/ophthalmologists)
 
@@ -189,6 +189,10 @@ No, use it for the discussion before and the review after. Theatre time, admissi
 ### What if a patient does not know which test they need?
 
 Ask them to book a consultation. Say this in the first line of your page, so nobody pays for a test you have not advised.
+
+### How should an ENT doctor share the booking link?
+
+Hand it to people who already come to your clinic, and keep the page to plain facts. Medical councils restrict advertising, so avoid claims, offers and patient testimonials. A completed booking can still be reviewed by the patient.
 
 ### Does the software store audiograms or scan reports?
 

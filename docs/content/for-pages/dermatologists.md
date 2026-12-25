@@ -158,8 +158,8 @@ Before and after photos, consent forms and treatment notes do not belong in Meet
 
 **H2:** Related pages for skin clinics
 
-- [Digital marketing for doctors](/blog/digital-marketing-for-doctors)
-- [One booking page for Google and Instagram](/features/booking-pages)
+- [How patients choose a time](/features/online-scheduling)
+- [What your page shows](/features/booking-pages)
 - [Refund rules, explained](/features/cancellations-and-refunds)
 - [Booking for doctors and clinics](/for/doctors)
 - [Booking for salons](/for/salon)
@@ -189,6 +189,10 @@ No, Meeticulous does not store patient photos or notes. Keep them in your clinic
 ### Can my clinic run two procedure rooms on one account?
 
 No, bookings on one account follow one after another. A second doctor or room needs its own account.
+
+### Should a skin clinic post before and after photos on its page?
+
+No, leave them out, along with claims about results and patient praise. Medical council rules limit how doctors may promote themselves. Patients can still review a completed booking, and that cannot be switched off today.
 
 ### Can patients send photos before an online skin consultation?
 

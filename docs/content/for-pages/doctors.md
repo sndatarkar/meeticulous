@@ -59,7 +59,7 @@ Patients choose an OPD slot and pay the consultation fee by UPI, card or netbank
 
 **H2:** How does a patient get an OPD slot?
 
-1. **Open the clinic page:** From your Google profile, the clinic board or a WhatsApp reply.
+1. **Open the clinic page:** From the link your clinic gave them, or a WhatsApp reply.
 2. **Pick visit and time:** First visit or follow-up, morning or evening OPD.
 3. **Pay the fee:** The slot is held for them once the payment goes through.
 4. **Come at the time given:** They are reminded a day before and an hour before.
@@ -192,7 +192,11 @@ No, an account has one calendar, so two doctors cannot see patients at the same 
 
 ### Is it allowed to share a doctor's booking link?
 
-Sharing it with your own patients is the safer use, because medical council rules restrict advertising and soliciting. How you use the page is your responsibility. Reviews can appear on it, so check your council's guidance on those too.
+Giving it to your own patients is the safer use, because medical council rules restrict advertising and soliciting. Keep the page to facts such as timings, services and fees, and choose Hidden under profile visibility if you are unsure. Check the current National Medical Commission guidance, as how you use the page is your responsibility.
+
+### Can patient reviews appear on a doctor's page?
+
+Yes, a patient can review a completed booking, and you cannot switch this off or delete the review yourself. New medical council guidance is reported to bar doctors from asking for or sharing testimonials, so do neither. Our support team can look at a review that should not be public.
 
 ### Can elderly patients use it?
 
@@ -212,7 +216,7 @@ You need clinic management software for several doctors, digital records, pharma
 
 **H2:** Give reception a quieter evening
 
-Add a first consultation and a follow-up, set OPD hours and put the link on your Google profile.
+Add a first consultation and a follow-up, set OPD hours and give the link to your own patients.
 
 **Button:** Create your clinic page
 
@@ -242,7 +246,8 @@ Add a first consultation and a follow-up, set OPD hours and put the link on your
 
 ## Needs you
 
-- Ask a doctor or adviser to check the council wording in the FAQ.
+- The council wording was checked against online reports on 25 December 2026, including reports of new National Medical Commission guidelines dated 6 October 2026. The official text could not be opened. The copy takes the cautious side.
+- Product gap: a doctor cannot switch off reviews. This affects every clinic page.
 - A real quote from a physician or clinic owner, with their consent. Until then the page shows hosts from other professions, named as such.
 
 ## Needs design

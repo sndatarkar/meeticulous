@@ -190,6 +190,10 @@ Create two services and guide parents in the descriptions. All services share on
 
 No, it is one calendar per account. A second pediatrician can open another account with a separate link.
 
+### Can a pediatrician share parents' reviews?
+
+Better not, because medical council guidance is reported to stop doctors from using testimonials to promote themselves. Parents may still review a visit after it is completed, and only our support team can hide a review.
+
 ### What if a child needs urgent care?
 
 Do not use online booking for emergencies. Say so on your page, and give parents your emergency number or the nearest hospital.

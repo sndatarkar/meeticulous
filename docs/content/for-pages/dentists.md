@@ -159,7 +159,7 @@ Meeticulous has no tooth charts, treatment plans or lab tracking. It fills in on
 
 **H2:** More for dental clinics
 
-- [Digital marketing for dentists](/blog/digital-marketing-for-dentists)
+- [Choosing booking software for a clinic](/blog/clinic-appointment-booking-software-india)
 - [What a no-show is, and what it costs](/glossary/no-show)
 - [Set buffers between patients](/features/availability)
 - [Booking for doctors and clinics](/for/doctors)
@@ -193,7 +193,11 @@ No, only booking and contact details are kept. Use your dental software or files
 
 ### Can dentists advertise a booking page?
 
-Be careful, since dental and medical councils restrict advertising and soliciting. We suggest giving the link to your existing patients. The way you use it, including reviews shown on the page, is your responsibility.
+We suggest you do not promote it, since the dental code of ethics limits advertising. Hand the link to existing patients, keep the text factual, and leave out claims and before-and-after photos. The way you use the page is your responsibility, so check with the National Dental Commission first.
+
+### Can dental patients leave a review?
+
+Yes, after a completed visit, and a dentist cannot turn reviews off or remove one. The National Dental Commission is reported to have warned dentists in October 2026 against publishing patient testimonials. Do not ask for reviews or repost them, and contact our support team if one worries you.
 
 ### What happens to the fee if a dental patient cancels?
 
@@ -239,6 +243,7 @@ List a check-up and a sitting. Print the link on your appointment card.
 
 ## Needs you
 
+- The dental council wording was checked against online reports on 25 December 2026, not the official advisory. The copy takes the cautious side.
 - A real quote from a dentist, with their consent. Until then the page shows hosts from other professions, named as such.
 
 ## Needs design

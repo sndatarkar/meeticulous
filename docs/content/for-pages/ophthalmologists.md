@@ -160,7 +160,7 @@ Meeticulous has no refraction fields, optical billing or scan storage. It covers
 
 - [How to reduce no-shows](/blog/how-to-reduce-no-shows)
 - [How confirmations and reminders are sent](/features/notifications)
-- [Put a book button on Google](/blog/book-button-google-business-profile)
+- [How booking data is protected](/security)
 - [Booking for doctors and clinics](/for/doctors)
 - [Booking for ENT specialists](/for/ent-specialists)
 
@@ -189,6 +189,10 @@ Not in parallel on one account. The optometrist needs a separate account if test
 ### Can I sell spectacles or lenses on the page?
 
 No, Meeticulous does not sell physical goods or do optical billing. It takes payment for appointments.
+
+### Can an eye clinic promote its booking page?
+
+Stay on the safe side and give it only to your patients, on the prescription slip or by message. The medical council limits advertising by doctors, including the use of testimonials. Reviews of completed visits can appear and cannot be turned off by the clinic.
 
 ### Can patients book cataract surgery and pay for it?
 
