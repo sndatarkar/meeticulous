@@ -5,17 +5,20 @@
  * Normally that is the `vendor_amount` snapshot. When a GUEST cancels inside a window that
  * is not fully refundable, the host keeps the share of the price that is not refunded
  * (docs/payment-model.md §5.4): that share, less the same share of commission, TDS and TCS,
- * less the whole gateway charge (Razorpay does not return it, and the host bears it on
- * appointments).
+ * less the whole gateway charge (Razorpay does not return it, and the host bears it).
+ * On an all-in booking the charge and the standard TDS/TCS are ours, so the host simply
+ * keeps that share of their payout.
  *
  * Such a booking is status='cancelled' + settlement_status='eligible_for_settlement'; no
  * other path writes that pair. The amount is derived from the booking's own snapshots and
  * its cancellation time, so no snapshot column is ever rewritten.
  */
-const { round2, resolveBookingServicePrice } = require('./pricingEngine');
+const { round2, resolveBookingServicePrice, borneWithholding } = require('./pricingEngine');
 const { refundPctFor } = require('./cancellationPolicy');
 
-// Booking columns hostPayoutDue() reads, for callers that select explicitly.
+// Booking columns hostPayoutDue() reads, for callers that select explicitly. all_in is left
+// out on purpose: borneWithholding() reads the terms from the amounts, so no payout read
+// can fail on a database without v3.281.
 const PAYOUT_DUE_COLS = 'vendor_amount, status, settlement_status, cancelled_at, scheduled_at, cancellation_policy, '
   + 'service_price, customer_total, platform_fee_amount, platform_fee_gst, '
   + 'commission_applied, commission_taxable, commission_gst, tds_amount, tcs_amount';
@@ -42,11 +45,12 @@ function splitPolicyRefund(b) {
   const tds_amount = share(b.tds_amount);
   const tcs_amount = share(b.tcs_amount);
   const payout = Math.max(0, num(b.vendor_amount));
-  const vendor_amount = Math.min(payout, Math.max(0, round2(refund - commission - tds_amount - tcs_amount)));
+  const borne_withholding = share(borneWithholding(b)); // our part of that tax, so not the host's to lose
+  const vendor_amount = Math.min(payout, Math.max(0, round2(refund - commission - tds_amount - tcs_amount + borne_withholding)));
   return {
     refund,
     keeps: round2(payout - vendor_amount),
-    legs: { vendor_amount, commission_taxable, commission_gst: round2(commission - commission_taxable), tds_amount, tcs_amount },
+    legs: { vendor_amount, commission_taxable, commission_gst: round2(commission - commission_taxable), tds_amount, tcs_amount, borne_withholding },
   };
 }
 
