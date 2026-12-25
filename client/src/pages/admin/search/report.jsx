@@ -1,6 +1,6 @@
 // The numbers behind /admin/search and /admin/search/queries: one request, shared parts.
 import { useCallback, useEffect, useState } from 'react';
-import { Btn } from '../../../components/admin/ui';
+import { Tabs } from '../../../components/admin/ui';
 import { adminGetSearchReport } from '../../../services/api';
 
 const PERIODS = [7, 30, 90];
@@ -23,6 +23,21 @@ export function useSearchReport() {
   return { days, setDays, report, failed, retry: useCallback(() => setAttempt((n) => n + 1), []) };
 }
 
-export const Periods = ({ days, onChange }) => PERIODS.map((n) => (
-  <Btn key={n} size="sm" variant={days === n ? 'primary' : 'outline'} aria-pressed={days === n} onClick={() => onChange(n)}>{n} days</Btn>
-));
+export const Periods = ({ days, onChange }) => (
+  <Tabs label="Period" value={days} onChange={onChange} options={PERIODS.map((n) => [n, `${n} days`])} />
+);
+
+export const queryPanel = (q, days) => ({
+  title: q.query, subtitle: `Guest search, last ${days} days`, icon: 'search',
+  badge: q.unanswered > 0 ? 'No match' : 'Answered', badgeTone: q.unanswered > 0 ? 'warn' : 'ok',
+  value: q.searches, caption: q.searches === 1 ? 'Time searched' : 'Times searched',
+  fields: [
+    { label: 'Led to a click', value: `${q.clicked} (${percent(q.clicked, q.searches)})` },
+    { label: 'Had no match', value: q.unanswered, tone: q.unanswered ? 'warn' : 'ok' },
+    { label: 'Results last time', value: `${q.total} ${TYPE_LABEL[q.type].toLowerCase()}${q.total === 1 ? '' : 's'}` },
+    { label: 'Last searched', value: new Date(q.last_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) },
+  ],
+  share: { title: 'What guests did next', items: [{ label: 'Opened a card', value: q.clicked }, { label: 'Did not open one', value: q.searches - q.clicked }] },
+  notes: q.unanswered > 0 ? ['A search with no match is a missing word, listing or profession.'] : undefined,
+  actions: [{ label: 'Try a search', to: '/admin/search/try' }],
+});

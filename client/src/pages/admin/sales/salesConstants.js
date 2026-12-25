@@ -109,6 +109,8 @@ export const PLAN_INTEREST = [
 ];
 export const PLAN_INTEREST_LABEL = Object.fromEntries(PLAN_INTEREST.map((p) => [p.value, p.label]));
 
+// A figure that did not load shows a dash, never 0.
+export const count = (n) => (n == null ? '—' : Number(n).toLocaleString('en-IN'));
 export const rupees = (paise) => `₹${((Number(paise) || 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 
 // Rule-based lead score (0–100) from the signals we actually have — no fake

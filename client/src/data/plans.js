@@ -89,6 +89,9 @@ export const proPriceNow = (yearly, foundingOpen) => (
   !yearly ? PRO_MONTHLY_INR : foundingOpen ? FOUNDING.yearly : PRO_YEARLY_INR
 );
 
+/** A yearly price as a monthly figure, in whole rupees. Always show the yearly charge with it. */
+export const perMonth = (yearlyPrice) => Math.round(yearlyPrice / 12);
+
 /** Monthly appointment bookings where Starter's commission equals `price`. Say "about". */
 export const breakEvenFor = (price, yearly) => Math.round(price / (yearly ? 12 : 1) / STARTER_COMMISSION_RATE);
 
@@ -126,6 +129,7 @@ export const PRICES = Object.freeze({
   tcs: pct(TCS_RATE),
   // Whole sentences that several pages and help articles must say word for word.
   foundingLine: `Founding price: ${rupees(FOUNDING.yearly)} a year for the first ${FOUNDING.limit} Pro customers, locked for life. After those ${FOUNDING.limit} places, Pro is ${rupees(PRO_YEARLY_INR)} a year. GST included.`,
+  proCost: `Pro is about ${rupees(perMonth(FOUNDING.yearly))} a month for the first ${FOUNDING.limit} customers, billed yearly at ${rupees(FOUNDING.yearly)} and locked for life. After that it is about ${rupees(perMonth(PRO_YEARLY_INR))} a month, billed yearly at ${rupees(PRO_YEARLY_INR)}. Paying month by month, it is ${rupees(PRO_MONTHLY_INR)}. GST is included.`,
   starterWhatsApp: `On Starter, WhatsApp reminders run for ${STARTER_WHATSAPP_DAYS} days from your first confirmed booking. After that, reminders go by email.`,
 });
 
@@ -200,6 +204,13 @@ export const PREMIUM_PLAN = {
     "Priority support",
   ],
 };
+
+/** The offers every /for/* page lists in its structured data, as on /pricing. See offersJsonLd in utils/seo.js. */
+export const PLAN_OFFERS = [
+  { price: FREE_PLAN.monthly, name: `${FREE_PLAN.name} plan` },
+  { price: PREMIUM_PLAN.monthly, name: `${PREMIUM_PLAN.name} plan (monthly)` },
+  { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)`, description: PRICES.foundingLine },
+];
 
 /**
  * The short lists on the two plan cards (home and /pricing). Same honesty rule as
