@@ -2,12 +2,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Table, Badge, Btn } from '../../../components/admin/ui';
+import { Table, Badge, FilterBar, Pager, TableSkeleton } from '../../../components/admin/ui';
 import { crmColdCallHistory } from '../../../services/api';
 import { Chips } from './ccUi';
 import { OUTCOMES, outcomeLabel, outcomeTone } from './coldCallUtils';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
-import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 const fmt = (iso) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
@@ -26,7 +25,6 @@ export default function ColdCallHistory() {
     return () => { alive = false; };
   }, [days, outcome, page]);
 
-  const pages = Math.max(1, Math.ceil((data?.total || 0) / 25));
   const columns = [
     { key: 'at', label: 'When', className: 'whitespace-nowrap', render: (r) => fmt(r.at) },
     { key: 'biz', label: 'Business', render: (r) => (
@@ -41,23 +39,21 @@ export default function ColdCallHistory() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <FilterBar className="!mb-0 justify-between">
         <Chips label="Period" value={days} onChange={(v) => { setDays(v); setPage(1); }} options={[
           { value: 1, label: 'Today' }, { value: 7, label: '7 days' }, { value: 30, label: '30 days' }, { value: 90, label: '90 days' },
         ]} />
         <div className="flex items-center gap-3">
-          <span className="text-[12.5px] adm-t3">{data ? `${data.total} calls` : ''}</span>
+          <span className="text-[13px] adm-t3">{data ? `${data.total} calls` : ''}</span>
           <MeetDropdown size="sm" value={outcome} onChange={(v) => { setOutcome(v); setPage(1); }} placeholder="All outcomes" ariaLabel="Outcome" options={OUTCOMES.map((o) => ({ value: o.key, label: o.label }))} />
         </div>
-      </div>
-      <Table columns={columns} rows={data?.rows || []} rowKey={(r) => r.id}
-        onRowClick={(r) => navigate(`/admin/sales/cold-calling/lead/${r.lead.id}`)}
-        empty={<div className="p-10 text-center adm-t3 text-[13px]">{data === null ? <SkeletonRows /> : 'No calls in this period.'}</div>} />
-      <div className="flex items-center justify-end gap-1 text-[12.5px] adm-t3">
-        <Btn size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>‹</Btn>
-        <span className="px-2">Page {page} of {pages}</span>
-        <Btn size="sm" variant="outline" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>›</Btn>
-      </div>
+      </FilterBar>
+      {data === null ? <TableSkeleton rows={6} cols={6} /> : (
+        <Table columns={columns} rows={data.rows || []} rowKey={(r) => r.id}
+          onRowClick={(r) => navigate(`/admin/sales/cold-calling/lead/${r.lead.id}`)}
+          footer={<Pager page={page} total={data.total || 0} pageSize={25} onPage={setPage} noun="calls" />}
+          empty={<p className="p-10 text-center text-[13px] adm-t3">No calls in this period.</p>} />
+      )}
     </div>
   );
 }
