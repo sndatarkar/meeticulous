@@ -5,6 +5,22 @@
 _Last updated: 2026-12-24_
 
 
+## Checkout code boxes and phone check — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- Login and all four checkouts (booking, product, course, membership) use `useOtpAnswer()` from `components/common/OtpSlots.jsx`: a refused code shakes the boxes, an accepted one turns them green one by one before the next screen. A network or server failure does neither.
+- The reason a code failed shows under the boxes, never in a pop-up. Other pop-ups come in at the top below 1024px (`BrandToaster.jsx`), bottom right on desktop.
+- Product calls check the code and the product together, so the server tags a wrong code with `field: 'otp'`. Only that tag shakes the boxes.
+- The phone rule is `utils/phone.js`: a +91 number is ten digits starting 6 to 9. A number typed with another country's code still works. A 91 or 0 that autofill adds is dropped on bookings and products.
+
+## Article reactions: our icons, counts and click effects — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env. Works with either side shipped first: with no totals from the API the row shows no numbers.
+
+- The six reactions under a blog post use the community icon set (`CommunityIcons.jsx`, `useClickFx.jsx`). Five new drawings, also in `design-system/icons/community/`; the heart is the community like icon.
+- `GET /api/blogs/:slug/comments` also returns `reactions` (`{ heart: 12, … }`) from `blog_reaction_totals`. All six counts are public, "Missed the mark" included (founder, 2026-12-25). The reply is cached for a minute, so other readers see a new click after a short delay.
+
 ## Hosts can turn guest reviews off — 2026-12-25
 
 > **Status: PR to `release/2026-12`.** `v3.282_host_reviews_enabled.sql` is APPLIED (2026-12-25). No flag, no new env: live with the next ship.

@@ -1,4 +1,5 @@
 import { Toaster, ToastBar } from 'react-hot-toast';
+import useIsMobile from '../../hooks/useIsMobile';
 
 // The site's one toast host, dressed as the kit's Toast (design-system/components/feedback):
 // ink ground, white text, slot radius, overlay shadow. react-hot-toast puts its own look and
@@ -27,12 +28,16 @@ const TOAST_OPTIONS = {
   loading: { iconTheme: { primary: 'var(--mt-pink)', secondary: 'var(--neutral-600)' } },
 };
 
-// Rest above a checkout's pinned button (--page-dock, set by CheckoutFrame).
-const LIFT = { bottom: 'calc(16px + var(--page-dock, 0px))' };
+// Phones and tablets (below lg, where the tab bars show): at the top, under the page's bar. The bottom
+// holds the main button, the tab bar and the keyboard, and a message there covered the first and hid
+// behind the last (founder, 2026-12-25).
+const PHONE = '(max-width: 1023.98px)';
+const UNDER_BAR = { top: 'calc(env(safe-area-inset-top, 0px) + 76px)' };
 
 export default function BrandToaster() {
+  const phone = useIsMobile(PHONE);
   return (
-    <Toaster position="bottom-right" gutter={10} containerStyle={LIFT} toastOptions={TOAST_OPTIONS}>
+    <Toaster position={phone ? 'top-center' : 'bottom-right'} gutter={10} containerStyle={phone ? UNDER_BAR : undefined} toastOptions={TOAST_OPTIONS}>
       {(t) => (
         <ToastBar
           toast={t}
@@ -45,7 +50,7 @@ export default function BrandToaster() {
             transition: `opacity ${t.visible ? MOTION_IN : MOTION_OUT}, transform ${t.visible ? MOTION_IN : MOTION_OUT}`,
             // Visible: leave opacity/transform to the stylesheet so @starting-style can run.
             opacity: t.visible ? undefined : 0,
-            transform: t.visible ? undefined : 'translateY(6px) scale(.97)',
+            transform: t.visible ? undefined : `translateY(${phone ? -6 : 6}px) scale(.97)`,
           }}
         />
       )}
