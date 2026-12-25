@@ -228,7 +228,7 @@ const AdminReservedSlugs = () => {
 
       {/* ── Active reservations ────────────────────────────────── */}
       <section>
-        <h2 className={`${H2} mb-3`}>Active reservations{!loading && !error && ` (${reservations.length})`}</h2>
+        <div className="mb-3"><h2 className={H2}>Active reservations{!loading && !error && ` (${reservations.length})`}</h2></div>
         {loading ? <TableSkeleton rows={5} cols={7} /> : error ? (
           <LoadError onRetry={load}>Could not load the reservations.</LoadError>
         ) : (

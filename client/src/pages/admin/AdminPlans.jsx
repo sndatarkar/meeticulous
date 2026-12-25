@@ -203,7 +203,7 @@ const AdminPlans = () => {
         subtitle={`Database-driven — changes apply without deployment · ${loading || failed ? '—' : activeCount} active (min ${rules.min_active_plans}, max ${rules.max_active_plans})`}
         actions={<Btn size="sm" icon="plus" onClick={() => openEdit('new')}>New Plan</Btn>} />
 
-      <StatRow loading={loading} cards={[
+      <StatRow loading={loading} className="xl:!grid-cols-2" cards={[
         { label: 'Active Plans', icon: 'card', iconColor: 'green', value: failed ? '—' : activeCount, sub: failed ? 'Not loaded' : `${plans.length} in total`,
           info: 'Plans hosts can be on today. Archived plans are kept but not offered.',
           onClick: failed ? undefined : () => openDetail({ title: 'Active Plans', icon: 'card', value: activeCount, caption: `of ${plans.length} plans`,
@@ -244,7 +244,7 @@ const AdminPlans = () => {
                   <Badge tone={plan.active ? 'ok' : 'neutral'}>{plan.active ? 'Active' : 'Archived'}</Badge>
                 </div>
               </div>
-              <p className="text-2xl font-extrabold adm-t1 mb-0.5">{rupees(plan.annual_price)}<span className="text-xs font-medium adm-t3"> / year</span></p>
+              <p className="mb-0.5 mt-3 text-2xl font-extrabold adm-t1">{rupees(plan.annual_price)}<span className="text-xs font-medium adm-t3"> / year</span></p>
               <p className="text-sm font-bold adm-t2 mb-1">{Number(plan.monthly_price) > 0 ? <>{rupees(plan.monthly_price)}<span className="text-xs font-medium adm-t3"> / month</span></> : <span className="text-xs font-medium adm-t3">no monthly price set</span>}</p>
               <p className="text-xs adm-t2 mb-3">Commission: {RATE_KEYS.map(([k, label], n) => <span key={k}>{n > 0 && ', '}{label.toLowerCase()} <strong>{ratesOf(plan)[k]}%</strong></span>)} · {plan.subscriber_count} subscriber{plan.subscriber_count === 1 ? '' : 's'}</p>
               <div className="text-xs adm-t2 space-y-1 border-t adm-border pt-3 mb-4">
