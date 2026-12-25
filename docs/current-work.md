@@ -5,6 +5,13 @@
 _Last updated: 2026-12-24_
 
 
+## Article reactions: our icons, counts and click effects — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env. Works with either side shipped first: with no totals from the API the row shows no numbers.
+
+- The six reactions under a blog post use the community icon set (`CommunityIcons.jsx`, `useClickFx.jsx`). Five new drawings, also in `design-system/icons/community/`; the heart is the community like icon.
+- `GET /api/blogs/:slug/comments` also returns `reactions` (`{ heart: 12, … }`) from `blog_reaction_totals`. All six counts are public, "Missed the mark" included (founder, 2026-12-25). The reply is cached for a minute, so other readers see a new click after a short delay.
+
 ## Hosts can turn guest reviews off — 2026-12-25
 
 > **Status: PR to `release/2026-12`.** `v3.282_host_reviews_enabled.sql` is APPLIED (2026-12-25). No flag, no new env: live with the next ship.

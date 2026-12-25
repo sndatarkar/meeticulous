@@ -6,9 +6,11 @@ import {
   CARD_FEATURES,
   PREMIUM_PLAN,
   PREMIUM_PLAN_USD,
+  PREMIUM_USD_YEARLY_PER_MONTH,
   PRICES,
   aboutRupees,
   breakEvenFor,
+  perMonth,
   proPriceNow,
 } from "../../data/plans";
 import { getPricingRegion } from "../../lib/pricingRegion";
@@ -16,7 +18,7 @@ import AllInNote from "../pricing/AllInNote";
 import useFoundingSpots from "../../hooks/useFoundingSpots";
 import "./planCards.css";
 
-/* The two plan cards, on the homepage and /pricing (founder 2026-12-25: two vertical
+/* The two plan cards, on the homepage, /pricing and every /for/* page (founder 2026-12-25: two vertical
    cards, side by side). Rules:
    - Starter first, and the plan name always comes before its price
    - Starter always shows (founder 2026-11-28); only Pro has a billing switch
@@ -68,6 +70,9 @@ export function OdometerPrice({ value, currency, locale }) {
     });
     return () => ctrl.stop();
   }, [value, reduce]);
+
+  // The wheels roll whole numbers only (the USD monthly figure has cents).
+  if (!Number.isInteger(value)) return <span role="img" aria-label={`${currency}${value}`}>{currency}{value}</span>;
 
   const wheels = [];
   for (let k = span - 1; k >= 0; k -= 1) {
@@ -125,8 +130,16 @@ function Rates({ rows }) {
   );
 }
 
-// headingAs: the plan-name level (h3, because both pages have a section h2 above).
-export default function BlogSeoPricing({ startLabel = "Get your booking link", headingAs: Heading = "h3" }) {
+/* headingAs: the plan-name level (h3, because every page has a section h2 above).
+   theme: a /for/* page's own colour, such as "var(--ca-primary)". It replaces maroon on
+   both cards and leaves the mascots out: those pages have their own artwork, and a
+   screen gets one mascot. White on the colour must be at least 4.5:1.
+   Themed cards also show Pro as a monthly figure with the yearly charge right under it
+   (founder 2026-12-25), and put Pro's features on a white panel.
+   Decor, cardClass: a skin's card drawing and border classes (pages/for/*Skin.jsx). */
+export default function BlogSeoPricing({
+  startLabel = "Get your booking link", headingAs: Heading = "h3", theme = null, Decor = null, cardClass = "",
+}) {
   const [yearly, setYearly] = useState(true);
   const [intl] = useState(() => getPricingRegion() === "INTL");
   const open = Boolean(useFoundingSpots()?.open) && !intl;
@@ -151,10 +164,24 @@ export default function BlogSeoPricing({ startLabel = "Get your booking link", h
     ? `For the first ${PRICES.foundingPlaces} customers, for as long as they stay. GST included.`
     : intl ? "Billed in US dollars." : "GST included. Cancel any time.";
 
+  // The /for/* wording: a monthly figure, with what is charged on the next line.
+  const billed = `${currency}${amount.toLocaleString(locale)}`;
+  const copy = !theme ? { value: amount, period, why, lead, small } : {
+    value: !yearly ? amount : intl ? PREMIUM_USD_YEARLY_PER_MONTH : perMonth(amount),
+    period: "a month",
+    why: intl ? why : `For when bookings are steady. Pays for itself from about ${aboutRupees(breakEvenFor(amount, yearly))} a month in bookings.`,
+    lead: founding ? `${billed} billed yearly, locked for life.` : yearly ? `${billed} billed yearly.` : "Billed monthly.",
+    small: founding ? `Founding price for the first ${PRICES.foundingPlaces} customers, then ${PRICES.proYear} a year. GST included.` : yearly && !intl ? `${lead} GST included.` : small,
+  };
+
+  const skin = cardClass ? `plan-card--skinned group ${cardClass}` : "";
+  const decor = Decor && <span className="plan-decor" aria-hidden="true"><Decor /></span>;
+
   return (
-    <div className="plan-cards">
-      <article className="plan-card">
-        <img className="plan-mascot" src="/pricing/ankur.webp" width="238" height="368" alt="" loading="lazy" />
+    <div className={`plan-cards ${theme ? "plan-cards--themed" : ""}`} style={theme ? { "--plan-theme": theme } : undefined}>
+      <article className={`plan-card ${skin}`}>
+        {!theme && <img className="plan-mascot" src="/pricing/ankur.webp" width="238" height="368" alt="" loading="lazy" />}
+        {decor}
         <header>
           <Heading>Starter</Heading>
           <p>When you&apos;re starting out, and for as long as it suits you.</p>
@@ -174,25 +201,26 @@ export default function BlogSeoPricing({ startLabel = "Get your booking link", h
         </div>
       </article>
 
-      <article className="plan-card plan-card--pro">
-        <img className="plan-mascot" src="/pricing/tara.webp" width="344" height="368" alt="" loading="lazy" />
+      <article className={`plan-card plan-card--pro ${skin}`}>
+        {!theme && <img className="plan-mascot" src="/pricing/tara.webp" width="344" height="368" alt="" loading="lazy" />}
         <header>
           <div>
             <Heading>Pro</Heading>
             <BillingSwitch yearly={yearly} onChange={setYearly} onBrand />
           </div>
-          <p>{why}</p>
+          <p>{copy.why}</p>
         </header>
         <div className="plan-price" aria-live="polite">
-          <p><OdometerPrice value={amount} currency={currency} locale={locale} /> <span>{period}</span></p>
-          <p>{lead}</p>
-          <p>{small}</p>
+          <p><OdometerPrice value={copy.value} currency={currency} locale={locale} /> <span>{copy.period}</span></p>
+          <p>{copy.lead}</p>
+          <p>{copy.small}</p>
         </div>
         <Link to={intl ? "/contact" : `${ROUTE_START}?plan=premium`} className="mt-btn mt-btn--onbrand mt-btn--l mt-btn--block">
           {intl ? "Get early access" : "Start on Pro"} <ArrowRight size={20} aria-hidden="true" />
         </Link>
         <Rates rows={[[PRICES.proCut, intl ? "of each appointment" : "of each appointment. You pay the payment charge and tax"], [PRICES.proGoods, "of products, courses and memberships"]]} />
         <div className="plan-list">
+          {decor}
           <p>Everything in Starter, plus</p>
           <ul>
             {CARD_FEATURES.premium.map((f, i) => {

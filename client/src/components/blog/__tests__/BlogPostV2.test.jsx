@@ -185,17 +185,43 @@ describe('reactions and comments', () => {
 
   it('a reaction toggles, is remembered, and is undone if saving fails', async () => {
     const { unmount } = await open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Loved it' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Loved it/ }));
     expect(api.setBlogReaction).toHaveBeenLastCalledWith('how-to-get-clients', { reaction: 'heart', visitor_id: expect.stringMatching(/^[0-9a-f-]{36}$/) });
     await act(async () => {});
     unmount();
     await open();
-    const heart = await screen.findByRole('button', { name: 'Loved it' });
+    const heart = await screen.findByRole('button', { name: /^Loved it/ });
     expect(heart).toHaveAttribute('aria-pressed', 'true');
     api.setBlogReaction.mockRejectedValueOnce(new Error('down'));
     fireEvent.click(heart);
     await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', 'true'));
     expect(api.setBlogReaction).toHaveBeenLastCalledWith('how-to-get-clients', expect.objectContaining({ reaction: null }));
+  });
+
+  it('shows how many readers picked each reaction and moves the count with the click', async () => {
+    api.getBlogComments.mockResolvedValue({ data: { open: true, comments: [], reactions: { heart: 12, idea: 1 } } });
+    await open();
+    const button = (name) => screen.findByRole('button', { name });
+    fireEvent.click(await button('Loved it, 12'));
+    expect(await button('Loved it, 13')).toHaveAttribute('aria-pressed', 'true');
+    await act(async () => {});
+    fireEvent.click(await button('Gave me an idea, 1'));
+    expect(await button('Gave me an idea, 2')).toHaveAttribute('aria-pressed', 'true');
+    await button('Loved it, 12');
+    await button('Missed the mark'); // nobody yet: no number
+  });
+
+  it('a click during a save is kept and sent next', async () => {
+    let done;
+    api.setBlogReaction.mockReturnValueOnce(new Promise((r) => { done = r; }));
+    await open();
+    fireEvent.click(await screen.findByRole('button', { name: /^Loved it/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^On fire/ }));
+    expect(api.setBlogReaction).toHaveBeenCalledTimes(1);
+    await act(async () => { done({ data: {} }); });
+    expect(api.setBlogReaction).toHaveBeenCalledTimes(2);
+    expect(api.setBlogReaction).toHaveBeenLastCalledWith('how-to-get-clients', expect.objectContaining({ reaction: 'fire' }));
+    expect(screen.getByRole('button', { name: /^On fire/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   const write = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
