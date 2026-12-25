@@ -62,7 +62,7 @@ const AdminBlogs = () => {
   ];
 
   const tabs = (
-    <div className="flex gap-1 adm-card rounded-xl p-1">
+    <div className="flex gap-1 adm-card rounded-md p-1">
       {TABS.map((t) => (
         <button key={t.key} type="button" aria-pressed={status === t.key} onClick={() => { setStatus(t.key); setPage(1); }}
           className={`rounded-sm px-3 py-1.5 text-[12px] font-medium ${status === t.key ? 'bg-maroon text-white' : 'adm-t2'}`}>

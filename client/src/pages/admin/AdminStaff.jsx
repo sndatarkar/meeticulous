@@ -97,7 +97,7 @@ const AdminStaff = () => {
 
       {/* One-time credential banner */}
       {secret && (
-        <div className="mb-5 rounded-xl border-2 border-maroon bg-[var(--adm-card)] p-4">
+        <div className="mb-5 rounded-md border-2 border-maroon bg-[var(--adm-card)] p-4">
           <p className="text-sm font-bold adm-t1">Temporary password for @{secret.username}</p>
           <p className="text-[12px] adm-t3 mb-2">Share it securely. It cannot be shown again.</p>
           <div className="flex items-center gap-2">
@@ -113,7 +113,7 @@ const AdminStaff = () => {
           {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-14" />)}
         </div>
       ) : (
-        <div className="adm-card rounded-2xl overflow-x-auto">
+        <div className="adm-card rounded-md overflow-x-auto">
           <table className="adm-table w-full text-sm">
             <thead>
               <tr className="text-left text-[12px] adm-t2 border-b adm-border">
@@ -165,7 +165,7 @@ const AdminStaff = () => {
       {/* Create / edit modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setShow(false)}>
-          <div className="adm-card rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
+          <div className="adm-card rounded-md w-full max-w-md max-h-[90vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-bold adm-t1 mb-4">{editing ? 'Edit staff' : 'Add staff'}</h2>
             <form onSubmit={submit} className="space-y-3">
               <div>
@@ -276,7 +276,7 @@ const AccountManagers = () => {
       {loading ? (
         <div className="space-y-2">{[0, 1].map((i) => <Skeleton key={i} className="h-14" />)}</div>
       ) : (
-        <div className="adm-card rounded-2xl overflow-x-auto">
+        <div className="adm-card rounded-md overflow-x-auto">
           <table className="adm-table w-full text-sm">
             <thead>
               <tr className="text-left text-[12px] adm-t2 border-b adm-border">
@@ -314,7 +314,7 @@ const AccountManagers = () => {
 
       {showForm && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setShow(false)}>
-          <div className="adm-card rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
+          <div className="adm-card rounded-md w-full max-w-md max-h-[90vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-bold adm-t1 mb-4">{editing ? 'Edit manager' : 'Add manager'}</h2>
             <form onSubmit={submit} className="space-y-3">
               <div>

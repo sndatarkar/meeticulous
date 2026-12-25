@@ -36,7 +36,7 @@ export default function NeedsAnswerPage() {
     <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {gaps.map((g) => (
-          <div key={g.id} className="adm-card flex flex-col rounded-xl p-4">
+          <div key={g.id} className="adm-card flex flex-col rounded-md p-4">
             <div className="mb-2 flex items-center gap-2">
               <Badge tone={REASON_TONE[g.reason] || 'neutral'}>{g.reason === 'thumbs_down' ? 'Answer Disliked' : 'Tithi Gave Up'}</Badge>
               <span className="ml-auto text-xs adm-t3">{fmtDate(g.created_at)}</span>

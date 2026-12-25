@@ -71,9 +71,9 @@ const AdminLedger = () => {
       {loading ? (
         <div className="space-y-2">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12" />)}</div>
       ) : entries.length === 0 ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3">No ledger entries for this account yet.</div>
+        <div className="adm-card rounded-md py-16 text-center adm-t3">No ledger entries for this account yet.</div>
       ) : (
-        <div className="adm-card rounded-2xl overflow-x-auto">
+        <div className="adm-card rounded-md overflow-x-auto">
           <table className="adm-table w-full text-sm">
             <thead>
               <tr className="text-left text-[12px] adm-t3 border-b adm-border">

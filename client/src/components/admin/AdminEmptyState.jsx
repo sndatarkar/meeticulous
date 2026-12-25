@@ -23,7 +23,7 @@ const AdminEmptyState = ({
   badge,         // e.g. "Coming Soon"
   children,
 }) => (
-  <div className="adm-card rounded-2xl">
+  <div className="adm-card rounded-md">
     <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
       {badge && (
         <span className="adm-badge adm-badge-neutral mb-5">

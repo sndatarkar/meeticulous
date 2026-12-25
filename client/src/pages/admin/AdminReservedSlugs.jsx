@@ -206,7 +206,7 @@ const AdminReservedSlugs = () => {
       ) : error ? (
         <p className="adm-t3 text-sm py-10 text-center">Could not load reservations.</p>
       ) : (
-        <div className="adm-card rounded-2xl overflow-hidden mb-8">
+        <div className="adm-card rounded-md overflow-hidden mb-8">
           <div className="overflow-x-auto">
           <table className="adm-table w-full text-sm">
             <thead>
@@ -249,7 +249,7 @@ const AdminReservedSlugs = () => {
       )}
 
       {/* ── System (code) reservations — read-only, collapsible ── */}
-      <div className="adm-card rounded-2xl overflow-hidden">
+      <div className="adm-card rounded-md overflow-hidden">
         <button onClick={() => setShowSystem((v) => !v)}
           className="w-full flex items-center justify-between gap-2 px-4 py-3 adm-th text-left">
           <span className="text-sm font-bold adm-t2">System (code) reservations</span>

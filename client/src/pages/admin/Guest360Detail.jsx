@@ -106,11 +106,11 @@ const Guest360Detail = () => {
   };
 
   if (err) return (
-    <div className="adm-card rounded-2xl py-12 text-center adm-t3 text-sm">
+    <div className="adm-card rounded-md py-12 text-center adm-t3 text-sm">
       {err}<div className="mt-3"><Btn size="sm" variant="outline" onClick={() => navigate('/admin/guest360')}>Back to Guest 360°</Btn></div>
     </div>
   );
-  if (!data) return <div className="adm-card rounded-2xl p-4"><SkeletonRows /></div>;
+  if (!data) return <div className="adm-card rounded-md p-4"><SkeletonRows /></div>;
 
   const { guest, red_flags = [], hosts_booked = [], bookings = [], reviews = [], support = [], marketing, timeline = [] } = data;
 
@@ -279,7 +279,7 @@ const Guest360Detail = () => {
       {/* Email modal */}
       {emailOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setEmailOpen(false)}>
-          <div className="adm-card rounded-xl w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
+          <div className="adm-card rounded-md w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-4 py-3 border-b adm-border">
               <p className="text-sm font-semibold adm-t1">Email {guest.name}</p>
               <button onClick={() => setEmailOpen(false)} className="adm-t3 text-lg leading-none">×</button>

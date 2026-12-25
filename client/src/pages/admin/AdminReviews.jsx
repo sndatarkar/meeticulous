@@ -88,7 +88,7 @@ const AdminReviews = () => {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   const statusTabs = (
-    <div className="flex gap-1 adm-card rounded-xl p-1">
+    <div className="flex gap-1 adm-card rounded-md p-1">
       {STATUS_TABS.map(t => (
         <button key={t.key} onClick={() => setStatus(t.key)}
           className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all
@@ -120,7 +120,7 @@ const AdminReviews = () => {
           title="No reviews found"
           description="No reviews match the current filters. Flag, hide, or remove reviews from here as they come in." />
       ) : (
-        <div className="adm-card rounded-2xl overflow-hidden">
+        <div className="adm-card rounded-md overflow-hidden">
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-[13px]">
               <thead>

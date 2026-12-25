@@ -559,7 +559,7 @@ export default function AdminSupportChat() {
 
         <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1fr_300px]">
           {/* Chat column — the workspace. Only the message list scrolls. */}
-          <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl adm-card">
+          <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-md adm-card">
             {/* AI brief (audit M11) — written on assign/reopen, picked up by the 5s
                 thread poll. Until it lands (or with no AI budget) the intake line shows. */}
             {t.ai_brief ? (

@@ -60,7 +60,7 @@ export function InspectorLoading() {
           <Skeleton className="h-20 w-20 !rounded-full" /><Skeleton className="h-20 w-20 !rounded-full" />
           <div className="space-y-2"><Skeleton className="h-5 w-20 rounded-full" /><Skeleton className="h-5 w-16 rounded-full" /></div>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="rounded-xl px-3 py-3 adm-card"><Skeleton className="mb-2 h-2.5 w-2/3" /><Skeleton className="h-4 w-1/2" /></div>)}</div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="rounded-md px-3 py-3 adm-card"><Skeleton className="mb-2 h-2.5 w-2/3" /><Skeleton className="h-4 w-1/2" /></div>)}</div>
         {[0, 1].map((s) => <div key={s} className="space-y-3"><Skeleton className="h-3.5 w-32" />{[0, 1, 2, 3].map((i) => <div key={i} className="flex items-center gap-3"><Skeleton className={`h-3 ${W[i]}`} /><Skeleton className="ml-auto h-3 w-8" /></div>)}</div>)}
       </div>
     </Loading>

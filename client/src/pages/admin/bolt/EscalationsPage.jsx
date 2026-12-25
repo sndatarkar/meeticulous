@@ -38,7 +38,7 @@ export default function EscalationsPage() {
           : (
             <div className="space-y-2">
               {escs.map((e) => (
-                <button key={e.id} onClick={() => setSelId(e.id)} className="block w-full rounded-xl adm-card p-4 text-left hover:bg-[var(--adm-card-hover)]">
+                <button key={e.id} onClick={() => setSelId(e.id)} className="block w-full rounded-md adm-card p-4 text-left hover:bg-[var(--adm-card-hover)]">
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <code className="rounded bg-[var(--adm-hover)] px-1.5 py-0.5 text-xs font-semibold adm-t1">{e.reference}</code>
                     <Badge tone={STATUS_TONE[e.status] || 'neutral'}>{e.status}</Badge>

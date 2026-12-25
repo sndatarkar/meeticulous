@@ -74,7 +74,7 @@ export default function AdminKycOverview() {
               Notifications{unread > 0 && <span className="ml-1 rounded-full bg-maroon px-1.5 text-[12px] text-white">{unread}</span>}
             </Btn>
             {bellOpen && (
-              <div className="adm-card absolute right-0 z-40 mt-2 max-h-96 w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl p-2 shadow-lg">
+              <div className="adm-card absolute right-0 z-40 mt-2 max-h-96 w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md p-2 shadow-lg">
                 {events.length === 0 ? (
                   <p className="p-4 text-center text-sm adm-t3">No KYC activity yet.</p>
                 ) : events.map((e, i) => (

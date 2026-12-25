@@ -97,7 +97,7 @@ export default function AdminGstTransactions() {
       {loading ? (
         <div className="space-y-2">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-12" />)}</div>
       ) : !rows.length ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3">No GST transactions match these filters.</div>
+        <div className="adm-card rounded-md py-16 text-center adm-t3">No GST transactions match these filters.</div>
       ) : (
         <Card className="!p-0 overflow-hidden">
           <div className="overflow-x-auto">

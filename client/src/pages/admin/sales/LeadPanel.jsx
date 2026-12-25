@@ -98,7 +98,7 @@ function EnrollControl({ leadId, onDone }) {
     <div className="relative inline-block">
       <Btn variant="outline" size="sm" onClick={() => setOpen((v) => !v)}>Enrol</Btn>
       {open && (
-        <div className="absolute z-20 mt-1 w-60 rounded-xl adm-card shadow-lg max-h-60 overflow-auto">
+        <div className="absolute z-20 mt-1 w-60 rounded-md adm-card shadow-lg max-h-60 overflow-auto">
           {seqs === null ? <SkeletonRows />
             : seqs.length === 0 ? <p className="px-3 py-2 text-[12px] adm-t3">No active sequences. <a href="/admin/sales/sequences" className="text-maroon">Create one</a>.</p>
             : seqs.map((s) => (
@@ -114,7 +114,7 @@ function EnrollControl({ leadId, onDone }) {
 // Stat tile with a coloured icon chip (Revenue / Deal value / Stage).
 function StatCard({ icon: Icon, iconCls, label, children }) {
   return (
-    <div className="flex-[1_1_165px] min-w-0 rounded-2xl adm-card p-3.5 flex items-start gap-3">
+    <div className="flex-[1_1_165px] min-w-0 rounded-md adm-card p-3.5 flex items-start gap-3">
       <span className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${iconCls}`}><Icon size={18} /></span>
       <div className="min-w-0">
         <p className="text-[12px] adm-t3 font-semibold">{label}</p>
@@ -137,7 +137,7 @@ function PlanInterestPicker({ value, onPick }) {
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute z-20 mt-1 w-44 rounded-xl adm-card shadow-lg overflow-hidden">
+          <div className="absolute z-20 mt-1 w-44 rounded-md adm-card shadow-lg overflow-hidden">
             <button type="button" onClick={() => { onPick(null); setOpen(false); }} className="w-full text-left px-3 py-2 adm-hoverable text-[13px] adm-t3">— (none)</button>
             {PLAN_INTEREST.map((p) => (
               <button key={p.value} type="button" onClick={() => { onPick(p.value); setOpen(false); }}
@@ -303,7 +303,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
   );
 
   const NextAction = (
-    <div className="rounded-2xl adm-card self-start p-3.5 flex flex-wrap items-start gap-3">
+    <div className="rounded-md adm-card self-start p-3.5 flex flex-wrap items-start gap-3">
       <span className="w-9 h-9 rounded-lg adm-badge-info grid place-items-center shrink-0"><CalendarClock size={18} /></span>
       <div className="min-w-[140px] flex-1">
         <p className="text-[12px] text-maroon font-semibold">Next action</p>
@@ -336,7 +336,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
   );
 
   const NotesCard = (
-    <div className="rounded-2xl adm-card p-4">
+    <div className="rounded-md adm-card p-4">
       <div className="flex items-center gap-2.5 mb-2">
         <span className="w-8 h-8 rounded-lg adm-badge-warn grid place-items-center shrink-0"><StickyNote size={16} /></span>
         <p className="text-[12px] adm-t3 font-semibold flex-1">Notes</p>
@@ -382,7 +382,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
               {moveOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setMoveOpen(false)} />
-                  <div className="absolute z-20 mt-1 w-56 rounded-xl adm-card shadow-lg max-h-56 overflow-auto">
+                  <div className="absolute z-20 mt-1 w-56 rounded-md adm-card shadow-lg max-h-56 overflow-auto">
                     {lists === null ? <SkeletonRows />
                       : lists.filter((l) => l.id !== lead.list_id).length === 0 ? <p className="px-3 py-2 text-[12px] adm-t3">No other lists.</p>
                       : lists.filter((l) => l.id !== lead.list_id).map((l) => (
@@ -453,7 +453,7 @@ export default function LeadPanel({ leadId, onChanged, onClose, variant = 'page'
         </div>
 
         {/* RIGHT: about this lead */}
-        <div className="rounded-2xl adm-card p-4 space-y-3 flex-[1_1_320px] min-w-0">
+        <div className="rounded-md adm-card p-4 space-y-3 flex-[1_1_320px] min-w-0">
           <p className="text-[12px] adm-t3 font-semibold">About this lead</p>
           <AboutRow label="Lead Source" value={lead.source || '—'} />
           <AboutRow label="Lead Score" value={<span className={`font-semibold ${scoreTone}`}>{temp === 'hot' && <Flame size={13} className="inline -mt-0.5 mr-0.5" aria-hidden="true" />}{score} ({temp})</span>} />
@@ -571,7 +571,7 @@ function AboutRow({ label, value }) {
 const EDIT_FIELDS = [['Name', 'name'], ['Business', 'business_name'], ['Email', 'email'], ['Phone', 'phone'], ['Website', 'website'], ['LinkedIn', 'linkedin'], ['Instagram', 'instagram'], ['City', 'city'], ['Profession', 'profession']];
 function EditDetails({ form, setForm }) {
   return (
-    <div className="rounded-2xl adm-card p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <div className="rounded-md adm-card p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       {EDIT_FIELDS.map(([label, k]) => (
         <div key={k}>
           <label className="block text-[12px] adm-t3 font-semibold mb-0.5">{label}</label>
@@ -620,7 +620,7 @@ function MergeModal({ lead, onClose, onDone }) {
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={onClose}>
-      <div className="w-full max-w-md rounded-2xl adm-card p-5" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-md rounded-md adm-card p-5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 mb-1"><GitMerge size={18} className="text-maroon" /><h3 className="text-base font-bold adm-t1">Merge duplicate</h3></div>
         <p className="text-[12.5px] adm-t2 mb-3">
           Find the duplicate lead. It gets folded into <span className="font-semibold adm-t1">{lead.name || lead.email || 'this lead'}</span> (kept) and removed. Its notes, tags, timeline and messages move over.
@@ -664,7 +664,7 @@ function AddActivityMenu({ onPick }) {
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute z-20 mt-1 w-44 rounded-xl adm-card shadow-lg overflow-hidden">
+          <div className="absolute z-20 mt-1 w-44 rounded-md adm-card shadow-lg overflow-hidden">
             <button type="button" onClick={() => pick('note')} className="w-full text-left px-3 py-2 adm-hoverable text-[13px] adm-t1 flex items-center gap-2"><FileText size={14} className="adm-t3" /> Add note</button>
             <button type="button" onClick={() => pick('followup')} className="w-full text-left px-3 py-2 adm-hoverable text-[13px] adm-t1 flex items-center gap-2"><CalendarClock size={14} className="adm-t3" /> Schedule follow-up</button>
             <button type="button" onClick={() => pick('call')} className="w-full text-left px-3 py-2 adm-hoverable text-[13px] adm-t1 flex items-center gap-2"><Phone size={14} className="adm-t3" /> Log call</button>
@@ -716,7 +716,7 @@ function Combobox({ options, value, onChange, placeholder }) {
         <span className={selected ? 'adm-t1' : 'adm-t3'}>{selected ? selected.label : (placeholder || 'Select…')}</span><span className="adm-t3">▾</span>
       </button>
       {open && (
-        <div className="absolute z-10 mt-1 w-full rounded-xl adm-card shadow-lg max-h-64 overflow-auto">
+        <div className="absolute z-10 mt-1 w-full rounded-md adm-card shadow-lg max-h-64 overflow-auto">
           <div className="p-2 sticky top-0 adm-card"><input autoFocus className="fb-input text-sm w-full" placeholder="Search templates…" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
           {filtered.length === 0 ? <p className="px-3 py-2 text-[12px] adm-t3">No templates. Add some in Templates.</p> :
             filtered.map((o) => (
@@ -835,7 +835,7 @@ export function ActionModal({ type, lead, templates = [], onClose, onDone }) {
                   const nVar = (t.variables || []).length;
                   return (
                     <button key={t.id} type="button" onClick={() => openTpl(t)}
-                      className="group flex h-full flex-col text-left rounded-xl adm-card p-4 transition-colors adm-hoverable">
+                      className="group flex h-full flex-col text-left rounded-md adm-card p-4 transition-colors adm-hoverable">
                       <div className="flex items-start gap-2.5">
                         <span className={`w-9 h-9 min-h-0 shrink-0 rounded-lg grid place-items-center ${wa ? 'adm-badge-ok' : 'adm-badge-info'}`}><Icon size={17} /></span>
                         <h3 className="text-[13.5px] font-bold adm-t1 leading-snug">{t.label || t.name}</h3>

@@ -80,7 +80,7 @@ export default function ColdCallOverview() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Btn onClick={() => firstPending && navigate(`${BASE}/lead/${firstPending.lead.id}`)} disabled={!firstPending}>Start calling →</Btn>
-            <Link to={`${BASE}/today`} className="inline-flex items-center rounded-xl px-4 py-2.5 text-sm font-semibold adm-card adm-t2 adm-hoverable">See today's calls</Link>
+            <Link to={`${BASE}/today`} className="inline-flex items-center rounded-md px-4 py-2.5 text-sm font-semibold adm-card adm-t2 adm-hoverable">See today's calls</Link>
           </div>
         </Card>
 

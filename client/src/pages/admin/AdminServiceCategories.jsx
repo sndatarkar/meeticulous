@@ -63,7 +63,7 @@ function CategoryModal({ open, onClose, onSaved, editing, primary, primaryLabel 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <div className="adm-card rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="adm-card rounded-md w-full max-w-md max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-4 border-b adm-border">
           <h2 className="text-base font-semibold adm-t1">
             {editing ? 'Edit Service Category' : 'New Service Category'}

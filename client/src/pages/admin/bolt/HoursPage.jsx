@@ -48,7 +48,7 @@ export default function HoursPage() {
   };
 
   return (
-    <div className="adm-card max-w-2xl rounded-xl p-4">
+    <div className="adm-card max-w-2xl rounded-md p-4">
       <h2 className="text-sm font-semibold adm-t1">Support hours</h2>
       <p className="mt-1 text-sm adm-t2">Mon–Fri, 10am–6pm IST</p>
       <p className="mt-1 text-xs adm-t3">Holidays count as closed: they add no business time toward the 2-day nudge or 5-day auto-close.</p>

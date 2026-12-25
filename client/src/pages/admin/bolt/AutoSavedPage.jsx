@@ -30,7 +30,7 @@ export default function AutoSavedPage() {
       <p className="mb-3 text-sm adm-t3">{cache.length} reused answers · edit one to promote it into a Final FAQ.</p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {cache.map((c) => (
-          <div key={c.id} className="adm-card flex flex-col rounded-xl p-4">
+          <div key={c.id} className="adm-card flex flex-col rounded-md p-4">
             <div className="mb-2 flex items-center gap-2">
               <Badge tone={c.hits > 0 ? 'ok' : 'neutral'}>used {c.hits} time{c.hits === 1 ? '' : 's'}</Badge>
             </div>

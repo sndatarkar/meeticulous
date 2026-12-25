@@ -84,7 +84,7 @@ export default function SeoDashboard() {
         <h2 className="text-[13px] font-bold adm-t1 mb-2 flex items-center gap-2"><Ic d={IC.layers} size={15} />By page type</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {data.by_type.map((row) => (
-            <Link key={row.type} to={`/admin/seo/${TYPE_VIEW[row.type] || 'pages'}`} className="adm-card rounded-xl p-3.5 adm-hoverable block">
+            <Link key={row.type} to={`/admin/seo/${TYPE_VIEW[row.type] || 'pages'}`} className="adm-card rounded-md p-3.5 adm-hoverable block">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[12px] font-semibold adm-t1">{TYPE_LABEL[row.type] || row.type}</span>
                 <span className="text-[12px] adm-t3">{row.count}</span>

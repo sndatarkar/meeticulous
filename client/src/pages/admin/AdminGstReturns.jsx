@@ -113,7 +113,7 @@ export default function AdminGstReturns() {
 
       {edit && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" onClick={() => setEdit(null)}>
-          <div className="adm-card rounded-2xl p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+          <div className="adm-card rounded-md p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
             <div className="text-lg font-semibold mb-1">{MONTHS[edit.calMonth - 1]} · {edit.return_type.replace('GSTR', 'GSTR-')}</div>
             <div className="text-xs adm-t3 mb-4">Set the preparation / filing status for this return.</div>
 

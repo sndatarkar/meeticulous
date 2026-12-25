@@ -69,9 +69,9 @@ export default function AdminGstInvoices() {
       {loading ? (
         <div className="space-y-2">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-12" />)}</div>
       ) : state.empty ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3 px-6">{state.note}</div>
+        <div className="adm-card rounded-md py-16 text-center adm-t3 px-6">{state.note}</div>
       ) : !state.rows.length ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3">{tab === 'credit' ? 'No credit notes' : 'No invoices'} in this period.</div>
+        <div className="adm-card rounded-md py-16 text-center adm-t3">{tab === 'credit' ? 'No credit notes' : 'No invoices'} in this period.</div>
       ) : (
         <Card className="!p-0 overflow-hidden">
           <div className="overflow-x-auto">
@@ -144,7 +144,7 @@ function InvoiceDetailModal({ detail, onClose }) {
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="adm-card rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="adm-card rounded-md p-6 w-full max-w-lg max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
         {detail.loading ? (
           <div className="space-y-2">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-8" />)}</div>
         ) : !inv ? (

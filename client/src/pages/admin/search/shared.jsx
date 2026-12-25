@@ -25,7 +25,7 @@ export const Empty = ({ title, children }) => (
 );
 
 export const LoadError = ({ onRetry }) => (
-  <div className="adm-card rounded-xl p-12 text-center" role="alert">
+  <div className="adm-card rounded-md p-12 text-center" role="alert">
     <p className="adm-t1 font-semibold mb-4">This page could not load</p>
     <Btn variant="outline" size="sm" onClick={onRetry}>Try again</Btn>
   </div>

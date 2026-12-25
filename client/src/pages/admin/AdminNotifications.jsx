@@ -289,7 +289,7 @@ const AdminNotifications = () => {
 
       {/* ── Logs ── */}
       {tab === 'logs' && (
-        <div className="adm-card rounded-xl overflow-hidden">
+        <div className="adm-card rounded-md overflow-hidden">
           <div className="flex items-center gap-2 p-3 border-b adm-border">
             <MeetDropdown size="sm" className="w-36" ariaLabel="Channel" placeholder="All channels" value={logFilter.channel}
               onChange={(v) => setLogFilter((f) => ({ ...f, channel: v }))}

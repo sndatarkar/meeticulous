@@ -48,7 +48,7 @@ const AdminTestimonials = () => {
   };
 
   const tabs = (
-    <div className="flex flex-wrap gap-1 adm-card rounded-xl p-1">
+    <div className="flex flex-wrap gap-1 adm-card rounded-md p-1">
       {TABS.map(t => (
         <button key={t.key} onClick={() => setStatus(t.key)}
           className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all
@@ -63,7 +63,7 @@ const AdminTestimonials = () => {
     <div className="max-w-[1100px]">
       <PageHeader title="Testimonials" subtitle="Reviews of Meeticulous from signed-in hosts and guests" actions={tabs} />
 
-      <div className="adm-card rounded-xl p-3 mb-4 flex flex-col sm:flex-row sm:items-center gap-2 justify-between text-[12.5px]">
+      <div className="adm-card rounded-md p-3 mb-4 flex flex-col sm:flex-row sm:items-center gap-2 justify-between text-[12.5px]">
         <span className="adm-t2">Share this link to collect reviews: <span className="font-mono">{SHARE_URL}</span></span>
         <Btn size="sm" variant="outline" onClick={copyLink}>Copy link</Btn>
       </div>
@@ -77,7 +77,7 @@ const AdminTestimonials = () => {
       ) : (
         <div className="space-y-3">
           {rows.map(r => (
-            <div key={r.id} className="adm-card rounded-2xl p-4">
+            <div key={r.id} className="adm-card rounded-md p-4">
               <div className="flex flex-wrap items-center gap-2 text-[12px]">
                 <span className="font-semibold adm-t2">{r.author?.name || 'Unknown'}</span>
                 <span className="adm-t3">{r.author?.username ? `@${r.author.username}` : r.author?.phone || r.author?.email || ''}</span>

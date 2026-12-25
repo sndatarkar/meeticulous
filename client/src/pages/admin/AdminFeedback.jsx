@@ -47,7 +47,7 @@ export default function AdminFeedback() {
       {loading ? <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div>
         : items.length === 0 ? <p className="text-sm adm-t3">No feedback.</p>
         : (
-          <div className="adm-card rounded-xl overflow-x-auto">
+          <div className="adm-card rounded-md overflow-x-auto">
             <table className="adm-table w-full text-sm">
               <thead className="text-xs adm-t3">
                 <tr><th className="text-left px-4 py-2">Host</th><th className="text-left px-4 py-2">Type</th><th className="text-left px-4 py-2">Feedback</th><th className="text-left px-4 py-2">Status</th><th className="px-4 py-2"></th></tr>

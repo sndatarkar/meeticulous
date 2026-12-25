@@ -159,7 +159,7 @@ const AdminInsights = () => {
             href={t.href}
             target="_blank"
             rel="noreferrer"
-            className="adm-card rounded-xl p-5 adm-hoverable transition-colors flex items-start gap-3"
+            className="adm-card rounded-md p-5 adm-hoverable transition-colors flex items-start gap-3"
           >
             <span className="w-9 h-9 rounded-sm flex items-center justify-center flex-shrink-0 adm-chip">
               <img src={t.icon} alt="" width={20} height={20} className="rounded"

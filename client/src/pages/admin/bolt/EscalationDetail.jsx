@@ -59,7 +59,7 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
     <div>
       <button onClick={onBack} className="mb-3 text-sm font-medium text-maroon">← Back to inbox</button>
       <div className="space-y-4">
-        <div className="rounded-xl adm-card p-4">
+        <div className="rounded-md adm-card p-4">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <code className="rounded bg-[var(--adm-hover)] px-1.5 py-0.5 text-sm font-semibold adm-t1">{e.reference}</code>
             <Badge tone={STATUS_TONE[e.status] || 'neutral'}>{e.status}</Badge>
@@ -122,7 +122,7 @@ export default function EscalationDetail({ id, onBack, onChanged }) {
           </div>
         )}
 
-        <div className="rounded-xl adm-card p-4">
+        <div className="rounded-md adm-card p-4">
           <div className="mb-2 flex flex-wrap gap-2">
             {['email', 'whatsapp', 'note'].map((ch) => {
               const disabled = (ch === 'email' && !e.email) || (ch === 'whatsapp' && !e.phone);

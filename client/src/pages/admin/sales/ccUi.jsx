@@ -58,7 +58,7 @@ export function Kpi({ icon, value, label, sub, delta, tone = 'orange' }) {
     blue: 'adm-badge-info', gray: 'adm-chip adm-t2', amber: 'adm-badge-warn',
   }[tone];
   return (
-    <div className="adm-card rounded-2xl h-full px-4 py-3.5 flex items-center gap-3 min-w-0">
+    <div className="adm-card rounded-md h-full px-4 py-3.5 flex items-center gap-3 min-w-0">
       <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tile}`}><Ic d={IC[icon] || IC.grid} size={18} /></span>
       <div className="min-w-0">
         <div className="text-[22px] leading-6 font-extrabold adm-t1" style={HEADING}>{value}</div>

@@ -12,7 +12,7 @@ const pct = (x) => `${Math.round((x || 0) * 100)}%`;
 
 function Tile({ label, value, sub, tone }) {
   return (
-    <div className="rounded-xl adm-card p-4">
+    <div className="rounded-md adm-card p-4">
       <p className="text-[12px] font-semibold adm-t3">{label}</p>
       <p className={'mt-1 text-2xl font-bold ' + (tone === 'bad' ? 'text-[var(--adm-danger)]' : tone === 'good' ? 'text-[var(--adm-ok)]' : 'adm-t1')}>{value}</p>
       {sub && <p className="mt-0.5 text-xs adm-t3">{sub}</p>}

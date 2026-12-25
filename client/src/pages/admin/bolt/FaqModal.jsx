@@ -34,7 +34,7 @@ export default function FaqModal({ initial, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="adm-card w-full max-w-lg rounded-2xl p-5">
+      <div onClick={(e) => e.stopPropagation()} className="adm-card w-full max-w-lg rounded-md p-5">
         <h2 className="mb-4 text-lg font-bold adm-t1">{initial.editingId ? 'Edit FAQ' : 'New FAQ'}</h2>
 
         <label className="mb-1 block text-xs font-semibold adm-t2">Question / trigger phrase (matched as a substring of the visitor's question)</label>

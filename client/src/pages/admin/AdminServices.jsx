@@ -151,7 +151,7 @@ const AdminServices = () => {
         }
       />
 
-      <div className="adm-card rounded-xl overflow-hidden">
+      <div className="adm-card rounded-md overflow-hidden">
         <div className="overflow-x-auto">
           <table className="adm-table w-full text-sm fb-table">
             <thead className="text-left text-xs adm-t2">
