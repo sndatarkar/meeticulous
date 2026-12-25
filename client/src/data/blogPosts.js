@@ -7300,6 +7300,133 @@ export const BLOG_POSTS = [
   ]
 },
 {
+  "slug": "introducing-free-ai-appointment-booking-app",
+  "title": "Why I built Meeticulous to ask for the money first",
+  "date": "Nov 1, 2026",
+  "icons": [
+    "megaphone",
+    "rocket",
+    "calendar"
+  ],
+  "author": "Shubham Datarkar",
+  "readMins": 4,
+  "category": "Announcement",
+  "image": "/blog/announcement-hero.svg",
+  "ogImage": "https://meeticulous.com/blog/announcement-og.png",
+  "excerpt": "I am shy about chasing payments, so I built Meeticulous to collect the fee while your client books. What it does, what it costs, and who should skip it.",
+  "body": [
+    {
+      "p": "Meeticulous is paid appointment booking for independent professionals in India. Your client picks a time and pays by UPI, card or netbanking, and the slot is confirmed after the payment goes through. This is why I built Meeticulous, what it costs, and who should choose something else."
+    },
+    {
+      "p": "I'm shy about chasing. Give me the work and I'll do it. Ask me to send “just checking on the payment” and I hesitate."
+    },
+    {
+      "h2": "Why did I build Meeticulous?"
+    },
+    {
+      "p": "Ten years in corporate life taught me it isn't only the shy. Professionals far bigger than me had the same problem, and no better answer than jumping between apps."
+    },
+    {
+      "p": "It cost them time, which is the thing I value most. Money can be earned again. Nobody has ever got a Thursday evening back."
+    },
+    {
+      "p": "I once helped build something in this same corner of the world. In the end we disagreed about who it was for. I thought it should be for the person doing the work, so I built that instead of arguing about it."
+    },
+    {
+      "h2": "What does Meeticulous do for you?"
+    },
+    {
+      "p": "Meeticulous gives you one booking page that lists your services, takes the booking, collects the fee and sends the reminders."
+    },
+    {
+      "steps": [
+        "You type the name of a service and AI drafts the page. You check the words and set the price. Starter includes 10 drafts a month.",
+        "You share one link, in your Instagram bio, on WhatsApp or in your email signature.",
+        "Your client picks an open time and pays while booking.",
+        "Both of you get reminders 24 hours and 1 hour before.",
+        "After the session, the money goes to your bank automatically. It is released about 24 hours after the scheduled end, once your KYC is done."
+      ]
+    },
+    {
+      "p": "WhatsApp reminders are free on Starter for 14 days from your first confirmed booking, then your clients get email. Pro sends them on every booking. [How reminders work](/features/notifications) has the details."
+    },
+    {
+      "h2": "What does Meeticulous cost?"
+    },
+    {
+      "p": "Meeticulous Starter is free to set up and takes 9% commission on an appointment, only when you are paid. Pro is ₹1,199 a year or ₹199 a month, GST included, with 0% commission on appointments."
+    },
+    {
+      "p": "Here is a ₹1,000 session. Your client pays ₹1,010, because we add a ₹10 Platform Fee to appointments of ₹300 or more."
+    },
+    {
+      "table": {
+        "head": [
+          "On a ₹1,000 session",
+          "Starter",
+          "Pro"
+        ],
+        "rows": [
+          [
+            "Our commission",
+            "₹90",
+            "₹0"
+          ],
+          [
+            "Payment gateway, about",
+            "₹23.84",
+            "₹23.84"
+          ],
+          [
+            "TDS, with your PAN on file",
+            "₹1",
+            "₹1"
+          ],
+          [
+            "You receive",
+            "₹885.16",
+            "₹975.16"
+          ]
+        ]
+      }
+    },
+    {
+      "p": "This sum is for a host who isn't GST-registered. The gateway charge comes from Razorpay, which [lists 2% plus GST](https://razorpay.com/pricing/) as its standard rate, and we add nothing to it. TDS is tax we deposit against your PAN, and you claim it in your return."
+    },
+    {
+      "p": "A free service carries no fee of any kind, and Starter includes two. Yearly Pro becomes cheaper than Starter at about ₹1,110 of bookings a month. Products, courses and memberships have their own rates: 12% on Starter and 6% on Pro. [Pricing](/pricing) lists every plan."
+    },
+    {
+      "h2": "What happens when someone cancels?"
+    },
+    {
+      "p": "If you cancel or don't turn up, your client gets everything back, including the Platform Fee. If your client cancels inside your refund window, they get the price back, but not the Platform Fee or the processing charge."
+    },
+    {
+      "p": "If they cancel late or don't turn up, the [refund and cancellation policy](/refund) decides. Your clients can read your refund rules before they pay, so you don't have to explain them after a missed session."
+    },
+    {
+      "h2": "Who should choose something else?"
+    },
+    {
+      "p": "Choose another tool if your meetings are free, or your clients pay from outside India. [Calendly](https://calendly.com/pricing) is good at finding a time, and it takes payments through Stripe and PayPal on its paid plans (checked 25 December 2026)."
+    },
+    {
+      "p": "Meeticulous also won't suit a clinic with several doctors, a group class or anyone who needs medical records. It is made for one person selling their own time."
+    },
+    {
+      "h2": "How do you start with Meeticulous?"
+    },
+    {
+      "p": "You need a service, a price of ₹100 or more and your weekly hours. Complete KYC before you take paid bookings, so your earnings can reach your bank. [Get started with Meeticulous](/blog/get-started-with-meeticulous) goes through each screen, and [taking UPI payment before an appointment](/blog/accept-upi-payment-before-appointment) covers what to tell your clients."
+    },
+    {
+      "p": "I'm still shy about asking. Meeticulous never has been. [Create your booking page](/become-a-host)."
+    }
+  ]
+},
+{
   "slug": "start-private-practice-psychologist-india",
   "title": "How to Start Private Practice as a Psychologist in India",
   "date": "Oct 31, 2026",
