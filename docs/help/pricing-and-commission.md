@@ -21,6 +21,8 @@ On Starter appointments, the {{starterCut}} covers:
 
 So you receive {{starterKept}} of your price: {{starterOn1000}} on a ₹1,000 session. This needs your **PAN on file**. Without a valid PAN, the law sets TDS at {{tdsNoPan}} instead of {{tds}}, and the difference comes off your payout: about {{starterNoPanOn1000}} on ₹1,000. Add your PAN before your first paid booking.
 
+This applies to new bookings. A booking made before this change keeps the terms it was made on, and your statement shows them.
+
 Tax is still deducted, deposited and credited to your PAN as the law requires, so you can claim it in your return. Your statement shows every line.
 
 Three things the {{starterCut}} does not cover: GST on your own service if you are GST-registered, your own income tax, and refunds, which follow the [cancellation policy](/refund).

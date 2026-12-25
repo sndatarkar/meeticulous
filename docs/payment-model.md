@@ -130,8 +130,11 @@ It pays out on the normal date (session end + 24 h). ₹1,000 booking, gateway �
 | Guest cancels | Refund | Starter host gets | Pro host gets |
 |---|---|---|---|
 | 24 h or more | ₹1,000 | ₹0 | ₹0 |
-| 6 to 24 h | ₹500 | ₹455.00 | ₹475.66 |
-| Under 6 h, or no-show | ₹0 | ₹910.00 | ₹975.16 |
+| 6 to 24 h | ₹500 | ₹455.00 (no PAN: ₹430.50) | ₹475.66 |
+| Under 6 h, or no-show | ₹0 | ₹910.00 (no PAN: ₹861.00) | ₹975.16 |
+
+The Starter column applies to bookings made after the Starter all-in rate is switched on; earlier bookings keep
+the terms they were made on.
 
 The windows are the tiers saved on the booking, not fixed hours. In code: `server/lib/hostPayoutDue.js`.
 Such a booking is `status='cancelled'` with `settlement_status='eligible_for_settlement'`; the
@@ -150,16 +153,17 @@ for the commission it reversed (₹1,000 Starter, 6 to 24 h: ₹45 of the ₹90)
 
 ### 5.5 — Host no-show / cancels
 Guest is refunded in full, **including the booking fee and gateway charge**. No payout to the
-host. BAS recovers the refund's processing cost + a ₹250 handling charge from the host under
-the set-off clause (Host Agreement cl 9 / 12.3). **Never pay the host instantly** — a host
+host. The Host Agreement (cl 9.1 and 12.3) says BAS **may** recover the refund's processing cost.
+**Not charged today** (checked 2026-12-25): no code recovers it, and no code has the ₹250 handling
+charge that earlier versions of this page described. **Never pay the host instantly** — a host
 balance is the only thing a refund can be clawed from. Weekly-plus cycle, after the dispute
 window closes.
 
 ### 5.6 — Chargeback
 ₹1,500–2,500 fee plus the full amount reversed. Biggest tail risk. Prevent, don't price in:
 3DS on all cards; statement descriptor must read `meeticulous`; keep booking confirmation and
-attendance mark as evidence. BAS recovers a ₹500 handling charge from the host where the
-chargeback is attributable to them.
+attendance mark as evidence. **Not charged today** (checked 2026-12-25): no code has the ₹500 handling
+charge that earlier versions of this page described.
 
 ### 5.7 — Host has no PAN
 TDS is withheld at the higher no-PAN rate (§206AA). **PAN is mandatory before the host can accept a paid

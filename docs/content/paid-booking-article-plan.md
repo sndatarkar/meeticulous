@@ -102,8 +102,9 @@ Not linkable (retired, 301 to `/blog`): `best-appointment-booking-apps-india`, `
 - Plans (`client/src/data/plans.js`, GST-inclusive): Starter ₹0 with **9%** commission per appointment;
   Pro ₹199/month or ₹1,199/year with **0%** commission on appointments.
 - Guest pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more (`PLATFORM_FEE_*`).
-- On appointments the host bears the actual gateway charge, passed through (`/host-fees` §2). TDS 0.1%
-  (194-O, PAN on file) and TCS 0.5% (only if GST-registered) are deducted and credited to the host.
+- Updated 2026-12-25: Starter's 9% on appointments includes the payment charge, GST, TDS and TCS, with a PAN on
+  file. On Pro appointments the actual gateway charge is passed through (`/host-fees` §2), and TDS 0.1% (194-O, PAN
+  on file) and TCS 0.5% (only if GST-registered) are deducted and credited to the host.
 - Payout: Razorpay Route to the host's Linked Account, held until about 24 hours after the session; KYC
   required (`/host-fees` §7).
 - GST: Meeticulous issues a GST tax invoice for its own commission/fee; the host invoices their own service.

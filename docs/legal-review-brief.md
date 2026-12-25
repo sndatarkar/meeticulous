@@ -103,8 +103,8 @@ CPA §2(46) and are liable to be struck down under §49(2)/§59(2):
 | **Host Agreement 7.3** | **10% security holdback for the first 90 days / 20 bookings** — we consider this the most likely to be challenged |
 | Host Agreement 7.4 | Broad right to defer payment during any open complaint or verification |
 | Host Agreement 7.7 | Statement deemed accepted after 30 days |
-| Host Agreement 9.1 | Broad set-off, including ₹500 chargeback handling charge |
-| Host Agreement 12.3 | ₹250 handling charge on host cancellation or non-attendance |
+| Host Agreement 9.1 | Broad set-off. The ₹500 chargeback handling charge is not charged today: no code has it (checked 2026-12-25) |
+| Host Agreement 12.3 | ₹250 handling charge on host cancellation or non-attendance. Not charged today: no code has it (checked 2026-12-25) |
 | **Host Agreement 15.3** | **12-month disintermediation with liquidated damages at 3× charges, capped ₹10,000** — genuine pre-estimate, or a penalty? |
 | Host Agreement 18.3 | Our liability to hosts capped at 3 months' charges or ₹10,000 |
 | Host Agreement 19.4 | Final payment up to 120 days after the last booking |

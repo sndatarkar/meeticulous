@@ -112,7 +112,7 @@ const HostFees = () => (
     <Section title="2. Payment processing charge">
       <p>
         Payments are collected through our payment gateway. On {FREE_PLAN.name} appointments, the payment charge is
-        included in the 9% commission. On {PREMIUM_PLAN.name} appointments, the <strong>actual gateway charge on the
+        included in the 9% commission; clauses 9 and 12 of the Host Agreement continue to apply. On {PREMIUM_PLAN.name} appointments, the <strong>actual gateway charge on the
         transaction</strong> is deducted from your payout. The charge varies by the method your Guest
         uses (UPI, card, net banking, wallet); we pass through what the gateway actually charges, not a marked-up rate. Razorpay&rsquo;s standard charge is 2% plus
         18% GST on that fee, about <strong>2.36%</strong> of what your Guest pays.

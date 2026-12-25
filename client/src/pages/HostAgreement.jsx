@@ -165,7 +165,8 @@ const HostAgreement = () => (
         The Platform Fee, the commission (where applicable), payment-gateway charge, and the tax deducted/collected
         at source are set out in the <Link to="/host-fees" className="text-primary hover:underline">Fee Schedule</Link>,
         which forms part of this Agreement and contains worked examples. For Starter appointments, the commission is
-        inclusive of applicable payment charges and of taxes at standard rates, where a valid PAN is on file (clause 8.3).
+        inclusive of applicable payment charges and of taxes at standard rates, where a valid PAN is on file (clause 8.3); clauses 9 and 12
+        continue to apply.
         For products, courses and memberships, the commission already includes the payment-gateway charge and the tax
         deducted/collected at source; neither is deducted from you again.
       </p>
