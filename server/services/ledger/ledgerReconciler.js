@@ -70,7 +70,7 @@ async function reconcile() {
   // ── Paid bookings without an ORDER_PAYMENT entry ──
   const BASE = 'id, host_id, paid_at, customer_total, vendor_amount, platform_fee_amount, platform_fee_gst, commission_applied, commission_gst, commission_taxable, tds_amount, tcs_amount, razorpay_fee_actual, razorpay_tax_actual, services(price)';
   let bookings, bErr;
-  // Newest columns first; a database missing them (v3.281, then v3.233) reads the older set.
+  // Newest columns first; a database missing them (v3.282, then v3.233) reads the older set.
   for (const cols of [`${BASE}, service_price, discount_amount, all_in`, `${BASE}, service_price, discount_amount`, BASE]) {
     ({ data: bookings, error: bErr } = await supabaseAdmin
       .from('bookings')

@@ -134,24 +134,61 @@ test('community silence is passed on and not saved', async () => {
 });
 
 // ── Saved replies to a plain greeting (bot/greetings.js) ─────────────────────
-describe('a common question with a saved answer', () => {
-  test('switch on: no AI, not counted as a message, and saved like any reply', async () => {
-    mockSavedAnswers = true;
-    const joke = await askBotStream({ question: 'tell me a joke', visitorId: 'v1' });
-    expect(joke).toMatchObject({ source: 'smalltalk', freeTalk: true, escalate: false });
-    const fact = await askBot({ question: 'what is kyc', visitorId: 'v1' });
-    expect(fact).toMatchObject({ source: 'faq', freeTalk: true });
-    expect(saved('assistant').map((r) => r.content)).toEqual([joke.answer, fact.answer]);
+describe('saved answers first (switch tithi_saved_answers)', () => {
+  beforeEach(() => { mockSavedAnswers = true; require('../../services/bot/messageFilter')._reset(); require('../../services/bot/spend')._reset(); });
+  const ask = (question, extra = {}) => askBot({ question, visitorId: `v${Math.random()}`, ...extra });
+
+  test('no AI for a saved answer, streamed and saved with how it was made', async () => {
+    const seen = [];
+    const out = await askBotStream({ question: 'what is kyc', visitorId: 'v1', onDelta: (t) => seen.push(t) });
+    expect(out).toMatchObject({ source: 'faq', route: 'words', escalate: false });
+    expect(seen).toEqual([out.answer]);
+    expect(saved('assistant')[0]).toMatchObject({ content: out.answer, route: 'words', matched_key: 'kyc', match_score: 1, cost_usd: null });
+    expect((await ask('Become a host', { key: 'become_host' })).route).toBe('button');
     expect(mockTalk).not.toHaveBeenCalled();
     expect(mockTake).not.toHaveBeenCalled();
   });
 
-  test('switch off, in the community, or a signed-in guest asking a host question: the AI answers', async () => {
-    await askBot({ question: 'what is kyc' });
-    mockSavedAnswers = true;
-    await askBot({ question: 'tell me a joke', channel: 'community', viewerId: 'u1' });
-    await askBot({ question: 'what is kyc', identity: { userId: 'u1', isHost: false }, history: [] });
-    expect(mockTalk).toHaveBeenCalledTimes(3);
+  test('the AI gets the short instructions, a little history and no more; its cost is saved', async () => {
+    mockTalk.mockImplementation(async ({ brief }) => { brief.usage.push({ model: 'claude-sonnet-5-6', input_tokens: 1000, output_tokens: 100 }); return reply({ answer: 'Like this.' }); });
+    const out = await ask('how does ranking on explore work');
+    expect(out).toMatchObject({ answer: 'Like this.', route: 'ai', source: 'model' });
+    expect(mockTalk.mock.calls[0][0]).toMatchObject({ channel: 'widget', brief: { turns: 6, chars: 500 } });
+    expect(saved('assistant')[0]).toMatchObject({ route: 'ai', cost_usd: 0.003, tokens: { in: 1000, out: 100, model: 'claude-sonnet-5-6' } });
+    expect(gaps()).toEqual([['ai_answered', 'how does ranking on explore work']]);
+  });
+
+  test('AI down, over the daily cap or over the personal limit: a fixed line, and saved answers still work', async () => {
+    mockTalk.mockResolvedValue(null);
+    expect((await ask('how does ranking on explore work')).answer).toContain('/help/docs');
+    const limits = require('../../config/tithiLimits');
+    const cap = limits.DAILY_AI_USD;
+    limits.DAILY_AI_USD = 0;
+    mockTalk.mockClear();
+    expect((await ask('how does ranking on explore work')).answer).toContain('/help/docs');
+    expect((await ask('what is kyc')).route).toBe('words');
+    expect(mockTalk).not.toHaveBeenCalled();
+    limits.DAILY_AI_USD = cap;
+    mockAllowed = false;
+    expect((await ask('how does ranking on explore work')).answer).toContain('/help/docs');
+    expect(mockTalk).not.toHaveBeenCalled();
+  });
+
+  test('a dispute goes to a person without the AI; a flood is not stored', async () => {
+    expect(await ask('i was charged twice')).toMatchObject({ escalate: true, escalateReason: 'sensitive', source: 'escalation' });
+    for (let i = 0; i < 10; i += 1) await ask('thanks', { visitorId: 'flood' });
+    const before = mockInserts.length;
+    expect((await ask('thanks', { visitorId: 'flood' })).route).toBe('limit');
+    expect(mockInserts.length).toBe(before);
+    expect(mockTalk).not.toHaveBeenCalled();
+  });
+
+  test('switch off, or in the community: everything is as before', async () => {
+    await ask('tell me a joke', { channel: 'community', viewerId: 'u1' });
+    mockSavedAnswers = false;
+    await ask('what is kyc');
+    expect(mockTalk).toHaveBeenCalledTimes(2);
+    mockTalk.mock.calls.forEach(([a]) => expect(a.brief).toBeUndefined());
   });
 });
 
