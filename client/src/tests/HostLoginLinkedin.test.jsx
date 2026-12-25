@@ -17,7 +17,6 @@ vi.mock('react-hot-toast', () => {
   return { default: t };
 });
 vi.mock('../components/auth/AuthBrandPanel', () => ({ default: () => null }));
-vi.mock('../components/auth/AuthMobilePattern', () => ({ default: () => null }));
 vi.mock('../components/common/Seo', () => ({ default: () => null }));
 
 // Host + guest share UnifiedLogin; the /login-as-vendor route defaults it to the host door.

@@ -33,7 +33,7 @@ const Shell = ({ children }) => (
 const Heading = () => (
   <>
     <h1 className="font-display text-3xl font-extrabold tracking-tight text-maroon">
-      How is Meeticulous <span className="font-serif font-normal italic">working for you?</span>
+      How is Meeticulous <span>working for you?</span>
     </h1>
     <p className="mt-2 text-sm text-ink/70">
       Your honest review helps other hosts and guests decide. It takes a minute.

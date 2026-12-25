@@ -4,19 +4,19 @@
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { getIntelligenceAudience } from '../../services/api';
 import { InsightBand, Panel, RankedBars, Tile, inr, pct } from '../../components/dashboard/ui/v2';
-import { BandLink, Failed, Ghost, Loading, plural, serif, useInsight } from './insightsUi';
+import { BandLink, Failed, Ghost, Loading, plural, bandAccent, useInsight } from './insightsUi';
 
 // Pure, tested: the band's sentence.
 export const audienceBand = (d) => {
   const total = (d.newGuests || 0) + (d.returningGuests || 0);
   const top = (d.topGuests || []).find((g) => g.lifetime > 0);
   if (!total) {
-    return { title: <>Your guests show up here <em className={serif}>after the first booking.</em></>, sub: 'New and returning guests, your repeat rate and who you see most.' };
+    return { title: <>Your guests show up here <em className={bandAccent}>after the first booking.</em></>, sub: 'New and returning guests, your repeat rate and who you see most.' };
   }
   return {
     title: d.returningGuests > 0
-      ? <>{d.returningGuests} of your {total} guests <em className={serif}>came back.</em></>
-      : <>{plural(total, 'guest')} so far, <em className={serif}>none back yet.</em></>,
+      ? <>{d.returningGuests} of your {total} guests <em className={bandAccent}>came back.</em></>
+      : <>{plural(total, 'guest')} so far, <em className={bandAccent}>none back yet.</em></>,
     sub: top
       ? `${top.name} is your top guest: ${inr(top.lifetime)} kept from ${plural(top.bookings, 'booking')}.`
       : 'A guest who books twice is the cheapest booking you will ever get.',
@@ -33,7 +33,7 @@ const IntelAudience = () => {
     return (
       <div className="flex flex-col gap-4 sm:gap-5">
         <InsightBand mascot="tara" eyebrow="Audience · Pro"
-          title={<>See who comes back, <em className={serif}>and who drifts away.</em></>}
+          title={<>See who comes back, <em className={bandAccent}>and who drifts away.</em></>}
           sub="Pro shows new and returning guests, your repeat rate and the guests who spend the most with you."
           actions={<BandLink to="/dashboard/upgrade?src=insights_audience"><Sparkles className="h-4 w-4" strokeWidth={2.4} /> See Pro</BandLink>} />
         <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">

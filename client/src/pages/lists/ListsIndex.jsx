@@ -55,7 +55,7 @@ export default function ListsIndex() {
           </nav>
           <p className="ls-week mt-14">Updated every Sunday</p>
           <h1 className="ls-h1">Lists</h1>
-          <p className="ls-serif-line">chosen by the people who booked them.</p>
+          <p className="ls-h1-line">chosen by the people who booked them.</p>
           <p className="ls-lede">{DESC}</p>
         </div>
       </header>

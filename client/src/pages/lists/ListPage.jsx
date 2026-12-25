@@ -211,7 +211,7 @@ export default function ListPage() {
           <div className="ls-hero__title">
             <p className="ls-week">Week of {week} · updated every Sunday</p>
             <h1 className="ls-h1">{list.h1}</h1>
-            <p className="ls-serif-line">chosen by the people who booked them.</p>
+            <p className="ls-h1-line">chosen by the people who booked them.</p>
             <p className="ls-updated">Last updated {new Date(list.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
           </div>
           <div className="ls-hero__grid">
