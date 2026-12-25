@@ -15,7 +15,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { getIntelligenceOverview, markLinkShared } from '../../services/api';
 import { Avatar, InsightBand, Panel, Tile, cn, inr } from '../../components/dashboard/ui/v2';
-import { BandLink, Failed, Fact, Loading, linkBtn, plural, serif, useInsight } from './insightsUi';
+import { BandLink, Failed, Fact, Loading, linkBtn, plural, bandAccent, useInsight } from './insightsUi';
 
 const isReady = (b) => b && !b.locked && !b.unavailable;
 const UPGRADE = '/dashboard/upgrade?src=insights_overview';
@@ -30,7 +30,7 @@ export const overviewBand = (data) => {
     const f = data.forecast;
     return {
       eyebrow: 'Coming in',
-      title: <>About {inr(f.projectedMonth, { compact: true })} <em className={serif}>in the next 30 days.</em></>,
+      title: <>About {inr(f.projectedMonth, { compact: true })} <em className={bandAccent}>in the next 30 days.</em></>,
       sub: f.confirmedUnpaid?.value > 0
         ? `${inr(f.confirmedUnpaid.value)} of it is already booked and waiting to be paid. ${f.basis}`
         : `An estimate from your recent bookings. ${f.basis}`,
@@ -39,27 +39,27 @@ export const overviewBand = (data) => {
   if (!pro && leak?.aheadBy > 0) {
     return {
       eyebrow: 'Commission · last 12 months',
-      title: <>Pro would have saved you {inr(leak.aheadBy, { compact: true })} <em className={serif}>this year.</em></>,
+      title: <>Pro would have saved you {inr(leak.aheadBy, { compact: true })} <em className={bandAccent}>this year.</em></>,
       sub: `You paid ${inr(leak.commissionPaid)} in commission over the last 12 months. This is what is left after the payment charge and TDS a Pro host pays, and after Pro's price of ${inr(leak.proCost)} a year.`,
     };
   }
   if (!pro && leak?.projectedYear > 0) {
     return {
       eyebrow: 'Commission · at this pace',
-      title: <>You&apos;re on track to pay {inr(leak.projectedYear, { compact: true })} <em className={serif}>in commission this year.</em></>,
+      title: <>You&apos;re on track to pay {inr(leak.projectedYear, { compact: true })} <em className={bandAccent}>in commission this year.</em></>,
       sub: `${inr(leak.commissionPaid)} paid in the last 12 months.${leak.projectedSaving > leak.proCost ? ` Pro would save you about ${inr(leak.projectedSaving)} of it and costs ${inr(leak.proCost)} a year.` : ''}`,
     };
   }
   if (paidCount > 0) {
     return {
       eyebrow: 'Insights',
-      title: <>You&apos;ve kept {inr(net, { compact: true })} <em className={serif}>from {plural(paidCount, 'booking')}.</em></>,
+      title: <>You&apos;ve kept {inr(net, { compact: true })} <em className={bandAccent}>from {plural(paidCount, 'booking')}.</em></>,
       sub: 'After fees and refunds. Revenue shows where the rest went.',
     };
   }
   return {
     eyebrow: 'Insights',
-    title: <>Your insights grow <em className={serif}>with every booking.</em></>,
+    title: <>Your insights grow <em className={bandAccent}>with every booking.</em></>,
     sub: 'Revenue, guests and busy days fill in here as people book.',
   };
 };
