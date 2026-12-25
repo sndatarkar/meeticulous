@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { TrendingUp } from "lucide-react";
 import { getHostBookings, getHostNudges } from "../services/api";
 import { useAuth } from "../context/AuthContext";
+import { listedPrice } from "./money/moneyModel";
 import { isFreePlan } from "../utils/themeUtils";
 import EarningsTrendChart from "../components/EarningsTrendChart";
 import CommissionMeter from "../components/dashboard/CommissionMeter";
@@ -85,7 +86,7 @@ const Earnings = () => {
     const title = b.services?.title || "Unknown";
     if (!serviceMap[title]) serviceMap[title] = { count: 0, gross: 0, net: 0 };
     serviceMap[title].count++;
-    serviceMap[title].gross += b.services?.price || 0;
+    serviceMap[title].gross += Number(listedPrice(b)) || 0;
     serviceMap[title].net += b.vendor_amount != null ? b.vendor_amount : b.services?.price || 0;
   });
   const serviceBreakdown = Object.entries(serviceMap).sort((a, b) => b[1].net - a[1].net);

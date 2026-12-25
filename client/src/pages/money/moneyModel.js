@@ -127,3 +127,8 @@ export const commissionLine = (b) => {
     ? `went to our ${pct != null ? `${pct}%` : 'commission'}, which also paid the payment charge and tax. Pro takes 0% commission on appointments, and the payment charge and tax then come off your payout.`
     : `went to platform commission${pct != null ? ` (${pct}%)` : ''}. Pro charges 0% Meeticulous platform commission on appointments.`;
 };
+
+// Price for totals and the statement. All-in bookings use what was charged after any
+// coupon, so it agrees with the payment detail; older rows keep the listed price.
+export const listedPrice = (b) =>
+  (b.all_in === true ? b.service_price : null) ?? b.services?.price ?? null;
