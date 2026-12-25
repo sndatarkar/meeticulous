@@ -52,9 +52,12 @@ async function sumCommissionPaid(hostId) {
 }
 
 // What Pro would really have saved on that commission (lib/proSaving). Fail-soft → 0.
-async function proSavingOn(commissionPaid) {
-  try { return proSavingFromCommission(commissionPaid, await planService.getRate('free', 'appointments')); }
-  catch (_) { return 0; }
+async function proSavingOn(hostId, commissionPaid) {
+  if (!(commissionPaid > 0)) return 0;
+  try {
+    const { data: host } = await supabaseAdmin.from('profiles').select('billing_details').eq('id', hostId).maybeSingle();
+    return proSavingFromCommission(commissionPaid, await planService.getRate('free', 'appointments'), { hasGstin: !!host?.billing_details?.gstin });
+  } catch (_) { return 0; }
 }
 
 // GET /api/host/nudges → { snoozed: { <key>: <iso until> }, taste, commissionPaid, proSaving }.
@@ -68,7 +71,7 @@ const getHostNudges = async (req, res) => {
     tasteFor(req.user.id),
     sumCommissionPaid(req.user.id),
   ]);
-  const proSaving = await proSavingOn(commissionPaid);
+  const proSaving = await proSavingOn(req.user.id, commissionPaid);
   if (error) {
     console.error('getHostNudges:', error.message);
     return res.json({ snoozed: {}, taste, commissionPaid, proSaving }); // fail soft — showing a nudge beats a broken dashboard

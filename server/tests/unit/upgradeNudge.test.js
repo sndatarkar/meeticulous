@@ -19,10 +19,10 @@ const HOST = { id: 'h1', email: 'host@example.com', name: 'Asha Rao' };
 
 // One mock covers all three tables: profiles/email_logs use .maybeSingle();
 // the bookings query is awaited directly, so the chain object is also thenable.
-function wire({ plan = 'starter', bookings = [], prior = null } = {}) {
+function wire({ plan = 'starter', bookings = [], prior = null, billing_details = null } = {}) {
   supabaseAdmin.from.mockImplementation((table) => {
     const result =
-      table === 'profiles' ? { data: { plan }, error: null } :
+      table === 'profiles' ? { data: { plan, billing_details }, error: null } :
       table === 'bookings' ? { data: bookings, error: null } :
       table === 'email_logs' ? { data: prior, error: null } :
       { data: null, error: null };
@@ -53,6 +53,13 @@ test('shows the real Pro saving beside the commission', async () => {
   const saving = Math.round(proSavingFromCommission(400, 9));
   expect(saving).toBeLessThan(400);
   expect(emailData).toMatchObject({ commission_total: '₹400', pro_saving: `₹${saving}` });
+});
+
+test.each([[HOST], [{ ...HOST, plan: 'starter' }]])('a host with a GSTIN is shown the smaller saving (%#)', async (host) => {
+  wire({ bookings: [{ commission_applied: 400 }], billing_details: { gstin: 'x' } });
+  await maybeSendUpgradeNudge({ host, booking: { id: 'b1' } });
+  const { emailData } = NotificationEngine.send.mock.calls[0][0].data;
+  expect(emailData.pro_saving).toBe(`₹${Math.round(proSavingFromCommission(400, 9, { hasGstin: true }))}`);
 });
 
 test('commission past the threshold is not enough: the saving itself must cover Pro', async () => {
