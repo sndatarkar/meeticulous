@@ -49,8 +49,7 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
+import { PRICES, FREE_PLAN, PREMIUM_PLAN,
   PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
@@ -102,7 +101,7 @@ const TOOLS = [
 
 // Impact — verifiable, admin-focused. No clinical/outcome claims.
 const METRICS = [
-  { value: '0%', label: 'Appointment commission on Pro', desc: 'No Meeticulous platform commission on your consult fees.', icon: BadgePercent },
+  { value: PRICES.proCut, label: 'Appointment commission on Pro', desc: 'No Meeticulous platform commission on your consult fees.', icon: BadgePercent },
   { value: '< 5 min', label: 'To go live', desc: 'Set up your services and share a booking page.', icon: Sparkles },
   { value: '24/7', label: 'Always open to book', desc: 'Patients book any time, and reschedule themselves on Pro.', icon: CalendarCheck },
 ];
@@ -124,7 +123,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -135,7 +134,7 @@ const FAQ = [
   { q: 'Can I collect fees online?', a: 'Optionally. Collect a consultation fee upfront through Razorpay — UPI, cards or netbanking — or leave it off and collect at the clinic.' },
   { q: 'Can I manage multiple dentists or chairs?', a: 'Right now Meeticulous is best for a single appointment calendar per account — two dentists or chairs on one account share one diary and cannot be booked in parallel. Parallel multi-chair scheduling is on our roadmap; in the meantime a separate account per dentist is the workaround. We would rather tell you upfront than have it surprise you after setup.' },
   { q: 'Is patient information kept private?', a: 'Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023. Meeticulous stores appointment and contact details for booking — it is not a dental-records system, and you control what a patient provides when booking. ' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited appointment types and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and more.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited appointment types and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and more.` },
 ];
 
 
@@ -594,7 +593,7 @@ export default function DentistPage() {
                   <div className="mt-5 flex items-end gap-1 pb-6">
                     <span className="pb-1 text-xl font-bold">₹</span>
                     <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                    <span className="pb-1.5 text-sm text-slate-500">/mo · 9% per booking</span>
+                    <span className="pb-1.5 text-sm text-slate-500">/mo · {PRICES.starterCut} per booking</span>
                   </div>
                 </div>
                 <div className="flex flex-1 flex-col p-8">
@@ -617,8 +616,9 @@ export default function DentistPage() {
                     <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                     <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">Recommended</span>
                   </div>
-                  <p className="mt-1 text-sm text-white/80">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
+                  <p className="mt-1 text-sm text-white/80">{PRICES.proCut} Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                   <div className="mt-5 flex items-end gap-1 pb-6">
+                    {yearly && <span className="pb-2 text-sm">about</span>}
                     <span className="pb-1 text-xl font-bold">₹</span>
                     <span className="font-heading text-4xl font-extrabold tracking-tight">{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                     <span className="pb-1.5 text-sm text-white/80">/mo</span>
@@ -704,7 +704,7 @@ export default function DentistPage() {
               Set up your clinic&apos;s booking page today — free forever, ready to share in minutes.
             </Reveal>
           <Reveal delay={0.18} className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-              {['No credit card', 'Free forever', '0% on Pro'].map((t) => (
+              {['No credit card', 'Free forever', `${PRICES.proCut} on Pro`].map((t) => (
                 <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70"><Check size={14} style={{ color: 'color-mix(in srgb, var(--ca-accent) 55%, white)' }} /> {t}</span>
               ))}
             </Reveal>

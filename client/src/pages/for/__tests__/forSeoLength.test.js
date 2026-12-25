@@ -8,6 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { PROFESSION_LANDING } from '../professionLandingData.js';
 import { V2_LANDING } from '../professionLandingV2Data.js';
+import { resolvePrices } from '../../../__tests__/helpers/priceText';
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -16,8 +17,8 @@ const entries = [
   ...Object.entries(V2_LANDING).map(([k, v]) => [`v2:${k}`, v.seo.title, v.seo.description]),
 ];
 const bespoke = fs.readdirSync(dir).filter((f) => f.endsWith('.jsx')).flatMap((f) => {
-  const m = fs.readFileSync(path.join(dir, f), 'utf8')
-    .match(/const seo = \{\s*title: '(.*?)',\s*description:\s*'(.*?)',\s*keywords/s);
+  const m = resolvePrices(fs.readFileSync(path.join(dir, f), 'utf8'))
+    .match(/const seo = \{\s*title: '(.*?)',\s*description:\s*['`](.*?)['`],\s*keywords/s);
   return m ? [[`page:${f}`, m[1], m[2]]] : [];
 });
 entries.push(...bespoke);

@@ -43,7 +43,7 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN, STARTER_CRM_CLIENTS } from '../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN, STARTER_CRM_CLIENTS } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -341,7 +341,7 @@ function PlanLens() {
     ['CSV export', `Those ${FREE_CRM_CLIENTS}`, 'Your whole list'],
     ['Phone numbers', 'Last 4 digits', 'Full number'],
     ['Search, sort and Lapsed filter', 'Included', 'Included'],
-    ['Commission on bookings', '9%', '0% Meeticulous platform commission'], // Starter | Pro columns
+    ['Commission on bookings', PRICES.starterCut, `${PRICES.proCut} Meeticulous platform commission`], // Starter | Pro columns
     ['Price', '₹0', `₹${PREMIUM_PLAN.monthly}/mo or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/yr`],
   ];
 

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Check, Minus } from 'lucide-react';
 import { CALENDLY_UPI_REPLY } from '../../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN } from '../../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN } from '../../../data/plans';
 import { C, inr, CAL_FREE, BOOKING_FEE_TAXABLE, BOOKING_FEE_GST, EXAMPLE_PRICE, EXAMPLE_TOTAL, EXAMPLE_PAYOUT, EXAMPLE_PAYOUT_FREE, COMMISSION, TITLE, INSET, FOCUS, SIDES, CalendlyMark, StartFree, Lines } from './shared';
 
 /* Mechanic: one 30-minute booking, checked out on Calendly and on Meeticulous. */
@@ -141,7 +141,7 @@ function TwoCheckouts() {
         above={<p className="text-center text-base font-semibold text-white">On {FREE_PLAN.name} or {PREMIUM_PLAN.name}</p>}
         outcome={(
           <Outcome side={mt} label={`Indicative payout, on ${PREMIUM_PLAN.name}`} value={EXAMPLE_PAYOUT} also={`On ${FREE_PLAN.name}: ${EXAMPLE_PAYOUT_FREE}, after the ${COMMISSION.free} commission`}>
-            Of the {inr(EXAMPLE_PRICE)}, after the ~2% gateway charge and 0.1% TDS with your PAN on file (5% without). 0.5% TCS also comes off if you&rsquo;re GST-registered.
+            Of the {inr(EXAMPLE_PRICE)}, after a gateway charge of {PRICES.gatewayFull} and {PRICES.tds} TDS with your PAN on file ({PRICES.tdsNoPan} without). {PRICES.tcs} TCS also comes off if you&rsquo;re GST-registered.
           </Outcome>
         )}
       >

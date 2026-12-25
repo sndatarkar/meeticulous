@@ -7,7 +7,7 @@
 // Never add a certificate, an audit, an uptime figure or the word "guaranteed".
 import { CreditCard, EyeOff, Database, ShieldCheck, Clock, Landmark } from 'lucide-react';
 import InfoPage, { InfoSection, TextLink } from '../components/common/InfoPage';
-import { FREE_PLAN, PREMIUM_PLAN, STARTER_CRM_CLIENTS } from '../data/plans';
+import { DATA_SHARING_LINE, FREE_PLAN, PREMIUM_PLAN, STARTER_CRM_CLIENTS } from '../data/plans';
 
 const MONEY = [
   { Icon: CreditCard, title: 'Your client pays Razorpay', body: 'Card, UPI and netbanking details go straight to Razorpay, a PCI-DSS compliant payment gateway. They never reach us.' },
@@ -39,7 +39,7 @@ export const FAQS = [
   { q: 'Is it safe to pay on Meeticulous?', a: 'Payments run through Razorpay, and your card or UPI details go to Razorpay, not to us. If something goes wrong with a payment, email team@meeticulous.com with your booking ID.' },
   { q: 'Do you store my card?', a: 'No. We keep the payment ID, the amount and the status, so we can confirm the booking and trace a refund.' },
   { q: 'Who can see my phone number when I book?', a: `The host you booked. On ${FREE_PLAN.name}, the host sees it from 15 minutes before the session. On ${PREMIUM_PLAN.name}, it also stays in their client list.` },
-  { q: 'Do you sell my data?', a: 'No. We share it only with the services that run Meeticulous, and with authorities when the law requires it.' },
+  { q: 'Do you sell my data?', a: `${DATA_SHARING_LINE} We also share it with authorities when the law requires it. Our Privacy Policy has the full list.` },
   { q: 'Is my data kept in India?', a: 'Not all of it. Some of the services we use store or process data outside India, as our privacy policy explains.' },
   { q: 'What happens if there is a data breach?', a: 'We tell each affected person without delay and notify the Data Protection Board of India, as our privacy policy sets out. No online service can promise perfect security, and we don’t.' },
 ];

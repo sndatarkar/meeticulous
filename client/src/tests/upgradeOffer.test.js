@@ -1,6 +1,7 @@
 // The upgrade page must quote what checkout charges and only sell what Starter lacks.
 import { describe, it, expect } from 'vitest';
 import { BENEFITS, PLAN_DIFFERENCES, breakEven, chargeFor, offerFor } from '../pages/upgrade/offerModel';
+import { PRO_ANNUAL_BREAKEVEN, PRO_MONTHLY_BREAKEVEN } from '../data/plans';
 
 const PRO = { slug: 'premium', monthly_price: 168.64, annual_price: 1016.1 };
 
@@ -18,10 +19,11 @@ describe('chargeFor', () => {
   });
 });
 
-it('breakEven rounds up, so the claim is never optimistic', () => {
-  expect(breakEven(899, 'annual')).toBe(833);
-  expect(breakEven(1199, 'annual')).toBe(1111);
-  expect(breakEven(199, 'monthly')).toBe(2212);
+// The same figures the rest of the site shows as "about ₹1,110" and "about ₹2,211" (founder, 2026-12-24).
+it('breakEven matches the published break-even', () => {
+  expect(breakEven(899, 'annual')).toBe(832);
+  expect(breakEven(1199, 'annual')).toBe(PRO_ANNUAL_BREAKEVEN);
+  expect(breakEven(199, 'monthly')).toBe(PRO_MONTHLY_BREAKEVEN);
 });
 
 describe('offerFor', () => {

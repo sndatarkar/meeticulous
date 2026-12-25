@@ -8,6 +8,7 @@
 //   3. scripts/checkOgImages.mjs — verifies every card exists on disk (<300 KB)
 
 import { OG_BASE, ogCard } from './ogImages.js';
+import { PRICES } from '../data/plans.js';
 
 export const SITE_URL = 'https://meeticulous.com';
 
@@ -40,7 +41,7 @@ export const OG_CARDS = {
   pricing: {
     archetype: 'crimson',
     kicker: 'Simple Pricing',
-    line1: '0% commission',
+    line1: `${PRICES.proCut} commission`,
     line2: 'on Pro appointments.',
     asset: 'home/pay.webp',
     assetWidth: 380,
@@ -257,7 +258,7 @@ export const OG_CARDS = {
     archetype: 'gallery',
     mat: '#FFE4EA',
     kicker: 'Topmate Alternative · India',
-    line1: '0% commission',
+    line1: `${PRICES.proCut} commission`,
     line2: 'on Pro appointments.',
     asset: 'images/careers/grow-with-us.webp',
     assetWidth: 445,
@@ -730,7 +731,7 @@ export const OG_CARDS = {
   'blog-paid-appointment-booking-apps-india': {
     archetype: 'monograph',
     tone: 'cream',
-    kicker: 'Compared in ₹ · 2027',
+    kicker: 'Compared in ₹ · December 2026',
     line1: 'Paid booking apps',
     line2: 'for Indian pros.',
     illo: 'brand/ds/04-illustrations/mt-illo-payment-light.svg',
@@ -1002,8 +1003,8 @@ const EXACT_ROUTES = {
   },
   '/pricing': {
     card: 'pricing',
-    title: 'Pricing — 0% Commission on Pro Appointments | Meeticulous',
-    description: 'Start free on Starter or upgrade to Pro for 0% Meeticulous platform commission on appointments. Transparent Indian rupee pricing.',
+    title: `Pricing — ${PRICES.proCut} Commission on Pro Appointments | Meeticulous`,
+    description: `Start free on Starter or upgrade to Pro for ${PRICES.proCut} Meeticulous platform commission on appointments. Transparent Indian rupee pricing.`,
   },
   '/how-it-works': {
     card: 'how-it-works',
@@ -1077,8 +1078,8 @@ const EXACT_ROUTES = {
   },
   '/compare/topmate-alternative': {
     card: 'lp-topmate-alternative',
-    title: 'Topmate Alternative — 0% Commission on Pro Appointments',
-    description: 'Compare Topmate vs Meeticulous for creators, coaches and consultants: 0% appointment commission on Pro and full booking control.',
+    title: `Topmate Alternative — ${PRICES.proCut} Commission on Pro Appointments`,
+    description: `Compare Topmate vs Meeticulous for creators, coaches and consultants: ${PRICES.proCut} appointment commission on Pro and full booking control.`,
   },
   '/compare/bookasloth-vs-meeticulous': {
     card: 'lp-bookasloth-vs-meeticulous',

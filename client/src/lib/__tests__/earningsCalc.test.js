@@ -22,11 +22,12 @@ describe('earningsCalc', () => {
 
   it('annual net = per-booking take-home × volume − annual fee', () => {
     const r = byKey(resultsFor(1000, 10, 'annual'), 'premium');
-    // ₹1,000 booking on 0% commission → ₹978.80 take-home (published /host-fees §5,
-    // pricing v2: GST-inclusive fee, TDS 0.1%, no TCS for a host without a GSTIN)
-    expect(r.perBookingTakeHome).toBe(978.8);
-    expect(r.grossAnnual).toBe(Math.round(978.8 * 120 * 100) / 100);
-    expect(r.netAnnual).toBe(Math.round((978.8 * 120 - PREMIUM_PLAN.yearly) * 100) / 100);
+    // ₹1,000 booking on 0% commission → ₹975.16 take-home (pricing v2: GST-inclusive
+    // fee, 2.36% gateway, TDS 0.1%, no TCS for a host without a GSTIN)
+    expect(r.perBookingTakeHome).toBe(975.16);
+    // Yearly totals round once, at the end: ₹975.164 × 120.
+    expect(r.grossAnnual).toBe(117019.68);
+    expect(r.netAnnual).toBe(117019.68 - PREMIUM_PLAN.yearly);
   });
 
   it('the monthly cycle charges monthly × 12 instead of the annual fee', () => {
@@ -36,7 +37,7 @@ describe('earningsCalc', () => {
 
   it('free keeps less per booking because of the 9% commission', () => {
     const free = byKey(resultsFor(1000, 10, 'annual'), 'free');
-    expect(free.perBookingTakeHome).toBe(888.8); // ₹90 commission vs premium
+    expect(free.perBookingTakeHome).toBe(885.16); // ₹90 commission vs premium
     expect(free.fee).toBe(0);
   });
 
@@ -117,10 +118,10 @@ describe('monthly band helper', () => {
     expect(proBandCommissionPerYear(2000, 12)).toBe(0);
     expect(proBandCommissionPerYear(50000, 50)).toBe(0);
   });
-  it('Pro keeps 0% on every booking: ₹5,000 × 12 a month → ₹4,894.80 each, all year', () => {
-    // − ₹100.20 gateway − ₹5 TDS, no commission: 144 × ₹4,894.80 = ₹7,04,851.20.
-    const pro = resultsFor(5000, 12, 'annual').find((r) => r.plan.key === 'premium');
-    expect(pro.grossAnnual).toBe(704851.2);
+  it('₹5,000 × 12 a month: ₹7,01,055 a year on yearly Pro, ₹6,37,454 on Starter', () => {
+    // Each session: − ₹118.236 gateway − ₹5 TDS (− ₹450 commission on Starter), × 144.
+    const net = Object.fromEntries(resultsFor(5000, 12, 'annual').map((r) => [r.plan.key, Math.round(r.netAnnual)]));
+    expect(net).toEqual({ premium: 701055, free: 637454 });
   });
 });
 
@@ -136,9 +137,9 @@ describe('product / course / membership sales', () => {
   });
 });
 
-describe('the comparison platform (10% + transaction fee = 12%)', () => {
-  it('keeps 87.9% of all sales (12% + 0.1% TDS)', () => {
-    expect(otherPlatformAnnual(1000, 10, 0)).toBe(Math.round(120000 * 0.879 * 100) / 100);
-    expect(otherPlatformAnnual(1000, 0, 1000)).toBe(Math.round(12000 * 0.879 * 100) / 100);
+describe('the comparison platform (10% + the same 2.36% gateway charge)', () => {
+  it('keeps 87.54% of all sales (12.36% + 0.1% TDS)', () => {
+    expect(otherPlatformAnnual(1000, 10, 0)).toBe(Math.round(120000 * 0.8754 * 100) / 100);
+    expect(otherPlatformAnnual(1000, 0, 1000)).toBe(Math.round(12000 * 0.8754 * 100) / 100);
   });
 });

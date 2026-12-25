@@ -631,13 +631,13 @@ const TEMPLATES = [
   {
     event_key: 'REFERRAL_REWARD_RELEASED', sender_key: 'payments', audience: 'vendor', category: 'Payments',
     name: 'Referral Reward Released', subject: 'You earned a {{reward_amount}} referral reward',
-    preview_text: 'It is now in your withdrawable balance.',
+    preview_text: 'It has been added to your payout balance.',
     email_category: 'Payout',
     email_reason: 'You received this email because a referral reward was credited to your Meeticulous account.',
     html_content:
       design({ family: 'transactional', status: 'paid', label: 'Reward' }) +
-      hero('You earned {{reward_amount}}, {{first_name}}.', 'A host you referred stayed with us, so your reward is now in your withdrawable balance.') +
-      D.EmailPaymentSummary({ amount: '{{reward_amount}}', status: 'paid', statusLabel: 'Released', rows: [['For', 'Referring a host'], ['Added to', 'Withdrawable balance']] }),
+      hero('You earned {{reward_amount}}, {{first_name}}.', 'A host you referred stayed with us, so your reward has been added to your payout balance.') +
+      D.EmailPaymentSummary({ amount: '{{reward_amount}}', status: 'paid', statusLabel: 'Released', rows: [['For', 'Referring a host'], ['Added to', 'Payout balance']] }),
     cta_label: 'View referrals', cta_url: '{{dashboard_url}}/referrals',
   },
 
@@ -972,7 +972,7 @@ const TEMPLATES = [
     email_reason: 'You received this because you are a Meeticulous host on the free plan.',
     html_content:
       life('Your plan', 'clock') + top('{{days_left}} days left of WhatsApp reminders', 'Since your first booking, Meeticulous has sent WhatsApp reminders for {{reminded_count}} of your bookings. On {{taste_ends_on}} they switch to email.') +
-      D.EmailNotice({ title: 'Keep them on with Pro', body: 'Founding price ₹899 a year incl. GST, locked for life. {{spots_line}}' }) +
+      D.EmailNotice({ title: 'Keep them on with Pro', body: 'Founding price: ₹899 a year for the first 100 Pro customers, locked for life. After those 100 places, Pro is ₹1,199 a year. GST included. {{spots_line}}' }) +
       CTA + C.signOff('Tithi', 'Meeticulous team. Just reply with any question.'),
     cta_label: 'Keep WhatsApp reminders', cta_url: '{{link}}',
   },
@@ -1010,8 +1010,8 @@ const TEMPLATES = [
     html_content:
       life('Your numbers', 'credit-card') + top('You paid {{commission_total}} in commission in the last 30 days', 'Your bookings, your math, {{first_name}}. On Starter, Meeticulous takes a 9% platform commission on each appointment.') +
       D.EmailMetricRow({ items: [{ label: 'Commission', value: '{{commission_total}}', sub: 'Last 30 days' }, { label: 'Paid bookings', value: '{{bookings_count}}', sub: 'Last 30 days' }] }) +
-      para('Pro charges 0% Meeticulous platform commission on appointments, with no monthly limit. Yearly, it costs ₹1,199, about ₹99 a month.') +
-      D.EmailDetails([['Starter', '9% per appointment'], ['Pro', '0% on appointments'], ['Pro yearly', '₹1,199 incl. GST'], ['Pro pays for itself at', '₹1,111 a month in bookings']]) +
+      para('Pro charges 0% Meeticulous platform commission on appointments, with no monthly limit. Yearly, it costs ₹1,199, about ₹100 a month.') +
+      D.EmailDetails([['Starter', '9% per appointment'], ['Pro', '0% on appointments'], ['Pro yearly', '₹1,199 incl. GST'], ['Pro pays for itself at', 'About ₹1,110 a month in bookings']]) +
       CTA + mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'The simple test', 'If your bookings already pass that line, Starter is the more expensive plan.') + small(UPGRADE_DISCLOSURE),
     cta_label: 'See my numbers on Pro', cta_url: '{{upgrade_url}}',
   },
