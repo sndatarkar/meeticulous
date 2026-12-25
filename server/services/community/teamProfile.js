@@ -26,7 +26,7 @@ const monthStart = (month, add = 0) => {
 
 const clip = (s, n = 90) => {
   const t = String(s || '').replace(/\s+/g, ' ').trim();
-  return t.length <= n ? t : `${t.slice(0, n).replace(/\s+\S*$/, '')}…`;
+  return t.length <= n ? t : `${t.slice(0, n).replace(/\s+\S*$/, '').replace(/[\s.,;:!?]+$/, '')}…`;
 };
 // Some titles are only the cut-off start of the text; then the text reads better.
 const lineOf = (post) => {
