@@ -776,7 +776,7 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
-- **v3.281** (`v3.281_bot_message_routing.sql`) — **NOT APPLIED** (needs the founder's OK). Adds route, matched answer, score, tokens and cost to `bot_messages`. Additive; the code works without it, but then there is no cost per route and the daily AI cap starts from zero after a restart.
+- **v3.281** (`v3.281_bot_message_routing.sql`) — **APPLIED 2026-12-25** on the Meeticulous DB (founder approved) and verified: 7 new columns and the index present, RLS still on, all 528 rows kept. Adds route, matched answer, score, tokens and cost to `bot_messages`. Additive.
 - **v3.280** (`v3.280_membership_host_suspended_event.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: event `MEMBERSHIP_HOST_SUSPENDED` present with email and bell on, WhatsApp off. Additive.
 - **v3.279** (`v3.279_host_page_closed.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: `profiles.page_closed` boolean, NOT NULL, default false, no page closed, no anon/authenticated read or write. Additive.
 - **v3.278** (`v3.278_credit_notes.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: table `credit_notes` with 30 columns, 7 indexes, RLS on, no policy, no anon/authenticated grant; `create_credit_note` runs for service_role only, `search_path` pinned; 0 rows and no `CRN` counter yet. Additive. The code that issues notes ships after it.
