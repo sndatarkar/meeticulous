@@ -20,7 +20,7 @@ export const LibraryHead = () => (
 );
 
 export const ring = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
-export const serif = 'font-serif font-normal italic text-pink';
+export const bandAccent = 'not-italic text-pink';
 
 /* Buttons — 12px radius (Kept), hover tints only. */
 const btn = 'inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[12px] px-4 text-[14px] font-semibold transition disabled:opacity-60';

@@ -53,7 +53,7 @@ const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const mondayOf = (d) => addDays(startOfDay(d), -((d.getDay() + 6) % 7));
 const waLink = (phone) => { const d = (phone || '').replace(/\D/g, ''); return d ? `https://wa.me/${d}` : null; };
-const serif = 'font-serif font-normal italic text-pink';
+const bandAccent = 'not-italic text-pink';
 const SHARE_KEY = 'mt_golive_link_shared'; // same key Today and GoLiveChecklist read
 
 /* ── Pure helpers (tested in tests/bookingsV2.test.js) ─────────────────── */
@@ -172,7 +172,7 @@ const BookingsBand = ({ bookings, onOpen, onCopy, username }) => {
     const share = url ? `https://wa.me/?text=${encodeURIComponent(`Book a session with me: ${url}`)}` : null;
     return (
       <InsightBand mascot="pal" compact eyebrow={bookings.length ? 'Nothing coming up' : 'No bookings yet'}
-        title={<>Your calendar is open. <em className={serif}>Let&apos;s fill it.</em></>}
+        title={<>Your calendar is open. <em className={bandAccent}>Let&apos;s fill it.</em></>}
         sub="Put your booking link where your audience already is: bio, WhatsApp status, email signature."
         actions={(
           <>
@@ -189,7 +189,7 @@ const BookingsBand = ({ bookings, onOpen, onCopy, username }) => {
   const wa = waLink(b.guest_phone);
   return (
     <InsightBand mascot="pal" compact eyebrow={eyebrow}
-      title={<>{b.guest_name || 'Guest'} <em className={serif}>at {fmtTime(b.scheduled_at)}</em></>}
+      title={<>{b.guest_name || 'Guest'} <em className={bandAccent}>at {fmtTime(b.scheduled_at)}</em></>}
       sub={bandLine(bookings, now)}
       actions={(
         <>
