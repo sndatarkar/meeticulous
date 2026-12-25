@@ -30,6 +30,34 @@ const SECTION_ORDER = ['New', 'Improved', 'Fixed', 'Deprecated', 'Security'];
 const RAW_RELEASES = [
   // ── Dhanush (1.3, 1.4) · Dec 16–31, 2026 ────────────────────────────────
   {
+    version: '1.4.1', name: 'Dhanush', date: 'Dec 25, 2026',
+    title: 'One 9% on Starter, a new pricing page and reviews you can turn off',
+    sections: {
+      New: [
+        'On the free Starter plan, our 9% on appointments now covers the payment charge, GST, TDS and TCS. You charge ₹1,000, you get ₹910, with your PAN on file. Without a PAN, a higher TDS applies and the extra comes off your payout. It applies to bookings made from this release on.',
+        'Hosts whose profession doesn’t allow client reviews can turn guest reviews off in Settings. Nothing is deleted, and they can be turned back on.',
+        'Tithi and Shubham have new Community profiles that say what each can help with, with a calendar of their posts.',
+        'Blog articles now show how many readers picked each reaction.',
+      ],
+      Improved: [
+        'Redesigned the pricing page, with a full bill for a ₹1,000 appointment and a one-year comparison of Starter and Pro.',
+        'All 36 profession pages now show both plans side by side, with Pro’s monthly price and the yearly charge below it.',
+        'Redesigned Refer & earn: see what you earn, follow each invite, and pick from three ready-made WhatsApp messages.',
+        'At login and checkout, a wrong code now shows the reason right under the boxes, and a correct one turns them green.',
+        'On phones, pop-up messages now appear at the top of the screen, clear of the buttons and keyboard.',
+        'Badge rarity now comes from how many hosts hold the badge.',
+        'Tithi now replies to greetings in 13 languages.',
+        'Pricing, plan and fee pages, help articles and guides now agree on prices and fees.',
+      ],
+      Fixed: [
+        'Fixed the Pro card on the pricing page showing ₹1,199 a year while checkout charged the founding price of ₹899.',
+        'Fixed checkout adding +91 twice when a phone filled in the number with its country code.',
+        'Fixed product pages leaving out buyers’ star ratings in the version search engines read.',
+        'Fixed visitors seeing that a host was waiting for our approval.',
+      ],
+    },
+  },
+  {
     // 1.4 while still in the Dhanush half-month: founder's call for this ship (2026-12-24).
     version: '1.4.0', name: 'Dhanush', date: 'Dec 24, 2026',
     title: 'Member passes, new pages and fairer late cancellations',
@@ -658,7 +686,7 @@ export const MASCOTS = [
 // Picked by hand for the releases so far; the keyword count is the fallback for
 // a new release without an entry here.
 const MASCOT_BY_VERSION = {
-  '1.4.0': 'rupy',
+  '1.4.1': 'rupy', '1.4.0': 'rupy',
   '1.3.5': 'ankur', '1.3.4': 'ankur',
   '1.3.3': 'rupy', '1.3.2': 'rupy', '1.3.1': 'tara', '1.3.0': 'ankur',
   '1.2.3': 'rupy', '1.2.2': 'ankur', '1.2.1': 'tara', '1.2.0': 'pal',
