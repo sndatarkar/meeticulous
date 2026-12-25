@@ -3,6 +3,8 @@
 // outcomes, follow-ups, and every list's progress.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
+import Ic from '../../../components/admin/Ic';
+import { IC } from '../../../components/admin/icons';
 import { Card, Btn, Badge, Skeleton } from '../../../components/admin/ui';
 import { crmColdCallStats } from '../../../services/api';
 import { SectionTitle, Kpi, Bar, pct, delta } from './ccUi';
@@ -28,7 +30,7 @@ function Donut({ parts, total }) {
 }
 
 // Stats still loading → skeleton; failed → a line instead of an endless skeleton.
-const Wait = ({ s, h }) => (s === null ? <Skeleton className={h} /> : <div className="text-[12.5px] adm-t3">Couldn't load these numbers. Reload to retry.</div>);
+const Wait = ({ s, h }) => (s === null ? <Skeleton className={h} /> : <div className="text-[13px] adm-t3">Could not load these numbers. Reload the page to try again.</div>);
 
 export default function ColdCallOverview() {
   const { queue, lists, listId, setListId, now } = useOutletContext();
@@ -60,7 +62,7 @@ export default function ColdCallOverview() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-        <Kpi icon="phone" value={`${t.calls} / ${t.target}`} label="Calls today" delta={delta(t.calls, y?.calls)} sub={y ? 'vs yesterday' : ''} />
+        <Kpi icon="call" value={`${t.calls} / ${t.target}`} label="Calls today" delta={delta(t.calls, y?.calls)} sub={y ? 'vs yesterday' : ''} />
         <Kpi icon="users" value={t.connected} label="Connected" delta={delta(t.connected, y?.connected)} sub={y ? 'vs yesterday' : ''} />
         <Kpi icon="activity" value={`${pct(t.connected, t.calls)}%`} label="Connect rate" sub={y?.calls ? `yesterday ${pct(y.connected, y.calls)}%` : ''} />
         <Kpi icon="star" value={t.interested} label="Interested" delta={delta(t.interested, y?.interested)} sub={y ? 'vs yesterday' : ''} />
@@ -71,16 +73,16 @@ export default function ColdCallOverview() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
           <SectionTitle right={listName && <Badge tone="info">{listName}</Badge>}>Today's calls</SectionTitle>
-          <div className="flex items-baseline gap-2 mb-2"><span className="text-[32px] font-extrabold adm-t1">{t.calls}</span><span className="adm-t3 text-[13px]">of {t.target} done · {plan.length} left</span></div>
+          <div className="flex items-baseline gap-2 mb-2"><span className="text-2xl leading-none font-display font-bold adm-t1">{t.calls}</span><span className="adm-t3 text-[13px]">of {t.target} done · {plan.length} left</span></div>
           <Bar value={pct(t.calls, t.target)} />
           <div className="grid grid-cols-3 gap-2 my-4">
             {[['Callbacks', count('callback') + count('later')], ['Retries', count('retry')], ['New', count('new')]].map(([l, n]) => (
-              <div key={l} className="rounded-xl border adm-border p-3"><div className="text-[12px] font-semibold adm-t3">{l}</div><div className="text-[20px] font-bold adm-t1">{n}</div></div>
+              <div key={l} className="rounded-sm border adm-border p-3"><div className="text-[12px] font-semibold adm-t3">{l}</div><div className="text-[20px] font-bold adm-t1">{n}</div></div>
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Btn onClick={() => firstPending && navigate(`${BASE}/lead/${firstPending.lead.id}`)} disabled={!firstPending}>Start calling →</Btn>
-            <Link to={`${BASE}/today`} className="inline-flex items-center rounded-xl px-4 py-2.5 text-sm font-semibold adm-card adm-t2 adm-hoverable">See today's calls</Link>
+            <Btn icon="call" onClick={() => firstPending && navigate(`${BASE}/lead/${firstPending.lead.id}`)} disabled={!firstPending}>Start calling</Btn>
+            <Link to={`${BASE}/today`} className="inline-flex items-center rounded-md px-4 py-2.5 text-sm font-semibold adm-card adm-t2 adm-hoverable">See today's calls</Link>
           </div>
         </Card>
 
@@ -90,10 +92,10 @@ export default function ColdCallOverview() {
             : attention.map((a) => (
               <div key={a.title} className="flex items-center justify-between gap-3 py-3 border-t adm-border first:border-0">
                 <div className="flex items-center gap-3 min-w-0">
-                  <Badge tone={a.tone}>!</Badge>
-                  <div className="min-w-0"><div className="text-[13.5px] font-semibold adm-t1">{a.title}</div>{a.sub && <div className="text-[12px] adm-t3 truncate">{a.sub}</div>}</div>
+                  <Badge tone={a.tone}><Ic d={IC.alert} size={13} /></Badge>
+                  <div className="min-w-0"><div className="text-[13px] font-semibold adm-t1">{a.title}</div>{a.sub && <div className="text-[12px] adm-t3 truncate">{a.sub}</div>}</div>
                 </div>
-                {a.cta && <Link to={a.to} className="shrink-0 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold adm-card adm-t2 adm-hoverable">{a.cta}</Link>}
+                {a.cta && <Link to={a.to} className="shrink-0 rounded-sm px-3 py-1.5 text-[13px] font-semibold adm-card adm-t2 adm-hoverable">{a.cta}</Link>}
               </div>
             ))}
         </Card>
@@ -129,7 +131,7 @@ export default function ColdCallOverview() {
             ['Interested', s.interested, pct(s.interested, s.calls)], ['Follow-ups sent', s.followUpsSent, pct(s.followUpsSent, s.calls)],
           ].map(([l, n, p]) => (
             <div key={l} className="mb-3">
-              <div className="flex justify-between text-[12.5px] mb-1"><span className="adm-t2">{l}</span><span><b className="adm-t1">{n}</b> <span className="adm-t3">{l === 'Calls' ? '' : `${p}%`}</span></span></div>
+              <div className="flex justify-between text-[13px] mb-1"><span className="adm-t2">{l}</span><span><b className="adm-t1">{n}</b> <span className="adm-t3">{l === 'Calls' ? '' : `${p}%`}</span></span></div>
               <Bar value={p} />
             </div>
           ))}
@@ -167,7 +169,7 @@ export default function ColdCallOverview() {
                 </div>
               </div>
               <div className="text-[12px] font-semibold adm-t3 mt-4 mb-2">Top objections</div>
-              {s.objections.length === 0 ? <div className="text-[12.5px] adm-t3">Tag them on the lead page (Objections tab).</div>
+              {s.objections.length === 0 ? <div className="text-[13px] adm-t3">Tag them on the lead page (Objections tab).</div>
                 : s.objections.map((o) => (
                   <div key={o.label} className="flex items-center gap-2 text-[12px] mb-1.5"><span className="adm-t2 w-40 truncate" title={o.label}>{o.label}</span><div className="flex-1"><Bar value={(o.n / maxObj) * 100} color="var(--mt-marigold)" /></div><b className="adm-t1">{o.n}</b></div>
                 ))}

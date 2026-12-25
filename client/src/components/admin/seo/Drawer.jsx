@@ -3,6 +3,8 @@
 // Esc to close. Header is sticky; children scroll. Used by the SEO page inspector
 // (and reusable for any admin drawer).
 import { useEffect } from 'react';
+import Ic from '../Ic';
+import { IC } from '../adminNav';
 
 export default function Drawer({ open, onClose, title, subtitle, headerRight, width = 'max-w-2xl', children }) {
   useEffect(() => {
@@ -17,9 +19,8 @@ export default function Drawer({ open, onClose, title, subtitle, headerRight, wi
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]" onClick={onClose} />
-      <div className={`relative h-full w-full ${width} flex flex-col adm-canvas shadow-2xl animate-[slideIn_.18s_ease-out]`}
-        style={{ animationName: 'none' }}>
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className={`relative h-full w-full ${width} flex flex-col adm-canvas shadow-2xl`}>
         <div className="sticky top-0 z-10 flex items-start justify-between gap-3 px-5 py-4 border-b adm-border adm-canvas">
           <div className="min-w-0">
             <h2 className="text-[15px] font-bold adm-t1 truncate">{title}</h2>
@@ -27,7 +28,7 @@ export default function Drawer({ open, onClose, title, subtitle, headerRight, wi
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             {headerRight}
-            <button onClick={onClose} aria-label="Close" className="adm-hoverable rounded-lg w-8 h-8 flex items-center justify-center adm-t2 text-lg leading-none">✕</button>
+            <button onClick={onClose} aria-label="Close" className="adm-hoverable rounded-lg w-8 h-8 flex items-center justify-center adm-t2"><Ic d={IC.x} size={16} /></button>
           </div>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>

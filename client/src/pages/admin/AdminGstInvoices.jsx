@@ -2,16 +2,23 @@
 // Sales invoices and credit notes are real; purchase/debit/cancelled are empty by design
 // (no input GST, no debit notes) and render the server's explanatory note.
 import React, { useState, useEffect, useCallback } from 'react';
-import { PageHeader, Card, Badge, Btn, Skeleton } from '../../components/admin/ui';
+import { PageHeader, Badge, Btn, Table, Tabs, Pager, Skeleton, TableSkeleton } from '../../components/admin/ui';
 import { adminGstInvoices, adminGstInvoice, adminGstInvoiceDownload } from '../../services/api';
-import { inr, num, PeriodFilter, defaultPeriod, periodParams, SOURCE_LABEL, downloadBlob } from './gstShared';
+import { inr, PeriodFilter, defaultPeriod, periodParams, SOURCE_LABEL, downloadBlob, GstTabs, TAX_COLUMNS, fmtDate } from './gstShared';
+import { Empty, LoadError } from './pageBits';
+import Ic from '../../components/admin/Ic';
+import { IC } from '../../components/admin/icons';
 import { toastError } from '../../utils/toastError';
 
 const LIMIT = 50;
-const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : '—');
 const TABS = [
   ['all', 'All'], ['sales', 'Sales'], ['purchase', 'Purchase'],
   ['credit', 'Credit Notes'], ['debit', 'Debit Notes'], ['cancelled', 'Cancelled'],
+];
+const COLUMNS = [
+  { key: 'invoice_number', label: 'Invoice', className: 'whitespace-nowrap', render: (r) => <span className="font-semibold adm-t1">{r.invoice_number}</span> },
+  { key: 'issued_at', label: 'Date', className: 'whitespace-nowrap', render: (r) => fmtDate(r.issued_at) },
+  ...TAX_COLUMNS,
 ];
 
 export default function AdminGstInvoices() {
@@ -29,7 +36,7 @@ export default function AdminGstInvoices() {
       setState({ rows: res.data.rows || [], total: res.data.total || 0, empty: !!res.data.empty, note: res.data.note || '' });
     } catch (e) {
       toastError(e, 'Failed to load invoices');
-      setState({ rows: [], total: 0, empty: false, note: '' });
+      setState({ rows: [], total: 0, empty: false, note: '', failed: true });
     } finally {
       setLoading(false);
     }
@@ -48,79 +55,22 @@ export default function AdminGstInvoices() {
     }
   };
 
-  const totalPages = Math.max(1, Math.ceil(state.total / LIMIT));
+  const noun = tab === 'credit' ? 'credit notes' : 'invoices';
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader title="GST Invoices" subtitle="Tax invoices with CGST/SGST/IGST breakdown" />
+      <GstTabs />
+      <PeriodFilter value={period} onChange={(v) => { setPage(1); setPeriod(v); }} />
+      <Tabs label="Invoice type" options={TABS} value={tab} onChange={(key) => { setPage(1); setTab(key); }} />
 
-      <div className="mb-4"><PeriodFilter value={period} onChange={(v) => { setPage(1); setPeriod(v); }} /></div>
-
-      <div className="flex flex-wrap gap-2 mb-4">
-        {TABS.map(([key, label]) => (
-          <button
-            key={key}
-            onClick={() => { setPage(1); setTab(key); }}
-            className={`px-3 py-1.5 rounded-xl text-sm border adm-border ${tab === key ? 'adm-chip font-medium' : 'adm-t3 adm-hoverable'}`}
-          >{label}</button>
-        ))}
-      </div>
-
-      {loading ? (
-        <div className="space-y-2">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-12" />)}</div>
-      ) : state.empty ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3 px-6">{state.note}</div>
-      ) : !state.rows.length ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3">{tab === 'credit' ? 'No credit notes' : 'No invoices'} in this period.</div>
-      ) : (
-        <Card className="!p-0 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="adm-table w-full text-sm tabular-nums">
-              <thead>
-                <tr className="text-[12px] adm-t3 border-b adm-border">
-                  <th className="text-left px-4 py-3">Invoice</th>
-                  <th className="text-left px-4 py-3">Date</th>
-                  <th className="text-left px-4 py-3">Buyer</th>
-                  <th className="text-left px-4 py-3">GSTIN</th>
-                  <th className="text-right px-4 py-3">POS</th>
-                  <th className="text-right px-4 py-3">Taxable</th>
-                  <th className="text-right px-4 py-3">CGST</th>
-                  <th className="text-right px-4 py-3">SGST</th>
-                  <th className="text-right px-4 py-3">IGST</th>
-                  <th className="text-right px-4 py-3">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {state.rows.map((r) => (
-                  <tr key={r.id} className="border-b adm-border last:border-0 adm-hoverable cursor-pointer" onClick={() => openDetail(r.id)}>
-                    <td className="px-4 py-3 whitespace-nowrap font-medium">{r.invoice_number}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{fmtDate(r.issued_at)}</td>
-                    <td className="px-4 py-3 max-w-[180px] truncate" title={r.buyer_name}>{r.buyer_name}</td>
-                    <td className="px-4 py-3 whitespace-nowrap adm-t3">{r.buyer_gstin || '—'}</td>
-                    <td className="px-4 py-3 text-right">{r.place_of_supply || '—'}</td>
-                    <td className="px-4 py-3 text-right">{inr(r.taxable_value)}</td>
-                    <td className="px-4 py-3 text-right">{inr(r.cgst)}</td>
-                    <td className="px-4 py-3 text-right">{inr(r.sgst)}</td>
-                    <td className="px-4 py-3 text-right">{inr(r.igst)}</td>
-                    <td className="px-4 py-3 text-right font-medium">{inr(r.total)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
-
-      {!state.empty && (
-        <div className="flex items-center justify-between mt-4">
-          <span className="text-sm adm-t3">{num(state.total)} {tab === 'credit' ? 'credit notes' : 'invoices'}</span>
-          <div className="flex items-center gap-3">
-            <Btn variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Btn>
-            <span className="text-sm">Page {page} of {totalPages}</span>
-            <Btn variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</Btn>
-          </div>
-        </div>
-      )}
+      {loading ? <TableSkeleton rows={8} cols={8} />
+        : state.failed ? <LoadError onRetry={load}>Could not load the {noun}.</LoadError>
+          : (
+            <Table columns={COLUMNS} rows={state.rows} rowKey={(r) => r.id} onRowClick={(r) => openDetail(r.id)}
+              empty={<Empty>{state.empty ? state.note : `No ${noun} in this period.`}</Empty>}
+              footer={!state.empty && <Pager page={page} total={state.total} pageSize={LIMIT} onPage={setPage} noun={noun} />} />
+          )}
 
       {detail && <InvoiceDetailModal detail={detail} onClose={() => setDetail(null)} />}
     </div>
@@ -144,7 +94,7 @@ function InvoiceDetailModal({ detail, onClose }) {
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="adm-card rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="adm-card rounded-md p-6 w-full max-w-lg max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
         {detail.loading ? (
           <div className="space-y-2">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-8" />)}</div>
         ) : !inv ? (
@@ -158,7 +108,7 @@ function InvoiceDetailModal({ detail, onClose }) {
               </div>
               <div className="flex items-center gap-2">
                 <Btn variant="outline" size="sm" onClick={download} disabled={downloading}>{downloading ? 'Downloading…' : 'Download'}</Btn>
-                <button onClick={onClose} className="adm-t3 text-xl leading-none px-2" aria-label="Close">×</button>
+                <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-sm adm-t2 adm-hoverable adm-focus" aria-label="Close"><Ic d={IC.x} size={18} /></button>
               </div>
             </div>
 

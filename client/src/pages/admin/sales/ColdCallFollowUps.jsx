@@ -4,11 +4,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Card, Btn, Badge, Skeleton } from '../../../components/admin/ui';
+import Ic from '../../../components/admin/Ic';
+import { IC } from '../../../components/admin/icons';
+import { Card, Btn, Badge, Pager, Skeleton, TableSkeleton } from '../../../components/admin/ui';
 import { crmColdCallFollowUps, crmColdCallSetFollowUp, crmColdCallStats } from '../../../services/api';
 import Drawer from '../../../components/admin/seo/Drawer';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
-import { Kpi, HEADING } from './ccUi';
+import { Kpi } from './ccUi';
 import { OUTCOMES, outcomeLabel, outcomeTone, formatPhone, countdown, safeUrl, ago } from './coldCallUtils';
 
 const BASE = '/admin/sales/cold-calling';
@@ -26,9 +28,9 @@ function Reschedule({ value, onSave, onCancel }) {
   const [at, setAt] = useState(value ? toLocalInput(value) : '');
   return (
     <div className="flex items-center gap-1.5">
-      <input type="datetime-local" className="fb-input text-[12.5px] !w-auto !min-h-0 !py-1" value={at} onChange={(e) => setAt(e.target.value)} aria-label="New follow-up time" />
+      <input type="datetime-local" className="fb-input text-[13px] !w-auto !min-h-0 !py-1" value={at} onChange={(e) => setAt(e.target.value)} aria-label="New follow-up time" />
       <Btn size="sm" disabled={!at} onClick={() => onSave(new Date(at).toISOString())}>Save</Btn>
-      <Btn size="sm" variant="ghost" onClick={onCancel}>✕</Btn>
+      <Btn size="sm" variant="ghost" aria-label="Cancel" onClick={onCancel}><Ic d={IC.x} size={13} /></Btn>
     </div>
   );
 }
@@ -63,26 +65,25 @@ export default function ColdCallFollowUps() {
 
   const counts = data?.counts || {};
   const rows = data?.rows || [];
-  const pages = Math.max(1, Math.ceil((data?.total || 0) / pageSize));
   const sel = picked?.lead;
   const pcc = sel?.attributes?.cold_call || {};
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-wrap gap-3">
         <div className="flex-[3_1_620px] grid grid-cols-2 sm:grid-cols-5 gap-3">
           {BUCKETS.map(([k, label, icon, tone, sub]) => (
-            <button key={k} type="button" onClick={() => { setBucket(k); setPage(1); }} className={`!min-h-0 text-left rounded-2xl ${bucket === k ? 'ring-2 ring-[color:var(--adm-accent)]' : ''}`}>
+            <button key={k} type="button" onClick={() => { setBucket(k); setPage(1); }} className={`!min-h-0 text-left rounded-md ${bucket === k ? 'ring-2 ring-[color:var(--adm-accent)]' : ''}`}>
               <Kpi icon={icon} tone={tone} value={counts[k] ?? '—'} label={label} sub={sub} />
             </button>
           ))}
         </div>
         <Card className="flex-[1_1_300px] !p-4">
-          <div className="text-[13.5px] font-bold adm-t1 mb-2" style={HEADING}>Follow-up conversion · 7 days</div>
+          <div className="text-[13px] font-bold adm-t1 mb-2">Follow-up conversion · 7 days</div>
           {!week ? <Skeleton className="h-10" /> : (
             <div className="flex items-center justify-between gap-1 text-center">
               {[['Calls', week.calls], ['Connected', week.connected], ['Interested', week.interested], ['Signed up', week.signedUp]].map(([l, n], i) => (
-                <div key={l} className="flex items-center gap-1">{i > 0 && <span className="adm-t3">→</span>}<div><div className="text-[18px] font-extrabold adm-t1" style={HEADING}>{n}</div><div className="text-[12px] adm-t3">{l}</div></div></div>
+                <div key={l} className="flex items-center gap-1">{i > 0 && <Ic d={IC.chevR} size={13} className="adm-t3" />}<div><div className="text-[18px] font-display font-bold adm-t1">{n}</div><div className="text-[12px] adm-t3">{l}</div></div></div>
               ))}
             </div>
           )}
@@ -91,7 +92,7 @@ export default function ColdCallFollowUps() {
 
       <div className="flex flex-wrap xl:flex-nowrap gap-4 items-start">
         <Card className="w-full xl:w-[220px] xl:shrink-0 !p-4 space-y-3">
-          <div className="flex items-center justify-between"><span className="text-[14px] font-bold adm-t1" style={HEADING}>Filters</span>
+          <div className="flex items-center justify-between"><span className="text-[14px] font-bold adm-t1">Filters</span>
             <button type="button" className="!min-h-0 text-[12px] font-semibold text-maroon" onClick={() => { setFilters({ outcome: '', listId: '', category: '', priority: '', q: '' }); setPage(1); }}>Reset</button></div>
           <label className="block"><span className="text-[12px] font-semibold adm-t3">Search</span>
             <input className="fb-input text-[13px] !w-full !min-h-0 !py-1.5 mt-1" placeholder="Business or phone" value={filters.q} onChange={(e) => setF('q', e.target.value)} /></label>
@@ -121,12 +122,12 @@ export default function ColdCallFollowUps() {
 
         <Card className="flex-1 min-w-0 !p-0 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b adm-border">
-            <div className="text-[15px] font-bold adm-t1" style={HEADING}>Follow-ups <span className="adm-t3 font-medium">({data?.total ?? '…'})</span></div>
+            <div className="text-base leading-6 font-bold adm-t1">Follow-ups <span className="adm-t3 font-medium">({data?.total ?? '…'})</span></div>
             {checked.size > 0 && (editing === 'bulk'
               ? <Reschedule onSave={(at) => act([...checked], { at }, `Rescheduled ${checked.size}`)} onCancel={() => setEditing(null)} />
               : <span className="flex gap-2"><Btn size="sm" variant="outline" onClick={() => setEditing('bulk')}>Reschedule {checked.size}</Btn><Btn size="sm" variant="outline" onClick={() => act([...checked], { done: true }, `Marked ${checked.size} done`)}>Mark done</Btn></span>)}
           </div>
-          {data === null ? <div className="p-4"><Skeleton className="h-64" /></div> : rows.length === 0 ? <div className="p-10 text-center adm-t3 text-[13px]">Nothing here.</div> : (
+          {data === null ? <TableSkeleton rows={6} cols={6} /> : rows.length === 0 ? <div className="p-10 text-center adm-t3 text-[13px]">Nothing here.</div> : (
             <div className="overflow-x-auto">
               <table className="adm-table w-full text-left min-w-[760px]">
                 <thead><tr className="text-[12px] font-semibold adm-t3">
@@ -140,20 +141,20 @@ export default function ColdCallFollowUps() {
                     const overdue = r.nextAt && new Date(r.nextAt) < now;
                     const on = picked?.lead.id === r.lead.id;
                     return (
-                      <tr key={r.lead.id} onClick={() => setPicked(r)} className={`cursor-pointer adm-hoverable ${on ? 'bg-maroon/[0.06]' : ''}`}>
+                      <tr key={r.lead.id} onClick={() => setPicked(r)} className={`cursor-pointer adm-hoverable ${on ? 'bg-[var(--adm-hover)]' : ''}`}>
                         <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label="Select" className="!w-4 !h-4 !min-h-0 !p-0 accent-maroon" checked={checked.has(r.lead.id)}
                           onChange={(e) => setChecked((s) => { const n = new Set(s); if (e.target.checked) n.add(r.lead.id); else n.delete(r.lead.id); return n; })} /></td>
-                        <td className="px-3 py-2.5"><div className="text-[13px] font-semibold adm-t1 truncate max-w-[220px]">{r.lead.business_name || r.lead.name || 'Lead'}</div>{r.hotAt && <div className="text-[12px] font-semibold text-[color:var(--adm-danger)]">🔥 Clicked link {ago(r.hotAt, now)}</div>}{r.lead.profile_id && <div className="text-[12px] font-semibold text-[color:var(--adm-ok)]">✓ Signed up</div>}<div className="text-[12px] adm-t3 truncate max-w-[220px]">{[r.lead.profession, cc.locality].filter(Boolean).join(' · ')}</div></td>
-                        <td className="px-3 py-2.5 text-[12.5px] adm-t2 whitespace-nowrap">{fmt(r.lastCallAt)}</td>
+                        <td className="px-3 py-2.5"><div className="text-[13px] font-semibold adm-t1 truncate max-w-[220px]">{r.lead.business_name || r.lead.name || 'Lead'}</div>{r.hotAt && <div className="text-[12px] font-semibold text-[color:var(--adm-danger)]">Clicked link {ago(r.hotAt, now)}</div>}{r.lead.profile_id && <div className="text-[12px] font-semibold text-[color:var(--adm-ok)]">Signed up</div>}<div className="text-[12px] adm-t3 truncate max-w-[220px]">{[r.lead.profession, cc.locality].filter(Boolean).join(' · ')}</div></td>
+                        <td className="px-3 py-2.5 text-[13px] adm-t2 whitespace-nowrap">{fmt(r.lastCallAt)}</td>
                         <td className="px-3 py-2.5"><Badge tone={outcomeTone(cc.last_outcome)}>{outcomeLabel(cc.last_outcome) || '—'}</Badge>{r.lastNote && <div className="text-[12px] adm-t3 mt-1 truncate max-w-[200px]" title={r.lastNote}>{r.lastNote}</div>}</td>
                         <td className="px-3 py-2.5 whitespace-nowrap">{editing === r.lead.id
                           ? <span onClick={(e) => e.stopPropagation()}><Reschedule value={r.nextAt} onSave={(at) => act([r.lead.id], { at }, 'Rescheduled')} onCancel={() => setEditing(null)} /></span>
-                          : r.nextAt ? <><div className={`text-[12.5px] font-semibold ${overdue ? 'text-[color:var(--adm-danger)]' : 'adm-t1'}`}>{fmt(r.nextAt)}</div><div className={`text-[12px] ${overdue ? 'text-[color:var(--adm-danger)]' : 'adm-t3'}`}>{countdown(r.nextAt, now)}</div></>
+                          : r.nextAt ? <><div className={`text-[13px] font-semibold ${overdue ? 'text-[color:var(--adm-danger)]' : 'adm-t1'}`}>{fmt(r.nextAt)}</div><div className={`text-[12px] ${overdue ? 'text-[color:var(--adm-danger)]' : 'adm-t3'}`}>{countdown(r.nextAt, now)}</div></>
                             : <span className="text-[12px] text-maroon font-semibold">Set a next step</span>}</td>
                         <td className="px-3 py-2.5">{cc.priority ? <Badge tone="warn">{cc.priority}</Badge> : '—'}</td>
                         <td className="px-3 py-2.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                          <button type="button" className="!min-h-0 rounded-lg border adm-border px-2 py-1 text-[12px] font-semibold text-maroon adm-hoverable" onClick={() => navigate(`${BASE}/lead/${r.lead.id}`)}>Call</button>{' '}
-                          <button type="button" className="!min-h-0 rounded-lg border adm-border px-2 py-1 text-[12px] adm-t2 adm-hoverable" onClick={() => setEditing(r.lead.id)}>Reschedule</button>
+                          <button type="button" className="adm-focus min-h-9 sm:!min-h-0 rounded-sm border adm-border px-2 py-1 text-[12px] font-semibold text-maroon adm-hoverable" onClick={() => navigate(`${BASE}/lead/${r.lead.id}`)}>Call</button>{' '}
+                          <button type="button" className="adm-focus min-h-9 sm:!min-h-0 rounded-sm border adm-border px-2 py-1 text-[12px] adm-t2 adm-hoverable" onClick={() => setEditing(r.lead.id)}>Reschedule</button>
                         </td>
                       </tr>
                     );
@@ -162,44 +163,37 @@ export default function ColdCallFollowUps() {
               </table>
             </div>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t adm-border text-[12.5px] adm-t3">
-            <div className="flex items-center gap-1">
-              <Btn size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>‹</Btn>
-              <span className="px-2">Page {page} of {pages}</span>
-              <Btn size="sm" variant="outline" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>›</Btn>
-            </div>
-            <label className="flex items-center gap-2">Rows per page
-              <MeetDropdown size="sm" value={pageSize} onChange={(v) => { setPageSize(Number(v)); setPage(1); }} ariaLabel="Rows per page" options={[12, 25, 50].map((n) => ({ value: n, label: String(n) }))} /></label>
-          </div>
+          <Pager page={page} total={data?.total || 0} pageSize={pageSize} sizes={[12, 25, 50]} noun="leads" onPage={setPage}
+            onPageSize={(n) => { setPageSize(n); setPage(1); }} />
         </Card>
 
         <Drawer open={!!sel} onClose={() => setPicked(null)} width="max-w-md" title={sel?.business_name || sel?.name || 'Lead'} subtitle={sel ? [sel.profession, pcc.locality].filter(Boolean).join(' · ') : ''}>
         {sel && (
           <div className="p-4 space-y-3">
             <div className="flex items-start gap-3">
-              <span className="w-11 h-11 rounded-xl bg-maroon/15 text-maroon font-bold flex items-center justify-center shrink-0" style={HEADING}>{String(sel.business_name || sel.name || '?').slice(0, 2).toUpperCase()}</span>
+              <span className="w-11 h-11 rounded-sm bg-maroon/15 text-maroon font-bold flex items-center justify-center shrink-0">{String(sel.business_name || sel.name || '?').slice(0, 2).toUpperCase()}</span>
               <div className="min-w-0 flex-1 flex flex-wrap gap-1.5 items-center">{pcc.fit && <Badge tone="ok">High fit · {pcc.fit}</Badge>}{pcc.priority && <Badge tone="warn">{pcc.priority}</Badge>}<Badge tone={outcomeTone(pcc.last_outcome)}>{outcomeLabel(pcc.last_outcome) || '—'}</Badge></div>
             </div>
-            <div className="space-y-1.5 text-[12.5px]">
+            <div className="space-y-1.5 text-[13px]">
               {[['Contact', [sel.name, pcc.role].filter(Boolean).join(' · ') || '—'], ['Phone', formatPhone(sel.phone)], ['Email', sel.email || 'Not captured'],
-                ['Address', pcc.address || [pcc.locality, sel.city].filter(Boolean).join(', ') || '—'], ['Rating', pcc.rating ? `${pcc.rating} ★ (${pcc.reviews || 0})` : '—']].map(([k, v]) => (
+                ['Address', pcc.address || [pcc.locality, sel.city].filter(Boolean).join(', ') || '—'], ['Rating', pcc.rating ? `${pcc.rating} out of 5 (${pcc.reviews || 0})` : '—']].map(([k, v]) => (
                 <div key={k} className="grid grid-cols-[72px_1fr] gap-2"><span className="adm-t3">{k}</span><span className="adm-t1 break-words">{v}</span></div>
               ))}
-              {safeUrl(pcc.maps_url) && <a href={safeUrl(pcc.maps_url)} target="_blank" rel="noopener noreferrer" className="font-semibold text-maroon">View on Maps ↗</a>}
+              {safeUrl(pcc.maps_url) && <a href={safeUrl(pcc.maps_url)} target="_blank" rel="noopener noreferrer" className="font-semibold text-maroon">View on Maps</a>}
             </div>
             <div className="border-l-[3px] border-maroon pl-2.5">
-              <div className="text-[13px] font-bold adm-t1" style={HEADING}>Last call</div>
+              <div className="text-[13px] font-bold adm-t1">Last call</div>
               <div className="text-[12px] adm-t3">{fmt(picked.lastCallAt)} · {outcomeLabel(pcc.last_outcome) || '—'}</div>
             </div>
-            {picked.lastNote && <div className="rounded-lg adm-chip p-2.5 text-[12.5px] adm-t2">“{picked.lastNote}”</div>}
-            <div className="border-l-[3px] border-maroon pl-2.5"><div className="text-[13px] font-bold adm-t1" style={HEADING}>Next follow-up</div></div>
-            <div className="flex items-center justify-between gap-2 text-[12.5px]">
+            {picked.lastNote && <div className="rounded-sm adm-chip p-2.5 text-[13px] adm-t2">“{picked.lastNote}”</div>}
+            <div className="border-l-[3px] border-maroon pl-2.5"><div className="text-[13px] font-bold adm-t1">Next follow-up</div></div>
+            <div className="flex items-center justify-between gap-2 text-[13px]">
               <span className="adm-t1">{picked.nextAt ? fmt(picked.nextAt) : 'Not scheduled'}</span>
               {picked.nextAt && new Date(picked.nextAt) < now && <Badge tone="danger">{countdown(picked.nextAt, now)}</Badge>}
             </div>
             {editing === `p:${sel.id}` && <Reschedule value={picked.nextAt} onSave={(at) => act([sel.id], { at }, 'Rescheduled')} onCancel={() => setEditing(null)} />}
             <div className="grid grid-cols-2 gap-2 pt-1">
-              <Link to={`${BASE}/lead/${sel.id}`} className="col-span-2 inline-flex justify-center items-center rounded-xl py-2 text-[13px] font-semibold bg-maroon text-white hover:bg-action-dark">Call now</Link>
+              <Link to={`${BASE}/lead/${sel.id}`} className="col-span-2 inline-flex justify-center items-center rounded-sm py-2 text-[13px] font-semibold bg-maroon text-white hover:bg-action-dark">Call now</Link>
               <Btn variant="outline" className="justify-center" onClick={() => setEditing(`p:${sel.id}`)}>Reschedule</Btn>
               <Btn variant="outline" className="justify-center" onClick={() => act([sel.id], { done: true }, 'Marked done')}>Mark done</Btn>
             </div>

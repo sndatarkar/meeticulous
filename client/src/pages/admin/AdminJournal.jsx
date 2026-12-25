@@ -1,11 +1,12 @@
-import { useState, useEffect, useCallback, Fragment } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   adminFinanceJournals, adminFinanceJournal, adminFinanceAccounts,
   adminFinanceAdjustment, adminFinanceReversal, adminFinanceBankTransfer, adminFinanceRefund,
 } from '../../services/api';
 import toast from 'react-hot-toast';
 import MeetDropdown from '../../components/ui/MeetDropdown';
-import { PageHeader, Btn, Skeleton } from '../../components/admin/ui';
+import { PageHeader, Btn, FilterBar, SearchBox, Table, TableSkeleton, Pager, openDetail } from '../../components/admin/ui';
+import { Empty, FIELD, Field, LoadError, matches } from './pageBits';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 
 // Journal browser — append-only double-entry record. Corrections happen ONLY
@@ -29,6 +30,38 @@ const OWNER_BY_CODE = {
 };
 const ownerOf = (code) => OWNER_BY_CODE[code] || '—';
 
+// The lines of one entry, inside its side panel.
+const EntryLines = ({ lines, total }) => (
+  <section className="adm-card overflow-x-auto rounded-md p-4">
+    <h3 className="!mb-3 text-[14px] leading-5 font-bold adm-t1">Debits and credits</h3>
+    <table className="w-full text-[13px]">
+      <thead>
+        <tr className="text-left text-[12px] adm-t3">
+          <th className="py-1.5 pr-3 font-semibold">Account</th>
+          <th className="py-1.5 pr-3 font-semibold">Who gets it</th>
+          <th className="py-1.5 pr-3 text-right font-semibold">Debit</th>
+          <th className="py-1.5 text-right font-semibold">Credit</th>
+        </tr>
+      </thead>
+      <tbody>
+        {lines.map((l) => (
+          <tr key={l.id} className="border-t adm-border">
+            <td className="py-2 pr-3 adm-t1"><span className="mr-2 font-mono adm-t3">{l.chart_of_accounts?.code}</span>{l.chart_of_accounts?.name}</td>
+            <td className="py-2 pr-3 adm-t2">{ownerOf(l.chart_of_accounts?.code)}</td>
+            <td className="py-2 pr-3 text-right tabular-nums adm-t1">{Number(l.debit) > 0 ? inr(l.debit) : ''}</td>
+            <td className="py-2 text-right tabular-nums adm-t2">{Number(l.credit) > 0 ? inr(l.credit) : ''}</td>
+          </tr>
+        ))}
+        <tr className="border-t adm-border font-semibold adm-t1">
+          <td colSpan={2} className="py-2 pr-3">Entry total</td>
+          <td className="py-2 pr-3 text-right tabular-nums">{inr(total)}</td>
+          <td className="py-2 text-right tabular-nums">{inr(total)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+);
+
 const emptyLine = () => ({ account_code: '', debit: '', credit: '' });
 
 const AdminJournal = () => {
@@ -37,8 +70,9 @@ const AdminJournal = () => {
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState({ source_type: '', from: '', to: '' });
   const [loading, setLoading] = useState(true);
-  const [expanded, setExpanded] = useState(null);   // journal id → { entry, lines }
-  const [lineCache, setLineCache] = useState({});
+  const [failed, setFailed] = useState(false);
+  const [search, setSearch] = useState('');
+  const lineCache = useRef({});                     // journal id → lines, kept once an entry was opened
   const [modal, setModal] = useState(null);          // 'adjustment' | 'transfer' | null
   const [accounts, setAccounts] = useState([]);
   const [adjLines, setAdjLines] = useState([emptyLine(), emptyLine()]);
@@ -49,7 +83,7 @@ const AdminJournal = () => {
   const limit = 25;
 
   const fetchJournals = useCallback(async () => {
-    setLoading(true);
+    setLoading(true); setFailed(false);
     try {
       const params = { page };
       if (filters.source_type) params.source_type = filters.source_type;
@@ -60,6 +94,7 @@ const AdminJournal = () => {
       setTotal(data.total || 0);
     } catch (e) {
       toast.error(e.response?.data?.message || 'Failed to load journal');
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -68,16 +103,16 @@ const AdminJournal = () => {
   useEffect(() => { fetchJournals(); }, [fetchJournals]);
   useEffect(() => { adminFinanceAccounts().then((r) => setAccounts(r.data.accounts || [])).catch(() => {}); }, []);
 
-  const toggle = async (id) => {
-    if (expanded === id) return setExpanded(null);
-    setExpanded(id);
-    if (!lineCache[id]) {
-      try {
-        const { data } = await adminFinanceJournal(id);
-        setLineCache((c) => ({ ...c, [id]: data.lines || [] }));
-      } catch { toast.error('Failed to load lines'); }
-    }
-  };
+  const openEntry = (j) => openDetail({
+    title: j.journal_number, subtitle: `Journal entry · ${fmt(j.journal_date)}`, icon: 'receipt', badge: j.source_type, badgeTone: 'info', description: j.description,
+    notes: ['Posted entries are permanent. Use Reverse in the list to post a mirror entry.'],
+    actions: [{ label: 'Open Ledger', to: '/admin/finance/ledger' }],
+    load: async () => {
+      const lines = lineCache.current[j.id] || (lineCache.current[j.id] = (await adminFinanceJournal(j.id)).data.lines || []);
+      const amount = lines.reduce((s, l) => s + (Number(l.debit) || 0), 0);
+      return { value: inr(amount), caption: 'Entry total', content: <EntryLines lines={lines} total={amount} /> };
+    },
+  });
 
   const reverse = async (id) => {
     if (!await confirmDialog('Post a reversal entry mirroring this journal entry?')) return;
@@ -129,12 +164,18 @@ const AdminJournal = () => {
     finally { setSaving(false); }
   };
 
-  const totalPages = Math.max(1, Math.ceil(total / limit));
-  const entryAmount = (id) => {
-    const lines = lineCache[id];
-    if (!lines) return null;
-    return lines.reduce((s, l) => s + (Number(l.debit) || 0), 0);
-  };
+  const shown = journals.filter((j) => matches(j, search, ['journal_number', 'description', 'source_type']));
+  const setFilter = (patch) => { setPage(1); setFilters((f) => ({ ...f, ...patch })); };
+  const filtered = filters.source_type || filters.from || filters.to;
+  const columns = [
+    { key: 'journal_number', label: 'Entry', className: 'whitespace-nowrap', render: (j) => <span className="font-mono font-semibold adm-t1">{j.journal_number}</span> },
+    { key: 'journal_date', label: 'Date', className: 'whitespace-nowrap', render: (j) => fmt(j.journal_date) },
+    { key: 'source_type', label: 'Source', render: (j) => <span className="rounded-sm px-2 py-1 font-mono text-[12px] adm-chip adm-t2">{j.source_type}</span> },
+    { key: 'description', label: 'Description', className: 'hidden md:table-cell', render: (j) => <span className="block max-w-[360px] truncate">{j.description || '—'}</span> },
+    { key: 'actions', label: 'Actions', className: 'text-right', render: (j) => (
+      <button type="button" className="rounded-sm px-2 text-[13px] font-semibold text-maroon hover:underline adm-focus sm:!min-h-0" onClick={(e) => { e.stopPropagation(); reverse(j.id); }}>Reverse</button>
+    ) },
+  ];
 
   // Client-side balance gate for the adjustment modal — catch an unbalanced or
   // single-sided entry before the server 400 round-trip.
@@ -144,139 +185,61 @@ const AdminJournal = () => {
   const adjBalanced = adjFilled.length >= 2 && adjDebit > 0 && adjDebit === adjCredit;
 
   return (
-    <div>
-      <PageHeader title="Journal" subtitle={`Append-only double-entry record. ${total} entr${total === 1 ? 'y' : 'ies'}.`}
+    <div className="space-y-5">
+      <PageHeader title="Journal" subtitle={loading || failed ? 'Append-only double-entry record.' : `Append-only double-entry record. ${total} entr${total === 1 ? 'y' : 'ies'}.`}
         actions={<>
-          <Btn variant="outline" size="sm" onClick={() => setModal('refund')}>Record refund</Btn>
-          <Btn variant="outline" size="sm" onClick={() => setModal('transfer')}>Record bank transfer</Btn>
-          <Btn size="sm" onClick={() => setModal('adjustment')}>New adjustment</Btn>
+          <Btn variant="outline" size="sm" icon="refresh" onClick={() => setModal('refund')}>Record refund</Btn>
+          <Btn variant="outline" size="sm" icon="swap" onClick={() => setModal('transfer')}>Record bank transfer</Btn>
+          <Btn size="sm" icon="plus" onClick={() => setModal('adjustment')}>New adjustment</Btn>
         </>} />
 
-      {/* Filters */}
-      <div className="flex flex-wrap items-end gap-3 mb-4">
-        <div>
-          <label className="block text-[12px] font-medium adm-t3 mb-1">Source</label>
-          <MeetDropdown size="sm" ariaLabel="Source" value={filters.source_type}
-            onChange={(v) => { setPage(1); setFilters((f) => ({ ...f, source_type: v })); }}
+      <FilterBar className="!mb-0 !items-end">
+        <Field label="Search this page" className="w-full sm:w-auto sm:flex-1">
+          <SearchBox value={search} onChange={setSearch} placeholder="Entry, description or source" />
+        </Field>
+        <Field label="Source">
+          <MeetDropdown size="sm" ariaLabel="Source" value={filters.source_type} onChange={(v) => setFilter({ source_type: v })}
             options={[{ value: '', label: 'All sources' }, ...SOURCES.map((s) => ({ value: s, label: s }))]} />
-        </div>
-        <div>
-          <label className="block text-[12px] font-medium adm-t3 mb-1">From</label>
-          <input type="date" className="fb-input adm-t1 text-sm" value={filters.from}
-            onChange={(e) => { setPage(1); setFilters((f) => ({ ...f, from: e.target.value })); }} />
-        </div>
-        <div>
-          <label className="block text-[12px] font-medium adm-t3 mb-1">To</label>
-          <input type="date" className="fb-input adm-t1 text-sm" value={filters.to}
-            onChange={(e) => { setPage(1); setFilters((f) => ({ ...f, to: e.target.value })); }} />
-        </div>
-      </div>
+        </Field>
+        <Field label="From"><input type="date" className={FIELD} value={filters.from} onChange={(e) => setFilter({ from: e.target.value })} /></Field>
+        <Field label="To"><input type="date" className={FIELD} value={filters.to} onChange={(e) => setFilter({ to: e.target.value })} /></Field>
+        {(search || filtered) && <Btn variant="outline" size="sm" onClick={() => { setSearch(''); setFilter({ source_type: '', from: '', to: '' }); }}>Clear</Btn>}
+      </FilterBar>
 
-      {loading ? (
-        <div className="space-y-2">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12" />)}</div>
-      ) : journals.length === 0 ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3">No journal entries match these filters.</div>
-      ) : (
-        <div className="adm-card rounded-2xl overflow-x-auto">
-          <table className="adm-table w-full text-sm">
-            <thead>
-              <tr className="text-left text-[12px] adm-t3 border-b adm-border">
-                <th className="px-4 py-3 font-semibold">Entry</th>
-                <th className="px-4 py-3 font-semibold">Date</th>
-                <th className="px-4 py-3 font-semibold">Source</th>
-                <th className="px-4 py-3 font-semibold hidden md:table-cell">Description</th>
-                <th className="px-4 py-3 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {journals.map((j) => (
-                <Fragment key={j.id}>
-                  <tr className="border-b adm-border last:border-0 adm-hoverable cursor-pointer" onClick={() => toggle(j.id)}>
-                    <td className="px-4 py-3 whitespace-nowrap font-mono text-[12px] font-semibold adm-t2">{j.journal_number}</td>
-                    <td className="px-4 py-3 text-[12px] adm-t3 whitespace-nowrap">{fmt(j.journal_date)}</td>
-                    <td className="px-4 py-3"><span className="text-[12px] font-mono px-2 py-1 rounded adm-chip adm-t2">{j.source_type}</span></td>
-                    <td className="px-4 py-3 hidden md:table-cell text-[12px] adm-t3 truncate max-w-[280px]">{j.description || '—'}</td>
-                    <td className="px-4 py-3 text-right">
-                      <button className="text-[12px] adm-t3 underline min-h-[44px] px-2" onClick={(e) => { e.stopPropagation(); reverse(j.id); }}>Reverse</button>
-                    </td>
-                  </tr>
-                  {expanded === j.id && (
-                    <tr className="bg-[var(--adm-hover)] border-b adm-border">
-                      <td colSpan={5} className="px-6 py-3">
-                        {!lineCache[j.id] ? (
-                          <Skeleton className="h-8" />
-                        ) : (
-                          <table className="w-full text-[12px]">
-                            <thead>
-                              <tr className="text-left text-[12px] adm-t3">
-                                <th className="py-1 pr-3 font-semibold">Account</th>
-                                <th className="py-1 pr-3 font-semibold" />
-                                <th className="py-1 pr-3 font-semibold">Who gets it</th>
-                                <th className="py-1 pr-3 font-semibold text-right">Debit</th>
-                                <th className="py-1 font-semibold text-right">Credit</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {lineCache[j.id].map((l) => (
-                                <tr key={l.id}>
-                                  <td className="py-1 pr-3 font-mono adm-t3">{l.chart_of_accounts?.code}</td>
-                                  <td className="py-1 pr-3 adm-t2">{l.chart_of_accounts?.name}</td>
-                                  <td className="py-1 pr-3">
-                                    <span className="text-[12px] px-2 py-0.5 rounded adm-chip adm-t2">{ownerOf(l.chart_of_accounts?.code)}</span>
-                                  </td>
-                                  <td className="py-1 pr-3 text-right tabular-nums">{Number(l.debit) > 0 ? inr(l.debit) : ''}</td>
-                                  <td className="py-1 text-right tabular-nums adm-t3">{Number(l.credit) > 0 ? inr(l.credit) : ''}</td>
-                                </tr>
-                              ))}
-                              <tr className="border-t adm-border">
-                                <td colSpan={3} className="py-1 pr-3 adm-t3">Entry total</td>
-                                <td className="py-1 pr-3 text-right tabular-nums font-semibold">{inr(entryAmount(j.id))}</td>
-                                <td className="py-1 text-right tabular-nums font-semibold adm-t3">{inr(entryAmount(j.id))}</td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        )}
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4">
-          <Btn variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Btn>
-          <span className="text-[12px] adm-t3">Page {page} of {totalPages}</span>
-          <Btn variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</Btn>
-        </div>
-      )}
+      {loading ? <TableSkeleton rows={8} cols={5} />
+        : failed ? <LoadError onRetry={fetchJournals}>Could not load the journal.</LoadError>
+          : (
+            <Table columns={columns} rows={shown} rowKey={(j) => j.id} onRowClick={openEntry}
+              empty={!total && <Empty>{filtered ? 'No journal entries match these filters.' : 'No journal entries yet.'}</Empty>}
+              footer={<>
+                {total > 0 && !shown.length && <Empty>Nothing on this page matches that search. Other pages may.</Empty>}
+                <Pager page={page} total={total} pageSize={limit} onPage={setPage} noun="entries" />
+              </>} />
+          )}
 
       {/* Manual-entry modal */}
       {modal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
-          <div className="adm-card rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-auto">
+          <div className="adm-card rounded-md p-6 w-full max-w-lg max-h-[90vh] overflow-auto">
             {modal === 'refund' ? (
               <>
-                <h2 className="font-bold adm-t1 mb-1">Record refund</h2>
+                <h2 className="!mb-1 text-base leading-6 font-bold adm-t1">Record refund</h2>
                 <p className="text-[12px] adm-t3 mb-4">
                   For a refund issued in the Razorpay dashboard. Posts the balanced REFUND entry
                   from the booking snapshot (host price → Vendor Payables/TDS/TCS/commission,
                   fee only on a full refund, non-recoverable gateway → Refund Losses).
                 </p>
                 <label className="block text-[12px] font-medium adm-t3 mb-1">Booking ID</label>
-                <input type="text" className="fb-input adm-t1 text-sm w-full mb-3 font-mono" value={refund.booking_id} placeholder="booking uuid"
+                <input type="text" className={`${FIELD} mb-3 font-mono`} value={refund.booking_id} placeholder="booking uuid"
                   onChange={(e) => setRefund((r) => ({ ...r, booking_id: e.target.value }))} />
                 <label className="block text-[12px] font-medium adm-t3 mb-1">Refund amount (₹)</label>
-                <input type="number" min="0.01" step="0.01" className="fb-input adm-t1 text-sm w-full mb-3 tabular-nums" value={refund.amount}
+                <input type="number" min="0.01" step="0.01" className={`${FIELD} mb-3 tabular-nums`} value={refund.amount}
                   onChange={(e) => setRefund((r) => ({ ...r, amount: e.target.value }))} />
                 <label className="block text-[12px] font-medium adm-t3 mb-1">Razorpay refund id / reference <span className="adm-t3">(optional, dedupes)</span></label>
-                <input type="text" className="fb-input adm-t1 text-sm w-full mb-3" value={refund.reference} placeholder="rfnd_..."
+                <input type="text" className={`${FIELD} mb-3`} value={refund.reference} placeholder="rfnd_..."
                   onChange={(e) => setRefund((r) => ({ ...r, reference: e.target.value }))} />
                 <label className="flex items-center gap-2 text-[12px] adm-t2 mb-5 cursor-pointer">
-                  <input type="checkbox" checked={refund.reverse_payout}
+                  <input type="checkbox" className="h-4 !min-h-0 !w-4 accent-[var(--mt-maroon)]" checked={refund.reverse_payout}
                     onChange={(e) => setRefund((r) => ({ ...r, reverse_payout: e.target.checked }))} />
                   Also reverse the held host payout (recommended)
                 </label>
@@ -289,13 +252,13 @@ const AdminJournal = () => {
               </>
             ) : modal === 'transfer' ? (
               <>
-                <h2 className="font-bold adm-t1 mb-1">Record bank transfer</h2>
+                <h2 className="!mb-1 text-base leading-6 font-bold adm-t1">Record bank transfer</h2>
                 <p className="text-[12px] adm-t3 mb-4">Razorpay settlement received in the bank account. DR Bank / CR Razorpay Receivable.</p>
                 <label className="block text-[12px] font-medium adm-t3 mb-1">Amount (₹)</label>
-                <input type="number" min="0.01" step="0.01" className="fb-input adm-t1 text-sm w-full mb-3" value={transfer.amount}
+                <input type="number" min="0.01" step="0.01" className={`${FIELD} mb-3`} value={transfer.amount}
                   onChange={(e) => setTransfer((t) => ({ ...t, amount: e.target.value }))} />
                 <label className="block text-[12px] font-medium adm-t3 mb-1">Settlement reference</label>
-                <input type="text" className="fb-input adm-t1 text-sm w-full mb-5" value={transfer.reference} placeholder="setl_..."
+                <input type="text" className={`${FIELD} mb-5`} value={transfer.reference} placeholder="setl_..."
                   onChange={(e) => setTransfer((t) => ({ ...t, reference: e.target.value }))} />
                 <div className="flex justify-end gap-2">
                   <Btn variant="ghost" size="sm" onClick={() => setModal(null)}>Cancel</Btn>
@@ -306,10 +269,10 @@ const AdminJournal = () => {
               </>
             ) : (
               <>
-                <h2 className="font-bold adm-t1 mb-1">New adjustment entry</h2>
+                <h2 className="!mb-1 text-base leading-6 font-bold adm-t1">New adjustment entry</h2>
                 <p className="text-[12px] adm-t3 mb-4">Debits must equal credits. Posted entries are permanent.</p>
                 <label className="block text-[12px] font-medium adm-t3 mb-1">Description</label>
-                <input type="text" className="fb-input adm-t1 text-sm w-full mb-3" value={adjDesc} onChange={(e) => setAdjDesc(e.target.value)} />
+                <input type="text" className={`${FIELD} mb-3`} value={adjDesc} onChange={(e) => setAdjDesc(e.target.value)} />
                 {adjLines.map((l, i) => (
                   <div key={i} className="flex flex-wrap gap-2 mb-2">
                     <div className="flex-1 min-w-full sm:min-w-0">
@@ -317,9 +280,9 @@ const AdminJournal = () => {
                         onChange={(v) => setAdjLines((ls) => ls.map((x, j) => (j === i ? { ...x, account_code: v } : x)))}
                         options={accounts.map((a) => ({ value: a.code, label: `${a.code} — ${a.name}` }))} />
                     </div>
-                    <input type="number" min="0" step="0.01" placeholder="Debit" className="fb-input adm-t1 text-sm w-24 tabular-nums" value={l.debit}
+                    <input type="number" min="0" step="0.01" placeholder="Debit" className={`${FIELD} !w-24 tabular-nums`} value={l.debit}
                       onChange={(e) => setAdjLines((ls) => ls.map((x, j) => (j === i ? { ...x, debit: e.target.value, credit: '' } : x)))} />
-                    <input type="number" min="0" step="0.01" placeholder="Credit" className="fb-input adm-t1 text-sm w-24 tabular-nums" value={l.credit}
+                    <input type="number" min="0" step="0.01" placeholder="Credit" className={`${FIELD} !w-24 tabular-nums`} value={l.credit}
                       onChange={(e) => setAdjLines((ls) => ls.map((x, j) => (j === i ? { ...x, credit: e.target.value, debit: '' } : x)))} />
                   </div>
                 ))}
