@@ -223,7 +223,6 @@
   border-radius: var(--radius-pill); background: var(--mt-blush); color: var(--mt-maroon); font-size: var(--text-caption); font-weight: var(--weight-semibold); }
 .host-profile .mp-title { margin: var(--space-4) 0 var(--space-2); font: var(--weight-black) var(--text-h1)/1.02 var(--font-display); letter-spacing: -0.035em; color: var(--fg-heading); }
 @media (max-width: 767px) { .host-profile .mp-title { font-size: var(--text-h3); } }
-.mp-serif { display: block; font: italic 400 var(--text-h4)/1.2 var(--font-script); color: var(--mt-ink); }
 .mp-lede { margin: var(--space-4) 0 0; font-size: var(--text-body-s); line-height: 1.6; color: var(--fg-2); }
 
 .mp-bento { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
@@ -421,7 +420,7 @@
 .mp-how-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-5); flex-wrap: wrap; margin-bottom: var(--space-7); }
 .host-profile .mp-how-title { margin: 0; font: var(--weight-black) var(--text-h3)/1.05 var(--font-display); letter-spacing: -0.035em; color: var(--mt-white); }
 .mp-how-sub { margin: 0; font-size: var(--text-body-s); font-weight: 500; color: var(--profile-accent-light, var(--mt-blush)); }
-.mp-how-sub em { font: italic 400 var(--text-body-l)/1 var(--font-script); color: var(--mt-white); }
+.mp-how-sub em { font-style: normal; font-weight: 600; color: var(--mt-white); }
 .mp-how-steps { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
 .mp-how-steps li { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: var(--space-6); border-radius: var(--radius-lg); background: var(--profile-accent-deeper, var(--maroon-900)); }
 .mp-how-n { align-self: flex-start; display: inline-flex; align-items: center; height: 26px; padding: 0 var(--space-4); border-radius: var(--radius-pill);
@@ -517,7 +516,6 @@
 .mp-hero .mpass-stage { max-width: 560px; }
 .host-profile .mp-title--program { font-size: var(--text-h2); margin-top: var(--space-4); }
 .mp-byline { margin: var(--space-2) 0 0; font-size: var(--text-body-s); color: var(--fg-2); }
-.mp-serif-inline { font: italic 400 var(--text-body-l)/1 var(--font-script); color: var(--mt-ink); }
 @media (max-width: 1023px) { .mp-hero { grid-template-columns: 1fr; } .mp-hero .mpass-stage { max-width: 520px; } }
 @media (max-width: 767px) { .host-profile .mp-title--program { font-size: var(--text-h3); } }
 

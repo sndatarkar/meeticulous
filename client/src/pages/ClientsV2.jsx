@@ -122,7 +122,7 @@ export const groupRecent = (rows, now = Date.now()) => {
 // Press feedback (Emil Kowalski's rule): a button dips to 0.97 on press with a
 // strong ease-out, so a tap feels answered. Press only, never hover (Kept).
 export const press = 'transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:active:scale-100 touch-manipulation select-none [-webkit-touch-callout:none]';
-const serif = 'font-serif font-normal italic text-pink';
+const bandAccent = 'not-italic text-pink';
 const bandBtn = `inline-flex h-11 items-center gap-2 rounded-[12px] px-5 text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-pink ${press}`;
 export const BandPrimary = ({ children, href, ...p }) => (href
   ? <a href={href} target="_blank" rel="noreferrer" className={cn(bandBtn, 'bg-white text-maroon hover:bg-pink-100')}>{children}</a>
@@ -153,7 +153,7 @@ export const ClientsProPreview = () => {
     <div className="flex flex-col gap-6">
       <PageHeading title="Clients" />
       <InsightBand mascot="tara" eyebrow={`${PREMIUM_PLAN.name} feature`}
-        title={<>Everyone who booked you, <em className={serif}>in one place.</em></>}
+        title={<>Everyone who booked you, <em className={bandAccent}>in one place.</em></>}
         sub="See each client's visits, lifetime spend and your private notes, and spot the regulars who stopped coming."
         actions={<BandPrimary onClick={() => navigate('/dashboard/upgrade?src=crm')}>Upgrade to {PREMIUM_PLAN.name} <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></BandPrimary>} />
       <section aria-label="Preview of the client list" className="overflow-hidden rounded-[24px] bg-white">
@@ -324,7 +324,7 @@ const ClientsV2 = () => {
     const share = bookingUrl ? `https://wa.me/?text=${encodeURIComponent(`Book a session with me: ${bookingUrl}`)}` : null;
     band = (
       <InsightBand mascot="pal" compact className="sm:py-7" eyebrow="Your clients"
-        title={<>Your first client <em className={serif}>lands here.</em></>}
+        title={<>Your first client <em className={bandAccent}>lands here.</em></>}
         sub="Everyone who books and pays shows up on their own, with their visits, spend and your notes."
         actions={(
           <>
@@ -337,7 +337,7 @@ const ClientsV2 = () => {
     const one = facts.lapsing === 1;
     band = (
       <InsightBand mascot="pal" compact className="sm:py-7" eyebrow="Win back"
-        title={<>{facts.lapsing} {one ? 'regular hasn’t' : 'regulars haven’t'} booked <em className={serif}>in two months.</em></>}
+        title={<>{facts.lapsing} {one ? 'regular hasn’t' : 'regulars haven’t'} booked <em className={bandAccent}>in two months.</em></>}
         sub={`${inr(facts.lapsingValue)} of lifetime value between ${one ? 'them' : 'them all'}. A friendly WhatsApp is often all it takes.`}
         actions={segment === 'lapsing'
           ? <BandPrimary onClick={() => showSegment('all')}>Show everyone</BandPrimary>
@@ -347,8 +347,8 @@ const ClientsV2 = () => {
     band = (
       <InsightBand mascot="pal" compact className="sm:py-7" eyebrow="Your clients"
         title={facts.repeat
-          ? <>{facts.repeat} of {facts.total} <em className={serif}>came back for more.</em></>
-          : <>{facts.total} {facts.total === 1 ? 'client' : 'clients'} so far. <em className={serif}>Bring them back.</em></>}
+          ? <>{facts.repeat} of {facts.total} <em className={bandAccent}>came back for more.</em></>
+          : <>{facts.total} {facts.total === 1 ? 'client' : 'clients'} so far. <em className={bandAccent}>Bring them back.</em></>}
         sub={facts.repeat
           ? 'No one has gone quiet for long. Your regulars show here first if they do.'
           : 'Nobody has booked twice yet. A note after their visit makes the second booking likelier.'}
