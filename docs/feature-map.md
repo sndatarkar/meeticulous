@@ -33,7 +33,7 @@
 - **Invariants:**
   - **Razorpay is the source of truth; verify signatures server-side; never trust client pricing** — always snapshot.
   - Webhook `payment.captured` **binds** before finalising: payment's `order_id` must equal the booking's `razorpay_order_id` **and** `amount` must equal `customer_total` (paise); **bail on any kinded payment** (`notes.kind`, e.g. `reschedule_fee`) so a fee capture can't flip the booking paid (audit C3). Exception: `course` payments go to `captureCourseOrder` (courseController), which fetches the Razorpay **order**, trusts only its notes, and checks the amount; a mismatch grants nothing and alerts an admin.
-  - Pricing is caller-injected — **nothing about plans or rates is hardcoded** in `pricingEngine.js`. `commission% = plan row`; `commissionGst` is **extracted** (`commission − commission/(1+gstRate)`), not added. **TDS (194-O) + TCS (Sec 52) are flat 1% each on the base price**, govt's money, behind flag `tds_tcs_v2`. `payout = price − commission − razorpayFee − tds − tcs`.
+  - Pricing is caller-injected — **nothing about plans or rates is hardcoded** in `pricingEngine.js`. `commission% = plan row`; `commissionGst` is **extracted** (`commission − commission/(1+gstRate)`), not added. **TDS (194-O) + TCS (Sec 52) are flat 1% each on the base price**, govt's money, behind flag `tds_tcs_v2`. `payout = price − commission − razorpayFee − tds − tcs` on Pro appointments; on goods and Starter appointments the commission includes them, so `payout = price − commission` (extra no-PAN TDS still comes off a Starter appointment). See `docs/payment-model.md` v6.
   - Reschedule fee (`services/rescheduleFee.js`): the slot is checked **before** the fee order is created, and a captured fee no move has used covers the guest's next try. One payment backs one move (`reschedule_payments` unique index).
   - A paid booking/product is **not our sale** — we invoice only our fee + commission.
 - **Tables/flags:** `bookings`, `product_purchases`, `plan_purchases`, `payout_requests`, ledger tables; flag `tds_tcs_v2`, `reschedule_fee`.
@@ -243,7 +243,7 @@
 - **Client:** `UpgradePlan.jsx`
 - **Plans:** `free` (Starter, ₹0), `premium` (Pro, ₹199/mo or ₹1,199/yr incl. GST)
 - **DB Tables:** `profiles` (plan, plan_expires_at), `plan_purchases`
-- **Commission:** Starter 9% of appointments, 12% of products/courses/memberships; Pro 0% / 6% (goods all-in). Stored in `subscription_plans.commission_rates`, read through `planService.getRate`, edited in Admin → Plans; website copy in `client/src/data/plans.js`.
+- **Commission:** Starter 9% of appointments, 12% of products/courses/memberships; Pro 0% / 6% (goods and Starter appointments all-in). Stored in `subscription_plans.commission_rates`, read through `planService.getRate`, edited in Admin → Plans; website copy in `client/src/data/plans.js`.
 - **Related:** Pricing Engine, Payments
 
 ---

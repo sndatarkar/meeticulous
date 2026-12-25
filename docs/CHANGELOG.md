@@ -26,6 +26,13 @@ The public, user-facing release notes live in `client/src/data/changelog.js` (re
 | H | Himalaya | Q | Qila | Z | Zorawar |
 | I | Indra | R | Rudra | | |
 
+### Waiting for the next release
+
+Add this to `client/src/data/changelog.js` in the ship that switches the new Starter rate on (with its version, date and the matching line in `server/services/sitemapService.js`), not before:
+
+- **New:** On Starter, our 9% on appointments now covers the payment charge, GST, TDS and TCS. You charge ₹1,000, you get ₹910, with your PAN on file. It applies to bookings made from this release on.
+- **Improved:** Pricing, plan and fee pages, help articles and guides now show the full bill on a ₹1,000 booking.
+
 ### Calendar so far
 
 | Version | Name | Prod date | Old public version(s) |

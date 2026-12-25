@@ -1,6 +1,6 @@
-# Payment Model — Marketplace (v5)
+# Payment Model — Marketplace (v6)
 
-**Version:** v5 — the v4 marketplace model at pricing v2 rates and all-in goods commission.
+**Version:** v6 — the v4 marketplace model at pricing v2 rates, with all-in commission on goods and on Starter appointments.
 **Status:** Live. This is the model the running product implements
 (`server/lib/pricingEngine.js`) and the model every legal page describes.
 **Supersedes:** Merchant of Record (v3) — never shipped; the product was always a
@@ -16,7 +16,7 @@ marketplace, and the MoR legal set (PR #564) was reverted to marketplace on 6 Au
 1. The **host is the seller** of the service. The contract for the service is **between the host and the guest**.
 2. **Meeticulous is the marketplace.** It lists, books, collects payment, and supports — and charges a booking fee (to the guest) and, on some plans, a commission (to the host).
 3. Meeticulous invoices **only its own fee + commission**, under its GSTIN. It never invoices the host's service price.
-4. The guest's money for the host's price is **collected and remitted to the host**, net of the payment-gateway charge and statutory TDS/TCS. It is not Meeticulous's revenue.
+4. The guest's money for the host's price is **collected and remitted to the host**, net of our commission and, where the commission does not include them, the payment-gateway charge and statutory TDS/TCS. It is not Meeticulous's revenue.
 
 **Payment runs through Razorpay, an RBI-authorised payment aggregator.** Meeticulous's own
 revenue is the Platform Fee. The host's price is the host's money, passing through to the host.
@@ -49,13 +49,15 @@ Rates live in `subscription_plans.commission_rates` and are read through `planSe
 
 | Plan | Platform Fee (to guest) | Commission on appointments | Commission on products, courses, memberships |
 |---|---|---|---|
-| **Starter** (free) | ₹10, GST included | **9%** | **12%, all-in** |
+| **Starter** (free) | ₹10, GST included | **9%, all-in** | **12%, all-in** |
 | **Pro** | ₹10, GST included | **0%**, no monthly limit | **6%, all-in** |
 | **Enterprise** | as agreed | as agreed | as agreed |
 
 The Platform Fee is charged to the guest, on appointments of ₹300 or more only. Commission is charged to the
-host and is GST-inclusive. **All-in** means Meeticulous pays the gateway fee and the host's TDS/TCS out of its
-commission, so the host keeps exactly 88% (Starter) or 94% (Pro). On appointments the host bears both.
+host and is GST-inclusive. **All-in** means the commission includes the gateway charge and TDS/TCS at standard
+rates, so the host keeps exactly 91% on Starter appointments, and 88% (Starter) or 94% (Pro) on goods. TDS and
+TCS are still computed, deposited and reported at the same amounts. On **Pro appointments** the gateway charge
+and TDS/TCS come off the host's payout.
 
 Subscriptions: Starter free; Pro ₹199/month or ₹1,199/year, GST included (₹899/year for the founding 100).
 
@@ -67,12 +69,13 @@ The host sets the price they want. The guest's total and the host's payout are c
 
 ```
 Appointment   Guest pays  =  price + ₹10 (GST inside: 8.47 + 1.53; none under ₹300)
-              Host payout =  price − commission − gatewayCharge − TDS − TCS
+   on Starter Host payout =  price − commission   (PAN on file; see 5.7)
+   on Pro     Host payout =  price − commission − gatewayCharge − TDS − TCS
 Goods         Guest pays  =  price
               Host payout =  price − commission
 ```
 
-- `commission` = plan % of price, **GST-inclusive** (₹90 on ₹1,000 = ₹76.27 + ₹13.73 GST).
+- `commission` = plan % of price, **GST-inclusive** (₹90 on ₹1,000).
 - `TDS` (194-O) and `TCS` (§52) rates come from `platform_settings` and are applied by
   `pricingEngine.resolveWithholding`; `/host-fees` §3 is the published statement of them.
 
@@ -84,10 +87,13 @@ Reference (`E = ₹1,000` appointment, gateway 2.36%, PAN on file, not GST-regis
 | | Pro | Starter |
 |---|---|---|
 | Guest pays | ₹1,010.00 | ₹1,010.00 |
-| − commission | — | ₹90.00 (incl. GST ₹13.73) |
-| − gateway (2.36%) | ₹23.84 | ₹23.84 |
-| − TDS | ₹1.00 | ₹1.00 |
-| **Host receives** | **₹975.16** | **₹885.16** |
+| − commission | — | ₹90.00 |
+| − gateway (2.36%) | ₹23.84 | included |
+| − TDS | ₹1.00 | included |
+| **Host receives** | **₹975.16** | **₹910.00** |
+
+These figures apply to bookings made after the Starter all-in rate is switched on. Earlier bookings keep the
+split saved on them.
 
 TDS and TCS are the government's, deposited against the host's PAN and claimable in the
 host's returns — not Meeticulous's revenue.
@@ -99,7 +105,8 @@ host's returns — not Meeticulous's revenue.
 ### 5.1 — GST-registered host
 The host issues their own tax invoice to the guest for their price and accounts for GST on it.
 BAS issues the host a **commission tax invoice** (host claims input credit) and a **Payment
-Advice** for the price. A registered host also has TCS collected, so their payout is ₹5 lower on ₹1,000.
+Advice** for the price. A registered host also has TCS collected: on Pro their payout is ₹5 lower on ₹1,000; on
+Starter the 9% includes it.
 
 ### 5.2 — Unregistered host (the most common host — design for this person)
 No GST arises on the host's price. BAS still issues the **Payment Advice** (non-tax) and, on
@@ -117,15 +124,14 @@ real and already spent. This is only defensible because it is **disclosed at che
 payment**. Keep the checkout disclosure in step with the Refund Policy.
 
 **The host keeps the part of the price that is not refunded** (Host Agreement cl 12.5): that share,
-less the same share of commission, TDS and TCS, less the **whole** gateway charge, which the host
-bears on appointments. It pays out on the normal date (session end + 24 h). ₹1,000 booking, gateway
-₹23.84, host without GSTIN:
+less the same share of commission and, on Pro, the same share of TDS and TCS and the **whole** gateway charge.
+It pays out on the normal date (session end + 24 h). ₹1,000 booking, gateway ₹23.84, host without GSTIN:
 
 | Guest cancels | Refund | Starter host gets | Pro host gets |
 |---|---|---|---|
-| 24 h or more | ₹1,000 | ₹0 (platform bears the gateway charge) | ₹0 |
-| 6 to 24 h | ₹500 | ₹430.66 | ₹475.66 |
-| Under 6 h, or no-show | ₹0 | ₹885.16 | ₹975.16 |
+| 24 h or more | ₹1,000 | ₹0 | ₹0 |
+| 6 to 24 h | ₹500 | ₹455.00 | ₹475.66 |
+| Under 6 h, or no-show | ₹0 | ₹910.00 | ₹975.16 |
 
 The windows are the tiers saved on the booking, not fixed hours. In code: `server/lib/hostPayoutDue.js`.
 Such a booking is `status='cancelled'` with `settlement_status='eligible_for_settlement'`; the
@@ -157,7 +163,8 @@ chargeback is attributable to them.
 
 ### 5.7 — Host has no PAN
 TDS is withheld at the higher no-PAN rate (§206AA). **PAN is mandatory before the host can accept a paid
-booking** — enforced in code; keep it enforced.
+booking** — enforced in code; keep it enforced. On Starter appointments the 9% includes tax at the standard rate
+only: the extra TDS the law sets for a missing PAN comes off the host's payout (₹861 on ₹1,000).
 
 ### 5.8 — TDS threshold
 194-O withholding applies from the first rupee once the operator crosses the per-host
@@ -166,8 +173,8 @@ threshold with the CA.
 
 ### 5.9 — Guest in another state / international
 Capture the guest's **state at checkout** — it determines IGST vs CGST+SGST on the booking
-fee. International cards carry higher MDR; the actual gateway charge is passed through to the
-host, so BAS's fee margin is unaffected.
+fee. International cards carry higher MDR; on Pro appointments the actual gateway charge is passed through to
+the host.
 
 ### 5.10 — High-value booking on the free plan
 No plan caps the service price today. If a cap ever returns, cap the price, never the commission in
@@ -222,6 +229,7 @@ money-protection rule above is what keeps each booking non-loss-making.
 
 ## Changelog
 
+- **v6** (2026-12-25) — Starter's 9% on appointments is all-in: it includes the gateway charge and TDS/TCS at standard rates, so a Starter host with a PAN receives the price less 9%. Pro appointments, goods rates and the TDS/TCS amounts are unchanged.
 - **v5** (2026-12-12) — Pricing v2 and all-in goods. Platform Fee ₹10 is GST-inclusive with a ₹300 floor; commission Starter 9% / Pro 0% on appointments and 12% / 6% all-in on products, courses and memberships; withholding per `tds_tcs_v2`.
 - **v4** — Marketplace model. Host is the seller; contract host↔guest; BAS invoices fee + commission only; guest pays `price + ₹10 + GST-on-fee` (₹1,011.80); host receives `price − commission − PG − TDS 1% − TCS 1%` (₹959.76 paid / ₹909.76 free); commission GST-inclusive; TDS 194-O + TCS §52 at 1% each against host PAN; payment via Razorpay (RBI-authorised PA). Supersedes the Merchant-of-Record model, which never shipped.
 - **v1–v3** — Merchant-of-Record (host sells to BAS, BAS resells to guest, guest total ₹1,191.80, TDS 10%). Abandoned 6 Aug 2026; retained only in git history.
