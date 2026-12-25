@@ -155,7 +155,7 @@ const AdminCategories = () => {
     } },
   ];
 
-  const FIELD = 'h-9 min-w-0 flex-1 basis-48 rounded-[var(--radius-input)] border adm-border bg-[var(--adm-bg)] px-3 text-[13px] adm-t1 sm:!min-h-0 adm-focus';
+  const FIELD = 'h-9 min-w-0 flex-1 basis-48 rounded-xs border adm-border bg-[var(--adm-bg)] px-3 text-[13px] adm-t1 sm:!min-h-0 adm-focus';
   return (
     <div className="space-y-5">
       <PageHeader
@@ -186,7 +186,7 @@ const AdminCategories = () => {
             <div key={cat.id} className="flex flex-wrap items-center gap-2 border-t adm-border py-2.5 first-of-type:border-t-0">
               <span className="min-w-0 flex-1 text-[13px] font-semibold adm-t1">{cat.label} <span className="text-[12px] font-normal adm-t3">/{cat.slug}</span></span>
               <button type="button" onClick={() => setStatus(cat, 'active')}
-                className="inline-flex items-center gap-1.5 rounded-[12px] bg-[var(--green-600)] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[var(--green-700)] sm:!min-h-[34px] adm-focus"><Ic d={IC.check} size={13} />Approve</button>
+                className="inline-flex items-center gap-1.5 rounded-sm bg-[var(--green-600)] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[var(--green-700)] sm:!min-h-[34px] adm-focus"><Ic d={IC.check} size={13} />Approve</button>
               <Btn size="sm" variant="outline" onClick={() => setStatus(cat, 'rejected')}>Reject</Btn>
             </div>
           ))}

@@ -226,7 +226,7 @@ const AdminServices = () => {
           subtitle={loading || failed ? "Every service hosts offer." : `${services.length}${capped ? "+" : ""} services on the platform.`}
           actions={
             <Link to="/admin/services/categories"
-              className="inline-flex items-center gap-2 rounded-[12px] bg-maroon px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-700 sm:!min-h-[34px] adm-focus">
+              className="inline-flex items-center gap-2 rounded-sm bg-maroon px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-700 sm:!min-h-[34px] adm-focus">
               <Ic d={IC.tag} size={13} />Service Categories
             </Link>
           }
