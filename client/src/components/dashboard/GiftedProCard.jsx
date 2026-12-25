@@ -90,7 +90,7 @@ export default function GiftedProCard({ onKeepPro }) {
               Every Pro feature is on until <strong>{fmtDay(gift.ends_at)}</strong>
               {" "}· {daysLeft} day{daysLeft === 1 ? "" : "s"} left
             </p>
-            {gift.note && <p className="mt-2 font-serif text-base italic text-neutral-700">“{gift.note}”</p>}
+            {gift.note && <p className="mt-2 text-[15px] text-neutral-700">“{gift.note}”</p>}
           </div>
         </div>
         <Button onClick={onKeepPro}>Keep Pro after your gift</Button>

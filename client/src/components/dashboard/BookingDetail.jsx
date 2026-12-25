@@ -107,7 +107,7 @@ export default function BookingDetail({ booking: b, bookings = [], now = new Dat
           style={{ backgroundImage: 'url(/brand/ds/03-patterns/mt-pattern-loop-on-maroon.svg)', backgroundSize: '180px' }} />
         <p className="mb-0 text-[12px] font-semibold uppercase tracking-[0.08em] text-pink">{bookingPhaseLine(b, now)}</p>
         <h3 className="mb-0 mt-2 font-display text-[26px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white">
-          {b.guest_name || 'Guest'} <em className="font-serif font-normal italic text-pink">at {fmtTime(b.scheduled_at)}</em>
+          {b.guest_name || 'Guest'} <span className="text-pink">at {fmtTime(b.scheduled_at)}</span>
         </h3>
         <div className="mt-3 flex flex-wrap gap-1.5">
           <Chip>{b.services?.title || 'Booking'}</Chip>

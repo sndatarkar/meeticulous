@@ -106,7 +106,7 @@ const CalendarStep = () => {
       <div className="mx-auto max-w-xl px-5 pt-8 sm:pt-12">
         <div className="onb-rise">
           <h1 className="font-display text-[clamp(28px,4.5vw,42px)] font-extrabold leading-[1.1] tracking-tight text-maroon">
-            Connect your <span className="font-serif font-normal italic">calendar</span>
+            Connect your <span>calendar</span>
           </h1>
 
           <section className="mt-card mt-7 !gap-5">

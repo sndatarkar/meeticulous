@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import HeadlineFlow from '../../components/common/HeadlineFlow';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL } from '../../utils/seo';
@@ -55,7 +56,7 @@ export default function ListsIndex() {
           </nav>
           <p className="ls-week mt-14">Updated every Sunday</p>
           <h1 className="ls-h1">Lists</h1>
-          <p className="ls-serif-line">chosen by the people who booked them.</p>
+          <p className="ls-h1-line isolate">chosen by the people who booked <HeadlineFlow drawing="drift">them.</HeadlineFlow></p>
           <p className="ls-lede">{DESC}</p>
         </div>
       </header>
