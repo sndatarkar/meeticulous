@@ -107,6 +107,54 @@ describe('appointments_all_in (the commission covers the payment charge and tax)
     expect(written).toEqual({});
   });
 
+  test.each([
+    ['turned on for a 0% plan', { ...RATES, appointments: 0 }, { commission_rates: { appointments_all_in: true } }],
+    ['the rate lowered to 0 while it is on', ALL_IN, { commission_rates: { appointments: 0 } }],
+    ['the same through the scalar', ALL_IN, { commission_percentage: 0 }],
+    ['both sent together', RATES, { commission_rates: { appointments: 0, appointments_all_in: true } }],
+  ])('refused, nothing written: %s', async (_n, current, body) => {
+    const { written, res } = await update({ commission_rates: current, commission_percentage: current.appointments }, body);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json.mock.calls[0][0].message).toMatch(/0% commission cannot cover/i);
+    expect(written).toEqual({});
+  });
+
+  test('a row with no appointments rate in its map is judged by its scalar', async () => {
+    const { res } = await update({ commission_rates: null, commission_percentage: 0 }, { commission_rates: { appointments_all_in: true } });
+    expect(res.status).toHaveBeenCalledWith(400);
+  });
+
+  test('a 0% plan may turn it off, or go to 0% and off in one save', async () => {
+    expect((await update({ commission_rates: ALL_IN }, { commission_rates: { appointments: 0, appointments_all_in: false } })).written.commission_rates)
+      .toEqual({ ...ALL_IN, appointments: 0, appointments_all_in: false });
+  });
+
+  test('a new plan at 0% cannot have it on', async () => {
+    const written = db(null);
+    const res = mockRes();
+    await ctrl.createPlan({ body: { name: 'X', active: false, commission_rates: { appointments_all_in: true } } }, res);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(written).toEqual({});
+  });
+
+  test('cannot be turned on while bookings.all_in does not exist, but other edits still save', async () => {
+    const noColumn = async (current, body) => {
+      const written = db(current);
+      const plans = supabaseAdmin.from();
+      const bookings = { select: () => bookings, limit: async () => ({ data: null, error: { code: '42703', message: 'column bookings.all_in does not exist' } }) };
+      supabaseAdmin.from.mockImplementation((t) => (t === 'bookings' ? bookings : plans));
+      const res = mockRes();
+      await ctrl.updatePlan({ params: { id: 'p1' }, body }, res);
+      return { written, res };
+    };
+    const on = await noColumn({ commission_rates: RATES }, { commission_rates: { appointments_all_in: true } });
+    expect(on.res.status).toHaveBeenCalledWith(409);
+    expect(on.res.json.mock.calls[0][0].message).toMatch(/v3\.281/);
+    expect(on.written).toEqual({});
+    const off = await noColumn({ commission_rates: ALL_IN }, { commission_rates: { appointments_all_in: false } });
+    expect(off.written.commission_rates.appointments_all_in).toBe(false);
+  });
+
   test('on a row with no rate map, the scalar still sets every rate', async () => {
     const { written } = await update({ commission_rates: null, commission_percentage: 9 }, { commission_rates: { appointments_all_in: true } });
     expect(written).toEqual(expect.objectContaining({ commission_rates: { appointments_all_in: true } }));

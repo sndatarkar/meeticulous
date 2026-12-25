@@ -779,7 +779,8 @@ Items previously listed here as pending are now live:
 
 - **v3.282** (`v3.282_starter_all_in_values.sql`) — **NOT APPLIED.** Data only: sets `commission_rates.appointments_all_in = true` on `free`, `starter`, `starter_legacy`.
   Apply AFTER v3.281 and after the server release that reads the key is live. New bookings then store `all_in = true`; bookings already made do not change. Rollback in file header.
-- **v3.281** (`v3.281_booking_all_in.sql`) — **NOT APPLIED.** `bookings.all_in` boolean, NOT NULL, default false. Additive. Apply BEFORE the deploy.
+  Stops with an error if `bookings.all_in` is missing. The admin plan switch refuses in the same case.
+- **v3.281** (`v3.281_booking_all_in.sql`) — **NOT APPLIED.** `bookings.all_in` boolean, NOT NULL, default false. Additive. Apply BEFORE the deploy. Ends with a PostgREST schema reload.
   The server also runs without it: `createBooking` drops only that column and retries, and capture, refunds and payouts read the terms back from the stored amounts.
 - **v3.280** (`v3.280_membership_host_suspended_event.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: event `MEMBERSHIP_HOST_SUSPENDED` present with email and bell on, WhatsApp off. Additive.
 - **v3.279** (`v3.279_host_page_closed.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: `profiles.page_closed` boolean, NOT NULL, default false, no page closed, no anon/authenticated read or write. Additive.

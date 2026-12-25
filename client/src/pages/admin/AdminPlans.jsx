@@ -173,6 +173,8 @@ const AdminPlans = () => {
   };
 
   const activeCount = plans.filter((p) => p.active).length;
+  // Same rule as the server (planAdminController.commissionPatch).
+  const allInAtZero = form.commission_rates.appointments_all_in && !(form.commission_rates.appointments > 0);
 
   return (
     <div>
@@ -291,6 +293,11 @@ const AdminPlans = () => {
                 onChange={(e) => setForm((f) => ({ ...f, commission_rates: { ...f.commission_rates, appointments_all_in: e.target.checked } }))} />
               Appointments commission also covers the payment charge, TDS and TCS. New bookings only.
             </label>
+            {allInAtZero && (
+              <p role="alert" className="-mt-2 mb-4 text-[12px] text-[var(--adm-warn)] bg-[var(--adm-warn-bg)] rounded-sm px-3 py-2">
+                A 0% commission cannot cover the payment charge and tax. Set an appointments rate above 0, or turn this off.
+              </p>
+            )}
 
             {(grossWithGst(form.annual_price) > AUTO_DEBIT_THRESHOLD || grossWithGst(form.monthly_price) > AUTO_DEBIT_THRESHOLD) && (
               <div className="mb-4 -mt-1 text-[12px] text-[var(--adm-warn)] bg-[var(--adm-warn-bg)] rounded-sm px-3 py-2">
@@ -344,7 +351,7 @@ const AdminPlans = () => {
 
             <div className="flex justify-end gap-2 pt-4 border-t adm-border">
               <Btn variant="ghost" size="sm" onClick={() => setEditing(null)}>Cancel</Btn>
-              <Btn size="sm" onClick={save} disabled={saving}>
+              <Btn size="sm" onClick={save} disabled={saving || allInAtZero}>
                 {saving ? 'Saving…' : 'Save Plan'}
               </Btn>
             </div>

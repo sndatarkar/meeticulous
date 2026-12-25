@@ -18,6 +18,15 @@
 --    WHERE slug IN ('free', 'starter', 'starter_legacy');
 -- ============================================================
 
+-- Stop here if v3.281 has not run: the bookings made from now on must be able to store their terms.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                  WHERE table_schema = 'public' AND table_name = 'bookings' AND column_name = 'all_in') THEN
+    RAISE EXCEPTION 'bookings.all_in does not exist. Apply v3.281_booking_all_in.sql first.';
+  END IF;
+END $$;
+
 UPDATE subscription_plans
    SET commission_rates = COALESCE(commission_rates, '{}'::jsonb) || '{"appointments_all_in": true}'::jsonb
  WHERE slug IN ('free', 'starter', 'starter_legacy');

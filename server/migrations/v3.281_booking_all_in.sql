@@ -24,3 +24,6 @@ COMMENT ON COLUMN bookings.all_in IS
 SELECT data_type, is_nullable, column_default FROM information_schema.columns
  WHERE table_schema = 'public' AND table_name = 'bookings' AND column_name = 'all_in';
 SELECT all_in, count(*) FROM bookings GROUP BY all_in;  -- expect: false only
+
+-- PostgREST caches the columns: without this, inserts that name all_in can fail for a while.
+NOTIFY pgrst, 'reload schema';
