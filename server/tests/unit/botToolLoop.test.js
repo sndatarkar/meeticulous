@@ -19,7 +19,7 @@ jest.mock('../../config/supabase', () => {
   chain.single = jest.fn().mockResolvedValue({ data: { id: 'row' }, error: null });
   return { supabaseAdmin: { rpc: (...a) => mockRpc(...a), from: () => chain } };
 });
-jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn(async () => true) }));
+jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn(async (k) => k !== 'tithi_saved_answers') }));
 jest.mock('../../services/ai/voyageClient', () => ({ isConfigured: () => false }));
 jest.mock('../../services/bot/institutionalMemory', () => ({ recall: async () => [] }));
 jest.mock('../../lib/botBudget', () => ({ tryConsume: jest.fn().mockResolvedValue({ allowed: true, reason: null }) }));
