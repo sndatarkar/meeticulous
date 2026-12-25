@@ -211,7 +211,7 @@ async function releaseDue(nowMs = Date.now()) {
               emailData: { first_name: firstName, reward_amount: amount },
               inApp: {
                 title: 'Referral reward released',
-                body: `You earned ${amount} — it's in your withdrawable balance.`,
+                body: `You earned ${amount} — it's in your payout balance.`,
                 link: '/dashboard/referrals',
               },
             },
