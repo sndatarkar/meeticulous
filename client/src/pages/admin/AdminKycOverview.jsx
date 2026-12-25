@@ -40,7 +40,8 @@ export default function AdminKycOverview() {
     Promise.all([
       adminKycStats().then((r) => r.data).catch(() => null),
       adminListKyc('pending').then((r) => r.data).catch(() => null),
-    ]).then(([s, p]) => { setStats(s); setPending(p); }) // null = did not load.finally(() => setLoading(false));
+    ]).then(([s, p]) => { setStats(s); setPending(p); }) // null = did not load
+      .finally(() => setLoading(false));
   }, []);
   useEffect(() => { load(); }, [load]);
 

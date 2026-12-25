@@ -168,7 +168,7 @@ const TABS = [
 ];
 const PAGE_SIZE = 20;
 const int = (n) => (n == null ? '—' : Number(n).toLocaleString('en-IN'));
-const joined = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+const joined = (d) => !d ? '—' : new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const statusOf = (p) => (p.is_banned ? ['Suspended', 'danger'] : p.is_verified ? ['Verified', 'ok'] : ['Not verified', 'warn']);
 const CSV = [
   ['Name', (p) => p.name], ['Username', (p) => p.username], ['Email', (p) => p.email], ['Phone', (p) => p.phone],

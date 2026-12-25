@@ -80,7 +80,7 @@ export default function ColdCallToday() {
         ]} />
         <div className="flex items-center gap-3">
           <span className="text-[12px] adm-t3 hidden md:inline">{t.calls} / {t.target} done{nextCb ? ` · next callback ${fmtTime(nextCb.dueAt)}` : ''}</span>
-          <Btn icon="phone" onClick={() => firstPending && open(firstPending.lead.id)} disabled={!firstPending}>{firstPending ? 'Start calling' : `Today's ${t.target} done`}</Btn>
+          <Btn icon="call" onClick={() => firstPending && open(firstPending.lead.id)} disabled={!firstPending}>{firstPending ? 'Start calling' : `Today's ${t.target} done`}</Btn>
         </div>
       </div>
 
