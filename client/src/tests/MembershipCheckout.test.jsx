@@ -154,6 +154,16 @@ describe('membership checkout', () => {
     await waitFor(() => expect(rzp).toBeTruthy());
   });
 
+  test('the message is on the page before the page scrolls to it', () => {
+    renderCheckout();
+    fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Riya' } });
+    const phone = screen.getByLabelText('Mobile number');
+    let shown;
+    phone.scrollIntoView = () => { shown = screen.queryByText('Enter your mobile number'); };
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    expect(shown).toBeTruthy();
+  });
+
   test('takes a number only if login would', async () => {
     renderCheckout();
     fillDetails();
