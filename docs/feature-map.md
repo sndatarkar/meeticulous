@@ -268,6 +268,7 @@
 - **Primary:** `reviewController.js`, `reviewRoutes.js`
 - **Routes:** `POST /api/reviews`, `GET /api/reviews/:username`, `GET /api/reviews/booking/:id`
 - **DB Table:** `reviews`
+- **Host turned reviews off:** `profiles.reviews_enabled` (v3.282, default on). `server/services/hostReviews.js` is the one check; every public read that shows a review, rating, quote or the Five Star badge asks it, and `tests/unit/hostReviewsOff.test.js` lists them. Switch: `components/dashboard/GuestReviewsSwitch.jsx`, in Settings → Account and `ProfileSetup.jsx`.
 - **Related:** Public Profile, Bookings
 
 ---

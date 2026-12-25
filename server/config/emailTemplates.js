@@ -258,14 +258,16 @@ const TEMPLATES = [
   {
     event_key: 'BOOKING_COMPLETED_CUSTOMER', sender_key: 'bookings', audience: 'all', category: 'Booking',
     name: 'Booking Completed — Customer', subject: 'Thank you for booking with {{vendor_name}}',
-    preview_text: 'How was your session with {{vendor_name}}?',
+    // No review_url = the host takes no reviews (services/hostReviews.js): thank them, ask for nothing.
+    preview_text: '{{#review_url}}How was your session with {{vendor_name}}?{{/review_url}}{{^review_url}}Your session with {{vendor_name}} is complete.{{/review_url}}',
     email_category: 'Session Complete',
     email_reason: 'You received this email because your session was marked as complete.',
     html_content:
-      life('Thank you', 'message-circle') + top('Hope your session went well, {{first_name}}.', 'Thank you for booking with {{vendor_name}}. A quick review helps them, and helps the next guest decide.') +
+      life('Thank you', 'message-circle') + top('Hope your session went well, {{first_name}}.', 'Thank you for booking with {{vendor_name}}.{{#review_url}} A quick review helps them, and helps the next guest decide.{{/review_url}}') +
       D.EmailDetails([['Service', '{{service_name}}'], ['Host', '{{vendor_name}}'], ['When', '{{booking_date}} at {{booking_time}}']]) +
       CTA + small('Did something feel off? Reply to this email and we will take a look.'),
-    cta_label: 'Leave a review', cta_url: '{{review_url}}',
+    cta_label: '{{#review_url}}Leave a review{{/review_url}}{{^review_url}}Book again{{/review_url}}',
+    cta_url: '{{#review_url}}{{review_url}}{{/review_url}}{{^review_url}}{{profile_url}}{{/review_url}}',
   },
 
   {

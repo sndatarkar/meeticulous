@@ -58,7 +58,7 @@ async function hostBookings(hostId, { from, to } = {}) {
     return q;
   };
   let { data, error } = await read(`${BOOKING_COLUMNS}, all_in`);
-  // v3.282 not applied: no booking is all-in yet, so the older columns say everything.
+  // v3.283 not applied: no booking is all-in yet, so the older columns say everything.
   if (error && /all_in/.test(error.message || '')) ({ data, error } = await read(BOOKING_COLUMNS));
   if (error) throw error;
   return data || [];
