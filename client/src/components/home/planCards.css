@@ -133,9 +133,9 @@
 .plan-switch--brand { background: var(--mt-maroon-dark); }
 .plan-switch--brand button { color: var(--fg-on-brand-2); }
 
-@media (min-width: 900px) {
-  .plan-cards { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); row-gap: 0; padding-bottom: var(--space-5); }
-  .plan-card { grid-row: 1 / -1; grid-template-rows: subgrid; row-gap: var(--space-8); padding: var(--space-9); }
+@media (min-width: 720px) {
+  .plan-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); row-gap: 0; padding-bottom: var(--space-5); }
+  .plan-card { grid-row: 1 / -1; grid-template-rows: subgrid; row-gap: var(--space-8); padding: var(--space-9) clamp(var(--space-7), 3.4vw, var(--space-9)); }
   /* Pro stands a little taller, top and bottom; its rows still line up with Starter's. */
   .plan-card--pro > .plan-mascot { top: -96px; }
   .plan-card--pro { margin-block: calc(var(--space-5) * -1); padding-block: calc(var(--space-9) + var(--space-5)); }
