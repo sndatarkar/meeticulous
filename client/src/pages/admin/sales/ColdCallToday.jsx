@@ -3,6 +3,8 @@
 // Clicking a row opens the lead page.
 import { useMemo, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
+import Ic from '../../../components/admin/Ic';
+import { IC } from '../../../components/admin/icons';
 import { Table, Badge, Btn } from '../../../components/admin/ui';
 import { Chips } from './ccUi';
 import { pendingPlan, outcomeLabel, outcomeTone, fmtTime, countdown, ago } from './coldCallUtils';
@@ -45,7 +47,7 @@ export default function ColdCallToday() {
     ) },
     { key: 'biz', label: 'Business', render: (r) => {
       const cc = r.lead.attributes?.cold_call || {};
-      return (<div className="min-w-0"><div className="font-semibold adm-t1 truncate">{r.lead.business_name || r.lead.name || 'Lead'}{queue.hot?.[r.lead.id] && <span className="ml-2 text-[12px] font-semibold text-[color:var(--adm-danger)]" title={`Clicked a link ${ago(queue.hot[r.lead.id], now)}`}>🔥 clicked</span>}</div>
+      return (<div className="min-w-0"><div className="font-semibold adm-t1 truncate">{r.lead.business_name || r.lead.name || 'Lead'}{queue.hot?.[r.lead.id] && <span className="ml-2 inline-flex items-center gap-1 text-[12px] font-semibold text-[color:var(--adm-danger)]" title={`Clicked a link ${ago(queue.hot[r.lead.id], now)}`}><Ic d={IC.flame} size={12} />clicked</span>}</div>
         <div className="text-[12px] adm-t3 truncate">{[r.lead.profession, cc.locality].filter(Boolean).join(' · ')}</div></div>);
     } },
     { key: 'why', label: 'Why today', render: (r) => {
@@ -54,7 +56,7 @@ export default function ColdCallToday() {
       return <div><Badge tone={w.tone}>{w.text}</Badge>{w.sub && <div className="text-[12px] adm-t3 mt-1">{w.sub}</div>}</div>;
     } },
     { key: 'status', label: 'Status', render: (r) => (r.state === 'done'
-      ? <Badge tone={outcomeTone(r.outcome)}>✓ {outcomeLabel(r.outcome)}</Badge>
+      ? <Badge tone={outcomeTone(r.outcome)}>{outcomeLabel(r.outcome)}</Badge>
       : <Badge tone="neutral">Pending</Badge>) },
     { key: 'p', label: 'Priority', render: (r) => {
       const cc = r.lead.attributes?.cold_call || {};
@@ -78,12 +80,12 @@ export default function ColdCallToday() {
         ]} />
         <div className="flex items-center gap-3">
           <span className="text-[12px] adm-t3 hidden md:inline">{t.calls} / {t.target} done{nextCb ? ` · next callback ${fmtTime(nextCb.dueAt)}` : ''}</span>
-          <Btn onClick={() => firstPending && open(firstPending.lead.id)} disabled={!firstPending}>{firstPending ? 'Start calling →' : `Today's ${t.target} done`}</Btn>
+          <Btn icon="phone" onClick={() => firstPending && open(firstPending.lead.id)} disabled={!firstPending}>{firstPending ? 'Start calling' : `Today's ${t.target} done`}</Btn>
         </div>
       </div>
 
       <Table columns={columns} rows={rows} rowKey={(r) => r.key} onRowClick={(r) => open(r.lead.id)}
-        rowClassName={(r) => (r.state === 'done' ? 'opacity-70' : r.lead.id === firstPending?.lead.id ? 'bg-maroon/[0.06]' : '')}
+        rowClassName={(r) => (r.state === 'done' ? 'opacity-70' : r.lead.id === firstPending?.lead.id ? 'bg-[var(--adm-hover)]' : '')}
         empty={<div className="p-10 text-center adm-t3">Nothing here.</div>} />
     </div>
   );
