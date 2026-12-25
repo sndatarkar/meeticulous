@@ -2,8 +2,9 @@
 // columns: [{ key, label, className?, render?(row) }]
 // rows defaults to [] so an unexpected API shape degrades to the empty state
 // instead of crashing the page into the route error boundary.
+// footer sits inside the card, under the rows (usually <Pager />).
 // rowClassName(row) is an optional per-row class hook (e.g. banned-row tint).
-const Table = ({ columns, rows = [], rowKey, empty, onRowClick, rowClassName }) => (
+const Table = ({ columns, rows = [], rowKey, empty, onRowClick, rowClassName, footer }) => (
   <div className="adm-card rounded-md overflow-hidden">
     {rows.length === 0 && empty ? empty : (
       <div className="overflow-x-auto">
@@ -38,6 +39,7 @@ const Table = ({ columns, rows = [], rowKey, empty, onRowClick, rowClassName }) 
         </table>
       </div>
     )}
+    {footer}
   </div>
 );
 export default Table;

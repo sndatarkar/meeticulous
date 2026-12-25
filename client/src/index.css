@@ -364,6 +364,11 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
 .adm-badge-danger  { color: var(--adm-danger); background: var(--adm-danger-bg); }
 .adm-badge-info    { color: var(--adm-info);   background: var(--adm-info-bg); }
 .adm-badge-neutral { color: var(--adm-text-2); background: var(--adm-hover); }
+/* Section titles wear the display face, like the page title (BRAND_RULES, Type). */
+.admin-shell :is(h2, h3) { font-family: var(--font-display); }
+/* The pink dot of an admin icon (components/admin/icons.js). In a state chip it takes the state's colour. */
+.adm-ic-dot { fill: var(--mt-pink); }
+:is(.adm-badge-ok, .adm-badge-warn, .adm-badge-danger, .adm-badge-neutral) .adm-ic-dot { fill: currentColor; }
 
 .adm-table thead tr { background: var(--adm-th-bg); border-bottom: 1px solid var(--adm-border); }
 .adm-table tbody tr + tr { border-top: 1px solid var(--adm-border); }

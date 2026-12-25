@@ -2,7 +2,7 @@
 // category. Pencil edits the answer (modal); toggle pauses; delete removes.
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Pencil } from 'lucide-react';
+import { Pencil } from '../../../components/admin/MtIcons';
 import { adminListBotFaqs, adminUpdateBotFaq, adminDeleteBotFaq } from '../../../services/api';
 import { Badge, Table, Skeleton } from '../../../components/admin/ui';
 import FaqModal from './FaqModal';

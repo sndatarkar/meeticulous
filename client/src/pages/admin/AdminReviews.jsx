@@ -6,8 +6,8 @@ import { adminGetReviews, adminModerateReview, adminDeleteReview } from '../../s
 import AdminEmptyState from '../../components/admin/AdminEmptyState';
 import ReviewDrawer from '../../components/admin/ReviewDrawer';
 import { PageHeader, Badge, Btn, Skeleton } from '../../components/admin/ui';
+import { IC } from '../../components/admin/icons';
 
-const ICON = 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z';
 
 const STATUS_TABS = [
   { key: '',        label: 'All' },
@@ -116,7 +116,7 @@ const AdminReviews = () => {
       {loading ? (
         <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-16" />)}</div>
       ) : rows.length === 0 ? (
-        <AdminEmptyState icon={ICON}
+        <AdminEmptyState icon={IC.msgSq}
           title="No reviews found"
           description="No reviews match the current filters. Flag, hide, or remove reviews from here as they come in." />
       ) : (

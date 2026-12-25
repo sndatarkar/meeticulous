@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { X } from '../../../components/admin/MtIcons';
 import LeadPanel from './LeadPanel';
 
 // Right-side slide-over lead detail. Renders the shared LeadPanel; the full-page

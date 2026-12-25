@@ -103,6 +103,18 @@ const AREAS = {
       first.forEach((t) => add(new Date(t).toISOString(), { firstPaid: 1 }));
     },
   },
+  // What was added to the queues each day. The size of the backlog is not recorded, so it is not here.
+  pending: {
+    perm: 'ops.view', keys: ['emails', 'notifications', 'reports'],
+    async load(since, add) {
+      const failed = (table) => read(() => db(table).select('id, created_at').eq('status', 'failed').gte('created_at', since).order('id'));
+      const [emails, notifications, reports] = await Promise.all([failed('email_logs'), failed('notification_logs'),
+        read(() => db('community_reports').select('id, created_at').gte('created_at', since).order('id'))]);
+      emails.forEach((r) => add(r.created_at, { emails: 1 }));
+      notifications.forEach((r) => add(r.created_at, { notifications: 1 }));
+      reports.forEach((r) => add(r.created_at, { reports: 1 }));
+    },
+  },
   visits: {
     perm: 'analytics.view', keys: ['visitors', 'serviceViews', 'bookingStarts'],
     async load(since, add) {

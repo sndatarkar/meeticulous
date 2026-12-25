@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Globe } from 'lucide-react';
+import { Globe } from '../../../components/admin/MtIcons';
 import { PageHeader, Card, Btn, Table, Skeleton } from '../../../components/admin/ui';
 import { crmListLists, crmCreateList, crmGetList, crmListLeads, crmBulk, crmImportCommit, crmListTags, adminCampCreateSegment } from '../../../services/api';
 import { relTime } from './salesConstants';

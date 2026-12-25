@@ -3,8 +3,8 @@ import { adminGetDisputes, adminResolveDispute, adminReverseBookingPayout } from
 import toast from 'react-hot-toast';
 import { PageHeader, Card, Btn, Badge, Skeleton } from '../../components/admin/ui';
 import AdminEmptyState from '../../components/admin/AdminEmptyState';
+import { IC } from '../../components/admin/icons';
 
-const ICON = ['M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z', 'M12 9v4', 'M12 17h.01'];
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const fmt = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const RAISED_TONE = { guest: 'warn', admin: 'info', razorpay: 'danger' };
@@ -58,7 +58,7 @@ const AdminDisputes = () => {
       {loading ? (
         <div className="space-y-2">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20" />)}</div>
       ) : rows.length === 0 ? (
-        <AdminEmptyState icon={ICON}
+        <AdminEmptyState icon={IC.alert}
           title={`No ${tab === 'all' ? '' : tab} disputes`} description="Reported bookings, admin holds, and Razorpay disputes appear here." />
       ) : (
         <div className="space-y-3">

@@ -6,7 +6,7 @@ import { STATUS_LABEL, STATUS_TONE, rupees, relTime, leadScore } from './salesCo
 import {
   Mail, Phone, MessageCircle, FileText, CheckCircle2, CalendarClock, Clock,
   MapPin, Briefcase, ExternalLink, TrendingUp,
-} from 'lucide-react';
+} from '../../../components/admin/MtIcons';
 import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 /**

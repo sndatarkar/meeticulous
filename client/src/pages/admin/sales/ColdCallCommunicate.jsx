@@ -1,7 +1,7 @@
 // The follow-up window: pick one message, send it by WhatsApp and/or email.
 // Opens after a call is saved (pre-picked for the outcome) or from Communicate.
 import { useEffect, useState } from 'react';
-import { Zap } from 'lucide-react';
+import { Zap } from '../../../components/admin/MtIcons';
 import toast from 'react-hot-toast';
 import { Btn } from '../../../components/admin/ui';
 import { crmColdCallSend, crmUpdateTemplate } from '../../../services/api';

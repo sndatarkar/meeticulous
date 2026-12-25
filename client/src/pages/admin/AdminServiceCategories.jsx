@@ -1,7 +1,7 @@
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import toast from 'react-hot-toast';
-import { Pencil, Trash2, X } from 'lucide-react';
+import { Pencil, Trash2, X } from '../../components/admin/MtIcons';
 import {
   adminListServiceCategories,
   adminCreateServiceCategory,

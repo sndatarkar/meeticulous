@@ -72,7 +72,7 @@ const Modal = ({ title, onClose, children, footer }) => {
         <div className="flex items-center justify-between border-b adm-border px-5 py-4">
           <h2 className="text-base font-bold adm-t1">{title}</h2>
           <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 adm-hoverable" aria-label="Close">
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            <Ic d={IC.x} size={20} />
           </button>
         </div>
         <div className="space-y-4 px-5 py-5">{children}</div>

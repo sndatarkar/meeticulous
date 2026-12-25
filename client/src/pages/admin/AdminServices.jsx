@@ -13,25 +13,9 @@ import { PageHeader, Badge } from "../../components/admin/ui";
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 import { formatInrPrice } from "../../components/profile/ProfileIcons";
+import Ic from '../../components/admin/Ic';
+import { IC } from '../../components/admin/icons';
 
-// ── Inline SVG icons (1.75 stroke, no emoji) ──────────────────────
-const Ic = ({ d, size = 16, className = "", strokeWidth = 1.75 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round"
-    className={`flex-shrink-0 ${className}`}>
-    {(Array.isArray(d) ? d : [d]).map((p, i) => <path key={i} d={p} />)}
-  </svg>
-);
-
-const IC = {
-  video:   ['M23 7l-7 5 7 5V7z', 'M14 5H3a2 2 0 00-2 2v10a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2z'],
-  mapPin:  ['M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z', 'M12 7a3 3 0 100 6 3 3 0 000-6z'],
-  pencil:  ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z'],
-  globe:   ['M12 2a10 10 0 100 20 10 10 0 000-20z', 'M2 12h20', 'M12 2c2.5 2.7 4 6.3 4 10s-1.5 7.3-4 10c-2.5-2.7-4-6.3-4-10s1.5-7.3 4-10z'],
-  trash:   ['M3 6h18', 'M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2'],
-  x:       ['M18 6L6 18', 'M6 6l12 12'],
-  layers:  ['M12 2L2 7l10 5 10-5-10-5z', 'M2 17l10 5 10-5', 'M2 12l10 5 10-5'],
-};
 
 // Mode = video (Online, maroon) / map marker (Offline, red). Icon-only + tooltip.
 const ModeIcon = ({ mode }) => {

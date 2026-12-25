@@ -6,6 +6,8 @@ import { Badge, PageHeader, Skeleton } from '../../components/admin/ui';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { toastError } from '../../utils/toastError';
 import { earningsLines, platformRevenue, revenueSplit } from './bookingMoney';
+import Ic from '../../components/admin/Ic';
+import { IC } from '../../components/admin/icons';
 
 // ───────────────────────────────────────────────────────────────
 // Admin Bookings — support/operations console
@@ -34,56 +36,6 @@ const FETCH_LIMIT = 200;
 // get an amber warning badge in the list row and mobile card.
 const RESCHEDULE_ALERT_THRESHOLD = 3;
 
-// ── Inline SVG icons (no emoji — consistent 1.75 stroke) ──────────
-const Ic = ({ d, size = 16, className = '', strokeWidth = 1.75 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round"
-    className={`flex-shrink-0 ${className}`}>
-    {(Array.isArray(d) ? d : [d]).map((p, i) => <path key={i} d={p} />)}
-  </svg>
-);
-
-const IC = {
-  search:  'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z',
-  eye:     ['M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z', 'M12 9a3 3 0 100 6 3 3 0 000-6z'],
-  pencil:  ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z'],
-  x:       ['M18 6L6 18', 'M6 6l12 12'],
-  clock:   ['M12 2a10 10 0 100 20A10 10 0 0012 2z', 'M12 7v5l3 2'],
-  calendar:'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
-  user:    ['M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2', 'M12 7a4 4 0 100 8 4 4 0 000-8z'],
-  building:['M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z', 'M9 22V12h6v10'],
-  mail:    ['M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z', 'M22 6l-10 7L2 6'],
-  phone:   ['M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z'],
-  copy:    ['M9 9h10a2 2 0 012 2v10a2 2 0 01-2 2H9a2 2 0 01-2-2V11a2 2 0 012-2z', 'M5 15H4a2 2 0 01-2-2V3a2 2 0 012-2h10a2 2 0 012 2v1'],
-  external:['M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6', 'M15 3h6v6', 'M10 14L21 3'],
-  link:    ['M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71', 'M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71'],
-  video:   ['M23 7l-7 5 7 5V7z', 'M14 5H3a2 2 0 00-2 2v10a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2z'],
-  card:    ['M21 4H3a2 2 0 00-2 2v12a2 2 0 002 2h18a2 2 0 002-2V6a2 2 0 00-2-2z', 'M1 10h22'],
-  wallet:  ['M21 12V7H5a2 2 0 010-4h14v4', 'M3 5v14a2 2 0 002 2h16v-5', 'M18 12a2 2 0 000 4h4v-4z'],
-  refresh: ['M1 4v6h6', 'M23 20v-6h-6', 'M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15'],
-  alert:   ['M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z', 'M12 9v4', 'M12 17h.01'],
-  check:   'M20 6L9 17l-5-5',
-  checkCircle: ['M22 11.08V12a10 10 0 11-5.93-9.14', 'M22 4L12 14.01l-3-3'],
-  xCircle: ['M12 2a10 10 0 100 20A10 10 0 0012 2z', 'M15 9l-6 6', 'M9 9l6 6'],
-  ban:     ['M12 2a10 10 0 100 20A10 10 0 0012 2z', 'M4.93 4.93l14.14 14.14'],
-  trash:   ['M3 6h18', 'M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2'],
-  chevD:   'M6 9l6 6 6-6',
-  chevR:   'M9 18l6-6-6-6',
-  msg:     'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z',
-  shield:  ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
-  swap:    ['M16 3h5v5', 'M4 20L21 3', 'M21 16v5h-5', 'M15 15l6 6', 'M4 4l5 5'],
-  note:    ['M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z', 'M14 2v6h6', 'M16 13H8', 'M16 17H8'],
-  zap:     'M13 2L3 14h9l-1 8 10-12h-9l1-8z',
-  dot:     'M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0',
-  inbox:   ['M22 12h-6l-2 3h-4l-2-3H2', 'M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z'],
-  arrowL:  ['M19 12H5', 'M12 19l-7-7 7-7'],
-  globe:   ['M12 2a10 10 0 100 20 10 10 0 000-20z', 'M2 12h20', 'M12 2c2.5 2.7 4 6.3 4 10s-1.5 7.3-4 10c-2.5-2.7-4-6.3-4-10s1.5-7.3 4-10z'],
-  receipt: ['M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1z', 'M8 7h8', 'M8 11h8', 'M8 15h5'],
-  list:    ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01'],
-  mapPin:  ['M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z', 'M12 7a3 3 0 100 6 3 3 0 000-6z'],
-  dots:    'M12 5.01V5m0 7.01V12m0 7.01V19',
-  plus:    ['M12 5v14', 'M5 12h14'],
-};
 
 // ── Status model ──────────────────────────────────────────────────
 // Keyed by the DB `booking.status` field (NOT time-derived). Colours:
@@ -434,7 +386,7 @@ const ContactCard = ({ title, icon, name, email, phone, b, mailLabel, extra, acc
           {title}
         </h4>
         <div className="flex items-center gap-0.5">
-          <IconBtn icon={IC.phone} label={`Call ${title.split(' ')[0]}`} href={phone ? `tel:${phone}` : undefined} onClick={phone ? undefined : () => toast.error('No phone on file')} />
+          <IconBtn icon={IC.call} label={`Call ${title.split(' ')[0]}`} href={phone ? `tel:${phone}` : undefined} onClick={phone ? undefined : () => toast.error('No phone on file')} />
           {extra}
         </div>
       </div>
@@ -554,7 +506,7 @@ const MoreMenu = ({ items }) => {
     <div className="relative" onBlur={() => setTimeout(() => setOpen(false), 120)}>
       <button type="button" onClick={() => setOpen(o => !o)}
         className="btn adm-card inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-medium adm-t2 adm-hoverable transition-colors">
-        <Ic d={IC.dots} size={15} />More
+        <Ic d={IC.more} size={15} />More
       </button>
       {open && (
         <div className="absolute right-0 bottom-11 z-20 w-52 adm-card rounded-md shadow-lg py-1">
@@ -771,13 +723,13 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
             <button type="button" title="More actions" aria-label="More actions"
               onClick={(e) => { e.stopPropagation(); setMenuOpen(o => !o); }}
               className="inline-flex items-center justify-center w-8 h-8 rounded-lg adm-t3 hover:text-[color:var(--adm-text-1)] adm-hoverable transition-colors">
-              <svg width="16" height="16" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></g></svg>
+              <Ic d={IC.more} size={16} />
             </button>
             <IconBtn icon={IC.x} label="Close" onClick={onClose} />
             {menuOpen && (
               <div className="absolute right-0 top-9 z-[56] w-52 adm-card rounded-md shadow-lg py-1" onMouseDown={(e) => e.stopPropagation()}>
                 <MenuItem icon={IC.copy} label="Copy Booking ID" onClick={() => { copy(b.id, 'Booking ID'); setMenuOpen(false); }} />
-                <MenuItem icon={IC.link} label="Copy Meeting Link" onClick={() => { copy(b.meeting_link, 'Link'); setMenuOpen(false); }} />
+                <MenuItem icon={IC.link2} label="Copy Meeting Link" onClick={() => { copy(b.meeting_link, 'Link'); setMenuOpen(false); }} />
                 {host.username && <MenuItem icon={IC.external} label="View Host Profile" href={`/${host.username}`} onClick={() => setMenuOpen(false)} />}
                 <MenuItem icon={IC.pencil} label="Edit Booking" onClick={() => { onEdit(b); setMenuOpen(false); }} />
               </div>
@@ -863,7 +815,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
                           <ActionBtn icon={IC.video} label="Join Meeting" href={b.meeting_link} variant="primary" />
                           <MoreMenu items={[
                             { icon: IC.copy, label: 'Copy Link', onClick: () => copy(b.meeting_link, 'Link') },
-                            { icon: IC.link, label: 'Regenerate Meeting Link', onClick: () => notImplemented('Regenerate Meeting Link') },
+                            { icon: IC.link2, label: 'Regenerate Meeting Link', onClick: () => notImplemented('Regenerate Meeting Link') },
                           ]} />
                         </div>
                       </>
@@ -950,7 +902,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
               <PanelBtn icon={IC.wallet} label="Force Refund" onClick={() => setConfirm('force-refund')} />
             </PanelGroup>
             <PanelGroup title="Meeting">
-              <PanelBtn icon={IC.link} label="Regenerate Meeting Link" onClick={() => notImplemented('Regenerate Meeting Link')} />
+              <PanelBtn icon={IC.link2} label="Regenerate Meeting Link" onClick={() => notImplemented('Regenerate Meeting Link')} />
               {b.meeting_link && <PanelBtn icon={IC.video} label="Open Meeting" href={b.meeting_link} />}
             </PanelGroup>
             <div className="rounded-xl border adm-border bg-[var(--adm-danger-bg)] p-3">

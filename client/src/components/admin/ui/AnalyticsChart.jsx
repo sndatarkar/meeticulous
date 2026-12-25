@@ -13,7 +13,7 @@ import { ChartSkeleton } from './Skeleton';
 import { RANGES, addDays, bucketRows, fmtDay, fmtValue, summarise, todayIst, totalOf, windowOf } from './chartMath';
 
 const VIEWS = [['line', 'Line'], ['pie', 'Pie'], ['table', 'Table']];
-const FIELD = 'h-9 rounded-[var(--radius-input)] border adm-border bg-[var(--adm-bg)] px-2.5 text-[12px] adm-t1 adm-focus';
+const FIELD = 'h-9 !w-auto !py-0 sm:!min-h-0 rounded-[var(--radius-input)] border adm-border bg-[var(--adm-bg)] px-2.5 text-[12px] adm-t1 adm-focus';
 
 const Change = ({ value }) => (value == null ? null : (
   <span className="text-[12px] font-semibold tabular-nums" style={{ color: value >= 0 ? 'var(--adm-ok)' : 'var(--adm-danger)' }}>
@@ -37,6 +37,7 @@ const AnalyticsChart = ({ title, subtitle, series: defs, rows, loading = false, 
   const shown = series.filter((s) => s.unit === unit && !off.includes(s.key));
   const points = useMemo(() => bucketRows(sum.now, series), [sum, series]);
   const prevPoints = useMemo(() => bucketRows(sum.prev, series), [sum, series]);
+  const last = points[points.length - 1];
   const empty = !sum.now.some((r) => series.some((s) => Number(r[s.key])));
 
   const toggle = (s) => {
@@ -78,14 +79,29 @@ const AnalyticsChart = ({ title, subtitle, series: defs, rows, loading = false, 
           </div>
           {view === 'line' && sum.hasPrev && (
             <label className="inline-flex cursor-pointer items-center gap-2 text-[12px] adm-t2">
-              <input type="checkbox" checked={showPrev} onChange={(e) => setShowPrev(e.target.checked)} className="h-4 w-4 accent-[var(--mt-maroon)]" />
+              <input type="checkbox" checked={showPrev} onChange={(e) => setShowPrev(e.target.checked)} className="h-4 !min-h-0 !w-4 accent-[var(--mt-maroon)]" />
               Compare previous
             </label>
           )}
         </div>
 
         {empty ? <p className="py-14 text-center text-[13px] adm-t3">{emptyText}</p>
-          : view === 'line' ? <LineChart points={points} series={shown} prev={showPrev && sum.hasPrev ? prevPoints : null} />
+          : view === 'line' ? (
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_152px]">
+              <LineChart points={points} series={shown} prev={showPrev && sum.hasPrev ? prevPoints : null} />
+              {/* The newest value of each line, named, so no line is told apart by colour alone. */}
+              <dl className="hidden content-start gap-2 border-l adm-border pl-4 lg:grid">
+                {shown.map((s) => (
+                  <div key={s.key} className="relative overflow-hidden rounded-sm border adm-border bg-[var(--adm-bg)] py-1.5 pl-5 pr-2.5 text-[12px]">
+                    <span aria-hidden="true" className="absolute inset-y-0 left-0 w-2" style={{ background: s.color }} />
+                    <dt className="font-semibold leading-snug adm-t1">{s.label}</dt>
+                    <dd className="adm-t3 tabular-nums">{fmtValue(last[s.key], s.unit, true)}</dd>
+                  </div>
+                ))}
+                <p className="text-[12px] adm-t3">{last.to !== last.date ? `${fmtDay(last.date)} – ${fmtDay(last.to)}` : `On ${fmtDay(last.date)}`}</p>
+              </dl>
+            </div>
+          )
             : view === 'pie'
               ? <Donut size={200} unit={unit} items={shown.map((s) => ({ label: s.label, value: Math.max(0, totalOf(sum.now, s)), color: s.color }))} />
               : (
@@ -129,7 +145,7 @@ const AnalyticsChart = ({ title, subtitle, series: defs, rows, loading = false, 
 
   return (
     <Card className={`mb-5 space-y-4 ${className}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="space-y-3">
         <div className="min-w-0">
           <h2 className="!mb-0 text-[17px] leading-6 font-bold adm-t1">{title}</h2>
           <p className="mt-0.5 text-[12px] adm-t3">{subtitle && `${subtitle} · `}{fmtDay(win.from, true)} – {fmtDay(win.to, true)}</p>

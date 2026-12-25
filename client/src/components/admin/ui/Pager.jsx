@@ -28,7 +28,7 @@ export const usePaged = (items = [], initial = 10) => {
   };
 };
 
-const BTN = 'inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-sm border adm-border px-2.5 text-[12px] font-medium transition-colors adm-focus disabled:pointer-events-none disabled:opacity-40';
+const BTN = 'inline-flex h-8 min-w-8 sm:!min-h-0 items-center justify-center gap-1 rounded-sm border adm-border px-2.5 text-[12px] font-medium transition-colors adm-focus disabled:pointer-events-none disabled:opacity-40';
 
 const Pager = ({ page, total, pageSize, onPage, onPageSize, noun = 'rows', sizes = [5, 10, 20, 50], disabled = false }) => {
   if (!total) return null;
@@ -42,7 +42,7 @@ const Pager = ({ page, total, pageSize, onPage, onPageSize, noun = 'rows', sizes
         {onPageSize && (
           <label className="inline-flex items-center gap-1.5">Rows:
             <select value={pageSize} onChange={(e) => onPageSize(Number(e.target.value))}
-              className="h-8 rounded-sm border adm-border bg-[var(--adm-card)] px-2 text-[12px] adm-t1 adm-focus">
+              className="h-8 !w-auto !py-0 sm:!min-h-0 rounded-sm border adm-border bg-[var(--adm-card)] px-2 text-[12px] adm-t1 adm-focus">
               {[...new Set([...sizes, pageSize])].sort((a, b) => a - b).map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </label>

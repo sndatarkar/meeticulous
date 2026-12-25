@@ -5,8 +5,8 @@ import AdminEmptyState from '../../../components/admin/AdminEmptyState';
 import { Badge, Btn, Card, Skeleton } from '../../../components/admin/ui';
 import { askNote, banUntil, canModerate, errMsg } from './shared';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
+import { IC } from '../../../components/admin/icons';
 
-const ICON = 'M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z';
 
 function Group({ g, busy, run, moderate }) {
   const [days, setDays] = useState('7'); // '1'..'365' or 'permanent'
@@ -76,7 +76,7 @@ export default function ReportsTab() {
   };
 
   if (!groups) return <Skeleton className="h-40" />;
-  if (!groups.length) return <AdminEmptyState icon={ICON} title="No open reports" description="Nothing needs review right now." />;
+  if (!groups.length) return <AdminEmptyState icon={IC.flag} title="No open reports" description="Nothing needs review right now." />;
   return (
     <div className="space-y-3">
       {groups.map((g) => <Group key={`${g.target_type}:${g.target_id}`} g={g} busy={busy} run={run} moderate={moderate} />)}

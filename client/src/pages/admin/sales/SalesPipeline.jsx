@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Phone, Mail, MessageCircle } from 'lucide-react';
+import { ArrowRight, Phone, Mail, MessageCircle } from '../../../components/admin/MtIcons';
 import { PageHeader, Badge } from '../../../components/admin/ui';
 import { crmListLeads, crmSetStatus, crmListFollowUps, adminListStaff } from '../../../services/api';
 import { BOARDS, STATUS_LABEL, needsReason, relTime } from './salesConstants';

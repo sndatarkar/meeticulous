@@ -4,8 +4,8 @@ import { PageHeader, Table, Btn, Badge } from '../../components/admin/ui';
 import AdminEmptyState from '../../components/admin/AdminEmptyState';
 import { adminListKyc, adminGetKyc, adminDecideKyc } from '../../services/api';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import { IC } from '../../components/admin/icons';
 
-const ICON = 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4';
 const TITLES = { pending: 'Pending KYC', approved: 'Verified KYC', rejected: 'Rejected KYC' };
 const TONE = { pending: 'warn', approved: 'ok', rejected: 'danger' };
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
@@ -112,7 +112,7 @@ const AdminKYC = () => {
       {loading ? (
         <SkeletonRows />
       ) : rows.length === 0 ? (
-        <AdminEmptyState icon={ICON} title={`No ${status} submissions`} description="KYC submissions appear here as hosts complete verification." />
+        <AdminEmptyState icon={IC.shieldOk} title={`No ${status} submissions`} description="KYC submissions appear here as hosts complete verification." />
       ) : (
         <Table columns={columns} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => setOpenId(r.id)} />
       )}
