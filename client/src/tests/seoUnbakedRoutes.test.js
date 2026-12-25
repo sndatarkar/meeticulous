@@ -50,9 +50,8 @@ describe('S-7: noindex,follow on thin / promo pages', () => {
     '../pages/Opening.jsx',
     '../pages/Inaugurators.jsx',
     '../pages/community/CommunityTeam.jsx',
-    // /community/tithi and /agent-tithi are one page; the other is /community/sndatarkar
-    '../pages/community/ContributorTithi.jsx',
-    '../components/community/ContributorProfile.jsx',
+    // /community/tithi, /agent-tithi and /community/sndatarkar all render this one
+    '../components/community/TeamProfile.jsx',
   ])('%s', (file) => {
     expect(read(file)).toContain('robots="noindex,follow"');
   });
