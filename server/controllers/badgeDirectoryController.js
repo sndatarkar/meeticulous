@@ -49,7 +49,6 @@ const indexBody = ({ badges, groups, faqs, seo, updated_on }) => [
 const pageBody = ({ badge, holders, related, updated_on }) => [
   `<h1>${esc(badge.name)} badge</h1>`,
   `<p>${esc(badge.lead)}</p>`,
-  `<p>${esc(`${held(badge.holders).replace(/^./, (x) => x.toUpperCase())}.`)}</p>`,
   updatedLine(updated_on),
   holders.length
     ? `<section><h2>Everyone who has it</h2><p>In the order they earned it.</p><ol>${holders.map((h) => `<li>${link(`/${h.username}`, h.name)}: ${[h.profession, h.city, `earned ${h.earned_on}`].filter(Boolean).map(esc).join(', ')}</li>`).join('')}</ol></section>`
