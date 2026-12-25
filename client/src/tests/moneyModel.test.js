@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { balanceBuckets, payoutState, splitPayouts, byMonth, feeLines, commissionLine } from '../pages/money/moneyModel';
+import { balanceBuckets, payoutState, splitPayouts, byMonth, feeLines, commissionLine, listedPrice } from '../pages/money/moneyModel';
 
 const NOW = Date.parse('2026-11-26T10:00:00Z');
 const tx = (o) => ({ vendor_amount: 100, scheduled_at: '2026-11-20T10:00:00Z', transfer_status: null, ...o });
@@ -102,6 +102,12 @@ describe('feeLines on an all-in booking', () => {
       commission_applied: 45, tds_amount: 3.5, tcs_amount: 6.5, vendor_amount: 455 };
     expect(total(cut)).toBe(455);
     expect(feeLines(cut).some((l) => l.to)).toBe(false);
+  });
+  it('totals and the statement use the price after a coupon on all-in bookings only', () => {
+    const b = { service_price: 800, services: { price: 1000 } };
+    expect(listedPrice({ ...b, all_in: true })).toBe(800);
+    expect(listedPrice(b)).toBe(1000);
+    expect(listedPrice({})).toBe(null);
   });
   it('the upgrade line never says the whole commission is what Pro saves', () => {
     expect(commissionLine({ ...allIn, commission_applied: 90 })).toBe('went to our 9%, which also paid the payment charge and tax. Pro takes 0% commission on appointments, and the payment charge and tax then come off your payout.');

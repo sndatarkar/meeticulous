@@ -17,6 +17,13 @@ describe('summarizeEarnings', () => {
     expect(byService).toEqual([{ label: 'Call', net: 1350, count: 2 }]);
   });
 
+  it('an all-in booking with a coupon counts the price the client was charged', () => {
+    const { gross, net } = summarizeEarnings([
+      { payment_status: 'paid', all_in: true, service_price: 800, vendor_amount: 728, ...svc('Call', 1000) },
+    ], null);
+    expect([gross, net]).toEqual([800, 728]);
+  });
+
   it('falls back to price when vendor_amount is missing, and sorts services by net desc', () => {
     const bookings = [
       { payment_status: 'paid', ...svc('A', 200) },                     // no vendor_amount -> net 200
