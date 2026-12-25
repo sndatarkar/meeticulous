@@ -13,7 +13,7 @@
  * other path writes that pair. The amount is derived from the booking's own snapshots and
  * its cancellation time, so no snapshot column is ever rewritten.
  */
-const { round2, resolveBookingServicePrice, borneWithholding, isAllInBooking } = require('./pricingEngine');
+const { round2, resolveBookingServicePrice, borneWithholding, isAllInBooking, calculateTds, WITHHOLDING_DEFAULTS } = require('./pricingEngine');
 const { refundPctFor } = require('./cancellationPolicy');
 
 // Booking columns hostPayoutDue() reads, for callers that select explicitly. all_in is left
@@ -76,10 +76,20 @@ function guestCancelKeepsPayout(b) {
 /** ₹ due to the host for this booking (never negative). */
 const hostPayoutDue = (b) => (keepsPayout(b) ? splitPolicyRefund(b).keeps : Math.max(0, num(b?.vendor_amount)));
 
-/** DISPLAY copy of a booking with the money that applies after the cancellation. Never persist it or pay from it. */
+/** ₹ of TDS an all-in host bears: only when the stored TDS is above the standard rate (no PAN on file). */
+function hostExtraTds(b) {
+  if (!isAllInBooking(b) || !(num(b.tds_amount) > calculateTds(resolveBookingServicePrice(b), WITHHOLDING_DEFAULTS))) return 0;
+  return round2(num(b.tds_amount) + num(b.tcs_amount) - borneWithholding(b));
+}
+
+/**
+ * DISPLAY copy of a booking with the money that applies after the cancellation. Never persist it or pay from it.
+ * Adds `extra_tds` (above) and, on a late cancel, `refund_due`: the refund is recorded only once it is sent.
+ */
 function withPayoutDue(b) {
-  if (!keepsPayout(b)) return b;
-  const { keeps, legs } = splitPolicyRefund(b);
+  const extra = b ? hostExtraTds(b) : 0;
+  if (!keepsPayout(b)) return extra > 0 ? { ...b, extra_tds: extra } : b;
+  const { refund, keeps, legs } = splitPolicyRefund(b);
   const left = (k) => round2(num(b[k]) - legs[k]);
   return {
     ...b,
@@ -90,6 +100,8 @@ function withPayoutDue(b) {
     commission_gst: left('commission_gst'),
     tds_amount: left('tds_amount'),
     tcs_amount: left('tcs_amount'),
+    refund_due: refund,
+    ...(extra > 0 ? { extra_tds: round2(extra - legs.tds_amount - legs.tcs_amount + legs.borne_withholding) } : {}),
   };
 }
 

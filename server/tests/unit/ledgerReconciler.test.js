@@ -311,7 +311,7 @@ describe('the booking scan reads the terms each booking was made on', () => {
     commission_applied: 72, commission_gst: 10.98, commission_taxable: 61.02, tds_amount: 24, tcs_amount: 8,
     razorpay_fee_actual: 16.2, razorpay_tax_actual: 2.92, vendor_amount: 728, all_in: true,
   };
-  const run = async (missing) => {
+  const run = async (missing, over = {}) => {
     const selects = [];
     supabaseAdmin.from.mockImplementation((table) => {
       if (table !== 'bookings') return makeChain({ data: [], error: null });
@@ -320,7 +320,7 @@ describe('the booking scan reads the terms each booking was made on', () => {
       chain.then = (resolve) => {
         const cols = selects.at(-1);
         if (missing && missing.some((m) => cols.includes(m))) return resolve({ data: null, error: { message: `column bookings.${missing[0]} does not exist` } });
-        const row = { ...coupon };
+        const row = { ...coupon, ...over };
         for (const k of Object.keys(row)) if (k !== 'services' && !cols.includes(k)) delete row[k];
         return resolve({ data: [row], error: null });
       };
@@ -336,6 +336,10 @@ describe('the booking scan reads the terms each booking was made on', () => {
     const snap = await run();
     expect(snap).toMatchObject({ service_price: 800, all_in: true, borne_withholding: 32 });
     expect(balance(snap)).toBe(0);
+  });
+
+  test('the stored column wins over the amounts: false is rebuilt as host-borne', async () => {
+    expect(await run(null, { all_in: false })).toMatchObject({ all_in: false, borne_withholding: 0 });
   });
 
   test('without the all_in column the scan still runs and the entry still balances', async () => {

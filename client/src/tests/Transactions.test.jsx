@@ -133,3 +133,11 @@ test('all-in booking: the detail says who paid the charge and the tax', async ()
   expect(screen.getAllByText('Paid by us')).toHaveLength(3);
   expect(screen.queryByText('− Payment gateway')).toBeNull();
 });
+
+test('all-in booking with a coupon: the table shows the price charged, an older one the list price', async () => {
+  const list = { ...tx, services: { ...tx.services, price: 1500 }, service_price: 1200, vendor_amount: 1092 };
+  getTransactions.mockResolvedValue({ data: { data: [{ ...list, all_in: true }, { ...list, id: 'old', all_in: false }], total: 2, page: 1, limit: 12 } });
+  render(<MemoryRouter><Transactions /></MemoryRouter>);
+  expect(await screen.findAllByText(/^₹1,200(\.00)?$/)).toHaveLength(1);
+  expect(screen.getAllByText(/^₹1,500(\.00)?$/)).toHaveLength(1);
+});
