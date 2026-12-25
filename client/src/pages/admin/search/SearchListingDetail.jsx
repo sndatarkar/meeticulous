@@ -1,10 +1,10 @@
 // /admin/search/listings/service/:id — why one listing has the score it has.
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { PageHeader, Btn, Badge, Card, StatCard, SkeletonRows } from '../../../components/admin/ui';
+import { PageHeader, Btn, Badge, Card, StatRow, Skeleton, SkeletonRows } from '../../../components/admin/ui';
 import { adminGetSearchListing } from '../../../services/api';
-import { StateBadge } from './SearchListings';
-import { HideDialog, PinDialog, Empty, LoadError, canManageSearch, fmtDate, pinLabel } from './shared';
+import { stateText } from './SearchListings';
+import { HideDialog, PinDialog, Empty, H2, LoadError, SearchTabs, canManageSearch, fmtDate, pinLabel } from './shared';
 
 const ACTIONS = { 'search.hide': 'Hidden from search', 'search.unhide': 'Put back in search', 'search.pin': 'Pinned', 'search.unpin': 'Pin removed' };
 
@@ -21,12 +21,21 @@ export default function SearchListingDetail() {
   useEffect(() => { setData(null); load(); }, [load]);
 
   if (failed) return <LoadError onRetry={load} />;
-  if (!data) return <SkeletonRows rows={6} />;
+  if (!data) {
+    return (
+      <div className="space-y-5">
+        <Skeleton className="h-9 w-72" />
+        <StatRow className="!mb-0" loading cards={[{ label: 'Score' }, { label: 'Place when browsing' }, { label: 'State' }]} />
+        <Card><SkeletonRows rows={6} /></Card>
+      </div>
+    );
+  }
   const { listing, score, trust, history } = data;
   const Dialog = dialog === 'pin' ? PinDialog : HideDialog;
 
   return (
-    <div>
+    <>
+    <div className="space-y-5">
       <PageHeader title={listing.title} subtitle={`By ${listing.host.name || listing.host.username}`}
         actions={(
           <>
@@ -40,22 +49,23 @@ export default function SearchListingDetail() {
           </>
         )} />
 
-      <div className="grid sm:grid-cols-3 gap-3 mb-6">
-        <StatCard compact label="Score" value={score ? score.effective.toFixed(1) : 'Not scored yet'} />
-        <StatCard compact label="Place when browsing" value={listing.place ?? 'Not shown'} />
-        <StatCard compact label="State" value={<StateBadge listing={listing} />} />
-      </div>
-      {listing.team && <p className="text-[13px] adm-t2 mb-6">This listing belongs to our own team, so it cannot be a team pick.</p>}
-      {listing.hidden && <p className="text-[13px] adm-t2 mb-6">Hidden because: {listing.hidden.reason}</p>}
-      {listing.pins.length > 0 && <p className="text-[13px] adm-t2 mb-6">{listing.pins.map((p) => `${pinLabel(p)}, until ${fmtDate(p.ends_at)}`).join('. ')}</p>}
+      <SearchTabs page="/listings" />
+      <StatRow className="!mb-0" cards={[
+        { label: 'Score', value: score ? score.effective.toFixed(1) : 'Not scored yet', icon: 'star', iconColor: 'amber', info: 'The points below, after any penalties.' },
+        { label: 'Place when browsing', value: listing.place ?? 'Not shown', icon: 'list', info: 'Where guests see it when they open Explore without typing.' },
+        { label: 'State', value: stateText(listing), sub: listing.blocked || undefined, icon: listing.state === 'live' ? 'checkCircle' : 'ban', iconColor: listing.state === 'live' ? 'green' : 'amber' },
+      ]} />
+      {listing.team && <p className="text-[13px] adm-t2">This listing belongs to our own team, so it cannot be a team pick.</p>}
+      {listing.hidden && <p className="text-[13px] adm-t2">Hidden because: {listing.hidden.reason}</p>}
+      {listing.pins.length > 0 && <p className="text-[13px] adm-t2">{listing.pins.map((p) => `${pinLabel(p)}, until ${fmtDate(p.ends_at)}`).join('. ')}</p>}
 
       {trust && (
-        <>
-          <h2 className="text-lg font-bold adm-t1 mb-1">Trust in the new ranking</h2>
-          <p className="text-[13px] adm-t3 mb-4">
+        <section>
+          <h2 className={H2}>Trust in the new ranking</h2>
+          <p className="text-[13px] adm-t3 mb-3">
             {trust.points.toFixed(1)} of {trust.max} points. {trust.live ? 'Guests see this ranking now.' : 'The new ranking is off, so this does not affect guests yet.'}
           </p>
-          <Card className="rounded-xl p-5 mb-8">
+          <Card>
             <ul className="grid md:grid-cols-2 gap-x-8 gap-y-2 text-[13px]">
               {trust.items.map((i) => (
                 <li key={i.label} className="flex justify-between gap-4">
@@ -65,22 +75,22 @@ export default function SearchListingDetail() {
               ))}
             </ul>
           </Card>
-        </>
+        </section>
       )}
 
       {score && (
-        <>
-          <h2 className="text-lg font-bold adm-t1 mb-1">{trust?.live ? 'Old score, no longer used' : 'Where the points come from'}</h2>
-          <p className="text-[13px] adm-t3 mb-4">
+        <section>
+          <h2 className={H2}>{trust?.live ? 'Old score, no longer used' : 'Where the points come from'}</h2>
+          <p className="text-[13px] adm-t3 mb-3">
             {score.quality} of 100 points
             {score.penalties.map((p) => `, × ${p.factor} (${p.label.toLowerCase()})`).join('')}
             {` = ${score.effective.toFixed(1)}. Worked out ${fmtDate(score.computed_at)}.`}
           </p>
-          <div className="grid md:grid-cols-2 gap-4 mb-8">
+          <div className="grid md:grid-cols-2 gap-4">
             {score.groups.map((g) => (
-              <Card key={g.label} className="rounded-xl p-5">
+              <Card key={g.label}>
                 <div className="flex justify-between font-semibold adm-t1 mb-3">
-                  <h3 className="text-[15px] adm-t1">{g.label}</h3><span className="tabular-nums whitespace-nowrap">{g.points} / {g.max}</span>
+                  <h3 className="!mb-0 text-[14px] font-bold adm-t1">{g.label}</h3><span className="tabular-nums whitespace-nowrap">{g.points} / {g.max}</span>
                 </div>
                 <ul className="space-y-2 text-[13px]">
                   {g.items.map((i) => (
@@ -94,11 +104,12 @@ export default function SearchListingDetail() {
               </Card>
             ))}
           </div>
-        </>
+        </section>
       )}
 
-      <h2 className="text-lg font-bold adm-t1 mb-3">History</h2>
-      <Card className="rounded-xl p-5">
+      <section>
+      <h2 className={`${H2} pb-3`}>History</h2>
+      <Card>
         {history.length === 0 ? <Empty title="No changes yet">Hiding and pinning this listing will show up here.</Empty> : (
           <ul className="space-y-2 text-[13px]">
             {history.map((h) => (
@@ -110,7 +121,9 @@ export default function SearchListingDetail() {
           </ul>
         )}
       </Card>
-      {dialog && <Dialog listing={listing} onClose={() => setDialog(null)} onDone={() => { setDialog(null); load(); }} />}
+      </section>
     </div>
+    {dialog && <Dialog listing={listing} onClose={() => setDialog(null)} onDone={() => { setDialog(null); load(); }} />}
+    </>
   );
 }

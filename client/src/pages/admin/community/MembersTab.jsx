@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { adminGetMembers, adminPatchMember } from '../../../services/communityApi';
 import AdminEmptyState from '../../../components/admin/AdminEmptyState';
-import { Badge, Btn, Card, Skeleton } from '../../../components/admin/ui';
+import { Badge, Btn, Card, FilterBar, Pager, SearchBox, SkeletonRows, usePaged } from '../../../components/admin/ui';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
+import { IC } from '../../../components/admin/icons';
+import { FIELD, LoadError } from '../pageBits';
 import { askNote, banUntil, canModerate, errMsg } from './shared';
 
-const fld = 'adm-card adm-t1 rounded-sm px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-maroon/30';
 const isBanned = (m) => m.banned_until && Date.parse(m.banned_until) > Date.now();
 
 function Row({ m, can, save }) {
@@ -18,22 +19,22 @@ function Row({ m, can, save }) {
     save(m, { banned_until: banUntil(n), ban_reason: note || 'Community guidelines' });
   };
   return (
-    <Card className="!p-3">
+    <Card className="!p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium adm-t1 text-[13px]">{m.display_name}</span>
+        <span className="text-[13px] font-bold adm-t1">{m.display_name}</span>
         <Badge>{m.role}</Badge>
         {m.early_access && <Badge tone="ok">Early access on</Badge>}
         {isBanned(m) && <Badge tone="danger">Banned until {m.banned_until.startsWith('9999') ? 'forever' : new Date(m.banned_until).toLocaleDateString('en-IN')}</Badge>}
         <span className="text-[12px] adm-t3 ml-auto">{m.post_count} posts · {m.comment_count} comments</span>
       </div>
       {can && (
-        <div className="flex flex-wrap items-center gap-3 mt-2 text-[12.5px] adm-t2">
+        <div className="flex flex-wrap items-center gap-3 mt-2 text-[13px] adm-t2">
           <label className="inline-flex items-center gap-1.5 font-semibold">
-            <input type="checkbox" checked={m.early_access} onChange={(e) => save(m, { early_access: e.target.checked })} />
+            <input type="checkbox" className="h-4 !min-h-0 !w-4" checked={m.early_access} onChange={(e) => save(m, { early_access: e.target.checked })} />
             Early access
           </label>
           <label className="inline-flex items-center gap-1.5">
-            <input type="checkbox" checked={m.links_allowed} onChange={(e) => save(m, { links_allowed: e.target.checked })} />
+            <input type="checkbox" className="h-4 !min-h-0 !w-4" checked={m.links_allowed} onChange={(e) => save(m, { links_allowed: e.target.checked })} />
             Links allowed
           </label>
           <label className="inline-flex items-center gap-1.5">Badge
@@ -49,7 +50,7 @@ function Row({ m, can, save }) {
                 <MeetDropdown ariaLabel="Ban length" size="sm" value={days === 'permanent' ? 'permanent' : 'days'}
                   onChange={(v) => setDays(v === 'permanent' ? 'permanent' : '7')}
                   options={[{ value: 'days', label: 'Days' }, { value: 'permanent', label: 'Permanent' }]} />
-                {days !== 'permanent' && <input type="number" min="1" max="365" aria-label="Ban days" value={days} onChange={(e) => setDays(e.target.value)} className={`${fld} w-16`} />}
+                {days !== 'permanent' && <input type="number" min="1" max="365" aria-label="Ban days" value={days} onChange={(e) => setDays(e.target.value)} className={`${FIELD} !w-16`} />}
                 <Btn size="sm" variant="danger" onClick={ban}>Ban</Btn>
               </>
             )}
@@ -63,20 +64,27 @@ function Row({ m, can, save }) {
 export default function MembersTab() {
   const [q, setQ] = useState('');
   const [members, setMembers] = useState(null);
+  const [failed, setFailed] = useState(false);
   const load = useCallback(() => adminGetMembers(q.trim())
-    .then((d) => setMembers(d.members || [])).catch((e) => { setMembers([]); toast.error(errMsg(e)); }), [q]);
+    .then((d) => { setFailed(false); setMembers(d.members || []); }).catch((e) => { setMembers([]); setFailed(true); toast.error(errMsg(e)); }), [q]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
 
   const save = async (m, patch) => {
     try { await adminPatchMember(m.user_id, patch); toast.success('Saved'); await load(); } catch (e) { toast.error(errMsg(e)); }
   };
   const can = canModerate();
+  const { rows, pager } = usePaged(members || [], 10, q);
   return (
     <div>
-      <input aria-label="Search members" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or username…" className={`${fld} w-full sm:w-80 mb-4`} />
-      {!members ? <Skeleton className="h-40" /> : !members.length ? (
-        <AdminEmptyState title="No members found" description="Search for the person you want to seed or moderate." />
-      ) : <div className="space-y-2">{members.map((m) => <Row key={m.user_id} m={m} can={can} save={save} />)}</div>}
+      <FilterBar><SearchBox aria-label="Search members" value={q} onChange={setQ} placeholder="Search by name or username" className="w-full sm:w-80" /></FilterBar>
+      {!members ? <SkeletonRows rows={5} /> : failed ? <LoadError onRetry={() => { setMembers(null); load(); }}>Could not load the members.</LoadError> : !members.length ? (
+        <AdminEmptyState icon={IC.users} title="No members found" description="Search for the person you want to seed or moderate." />
+      ) : (
+        <div className="space-y-3">
+          {rows.map((m) => <Row key={m.user_id} m={m} can={can} save={save} />)}
+          <div className="adm-card overflow-hidden rounded-md [&>div]:border-t-0"><Pager {...pager} noun="members" /></div>
+        </div>
+      )}
     </div>
   );
 }

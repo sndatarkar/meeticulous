@@ -11,6 +11,7 @@ export const toneColor = (tone) => TONE_VAR[tone] || TONE_VAR.neutral;
 export const fmtNum = (n) => (n == null ? '—' : n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
 export const fmtPct = (n) => (n == null ? '—' : `${(n * 100).toFixed(1)}%`);
 export const fmtPos = (n) => (n == null ? '—' : n.toFixed(1));
+export const TYPE_LABEL = { service: 'Services', host: 'Profiles', product: 'Products', product_list: 'Product lists', course: 'Courses', course_list: 'Course lists', membership: 'Memberships', blog: 'Blog', static: 'Pages', unknown: 'Other' };
 export const EVIDENCE_LABEL = { official: 'Official', proxy: 'Proxy signal', industry: 'Industry evidence', heuristic: 'Heuristic' };
 
 // Compact score chip for dense tables — coloured tint + number, instantly scannable.
@@ -18,10 +19,10 @@ export function ScoreChip({ value, capped }) {
   if (value == null) return <span className="adm-t3 text-[13px]">—</span>;
   const c = toneColor(scoreTone(value));
   return (
-    <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12.5px] font-semibold tabular-nums"
+    <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-semibold tabular-nums"
       style={{ color: c, background: `color-mix(in srgb, ${c} 12%, transparent)` }}
       title={capped ? 'Score capped by a hard issue' : undefined}>
-      {value}{capped ? <span aria-hidden style={{ opacity: 0.7 }}>▾</span> : null}
+      {value}{capped ? <Ic d={IC.chevD} size={10} /> : null}
     </span>
   );
 }

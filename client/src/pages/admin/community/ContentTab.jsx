@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { adminSearchContent, adminModerate, adminPin } from '../../../services/communityApi';
 import AdminEmptyState from '../../../components/admin/AdminEmptyState';
-import { Badge, Btn, Card, Skeleton } from '../../../components/admin/ui';
+import { Badge, Btn, Card, FilterBar, SearchBox, SkeletonRows } from '../../../components/admin/ui';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
+import { IC } from '../../../components/admin/icons';
+import { LoadError } from '../pageBits';
 import { askNote, canModerate, errMsg } from './shared';
 
-const fld = 'adm-card adm-t1 rounded-sm px-3 py-2 text-[12.5px] outline-none focus:ring-2 focus:ring-maroon/30';
 const TONE = { visible: 'ok', hidden: 'warn', removed: 'danger', deleted: 'neutral' };
 
 export default function ContentTab() {
@@ -16,13 +17,15 @@ export default function ContentTab() {
   const [items, setItems] = useState(null);
   const [cursor, setCursor] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async (cur) => {
+    setFailed(false);
     try {
       const d = await adminSearchContent({ q: q.trim(), type, status, cursor: cur });
       setItems((p) => (cur ? [...(p || []), ...d.items] : d.items));
       setCursor(d.next_cursor);
-    } catch (e) { setItems((p) => p || []); toast.error(errMsg(e)); }
+    } catch (e) { setItems((p) => p || []); setFailed(true); toast.error(errMsg(e)); }
   }, [q, type, status]);
   useEffect(() => { setItems(null); const t = setTimeout(() => load(null), 250); return () => clearTimeout(t); }, [load]);
 
@@ -39,19 +42,19 @@ export default function ContentTab() {
 
   return (
     <div>
-      <div className="flex flex-col sm:flex-row gap-2 mb-4">
-        <input aria-label="Search content" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search text…" className={`${fld} flex-1`} />
+      <FilterBar>
+        <SearchBox aria-label="Search content" value={q} onChange={setQ} placeholder="Search text" className="w-full sm:w-72" />
         <MeetDropdown ariaLabel="Content type" size="sm" value={type} onChange={setType}
           options={[{ value: 'posts', label: 'Posts' }, { value: 'comments', label: 'Comments' }]} />
         <MeetDropdown ariaLabel="Status" size="sm" placeholder="Any status" value={status} onChange={setStatus}
           options={['visible', 'hidden', 'removed', 'deleted'].map((s) => ({ value: s, label: s }))} />
-      </div>
-      {!items ? <Skeleton className="h-40" /> : !items.length ? (
-        <AdminEmptyState title="Nothing found" description="Try a different search or filter." />
+      </FilterBar>
+      {!items ? <SkeletonRows rows={5} /> : failed && !items.length ? <LoadError onRetry={() => { setItems(null); load(null); }}>Could not load the content.</LoadError> : !items.length ? (
+        <AdminEmptyState icon={IC.search} title="Nothing found" description="Try a different search or filter." />
       ) : (
         <div className="space-y-2">
           {items.map((it) => (
-            <Card key={it.id} className="!p-3">
+            <Card key={it.id} className="!p-4">
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <Badge tone={TONE[it.status]}>{it.status}</Badge>
                 {it.is_pinned && <Badge tone="info">pinned</Badge>}
@@ -63,7 +66,7 @@ export default function ContentTab() {
                 <div className="flex flex-wrap gap-2 mt-2">
                   {it.status === 'visible' && <Btn size="sm" variant="outline" disabled={busy} onClick={() => moderate(it, 'hide')}>Hide</Btn>}
                   {['hidden', 'removed'].includes(it.status) && <Btn size="sm" variant="outline" disabled={busy} onClick={() => moderate(it, 'restore')}>Restore</Btn>}
-                  {['visible', 'hidden'].includes(it.status) && <Btn size="sm" variant="danger" disabled={busy} onClick={() => moderate(it, 'remove')}>Remove</Btn>}
+                  {['visible', 'hidden'].includes(it.status) && <Btn size="sm" variant="danger" icon="trash" disabled={busy} onClick={() => moderate(it, 'remove')}>Remove</Btn>}
                   {type === 'posts' && it.status === 'visible' && (
                     <Btn size="sm" variant="ghost" disabled={busy} onClick={() => act(() => adminPin(it.id, !it.is_pinned), it.is_pinned ? 'Unpinned' : 'Pinned')}>
                       {it.is_pinned ? 'Unpin' : 'Pin'}
