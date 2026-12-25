@@ -211,12 +211,16 @@ const GROW = (c) => {
     '/reviews/received': { reviews, count: reviews.length, avg: reviews.length ? Math.round((reviews.reduce((n, r) => n + r.rating, 0) / reviews.length) * 10) / 10 : 0 },
     '/referrals/mine': {
       username: 'riyakapoor',
-      stats: empty ? { total: 0, earned: 0, pendingValue: 0 } : { total: 3, earned: 1000, pendingValue: 500 },
+      stats: empty ? { total: 0, pending: 0, earned: 0, pendingValue: 0 } : { total: 4, pending: 1, earned: 200, pendingValue: 150 },
       referrals: empty ? [] : [
-        { id: 'rf1', status: 'rewarded', referred_plan: 'premium', cadence: 'monthly', reward_type: 'cash', reward_value: 500, created_at: at(-40) },
-        { id: 'rf2', status: 'rewarded', referred_plan: 'premium', cadence: 'annual', reward_type: 'cash', reward_value: 500, created_at: at(-25) },
-        { id: 'rf3', status: 'qualified', referred_plan: 'premium', cadence: 'monthly', reward_type: 'cash', reward_value: 500, created_at: at(-6) },
-        { id: 'rf4', status: 'pending', referred_plan: null, cadence: null, reward_type: 'cash', reward_value: 0, created_at: at(-2) },
+        { id: 'rf1', status: 'rewarded', referred_plan: 'premium', cadence: 'monthly', reward_type: 'cash_inr', reward_value: 50, created_at: at(-60) },
+        { id: 'rf2', status: 'rewarded', referred_plan: 'premium', cadence: 'annual', reward_type: 'cash_inr', reward_value: 150, created_at: at(-25) },
+        { id: 'rf3', status: 'qualified', referred_plan: 'premium', cadence: 'annual', reward_type: 'cash_inr', reward_value: 150, created_at: at(-6), release_at: at(8) },
+        { id: 'rf4', status: 'pending', referred_plan: null, cadence: null, reward_type: null, reward_value: 0, created_at: at(-2) },
+      ],
+      rules: [
+        { cadence: 'annual', value: 150, minCharges: 1, holdDays: 14, monthlyCap: 10 },
+        { cadence: 'monthly', value: 50, minCharges: 2, holdDays: 14, monthlyCap: 10 },
       ],
     },
     '/community/users/host-preview/activity': empty ? { posts: [], comments: [] } : {
