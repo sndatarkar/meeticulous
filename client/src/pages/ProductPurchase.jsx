@@ -526,7 +526,7 @@ const ProductPurchase = () => {
               id="product-section-nav"
               label="Product sections"
               activeSection={activeSection}
-              sections={PRODUCT_SECTIONS.map(section =>
+              sections={PRODUCT_SECTIONS.filter(({ id }) => !(product.reviews_off && id === "product-reviews")).map(section =>
                 section.id === "product-faq" ? { ...section, count: faqs.length } : section
               )}
             />
@@ -627,10 +627,10 @@ const ProductPurchase = () => {
                   })}
                 </div>
               </section>
-              <section id="product-reviews" className="scroll-mt-32 py-6">
+              {!product.reviews_off && <section id="product-reviews" className="scroll-mt-32 py-6">
                 <h2 className="mb-4 font-heading text-xl font-extrabold tracking-tight !text-ink">Reviews</h2>
                 <ListingReviews username={username} key={product.id} reviews={product.reviews} />
-              </section>
+              </section>}
             </div>
           </article>}
         </div>

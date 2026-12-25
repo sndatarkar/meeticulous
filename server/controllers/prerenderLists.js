@@ -79,7 +79,7 @@ function statsHtml(s, visit) {
 const methodText = (d) => `Every host in the ${d.phrase || 'this'} list is scored on the last 90 days and the list is frozen each Sunday, so it reads the same all week. Completed ${d.visit || 'session'}s, clients who come back, verified reviews and slots kept raise a host's karma; cancelling on clients and poor reviews lower it. Plans, payments and revenue never earn karma.`;
 
 function hostHtml(h) {
-  const rating = h.rating ? `${h.rating}/5 Ratings (${h.review_count})` : '0/5 Ratings';
+  const rating = h.reviews_off ? null : h.rating ? `${h.rating}/5 Ratings (${h.review_count})` : '0/5 Ratings';
   const bits = [h.profession?.label, h.city?.name, rating].filter(Boolean).map(esc).join(' · ');
   const service = h.service
     ? `<p>Services start from ${h.service.price > 0 ? inr(h.service.price) : 'free'} · <a href="${esc(abs(`/${h.username}/${h.service.slug}`))}">Book now</a></p>`

@@ -28,6 +28,7 @@ const { trackServer } = require("../utils/trackServer");
 const manageBookingToken = require("../utils/manageBookingToken");
 const { runInBackground } = require("../utils/background");
 const { hostOf } = require("../utils/hostOf");
+const { reviewsOff, reviewsOffHosts } = require("../services/hostReviews");
 const profileSecrets = require("../utils/profileSecrets");
 const guestGrant = require("../utils/bookingGrant");
 const { inAppNotify } = require("../utils/inAppNotify");
@@ -1031,7 +1032,11 @@ const getGuestBookings = async (req, res) => {
     // Anti-disintermediation: hide host phone unless the service is offline and
     // the booking is imminent/past (window). Guest side never reveals via plan.
     const now = Date.now();
-    res.json((data || []).map((b) => redactBookingContact(b, { role: "guest" }, now)));
+    const off = await reviewsOffHosts();
+    res.json((data || []).map((b) => ({
+      ...redactBookingContact(b, { role: "guest" }, now),
+      ...(off.ids.has(b.host_id) && { host_reviews_off: true }), // no "Write a review" on this booking
+    })));
   } catch (error) {
     safeError(res, error);
   }
@@ -1296,16 +1301,20 @@ const markBookingCompleted = async (booking, { notify = true } = {}) => {
       });
       // The review CTA ({{review_url}}) opens the dedicated review page for THIS
       // booking. Keep profile_url too (still referenced elsewhere / as fallback).
+      // Reviews off: no review_url, so the email is a plain thank-you with a "Book again" button.
+      const noReviews = await reviewsOff({ id: booking.host_id });
       const websiteBase = process.env.CLIENT_URL || "https://meeticulous.com";
       const completedCustomerData = {
         ...emailData,
-        review_url: `${websiteBase}/review/${booking.id}`,
+        ...(noReviews ? {} : { review_url: `${websiteBase}/review/${booking.id}` }),
         ...(host.username ? { profile_url: `${websiteBase}/${host.username}` } : {}),
       };
       await NotificationEngine.send({
         event: "BOOKING_COMPLETED_CUSTOMER",
         data: {
-          email: booking.guest_email, phone: booking.guest_phone, name: booking.guest_name,
+          // The approved WhatsApp text lives in AiSensy and may ask for a review, so a host
+          // with reviews off sends this one by email only.
+          email: booking.guest_email, phone: noReviews ? undefined : booking.guest_phone, name: booking.guest_name,
           templateParams: customerParams(ctx),
           emailData: completedCustomerData, emailUser: { name: booking.guest_name, email: booking.guest_email },
           recipientUserId: booking.guest_id, bookingId: booking.id,
@@ -1320,15 +1329,15 @@ const markBookingCompleted = async (booking, { notify = true } = {}) => {
           recipientUserId: booking.host_id, bookingId: booking.id,
         },
       });
-      // In-app: notify the guest their session is complete and prompt a review.
+      // In-app: notify the guest their session is complete and prompt a review (unless the host takes none).
       if (booking.guest_id) {
         inAppNotify({
           userId: booking.guest_id,
           role: 'guest',
           type: 'BOOKING_COMPLETED',
           title: 'Session completed',
-          body: 'Leave a review',
-          link: `/review/${booking.id}`,
+          body: noReviews ? `Thank you for booking with ${host.name || 'your host'}` : 'Leave a review',
+          link: noReviews ? `/user/my-bookings/${booking.id}` : `/review/${booking.id}`,
           data: { bookingId: booking.id },
         });
       }
