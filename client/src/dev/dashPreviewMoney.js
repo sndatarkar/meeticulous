@@ -16,13 +16,14 @@ const paid = (days, svc, extra = {}) => {
   n += 1;
   const s = SVC[svc];
   const commission = Math.round(s.price * 0.09 * 100) / 100;
+  // A new Starter booking: all-in, with a payment charge and TDS we paid. Made-up amounts.
   return {
     id: `tx-${String(n).padStart(4, '0')}-preview`, host_id: 'host-preview',
     guest_name: GUESTS[n % GUESTS.length], guest_email: `guest${n}@example.com`, guest_phone: '+910000000000',
     scheduled_at: at(days), created_at: at(days - 3), status: days < 0 ? 'completed' : 'confirmed',
     payment_status: 'paid', customer_total: s.price, amount: s.price,
-    commission_applied: commission, vendor_amount: Math.round((s.price - commission) * 100) / 100,
-    razorpay_fee_actual: 0, razorpay_tax_actual: 0, tds_amount: 0, tcs_amount: 0,
+    all_in: true, commission_percentage: 9, commission_applied: commission, vendor_amount: Math.round((s.price - commission) * 100) / 100,
+    razorpay_fee_actual: 30, razorpay_tax_actual: 5.4, tds_amount: 2, tcs_amount: 0,
     razorpay_order_id: `order_PRV${n}x`, razorpay_payment_id: `pay_PRV${n}x`,
     services: { ...s },
     transfer_status: null, razorpay_transfer_id: null, transfer_hold_until: null, transfer_released_at: null,

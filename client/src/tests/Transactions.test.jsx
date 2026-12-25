@@ -1,4 +1,5 @@
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 
 // Invoices moved to their own /dashboard/invoices page; this page just lists
@@ -122,4 +123,13 @@ test('DEV preview mode renders sample transactions WITHOUT calling the API', asy
   } finally {
     vi.stubEnv('VITE_UI_PREVIEW', '');
   }
+});
+
+test('all-in booking: the detail says who paid the charge and the tax', async () => {
+  getTransactions.mockResolvedValue({ data: { data: [{ ...tx, all_in: true, commission_applied: 90, commission_percentage: 9, vendor_amount: 910 }], total: 1, page: 1, limit: 12 } });
+  render(<MemoryRouter><Transactions /></MemoryRouter>);
+  fireEvent.click((await screen.findAllByText('Asha Rao'))[0]);
+  expect(await screen.findByText('− Meeticulous 9%')).toBeTruthy();
+  expect(screen.getAllByText('Paid by us')).toHaveLength(3);
+  expect(screen.queryByText('− Payment gateway')).toBeNull();
 });
