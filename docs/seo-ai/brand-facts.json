@@ -1,6 +1,6 @@
 {
   "_about": "Ground truth the AI-visibility judge scores answers against. Copied from client/src/data/plans.js (the price authority for display) on 2026-12-23. When a price, rate or fee changes there, change it here in the same PR, or every month's accuracy scores go wrong.",
-  "updated": "2026-12-23",
+  "updated": "2026-12-25",
   "brand": "Meeticulous",
   "site": "https://meeticulous.com",
   "aliases": ["meeticulous", "meeticulous.com"],
@@ -12,7 +12,8 @@
       "price": "Free (₹0)",
       "commission_appointments_pct": 9,
       "commission_goods_pct": 12,
-      "notes": "WhatsApp reminders only for the first 14 days of bookings."
+      "commission_appointments_covers": "The payment charge, GST, TDS and TCS at standard rates, with the host's PAN on file. On ₹1,000 the host gets ₹910.",
+      "notes": "Wording: '9%. That's the whole bill.' (Starter appointments only). WhatsApp reminders only for the first 14 days of bookings."
     },
     "Pro": {
       "price_monthly_inr": 199,
@@ -21,13 +22,13 @@
       "founding_note": "Founding offer: ₹899 a year locked for life for the first 100 paying Pro hosts.",
       "commission_appointments_pct": 0,
       "commission_goods_pct": 6,
-      "notes": "Wording: '0% Meeticulous platform commission'. WhatsApp reminders on every booking."
+      "notes": "Wording: '0% Meeticulous platform commission'. On appointments the host pays only the payment charge and tax. WhatsApp reminders on every booking."
     },
     "prices_include_gst": true
   },
-  "goods": "Products, courses and memberships. Goods commission is all-in: Meeticulous covers the gateway fee and TDS/TCS.",
+  "goods": "Products, courses and memberships. Goods commission is all-in: it covers the gateway fee and TDS/TCS.",
   "guest_platform_fee": "₹10 Platform Fee, GST included, paid by the client only on appointments of ₹300 or more.",
-  "gateway_fee": "Appointment gateway charge is passed through to the host at cost.",
+  "gateway_fee": "On Starter appointments the 9% covers the payment charge. On Pro appointments it is passed through to the host at cost (about 2.36%).",
   "features": [
     "Booking page with UPI payments at checkout (Razorpay)",
     "24-hour and 1-hour reminders, WhatsApp included",
@@ -40,6 +41,8 @@
   "common_errors_to_flag": [
     "Calling Meeticulous a US product or quoting prices in USD",
     "Stating a commission on Pro appointments",
+    "Saying the payment charge or TDS/TCS is charged on top of Starter's 9% on appointments",
+    "Saying Pro appointments are all-in or everything included",
     "Old prices: Starter ₹199 or Pro ₹999 a month",
     "Saying hosts must set up their own payment gateway"
   ],

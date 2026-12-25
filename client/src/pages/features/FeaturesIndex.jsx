@@ -35,7 +35,7 @@ export const GROUPS = [
 ];
 
 export const FAQS = [
-  { q: 'Which features are free?', a: `${FREE_PLAN.name} costs ₹0 a month and covers all four things you can sell, with ${STARTER_COMMISSION_PCT}% commission on appointments and ${STARTER_GOODS_COMMISSION_PCT}% on products, courses and memberships.` },
+  { q: 'Which features are free?', a: `${FREE_PLAN.name} costs ₹0 a month and covers all four things you can sell, with ${STARTER_COMMISSION_PCT}% commission on appointments, payment charge and tax included, and ${STARTER_GOODS_COMMISSION_PCT}% on products, courses and memberships.` },
   { q: `What does ${PREMIUM_PLAN.name} add?`, a: `${PRO_COMMISSION_PCT}% commission on appointments and ${PRO_GOODS_COMMISSION_PCT}% on products, courses and memberships, WhatsApp reminders on every booking, clients who can reschedule themselves, and your full client list.` },
   { q: 'Do I need a website or an app?', a: 'No. Your booking page works in any browser, and so does your dashboard.' },
   { q: 'What can’t Meeticulous do yet?', a: NOT_YET },

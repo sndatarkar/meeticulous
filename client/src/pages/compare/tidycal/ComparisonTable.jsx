@@ -101,7 +101,7 @@ export default function ComparisonTable() {
         </div>
         <p className="mx-auto mb-0 mt-6 max-w-[45rem] text-pretty text-center text-sm leading-relaxed text-[color:var(--fg-2)]">
           &ldquo;Not listed&rdquo; means the {C.name} pages we read don&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
-          Payment gateway fees are extra on appointments. {STRIPE_INDIA} See{' '}
+          Our {STARTER_COMMISSION_PCT}% on {FREE_PLAN.name} appointments covers the payment charge and tax; on {PREMIUM_PLAN.name}, you pay them. {STRIPE_INDIA} See{' '}
           <a href={STRIPE_INDIA_SOURCE} target="_blank" rel="nofollow noopener noreferrer" className="underline underline-offset-2">Stripe&rsquo;s India page</a>.
           Prices checked {CHECKED_LABEL} on{' '}
           <a href={C.source} target="_blank" rel="nofollow noopener noreferrer" className="underline underline-offset-2">{C.name} pricing</a>.

@@ -29,7 +29,10 @@ import { DEFAULT_THEME_COLOR } from '../utils/themeUtils.js';
  * subscription_plans.commission_rates, read by server planService.getRate;
  * __tests__/commissionRates.test.js fails if these differ from it, or if public
  * copy states any other rate. Goods = products, courses and memberships, all-in:
- * Meeticulous covers the gateway fee and TDS/TCS (founder 2026-12-11).
+ * the gateway fee and TDS/TCS are included in the commission (founder 2026-12-11).
+ * Starter appointments are all-in too since the founder's decision of 2026-12-25: the 9%
+ * covers the payment charge, its GST, TDS at the PAN rate and TCS. Pro appointments are NOT:
+ * 0% commission, and the payment charge and tax come off the payout. Words: data/allIn.js.
  */
 export const STARTER_COMMISSION_PCT = 9;
 export const PRO_COMMISSION_PCT = 0;
@@ -75,11 +78,22 @@ export const TDS_RATE_NO_PAN = 0.05;   // §206AA, no PAN on file
 export const TCS_RATE = 0.005;         // §52, GST-registered hosts only
 
 /**
- * Monthly appointment bookings where Starter's commission equals Pro's price.
- * Always shown with "about": 1,199 / 12 / 0.09 = 1,110.19 and 199 / 0.09 = 2,211.11.
+ * What Pro really saves on an appointment. Starter's 9% covers the payment charge and TDS;
+ * a Pro host pays those, so the saving is 9% less both. Twin of server/lib/proSaving.js
+ * (__tests__/commissionRates.test.js holds the two together).
  */
-export const PRO_ANNUAL_BREAKEVEN = Math.round(PRO_YEARLY_INR / 12 / STARTER_COMMISSION_RATE); // 1110
-export const PRO_MONTHLY_BREAKEVEN = Math.round(PRO_MONTHLY_INR / STARTER_COMMISSION_RATE); // 2211
+export const PRO_SAVING_RATE = Number((STARTER_COMMISSION_RATE - GATEWAY_RATE - TDS_RATE).toFixed(4)); // 0.0654
+/** Commission a Starter host paid on appointments → rupees Pro would have saved on the same bookings. */
+export const proSavingFromCommission = (paid) => ((Number(paid) || 0) / STARTER_COMMISSION_RATE) * PRO_SAVING_RATE;
+/** Monthly bookings (₹, rounded up) at which a Pro price per month pays for itself. */
+export const proBreakEven = (pricePerMonth) => Math.ceil(Number(pricePerMonth) / PRO_SAVING_RATE);
+export const PRO_ANNUAL_BREAKEVEN = proBreakEven(PRO_YEARLY_INR / 12); // 1528
+export const PRO_MONTHLY_BREAKEVEN = proBreakEven(PRO_MONTHLY_INR); // 3043
+/** Break-evens are shown to the next ₹10, always with "about": ₹1,530 and ₹3,050. */
+export const aboutRupees = (n) => rupees(Math.ceil(n / 10) * 10);
+
+/** The example every page quotes: a ₹1,000 appointment on Starter, PAN on file. */
+export const ALL_IN_EXAMPLE = Object.freeze({ price: 1000, hostGets: 1000 - 10 * STARTER_COMMISSION_PCT }); // 910
 
 /**
  * What Pro checkout charges today. Pass the live `open` from useFoundingSpots: the
@@ -92,8 +106,8 @@ export const proPriceNow = (yearly, foundingOpen) => (
 /** A yearly price as a monthly figure, in whole rupees. Always show the yearly charge with it. */
 export const perMonth = (yearlyPrice) => Math.round(yearlyPrice / 12);
 
-/** Monthly appointment bookings where Starter's commission equals `price`. Say "about". */
-export const breakEvenFor = (price, yearly) => Math.round(price / (yearly ? 12 : 1) / STARTER_COMMISSION_RATE);
+/** Monthly appointment bookings above which Pro at `price` leaves the host with more. Show with aboutRupees(). */
+export const breakEvenFor = (price, yearly) => proBreakEven(price / (yearly ? 12 : 1));
 
 const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 const pct = (rate) => `${Number((rate * 100).toFixed(2))}%`;
@@ -112,14 +126,20 @@ export const PRICES = Object.freeze({
   proGoodsKept: `${100 - PRO_GOODS_COMMISSION_PCT}%`,
   starterGoodsOn1000: rupees(1000 - 10 * STARTER_GOODS_COMMISSION_PCT), // kept from a ₹1,000 sale
   proGoodsOn1000: rupees(1000 - 10 * PRO_GOODS_COMMISSION_PCT),
+  starterKept: `${100 - STARTER_COMMISSION_PCT}%`,
+  starterOn1000: rupees(ALL_IN_EXAMPLE.hostGets), // paid out from a ₹1,000 appointment on Starter, PAN on file
+  // The same appointment on Pro: less the payment charge on ₹1,010 and TDS. Equals EXAMPLE_PAYOUTS.pro (lib/morPricing.js).
+  proOn1000: rupees(1000 - Number(((1000 + PLATFORM_FEE_INR) * GATEWAY_RATE).toFixed(2)) - 1000 * TDS_RATE),
+  starterNoPanOn1000: rupees(ALL_IN_EXAMPLE.hostGets - 1000 * (TDS_RATE_NO_PAN - TDS_RATE)),
   proMonth: rupees(PRO_MONTHLY_INR),
   proYear: rupees(PRO_YEARLY_INR),
   proYearPerMonth: rupees(Math.round(PRO_YEARLY_INR / 12)), // ₹100: say "about"
   proDay: `₹${(PRO_YEARLY_INR / 365).toFixed(2)}`, // ₹3.28: say "about"
   founding: rupees(FOUNDING.yearly),
   foundingPlaces: String(FOUNDING.limit),
-  breakEvenYearly: rupees(PRO_ANNUAL_BREAKEVEN), // say "about"
-  breakEvenMonthly: rupees(PRO_MONTHLY_BREAKEVEN), // say "about"
+  breakEvenYearly: aboutRupees(PRO_ANNUAL_BREAKEVEN), // say "about"
+  breakEvenMonthly: aboutRupees(PRO_MONTHLY_BREAKEVEN), // say "about"
+  proSaving: pct(PRO_SAVING_RATE), // say "about"
   platformFee: rupees(PLATFORM_FEE_INR),
   feeFloor: rupees(PLATFORM_FEE_FLOOR_INR),
   gateway: pct(GATEWAY_RATE),
@@ -167,6 +187,7 @@ export const FREE_PLAN = {
   features: [
     "Unlimited paid services & bookings",
     `${STARTER_COMMISSION_PCT}% on appointments, ${STARTER_GOODS_COMMISSION_PCT}% on products, courses & memberships`,
+    "Payment charge, GST, TDS & TCS included in that",
     "Booking page + UPI payments",
     "24-hour and 1-hour reminders",
     "WhatsApp reminders for your first 14 days of bookings",
@@ -187,9 +208,9 @@ export const PREMIUM_PLAN = {
   recommended: true,
   accent: DEFAULT_THEME_COLOR,
   icon: "Rocket",
-  // ₹1,199 ÷ 12 ÷ 9% = about ₹1,110 a month of bookings (PRO_ANNUAL_BREAKEVEN): past that, Pro yearly costs less
-  // than Starter's commission (spec §2.2 — ₹13,322 a year, about 2 bookings a month).
-  persona: { title: "Booked and growing", blurb: `Taking over about ${PRICES.breakEvenYearly} a month in bookings? Pro already costs less than the ${STARTER_COMMISSION_PCT}%.` },
+  // Past PRO_ANNUAL_BREAKEVEN a month of bookings, yearly Pro costs less than Starter, with the
+  // payment charge and TDS a Pro host pays already counted.
+  persona: { title: "Booked and growing", blurb: `Taking over about ${PRICES.breakEvenYearly} a month in bookings? Yearly Pro already leaves you with more.` },
   intro: "Everything in Starter, plus:",
   features: [
     `${PRO_COMMISSION_PCT}% commission on appointments — no monthly limit`, // Pro card only
@@ -334,8 +355,10 @@ export const PLAN_MATRIX = [
       { label: "Yearly price", free: "₹0", premium: PRICES.proYear },
       { label: "Commission on appointments", free: `${STARTER_COMMISSION_PCT}%`, premium: `${PRO_COMMISSION_PCT}%, no monthly limit` },
       { label: "Commission on products, courses & memberships", free: `${STARTER_GOODS_COMMISSION_PCT}%`, premium: `${PRO_GOODS_COMMISSION_PCT}%` },
-      // All-in (founder 2026-12-11): goods commission covers the gateway fee and TDS/TCS.
-      { label: "Gateway fee & TDS/TCS on products, courses & memberships", free: "Included, on us", premium: "Included, on us" },
+      // All-in on Starter only (founder 2026-12-25).
+      { label: "Payment charge, GST, TDS & TCS on appointments", free: "Included", premium: "At cost" },
+      // All-in on both plans (founder 2026-12-11).
+      { label: "Payment charge, GST, TDS & TCS on products, courses & memberships", free: "Included", premium: "Included" },
       { label: "Platform Fee your guest pays", free: BOOKING_FEE, premium: BOOKING_FEE },
     ],
   },

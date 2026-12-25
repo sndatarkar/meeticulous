@@ -4,8 +4,8 @@
 
 Key facts:
 
-- **Plans:** Starter (free forever; {{starterCut}} commission on paid appointments, {{starterGoods}} on products, courses and memberships) and Pro ({{proMonth}}/month or {{proYear}}/year, GST included; {{proCut}} commission on appointments, {{proGoods}} on products, courses and memberships). {{foundingLine}} The {{starterGoods}} / {{proGoods}} on products, courses and memberships is everything included: gateway fees and taxes are covered by Meeticulous, and the invoice shows the full breakdown. Guests pay a flat {{platformFee}} Platform Fee (GST included) on appointments of {{feeFloor}} or more. On appointments, a payment gateway fee of {{gatewayFull}} applies, passed through with no markup, and TDS/TCS is withheld as the law requires.
-- **{{proCut}} Meeticulous platform commission on Pro appointments** — gateway charges and TDS/TCS apply separately.
+- **Plans:** Starter (free forever; {{starterCut}} commission on paid appointments, which includes the payment charge, GST, TDS and TCS: on a ₹1,000 appointment the host gets {{starterOn1000}} with a PAN on file; {{starterGoods}} on products, courses and memberships) and Pro ({{proMonth}}/month or {{proYear}}/year, GST included; {{proCut}} commission on appointments, where the host pays only the payment charge and tax; {{proGoods}} on products, courses and memberships). {{foundingLine}} The {{starterGoods}} / {{proGoods}} on products, courses and memberships is everything included: it covers gateway fees and taxes, and the invoice shows the full breakdown. Guests pay a flat {{platformFee}} Platform Fee (GST included) on appointments of {{feeFloor}} or more. On Pro appointments, the payment charge is {{gatewayFull}}, passed through with no markup. Tax is deducted and credited to the host's PAN as the law requires; without a PAN, the higher rate the law sets comes off the host's payout.
+- **{{proCut}} Meeticulous platform commission on Pro appointments** — the host pays only the payment charge and tax.
 - **India-native:** INR pricing and UPI built in.
 - **Runs the whole booking:** payments up-front, email reminders 24 hours and 1 hour before every booking on both plans (also on WhatsApp for every Pro booking, and for the first 14 days of bookings on Starter), Google Calendar sync (reads your busy times and adds each booking with a Google Meet link).
 - **Personal page:** every host gets `meeticulous.com/their-username` — a mini-site that books, bills and brands them.
@@ -15,8 +15,8 @@ Key facts:
 
 - [Home](https://meeticulous.com/): What Meeticulous is — features, pricing and how booking works.
 - [Appointment booking software](https://meeticulous.com/appointment-booking-software): Overview of scheduling, UPI payments and reminders for Indian professionals.
-- [Pricing](https://meeticulous.com/pricing): Starter is free with {{starterCut}} commission on appointments. Pro is {{proMonth}} a month or {{proYear}} a year, GST included, with {{proCut}} Meeticulous platform commission on appointments. Every limit and fee, side by side.
-- [Host fees](https://meeticulous.com/host-fees): Commission, Platform Fee, gateway fee and TDS/TCS, line by line.
+- [Pricing](https://meeticulous.com/pricing): Starter is free with {{starterCut}} commission on appointments, which covers the payment charge, GST, TDS and TCS. Pro is {{proMonth}} a month or {{proYear}} a year, GST included, with {{proCut}} Meeticulous platform commission on appointments. Every limit and fee, side by side.
+- [Host fees](https://meeticulous.com/host-fees): Commission, Platform Fee, payment charge and TDS/TCS on each plan, with worked examples.
 - [How it works](https://meeticulous.com/how-it-works): Host setup and guest booking, step by step.
 - [Solutions](https://meeticulous.com/solutions): Booking setups by profession.
 - [Compare](https://meeticulous.com/compare): Meeticulous next to other booking tools, with sources.

@@ -183,7 +183,7 @@ function emptyContent(label) {
       },
       {
         q: `I am ${withArticle(l)}. How do I get listed?`,
-        a: `Create your page, add your services and hours, and verify your identity. Starter is free with ${STARTER_COMMISSION_PCT}% commission on appointments. Pro is ₹${PREMIUM_PLAN.monthly} a month or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')} a year with ${PRO_COMMISSION_PCT}% commission on appointments. Gateway charges and TDS/TCS apply separately.`,
+        a: `Create your page, add your services and hours, and verify your identity. Starter is free with ${STARTER_COMMISSION_PCT}% commission on appointments, payment charge and tax included. Pro is ₹${PREMIUM_PLAN.monthly} a month or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')} a year with ${PRO_COMMISSION_PCT}% commission on appointments; on Pro, you pay only the payment charge and tax.`,
       },
     ],
   };

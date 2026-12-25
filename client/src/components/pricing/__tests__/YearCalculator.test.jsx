@@ -12,9 +12,9 @@ describe("the year calculator", () => {
   it("opens on eight ₹1,000 sessions, where Pro wins", () => {
     const { container } = setup();
     expect(verdict(container).dataset.winner).toBe("pro");
-    expect(verdict(container).querySelector('[role="img"]').getAttribute("aria-label")).toBe("₹7,741");
+    expect(verdict(container).querySelector('[role="img"]').getAttribute("aria-label")).toBe("₹5,357");
     expect(verdict(container).querySelector("a").getAttribute("href")).toContain("plan=premium");
-    expect(container.querySelector(".calc-slots").textContent).toContain("7\u00a0sessions");
+    expect(container.querySelector(".calc-slots").textContent).toContain("5\u00a0sessions");
   });
 
   it("says stay on Starter when Starter is cheaper", () => {

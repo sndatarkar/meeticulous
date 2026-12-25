@@ -27,7 +27,7 @@ For a paid course, buyers can only pay once your KYC (PAN) is approved, plus you
 
 ## How much commission does Meeticulous take on a course?
 
-**{{starterGoods}} on Starter and {{proGoods}} on Pro, everything included.** The payment gateway fee and TDS/TCS are on us, so you keep exactly {{starterGoodsKept}} (Starter) or {{proGoodsKept}} (Pro) of what the buyer pays. On a ₹1,000 course that's {{starterGoodsOn1000}} or {{proGoodsOn1000}}. Your buyers pay no Platform Fee on courses. See [Pricing and commission](/help/docs/pricing-and-commission).
+**{{starterGoods}} on Starter and {{proGoods}} on Pro, everything included.** The payment gateway fee and TDS/TCS are included in the commission, so you keep exactly {{starterGoodsKept}} (Starter) or {{proGoodsKept}} (Pro) of what the buyer pays. On a ₹1,000 course that's {{starterGoodsOn1000}} or {{proGoodsOn1000}}. Your buyers pay no Platform Fee on courses. See [Pricing and commission](/help/docs/pricing-and-commission).
 
 ## Do I need a paid plan to sell courses?
 

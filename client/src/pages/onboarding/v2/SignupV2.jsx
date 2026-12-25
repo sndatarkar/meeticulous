@@ -10,6 +10,8 @@ import { analytics } from '../../../services/analytics';
 import { EVENTS } from '../../../services/analytics/events';
 import { PERSONAS, DEFAULT_SUGGESTIONS } from '../personas';
 import { saveDraft, readDraft, encodeDraft } from '../../../utils/onboardingDraft';
+import { STARTER_COMMISSION_PCT } from '../../../data/plans';
+import { starterKeeps } from '../../../data/allIn';
 import './signupV2.css';
 
 const M = (f) => `/brand/mascots/${f}.svg`;
@@ -168,6 +170,7 @@ export default function SignupV2() {
             <div className="sv2-in-3 flex flex-wrap gap-2">{DURATIONS.map((d) => <Chip key={d} on={d === duration} onClick={() => setDuration(d)}>{d} min</Chip>)}</div>
             <Overline className="sv2-in-4">Price</Overline>
             <div className="sv2-in-4 flex flex-wrap gap-2">{PRICES.map((p) => <Chip key={p} on={p === price} onClick={() => setPrice(p)}>{rupees(p)}</Chip>)}</div>
+            {price > 0 && <p className="m-0 text-[13px] text-ink/70">You&rsquo;ll get <b className="text-ink">{starterKeeps(price)}</b>. Our {STARTER_COMMISSION_PCT}% covers the payment charge and tax, with your PAN on file.</p>}
           </div>
         )}
 

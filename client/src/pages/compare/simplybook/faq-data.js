@@ -8,7 +8,7 @@ import { EXAMPLE_PAYOUTS } from '../../../lib/morPricing.js';
 export const FAQ = [
   {
     q: 'Is SimplyBook.me free?',
-    a: `Yes. SimplyBook.me's pricing page lists a free plan: ${SB_FREE}. Above that you can move to a paid plan, from ${SB.paidFrom}, or buy extra bookings (${SB.extraBookings}). It also offers a ${TRIAL} trial of paid features. Meeticulous's free ${FREE} plan has no booking cap and takes ${commission.free} commission per paid booking.`,
+    a: `Yes. SimplyBook.me's pricing page lists a free plan: ${SB_FREE}. Above that you can move to a paid plan, from ${SB.paidFrom}, or buy extra bookings (${SB.extraBookings}). It also offers a ${TRIAL} trial of paid features. Meeticulous's free ${FREE} plan has no booking cap and takes ${commission.free} commission per paid booking, payment charge and tax included.`,
   },
   {
     q: "What is SimplyBook.me's free plan limit?",
@@ -16,7 +16,7 @@ export const FAQ = [
   },
   {
     q: 'How much does SimplyBook.me cost in India?',
-    a: `SimplyBook.me publishes its prices in euros, from ${SB.paidFrom}. SMS and WhatsApp reminders are ${SB.sms.toLowerCase()}. Meeticulous bills in rupees with GST included: ${FREE} is ₹0 a month with ${commission.free} commission per paid booking, and ${PREM} is ${MONTHLY} a month or ${YEARLY} a year with ${commission.premium} Meeticulous platform commission on appointments. Clients pay a ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+) on each paid booking.`,
+    a: `SimplyBook.me publishes its prices in euros, from ${SB.paidFrom}. SMS and WhatsApp reminders are ${SB.sms.toLowerCase()}. Meeticulous bills in rupees with GST included: ${FREE} is ₹0 a month with ${commission.free} commission per paid booking, payment charge and tax included, and ${PREM} is ${MONTHLY} a month or ${YEARLY} a year with ${commission.premium} Meeticulous platform commission on appointments. Clients pay a ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+) on each paid booking.`,
   },
   {
     q: 'Does SimplyBook.me support UPI payments?',
@@ -28,7 +28,7 @@ export const FAQ = [
   },
   {
     q: "What's the cheapest SimplyBook.me alternative in India?",
-    a: `Meeticulous's ${FREE} plan costs ₹0 a month, with no booking cap and ${commission.free} commission per paid booking. If you take a lot of paid bookings, ${PREM} at ${MONTHLY} a month with ${commission.premium} Meeticulous platform commission on appointments can cost less than the ${commission.free} would. Either way, clients pay a ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+) on each paid booking.`,
+    a: `Meeticulous's ${FREE} plan costs ₹0 a month, with no booking cap and ${commission.free} commission per paid booking, payment charge and tax included. If you take a lot of paid bookings, ${PREM} at ${MONTHLY} a month with ${commission.premium} Meeticulous platform commission on appointments can cost less than the ${commission.free} would. Either way, clients pay a ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+) on each paid booking.`,
   },
   {
     q: 'Do I need my own payment gateway account with Meeticulous?',

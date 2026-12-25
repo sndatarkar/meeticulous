@@ -161,6 +161,8 @@ export function normalise(row, kind) {
     // Services: what the host gets — price less commission at their plan rate,
     // worked out by the SERVER (host_earnings). Null when not sent.
     hostEarnings: Number.isFinite(Number(row.host_earnings)) && row.host_earnings !== null && row.host_earnings !== undefined ? Number(row.host_earnings) : null,
+    // The part of a lower payout that is only there because the host has no PAN on file (server figure).
+    hostExtraTds: Number(row.host_extra_tds) > 0 ? Number(row.host_extra_tds) : null,
     priceOnRequest: row.price_on_request === true,
     sortOrder: Number.isFinite(Number(row.sort_order)) && row.sort_order !== null ? Number(row.sort_order) : null,
     createdAt: row.created_at || null,
