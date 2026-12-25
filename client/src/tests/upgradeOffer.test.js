@@ -19,9 +19,9 @@ describe('chargeFor', () => {
   });
 });
 
-// The same figures the rest of the site shows as "about ₹1,110" and "about ₹2,211" (founder, 2026-12-24).
+// The same figures the rest of the site shows as "about ₹1,530" and "about ₹3,050".
 it('breakEven matches the published break-even', () => {
-  expect(breakEven(899, 'annual')).toBe(832);
+  expect(breakEven(899, 'annual')).toBe(1146);
   expect(breakEven(1199, 'annual')).toBe(PRO_ANNUAL_BREAKEVEN);
   expect(breakEven(199, 'monthly')).toBe(PRO_MONTHLY_BREAKEVEN);
 });

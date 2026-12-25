@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IndianRupee, X } from 'lucide-react';
-import { PRICES, PREMIUM_PLAN } from '../../data/plans';
+import { PREMIUM_PLAN, proSavingFromCommission } from '../../data/plans';
+import { PRO_LINE } from '../../data/allIn';
 
 const rupees = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const DISMISS_KEY = 'cm_dismissed';
@@ -13,18 +14,16 @@ const readDismissed = () => {
 /**
  * CommissionMeter — the sharpest free→Pro conversion nudge on the host dashboard.
  *
- * Free hosts pay 9% commission on appointments (12% on goods); Pro charges 0% on
- * appointments. Showing the actual
- * rupees already handed over turns the upgrade into a calculation, not a generic
- * pitch — the single highest-leverage lever (Pro GMV earns the platform ₹0, so the
- * business runs on free→Pro upgrades). Once a host has paid MORE than Pro's yearly
- * price, the copy goes blunt: they've already spent more than the fix would cost.
+ * Free hosts pay 9% on appointments, everything included. Pro charges 0%, but the payment
+ * charge and tax then come off the host's payout, so the figure that sells Pro is what it
+ * would have SAVED, never the whole commission (data/plans.js proSavingFromCommission).
+ * Once that saving passes Pro's yearly price, the copy goes blunt.
  *
  * Shown only to free-plan hosts who have paid real commission (> ₹0). Dismissible
  * for the session (a soft nudge, not a hard cap).
  *
  * Props:
- *   commissionPaid — total platform commission paid (₹), from GET /host/nudges
+ *   commissionPaid — commission paid on appointments (₹), from GET /host/nudges
  *   isFree         — true if the host is on the free (Starter) plan
  *   src            — attribution tag → /dashboard/upgrade?src=<src> (default "commission")
  */
@@ -34,14 +33,12 @@ export default function CommissionMeter({ commissionPaid, isFree, src = 'commiss
   const paid = Number(commissionPaid) || 0;
   if (paid <= 0 || dismissed) return null;
 
-  // Blunt only once they've paid STRICTLY more than Pro's yearly price.
-  const pastPrice = paid > PREMIUM_PLAN.yearly;
-  const headline = pastPrice
-    ? `You've paid ${rupees(paid)} in commission — more than Pro costs (${rupees(PREMIUM_PLAN.yearly)}/yr)`
-    : `You've paid ${rupees(paid)} in commission`;
-  const sub = pastPrice
-    ? `Go Pro for ${PRICES.proCut} Meeticulous platform commission on paid appointments.`
-    : `Pro charges ${PRICES.proCut} Meeticulous platform commission on paid appointments.`;
+  // Blunt only once Pro would have saved STRICTLY more than its yearly price.
+  const saved = proSavingFromCommission(paid);
+  const headline = saved > PREMIUM_PLAN.yearly
+    ? `Pro would have saved you ${rupees(saved)}, more than it costs (${rupees(PREMIUM_PLAN.yearly)} a year)`
+    : `You've paid ${rupees(paid)} in commission. Pro would have saved you about ${rupees(saved)}`;
+  const sub = `On Pro appointments: ${PRO_LINE}`;
 
   const dismiss = () => {
     try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignore */ }
