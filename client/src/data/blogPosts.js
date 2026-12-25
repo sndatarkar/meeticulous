@@ -2436,7 +2436,7 @@ export const BLOG_POSTS = [
       "p": "<b>Who it is for:</b> paid appointment booking for independent professionals in India: therapists, coaches, consultants, tutors, doctors and CAs who want clients to pay by UPI when they book. Meeticulous is our product."
     },
     {
-      "p": "<b>Price in ₹:</b> Starter is free and charges 9% commission per paid appointment, and that covers the payment charge, GST, TDS and TCS: on ₹1,000 you get ₹910, with your PAN on file. Pro is ₹199 a month or ₹1,199 a year and charges 0% Meeticulous platform commission on appointments. Both prices include GST, and the founding price is ₹899 a year for the first 100 Pro customers, locked for life. The client pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more. On Pro you pay the actual gateway charge at cost, plus TDS/TCS. Full details are on the [host fee schedule](/host-fees)."
+      "p": "<b>Price in ₹:</b> Starter is free and charges 9% commission per paid appointment, and that covers the payment charge, GST, TDS and TCS: on ₹1,000 you get ₹910, with your PAN on file. Pro is ₹199 a month or ₹1,199 a year and charges 0% Meeticulous platform commission on appointments. Both prices include GST, and a founding price of ₹899 a year for the first 100 Pro customers was open when we checked. The client pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more. On Pro you pay the actual gateway charge at cost, plus TDS/TCS. Full details are on the [host fee schedule](/host-fees)."
     },
     {
       "p": "<b>How payment at booking works:</b> the client picks a slot and pays by UPI, card or netbanking on Razorpay’s checkout. The booking is confirmed only after the payment is verified. Your payout goes to your Razorpay linked account about 24 hours after the session. See [how UPI payments at booking work](/features/payments)."
@@ -4071,7 +4071,7 @@ export const BLOG_POSTS = [
       "h2": "Where does Meeticulous fit in?"
     },
     {
-      "p": "If you already take bookings, keeping your products on the same page means one link in your bio and one link in your broadcast. With [Meeticulous digital products](/features/digital-products), buyers pay by UPI or card through Razorpay. Starter is free, with a 12% platform commission on products. Pro is ₹199 a month or ₹1,199 a year, with 6% on products. Both rates are everything included: they cover gateway fees and taxes. Buyers pay the listed price; the ₹10 Platform Fee applies to appointment bookings only."
+      "p": "If you already take bookings, keeping your products on the same page means one link in your bio and one link in your broadcast. With [Meeticulous digital products](/features/digital-products), buyers pay by UPI or card through Razorpay. Starter is free, with a 12% platform commission on products. Pro is ₹199 a month or ₹1,199 a year, with 6% on products. Both rates are everything included: gateway fees and taxes are included in the commission. Buyers pay the listed price; the ₹10 Platform Fee applies to appointment bookings only."
     },
     {
       "faq": [
@@ -5943,7 +5943,7 @@ export const BLOG_POSTS = [
         },
         {
           "q": "Can I sell a digital product next to my sessions?",
-          "a": "Yes. On Meeticulous you can list products, courses and memberships on your booking page. Starter takes 12% commission; Pro takes 6% on these sales. Both are everything included: they cover gateway fees and taxes."
+          "a": "Yes. On Meeticulous you can list products, courses and memberships on your booking page. Starter takes 12% commission; Pro takes 6% on these sales. Both are everything included: gateway fees and taxes are included in the commission."
         }
       ]
     },
@@ -19041,7 +19041,7 @@ export const BLOG_POSTS = [
       ]
     },
     {
-      "p": "When you are ready, you do not need a separate store. [Meeticulous](/features/digital-products) lets you list a digital product on the same page where clients book your time, with UPI checkout and automatic delivery. Starter is free with a 12% commission on products; Pro is ₹199 a month with 6% on products. Both are everything included: they cover gateway fees and taxes. See [pricing](/pricing) for the details, or go back to the [digital products guide](/blog/digital-products) for the bigger picture."
+      "p": "When you are ready, you do not need a separate store. [Meeticulous](/features/digital-products) lets you list a digital product on the same page where clients book your time, with UPI checkout and automatic delivery. Starter is free with a 12% commission on products; Pro is ₹199 a month with 6% on products. Both are everything included: gateway fees and taxes are included in the commission. See [pricing](/pricing) for the details, or go back to the [digital products guide](/blog/digital-products) for the bigger picture."
     },
     {
       "faq": [

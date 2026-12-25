@@ -3,7 +3,7 @@
 // HONESTY: every Calendly claim comes from data/competitors.js (COMPETITORS.calendly,
 // checked against calendly.com/pricing). `null` there renders "Not listed", never
 // "No". Meeticulous prices/commission come from data/plans.js. The ₹10 GST-inclusive
-// booking fee, ~2% gateway pass-through, TDS 0.1% (plus 0.5% TCS if GST-registered) and the ₹978.80-on-₹1,000
+// booking fee, the payment charge, TDS and TCS (inside Starter's commission, separate on Pro appointments) and the payout-on-₹1,000
 // payout are the published /host-fees figures. Quotes are real (data/testimonials.js).
 //
 // Look: Calendly's layout and rhythm in Meeticulous colours, type and artwork (founder brief
@@ -65,7 +65,7 @@ const PICK_BAS = [
 
 // [label, Calendly value (competitors.js), Meeticulous value (plans.js / host-fees)]
 const ROWS = [
-  ['Free plan', C.freePlan, `Yes: unlimited paid services & bookings, ${COMMISSION.free} commission on appointments`],
+  ['Free plan', C.freePlan, `Yes: unlimited paid services & bookings, ${COMMISSION.free} commission on appointments, payment charge and tax included`],
   ['Paid plan from', C.paidFrom, `${inr(PREMIUM_PLAN.monthly)} / month or ${inr(PREMIUM_PLAN.yearly)} / year (${PREMIUM_PLAN.name})`],
   ['Priced per', 'Seat', 'Account, one flat price'],
   ['Billing currency', C.currency, 'INR, GST included'],
