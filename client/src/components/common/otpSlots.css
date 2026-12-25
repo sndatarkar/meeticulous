@@ -1,0 +1,11 @@
+/* What the code boxes say back (OtpSlots `status`). Only the slots change: never a frame around the group. */
+.otp-slots.is-bad { animation: otp-shake 340ms ease-in-out; }
+.otp-slots.is-bad > div { border-color: var(--danger); box-shadow: none; }
+@keyframes otp-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* One by one, left to right. OTP_GOOD_MS in OtpSlots.jsx waits for the last one. */
+.otp-slots.is-good > div {
+  border-color: var(--success); background: var(--success-bg); color: var(--green-700); box-shadow: none;
+  transition-delay: calc(var(--slot) * 70ms);
+}
+@media (prefers-reduced-motion: reduce) { .otp-slots.is-bad { animation: none; } }
