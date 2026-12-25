@@ -9,7 +9,7 @@ import { getTransactions } from '../../services/api';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { ErrorState, Skeleton } from '../../components/dashboard/ui';
 import { Panel, cn, fmtDay, fmtTime } from '../../components/dashboard/ui/v2';
-import { byMonth, payoutState } from './moneyModel';
+import { byMonth, listedPrice, payoutState } from './moneyModel';
 import { MoneyEmpty, PaymentDetail, PaymentRow, ring, tappable } from './MoneyV2';
 import { Sheet } from './Sheet';
 import { fetchAllPages } from '../../utils/fetchAllPages';
@@ -47,7 +47,7 @@ export const toCsv = (rows, { verified }) => {
   const lines = rows.map((tx) => {
     const d = tx.scheduled_at || tx.created_at;
     return [fmtDate(d), d ? fmtTime(d) : '', tx.guest_name || 'Guest', tx.guest_email || '', tx.services?.title || '', 'Booking',
-      tx.services?.price ?? '', tx.vendor_amount ?? '', tx.razorpay_payment_id ? 'Razorpay' : '',
+      listedPrice(tx) ?? '', tx.vendor_amount ?? '', tx.razorpay_payment_id ? 'Razorpay' : '',
       payoutState(tx, { verified })?.word || 'Paid'].map(esc).join(',');
   });
   return [head.map(esc).join(','), ...lines].join('\n');

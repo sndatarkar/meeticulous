@@ -10,6 +10,7 @@ const { supabaseAdmin } = require('../../config/supabase');
 const {
   orderPaymentEntry, subscriptionPaymentEntry, productPaymentEntry, coursePaymentEntry, membershipPaymentEntry, payoutEntry,
 } = require('./journalTemplates');
+const { resolveBookingServicePrice, borneWithholding, isAllInBooking } = require('../../lib/pricingEngine');
 const { isDemoPayment } = require('../../lib/demoPayment');
 const { postSafe } = require('./postingService');
 const { captureException } = require('../../utils/sentry');
@@ -34,7 +35,7 @@ function orderSnapshotFromBooking(b) {
   return {
     booking_id: b.id,
     host_id: b.host_id,
-    service_price: b.services?.price || 0,
+    service_price: resolveBookingServicePrice(b), // the price charged, after any coupon
     platform_fee_amount: b.platform_fee_amount,
     platform_fee_gst: b.platform_fee_gst,
     commission_applied: b.commission_applied,
@@ -46,6 +47,8 @@ function orderSnapshotFromBooking(b) {
     razorpay_tax_actual: b.razorpay_tax_actual,
     vendor_amount: b.vendor_amount,
     customer_total: b.customer_total,
+    all_in: isAllInBooking(b),
+    borne_withholding: borneWithholding(b),
   };
 }
 
@@ -65,14 +68,20 @@ async function reconcile() {
   let reposted = 0;
 
   // ── Paid bookings without an ORDER_PAYMENT entry ──
-  const { data: bookings, error: bErr } = await supabaseAdmin
-    .from('bookings')
-    .select('id, host_id, paid_at, customer_total, vendor_amount, platform_fee_amount, platform_fee_gst, commission_applied, commission_gst, commission_taxable, tds_amount, tcs_amount, razorpay_fee_actual, razorpay_tax_actual, services(price)')
-    .eq('payment_status', 'paid')
-    .gt('customer_total', 0)
-    .not('paid_at', 'is', null)
-    .order('paid_at', { ascending: false })
-    .limit(SCAN_LIMIT);
+  const BASE = 'id, host_id, paid_at, customer_total, vendor_amount, platform_fee_amount, platform_fee_gst, commission_applied, commission_gst, commission_taxable, tds_amount, tcs_amount, razorpay_fee_actual, razorpay_tax_actual, services(price)';
+  let bookings, bErr;
+  // Newest columns first; a database missing them (v3.281, then v3.233) reads the older set.
+  for (const cols of [`${BASE}, service_price, discount_amount, all_in`, `${BASE}, service_price, discount_amount`, BASE]) {
+    ({ data: bookings, error: bErr } = await supabaseAdmin
+      .from('bookings')
+      .select(cols)
+      .eq('payment_status', 'paid')
+      .gt('customer_total', 0)
+      .not('paid_at', 'is', null)
+      .order('paid_at', { ascending: false })
+      .limit(SCAN_LIMIT));
+    if (!bErr || !/Could not find the|column.*does not exist/i.test(bErr.message || '')) break;
+  }
   if (bErr) throw new Error(`reconciler booking scan failed: ${bErr.message}`);
 
   const missingBookings = await missingSourceIds('ORDER_PAYMENT', (bookings || []).map((b) => b.id));

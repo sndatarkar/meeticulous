@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { TrendingUp } from "lucide-react";
 import { getHostBookings, getHostNudges } from "../services/api";
 import { useAuth } from "../context/AuthContext";
+import { listedPrice } from "./money/moneyModel";
 import { isFreePlan } from "../utils/themeUtils";
 import EarningsTrendChart from "../components/EarningsTrendChart";
 import CommissionMeter from "../components/dashboard/CommissionMeter";
@@ -34,9 +35,10 @@ const Earnings = () => {
   // Commission paid — drives the free→Pro CommissionMeter. Non-blocking: on error
   // it stays 0 and the meter simply doesn't show (same pattern as the dashboard home).
   const [commissionPaid, setCommissionPaid] = useState(0);
+  const [proSaving, setProSaving] = useState(null);
   useEffect(() => {
     getHostNudges()
-      .then(({ data }) => setCommissionPaid(Number(data?.commissionPaid) || 0))
+      .then(({ data }) => { setCommissionPaid(Number(data?.commissionPaid) || 0); setProSaving(data?.proSaving ?? null); })
       .catch(() => {});
   }, []);
 
@@ -85,7 +87,7 @@ const Earnings = () => {
     const title = b.services?.title || "Unknown";
     if (!serviceMap[title]) serviceMap[title] = { count: 0, gross: 0, net: 0 };
     serviceMap[title].count++;
-    serviceMap[title].gross += b.services?.price || 0;
+    serviceMap[title].gross += Number(listedPrice(b)) || 0;
     serviceMap[title].net += b.vendor_amount != null ? b.vendor_amount : b.services?.price || 0;
   });
   const serviceBreakdown = Object.entries(serviceMap).sort((a, b) => b[1].net - a[1].net);
@@ -95,7 +97,7 @@ const Earnings = () => {
       <PageHeader title="Earnings" subtitle="Track your revenue and per-service performance." />
 
       {/* The commission a free host has paid is sharpest right here, on the money page. */}
-      <CommissionMeter commissionPaid={commissionPaid} isFree={isFreePlan(user?.plan)} src="earnings" />
+      <CommissionMeter commissionPaid={commissionPaid} proSaving={proSaving} isFree={isFreePlan(user?.plan)} src="earnings" />
 
       {/* Period scope — filters both the trend chart and the per-service breakdown */}
       <SegmentedControl

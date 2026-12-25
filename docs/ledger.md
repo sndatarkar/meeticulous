@@ -18,7 +18,7 @@ the money math lives in [`server/lib/pricingEngine.js`](../server/lib/pricingEng
 | **BAS revenue / asset / cost** | Meeticulous's own money — what we keep, hold, or spend. |
 | **Host pass-through** | The host's money. We only hold it and owe it on to the host. **Never BAS revenue.** |
 | **Government payable** | GST / TDS (194-O) / TCS (§52). Collected on the government's behalf, remitted to it. **Never revenue.** |
-| **Razorpay cost** | Gateway MDR. **Host-borne** on bookings, **BAS-borne** on subscriptions. |
+| **Razorpay cost** | Gateway MDR. **BAS-borne** on subscriptions and on all-in sales (goods, and bookings with `all_in = true`). **Host-borne** on every other booking. |
 
 The golden rule: **the host's service price is never booked as BAS revenue.** It
 flows into Vendor Payables (2000) and out again at settlement. BAS revenue is
@@ -38,11 +38,27 @@ only the booking fee + commission + subscription, each net of GST.
 | 4000 | Platform Fee Revenue | Credit | **BAS revenue** | Booking fee (ex-GST) |
 | 4100 | Commission Revenue | Credit | **BAS revenue** | Commission (ex-GST) |
 | 4200 | Subscription Revenue | Credit | **BAS revenue** | Host plan fee (ex-GST) |
-| 5000 | Razorpay Charges (Orders) | Debit | Razorpay cost | Booking MDR — **host-borne** (nets to 0) |
+| 5000 | Razorpay Charges (Orders) | Debit | Razorpay cost | Order MDR — a real expense on all-in sales, nets to 0 when **host-borne** |
 | 5100 | Razorpay Charges (Subs) | Debit | Razorpay cost | Subscription MDR — **BAS-borne** (real expense) |
 | 5200 | Settlement Charges | Debit | Razorpay cost | Payout/settlement fees — BAS-borne |
 | 5300 | Refund Losses | Debit | BAS cost | Refund money BAS eats (non-recoverable MDR) |
 | 5400 | Referral Expense | Debit | BAS cost | Host referral reward — marketing spend |
+
+## All-in bookings (`bookings.all_in`, v3.281)
+
+On an all-in booking the commission also covers the gateway MDR and the standard TDS/TCS, so the host's
+payout is `price − commission`. TDS and TCS are still withheld, paid to the government and credited to the
+host's PAN at the same amounts. Only who bears them changes:
+
+- **5000** keeps the MDR as our expense (no offsetting credit).
+- **4100** is debited with the TDS + TCS we bore, which balances the 2300 / 2400 credits. Without a PAN the
+  host bears the TDS above the standard rate, so that part comes out of 2000 instead of 4100.
+- **REFUND** reverses the same amounts. Tax that comes back goes back to 4100, not to the host, so commission
+  and its GST always reverse in full proportion and the credit note is for the whole reversed commission.
+- Bookings without the flag, including every booking made before it, post exactly as before.
+
+Net revenue in Admin → Finance and in the finance report subtracts account 5000, so it covers goods and
+all-in bookings alike.
 
 ## Worked example A — a booking (₹1,000 service)
 
@@ -94,7 +110,7 @@ webhook records them. The refund is reclaimed from BAS's credits in a
 **host-price-first waterfall**: Vendor Payables → TDS → TCS → Commission (+GST) →
 Platform Fee (+GST) → any remainder to **Refund Losses (5300)**. So a guest
 cancellation (price refunded, fee + MDR retained per payment-model §5.4) reverses
-the host-price legs and books the ~₹20 MDR to Refund Losses; a host no-show (full
+the host-price legs and books the ~₹20 MDR to Refund Losses (not on an all-in booking: that MDR is already in 5000); a host no-show (full
 refund, §5.5) reverses every leg. The webhook also reverses the held Route
 transfer so a refunded booking never also pays the host.
 
