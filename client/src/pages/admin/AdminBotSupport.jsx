@@ -1,9 +1,8 @@
 // client/src/pages/admin/AdminBotSupport.jsx
-// Bolt support console — shell. Each former tab is now its own routed page
-// (/admin/support/bolt/:page); the sub-nav pills live in the header's whitespace
-// beside the title. Default page = stats.
-import { useParams, useNavigate } from 'react-router-dom';
-import { PageHeader } from '../../components/admin/ui';
+// Bolt support console — shell. Each section is its own routed page
+// (/admin/support/bolt/:page); the tabs sit beside the title. Default page = stats.
+import { useParams } from 'react-router-dom';
+import { PageHeader, Tabs } from '../../components/admin/ui';
 import StatsPage from './bolt/StatsPage';
 import NeedsAnswerPage from './bolt/NeedsAnswerPage';
 import FaqsPage from './bolt/FaqsPage';
@@ -21,25 +20,13 @@ const PAGES = [
 ];
 
 export default function AdminBotSupport() {
-  const navigate = useNavigate();
   const { page } = useParams();
-  const active = PAGES.some(([id]) => id === page) ? page : 'stats';
-  const Current = (PAGES.find(([id]) => id === active) || PAGES[0])[2];
-
-  const nav = (
-    <div className="flex flex-wrap gap-2">
-      {PAGES.map(([id, label]) => (
-        <button key={id} onClick={() => navigate(`/admin/support/bolt/${id}`)}
-          className={'rounded-lg px-3 py-1.5 text-sm font-medium ' + (active === id ? 'bg-maroon text-white' : 'border adm-border adm-t2')}>
-          {label}
-        </button>
-      ))}
-    </div>
-  );
+  const [active, , Current] = PAGES.find(([id]) => id === page) || PAGES[0];
 
   return (
-    <div>
-      <PageHeader title="Tithi Support" subtitle="Review what Tithi couldn't answer, and turn gaps into instant FAQ answers." actions={nav} />
+    <div className="space-y-5">
+      <PageHeader title="Tithi Support" subtitle="Review what Tithi couldn't answer, and turn gaps into instant FAQ answers."
+        actions={<Tabs label="Tithi support sections" options={PAGES.map(([id, label]) => [id, label])} value={active} to={(id) => `/admin/support/bolt/${id}`} />} />
       <Current />
     </div>
   );
