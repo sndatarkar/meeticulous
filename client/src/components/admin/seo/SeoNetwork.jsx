@@ -3,16 +3,16 @@
 // backlink graph: airy, near-monochrome, with the homepage as the focal root. Dots =
 // crawled pages (size = inbound links = "how well linked-to"), lines = internal links.
 // Hover a dot to fade the graph and trace a dashed path from the homepage to it; click
-// to open the same SeoInspector the list rows use (node id === crawl_page id). Drag to
+// to open the same side panel the list rows use (node id === crawl_page id). Drag to
 // rearrange, scroll to zoom, drag empty space to pan. Self-contained canvas force sim —
 // no dependency, smooth at one crawl's few-hundred-node scale.
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Ic from '../Ic';
 import { IC } from '../adminNav';
-import { Card, Btn } from '../ui';
+import { Card, Btn, FilterBar } from '../ui';
 import { NetworkLoading, LoadFailed } from './SeoLoading';
 import { adminSeoLinkGraph } from '../../../services/api';
-import SeoInspector from './SeoInspector';
+import { openSeoPage } from './SeoInspector';
 import MeetDropdown from '../../ui/MeetDropdown';
 
 // Muted categorical hues — distinct but restrained so the graph stays airy on both themes.
@@ -36,7 +36,6 @@ const hasProblem = (n) => (n.http_status && n.http_status !== 200) || n.indexabl
 
 export default function SeoNetwork() {
   const [state, setState] = useState({ loading: true, error: null, data: null });
-  const [selectedId, setSelectedId] = useState(null);
   const [hover, setHover] = useState(null);
   const [catFilter, setCatFilter] = useState('');
   const [showLabels, setShowLabels] = useState(false);
@@ -124,9 +123,9 @@ export default function SeoNetwork() {
 
   // Mirror draw-only state into a ref so the loop always reads fresh values.
   useEffect(() => {
-    flagsRef.current = { catFilter, showLabels, focusId: hover?.id || selectedId, layout };
+    flagsRef.current = { catFilter, showLabels, focusId: hover?.id, layout };
     dirtyRef.current = true;
-  }, [catFilter, showLabels, hover, selectedId, layout]);
+  }, [catFilter, showLabels, hover, layout]);
 
   // Switch layout: pin/release anchored hubs or the parked ring, reset the view, and
   // reheat so the graph re-settles into the chosen shape.
@@ -328,7 +327,7 @@ export default function SeoNetwork() {
   const onPointerUp = (e) => {
     const d = dragRef.current; dragRef.current = null;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
-    if (d?.node && !d.moved) setSelectedId(d.node.id);
+    if (d?.node && !d.moved) openSeoPage(d.node.id, d.node);
   };
   useEffect(() => {
     const cv = canvasRef.current; if (!cv) return undefined;
@@ -457,21 +456,21 @@ export default function SeoNetwork() {
       <span ref={probeRef} aria-hidden style={{ position: 'absolute', width: 0, height: 0, opacity: 0, pointerEvents: 'none' }} />
 
       {/* Controls */}
-      <div className="flex flex-wrap items-center gap-2 mb-3">
+      <FilterBar>
         <MeetDropdown size="sm" ariaLabel="Graph layout" value={layout} onChange={setLayout}
           options={[{ value: 'tidy', label: 'Layout: Tidy' }, { value: 'force', label: 'Layout: Free' }, { value: 'anchored', label: 'Layout: Anchored' }]} />
         <MeetDropdown size="sm" ariaLabel="Filter by page type" value={catFilter} onChange={setCatFilter}
           options={[{ value: '', label: 'All page types' }, ...presentTypes.map((t) => ({ value: t, label: typeLabel(t) }))]} />
         <Btn size="sm" variant={showLabels ? 'primary' : 'outline'} onClick={() => setShowLabels((v) => !v)}>Hub labels</Btn>
-        <div className="flex gap-1.5 ml-auto">
+        <div className="flex flex-wrap gap-1.5 sm:ml-auto">
           <Btn size="sm" variant="outline" onClick={fitView}>Fit</Btn>
-          <Btn size="sm" variant="outline" onClick={expand}>Expand ↔</Btn>
+          <Btn size="sm" variant="outline" onClick={expand}>Expand</Btn>
           <Btn size="sm" variant="outline" icon="refresh" onClick={reheat}>Re-layout</Btn>
         </div>
-      </div>
+      </FilterBar>
 
       {/* Canvas */}
-      <Card className="p-0 overflow-hidden">
+      <Card className="!p-0 overflow-hidden">
         <div ref={wrapRef} className="relative w-full" style={{ height: '68vh', minHeight: 460 }}>
           <canvas
             ref={canvasRef}
@@ -485,7 +484,7 @@ export default function SeoNetwork() {
           />
 
           {/* Stat strip */}
-          <div className="absolute top-3 right-3 flex gap-4 text-[12px] adm-t3">
+          <div className="absolute top-3 right-3 flex gap-3 rounded-sm border adm-border bg-[var(--adm-card)] px-3 py-1.5 text-[12px] adm-t3">
             <span><b className="adm-t1 tabular-nums">{stats.pages}</b> pages</span>
             <span><b className="adm-t1 tabular-nums">{stats.links}</b> links</span>
             <span><b style={{ color: stats.orphans ? 'var(--adm-warn)' : undefined }} className="tabular-nums">{stats.orphans}</b> orphans</span>
@@ -508,27 +507,27 @@ export default function SeoNetwork() {
                 </div>
                 <div className="text-[12px] adm-t2 mt-0.5">{typeLabel(hover.page_type)}{problem ? ` · ${problem}` : orphan ? ' · orphan' : ''}</div>
                 {!hover.links_crawled && <div className="text-[12px] adm-t3 mt-0.5">outbound links not crawled</div>}
-                <div className="text-[12px] mt-2 pt-1.5" style={{ borderTop: '1px dashed var(--adm-border)', color: 'var(--adm-accent)' }}>Click to view page details →</div>
+                <div className="text-[12px] mt-2 pt-1.5" style={{ borderTop: '1px dashed var(--adm-border)', color: 'var(--adm-accent)' }}>Click to see page details</div>
               </div>
             );
           })()}
+        </div>
 
-          {/* Legend */}
-          <div className="absolute bottom-3 left-3 rounded-md adm-card border adm-border px-3 py-2 text-[12px] adm-t3 leading-relaxed max-w-[46%]">
-            <div className="font-bold adm-t1 text-[12px] mb-1">Dot size = inbound links</div>
-            <div className="flex flex-wrap gap-x-3 gap-y-1">
-              {presentTypes.map((t) => (
-                <span key={t} className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ background: typeColor(t) }} />{typeLabel(t).replace(' & landing', '')}</span>
-              ))}
-              <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full border-2" style={{ borderColor: ORPHAN }} />orphan</span>
-              <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full border-2" style={{ borderColor: ERRC }} />noindex / error</span>
-            </div>
-            {stats.notCrawled > 0 && <div className="adm-t3 mt-1.5 opacity-90">{stats.notCrawled} host/service pages are meta-only — their outbound links aren&apos;t mapped yet.</div>}
+        {/* Legend */}
+        <div className="border-t adm-border px-4 py-3 text-[12px] adm-t3">
+          <div className="mb-2 flex flex-wrap justify-between gap-x-4 gap-y-1">
+            <span>Dot size is the number of links to a page. Drag to move, scroll to zoom.</span>
+            {stats.notCrawled > 0 && <span>{stats.notCrawled} host/service pages are meta-only, so their outbound links aren&apos;t mapped yet.</span>}
+          </div>
+          <div className="flex flex-wrap gap-x-3 gap-y-1">
+            {presentTypes.map((t) => (
+              <span key={t} className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ background: typeColor(t) }} />{typeLabel(t).replace(' & landing', '')}</span>
+            ))}
+            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full border-2" style={{ borderColor: ORPHAN }} />orphan</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full border-2" style={{ borderColor: ERRC }} />noindex / error</span>
           </div>
         </div>
       </Card>
-
-      {selectedId && <SeoInspector pageId={selectedId} onClose={() => setSelectedId(null)} />}
     </div>
   );
 }
