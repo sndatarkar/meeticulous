@@ -20,6 +20,11 @@ describe('CommissionMeter (free→Pro conversion)', () => {
     expect(screen.queryByText(/more than it costs/i)).toBeNull();
   });
 
+  it('uses the saving the server sent, and works it out only when that is missing', () => {
+    setup({ commissionPaid: 1300, proSaving: 812, isFree: true });
+    expect(screen.getByText(/saved you about ₹812/i)).toBeInTheDocument();
+  });
+
   it('defaults the attribution src to "commission"', () => {
     setup({ commissionPaid: 500, isFree: true });
     expect(screen.getByRole('link', { name: /go pro|keep every rupee/i }))
