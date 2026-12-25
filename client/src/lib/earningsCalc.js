@@ -165,3 +165,19 @@ export function premiumCrossover(earning) {
   const [free, pro] = CALC_PLANS.map((p) => computeMorBreakdown({ targetEarning: price, ...p.charge }).hostExact);
   return pro > free ? Math.ceil(ANNUAL_FEE.premium / ((pro - free) * 12)) : Infinity;
 }
+
+// The /pricing calculator: what each plan has cost you, month by month, over a year of
+// the same sales. Yearly Pro is paid on day one, monthly Pro as you go. Starter's
+// commission covers the payment charge and TDS on appointments; on Pro the host pays them, so
+// pass a month of them as `proCharges`.
+export function yearRace({ appointments, goods = 0, proPrice, yearly, proCharges = 0 }) {
+  const cut = (plan) => (Number(appointments) || 0) * plan.charge.commissionRate + (Number(goods) || 0) * plan.goodsRate;
+  const upfront = yearly ? proPrice : 0;
+  const starterRate = cut(CALC_PLANS[0]);
+  const proRate = cut(CALC_PLANS[1]) + (Number(proCharges) || 0) + (yearly ? 0 : proPrice);
+  const starterAt = (m) => round2(starterRate * m);
+  const proAt = (m) => round2(upfront + proRate * m);
+  // The month in which Starter's running total passes Pro's. null = not within the year.
+  const crossesAt = starterRate > proRate ? upfront / (starterRate - proRate) : Infinity;
+  return { starterAt, proAt, saves: round2(starterAt(12) - proAt(12)), crossesAt: crossesAt < 12 ? crossesAt : null };
+}
