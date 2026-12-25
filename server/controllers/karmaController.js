@@ -10,6 +10,7 @@ const { safeError } = require('../utils/httpError');
 const { isFeatureEnabled } = require('../services/featureFlags');
 const karma = require('../services/karma/karmaService');
 const { audit } = require('../services/auditService');
+const { reviewsOffHosts, isOff, withoutRating } = require('../services/hostReviews');
 
 const SLUG = /^[a-z0-9-]{1,80}$/;
 const cleanSlug = (s) => (s && SLUG.test(String(s)) ? String(s) : null);
@@ -25,7 +26,9 @@ const getLeaderboard = async (req, res) => {
     if (!(await isFeatureEnabled('leaderboard'))) return res.status(404).json({ message: 'Not found' });
     const board = await karma.getLeaderboard(filterOf(req.query));
     res.set('Cache-Control', 'public, max-age=300');
-    res.json(board);
+    // Reviews off: rank and karma stay, the rating and the badge earned from it are not shown.
+    const off = await reviewsOffHosts();
+    res.json({ ...board, hosts: board.hosts.map((h) => (isOff(off, h) ? withoutRating(h) : h)) });
   } catch (err) { safeError(res, err); }
 };
 

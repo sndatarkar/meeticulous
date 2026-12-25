@@ -9,6 +9,7 @@
  */
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
+const { reviewsOff, RATING_BADGE } = require('../services/hostReviews');
 
 const resolveVendor = async (username) => {
   const { data } = await supabaseAdmin
@@ -35,12 +36,15 @@ const getPublicBadges = async (req, res) => {
       .neq('badges.status', 'archived')
       .order('assigned_at', { ascending: true });
     if (error) return safeError(res, error);
+    // Reviews off: the badge earned from ratings is not shown.
+    const noRatings = await reviewsOff({ id: vendor.id });
+    const shown = (data || []).filter((vb) => !(noRatings && vb.badges.slug === RATING_BADGE));
 
     res.set('Cache-Control', 'public, max-age=60');
     res.json({
       vendor: { name: vendor.name, username: vendor.username, profile_image: vendor.profile_image, theme_color: vendor.theme_color },
-      total: (data || []).length,
-      badges: (data || []).map((vb) => ({
+      total: shown.length,
+      badges: shown.map((vb) => ({
         id: vb.badges.id,
         name: vb.badges.name,
         slug: vb.badges.slug,
@@ -69,6 +73,8 @@ const getPublicBadgeDetail = async (req, res) => {
       .maybeSingle();
     // Negative badges are invisible publicly — indistinguishable from missing
     if (!badge || badge.is_negative || badge.status === 'archived')
+      return res.status(404).json({ message: 'Not found' });
+    if (badge.slug === RATING_BADGE && await reviewsOff({ id: vendor.id }))
       return res.status(404).json({ message: 'Not found' });
 
     const { data: award } = await supabaseAdmin

@@ -259,6 +259,10 @@
   "components/dashboard/ui/SwipeActions.jsx": {
     "colour": 1
   },
+  "components/dashboard/ui/SwitchRow.jsx": {
+    "radius": 1,
+    "shadow": 1
+  },
   "components/dashboard/ui/v2.jsx": {
     "colour": 16,
     "radius": 9
@@ -1289,8 +1293,8 @@
     "shadow": 1
   },
   "pages/settings/AccountPane.jsx": {
-    "radius": 3,
-    "shadow": 2
+    "radius": 2,
+    "shadow": 1
   },
   "pages/settings/IntegrationsPane.jsx": {
     "radius": 2
