@@ -89,6 +89,9 @@ export const proPriceNow = (yearly, foundingOpen) => (
   !yearly ? PRO_MONTHLY_INR : foundingOpen ? FOUNDING.yearly : PRO_YEARLY_INR
 );
 
+/** A yearly price as a monthly figure, in whole rupees. Always show the yearly charge with it. */
+export const perMonth = (yearlyPrice) => Math.round(yearlyPrice / 12);
+
 /** Monthly appointment bookings where Starter's commission equals `price`. Say "about". */
 export const breakEvenFor = (price, yearly) => Math.round(price / (yearly ? 12 : 1) / STARTER_COMMISSION_RATE);
 

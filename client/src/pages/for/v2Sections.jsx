@@ -78,7 +78,7 @@ export function V2Integrations({ wrap, Decor = null, cardClass = 'rounded-[24px]
 /* The shared plan cards in this page's colours. They have no hover lift, so a skin's
    `lift={false}` always holds. `wrap` (optional) widens pricing to the page's full
    content width instead of max-w-5xl. */
-export function V2Pricing({ Decor = null, decorFills = false, cardClass = 'rounded-[24px] border border-black/[0.08]', wrap = 'max-w-5xl' }) {
+export function V2Pricing({ Decor = null, cardClass = 'rounded-[24px] border border-black/[0.08]', wrap = 'max-w-5xl' }) {
   return (
     <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-24">
       <div className={`mx-auto ${wrap}`}>
@@ -91,7 +91,7 @@ export function V2Pricing({ Decor = null, decorFills = false, cardClass = 'round
           </Reveal>
         </div>
         <Reveal delay={0.08} amount={0.05} className="mt-10">
-          <BlogSeoPricing theme="var(--v2-accent-cta)" Decor={Decor} decorFills={decorFills} cardClass={cardClass} />
+          <BlogSeoPricing theme="var(--v2-accent-cta)" Decor={Decor} cardClass={cardClass} />
         </Reveal>
         <Reveal delay={0.1} className="mt-8 text-center">
           <Link to="/pricing" className="inline-flex items-center gap-2 rounded-full text-sm font-semibold hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose" style={{ color: 'var(--v2-accent-ink)' }}>
