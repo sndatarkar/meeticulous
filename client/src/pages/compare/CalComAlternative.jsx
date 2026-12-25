@@ -40,7 +40,7 @@ const FAQS = [
   },
   {
     q: 'Which one costs less?',
-    a: `For one person who only needs scheduling, Cal.com's free plan has no subscription fee, and neither does Meeticulous ${FREE_PLAN.name}. On paid appointments Meeticulous takes ${STARTER_COMMISSION_PCT}% on ${FREE_PLAN.name} and ${PRO_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, which is ₹${PREMIUM_PLAN.monthly} a month. Cal.com lists no commission on Stripe or PayPal payments; its own Cal Pay takes a platform fee. Payment gateway fees are extra on both.`,
+    a: `For one person who only needs scheduling, Cal.com's free plan has no subscription fee, and neither does Meeticulous ${FREE_PLAN.name}. On paid appointments Meeticulous takes ${STARTER_COMMISSION_PCT}% on ${FREE_PLAN.name}, payment charge and tax included, and ${PRO_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, which is ₹${PREMIUM_PLAN.monthly} a month plus the payment charge and tax. Cal.com lists no commission on Stripe or PayPal payments; its own Cal Pay takes a platform fee. With Stripe or PayPal, their own charges apply.`,
   },
   {
     q: 'Does Cal.com send WhatsApp reminders?',

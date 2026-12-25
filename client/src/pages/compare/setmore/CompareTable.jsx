@@ -12,7 +12,7 @@ const GROUPS = [
     Icon: ReceiptIndianRupee,
     name: 'Plans and price',
     rows: [
-      ['Free plan', `Yes: unlimited bookings, ${commission.free} commission on paid bookings`, S.freePlan],
+      ['Free plan', `Yes: unlimited bookings, ${commission.free} on paid bookings, payment charge and tax included`, S.freePlan],
       ['Paid plan from', `${inr(PREMIUM_PLAN.monthly)} / month (${inr(PREMIUM_PLAN.yearly)} / year), ${PREMIUM_PLAN.name}`, S.paidFrom],
       ['Billing currency', 'INR, GST included', S.currency],
       ['Commission on appointments', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, S.commission],

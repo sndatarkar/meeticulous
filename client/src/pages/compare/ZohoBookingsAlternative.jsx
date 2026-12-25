@@ -132,7 +132,7 @@ const DIFFERENT = [
   {
     id: 'fees',
     title: 'Fees you can see up front',
-    body: `Your client pays a flat ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+) per paid booking. Separately, the indicative gateway charge of ${PRICES.gatewayFull} and statutory TDS ${PRICES.tds} (plus ${PRICES.tcs} TCS if GST-registered) are deducted on payout. On a ₹1,000 booking on ${PREMIUM_PLAN.name}, indicative payout is ${PAYOUT_ON_1000}. Paid services start at ₹100.`,
+    body: `Your client pays a flat ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+) per paid booking. On ${FREE_PLAN.name}, our ${commission.free} covers the payment charge, GST, TDS and TCS: you get ${PRICES.starterOn1000} of ₹1,000. On ${PREMIUM_PLAN.name}, you pay only the payment charge of ${PRICES.gatewayFull} and TDS of ${PRICES.tds} (plus ${PRICES.tcs} TCS if GST-registered): you get ${PAYOUT_ON_1000}. Both with your PAN on file. Paid services start at ₹100.`,
     link: { to: '/host-fees', label: 'Read the full host fee breakdown' },
   },
 ];
@@ -148,13 +148,13 @@ const FIGURES = {
   payout: PAYOUT_ON_1000,
 };
 const PLAN_CARDS = [
-  { name: FREE_PLAN.name, price: FREE_MO, sub: 'No monthly fee', points: [`${commission.free} commission on appointments`, 'Unlimited paid services and bookings'] },
+  { name: FREE_PLAN.name, price: FREE_MO, sub: 'No monthly fee', points: [`${commission.free} on appointments, payment charge and tax included`, 'Unlimited paid services and bookings'] },
   { name: PREMIUM_PLAN.name, price: PAID_MO, sub: `or ${PAID_YR} a year`, tag: 'GST included', points: [`${commission.premium} commission on appointments`, 'Unlimited paid services and bookings'], featured: true },
 ];
 
 const ZOHO_WINS = [
   { icons: [Bell, MessageCircle, Clock], title: 'WhatsApp reminders, built\u00a0in', body: `Its pricing page lists WhatsApp reminders on the Premium plan. On Meeticulous they come with ${PREMIUM_PLAN.name}; on ${FREE_PLAN.name} you get them for your first 14 days of bookings, then reminders go by email.` },
-  { icons: [User, Gift, CalendarDays], title: 'A Forever Free plan for 1 user', body: `${Z.name} has a free plan for ${Z_FREE}. Meeticulous's free plan does take payments, and keeps ${commission.free} of each paid booking.` },
+  { icons: [User, Gift, CalendarDays], title: 'A Forever Free plan for 1 user', body: `${Z.name} has a free plan for ${Z_FREE}. Meeticulous's free plan does take payments, and keeps ${commission.free} of each paid booking, payment charge and tax included.` },
   { icons: [CreditCard, Plug, Landmark], title: 'Many payment integrations', body: `It connects to ${Z.payments}. If you already run an account with one of them, you can keep using it.` },
   { icons: [Mail, Users, LayoutGrid], title: 'If you already use Zoho apps', body: 'Your scheduling stays with the same company as the rest of your tools, and plans are priced per user for teams. Meeticulous is for one person taking bookings and has no multi-staff team accounts.' },
 ];
@@ -181,7 +181,7 @@ const LANES = {
       { who: 'You', title: 'Sign in with Google, finish a one-time KYC', body: 'No payment gateway account to open.', pic: 'kyc' },
       { who: 'Your client', title: 'Client pays by UPI or card at booking', body: 'Through Razorpay, on both plans.', pic: 'checkout' },
       { who: 'Meeticulous', title: 'Meeticulous collects the payment', body: 'It never passes through an account you run.', pic: 'collected' },
-      { who: 'Meeticulous', title: 'Settled to your Indian bank account', body: `Minus the gateway charge of ${PRICES.gatewayFull}, passed through at cost, TDS ${PRICES.tds} (plus ${PRICES.tcs} TCS if GST-registered), and ${commission.free} commission on appointments on ${FREE_PLAN.name} (${commission.premium} on ${PREMIUM_PLAN.name}).`, pic: 'payout' },
+      { who: 'Meeticulous', title: 'Settled to your Indian bank account', body: `On ${FREE_PLAN.name}, minus our ${commission.free} on appointments, payment charge and tax included. On ${PREMIUM_PLAN.name}, minus only the payment charge of ${PRICES.gatewayFull} and TDS of ${PRICES.tds} (plus ${PRICES.tcs} TCS if GST-registered).`, pic: 'payout' },
     ],
   },
 };
@@ -207,7 +207,7 @@ const ZOHO_PLANS = {
   ],
   note: 'Paid plans: per user a month, billed yearly, taxes extra',
 };
-const FEES_NOTE = `On both Meeticulous plans, clients pay a flat ${inr(PLATFORM_FEE_INR)} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+), and indicative payment gateway charges of ${PRICES.gatewayFull} apply separately.`;
+const FEES_NOTE = `On both Meeticulous plans, clients pay a flat ${inr(PLATFORM_FEE_INR)} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+). The ${commission.free} on ${FREE_PLAN.name} covers the payment charge and tax; on ${PREMIUM_PLAN.name}, the payment charge of ${PRICES.gatewayFull} and tax are separate.`;
 
 const QUOTES = ['Vishal Chaware', 'Ar. Pranav Kadoo', 'Happy Singh']
   .map((n) => TESTIMONIALS.find((t) => t.name === n))
@@ -232,7 +232,7 @@ export const FAQ = [
   },
   {
     q: "What's the cheapest Zoho Bookings alternative in India?",
-    a: `It depends on what you earn from bookings. Meeticulous's ${FREE_PLAN.name} plan costs ${FREE_MO} a month and takes ${commission.free} of each paid booking. ${PREMIUM_PLAN.name} costs ${PAID_MO} a month or ${PAID_YR} a year and takes ${commission.premium} Meeticulous platform commission on appointments. On both, clients pay a flat ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+), and indicative payment gateway charges of ${PRICES.gatewayFull} apply separately.`,
+    a: `It depends on what you earn from bookings. Meeticulous's ${FREE_PLAN.name} plan costs ${FREE_MO} a month and takes ${commission.free} of each paid booking, payment charge and tax included. ${PREMIUM_PLAN.name} costs ${PAID_MO} a month or ${PAID_YR} a year and takes ${commission.premium} Meeticulous platform commission on appointments; you pay only the payment charge of ${PRICES.gatewayFull} and tax. On both, clients pay a flat ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+).`,
   },
   {
     q: 'Can I move from Zoho Bookings to Meeticulous?',
@@ -240,7 +240,7 @@ export const FAQ = [
   },
   {
     q: 'Do I need my own Razorpay account on Meeticulous?',
-    a: `No. Meeticulous collects your clients' payments through Razorpay and settles them to your Indian bank account after a one-time KYC. You pay the gateway charge of ${PRICES.gatewayFull} at cost, and TDS ${PRICES.tds} (plus ${PRICES.tcs} TCS if GST-registered) is deducted on payout. On a ₹1,000 booking on ${PREMIUM_PLAN.name} you receive ${PAYOUT_ON_1000}.`,
+    a: `No. Meeticulous collects your clients' payments through Razorpay and settles them to your Indian bank account after a one-time KYC. On ${FREE_PLAN.name}, our ${commission.free} covers the payment charge and tax, so you receive ${PRICES.starterOn1000} of ₹1,000. On ${PREMIUM_PLAN.name}, you pay the payment charge of ${PRICES.gatewayFull} and TDS of ${PRICES.tds} (plus ${PRICES.tcs} TCS if GST-registered), and receive ${PAYOUT_ON_1000}.`,
   },
   {
     q: 'Can my whole team use Meeticulous?',

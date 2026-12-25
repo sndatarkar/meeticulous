@@ -115,7 +115,7 @@ export default function Pricing() {
           <TheirCard />
         </div>
         <p className={`mx-auto mb-0 mt-8 max-w-[45rem] text-pretty text-center lg:mt-12 ${SMALL}`}>
-          {tidy(`Payment gateway fees are extra on appointments with either tool. Clients also pay a ${inr(PLATFORM_FEE_INR)} ${PLATFORM_FEE_LABEL} on Meeticulous appointments of ${inr(PLATFORM_FEE_FLOOR_INR)} or more, on both plans. ${C.name} prices checked ${CHECKED_LABEL}.`)}
+          {tidy(`Our ${STARTER_COMMISSION_PCT}% on ${FREE_PLAN.name} appointments covers the payment charge, GST, TDS and TCS. On ${PREMIUM_PLAN.name}, you pay only the payment charge and tax. Clients also pay a ${inr(PLATFORM_FEE_INR)} ${PLATFORM_FEE_LABEL} on Meeticulous appointments of ${inr(PLATFORM_FEE_FLOOR_INR)} or more, on both plans. ${C.name} prices checked ${CHECKED_LABEL}.`)}
         </p>
       </div>
     </section>

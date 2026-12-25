@@ -15,8 +15,8 @@
 // featured pull-quote · sticky-heading FAQ.
 //
 // HONESTY: every number here is published on /host-fees or /pricing (₹10
-// GST-inclusive booking fee, 9% / 0% commission, actual gateway charge ~2%,
-// TDS 0.1% + TCS 0.5% only if GST-registered,
+// GST-inclusive booking fee, 9% / 0% commission; the 9% covers the payment charge, GST, TDS and
+// TCS, and on Pro they come off the payout),
 // payout held until ~24h after the session). No usage stats, no ratings.
 // Testimonials are the real, consented quotes from data/testimonials.js.
 //
@@ -40,6 +40,9 @@ import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import FeatureFaq from '../../components/features/FeatureFaq';
+import AllInNote from '../../components/pricing/AllInNote';
+import { WholeBillSection } from '../../components/pricing/WholeBill';
+import { ALL_IN_EXAMPLE_LINE, ALL_IN_LINE, PRO_LINE } from '../../data/allIn';
 
 const START = '/become-a-host';
 const GOLD = '#E8772E';       // Rupy orange — accent on dark brown only
@@ -54,8 +57,9 @@ const GOLD_INK = '#CC6220';   // dark orange for text on light cream
 /** What a host receives for one paid booking at `price`, on a plan charging `commissionPct`
  *  (a host with a PAN, not GST-registered — the common case; see /host-fees §3). */
 export function payoutBreakdown(price, commissionPct) {
-  const b = computeMorBreakdown({ targetEarning: price, commissionRate: commissionPct / 100, pgRate: GATEWAY_RATE });
-  return { price, guestPays: b.guestTotal, fee: b.bookingCharge, feeTaxable: b.taxableValue, feeGst: b.gstAmount,
+  const allIn = commissionPct === STARTER_COMMISSION_PCT;
+  const b = computeMorBreakdown({ targetEarning: price, commissionRate: commissionPct / 100, pgRate: GATEWAY_RATE, allIn });
+  return { price, allIn, guestPays: b.guestTotal, fee: b.bookingCharge, feeTaxable: b.taxableValue, feeGst: b.gstAmount,
     commission: b.commission, gateway: b.pgCharge, tds: b.tds, tcs: b.tcs, keep: b.hostConsideration };
 }
 
@@ -68,7 +72,7 @@ const PROOF = [
   { k: 'Checkout', v: 'UPI, cards, netbanking, wallets' },
   { k: 'Security', v: 'Every payment signature-verified on our servers' },
   { k: 'Paperwork', v: 'GST invoice for the Meeticulous platform fee; you invoice your own service' },
-  { k: 'Commission', v: `${PRO_COMMISSION_PCT}% on ${PREMIUM_PLAN.name} appointments` },
+  { k: 'Commission', v: `${PRICES.starterCut} on ${FREE_PLAN.name}, payment charge and tax included. ${PRO_COMMISSION_PCT}% on ${PREMIUM_PLAN.name} appointments` },
 ];
 
 const LEDGER = [
@@ -90,7 +94,7 @@ const TIMELINE = [
 const CAPS = [
   { icon: CreditCard, title: 'Every Indian payment method', body: 'UPI, cards, netbanking and wallets in one Razorpay checkout. No payment link to send by hand.' },
   { icon: Receipt, title: 'Clear GST on fees', body: `Meeticulous issues a GST invoice for its own platform fee; you invoice your own service. On ${FREE_PLAN.name} we also issue you a tax invoice for the commission, so you can claim input credit.` },
-  { icon: FileText, title: 'A statement for every payout', body: 'Your price, commission, gateway charge, TDS and TCS, line by line, for each booking.' },
+  { icon: FileText, title: 'A statement for every payout', body: 'Your price, our commission, the payment charge, TDS and TCS, line by line, for each booking.' },
   { icon: RotateCcw, title: 'Clean cancellations', body: 'If you cancel, your guest is refunded in full, Platform Fee included. No awkward bank transfers.' },
   { icon: Gift, title: 'Free sessions stay free', body: 'A ₹0 service carries no Platform Fee, no commission and no TDS or TCS.' },
 ];
@@ -101,13 +105,13 @@ const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).fil
 const FAQ = [
   { q: 'Do I need my own Razorpay account?', a: 'No. Meeticulous runs the checkout. You complete KYC in your dashboard, which sets up a Razorpay Linked Account, and your payouts go to the bank account on it.' },
   { q: 'When do I get paid?', a: 'The transfer is created when your client pays and held until about 24 hours after the scheduled end of the session. It is then released to your bank, either when the booking is marked complete or automatically at the end of the hold.' },
-  { q: 'What does it cost?', a: `Your client pays your price plus a ${PRICES.platformFee} Platform Fee, GST included, on appointments of ${PRICES.feeFloor} or more. Separately from platform commission, indicative payment-gateway charges of ${PRICES.gatewayFull} and statutory TDS of ${PRICES.tds} (plus ${PRICES.tcs} TCS if you are GST-registered, credited to your PAN) apply. On ${FREE_PLAN.name} the Meeticulous platform commission is ${PRICES.starterCut} of paid appointments; on ${PREMIUM_PLAN.name} it is ${PRICES.proCut} Meeticulous platform commission.` },
+  { q: 'What does it cost?', a: `Your client pays your price plus a ${PRICES.platformFee} Platform Fee, GST included, on appointments of ${PRICES.feeFloor} or more. On ${FREE_PLAN.name}, we take ${PRICES.starterCut} of each paid appointment, and it covers the payment charge, GST, TDS and TCS. ${ALL_IN_EXAMPLE_LINE} On ${PREMIUM_PLAN.name} appointments: ${PRO_LINE} The payment charge is ${PRICES.gatewayFull}, and TDS is ${PRICES.tds} (plus ${PRICES.tcs} TCS if you are GST-registered), credited to your PAN.` },
   { q: 'Which payment methods can my clients use?', a: 'UPI, credit and debit cards, netbanking and wallets, all through Razorpay.' },
   { q: 'Are GST invoices automatic?', a: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
   { q: 'What happens if a payment fails?', a: 'The booking is not confirmed. The slot is kept for about 45 minutes so your client can finish paying, then it opens for everyone again.' },
   { q: 'What if my client cancels?', a: 'They get the full price back 24 hours or more before the session, half from 6 to 24 hours, and nothing after that or if they don’t come. The Platform Fee is not returned.' },
   { q: 'What if I have to cancel?', a: 'Your client is refunded in full, including the Platform Fee, and no payout is made for that booking.' },
-  { q: 'Do I need a PAN?', a: `Add it before your first paid booking. You can take paid bookings without one, but TDS is then withheld at ${PRICES.tdsNoPan} instead of ${PRICES.tds}, and payouts wait until your KYC is approved. To sell products, courses or paid memberships, you need approved KYC first.` },
+  { q: 'Do I need a PAN?', a: `Add it before your first paid booking. You can take paid bookings without one, but TDS is then withheld at ${PRICES.tdsNoPan} instead of ${PRICES.tds}, the difference comes off your payout, and payouts wait until your KYC is approved. To sell products, courses or paid memberships, you need approved KYC first.` },
 ];
 
 /* ─────────────────────────────  PIECES  ────────────────────────────── */
@@ -246,9 +250,9 @@ function KeepCalculator() {
             </div>
             <dl className={`mt-5 space-y-2 text-sm ${i === 1 ? 'text-neutral-600' : 'text-cream/65'}`}>
               <div className="flex justify-between"><dt>Your client pays</dt><dd className="tabular-nums">{inr(p.b.guestPays)}</dd></div>
-              <div className="flex justify-between"><dt>Platform commission ({i === 1 ? PRO_COMMISSION_PCT : STARTER_COMMISSION_PCT}%)</dt><dd className="tabular-nums">− {inr(p.b.commission)}</dd></div>
-              <div className="flex justify-between"><dt>Gateway, {PRICES.gatewayFull}</dt><dd className="whitespace-nowrap pl-3 tabular-nums">− {inr(p.b.gateway)}</dd></div>
-              <div className="flex justify-between"><dt>Statutory TDS {PRICES.tds} (indicative; +{PRICES.tcs} TCS if GST-reg.)</dt><dd className="whitespace-nowrap pl-3 tabular-nums">− {inr(p.b.tds + p.b.tcs)}</dd></div>
+              <div className="flex justify-between"><dt>Our commission ({i === 1 ? PRO_COMMISSION_PCT : STARTER_COMMISSION_PCT}%){p.b.allIn && <AllInNote />}</dt><dd className="tabular-nums">− {inr(p.b.commission)}</dd></div>
+              <div className="flex justify-between"><dt>{p.b.allIn ? 'Payment charge and GST' : `Payment charge, ${PRICES.gatewayFull}`}</dt><dd className="whitespace-nowrap pl-3 tabular-nums">{p.b.allIn ? 'Included' : `− ${inr(p.b.gateway)}`}</dd></div>
+              <div className="flex justify-between"><dt>TDS {PRICES.tds} (plus {PRICES.tcs} TCS if GST-registered)</dt><dd className="whitespace-nowrap pl-3 tabular-nums">{p.b.allIn ? 'Included' : `− ${inr(p.b.tds + p.b.tcs)}`}</dd></div>
             </dl>
             <div className={`mt-5 flex items-baseline justify-between border-t pt-4 ${i === 1 ? 'border-black/10' : 'border-white/10'}`}>
               <span className="text-sm font-semibold">Indicative payout</span>
@@ -259,7 +263,7 @@ function KeepCalculator() {
       </div>
 
       <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-cream/70">
-        Your client pays the same on both plans (listed price plus flat {PRICES.platformFee} Platform Fee, GST included, on appointments {PRICES.feeFloor}+). Gateway and TDS/TCS lines above are indicative; taking more than about {PRICES.breakEvenMonthly} a month (monthly Pro) or about {PRICES.breakEvenYearly} a month (annual Pro) in paid bookings makes Pro cheaper than Starter&apos;s {PRICES.starterCut} commission.
+        Your client pays the same on both plans (listed price plus flat {PRICES.platformFee} Platform Fee, GST included, on appointments {PRICES.feeFloor}+). Both assume your PAN is on file. Past about {PRICES.breakEvenYearly} a month in paid bookings (yearly Pro) or about {PRICES.breakEvenMonthly} (monthly Pro), Pro leaves you with more than Starter.
         {' '}<Link to="/host-fees" className="font-semibold underline decoration-white/30 underline-offset-4 hover:decoration-white" style={{ color: GOLD }}>Full fee breakdown</Link>
       </p>
     </div>
@@ -272,7 +276,7 @@ export default function PaymentsFeature() {
   const canonical = `${SITE_URL}/features/payments`;
   const seo = {
     title: 'Online Payments for Freelancers in India | Meeticulous',
-    description: `Collect payment before every session over UPI, cards and netbanking, with payouts to your bank. ${PRICES.proCut} appointment commission on Pro. Start free.`,
+    description: `Collect payment before every session by UPI, card or netbanking. Free to start: ${PRICES.starterCut} of each paid appointment, payment charge and tax included.`,
   };
   const jsonLd = professionGraphJsonLd({
     canonical,
@@ -347,6 +351,8 @@ export default function PaymentsFeature() {
           ))}
         </div>
       </section>
+
+      <WholeBillSection />
 
       {/* ═══════════════ 3 · WITHOUT vs WITH (editorial ledger) ═══════════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
