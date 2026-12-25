@@ -18,7 +18,7 @@ import {
 } from '../../services/api';
 import { SUSPEND_HOST_NOTE } from './suspendNote';
 import toast from 'react-hot-toast';
-import { PageHeader, Card, StatCard, Btn, Badge, Table, Skeleton } from '../../components/admin/ui';
+import { PageHeader, Card, StatCard, Btn, Badge, Table, Tabs, Pager, usePaged, Skeleton } from '../../components/admin/ui';
 import Ic from '../../components/admin/Ic';
 import { sessionCan, IC } from '../../components/admin/adminNav';
 import { normalizePlan, getPlanBorderLabel } from '../../utils/themeUtils';
@@ -51,6 +51,12 @@ const AccessDenied = () => (
   <Card className="text-center py-10 adm-t3 text-sm">You don't have access to this section.</Card>
 );
 const EmptyText = ({ children }) => <p className="adm-t3 text-[13px] py-6 text-center">{children}</p>;
+const LoadFailed = () => <p role="alert" className="py-6 text-center text-[13px] font-medium text-[color:var(--adm-danger)]">This part did not load. Reload the page to try again.</p>;
+// A loaded list, ten rows at a time. The pager shows only when there is a second page.
+const PagedTable = ({ rows, noun, ...rest }) => {
+  const { rows: shown, pager } = usePaged(rows);
+  return <Table {...rest} rows={shown} footer={rows.length > 10 ? <Pager {...pager} noun={noun} /> : null} />;
+};
 const TabSkeleton = () => (
   <div className="space-y-3">
     <Skeleton className="h-24 w-full" />
@@ -68,11 +74,11 @@ const Modal = ({ title, onClose, children, footer }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl adm-card">
+      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-md adm-card">
         <div className="flex items-center justify-between border-b adm-border px-5 py-4">
-          <h2 className="text-base font-bold adm-t1">{title}</h2>
-          <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 adm-hoverable" aria-label="Close">
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+          <h2 className="!mb-0 text-base font-bold adm-t1">{title}</h2>
+          <button onClick={onClose} className="rounded-sm p-1.5 adm-t3 adm-hoverable" aria-label="Close">
+            <Ic d={IC.x} size={20} />
           </button>
         </div>
         <div className="space-y-4 px-5 py-5">{children}</div>
@@ -215,22 +221,22 @@ const OverviewTab = ({ overview, goTab }) => {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
-        <StatCard compact label="Services" value={counts.services ?? '—'} icon="layers" iconColor="bg-blue-500" to="?tab=usage" />
-        <StatCard compact label="Bookings" value={counts.bookings ?? '—'} icon="calCheck" iconColor="bg-emerald-500" to="?tab=usage" />
-        <StatCard compact label="Customers" value={counts.customers ?? '—'} icon="users" iconColor="bg-purple-500" to="?tab=usage" />
-        <StatCard compact label="Revenue" value={inr(revenue.total ?? overview?.revenue_total)} icon="rupee" iconColor="bg-amber-500" to="?tab=billing" />
+        <StatCard compact label="Services" value={counts.services ?? '—'} icon="layers" to="?tab=usage" />
+        <StatCard compact label="Bookings" value={counts.bookings ?? '—'} icon="calCheck" iconColor="green" to="?tab=usage" />
+        <StatCard compact label="Customers" value={counts.customers ?? '—'} icon="users" to="?tab=usage" />
+        <StatCard compact label="Revenue" value={inr(revenue.total ?? overview?.revenue_total)} icon="rupee" iconColor="amber" to="?tab=billing" />
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">
         <Card>
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-[13px] font-bold adm-t1">Recent activity</h3>
-            <button onClick={() => goTab('timeline')} className="text-[12px] font-medium text-maroon">View all</button>
+            <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">Recent activity</h2>
+            <button onClick={() => goTab('timeline')} className="text-[13px] font-semibold text-maroon hover:underline sm:!min-h-0">View all</button>
           </div>
           {timeline.length === 0 ? <EmptyText>No recent events.</EmptyText> : (
             <ul className="space-y-2.5">
               {timeline.slice(0, 5).map((ev, i) => (
-                <li key={i} className="flex items-start gap-2 text-[12.5px]">
+                <li key={i} className="flex items-start gap-2 text-[13px]">
                   <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-maroon flex-shrink-0" />
                   <div>
                     <p className="adm-t1">{ev.label || ev.type}</p>
@@ -243,14 +249,14 @@ const OverviewTab = ({ overview, goTab }) => {
         </Card>
 
         <Card>
-          <h3 className="text-[13px] font-bold adm-t1 mb-3">Health</h3>
+          <h2 className="!mb-3 text-base leading-6 font-bold adm-t1">Health</h2>
           <div className="flex items-center justify-between mb-3 text-[13px]">
             <span className="adm-t2">Open support tickets</span>
             <Badge tone={(overview?.open_tickets || 0) > 0 ? 'warn' : 'ok'}>{overview?.open_tickets ?? 0}</Badge>
           </div>
           <p className="text-[12px] font-semibold adm-t3 mb-2">Red flags</p>
           {(!overview?.red_flags || overview.red_flags.length === 0) ? (
-            <p className="adm-t3 text-[12.5px]">None.</p>
+            <p className="adm-t3 text-[13px]">None.</p>
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {overview.red_flags.map((f, i) => (
@@ -268,26 +274,27 @@ const UsageTab = ({ hostId, active }) => {
   const [s] = useTabData(() => adminHost360Usage(hostId), active);
   if (s.loading) return <TabSkeleton />;
   if (s.denied) return <AccessDenied />;
+  if (s.error) return <LoadFailed />;
   if (!s.data) return <EmptyText>Nothing to show.</EmptyText>;
   const { services = [], counts = {}, integrations = {} } = s.data;
   const intBadge = (on) => <Badge tone={on ? 'ok' : 'neutral'}>{on ? 'Connected' : 'Off'}</Badge>;
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard label="Services" value={counts.services ?? services.length} icon="layers" iconColor="bg-blue-500" />
-        <StatCard label="Bookings" value={counts.bookings ?? '—'} icon="calCheck" iconColor="bg-emerald-500" />
-        <StatCard label="Customers" value={counts.customers ?? '—'} icon="users" iconColor="bg-purple-500" />
-        <StatCard label="Reviews" value={counts.reviews ?? '—'} icon="star" iconColor="bg-amber-500" />
+        <StatCard label="Services" value={counts.services ?? services.length} icon="layers" />
+        <StatCard label="Bookings" value={counts.bookings ?? '—'} icon="calCheck" iconColor="green" />
+        <StatCard label="Customers" value={counts.customers ?? '—'} icon="users" />
+        <StatCard label="Reviews" value={counts.reviews ?? '—'} icon="star" iconColor="amber" />
       </div>
       <Card>
-        <h3 className="text-[13px] font-bold adm-t1 mb-3">Integrations</h3>
+        <h2 className="!mb-3 text-base leading-6 font-bold adm-t1">Integrations</h2>
         <div className="flex flex-wrap gap-4 text-[13px]">
           <div className="flex items-center gap-2"><span className="adm-t2">Calendar</span>{intBadge(integrations.calendar)}</div>
           <div className="flex items-center gap-2"><span className="adm-t2">WhatsApp</span>{intBadge(integrations.whatsapp)}</div>
           <div className="flex items-center gap-2"><span className="adm-t2">Map link</span>{intBadge(integrations.map)}</div>
         </div>
       </Card>
-      <Table
+      <PagedTable
         columns={[
           { key: 'name', label: 'Service' },
           { key: 'price', label: 'Price', render: r => inr(r.price) },
@@ -295,6 +302,7 @@ const UsageTab = ({ hostId, active }) => {
           { key: 'status', label: 'Status', render: r => <Badge tone={r.is_active === false ? 'neutral' : 'ok'}>{r.is_active === false ? 'Inactive' : 'Active'}</Badge> },
         ]}
         rows={services}
+        noun="services"
         rowKey={r => r.id}
         empty={<EmptyText>No services yet.</EmptyText>}
       />
@@ -306,18 +314,19 @@ const BillingTab = ({ hostId, active }) => {
   const [s] = useTabData(() => adminHost360Billing(hostId), active);
   if (s.loading) return <TabSkeleton />;
   if (s.denied) return <AccessDenied />;
+  if (s.error) return <LoadFailed />;
   if (!s.data) return <EmptyText>Nothing to show.</EmptyText>;
   const { plan, subscription, revenue = {}, payments = [], invoices = [], payouts = [] } = s.data;
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard label="Lifetime revenue" value={inr(revenue.total)} icon="rupee" iconColor="bg-amber-500" />
-        <StatCard label="Collected" value={inr(revenue.collected)} icon="wallet" iconColor="bg-emerald-500" />
-        <StatCard label="Refunded" value={inr(revenue.refunded)} icon="refresh" iconColor="bg-red-500" />
-        <StatCard label="Payouts" value={inr(revenue.payouts)} icon="card" iconColor="bg-blue-500" />
+        <StatCard label="Lifetime revenue" value={inr(revenue.total)} icon="rupee" iconColor="amber" />
+        <StatCard label="Collected" value={inr(revenue.collected)} icon="wallet" iconColor="green" />
+        <StatCard label="Refunded" value={inr(revenue.refunded)} icon="refresh" iconColor="red" />
+        <StatCard label="Payouts" value={inr(revenue.payouts)} icon="card" />
       </div>
       <Card>
-        <h3 className="text-[13px] font-bold adm-t1 mb-2">Plan & subscription</h3>
+        <h2 className="!mb-2 text-base leading-6 font-bold adm-t1">Plan & subscription</h2>
         <div className="grid sm:grid-cols-2 gap-y-1.5 text-[13px]">
           <div className="flex justify-between sm:pr-6"><span className="adm-t3">Plan</span><span className="adm-t1 font-medium">{getPlanBorderLabel(normalizePlan(plan))}</span></div>
           <div className="flex justify-between sm:pr-6"><span className="adm-t3">Status</span><span className="adm-t1">{subscription?.status || '—'}</span></div>
@@ -326,36 +335,36 @@ const BillingTab = ({ hostId, active }) => {
         </div>
       </Card>
       <div>
-        <h3 className="text-[13px] font-bold adm-t1 mb-2">Payments</h3>
-        <Table
+        <h2 className="!mb-2 text-base leading-6 font-bold adm-t1">Payments</h2>
+        <PagedTable
           columns={[
             { key: 'created_at', label: 'Date', render: r => fmtDate(r.created_at) },
             { key: 'amount', label: 'Amount', render: r => inr(r.amount) },
             { key: 'type', label: 'Type' },
             { key: 'status', label: 'Status', render: r => <Badge tone={r.status === 'captured' || r.status === 'paid' ? 'ok' : 'neutral'}>{r.status}</Badge> },
           ]}
-          rows={payments} rowKey={r => r.id} empty={<EmptyText>No payments.</EmptyText>} />
+          rows={payments} noun="payments" rowKey={r => r.id} empty={<EmptyText>No payments.</EmptyText>} />
       </div>
       <div>
-        <h3 className="text-[13px] font-bold adm-t1 mb-2">Invoices</h3>
-        <Table
+        <h2 className="!mb-2 text-base leading-6 font-bold adm-t1">Invoices</h2>
+        <PagedTable
           columns={[
             { key: 'number', label: 'Number' },
             { key: 'created_at', label: 'Date', render: r => fmtDate(r.created_at) },
             { key: 'amount', label: 'Amount', render: r => inr(r.amount) },
             { key: 'url', label: '', render: r => r.url ? <a href={r.url} target="_blank" rel="noreferrer" className="text-maroon font-medium">Download</a> : '—' },
           ]}
-          rows={invoices} rowKey={r => r.id} empty={<EmptyText>No invoices.</EmptyText>} />
+          rows={invoices} noun="invoices" rowKey={r => r.id} empty={<EmptyText>No invoices.</EmptyText>} />
       </div>
       <div>
-        <h3 className="text-[13px] font-bold adm-t1 mb-2">Payouts</h3>
-        <Table
+        <h2 className="!mb-2 text-base leading-6 font-bold adm-t1">Payouts</h2>
+        <PagedTable
           columns={[
             { key: 'created_at', label: 'Date', render: r => fmtDate(r.created_at) },
             { key: 'amount', label: 'Amount', render: r => inr(r.amount) },
             { key: 'status', label: 'Status', render: r => <Badge tone={r.status === 'processed' || r.status === 'paid' ? 'ok' : 'neutral'}>{r.status}</Badge> },
           ]}
-          rows={payouts} rowKey={r => r.id} empty={<EmptyText>No payouts.</EmptyText>} />
+          rows={payouts} noun="payouts" rowKey={r => r.id} empty={<EmptyText>No payouts.</EmptyText>} />
       </div>
     </div>
   );
@@ -374,6 +383,7 @@ const TimelineTab = ({ hostId, active }) => {
   };
   if (s.loading) return <TabSkeleton />;
   if (s.denied) return <AccessDenied />;
+  if (s.error) return <LoadFailed />;
   const events = s.data?.events || [];
   if (events.length === 0) return <EmptyText>No timeline events.</EmptyText>;
   return (
@@ -391,7 +401,7 @@ const TimelineTab = ({ hostId, active }) => {
       </ul>
       {s.data?.nextBefore && (
         <div className="mt-4 text-center">
-          <Btn variant="outline" size="sm" onClick={loadMore} disabled={loadingMore}>{loadingMore ? 'Loading…' : 'Load more'}</Btn>
+          <Btn variant="outline" size="sm" onClick={loadMore} disabled={loadingMore} aria-busy={loadingMore}>Load more</Btn>
         </div>
       )}
     </Card>
@@ -428,6 +438,7 @@ const NotesTab = ({ hostId, active }) => {
 
   if (s.loading) return <TabSkeleton />;
   if (s.denied) return <AccessDenied />;
+  if (s.error) return <LoadFailed />;
   const notes = s.data?.notes || [];
   return (
     <div className="space-y-4">
@@ -457,8 +468,8 @@ const NotesTab = ({ hostId, active }) => {
                   <div className="mt-2 flex items-center justify-between">
                     <p className="text-[12px] adm-t3">{n.admin_email || 'admin'} · {fmtDateTime(n.created_at)}</p>
                     <div className="flex gap-3">
-                      <button onClick={() => { setEditId(n.id); setEditBody(n.body); }} className="text-[12px] font-medium adm-t3 hover:text-[color:var(--adm-text-1)]">Edit</button>
-                      <button onClick={() => del(n.id)} className="text-[12px] font-medium text-maroon">Delete</button>
+                      <button onClick={() => { setEditId(n.id); setEditBody(n.body); }} className="text-[12px] font-medium adm-t3 hover:text-[color:var(--adm-text-1)] sm:!min-h-0">Edit</button>
+                      <button onClick={() => del(n.id)} className="inline-flex items-center gap-1 text-[12px] font-medium text-maroon sm:!min-h-0"><Ic d={IC.trash} size={13} />Delete</button>
                     </div>
                   </div>
                 </>
@@ -495,7 +506,7 @@ const KycCard = ({ hostId, kyc }) => {
   if (!kyc) {
     return (
       <Card>
-        <h3 className="text-[13px] font-bold adm-t1 mb-3">KYC</h3>
+        <h2 className="!mb-3 text-base leading-6 font-bold adm-t1">KYC</h2>
         <EmptyText>No KYC submitted.</EmptyText>
       </Card>
     );
@@ -516,7 +527,7 @@ const KycCard = ({ hostId, kyc }) => {
   return (
     <Card>
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-[13px] font-bold adm-t1">KYC</h3>
+        <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">KYC</h2>
         {canReveal && (
           <button onClick={toggle} disabled={busy}
             title={real ? 'Hide the full numbers' : 'Reveal the full numbers — this is recorded in the audit log'}
@@ -577,6 +588,7 @@ const DocumentsTab = ({ hostId, active }) => {
 
   if (s.loading) return <TabSkeleton />;
   if (s.denied) return <AccessDenied />;
+  if (s.error) return <LoadFailed />;
   if (!s.data) return <EmptyText>Nothing to show.</EmptyText>;
   const { kyc, documents = [], documents_locked } = s.data;
   return (
@@ -584,10 +596,10 @@ const DocumentsTab = ({ hostId, active }) => {
       <KycCard hostId={hostId} kyc={kyc} />
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-[13px] font-bold adm-t1">Documents</h3>
+          <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">Documents</h2>
           {canManage && !documents_locked && (
             <label className={`text-[12px] font-medium ${busy ? 'adm-t3' : 'text-maroon cursor-pointer'}`}>
-              {busy ? 'Uploading…' : '+ Upload'}
+              {busy ? 'Uploading…' : <span className="inline-flex items-center gap-1.5"><Ic d={IC.upload} size={13} />Upload</span>}
               <input type="file" className="hidden" disabled={busy} onChange={upload}
                 accept=".pdf,.jpg,.jpeg,.png,.webp" />
             </label>
@@ -598,7 +610,7 @@ const DocumentsTab = ({ hostId, active }) => {
             You don't have access to this host's uploaded documents.
           </Card>
         ) : (
-          <Table
+          <PagedTable
             columns={[
               { key: 'name', label: 'Name', render: r => r.name || r.label || 'Document' },
               { key: 'doc_type', label: 'Type', render: r => r.doc_type || '—' },
@@ -609,12 +621,12 @@ const DocumentsTab = ({ hostId, active }) => {
                 render: r => (
                   <div className="flex justify-end gap-3">
                     {r.url && <a href={r.url} target="_blank" rel="noreferrer" className="text-maroon font-medium">Download</a>}
-                    {canManage && <button onClick={() => remove(r)} className="font-medium text-maroon">Delete</button>}
+                    {canManage && <button onClick={() => remove(r)} className="inline-flex items-center gap-1 font-medium text-maroon sm:!min-h-0"><Ic d={IC.trash} size={13} /><span>Delete</span></button>}
                   </div>
                 ),
               },
             ]}
-            rows={documents} rowKey={r => r.id}
+            rows={documents} noun="documents" rowKey={r => r.id}
             empty={<EmptyText>{canManage ? 'No documents yet. Upload contracts or signed agreements here.' : 'No documents.'}</EmptyText>} />
         )}
       </div>
@@ -626,9 +638,10 @@ const SupportTab = ({ hostId, active }) => {
   const [s] = useTabData(() => adminHost360Support(hostId), active);
   if (s.loading) return <TabSkeleton />;
   if (s.denied) return <AccessDenied />;
+  if (s.error) return <LoadFailed />;
   const tickets = s.data?.tickets || [];
   return (
-    <Table
+    <PagedTable
       columns={[
         { key: 'created_at', label: 'Date', render: r => fmtDate(r.created_at) },
         { key: 'type', label: 'Type' },
@@ -637,7 +650,7 @@ const SupportTab = ({ hostId, active }) => {
         { key: 'rating', label: 'Rating', render: r => r.rating ?? '—' },
         { key: 'status', label: 'Status', render: r => <Badge tone={r.status === 'open' ? 'warn' : r.status === 'resolved' ? 'ok' : 'neutral'}>{r.status}</Badge> },
       ]}
-      rows={tickets} rowKey={r => r.id} empty={<EmptyText>No support tickets.</EmptyText>} />
+      rows={tickets} noun="tickets" rowKey={r => r.id} empty={<EmptyText>No support tickets.</EmptyText>} />
   );
 };
 
@@ -655,6 +668,7 @@ const Host360Detail = () => {
 
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [missing, setMissing] = useState(false); // 404, not a failed load
   const [modal, setModal] = useState(null); // 'plan' | 'am' | 'email' | 'gift'
 
   const loadOverview = useCallback(async () => {
@@ -664,6 +678,7 @@ const Host360Detail = () => {
       // Flatten counts/revenue/etc alongside the host row for the header + overview tab.
       setOverview({ ...data.host, ...data, host: undefined });
     } catch (e) {
+      setMissing(e.response?.status === 404);
       toast.error('Failed to load host');
     } finally { setLoading(false); }
   }, [hostId]);
@@ -674,14 +689,24 @@ const Host360Detail = () => {
 
   if (loading) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-28 w-full" />
-        <Skeleton className="h-64 w-full" />
+      <div className="space-y-5" role="status" aria-busy="true">
+        <Skeleton className="h-10 w-64" />
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[76px] !rounded-md" />)}</div>
+        <Skeleton className="h-24 w-full !rounded-md" />
+        <Skeleton className="h-9 w-2/3" />
+        <Skeleton className="h-64 w-full !rounded-md" />
       </div>
     );
   }
-  if (!overview) return <Card className="text-center py-10 adm-t3 text-sm">Host not found.</Card>;
+  if (!overview) return (
+    <Card className="py-10 text-center">
+      <p role="alert" className="mb-4 text-[13px] adm-t2">{missing ? 'Host not found.' : 'This host did not load.'}</p>
+      <div className="flex justify-center gap-2">
+        {!missing && <Btn size="sm" onClick={loadOverview}>Try again</Btn>}
+        <Btn size="sm" variant="outline" icon="arrowL" onClick={() => navigate('/admin/host360')}>All hosts</Btn>
+      </div>
+    </Card>
+  );
 
   const host = overview; // header fields live on the flattened object
   const status = host.is_banned ? <Badge tone="danger">Banned</Badge>
@@ -706,13 +731,14 @@ const Host360Detail = () => {
   };
 
   return (
-    <div>
+    <>
+      <div className="space-y-5">
       <PageHeader
         title={host.name || 'Host'}
         subtitle={host.email}
         actions={
           <div className="flex items-center gap-2">
-            <Btn variant="ghost" size="sm" onClick={() => navigate('/admin/host360')}>← All hosts</Btn>
+            <Btn variant="outline" size="sm" icon="arrowL" onClick={() => navigate('/admin/host360')}>All hosts</Btn>
             {/* Seeing what the host's guests see is the most common jump off this
                 page, so it sits in the header rather than in the action row. */}
             {host.username ? (
@@ -728,14 +754,14 @@ const Host360Detail = () => {
 
       {/* Persistent header — metadata, so compact cards: small heading with the
           icon and value side by side rather than a full metric card each. */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-3">
-        <StatCard compact label="Username" value={host.username ? `@${host.username}` : '—'} icon="userCheck" iconColor="bg-blue-500" />
-        <StatCard compact label="Plan" value={getPlanBorderLabel(normalizePlan(host.plan))} icon="tag" iconColor="bg-purple-500" />
-        <StatCard compact label="Joined" value={fmtDate(host.created_at)} icon="calendar" iconColor="bg-emerald-500" />
-        <StatCard compact label="Renewal" value={fmtDate(host.plan_expires_at || host.current_period_end)} icon="clock" iconColor="bg-amber-500" />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <StatCard compact label="Username" value={host.username ? `@${host.username}` : '—'} icon="userCheck" />
+        <StatCard compact label="Plan" value={getPlanBorderLabel(normalizePlan(host.plan))} icon="tag" />
+        <StatCard compact label="Joined" value={fmtDate(host.created_at)} icon="calendar" iconColor="green" />
+        <StatCard compact label="Renewal" value={fmtDate(host.plan_expires_at || host.current_period_end)} icon="clock" iconColor="amber" />
       </div>
       {/* Label-over-value pairs read as a table, not a run-on sentence. */}
-      <Card className="mb-4">
+      <Card>
         <table className="w-full text-[13px]">
           <tbody>
             <tr>
@@ -763,10 +789,10 @@ const Host360Detail = () => {
         )}
       </Card>
 
-      {host.karma && <div className="mb-5"><AdminKarmaCard karma={host.karma} subject="host" profileId={hostId} onChange={loadOverview} /></div>}
+      {host.karma && <AdminKarmaCard karma={host.karma} subject="host" profileId={hostId} onChange={loadOverview} />}
 
       {/* Quick actions */}
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
         {sessionCan(session, 'users.edit') && (
           <Btn variant="outline" size="sm" icon="ban" onClick={handleSuspend}>{host.is_banned ? 'Reactivate' : 'Suspend'}</Btn>
         )}
@@ -790,15 +816,7 @@ const Host360Detail = () => {
       </div>
 
       {/* Tabs */}
-      <div className="mb-4 flex flex-wrap gap-1 adm-card rounded-xl p-1 w-fit max-w-full">
-        {visibleTabs.map(t => (
-          <button key={t.key} onClick={() => goTab(t.key)}
-            className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all
-              ${activeTab === t.key ? 'bg-maroon text-white' : 'adm-t2 hover:text-[color:var(--adm-text-1)]'}`}>
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <div><Tabs label="Host sections" value={activeTab} onChange={goTab} options={visibleTabs.map(t => [t.key, t.label])} /></div>
 
       {/* Panels — each mounts only when its tab is active; useTabData lazy-fetches once. */}
       {activeTab === 'overview'  && <OverviewTab overview={overview} goTab={goTab} />}
@@ -808,6 +826,7 @@ const Host360Detail = () => {
       {activeTab === 'notes'     && <NotesTab hostId={hostId} active />}
       {activeTab === 'documents' && <DocumentsTab hostId={hostId} active />}
       {activeTab === 'support'   && <SupportTab hostId={hostId} active />}
+      </div>
 
       {modal === 'plan'  && <ChangePlanModal host={host} onClose={() => setModal(null)} onDone={loadOverview} />}
       {modal === 'am'    && <AssignAmModal host={host} onClose={() => setModal(null)} onDone={loadOverview} />}
@@ -818,7 +837,7 @@ const Host360Detail = () => {
         </Modal>
       )}
       {modal === 'email' && <SendEmailModal host={host} onClose={() => setModal(null)} />}
-    </div>
+    </>
   );
 };
 

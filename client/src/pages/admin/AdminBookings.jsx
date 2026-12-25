@@ -1,11 +1,15 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { adminGetBookings, adminUpdateBooking, adminDeleteBooking, adminExecuteRefund } from '../../services/api';
+import { useParams } from 'react-router-dom';
+import { adminGetBookings, adminGetStats, adminUpdateBooking, adminDeleteBooking, adminExecuteRefund } from '../../services/api';
 import toast from 'react-hot-toast';
-import { Badge, PageHeader, Skeleton } from '../../components/admin/ui';
+import { Badge, Btn, PageHeader, StatRow, HistoryChart, FilterBar, SearchBox, Tabs, Table, Pager, usePaged, openDetail, Skeleton, TableSkeleton } from '../../components/admin/ui';
+import AdminEmptyState from '../../components/admin/AdminEmptyState';
+import { exportCsv } from '../../components/admin/exportCsv';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import { toastError } from '../../utils/toastError';
 import { earningsLines, platformRevenue, revenueSplit } from './bookingMoney';
+import Ic from '../../components/admin/Ic';
+import { IC } from '../../components/admin/icons';
 
 // ───────────────────────────────────────────────────────────────
 // Admin Bookings — support/operations console
@@ -34,56 +38,6 @@ const FETCH_LIMIT = 200;
 // get an amber warning badge in the list row and mobile card.
 const RESCHEDULE_ALERT_THRESHOLD = 3;
 
-// ── Inline SVG icons (no emoji — consistent 1.75 stroke) ──────────
-const Ic = ({ d, size = 16, className = '', strokeWidth = 1.75 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round"
-    className={`flex-shrink-0 ${className}`}>
-    {(Array.isArray(d) ? d : [d]).map((p, i) => <path key={i} d={p} />)}
-  </svg>
-);
-
-const IC = {
-  search:  'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z',
-  eye:     ['M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z', 'M12 9a3 3 0 100 6 3 3 0 000-6z'],
-  pencil:  ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z'],
-  x:       ['M18 6L6 18', 'M6 6l12 12'],
-  clock:   ['M12 2a10 10 0 100 20A10 10 0 0012 2z', 'M12 7v5l3 2'],
-  calendar:'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
-  user:    ['M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2', 'M12 7a4 4 0 100 8 4 4 0 000-8z'],
-  building:['M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z', 'M9 22V12h6v10'],
-  mail:    ['M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z', 'M22 6l-10 7L2 6'],
-  phone:   ['M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z'],
-  copy:    ['M9 9h10a2 2 0 012 2v10a2 2 0 01-2 2H9a2 2 0 01-2-2V11a2 2 0 012-2z', 'M5 15H4a2 2 0 01-2-2V3a2 2 0 012-2h10a2 2 0 012 2v1'],
-  external:['M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6', 'M15 3h6v6', 'M10 14L21 3'],
-  link:    ['M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71', 'M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71'],
-  video:   ['M23 7l-7 5 7 5V7z', 'M14 5H3a2 2 0 00-2 2v10a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2z'],
-  card:    ['M21 4H3a2 2 0 00-2 2v12a2 2 0 002 2h18a2 2 0 002-2V6a2 2 0 00-2-2z', 'M1 10h22'],
-  wallet:  ['M21 12V7H5a2 2 0 010-4h14v4', 'M3 5v14a2 2 0 002 2h16v-5', 'M18 12a2 2 0 000 4h4v-4z'],
-  refresh: ['M1 4v6h6', 'M23 20v-6h-6', 'M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15'],
-  alert:   ['M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z', 'M12 9v4', 'M12 17h.01'],
-  check:   'M20 6L9 17l-5-5',
-  checkCircle: ['M22 11.08V12a10 10 0 11-5.93-9.14', 'M22 4L12 14.01l-3-3'],
-  xCircle: ['M12 2a10 10 0 100 20A10 10 0 0012 2z', 'M15 9l-6 6', 'M9 9l6 6'],
-  ban:     ['M12 2a10 10 0 100 20A10 10 0 0012 2z', 'M4.93 4.93l14.14 14.14'],
-  trash:   ['M3 6h18', 'M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2'],
-  chevD:   'M6 9l6 6 6-6',
-  chevR:   'M9 18l6-6-6-6',
-  msg:     'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z',
-  shield:  ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
-  swap:    ['M16 3h5v5', 'M4 20L21 3', 'M21 16v5h-5', 'M15 15l6 6', 'M4 4l5 5'],
-  note:    ['M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z', 'M14 2v6h6', 'M16 13H8', 'M16 17H8'],
-  zap:     'M13 2L3 14h9l-1 8 10-12h-9l1-8z',
-  dot:     'M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0',
-  inbox:   ['M22 12h-6l-2 3h-4l-2-3H2', 'M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z'],
-  arrowL:  ['M19 12H5', 'M12 19l-7-7 7-7'],
-  globe:   ['M12 2a10 10 0 100 20 10 10 0 000-20z', 'M2 12h20', 'M12 2c2.5 2.7 4 6.3 4 10s-1.5 7.3-4 10c-2.5-2.7-4-6.3-4-10s1.5-7.3 4-10z'],
-  receipt: ['M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1z', 'M8 7h8', 'M8 11h8', 'M8 15h5'],
-  list:    ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01'],
-  mapPin:  ['M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z', 'M12 7a3 3 0 100 6 3 3 0 000-6z'],
-  dots:    'M12 5.01V5m0 7.01V12m0 7.01V19',
-  plus:    ['M12 5v14', 'M5 12h14'],
-};
 
 // ── Status model ──────────────────────────────────────────────────
 // Keyed by the DB `booking.status` field (NOT time-derived). Colours:
@@ -158,7 +112,7 @@ const copy = (val, label) => {
   navigator.clipboard?.writeText(val).then(() => toast.success(`${label} copied`)).catch(() => toast.error('Copy failed'));
 };
 // Single sink for every not-yet-built action so the workflow stays visible.
-const notImplemented = (name) => toast(`${name} — coming soon`, { icon: '🛠️' });
+const notImplemented = (name) => toast(`${name} — coming soon`);
 
 // ── Small presentational atoms ────────────────────────────────────
 // Full pill (dot + label) — used inside the modal where space allows.
@@ -217,7 +171,7 @@ const BookingCard = ({ b, status, onView, onEdit, onDelete }) => {
   const amount = Number(b.customer_total ?? b.services?.price ?? 0);
   const rev = platformRevenue(b);
   return (
-    <div className="adm-card rounded-xl p-4"
+    <div className="adm-card rounded-md p-4"
       onClick={() => onView(b)}>
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <StatusIcon status={status} />
@@ -250,99 +204,53 @@ const BookingCard = ({ b, status, onView, onEdit, onDelete }) => {
   );
 };
 
-// ── Booking table (desktop dense rows) ────────────────────────────
-const TH = ({ children, right }) => (
-  <th className={`px-3 py-2.5 font-semibold whitespace-nowrap ${right ? 'text-right' : 'text-left'}`}>{children}</th>
+// ── Booking table (desktop) ───────────────────────────────────────
+const two = (top, sub, width) => (
+  <>
+    <span className={`block truncate font-medium adm-t1 ${width}`}>{top}</span>
+    {sub && <span className={`block truncate text-[12px] adm-t3 ${width}`}>{sub}</span>}
+  </>
 );
+const bookingColumns = (onEdit, onDelete) => [
+  { key: 'id', label: 'Booking ID', className: '!px-3 first:!pl-5', render: ({ b }) => (
+    <span className="flex flex-wrap items-center gap-1.5">
+      <span className="font-semibold adm-t1 tabular-nums">{shortId(b.id)}</span>
+      {Number(b.reschedule_count) >= RESCHEDULE_ALERT_THRESHOLD && (
+        <Badge tone="warn" title={`${b.reschedule_count} reschedules`}><Ic d={IC.alert} size={12} />{b.reschedule_count}× resched</Badge>
+      )}
+    </span>) },
+  { key: 'status', label: 'Status', className: '!px-3', render: ({ status }) => <StatusBadge status={status} /> },
+  { key: 'service', label: 'Service', className: '!px-3', render: ({ b }) => two(b.services?.title || 'Service', `${b.services?.duration || 30} min`, 'max-w-[160px]') },
+  { key: 'host', label: 'Host', className: '!px-3', render: ({ b }) => two(b.profiles?.name || '—', b.profiles?.username && `@${b.profiles.username}`, 'max-w-[140px]') },
+  { key: 'customer', label: 'Customer', className: '!px-3', render: ({ b }) => two(b.guest_name || '—', b.guest_email || '—', 'max-w-[170px]') },
+  { key: 'when', label: 'Date & time', className: '!px-3 whitespace-nowrap', render: ({ b }) => <><span className="block">{fmtDate(b.scheduled_at)}</span><span className="block text-[12px] adm-t3 tabular-nums">{fmtTime(b.scheduled_at)}</span></> },
+  { key: 'amount', label: 'Amount', className: '!px-3 text-right', render: ({ b }) => <span className="font-bold adm-t1 tabular-nums">{inr(b.customer_total ?? b.services?.price)}</span> },
+  { key: 'payment', label: 'Payment', className: '!px-3', render: ({ b }) => <PaymentPill status={b.payment_status} bookingStatus={b.status} /> },
+  // Revenue = platform take
+  { key: 'revenue', label: 'Revenue', className: '!px-3 text-right', render: ({ b }) => {
+    const rev = platformRevenue(b);
+    return <span className="font-semibold text-[color:var(--adm-ok)] tabular-nums">{rev == null ? '—' : inr(rev)}</span>;
+  } },
+  { key: 'actions', label: <span className="sr-only">Actions</span>, className: '!px-2', render: ({ b }) => (
+    <span className="flex justify-end" onClick={(e) => e.stopPropagation()}>
+      <IconBtn icon={IC.pencil} label="Edit booking" tone="gray" onClick={() => onEdit(b)} />
+      <IconBtn icon={IC.trash} label="Delete booking" tone="danger" onClick={() => onDelete(b)} />
+    </span>) },
+];
 
-const BookingRow = ({ b, status, onView, onEdit, onDelete }) => {
-  const amount = Number(b.customer_total ?? b.services?.price ?? 0);
-  const dur = b.services?.duration || 30;
-  const rev = platformRevenue(b);
-  return (
-    <tr onClick={() => onView(b)}
-      className="group border-t adm-border adm-hoverable cursor-pointer transition-colors">
-      {/* 1 Booking ID */}
-      <td className="px-3 py-3 align-middle">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <code className="text-[12.5px] font-bold font-mono adm-t1">{shortId(b.id)}</code>
-          {Number(b.reschedule_count) >= RESCHEDULE_ALERT_THRESHOLD && (
-            <Badge tone="warn" title={`${b.reschedule_count} reschedules`}>
-            <Ic d={IC.alert} size={12} />{b.reschedule_count}× resched
-          </Badge>
-          )}
-        </div>
-      </td>
-      {/* 2 Status (icon only + tooltip) */}
-      <td className="px-3 py-3 align-middle"><StatusIcon status={status} /></td>
-      {/* 3 Service */}
-      <td className="px-3 py-3 align-middle">
-        <p className="text-[12.5px] font-medium adm-t2 truncate max-w-[160px]">{b.services?.title || 'Service'}</p>
-        <p className="text-[12px] adm-t3 tabular-nums">{dur} min</p>
-      </td>
-      {/* 4 Vendor */}
-      <td className="px-3 py-3 align-middle">
-        <p className="text-[12.5px] font-medium adm-t2 truncate max-w-[150px]">{b.profiles?.name || '—'}</p>
-        {b.profiles?.username && <p className="text-[12px] adm-t3 truncate max-w-[150px]">@{b.profiles.username}</p>}
-      </td>
-      {/* 5 Customer */}
-      <td className="px-3 py-3 align-middle">
-        <p className="text-[12.5px] font-medium adm-t2 truncate max-w-[170px]">{b.guest_name || '—'}</p>
-        <p className="text-[12px] adm-t3 truncate max-w-[170px]">{b.guest_email || '—'}</p>
-      </td>
-      {/* 6 Date & Time */}
-      <td className="px-3 py-3 align-middle whitespace-nowrap">
-        <p className="text-[12.5px] adm-t2">{fmtDate(b.scheduled_at)}</p>
-        <p className="text-[12px] adm-t3 tabular-nums">{fmtTime(b.scheduled_at)}</p>
-      </td>
-      {/* 7 Amount */}
-      <td className="px-3 py-3 align-middle text-right whitespace-nowrap">
-        <span className="text-[13px] font-bold adm-t1 tabular-nums">{inr(amount)}</span>
-      </td>
-      {/* 8 Payment */}
-      <td className="px-3 py-3 align-middle"><PaymentPill status={b.payment_status} bookingStatus={b.status} /></td>
-      {/* 9 Revenue (platform take) */}
-      <td className="px-3 py-3 align-middle text-right whitespace-nowrap">
-        <span className="text-[12.5px] font-semibold text-[color:var(--adm-ok)] tabular-nums">{rev == null ? '—' : inr(rev)}</span>
-      </td>
-      {/* 10 Actions (reveal on row hover/focus) */}
-      <td className="px-3 py-3 align-middle">
-        <div className="flex items-center gap-0.5 justify-end opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
-          onClick={(e) => e.stopPropagation()}>
-          <IconBtn icon={IC.eye} label="View details" tone="primary" onClick={() => onView(b)} />
-          <IconBtn icon={IC.pencil} label="Edit booking" tone="gray" onClick={() => onEdit(b)} />
-          <IconBtn icon={IC.trash} label="Delete booking" tone="danger" onClick={() => onDelete(b)} />
-        </div>
-      </td>
-    </tr>
-  );
-};
+const CSV = [
+  ['Booking ID', ({ b }) => b.id], ['Status', ({ status }) => STATUS[status].label], ['Service', ({ b }) => b.services?.title],
+  ['Host', ({ b }) => b.profiles?.name], ['Customer', ({ b }) => b.guest_name], ['Customer email', ({ b }) => b.guest_email],
+  ['Customer phone', ({ b }) => b.guest_phone], ['Session', ({ b }) => b.scheduled_at], ['Amount', ({ b }) => b.customer_total ?? b.services?.price],
+  ['Payment', ({ b }) => b.payment_status], ['Platform revenue', ({ b }) => platformRevenue(b)],
+];
 
-const BookingTable = ({ items, onView, onEdit, onDelete }) => (
-  <div className="hidden md:block adm-card rounded-xl overflow-x-auto">
-    <table className="adm-table w-full border-collapse">
-      <thead>
-        <tr className="text-[12px] adm-t2">
-          <TH>Booking ID</TH>
-          <TH>Status</TH>
-          <TH>Service</TH>
-          <TH>Host</TH>
-          <TH>Customer</TH>
-          <TH>Date &amp; Time</TH>
-          <TH right>Amount</TH>
-          <TH>Payment</TH>
-          <TH right>Revenue</TH>
-          <th className="px-3" aria-hidden="true" />
-        </tr>
-      </thead>
-      <tbody>
-        {items.map(({ b, status }) => (
-          <BookingRow key={b.id} b={b} status={status} onView={onView} onEdit={onEdit} onDelete={onDelete} />
-        ))}
-      </tbody>
-    </table>
-  </div>
-);
+const SERIES = [
+  { key: 'total', label: 'All bookings' },
+  { key: 'paid', label: 'Paid' },
+  { key: 'other', label: 'Not paid or refunded' },
+];
+const share = (n, of) => (of ? `${Math.round((n / of) * 100)}%` : '—');
 
 // ── Detail modal: world-class 3-column ops console ────────────────
 //
@@ -384,7 +292,7 @@ const shortUrl = (link) => {
 
 // ── Detail-modal presentational atoms ─────────────────────────────
 const Card = ({ title, icon, action, children, className = '' }) => (
-  <div className={`adm-card rounded-xl ${className}`}>
+  <div className={`adm-card rounded-md ${className}`}>
     {title && (
       <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1.5">
         <h4 className="flex items-center gap-2 text-[12px] font-semibold adm-t3">
@@ -427,14 +335,14 @@ const CONTACT_ACCENTS = {
 const ContactCard = ({ title, icon, name, email, phone, b, mailLabel, extra, accent = 'gray' }) => {
   const a = CONTACT_ACCENTS[accent] || CONTACT_ACCENTS.gray;
   return (
-    <div className={`adm-card !border-t-2 ${a.rule} rounded-xl`}>
+    <div className={`adm-card !border-t-2 ${a.rule} rounded-md`}>
       <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1.5">
         <h4 className="flex items-center gap-2 text-[12px] font-semibold adm-t3">
           <span className={`w-5 h-5 rounded-md flex items-center justify-center ${a.chip}`}><Ic d={icon} size={12} /></span>
           {title}
         </h4>
         <div className="flex items-center gap-0.5">
-          <IconBtn icon={IC.phone} label={`Call ${title.split(' ')[0]}`} href={phone ? `tel:${phone}` : undefined} onClick={phone ? undefined : () => toast.error('No phone on file')} />
+          <IconBtn icon={IC.call} label={`Call ${title.split(' ')[0]}`} href={phone ? `tel:${phone}` : undefined} onClick={phone ? undefined : () => toast.error('No phone on file')} />
           {extra}
         </div>
       </div>
@@ -554,7 +462,7 @@ const MoreMenu = ({ items }) => {
     <div className="relative" onBlur={() => setTimeout(() => setOpen(false), 120)}>
       <button type="button" onClick={() => setOpen(o => !o)}
         className="btn adm-card inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-medium adm-t2 adm-hoverable transition-colors">
-        <Ic d={IC.dots} size={15} />More
+        <Ic d={IC.more} size={15} />More
       </button>
       {open && (
         <div className="absolute right-0 bottom-11 z-20 w-52 adm-card rounded-md shadow-lg py-1">
@@ -748,9 +656,9 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-label="Booking details">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] animate-[fadeIn_.15s_ease-out]" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/50 animate-[fadeIn_.15s_ease-out]" onClick={onClose} />
       <div ref={panelRef} tabIndex={-1} onMouseDown={() => menuOpen && setMenuOpen(false)}
-        className="relative adm-card w-full sm:max-w-[1480px] h-[94vh] sm:h-[88vh] rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden outline-none animate-[slideUp_.18s_ease-out]">
+        className="relative adm-card w-full sm:max-w-[1480px] h-[94vh] sm:h-[88vh] rounded-t-2xl sm:rounded-md flex flex-col overflow-hidden outline-none animate-[slideUp_.18s_ease-out]">
 
         {/* ── Sticky header ── */}
         <header className="flex items-center gap-3 px-3 sm:px-4 py-2.5 border-b adm-border flex-shrink-0">
@@ -771,13 +679,13 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
             <button type="button" title="More actions" aria-label="More actions"
               onClick={(e) => { e.stopPropagation(); setMenuOpen(o => !o); }}
               className="inline-flex items-center justify-center w-8 h-8 rounded-lg adm-t3 hover:text-[color:var(--adm-text-1)] adm-hoverable transition-colors">
-              <svg width="16" height="16" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></g></svg>
+              <Ic d={IC.more} size={16} />
             </button>
             <IconBtn icon={IC.x} label="Close" onClick={onClose} />
             {menuOpen && (
               <div className="absolute right-0 top-9 z-[56] w-52 adm-card rounded-md shadow-lg py-1" onMouseDown={(e) => e.stopPropagation()}>
                 <MenuItem icon={IC.copy} label="Copy Booking ID" onClick={() => { copy(b.id, 'Booking ID'); setMenuOpen(false); }} />
-                <MenuItem icon={IC.link} label="Copy Meeting Link" onClick={() => { copy(b.meeting_link, 'Link'); setMenuOpen(false); }} />
+                <MenuItem icon={IC.link2} label="Copy Meeting Link" onClick={() => { copy(b.meeting_link, 'Link'); setMenuOpen(false); }} />
                 {host.username && <MenuItem icon={IC.external} label="View Host Profile" href={`/${host.username}`} onClick={() => setMenuOpen(false)} />}
                 <MenuItem icon={IC.pencil} label="Edit Booking" onClick={() => { onEdit(b); setMenuOpen(false); }} />
               </div>
@@ -863,7 +771,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
                           <ActionBtn icon={IC.video} label="Join Meeting" href={b.meeting_link} variant="primary" />
                           <MoreMenu items={[
                             { icon: IC.copy, label: 'Copy Link', onClick: () => copy(b.meeting_link, 'Link') },
-                            { icon: IC.link, label: 'Regenerate Meeting Link', onClick: () => notImplemented('Regenerate Meeting Link') },
+                            { icon: IC.link2, label: 'Regenerate Meeting Link', onClick: () => notImplemented('Regenerate Meeting Link') },
                           ]} />
                         </div>
                       </>
@@ -950,7 +858,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
               <PanelBtn icon={IC.wallet} label="Force Refund" onClick={() => setConfirm('force-refund')} />
             </PanelGroup>
             <PanelGroup title="Meeting">
-              <PanelBtn icon={IC.link} label="Regenerate Meeting Link" onClick={() => notImplemented('Regenerate Meeting Link')} />
+              <PanelBtn icon={IC.link2} label="Regenerate Meeting Link" onClick={() => notImplemented('Regenerate Meeting Link')} />
               {b.meeting_link && <PanelBtn icon={IC.video} label="Open Meeting" href={b.meeting_link} />}
             </PanelGroup>
             <div className="rounded-xl border adm-border bg-[var(--adm-danger-bg)] p-3">
@@ -968,7 +876,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
         {confirm && (
           <div className="absolute inset-0 z-[70] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/40" onClick={() => setConfirm(null)} />
-            <div className="relative adm-card w-full max-w-sm rounded-2xl p-5 animate-[slideUp_.16s_ease-out]">
+            <div className="relative adm-card w-full max-w-sm rounded-md p-5 animate-[slideUp_.16s_ease-out]">
               <div className="flex items-start gap-3 mb-3">
                 <span className="w-9 h-9 rounded-md adm-badge-danger flex items-center justify-center flex-shrink-0"><Ic d={cm?.icon} size={17} /></span>
                 <div className="min-w-0">
@@ -1026,7 +934,7 @@ const EditModal = ({ b, onClose, onSave }) => {
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative adm-card w-full sm:max-w-sm sm:rounded-2xl rounded-t-2xl">
+      <div className="relative adm-card w-full sm:max-w-sm sm:rounded-md rounded-t-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b adm-border">
           <h3 className="font-bold text-sm adm-t1">Edit Booking <span className="font-mono adm-t3">{shortId(b.id)}</span></h3>
           <button onClick={onClose} aria-label="Close" className="p-1.5 -mr-1.5 rounded-lg adm-t3 adm-hoverable"><Ic d={IC.x} size={18} /></button>
@@ -1061,7 +969,7 @@ const DeleteDialog = ({ b, onClose, onConfirm }) => {
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative adm-card w-full max-w-sm rounded-2xl p-5 animate-[slideUp_.16s_ease-out]">
+      <div className="relative adm-card w-full max-w-sm rounded-md p-5 animate-[slideUp_.16s_ease-out]">
         <div className="flex items-start gap-3 mb-3">
           <span className="w-9 h-9 rounded-md adm-badge-danger flex items-center justify-center flex-shrink-0"><Ic d={IC.trash} size={17} /></span>
           <div className="min-w-0">
@@ -1088,8 +996,6 @@ const DeleteDialog = ({ b, onClose, onConfirm }) => {
 };
 
 // ── Page ──────────────────────────────────────────────────────────
-const PER_PAGE = 12;
-
 const AdminBookings = () => {
   const { filter = 'all' } = useParams();
   const tab = TABS.find(t => t.key === filter) ? filter : 'all';
@@ -1097,7 +1003,9 @@ const AdminBookings = () => {
   const [raw, setRaw] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [err, setErr] = useState(false);
+  const [disputes, setDisputes] = useState(null);
   const [detail, setDetail] = useState(null);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
@@ -1109,12 +1017,15 @@ const AdminBookings = () => {
     try {
       const { data } = await adminGetBookings({ status: 'all', page: 1, limit: FETCH_LIMIT });
       setRaw(data.bookings || []);
-    } catch { toast.error('Failed to load bookings'); }
+      setTotal(data.total ?? (data.bookings || []).length);
+      setErr(false);
+    } catch { setErr(true); toast.error('Failed to load bookings'); }
     finally { setLoading(false); }
   }, []);
 
   useEffect(() => { fetchBookings(); }, [fetchBookings]);
-  useEffect(() => { setPage(1); }, [tab, query]);
+  // Open disputes live in their own table, so the count comes from the stats endpoint.
+  useEffect(() => { adminGetStats().then(({ data }) => setDisputes(data?.disputed ?? null)).catch(() => {}); }, []);
 
   // Annotate each booking with its status key once.
   const withStatus = useMemo(() => raw.map(b => ({ b, status: statusKey(b) })), [raw]);
@@ -1150,8 +1061,33 @@ const AdminBookings = () => {
     return c;
   }, [searched]);
 
-  const totalPages = Math.ceil(filtered.length / PER_PAGE) || 1;
-  const pageItems = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const { rows: pageItems, pager } = usePaged(filtered, 10, `${tab}|${query}`);
+
+  // Figures for the cards, over every loaded booking (search and tabs do not change them).
+  const sums = useMemo(() => {
+    const by = (k) => raw.filter((b) => b.status === k).length;
+    const paid = raw.filter((b) => b.payment_status === 'paid');
+    return {
+      completed: by('completed'), cancelled: by('cancelled'), confirmed: by('confirmed'), abandoned: raw.filter(isAbandoned).length,
+      paid: paid.length, gross: paid.reduce((n, b) => n + Number(b.customer_total ?? b.services?.price ?? 0), 0),
+    };
+  }, [raw]);
+  // The API sends the newest 100 at most, so figures counted here must say so when there are more.
+  const partial = total > raw.length ? ` in the newest ${raw.length}` : '';
+  const num = (v) => (err ? '—' : v);
+  const sub = (v) => (err ? undefined : v);
+  const cards = [
+    { label: 'All bookings', value: num(total.toLocaleString('en-IN')), sub: sub(`${sums.completed} done · ${sums.cancelled} cancelled${partial}`), icon: 'calendar', info: 'Every booking on the platform, whatever its state.',
+      onClick: err ? undefined : () => openDetail({ title: 'All bookings', subtitle: 'Every booking on the platform', icon: 'calendar', value: total.toLocaleString('en-IN'), caption: partial ? `Split below counts the newest ${raw.length}` : 'Split by status',
+        share: { title: 'By status', items: Object.entries(STATUS).map(([k, st]) => ({ label: st.label, value: raw.filter((b) => statusKey(b) === k).length })).filter((x) => x.value) } }) },
+    { label: 'Completion rate', value: num(share(sums.completed, raw.length)), sub: sub(`${share(sums.cancelled, raw.length)} cancelled${partial}`), icon: 'checkCircle', iconColor: 'green', info: 'Bookings marked completed, out of all bookings listed here.',
+      onClick: err ? undefined : () => openDetail({ title: 'Completion rate', subtitle: 'Completed out of all bookings', icon: 'checkCircle', value: share(sums.completed, raw.length), caption: `${sums.completed} of ${raw.length} bookings${partial}`,
+        fields: [{ label: 'Completed', value: sums.completed, tone: 'ok' }, { label: 'Confirmed, not held yet', value: sums.confirmed }, { label: 'Cancelled', value: sums.cancelled, tone: sums.cancelled ? 'warn' : undefined }] }) },
+    { label: 'Gross volume', value: num(inr(sums.gross)), sub: sub(`${sums.paid} paid bookings${partial}`), icon: 'rupee', info: 'What guests paid for bookings that are still paid. Refunded bookings are left out.',
+      onClick: err ? undefined : () => openDetail({ title: 'Gross volume', subtitle: 'What guests paid', icon: 'rupee', value: inr(sums.gross), caption: `${sums.paid} paid bookings${partial}`,
+        fields: [{ label: 'Average per paid booking', value: sums.paid ? inr(Math.round(sums.gross / sums.paid)) : '—' }], actions: [{ label: 'Open finance', to: '/admin/finance' }] }) },
+    { label: 'Disputes', value: disputes == null ? '—' : disputes.toLocaleString('en-IN'), sub: sub(`${sums.abandoned} abandoned${partial}`), icon: 'alert', iconColor: 'amber', to: '/admin/support/disputes', info: 'Open disputes. Abandoned means a guest started, never paid, and an hour has passed.' },
+  ];
 
   // ── Real mutations (preserved) ──────────────────────────────────
   const handleSave = async (id, updates) => {
@@ -1173,6 +1109,7 @@ const AdminBookings = () => {
       await adminDeleteBooking(id);
       toast.success('Booking deleted');
       setRaw(rs => rs.filter(r => r.id !== id));
+      setTotal(t => Math.max(0, t - 1));
       setDetail(null);
     } catch { toast.error('Delete failed'); }
   };
@@ -1191,108 +1128,57 @@ const AdminBookings = () => {
   };
 
   return (
-    <div className="max-w-[1240px]">
+    <>
       <style>{`@keyframes slideUp{from{transform:translateY(12px);opacity:.6}to{transform:translateY(0);opacity:1}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}`}</style>
+      <div className="space-y-5">
+      <PageHeader title="Bookings" subtitle="Search, triage, and manage every booking on the platform."
+        actions={<Btn size="sm" variant="outline" icon={IC.download} disabled={!filtered.length} onClick={() => exportCsv('bookings.csv', CSV, filtered)}>Export CSV</Btn>} />
 
-      {/* Header */}
-      <PageHeader title="Bookings" subtitle="Search, triage, and manage every booking on the platform." />
+      {err && (
+        <p role="alert" className="flex flex-wrap items-center gap-3 text-[13px] font-medium text-[color:var(--adm-danger)]">
+          Bookings did not load, so the figures are blank. <Btn size="sm" variant="outline" onClick={fetchBookings}>Try again</Btn>
+        </p>
+      )}
 
-      {/* Toolbar — search and the 6 filter pills share one row on xl; below that
-          the search takes a full row and the pills wrap beneath it. */}
-      <div className="flex flex-wrap items-stretch gap-2 mb-5">
-        {/* Search — Booking ID / Phone / Email only */}
-        <div className="relative basis-full xl:basis-0 xl:flex-1">
-          <Ic d={IC.search} size={16} className="absolute left-3 top-1/2 -translate-y-1/2 adm-t3" />
-          <input
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder="Search by Booking ID, phone, or email…"
-            className="w-full pl-10 pr-9 py-2.5 adm-card border rounded-xl text-sm adm-t1 placeholder:text-[color:var(--adm-text-3)] focus:ring-2 focus:ring-maroon/25 focus:border-maroon outline-none transition"
-          />
-          {query && (
-            <button onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-[color:var(--adm-text-1)] adm-hoverable">
-              <Ic d={IC.x} size={15} />
-            </button>
-          )}
-        </div>
+      <StatRow className="!mb-0" loading={loading} cards={cards} />
+      <HistoryChart area="bookings" title="Booking throughput" subtitle="Bookings made each day, and how many were paid" series={SERIES} parts={['paid', 'other']} />
 
-        {/* State filters */}
-        {TABS.map(t => {
-          const active = t.key === tab;
-          const count = counts[t.key];
-          return (
-            <Link key={t.key} to={t.to} title={t.label}
-              className={`flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-[12.5px] font-medium whitespace-nowrap transition-colors
-                ${active ? 'bg-maroon border border-maroon text-white' : 'adm-card adm-t2 adm-hoverable'}`}>
-              <span>{t.label}</span>
-              {count > 0 && <span className={`text-[12px] font-bold tabular-nums px-1.5 rounded-full flex-shrink-0 ${active ? 'bg-white/20' : 'bg-[var(--adm-hover)]'}`}>{count}</span>}
-            </Link>
-          );
-        })}
+      <div>
+        <FilterBar>
+          <SearchBox value={query} onChange={setQuery} placeholder="Search by booking ID, phone or email" className="w-full lg:w-72" />
+          <Tabs label="Booking status" className="lg:ml-auto" value={tab} to={(k) => TABS.find((t) => t.key === k).to} options={TABS.map((t) => [t.key, t.label, loading || err ? null : counts[t.key]])} />
+          {partial && <p className="text-[12px] adm-t3">Search and tabs cover the newest {raw.length} of {total.toLocaleString('en-IN')} bookings.</p>}
+        </FilterBar>
+
+        {loading ? (
+          <>
+            <div className="hidden md:block"><TableSkeleton rows={10} cols={9} /></div>
+            <div className="space-y-3 md:hidden">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-[88px]" />)}</div>
+          </>
+        ) : err ? null : pageItems.length === 0 ? (
+          <AdminEmptyState icon={tab === 'disputed' ? IC.alert : IC.inbox}
+            title={query ? 'No matches' : tab === 'disputed' ? 'No disputes' : `No ${tab === 'all' ? '' : `${tab} `}bookings`}
+            description={query ? 'No booking matches that ID, phone, or email.'
+              : tab === 'disputed' ? 'Disputed bookings will appear here once a customer or host raises a dispute.'
+              : 'Nothing to show in this view yet.'} />
+        ) : (
+          <>
+            <div className="hidden md:block">
+              <Table columns={bookingColumns(setEditing, setDeleting)} rows={pageItems} rowKey={({ b }) => b.id} onRowClick={({ b }) => setDetail(b)} footer={<Pager {...pager} noun="bookings" />} />
+            </div>
+            <div className="space-y-3 md:hidden">
+              {pageItems.map(({ b, status }) => (
+                <BookingCard key={b.id} b={b} status={status} onView={setDetail} onEdit={setEditing} onDelete={setDeleting} />
+              ))}
+              <div className="adm-card overflow-hidden rounded-md"><Pager {...pager} noun="bookings" /></div>
+            </div>
+          </>
+        )}
       </div>
 
-      {/* List */}
-      {loading ? (
-        <>
-          <div className="hidden md:block adm-card rounded-xl overflow-hidden divide-y adm-border">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="flex items-center gap-4 px-4 py-3.5">
-                <Skeleton className="h-8 w-24" />
-                <Skeleton className="h-8 flex-1" />
-                <Skeleton className="h-6 w-20 rounded-full" />
-                <Skeleton className="h-6 w-16 rounded-full" />
-              </div>
-            ))}
-          </div>
-          <div className="md:hidden space-y-3">
-            {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-[88px]" />)}
-          </div>
-        </>
-      ) : pageItems.length === 0 ? (
-        <div className="adm-card rounded-2xl py-16 px-6 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-[var(--adm-hover)] flex items-center justify-center mx-auto mb-4">
-            <Ic d={tab === 'disputed' ? IC.alert : IC.inbox} size={24} className="adm-t3" />
-          </div>
-          <h3 className="text-sm font-bold adm-t2 mb-1">
-            {query ? 'No matches' : tab === 'disputed' ? 'No disputes' : `No ${tab === 'all' ? '' : tab + ' '}bookings`}
-          </h3>
-          <p className="text-[12.5px] adm-t3 max-w-sm mx-auto">
-            {query ? 'No booking matches that ID, phone, or email.'
-              : tab === 'disputed' ? 'Disputed bookings will appear here once a customer or host raises a dispute.'
-              : 'Nothing to show in this view yet.'}
-          </p>
-        </div>
-      ) : (
-        <>
-          <BookingTable items={pageItems} onView={setDetail} onEdit={setEditing} onDelete={setDeleting} />
-          <div className="md:hidden space-y-3">
-            {pageItems.map(({ b, status }) => (
-              <BookingCard key={b.id} b={b} status={status} onView={setDetail} onEdit={setEditing} onDelete={setDeleting} />
-            ))}
-          </div>
-        </>
-      )}
+      </div>
 
-      {/* Pagination (client-side) */}
-      {!loading && totalPages > 1 && (
-        <div className="flex items-center justify-center gap-1.5 mt-5">
-          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-            className="btn adm-card adm-hoverable px-2.5 h-8 text-[12px] font-medium adm-t2 disabled:opacity-40 transition">Prev</button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1)
-            .filter(n => n === 1 || n === totalPages || Math.abs(n - page) <= 1)
-            .map((n, idx, arr) => (
-              <span key={n} className="flex items-center">
-                {idx > 0 && n - arr[idx - 1] > 1 && <span className="px-1 adm-t3">…</span>}
-                <button onClick={() => setPage(n)}
-                  className={`btn w-8 h-8 text-[12px] font-medium transition ${page === n ? 'bg-maroon text-white' : 'adm-card adm-t2 adm-hoverable'}`}>{n}</button>
-              </span>
-            ))}
-          <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-            className="btn adm-card adm-hoverable px-2.5 h-8 text-[12px] font-medium adm-t2 disabled:opacity-40 transition">Next</button>
-        </div>
-      )}
-
-      {/* Modals */}
+      {/* Modals (outside the spaced column, or its margin would push the full-screen overlay down) */}
       {detail && (
         <BookingDetailModal
           b={detail}
@@ -1313,7 +1199,7 @@ const AdminBookings = () => {
           onClose={() => setDeleting(null)}
           onConfirm={() => { handleDelete(deleting.id); setDeleting(null); }} />
       )}
-    </div>
+    </>
   );
 };
 

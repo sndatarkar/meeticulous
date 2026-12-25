@@ -4,8 +4,9 @@
 import { useEffect, useState } from 'react';
 import { toastError } from '../../../utils/toastError';
 import { adminSupportHolidays, adminAddSupportHoliday, adminDeleteSupportHoliday } from '../../../services/api';
-import { Skeleton } from '../../../components/admin/ui';
+import { Btn, Card, SkeletonRows } from '../../../components/admin/ui';
 import { confirmDialog } from '../../../components/admin/ui/ConfirmDialog';
+import { LoadError, FIELD, Field, H2 } from '../pageBits';
 
 const fmt = (ymd) => {
   const [y, m, d] = ymd.split('-').map(Number);
@@ -48,39 +49,42 @@ export default function HoursPage() {
   };
 
   return (
-    <div className="adm-card max-w-2xl rounded-xl p-4">
-      <h2 className="text-sm font-semibold adm-t1">Support hours</h2>
-      <p className="mt-1 text-sm adm-t2">Mon–Fri, 10am–6pm IST</p>
-      <p className="mt-1 text-xs adm-t3">Holidays count as closed: they add no business time toward the 2-day nudge or 5-day auto-close.</p>
+    <div className="grid items-start gap-4 lg:grid-cols-3">
+      <Card>
+        <h2 className={H2}>Support hours</h2>
+        <p className="mt-2 text-[13px] font-medium adm-t1">Mon–Fri, 10am–6pm IST</p>
+        <p className="mt-2 text-[12px] leading-relaxed adm-t3">Holidays count as closed: they add no business time toward the 2-day nudge or 5-day auto-close.</p>
+      </Card>
 
-      <h3 className="mt-5 mb-2 text-sm font-semibold adm-t1">Holidays</h3>
-      {failed ? (
-        <p className="text-sm adm-t2">Couldn't load holidays. <button type="button" onClick={load} className="ml-2 rounded-lg border adm-border px-3 py-1.5 text-xs font-medium adm-t2">Retry</button></p>
-      ) : holidays === null ? <Skeleton className="h-20 rounded-xl" /> : holidays.length === 0
-        ? <p className="text-sm adm-t3">No holidays added.</p>
-        : (
-          <ul className="divide-y adm-border">
-            {holidays.map((h) => (
-              <li key={h.date} data-testid="holiday-row" className="flex items-center justify-between gap-3 py-2">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium adm-t1">{h.label || fmt(h.date)}</p>
-                  <p className="text-xs adm-t3">{fmt(h.date)}</p>
-                </div>
-                <button type="button" disabled={!!removing} aria-label={`Remove ${h.label || fmt(h.date)}`} onClick={() => remove(h)} className="rounded-lg border adm-border px-3 py-1.5 text-xs font-medium adm-t2 disabled:opacity-50">Remove</button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-      <form onSubmit={add} className="mt-4 flex flex-wrap items-end gap-2">
-        <label className="text-xs adm-t3">Date
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className="mt-1 block rounded-sm adm-card px-3 py-1.5 text-sm adm-t1" />
-        </label>
-        <label className="min-w-[10rem] flex-1 text-xs adm-t3">Label
-          <input type="text" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Diwali" className="mt-1 block w-full rounded-sm adm-card px-3 py-1.5 text-sm adm-t1" />
-        </label>
-        <button type="submit" disabled={busy || !date} className="rounded-lg bg-maroon px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">Add</button>
-      </form>
+      <Card className="lg:col-span-2">
+        <h2 className={H2}>Holidays</h2>
+        <form onSubmit={add} className="mt-3 flex flex-wrap items-end gap-3 border-b adm-border pb-4">
+          <Field label="Date" className="w-full sm:w-44">
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className={FIELD} />
+          </Field>
+          <Field label="Label" className="min-w-[10rem] flex-1">
+            <input type="text" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Diwali" className={FIELD} />
+          </Field>
+          <Btn size="sm" type="submit" icon="plus" disabled={busy || !date}>Add</Btn>
+        </form>
+        {failed ? <div className="mt-4"><LoadError onRetry={load}>Couldn't load holidays.</LoadError></div>
+          : holidays === null ? <SkeletonRows rows={3} className="mt-3" />
+            : holidays.length === 0 ? <p className="py-8 text-center text-[13px] adm-t3">No holidays added.</p>
+              : (
+                <ul className="divide-y divide-[var(--adm-border)]">
+                  {holidays.map((h) => (
+                    <li key={h.date} data-testid="holiday-row" className="flex items-center justify-between gap-3 py-3">
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-semibold adm-t1">{h.label || fmt(h.date)}</p>
+                        <p className="text-[12px] adm-t3">{fmt(h.date)}</p>
+                      </div>
+                      <Btn size="sm" type="button" variant="outline" icon="trash" className="!text-[color:var(--adm-accent)]" disabled={!!removing}
+                        aria-label={`Remove ${h.label || fmt(h.date)}`} onClick={() => remove(h)}>Remove</Btn>
+                    </li>
+                  ))}
+                </ul>
+              )}
+      </Card>
     </div>
   );
 }

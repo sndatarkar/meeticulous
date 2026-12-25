@@ -49,7 +49,7 @@ const NotificationBell = () => {
         {total > 0 && <span data-testid="bell-dot" className="absolute top-[10px] right-[10px] w-[7px] h-[7px] rounded-full bg-[var(--adm-accent)] ring-2 ring-[var(--adm-card)]" />}
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-2 adm-card rounded-xl shadow-xl w-72 z-50 overflow-hidden">
+        <div className="absolute right-0 top-full mt-2 adm-card rounded-md shadow-xl w-72 z-50 overflow-hidden">
           <div className="flex items-center justify-between px-3 pt-2.5 pb-1.5 border-b adm-border">
             <p className="text-[12px] font-bold adm-t3">Needs attention</p>
             {total > 0 && <span className="text-[12px] font-semibold text-[var(--adm-accent)]">{total}</span>}
