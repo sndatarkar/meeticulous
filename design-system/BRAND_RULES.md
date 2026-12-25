@@ -72,7 +72,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   topic never reads as an error. Everywhere else the two-grounds rule above still holds.
 
 ## Type
-- Display/headings: **Bricolage Grotesque 800**, tracking −3% to −4.5%. Marketing display headlines are maroon; product-page section and page titles are ink (`--fg-heading`, see *Colour roles*).
+- Display/headings: **Bricolage Grotesque 800**. Every H1, H2 and H3 set in it uses `--ls-heading`: −3.5% from 20px up, −2% below (founder call 2026-12-25). Never a one-off `tracking-*`. Marketing display headlines are maroon; product-page section and page titles are ink (`--fg-heading`, see *Colour roles*).
 - Body/UI: **Poppins** 400/500/600.
 - **Public pages: no italic headlines** (founder call 2026-12-24). A headline is Bricolage 800 throughout; its human half may take rose
   (pink on maroon), or a headline flow behind it (see *Signature elements*).
@@ -149,6 +149,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   2026-12-15). Keyboard focus underlines the label instead. Use `.mt-check`.
 - **One-time-code boxes: the six slots are the only frame.** Never a border, ring or fill around the
   group (founder call 2026-12-15). The active slot shows focus. Use `OtpSlots`.
+  Its `status` answers back: a wrong code turns the slots red and shakes them once; an accepted code turns them green one by one, and only after the server says yes (founder, 2026-12-25).
 - Motion: 140–220ms `--ease-out`, fades plus 4–8px moves. The thread may draw in once on hero load. No bounces. Respect reduced motion.
   One element moving between two places (the Explore search bar into the top bar) may take `--dur-slow`, transform only.
 

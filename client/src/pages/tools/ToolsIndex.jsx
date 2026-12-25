@@ -3,6 +3,7 @@ import { CalendarX, Receipt, Wallet, ArrowRight } from "lucide-react";
 import Seo from "../../components/common/Seo";
 import { ogCard } from "../../config/ogImages";
 import { SITE_URL, collectionPageJsonLd, breadcrumbJsonLd, organizationJsonLd } from "../../utils/seo";
+import { PRICES } from '../../data/plans.js';
 
 /**
  * /tools — hub for Meeticulous's free calculators. A thin, crawlable index that
@@ -29,7 +30,7 @@ const TOOLS = [
     to: "/earnings-calculator",
     icon: Wallet,
     title: "Earnings calculator",
-    desc: "See your annual take-home on each plan, and how much more Pro's 0% appointment commission keeps in your pocket.",
+    desc: `See your annual take-home on each plan, and how much more Pro's ${PRICES.proCut} appointment commission keeps in your pocket.`,
   },
 ];
 

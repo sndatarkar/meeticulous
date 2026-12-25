@@ -5,11 +5,15 @@
  * the support bot). Vite inlines them at build time as raw strings, so the help
  * pages are fully static — no runtime API call, and they prerender cleanly.
  *
+ * Prices are placeholders ({{proYear}}) filled from data/plans.js, like in
+ * scripts/llmsTxt.mjs and server/scripts/seedKnowledgeBase.js.
+ *
  * Title + excerpt are parsed from the markdown itself; order/category come from
  * helpDocsList.js.
  */
 
 import { HELP_DOCS } from './helpDocsList';
+import { fillPrices } from '../data/plans.js';
 
 // Raw markdown, keyed by file path. Path is outside the client root, so
 // vite.config.js allows the repo root via server.fs.allow (dev); the build
@@ -57,7 +61,7 @@ const lastVerified = (raw) => {
 const BY_SLUG = {};
 for (const [path, raw] of Object.entries(RAW)) {
   const slug = slugFromPath(path);
-  const body = stripFrontmatter(raw);
+  const body = fillPrices(stripFrontmatter(raw));
   BY_SLUG[slug] = { slug, body, lastVerified: lastVerified(raw), ...parseMeta(body) };
 }
 

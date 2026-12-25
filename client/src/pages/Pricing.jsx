@@ -17,8 +17,7 @@ import Tooltip from "../components/common/Tooltip";
 import { ogCard } from "../config/ogImages";
 import { SITE_URL, DEFINITION, marketingEntityJsonLd } from "../utils/seo";
 import PageByline from "../components/common/PageByline";
-import {
-  PLAN_COLUMNS,
+import { PRICES, PLAN_COLUMNS,
   PLAN_MATRIX,
   PREMIUM_PER_DAY,
   STARTER_CRM_CLIENTS,
@@ -81,7 +80,7 @@ const JSON_LD = {
   "@type": "Product",
   name: "Meeticulous",
   description:
-    `${DEFINITION} Publish services, get booked and collect payments through Razorpay. Starter has ${STARTER_COMMISSION_PCT}% platform commission; Pro offers 0% Meeticulous platform commission on paid appointments.`,
+    `${DEFINITION} Publish services, get booked and collect payments through Razorpay. Starter has ${STARTER_COMMISSION_PCT}% platform commission; Pro offers ${PRICES.proCut} Meeticulous platform commission on paid appointments.`,
   brand: { "@type": "Brand", name: "Meeticulous" },
   // Prices are GST-INCLUSIVE, matching what the cards show and what Razorpay
   // actually charges. These are indexed into rich results, so a stale number
@@ -146,7 +145,7 @@ export default function Pricing() {
     <div className="bg-canvas">
       <Seo
         title={feeOnly ? "Pricing — Meeticulous | Pro for creators & professionals" : "Pricing — Meeticulous | Start free. Go Pro as you grow."}
-        description={feeOnly ? "Simple, honest pricing for your booking page — scheduling, reminders and automation. Pro is ₹899 a year for the first 100 customers, then ₹1,199, GST included." : "Two plans, GST included. Starter is free forever (9% on paid appointments). Pro is ₹199/mo, or ₹899/yr for the first 100 customers, then ₹1,199, with 0% appointment commission."}
+        description={feeOnly ? `Simple, honest pricing for your booking page. ${FOUNDING_PRICE_LINE}` : `Starter is free. ${FOUNDING_PRICE_LINE}`}
         image={ogCard('pricing')}
         canonical={`${SITE_URL}/pricing`}
         jsonLd={[JSON_LD, marketingEntityJsonLd("/pricing")]}
@@ -280,8 +279,8 @@ function OperateGrowPills() {
 
 // The four growth stages as one horizontal, connected timeline — replaces the
 // old Operate-vs-Grow panels, the "Your business is growing" band and the stage
-// grid. No fake numbers: the only figure named (₹1,111/mo) is the real breakeven
-// Cadence-aware break-even: ₹1,111/mo on annual Pro (~₹99.92/mo), ₹2,212/mo on monthly Pro (₹199/mo).
+// grid. No fake numbers: the only figure named (₹1,110/mo) is the real breakeven
+// Cadence-aware break-even: ₹1,110/mo on annual Pro (~₹99.92/mo), ₹2,211/mo on monthly Pro (₹199/mo).
 const STAGES = [
   {
     tag: "Starting out",
@@ -310,7 +309,7 @@ const STAGES = [
   {
     tag: "Running the business",
     lead: "Bookings are your engine",
-    body: `Taking over ${inrIfStatic(PRO_ANNUAL_BREAKEVEN)}/month (annual) or ${inrIfStatic(PRO_MONTHLY_BREAKEVEN)}/month (monthly)? Pro already costs less than Starter's ${STARTER_COMMISSION_PCT}% — with 0% Meeticulous platform commission on paid appointments.`,
+    body: `Taking over about ${inrIfStatic(PRO_ANNUAL_BREAKEVEN)} a month (yearly Pro) or about ${inrIfStatic(PRO_MONTHLY_BREAKEVEN)} a month (monthly Pro)? Pro already costs less than Starter's ${STARTER_COMMISSION_PCT}% — with ${PRICES.proCut} Meeticulous platform commission on paid appointments.`,
     accent: GROW,
     plan: "Pro",
     icon: Rocket,
@@ -436,7 +435,7 @@ function ProValueAndCalculator() {
 
 // "Does Pro pay for itself?" — cadence-aware break-even calculator:
 // compares Starter's 9% appointment platform commission against Pro's subscription cost
-// (₹199/mo -> break-even ₹2,212/mo; ₹1,199/yr = ₹99.92/mo equiv -> break-even ₹1,111/mo).
+// (₹199/mo -> break-even about ₹2,211/mo; ₹1,199/yr = ₹99.92/mo equiv -> about ₹1,110/mo).
 const inr = (n) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
 function PayForItself() {
@@ -451,9 +450,9 @@ function PayForItself() {
 
   let verdict;
   if (earn < breakeven) {
-    verdict = `You're just starting out. Starter is free and ${STARTER_COMMISSION_PCT}% applies only when you actually get paid — below ${inr(breakeven)}/month on ${isAnnual ? "annual" : "monthly"} billing, Starter costs less.`;
+    verdict = `You're just starting out. Starter is free and ${STARTER_COMMISSION_PCT}% applies only when you actually get paid — below about ${inr(breakeven)} a month on ${isAnnual ? "annual" : "monthly"} billing, Starter costs less.`;
   } else if (earn < 15000) {
-    verdict = `Above ${inr(breakeven)}/month, Pro's flat subscription already costs less than Starter's ${STARTER_COMMISSION_PCT}% platform commission — with 0% Meeticulous platform commission on paid appointments, plus automation and CRM.`;
+    verdict = `Above about ${inr(breakeven)} a month, Pro's flat subscription already costs less than Starter's ${STARTER_COMMISSION_PCT}% platform commission — with ${PRICES.proCut} Meeticulous platform commission on paid appointments, plus automation and CRM.`;
   } else {
     verdict = "You're running a real business. Pro pays for itself several times over, and the automation and CRM keep the volume manageable.";
   }
@@ -517,7 +516,7 @@ function PayForItself() {
             <span className="text-sm font-semibold text-muted"> /mo</span>
           </p>
           <p className="mt-1 text-xs text-muted">
-            0% Meeticulous platform commission on appointments · {isAnnual ? `${inr(PREMIUM_PLAN.yearly)}/yr (~${PREMIUM_PER_DAY}/day)` : "billed monthly"}
+            {PRICES.proCut} Meeticulous platform commission on appointments · {isAnnual ? `${inr(PREMIUM_PLAN.yearly)}/yr (~${PREMIUM_PER_DAY}/day)` : "billed monthly"}
           </p>
         </div>
       </div>
