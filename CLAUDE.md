@@ -62,6 +62,7 @@ a second skill that covers the same ground just burns tokens. Not listed = don't
 | Non-blog public page before publish | `page-seo-gate` (calls `bas-seo-schema` itself) |
 | Blog post | `blog-seo-optimizer`; unattended publish → `blog-autopost` |
 | SEO/AEO audit → plan | `seo-aeo-audit` → `seo-topical-map` (not `geo-*` / `marketing:seo-audit`) |
+| Any other Meeticulous copy: site, articles, social, customer messages | `meeticulous-skills:meeticulous` (facts, voice, SEO/AEO/GEO). `page-seo-gate` and `blog-seo-optimizer` load it too: that pairing is intended |
 | Founder-voiced copy (emails, posts) | `shubham-voice:shubham-voice` |
 | Brevo email / campaign | Brevo MCP `get_brevo_guide` |
 | Review a diff | `code-review` at low/medium; auth/payment diff → also `security-review` |

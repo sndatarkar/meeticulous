@@ -29,6 +29,11 @@ const { SENSITIVE_RE, isSensitiveTopic, needsPerson, isDemand, mustReachPerson, 
 const botTools = require('./bot/botTools'); // read-only account status tools (authenticated tool-loop)
 const institutionalMemory = require('./bot/institutionalMemory'); // Slice 6: recall prior community answers
 const freeTalk = require('./bot/freeTalk'); // the free-talking Tithi (tithi_free_talk, ships OFF)
+const greetings = require('./bot/greetings'); // saved replies to a plain hello
+const answerRouter = require('./bot/answerRouter'); // limits, lookups and saved answers before the AI (tithi_saved_answers, ships OFF)
+const facts = require('./bot/facts');
+const spend = require('./bot/spend');
+const tithiLimits = require('../config/tithiLimits');
 const talkLimit = require('../lib/talkLimit');
 const { isFeatureEnabled } = require('./featureFlags'); // gates the account tool-loop (bot_tool_loop)
 
@@ -843,7 +848,7 @@ function redactPii(text) {
 // Best-effort persistence — a logging failure must never break the user's reply.
 // `source` names the layer that answered (analytics); tolerated-absent so this stays
 // safe before the v3.87 column exists. Content is PII-redacted before storage.
-async function persist({ conversationId, sessionRef, question, answer, cited_sources, escalate, source = null }) {
+async function persist({ conversationId, sessionRef, question, answer, cited_sources, escalate, source = null, how = null }) {
   try {
     let convId = conversationId;
     if (!convId) {
@@ -857,7 +862,8 @@ async function persist({ conversationId, sessionRef, question, answer, cited_sou
       conversation_id: convId, role: 'assistant', content: redactPii(answer),
       cited_sources: cited_sources.length ? cited_sources : null, escalated: escalate, source,
     };
-    let ins = await supabaseAdmin.from('bot_messages').insert(row).select('id').single();
+    let ins = await supabaseAdmin.from('bot_messages').insert({ ...row, ...(how || {}) }).select('id').single();
+    if (how && ins.error && _isMissingSchema(ins.error)) ins = await supabaseAdmin.from('bot_messages').insert(row).select('id').single(); // before v3.281
     if (ins.error && _isMissingSchema(ins.error) && /source/.test(ins.error.message || '')) {
       delete row.source; // pre-v3.87 DB — retry without the new column
       ins = await supabaseAdmin.from('bot_messages').insert(row).select('id').single();
@@ -947,7 +953,7 @@ async function answerWithoutAi(question, { community = false } = {}) {
 
 // ── The free-talking Tithi takes the whole turn ───────────────────────────────
 // null = switched off, or the AI could not be reached: the ladder below answers as before.
-// Order: self-harm reply, then the person's daily limit, then the AI.
+// Order: self-harm reply, a saved greeting (free), the person's daily limit, the AI.
 const LIMIT_MSG = "That's all my chatting for today, you wore me out! Come back tomorrow. If something can't wait, a person on our team can still help.";
 const FREE_TALK_HISTORY = 20;
 const REASON_CODE = { their_case: 'sensitive', asked_for_person: 'user_asked', stuck: 'model_unsure' };
@@ -965,6 +971,12 @@ async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, conte
 
   const gate = await abuseGuard.evaluate({ q, conversationId, ip });
   if (gate) return fixed({ answer: gate.answer, escalate: false, locked: !!gate.locked }, gate.source);
+
+  // Only a message that is nothing but a greeting costs this look at the earlier turns.
+  if (place !== 'community' && greetings.match(q)) {
+    const hello = greetings.reply(q, { history: history || (conversationId ? await getRecentMessages(conversationId, FREE_TALK_HISTORY) : []) });
+    if (hello) return fixed({ answer: hello, escalate: false, freeTalk: true }, 'smalltalk');
+  }
 
   if (place !== 'community' && !(await talkLimit.take({ userId: who, visitorId: visitorId || null, ip: ip || null })).allowed) {
     return needsPerson(q) || mustReachPerson(q)
@@ -989,6 +1001,69 @@ async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, conte
   return out;
 }
 
+// ── Saved answers first, the AI last ──────────────────────────────────────────
+// null = the switch is off or this is the community: everything below answers as before.
+// With the switch on, nothing falls through to the older path, whose AI replies can end up in
+// the shared cache. bot/answerRouter.js decides; this runs the AI, saves the turn and logs it.
+const AI_FULL_LINE = "I can't look that one up right now. The [help articles](/help/docs) may have it, or reach our team from the [Help](/help) page.";
+const SOURCE_OF = { limit: 'daily_limit', spam: 'blocked', person: 'escalation', personal: 'context', lookup: 'context', greeting: 'smalltalk', ask: 'smalltalk', ai: 'model' };
+async function routedTurn({ q, key = null, conversationId, sessionRef, ip, audience, context = null, identity = null, channel, history, viewerId, visitorId, onDelta = () => {} }) {
+  if (!q || channel === 'community' || !(await isFeatureEnabled('tithi_saved_answers'))) return null;
+  const support = !!identity;
+  const side = support ? (identity.isHost ? 'host' : 'guest') : audience;
+  const who = viewerId || (identity && (identity.userId || identity.guestPhone)) || visitorId || ip || null;
+  const past = history || (conversationId ? await getRecentMessages(conversationId, FREE_TALK_HISTORY) : []);
+  const d = await answerRouter.decide({
+    q, key, history: past, audience: side, context: support ? (context || { kind: side }) : null,
+    signedIn: !support && viewerId ? (audience || 'guest') : false,
+    who: who && `p:${who}`, chat: support ? `d:${who}` : conversationId && `c:${conversationId}`,
+  });
+  let r = { cited_sources: [], pills: d.pills || [], escalate: !!d.escalate, answer: d.answer, summary: null };
+  const usage = [];
+  const missing = [];
+  if (!d.answer) {
+    const person = await talkLimit.take({ userId: viewerId || (identity && identity.userId) || null, visitorId: visitorId || null, ip: ip || null });
+    const room = person.allowed ? await spend.reserve() : { allowed: false, done: () => {} };
+    let t = null;
+    if (room.allowed) {
+      try {
+        t = await freeTalk.talk({
+          question: q, channel: support ? 'support' : 'widget', audience: side, context, identity, history: past,
+          brief: { sheet: await facts.sheet(), turns: tithiLimits.HISTORY_TURNS, chars: tithiLimits.HISTORY_CHARS, maxTokens: tithiLimits.AI_MAX_TOKENS, lookups: tithiLimits.AI_LOOKUPS, articles: tithiLimits.AI_ARTICLES, usage },
+        });
+      } catch (e) { console.error('[tithi] the AI step failed:', e.message); }
+      room.done(usage.reduce((n, u) => n + spend.costOf(u.model, u), 0));
+    }
+    if (t) {
+      r = { ...r, answer: t.answer, escalate: !!t.escalate, summary: t.summary, cited_sources: (t.cited_sources || []).slice(0, 2), didWrite: t.didWrite };
+      missing.push(...t.missing);
+      if (t.missing.length && !t.escalate && !r.answer.includes(answerRouter.NO_ANSWER)) r.answer = `${answerRouter.NO_ANSWER} ${r.answer}`;
+    } else r.answer = AI_FULL_LINE;
+  }
+  const sum = (k) => usage.reduce((n, u) => n + (u[k] || 0), 0);
+  const how = {
+    route: d.route, matched_key: d.matched || null, match_score: d.score ?? null,
+    silent_key: d.silent ? d.silent.key : null, silent_score: d.silent ? d.silent.score : null,
+    tokens: usage.length ? { in: sum('input_tokens'), out: sum('output_tokens'), read: sum('cache_read_input_tokens'), write: sum('cache_creation_input_tokens'), model: usage[0].model } : null,
+    cost_usd: usage.length ? Number(usage.reduce((n, u) => n + spend.costOf(u.model, u), 0).toFixed(6)) : null,
+  };
+  console.info('[tithi-route]', JSON.stringify({ ...how, kind: d.kind, would_answer: d.silent ? !!d.silent.fits : undefined })); // never the message itself
+  onDelta(r.answer);
+  const source = r.escalate ? 'escalation' : SOURCE_OF[d.route] || 'faq';
+  // A flood is not stored: that is what it wants.
+  const saved = d.route === 'limit' && d.kind === 'too_fast' ? { conversationId: conversationId || null, messageId: null }
+    : await persist({ conversationId, sessionRef, question: q.slice(0, 2000), answer: r.answer, cited_sources: r.cited_sources, escalate: r.escalate, source, how });
+  // The review list: what the AI had to answer. Admin shows a question once it has come up twice.
+  if (d.route === 'ai' && !missing.length) await logGap({ question: q, reason: 'ai_answered', conversationId: saved.conversationId, messageId: null });
+  for (const m of missing) await logGap({ question: m, reason: 'missing_article', conversationId: saved.conversationId });
+  return {
+    answer: r.answer, cited_sources: r.cited_sources, pills: r.pills, followups: [], locked: false,
+    freeTalk: ['greeting', 'ask', 'limit', 'spam', 'personal'].includes(d.route) || (d.matched && !d.from),
+    escalate: r.escalate, escalateReason: r.escalate ? (d.kind === 'asked' ? 'user_asked' : 'sensitive') : undefined, summary: r.summary,
+    conversationId: saved.conversationId, messageId: saved.messageId, source, route: d.route, ...(r.didWrite ? { didWrite: true } : {}),
+  };
+}
+
 /**
  * askBot({ question, conversationId?, sessionRef? })  — non-streaming, structured.
  * Kept for POST /api/bot/ask (backward-compatible) and unit/integration tests.
@@ -999,10 +1074,13 @@ async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, conte
  * `thread` ([{ who, text }], community only) is what was said before this message.
  * `seen` ({ about, images, recent }, community only): the post itself, from community/tithiContext.js.
  * `viewerId` / `visitorId`: the signed-in person / the browser, for the free-talking Tithi.
+ * `key`: the saved answer behind a tapped button (bot/answerRouter.js).
  */
-async function askBot({ question, conversationId = null, sessionRef = null, ip = null, context = null, audience = null, identity = null, channel = null, history: threadHistory = null, thread = null, seen = null, viewerId = null, visitorId = null } = {}) {
+async function askBot({ question, key = null, conversationId = null, sessionRef = null, ip = null, context = null, audience = null, identity = null, channel = null, history: threadHistory = null, thread = null, seen = null, viewerId = null, visitorId = null } = {}) {
   const isCommunity = channel === 'community';
   const q = String(question || '').trim();
+  const routed = await routedTurn({ q, key, conversationId, sessionRef, ip, audience, context, identity, channel, history: threadHistory, viewerId, visitorId });
+  if (routed) return routed;
   const free = await freeTalkTurn({ q, conversationId, sessionRef, ip, audience, context, identity, channel, history: threadHistory, thread, seen, viewerId, visitorId });
   if (free) return free;
   const qSafe = q ? redactPii(q) : q; // PII-redacted copy for third parties (Voyage embed, Claude, cache)
@@ -1227,8 +1305,10 @@ async function askBot({ question, conversationId = null, sessionRef = null, ip =
  * is produced (small-talk / FAQ arrive as a single delta; the model path streams
  * token-by-token). Resolves to the same shape as askBot once persistence is done.
  */
-async function askBotStream({ question, conversationId = null, sessionRef = null, ip = null, onDelta = () => {}, audience = null, viewerId = null, visitorId = null } = {}) {
+async function askBotStream({ question, key = null, conversationId = null, sessionRef = null, ip = null, onDelta = () => {}, audience = null, viewerId = null, visitorId = null } = {}) {
   const q = String(question || '').trim();
+  const routed = await routedTurn({ q, key, conversationId, sessionRef, ip, audience, viewerId, visitorId, onDelta });
+  if (routed) return routed;
   const free = await freeTalkTurn({ q, conversationId, sessionRef, ip, audience, viewerId, visitorId, onDelta });
   if (free) return free;
   const qSafe = q ? redactPii(q) : q; // PII-redacted copy for third parties (Voyage embed, Claude, cache)
