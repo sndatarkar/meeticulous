@@ -48,7 +48,18 @@ const livePost = async (slug) => {
   return data;
 };
 
-// GET /api/blogs/:slug/comments — approved only, newest first.
+// { heart: 12, idea: 3 } for one post. The counts are an extra: a failed read must not hide
+// the comments, so it logs and shows none.
+const reactionTotals = async (slug) => {
+  const { data, error } = await supabaseAdmin.from('blog_reaction_totals').select('reaction,total').eq('blog_slug', slug);
+  if (error) {
+    console.error('[blog.reactionTotals]', error);
+    return {};
+  }
+  return Object.fromEntries((data || []).map((r) => [r.reaction, r.total]));
+};
+
+// GET /api/blogs/:slug/comments — approved only, newest first, plus the reaction totals.
 const listComments = handle('comments', async (req, res) => {
   const slug = String(req.params.slug || '').trim();
   const payload = await responseCache.getOrSet(cacheKey(slug), 60 * 1000, async () => {
@@ -58,9 +69,10 @@ const listComments = handle('comments', async (req, res) => {
       .order('created_at', { ascending: false }).limit(200);
     if (isMissingTable(error)) return { open: false, comments: [] };
     if (error) throw error;
-    const closed = await closedHosts(); // no link to a closed page
+    const [closed, reactions] = await Promise.all([closedHosts(), reactionTotals(slug)]); // closed: no link to a closed page
     return {
       open: true,
+      reactions,
       comments: data.map(publicComment).map((c) => (closed.usernames.has(String(c.handle || '').toLowerCase()) ? { ...c, handle: null } : c)),
     };
   });
