@@ -78,7 +78,7 @@ const ForgotPassword = () => {
 
   return (
     <Shell>
-      <img src="/brand/ee-rounded-primary.svg" alt="Meeticulous" className="mb-5 h-11 w-11 lg:hidden" />
+      <Link to="/" aria-label="Meeticulous — home" className="mb-5 block w-fit lg:hidden"><img src="/brand/ee-rounded-primary.svg" alt="" className="h-11 w-11" /></Link>
       <h1 className="font-display text-maroon text-2xl font-bold mb-2">Forgot password?</h1>
       <p className="mb-6 text-sm text-muted">
         Enter your email and we'll send you a 6-digit code to reset your password.
