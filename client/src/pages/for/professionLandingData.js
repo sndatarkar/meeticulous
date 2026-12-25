@@ -1657,7 +1657,7 @@ PROFESSION_LANDING.therapists = {
 
   pricing: {
     hook: 'Less than a cup of chai a day.',
-    line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Pro is ${PRICES.proMonth}/month or ${PRICES.proYear}/year, GST included, with ${PRICES.proCut} commission on appointments.`,
+    line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} commission on appointments. ${PRICES.foundingLine}`,
   },
 
   midCtas: {
@@ -1698,7 +1698,7 @@ PROFESSION_LANDING.therapists = {
     },
     {
       q: 'How much does it cost?',
-      a: `You can start free on the Starter plan, which charges ${PRICES.starterCut} per paid appointment. Pro costs ${PRICES.proMonth} a month or ${PRICES.proYear} a year, GST included, with ${PRICES.proCut} commission on appointments. Clients pay a ${PRICES.platformFee} Platform Fee, GST included, on appointments of ${PRICES.feeFloor} or more, and gateway charges and TDS/TCS apply separately on both plans.`,
+      a: `You can start free on the Starter plan, which charges ${PRICES.starterCut} per paid appointment. ${PRICES.proCost} Pro has ${PRICES.proCut} commission on appointments. Clients pay a ${PRICES.platformFee} Platform Fee, GST included, on appointments of ${PRICES.feeFloor} or more, and gateway charges and TDS/TCS apply separately on both plans.`,
     },
   ],
 
@@ -1843,7 +1843,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
 
   pricing: {
     hook: 'Less than a cup of chai a day.',
-    line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Pro is ${PRICES.proMonth}/month or ${PRICES.proYear}/year, GST included, with ${PRICES.proCut} commission on appointments.`,
+    line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} commission on appointments. ${PRICES.foundingLine}`,
   },
 
   midCtas: {
@@ -1880,7 +1880,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
     },
     {
       q: 'How much does it cost?',
-      a: `You can start free on the Starter plan, which charges ${PRICES.starterCut} per paid booking. Pro costs ${PRICES.proMonth} a month or ${PRICES.proYear} a year, GST included, with ${PRICES.proCut} commission on bookings. Students pay a ${PRICES.platformFee} Platform Fee, GST included, at checkout for paid classes of ${PRICES.feeFloor} or more, and gateway charges and TDS/TCS apply separately on both plans.`,
+      a: `You can start free on the Starter plan, which charges ${PRICES.starterCut} per paid booking. ${PRICES.proCost} Pro has ${PRICES.proCut} commission on bookings. Students pay a ${PRICES.platformFee} Platform Fee, GST included, at checkout for paid classes of ${PRICES.feeFloor} or more, and gateway charges and TDS/TCS apply separately on both plans.`,
     },
     GOODS_FAQ,
   ],
