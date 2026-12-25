@@ -87,7 +87,7 @@ function refundAnswer(ctx) {
   // refunded guest isn't told nothing was refunded (F14).
   const refunded = bookings.find((b) => b.payment_status === 'refunded' || Number(b.refunded_amount) > 0);
   if (refunded) {
-    return `I can see booking **${refunded.ref}** was **refunded**. Bank refunds usually land in **5–7 working days** from when they're issued. If it's been longer, tell me and I'll get the team to trace it.`;
+    return `I can see booking **${refunded.ref}** was **refunded**. How long the bank takes is in the [refund policy](/refund). If it's been longer than that, tell me and I'll get the team to trace it.`;
   }
   const cancelledPaid = bookings.find((b) => b.status === 'cancelled' && b.payment_status === 'paid' && !(Number(b.refunded_amount) > 0));
   if (cancelledPaid) {
