@@ -112,6 +112,20 @@ describe('aggregateFinance', () => {
     }
   });
 
+  test('order charges we paid ourselves count as our cost; host-borne ones net to zero and do not', () => {
+    const r = aggregateFinance({
+      windows: W, bookingRows: [], subRows: [], payoutReqRows: [], heldRows: [],
+      balanceRows: [['4100', 100], ['5000', 24], ['5100', 6]].map(([code, balance]) => ({ balance, chart_of_accounts: { code } })),
+      lineRows: [
+        line('5000', 24, 0, 'ORDER_PAYMENT', TODAY, 'ours'),
+        line('5000', 30, 0, 'ORDER_PAYMENT', TODAY, 'host'), line('5000', 0, 30, 'ORDER_PAYMENT', TODAY, 'host'),
+      ],
+    });
+    expect(r.platform_costs.mtd).toMatchObject({ razorpay_order_mdr: 24, total: 24 });
+    expect(r.platform_costs.lifetime).toMatchObject({ razorpay_order_mdr: 24, total: 30 });
+    expect(r.revenue.net_revenue_lifetime).toBe(70);
+  });
+
   test('windows compare instants, not strings (PostgREST +00:00 / +05:30 formats)', () => {
     const r = aggregateFinance({
       windows: W, balanceRows: [], lineRows: [], subRows: [], payoutReqRows: [], heldRows: [],
