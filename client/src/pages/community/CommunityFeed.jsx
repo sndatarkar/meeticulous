@@ -97,7 +97,7 @@ export default function CommunityFeed() {
       ) : (
         <div className="flex flex-col gap-5 py-1">
           <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-maroon sm:text-4xl">
-            Ask, share, learn. <span className="font-serif font-normal italic text-rose">Find your people.</span>
+            Ask, share, learn. <span className="text-rose">Find your people.</span>
           </h1>
           <p className="text-sm text-muted">Hosts and guests talking about sessions, pricing and the craft.</p>
           <div role="tablist" aria-label="Feed" className="mt-tabs flex">

@@ -3,7 +3,7 @@ import { Check, Lock } from "lucide-react";
 import { InsightBand, Panel, PageHeading, cn, inr } from "../components/dashboard/ui/v2";
 import { KeptError } from "./catalog/KeptKit";
 import { TIERS, spendOf, tierProgress } from "./guest/guestModel";
-import { BandPrimary, serif, useGuestBookings } from "./guest/GuestKit";
+import { BandPrimary, bandAccent, useGuestBookings } from "./guest/GuestKit";
 
 // /user/loyalty — Rewards (Kept). Founder call 2026-11-27 (option A): show the
 // guest's REAL spend and tier progress; perks are listed but none is applied yet
@@ -30,8 +30,8 @@ const Loyalty = () => {
         {!ready ? <div aria-hidden="true" className="h-[188px] animate-pulse rounded-[28px] bg-white sm:rounded-[32px]" /> : (
           <InsightBand mascot="tara" compact eyebrow={`You're ${tier.name}`}
             title={next
-              ? <>You&apos;ve spent {inr(spent)}. <em className={serif}>{inr(gap)} to {next.name}.</em></>
-              : <>You&apos;ve spent {inr(spent)}. <em className={serif}>Top tier.</em></>}
+              ? <>You&apos;ve spent {inr(spent)}. <em className={bandAccent}>{inr(gap)} to {next.name}.</em></>
+              : <>You&apos;ve spent {inr(spent)}. <em className={bandAccent}>Top tier.</em></>}
             sub="Based on your paid bookings. Courses and memberships will count soon."
             actions={next && (
               <>

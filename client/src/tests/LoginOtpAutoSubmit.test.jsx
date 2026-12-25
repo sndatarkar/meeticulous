@@ -21,7 +21,6 @@ vi.mock('../context/FeatureContext', () => ({
   useFeatures: () => ({ flags: {} }),
 }));
 vi.mock('../components/auth/AuthBrandPanel', () => ({ default: () => null }));
-vi.mock('../components/auth/AuthMobilePattern', () => ({ default: () => <i data-testid="ee-line" /> }));
 vi.mock('../components/common/Seo', () => ({ default: () => null }));
 
 vi.mock('../services/api', () => ({
@@ -53,16 +52,6 @@ async function reachOtpStep() {
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
-});
-
-it('the ee line stays off both guest steps, where it would cross the buttons', async () => {
-  renderLogin();
-  expect(screen.queryByTestId('ee-line')).toBeNull();
-  await reachOtpStep();
-  expect(screen.queryByTestId('ee-line')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: "I'm a host" }));
-  expect(screen.getByTestId('ee-line')).toBeTruthy();
 });
 
 it('the ee opens the homepage', () => {

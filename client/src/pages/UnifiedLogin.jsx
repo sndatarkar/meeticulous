@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { useAuth } from "../context/AuthContext";
 import { sendOtp } from "../services/api";
 import AuthBrandPanel from "../components/auth/AuthBrandPanel";
-import AuthMobilePattern from "../components/auth/AuthMobilePattern";
 import Seo from "../components/common/Seo";
 import OtpSlots, { OTP_BAD_MS, OTP_GOOD_MS } from "../components/common/OtpSlots";
 import { MtArrowRight } from "../components/profile/ProfileIcons";
@@ -253,15 +252,13 @@ const UnifiedLogin = () => {
   return (
     <div className="relative grid h-[100dvh] w-full overflow-hidden lg:grid-cols-[1.05fr_1fr]">
       <Seo title={isHost ? "Host login — Meeticulous" : "Log in — Meeticulous"} robots="noindex,nofollow" />
-      {/* Not on the guest form: with the keyboard open the line ran across its buttons (founder, 2026-12-25). */}
-      {isHost && <AuthMobilePattern />}
 
       {/* ── LEFT · brand panel (host copy by default; guest copy when booking) ── */}
       {isHost ? (
         <AuthBrandPanel />
       ) : (
         <AuthBrandPanel
-          title={<>Welcome back.<br /><span className="font-serif italic text-primary-light">Your bookings, in one place.</span></>}
+          title={<>Welcome back.<br /><span className="text-primary-light">Your bookings, in one place.</span></>}
           subtitle="Log in to see upcoming appointments, reschedule, and message your hosts."
           points={['Reschedule anytime', 'WhatsApp reminders', 'No password to remember']}
         />

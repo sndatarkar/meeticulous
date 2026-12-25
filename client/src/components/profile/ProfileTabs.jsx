@@ -72,7 +72,7 @@ const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 export const ProfileTabHeading = ({ eyebrow, title }) => (
   <div className="mb-5">
     {eyebrow && (
-      <div className="font-serif italic text-base" style={{ color: 'var(--mt-rose)' }}>
+      <div className="text-base font-semibold" style={{ color: 'var(--mt-rose)' }}>
         {eyebrow}
       </div>
     )}
