@@ -119,7 +119,7 @@ export const ProviderEditModal = ({ entity, onClose, onSaved }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl adm-card">
+      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-md adm-card">
         <div className="flex items-center justify-between border-b adm-border px-5 py-4">
           <h2 className="text-base font-bold adm-t1">Edit provider</h2>
           <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 adm-hoverable" aria-label="Close">
@@ -253,7 +253,7 @@ const AdminProviders = () => {
         title={TITLES[active] || 'Hosts'}
         subtitle={`${total} host${total !== 1 ? 's' : ''}`}
         actions={
-          <div className="flex gap-1 adm-card rounded-xl p-1">
+          <div className="flex gap-1 adm-card rounded-md p-1">
             {TABS.map(t => (
               <Link key={t.key} to={t.to}
                 className={`inline-flex items-center px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all
@@ -274,7 +274,7 @@ const AdminProviders = () => {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Search by name, phone, or email…"
-          className="w-full pl-10 pr-9 py-2.5 adm-card border rounded-xl text-sm adm-t1 placeholder:text-[color:var(--adm-text-3)] focus:ring-2 focus:ring-maroon/25 focus:border-maroon outline-none transition"
+          className="w-full pl-10 pr-9 py-2.5 adm-card border rounded-md text-sm adm-t1 placeholder:text-[color:var(--adm-text-3)] focus:ring-2 focus:ring-maroon/25 focus:border-maroon outline-none transition"
         />
         {search && (
           <button onClick={() => setSearch('')} aria-label="Clear search"
@@ -285,12 +285,12 @@ const AdminProviders = () => {
       </div>
 
       {loading ? (
-        <div className="adm-card rounded-2xl p-4"><SkeletonRows /></div>
+        <div className="adm-card rounded-md p-4"><SkeletonRows /></div>
       ) : providers.length === 0 ? (
         <AdminEmptyState icon={PROVIDER_ICON} title={debounced ? 'No matches' : (TITLES[active] || 'No hosts')}
           description={debounced ? 'No hosts match that name, phone, or email.' : 'No hosts found for this filter.'} />
       ) : (
-        <div className="adm-card rounded-2xl overflow-hidden">
+        <div className="adm-card rounded-md overflow-hidden">
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
               <thead>

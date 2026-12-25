@@ -700,6 +700,7 @@ export const adminGetProviderOverview = ()      => API.get('/admin/provider-over
 export const adminGetMemberships = ()          => API.get('/admin/memberships');
 export const adminGetRevenueTrend = ()          => API.get('/admin/revenue-trend');
 export const adminGetRevenueBreakdown = ()      => API.get('/admin/revenue-breakdown');
+export const adminGetHistory     = (area)      => API.get(`/admin/history/${area}`);
 export const adminGetUsers       = (params)    => API.get('/admin/users', { params });
 export const adminGetUser        = (id)        => API.get(`/admin/users/${id}`);
 export const adminUpdateUser     = (id, data)  => API.put(`/admin/users/${id}`, data);

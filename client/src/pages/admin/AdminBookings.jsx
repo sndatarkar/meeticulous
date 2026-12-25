@@ -217,7 +217,7 @@ const BookingCard = ({ b, status, onView, onEdit, onDelete }) => {
   const amount = Number(b.customer_total ?? b.services?.price ?? 0);
   const rev = platformRevenue(b);
   return (
-    <div className="adm-card rounded-xl p-4"
+    <div className="adm-card rounded-md p-4"
       onClick={() => onView(b)}>
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <StatusIcon status={status} />
@@ -319,7 +319,7 @@ const BookingRow = ({ b, status, onView, onEdit, onDelete }) => {
 };
 
 const BookingTable = ({ items, onView, onEdit, onDelete }) => (
-  <div className="hidden md:block adm-card rounded-xl overflow-x-auto">
+  <div className="hidden md:block adm-card rounded-md overflow-x-auto">
     <table className="adm-table w-full border-collapse">
       <thead>
         <tr className="text-[12px] adm-t2">
@@ -384,7 +384,7 @@ const shortUrl = (link) => {
 
 // ── Detail-modal presentational atoms ─────────────────────────────
 const Card = ({ title, icon, action, children, className = '' }) => (
-  <div className={`adm-card rounded-xl ${className}`}>
+  <div className={`adm-card rounded-md ${className}`}>
     {title && (
       <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1.5">
         <h4 className="flex items-center gap-2 text-[12px] font-semibold adm-t3">
@@ -427,7 +427,7 @@ const CONTACT_ACCENTS = {
 const ContactCard = ({ title, icon, name, email, phone, b, mailLabel, extra, accent = 'gray' }) => {
   const a = CONTACT_ACCENTS[accent] || CONTACT_ACCENTS.gray;
   return (
-    <div className={`adm-card !border-t-2 ${a.rule} rounded-xl`}>
+    <div className={`adm-card !border-t-2 ${a.rule} rounded-md`}>
       <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1.5">
         <h4 className="flex items-center gap-2 text-[12px] font-semibold adm-t3">
           <span className={`w-5 h-5 rounded-md flex items-center justify-center ${a.chip}`}><Ic d={icon} size={12} /></span>
@@ -750,7 +750,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-label="Booking details">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] animate-[fadeIn_.15s_ease-out]" onClick={onClose} />
       <div ref={panelRef} tabIndex={-1} onMouseDown={() => menuOpen && setMenuOpen(false)}
-        className="relative adm-card w-full sm:max-w-[1480px] h-[94vh] sm:h-[88vh] rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden outline-none animate-[slideUp_.18s_ease-out]">
+        className="relative adm-card w-full sm:max-w-[1480px] h-[94vh] sm:h-[88vh] rounded-t-2xl sm:rounded-md flex flex-col overflow-hidden outline-none animate-[slideUp_.18s_ease-out]">
 
         {/* ── Sticky header ── */}
         <header className="flex items-center gap-3 px-3 sm:px-4 py-2.5 border-b adm-border flex-shrink-0">
@@ -968,7 +968,7 @@ const BookingDetailModal = ({ b, status, onClose, onEdit, onCancel, onDelete, on
         {confirm && (
           <div className="absolute inset-0 z-[70] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/40" onClick={() => setConfirm(null)} />
-            <div className="relative adm-card w-full max-w-sm rounded-2xl p-5 animate-[slideUp_.16s_ease-out]">
+            <div className="relative adm-card w-full max-w-sm rounded-md p-5 animate-[slideUp_.16s_ease-out]">
               <div className="flex items-start gap-3 mb-3">
                 <span className="w-9 h-9 rounded-md adm-badge-danger flex items-center justify-center flex-shrink-0"><Ic d={cm?.icon} size={17} /></span>
                 <div className="min-w-0">
@@ -1026,7 +1026,7 @@ const EditModal = ({ b, onClose, onSave }) => {
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative adm-card w-full sm:max-w-sm sm:rounded-2xl rounded-t-2xl">
+      <div className="relative adm-card w-full sm:max-w-sm sm:rounded-md rounded-t-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b adm-border">
           <h3 className="font-bold text-sm adm-t1">Edit Booking <span className="font-mono adm-t3">{shortId(b.id)}</span></h3>
           <button onClick={onClose} aria-label="Close" className="p-1.5 -mr-1.5 rounded-lg adm-t3 adm-hoverable"><Ic d={IC.x} size={18} /></button>
@@ -1061,7 +1061,7 @@ const DeleteDialog = ({ b, onClose, onConfirm }) => {
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative adm-card w-full max-w-sm rounded-2xl p-5 animate-[slideUp_.16s_ease-out]">
+      <div className="relative adm-card w-full max-w-sm rounded-md p-5 animate-[slideUp_.16s_ease-out]">
         <div className="flex items-start gap-3 mb-3">
           <span className="w-9 h-9 rounded-md adm-badge-danger flex items-center justify-center flex-shrink-0"><Ic d={IC.trash} size={17} /></span>
           <div className="min-w-0">
@@ -1207,7 +1207,7 @@ const AdminBookings = () => {
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search by Booking ID, phone, or email…"
-            className="w-full pl-10 pr-9 py-2.5 adm-card border rounded-xl text-sm adm-t1 placeholder:text-[color:var(--adm-text-3)] focus:ring-2 focus:ring-maroon/25 focus:border-maroon outline-none transition"
+            className="w-full pl-10 pr-9 py-2.5 adm-card border rounded-md text-sm adm-t1 placeholder:text-[color:var(--adm-text-3)] focus:ring-2 focus:ring-maroon/25 focus:border-maroon outline-none transition"
           />
           {query && (
             <button onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-[color:var(--adm-text-1)] adm-hoverable">
@@ -1234,7 +1234,7 @@ const AdminBookings = () => {
       {/* List */}
       {loading ? (
         <>
-          <div className="hidden md:block adm-card rounded-xl overflow-hidden divide-y adm-border">
+          <div className="hidden md:block adm-card rounded-md overflow-hidden divide-y adm-border">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="flex items-center gap-4 px-4 py-3.5">
                 <Skeleton className="h-8 w-24" />
@@ -1249,7 +1249,7 @@ const AdminBookings = () => {
           </div>
         </>
       ) : pageItems.length === 0 ? (
-        <div className="adm-card rounded-2xl py-16 px-6 text-center">
+        <div className="adm-card rounded-md py-16 px-6 text-center">
           <div className="w-14 h-14 rounded-2xl bg-[var(--adm-hover)] flex items-center justify-center mx-auto mb-4">
             <Ic d={tab === 'disputed' ? IC.alert : IC.inbox} size={24} className="adm-t3" />
           </div>

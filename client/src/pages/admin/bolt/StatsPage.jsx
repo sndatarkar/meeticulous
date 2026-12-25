@@ -46,7 +46,7 @@ export default function StatsPage() {
       <div>
         <p className="mb-2 text-xs font-semibold adm-t3">Which .md doc answers the most (last 1000 cited answers)</p>
         {topDocs.length === 0 ? <p className="text-sm adm-t3">No cited answers yet.</p> : (
-          <div className="adm-card space-y-1.5 rounded-2xl p-4">
+          <div className="adm-card space-y-1.5 rounded-md p-4">
             {topDocs.map((d) => {
               const max = topDocs[0].answers || 1;
               const name = d.source_file.replace(/^docs\/help\//, '');

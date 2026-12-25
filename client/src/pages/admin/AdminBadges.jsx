@@ -195,7 +195,7 @@ const AdminBadges = () => {
       </div>
 
       {/* Badge list */}
-      <div className="adm-card rounded-xl overflow-hidden mb-8">
+      <div className="adm-card rounded-md overflow-hidden mb-8">
         {loading ? <SkeletonRows /> : (
           <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
@@ -300,7 +300,7 @@ const AdminBadges = () => {
       {/* Create / Edit wizard */}
       {showForm && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-start justify-center overflow-y-auto py-10" onClick={() => setShowForm(false)}>
-          <div className="adm-card rounded-2xl w-full max-w-xl p-6 mx-4" onClick={(e) => e.stopPropagation()}>
+          <div className="adm-card rounded-md w-full max-w-xl p-6 mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-bold adm-t1">{editingId ? 'Edit Badge' : 'New Badge'}</h2>
               <div className="flex gap-1">

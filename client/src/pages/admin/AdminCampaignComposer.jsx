@@ -425,7 +425,7 @@ const AdminCampaignComposer = ({ onClose }) => {
               ))}
             </div>
           </div>
-          <div className="adm-card rounded-xl p-3 flex justify-center overflow-auto" style={{ minHeight: 480 }}>
+          <div className="adm-card rounded-md p-3 flex justify-center overflow-auto" style={{ minHeight: 480 }}>
             {previewErr
               ? <p className="text-xs text-[color:var(--adm-danger)] self-center">Preview failed to render.</p>
               : (
@@ -439,7 +439,7 @@ const AdminCampaignComposer = ({ onClose }) => {
 
       {viewing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setViewing(false)}>
-          <div className="adm-card rounded-xl w-full max-w-lg max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+          <div className="adm-card rounded-md w-full max-w-lg max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-4 py-3 border-b adm-border">
               <p className="text-sm font-semibold adm-t1">Recipients{recips ? ` · ${recips.count}` : ''}</p>
               <button onClick={() => setViewing(false)} className="adm-t3 text-lg leading-none">×</button>

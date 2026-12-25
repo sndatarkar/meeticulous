@@ -76,7 +76,7 @@ export default function AdminGstExports() {
       {loading ? (
         <div className="space-y-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-12" />)}</div>
       ) : !runs.length ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3">No exports yet — generate one above.</div>
+        <div className="adm-card rounded-md py-16 text-center adm-t3">No exports yet — generate one above.</div>
       ) : (
         <Card className="!p-0 overflow-hidden">
           <div className="overflow-x-auto">

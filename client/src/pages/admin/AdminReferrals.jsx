@@ -113,7 +113,7 @@ const AdminReferrals = () => {
         <>
           {/* ── Reward rules ─────────────────────────────────────── */}
           <h2 className="text-sm font-bold adm-t2 mb-2">Reward rules</h2>
-          <div className="adm-card rounded-2xl overflow-hidden mb-4">
+          <div className="adm-card rounded-md overflow-hidden mb-4">
             <div className="overflow-x-auto">
               <table className="adm-table w-full text-sm">
                 <thead>
@@ -148,7 +148,7 @@ const AdminReferrals = () => {
 
           {/* ── Recent referrals ─────────────────────────────────── */}
           <h2 className="text-sm font-bold adm-t2 mb-2">Recent referrals</h2>
-          <div className="adm-card rounded-2xl overflow-hidden">
+          <div className="adm-card rounded-md overflow-hidden">
             <div className="overflow-x-auto">
               <table className="adm-table w-full text-sm">
                 <thead>

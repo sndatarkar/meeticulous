@@ -175,9 +175,9 @@ const AdminJournal = () => {
       {loading ? (
         <div className="space-y-2">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12" />)}</div>
       ) : journals.length === 0 ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3">No journal entries match these filters.</div>
+        <div className="adm-card rounded-md py-16 text-center adm-t3">No journal entries match these filters.</div>
       ) : (
-        <div className="adm-card rounded-2xl overflow-x-auto">
+        <div className="adm-card rounded-md overflow-x-auto">
           <table className="adm-table w-full text-sm">
             <thead>
               <tr className="text-left text-[12px] adm-t3 border-b adm-border">
@@ -257,7 +257,7 @@ const AdminJournal = () => {
       {/* Manual-entry modal */}
       {modal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
-          <div className="adm-card rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-auto">
+          <div className="adm-card rounded-md p-6 w-full max-w-lg max-h-[90vh] overflow-auto">
             {modal === 'refund' ? (
               <>
                 <h2 className="font-bold adm-t1 mb-1">Record refund</h2>

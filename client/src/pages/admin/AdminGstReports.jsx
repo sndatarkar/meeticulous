@@ -114,7 +114,7 @@ function ResultView({ type, data }) {
   if (type === 'itc') {
     return <Card><div className="text-sm adm-t2">{data.reason}</div></Card>;
   }
-  return <pre className="text-xs overflow-auto adm-card rounded-xl p-4">{JSON.stringify(data, null, 2)}</pre>;
+  return <pre className="text-xs overflow-auto adm-card rounded-md p-4">{JSON.stringify(data, null, 2)}</pre>;
 }
 
 export default function AdminGstReports() {
@@ -162,7 +162,7 @@ export default function AdminGstReports() {
       </div>
 
       {loading ? <Skeleton className="h-40" /> : data ? <ResultView type={type} data={data} /> : (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3">Pick a report and period, then View.</div>
+        <div className="adm-card rounded-md py-16 text-center adm-t3">Pick a report and period, then View.</div>
       )}
     </div>
   );

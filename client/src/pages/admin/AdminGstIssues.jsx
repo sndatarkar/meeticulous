@@ -78,7 +78,7 @@ export default function AdminGstIssues() {
       {loading ? (
         <div className="space-y-2">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-12" />)}</div>
       ) : !data.issues.length ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3">No issues for this period — records look clean.</div>
+        <div className="adm-card rounded-md py-16 text-center adm-t3">No issues for this period — records look clean.</div>
       ) : (
         <Card className="!p-0 overflow-hidden">
           <div className="overflow-x-auto">

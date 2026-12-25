@@ -261,7 +261,7 @@ const AdminPlans = () => {
       {/* Edit / create modal */}
       {editing && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-start justify-center overflow-y-auto py-8" onClick={() => setEditing(null)}>
-          <div className="adm-card rounded-2xl w-full max-w-2xl p-6 mx-4" onClick={(e) => e.stopPropagation()}>
+          <div className="adm-card rounded-md w-full max-w-2xl p-6 mx-4" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-bold adm-t1 mb-4">{editing === 'new' ? 'Create Plan' : `Edit — ${editing.name}`}</h2>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">

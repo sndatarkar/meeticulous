@@ -138,7 +138,7 @@ const AdminBlockedIps = () => {
         <SkeletonRows />
       ) : (
         <>
-          <div className="adm-card rounded-2xl overflow-hidden mb-10">
+          <div className="adm-card rounded-md overflow-hidden mb-10">
             <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
               <thead>
@@ -206,7 +206,7 @@ const AdminBlockedIps = () => {
             </Btn>
           </div>
 
-          <div className="adm-card rounded-2xl overflow-hidden">
+          <div className="adm-card rounded-md overflow-hidden">
             <div className="overflow-x-auto">
             <table className="adm-table w-full text-sm">
               <thead>

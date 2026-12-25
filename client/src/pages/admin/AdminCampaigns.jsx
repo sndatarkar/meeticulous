@@ -207,7 +207,7 @@ const AdminCampaigns = () => {
         </Card>
       )}
 
-      <div className="adm-card rounded-xl overflow-hidden">
+      <div className="adm-card rounded-md overflow-hidden">
         <table className="adm-table w-full text-sm">
           <thead><tr className="text-left text-[12px] adm-t3 border-b adm-border">
             <th className="px-4 py-2.5">Campaign</th><th className="px-4 py-2.5">Channel</th><th className="px-4 py-2.5">Status</th>
@@ -238,7 +238,7 @@ const AdminCampaigns = () => {
       {/* Campaign history / delivery detail */}
       {detailTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setDetailTarget(null)}>
-          <div className="adm-card rounded-xl w-full max-w-2xl max-h-[85vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+          <div className="adm-card rounded-md w-full max-w-2xl max-h-[85vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-4 py-3 border-b adm-border">
               <div>
                 <p className="text-sm font-semibold adm-t1">{detailTarget.name}</p>
@@ -297,7 +297,7 @@ const AdminCampaigns = () => {
       {/* Launch confirmation + typed-count guardrail */}
       {launchTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={closeLaunch}>
-          <div className="adm-card rounded-xl w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
+          <div className="adm-card rounded-md w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
             <p className="text-sm font-semibold adm-t1 mb-1">Send “{launchTarget.name}”?</p>
             {launchCount === null ? (
               <p className="text-xs adm-t3 py-3">Counting recipients…</p>

@@ -108,7 +108,7 @@ export default function ColdCallCommunicate({ lead, templates, initialCategory, 
 
   return (
     <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/45 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Send follow-up">
-      <div className="adm-card rounded-2xl w-full max-w-[740px] shadow-2xl p-6 space-y-5">
+      <div className="adm-card rounded-md w-full max-w-[740px] shadow-2xl p-6 space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-[22px] font-bold adm-t1" style={HEADING}>Send follow-up to this lead</h2>

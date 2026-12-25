@@ -111,7 +111,7 @@ export default function AdminActivation() {
               Stuck: priced, no booking yet <span className="adm-t3">({stuck.length})</span>
             </h2>
             <p className="mb-3 text-sm adm-t3">The concierge call-list. Ask each: what stopped you sharing / getting booked?</p>
-            <div className="adm-card rounded-2xl overflow-x-auto">
+            <div className="adm-card rounded-md overflow-x-auto">
               <table className="adm-table w-full text-sm">
                 <thead className="text-left text-xs adm-t2">
                   <tr>

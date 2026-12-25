@@ -496,7 +496,7 @@ export default function SeoNetwork() {
             const problem = hover.http_status && hover.http_status !== 200 ? `HTTP ${hover.http_status}` : hover.indexable === false ? 'noindex' : null;
             const orphan = !hover.root && hover.links_crawled && (hover.inbound || 0) === 0;
             return (
-              <div className="absolute z-10 pointer-events-none rounded-xl adm-card border adm-border shadow-xl p-3"
+              <div className="absolute z-10 pointer-events-none rounded-md adm-card border adm-border shadow-xl p-3"
                 style={{ left: clamp(hover.sx + 14, 8, (viewRef.current.W || 400) - 244), top: clamp(hover.sy + 14, 8, (viewRef.current.H || 400) - 96), width: 236 }}>
                 <div className="flex items-start gap-2">
                   <span className="w-2.5 h-2.5 rounded-full mt-1 flex-none" style={{ background: hover.root ? 'var(--adm-accent)' : typeColor(hover.page_type) }} />
@@ -514,7 +514,7 @@ export default function SeoNetwork() {
           })()}
 
           {/* Legend */}
-          <div className="absolute bottom-3 left-3 rounded-xl adm-card border adm-border px-3 py-2 text-[12px] adm-t3 leading-relaxed max-w-[46%]">
+          <div className="absolute bottom-3 left-3 rounded-md adm-card border adm-border px-3 py-2 text-[12px] adm-t3 leading-relaxed max-w-[46%]">
             <div className="font-bold adm-t1 text-[12px] mb-1">Dot size = inbound links</div>
             <div className="flex flex-wrap gap-x-3 gap-y-1">
               {presentTypes.map((t) => (

@@ -23,7 +23,7 @@ const Modal = ({ title, label, placeholder, confirmText, onClose, onConfirm }) =
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative adm-card w-full max-w-sm rounded-2xl p-5">
+      <div className="relative adm-card w-full max-w-sm rounded-md p-5">
         <h3 className="text-sm font-bold adm-t1 mb-3">{title}</h3>
         <label className="block mb-3">
           <span className="text-[12px] adm-t3">{label}</span>
@@ -115,9 +115,9 @@ const AdminPayouts = () => {
             {' '}{inr(clearing.threshold)} minimum.
           </p>
           {clearing.hosts.length === 0 ? (
-            <div className="adm-card rounded-2xl py-16 text-center text-[13px] adm-t3">No host funds in clearing right now.</div>
+            <div className="adm-card rounded-md py-16 text-center text-[13px] adm-t3">No host funds in clearing right now.</div>
           ) : (
-            <div className="adm-card rounded-xl overflow-x-auto">
+            <div className="adm-card rounded-md overflow-x-auto">
               <table className="adm-table w-full border-collapse text-[13px]">
                 <thead>
                   <tr className="text-[12px] adm-t3 text-left">
@@ -151,9 +151,9 @@ const AdminPayouts = () => {
           )}
         </div>
       ) : rows.length === 0 ? (
-        <div className="adm-card rounded-2xl py-16 text-center text-[13px] adm-t3">No {tab === 'all' ? '' : tab} payout requests.</div>
+        <div className="adm-card rounded-md py-16 text-center text-[13px] adm-t3">No {tab === 'all' ? '' : tab} payout requests.</div>
       ) : (
-        <div className="adm-card rounded-xl overflow-x-auto">
+        <div className="adm-card rounded-md overflow-x-auto">
           <table className="adm-table w-full border-collapse text-[13px]">
             <thead>
               <tr className="text-[12px] adm-t3 text-left">

@@ -23,7 +23,7 @@ export default function AdminCommunity() {
     <div className="max-w-[1100px]">
       <PageHeader title="Community" subtitle="Reports, content, members and spaces"
         actions={(
-          <div role="tablist" aria-label="Community sections" className="flex gap-1 adm-card rounded-xl p-1">
+          <div role="tablist" aria-label="Community sections" className="flex gap-1 adm-card rounded-md p-1">
             {TABS.map((t) => (
               <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
                 className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all ${tab === t.key ? 'bg-maroon text-white' : 'adm-t2 adm-hoverable'}`}>

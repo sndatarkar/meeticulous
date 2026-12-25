@@ -141,12 +141,12 @@ export const NAV = [
     { label:'Service Categories', icon:'layers',    to:'/admin/services/categories', perm:'services.view' },
     { label:'Professions',        icon:'layers',    to:'/admin/professions', perm:'settings.manage' },
     { key:'search-console-mod', label:'Guest Search', icon:'search', children:[
-      { label:'Overview',         to:'/admin/search', exact:true, perm:'search.view' },
-      { label:'Searches',         to:'/admin/search/queries', perm:'search.view' },
-      { label:'Listings',         to:'/admin/search/listings', perm:'search.view' },
-      { label:'Try a Search',     to:'/admin/search/try', perm:'search.view' },
-      { label:'Pins',             to:'/admin/search/pins', perm:'search.view' },
-      { label:'Hidden',           to:'/admin/search/hidden', perm:'search.view' },
+      { label:'Overview',         icon:'grid', to:'/admin/search', exact:true, perm:'search.view' },
+      { label:'Searches',         icon:'search', to:'/admin/search/queries', perm:'search.view' },
+      { label:'Listings',         icon:'layers', to:'/admin/search/listings', perm:'search.view' },
+      { label:'Try a Search',     icon:'zap', to:'/admin/search/try', perm:'search.view' },
+      { label:'Pins',             icon:'bookmark', to:'/admin/search/pins', perm:'search.view' },
+      { label:'Hidden',           icon:'ban', to:'/admin/search/hidden', perm:'search.view' },
     ]},
     // Placeholder pages (no feature behind them yet) are hidden from nav; their
     // routes stay in App.jsx. Startup audit 2026-12-11: Addons, Transactions,
@@ -154,15 +154,15 @@ export const NAV = [
   ]},
   { key:'people', label:'People', icon:'userCheck', color:'#059669', children:[
     { key:'hosts', label:'Hosts', icon:'userCheck', children:[
-      { label:'All Hosts',        to:'/admin/providers', exact:true, perm:'professionals.view' },
-      { label:'Pending',          to:'/admin/providers/pending', perm:'professionals.view', badge:'pending_verifications' },
-      { label:'Active',           to:'/admin/providers/active', perm:'professionals.view' },
-      { label:'Suspended',        to:'/admin/providers/suspended', perm:'professionals.view' },
+      { label:'All Hosts',        icon:'users', to:'/admin/providers', exact:true, perm:'professionals.view' },
+      { label:'Pending',          icon:'clock', to:'/admin/providers/pending', perm:'professionals.view', badge:'pending_verifications' },
+      { label:'Active',           icon:'userCheck', to:'/admin/providers/active', perm:'professionals.view' },
+      { label:'Suspended',        icon:'ban', to:'/admin/providers/suspended', perm:'professionals.view' },
     ]},
     { key:'kyc', label:'KYC', icon:'shieldOk', children:[
-      { label:'Queue',            to:'/admin/kyc', exact:true, perm:'kyc.view' },
-      { label:'Approved',         to:'/admin/kyc/approved', perm:'kyc.view' },
-      { label:'Rejected',         to:'/admin/kyc/rejected', perm:'kyc.view' },
+      { label:'Queue',            icon:'clock', to:'/admin/kyc', exact:true, perm:'kyc.view' },
+      { label:'Approved',         icon:'shieldOk', to:'/admin/kyc/approved', perm:'kyc.view' },
+      { label:'Rejected',         icon:'x', to:'/admin/kyc/rejected', perm:'kyc.view' },
     ]},
     { label:'Host 360°',          icon:'badgeCheck',to:'/admin/host360', perm:'professionals.view' },
     { label:'Guest 360°',         icon:'userCheck', to:'/admin/guest360', perm:'users.view' },
@@ -170,28 +170,28 @@ export const NAV = [
   ]},
   { key:'money', label:'Money', icon:'rupee', color:'#1DA1F2', children:[
     { key:'payments', label:'Payments', icon:'wallet', children:[
-      { label:'Finance Dashboard',to:'/admin/finance', exact:true, perm:'finance.view' },
-      { label:'Payouts',          to:'/admin/finance/payouts', perm:'payouts.view', badge:'pending_payouts' },
-      { label:'Refunds',          to:'/admin/finance/refunds', perm:'finance.refund' },
-      { label:'Ledger',           to:'/admin/finance/ledger', perm:'finance.view' },
-      { label:'Journal',          to:'/admin/finance/journal', perm:'finance.view' },
+      { label:'Finance Dashboard',icon:'grid', to:'/admin/finance', exact:true, perm:'finance.view' },
+      { label:'Payouts',          icon:'send', to:'/admin/finance/payouts', perm:'payouts.view', badge:'pending_payouts' },
+      { label:'Refunds',          icon:'refresh', to:'/admin/finance/refunds', perm:'finance.refund' },
+      { label:'Ledger',           icon:'file', to:'/admin/finance/ledger', perm:'finance.view' },
+      { label:'Journal',          icon:'news', to:'/admin/finance/journal', perm:'finance.view' },
     ]},
     { key:'gst', label:'GST', icon:'file', children:[
-      { label:'Overview',         to:'/admin/gst', exact:true, perm:'gst.view', group:'Setup' },
-      { label:'Action Center',    to:'/admin/gst/issues', perm:'gst.view', group:'Setup' },
-      { label:'Settings',         to:'/admin/gst/settings', perm:'gst.view', group:'Setup' },
-      { label:'Returns',          to:'/admin/gst/returns', perm:'gst.view', group:'Filing' },
-      { label:'Reconciliation',   to:'/admin/gst/reconciliation', perm:'gst.reconcile', group:'Filing' },
-      { label:'ITC',              to:'/admin/gst/itc', perm:'gst.view', group:'Filing' },
-      { label:'Invoices',         to:'/admin/gst/invoices', perm:'gst.view', group:'Records' },
-      { label:'Transactions',     to:'/admin/gst/transactions', perm:'gst.view', group:'Records' },
-      { label:'Reports',          to:'/admin/gst/reports', perm:'gst.view', group:'Output' },
-      { label:'CA Exports',       to:'/admin/gst/exports', perm:'gst.view', group:'Output' },
+      { label:'Overview',         icon:'grid', to:'/admin/gst', exact:true, perm:'gst.view', group:'Setup' },
+      { label:'Action Center',    icon:'alert', to:'/admin/gst/issues', perm:'gst.view', group:'Setup' },
+      { label:'Settings',         icon:'gear', to:'/admin/gst/settings', perm:'gst.view', group:'Setup' },
+      { label:'Returns',          icon:'calendar', to:'/admin/gst/returns', perm:'gst.view', group:'Filing' },
+      { label:'Reconciliation',   icon:'checkCircle', to:'/admin/gst/reconciliation', perm:'gst.reconcile', group:'Filing' },
+      { label:'ITC',              icon:'tag', to:'/admin/gst/itc', perm:'gst.view', group:'Filing' },
+      { label:'Invoices',         icon:'file', to:'/admin/gst/invoices', perm:'gst.view', group:'Records' },
+      { label:'Transactions',     icon:'card', to:'/admin/gst/transactions', perm:'gst.view', group:'Records' },
+      { label:'Reports',          icon:'bars', to:'/admin/gst/reports', perm:'gst.view', group:'Output' },
+      { label:'CA Exports',       icon:'external', to:'/admin/gst/exports', perm:'gst.view', group:'Output' },
     ]},
     { key:'monetization', label:'Monetization', icon:'card', children:[
-      { label:'Subscription Plans',to:'/admin/plans', perm:'plans.view' },
-      { label:'Refer & Earn',     to:'/admin/referrals', perm:'referrals.view' },
-      { label:'Invite Links',     to:'/admin/invite-links', perm:'referrals.view' },
+      { label:'Subscription Plans',icon:'package', to:'/admin/plans', perm:'plans.view' },
+      { label:'Refer & Earn',     icon:'affiliate', to:'/admin/referrals', perm:'referrals.view' },
+      { label:'Invite Links',     icon:'link2', to:'/admin/invite-links', perm:'referrals.view' },
     ]},
   ]},
   { key:'sales', label:'Sales', icon:'affiliate', color:'#f59e0b', children:[
@@ -201,26 +201,26 @@ export const NAV = [
     { label:'Desk',               icon:'grid',      to:'/admin/sales/desk', perm:'leads.view' },
     { label:'Lists',              icon:'layers',    to:'/admin/sales/lists', perm:'leads.view' },
     { key:'cold-calling', label:'Cold Calling', icon:'send', children:[
-      { label:'Overview',         to:'/admin/sales/cold-calling', exact:true, perm:'leads.view' },
-      { label:"Today's Calls",    to:'/admin/sales/cold-calling/today', perm:'leads.view' },
-      { label:'Follow-ups',       to:'/admin/sales/cold-calling/follow-ups', perm:'leads.view' },
-      { label:'Call History',     to:'/admin/sales/cold-calling/history', perm:'leads.view' },
-      { label:'Lists',            to:'/admin/sales/cold-calling/lists', perm:'leads.view' },
-      { label:'Reports',          to:'/admin/sales/cold-calling/reports', perm:'leads.view' },
+      { label:'Overview',         icon:'grid', to:'/admin/sales/cold-calling', exact:true, perm:'leads.view' },
+      { label:"Today's Calls",    icon:'phone', to:'/admin/sales/cold-calling/today', perm:'leads.view' },
+      { label:'Follow-ups',       icon:'clock', to:'/admin/sales/cold-calling/follow-ups', perm:'leads.view' },
+      { label:'Call History',     icon:'activity', to:'/admin/sales/cold-calling/history', perm:'leads.view' },
+      { label:'Lists',            icon:'layers', to:'/admin/sales/cold-calling/lists', perm:'leads.view' },
+      { label:'Reports',          icon:'bars', to:'/admin/sales/cold-calling/reports', perm:'leads.view' },
     ]},
     { label:'Reports',            icon:'layout2',   to:'/admin/sales/reports', perm:'leads.view' },
   ]},
   { key:'marketing', label:'Marketing', icon:'mail', color:'#6366f1', children:[
     { key:'campaigns', label:'Campaigns', icon:'mail', children:[
-      { label:'Campaigns',        to:'/admin/campaigns', perm:'campaigns.view' },
-      { label:'Cold Sequences',   to:'/admin/marketing/sequences', perm:'leads.view' },      // cold acquisition drips
-      { label:'Lifecycle Sequences',to:'/admin/growth/sequences', perm:'leads.view' },        // host lifecycle drips
-      { label:'Templates',        to:'/admin/sales/templates', perm:'leads.view' },
+      { label:'Campaigns',        icon:'mail', to:'/admin/campaigns', perm:'campaigns.view' },
+      { label:'Cold Sequences',   icon:'send', to:'/admin/marketing/sequences', perm:'leads.view' },      // cold acquisition drips
+      { label:'Lifecycle Sequences',icon:'refresh', to:'/admin/growth/sequences', perm:'leads.view' },        // host lifecycle drips
+      { label:'Templates',        icon:'file', to:'/admin/sales/templates', perm:'leads.view' },
     ]},
     { key:'messaging', label:'Messaging', icon:'send', children:[
-      { label:'Communication',    to:'/admin/platform/communication', perm:'email.manage', badge:'failed_emails' },
-      { label:'Notifications',    to:'/admin/notifications', perm:'notifications.view', badge:'failed_notifications' },
-      { label:'Badges',           to:'/admin/badges', perm:'badges.manage' },
+      { label:'Communication',    icon:'mail', to:'/admin/platform/communication', perm:'email.manage', badge:'failed_emails' },
+      { label:'Notifications',    icon:'bell', to:'/admin/notifications', perm:'notifications.view', badge:'failed_notifications' },
+      { label:'Badges',           icon:'badgeCheck', to:'/admin/badges', perm:'badges.manage' },
     ]},
   ]},
   { key:'seo', label:'SEO & GEO', icon:'search', color:'#16a34a', children:[
@@ -239,8 +239,8 @@ export const NAV = [
   ]},
   { key:'content', label:'Content', icon:'pencil', color:'#0d9488', children:[
     { key:'c-community', label:'Community', icon:'star', children:[
-      { label:'Testimonials',     to:'/admin/content/testimonials', perm:'cms.manage' },
-      { label:'Blog Comments',    to:'/admin/content/blogs', perm:'community.view' },
+      { label:'Testimonials',     icon:'star', to:'/admin/content/testimonials', perm:'cms.manage' },
+      { label:'Blog Comments',    icon:'chat', to:'/admin/content/blogs', perm:'community.view' },
     ]},
   ]},
   { key:'support', label:'Support', icon:'chat', color:'#db2777', children:[
@@ -254,14 +254,14 @@ export const NAV = [
   ]},
   { key:'system', label:'System', icon:'gear', color:'#6b7280', children:[
     { key:'settings-mod', label:'Settings', icon:'gear', children:[
-      { label:'General',          to:'/admin/settings', exact:true, perm:'settings.manage' },
-      { label:'Payment',          to:'/admin/settings/payment', perm:'settings.manage' },
-      { label:'Appearance',       to:'/admin/platform/appearance', perm:'branding.manage' },
+      { label:'General',          icon:'gear', to:'/admin/settings', exact:true, perm:'settings.manage' },
+      { label:'Payment',          icon:'card', to:'/admin/settings/payment', perm:'settings.manage' },
+      { label:'Appearance',       icon:'palette', to:'/admin/platform/appearance', perm:'branding.manage' },
     ]},
     { key:'security', label:'Security', icon:'lock', children:[
-      { label:'Blocked IPs',      to:'/admin/security/blocked-ips', perm:'settings.manage' },
-      { label:'Reserved Slugs',   to:'/admin/system/reserved', perm:'settings.manage' },
-      { label:'Audit Logs',       to:'/admin/system/audit', perm:'audit.view' },
+      { label:'Blocked IPs',      icon:'ban', to:'/admin/security/blocked-ips', perm:'settings.manage' },
+      { label:'Reserved Slugs',   icon:'lock', to:'/admin/system/reserved', perm:'settings.manage' },
+      { label:'Audit Logs',       icon:'news', to:'/admin/system/audit', perm:'audit.view' },
     ]},
   ]},
 ];

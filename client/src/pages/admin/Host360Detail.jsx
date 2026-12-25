@@ -68,7 +68,7 @@ const Modal = ({ title, onClose, children, footer }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl adm-card">
+      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-md adm-card">
         <div className="flex items-center justify-between border-b adm-border px-5 py-4">
           <h2 className="text-base font-bold adm-t1">{title}</h2>
           <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 adm-hoverable" aria-label="Close">
@@ -790,7 +790,7 @@ const Host360Detail = () => {
       </div>
 
       {/* Tabs */}
-      <div className="mb-4 flex flex-wrap gap-1 adm-card rounded-xl p-1 w-fit max-w-full">
+      <div className="mb-4 flex flex-wrap gap-1 adm-card rounded-md p-1 w-fit max-w-full">
         {visibleTabs.map(t => (
           <button key={t.key} onClick={() => goTab(t.key)}
             className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all

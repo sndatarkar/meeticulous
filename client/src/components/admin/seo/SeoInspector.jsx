@@ -17,7 +17,7 @@ const INDEX_LABEL = (p) => (p.http_status && p.http_status !== 200 ? `HTTP ${p.h
 // Metric tile for the performance row.
 function Metric({ label, value, delta }) {
   return (
-    <div className="rounded-xl adm-card px-3 py-2.5">
+    <div className="rounded-md adm-card px-3 py-2.5">
       <p className="text-[12px] font-semibold adm-t3">{label}</p>
       <div className="flex items-baseline gap-1.5 mt-0.5">
         <span className="text-[17px] font-bold adm-t1 tabular-nums">{value}</span>

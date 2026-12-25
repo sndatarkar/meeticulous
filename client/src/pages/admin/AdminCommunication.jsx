@@ -131,7 +131,7 @@ const AdminCommunication = () => {
               ]}
             />
           </div>
-          <div className="adm-card rounded-xl overflow-hidden">
+          <div className="adm-card rounded-md overflow-hidden">
             <table className="adm-table w-full text-sm">
               <thead><tr className="text-left text-[12px] adm-t3 border-b adm-border">
                 <th className="px-4 py-2.5">Template</th><th className="px-4 py-2.5">Category</th><th className="px-4 py-2.5">Status</th>
@@ -199,7 +199,7 @@ const AdminCommunication = () => {
 
       {/* ── Logs ── */}
       {tab === 'logs' && (
-        <div className="adm-card rounded-xl overflow-hidden">
+        <div className="adm-card rounded-md overflow-hidden">
           <div className="flex flex-wrap gap-2 p-3 border-b adm-border">
             <input className="fb-input text-sm w-52" placeholder="Search by email…" value={logFilter.email} onChange={(e) => setLogFilter((f) => ({ ...f, email: e.target.value }))} />
             <input className="fb-input text-sm w-44" placeholder="Event key…" value={logFilter.event} onChange={(e) => setLogFilter((f) => ({ ...f, event: e.target.value }))} />
@@ -262,7 +262,7 @@ const AdminCommunication = () => {
 
       {/* ── Events ── */}
       {tab === 'events' && (
-        <div className="adm-card rounded-xl overflow-hidden">
+        <div className="adm-card rounded-md overflow-hidden">
           <table className="adm-table w-full text-sm">
             <thead><tr className="text-left text-[12px] adm-t3 border-b adm-border">
               <th className="px-4 py-2.5">Event</th><th className="px-4 py-2.5">Templates</th><th className="px-4 py-2.5">Active</th>
