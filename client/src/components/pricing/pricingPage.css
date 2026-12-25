@@ -1,0 +1,54 @@
+/* /pricing sections (pages/Pricing.jsx). The plan cards have their own file. */
+.pricing-page .pricing-h2 {
+  margin: 0;
+  color: var(--mt-maroon);
+  font: var(--weight-black) clamp(34px, 5vw, var(--text-display-m))/1.04 var(--font-display);
+  letter-spacing: var(--ls-display-m);
+  text-wrap: balance;
+}
+
+/* What ₹0 includes */
+.free-sheet {
+  max-width: 1140px;
+  margin-inline: auto;
+  padding: var(--space-9);
+  border: var(--stroke-hairline) solid var(--border-1);
+  border-radius: var(--radius-2xl);
+  background: var(--bg-surface);
+}
+.free-sheet h2 { margin: 0 0 var(--space-8); color: var(--mt-maroon); font: var(--weight-black) var(--text-h2)/1.1 var(--font-display); letter-spacing: var(--ls-h2); }
+.free-row { padding-top: var(--space-6); border-top: var(--stroke-hairline) solid var(--border-1); }
+.free-row + .free-row { margin-top: var(--space-8); }
+.free-row h3 { margin: 0 0 var(--space-5); font-size: var(--text-body-s); font-weight: var(--weight-semibold); color: var(--fg-2); }
+.free-row ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-7); margin: 0; padding: 0; list-style: none; }
+.free-row li { font-size: var(--text-body); line-height: 1.45; color: var(--fg-2); }
+.free-row b { display: block; margin-bottom: var(--space-3); color: var(--fg-1); font: var(--weight-black) var(--text-h3)/1 var(--font-display); letter-spacing: var(--ls-h3); }
+.free-row--limited b { color: var(--mt-rose); }
+
+/* One booking, both plans */
+.keep-table { width: 100%; border-spacing: 0; border-radius: var(--radius-2xl); background: var(--bg-surface); overflow: hidden; }
+.keep-table :is(th, td) { padding: var(--space-5) var(--space-6); text-align: right; font-size: var(--text-body); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: top; }
+.keep-table :is(tbody, tfoot) th { width: 46%; text-align: left; white-space: normal; font-weight: var(--weight-semibold); }
+.keep-table small { display: block; margin-top: var(--space-1); color: var(--fg-2); font-size: var(--text-body-s); font-weight: var(--weight-regular); line-height: 1.4; }
+.keep-table tbody :is(th, td) { border-top: var(--stroke-hairline) solid var(--border-1); }
+.keep-table thead th { padding-top: var(--space-7); font: var(--weight-black) var(--text-h4)/1 var(--font-display); color: var(--fg-1); }
+.keep-table tfoot :is(th, td) { padding-block: var(--space-7); border-top: var(--stroke-hairline) solid var(--border-1); vertical-align: baseline; }
+.keep-table tfoot td { font: var(--weight-black) var(--text-h2)/1 var(--font-display); letter-spacing: var(--ls-h2); }
+.keep-table tr > :last-child { background: var(--mt-maroon); color: var(--fg-on-brand); border-color: var(--border-on-brand); }
+
+/* Founder's note */
+.founder-note > p { margin: 0; color: var(--fg-1); font-size: var(--text-body-l); line-height: var(--lh-body-l); max-width: 60ch; }
+.founder-note > p + p { margin-top: var(--space-6); }
+.founder-note b { font-weight: var(--weight-semibold); color: var(--mt-maroon); }
+
+@media (max-width: 767px) {
+  .free-sheet { padding: var(--space-7) var(--space-6); }
+  .free-sheet h2 { font-size: var(--text-h3); }
+  .free-row ul { grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--space-5); }
+  .free-row li { font-size: var(--text-body-s); }
+  .free-row b { font-size: var(--text-h4); }
+  .keep-table :is(th, td) { padding: var(--space-4) var(--space-4); font-size: var(--text-body-s); }
+  .keep-table tbody th { padding-right: 0; }
+  .keep-table small { font-size: var(--text-caption); }
+  .keep-table tfoot td { font-size: var(--text-h4); }
+}
