@@ -65,6 +65,34 @@ it('the ee line stays off both guest steps, where it would cross the buttons', a
   expect(screen.getByTestId('ee-line')).toBeTruthy();
 });
 
+describe('Send code button', () => {
+  const type = (v) => fireEvent.change(screen.getByPlaceholderText('+91 98765 43210'), { target: { value: v } });
+  const button = () => screen.getByRole('button', { name: 'Send code on WhatsApp' });
+
+  it('works only for a whole mobile number', () => {
+    renderLogin();
+    expect(button().disabled).toBe(true);
+    for (const v of ['9', '987654321', '5876543210', '0987654321', '98765432101', 'abcdefghij', '+91 5876543210', '+1 555']) {
+      type(v);
+      expect([v, button().disabled]).toEqual([v, true]);
+    }
+    for (const v of ['9876543210', '8876543210', '7876543210', '6876543210', '+91 98765 43210', '919876543210', '+1 (415) 555-0100']) {
+      type(v);
+      expect([v, button().disabled]).toEqual([v, false]);
+    }
+  });
+
+  it('says what is wrong once ten digits are in, not while typing', () => {
+    renderLogin();
+    type('58765');
+    expect(screen.queryByText(/starts with 6, 7, 8 or 9/)).toBeNull();
+    type('5876543210');
+    expect(screen.getByText(/starts with 6, 7, 8 or 9/)).toBeTruthy();
+    type('9876543210');
+    expect(screen.queryByText(/starts with 6, 7, 8 or 9/)).toBeNull();
+  });
+});
+
 describe('Login OTP auto-submit', () => {
   it('verifies automatically when the 6th digit is entered, no button click', async () => {
     loginWithOtp.mockResolvedValue({ is_host: false });
