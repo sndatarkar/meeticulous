@@ -37,7 +37,7 @@ import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import BlogSeoPricing from '../../components/home/BlogSeoPricing';
-import { PRICES, FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -193,10 +193,7 @@ export default function Gynecologists() {
     serviceType: 'Appointment booking software for gynecologists and OB-GYN clinics',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Calm emerald + rose. Legacy --ca-* names kept.

@@ -27,8 +27,8 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
-import { SITE_URL, faqJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PAID_PLANS } from '../../data/plans';
+import { SITE_URL, faqJsonLd, offersJsonLd } from '../../utils/seo';
+import { PLAN_OFFERS } from '../../data/plans';
 import { getV2Landing } from './professionLandingV2Data';
 import StudioSections from './photoStudioSkin';
 import CoworkingSections, { FloorPlanMock } from './coworkingSkin';
@@ -258,10 +258,7 @@ export default function ProfessionLandingV2() {
       '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Meeticulous',
       applicationCategory: 'BusinessApplication', applicationSubCategory: 'Appointment Scheduling Software',
       operatingSystem: 'Web', url: canonical, description: seo.description,
-      offers: [
-        { '@type': 'Offer', price: '0', priceCurrency: 'INR', name: `${FREE_PLAN.name} plan` },
-        { '@type': 'Offer', price: String(PAID_PLANS[0].yearly), priceCurrency: 'INR', name: `${PAID_PLANS[0].name} plan (yearly)` },
-      ],
+      offers: offersJsonLd(PLAN_OFFERS),
     },
     {
       '@context': 'https://schema.org', '@type': 'Service',

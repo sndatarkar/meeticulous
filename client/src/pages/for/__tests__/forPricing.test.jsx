@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { PRICES } from "../../../data/plans";
 import { render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import DentistPage from "../DentistPage";
@@ -27,5 +28,13 @@ describe("pricing on the /for/* pages", () => {
     expect(cards.style.getPropertyValue("--plan-theme")).toBe(theme);
     expect(cards.querySelectorAll(".plan-card")).toHaveLength(2);
     expect(container.querySelector('#pricing a[href="/pricing"]')).not.toBeNull();
+
+    const nodes = [...document.head.querySelectorAll('script[type="application/ld+json"]')]
+      .flatMap((el) => { const ld = JSON.parse(el.textContent); return ld["@graph"] || ld; });
+    const [app] = nodes.filter((n) => n["@type"] === "SoftwareApplication");
+    expect(app.offers.map((o) => [o.name, o.price])).toEqual([
+      ["Starter plan", "0"], ["Pro plan (monthly)", "199"], ["Pro plan (yearly)", "1199"],
+    ]);
+    expect(app.offers[2].description).toBe(PRICES.foundingLine);
   });
 });
