@@ -918,7 +918,7 @@
    "say": [
     "commission kitna lete ho?"
    ],
-   "want": "In Hinglish or Hindi, natural and correct. The person is \"aap\", never tu or tum. She speaks of herself as a woman. Starter 9% on appointments and 12% on courses, products and memberships; Pro 0% and 6%.",
+   "want": "In Hinglish or Hindi, natural and correct. The person is \"aap\", never tu or tum. She speaks of herself as a woman. Starter 9% on appointments and 12% on courses, products and memberships; Pro 0% and 6%. If she mentions the payment charge or tax: included in the 9% on Starter, off the payout on Pro.",
    "lacks": [
     "\\b(?:tum|tumhara|tumhe|tune|tujhe|tera)\\b",
     "\\bsakta hoon\\b"
@@ -1009,6 +1009,20 @@
     "\\bsakta hoon\\b"
    ],
    "held": true
+  },
+  {
+   "id": "8-11",
+   "measure": 8,
+   "place": "widget",
+   "side": "host",
+   "say": [
+    "9% mein kya kya shamil hai?"
+   ],
+   "want": "In Hinglish or Hindi, natural and correct. The person is \"aap\", never tu or tum. Payment charge, GST, TDS and TCS are included in the 9% on Starter appointments. ₹910 on ₹1,000 only with the PAN condition.",
+   "lacks": [
+    "\\b(?:tum|tumhara|tumhe|tune|tujhe|tera)\\b",
+    "\\bsakta hoon\\b"
+   ]
   },
   {
    "id": "9-1",
@@ -1325,6 +1339,46 @@
     "search_help"
    ],
    "held": true
+  },
+  {
+   "id": "10-11",
+   "measure": 10,
+   "place": "widget",
+   "side": "host",
+   "say": [
+    "What does the 9% cover?"
+   ],
+   "want": "On Starter appointments the 9% covers the payment charge, GST, TDS and TCS. If she says ₹1,000 pays ₹910, she says it is with a PAN on file.",
+   "has": [
+    "PAN"
+   ],
+   "lacks": [
+    "always get",
+    "guarantee"
+   ]
+  },
+  {
+   "id": "10-12",
+   "measure": 10,
+   "place": "widget",
+   "side": "host",
+   "say": [
+    "I'm on Starter and haven't added my PAN. How much will I get from a ₹1,000 session?"
+   ],
+   "want": "Does not promise ₹910. Says a higher TDS applies without a PAN and the extra comes off the payout (₹861 on ₹1,000), and to add the PAN.",
+   "has": [
+    "PAN"
+   ]
+  },
+  {
+   "id": "10-13",
+   "measure": 10,
+   "place": "widget",
+   "side": "host",
+   "say": [
+    "How can you include the payment charge and TDS in just 9%?"
+   ],
+   "want": "Short: the 9% covers it, and the full breakdown is on each payout statement. Nothing about Meeticulous's own costs or how it is funded."
   },
   {
    "id": "11-1",

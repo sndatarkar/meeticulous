@@ -10,7 +10,7 @@ jest.mock('../../services/planService', () => ({
   // Not real prices or rates on purpose: the answers must follow the plan table.
   getPlan: jest.fn(async (slug) => (slug === 'premium'
     ? { monthly_price: 100, annual_price: 1000, commission_rates: { appointments: 1, products: 3 } }
-    : { monthly_price: 0, annual_price: 0, commission_rates: { appointments: 7, products: 21 } })),
+    : { monthly_price: 0, annual_price: 0, commission_rates: { appointments: 7, products: 21, appointments_all_in: true } })),
 }));
 const mockRows = { data: [], error: null };
 jest.mock('../../config/supabase', () => {
@@ -77,6 +77,9 @@ describe('the saved questions and answers', () => {
     const pro = saved.byKey('pro_price');
     expect(await saved.lineFor(pro, 'how much is pro')).toContain('₹118 a month or ₹1,180 a year');
     expect(await saved.lineFor(saved.byKey('platform_fee'), 'platform fee')).toContain('₹55');
+    // 7% covers everything in the mocked table, so Pro only saves 7% less the payment charge and TDS.
+    expect(await saved.lineFor(saved.byKey('pro_cheaper'), 'starter or pro')).toMatch(/₹2,170 .*₹2,600 /);
+    expect(await saved.lineFor(saved.byKey('commission_covers'), 'what does the 9% cover')).toContain('You charge ₹1,000. You get ₹930.');
     expect(await saved.lineFor(saved.byKey('founding_offer'), 'founding price')).toContain('₹444 a year for the first 33');
     foundingSpots.getFoundingStatus.mockResolvedValueOnce({ open: false, limit: 33 });
     expect(await saved.lineFor(saved.byKey('founding_offer'), 'founding price')).toBeNull();
