@@ -46,7 +46,19 @@ const CALENDAR_ACCOUNT_NO_LINKEDIN =
 
 const STORE_KEY = "mt_login_view"; // remembers the viewer's last door choice
 
-const isPhone = (v) => /^\+?[\d\s\-()]{8,17}$/.test(v.trim());
+// An Indian mobile: 10 digits starting 6 to 9, with or without +91 (founder, 2026-12-25). A number typed
+// with another country's code still passes: guests abroad can book, so they must be able to log in.
+const digitsOf = (v) => v.replace(/[\s\-().]/g, "");
+const isAbroad = (n) => n.startsWith("+") && !n.startsWith("+91");
+const isPhone = (v) => {
+  const n = digitsOf(v);
+  return isAbroad(n) ? /^\+[1-9]\d{7,14}$/.test(n) : /^(\+?91)?[6-9]\d{9}$/.test(n);
+};
+// Only once enough is typed to be a whole number: no scolding halfway through.
+const phoneLooksWrong = (v) => {
+  const n = digitsOf(v);
+  return !isAbroad(n) && n.replace(/^\+91/, "").replace("+", "").length >= 10 && !isPhone(v);
+};
 
 const Logo = ({ className = "" }) => (
   <img src="/brand/ee-rounded-primary.svg" alt="Meeticulous" className={`block object-contain ${className}`} />
@@ -335,11 +347,16 @@ const UnifiedLogin = () => {
                     className="fb-input"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
+                    aria-invalid={phoneLooksWrong(phone) || undefined}
+                    aria-describedby="login-phone-hint"
                   />
+                  <p id="login-phone-hint" aria-live="polite" className="mb-0 mt-1.5 text-xs text-red-600 empty:hidden">
+                    {phoneLooksWrong(phone) && "Enter a 10-digit mobile number that starts with 6, 7, 8 or 9."}
+                  </p>
                 </div>
                 <button
                   type="submit"
-                  disabled={busy || !phone}
+                  disabled={busy || !isPhone(phone)}
                   className="btn w-full bg-primary text-white py-2.5 text-sm font-medium hover:bg-primary-dark disabled:opacity-50"
                 >
                   {busy ? "Sending code..." : "Send code on WhatsApp"}
