@@ -72,7 +72,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   topic never reads as an error. Everywhere else the two-grounds rule above still holds.
 
 ## Type
-- Display/headings: **Bricolage Grotesque 800**, tracking −3% to −4.5%. Marketing display headlines are maroon; product-page section and page titles are ink (`--fg-heading`, see *Colour roles*).
+- Display/headings: **Bricolage Grotesque 800**. Every H1, H2 and H3 set in it uses `--ls-heading`: −3.5% from 20px up, −2% below (founder call 2026-12-25). Never a one-off `tracking-*`. Marketing display headlines are maroon; product-page section and page titles are ink (`--fg-heading`, see *Colour roles*).
 - Body/UI: **Poppins** 400/500/600.
 - **Public pages: no italic headlines** (founder call 2026-12-24). A headline is Bricolage 800 throughout; its human half may take rose
   (pink on maroon), or a headline flow behind it (see *Signature elements*).
