@@ -55,7 +55,7 @@ const ResetPassword = () => {
       />
       <div className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
       <div className="w-full max-w-md p-6 sm:p-8">
-        <img src="/brand/ee-rounded-primary.svg" alt="Meeticulous" className="mb-5 h-11 w-11 lg:hidden" />
+        <Link to="/" aria-label="Meeticulous — home" className="mb-5 block w-fit lg:hidden"><img src="/brand/ee-rounded-primary.svg" alt="" className="h-11 w-11" /></Link>
         <h1 className="font-display text-maroon text-2xl font-bold mb-2">Reset password</h1>
         <p className="mb-6 text-sm text-muted">
           Enter the 6-digit code from your email and choose a new password.

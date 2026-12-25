@@ -65,6 +65,11 @@ it('the ee line stays off both guest steps, where it would cross the buttons', a
   expect(screen.getByTestId('ee-line')).toBeTruthy();
 });
 
+it('the ee opens the homepage', () => {
+  renderLogin();
+  expect(screen.getByRole('link', { name: 'Meeticulous — home' }).getAttribute('href')).toBe('/');
+});
+
 describe('Send code button', () => {
   const type = (v) => fireEvent.change(screen.getByPlaceholderText('+91 98765 43210'), { target: { value: v } });
   const button = () => screen.getByRole('button', { name: 'Send code on WhatsApp' });

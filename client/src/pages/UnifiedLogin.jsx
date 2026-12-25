@@ -270,7 +270,9 @@ const UnifiedLogin = () => {
       {/* ── RIGHT · toggle + the chosen form ── */}
       <div className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
         <div className="w-full max-w-md p-6 sm:p-8">
-          <Logo className="mx-auto mb-5 h-12 w-12 lg:hidden" />
+          <Link to="/" aria-label="Meeticulous — home" className="mx-auto mb-5 block w-fit lg:hidden">
+            <Logo className="h-12 w-12" />
+          </Link>
 
           {/* door toggle */}
           <div className="mx-auto mb-7 flex w-full max-w-xs rounded-full bg-maroon/5 p-1 text-sm font-semibold">
