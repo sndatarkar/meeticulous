@@ -33,6 +33,8 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - **Red means error, and nothing else.** Inline errors, error toasts and danger badges use `--danger*` (Tailwind `error-fg` / `error-bg` / `red-*`, which are repointed to the
   same ramp). `--danger` is a vermilion pulled away from maroon (ΔE76 38, was 27 with #B42318) so an error
   can never be mistaken for a brand heading.
+- **Where a message goes** (founder, 2026-12-25): an error about one field or a code sits right under it, never in a pop-up. Every other
+  message is a toast: bottom right on desktop, at the top on phones and tablets, because the bottom belongs to the main button and the keyboard.
 - **Decoration behind hero text** (the ee, slot pattern, swirl artwork) stays at ≤0.12–0.15 opacity so the
   text over it keeps ≥4.5:1. Hero sub-text is blush or white, never white at partial opacity.
 - Creator theme colours (`--profile-accent*`, a host's `theme_color`), pass colourways and the logo are
