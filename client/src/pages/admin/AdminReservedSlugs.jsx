@@ -2,13 +2,13 @@ import MeetDropdown from '../../components/ui/MeetDropdown';
 import { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import Ic from '../../components/admin/Ic';
-import { IC } from '../../components/admin/adminNav';
-import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
+import { IC } from '../../components/admin/icons';
+import { PageHeader, Card, Btn, Badge, FilterBar, SearchBox, Table, TableSkeleton, Pager, usePaged, openDetail } from '../../components/admin/ui';
 import {
   getReservedSlugs, createReservedSlug, releaseReservedSlug, checkReservedSlug,
 } from '../../services/api';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
-import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import { Empty, FIELD, Field, H2, LoadError, matches } from './pageBits';
 
 const fmtDate = (s) => {
   if (!s) return '—';
@@ -24,6 +24,8 @@ const REASON_LABEL = {
   reserved_admin: 'reserved (admin)',
   taken: 'already taken',
 };
+
+const KIND_TONE = { admin: 'info', premium: 'warn' };
 
 const emptyForm = { slug: '', kind: 'admin', reason: '', is_prefix: false, premium: false };
 
@@ -114,28 +116,56 @@ const AdminReservedSlugs = () => {
   const categoryEntries = Object.entries(systemCategories || {})
     .filter(([, list]) => Array.isArray(list) && list.length > 0);
 
+  const [search, setSearch] = useState('');
+  const shown = reservations.filter((r) => matches(r, search, ['slug', 'kind', 'reason']));
+  const { rows, pager } = usePaged(shown);
+
+  const openSlug = (r) => openDetail({
+    title: r.slug, subtitle: 'Reserved slug', icon: 'lock', badge: r.kind, badgeTone: KIND_TONE[r.kind] || 'neutral',
+    description: r.reason || 'No reason was recorded.',
+    fields: [
+      { label: 'Prefix match', value: r.is_prefix ? 'Yes, blocks anything starting with this' : 'No' },
+      { label: 'Premium', value: r.premium ? 'Yes, held for assignment' : 'No' },
+      { label: 'Created', value: fmtDate(r.created_at) },
+    ],
+    actions: [{ label: 'Release', onClick: () => release(r) }],
+  });
+
+  const columns = [
+    { key: 'slug', label: 'Slug', render: (r) => <span className="font-mono font-semibold adm-t1">{r.slug}</span> },
+    { key: 'kind', label: 'Kind', render: (r) => <Badge tone={KIND_TONE[r.kind] || 'neutral'}>{r.kind}</Badge> },
+    { key: 'reason', label: 'Reason', render: (r) => r.reason || '—' },
+    { key: 'is_prefix', label: 'Prefix?', className: 'text-center', render: (r) => (r.is_prefix ? 'Yes' : '—') },
+    { key: 'premium', label: 'Premium?', className: 'text-center', render: (r) => (r.premium ? 'Yes' : '—') },
+    { key: 'created_at', label: 'Created', className: 'whitespace-nowrap', render: (r) => fmtDate(r.created_at) },
+    { key: 'actions', label: 'Actions', className: 'text-right', render: (r) => (
+      <button type="button" onClick={(e) => { e.stopPropagation(); release(r); }} title="Release reservation" aria-label={`Release ${r.slug}`}
+        className="adm-focus rounded-sm p-1.5 text-maroon sm:!min-h-0"><Ic d={IC.trash} size={15} /></button>
+    ) },
+  ];
+
   return (
-    <div className="max-w-5xl">
+    <div className="space-y-5">
       <PageHeader
         title="Reserved Slugs"
         subtitle="Reserve usernames / profile slugs so they can never be claimed by a host. Code-protected routes are listed below and cannot be changed here."
       />
 
       {migrationPending && (
-        <div className="mb-5 flex items-start gap-2 bg-[var(--adm-warn-bg)] rounded-sm px-4 py-3 text-sm text-[var(--adm-warn)]">
+        <div className="flex items-start gap-2 bg-[var(--adm-warn-bg)] rounded-sm px-4 py-3 text-sm text-[var(--adm-warn)]">
           <Ic d={IC.alert} size={16} className="mt-0.5 shrink-0" />
           <span>Run migration <code className="font-mono">v3.33_reserved_slugs.sql</code> to enable reservations.</span>
         </div>
       )}
 
       {/* ── Check-a-name tool ──────────────────────────────────── */}
-      <Card className="mb-6">
-        <h2 className="text-sm font-bold adm-t2 mb-3">Check a name</h2>
-        <form onSubmit={runCheck} className="flex flex-wrap gap-2">
-          <input className="fb-input adm-t1 flex-1 min-w-[200px]" placeholder="e.g. admin, my-name"
+      <Card>
+        <h2 className={H2}>Check a name</h2>
+        <form onSubmit={runCheck} className="mt-3 flex flex-wrap gap-2">
+          <input aria-label="Name to check" className={`${FIELD} min-w-[200px] flex-1`} placeholder="e.g. admin, my-name"
             value={checkSlug} onChange={(e) => { setCheckSlug(e.target.value); setCheckResult(null); }} />
-          <Btn type="submit" size="sm" disabled={checking || !checkSlug.trim()} className="shrink-0">
-            <Ic d={IC.search} size={16} strokeWidth={2.5} /> {checking ? 'Checking…' : 'Check'}
+          <Btn type="submit" size="sm" icon="search" disabled={checking || !checkSlug.trim()} className="shrink-0">
+            {checking ? 'Checking…' : 'Check'}
           </Btn>
         </form>
         {checkResult && (
@@ -161,98 +191,61 @@ const AdminReservedSlugs = () => {
       </Card>
 
       {/* ── Create reservation ─────────────────────────────────── */}
-      <Card className="mb-6">
-        <h2 className="text-sm font-bold adm-t2 mb-3">Reserve a slug</h2>
-        <form onSubmit={create} className="space-y-3">
+      <Card>
+        <h2 className={H2}>Reserve a slug</h2>
+        <form onSubmit={create} className="mt-3 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium adm-t2 mb-1">Slug</label>
-              <input className="fb-input adm-t1 text-sm font-mono" placeholder="e.g. support"
+            <Field label="Slug">
+              <input className={`${FIELD} font-mono`} placeholder="e.g. support"
                 value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
-            </div>
-            <div>
-              <label className="block text-xs font-medium adm-t2 mb-1">Kind</label>
+            </Field>
+            <div className="flex min-w-0 flex-col gap-1 text-[12px] adm-t3">Kind
               <MeetDropdown size="sm" ariaLabel="Kind" value={form.kind} onChange={(v) => setForm({ ...form, kind: v })}
                 options={[{ value: 'admin', label: 'Admin' }, { value: 'premium', label: 'Premium' }, { value: 'prefix', label: 'Prefix' }]} />
             </div>
           </div>
-          <div>
-            <label className="block text-xs font-medium adm-t2 mb-1">Reason</label>
-            <input className="fb-input adm-t1 text-sm" placeholder="Why is this reserved?"
+          <Field label="Reason">
+            <input className={FIELD} placeholder="Why is this reserved?"
               value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
-          </div>
+          </Field>
           <div className="flex flex-wrap gap-5">
-            <label className="flex items-center gap-2 text-sm adm-t2">
-              <input type="checkbox" checked={form.is_prefix}
+            <label className="flex items-center gap-2 text-[13px] adm-t2">
+              <input type="checkbox" className="h-4 !min-h-0 !w-4" checked={form.is_prefix}
                 onChange={(e) => setForm({ ...form, is_prefix: e.target.checked })} />
               Prefix match (blocks anything starting with this)
             </label>
-            <label className="flex items-center gap-2 text-sm adm-t2">
-              <input type="checkbox" checked={form.premium}
+            <label className="flex items-center gap-2 text-[13px] adm-t2">
+              <input type="checkbox" className="h-4 !min-h-0 !w-4" checked={form.premium}
                 onChange={(e) => setForm({ ...form, premium: e.target.checked })} />
               Premium (held for assignment)
             </label>
           </div>
-          <Btn type="submit" size="sm" disabled={creating}>
-            <Ic d={IC.plus} size={16} strokeWidth={3} /> {creating ? 'Reserving…' : 'Reserve slug'}
+          <Btn type="submit" size="sm" icon="plus" disabled={creating}>
+            {creating ? 'Reserving…' : 'Reserve slug'}
           </Btn>
         </form>
       </Card>
 
       {/* ── Active reservations ────────────────────────────────── */}
-      <h2 className="text-sm font-bold adm-t2 mb-3">Active reservations</h2>
-      {loading ? (
-        <SkeletonRows />
-      ) : error ? (
-        <p className="adm-t3 text-sm py-10 text-center">Could not load reservations.</p>
-      ) : (
-        <div className="adm-card rounded-md overflow-hidden mb-8">
-          <div className="overflow-x-auto">
-          <table className="adm-table w-full text-sm">
-            <thead>
-              <tr className="adm-th text-left text-xs font-semibold adm-t3">
-                <th className="px-3 py-2">Slug</th>
-                <th className="px-3 py-2">Kind</th>
-                <th className="px-3 py-2">Reason</th>
-                <th className="px-3 py-2 text-center">Prefix?</th>
-                <th className="px-3 py-2 text-center">Premium?</th>
-                <th className="px-3 py-2">Created</th>
-                <th className="px-3 py-2 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {reservations.map((r) => (
-                <tr key={r.id} className="adm-hoverable">
-                  <td className="px-3 py-2.5 font-mono adm-t1">{r.slug}</td>
-                  <td className="px-3 py-2.5">
-                    <Badge tone="neutral">{r.kind}</Badge>
-                  </td>
-                  <td className="px-3 py-2.5 adm-t2">{r.reason || '—'}</td>
-                  <td className="px-3 py-2.5 text-center">{r.is_prefix ? 'Yes' : '—'}</td>
-                  <td className="px-3 py-2.5 text-center">{r.premium ? 'Yes' : '—'}</td>
-                  <td className="px-3 py-2.5 text-xs adm-t3 whitespace-nowrap">{fmtDate(r.created_at)}</td>
-                  <td className="px-3 py-2.5 text-right">
-                    <button onClick={() => release(r)} title="Release reservation"
-                      className="adm-t3 hover:text-[var(--adm-danger)] p-1">
-                      <Ic d={IC.trash} size={16} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {reservations.length === 0 && (
-                <tr><td colSpan={7} className="px-4 py-6 text-sm adm-t3 text-center">No active reservations yet.</td></tr>
-              )}
-            </tbody>
-          </table>
-          </div>
-        </div>
-      )}
+      <section>
+        <h2 className={`${H2} mb-3`}>Active reservations{!loading && !error && ` (${reservations.length})`}</h2>
+        {loading ? <TableSkeleton rows={5} cols={7} /> : error ? (
+          <LoadError onRetry={load}>Could not load the reservations.</LoadError>
+        ) : (
+          <>
+            {reservations.length > 0 && <FilterBar><SearchBox value={search} onChange={setSearch} placeholder="Search slug, kind or reason" className="w-full sm:w-80" /></FilterBar>}
+            <Table columns={columns} rows={rows} rowKey={(r) => r.id} onRowClick={openSlug}
+              empty={<Empty>{reservations.length ? 'No reservation matches that search.' : 'No active reservations yet.'}</Empty>}
+              footer={<Pager {...pager} noun="reservations" />} />
+          </>
+        )}
+      </section>
 
       {/* ── System (code) reservations — read-only, collapsible ── */}
       <div className="adm-card rounded-md overflow-hidden">
-        <button onClick={() => setShowSystem((v) => !v)}
-          className="w-full flex items-center justify-between gap-2 px-4 py-3 adm-th text-left">
-          <span className="text-sm font-bold adm-t2">System (code) reservations</span>
+        <button type="button" aria-expanded={showSystem} onClick={() => setShowSystem((v) => !v)}
+          className="adm-focus w-full flex items-center justify-between gap-2 px-4 py-3 adm-th text-left">
+          <span className="text-base leading-6 font-bold adm-t1">System (code) reservations</span>
           {showSystem ? <Ic d={IC.chevD} size={16} className="adm-t3" /> : <Ic d={IC.chevR} size={16} className="adm-t3" />}
         </button>
         {showSystem && (
