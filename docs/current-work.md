@@ -5,6 +5,14 @@
 _Last updated: 2026-12-24_
 
 
+## Checkout code boxes and phone check — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- Login and all four checkouts (booking, product, course, membership) use `useOtpAnswer()` from `components/common/OtpSlots.jsx`: a refused code shakes the boxes, an accepted one turns them green one by one before the next screen. A network or server failure does neither.
+- Product calls check the code and the product together, so the server tags a wrong code with `field: 'otp'`. Only that tag shakes the boxes.
+- The phone rule is `utils/phone.js`: a +91 number is ten digits starting 6 to 9. A number typed with another country's code still works. A 91 or 0 that autofill adds is dropped on bookings and products.
+
 ## Team profiles: one page for Tithi and the founder — 2026-12-25
 
 > **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.

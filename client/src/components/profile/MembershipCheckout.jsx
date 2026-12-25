@@ -11,6 +11,7 @@
 // amount. The upgrade figure shown is a preview: startMembershipJoin compares it with
 // the server's quote and stops for a look when they differ.
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarClock, Check, CreditCard, FileText, Lock, Users } from 'lucide-react';
 import { sendOtp, updateMe } from '../../services/api';
@@ -128,7 +129,8 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
     if (!name.trim()) next.name = 'Enter your name';
     if (email.trim() && !EMAIL_OK.test(email.trim())) next.email = 'Check your email';
     if (!isPhone(phone)) next.phone = phone.trim() ? PHONE_HINT : 'Enter your mobile number';
-    setErrs(next);
+    // Drawn before the scroll below, which must leave room for the message above the pinned button.
+    flushSync(() => setErrs(next));
     const bad = Object.keys(next)[0];
     if (bad) {
       // On a phone the fields sit under the pass: take them to the first one that needs
