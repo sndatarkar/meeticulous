@@ -36,9 +36,23 @@ describe("/pricing", () => {
     expect(keep).toContain(PRICES.gateway);
   });
 
-  it("answers eight questions and starts with the table closed", () => {
+  // Search engines and AI assistants read the page's own text: it has to say what is
+  // being priced, for whom, and give the whole price in one answer.
+  it("says what it prices and answers the cost question first", () => {
     const { container } = setup();
-    expect(container.querySelectorAll("#faq .faq-q")).toHaveLength(8);
+    expect(container.textContent).toContain("appointment booking software for independent professionals in India");
+    expect(container.querySelector("#faq .faq-q").textContent).toContain("How much does Meeticulous cost?");
+    for (const price of [PRICES.starterCut, PRICES.starterGoods, PRICES.proMonth, PRICES.proYear, PRICES.proCut, PRICES.proGoods, PRICES.founding]) {
+      expect(container.querySelector("#faq").textContent).toContain(price);
+    }
+    for (const to of ["/compare/calendly-alternative", "/compare/topmate-alternative"]) {
+      expect(container.querySelector(`a[href="${to}"]`)).not.toBeNull();
+    }
+  });
+
+  it("answers nine questions and starts with the table closed", () => {
+    const { container } = setup();
+    expect(container.querySelectorAll("#faq .faq-q")).toHaveLength(9);
     expect(container.querySelectorAll(".compare-group[open]")).toHaveLength(0);
   });
 
