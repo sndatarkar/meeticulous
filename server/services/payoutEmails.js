@@ -17,6 +17,8 @@ const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const { formatInr } = require('../utils/bookingEmailExtras');
 const { hostPayoutDue } = require('../lib/hostPayoutDue');
+const { isAllInBooking } = require('../lib/pricingEngine');
+const { proSavingFromCommission } = require('../lib/proSaving');
 
 const BASE = process.env.CLIENT_URL || 'https://meeticulous.com';
 const firstName = (name) => firstNameOf(name, 'there');
@@ -60,12 +62,16 @@ async function sendPayoutSent(booking, amount) {
   if (!(await claim('bookings', 'id', booking.id, 'payout_email_sent_at'))) return;
   const host = await hostContact(booking.host_id);
   if (!host) return;
-  // Free hosts see what this booking cost them in commission — Pro is 0%.
-  const { isFreeSlug, resolveVendorPlan } = require('./planService');
+  // Free hosts see what this booking cost them in commission — Pro is 0%. An all-in
+  // booking's commission also paid the charge and the tax, so there Pro saves only the rest.
+  const { isFreeSlug, resolveVendorPlan, getRate } = require('./planService');
   const commission = Number(booking.commission_applied) || 0;
-  const commissionLine = commission > 0 && isFreeSlug(resolveVendorPlan(host))
-    ? `${rupees(commission)} of this booking went to commission. On Pro it is 0% Meeticulous commission on appointments.`
-    : '';
+  let commissionLine = '';
+  if (commission > 0 && isFreeSlug(resolveVendorPlan(host))) {
+    commissionLine = isAllInBooking(booking)
+      ? `${rupees(commission)} of this booking was our commission, and it also paid the payment charge and the tax. On Pro you would have kept about ${rupees(proSavingFromCommission(commission, await getRate('free', 'appointments')))} more.`
+      : `${rupees(commission)} of this booking went to commission. On Pro it is 0% Meeticulous commission on appointments.`;
+  }
   await emit('PAYOUT_SENT', host, booking.host_id,
     { payout_amount: rupees(amount), dashboard_url: `${BASE}/dashboard/payments/payouts`, commission_line: commissionLine }, booking.id);
 }

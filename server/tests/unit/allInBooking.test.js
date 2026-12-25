@@ -219,6 +219,24 @@ describe('refunds', () => {
     expect(hostPayoutDue(row)).toBe(455);
   });
 
+  test('a cut late-cancel row still says which terms it was on, with or without the column', async () => {
+    const { row } = await afterCapture(PAN);
+    guestCancels(row, 10);
+    delete row.all_in;
+    expect(withPayoutDue(row)).toMatchObject({ all_in: true, vendor_amount: 455, commission_applied: 45 });
+  });
+
+  test('with a PAN the kept share is exactly the unrefunded price less commission, to the paisa', async () => {
+    for (const price of [1234.57, 999.99, 333.33, 777.77, 1501.01]) {
+      const { row } = await afterCapture({ tdsRate: STANDARD, tcsRate: 0.013, price });
+      guestCancels(row, 10);
+      const cut = withPayoutDue(row);
+      const back = round2(price * 0.5);
+      expect(cut.vendor_amount).toBe(round2(price - back - cut.commission_applied));
+      balanced(await refund(row, back));
+    }
+  });
+
   test('a host-borne late cancel is unchanged: the host carries the whole payment charge', async () => {
     const { row } = await afterCapture({ ...PAN, allIn: false });
     guestCancels(row, 10);

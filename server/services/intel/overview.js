@@ -14,6 +14,7 @@
  * to re-prove at every call site.
  */
 const { isPaid, netOf, summarise } = require('./money');
+const { proSavingFromCommission } = require('../../lib/proSaving');
 
 const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const round2 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
@@ -29,7 +30,7 @@ const DAY = 24 * 60 * 60 * 1000;
  * kept" figure is the same number: on Starter it is what they paid, and that is
  * precisely what Pro would have kept for them.
  */
-function commissionLeak(bookings = [], { proYearly = 1199, now = Date.now() } = {}) {
+function commissionLeak(bookings = [], { proYearly = 1199, starterPct = 9, now = Date.now() } = {}) {
   // TRAILING 12 MONTHS, not financial-year-to-date. CA ruling 2026-11-17 (Q2):
   // FY-to-date resets on 1 April, so on 2 April a host who paid ₹40,000 in
   // commission last year is shown ₹0 and told Pro has not paid for itself —
@@ -45,6 +46,11 @@ function commissionLeak(bookings = [], { proYearly = 1199, now = Date.now() } = 
     return Number.isFinite(at) && at >= since;
   });
   const commission = round2(paid.reduce((s, b) => s + n(b.commission_applied), 0));
+  // What Pro would have kept for them: the commission LESS the payment charge and TDS a Pro
+  // host pays. Compared with the price of Pro, never the whole commission.
+  // ponytail: bookings made before all-in also paid the charge on Starter, so for those this
+  // is a little low. It errs on the side that never oversells.
+  const proSaving = proSavingFromCommission(commission, starterPct);
 
   // Run-rate over the window the data actually spans, not a flat 12× of one
   // month — a host two months in would otherwise be shown a wild projection.
@@ -56,13 +62,15 @@ function commissionLeak(bookings = [], { proYearly = 1199, now = Date.now() } = 
   return {
     commissionPaid: commission,
     proCost: proYearly,
-    // How much more commission before Pro has paid for itself. Zero once past.
-    stillToBreakEven: round2(Math.max(0, proYearly - commission)),
-    aheadBy: commission > proYearly ? round2(commission - proYearly) : 0,
+    proSaving,
+    // How much more saving before Pro has paid for itself. Zero once past.
+    stillToBreakEven: round2(Math.max(0, proYearly - proSaving)),
+    aheadBy: proSaving > proYearly ? round2(proSaving - proYearly) : 0,
     // Null, not a guess, under 30 days of history. A projection from a fortnight
     // is noise wearing a decimal point, and this block is an argument for
     // spending money — it cannot be the one that overstates.
     projectedYear,
+    projectedSaving: projectedYear == null ? null : proSavingFromCommission(projectedYear, starterPct),
     window: 'trailing_12_months',
     basis: projectedYear == null
       ? 'Not enough history yet to project a year.'
