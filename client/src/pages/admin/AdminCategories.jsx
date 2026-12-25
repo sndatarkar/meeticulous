@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, Fragment } from 'react';
 import toast from 'react-hot-toast';
-import { Trash2, Clock, Check } from 'lucide-react';
+import { Trash2, Clock, Check } from '../../components/admin/MtIcons';
 import {
   adminListCategories, adminCreateCategory, adminUpdateCategory, adminDeleteCategory,
 } from '../../services/api';

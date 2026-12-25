@@ -11,11 +11,12 @@ import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 import { toastError } from '../../utils/toastError';
 import { sessionCan } from '../../components/admin/adminNav';
+import Ic from '../../components/admin/Ic';
+import { IC } from '../../components/admin/icons';
 
 // Super admin only, as on the server (users.email).
 const canChangeEmail = () => { try { return sessionCan(JSON.parse(localStorage.getItem('bas_admin') || 'null'), 'users.email'); } catch { return false; } };
 
-const PROVIDER_ICON = 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M16 11l2 2 4-4';
 
 const STATUS_FILTER = {
   active:    { label: 'Active',    role: 'host', verified: true,  banned: false },
@@ -58,7 +59,7 @@ const RowActions = ({ p, onEdit, onVerify, onBan, onSeo, onDelete }) => {
       <button ref={btnRef} type="button" onClick={toggle}
         className="inline-flex items-center gap-1 rounded-lg adm-card px-2.5 py-1.5 text-[12px] font-medium adm-t2 adm-hoverable">
         Manage
-        <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+        <Ic d={IC.chevD} size={12} />
       </button>
       {open && (
         <>
@@ -123,7 +124,7 @@ export const ProviderEditModal = ({ entity, onClose, onSaved }) => {
         <div className="flex items-center justify-between border-b adm-border px-5 py-4">
           <h2 className="text-base font-bold adm-t1">Edit provider</h2>
           <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 adm-hoverable" aria-label="Close">
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            <Ic d={IC.x} size={20} />
           </button>
         </div>
         <div className="space-y-4 px-5 py-5">
@@ -165,7 +166,6 @@ const TABS = [
   { key: 'suspended', label: 'Suspended',  to: '/admin/providers/suspended' },
 ];
 const TITLES = { all: 'All Hosts', active: 'Active Hosts', pending: 'Unverified Hosts', suspended: 'Suspended Hosts' };
-const SEARCH_ICON = 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z';
 
 const AdminProviders = () => {
   const { status } = useParams();
@@ -267,9 +267,7 @@ const AdminProviders = () => {
 
       {/* Search — name, phone, or email (server-side, debounced) */}
       <div className="relative mb-4 max-w-md">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 adm-t3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={SEARCH_ICON} />
-        </svg>
+        <Ic d={IC.search} size={16} className="absolute left-3 top-1/2 -translate-y-1/2 adm-t3" />
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
@@ -279,7 +277,7 @@ const AdminProviders = () => {
         {search && (
           <button onClick={() => setSearch('')} aria-label="Clear search"
             className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-[color:var(--adm-text-1)]">
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            <Ic d={IC.x} size={16} />
           </button>
         )}
       </div>
@@ -287,7 +285,7 @@ const AdminProviders = () => {
       {loading ? (
         <div className="adm-card rounded-md p-4"><SkeletonRows /></div>
       ) : providers.length === 0 ? (
-        <AdminEmptyState icon={PROVIDER_ICON} title={debounced ? 'No matches' : (TITLES[active] || 'No hosts')}
+        <AdminEmptyState icon={IC.userCheck} title={debounced ? 'No matches' : (TITLES[active] || 'No hosts')}
           description={debounced ? 'No hosts match that name, phone, or email.' : 'No hosts found for this filter.'} />
       ) : (
         <div className="adm-card rounded-md overflow-hidden">

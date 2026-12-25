@@ -5,6 +5,8 @@
 // actually checks (stop_on_reply / stop_on_convert) as a YES/NO gate, and the
 // terminal Stop Flow. Nothing here is editable and no branch is invented — it
 // only draws the conditions that already run. Theme-aware via the --adm-* tokens.
+import Ic from './Ic';
+import { IC } from './icons';
 
 const T = {
   ink1: 'var(--adm-text-1)', ink2: 'var(--adm-text-2)', ink3: 'var(--adm-text-3)',
@@ -50,10 +52,10 @@ function Node({ tone, icon, title, sub, wait, width = 340 }) {
 }
 
 const ICON = {
-  email: <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m2 7 10 6 10-6" /></svg>,
-  whatsapp: <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.38 8.38 0 0 1-4-1L3 20l1-5.5a8.5 8.5 0 1 1 17-3Z" /></svg>,
-  stop: <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="m5 5 14 14" /></svg>,
-  flag: <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><path d="M4 22v-7" /></svg>,
+  email: <Ic d={IC.mail} size={15} />,
+  whatsapp: <Ic d={IC.chat} size={15} />,
+  stop: <Ic d={IC.ban} size={15} />,
+  flag: <Ic d={IC.flag} size={15} />,
 };
 
 const YN = ({ v }) => (

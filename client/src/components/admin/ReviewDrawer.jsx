@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Badge, Btn } from './ui';
+import Ic from './Ic';
+import { IC } from './icons';
 
 // Side drawer for moderating one review. Shell mirrors SeoDrawer
 // (backdrop + right panel + body-scroll-lock + sticky header).
@@ -50,7 +52,7 @@ const ReviewDrawer = ({ review, busy, onClose, onModerate, onDelete }) => {
             <p className="text-[12px] adm-t3">{DIR_LABEL[r.direction] || r.direction}</p>
           </div>
           <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 adm-hoverable" aria-label="Close">
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            <Ic d={IC.x} size={20} />
           </button>
         </div>
 

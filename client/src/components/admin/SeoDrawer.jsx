@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { adminUpdateServiceSeo, adminUpdateProviderSeo, adminUploadImage } from '../../services/api';
 import { SITE_URL } from '../../utils/seo';
+import Ic from './Ic';
+import { IC } from './icons';
 
 /**
  * SeoDrawer — admin-only SEO + index control for a service or host profile.
@@ -117,7 +119,7 @@ const SeoDrawer = ({ kind, entity, onClose, onSaved }) => {
             <p className="text-[12px] adm-t3">Admin-managed. Hosts can't see these.</p>
           </div>
           <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 adm-hoverable" aria-label="Close">
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            <Ic d={IC.x} size={20} />
           </button>
         </div>
 

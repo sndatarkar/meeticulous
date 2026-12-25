@@ -8,9 +8,10 @@ import { adminGuest360List } from '../../services/api';
 import toast from 'react-hot-toast';
 import { PageHeader, Btn, Badge } from '../../components/admin/ui';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import Ic from '../../components/admin/Ic';
+import { IC } from '../../components/admin/icons';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
-const SEARCH_ICON = 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z';
 const PAGE_SIZE = 20;
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 const fmtPhone = (p) => (p ? `+91 ${p.slice(0, 5)} ${p.slice(5)}` : null);
@@ -61,9 +62,7 @@ const Guest360List = () => {
 
       <div className="mb-4">
         <div className="relative max-w-md">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 adm-t3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={SEARCH_ICON} />
-          </svg>
+          <Ic d={IC.search} size={16} className="absolute left-3 top-1/2 -translate-y-1/2 adm-t3" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -73,7 +72,7 @@ const Guest360List = () => {
           {search && (
             <button onClick={() => setSearch('')} aria-label="Clear search"
               className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-[color:var(--adm-text-1)]">
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+              <Ic d={IC.x} size={16} />
             </button>
           )}
         </div>

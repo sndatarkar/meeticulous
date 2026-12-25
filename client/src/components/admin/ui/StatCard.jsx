@@ -56,7 +56,7 @@ const Info = ({ label, text }) => {
   return (
     <span ref={ref} className="relative z-[2] flex-shrink-0">
       <button type="button" aria-label={`About ${label}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}
-        className={`grid h-5 w-5 place-items-center rounded-full text-[12px] font-bold leading-none transition-colors adm-focus ${open ? 'bg-[var(--mt-maroon)] text-white' : 'adm-badge-info hover:bg-[var(--mt-maroon)] hover:text-white'}`}>i</button>
+        className={`relative grid h-5 !min-h-0 w-5 place-items-center before:absolute before:-inset-3 before:content-[''] rounded-full text-[12px] font-bold leading-none transition-colors adm-focus ${open ? 'bg-[var(--mt-maroon)] text-white' : 'adm-badge-info hover:bg-[var(--mt-maroon)] hover:text-white'}`}>i</button>
       {open && (
         <span role="note" className="adm-pop absolute right-0 top-full z-30 mt-2 block w-60 max-w-[calc(100vw-3rem)] rounded-md bg-[var(--mt-ink)] p-3 text-left text-[12px] leading-relaxed text-white shadow-lg">
           <strong className="mb-1 block font-semibold">{label}</strong>{text}
@@ -103,9 +103,9 @@ const StatCard = ({ label, value, sub, icon, iconColor, change, to, onClick, inf
       </div>
       <div className="mt-3">
         {/* Wraps so a long rupee figure drops under its icon on a phone, never out of the card. */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          {icon && <IconTile icon={icon} iconColor={iconColor} size={19} className="w-9 h-9 sm:w-11 sm:h-11 rounded-sm" />}
-          <p className="font-display text-2xl sm:text-[28px] leading-none font-bold adm-t1 tabular-nums">{value}</p>
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+          {icon && <IconTile icon={icon} iconColor={iconColor} size={19} className="w-9 h-9 sm:w-10 sm:h-10 rounded-sm" />}
+          <p className={`font-display leading-none font-bold adm-t1 tabular-nums ${String(value).length > 9 ? 'text-xl sm:text-[22px]' : 'text-2xl sm:text-[28px]'}`}>{value}</p>
           {change !== undefined && <Change change={change} />}
         </div>
         {(trend || sub) && (

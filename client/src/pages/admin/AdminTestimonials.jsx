@@ -3,11 +3,11 @@ import toast from 'react-hot-toast';
 import { adminGetPlatformReviews, adminModeratePlatformReview } from '../../services/api';
 import AdminEmptyState from '../../components/admin/AdminEmptyState';
 import { PageHeader, Badge, Btn, Skeleton } from '../../components/admin/ui';
+import { IC } from '../../components/admin/icons';
 
 // Testimonials = reviews OF Meeticulous submitted at /submit-review (v3.185).
 // A review reaches the Wall of Love / marketing only when it is Approved here AND
 // its author ticked public consent. Edits by the author return it to Pending.
-const ICON = 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z';
 const SHARE_URL = 'https://meeticulous.com/submit-review';
 
 const TABS = [
@@ -71,7 +71,7 @@ const AdminTestimonials = () => {
       {loading ? (
         <div className="space-y-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24" />)}</div>
       ) : rows.length === 0 ? (
-        <AdminEmptyState icon={ICON}
+        <AdminEmptyState icon={IC.testimonial}
           title="Nothing here yet"
           description="Reviews submitted at /submit-review land here for approval. Only approved reviews with public consent appear on the Wall of Love." />
       ) : (

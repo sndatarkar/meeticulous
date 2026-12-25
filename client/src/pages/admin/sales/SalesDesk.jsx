@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from '../../../components/admin/MtIcons';
 import { toastError } from '../../../utils/toastError';
 import firstNameOf from '../../../utils/firstName';
 import { PageHeader, Card, Skeleton, Badge, Btn } from '../../../components/admin/ui';

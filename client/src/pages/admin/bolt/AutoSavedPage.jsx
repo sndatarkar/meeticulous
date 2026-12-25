@@ -4,7 +4,7 @@
 // self-manages from traffic.
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Pencil } from 'lucide-react';
+import { Pencil } from '../../../components/admin/MtIcons';
 import { adminListBotCache } from '../../../services/api';
 import { Badge, Skeleton } from '../../../components/admin/ui';
 import FaqModal from './FaqModal';

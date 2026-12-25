@@ -15,3 +15,4 @@ export { default as Donut } from './Donut';
 export { default as AnalyticsChart } from './AnalyticsChart';
 export { default as HistoryChart, useHistory } from './HistoryChart';
 export { DetailHost, openDetail, closeDetail } from './DetailPanel';
+export { default as GroupCard } from './GroupCard';
