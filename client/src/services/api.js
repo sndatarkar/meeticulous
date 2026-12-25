@@ -218,7 +218,7 @@ export const rateSupportThread  = (id, data) => API.post(`/support/thread/${id}/
 // browser). Calls onDelta(text) per chunk, onDone({escalate, cited_sources,
 // conversationId, messageId}) at the end, onError({message}) on failure. Returns a
 // promise that resolves when the stream closes; pass an AbortSignal to cancel.
-export async function streamBot({ question, conversationId, visitorId, pageUrl }, { onDelta, onDone, onError, signal } = {}) {
+export async function streamBot({ question, key, conversationId, visitorId, pageUrl }, { onDelta, onDone, onError, signal } = {}) {
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
   const session = JSON.parse(localStorage.getItem('user') || 'null');
   const headers = { 'Content-Type': 'application/json' };
@@ -227,7 +227,7 @@ export async function streamBot({ question, conversationId, visitorId, pageUrl }
   let res;
   try {
     res = await fetch(`${base}/bot/ask/stream`, {
-      method: 'POST', headers, body: JSON.stringify({ question, conversationId, visitorId, pageUrl }), signal,
+      method: 'POST', headers, body: JSON.stringify({ question, key, conversationId, visitorId, pageUrl }), signal,
     });
   } catch (e) {
     if (e.name !== 'AbortError') onError?.({ message: 'network' });
