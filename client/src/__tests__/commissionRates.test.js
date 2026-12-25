@@ -9,6 +9,7 @@ import {
   PLAN_MATRIX, commissionLines,
 } from '../data/plans';
 import { CALC_PLANS } from '../lib/morPricing';
+import { resolvePrices } from './helpers/priceText';
 
 const CLIENT = path.resolve(__dirname, '..', '..');
 const read = (p) => fs.readFileSync(path.join(CLIENT, p), 'utf8');
@@ -53,7 +54,7 @@ describe('commission rates', () => {
     expect(files.length).toBeGreaterThan(200);
     // "N% platform commission", "N% commission per/on paid booking", "Starter takes N%".
     const claim = /(\d+(?:\.\d+)?)% (?:Meeticulous )?platform commission|(\d+(?:\.\d+)?)% commission (?:per|on|applies)\b|\b(?:Starter|Pro)\b (?:plan )?(?:takes|charges|is) (?:a )?(\d+(?:\.\d+)?)%/g;
-    const hits = files.flatMap((f) => read(f).split('\n').flatMap((line, i) => {
+    const hits = files.flatMap((f) => resolvePrices(read(f)).split('\n').flatMap((line, i) => {
       if (/Topmate/.test(line)) return []; // their rates
       return [...line.matchAll(claim)].filter((m) => !ours.includes(Number(m[1] ?? m[2] ?? m[3]))).map((m) => `${f}:${i + 1} "${m[0]}"`);
     }));

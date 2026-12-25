@@ -10,6 +10,7 @@ import { SORTED_RELEASES, RELEASE_NAMES, releaseMatches, releaseIso, peopleFor, 
 const LATEST_ISO = releaseIso(SORTED_RELEASES[0]);
 import './changelog.css';
 import { hasTownFx, playTownFx } from './changelogTownFx';
+import { PRICES } from '../data/plans.js';
 
 // /changelog — public "What's New" as a road trip. A road switchbacks down the
 // page (left→right, right→left, …); each release is a road sign standing on it,
@@ -381,7 +382,7 @@ const Changelog = () => {
             Want all of this for your bookings?
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink/70">
-            Set up your page, sync your calendar and start getting paid — with 0% appointment commission on Pro.
+            Set up your page, sync your calendar and start getting paid — with {PRICES.proCut} appointment commission on Pro.
           </p>
           <Link to="/become-a-host" className="mt-btn mt-5 hover:no-underline">
             Become a host

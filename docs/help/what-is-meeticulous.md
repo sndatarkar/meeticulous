@@ -21,7 +21,7 @@ You set up your services once, share one link, and clients pick a time and pay i
 
 - **Get paid at the moment of booking**, not chased for it afterward.
 - **Phone-first for guests, Google for hosts** — identity that matches how people actually work, no extra passwords.
-- **0% Meeticulous platform commission on appointments on Pro** — the payment gateway fee and TDS/TCS still apply.
+- **{{proCut}} Meeticulous platform commission on appointments on Pro** — the payment gateway fee and TDS/TCS still apply.
 - **Built for India** — payments through Razorpay (UPI, cards, netbanking), and confirmations by email, and on WhatsApp where available.
 
 ## Getting started

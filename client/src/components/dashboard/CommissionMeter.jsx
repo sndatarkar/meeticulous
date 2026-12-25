@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IndianRupee, X } from 'lucide-react';
-import { PREMIUM_PLAN } from '../../data/plans';
+import { PRICES, PREMIUM_PLAN } from '../../data/plans';
 
 const rupees = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const DISMISS_KEY = 'cm_dismissed';
@@ -40,8 +40,8 @@ export default function CommissionMeter({ commissionPaid, isFree, src = 'commiss
     ? `You've paid ${rupees(paid)} in commission — more than Pro costs (${rupees(PREMIUM_PLAN.yearly)}/yr)`
     : `You've paid ${rupees(paid)} in commission`;
   const sub = pastPrice
-    ? 'Go Pro for 0% Meeticulous platform commission on paid appointments.'
-    : 'Pro charges 0% Meeticulous platform commission on paid appointments.';
+    ? `Go Pro for ${PRICES.proCut} Meeticulous platform commission on paid appointments.`
+    : `Pro charges ${PRICES.proCut} Meeticulous platform commission on paid appointments.`;
 
   const dismiss = () => {
     try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignore */ }

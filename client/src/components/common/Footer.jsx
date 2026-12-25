@@ -49,7 +49,7 @@ const COLUMNS = [
       { t: 'Services', href: '/explore/services' },
       { t: 'Products', href: '/explore/products', badge: 'New' },
       { t: 'Courses', href: '/explore/courses', badge: 'New' },
-      { t: 'Membership', soon: true },
+      { t: 'Browse memberships', soon: true },
       { t: 'Categories', href: '/services' },
       { t: 'Leaderboards', href: '/leaderboard' },
       { t: 'Marketplace', soon: true },

@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, CreditCard, Globe, Minus, Smartphone } from 'lucide-react';
-import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../../data/plans';
 import { S, SET_FREE, PAY_OR, commission, inr, cap } from './facts';
 
 const BOOKINGS = PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === 'Paid services, bookings & digital products').free;
@@ -40,8 +40,8 @@ const OURS = {
     ['Commission', `${commission.free} per paid booking`],
   ],
   notes: [
-    <>Clients pay a <b>flat ₹10 Platform Fee</b> (GST included, appointments of ₹300+) per paid booking.</>,
-    <>The indicative <b>gateway charge (~2%)</b> and statutory <b>TDS 0.1%</b> (plus <b>0.5% TCS</b> if <span className="whitespace-nowrap">GST-registered</span>) come off your payout.</>,
+    <>Clients pay a <b>flat {PRICES.platformFee} Platform Fee</b> (GST included, appointments of {PRICES.feeFloor}+) per paid booking.</>,
+    <>The indicative <b>gateway charge of {PRICES.gatewayFull}</b> and statutory <b>TDS {PRICES.tds}</b> (plus <b>{PRICES.tcs} TCS</b> if <span className="whitespace-nowrap">GST-registered</span>) come off your payout.</>,
     <>{PREMIUM_PLAN.name}: {inr(PREMIUM_PLAN.monthly)} / month, {commission.premium} Meeticulous platform commission on appointments.</>,
   ],
 };

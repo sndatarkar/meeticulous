@@ -25,7 +25,7 @@ import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
 import { CHECKED_LABEL, SELL_MORE, CALENDLY_STANDARD } from '../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
 import Checkouts from './calendly/Checkouts';
 import WhatsDifferent from './calendly/WhatsDifferent';
 import Fees from './calendly/Fees';
@@ -72,7 +72,7 @@ const ROWS = [
   ['Commission on appointments', C.commission, `${COMMISSION.free} on ${FREE_PLAN.name}, ${COMMISSION.premium} on ${PREMIUM_PLAN.name}`],
   ['Taking payments', C.payments, 'UPI and cards through Razorpay, on both plans'],
   ['UPI at booking', C.upi, true],
-  ['Fee your client pays', null, `${inr(BOOKING_FEE)}, GST included, on appointments of ₹300 or more`],
+  ['Fee your client pays', null, `${inr(BOOKING_FEE)}, GST included, on appointments of ${PRICES.feeFloor} or more`],
   ['WhatsApp reminders', C.whatsapp, `Yes on ${PREMIUM_PLAN.name}; first 14 days of bookings on ${FREE_PLAN.name}, then email`],
 ];
 

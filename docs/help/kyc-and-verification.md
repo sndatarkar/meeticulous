@@ -10,7 +10,7 @@ product_area: kyc
 
 **What is KYC?** KYC ("Know Your Customer") is identity verification — you upload your ID so we can confirm who you are before money moves.
 
-**Who needs it?** **Hosts only**, and only to **receive payouts**. Guests never do KYC. You can sign up, set up your profile, publish services, and take bookings *without* KYC. Add your **PAN** before your first paid booking, though: without one, TDS is withheld at 5% instead of 0.1%. Selling a paid product, course or membership needs approved KYC first.
+**Who needs it?** **Hosts only**, and only to **receive payouts**. Guests never do KYC. You can sign up, set up your profile, publish services, and take bookings *without* KYC. Add your **PAN** before your first paid booking, though: without one, TDS is withheld at {{tdsNoPan}} instead of {{tds}}. Selling a paid product, course or membership needs approved KYC first.
 
 **So do I need KYC to book, or to become a host?** No. Booking a service needs no KYC. Becoming a host and going live needs no KYC either. KYC gates **payouts** — payouts are automatic, but they can only reach your bank once your KYC is done and Razorpay has activated your payout account. Until then, your earnings keep adding up and are paid out once it's active. See [Getting paid](/help/docs/getting-paid).
 
@@ -61,7 +61,7 @@ Common reasons: unclear or cut-off images, details that don't match your account
 
 **Can I view or delete the documents I uploaded?** No. For security, uploaded documents aren't shown back or downloadable, and there's no self-serve delete — they're stored encrypted and only handled during verification. For removal, contact Support.
 
-**Are my documents safe?** Yes. They're encrypted (AES-256-GCM) in a private store and visible only to authorized reviewers. They're never shared with other users or shown on your public profile.
+**Are my documents safe?** Yes. They're encrypted (AES-256-GCM) in a private store and visible only to authorized reviewers. Other users never see them, and they never appear on your public profile.
 
 ## Common issues
 

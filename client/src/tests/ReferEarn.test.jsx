@@ -81,11 +81,11 @@ describe('the money on the page', () => {
     expect(screen.getAllByText(/500\.00/).length).toBeGreaterThan(0);
   });
 
-  it('keeps saying KYC is required to withdraw', async () => {
+  it('keeps saying KYC is required before rewards are paid', async () => {
     // Every host in production is currently unverified, so this sentence is
     // the difference between an expectation met and a support ticket.
     show();
-    await waitFor(() => expect(screen.getByText(/complete kyc to withdraw/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/complete kyc so we can pay you/i)).toBeInTheDocument());
   });
 });
 
