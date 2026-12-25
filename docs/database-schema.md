@@ -27,6 +27,7 @@ Extends `auth.users`. One row per user (host or guest).
 | theme_color | TEXT | Hex color (plan-gated palette) |
 | is_verified | BOOLEAN | Admin-set verification badge |
 | page_closed | BOOLEAN | Default false. Public page closed, no new sales; buyers keep access (v3.279, `services/hostPage.js`) |
+| reviews_enabled | BOOLEAN | Default true. False = no guest reviews asked for, taken or shown; rows are kept (v3.282, `services/hostReviews.js`) |
 | plan | TEXT | `'explorer'` \| `'creator'` \| `'professional'` |
 | plan_expires_at | TIMESTAMPTZ | Null = no expiry (lifetime) |
 | plan_updated_at | TIMESTAMPTZ | |
@@ -776,6 +777,7 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.282** (`v3.282_host_reviews_enabled.sql`) — **APPLIED 2026-12-25** on the Meeticulous DB (run by the founder in the SQL editor): `profiles.reviews_enabled` boolean, NOT NULL, default true; their check showed all 30 profiles on. Additive. On a database without it every host has reviews on, and switching them off answers 503 `REVIEWS_SETTING_UNAVAILABLE` (the rest of the save is kept).
 - **v3.281** (`v3.281_bot_message_routing.sql`) — **APPLIED 2026-12-25** on the Meeticulous DB (founder approved) and verified: 7 new columns and the index present, RLS still on, all 528 rows kept. Adds route, matched answer, score, tokens and cost to `bot_messages`. Additive.
 - **v3.280** (`v3.280_membership_host_suspended_event.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: event `MEMBERSHIP_HOST_SUSPENDED` present with email and bell on, WhatsApp off. Additive.
 - **v3.279** (`v3.279_host_page_closed.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: `profiles.page_closed` boolean, NOT NULL, default false, no page closed, no anon/authenticated read or write. Additive.
