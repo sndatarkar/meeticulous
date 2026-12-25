@@ -7401,10 +7401,10 @@ export const BLOG_POSTS = [
       "h2": "What happens when someone cancels?"
     },
     {
-      "p": "If you cancel or don't turn up, your client gets everything back, including the Platform Fee. If your client cancels inside your refund window, they get the price back, but not the Platform Fee or the processing charge."
+      "p": "If you cancel or don't turn up, your client gets everything back, including the Platform Fee. If your client cancels 24 hours or more before, they get the full price back, and half from 6 to 24 hours before. The Platform Fee and processing charge aren't returned."
     },
     {
-      "p": "If they cancel late or don't turn up, the [refund and cancellation policy](/refund) decides. Your clients can read your refund rules before they pay, so you don't have to explain them after a missed session."
+      "p": "If they cancel later than that or don't turn up, the [refund and cancellation policy](/refund) decides. The rules are the same for every host, and your clients can read them before they pay, so you don't have to explain them after a missed session."
     },
     {
       "h2": "Who should choose something else?"

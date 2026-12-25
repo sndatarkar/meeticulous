@@ -37,6 +37,9 @@ export const STARTER_GOODS_COMMISSION_PCT = 12;
 export const PRO_GOODS_COMMISSION_PCT = 6;
 // Clients listed in the Starter CRM. Mirrors limits.crm in server/services/planService.js.
 export const STARTER_CRM_CLIENTS = 50;
+// Mirrors limits.free_services and limits.ai_generations (a month) in the same file.
+export const STARTER_FREE_SERVICES = 2;
+export const STARTER_AI_DRAFTS = 10;
 export const STARTER_COMMISSION_RATE = STARTER_COMMISSION_PCT / 100;
 export const PRO_COMMISSION_RATE = PRO_COMMISSION_PCT / 100;
 
@@ -77,6 +80,17 @@ export const TCS_RATE = 0.005;         // §52, GST-registered hosts only
  */
 export const PRO_ANNUAL_BREAKEVEN = Math.round(PRO_YEARLY_INR / 12 / STARTER_COMMISSION_RATE); // 1110
 export const PRO_MONTHLY_BREAKEVEN = Math.round(PRO_MONTHLY_INR / STARTER_COMMISSION_RATE); // 2211
+
+/**
+ * What Pro checkout charges today. Pass the live `open` from useFoundingSpots: the
+ * server routes yearly checkouts to the founding row while places are left.
+ */
+export const proPriceNow = (yearly, foundingOpen) => (
+  !yearly ? PRO_MONTHLY_INR : foundingOpen ? FOUNDING.yearly : PRO_YEARLY_INR
+);
+
+/** Monthly appointment bookings where Starter's commission equals `price`. Say "about". */
+export const breakEvenFor = (price, yearly) => Math.round(price / (yearly ? 12 : 1) / STARTER_COMMISSION_RATE);
 
 const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 const pct = (rate) => `${Number((rate * 100).toFixed(2))}%`;
@@ -182,6 +196,33 @@ export const PREMIUM_PLAN = {
     "Day-21 rebook automation",
     "Creator Intelligence: forecast, win-back, audience & demand",
     "Booking caps per day, week and guest",
+    "Unlimited AI service writing",
+    "Priority support",
+  ],
+};
+
+/**
+ * The short lists on the two plan cards (home and /pricing). Same honesty rule as
+ * PLAN_MATRIX below: only what the server does. tests/planMatrixHonesty.test.js reads both.
+ */
+export const CARD_FEATURES = {
+  free: [
+    "Your own booking page and link",
+    "Unlimited paid services and bookings",
+    "UPI, card and netbanking payments",
+    "Unlimited products, courses and coupons",
+    "Reminders 24 hours and 1 hour before",
+    `WhatsApp reminders for ${STARTER_WHATSAPP_DAYS} days`,
+    `Your ${STARTER_CRM_CLIENTS} most recent clients in one list`,
+    "Payouts to your bank",
+  ],
+  premium: [
+    "WhatsApp reminders on every booking",
+    "Guests reschedule themselves",
+    "Every client, with full history and export",
+    "Booking limits per day, week and guest",
+    "Rebooking reminders on day 21",
+    "Forecast, win-back and demand insights",
     "Unlimited AI service writing",
     "Priority support",
   ],
@@ -294,7 +335,7 @@ export const PLAN_MATRIX = [
       { label: "Online & in-person appointments", free: true, premium: true },
       { label: "UPI & card payments", free: true, premium: true },
       { label: "Paid services, bookings & digital products", free: "Unlimited", premium: "Unlimited" },
-      { label: "Free (₹0) services", free: limited("2 free services — a discovery call, not a whole business at ₹0"), premium: "Unlimited" },
+      { label: "Free (₹0) services", free: limited(`${STARTER_FREE_SERVICES} free services — a discovery call, not a whole business at ₹0`), premium: "Unlimited" },
       { label: "Service categories", free: limited("1 category — your primary profession"), premium: "Unlimited" },
       { label: "Video courses, memberships & coupons", free: true, premium: true },
     ],
@@ -329,7 +370,7 @@ export const PLAN_MATRIX = [
       { label: "Day-3 rebook automation", free: true, premium: true },
       { label: "Day-21 rebook automation", free: false, premium: true },
       { label: "Booking caps per day, week & guest", free: false, premium: true },
-      { label: "AI service writing", free: limited("10 generations a month"), premium: "Unlimited" },
+      { label: "AI service writing", free: limited(`${STARTER_AI_DRAFTS} generations a month`), premium: "Unlimited" },
       { label: "Creator Intelligence — forecast, win-back, audience, demand, cohorts, moves", free: false, premium: true },
     ],
   },

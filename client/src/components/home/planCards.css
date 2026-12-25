@@ -1,0 +1,148 @@
+/* The two plan cards (BlogSeoPricing.jsx). Five rows, shared by both cards through
+   subgrid, so names, prices, buttons, rates and lists line up across the pair. */
+.plan-cards {
+  display: grid;
+  gap: 104px var(--space-7);
+  max-width: 1040px;
+  margin-inline: auto;
+  padding-top: 92px; /* room for the mascots behind the top edges */
+}
+.plan-card {
+  --card-bg: var(--bg-surface);
+  --card-fg: var(--fg-1);
+  --card-fg-2: var(--fg-2);
+  --card-line: var(--border-1);
+  --card-accent: var(--mt-maroon);
+  position: relative;
+  display: grid;
+  gap: var(--space-7);
+  padding: var(--space-8) var(--space-7);
+  border-radius: var(--radius-2xl);
+  color: var(--card-fg);
+}
+/* The card's own ground, so the mascot can stand behind it. */
+.plan-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: var(--stroke-hairline) solid var(--card-line);
+  border-radius: inherit;
+  background: var(--card-bg);
+}
+.plan-card > * { position: relative; z-index: 1; }
+.plan-card--pro {
+  --card-bg: var(--mt-maroon);
+  --card-fg: var(--fg-on-brand);
+  --card-fg-2: var(--fg-on-brand-2);
+  --card-line: var(--mt-maroon);
+  --card-accent: var(--mt-pink);
+}
+.plan-card > .plan-mascot {
+  position: absolute;
+  z-index: -1;
+  top: -84px;
+  right: var(--space-8);
+  width: auto;
+  height: 152px;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.plan-cards { isolation: isolate; }
+
+.plan-card header > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
+.plan-card :is(h2, h3) {
+  margin: 0;
+  color: var(--card-fg);
+  font: var(--weight-black) var(--text-h1)/1.05 var(--font-display);
+  letter-spacing: var(--ls-h1);
+}
+.plan-card header > p { max-width: 38ch; margin: var(--space-3) 0 0; color: var(--card-fg-2); font-size: var(--text-body); line-height: var(--lh-body-s); }
+
+.plan-price > p { margin: 0; font-size: var(--text-body-s); line-height: var(--lh-body-s); color: var(--card-fg-2); text-wrap: pretty; }
+.plan-price > p:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  color: var(--card-fg);
+  font: var(--weight-black) clamp(64px, 8vw, 88px)/1 var(--font-display);
+  letter-spacing: var(--ls-display-l);
+}
+.plan-price > p:first-child > span:last-child { color: var(--card-fg-2); font: var(--weight-semibold) var(--text-body-l)/1 var(--font-body); letter-spacing: 0; }
+.plan-price > p:nth-child(2) { color: var(--card-fg); font-size: var(--text-body); font-weight: var(--weight-semibold); }
+
+/* What we take, as two calendar slots. */
+.plan-rates > p, .plan-list > p { margin: 0 0 var(--space-4); font-size: var(--text-body-s); font-weight: var(--weight-semibold); color: var(--card-fg); }
+.plan-rates dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--slot-gap); margin: 0; }
+.plan-rates dl > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--slot-radius);
+  background: var(--status-open);
+}
+.plan-card--pro .plan-rates dl > div { background: var(--mt-maroon-dark); }
+/* 0% is the reason to pay, so it is the brightest thing on the card after the price. */
+.plan-card--pro .plan-rates dl > div:first-child { background: var(--mt-pink); }
+.plan-card--pro .plan-rates dl > div:first-child :is(dd, dt) { color: var(--mt-maroon-dark); }
+.plan-rates dd { margin: 0; color: var(--card-accent); font: var(--weight-black) var(--text-h1)/1 var(--font-display); letter-spacing: var(--ls-h1); }
+.plan-rates dt { color: var(--card-fg-2); font-size: var(--text-body-s); line-height: 1.35; }
+
+.plan-list { padding-top: var(--space-7); border-top: var(--stroke-hairline) solid var(--card-line); }
+.plan-card--pro .plan-list { border-color: var(--border-on-brand); }
+.plan-list ul { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.plan-list li { display: flex; gap: var(--space-4); font-size: var(--text-body); line-height: 1.4; }
+.plan-list svg { flex: none; margin-top: 1px; color: var(--card-accent); }
+
+.plan-card .mt-btn:hover { text-decoration: none; }
+
+/* Monthly / Yearly */
+.plan-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: none;
+  padding: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--bg-sunken);
+}
+.plan-switch button {
+  position: relative;
+  min-height: 36px;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--fg-2);
+  font: var(--weight-semibold) var(--text-body-s)/1 var(--font-body);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.plan-switch button::after { content: ""; position: absolute; inset: -8px 0; } /* 44px+ tap area */
+.plan-switch button[aria-pressed="true"] { color: var(--mt-maroon); }
+.plan-switch button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.plan-switch__thumb {
+  position: absolute;
+  inset: var(--space-2) 50% var(--space-2) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--mt-white);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.plan-switch[data-yearly="true"] .plan-switch__thumb { transform: translateX(100%); }
+.plan-switch--brand { background: var(--mt-maroon-dark); }
+.plan-switch--brand button { color: var(--fg-on-brand-2); }
+
+@media (min-width: 720px) {
+  .plan-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); row-gap: 0; padding-bottom: var(--space-5); }
+  .plan-card { grid-row: 1 / -1; grid-template-rows: subgrid; row-gap: var(--space-8); padding: var(--space-9) clamp(var(--space-7), 3.4vw, var(--space-9)); }
+  /* Pro stands a little taller, top and bottom; its rows still line up with Starter's. */
+  .plan-card--pro > .plan-mascot { top: -96px; }
+  .plan-card--pro { margin-block: calc(var(--space-5) * -1); padding-block: calc(var(--space-9) + var(--space-5)); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .plan-card:hover > .plan-mascot { transform: translateY(-10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-card:hover > .plan-mascot { transform: none; }
+}
