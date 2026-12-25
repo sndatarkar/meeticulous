@@ -61,7 +61,7 @@ A client you have agreed to meet opens your private link, picks a consultation t
 
 **H2:** How does a client book a legal consultation?
 
-1. **Set your chamber hours:** Open the hours after court and close the rest.
+1. **Set your hours, hide your page:** Open the hours after court. Set profile visibility to Hidden, so only people with the link can find you.
 2. **Send the link privately:** Share it with a client who has approached you, by WhatsApp or email.
 3. **The client books and pays:** They choose in-chambers or online and pay the consultation fee.
 4. **Both sides are reminded:** List the papers to bring in the service description, where the client sees them.
@@ -160,7 +160,7 @@ Meeticulous books the consultation, takes the fee and reminds the client. It doe
 
 **H2:** Reading for advocates
 
-- [What the law says about marketing a law firm](/blog/seo-marketing-for-law-firms)
+- [What a booking link is](/glossary/booking-link)
 - [Consultation fees in India](/blog/consultation-fees-india)
 - [How Meeticulous protects data](/security)
 - [Keep court dates and bookings apart with Google Calendar](/features/google-calendar)
@@ -174,7 +174,7 @@ Meeticulous books the consultation, takes the fee and reminds the client. It doe
 
 ### Is an online booking page allowed under Bar Council of India rules?
 
-We cannot give you that clearance: Rule 36 restricts advertising and soliciting, and how you use the link is your responsibility. We suggest sending it privately to clients who approach you, not promoting it. Check your State Bar Council's guidance first.
+We cannot confirm that it is, because Rule 36 bars advertising and soliciting, and fees and client reviews go beyond the few website details it is understood to allow. Check with your State Bar Council before you create a page. If you go ahead, keep your profile Hidden, send the link only to clients who have already approached you, and do not promote it.
 
 ### Should the consultation fee be separate from the case fee?
 
@@ -191,6 +191,10 @@ Usually any notice, agreement or order they have, an identity document and a sho
 ### Can several lawyers in a firm use one account?
 
 No, one account holds one calendar, so two advocates cannot take clients at the same hour. Each advocate can have their own account and private link.
+
+### Can an advocate switch off client reviews?
+
+Not today: a client can review a completed booking, and you cannot delete that review yourself. Reviews may be a problem under Bar Council rules, so weigh this before you use the page. You can write to our support team about a review that should not be shown.
 
 ### Does Meeticulous store case files or privileged documents?
 
@@ -240,7 +244,8 @@ Add your consultation, set your hours and send the link to the next client who a
 
 ## Needs you
 
-- Ask a lawyer to check the Rule 36 wording before this page goes live.
+- The Rule 36 wording was checked against online reports on 25 December 2026, not the official text, which could not be opened. It takes the cautious side and gives no clearance. It is not legal advice.
+- Product gap: an advocate cannot switch off reviews. A per-host switch would remove the biggest risk on this page.
 - A real quote from a practising advocate, with their consent. Until then the page shows hosts from other professions, named as such.
 
 ## Needs design
