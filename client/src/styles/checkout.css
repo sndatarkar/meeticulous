@@ -166,7 +166,7 @@
 
 /* ── Booked ── */
 .ck-done { font-size: 44px !important; }
-.ck-see { margin-top: 8px !important; color: var(--fg-2); font-family: var(--font-script); font-size: 22px; font-style: italic; line-height: 1.2; }
+.ck-see { margin-top: 8px !important; color: var(--fg-2); font-family: var(--font-display); font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 /* Booked: tick and heading share one line. */
 .ck-donehead { display: flex; align-items: center; gap: 14px; }
 /* The ticket: date and time large, side by side, the service underneath. */
@@ -232,7 +232,7 @@
 .ck-hero__meta { display: flex; align-items: center; gap: 6px; margin-top: 12px !important; color: var(--fg-2); font-size: 13px; }
 .ck-hero__meta svg { flex: none; color: var(--ck-ink); }
 .ck-hero .ck-donehead { gap: 12px; }
-.ck-hero .ck-see { font-size: 20px; }
+.ck-hero .ck-see { font-size: 18px; }
 .ck-holder { display: block; font-family: var(--font-display); font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
 .ck-perks { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13.5px; }
 .ck-perks li { display: flex; align-items: flex-start; gap: 8px; color: var(--fg-1); }
@@ -404,7 +404,7 @@
   .ck-done { font-size: 28px !important; }
   .ck-tick { width: 32px; height: 32px; }
   .ck-tick svg { width: 18px; height: 18px; }
-  .ck-see { margin-top: 2px !important; font-size: 18px; }
+  .ck-see { margin-top: 2px !important; font-size: 17px; }
   .ck-ticket { margin: 12px 0 8px; padding: 12px 16px; border-radius: 18px; }
   .ck-ticket__when { margin-top: 8px; }
   .ck-ticket__when b { font-size: 22px; }

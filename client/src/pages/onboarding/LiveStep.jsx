@@ -186,7 +186,7 @@ const LiveStep = () => {
           )}
           <h1 className="mt-5 font-display text-primary text-[clamp(30px,5vw,44px)] font-extrabold leading-[1.1] tracking-tight">
             {published
-              ? <>You’re live{firstName ? `, ${firstName}` : ''}<span className="font-serif font-normal italic tracking-normal text-rose">!</span></>
+              ? <>You’re live{firstName ? `, ${firstName}` : ''}<span className="text-rose">!</span></>
               : <>Your page is <span className="text-primary-cta">up.</span></>}
           </h1>
           <p className="mx-auto mt-2.5 max-w-md text-[15px] text-muted">
