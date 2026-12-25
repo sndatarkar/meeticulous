@@ -100,7 +100,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: Clock3, value: '24/7', label: 'Consultations booked, even mid-hearing' },
       { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
 
@@ -294,7 +294,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Appointments booked, even after clinic hours' },
       { icon: TrendingDown, value: '1 in 5', label: 'Appointments go no-show industry-wide — reminders win them back' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your clinic page' },
     ],
 
@@ -485,7 +485,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Sessions booked, even between engagements' },
       { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
 
@@ -676,7 +676,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Appointments booked, even after closing' },
       { icon: TrendingDown, value: 'Fewer', label: 'No-shows, thanks to upfront payment + reminders' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your salon page' },
     ],
 
@@ -867,7 +867,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Calls booked, across any client time zone' },
       { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
 
@@ -1058,7 +1058,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Sessions booked, any hour' },
       { icon: TrendingDown, value: 'Fewer', label: 'No-shows, thanks to prepaid + reminders' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
 
@@ -1233,7 +1233,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Lessons & demos booked, any hour' },
       { icon: TrendingDown, value: 'Fewer', label: 'No-shows, thanks to prepaid + reminders' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
@@ -1321,7 +1321,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Shoots booked, even between sessions' },
       { icon: TrendingDown, value: 'Fewer', label: 'Cancellations, thanks to upfront payment' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
@@ -1407,7 +1407,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Consultations booked, any hour' },
       { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
@@ -1493,7 +1493,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Discovery calls booked, any hour' },
       { icon: Wallet, value: 'Upfront', label: 'Paid strategy sessions, money in first' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
