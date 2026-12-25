@@ -4,7 +4,7 @@
  * (paid) or the join runs (free) → crew → "You're in". jsdom has no media queries,
  * so this is the phone layout: the pay button is the swipe (keyboard/AT click works).
  */
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, configure } from '@testing-library/react';
 import { vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
@@ -22,6 +22,9 @@ vi.mock('../utils/loadRazorpay', () => ({ default: vi.fn().mockResolvedValue(tru
 
 import { sendOtp, joinMembership, createMembershipSubscription, syncMembershipSubscription } from '../services/api';
 import MembershipCheckout from '../components/profile/MembershipCheckout';
+
+// The green boxes hold the page for OTP_GOOD_MS before it moves on.
+configure({ asyncUtilTimeout: 3000 });
 
 const HOST = { name: 'Shubham Datarkar', username: 'sndatarkar', profile_image: '', theme_color: '#960D32' };
 const FREE = { id: 'free1', name: 'Friends', type: 'free', price_inr: null, perks: ['Weekly notes'], position: 0 };
@@ -133,8 +136,48 @@ describe('membership checkout', () => {
     fillDetails();
     fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
     fireEvent.change(await screen.findByLabelText('6-digit code'), { target: { value: '123456' } });
+    await waitFor(() => expect(document.querySelector('.otp-slots').className).toContain('is-bad'));
     await waitFor(() => expect(screen.getByLabelText('6-digit code').value).toBe(''));
+    expect(document.querySelector('.otp-slots').className).not.toMatch(/is-/);
+    expect(screen.getByRole('alert').textContent).toBe('Invalid code'); // under the boxes, kept after they clear
     expect(createMembershipSubscription).not.toHaveBeenCalled();
+  });
+
+  test('a right code turns the boxes green, holds the screen still, then the payment opens', async () => {
+    auth.loginWithOtp.mockImplementation(async () => { auth.user = { id: 'u1', name: 'Riya Sharma' }; return auth.user; });
+    renderCheckout();
+    fillDetails();
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    fireEvent.change(await screen.findByLabelText('6-digit code'), { target: { value: '123456' } });
+    await waitFor(() => expect(document.querySelector('.otp-slots').className).toContain('is-good'));
+    expect(screen.getByText('Step 2 of 2')).toBeTruthy();
+    expect(createMembershipSubscription).not.toHaveBeenCalled();
+    await waitFor(() => expect(rzp).toBeTruthy());
+  });
+
+  test('the message is on the page before the page scrolls to it', () => {
+    renderCheckout();
+    fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Riya' } });
+    const phone = screen.getByLabelText('Mobile number');
+    let shown;
+    phone.scrollIntoView = () => { shown = screen.queryByText('Enter your mobile number'); };
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    expect(shown).toBeTruthy();
+  });
+
+  test('takes a number only if login would', async () => {
+    renderCheckout();
+    fillDetails();
+    const phone = screen.getByLabelText('Mobile number');
+    for (const v of ['5876543210', '1234567890', '98765432101']) {
+      fireEvent.change(phone, { target: { value: v } });
+      fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+      expect(await screen.findByText('Enter a 10-digit mobile number that starts with 6, 7, 8 or 9.')).toBeTruthy();
+    }
+    expect(sendOtp).not.toHaveBeenCalled();
+    fireEvent.change(phone, { target: { value: '98765 43210' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    await waitFor(() => expect(sendOtp).toHaveBeenCalledTimes(1));
   });
 
   const end = () => new Date(Date.now() + 18 * 86400000 - 60000).toISOString();

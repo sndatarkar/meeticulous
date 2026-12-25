@@ -151,6 +151,15 @@ describe('freeDownload — no file, no token', () => {
   });
 });
 
+test('freeDownload: a wrong code is tagged as the code, so checkout can say so', async () => {
+  const spy = jest.spyOn(require('../../utils/otpStore'), 'verifyContact').mockResolvedValue({ valid: false });
+  const r = res();
+  await freeDownload({ body: { product_id: 'prod_1', buyer_email: 'b@x.com', otp: '000000' } }, r);
+  expect(r.status).toHaveBeenCalledWith(400);
+  expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ field: 'otp' }));
+  spy.mockRestore();
+});
+
 describe('downloadProduct — files in R2', () => {
   const HOST = '11111111-2222-3333-4444-555555555555';
   const OTHER = '99999999-8888-7777-6666-555555555555';
