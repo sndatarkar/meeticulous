@@ -108,3 +108,14 @@ test('F-06 pay-route: transitions payout_requests approved -> paid with reconcil
   expect(updatePatch).toMatchObject({ status: 'paid', amount: 600, paid_by: 'adm1', payment_reference: 'route:bk1' });
   expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ status: 'paid', amount: 600 }));
 });
+
+// A referral reward has no guest payment behind it. The Route button pays BOOKINGS up to the
+// amount, so using it on a reward would pay the host's bookings and record the reward as paid.
+test('pay-route: refuses a referral reward', async () => {
+  const { REWARD_PAYOUT_NOTE } = require('../../services/referralService');
+  supabaseAdmin.from.mockReturnValue(fetchChain({ id: 'p1', status: 'approved', host_id: 'h1', amount: 150, notes: REWARD_PAYOUT_NOTE }));
+  const res = mockRes();
+  await ctrl.releasePayoutViaRoute({ params: { id: 'p1' }, admin }, res);
+  expect(res.status).toHaveBeenCalledWith(409);
+  expect(res.json.mock.calls[0][0].message).toMatch(/bank transfer/i);
+});
