@@ -388,6 +388,14 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
 
 /* Dark content-area default ink — replaces the deleted legacy override */
 .admin-shell.dark .admin-main { color: var(--adm-text-2); }
+/* Tables clip sideways scroll, which also cut off a dropdown opened in a row. While one is open:
+   wide screens stop clipping, small ones make room below so the sideways scroll stays put. */
+.admin-shell .overflow-x-auto:has(td .mt-dd[data-open="true"]) { padding-bottom: 15rem; }
+@media (min-width: 1024px) {
+  .admin-shell .overflow-x-auto:has(td .mt-dd[data-open="true"]) { overflow: visible; padding-bottom: 0; }
+  .admin-shell .adm-card:has(> .overflow-x-auto td .mt-dd[data-open="true"]) { overflow: visible; clip-path: inset(0 0 -20rem 0 round var(--radius-md) var(--radius-md) 0 0); }
+  .admin-shell .adm-card:has(> .overflow-x-auto td .mt-dd[data-open="true"]) > :last-child { border-radius: 0 0 var(--radius-md) var(--radius-md); }
+}
 /* A pop-up's backdrop inside a spaced stack must still cover the whole screen. */
 .admin-shell .fixed.inset-0 { margin: 0 !important; }
 /* Pages write links as `text-maroon`, which is unreadable on the wine cards. Light chips and white panels keep maroon. */

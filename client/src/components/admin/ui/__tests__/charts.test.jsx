@@ -92,7 +92,8 @@ test('the pie is offered only for parts of one total', () => {
   expect(screen.queryByRole('tab', { name: 'Pie' }) || screen.queryByRole('button', { name: 'Pie' })).toBeNull();
   rerender(<AnalyticsChart {...p} parts={['a', 'b']} />);
   fireEvent.click(screen.queryByRole('tab', { name: 'Pie' }) || screen.getByRole('button', { name: 'Pie' }));
-  expect(screen.getByText('90')).toBeTruthy(); // 30 + 60, without the 90 of "All" on top
+  expect(screen.queryByText('180')).toBeNull(); // 30 + 60, without the 90 of "All" on top
+  expect(screen.getAllByText('90').length).toBe(2); // the All tile and the pie's middle
 });
 
 test('a count axis keeps whole steps', () => {
