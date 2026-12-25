@@ -1,0 +1,168 @@
+{
+  "rows": [
+    {
+      "table": "bot_faqs",
+      "column": "answer",
+      "id": "43393730-4190-4745-8823-22fcb45144fd",
+      "label": "how much is host+?",
+      "edits": [
+        [
+          "9% per paid appointment (12% on products, courses and memberships)",
+          "9% per paid appointment, which covers the payment charge, GST, TDS and TCS once your PAN is on file (12% on products, courses and memberships)"
+        ],
+        [
+          "**0% Meeticulous platform commission on appointments**, with no monthly limit,",
+          "**0% Meeticulous platform commission on appointments**, with no monthly limit (the payment charge and TDS/TCS come off your payout),"
+        ],
+        [
+          "is everything included — gateway fees and taxes are on us; your invoice shows",
+          "is everything included, the payment charge and taxes too. Your invoice shows"
+        ]
+      ]
+    },
+    {
+      "table": "bot_faqs",
+      "column": "answer",
+      "id": "a51a33f5-4f93-4352-950e-3f4f74f3f8e7",
+      "label": "how you are better than topmate.io?",
+      "edits": [
+        [
+          "- **0% Meeticulous platform commission on appointments on Pro** (gateway charges and TDS/TCS apply separately).",
+          "- **One 9% on Starter** that covers the payment charge, GST, TDS and TCS. You charge ₹1,000, you get ₹910 (with your PAN on file). Topmate's 10% has GST and the payment charge added to it, so you'd get about ₹858.\n- **0% Meeticulous platform commission on appointments on Pro**. Only the payment charge and TDS/TCS come off your payout."
+        ]
+      ]
+    },
+    {
+      "table": "bot_faqs",
+      "column": "answer",
+      "id": "77e4b416-078a-447a-b725-295d2fd0079c",
+      "label": "i need money",
+      "edits": [
+        [
+          "(gateway charges and TDS/TCS still apply). On the free **Starter** plan, a small commission applies per booking instead.",
+          "(only the payment charge and TDS/TCS come off your payout). On the free **Starter** plan it's 9% per booking, and that covers the payment charge, GST, TDS and TCS: you charge ₹1,000, you get ₹910 (with your PAN on file)."
+        ]
+      ]
+    },
+    {
+      "table": "bot_faqs",
+      "column": "answer",
+      "id": "045cf08d-d4ea-466f-862e-1fe0e89de473",
+      "label": "is it free",
+      "edits": [
+        [
+          "Catch: a **9% commission** per paid appointment (12% on products, courses and memberships) keeps it free.",
+          "Catch: we take **9% of each paid appointment** (12% on products, courses and memberships). That covers the payment charge, GST, TDS and TCS: you charge ₹1,000, you get ₹910 (with your PAN on file)."
+        ]
+      ]
+    },
+    {
+      "table": "bot_faqs",
+      "column": "answer",
+      "id": "3d86fc4a-0bb7-4297-9f07-33e04662c7b0",
+      "label": "plans pricing",
+      "edits": [
+        [
+          "A **9% commission** applies per paid appointment (12% on products, courses and memberships).",
+          "We take **9% per paid appointment**, which covers the payment charge, GST, TDS and TCS: you charge ₹1,000, you get ₹910 (with your PAN on file). Products, courses and memberships are 12%."
+        ],
+        [
+          "is everything included — gateway fees and taxes are on us; your invoice shows the full breakdown. On appointments, the gateway fee and TDS/TCS apply on both plans.",
+          "is everything included, the payment charge and taxes too. Your invoice shows the full breakdown. On Pro appointments, the payment charge and TDS/TCS come off your payout."
+        ],
+        [
+          "taking over about ₹1,110 a month in appointments? Pro already costs less than the 9%.",
+          "taking over about ₹1,530 a month in appointments? Pro already costs less than Starter."
+        ]
+      ]
+    },
+    {
+      "table": "bot_faqs",
+      "column": "answer",
+      "id": "7ba85bc2-a611-4312-84fb-472996c6ddda",
+      "label": "price",
+      "edits": [
+        [
+          "no upfront cost, 9% commission per paid appointment.",
+          "no upfront cost, 9% per paid appointment. The 9% covers the payment charge, GST, TDS and TCS: you charge ₹1,000, you get ₹910 (with your PAN on file)."
+        ],
+        [
+          "however much you earn (gateway fee and TDS/TCS still apply). Paying yearly and taking over about ₹1,110 a month in appointments? Pro already costs less than the 9%.",
+          "however much you earn (the payment charge and TDS/TCS come off your payout). Paying yearly and taking over about ₹1,530 a month in appointments? Pro already costs less than Starter."
+        ]
+      ]
+    },
+    {
+      "table": "bot_faqs",
+      "column": "answer",
+      "id": "fa51e9a2-f6ff-40be-9b49-16761f0aca73",
+      "label": "what does it cost",
+      "edits": [
+        [
+          "- **Starter** — ₹0 forever (+9% per paid appointment)",
+          "- **Starter** — ₹0 forever, then 9% per paid appointment. That covers the payment charge, GST, TDS and TCS: you charge ₹1,000, you get ₹910 (with your PAN on file)"
+        ],
+        [
+          "0% Meeticulous platform commission on appointments, no limit\n",
+          "0% Meeticulous platform commission on appointments, no limit (the payment charge and TDS/TCS come off your payout)\n"
+        ],
+        [
+          "taking over about ₹1,110 a month in appointments? Pro already costs less than the 9%.",
+          "taking over about ₹1,530 a month in appointments? Pro already costs less than Starter."
+        ]
+      ]
+    },
+    {
+      "table": "blogs",
+      "column": "body",
+      "id": "20b76e87-87c2-4c84-84bf-2607420d2cc5",
+      "label": "introducing-free-ai-appointment-booking-app",
+      "edits": [
+        [
+          "Starter is free and takes a 9% platform commission only when a client actually pays you, and Pro takes 0% commission on appointments for a flat monthly or yearly price.",
+          "Starter is free and takes 9% only when a client actually pays you, with the payment charge, GST, TDS and TCS included once your PAN is on file. Pro takes 0% commission on appointments for a flat monthly or yearly price, and you pay only the payment charge and tax."
+        ]
+      ]
+    }
+  ],
+  "newFaqs": [
+    "9% me kya",
+    "9% mein kya",
+    "what does the 9% cover",
+    "what is included in the 9%"
+  ],
+  "repoPosts": {
+    "accept-upi-payment-before-appointment": "cf58fea5bf482f4b8fa9ed961422593c",
+    "best-platform-to-sell-digital-products-india": "5b96ef2c214be72baadedf2352981ee9",
+    "cal-com-alternatives-india": "52e47d0572cb1793ce45f0935b0ecc7b",
+    "digital-product-ideas-india": "17a40ea91b1009007932677fed1577d1",
+    "digital-products": "d4173c76aa23582823d718a33a288e66",
+    "get-started-with-meeticulous": "daab83c794eb069d550819c0f2bae443",
+    "how-to-ask-clients-for-feedback": "0e0d4afb267e069ea9ce40ef23c725ae",
+    "how-to-ask-customers-for-reviews": "7aa1764d277a8a351a0d371623e3016e",
+    "how-to-create-digital-products": "2fdc72eb946d6901a334cdd1ce56f7e0",
+    "how-to-get-clients": "34861006e89cef7cd91c963203779fc9",
+    "how-to-get-clients-as-a-consultant": "baddedca02d4885dc5d38a40aad1d6a5",
+    "how-to-get-clients-as-a-freelancer": "999897f4af1fcbfd2cbc12d8629db194",
+    "how-to-get-clients-for-ca-firm": "176b06bda5cc47693c9e1192a441ddfd",
+    "how-to-get-clients-for-digital-marketing": "ab6c4358f3bc38cacc34befd7cb57f7c",
+    "how-to-get-clients-for-web-development": "1a2e9bda0c1c7ac5840478ae8fc94676",
+    "how-to-get-coaching-clients": "3b3412cd6d259604bf2f886c3535b96f",
+    "how-to-get-interior-design-clients": "486e8b6332e218d811070ff3390f7f3d",
+    "how-to-get-international-clients": "05f091856fc33575286c08a4463b6953",
+    "how-to-market-digital-products": "de8ab6aa6d98822361a1ea2f2e07b7ee",
+    "how-to-sell-digital-products-online": "86994574c5a475aafe179d64f0960b8e",
+    "how-to-thank-customers-for-feedback": "8f91e8b3f21104f968e75767984044d5",
+    "paid-appointment-booking-apps-india": "321db31004a28a5a8ea6d6d9897757b9",
+    "sell-courses-and-consultations-india": "a6b59b40497fa4513d99c070dca5e68f",
+    "topmate-alternatives-india": "1e20041deec235e65e2ac5b0e8119d7b",
+    "upi-appointment-booking-apps-india": "285d585fddd6d0e72b6f41bdc905a598"
+  },
+  "emails": [
+    "SUBSCRIPTION_EXPIRING",
+    "UPGRADE_COMMISSION_NUDGE",
+    "PRO_UPGRADE_CLIENTS",
+    "FOUNDING_SPOTS_LOW",
+    "PRO_UPGRADE_FOUNDER"
+  ]
+}
