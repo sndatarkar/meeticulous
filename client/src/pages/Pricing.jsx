@@ -127,6 +127,7 @@ const FREE_LIMITS = [
 
 // `rupee`: only useful to someone paying in rupees. Answers follow docs/help and /refund.
 const FAQS = [
+  { q: "How much does Meeticulous cost?", a: `Meeticulous Starter is free. There is no monthly fee, and we take ${PRICES.starterCut} of each paid appointment and ${PRICES.starterGoods} of each product, course or membership sale. Meeticulous Pro is ${PRICES.proMonth} a month or ${PRICES.proYear} a year, GST included, with ${PRICES.proCut} Meeticulous platform commission on appointments and ${PRICES.proGoods} on products, courses and memberships. The first ${PRICES.foundingPlaces} Pro customers pay ${PRICES.founding} a year, locked for life. On appointments, the payment gateway charge and TDS/TCS are separate on both plans.`, rupee: true },
   { q: "What do I actually keep?", a: `On a ₹1,000 appointment, ${EXAMPLE_PAYOUTS.starter} on Starter and ${EXAMPLE_PAYOUTS.pro} on Pro, with your PAN on file and no GST registration. Our commission (${PRICES.starterCut} or ${PRICES.proCut}), the payment gateway charge of ${PRICES.gatewayFull} and TDS of ${PRICES.tds} come off your price. On products, courses and memberships everything is included in our ${PRICES.starterGoods} or ${PRICES.proGoods}.` },
   { q: `Who pays the ${PRICES.platformFee}?`, a: `Your client. It is our ${PLATFORM_FEE_LABEL}, GST included, on appointments of ${PRICES.feeFloor} or more. There is none on cheaper appointments, free services, products, courses or memberships.` },
   { q: "When do I get paid?", a: "Your share goes to your bank 24 hours after the session ends, on its own. Money from products, courses and memberships goes out 7 days after the sale. Finish KYC first; until then your earnings are kept for you." },
@@ -152,8 +153,8 @@ export default function Pricing() {
   return (
     <div className="pricing-page bg-canvas">
       <Seo
-        title="Pricing — Meeticulous | Start free. Go Pro as you grow."
-        description={`Starter is free. ${FOUNDING_PRICE_LINE}`}
+        title="Meeticulous Pricing: Appointment Booking Software in India"
+        description={`Appointment booking software priced in rupees. Starter is free with ${PRICES.starterCut} commission on appointments. Pro is ${PRICES.proYear} a year with GST, or ${PRICES.founding} for the first ${PRICES.foundingPlaces}.`}
         image={ogCard('pricing')}
         canonical={`${SITE_URL}/pricing`}
         jsonLd={[JSON_LD, faqJsonLd({ faqs }), marketingEntityJsonLd("/pricing")]}
@@ -164,7 +165,7 @@ export default function Pricing() {
           Pay nothing until you get <HeadlineFlow drawing="drift">paid.</HeadlineFlow>
         </h1>
         <p className="mx-auto mt-6 max-w-[34rem] text-lg leading-relaxed text-ink/75">
-          Starter has no monthly fee. We take {PRICES.starterCut} of an appointment when your client pays, and nothing when nobody books.
+          Meeticulous is appointment booking software for independent professionals in India. Starter has no monthly fee. We take {PRICES.starterCut} of an appointment when your client pays, and nothing when nobody books.
         </p>
         <Link to={ROUTE_START} className="mt-btn mt-btn--l mt-8 hover:no-underline">
           Get your booking link <ArrowRight size={20} aria-hidden="true" />
@@ -344,6 +345,11 @@ function Compare({ intl, founding }) {
           <Link to="/enterprise" className="font-semibold text-primary">Talk to sales →</Link>
           {" "}Want to know how we handle money and data?{" "}
           <Link to="/security" className="font-semibold text-primary">See our security page →</Link>
+        </p>
+        <p className="mt-3 text-center text-sm text-muted">
+          Choosing between tools? Compare Meeticulous with{" "}
+          <Link to="/compare/calendly-alternative" className="font-semibold text-primary">Calendly</Link>{" "}or{" "}
+          <Link to="/compare/topmate-alternative" className="font-semibold text-primary">Topmate</Link>.
         </p>
       </div>
     </section>

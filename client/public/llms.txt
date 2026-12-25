@@ -15,7 +15,7 @@ Key facts:
 
 - [Home](https://meeticulous.com/): What Meeticulous is — features, pricing and how booking works.
 - [Appointment booking software](https://meeticulous.com/appointment-booking-software): Overview of scheduling, UPI payments and reminders for Indian professionals.
-- [Pricing](https://meeticulous.com/pricing): Full plan comparison — Starter and Pro.
+- [Pricing](https://meeticulous.com/pricing): Starter is free with {{starterCut}} commission on appointments. Pro is {{proMonth}} a month or {{proYear}} a year, GST included, with {{proCut}} Meeticulous platform commission on appointments. Every limit and fee, side by side.
 - [Host fees](https://meeticulous.com/host-fees): Commission, Platform Fee, gateway fee and TDS/TCS, line by line.
 - [How it works](https://meeticulous.com/how-it-works): Host setup and guest booking, step by step.
 - [Solutions](https://meeticulous.com/solutions): Booking setups by profession.
