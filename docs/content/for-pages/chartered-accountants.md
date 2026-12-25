@@ -26,7 +26,7 @@
 
 **H1:** Appointment booking for chartered accountants. No more payment screenshots.
 
-A client chooses a tax, GST or audit consultation and pays your fee by UPI, card or netbanking. You stop matching screenshots to names in the middle of filing season.
+A client chooses a tax, GST or accounts consultation and pays your fee by UPI, card or netbanking. You stop matching screenshots to names in the middle of filing season.
 
 **Main button:** Create your booking page
 
@@ -38,7 +38,7 @@ A client chooses a tax, GST or audit consultation and pays your fee by UPI, card
 
 ## 2. Services
 
-*Goes in: section 2 of the live page, now headed "Appointment booking software for chartered accountants, built around how you work.". Keep the two groups: "Advisory and consultations" for the first six, "Filing, audit and compliance" for the last six.*
+*Goes in: section 2 of the live page, now headed "Appointment booking software for chartered accountants, built around how you work.". Keep the two groups: "Advisory and consultations" for the first six, "Filing, books and compliance" for the last six. The word audit is out of the heading, because that work is reserved for CAs and has stricter publicity rules.*
 
 **H2:** Which CA consultations can clients book?
 
@@ -51,7 +51,7 @@ A client chooses a tax, GST or audit consultation and pays your fee by UPI, card
 - **Capital gains call:** Shares, property or funds sold during the year.
 - **Yearly review meeting:** Last year's return and what to change this year.
 - **ITR filing meeting:** Go through Form 16, AIS and bank interest together.
-- **Audit discussion:** Open points and pending papers before you sign.
+- **Accounts review meeting:** Go through open points in the books before the year closes.
 - **Company registration call:** Names, directors and documents needed to begin.
 - **Bookkeeping review:** Check the ledgers before they reach the return.
 - **Notice consultation:** Read an income tax or GST notice with the client.
@@ -65,7 +65,7 @@ A client chooses a tax, GST or audit consultation and pays your fee by UPI, card
 
 **H2:** How does a client book their CA?
 
-1. **Set up your services:** Add each consultation with its fee and the papers a client must keep ready.
+1. **Set up your services:** Add each consultation and the papers to keep ready. Choose Hidden under profile visibility, so the page opens only from your link.
 2. **Clients book and pay:** They choose an open hour and pay, with no screenshot to send.
 3. **Reminders go out:** The client is told a day before and an hour before, so Form 16 is in hand.
 
@@ -92,7 +92,7 @@ Google Calendar keeps client visits and due-date work off your page. An online t
 - **Two clients at 4 pm: not possible:** The first to pay gets the hour.
 - **Bookings after office hours:** Salaried clients choose their slot at night.
 - **Clean paperwork:** We invoice only our own fee. You invoice your professional fee.
-- **One link for every service:** ITR, GST and audit meetings sit on one page.
+- **One link for every service:** ITR, GST and advisory meetings sit on one page.
 
 ## 6. Proof
 
@@ -166,7 +166,7 @@ Meeticulous is not accounting, tax filing or practice management software. It ha
 **H2:** Worth reading before filing season
 
 - [Booking software for chartered accountants, explained](/blog/booking-software-for-chartered-accountants)
-- [How to get clients for a CA firm](/blog/how-to-get-clients-for-ca-firm)
+- [Block filing days on your calendar](/features/google-calendar)
 - [GST calculator](/tools/gst-calculator)
 - [How reminders work](/features/notifications)
 - [Booking for lawyers](/for/lawyers)
@@ -183,7 +183,7 @@ List the consultation with its fee and let the client pay by UPI, card or netban
 
 ### Does ICAI allow a CA to share a booking link with fees on it?
 
-Take care here: ICAI restricts advertising, and fees should not appear in advertisements or posted particulars. We suggest sending the link one-to-one to clients who ask to meet you, and keeping it off public pages. Check current ICAI guidance for your practice.
+We cannot confirm that for your practice, because ICAI restricts advertising and is understood not to allow fees or client testimonials on a CA's website. Read the ICAI Code of Ethics that applies from 1 April 2026, or ask ICAI, before you start. If you go ahead, keep the profile Hidden, do not list audit or attestation work, and send the link only to a client who asks to meet.
 
 ### What are the exact charges for a CA?
 
@@ -192,6 +192,10 @@ Meeticulous has no monthly fee on Starter, which takes a 9% commission on each p
 ### Can all the CAs in my firm take bookings on one account?
 
 No, one account has one calendar, and bookings are not assigned to team members. Each CA can run a separate account and link.
+
+### Will client reviews show on a CA's page?
+
+They can, because a client may review a completed booking and you have no switch to turn this off. Do not ask for reviews or share them. Contact our support team if one needs to be looked at.
 
 ### Can I block my calendar during due-date weeks?
 
@@ -245,7 +249,8 @@ Add your tax consultation now, before the season starts, and send the link when 
 
 ## Needs you
 
-- Confirm you are happy with the ICAI wording. It keeps the warning that is on the page today.
+- The ICAI wording was checked against online reports on 25 December 2026, not the official Code, which could not be opened. It takes the cautious side and gives no clearance.
+- Product gap: a CA cannot switch off reviews.
 - A real quote from a practising CA, with their consent. Until then the page shows hosts from other professions, named as such.
 
 ## Needs design
