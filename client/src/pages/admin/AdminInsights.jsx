@@ -6,7 +6,9 @@
 // attribution / funnels here — those live in their own tools and rot if cloned.
 import { useState, useEffect } from 'react';
 import { adminGetInsights } from '../../services/api';
-import { PageHeader, Card } from '../../components/admin/ui';
+import Ic from '../../components/admin/Ic';
+import { IC } from '../../components/admin/adminNav';
+import { PageHeader, Card, Btn, GroupCard, HistoryChart, useHistory, openDetail } from '../../components/admin/ui';
 
 // Native dashboards (open in a new tab). Generic entry URLs — each lands the
 // admin in their own logged-in account; no per-project secrets in the client.
@@ -50,34 +52,37 @@ const delta = (cur, prev) => {
   return pct;
 };
 
-const Tile = ({ label, value, sub, foot }) => (
-  <div className="adm-card rounded-lg p-4 sm:p-5">
-    <p className="text-[12px] font-medium adm-t2 mb-1">{label}</p>
-    <p className="text-2xl font-bold adm-t1 tabular-nums">{value}</p>
-    {sub && <p className="text-[12px] adm-t3 mt-1">{sub}</p>}
-    {foot}
-  </div>
-);
+const VISIT_SERIES = [
+  { key: 'visitors', label: 'Visitors' },
+  { key: 'serviceViews', label: 'Service pages seen' },
+  { key: 'bookingStarts', label: 'Bookings started' },
+];
+
+const int = (n) => (Number(n) || 0).toLocaleString('en-IN');
+// "12.5% up on the 30 days before", or nothing when there is no earlier figure.
+const versus = (d) => (d == null ? null : `${d >= 0 ? '↑' : '↓'} ${Math.abs(d)}% on the 30 days before`);
 
 const AdminInsights = () => {
   const [kpi, setKpi] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  useEffect(() => {
+  const history = useHistory('visits');
+
+  const load = () => {
+    setLoading(true);
     adminGetInsights()
-      .then((r) => setKpi(r.data))
+      .then((r) => { setKpi(r.data); setError(false); })
       .catch(() => setError(true))
       .finally(() => setLoading(false));
-  }, []);
-
-  if (loading) return <div className="text-center py-16 adm-t3">Loading insights…</div>;
+  };
+  useEffect(load, []);
 
   const revDelta = kpi && delta(kpi.revenue?.last30, kpi.revenue?.prev30);
   const gmvDelta = kpi && delta(kpi.gmv?.last30, kpi.gmv?.prev30);
 
   return (
-    <div className="max-w-5xl">
+    <div className="space-y-5">
       <PageHeader title="Marketing & Performance" subtitle={<>
         Owned KPIs from our database · deep-dive in the native tools below.
         {kpi?.generatedAt && (
@@ -85,81 +90,65 @@ const AdminInsights = () => {
             (as of {new Date(kpi.generatedAt).toLocaleString('en-IN')})
           </span>
         )}
-      </>} />
+      </>} actions={<Btn size="sm" icon="refresh" disabled={loading} onClick={() => { load(); history.reload(); }}>{loading ? 'Refreshing…' : 'Refresh data'}</Btn>} />
 
       {error && (
-        <div className="mb-6 text-sm adm-badge-warn rounded-sm px-4 py-3">
+        <div role="alert" className="text-sm adm-badge-warn rounded-sm px-4 py-3">
           Couldn't load KPI data. The launchpad below still works.
         </div>
       )}
 
       {/* ── Owned KPI strip (Postgres truth) ── */}
-      {kpi && (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
-          <Tile
-            label="Platform Revenue"
-            value={inr(kpi.revenue?.total)}
-            sub={`${inr(kpi.revenue?.last30)} last 30d`}
-            foot={
-              revDelta != null && (
-                <p className={`text-[12px] mt-1.5 font-semibold ${revDelta >= 0 ? 'text-[color:var(--adm-ok)]' : 'text-[color:var(--adm-danger)]'}`}>
-                  {revDelta >= 0 ? '▲' : '▼'} {Math.abs(revDelta)}% vs prior 30d
-                </p>
-              )
-            }
-          />
-          <Tile
-            label="Paid Bookings"
-            value={kpi.bookings?.paid ?? 0}
-            sub={`${kpi.bookings?.last30 ?? 0} last 30d · ${kpi.bookings?.total ?? 0} total`}
-          />
-          <Tile
-            label="Booking → Paid"
-            value={`${kpi.conversion?.rate ?? 0}%`}
-            sub={`${kpi.conversion?.paid ?? 0} of ${kpi.conversion?.created ?? 0} created`}
-          />
-          <Tile
-            label="Hosts"
-            value={kpi.hosts?.total ?? 0}
-            sub={`+${kpi.hosts?.new30 ?? 0} last 30d · ${kpi.guests?.total ?? 0} guests`}
-          />
-          <Tile
-            label="GMV (bookings + products)"
-            value={inr(kpi.gmv?.total)}
-            sub={`${inr(kpi.gmv?.last30)} last 30d · take ${kpi.gmv?.takeRate ?? 0}%`}
-            foot={
-              gmvDelta != null && (
-                <p className={`text-[12px] mt-1.5 font-semibold ${gmvDelta >= 0 ? 'text-[color:var(--adm-ok)]' : 'text-[color:var(--adm-danger)]'}`}>
-                  {gmvDelta >= 0 ? '▲' : '▼'} {Math.abs(gmvDelta)}% vs prior 30d
-                </p>
-              )
-            }
-          />
-          <Tile
-            label="Host Activation"
-            value={`${kpi.activation?.activationRate ?? 0}%`}
-            sub={`${kpi.activation?.activatedCount ?? 0} of ${kpi.activation?.totalHosts ?? 0} hosts · +${kpi.activation?.new30 ?? 0} 30d`}
-            foot={
-              <p className="text-[12px] mt-1.5 adm-t3">
-                {kpi.activation?.medianTimeToFirstBookingDays != null
-                  ? `~${kpi.activation.medianTimeToFirstBookingDays}d to first booking`
-                  : '— no activated hosts yet'}
-              </p>
-            }
-          />
+      {(kpi || loading) && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <GroupCard loading={!kpi} highlight label="Platform Revenue" icon="rupee"
+            note={`${inr(kpi?.revenue?.last30)} last 30d`} value={inr(kpi?.revenue?.total)} caption={versus(revDelta)}
+            parts={[{ label: 'GMV (bookings + products)', value: inr(kpi?.gmv?.total) }, { label: 'Take rate', value: `${kpi?.gmv?.takeRate ?? 0}%` }]}
+            onClick={() => openDetail({
+              title: 'Platform revenue', subtitle: 'All time', icon: 'rupee', value: inr(kpi.revenue?.total), caption: 'What we keep, without GST',
+              share: { title: 'What guests paid for', unit: 'currency', items: [{ label: 'Bookings', value: kpi.gmv?.bookings || 0 }, { label: 'Products', value: kpi.gmv?.products || 0 }] },
+              fields: [{ label: 'Last 30 days', value: inr(kpi.revenue?.last30), tone: 'ok' }, { label: '30 days before', value: inr(kpi.revenue?.prev30) },
+                { label: 'GMV, all time', value: inr(kpi.gmv?.total) }, { label: 'GMV, last 30 days', value: inr(kpi.gmv?.last30) }, { label: 'GMV, 30 days before', value: inr(kpi.gmv?.prev30) }, { label: 'Take rate', value: `${kpi.gmv?.takeRate ?? 0}%` }],
+              notes: ['GMV is the full value guests paid. Take rate is our revenue as a share of it.'],
+              actions: [{ label: 'Open revenue', to: '/super-dashboard/revenue' }],
+            })} />
+          <GroupCard loading={!kpi} label="Booking → Paid" icon="card" note={`${int(kpi?.conversion?.paid)} of ${int(kpi?.conversion?.created)} created`}
+            value={`${kpi?.conversion?.rate ?? 0}%`} sub={`${int(kpi?.bookings?.last30)} paid in 30d`}
+            bar={kpi && [{ label: 'Paid', value: kpi.conversion?.paid || 0, tone: 'info' }, { label: 'Not paid', value: Math.max(0, (kpi.conversion?.created || 0) - (kpi.conversion?.paid || 0)) }]}
+            parts={[{ label: 'Paid Bookings', value: int(kpi?.bookings?.paid) }, { label: 'All bookings', value: int(kpi?.bookings?.total) }]}
+            onClick={() => openDetail({
+              title: 'Booking to paid', subtitle: 'All time', icon: 'card', value: `${kpi.conversion?.rate ?? 0}%`, caption: 'Of bookings made were paid for',
+              share: { title: 'Bookings made', unit: 'count', items: [{ label: 'Paid', value: kpi.conversion?.paid || 0 }, { label: 'Not paid', value: Math.max(0, (kpi.conversion?.created || 0) - (kpi.conversion?.paid || 0)) }] },
+              fields: [{ label: 'Paid bookings', value: int(kpi.bookings?.paid), tone: 'ok' }, { label: 'Paid in 30 days', value: int(kpi.bookings?.last30) }, { label: 'All bookings', value: int(kpi.bookings?.total) }],
+              actions: [{ label: 'Open bookings', to: '/admin/bookings' }],
+            })} />
+          <GroupCard loading={!kpi} label="Hosts & Supply" icon="users2" note={`+${int(kpi?.hosts?.new30)} last 30d`} value={int(kpi?.hosts?.total)} sub={`${int(kpi?.guests?.total)} guests`}
+            caption={`Activation: ${int(kpi?.activation?.activatedCount)} of ${int(kpi?.activation?.totalHosts)} hosts, +${int(kpi?.activation?.new30)} in 30d`}
+            parts={[{ label: 'Host Activation', value: `${kpi?.activation?.activationRate ?? 0}%` }, { label: 'Time to 1st booking', value: kpi?.activation?.medianTimeToFirstBookingDays != null ? `~${kpi.activation.medianTimeToFirstBookingDays}d` : '—' }]}
+            onClick={() => openDetail({
+              title: 'Hosts and supply', subtitle: 'All time', icon: 'users2', value: int(kpi.hosts?.total), caption: 'Hosts',
+              share: { title: 'Activated hosts', unit: 'count', items: [{ label: 'Activated', value: kpi.activation?.activatedCount || 0 }, { label: 'Not yet', value: Math.max(0, (kpi.activation?.totalHosts || 0) - (kpi.activation?.activatedCount || 0)) }] },
+              fields: [{ label: 'New hosts in 30 days', value: int(kpi.hosts?.new30), tone: 'ok' }, { label: 'Guests', value: int(kpi.guests?.total) }, { label: 'Activated in 30 days', value: int(kpi.activation?.new30) },
+                { label: 'Usual time to first booking', value: kpi.activation?.medianTimeToFirstBookingDays != null ? `${kpi.activation.medianTimeToFirstBookingDays} days` : '—' }],
+              actions: [{ label: 'Open host activation', to: '/admin/activation' }],
+            })} />
         </div>
       )}
 
+      <HistoryChart history={history} title="Visits and booking starts" subtitle="Visitors, service pages seen and bookings started over any period" series={VISIT_SERIES}
+        note="Counted by our own site. Someone who visits two hosts, or comes on two days, counts twice. Where visitors came from is only in PostHog and GA4." />
+
       {/* ── Launchpad — native tool dashboards ── */}
-      <h2 className="text-sm font-semibold adm-t2 mb-3">Open a tool</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <Card>
+      <h2 className="!mb-3 text-base leading-6 font-bold adm-t1">Open a tool</h2>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {LAUNCHPAD.map((t) => (
           <a
             key={t.label}
             href={t.href}
             target="_blank"
             rel="noreferrer"
-            className="adm-card rounded-xl p-5 adm-hoverable transition-colors flex items-start gap-3"
+            className="rounded-sm border adm-border bg-[var(--adm-bg)] p-4 adm-hoverable transition-colors flex items-start gap-3"
           >
             <span className="w-9 h-9 rounded-sm flex items-center justify-center flex-shrink-0 adm-chip">
               <img src={t.icon} alt="" width={20} height={20} className="rounded"
@@ -168,21 +157,18 @@ const AdminInsights = () => {
             <span>
               <span className="font-semibold adm-t1 flex items-center gap-1">
                 {t.label}
-                <svg className="w-3.5 h-3.5 adm-t3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                  <polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" />
-                </svg>
+                <Ic d={IC.external} size={13} className="adm-t3" />
               </span>
               <span className="block text-xs adm-t3 mt-0.5">{t.desc}</span>
             </span>
           </a>
         ))}
       </div>
-
-      <p className="text-xs adm-t3 mt-6">
+      <p className="mt-4 text-xs adm-t3">
         Traffic sources &amp; the full visitor funnel live in PostHog/GA4 — a native
         in-dashboard view is planned (PostHog query API).
       </p>
+      </Card>
     </div>
   );
 };

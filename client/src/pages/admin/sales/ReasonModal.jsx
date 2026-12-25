@@ -30,7 +30,7 @@ export default function ReasonModal({ open, onConfirm, onCancel, busy }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" onMouseDown={onCancel}>
       <div role="dialog" aria-modal="true" aria-labelledby="reason-title" className="w-full max-w-md rounded-3xl adm-card p-6"
         onMouseDown={(e) => e.stopPropagation()}>
-        <h3 id="reason-title" className="text-[17px] font-bold adm-t1">
+        <h3 id="reason-title" className="!mb-0 text-base leading-6 font-bold adm-t1">
           Move {open.name || 'lead'} → {label(open.to)}
         </h3>
         <p className="text-[13px] adm-t2 mt-1">
@@ -45,7 +45,7 @@ export default function ReasonModal({ open, onConfirm, onCancel, busy }) {
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit(); }}
           rows={3}
           placeholder="Why is this lead moving here?"
-          className="w-full border adm-border bg-transparent px-3 py-2 text-[14px] adm-t1 adm-focus"
+          className="w-full rounded-xs border adm-border bg-transparent px-3 py-2 text-[13px] adm-t1 adm-focus"
         />
         <div className="flex justify-end gap-2 mt-4">
           <Btn type="button" variant="outline" size="sm" onClick={onCancel} disabled={busy}>Cancel</Btn>

@@ -2,7 +2,10 @@
 // the IST-aware period picker, and a CSV blob download helper. Mirrors the local
 // `inr` convention used by the other admin finance pages (no shared money util).
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import MeetDropdown from '../../components/ui/MeetDropdown';
+import { NAV, flattenDestinations } from '../../components/admin/adminNav';
+import { Tabs } from '../../components/admin/ui';
 
 export const inr = (n) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(Number(n) || 0);
@@ -34,6 +37,17 @@ export function periodParams(v) {
 }
 
 const fyLabel = (fy2) => `FY 20${fy2}-${String((Number(fy2) + 1) % 100).padStart(2, '0')}`;
+
+// The GST section switch under every GST page title. It reads the sidebar's own list,
+// so names, order and permissions can never differ from the menu.
+export function GstTabs() {
+  const { pathname } = useLocation();
+  let session = null;
+  try { session = JSON.parse(localStorage.getItem('bas_admin') || 'null'); } catch { /* unreadable session: no tabs */ }
+  const pages = flattenDestinations(NAV, session).filter((d) => d.to.startsWith('/admin/gst'));
+  if (!pages.length) return null;
+  return <div><Tabs label="GST pages" options={pages.map((d) => [d.to, d.label])} value={pathname} to={(v) => v} /></div>;
+}
 
 /**
  * PeriodFilter — FY + Month/Quarter/Year selector. `value` is
@@ -88,3 +102,14 @@ export function downloadBlob(res, filename) {
 
 // Friendly label for the invoice source stream.
 export const SOURCE_LABEL = { booking: 'Booking fee', subscription: 'Subscription', commission: 'Commission' };
+
+export const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : '—');
+
+// The tax columns the invoice list and the transaction register have in common.
+const money = (key, label, strong) => ({ key, label, className: '!px-3 text-right tabular-nums whitespace-nowrap', render: (r) => <span className={strong ? 'font-semibold adm-t1' : undefined}>{inr(r[key])}</span> });
+export const TAX_COLUMNS = [
+  { key: 'buyer_name', label: 'Buyer', className: '!px-3', render: (r) => <span className="block max-w-[140px] truncate" title={r.buyer_name}>{r.buyer_name}</span> },
+  { key: 'buyer_gstin', label: 'GSTIN', className: '!px-3 whitespace-nowrap', render: (r) => r.buyer_gstin || '—' },
+  { key: 'place_of_supply', label: 'POS', className: '!px-3 text-right', render: (r) => r.place_of_supply || '—' },
+  money('taxable_value', 'Taxable'), money('cgst', 'CGST'), money('sgst', 'SGST'), money('igst', 'IGST'), money('total', 'Total', true),
+];

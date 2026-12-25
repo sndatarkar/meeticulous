@@ -23,6 +23,9 @@ router.get('/provider-overview',        requireAdmin('professionals.view'),   ge
 router.get('/memberships',              requireAdmin('professionals.view'),   require('../controllers/membershipAdminController').getMemberships); // view only
 router.get('/revenue-trend',            requireAdmin('analytics.view'),      getRevenueTrend);
 router.get('/revenue-breakdown',        requireAdmin('analytics.view'),      getRevenueBreakdown);
+// Daily history behind the admin charts: one route per area, each with its page's own permission. Read only.
+const { AREAS: HISTORY_AREAS, getHistory } = require('../controllers/adminHistoryController');
+Object.entries(HISTORY_AREAS).forEach(([area, { perm }]) => router.get(`/history/${area}`, requireAdmin(perm), getHistory(area)));
 
 // ── TDS (194-O) / TCS (§52) filing exports — 26Q + GSTR-8 (v4) ──
 // Gated on commission.view (finance + operations), NOT analytics.view: this

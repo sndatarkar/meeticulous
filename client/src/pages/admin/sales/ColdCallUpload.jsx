@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import Ic from '../../../components/admin/Ic';
+import { IC } from '../../../components/admin/icons';
 import { Card, Btn } from '../../../components/admin/ui';
 import { crmColdCallImport } from '../../../services/api';
 import { parseCsv } from '../../../utils/parseCsv';
@@ -41,18 +43,18 @@ export default function ColdCallUpload({ lists, onClose, onImported }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-label="Upload calling list">
       <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4">
         <div className="flex items-center justify-between">
-          <div className="text-[16px] font-bold adm-t1">Upload calling list</div>
-          <Btn size="sm" variant="ghost" onClick={onClose}>Close</Btn>
+          <h2 className="!mb-0 text-lg font-bold adm-t1">Upload calling list</h2>
+          <button type="button" aria-label="Close" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-sm adm-t2 adm-hoverable adm-focus"><Ic d={IC.x} size={16} /></button>
         </div>
-        <input type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} />
+        <input type="file" aria-label="CSV file" className="text-[13px] adm-t2" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} />
         {grid && (
           <>
             <div className="text-[13px] adm-t2">Match each column to a field. Rows without a phone number are skipped.</div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid gap-2 sm:grid-cols-2">
               {grid[0].map((h, i) => (
                 <label key={i} className="flex items-center gap-2 text-[13px]">
                   <span className="w-32 truncate adm-t2" title={h}>{h}</span>
-                  <MeetDropdown size="sm" value={fields[i] || ''} onChange={(v) => setFields((f) => f.map((x, j) => (j === i ? v || null : x)))} placeholder="— ignore —" ariaLabel={`Map column ${h}`} options={FIELD_OPTIONS.filter(Boolean).map((o) => ({ value: o, label: o }))} />
+                  <MeetDropdown size="sm" value={fields[i] || ''} onChange={(v) => setFields((f) => f.map((x, j) => (j === i ? v || null : x)))} placeholder="Ignore" ariaLabel={`Map column ${h}`} options={FIELD_OPTIONS.filter(Boolean).map((o) => ({ value: o, label: o }))} />
                 </label>
               ))}
             </div>
@@ -63,7 +65,7 @@ export default function ColdCallUpload({ lists, onClose, onImported }) {
               <MeetDropdown size="sm" value={target} onChange={setTarget} ariaLabel="Import into list" options={[{ value: 'new', label: 'New list…' }, ...lists.map((l) => ({ value: String(l.id), label: l.name }))]} />
               {target === 'new' && <input className="fb-input text-sm w-64" value={name} onChange={(e) => setName(e.target.value)} placeholder="List name" />}
             </div>
-            <div className="flex justify-end"><Btn onClick={commit} disabled={busy || !rows.length}>{busy ? 'Importing…' : `Import ${rows.length} rows`}</Btn></div>
+            <div className="flex justify-end"><Btn icon="upload" onClick={commit} disabled={busy || !rows.length}>{busy ? 'Importing…' : `Import ${rows.length} rows`}</Btn></div>
           </>
         )}
       </Card>
