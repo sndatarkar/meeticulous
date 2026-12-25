@@ -1,11 +1,11 @@
 // Comments under a blog post. Signed in: post as your host or guest self. Not signed in:
 // enter the code we email you, then it publishes. The code is not a login.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { postBlogComment } from '../../services/api';
 import { toastError } from '../../utils/toastError';
-import OtpSlots from '../common/OtpSlots';
+import OtpSlots, { useOtpAnswer } from '../common/OtpSlots';
 
 const EMPTY = { name: '', email: '', role: '', body: '', website: '', subscribe: false };
 const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -43,6 +43,8 @@ export default function BlogComments({ slug, comments }) {
   const [otp, setOtp] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const answer = useOtpAnswer();
+  const autoTried = useRef(''); // the last code that checked itself, so a wrong one is not sent again
   const [mine, setMine] = useState([]); // just published here, shown without a reload
 
   const asHost = !!user?.is_host && mode === 'hosting';
@@ -54,16 +56,26 @@ export default function BlogComments({ slug, comments }) {
     setNote('');
     try {
       const { data } = await postBlogComment(slug, { ...form, ...(user ? { as: asHost ? 'host' : 'guest' } : {}), ...extra });
-      if (data.otp_sent) { setOtp(''); setStep('code'); return; }
+      if (data.otp_sent) { setOtp(''); answer.clear(); autoTried.current = ''; setStep('code'); return; }
+      if (extra.otp) await answer.good();
       if (data.comment) setMine((m) => [data.comment, ...m]);
       setNote(data.message);
       setForm(EMPTY);
       setStep('write');
     } catch (err) {
-      toastError(err, 'Could not post your comment');
+      // This one call checks the code and the comment: shake only when the code was the problem.
+      if (extra.otp) await answer.bad(err, err?.response?.data?.field === 'otp');
+      else toastError(err, 'Could not post your comment');
     } finally { setBusy(false); }
   };
   const onSubmit = (e) => { e.preventDefault(); send(step === 'code' ? { otp } : {}); };
+
+  useEffect(() => {
+    if (step !== 'code' || otp.length !== 6 || busy || autoTried.current === otp) return;
+    autoTried.current = otp;
+    send({ otp });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [otp, step, busy]);
 
   const shown = new Set(mine.map((c) => c.id));
   const all = [...mine, ...comments.filter((c) => !shown.has(c.id))];
@@ -79,7 +91,7 @@ export default function BlogComments({ slug, comments }) {
                 We sent a 6-digit code to <strong className="text-ink [overflow-wrap:anywhere]">{form.email}</strong>. Enter it to publish your comment.
               </p>
             </div>
-            <OtpSlots value={otp} autoFocus disabled={busy} aria-label="6-digit code"
+            <OtpSlots value={otp} autoFocus disabled={busy} aria-label="6-digit code" answer={answer}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex gap-1">

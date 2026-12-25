@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { resetPassword } from "../services/api";
 import toast from "react-hot-toast";
+import OtpSlots, { useOtpAnswer } from "../components/common/OtpSlots";
+import { toastError } from "../utils/toastError";
 import AuthBrandPanel from "../components/auth/AuthBrandPanel";
 import Seo from "../components/common/Seo";
 
@@ -13,6 +15,8 @@ const ResetPassword = () => {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({}); // { newPassword, confirmPassword }: each under its own field
+  const answer = useOtpAnswer();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,20 +28,23 @@ const ResetPassword = () => {
       !/[A-Z]/.test(newPassword) ||
       !/[0-9]/.test(newPassword)
     ) {
-      toast.error("Password must be 8–128 characters and include an uppercase letter and a number");
+      setErrors({ newPassword: "Password must be 8–128 characters and include an uppercase letter and a number" });
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error("Passwords do not match");
+      setErrors({ confirmPassword: "Passwords do not match" });
       return;
     }
     setLoading(true);
     try {
       await resetPassword({ email, otp, newPassword });
+      await answer.good();
       toast.success("Password reset! Please log in with your new password.");
       navigate("/login");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to reset password");
+      // This one call checks the code and saves the password: only the code belongs to the boxes.
+      if (err.response?.data?.field === "otp") await answer.bad(err);
+      else toastError(err, "Failed to reset password");
     } finally {
       setLoading(false);
     }
@@ -71,50 +78,55 @@ const ResetPassword = () => {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Reset code</label>
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              required
-              className="fb-input tracking-widest font-mono"
+            <label htmlFor="reset-code" className="block text-sm font-medium mb-1">Reset code</label>
+            <OtpSlots
+              id="reset-code"
               value={otp}
+              disabled={loading}
+              answer={answer}
               onChange={(e) =>
                 setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
               }
-              placeholder="123456"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">
+            <label htmlFor="reset-new" className="block text-sm font-medium mb-1">
               New password
             </label>
             <input
+              id="reset-new"
               type="password"
               required
               minLength={8}
               className="fb-input"
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              onChange={(e) => { setNewPassword(e.target.value); setErrors({}); }}
               placeholder="8+ chars, 1 uppercase, 1 number"
+              aria-invalid={!!errors.newPassword || undefined}
+              aria-describedby="reset-new-error"
             />
+            {errors.newPassword && <p id="reset-new-error" role="alert" className="mb-0 mt-1.5 text-xs text-error-fg">{errors.newPassword}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">
+            <label htmlFor="reset-again" className="block text-sm font-medium mb-1">
               Confirm new password
             </label>
             <input
+              id="reset-again"
               type="password"
               required
               className="fb-input"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e) => { setConfirmPassword(e.target.value); setErrors({}); }}
               placeholder="Repeat new password"
+              aria-invalid={!!errors.confirmPassword || undefined}
+              aria-describedby="reset-again-error"
             />
+            {errors.confirmPassword && <p id="reset-again-error" role="alert" className="mb-0 mt-1.5 text-xs text-error-fg">{errors.confirmPassword}</p>}
           </div>
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || otp.length !== 6}
             className="btn w-full bg-primary text-white py-2.5 text-sm font-medium hover:bg-primary-dark disabled:opacity-50"
           >
             {loading ? "Resetting..." : "Reset password"}

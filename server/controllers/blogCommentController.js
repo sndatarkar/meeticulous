@@ -140,7 +140,7 @@ const createComment = handle('comment', async (req, res) => {
       return sendCode(res, email);
     }
     const check = await otpStore.verify(email, otp, OTP_TYPE);
-    if (!check.valid) return res.status(400).json({ message: check.reason });
+    if (!check.valid) return res.status(400).json({ message: check.reason, field: 'otp' });
   }
 
   const held = LINK_RE.test(`${name} ${role} ${body}`);
