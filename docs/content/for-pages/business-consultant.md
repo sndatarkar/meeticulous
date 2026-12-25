@@ -235,7 +235,7 @@ Add one advisory session, set your fee and send the link with your next proposal
 | Services | Section 2 |
 | How it works | Section 3 |
 | Benefits | Section 5 |
-| Proof | Section 6 |
+| Proof | Section 6. No quote from this profession yet |
 | Pricing | Section 8 |
 | FAQ | Section 11 |
 | Related links | Section 10 |
@@ -249,7 +249,7 @@ Add one advisory session, set your fee and send the link with your next proposal
 
 ## Needs you
 
-- Nothing for this page.
+- A real quote from a business consultant, with their consent. Until then the page shows hosts from other professions, named as such.
 
 ## Needs design
 
