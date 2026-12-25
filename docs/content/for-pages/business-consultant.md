@@ -26,7 +26,7 @@
 
 **H1:** Scheduling software for consultants. The fee arrives before the advice.
 
-A client opens your link, picks a strategy call and pays for it by UPI, card or netbanking. You stop trading emails about Tuesday or Thursday, and you never send an invoice for a first call again.
+A client opens your link, picks a strategy call and pays for it by UPI, card or netbanking. You stop trading emails about Tuesday or Thursday, and you stop chasing payment for a first call.
 
 **Main button:** Get your booking link
 
