@@ -15,7 +15,7 @@ import {
   adminCampSegments, adminCampResolveAudience, adminCampCreate, adminCampUpdate,
   adminCampTestPush, adminUploadImage,
 } from '../../services/api';
-import { Card, Btn } from '../../components/admin/ui';
+import { PageHeader, Card, Btn } from '../../components/admin/ui';
 
 const LIMIT = { title: 50, body: 120, button: 24 };
 const OPTOUT = 'Turn off offers';
@@ -40,7 +40,7 @@ const Counter = ({ v, max }) => (
 const Field = ({ label, hint, children }) => (
   <div>
     <div className="flex items-baseline justify-between mb-1">
-      <label className="block text-xs font-semibold adm-t3">{label}</label>{hint}
+      <label className="block text-[12px] font-semibold adm-t2">{label}</label>{hint}
     </div>
     {children}
   </div>
@@ -55,7 +55,7 @@ const Buttons = ({ f }) => (
 );
 
 const AndroidPreview = ({ f }) => (
-  <div className="rounded-2xl bg-white shadow-sm border adm-border overflow-hidden text-ink">
+  <div className="rounded-2xl bg-white border adm-border overflow-hidden text-ink">
     <div className="flex items-center gap-1.5 px-3 pt-2.5 text-[12px] text-ink/70">
       <img src={EE} alt="" className="w-4 h-4 rounded-full" /> Meeticulous · now
     </div>
@@ -73,7 +73,7 @@ const AndroidPreview = ({ f }) => (
 
 const IphonePreview = ({ f }) => (
   <div>
-    <div className="rounded-2xl bg-cream/90 shadow-sm border adm-border px-3 py-2.5 flex gap-2.5 text-ink">
+    <div className="rounded-2xl bg-cream/90 border adm-border px-3 py-2.5 flex gap-2.5 text-ink">
       <img src={EE} alt="" className="w-8 h-8 rounded-lg shrink-0" />
       <div className="min-w-0">
         <p className="text-[13px] font-semibold truncate">{f.push_title || 'Title'}</p>
@@ -85,7 +85,7 @@ const IphonePreview = ({ f }) => (
 );
 
 const DesktopPreview = ({ f }) => (
-  <div className="rounded-xl bg-white shadow-sm border adm-border overflow-hidden text-ink">
+  <div className="rounded-xl bg-white border adm-border overflow-hidden text-ink">
     <div className="flex gap-3 p-3">
       <img src={f.push_icon || EE} alt="" className="w-10 h-10 rounded-md object-cover shrink-0" />
       <div className="min-w-0">
@@ -163,16 +163,11 @@ export default function AdminPushComposer({ onClose, onLaunch }) {
   };
 
   return (
-    <div>
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <div>
-          <p className="text-lg font-semibold adm-t1">New push</p>
-          <p className="text-xs adm-t3">Hosts who said yes to “Offers &amp; tips”. Max 1 a day, 3 a week, 9am–9pm IST.</p>
-        </div>
-        <Btn variant="outline" size="sm" onClick={onClose}>Back</Btn>
-      </div>
+    <div className="space-y-5">
+      <PageHeader title="New push" subtitle="Goes to hosts who said yes to “Offers &amp; tips”. At most 1 a day and 3 a week, 9am to 9pm IST."
+        actions={<Btn variant="outline" size="sm" icon="chevL" onClick={onClose}>Back</Btn>} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card className="space-y-3">
           <Field label="Campaign name (only you see it)">
             <input className="fb-input text-sm" value={f.name} onChange={set('name')} />
@@ -195,7 +190,7 @@ export default function AdminPushComposer({ onClose, onLaunch }) {
           <Field label="Big picture (optional, 2:1, Android + desktop)">
             <div className="flex gap-2 items-center">
               <input className="fb-input text-sm flex-1" value={f.push_image} onChange={set('push_image')} placeholder="https://…" />
-              <label className="text-xs font-semibold text-maroon cursor-pointer whitespace-nowrap">
+              <label className="text-[13px] font-semibold text-maroon cursor-pointer whitespace-nowrap">
                 {busy === 'push_image' ? 'Uploading…' : 'Upload'}
                 <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={upload('push_image')} />
               </label>
@@ -204,7 +199,7 @@ export default function AdminPushComposer({ onClose, onLaunch }) {
           <Field label="Thumbnail on the right (optional, square)">
             <div className="flex gap-2 items-center">
               <input className="fb-input text-sm flex-1" value={f.push_icon} onChange={set('push_icon')} placeholder="https://…" />
-              <label className="text-xs font-semibold text-maroon cursor-pointer whitespace-nowrap">
+              <label className="text-[13px] font-semibold text-maroon cursor-pointer whitespace-nowrap">
                 {busy === 'push_icon' ? 'Uploading…' : 'Upload'}
                 <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={upload('push_icon')} />
               </label>
@@ -241,9 +236,9 @@ export default function AdminPushComposer({ onClose, onLaunch }) {
         </Card>
 
         <div className="space-y-4">
-          <div><p className="text-xs font-semibold adm-t3 mb-1.5">Android (expanded)</p><AndroidPreview f={f} /></div>
-          <div><p className="text-xs font-semibold adm-t3 mb-1.5">iPhone</p><IphonePreview f={f} /></div>
-          <div><p className="text-xs font-semibold adm-t3 mb-1.5">Desktop (Chrome)</p><DesktopPreview f={f} /></div>
+          <div><p className="text-[12px] font-semibold adm-t2 mb-1.5">Android (expanded)</p><AndroidPreview f={f} /></div>
+          <div><p className="text-[12px] font-semibold adm-t2 mb-1.5">iPhone</p><IphonePreview f={f} /></div>
+          <div><p className="text-[12px] font-semibold adm-t2 mb-1.5">Desktop (Chrome)</p><DesktopPreview f={f} /></div>
         </div>
       </div>
     </div>

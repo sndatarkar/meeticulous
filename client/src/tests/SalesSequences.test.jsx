@@ -20,7 +20,7 @@ test('empty state renders', async () => {
 test('creates a sequence with a mapped email step', async () => {
   render(<SalesSequences />);
   await screen.findByText('No sequences yet');
-  fireEvent.click(screen.getAllByText('+ New sequence')[0]);
+  fireEvent.click(screen.getAllByText('New sequence')[0]);
 
   fireEvent.change(screen.getByPlaceholderText('Name (e.g. New Lead nurture)'), { target: { value: 'New Lead nurture' } });
   fireEvent.change(screen.getByPlaceholderText('Subject — {{first_name}} supported'), { target: { value: 'Hi {{first_name}}' } });
@@ -37,7 +37,7 @@ test('creates a sequence with a mapped email step', async () => {
 test('blocks a whatsapp step with no template', async () => {
   render(<SalesSequences />);
   await screen.findByText('No sequences yet');
-  fireEvent.click(screen.getAllByText('+ New sequence')[0]);
+  fireEvent.click(screen.getAllByText('New sequence')[0]);
   fireEvent.change(screen.getByPlaceholderText('Name (e.g. New Lead nurture)'), { target: { value: 'X' } });
   // switch the single step to whatsapp (no template picked)
   fireEvent.click(screen.getByLabelText('Step 1 channel'));

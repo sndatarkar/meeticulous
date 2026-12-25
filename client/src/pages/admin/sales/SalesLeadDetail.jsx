@@ -6,8 +6,8 @@ import LeadPanel from './LeadPanel';
 export default function SalesLeadDetail() {
   const { id } = useParams();
   return (
-    <div className="max-w-4xl">
-      <Link to="/admin/sales/leads" className="text-[12px] text-maroon font-semibold">← All leads</Link>
+    <div>
+      <Link to="/admin/sales/leads" className="text-[13px] text-maroon font-semibold hover:underline">All leads</Link>
       <div className="mt-3"><LeadPanel leadId={id} /></div>
     </div>
   );
