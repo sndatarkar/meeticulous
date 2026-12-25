@@ -36,7 +36,7 @@ export default function ColdCallReports() {
       {r === null ? <><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[1, 2, 3, 4].map((n) => <StatCardSkeleton key={n} />)}</div><ChartSkeleton /></> : !r ? <Card className="!p-10 text-center adm-t3">Could not load reports. Reload the page to try again.</Card> : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Kpi icon="phone" value={t.calls} label="Calls" />
+            <Kpi icon="call" value={t.calls} label="Calls" />
             <Kpi icon="users" value={t.connected} label="Connected" sub={`${pct(t.connected, t.calls)}% of calls`} tone="blue" />
             <Kpi icon="star" value={t.interested} label="Interested" sub={`${pct(t.interested, t.calls)}% of calls`} tone="green" />
             <Kpi icon="activity" value={`${pct(t.interested, t.connected)}%`} label="Interested when connected" tone="amber" />

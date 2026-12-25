@@ -28,8 +28,9 @@ const LineChart = ({ points, series, prev = null, height = 270 }) => {
   const plotH = height - PAD.t - PAD.b;
   const n = points.length;
   const values = [...points, ...(prev || [])].flatMap((p) => series.map((s) => Number(p[s.key]) || 0));
-  const top = niceMax(Math.max(0, ...values));
-  const low = Math.min(0, ...values) < 0 ? -niceMax(-Math.min(...values)) : 0;
+  const whole = !series[0]?.unit || series[0].unit === 'count';
+  const top = niceMax(Math.max(0, ...values), whole);
+  const low = Math.min(0, ...values) < 0 ? -niceMax(-Math.min(...values), whole) : 0;
   const x = (i) => PAD.l + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
   const y = (v) => PAD.t + plotH - ((v - low) / (top - low)) * plotH;
   const path = (rows, key) => rows.slice(0, n).map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(Number(p[key]) || 0).toFixed(1)}`).join(' ');

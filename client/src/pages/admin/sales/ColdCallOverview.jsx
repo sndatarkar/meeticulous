@@ -62,7 +62,7 @@ export default function ColdCallOverview() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-        <Kpi icon="phone" value={`${t.calls} / ${t.target}`} label="Calls today" delta={delta(t.calls, y?.calls)} sub={y ? 'vs yesterday' : ''} />
+        <Kpi icon="call" value={`${t.calls} / ${t.target}`} label="Calls today" delta={delta(t.calls, y?.calls)} sub={y ? 'vs yesterday' : ''} />
         <Kpi icon="users" value={t.connected} label="Connected" delta={delta(t.connected, y?.connected)} sub={y ? 'vs yesterday' : ''} />
         <Kpi icon="activity" value={`${pct(t.connected, t.calls)}%`} label="Connect rate" sub={y?.calls ? `yesterday ${pct(y.connected, y.calls)}%` : ''} />
         <Kpi icon="star" value={t.interested} label="Interested" delta={delta(t.interested, y?.interested)} sub={y ? 'vs yesterday' : ''} />
@@ -81,7 +81,7 @@ export default function ColdCallOverview() {
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Btn icon="phone" onClick={() => firstPending && navigate(`${BASE}/lead/${firstPending.lead.id}`)} disabled={!firstPending}>Start calling</Btn>
+            <Btn icon="call" onClick={() => firstPending && navigate(`${BASE}/lead/${firstPending.lead.id}`)} disabled={!firstPending}>Start calling</Btn>
             <Link to={`${BASE}/today`} className="inline-flex items-center rounded-md px-4 py-2.5 text-sm font-semibold adm-card adm-t2 adm-hoverable">See today's calls</Link>
           </div>
         </Card>

@@ -85,3 +85,11 @@ describe('admin chart, panel and paging', () => {
     expect(screen.getByText(/Showing/).textContent).toBe('Showing 11–20 of 22 hosts');
   });
 });
+
+test('a count axis keeps whole steps', () => {
+  [1, 3, 9, 15, 24, 37, 250, 1201].forEach((v) => {
+    const top = niceMax(v, true);
+    expect(top).toBeGreaterThanOrEqual(v);
+    expect(Number.isInteger(top / 4)).toBe(true);
+  });
+});

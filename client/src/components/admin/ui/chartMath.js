@@ -68,8 +68,15 @@ export const summarise = (rows, series, win) => {
   };
 };
 
+const stepUp = (v) => {
+  const p = 10 ** Math.floor(Math.log10(v));
+  return [1, 2, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((m) => m >= v);
+};
+
 // A round top for the axis: 1, 2, 2.5, 5 or 10 times a power of ten.
-export const niceMax = (v) => {
+// whole = true keeps the four grid steps whole, so a count never reads 7.5.
+export const niceMax = (v, whole = false) => {
+  if (whole) return 4 * (v > 4 ? stepUp(v / 4) : 1);
   if (!(v > 0)) return 1;
   const p = 10 ** Math.floor(Math.log10(v));
   return [1, 2, 2.5, 5, 10].map((m) => m * p).find((m) => m >= v);
