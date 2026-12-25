@@ -6,7 +6,7 @@ import TransientError from '../../components/error/TransientError';
 import ErrorPage from '../ErrorPage';
 import { getBadgePage } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
-import { BadgeArt, BadgeCard, Face, heldBy, heldShare, rarityLabel } from './badgeBits';
+import { BadgeArt, BadgeCard, Face, rarityLabel } from './badgeBits';
 import './badgePages.css';
 
 /**
@@ -121,7 +121,6 @@ export default function BadgeDetail() {
             <h1>{badge.name}<span className="sr-only"> badge</span></h1>
             <p className="bdp-lede">{badge.lead}</p>
             <dl className="bdp-facts">
-              <div><dt>Held by</dt><dd>{total ? heldBy(badge) + heldShare(badge) : 'Nobody yet'}</dd></div>
               <div><dt>Rarity</dt><dd>{rarityLabel(badge.rarity)}</dd></div>
               <div><dt>Type</dt><dd>{badge.manual ? 'Picked by our team' : 'Automatic'}</dd></div>
             </dl>

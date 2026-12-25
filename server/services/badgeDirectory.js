@@ -97,7 +97,6 @@ const card = (b, holders, hosts) => {
     group: c.group,
     how: c.how,
     holders: holders.length,
-    hosts,
     faces: holders.slice(0, 3).map((h) => ({ name: h.name, profile_image: h.profile_image || null })),
   };
 };
