@@ -32,10 +32,6 @@
   "components/admin/SeoDrawer.jsx": {
     "rawErrorToast": 2
   },
-  "components/admin/SequenceFlow.jsx": {
-    "font": 1,
-    "radius": 6
-  },
   "components/admin/StackSidebar.jsx": {
     "colour": 1
   },
@@ -625,11 +621,7 @@
   "pages/admin/AdminFeatureStatus.jsx": {
     "rawErrorToast": 1
   },
-  "pages/admin/AdminFeedback.jsx": {
-    "rawErrorToast": 1
-  },
   "pages/admin/AdminFinanceDashboard.jsx": {
-    "offPalette": 1,
     "rawErrorToast": 1
   },
   "pages/admin/AdminFooterBuilder.jsx": {
@@ -667,9 +659,6 @@
   },
   "pages/admin/AdminJournal.jsx": {
     "rawErrorToast": 5
-  },
-  "pages/admin/AdminKycOverview.jsx": {
-    "offPalette": 3
   },
   "pages/admin/AdminLedger.jsx": {
     "rawErrorToast": 2
@@ -726,7 +715,6 @@
     "rawErrorToast": 2
   },
   "pages/admin/Host360Detail.jsx": {
-    "offPalette": 15,
     "rawErrorToast": 7
   },
   "pages/admin/Host360List.jsx": {
@@ -739,7 +727,6 @@
     "rawErrorToast": 1
   },
   "pages/admin/sales/ColdCallCommunicate.jsx": {
-    "colour": 5,
     "rawErrorToast": 2
   },
   "pages/admin/sales/ColdCallFollowUps.jsx": {
@@ -783,9 +770,6 @@
   },
   "pages/admin/sales/TwoClock.jsx": {
     "offPalette": 1
-  },
-  "pages/admin/sales/ccUi.jsx": {
-    "font": 1
   },
   "pages/admin/sales/salesConstants.js": {
     "colour": 4
