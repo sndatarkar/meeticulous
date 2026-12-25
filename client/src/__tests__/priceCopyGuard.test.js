@@ -30,13 +30,13 @@ const TYPED = [
   { why: 'Pro price', re: /₹\s?1,?199\b|₹\s?199(?=\s?(?:\/|a |per )\s?mo)|(?:monthly|yearly|annual)\w*\s*[:=]\s*(?:199|1199)\b/i },
   { why: 'founding price', re: /₹\s?899\b/ },
   { why: 'Pro price per day or per month', re: /₹3\.28|₹99(?:\.92)?(?=\s?(?:\/|a |per )\s?mo)/ },
-  { why: 'break-even', re: /₹1,11[01]\b|₹2,21[0-2]\b/ },
+  { why: 'break-even', re: /₹1,11[01]\b|₹2,21[0-2]\b|₹1,5(?:28|30)\b|₹3,0(?:43|50)\b/ },
   { why: 'appointment commission', re: /(?<![\d.])[09]%(?=[^%"'`]{0,50}(?:commission|appointment|per (?:paid )?booking|on Pro\b))|commission[^%"'`.]{0,30}(?<![\d.])[09]%/i },
   { why: 'commission on products, courses and memberships', re: new RegExp(`(?<![\\d.])(?:12|6)%[^%"'\`]{0,40}\\b${goods}\\b|\\b${goods}\\b[^%"'\`.]{0,40}(?<![\\d.])(?:12|6)%`, 'i') },
   { why: 'Platform Fee', re: /₹\s?10\b(?= (?:flat|platform fee|incl)|<\/b> platform)|platform fee[^."'`]{0,12}₹\s?10\b/i },
   { why: 'gateway charge', re: /(?:~|about |around )2(?:\.\d+)?%(?=.{0,40}(?:gateway|Razorpay))|gateway[^."'`]{0,40}(?:~|about |around )2(?:\.\d+)?%|2\.36%|pgRate:\s*0\.0/i },
   { why: 'TDS or TCS rate', re: /(?<![\d.])0\.1%|(?<![\d.])0\.5%(?= TCS)|TCS[^."'`]{0,12}(?<![\d.])0\.5%/ },
-  { why: 'payout example: read EXAMPLE_PAYOUTS (lib/morPricing.js)', re: /₹(?:978\.80|888\.80|975\.16|885\.16)/ },
+  { why: 'payout example: read EXAMPLE_PAYOUTS (lib/morPricing.js)', re: /₹(?:978\.80|888\.80|975\.16|885\.16)|₹\s?910\b(?![,.]\d)/ },
 ];
 
 // Files that may type a price, and why. Everything else reads PRICES.

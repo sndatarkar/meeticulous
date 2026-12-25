@@ -11,7 +11,9 @@ import { PRICES, FOUNDING_PRICE_LINE,
   PREMIUM_USD_YEARLY_PER_MONTH,
   STARTER_COMMISSION_PCT,
 } from "../../data/plans";
+import { ALL_IN_EXAMPLE_LINE, ALL_IN_LINE } from "../../data/allIn";
 import { getPricingRegion } from "../../lib/pricingRegion";
+import AllInNote from "../pricing/AllInNote";
 
 /* Homepage pricing — BlogSEO-style wide cards. Each plan is one card: a features
    page on the LEFT (plan name, blurb, two-column checklist) and a price panel on
@@ -124,6 +126,7 @@ function OdometerPrice({ value, currency, locale }) {
 
 const compactLists = {
   free: [
+    `${PRICES.starterCut} covers the payment charge & tax`,
     "Unlimited paid services & bookings",
     "Booking page & UPI payments",
     "24h and 1h reminders",
@@ -280,7 +283,10 @@ export default function BlogSeoPricing({ startLabel = "Get Started - Free", head
         currency={currency}
         locale={locale}
         suffix="/ forever"
-        note={`We take ${STARTER_COMMISSION_PCT}% Meeticulous platform commission only when you get paid. Nothing when you don't.`}
+        note={intl
+          ? `We take ${STARTER_COMMISSION_PCT}% only when you get paid. Nothing when you don't.`
+          : `Per paid appointment. ${ALL_IN_EXAMPLE_LINE} Nothing when you don't get paid.`}
+        offer={intl ? undefined : <>{ALL_IN_LINE}<AllInNote /></>}
         cta={startLabel}
         ctaTo={ROUTE_START}
         chip="Always free"
