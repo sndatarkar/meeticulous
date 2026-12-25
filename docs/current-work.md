@@ -5,6 +5,15 @@
 _Last updated: 2026-12-24_
 
 
+## Hosts can turn guest reviews off — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** Needs `v3.282_host_reviews_enabled.sql` (PENDING). Safe to ship before it: reviews stay on for everyone and the switch says it isn't available yet.
+
+- For professions whose rules bar client reviews. "Guest reviews" switch in Settings → Account and the old profile editor, on by default.
+- Off: plain thank-you email and in-app message, no 48-hour nudge, new guest reviews refused, and no review, rating, quote, `aggregateRating` or Five Star badge on any public page. Rows are kept; ranking and karma do not change.
+- The completed-booking WhatsApp message is not sent for these hosts, because its approved text (in AiSensy) may ask for a review.
+- A new public read that shows a rating must ask `services/hostReviews.js` and be added to `tests/unit/hostReviewsOff.test.js`.
+
 ## Team profiles: one page for Tithi and the founder — 2026-12-25
 
 > **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.

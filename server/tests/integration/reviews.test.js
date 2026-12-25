@@ -17,7 +17,9 @@ jest.mock('../../services/badgeEngine', () => ({
 }));
 
 // Its own reads would eat the queued answers below; tests/unit/hostReviewsOff.test.js covers it.
-jest.mock('../../services/hostReviews', () => ({ reviewsOff: async () => false, refuseReview: async () => false }));
+jest.mock('../../services/hostReviews', () => ({ reviewsOff: async () => false, refuseReview: async () => false,
+  reviewsOffHosts: async () => ({ rows: [], ids: new Set(), usernames: new Set() }),
+}));
 
 const request        = require('supertest');
 const express        = require('express');
