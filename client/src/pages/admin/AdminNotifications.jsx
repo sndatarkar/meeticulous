@@ -204,8 +204,8 @@ const AdminNotifications = () => {
 
   const term = q.trim().toLowerCase();
   const shownEvents = evts.filter((e) => !term || [e.event_key, e.display_name, e.campaign_name, e.email_subject].some((t) => (t || '').toLowerCase().includes(term)));
-  const eventPages = usePaged(shownEvents);
-  const logPages = usePaged(logs);
+  const eventPages = usePaged(shownEvents, 10, q);
+  const logPages = usePaged(logs, 10, logFilter);
   const openLog = (log) => openDetail({
     title: log.event_key, subtitle: 'Delivery', icon: log.channel === 'email' ? 'mail' : 'chat', badge: cap(log.status), badgeTone: STATUS_TONE[log.status] || 'neutral',
     fields: [{ label: 'Channel', value: cap(log.channel) }, { label: 'Sent to', value: log.destination || '—' }, { label: 'Time', value: when(log.created_at) }],

@@ -40,7 +40,7 @@ export default function AdminInviteLinks() {
   }
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
-  const { rows, pager } = usePaged(links.filter((l) => matches(l, q, ['slug', 'label', 'assigned_to'])), 10);
+  const { rows, pager } = usePaged(links.filter((l) => matches(l, q, ['slug', 'label', 'assigned_to'])), 10, q);
 
   const columns = [
     { key: 'slug', label: 'Link', className: 'whitespace-nowrap', render: (l) => <span className="font-semibold adm-t1">/invite/{l.slug}</span> },

@@ -44,7 +44,7 @@ export default function SearchListings() {
       && (!t || `${l.title} ${l.host.name} ${l.host.username}`.toLowerCase().includes(t)));
   }, [listings, filter, text]);
 
-  const { rows, pager } = usePaged(found);
+  const { rows, pager } = usePaged(found, 10, `${filter}|${text}`);
 
   const panel = (l) => {
     const known = [

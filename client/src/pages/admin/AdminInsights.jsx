@@ -136,7 +136,7 @@ const AdminInsights = () => {
       )}
 
       <HistoryChart history={history} title="Visits and booking starts" subtitle="Visitors, service pages seen and bookings started over any period" series={VISIT_SERIES}
-        note="Counted by our own site. Where visitors came from is only in PostHog and GA4." />
+        note="Counted by our own site. Someone who visits two hosts, or comes on two days, counts twice. Where visitors came from is only in PostHog and GA4." />
 
       {/* ── Launchpad — native tool dashboards ── */}
       <Card>

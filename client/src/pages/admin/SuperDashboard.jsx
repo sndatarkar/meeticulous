@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { adminGetStats, adminGetBookings, adminGetUsers, adminOpsSummary, adminGetProviderPlanAnalytics, adminGetProviderOverview, adminGetRevenueTrend, adminGetRevenueBreakdown } from '../../services/api';
 import Ic from '../../components/admin/Ic';
-import { IC } from '../../components/admin/adminNav';
+import { IC, sessionCan } from '../../components/admin/adminNav';
 import AdminInsights from './AdminInsights';
 import {
   PageHeader, Card, StatRow, GroupCard, Badge, Btn, Table, Tabs, SearchBox, Pager, usePaged,
@@ -12,6 +12,9 @@ import { totalOf, windowOf, todayIst, summarise } from '../../components/admin/u
 import { hostPanel, bookingPanel } from '../../components/admin/panels';
 import { exportCsv } from '../../components/admin/exportCsv';
 import { planLabel } from '../../utils/themeUtils';
+
+// The host growth chart needs analytics.view; this page opens with professionals.view.
+const canSeeAnalytics = () => { try { return sessionCan(JSON.parse(localStorage.getItem('bas_admin') || 'null'), 'analytics.view'); } catch { return false; } };
 
 // Booking status → badge tone. Anything else (pending, no-show) stays a warning, as before.
 const STATUS_TONE = { confirmed: 'ok', completed: 'info', cancelled: 'danger' };
@@ -116,7 +119,7 @@ const RecentHosts = () => {
     return (hosts || []).filter((h) => HOST_TEST[filter](h)
       && (!term || [h.name, h.username, h.email].some((v) => String(v || '').toLowerCase().includes(term))));
   }, [hosts, filter, q]);
-  const { rows, pager } = usePaged(list, 5);
+  const { rows, pager } = usePaged(list, 5, `${filter}|${q}`);
   const columns = [
     { key: 'host', label: 'Host', render: (h) => (
       <div className="flex items-center gap-3">
@@ -135,7 +138,7 @@ const RecentHosts = () => {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="recent-hosts" className="!mb-0 text-base leading-6 font-bold adm-t1">Recent hosts</h2>
-          <p className="text-[12px] adm-t3">The newest hosts. Press a row for the full picture. <Link to="/admin/providers/active" className="font-semibold text-maroon hover:underline">View all</Link></p>
+          <p className="text-[12px] adm-t3">The newest 50 hosts. Press a row for the full picture. <Link to="/admin/providers/active" className="font-semibold text-maroon hover:underline">View all</Link></p>
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2">
           <SearchBox value={q} onChange={setQ} placeholder="Name, handle or email" className="w-full sm:w-56" />
@@ -484,7 +487,7 @@ const RevenueTab = () => {
         <QuickLink to="/admin/finance/payouts" title="Payouts" desc="Approve & release" icon="rupee" />
       </div>
 
-      <HistoryChart history={history} title="Revenue stream comparison" subtitle="Gross, booking fees, plan payments and GST over any period"
+      <HistoryChart history={history} title="Revenue stream comparison" subtitle="Gross, booking fees, plan payments and GST over any period" parts={['bookingFees', 'subscriptions', 'tax']}
         series={REVENUE_SERIES} note="Gross is booking fees plus plan payments plus GST." />
 
       <RevenueTrendChart />
@@ -746,7 +749,7 @@ const ProvidersTab = () => {
         ) : [0, 1].map((i) => <Card key={i}><SkeletonRows rows={5} /></Card>)}
       </div>
 
-      <HistoryChart area="activation" title="Host growth" subtitle="New hosts, new services and first paid bookings over any period" series={HOST_SERIES} />
+      {canSeeAnalytics() && <HistoryChart area="activation" title="Host growth" subtitle="New hosts, new services and first paid bookings over any period" series={HOST_SERIES} />}
 
       <RecentHosts />
     </div>
@@ -780,7 +783,7 @@ const BookingsTab = ({ stats, loading: statsLoading }) => {
     { key: 'disputed',  label: 'Disputed',  value: num(stats?.disputed),  icon: 'alert' },
   ];
   const list = (bookings || []).filter(SEG_TEST[seg]);
-  const { rows, pager } = usePaged(list, 10);
+  const { rows, pager } = usePaged(list, 10, seg);
   const share = (n) => (stats?.bookings ? `${Math.round(((n || 0) / stats.bookings) * 100)}%` : null);
   const columns = [
     { key: 'service', label: 'Service', render: (b) => <span className="font-semibold adm-t1">{b.services?.title || 'Service'}</span> },
@@ -816,7 +819,7 @@ const BookingsTab = ({ stats, loading: statsLoading }) => {
         </div>
       </Card>
 
-      <HistoryChart area="bookings" title="Booking volume and payment" subtitle="All, paid and unpaid bookings over any period, by the day they were made" series={BOOKING_SERIES} />
+      <HistoryChart area="bookings" title="Booking volume and payment" subtitle="All, paid and unpaid bookings over any period, by the day they were made" series={BOOKING_SERIES} parts={['paid', 'other']} />
 
       <section aria-labelledby="recent-bookings">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -935,7 +938,7 @@ const PendingTab = ({ ops, loading }) => {
         </>
       )}
 
-      <HistoryChart area="pending" title="New items per day" subtitle="Failed emails, failed messages and community reports, by the day they came in" series={QUEUE_SERIES}
+      <HistoryChart area="pending" title="New items per day" subtitle="Failed emails, failed messages and community reports, by the day they came in" series={QUEUE_SERIES} parts={['emails', 'notifications', 'reports']}
         note="We record when an item comes in, not how long the queue was on a past day." />
     </div>
   );

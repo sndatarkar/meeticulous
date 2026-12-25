@@ -164,7 +164,7 @@ const AdminPayouts = () => {
   ];
   const countOf = (t) => (t === 'clearing' ? hosts?.length : t === 'all' ? summary?.all?.length : of(t)?.length);
 
-  const list = usePaged(rows);
+  const list = usePaged(rows, 10, tab);
   const clearingList = usePaged(clearing.hosts);
   const money = 'text-right tabular-nums whitespace-nowrap';
   const columns = [

@@ -52,7 +52,7 @@ export default function SearchTry() {
   const [form, setForm] = useState({ q: '', city: '', mode: '', price: '' });
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
-  const { rows, pager } = usePaged(result?.results || []);
+  const { rows, pager } = usePaged(result?.results || [], 10, result);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const run = async (ranker) => {
     setBusy(true);

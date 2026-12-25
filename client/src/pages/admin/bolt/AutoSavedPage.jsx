@@ -27,7 +27,7 @@ export default function AutoSavedPage() {
   };
   useEffect(() => { load(); }, []);
 
-  const { rows, pager } = usePaged(cache.filter((c) => hit(q, c.question, c.answer)), 9);
+  const { rows, pager } = usePaged(cache.filter((c) => hit(q, c.question, c.answer)), 9, q);
 
   if (loading) return <CardGridSkeleton />;
   if (failed) return <LoadError onRetry={load}>Could not load the saved answers.</LoadError>;

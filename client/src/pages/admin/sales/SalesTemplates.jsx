@@ -68,7 +68,7 @@ export default function SalesTemplates() {
   const term = q.trim().toLowerCase();
   const shown = templates.filter((t) => (channel === 'all' || t.channel === channel)
     && (!term || [t.label, t.name, human(t.category), t.subject].some((x) => (x || '').toLowerCase().includes(term))));
-  const { rows, pager } = usePaged(shown);
+  const { rows, pager } = usePaged(shown, 10, `${channel}|${q}`);
   const columns = [
     { key: 'label', label: 'Template', render: (t) => <div className="min-w-0"><p className="font-semibold adm-t1">{t.label}</p><p className="text-[12px] adm-t3">{t.name}</p></div> },
     { key: 'channel', label: 'Channel', render: (t) => <Badge tone={t.channel === 'whatsapp' ? 'ok' : 'info'}>{CHANNEL[t.channel] || t.channel}</Badge> },

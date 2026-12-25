@@ -190,7 +190,8 @@ const AdminProviders = () => {
   const [seoEntity, setSeoEntity] = useState(null);
   const [editEntity, setEditEntity] = useState(null);
 
-  useEffect(() => { adminGetProviderOverview().then(({ data }) => setOverview(data || {})).catch(() => setOverview({})); }, []);
+  const loadOverview = () => adminGetProviderOverview().then(({ data }) => setOverview(data || {})).catch(() => setOverview({}));
+  useEffect(() => { loadOverview(); }, []);
 
   // Debounce the search box so we don't hit the API on every keystroke.
   useEffect(() => {
@@ -239,7 +240,7 @@ const AdminProviders = () => {
     try {
       await adminUpdateUser(u.id, { is_verified: !u.is_verified });
       toast.success(u.is_verified ? 'Unverified' : 'Verified');
-      fetchProviders();
+      fetchProviders(); loadOverview();
     } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
@@ -248,7 +249,7 @@ const AdminProviders = () => {
     try {
       await adminUpdateUser(u.id, { is_banned: !u.is_banned });
       toast.success(u.is_banned ? 'Unbanned' : 'Suspended');
-      fetchProviders();
+      fetchProviders(); loadOverview();
     } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
@@ -257,7 +258,7 @@ const AdminProviders = () => {
     try {
       await adminDeleteUser(u.id);
       toast.success('Deleted');
-      fetchProviders();
+      fetchProviders(); loadOverview();
     } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 

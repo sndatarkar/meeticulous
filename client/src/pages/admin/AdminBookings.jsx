@@ -1061,9 +1061,7 @@ const AdminBookings = () => {
     return c;
   }, [searched]);
 
-  const { rows: pageItems, pager } = usePaged(filtered);
-  const { onPage } = pager;
-  useEffect(() => { onPage(1); }, [tab, query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { rows: pageItems, pager } = usePaged(filtered, 10, `${tab}|${query}`);
 
   // Figures for the cards, over every loaded booking (search and tabs do not change them).
   const sums = useMemo(() => {
@@ -1111,6 +1109,7 @@ const AdminBookings = () => {
       await adminDeleteBooking(id);
       toast.success('Booking deleted');
       setRaw(rs => rs.filter(r => r.id !== id));
+      setTotal(t => Math.max(0, t - 1));
       setDetail(null);
     } catch { toast.error('Delete failed'); }
   };
@@ -1142,7 +1141,7 @@ const AdminBookings = () => {
       )}
 
       <StatRow className="!mb-0" loading={loading} cards={cards} />
-      <HistoryChart area="bookings" title="Booking throughput" subtitle="Bookings made each day, and how many were paid" series={SERIES} />
+      <HistoryChart area="bookings" title="Booking throughput" subtitle="Bookings made each day, and how many were paid" series={SERIES} parts={['paid', 'other']} />
 
       <div>
         <FilterBar>

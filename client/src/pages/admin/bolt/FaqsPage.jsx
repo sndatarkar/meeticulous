@@ -47,7 +47,7 @@ export default function FaqsPage() {
   });
 
   const live = faqs.filter((f) => f.enabled).length;
-  const { rows, pager } = usePaged(faqs.filter((f) => (state === 'all' || (state === 'live') === !!f.enabled) && hit(q, f.pattern, f.answer, f.category)), 10);
+  const { rows, pager } = usePaged(faqs.filter((f) => (state === 'all' || (state === 'live') === !!f.enabled) && hit(q, f.pattern, f.answer, f.category)), 10, `${state}|${q}`);
 
   const columns = [
     { key: 'pattern', label: 'Question', render: (f) => (

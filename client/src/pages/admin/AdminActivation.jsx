@@ -19,7 +19,7 @@ const STAGES = [
 
 const SERIES = [
   { key: 'signups', label: 'Signed up' },
-  { key: 'services', label: 'Listed a service' },
+  { key: 'services', label: 'New services' },
   { key: 'firstPaid', label: 'First paid booking' },
 ];
 
@@ -132,7 +132,8 @@ export default function AdminActivation() {
             </div>
           </Card>
 
-          <HistoryChart area="activation" title="Host activation over time" subtitle="Sign-ups, new services and first paid bookings by day" series={SERIES} />
+          <HistoryChart area="activation" title="Host activation over time" subtitle="Sign-ups, new services and first paid bookings by day" series={SERIES}
+            note="Internal and test hosts are counted here, whatever the box at the top says." />
 
           {/* Test send */}
           <div className="rounded-md bg-[var(--adm-warn-bg)] p-5">

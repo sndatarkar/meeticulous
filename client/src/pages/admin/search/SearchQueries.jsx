@@ -20,7 +20,7 @@ export default function SearchQueries() {
   const [text, setText] = useState('');
   const all = report?.queries || [];
   const word = text.trim().toLowerCase();
-  const { rows, pager } = usePaged(all.filter((q) => (!missing || q.unanswered > 0) && q.query.toLowerCase().includes(word)));
+  const { rows, pager } = usePaged(all.filter((q) => (!missing || q.unanswered > 0) && q.query.toLowerCase().includes(word)), 10, `${missing}|${word}`);
   return (
     <div className="space-y-5">
       <PageHeader title="What guests search for" subtitle="A search with no match is a missing word, listing or profession."

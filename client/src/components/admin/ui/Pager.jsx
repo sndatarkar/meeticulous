@@ -17,8 +17,12 @@ export const pageNumbers = (page, pages) => {
   return out;
 };
 
-export const usePaged = (items = [], initial = 10) => {
+// resetKey: whatever narrows the list (search text, tab, filter). When it changes the list
+// starts again at page 1; reloading the same list after an action keeps the page.
+export const usePaged = (items = [], initial = 10, resetKey) => {
   const [page, setPage] = useState(1);
+  const [seen, setSeen] = useState(resetKey);
+  if (seen !== resetKey) { setSeen(resetKey); setPage(1); }
   const [pageSize, setSize] = useState(initial);
   const pages = Math.max(1, Math.ceil(items.length / pageSize));
   const safe = Math.min(page, pages); // a filter can shorten the list under the current page

@@ -161,7 +161,7 @@ function IssuesTab() {
   const [failed, setFailed] = useState(false);
   const [severity, setSeverity] = useState('');
   const [category, setCategory] = useState('');
-  const { rows, pager } = usePaged(issues);
+  const { rows, pager } = usePaged(issues, 10, `${severity}|${category}`);
 
   const load = useCallback(async () => {
     setLoading(true); setFailed(false);
@@ -236,7 +236,7 @@ function FixesTab() {
   const [generating, setGenerating] = useState(false);
   const [level, setLevel] = useState('');
   const [status, setStatus] = useState('proposed');
-  const { rows, pager } = usePaged(fixes);
+  const { rows, pager } = usePaged(fixes, 10, `${level}|${status}`);
 
   const load = useCallback(async () => {
     setLoading(true); setFailed(false);
@@ -363,7 +363,7 @@ function GscTab() {
   const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState('');
   const shown = gsc.filter((row) => (row.url || '').toLowerCase().includes(search.trim().toLowerCase()));
-  const { rows, pager } = usePaged(shown);
+  const { rows, pager } = usePaged(shown, 10, search);
 
   const loadGsc = useCallback(async () => {
     setLoading(true); setFailed(false);

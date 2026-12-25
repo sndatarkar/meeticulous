@@ -104,7 +104,7 @@ export default function AdminFeedback() {
   const areas = [...new Set(items.map((f) => f.area).filter(Boolean))].sort();
   const found = items.filter((f) => (!area || f.area === area)
     && (!word || [f.profiles?.name, f.profiles?.email, f.subject, f.body].some((t) => String(t || '').toLowerCase().includes(word))));
-  const { rows, pager } = usePaged(found, 10);
+  const { rows, pager } = usePaged(found, 10, `${filter}|${area}|${q}`);
 
   return (
     <div className="space-y-5">

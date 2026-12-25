@@ -111,7 +111,7 @@ const AdminReferrals = () => {
 
   const word = q.trim().toLowerCase();
   const found = referrals.filter((r) => !word || [r.referrer?.username, r.referrer?.name, r.referred?.username, r.referred?.name].some((t) => String(t || '').toLowerCase().includes(word)));
-  const { rows: shown, pager } = usePaged(found, 10);
+  const { rows: shown, pager } = usePaged(found, 10, q);
 
   return (
     <div className="space-y-5">

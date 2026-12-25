@@ -44,7 +44,7 @@ export default function NeedsAnswerPage() {
   });
 
   const shown = gaps.filter((g) => (kind === 'all' || kindOf(g) === kind) && hit(q, g.question, g.downvoted_answer));
-  const { rows, pager } = usePaged(shown, 9);
+  const { rows, pager } = usePaged(shown, 9, `${kind}|${q}`);
 
   if (loading) return <CardGridSkeleton />;
   if (failed) return <LoadError onRetry={load}>Could not load the open questions.</LoadError>;

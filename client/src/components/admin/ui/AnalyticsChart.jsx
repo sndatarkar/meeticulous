@@ -2,6 +2,8 @@
 // The big chart: pick a period, switch line / pie / table, turn lines on and off,
 // compare with the previous period, and compare two lines.
 // series: [{ key, label, unit: 'currency'|'count', mode: 'sum'|'latest' }]
+// parts:  keys of the lines that add up to one total. The pie is only offered for those,
+//         so a total is never drawn next to its own parts.
 // rows:   one per day (see chartMath). Every figure shown is worked out from these rows.
 import { useMemo, useState } from 'react';
 import Btn from './Btn';
@@ -21,7 +23,7 @@ const Change = ({ value }) => (value == null ? null : (
   </span>
 ));
 
-const AnalyticsChart = ({ title, subtitle, series: defs, rows, loading = false, error = false, onRetry, note, emptyText = 'Nothing recorded in this period.', className = '' }) => {
+const AnalyticsChart = ({ title, subtitle, series: defs, parts, rows, loading = false, error = false, onRetry, note, emptyText = 'Nothing recorded in this period.', className = '' }) => {
   const today = todayIst();
   const [range, setRange] = useState('30d');
   const [custom, setCustom] = useState({ from: addDays(today, -29), to: today });
@@ -103,7 +105,7 @@ const AnalyticsChart = ({ title, subtitle, series: defs, rows, loading = false, 
             </div>
           )
             : view === 'pie'
-              ? <Donut size={200} unit={unit} items={shown.map((s) => ({ label: s.label, value: Math.max(0, totalOf(sum.now, s)), color: s.color }))} />
+              ? <Donut size={200} unit={unit} items={series.filter((s) => parts.includes(s.key)).map((s) => ({ label: s.label, value: Math.max(0, totalOf(sum.now, s)), color: s.color }))} />
               : (
                 <div className="max-h-[360px] overflow-auto">
                   <table className="adm-table w-full text-left text-[12px]">
@@ -133,7 +135,7 @@ const AnalyticsChart = ({ title, subtitle, series: defs, rows, loading = false, 
             {canCompare ? (
               <>
                 <span>Difference <strong className="adm-t1 tabular-nums">{fmtValue(a.total - b.total, a.unit, true)}</strong></span>
-                <span>Share <strong className="adm-t1 tabular-nums">{a.total + b.total > 0 ? `${((a.total / (a.total + b.total)) * 100).toFixed(1)}%` : '—'}</strong></span>
+                {parts?.includes(a.key) && parts.includes(b.key) && <span>Share <strong className="adm-t1 tabular-nums">{a.total + b.total > 0 ? `${((a.total / (a.total + b.total)) * 100).toFixed(1)}%` : '—'}</strong></span>}
                 <span>Ratio <strong className="adm-t1 tabular-nums">{b.total > 0 ? `${(a.total / b.total).toFixed(2)}×` : '—'}</strong></span>
               </>
             ) : <span className="adm-t3">Money and counts can't be compared.</span>}
@@ -152,7 +154,7 @@ const AnalyticsChart = ({ title, subtitle, series: defs, rows, loading = false, 
         </div>
         <div className="flex max-w-full flex-wrap gap-2">
           <Tabs label="Period" options={RANGES} value={range} onChange={setRange} />
-          <Tabs label="Chart view" options={VIEWS} value={view} onChange={setView} />
+          <Tabs label="Chart view" options={VIEWS.filter(([k]) => parts || k !== 'pie')} value={view} onChange={setView} />
         </div>
       </div>
       {range === 'custom' && (

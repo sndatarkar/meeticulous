@@ -118,7 +118,7 @@ const AdminReservedSlugs = () => {
 
   const [search, setSearch] = useState('');
   const shown = reservations.filter((r) => matches(r, search, ['slug', 'kind', 'reason']));
-  const { rows, pager } = usePaged(shown);
+  const { rows, pager } = usePaged(shown, 10, search);
 
   const openSlug = (r) => openDetail({
     title: r.slug, subtitle: 'Reserved slug', icon: 'lock', badge: r.kind, badgeTone: KIND_TONE[r.kind] || 'neutral',

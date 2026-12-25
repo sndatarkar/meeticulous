@@ -125,9 +125,10 @@ const AREAS = {
   },
   search: {
     perm: 'search.view', keys: ['searches', 'found', 'empty'],
+    // Same rule as search_report() (v3.264): typed searches, first page, a match is exact or partial.
     async load(since, add) {
-      const rows = await read(() => db('search_events').select('id, created_at, first:results->0').eq('page', 1).gte('created_at', since).order('id'));
-      rows.forEach((r) => add(r.created_at, { searches: 1, [r.first == null ? 'empty' : 'found']: 1 }));
+      const rows = await read(() => db('search_views').select('id, created_at, match').eq('page', 1).neq('query', '').gte('created_at', since).order('id'));
+      rows.forEach((r) => add(r.created_at, { searches: 1, [['exact', 'partial'].includes(r.match) ? 'found' : 'empty']: 1 }));
     },
   },
   gst: {

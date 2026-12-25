@@ -100,17 +100,17 @@ const queueCards = (open, now) => {
   const n = (test) => open.items.filter(test).length;
   const shown = (v) => (open ? `${v()}${open.capped ? '+' : ''}` : '—');
   const late = open ? n(breached) : 0;
-  const teams = open && { title: 'By team', items: TEAM_FILTERS.slice(1).map((t) => ({ label: t.label, value: n((it) => it.team === t.id) })) };
+  const teams = (test) => open && { title: 'By team', items: TEAM_FILTERS.slice(1).map((t) => ({ label: t.label, value: n((it) => it.team === t.id && test(it)) })) };
   const kinds = open && { title: 'Where they came from', items: [{ label: 'Dashboard chat', value: n((it) => it._kind === 'thread') }, { label: 'Tithi widget', value: n((it) => it._kind === 'esc') }] };
   return [
     { label: 'Open Conversations', value: shown(() => open.items.length), sub: 'chats and Tithi escalations', icon: 'inbox',
       info: 'Everything that is not resolved or closed, for the whole team.', share: kinds },
-    { label: `Late Replies (${Math.floor(SLA_BREACH_MIN / 60)}h+)`, value: shown(() => late), sub: late ? 'needs a reply now' : 'nobody is waiting too long', icon: 'alert', iconColor: late ? 'red' : 'green', highlight: late > 0,
+    { label: `Late Replies (${Math.floor(SLA_BREACH_MIN / 60)}h+)`, value: shown(() => late), sub: !open ? undefined : late ? 'needs a reply now' : 'nobody is waiting too long', icon: 'alert', iconColor: late ? 'red' : open ? 'green' : undefined, highlight: late > 0,
       info: `Conversations that have waited ${Math.floor(SLA_BREACH_MIN / 60)} hours or more for our reply.` },
     { label: 'Unassigned', value: shown(() => n((it) => !it.agent)), sub: 'nobody has claimed these', icon: 'clock', iconColor: 'amber',
-      info: 'Open conversations with no team member on them. Tithi escalations have no owner, so they are counted here.', share: teams },
+      info: 'Open conversations with no team member on them. Tithi escalations have no owner, so they are counted here.', share: teams((it) => !it.agent) },
     { label: 'Waiting on Us', value: shown(() => n((it) => it.waitingOnUs)), sub: 'the customer spoke last', icon: 'chat',
-      info: 'Conversations where the next message should come from our team.', share: teams },
+      info: 'Conversations where the next message should come from our team.', share: teams((it) => it.waitingOnUs) },
   ].map(({ share, ...c }) => ({
     ...c, onClick: open ? () => openDetail({ title: c.label, subtitle: 'Support inbox', icon: c.icon, value: c.value, caption: c.sub, description: c.info, share,
       notes: open.capped ? [`The server sends the newest ${OPEN_CAP} chats, so there may be more.`] : undefined }) : undefined,

@@ -112,9 +112,7 @@ const AdminKYC = () => {
   useEffect(() => { load(); }, [load]);
 
   const word = query.trim().toLowerCase();
-  const { rows: shown, pager } = usePaged(rows.filter((r) => [r.full_name, r.email, r.phone].some((t) => String(t || '').toLowerCase().includes(word))));
-  const { onPage } = pager;
-  useEffect(() => { onPage(1); }, [status, query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { rows: shown, pager } = usePaged(rows.filter((r) => [r.full_name, r.email, r.phone].some((t) => String(t || '').toLowerCase().includes(word))), 10, `${status}|${query}`);
 
   const columns = [
     { key: 'full_name', label: 'Name', render: (r) => <span className="font-semibold adm-t1">{r.full_name || '—'}</span> },
