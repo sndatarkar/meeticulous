@@ -98,4 +98,14 @@ async function setReviewsEnabled(hostId, enabled) {
   return { ok: true, reviews_enabled: enabled };
 }
 
-module.exports = { reviewsOffHosts, reviewsOff, refuseReview, setReviewsEnabled, clear, RATING_BADGE, CODE };
+/** A ranked host (leaderboard, weekly list), by the username it carries. */
+const isOff = (off, host) => off.usernames.has(lower(host.username));
+/** The same ranked host with nothing that came from a review. */
+const withoutRating = (h) => ({
+  ...h, rating: null, reviews_off: true,
+  ...(h.badges && { badges: h.badges.filter((b) => b.slug !== RATING_BADGE) }),
+  ...('review_count' in h && { review_count: 0 }),
+  ...('quote' in h && { quote: null }),
+});
+
+module.exports = { isOff, withoutRating, reviewsOffHosts, reviewsOff, refuseReview, setReviewsEnabled, clear, RATING_BADGE, CODE };
