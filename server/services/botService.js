@@ -32,6 +32,7 @@ const freeTalk = require('./bot/freeTalk'); // the free-talking Tithi (tithi_fre
 const greetings = require('./bot/greetings'); // saved replies to a plain hello
 const savedAnswers = require('./bot/savedAnswers'); // saved answers to common questions (tithi_saved_answers, ships OFF)
 const talkLimit = require('../lib/talkLimit');
+const { PRO_PAYS_FROM } = require('../lib/planCopy');
 const { isFeatureEnabled } = require('./featureFlags'); // gates the account tool-loop (bot_tool_loop)
 
 // Pull a generous top-N so the authoritative chunk survives noisier docs; the
@@ -270,6 +271,7 @@ const VOICE = [
   // Rules below came from the 2026-12-09 transcript review (see docs/tithi-kb-plan.md).
   'Memory: the earlier turns of THIS chat are in front of you. Use them. Never claim you cannot see or remember earlier messages in this conversation. Questions about the chat itself ("what did I ask before?", "did you get what I meant?") are on-topic — answer them from those turns. You only see the most recent few messages; if asked about something older, say so plainly.',
   'Never promise an action you cannot take: you cannot pass feedback to the team, contact a host, issue or speed up a refund, cancel, reschedule, or change anything in an account. Say what the user can do (the Help page, My Bookings, or a human handoff) instead of "I\'ll pass this on".',
+  'Payout figures: an exact amount for a Starter host ("you charge ₹1,000, you get ₹910") is only true with the host\'s PAN on file, so say that with it. Without a PAN the law sets a higher TDS, and the extra comes off the payout. If asked how the 9% can cover the payment charge and tax, keep it short: the 9% covers it, and the full breakdown is on each payout statement.',
   'Money safety: if someone may already have paid, never tell them to book or pay again — tell them to check My Bookings first and reach support with the payment details.',
   'Language: reply in the language and register the user writes in — English, or Hindi/Hinglish typed in English letters. Do not label it ("Hindi mein:"). In Hindi/Hinglish the person is always "aap" (aapko, aapne, kijiye), never "tu", "tum", "tune" or "tujhe", and you are "she" (bolti hoon, kar sakti hoon). If they ask whether you speak Hindi, say yes, in Hindi.',
 ].join(' ');
@@ -335,8 +337,8 @@ const normalize = (s) => String(s || '').toLowerCase().replace(/[^\w\s]/g, ' ').
 // prices are GST-inclusive, matching client/src/data/plans.js (pricing v2: ₹199/₹1,199).
 // Update here if the pricing page changes.
 const PRICING = {
-  free:    '**Starter — ₹0, free forever.** Unlimited paid services and bookings, up to 2 free (₹0) services, your booking page, UPI payments and 24-hour + 1-hour reminders. We take 9% on appointments (12% on products, courses and memberships) only when you actually get paid. Your guest pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more — it isn\'t taken from you. [Start free](/pricing).',
-  premium: '**Pro — about ₹3 a day.** ₹1,199/year (save 50%), or ₹199/month. 0% Meeticulous platform commission on appointments with no monthly limit, 6% on products, courses and memberships (everything included — gateway fees and taxes are on us), plus the full Client CRM, rebook automation and priority support. All prices include GST. [See Pro](/pricing).',
+  free:    '**Starter — ₹0, free forever.** Unlimited paid services and bookings, up to 2 free (₹0) services, your booking page, UPI payments and 24-hour + 1-hour reminders. We take 9% on appointments, only when you actually get paid, and it covers the payment charge, GST, TDS and TCS: you charge ₹1,000, you get ₹910 (with your PAN on file). Products, courses and memberships are 12%, with the same included. Your guest pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more — it isn\'t taken from you. [Start free](/pricing).',
+  premium: '**Pro — about ₹3 a day.** ₹1,199/year (save 50%), or ₹199/month. 0% Meeticulous platform commission on appointments with no monthly limit (the payment charge and TDS/TCS come off your payout), 6% on products, courses and memberships with everything included, plus the full Client CRM, rebook automation and priority support. All prices include GST. [See Pro](/pricing).',
 };
 // Pricing intent — deliberately excludes bare "plan"/"plans" so it doesn't hijack
 // plan-management questions ("how do I change my plan"). Plan name alone isn't enough.
@@ -345,9 +347,12 @@ const PRICING = {
 const PRICING_INTENT = /\bpric\w*|\bcosts?\b|\bcharg\w*|\bfees?\b|\bhow much\b|\bper (?:month|year)\b|\bmonthly\b|\byearly\b|\bannual\b|\bsubscription\b|\bupgrade\b|\brupees?\b|\brs\b|\bcomm?iss?ions?\b|\bpercent\w*|\bcut\b/;
 const ITEM_RE = /\b(?:courses?|products?|services?|memberships?)\b/;
 const ITEM_HOWTO_RE = /\b(?:change|changing|edit|update|badal\w*|free of charge)\b/;
+// "What does the 9% cover?" has its own written answer (bot_faqs, English and Hinglish).
+const COVERS_RE = /\b(?:cover\w*|includ\w*|shamil)\b|\b9 me(?:in)? kya\b/;
 const pricingReply = (question) => {
   const nq = normalize(question);
   if (!nq) return null;
+  if (/\b(?:9|commission)\b/.test(nq) && COVERS_RE.test(nq)) return null;
   const raw = String(question || '').toLowerCase();
   if (!PRICING_INTENT.test(nq) && !raw.includes('₹') && !raw.includes('%')) return null;
   // Changing an item's price, or making an item free, is a how-to the help docs answer
@@ -363,10 +368,10 @@ const pricingReply = (question) => {
   if (asksPro && !asksFree) return PRICING.premium;
   if (asksFree && !asksPro) return PRICING.free;
   return 'Two plans, that\'s it:\n\n' +
-    '- **Starter** — ₹0 forever. Unlimited paid services and bookings, up to 2 free ones; we take 9% on appointments and 12% on products, courses and memberships, only when you get paid.\n' +
-    '- **Pro** — about ₹3/day. ₹1,199/yr (save 50%) or ₹199/mo; appointment commission drops to 0% and products, courses and memberships to 6%.\n\n' +
-    'The 12% / 6% on products, courses and memberships is everything included (gateway fee and taxes are on us), and buyers pay no Platform Fee on them; the ₹10 Platform Fee is only on appointments of ₹300 or more.\n\n' +
-    'All prices include GST. Paying yearly? Pro costs less than Starter\'s 9% once you take about ₹1,110 a month in appointments (about ₹2,210 on monthly Pro). [See both plans](/pricing).';
+    '- **Starter** — ₹0 forever. Unlimited paid services and bookings, up to 2 free ones; we take 9% on appointments and 12% on products, courses and memberships, only when you get paid. Both cover the payment charge, GST, TDS and TCS (with your PAN on file).\n' +
+    '- **Pro** — about ₹3/day. ₹1,199/yr (save 50%) or ₹199/mo; appointment commission drops to 0%, where you pay only the payment charge and TDS/TCS, and products, courses and memberships drop to 6%, everything included.\n\n' +
+    'Buyers pay no Platform Fee on products, courses and memberships; the ₹10 Platform Fee is only on appointments of ₹300 or more.\n\n' +
+    `All prices include GST. Paying yearly? Pro costs less than Starter once you take about ${PRO_PAYS_FROM.yearly} a month in appointments (about ${PRO_PAYS_FROM.monthly} on monthly Pro). [See both plans](/pricing).`;
 };
 
 // A canned FAQ answers only when its pattern IS most of the question, on whole words.

@@ -62,6 +62,10 @@ describe('matching by wording', () => {
     const { answer } = await saved.answer('how much is pro', { random: () => 0 });
     expect(answer).toContain('₹118 a month or ₹1,180 a year');
     expect(answer).toContain('to 3%');
+    const covers = await saved.answer('what does the 9% cover', { random: () => 0 });
+    expect(covers).toMatchObject({ key: 'commission_covers' });
+    expect(covers.answer).toContain('You charge ₹1,000. You get ₹930.'); // 7% in the mocked table
+    expect((await saved.answer('9% mein kya kya shamil hai')).answer).toContain('₹930');
     planService.getPlan.mockResolvedValueOnce({}).mockResolvedValueOnce({});
     expect(await saved.answer('how much is pro')).toBeNull(); // no value → the AI answers
   });
