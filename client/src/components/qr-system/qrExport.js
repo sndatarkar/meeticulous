@@ -156,7 +156,7 @@ export function buildAssembledCardSvg(holderId, qrStyleId, config, format = 'cou
       parts.push(`<rect x="530" y="0" width="360" height="${H}" fill="${BRAND_HEX.cream}"/>`);
       parts.push(`<text x="54" y="92" font-family="'Bricolage Grotesque', Poppins, sans-serif" font-weight="800" font-size="34" letter-spacing="-1.2" fill="${BRAND_HEX.white}">Meeticulous</text>`);
       parts.push(`<text x="54" y="238" font-family="'Bricolage Grotesque', Poppins, sans-serif" font-weight="800" font-size="40" letter-spacing="-1.4" fill="${BRAND_HEX.white}">${headline}</text>`);
-      parts.push(`<text x="54" y="294" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="34" fill="${BRAND_HEX.blush}">${accent}</text>`);
+      parts.push(`<text x="54" y="294" font-family="'Bricolage Grotesque', Poppins, sans-serif" font-weight="800" font-size="27" letter-spacing="-0.8" fill="${BRAND_HEX.blush}">${accent}</text>`);
       parts.push(`<text x="54" y="446" font-family="Poppins, sans-serif" font-weight="500" font-size="24" fill="${BRAND_HEX.blush}">${hostName}</text>`);
       parts.push(`<rect x="568" y="98" width="284" height="284" rx="30" fill="${BRAND_HEX.white}"/>`);
       parts.push(embedQr(582, 112, 256));
@@ -189,7 +189,7 @@ export function buildAssembledCardSvg(holderId, qrStyleId, config, format = 'cou
       parts.push(`<path d="M 0 64 Q 0 0 64 0 L 936 0 Q 1000 0 1000 64 L 1000 660 L 0 660 Z" fill="${BRAND_HEX.maroon}"/>`);
       parts.push(`<text x="80" y="128" font-family="'Bricolage Grotesque', Poppins, sans-serif" font-weight="800" font-size="46" letter-spacing="-1.6" fill="${BRAND_HEX.white}">Meeticulous</text>`);
       parts.push(`<text x="80" y="280" font-family="'Bricolage Grotesque', Poppins, sans-serif" font-weight="800" font-size="60" letter-spacing="-2.2" fill="${BRAND_HEX.white}">${headline}</text>`);
-      parts.push(`<text x="80" y="346" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="50" fill="${BRAND_HEX.blush}">${accent}</text>`);
+      parts.push(`<text x="80" y="346" font-family="'Bricolage Grotesque', Poppins, sans-serif" font-weight="800" font-size="40" letter-spacing="-1.2" fill="${BRAND_HEX.blush}">${accent}</text>`);
       // White QR plinth bridging maroon & cream
       parts.push(`<rect x="130" y="420" width="740" height="740" rx="56" fill="${BRAND_HEX.white}" stroke="${BRAND_HEX.white}" stroke-width="8"/>`);
       parts.push(embedQr(165, 455, 670));
