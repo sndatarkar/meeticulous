@@ -57,6 +57,12 @@ describe('commission leak', () => {
     expect(leak.projectedSaving).toBeCloseTo(proSavingFromCommission(leak.projectedYear, 9), 2);
   });
 
+  it('uses the smaller saving for a host with a GSTIN, in the year so far and the projection', () => {
+    const leak = buildOverview(bookings, { now: NOW, starterPct: 9, hasGstin: true }).commissionLeak;
+    expect(leak.proSaving).toBe(proSavingFromCommission(510, 9, { hasGstin: true }));
+    expect(leak.projectedSaving).toBe(proSavingFromCommission(leak.projectedYear, 9, { hasGstin: true }));
+  });
+
   it('does not say Pro has paid for itself when only the commission passed its price', () => {
     const leak = buildOverview(bookings, { now: NOW, proYearly: 500, starterPct: 9 }).commissionLeak;
     expect(leak.aheadBy).toBe(0);

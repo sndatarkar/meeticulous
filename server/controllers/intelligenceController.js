@@ -85,16 +85,20 @@ async function planOf(hostId) {
 }
 
 /**
- * All-time views of the host's public page: the same counter the Today page shows
+ * views: all-time views of the host's public page, the same counter the Today page shows
  * (v3.205). Null when it cannot be read, so a failed read never looks like 0 visits.
+ * hasGstin: a Pro host with a GSTIN also bears TCS, so Pro saves them a little less.
  */
-async function viewsOf(hostId) {
+async function overviewProfile(hostId) {
   const { data, error } = await supabaseAdmin
     .from('profiles')
-    .select('profile_views')
+    .select('profile_views, billing_details')
     .eq('id', hostId)
     .maybeSingle();
-  return error || data?.profile_views == null ? null : Number(data.profile_views);
+  return {
+    views: error || data?.profile_views == null ? null : Number(data.profile_views),
+    hasGstin: !!data?.billing_details?.gstin,
+  };
 }
 
 /** Freshness envelope every Intelligence response carries (§12.3). */
@@ -144,7 +148,7 @@ const getOverview = async (req, res) => {
   try {
     const hostId = req.user.id;
     const rows = await hostBookings(hostId);
-    const [plan, views] = await Promise.all([planOf(hostId), viewsOf(hostId)]);
+    const [plan, { views, hasGstin }] = await Promise.all([planOf(hostId), overviewProfile(hostId)]);
     let proYearly = 1199;
     let starterPct; // undefined → the builder's default
     try {
@@ -156,7 +160,7 @@ const getOverview = async (req, res) => {
       starterPct = await getRate('free', 'appointments');
     } catch (_) { /* fail-safe: default ₹1,199 */ }
 
-    const full = buildOverview(rows, { now: Date.now(), proYearly, starterPct, views });
+    const full = buildOverview(rows, { now: Date.now(), proYearly, starterPct, hasGstin, views });
     const gated = await applyGate(plan, full);
 
     return res.json({ ...envelope(req.query.range), ...gated });

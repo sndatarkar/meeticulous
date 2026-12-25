@@ -7,7 +7,7 @@
  * the more they pay — the upgrade sells itself once they've felt it. Dashboard
  * already shows an in-app card; this adds the email (higher reach) when what Pro would
  * have SAVED a free host over the LAST 30 DAYS reaches Pro's monthly cost. The saving is
- * the commission less the payment charge and TDS a Pro host pays (lib/proSaving). That is the point
+ * the commission less the payment charge and tax a Pro host pays (lib/proSaving). That is the point
  * where Pro pays for itself ("this pays for itself", not "you've paid us a lot").
  *
  * Guarantees:
@@ -43,13 +43,10 @@ async function maybeSendUpgradeNudge({ host, booking }) {
     if (!host?.id || !host?.email) return { sent: false, reason: 'no_host' };
 
     // Resolve plan (host row may not carry it) → free plans only.
-    let plan = host.plan;
-    if (plan == null) {
-      const { data } = await supabaseAdmin.from('profiles').select('plan, plan_expires_at').eq('id', host.id).maybeSingle();
-      plan = resolveVendorPlan(data || {});
-    } else {
-      plan = resolveVendorPlan({ plan });
-    }
+    const readProfile = async () => (await supabaseAdmin
+      .from('profiles').select('plan, plan_expires_at, billing_details').eq('id', host.id).maybeSingle()).data || {};
+    let profile = host.plan == null ? await readProfile() : null;
+    const plan = resolveVendorPlan(profile || { plan: host.plan });
     if (!isFreeSlug(plan)) return { sent: false, reason: 'paid_plan' };
 
     // Commission this host has given up over the last 30 days.
@@ -64,7 +61,8 @@ async function maybeSendUpgradeNudge({ host, booking }) {
 
     const list = rows || [];
     const commissionTotal = list.reduce((s, r) => s + Number(r.commission_applied || 0), 0);
-    const proSaving = proSavingFromCommission(commissionTotal, await getRate(plan, 'appointments'));
+    profile ??= await readProfile();
+    const proSaving = proSavingFromCommission(commissionTotal, await getRate(plan, 'appointments'), { hasGstin: !!profile.billing_details?.gstin });
     if (proSaving < THRESHOLD_INR) return { sent: false, reason: 'below_threshold' };
 
     // Dedup: emailed this host recently? (email_logs is the queue + the record.)
@@ -131,7 +129,7 @@ async function sendFoundingSpotsLow() {
     if (!commissionBy.size) return out;
 
     const { data: hosts } = await supabaseAdmin
-      .from('profiles').select('id, name, email, plan, plan_expires_at').in('id', [...commissionBy.keys()]);
+      .from('profiles').select('id, name, email, plan, plan_expires_at, billing_details').in('id', [...commissionBy.keys()]);
     const base = process.env.CLIENT_URL || 'https://meeticulous.com';
     const starterPct = await getRate('free', 'appointments');
     for (const h of hosts || []) {
@@ -148,7 +146,7 @@ async function sendFoundingSpotsLow() {
             first_name: firstNameOf(h.name, 'there'),
             spots_left: String(status.left),
             commission_total: inr(commissionBy.get(h.id)),
-            pro_saving: inr(proSavingFromCommission(commissionBy.get(h.id), starterPct)),
+            pro_saving: inr(proSavingFromCommission(commissionBy.get(h.id), starterPct, { hasGstin: !!h.billing_details?.gstin })),
             upgrade_url: `${base}/dashboard/upgrade?src=founding_low`,
           },
           recipientUserId: h.id,

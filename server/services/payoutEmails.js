@@ -30,7 +30,7 @@ const fmtDate = (ymd) => {
 
 async function hostContact(hostId) {
   if (!hostId) return null;
-  const { data } = await supabaseAdmin.from('profiles').select('name, email, plan, plan_expires_at').eq('id', hostId).maybeSingle();
+  const { data } = await supabaseAdmin.from('profiles').select('name, email, plan, plan_expires_at, billing_details').eq('id', hostId).maybeSingle();
   return data && data.email ? data : null;
 }
 
@@ -63,14 +63,19 @@ async function sendPayoutSent(booking, amount) {
   const host = await hostContact(booking.host_id);
   if (!host) return;
   // Free hosts see what this booking cost them in commission — Pro is 0%. An all-in
-  // booking's commission also paid the charge and the tax, so there Pro saves only the rest.
+  // booking's commission also covered the charge and the standard tax, so there Pro saves only
+  // the rest. extra_tds (withPayoutDue) is what a host with no PAN bore on top.
   const { isFreeSlug, resolveVendorPlan, getRate } = require('./planService');
   const commission = Number(booking.commission_applied) || 0;
   let commissionLine = '';
   if (commission > 0 && isFreeSlug(resolveVendorPlan(host))) {
-    commissionLine = isAllInBooking(booking)
-      ? `${rupees(commission)} of this booking was our commission, and it also paid the payment charge and the tax. On Pro you would have kept about ${rupees(proSavingFromCommission(commission, await getRate('free', 'appointments')))} more.`
-      : `${rupees(commission)} of this booking went to commission. On Pro it is 0% Meeticulous commission on appointments.`;
+    if (isAllInBooking(booking)) {
+      const saving = proSavingFromCommission(commission, await getRate('free', 'appointments'), { hasGstin: !!host.billing_details?.gstin });
+      const included = Number(booking.extra_tds) > 0
+        ? `the payment charge and the standard tax are included in it. ${rupees(booking.extra_tds)} of extra TDS came off separately, as there was no PAN on file.`
+        : 'the payment charge and the tax are included in it.';
+      commissionLine = `${rupees(commission)} of this booking was our commission, and ${included} On Pro you would have kept about ${rupees(saving)} more.`;
+    } else commissionLine = `${rupees(commission)} of this booking went to commission. On Pro it is 0% Meeticulous commission on appointments.`;
   }
   await emit('PAYOUT_SENT', host, booking.host_id,
     { payout_amount: rupees(amount), dashboard_url: `${BASE}/dashboard/payments/payouts`, commission_line: commissionLine }, booking.id);

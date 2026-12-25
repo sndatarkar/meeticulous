@@ -29,3 +29,16 @@ it('returns the real Pro saving beside the commission paid', async () => {
     commissionPaid: 180, proSaving: require('../../lib/proSaving').proSavingFromCommission(180, 9),
   }));
 });
+
+it('a host with a GSTIN gets the smaller saving', async () => {
+  supabaseAdmin.from.mockImplementation((t) => {
+    const c = {};
+    for (const m of ['select', 'eq', 'gt']) c[m] = () => c;
+    c.maybeSingle = async () => ({ data: { billing_details: { gstin: 'x' } } });
+    c.then = (ok) => ok({ data: t === 'bookings' ? [{ commission_applied: 180 }] : [], error: null });
+    return c;
+  });
+  const res = { json: jest.fn() };
+  await getHostNudges({ user: { id: 'h1' } }, res);
+  expect(res.json.mock.calls[0][0].proSaving).toBe(require('../../lib/proSaving').proSavingFromCommission(180, 9, { hasGstin: true }));
+});

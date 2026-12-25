@@ -30,7 +30,7 @@ const DAY = 24 * 60 * 60 * 1000;
  * kept" figure is the same number: on Starter it is what they paid, and that is
  * precisely what Pro would have kept for them.
  */
-function commissionLeak(bookings = [], { proYearly = 1199, starterPct = 9, now = Date.now() } = {}) {
+function commissionLeak(bookings = [], { proYearly = 1199, starterPct = 9, hasGstin = false, now = Date.now() } = {}) {
   // TRAILING 12 MONTHS, not financial-year-to-date. CA ruling 2026-11-17 (Q2):
   // FY-to-date resets on 1 April, so on 2 April a host who paid ₹40,000 in
   // commission last year is shown ₹0 and told Pro has not paid for itself —
@@ -50,7 +50,7 @@ function commissionLeak(bookings = [], { proYearly = 1199, starterPct = 9, now =
   // host pays. Compared with the price of Pro, never the whole commission.
   // ponytail: bookings made before all-in also paid the charge on Starter, so for those this
   // is a little low. It errs on the side that never oversells.
-  const proSaving = proSavingFromCommission(commission, starterPct);
+  const proSaving = proSavingFromCommission(commission, starterPct, { hasGstin });
 
   // Run-rate over the window the data actually spans, not a flat 12× of one
   // month — a host two months in would otherwise be shown a wild projection.
@@ -70,7 +70,7 @@ function commissionLeak(bookings = [], { proYearly = 1199, starterPct = 9, now =
     // is noise wearing a decimal point, and this block is an argument for
     // spending money — it cannot be the one that overstates.
     projectedYear,
-    projectedSaving: projectedYear == null ? null : proSavingFromCommission(projectedYear, starterPct),
+    projectedSaving: projectedYear == null ? null : proSavingFromCommission(projectedYear, starterPct, { hasGstin }),
     window: 'trailing_12_months',
     basis: projectedYear == null
       ? 'Not enough history yet to project a year.'
