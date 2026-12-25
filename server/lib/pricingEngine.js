@@ -22,12 +22,18 @@
  *                    GST-INCLUSIVE — the % the host bears (Starter 9%) already contains 18% GST.
  *   commissionGst  = commission − commission/(1+gstRate)   (EXTRACTED, not added)
  *   commissionTaxable = commission − commissionGst   (taxable value on host invoice)
- *   razorpayFee    = ALWAYS borne by the host; the ACTUAL fee Razorpay charged
+ *   razorpayFee    = the ACTUAL fee Razorpay charged; borne by the host, except all-in
  *   tds            = 194-O withholding, tdsRate × servicePrice (base only). Govt's.
  *   tcs            = Sec 52 collection, tcsRate × servicePrice (base only). Govt's.
  *   Host payout    = servicePrice − commission − razorpayFee − tds − tcs
  *
- *   Starter (9% comm),    ₹1000, PG ₹20.24:  payout = 1000 − 90 − 20.24 − 10 − 10 = 869.76
+ *   ALL-IN (goods; appointments on a plan with commission_rates.appointments_all_in):
+ *   Host payout    = servicePrice − commission − (tds above the standard rate, i.e. no PAN)
+ *   The payment charge and the standard TDS/TCS are paid out of our commission. TDS/TCS
+ *   are still computed, recorded and deposited against the host in full.
+ *
+ *   Starter, all-in,      ₹1000, any PG:     payout = 1000 − 90 = 910
+ *   Starter, before that, ₹1000, PG ₹20.24:  payout = 1000 − 90 − 20.24 − 10 − 10 = 869.76
  *   Pro (0% on appts),    ₹1000, PG ₹20.24:  payout = 1000 −  0 − 20.24 − 10 − 10 = 959.76
  *   (TDS/TCS shown at the legacy DEFAULTS 1% + 1%; with tds_tcs_v2 on, resolveWithholding
  *    picks the rates. All GST/TDS/TCS collected belongs to the government, not the
@@ -261,6 +267,21 @@ function calculateVendorPayout(servicePrice, commission, razorpayFee = 0, tds = 
   return round2(Math.max(0, servicePrice - commission - razorpayFee - tds - tcs));
 }
 
+// ─── Host payout when the commission covers everything (all-in) ───────────────
+/**
+ * @param {number} servicePrice       what the client was charged for the service (after a coupon)
+ * @param {number} commission         platform commission (₹, GST-inclusive)
+ * @param {number} tds                TDS actually withheld (₹)
+ * @param {number} [standardTdsRate]  the TDS rate a host with a PAN gets. Anything withheld
+ *   above it stays the host's. Omitted (goods) → nothing extra is taken.
+ * @returns {number} net amount the host receives in ₹
+ */
+function calculateAllInPayout(servicePrice, commission, tds = 0, standardTdsRate) {
+  assertNonNegative(tds, 'tds');
+  const extraTds = standardTdsRate == null ? 0 : Math.max(0, round2(tds - calculateTds(servicePrice, { tdsRate: standardTdsRate })));
+  return calculateVendorPayout(servicePrice, commission, 0, extraTds);
+}
+
 // ─── Customer total (what is actually charged) ───────────────────────────────
 /**
  * @param {number} servicePrice  service amount
@@ -278,12 +299,12 @@ function calculateCustomerTotal(servicePrice, platformFee, gst) {
 /**
  * Convenience: compute the full money breakdown for a booking in one call.
  * razorpayFee defaults to 0 (unknown until payment capture).
- * allIn: true → vendorPayout = servicePrice − commission (platform bears gateway + TDS/TCS).
+ * allIn: true → vendorPayout = calculateAllInPayout (platform bears gateway + standard TDS/TCS).
  *
  * @returns {{ servicePrice, platformFee, gst, commission, commissionGst,
  *             razorpayFee, customerTotal, vendorPayout, platformRevenue }}
  */
-function computeBreakdown({ servicePrice, commissionPercentage, platformFee, gstRate, razorpayFee = 0, tdsRate, tcsRate, chargeFeeOnFree = false, allIn = false }) {
+function computeBreakdown({ servicePrice, commissionPercentage, platformFee, gstRate, razorpayFee = 0, tdsRate, tcsRate, chargeFeeOnFree = false, allIn = false, standardTdsRate }) {
   // The setting is the gross the guest pays; `fee` is its taxable value, so every
   // existing reader of platformFee / platform_fee_amount keeps meaning "ex-GST".
   const { gross: feeGross, taxable: fee, gst } = splitInclusiveFee(
@@ -297,9 +318,11 @@ function computeBreakdown({ servicePrice, commissionPercentage, platformFee, gst
   // allIn (products / courses / memberships, founder 2026-12-11): the host gets
   // exactly servicePrice − commission. Meeticulous bears the gateway fee and the
   // host's TDS/TCS out of its commission; both are still computed, recorded and
-  // deposited as before. Appointments never pass allIn (host-borne, unchanged).
+  // deposited as before. Appointments pass allIn when the host's plan says so
+  // (commission_rates.appointments_all_in, founder 2026-12-25), with standardTdsRate
+  // so a host without a PAN still bears the TDS above the standard rate.
   const vendorPayout = allIn
-    ? calculateVendorPayout(servicePrice, commission)
+    ? calculateAllInPayout(servicePrice, commission, tds, standardTdsRate)
     : calculateVendorPayout(servicePrice, commission, razorpayFee, tds, tcs);
   const customerTotal = calculateCustomerTotal(servicePrice, fee, gst);
   return {
@@ -386,6 +409,27 @@ function resolveBookingServicePrice(bk) {
   return 0;
 }
 
+// ─── Who bore the withholding on a stored booking ────────────────────────────
+/**
+ * ₹ of a booking's TDS + TCS that we bore, from its own stored amounts: what was withheld
+ * less what actually came off the host. 0 on a host-borne booking.
+ *
+ * Works on a row read without `all_in` too (payout and refund reads never ask for it, so a
+ * database without v3.281 cannot break them): a host-borne payout is always at least the
+ * whole TDS + TCS below price − commission. That needs the exact price snapshot, so a row
+ * without `service_price` is only trusted when `all_in` says so.
+ */
+function borneWithholding(bk) {
+  if (!bk || bk.all_in === false || bk.vendor_amount == null) return 0;
+  if (bk.all_in !== true && bk.service_price == null) return 0;
+  const withheld = round2((Number(bk.tds_amount) || 0) + (Number(bk.tcs_amount) || 0));
+  const offHost = resolveBookingServicePrice(bk) - (Number(bk.commission_applied) || 0) - Number(bk.vendor_amount);
+  return Math.min(withheld, Math.max(0, round2(withheld - offHost)));
+}
+
+/** Was this booking made on all-in terms? The stored answer, else what its amounts say. */
+const isAllInBooking = (bk) => (typeof bk?.all_in === 'boolean' ? bk.all_in : borneWithholding(bk) > 0);
+
 module.exports = {
   DEFAULTS,
   WITHHOLDING_DEFAULTS,
@@ -400,6 +444,9 @@ module.exports = {
   calculateTds,
   calculateTcs,
   calculateVendorPayout,
+  calculateAllInPayout,
+  borneWithholding,
+  isAllInBooking,
   calculateCustomerTotal,
   computeBreakdown,
   platformNetFromBooking,

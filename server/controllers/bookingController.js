@@ -540,7 +540,7 @@ const createBooking = async (req, res) => {
     // TCS is collected only from GST-registered hosts (CA 2026-11-12) — the host's GSTIN
     // lives in their profile billing_details. No GSTIN → no TCS (handled in resolveWithholding).
     const hostGstin = host?.billing_details?.gstin || null;
-    const { tdsRate: _tdsRate, tcsRate: _tcsRate } = resolveWithholding({
+    const withholdingCtx = {
       enabled: withholdingEnabled,
       entityType: host?.host_entity_type,
       hasPan: hostHasPan,
@@ -549,10 +549,17 @@ const createBooking = async (req, res) => {
       // cfg already exposes tds_rate / tds_rate_no_pan / tcs_rate / tds_threshold_individual
       // under these exact names; resolveWithholding reads only those four.
       config: cfg,
-    });
+    };
+    const { tdsRate: _tdsRate, tcsRate: _tcsRate } = resolveWithholding(withholdingCtx);
 
-    // Razorpay fee is vendor-borne and only known at capture → finalised in
-    // paymentController.verifyPayment. Here razorpayFee = 0 (payout provisional).
+    // Does this plan's commission cover the payment charge and the tax too? Decided here,
+    // once, and stored on the booking (all_in): a later plan change never moves its money.
+    // The host still bears TDS above the rate they would have with a PAN on file.
+    const allIn = pricedValue > 0 && planRecord?.commission_rates?.appointments_all_in === true;
+    const { tdsRate: standardTdsRate } = resolveWithholding({ ...withholdingCtx, hasPan: true });
+
+    // Razorpay fee is only known at capture. Unless the booking is all-in it is
+    // vendor-borne and comes off there (bookingCapture), so this payout is provisional.
     const pricingArgs = {
       servicePrice:         pricedValue,
       platformFee:          feeWaived ? 0 : feeSetting,
@@ -566,6 +573,8 @@ const createBooking = async (req, res) => {
       // flat 1% + 1% (unchanged behaviour); when ON they follow PAN / entity / ₹5L.
       tdsRate:              _tdsRate,
       tcsRate:              _tcsRate,
+      allIn,
+      standardTdsRate,
     };
     const pricing = computeBreakdown({ ...pricingArgs, commissionPercentage: commissionPct });
     const platformFee  = pricing.platformFee;
@@ -667,6 +676,7 @@ const createBooking = async (req, res) => {
       coupon_id:             couponId,                // v3.204 coupon redemption record (null if none)
       discount_amount:       discountAmount,          // v3.204 ₹ off the service price
       cancellation_policy:   cancellationSnapshot,    // v3.206 refund-tier snapshot (fairness anchor)
+      all_in:                allIn,                   // v3.281 commission covered the payment charge + standard TDS/TCS
       reminder_24h_sent: false,
       reminder_1h_sent: false,
       // Branch on the amount actually payable, not the host price: in fee-only
@@ -715,13 +725,15 @@ const createBooking = async (req, res) => {
           console.error("appointment band read failed — base rate kept:", bandErr.message);
         }
       }
-      return {
-        result: await supabaseAdmin
-          .from("bookings")
-          .insert(bookingPayload)
-          .select()
-          .single(),
-      };
+      const insert = (row) => supabaseAdmin.from("bookings").insert(row).select().single();
+      let result = await insert(bookingPayload);
+      // v3.281 not applied: drop only that column. The other figures are still stored, and
+      // capture reads the terms back from them (pricingEngine.isAllInBooking).
+      if (result.error && /all_in/.test(result.error.message || "")) {
+        delete bookingPayload.all_in;
+        result = await insert(bookingPayload);
+      }
+      return { result };
     });
     if (guarded.limited)
       return res.status(403).json({ message: guarded.limited });
@@ -751,6 +763,7 @@ const createBooking = async (req, res) => {
         cancellation_policy: _canp,              // v3.206 — stripped if the migration hasn't run
         platform_fee_gross: _pfg,                // v3.229 — stripped if the migration hasn't run
         service_price: _sp, tds_rate: _tr,       // v3.233 — stripped if the migration hasn't run
+        all_in: _ai,                             // v3.281 — stripped if the migration hasn't run
         ...payloadCore
       } = bookingPayload;
       bookingResult = await supabaseAdmin

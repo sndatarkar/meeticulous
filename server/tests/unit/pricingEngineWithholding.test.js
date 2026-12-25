@@ -20,7 +20,7 @@
  * gap is a live-money question raised on #371, not something a test can settle
  * — the legacy branch is asserted below as what it is, not as what is correct.
  */
-const { resolveWithholding } = require('../../lib/pricingEngine');
+const { resolveWithholding, computeBreakdown } = require('../../lib/pricingEngine');
 
 const v2 = (over = {}) => resolveWithholding({
   enabled: true, entityType: 'company', hasPan: true, hasGstin: true, ...over,
@@ -124,4 +124,31 @@ describe('a sparse config cannot silently revert a rate', () => {
  */
 describe.skip('state split (CGST+SGST vs IGST)', () => {
   it('is not modelled by the engine — see the note above', () => {});
+});
+
+describe('Starter all-in at the statutory rates, on ₹1,000 at 9%', () => {
+  const host = (over = {}, servicePrice = 1000) => {
+    const ctx = { enabled: true, entityType: 'individual_huf', hasPan: true, hasGstin: false, ...over };
+    return computeBreakdown({
+      servicePrice, commissionPercentage: 9, allIn: true, ...resolveWithholding(ctx),
+      standardTdsRate: resolveWithholding({ ...ctx, hasPan: true }).tdsRate,
+    });
+  };
+
+  it('pays ₹910 with a PAN, with or without a GSTIN, and still withholds in full', () => {
+    expect(host()).toMatchObject({ vendorPayout: 910, tds: 1, tcs: 0 });
+    expect(host({ hasGstin: true })).toMatchObject({ vendorPayout: 910, tds: 1, tcs: 5 });
+  });
+
+  it('pays ₹861 without a PAN: the host bears only the TDS above the standard rate', () => {
+    expect(host({ hasPan: false })).toMatchObject({ vendorPayout: 861, tds: 50 });
+  });
+
+  it('pays ₹728 on ₹800 after a coupon', () => {
+    expect(host({}, 800).vendorPayout).toBe(728);
+  });
+
+  it('asks for no extra while the legacy flat rates are in force', () => {
+    expect(host({ enabled: false, hasPan: false }).vendorPayout).toBe(910);
+  });
 });

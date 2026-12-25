@@ -37,9 +37,9 @@ const res = () => { const r = {}; r.status = jest.fn(() => r); r.json = jest.fn(
 
 // Capture the row inserted into `bookings`; return distinct profiles per id.
 let captured;
-const wire = ({ host, panOnFile }) => {
+const wire = ({ host, panOnFile, service: change, rejectAllIn = false }) => {
   captured = null;
-  const service = { id: 's1', title: 'SEO', duration: 30, price: 500, meeting_mode: 'online' };
+  const service = { id: 's1', title: 'SEO', duration: 30, price: 500, meeting_mode: 'online', ...change };
   const guest = { id: 'u1', name: 'G', email: 'g@x.com', phone: '9990001111' };
   mockFrom.mockImplementation((table) => {
     let lastId;
@@ -47,11 +47,14 @@ const wire = ({ host, panOnFile }) => {
       select: jest.fn(() => chain),
       eq: jest.fn((_c, v) => { lastId = v; return chain; }),
       neq: jest.fn(() => chain), not: jest.fn(() => chain), order: jest.fn(() => chain),
+      gte: jest.fn(() => chain), then: (ok) => ok({ data: [], error: null }),
       insert: jest.fn((row) => { if (table === 'bookings') captured = row; return chain; }),
       limit: jest.fn(() => Promise.resolve({ data: [], error: null })),
       single: jest.fn(() => Promise.resolve(
         table === 'services' ? { data: { host_id: host.id, ...service } } :
         table === 'profiles' ? { data: (lastId === host.id ? host : guest) } :
+        table === 'bookings' && rejectAllIn && captured && 'all_in' in captured
+          ? { data: null, error: { message: "Could not find the 'all_in' column of 'bookings' in the schema cache" } } :
         { data: { id: 'bkg-1', ...service }, error: null })),
       maybeSingle: jest.fn(() => Promise.resolve(
         table === 'kyc_submissions' ? { data: panOnFile ? { user_id: host.id } : null } :
@@ -104,4 +107,67 @@ test('flag ON, host has NO PAN (booking allowed), GST-registered → 5% TDS / 0.
   await createBooking(reqFor(), res());
   expect(captured.tds_amount).toBe(25);
   expect(captured.tcs_amount).toBe(2.5);
+});
+
+// Starter: the plan row says its 9% covers everything. The rates used by these tests are
+// asserted in pricingEngineWithholding.test.js; here only the wiring and the snapshot matter.
+describe('a plan with appointments_all_in', () => {
+  const planService = require('../../services/planService');
+  const starter = (extra = {}) => {
+    planService.getPlan.mockResolvedValue({ commission_rates: { appointments: 9, appointments_all_in: true, ...extra } });
+    planService.getRate.mockResolvedValue(9);
+  };
+  afterEach(() => {
+    planService.getPlan.mockResolvedValue({ commission_percentage: 0 });
+    planService.getRate.mockResolvedValue(0);
+    delete planService.appointmentRateFor;
+  });
+  beforeEach(() => featureFlags.isFeatureEnabled.mockResolvedValue(true));
+
+  test('books price − commission for the host and stores the terms', async () => {
+    starter();
+    wire({ host: host({ billing_details: { gstin: '27ABCDE1234F1Z5' } }), panOnFile: true });
+    await createBooking(reqFor(), res());
+    expect(captured).toMatchObject({ all_in: true, vendor_amount: 455, commission_applied: 45, tds_amount: 0.5, tcs_amount: 2.5 });
+  });
+
+  test('no PAN: only the TDS above the standard rate comes off the host', async () => {
+    starter();
+    wire({ host: host(), panOnFile: false });
+    await createBooking(reqFor(), res());
+    expect(captured).toMatchObject({ all_in: true, tds_amount: 25, vendor_amount: 430.5 });
+  });
+
+  test('a plan without the switch stores false and pays as before', async () => {
+    wire({ host: host(), panOnFile: true });
+    await createBooking(reqFor(), res());
+    expect(captured).toMatchObject({ all_in: false, vendor_amount: 499.5 });
+  });
+
+  test('a ₹0 or price-on-request booking has no terms to store', async () => {
+    for (const change of [{ price: 0 }, { price_on_request: true }]) {
+      starter();
+      wire({ host: host(), panOnFile: true, service: change });
+      await createBooking(reqFor(), res());
+      expect(captured).toMatchObject({ all_in: false, vendor_amount: 0 });
+    }
+  });
+
+  test('a monthly band re-rates the commission and keeps the all-in terms', async () => {
+    starter({ appointment_band_inr: 1, appointment_rate_above_band: 10 });
+    planService.appointmentRateFor = jest.fn().mockResolvedValue(10);
+    wire({ host: host(), panOnFile: true });
+    await createBooking(reqFor(), res());
+    expect(captured).toMatchObject({ all_in: true, commission_applied: 50, vendor_amount: 450 });
+  });
+
+  test('a database without the all_in column still takes the booking, with every other figure stored', async () => {
+    starter();
+    wire({ host: host(), panOnFile: true, rejectAllIn: true });
+    const r = res();
+    await createBooking(reqFor(), r);
+    expect(r.status).toHaveBeenCalledWith(201);
+    expect(captured).not.toHaveProperty('all_in');
+    expect(captured).toMatchObject({ vendor_amount: 455, commission_applied: 45, tds_amount: 0.5, service_price: 500, customer_total: 510 });
+  });
 });

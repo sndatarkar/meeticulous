@@ -24,13 +24,16 @@ const PERIODS = [
   { value: 'year', label: 'This year', phrase: ' this year' },
 ];
 
-// Pure, tested: the deduction lines worth showing — ₹0 lines hidden.
+// Pure, tested: the deduction lines worth showing — ₹0 lines hidden. On all-in bookings the
+// payment charge was ours: with nothing else to show there, the line says so (4th item).
 export const deductionLines = (s) => [
   ['Commission', s.commission || 0, 'Including GST'], // commissionGst is already inside it
   ['Platform fee', (s.platformFee || 0) + (s.platformFeeGst || 0), 'Including GST'],
-  ['Payment gateway', s.razorpayFee || 0, 'Fee and tax'],
+  s.razorpayPaidByUs > 0 && !(s.razorpayFee > 0)
+    ? ['Payment gateway', 0, 'Fee and tax', 'Paid by us']
+    : ['Payment gateway', s.razorpayFee || 0, s.razorpayPaidByUs > 0 ? 'Fee and tax, older or Pro bookings' : 'Fee and tax'],
   ['Refunded', s.refunded || 0, 'Returned to guests'],
-].filter(([, v]) => v > 0);
+].filter(([, v, , note]) => v > 0 || note);
 
 // Pure, tested: chart labels for the monthly series ("Oct", or "Oct 25" across years).
 export const monthSeries = (byMonth = []) => {
@@ -67,10 +70,10 @@ const WentPanel = ({ s }) => {
           <span className="text-[14px] text-ink">Guests paid</span>
           <span className="text-[14.5px] font-semibold tabular-nums text-ink">{inr(s.gross)}</span>
         </li>
-        {lines.map(([label, v, hint]) => (
+        {lines.map(([label, v, hint, note]) => (
           <li key={label} className="flex items-baseline justify-between gap-3 py-2.5">
             <span className="min-w-0 text-[14px] text-ink">{label} <span className="text-[12.5px] text-faint">· {hint}</span></span>
-            <span className="shrink-0 text-[14.5px] font-semibold tabular-nums text-rose-600">−{inr(v)}</span>
+            <span className="shrink-0 text-[14.5px] font-semibold tabular-nums text-rose-600">{note ? <span className="text-ink">{note}</span> : <>−{inr(v)}</>}</span>
           </li>
         ))}
         {taxed && (
