@@ -1,14 +1,19 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Phone, Mail, MessageCircle } from 'lucide-react';
-import { PageHeader, Badge } from '../../../components/admin/ui';
+import Ic from '../../../components/admin/Ic';
+import { IC } from '../../../components/admin/icons';
+import { ArrowRight, Phone, Mail, MessageCircle } from '../../../components/admin/MtIcons';
+import { PageHeader, Badge, Btn, Tabs, Skeleton } from '../../../components/admin/ui';
+import MeetDropdown from '../../../components/ui/MeetDropdown';
 import { crmListLeads, crmSetStatus, crmListFollowUps, adminListStaff } from '../../../services/api';
-import { BOARDS, STATUS_LABEL, needsReason, relTime } from './salesConstants';
+import { BOARDS, STATUS_LABEL, needsReason, relTime, count } from './salesConstants';
 import ReasonModal from './ReasonModal';
 import toast from 'react-hot-toast';
-import { SkeletonRows } from '../../../components/admin/ui/Skeleton';
 
 const PER_COL = 50;
+const FIRST = 10;                                  // cards shown before "Show more"
+const NO_OWNER = 'none';
+const initials = (n) => (n || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || '?';
 
 // Where the card's Email / WhatsApp actions point — the team's shared inboxes,
 // not a per-lead deep link (leads are worked from these two consoles).
@@ -55,6 +60,10 @@ export default function SalesPipeline() {
   const [followMap, setFollowMap] = useState({});
   const [staff, setStaff] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [owner, setOwner] = useState('');
+  const [source, setSource] = useState('');
+  const [open, setOpen] = useState(() => new Set());       // columns showing every loaded card
   const [dragOver, setDragOver] = useState(null);
   const [reason, setReason] = useState(null);    // { id, from, to, name } | null
   const [reasonBusy, setReasonBusy] = useState(false);
@@ -71,12 +80,13 @@ export default function SalesPipeline() {
       Promise.all(board.columns.map(async (c) => {
         const parts = await Promise.all(c.statuses.map((s) =>
           crmListLeads({ status: s, leadType: 'host', pageSize: PER_COL })
-            .then(({ data }) => data).catch(() => ({ rows: [], total: 0 }))));
-        return [c.key, { rows: parts.flatMap((p) => p.rows || []), total: parts.reduce((a, p) => a + (p.total || 0), 0) }];
+            .then(({ data }) => data).catch(() => ({ rows: [], total: 0, failed: true }))));
+        return [c.key, { rows: parts.flatMap((p) => p.rows || []), total: parts.reduce((a, p) => a + (p.total || 0), 0), failed: parts.some((p) => p.failed) }];
       })),
       crmListFollowUps({}).then(({ data }) => data).catch(() => []),
     ]).then(([pairs, fu]) => {
       setCols(Object.fromEntries(pairs));
+      setFailed(pairs.some(([, c]) => c.failed));
       const m = {}; (Array.isArray(fu) ? fu : []).forEach((f) => { if (!m[f.lead_id] || f.due_at < m[f.lead_id]) m[f.lead_id] = f.due_at; });
       setFollowMap(m);
     }).finally(() => setLoading(false));
@@ -95,8 +105,8 @@ export default function SalesPipeline() {
     if (!lead) return null;
     setCols((c) => ({
       ...c,
-      [from]: { rows: c[from].rows.filter((r) => r.id !== id), total: Math.max(0, (c[from].total || 1) - 1) },
-      [to]: { rows: [{ ...lead, status: to }, ...(c[to]?.rows || [])], total: (c[to]?.total || 0) + 1 },
+      [from]: { ...c[from], rows: c[from].rows.filter((r) => r.id !== id), total: Math.max(0, (c[from].total || 1) - 1) },
+      [to]: { ...c[to], rows: [{ ...lead, status: to }, ...(c[to]?.rows || [])], total: (c[to]?.total || 0) + 1 },
     }));
     return lead;
   };
@@ -145,55 +155,85 @@ export default function SalesPipeline() {
   };
   const cancelReason = () => { if (reasonBusy) return; setReason(null); load(); };   // revert the optimistic move
 
+  // Owner and source come from the cards already on this board, so every choice finds something.
+  const loaded = board.columns.flatMap((c) => cols[c.key]?.rows || []);
+  const total = board.columns.reduce((a, c) => a + (cols[c.key]?.total || 0), 0);
+  const uniq = (list) => [...new Set(list)].filter(Boolean).sort();
+  const ownerOptions = [
+    ...uniq(loaded.map((r) => r.owner_admin_id)).map((id) => ({ value: id, label: staffById[id]?.name || 'Former team member' })),
+    { value: NO_OWNER, label: 'No owner' },
+  ];
+  const sourceOptions = uniq(loaded.map((r) => r.source)).map((v) => ({ value: v, label: v }));
+  const filtered = !!(owner || source);
+  const matches = (r) => (!owner || (owner === NO_OWNER ? !r.owner_admin_id : r.owner_admin_id === owner)) && (!source || r.source === source);
+  const clear = () => { setOwner(''); setSource(''); };
+
   return (
-    <div className="p-4 sm:p-6">
-      <PageHeader title="Pipeline" subtitle={`${board.label} · owned by ${board.owner}. Drag a lead to another stage${isSequence ? ', or use its Move button' : ''}. Moving back, to an exit or to a first paid stage asks for a reason.`} />
+    <div className="space-y-5">
+      <PageHeader title="Pipeline" subtitle={`${board.label} · owned by ${board.owner}. Drag a lead to another stage${isSequence ? ', or use its Move button' : ''}. Moving back, to an exit or to a first paid stage asks for a reason.`}
+        actions={<Btn size="sm" icon="plus" onClick={() => nav('/admin/sales/leads?new=1')}>Add lead</Btn>} />
 
-      {/* Board switcher */}
-      <div className="flex flex-wrap gap-2 mb-4">
-        {BOARDS.map((b) => {
-          const active = b.key === boardKey;
-          return (
-            <button key={b.key} type="button" aria-pressed={active}
-              onClick={() => setSp({ board: b.key }, { replace: true })}
-              className={`px-4 py-1.5 !rounded-full text-[13px] font-semibold border transition-colors ${active ? 'bg-maroon text-white border-transparent' : 'adm-t2 adm-border adm-hoverable'}`}>
-              {b.label}
-            </button>
-          );
-        })}
+      {failed && (
+        <div role="alert" className="adm-badge-danger flex flex-wrap items-center justify-between gap-3 rounded-sm px-4 py-3 text-[13px]">
+          <span>Some stages did not load. Those columns show a dash.</span>
+          <Btn size="sm" variant="outline" icon="refresh" onClick={load}>Try again</Btn>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Tabs label="Board" value={boardKey} onChange={(k) => { clear(); setOpen(new Set()); setSp({ board: k }, { replace: true }); }} options={BOARDS.map((b) => [b.key, b.label])} />
+        {!loading && <p className="text-[13px] adm-t2"><strong className="font-semibold adm-t1 tabular-nums">{failed ? '—' : count(total)}</strong> leads on this board</p>}
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <MeetDropdown size="sm" className="min-w-[140px]" value={owner} onChange={setOwner} placeholder="Any owner" ariaLabel="Owner" options={ownerOptions} />
+          <MeetDropdown size="sm" className="min-w-[140px]" value={source} onChange={setSource} placeholder="Any source" ariaLabel="Source" options={sourceOptions} />
+          {filtered && <Btn variant="outline" size="sm" onClick={clear}>Clear</Btn>}
+        </div>
       </div>
+      {filtered && loaded.length < total && <p className="text-[12px] adm-t3">Filters look at the {count(loaded.length)} leads loaded here, out of {count(total)}. Use the Leads page to search them all.</p>}
 
-      <p className="text-[12px] adm-t3 mb-3 md:hidden">
+      <p className="text-[12px] adm-t3 md:hidden">
         {isSequence ? 'On a phone, use the Move button on a card, or open the lead to pick any stage.' : 'On a phone, open a lead to change its stage.'}
       </p>
 
-      {loading ? <SkeletonRows /> : (
+      {loading ? (
+        <div role="status" aria-busy="true" className="flex gap-3 overflow-hidden pb-4">
+          <span className="sr-only">Loading the board…</span>
+          {board.columns.map((c) => (
+            <div key={c.key} className="min-w-[200px] flex-1 space-y-2 rounded-md border adm-border p-2">
+              <Skeleton className="h-6 w-24" /><Skeleton className="h-32 w-full !rounded-sm" /><Skeleton className="h-32 w-full !rounded-sm" />
+            </div>
+          ))}
+        </div>
+      ) : (
         <div className="flex gap-3 overflow-x-auto pb-4 [scrollbar-color:var(--adm-border)_transparent]">
           {/* Columns stretch (flex-1) to fill the width so 4–5 boards fit a wide
               screen with no horizontal scroll; the min-width only bites (and
               re-enables scroll) on narrow viewports. */}
           {board.columns.map((c, i) => {
             const col = cols[c.key] || { rows: [], total: 0 };
+            const fit = filtered ? col.rows.filter(matches) : col.rows;
+            const cards = open.has(c.key) ? fit : fit.slice(0, FIRST);
             const next = isSequence ? board.columns[i + 1] : null;
             const color = STAGE_COLOR[c.key];
             return (
               <div key={c.key} data-stage={c.key}
-                className={`flex-1 min-w-[200px] max-w-[270px] self-start rounded-md border overflow-hidden transition-colors ${dragOver === c.key ? 'border-[var(--adm-accent)] bg-[var(--adm-hover)]' : 'adm-border'}`}
+                className={`flex-1 min-w-[200px] self-start rounded-md border overflow-hidden transition-colors ${dragOver === c.key ? 'border-[var(--adm-accent)] bg-[var(--adm-hover)]' : 'adm-border bg-[var(--adm-hover)]'}`}
                 onDragOver={(e) => { e.preventDefault(); setDragOver(c.key); }}
                 onDragLeave={() => setDragOver((d) => (d === c.key ? null : d))}
                 onDrop={() => onDrop(c.key)}>
                 <div className="flex items-center justify-between gap-2 px-3 py-2 border-t-4"
-                  style={{ borderTopColor: color, background: `color-mix(in srgb, ${color} 18%, transparent)` }}>
-                  <h2 className="!mb-0 text-[13px] leading-5 font-bold adm-t1 truncate">
-                    {c.label}{c.handoff && <span title="Shared handoff column" className="adm-t2 font-normal"> ↗</span>}
+                  style={{ borderTopColor: color }}>
+                  <h2 className="!mb-0 flex min-w-0 items-center gap-2 truncate text-[13px] leading-5 font-bold adm-t1">
+                    <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
+                    {c.label}{c.handoff && <span title="Shared handoff column" className="ml-1.5 inline-block align-[-2px] adm-t3"><Ic d={IC.external} size={12} /></span>}
                   </h2>
-                  <span className="text-[12px] font-semibold adm-t1 tabular-nums">{col.total}</span>
+                  <span className="text-[12px] font-semibold adm-t1 tabular-nums">{col.failed ? '—' : count(filtered ? fit.length : col.total)}</span>
                 </div>
                 <div className="space-y-2 p-2 min-h-[56px]">
-                  {col.rows.length === 0 && <p className="text-[12px] adm-t3 px-1 py-2">No leads</p>}
-                  {col.rows.map((r) => {
+                  {fit.length === 0 && <p className="text-[12px] adm-t3 px-1 py-2">{col.failed ? 'Could not load' : filtered ? 'No leads match' : 'No leads'}</p>}
+                  {cards.map((r) => {
                     const due = followMap[r.id]; const overdue = due && new Date(due) < new Date();
-                    const owner = r.owner_admin_id ? staffById[r.owner_admin_id] : null;
+                    const own = r.owner_admin_id ? staffById[r.owner_admin_id] : null;
                     const locked = !!reason || saving.has(r.id);
                     return (
                       <div key={r.id} className="adm-card rounded-sm overflow-hidden cursor-grab active:cursor-grabbing adm-row"
@@ -202,13 +242,19 @@ export default function SalesPipeline() {
                         onClick={() => nav(`/admin/sales/leads/${r.id}`)}>
                         <div className="p-3 space-y-1.5">
                           {/* A real link, so Enter opens the lead; draggable off so the card is what drags. */}
+                          <div className="flex items-center gap-2.5">
+                          <span aria-hidden="true" className="adm-badge-info grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12px] font-semibold">{initials(r.name)}</span>
+                          <div className="min-w-0 flex-1">
                           <Link id={`lead-${r.id}`} to={`/admin/sales/leads/${r.id}`} draggable={false} onClick={(e) => e.stopPropagation()}
                             className="block truncate rounded-sm text-[14px] leading-5 font-semibold adm-t1 focus-visible:!outline-offset-0">
                             {r.name || 'Unnamed'}
                           </Link>
+                          <p className="truncate text-[12px] leading-4 adm-t3">{r.source || 'No source'}</p>
+                          </div>
+                          </div>
                           <div className="flex items-center justify-between gap-2 text-[12px] leading-4 adm-t3">
                             <span className="truncate">Active {relTime(r.last_activity_at || r.created_at)}</span>
-                            {owner && <span title={`Owner: ${owner.name}`} className="shrink-0 truncate max-w-[84px] adm-t2 font-medium">{(owner.name || '').split(' ')[0]}</span>}
+                            {own && <span title={`Owner: ${own.name}`} className="shrink-0 truncate max-w-[84px] adm-t2 font-medium">{(own.name || '').split(' ')[0]}</span>}
                           </div>
                           {/* Status only when the card sits outside its own stage */}
                           {(r.status !== c.key || due) && (
@@ -238,6 +284,15 @@ export default function SalesPipeline() {
                       </div>
                     );
                   })}
+                  {fit.length > cards.length && (
+                    <button type="button" onClick={() => setOpen((o) => new Set(o).add(c.key))}
+                      className="w-full !rounded-sm border adm-border px-2 py-1.5 text-[12px] font-semibold text-[var(--adm-accent)] transition-colors adm-hoverable adm-focus sm:!min-h-0">
+                      Show {fit.length - cards.length} more
+                    </button>
+                  )}
+                  {!filtered && cards.length === fit.length && col.total > fit.length && fit.length > 0 && (
+                    <p className="px-1 py-1 text-[12px] adm-t3">First {fit.length} of {count(col.total)}. <Link to="/admin/sales/leads" className="font-semibold text-maroon hover:underline">See all in Leads</Link></p>
+                  )}
                 </div>
               </div>
             );

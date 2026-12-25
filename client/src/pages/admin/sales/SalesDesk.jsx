@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from '../../../components/admin/MtIcons';
+import Ic from '../../../components/admin/Ic';
+import { IC } from '../../../components/admin/icons';
 import { toastError } from '../../../utils/toastError';
 import firstNameOf from '../../../utils/firstName';
 import { PageHeader, Card, Skeleton, Badge, Btn } from '../../../components/admin/ui';
@@ -79,7 +81,7 @@ const NOT_SENT = {
 const Field = ({ id, label, as: As = 'input', ...rest }) => (
   <div>
     <label htmlFor={id} className="block text-[13px] font-semibold adm-t1 mb-1">{label}</label>
-    <As id={id} className="fb-input w-full text-sm adm-t1" {...rest} />
+    <As id={id} className="fb-input w-full text-[13px] adm-t1" {...rest} />
   </div>
 );
 
@@ -91,8 +93,8 @@ function Contact({ leadId, field }) {
     crmGetLead(leadId).then(({ data }) => on && setValue(data?.lead?.[field] || '')).catch(() => on && setValue(null));
     return () => { on = false; };
   }, [leadId, field]);
-  if (value === undefined) return <p className="text-sm adm-t2">Getting their {field}…</p>;
-  if (!value) return <p className="text-sm adm-t2">{value === null ? `Couldn't load their ${field}. Open full details to see it.` : `We have no ${field} for them.`}</p>;
+  if (value === undefined) return <p className="text-[13px] adm-t2">Getting their {field}…</p>;
+  if (!value) return <p className="text-[13px] adm-t2">{value === null ? `Couldn't load their ${field}. Open full details to see it.` : `We have no ${field} for them.`}</p>;
   const copy = () => navigator.clipboard.writeText(value).then(() => toast.success('Copied')).catch(() => toast.error('Could not copy'));
   return (
     <p className="flex flex-wrap items-center gap-2">
@@ -109,7 +111,7 @@ function EmailPanel({ lead, f, sendingOn, busy, draft, setDraft, run }) {
   if (!sendingOn) {
     return (
       <>
-        <p className="text-sm adm-t1">Sending from the CRM is switched off. Write to {f} from your own email, then mark it here.</p>
+        <p className="text-[13px] adm-t1">Sending from the CRM is switched off. Write to {f} from your own email, then mark it here.</p>
         <Contact leadId={lead.id} field="email" />
         <Btn type="button" className="justify-self-start" disabled={busy}
           onClick={() => run(() => crmAddLeadNote(lead.id, 'Emailed from outside the CRM.'), { done: 'Marked as emailed', comeBack: true })}>I’ve emailed {f}</Btn>
@@ -130,7 +132,7 @@ function EmailPanel({ lead, f, sendingOn, busy, draft, setDraft, run }) {
     <form onSubmit={send} className="grid gap-3">
       <Field id={`subject-${lead.id}`} label="Subject" value={draft.subject || ''} onChange={(e) => setDraft({ subject: e.target.value })} />
       <Field id={`message-${lead.id}`} label={`Email to ${f}`} as="textarea" rows={6} value={draft.message || ''} onChange={(e) => setDraft({ message: e.target.value })} />
-      {err && <p role="alert" className="text-sm font-medium text-[color:var(--adm-danger)]">{err} Your text is still here.</p>}
+      {err && <p role="alert" className="text-[13px] font-medium text-[color:var(--adm-danger)]">{err} Your text is still here.</p>}
       <Btn type="submit" className="justify-self-start" disabled={busy}>{busy ? 'Sending…' : `Send email to ${f}`}</Btn>
       <BackLater />
     </form>
@@ -160,7 +162,7 @@ function SnoozePanel({ lead, f, busy, run }) {
   const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString('en-CA');
   return (
     <>
-      <p className="text-sm adm-t1">When should {f} come back? If they write first, they come back straight away.</p>
+      <p className="text-[13px] adm-t1">When should {f} come back? If they write first, they come back straight away.</p>
       <div className="flex flex-wrap gap-2">
         <Btn type="button" variant="outline" disabled={busy} onClick={() => snooze({ workingDays: 1 })}>Next working day</Btn>
         <Btn type="button" variant="outline" disabled={busy} onClick={() => snooze({ workingDays: 3 })}>3rd working day</Btn>
@@ -217,13 +219,13 @@ function DeskItem({ lead, top, open, busy, noted, sendingOn, draft, setDraft, on
         </div>
       </div>
       {open && (
-        <div id={panel} onKeyDown={(e) => { if (e.key === 'Escape') onOpen(null); }} className="adm-card rounded-lg p-4 mt-3 grid gap-3">
+        <div id={panel} onKeyDown={(e) => { if (e.key === 'Escape') onOpen(null); }} className="adm-card rounded-sm p-4 mt-3 grid gap-3">
           {open === 'email' && <EmailPanel {...props} />}
           {open === 'call' && <CallPanel {...props} />}
           {open === 'snooze' && <SnoozePanel {...props} />}
           {open === 'stop' && (
             <>
-              <p className="text-sm adm-t1">{who} will get no more emails or WhatsApp messages from the CRM, including automatic ones. You can turn this off in their full details.</p>
+              <p className="text-[13px] adm-t1">{who} will get no more emails or WhatsApp messages from the CRM, including automatic ones. You can turn this off in their full details.</p>
               <Btn type="button" className="justify-self-start" disabled={busy} onClick={() => run(() => crmSetDnc(lead.id, true), { done: `No more messages to ${f}` })}>Stop all messages</Btn>
             </>
           )}
@@ -234,7 +236,7 @@ function DeskItem({ lead, top, open, busy, noted, sendingOn, draft, setDraft, on
           )}
           {open === 'wrong' && (
             <>
-              <p className="text-sm adm-t1">What would be better? It is saved as a note on the lead, so we can improve the suggestions.</p>
+              <p className="text-[13px] adm-t1">What would be better? It is saved as a note on the lead, so we can improve the suggestions.</p>
               <div className="flex flex-wrap gap-2">
                 {BETTER.map((b) => (
                   <Btn key={b} type="button" variant="outline" size="sm" disabled={busy}
@@ -270,13 +272,14 @@ export function RunNowBar({ onDone }) {
 
   if (!jobs.length) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2 mb-4 text-xs">
+    <div className="flex flex-wrap items-center gap-2 mb-5 text-[12px]">
       <span className="adm-t2">Refresh data:</span>
       {jobs.map((j) => (
         <button key={j.key} type="button" disabled={!!busy} onClick={() => run(j.key)}
-          className="adm-card adm-hoverable adm-focus px-3 py-1.5 rounded-full adm-t1 disabled:opacity-50">
+          className="adm-card adm-hoverable adm-focus inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 adm-t1 sm:!min-h-0 disabled:opacity-50">
+          <Ic d={IC.refresh} size={13} className="text-maroon" />
           {busy === j.key ? 'Running…' : j.label}
-          <span className="adm-t2 ml-1.5">{j.lastRunAt ? relTime(j.lastRunAt) : 'never'}</span>
+          <span className="adm-t2">{j.lastRunAt ? relTime(j.lastRunAt) : 'never'}</span>
         </button>
       ))}
     </div>
@@ -410,35 +413,35 @@ export default function SalesDesk() {
 
       {error && (
         <Card role="alert" className={data ? '!p-3 mb-4 flex flex-wrap items-center justify-between gap-2' : 'text-center !p-8'}>
-          <p className={`adm-t1 font-semibold text-sm ${data ? '' : 'mb-3'}`}>{data ? "Couldn't refresh the desk. This list may be out of date." : "Couldn't load the desk"}</p>
+          <p className={`adm-t1 font-semibold text-[13px] ${data ? '' : 'mb-3'}`}>{data ? "Couldn't refresh the desk. This list may be out of date." : "Couldn't load the desk"}</p>
           <Btn type="button" variant="outline" size="sm" onClick={load}>Retry</Btn>
         </Card>
       )}
 
       {data?.sending_on === false && list.length > 0 && (
-        <p className="adm-badge-warn rounded-sm px-4 py-3 mb-4 text-sm">Sending from the CRM is switched off. You can still call, snooze, or email people yourself and mark it here.</p>
+        <p className="adm-badge-warn rounded-sm px-4 py-3 mb-4 text-[13px]">Sending from the CRM is switched off. You can still call, snooze, or email people yourself and mark it here.</p>
       )}
 
       {!data ? !error && (
         <div role="status" aria-busy="true">
-          <span className="sr-only">Loading…</span>
-          <div className="space-y-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-20" />)}</div>
+          <span className="sr-only">Getting your list</span>
+          <Card className="!p-0 overflow-hidden"><div className="space-y-2 px-5 py-4"><Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-64" /></div>{[0, 1, 2, 3].map((i) => <div key={i} className="flex items-center justify-between gap-4 border-t adm-border px-5 py-4"><div className="flex-1 space-y-2"><Skeleton className="h-4 w-1/3" /><Skeleton className="h-3 w-2/3" /></div><Skeleton className="h-9 w-24" /></div>)}</Card>
         </div>
       ) : groups.length === 0 ? (
         <Card className="!p-10 text-center">
           <CheckCircle2 size={24} className="mx-auto mb-3 text-[var(--adm-ok)]" aria-hidden="true" />
           <h2 className="!mb-1 text-lg font-bold adm-t1">{done ? 'That is everyone for today' : 'Nobody is waiting for you'}</h2>
-          <p className="text-sm adm-t2 mb-4">People you snoozed come back on their day. New replies appear here on their own.</p>
-          <a href="/admin/sales/leads" className="adm-focus text-sm font-semibold text-maroon">Find new leads</a>
+          <p className="text-[13px] adm-t2 mb-4">People you snoozed come back on their day. New replies appear here on their own.</p>
+          <a href="/admin/sales/leads" className="adm-focus text-[13px] font-semibold text-maroon">Find new leads</a>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {groups.map((g) => {
             const short = !showAll[g.key] && g.leads.length > SHORT + 1;
             return (
               <Card key={g.key} role="region" aria-labelledby={`desk-${g.key}`} className="!p-0 overflow-hidden">
                 <header className="px-4 sm:px-5 py-4">
-                  <h2 id={`desk-${g.key}`} className="!mb-0 text-lg font-bold adm-t1">{g.title}</h2>
+                  <h2 id={`desk-${g.key}`} className="!mb-0 text-base leading-6 font-bold adm-t1">{g.title}</h2>
                   <p className="text-[13px] adm-t2">{g.why} {g.leads.length === 1 ? '1 person' : `${g.leads.length} people`}.</p>
                 </header>
                 <ul>{(short ? g.leads.slice(0, SHORT) : g.leads).map(item)}</ul>

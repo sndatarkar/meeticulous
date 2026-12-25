@@ -4,6 +4,8 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { adminCreateBotFaq, adminUpdateBotFaq } from '../../../services/api';
+import { Btn } from '../../../components/admin/ui';
+import { FIELD } from '../pageBits';
 
 const CATEGORIES = ['General', 'Bookings', 'Payments', 'Account', 'Hosts', 'Refunds', 'Onboarding', 'Technical'];
 
@@ -33,31 +35,28 @@ export default function FaqModal({ initial, onClose, onSaved }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="adm-card w-full max-w-lg rounded-2xl p-5">
+    <div className="fixed inset-0 z-50 !mt-0 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+      <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={initial.editingId ? 'Edit FAQ' : 'New FAQ'} className="adm-card max-h-full w-full max-w-lg overflow-y-auto rounded-md p-5">
         <h2 className="mb-4 text-lg font-bold adm-t1">{initial.editingId ? 'Edit FAQ' : 'New FAQ'}</h2>
 
-        <label className="mb-1 block text-xs font-semibold adm-t2">Question / trigger phrase (matched as a substring of the visitor's question)</label>
+        <label className="mb-1 block text-[12px] font-medium adm-t2">Question / trigger phrase (matched as a substring of the visitor's question)</label>
         <input value={pattern} onChange={(e) => setPattern(e.target.value)} autoFocus
           placeholder="e.g. how do i reset my password"
-          className="mb-3 w-full rounded-sm adm-card adm-t1 px-3 py-2 text-sm" />
+          className={`${FIELD} mb-4`} />
 
-        <label className="mb-1 block text-xs font-semibold adm-t2">Category</label>
+        <label className="mb-1 block text-[12px] font-medium adm-t2">Category</label>
         <input list="faq-cats" value={category} onChange={(e) => setCategory(e.target.value)}
-          className="mb-3 w-full rounded-sm adm-card adm-t1 px-3 py-2 text-sm" />
+          className={`${FIELD} mb-4`} />
         <datalist id="faq-cats">{CATEGORIES.map((c) => <option key={c} value={c} />)}</datalist>
 
-        <label className="mb-1 block text-xs font-semibold adm-t2">Answer (markdown; served verbatim, no AI)</label>
+        <label className="mb-1 block text-[12px] font-medium adm-t2">Answer (markdown; served verbatim, no AI)</label>
         <textarea value={answer} onChange={(e) => setAnswer(e.target.value)} rows={5}
           placeholder="Keep prices/policy OUT — link the docs instead so it can't go stale."
-          className="mb-4 w-full rounded-sm adm-card adm-t1 px-3 py-2 text-sm" />
+          className={`${FIELD} mb-4 !h-auto py-2`} />
 
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="rounded-lg border adm-border px-3 py-1.5 text-sm adm-t2">Cancel</button>
-          <button onClick={save} disabled={busy}
-            className="rounded-lg bg-maroon px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40">
-            {busy ? 'Saving…' : 'Save'}
-          </button>
+          <Btn size="sm" variant="outline" onClick={onClose}>Cancel</Btn>
+          <Btn size="sm" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Btn>
         </div>
       </div>
     </div>

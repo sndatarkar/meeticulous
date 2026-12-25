@@ -2,7 +2,7 @@
 // the two dialogs that hide or pin a listing.
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Btn } from '../../../components/admin/ui';
+import { Btn, Tabs } from '../../../components/admin/ui';
 import { sessionCan } from '../../../components/admin/adminNav';
 import { adminHideFromSearch, adminCreateSearchPin } from '../../../services/api';
 import { toastError } from '../../../utils/toastError';
@@ -17,6 +17,15 @@ export const fmtDate = (s) =>
 
 export const pinLabel = (p) => `Place ${p.position} ${p.query ? `for “${p.query}”` : 'when browsing'}`;
 
+const PAGES = [
+  ['', 'Overview'], ['/queries', 'Searches'], ['/listings', 'Listings'], ['/try', 'Try a search'], ['/pins', 'Pins'], ['/hidden', 'Hidden'],
+];
+export const SearchTabs = ({ page = '' }) => (
+  <div><Tabs label="Guest search pages" value={page} to={(k) => `/admin/search${k}`} options={PAGES} /></div>
+);
+
+export const H2 = 'text-base leading-6 font-bold adm-t1 !mb-0';
+
 export const Empty = ({ title, children }) => (
   <div className="p-12 text-center">
     <p className="adm-t1 font-semibold mb-1">{title}</p>
@@ -25,7 +34,7 @@ export const Empty = ({ title, children }) => (
 );
 
 export const LoadError = ({ onRetry }) => (
-  <div className="adm-card rounded-xl p-12 text-center" role="alert">
+  <div className="adm-card rounded-md p-12 text-center" role="alert">
     <p className="adm-t1 font-semibold mb-4">This page could not load</p>
     <Btn variant="outline" size="sm" onClick={onRetry}>Try again</Btn>
   </div>

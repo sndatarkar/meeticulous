@@ -184,6 +184,8 @@ const serializeProfile = async (profile, session) => {
   // The host's own visibility setting: listed, hidden (not indexable) or closed (services/hostPage.js).
   is_indexable:             profile.is_indexable !== false,
   page_closed:              profile.page_closed === true,
+  // Guest reviews on their page (services/hostReviews.js). On unless the host turned it off.
+  reviews_enabled:          profile.reviews_enabled !== false,
   whatsapp_verified:        !!profile.whatsapp_verified,
   whatsapp_number:          profile.whatsapp_number || null,
   // LinkedIn ownership verified (Supabase linkedin_oidc identity link → v3.170).

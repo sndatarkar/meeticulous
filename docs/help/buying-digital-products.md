@@ -66,7 +66,7 @@ A digital product isn't refundable once the download link has been issued. You d
 
 ## Can I leave a review for a digital product?
 
-Not yet. Reviews today come from completed bookings; there's no way to review a product yet.
+Yes. Open the product in your library and choose **Write a review**. Some hosts don't take reviews; you won't see the option for those.
 
 ## Will I get an invoice for a digital product?
 

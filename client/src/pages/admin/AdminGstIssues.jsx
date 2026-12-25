@@ -4,15 +4,29 @@
 // which is persisted in gst_issue_status and audited.
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { PageHeader, Card, Badge, Skeleton } from '../../components/admin/ui';
+import { PageHeader, Badge, Table, StatRow, Pager, usePaged, TableSkeleton, openDetail } from '../../components/admin/ui';
 import { adminGstIssues, adminGstSetIssueStatus } from '../../services/api';
 import MeetDropdown from '../../components/ui/MeetDropdown';
-import { inr, num,PeriodFilter, defaultPeriod, periodParams } from './gstShared';
+import { inr, num, PeriodFilter, defaultPeriod, periodParams, GstTabs, SOURCE_LABEL } from './gstShared';
+import { Empty, Field, LoadError } from './pageBits';
 
 const STATUSES = ['open', 'under_review', 'resolved', 'ignored'];
 const SEV_TONE = { high: 'danger', medium: 'warn', low: 'neutral' };
 const STATUS_TONE = { open: 'warn', under_review: 'info', resolved: 'ok', ignored: 'neutral' };
 const sevRank = { high: 0, medium: 1, low: 2 };
+const words = (st) => (st || 'open').replace('_', ' ');
+const keyOf = (i) => `${i.type}:${i.sourceType}:${i.sourceId}`;
+const money = (i) => (i.amount != null ? inr(i.amount) : '—');
+
+const issuePanel = (i) => ({
+  title: i.type, subtitle: 'GST issue', icon: 'alert', badge: i.severity, badgeTone: SEV_TONE[i.severity], value: money(i), caption: 'Amount', description: i.message,
+  fields: [
+    { label: 'Status', value: words(i.status) }, { label: 'Severity', value: i.severity },
+    { label: 'Source', value: SOURCE_LABEL[i.sourceType] || i.sourceType }, { label: 'Source ID', value: i.sourceId },
+  ],
+  notes: ['Set the status from the list. The change is kept in the audit log.'],
+  actions: [{ label: 'View transactions', to: '/admin/gst/transactions' }],
+});
 
 export default function AdminGstIssues() {
   const [period, setPeriod] = useState(defaultPeriod);
@@ -29,7 +43,7 @@ export default function AdminGstIssues() {
       setData({ issues, summary: res.data.summary });
     } catch (e) {
       toast.error(e.response?.data?.message || 'Failed to load GST issues');
-      setData({ issues: [], summary: null });
+      setData({ issues: [], summary: null, failed: true });
     } finally {
       setLoading(false);
     }
@@ -38,7 +52,7 @@ export default function AdminGstIssues() {
   useEffect(() => { load(); }, [load]);
 
   const setStatus = async (issue, status) => {
-    const rowKey = `${issue.type}:${issue.sourceType}:${issue.sourceId}`;
+    const rowKey = keyOf(issue);
     setSaving(rowKey);
     try {
       await adminGstSetIssueStatus({ issue_type: issue.type, source_type: issue.sourceType, source_id: issue.sourceId, status });
@@ -52,77 +66,50 @@ export default function AdminGstIssues() {
   };
 
   const s = data.summary;
+  const { rows, pager } = usePaged(data.issues, 10, statusFilter);
+  const count = (key) => (s ? num(s[key]) : '—');
+  const columns = [
+    { key: 'severity', label: 'Severity', render: (i) => <Badge tone={SEV_TONE[i.severity]}>{i.severity}</Badge> },
+    { key: 'type', label: 'Issue', className: 'whitespace-nowrap', render: (i) => <span className="font-semibold adm-t1">{i.type}</span> },
+    { key: 'message', label: 'Detail', render: (i) => <span className="line-clamp-2 min-w-52 max-w-[320px]">{i.message}</span> },
+    { key: 'amount', label: 'Amount', className: 'text-right tabular-nums', render: money },
+    { key: 'source', label: 'Source', className: 'whitespace-nowrap', render: (i) => `${i.sourceType} · ${String(i.sourceId).slice(0, 8)}…` },
+    { key: 'status', label: 'Status', render: (i) => <Badge tone={STATUS_TONE[i.status] || 'neutral'}>{words(i.status)}</Badge> },
+    { key: 'set', label: 'Set', render: (i) => (
+      <div onClick={(e) => e.stopPropagation()}>
+        <MeetDropdown size="sm" ariaLabel="Set status" value={i.status || 'open'} disabled={saving === keyOf(i)} onChange={(v) => setStatus(i, v)}
+          options={STATUSES.map((st) => ({ value: st, label: words(st) }))} />
+      </div>
+    ) },
+  ];
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader title="GST Action Center" subtitle="Transactions that need attention — resolve, review or mark not-applicable" />
+      <GstTabs />
 
-      <div className="flex flex-wrap items-end gap-3 mb-4">
+      <div className="flex flex-wrap items-end gap-3">
         <PeriodFilter value={period} onChange={setPeriod} />
-        <label className="flex flex-col gap-1 text-[12px] adm-t3">
-          Status
+        <Field label="Status">
           <MeetDropdown size="sm" ariaLabel="Status" value={statusFilter} onChange={setStatusFilter}
-            options={[{ value: '', label: 'All' }, ...STATUSES.map((st) => ({ value: st, label: st.replace('_', ' ') }))]} />
-        </label>
+            options={[{ value: '', label: 'All' }, ...STATUSES.map((st) => ({ value: st, label: words(st) }))]} />
+        </Field>
       </div>
 
-      {s && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-          <Card><div className="text-[12px] adm-t3">Open + reviewing</div><div className="text-2xl font-semibold">{num(s.total)}</div></Card>
-          <Card><div className="text-[12px] adm-t3">High</div><div className="text-2xl font-semibold" style={{ color: 'var(--adm-danger)' }}>{num(s.high)}</div></Card>
-          <Card><div className="text-[12px] adm-t3">Medium</div><div className="text-2xl font-semibold" style={{ color: 'var(--adm-warn)' }}>{num(s.medium)}</div></Card>
-          <Card><div className="text-[12px] adm-t3">Low</div><div className="text-2xl font-semibold">{num(s.low)}</div></Card>
-        </div>
-      )}
+      <StatRow loading={loading && !s} className="!mb-0" cards={[
+        { label: 'Open + reviewing', icon: 'alert', value: count('total'), sub: 'Still to settle', info: 'Issues in this period that are open or under review. Resolved and ignored ones are not counted.' },
+        { label: 'High', icon: 'flag', iconColor: 'red', value: count('high'), sub: 'Fix before filing', info: 'Issues that can make a return wrong, such as a tax mismatch.' },
+        { label: 'Medium', icon: 'clock', iconColor: 'amber', value: count('medium'), sub: 'Check when you can', info: 'Issues worth checking that may not change the tax.' },
+        { label: 'Low', icon: 'info', iconColor: 'gray', value: count('low'), sub: 'For information', info: 'Small gaps in the records.' },
+      ]} />
 
-      {loading ? (
-        <div className="space-y-2">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-12" />)}</div>
-      ) : !data.issues.length ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3">No issues for this period — records look clean.</div>
-      ) : (
-        <Card className="!p-0 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="adm-table w-full text-sm">
-              <thead>
-                <tr className="text-[12px] adm-t3 border-b adm-border">
-                  <th className="text-left px-4 py-3">Severity</th>
-                  <th className="text-left px-4 py-3">Issue</th>
-                  <th className="text-left px-4 py-3">Detail</th>
-                  <th className="text-right px-4 py-3">Amount</th>
-                  <th className="text-left px-4 py-3">Source</th>
-                  <th className="text-left px-4 py-3">Status</th>
-                  <th className="text-left px-4 py-3">Set</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.issues.map((i) => {
-                  const rowKey = `${i.type}:${i.sourceType}:${i.sourceId}`;
-                  return (
-                    <tr key={rowKey} className="border-b adm-border last:border-0">
-                      <td className="px-4 py-3"><Badge tone={SEV_TONE[i.severity]}>{i.severity}</Badge></td>
-                      <td className="px-4 py-3 whitespace-nowrap font-medium">{i.type}</td>
-                      <td className="min-w-52 px-4 py-3 adm-t2 max-w-[320px]">{i.message}</td>
-                      <td className="px-4 py-3 text-right tabular-nums">{i.amount != null ? inr(i.amount) : '—'}</td>
-                      <td className="px-4 py-3 adm-t3 whitespace-nowrap">{i.sourceType} · {String(i.sourceId).slice(0, 8)}…</td>
-                      <td className="px-4 py-3"><Badge tone={STATUS_TONE[i.status] || 'neutral'}>{(i.status || 'open').replace('_', ' ')}</Badge></td>
-                      <td className="px-4 py-3">
-                        <MeetDropdown
-                          size="sm"
-                          ariaLabel="Set status"
-                          value={i.status || 'open'}
-                          disabled={saving === rowKey}
-                          onChange={(v) => setStatus(i, v)}
-                          options={STATUSES.map((st) => ({ value: st, label: st.replace('_', ' ') }))}
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
+      {loading ? <TableSkeleton rows={6} cols={7} />
+        : data.failed ? <LoadError onRetry={load}>Could not load the GST issues.</LoadError>
+          : (
+            <Table columns={columns} rows={rows} rowKey={keyOf} onRowClick={(i) => openDetail(issuePanel(i))}
+              empty={<Empty>{statusFilter ? `No issues marked ${words(statusFilter)} in this period.` : 'No issues for this period — records look clean.'}</Empty>}
+              footer={<Pager {...pager} noun="issues" />} />
+          )}
     </div>
   );
 }

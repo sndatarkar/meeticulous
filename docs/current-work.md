@@ -10,8 +10,18 @@ _Last updated: 2026-12-24_
 > **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
 
 - Login and all four checkouts (booking, product, course, membership) use `useOtpAnswer()` from `components/common/OtpSlots.jsx`: a refused code shakes the boxes, an accepted one turns them green one by one before the next screen. A network or server failure does neither.
+- The reason a code failed shows under the boxes, never in a pop-up. Other pop-ups come in at the top below 1024px (`BrandToaster.jsx`), bottom right on desktop.
 - Product calls check the code and the product together, so the server tags a wrong code with `field: 'otp'`. Only that tag shakes the boxes.
 - The phone rule is `utils/phone.js`: a +91 number is ten digits starting 6 to 9. A number typed with another country's code still works. A 91 or 0 that autofill adds is dropped on bookings and products.
+
+## Hosts can turn guest reviews off — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** `v3.282_host_reviews_enabled.sql` is APPLIED (2026-12-25). No flag, no new env: live with the next ship.
+
+- For professions whose rules bar client reviews. "Guest reviews" switch in Settings → Account and the old profile editor, on by default.
+- Off: plain thank-you email and in-app message, no 48-hour nudge, new guest reviews refused, and no review, rating, quote, `aggregateRating` or Five Star badge on any public page. Rows are kept; ranking and karma do not change.
+- The completed-booking WhatsApp message is not sent for these hosts, because its approved text (in AiSensy) may ask for a review.
+- A new public read that shows a rating must ask `services/hostReviews.js` and be added to `tests/unit/hostReviewsOff.test.js`.
 
 ## Team profiles: one page for Tithi and the founder — 2026-12-25
 

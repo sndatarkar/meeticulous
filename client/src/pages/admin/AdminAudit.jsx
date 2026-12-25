@@ -1,26 +1,67 @@
 import { useState, useEffect, useCallback } from 'react';
 import { adminAuditLogs, adminAuditActions } from '../../services/api';
 import toast from 'react-hot-toast';
-import { PageHeader, Btn, Skeleton } from '../../components/admin/ui';
+import { PageHeader, Btn, FilterBar, SearchBox, StatRow, Table, TableSkeleton, Pager, openDetail } from '../../components/admin/ui';
 import MeetDropdown from '../../components/ui/MeetDropdown';
+import { Empty, FIELD, Field, LoadError, matches } from './pageBits';
 
 // Read-only viewer for the append-only admin action trail (admin_audit_logs).
 // Filter by action + date range; paginated. Every mutating admin endpoint writes
 // here, so this is the single place to answer "who did what, when".
 
 const fmt = (d) => (d ? new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+const DAY = 24 * 3600 * 1000;
+const NO_FILTERS = { action: '', from: '', to: '' };
+const resourceOf = (l) => [l.resource_type, l.resource_id].filter(Boolean).join(' · ') || '—';
+
+// These three count the loaded page only; the API returns one total, for the whole filter.
+const PAGE_CARDS = [
+  { label: '2FA Events', icon: 'shieldOk', iconColor: 'green', info: 'Two-step sign-in records, such as a new setup, a failed code or a recovery code used.', test: (l) => l.action?.startsWith('admin.2fa') },
+  { label: 'Staff Updates', icon: 'users', info: 'Changes to staff accounts, such as a new account, a role change or a password reset.', test: (l) => l.action?.startsWith('staff.') },
+  { label: 'Last 24 Hours', icon: 'clock', iconColor: 'amber', info: 'Actions taken in the last 24 hours.', test: (l) => Date.now() - new Date(l.created_at).getTime() < DAY },
+];
+
+const openLog = (l) => openDetail({
+  title: l.action, subtitle: `Audit log · ${fmt(l.created_at)}`, icon: 'shieldOk', badge: 'Permanent record', badgeTone: 'neutral',
+  fields: [
+    { label: 'Admin', value: l.admin_email || '—' },
+    { label: 'Role', value: l.admin_role || '—' },
+    { label: 'Resource type', value: l.resource_type || '—' },
+    { label: 'Resource ID', value: l.resource_id || '—' },
+    { label: 'When', value: fmt(l.created_at) },
+  ],
+  notes: ['Records are only ever added. They cannot be edited or deleted here.'],
+  actions: l.resource_id ? [{ label: 'Copy resource ID', onClick: () => {
+    Promise.resolve(navigator.clipboard?.writeText(l.resource_id)).then(() => toast.success('Resource ID copied'), () => toast.error('Could not copy'));
+  } }] : [],
+});
+
+const COLUMNS = [
+  { key: 'created_at', label: 'When', className: 'whitespace-nowrap', render: (l) => fmt(l.created_at) },
+  { key: 'admin', label: 'Admin', render: (l) => (
+    <>
+      <p className="adm-t1">{l.admin_email || '—'}</p>
+      {l.admin_role && <p className="text-[12px] adm-t3">{l.admin_role}</p>}
+    </>
+  ) },
+  { key: 'action', label: 'Action', render: (l) => <span className="rounded-sm px-2 py-1 font-mono text-[12px] font-semibold adm-chip adm-t2">{l.action}</span> },
+  { key: 'resource', label: 'Resource', className: 'hidden md:table-cell', render: (l) => <span className="block max-w-[420px] truncate" title={resourceOf(l)}>{resourceOf(l)}</span> },
+];
 
 const AdminAudit = () => {
   const [logs, setLogs]       = useState([]);
   const [actions, setActions] = useState([]);
   const [total, setTotal]     = useState(0);
   const [page, setPage]       = useState(1);
-  const [filters, setFilters] = useState({ action: '', from: '', to: '' });
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [search, setSearch]   = useState('');
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed]   = useState(false);
   const limit = 25;
 
   const fetchLogs = useCallback(async () => {
     setLoading(true);
+    setFailed(false);
     try {
       const params = { page, limit };
       if (filters.action) params.action = filters.action;
@@ -30,6 +71,7 @@ const AdminAudit = () => {
       setLogs(data.logs || []);
       setTotal(data.total || 0);
     } catch (e) {
+      setFailed(true);
       toast.error(e.response?.data?.message || 'Failed to load audit log');
     } finally {
       setLoading(false);
@@ -39,79 +81,54 @@ const AdminAudit = () => {
   useEffect(() => { fetchLogs(); }, [fetchLogs]);
   useEffect(() => { adminAuditActions().then((r) => setActions(r.data.actions || [])).catch(() => {}); }, []);
 
-  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const filtered = !!(filters.action || filters.from || filters.to);
+  const setFilter = (patch) => { setPage(1); setFilters((f) => ({ ...f, ...patch })); };
+  const shown = logs.filter((l) => matches(l, search, ['admin_email', 'admin_role', 'action', 'resource_type', 'resource_id']));
+
+  const cards = [
+    { label: 'Total Records', icon: 'list', value: failed ? '—' : total.toLocaleString('en-IN'), sub: filtered ? 'Match these filters' : 'In the whole log', info: 'Every admin action on record that fits the filters below.' },
+    ...PAGE_CARDS.map(({ test, ...card }) => {
+      const hits = logs.filter(test);
+      return {
+        ...card, value: failed ? '—' : hits.length, sub: `Of the ${logs.length} on this page`, info: `${card.info} Counts only the page you are on.`,
+        onClick: failed ? undefined : () => openDetail({
+          title: card.label, subtitle: 'On this page', icon: card.icon, value: hits.length, caption: `of the ${logs.length} records on this page`, description: card.info,
+          fields: hits.map((l) => ({ label: fmt(l.created_at), value: `${l.action} · ${l.admin_email || '—'}` })),
+          notes: hits.length ? undefined : ['None on this page. Use the action and date filters to look further back.'],
+        }),
+      };
+    }),
+  ];
 
   return (
     <div>
-      <PageHeader title="Audit Logs" subtitle={`Append-only trail of every admin action. ${total} record${total === 1 ? '' : 's'}.`} />
+      <PageHeader title="Audit Logs" subtitle="Append-only trail of every admin action." />
+      <StatRow cards={cards} loading={loading} />
 
-      {/* Filters */}
-      <div className="flex flex-wrap items-end gap-3 mb-4">
-        <div>
-          <label className="block text-[12px] font-medium adm-t3 mb-1">Action</label>
-          <MeetDropdown className="text-sm" size="sm" ariaLabel="Action" value={filters.action}
-            placeholder="All actions"
-            options={actions.map((a) => ({ value: a, label: a }))}
-            onChange={(v) => { setPage(1); setFilters((f) => ({ ...f, action: v })); }} />
+      <FilterBar className="!items-end">
+        <Field label="Search this page" className="w-full sm:w-auto sm:flex-1">
+          <SearchBox value={search} onChange={setSearch} placeholder="Email, action or resource ID" />
+        </Field>
+        <div className="flex flex-col gap-1 text-[12px] adm-t3">Action
+          <MeetDropdown size="sm" ariaLabel="Action" value={filters.action} placeholder="All actions"
+            options={actions.map((a) => ({ value: a, label: a }))} onChange={(v) => setFilter({ action: v })} />
         </div>
-        <div>
-          <label className="block text-[12px] font-medium adm-t3 mb-1">From</label>
-          <input type="date" className="fb-input adm-t1 text-sm" value={filters.from}
-            onChange={(e) => { setPage(1); setFilters((f) => ({ ...f, from: e.target.value })); }} />
-        </div>
-        <div>
-          <label className="block text-[12px] font-medium adm-t3 mb-1">To</label>
-          <input type="date" className="fb-input adm-t1 text-sm" value={filters.to}
-            onChange={(e) => { setPage(1); setFilters((f) => ({ ...f, to: e.target.value })); }} />
-        </div>
-        {(filters.action || filters.from || filters.to) && (
-          <Btn variant="outline" size="sm" onClick={() => { setPage(1); setFilters({ action: '', from: '', to: '' }); }}>Clear</Btn>
+        <Field label="From"><input type="date" className={FIELD} value={filters.from} onChange={(e) => setFilter({ from: e.target.value })} /></Field>
+        <Field label="To"><input type="date" className={FIELD} value={filters.to} onChange={(e) => setFilter({ to: e.target.value })} /></Field>
+        {(filtered || search) && (
+          <Btn variant="outline" size="sm" onClick={() => { setSearch(''); if (filtered) setFilter(NO_FILTERS); }}>Clear</Btn>
         )}
-      </div>
+      </FilterBar>
 
-      {loading ? (
-        <div className="space-y-2">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12" />)}</div>
-      ) : logs.length === 0 ? (
-        <div className="adm-card rounded-2xl py-16 text-center adm-t3">No audit records match these filters.</div>
+      {loading ? <TableSkeleton rows={8} cols={4} /> : failed ? (
+        <LoadError onRetry={fetchLogs}>Could not load the audit log.</LoadError>
       ) : (
-        <div className="adm-card rounded-2xl overflow-x-auto">
-          <table className="adm-table w-full text-sm">
-            <thead>
-              <tr className="text-left text-[12px] adm-t3 border-b adm-border">
-                <th className="px-4 py-3 font-semibold">When</th>
-                <th className="px-4 py-3 font-semibold">Admin</th>
-                <th className="px-4 py-3 font-semibold">Action</th>
-                <th className="px-4 py-3 font-semibold hidden md:table-cell">Resource</th>
-              </tr>
-            </thead>
-            <tbody>
-              {logs.map((l) => (
-                <tr key={l.id} className="border-b adm-border last:border-0 adm-hoverable transition-colors align-top">
-                  <td className="px-4 py-3 text-[12px] adm-t3 whitespace-nowrap">{fmt(l.created_at)}</td>
-                  <td className="px-4 py-3">
-                    <p className="adm-t2">{l.admin_email || '—'}</p>
-                    {l.admin_role && <p className="text-[12px] adm-t3">{l.admin_role}</p>}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="text-[12px] font-mono font-semibold px-2 py-1 rounded adm-chip adm-t2">{l.action}</span>
-                  </td>
-                  <td className="px-4 py-3 hidden md:table-cell text-[12px] adm-t3">
-                    {l.resource_type ? <>{l.resource_type}{l.resource_id ? <span className="adm-t3"> · {l.resource_id}</span> : null}</> : '—'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4">
-          <Btn variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Btn>
-          <span className="text-[12px] adm-t3">Page {page} of {totalPages}</span>
-          <Btn variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</Btn>
-        </div>
+        <Table columns={COLUMNS} rows={shown} rowKey={(l) => l.id} onRowClick={openLog}
+          empty={!total && <Empty>{filtered ? 'No audit records match these filters.' : 'No admin actions recorded yet.'}</Empty>}
+          footer={<>
+            {total > 0 && !shown.length && <Empty>Nothing on this page matches that search. Other pages may.</Empty>}
+            <Pager page={page} total={total} pageSize={limit} onPage={setPage} noun="records" />
+          </>} />
       )}
     </div>
   );
