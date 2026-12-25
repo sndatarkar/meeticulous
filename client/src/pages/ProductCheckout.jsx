@@ -26,7 +26,8 @@ import { applyProfileTheme, DEFAULT_THEME_COLOR, isValidHex } from "../utils/the
 import loadRazorpay from "../utils/loadRazorpay";
 import { productPath as productPathFor } from "../utils/seo";
 import Seo from "../components/common/Seo";
-import OtpSlots from "../components/common/OtpSlots";
+import OtpSlots, { useOtpAnswer } from "../components/common/OtpSlots";
+import { fullPhone as phoneWithCode, isCheckoutPhone } from "../utils/phone";
 import BillingStateInput from "../components/ui/BillingStateInput";
 import { EeStroke } from "../components/loaders/MeeticulousLoader";
 import { hostSeedColor } from "../utils/hostSeed";
@@ -73,6 +74,7 @@ export default function ProductCheckout() {
   const [otp, setOtp] = useState("");
   const [otpError, setOtpError] = useState("");
   const [resendIn, setResendIn] = useOtpCooldown();
+  const answer = useOtpAnswer();
   const [busy, setBusy] = useState(false);
   const [viaWhatsApp, setViaWhatsApp] = useState(false); // where the code went (server says)
   const [order, setOrder] = useState(null);
@@ -127,8 +129,8 @@ export default function ProductCheckout() {
   const discount = coupon?.discount || 0;
   const total = Math.round((Number(product.price) - discount + fee + feeGst) * 100) / 100;
   const totalText = isFree ? "Free" : rupees(total);
-  const fullPhone = `${dialCode}${phone.replace(/[^\d]/g, "")}`;
-  const phoneOk = /^\d{8,15}$/.test(phone.replace(/[^\d]/g, ""));
+  const fullPhone = phoneWithCode(dialCode, phone);
+  const phoneOk = isCheckoutPhone(dialCode, phone);
   const type = TYPE_LABELS[product.type] || TYPE_LABELS.other;
   const facts = [type, fileSize(product.file_size_bytes)].filter(Boolean).join(" · ");
   const productUrl = productPathFor(username, product.slug || key);
@@ -154,7 +156,7 @@ export default function ProductCheckout() {
       const { data } = await sendOtp({ email: email.trim().toLowerCase(), name: name.trim(), ...(resend ? {} : { phone: fullPhone }) });
       setViaWhatsApp(!resend && !!data?.channels?.whatsapp);
       if (step === "otp") toast.success("New code sent");
-      setOtp(""); setOtpError(""); autoTried.current = "";
+      setOtp(""); setOtpError(""); answer.clear(); autoTried.current = "";
       setResendIn(30);
       setStep("otp");
     } catch (err) {
@@ -169,10 +171,12 @@ export default function ProductCheckout() {
     try {
       if (resend) {
         const { data } = await resendProductLink({ product_id: product.id, buyer_email: buyer.buyer_email, otp: code });
+        await answer.good();
         if (data.download_token) { setDownloadToken(data.download_token); setStep("done"); }
         else { toast.success(data.message || "If you bought it, a new link is on its way."); setMode("buy"); setStep("details"); }
       } else if (isFree) {
         const { data } = await freeDownloadProduct(buyer);
+        if (code) await answer.good();
         setDownloadToken(data.download_token);
         startFinalize(null);
       } else {
@@ -180,6 +184,7 @@ export default function ProductCheckout() {
           ...buyer,
           coupon_code: coupon?.code || undefined,
         });
+        if (code) await answer.good(); // signed in: there was no code to answer
         setOrder(data);
         setStep("payment");
         // Razorpay opens by itself when the server's total is the one shown.
@@ -197,7 +202,11 @@ export default function ProductCheckout() {
       else if (field === "coupon_code") { setCoupon(null); setCouponMsg(msg); setStep("details"); toast.error(msg); }
       else if (at) { setErrors({ [at]: msg }); setStep("details"); }
       else if (signedIn && step === "details") toast.error(msg);
-      else setOtpError(msg);
+      else {
+        setOtpError(msg);
+        // This one call checks the code and the product: shake only when the code was the problem.
+        if (field === "otp") await answer.bad(err);
+      }
     } finally { setBusy(false); }
   };
 
@@ -391,7 +400,7 @@ export default function ProductCheckout() {
         {!resend && count(2)}
         <h2>Enter the code</h2>
         <p className="ck-sub">{viaWhatsApp ? <>Sent on WhatsApp to <b>{dialCode} {phone}</b> and to <b>{email}</b></> : <>Sent to <b>{email}</b>. Not there in a minute? Check your spam folder.</>}</p>
-        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={busy}
+        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={busy} status={answer.status}
           onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "").slice(0, 6)); setOtpError(""); }} />
         {otpError ? <p className="ck-sub" role="alert" style={{ color: "var(--danger)" }}>{otpError}</p>
           : <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>}

@@ -6,6 +6,26 @@ export const OTP_BAD_MS = 500;
 export const OTP_GOOD_MS = 750;
 
 /**
+ * The boxes' answer to a code, for every screen that checks one. Pass `status` to OtpSlots.
+ * `good()` once the server accepted the code, `bad(err)` when the call failed: both resolve when
+ * the answer has been read. `bad` shakes only when the server turned the code down, not when the
+ * network or the server failed. Green stays until `clear()` or the next code.
+ */
+export function useOtpAnswer() {
+  const [status, setStatus] = useState('');
+  const show = (next, ms) => { setStatus(next); return new Promise((done) => { setTimeout(done, ms); }); };
+  return {
+    status,
+    good: () => show('good', OTP_GOOD_MS),
+    bad: async (err) => {
+      if (err?.response && !(err.response.status >= 500)) await show('bad', OTP_BAD_MS);
+      setStatus('');
+    },
+    clear: () => setStatus(''),
+  };
+}
+
+/**
  * OTP entry rendered as separate digit slots (Loop & Slot).
  *
  * Deliberately ONE real <input> behind the boxes, not six inputs: the boxes are

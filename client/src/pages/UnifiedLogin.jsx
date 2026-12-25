@@ -4,12 +4,13 @@ import { useAuth } from "../context/AuthContext";
 import { sendOtp } from "../services/api";
 import AuthBrandPanel from "../components/auth/AuthBrandPanel";
 import Seo from "../components/common/Seo";
-import OtpSlots, { OTP_BAD_MS, OTP_GOOD_MS } from "../components/common/OtpSlots";
+import OtpSlots, { useOtpAnswer } from "../components/common/OtpSlots";
 import { MtArrowRight } from "../components/profile/ProfileIcons";
 import toast from "react-hot-toast";
 import ContinueWithLinkedIn, { useLinkedinEnabled } from "../components/ContinueWithLinkedIn";
 import { isInternalPath } from "../utils/safePath";
 import { toastError } from '../utils/toastError';
+import { isPhone, phoneLooksWrong, PHONE_HINT } from '../utils/phone';
 
 // One login door for both sides of the single identity. A toggle picks the form:
 //  - "I'm booking" → guest WhatsApp OTP (the number IS the identity; accounts are
@@ -44,20 +45,6 @@ const CALENDAR_ACCOUNT_NO_LINKEDIN =
   "This Google account is connected as a calendar to an existing host. Sign in with the account you used to sign up.";
 
 const STORE_KEY = "mt_login_view"; // remembers the viewer's last door choice
-
-// An Indian mobile: 10 digits starting 6 to 9, with or without +91 (founder, 2026-12-25). A number typed
-// with another country's code still passes: guests abroad can book, so they must be able to log in.
-const digitsOf = (v) => v.replace(/[\s\-().]/g, "");
-const isAbroad = (n) => n.startsWith("+") && !n.startsWith("+91");
-const isPhone = (v) => {
-  const n = digitsOf(v);
-  return isAbroad(n) ? /^\+[1-9]\d{7,14}$/.test(n) : /^(\+?91)?[6-9]\d{9}$/.test(n);
-};
-// Only once enough is typed to be a whole number: no scolding halfway through.
-const phoneLooksWrong = (v) => {
-  const n = digitsOf(v);
-  return !isAbroad(n) && n.replace(/^\+91/, "").replace("+", "").length >= 10 && !isPhone(v);
-};
 
 const Logo = ({ className = "" }) => (
   <img src="/brand/ee-rounded-primary.svg" alt="Meeticulous" className={`block object-contain ${className}`} />
@@ -109,8 +96,6 @@ const initialView = (search, pathname) => {
   return "guest";
 };
 
-const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
-
 const UnifiedLogin = () => {
   const { startVendorGoogleAuth, loginWithOtp, user, mode, setMode, logout } = useAuth();
   const navigate = useNavigate();
@@ -139,7 +124,7 @@ const UnifiedLogin = () => {
   const [step, setStep] = useState("phone"); // 'phone' | 'otp'
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
-  const [otpStatus, setOtpStatus] = useState(""); // '' | 'good' | 'bad', shown on the code boxes
+  const answer = useOtpAnswer();
   const verifying = useRef(false);     // in-flight guard: auto-submit + button can't double-fire
   const justLoggedIn = useRef(false);  // set on OTP success so the switch-guard never fires post-login
 
@@ -224,17 +209,11 @@ const UnifiedLogin = () => {
     try {
       await loginWithOtp(phone, otp);
       justLoggedIn.current = true; // before the wait, or the switch guard above would redirect first
-      setOtpStatus("good");
-      await wait(OTP_GOOD_MS);
+      await answer.good();
       finish();
     } catch (err) {
       toastError(err, "Invalid code");
-      // Shake only when the server turned the code down, not when the network failed.
-      if (err?.response && !(err.response.status >= 500)) {
-        setOtpStatus("bad");
-        await wait(OTP_BAD_MS);
-      }
-      setOtpStatus("");
+      await answer.bad(err);
       setOtp("");
     } finally {
       verifying.current = false;
@@ -350,7 +329,7 @@ const UnifiedLogin = () => {
                     aria-describedby="login-phone-hint"
                   />
                   <p id="login-phone-hint" aria-live="polite" className="mb-0 mt-1.5 text-xs text-red-600 empty:hidden">
-                    {phoneLooksWrong(phone) && "Enter a 10-digit mobile number that starts with 6, 7, 8 or 9."}
+                    {phoneLooksWrong(phone) && PHONE_HINT}
                   </p>
                 </div>
                 <button
@@ -385,7 +364,7 @@ const UnifiedLogin = () => {
                   placeholder="123456"
                   aria-label="Enter your code"
                   value={otp}
-                  status={otpStatus}
+                  status={answer.status}
                   onChange={(e) => !verifying.current && setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 />
                 <button

@@ -18,7 +18,7 @@ import { ListVideo, Lock } from "lucide-react";
 import toast from "react-hot-toast";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import Seo from "../components/common/Seo";
-import OtpSlots from "../components/common/OtpSlots";
+import OtpSlots, { useOtpAnswer } from "../components/common/OtpSlots";
 import { useOtpCooldown } from "../components/ui/OtpVerification";
 import BillingStateInput from "../components/ui/BillingStateInput";
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from "../components/checkout/CheckoutFrame";
@@ -88,6 +88,7 @@ export default function CourseCheckout() {
   const [coupon, setCoupon] = useState(null); // { code, discount, total } once the server accepts it
   const [resendIn, setResendIn] = useOtpCooldown();
   const [verifying, setVerifying] = useState(false);
+  const answer = useOtpAnswer();
   const [finalize, setFinalize] = useState(null); // { task, receipt } while the crew runs
   const [payError, setPayError] = useState(false);
 
@@ -301,13 +302,16 @@ export default function CourseCheckout() {
       let data = via === "whatsapp"
         ? await loginWithOtp(`+91${form.phone}`, otp)
         : await loginWithCourseEmail(form.email.trim(), otp, form.name.trim());
+      const green = answer.good();
       if (via === "whatsapp" && !data?.name && form.name.trim()) {
         try { await updateMe({ name: form.name.trim() }); data = { ...data, name: form.name.trim() }; } catch { /* keep going */ }
       }
       setMode?.("traveling");
+      await green;
       await buy(data);
     } catch (err) {
       toastError(err, "That code did not work");
+      await answer.bad(err);
     } finally {
       setVerifying(false);
     }
@@ -326,6 +330,7 @@ export default function CourseCheckout() {
       }
       setResendIn(30);
       setOtp(""); autoTried.current = "";
+      answer.clear();
       setStep("code");
     } catch (err) {
       toastError(err, "Could not send the code");
@@ -400,7 +405,8 @@ export default function CourseCheckout() {
   );
 
   // ── What each step shows, and its one main button ──
-  const FLOW = ["details", ...(guest ? ["code"] : [])];
+  // The code signs them in while it is still on screen: keep its step count, or the boxes jump.
+  const FLOW = ["details", ...(guest || step === "code" ? ["code"] : [])];
   const stepNo = step === "payment" ? FLOW.length : FLOW.indexOf(step) + 1;
   const count = FLOW.length > 1 && stepNo > 0 && <p className="ck-count">Step {stepNo} of {FLOW.length}</p>;
   const secure = !free && <p className="ck-next"><Lock size={13} strokeWidth={2.2} aria-hidden="true" /> Secure payment via <b>Razorpay</b></p>;
@@ -476,7 +482,7 @@ export default function CourseCheckout() {
         <p className="ck-sub">{via === "whatsapp"
           ? <>Sent on WhatsApp to <b>+91 {form.phone.slice(0, 5)} {form.phone.slice(5)}</b></>
           : <>Sent to <b>{form.email.trim()}</b>. Not there in a minute? Check your spam folder.</>}</p>
-        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={verifying}
+        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={verifying} status={answer.status}
           onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} />
         <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>
         <button type="button" className="ck-link" disabled={resendIn > 0 || busy || verifying} onClick={sendCode}>
