@@ -4,7 +4,14 @@ import { Link } from 'react-router-dom';
 
 const RARITY = { common: [1, 'Common'], uncommon: [2, 'Uncommon'], rare: [3, 'Rare'], very_rare: [4, 'Very rare'], legendary: [5, 'Legendary'] };
 export const rarityLabel = (r) => (RARITY[r] || RARITY.common)[1];
-export const hostCount = (n) => `${n} host${n === 1 ? '' : 's'}`;
+const hostCount = (n) => `${n} host${n === 1 ? '' : 's'}`;
+// "7 of 14 hosts": the count behind the rarity label. Without a total (an older cached answer), just the count.
+export const heldBy = ({ holders, hosts }) => (hosts ? `${holders} of ${hostCount(hosts)}` : hostCount(holders));
+export const heldShare = ({ holders, hosts }) => {
+  if (!hosts) return '';
+  const share = (100 * holders) / hosts;
+  return share < 1 ? ' (under 1%)' : ` (${Math.round(share)}%)`;
+};
 
 export function Face({ host, className = '' }) {
   const [broken, setBroken] = useState(false);
@@ -33,7 +40,7 @@ export function BadgeCard({ badge, as: Title = 'h3' }) {
         {badge.holders ? (
           <span className="bdp-faces">
             <span className="bdp-stack" aria-hidden="true">{badge.faces.map((f, i) => <Face key={i} host={f} />)}</span>
-            {hostCount(badge.holders)}
+            {heldBy(badge)}
           </span>
         ) : <span className="bdp-first">{badge.manual ? 'Nobody yet' : 'Be the first'}</span>}
       </span>

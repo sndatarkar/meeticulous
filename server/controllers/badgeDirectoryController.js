@@ -11,7 +11,7 @@ const SLUG = /^[a-z0-9-]{1,80}$/;
 const CACHE = 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600';
 const SITE = String(SITE_URL).replace(/\/+$/, '');
 const link = (path, text) => `<a href="${esc(SITE + path)}">${esc(text)}</a>`;
-const held = (n) => (n ? `${n} host${n === 1 ? ' has' : 's have'} it` : 'nobody has it yet');
+const held = ({ holders: n, hosts }) => (n ? `${n} of ${hosts} host${hosts === 1 ? '' : 's'} ${n === 1 ? 'has' : 'have'} it` : 'nobody has it yet');
 
 const loadPage = async (slug) => (SLUG.test(slug || '') ? getBadgePage(slug) : null);
 
@@ -32,7 +32,7 @@ const getPage = async (req, res) => {
   } catch (err) { safeError(res, err); }
 };
 
-const badgeList = (badges) => `<ul>${badges.map((b) => `<li>${link(`/badges/${b.slug}`, b.name)}: ${esc(b.how)} (${held(b.holders)})</li>`).join('')}</ul>`;
+const badgeList = (badges) => `<ul>${badges.map((b) => `<li>${link(`/badges/${b.slug}`, b.name)}: ${esc(b.how)} (${held(b)})</li>`).join('')}</ul>`;
 
 const questions = (title, faqs) => `<section><h2>${title}</h2>${faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>`;
 const updatedLine = (on) => (on ? `<p>Last badge earned on ${esc(on)}.</p>` : '');
@@ -49,7 +49,7 @@ const indexBody = ({ badges, groups, faqs, seo, updated_on }) => [
 const pageBody = ({ badge, holders, related, updated_on }) => [
   `<h1>${esc(badge.name)} badge</h1>`,
   `<p>${esc(badge.lead)}</p>`,
-  `<p>${esc(`${held(badge.holders).replace(/^./, (x) => x.toUpperCase())}.`)}</p>`,
+  `<p>${esc(`${held(badge).replace(/^./, (x) => x.toUpperCase())}.`)}</p>`,
   updatedLine(updated_on),
   holders.length
     ? `<section><h2>Everyone who has it</h2><p>In the order they earned it.</p><ol>${holders.map((h) => `<li>${link(`/${h.username}`, h.name)}: ${[h.profession, h.city, `earned ${h.earned_on}`].filter(Boolean).map(esc).join(', ')}</li>`).join('')}</ol></section>`

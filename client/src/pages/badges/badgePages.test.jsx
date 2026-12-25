@@ -40,6 +40,22 @@ describe('/badges/:slug', () => {
     expect(screen.getByText('You could be number 5.')).toBeTruthy();
   });
 
+  it('shows the count behind the rarity, and copes with an older answer that has no total', async () => {
+    const names = ['asha', 'ravi', 'meera', 'zoya', 'kabir', 'isha', 'om'];
+    detail(badge('linkedin-verified', { hosts: 14, rarity: 'uncommon' }), names);
+    const first = open();
+    expect(await screen.findByText('7 of 14 hosts (50%)')).toBeTruthy();
+    expect(screen.getByText('Uncommon')).toBeTruthy();
+    first.unmount();
+    detail(badge('linkedin-verified', { hosts: 150 }), ['asha']);
+    const second = open();
+    expect(await screen.findByText('1 of 150 hosts (under 1%)')).toBeTruthy();
+    second.unmount();
+    detail(badge('linkedin-verified'), names);
+    open();
+    expect(await screen.findByText('7 hosts')).toBeTruthy();
+  });
+
   it('nobody yet: three open places and no table', async () => {
     detail(badge('linkedin-verified'), []);
     open();
