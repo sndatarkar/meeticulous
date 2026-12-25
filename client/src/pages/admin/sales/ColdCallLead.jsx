@@ -4,9 +4,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import Ic from '../../../components/admin/Ic';
+import { IC } from '../../../components/admin/icons';
 import { Card, Btn, Badge, Skeleton } from '../../../components/admin/ui';
 import { crmGetLead, crmLeadTimeline, crmColdCallOutcome, crmColdCallRemind, crmColdCallDetails } from '../../../services/api';
-import { TabBar, TodayStrip, HEADING } from './ccUi';
+import { TabBar, TodayStrip } from './ccUi';
 import ColdCallCommunicate from './ColdCallCommunicate';
 import {
   OUTCOMES, OBJECTIONS, callbackPresets, formatPhone, fmtTimer, isTypingTarget, pendingPlan, nextLeadId,
@@ -144,17 +146,17 @@ function LeadCall({ initial, plan, queue, reload }) {
     <div className="space-y-3">
       {/* Top bar: position in today's list · on-call timer · today's numbers */}
       <div className="flex flex-wrap items-center gap-3">
-        <Link to={`${BASE}/today`} className="text-[12.5px] font-semibold text-maroon">← Today's calls</Link>
+        <Link to={`${BASE}/today`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-maroon"><Ic d={IC.chevL} size={13} />Today's calls</Link>
         <Badge tone="warn">{idx >= 0 ? `Lead ${idx + 1} of ${plan.length}${kindLabel ? ` · ${kindLabel}` : ''}` : 'Opened from search'}</Badge>
         <span className="flex gap-1">
-          <Btn size="sm" variant="outline" aria-label="Previous lead" disabled={idx <= 0} onClick={() => goTo(plan[idx - 1]?.lead.id)}>‹</Btn>
-          <Btn size="sm" variant="outline" aria-label="Next lead" onClick={goNext}>›</Btn>
+          <Btn size="sm" variant="outline" aria-label="Previous lead" disabled={idx <= 0} onClick={() => goTo(plan[idx - 1]?.lead.id)}><Ic d={IC.chevL} size={13} /></Btn>
+          <Btn size="sm" variant="outline" aria-label="Next lead" onClick={goNext}><Ic d={IC.chevR} size={13} /></Btn>
         </span>
         <div className="sm:ml-auto flex flex-wrap items-center gap-3">
-          {running && <Badge tone="ok">● On call</Badge>}
+          {running && <Badge tone="ok">On call</Badge>}
           <button type="button" onClick={() => setRunning((x) => !x)} title="Start / stop the call timer (T)"
-            className={`!min-h-0 flex items-center gap-1.5 rounded-lg border px-2.5 py-1 ${running ? 'border-[color:var(--adm-ok)]' : 'adm-border'} adm-hoverable`}>
-            <span className="text-[18px] font-extrabold adm-t1 tabular-nums" style={HEADING}>{fmtTimer(elapsed)}</span>
+            className={`!min-h-0 flex items-center gap-1.5 rounded-sm border px-2.5 py-1 ${running ? 'border-[color:var(--adm-ok)]' : 'adm-border'} adm-hoverable`}>
+            <span className="text-[18px] font-display font-bold adm-t1 tabular-nums">{fmtTimer(elapsed)}</span>
             <span className="text-[12px] font-semibold adm-t3">{running ? 'Stop' : 'Start'} (T)</span>
           </button>
           <TodayStrip today={queue.today} totals={queue.totals} compact />
@@ -167,28 +169,28 @@ function LeadCall({ initial, plan, queue, reload }) {
           <Card className="!p-4">
             <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
               <div className="min-w-0">
-                <h2 className="text-[22px] font-extrabold adm-t1 leading-tight truncate" style={HEADING}>{lead.business_name || lead.name || 'Unnamed lead'}</h2>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] mt-0.5">
+                <h2 className="text-[22px] font-display font-bold adm-t1 leading-tight truncate">{lead.business_name || lead.name || 'Unnamed lead'}</h2>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] mt-0.5">
                   <span className="adm-t2">{[lead.profession, cc.locality, lead.city].filter(Boolean).join(' · ')}</span>
                   {cc.rating && <span className="adm-t1"><b>{cc.rating} ★</b> <span className="adm-t3">({cc.reviews || 0})</span></span>}
-                  {maps && <a href={maps} target="_blank" rel="noopener noreferrer" className="font-semibold text-maroon whitespace-nowrap">View on Maps ↗</a>}
+                  {maps && <a href={maps} target="_blank" rel="noopener noreferrer" className="font-semibold text-maroon whitespace-nowrap">View on Maps</a>}
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {cc.fit && <Badge tone="ok">High fit · {cc.fit}</Badge>}
                 {cc.priority && <Badge tone="warn">{/^p/i.test(cc.priority) ? cc.priority : `#${cc.priority}`}</Badge>}
                 <Badge tone={cc.attempts > 0 ? 'info' : 'neutral'}>{status}</Badge>
-                {hotAt && <Badge tone="danger">🔥 Clicked link {ago(hotAt)}</Badge>}
-                {lead.profile_id && <Badge tone="ok">✓ Signed up</Badge>}
+                {hotAt && <Badge tone="danger">Clicked link {ago(hotAt)}</Badge>}
+                {lead.profile_id && <Badge tone="ok">Signed up</Badge>}
                 {lead.do_not_contact && <Badge tone="danger">Do not contact</Badge>}
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t adm-border">
-              <a href={`tel:+${digits}`} onClick={() => setRunning(true)} className="text-[24px] font-extrabold adm-t1 tracking-wide whitespace-nowrap mr-1" style={HEADING}>{formatPhone(lead.phone)}</a>
+              <a href={`tel:+${digits}`} onClick={() => setRunning(true)} className="text-[24px] font-display font-bold adm-t1 whitespace-nowrap mr-1">{formatPhone(lead.phone)}</a>
               <Btn size="sm" variant="ghost" onClick={() => copy(formatPhone(lead.phone).replace(/\s/g, ''))}>Copy</Btn>
               <span className="text-[12px] adm-t3 mr-auto">{form.alt_phone ? `Alt: ${form.alt_phone}` : ''}</span>
-              <a href={`tel:+${digits}`} onClick={() => setRunning(true)} className="inline-flex items-center rounded-lg px-3 py-1.5 text-[13px] font-semibold bg-maroon text-white hover:bg-action-dark">Open in dialer</a>
-              <Btn size="sm" variant="outline" onClick={() => setComm({ category: preferTracked(messageFor(cc.last_outcome, cc) || 'cold_call_interested', queue.templates), callbackAt: null, savedOutcome: null, afterSave: false })}>✉ Communicate</Btn>
+              <a href={`tel:+${digits}`} onClick={() => setRunning(true)} className="inline-flex items-center rounded-sm px-3 py-1.5 text-[13px] font-semibold bg-maroon text-white hover:bg-action-dark">Open in dialer</a>
+              <Btn size="sm" variant="outline" icon="send" onClick={() => setComm({ category: preferTracked(messageFor(cc.last_outcome, cc) || 'cold_call_interested', queue.templates), callbackAt: null, savedOutcome: null, afterSave: false })}>Communicate</Btn>
             </div>
           </Card>
 
@@ -201,7 +203,7 @@ function LeadCall({ initial, plan, queue, reload }) {
             <div className="grid gap-3 xl:grid-cols-[1fr_260px]">
               <Card className="!p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-[14px] font-bold adm-t1" style={HEADING}>Business information</h3>
+                  <h3 className="text-[14px] font-bold adm-t1">Business information</h3>
                   {dirty ? <Btn size="sm" onClick={saveDetails}>Save details</Btn> : <span className="text-[12px] adm-t3">Edit while you talk · saved with the call</span>}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-x-3 gap-y-1.5">
@@ -212,29 +214,29 @@ function LeadCall({ initial, plan, queue, reload }) {
                     </label>
                   ))}
                 </div>
-                {site && <a href={site} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-[12px] font-semibold text-maroon">Open website ↗</a>}
+                {site && <a href={site} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-[12px] font-semibold text-maroon">Open website</a>}
               </Card>
               <div className="space-y-3">
                 <Card className="!p-4">
-                  <h3 className="text-[14px] font-bold adm-t1 mb-2" style={HEADING}>Recent activity</h3>
-                  {history === null ? <Skeleton className="h-12" /> : history.length === 0 ? <div className="text-[12.5px] adm-t3">No previous calls.</div>
+                  <h3 className="text-[14px] font-bold adm-t1 mb-2">Recent activity</h3>
+                  {history === null ? <Skeleton className="h-12" /> : history.length === 0 ? <div className="text-[13px] adm-t3">No previous calls.</div>
                     : history.slice(0, 3).map((h, i) => (
                       <div key={i} className="flex gap-2 py-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-maroon mt-1.5 shrink-0" />
-                        <div className="min-w-0"><div className="text-[12.5px] adm-t1 line-clamp-2">{h.title}{h.body ? ` — ${h.body}` : ''}</div><div className="text-[12px] adm-t3">{when(h.at)}</div></div>
+                        <div className="min-w-0"><div className="text-[13px] adm-t1 line-clamp-2">{h.title}{h.body ? ` — ${h.body}` : ''}</div><div className="text-[12px] adm-t3">{when(h.at)}</div></div>
                       </div>
                     ))}
                 </Card>
                 {setup ? (
                   <Card className="!p-4">
-                    <h3 className="text-[14px] font-bold adm-t1 mb-2" style={HEADING}>Get them live · {setup.left} left</h3>
-                    <ul className="space-y-1 text-[12.5px]">{setup.steps.map((x) => <li key={x.key} className={x.done ? 'adm-t3 line-through' : 'adm-t1 font-semibold'}>{x.done ? '✓' : '○'} {x.label}</li>)}</ul>
-                    {setup.username && <a href={`/${setup.username}`} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-[12px] font-semibold text-maroon">Open their page ↗</a>}
+                    <h3 className="text-[14px] font-bold adm-t1 mb-2">Get them live · {setup.left} left</h3>
+                    <ul className="space-y-1 text-[13px]">{setup.steps.map((x) => <li key={x.key} className={x.done ? 'adm-t3 line-through' : 'adm-t1 font-semibold'}><Ic d={x.done ? IC.checkCircle : IC.clock} size={13} className="mr-1.5 inline-block align-[-2px]" />{x.label}</li>)}</ul>
+                    {setup.username && <a href={`/${setup.username}`} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-[12px] font-semibold text-maroon">Open their page</a>}
                   </Card>
                 ) : (
                   <Card className="!p-4">
-                    <h3 className="text-[14px] font-bold adm-t1 mb-2" style={HEADING}>Why good fit</h3>
-                    <ul className="space-y-1 text-[12.5px] adm-t2">{fitReasons(lead).map((r) => <li key={r}>✓ {r}</li>)}</ul>
+                    <h3 className="text-[14px] font-bold adm-t1 mb-2">Why good fit</h3>
+                    <ul className="space-y-1 text-[13px] adm-t2">{fitReasons(lead).map((r) => <li key={r}><Ic d={IC.check} size={13} className="mr-1.5 inline-block align-[-2px]" />{r}</li>)}</ul>
                   </Card>
                 )}
               </div>
@@ -243,16 +245,16 @@ function LeadCall({ initial, plan, queue, reload }) {
 
           {tab === 'pitch' && (
             <Card className="!p-4 space-y-3">
-              {cc.pitch && <div className="rounded-xl bg-maroon/[0.07] p-3 text-[13px] adm-t1"><b>For this lead: </b>{cc.pitch}</div>}
+              {cc.pitch && <div className="rounded-sm bg-maroon/[0.07] p-3 text-[13px] adm-t1"><b>For this lead: </b>{cc.pitch}</div>}
               {pitch && (
-                <div className="rounded-xl border adm-border p-3">
+                <div className="rounded-sm border adm-border p-3">
                   <div className="text-[12px] font-bold text-maroon mb-1">{pitch.title} angle</div>
                   <ul className="space-y-1 text-[13px] adm-t1">{pitch.points.map((p) => <li key={p}>• {p}</li>)}</ul>
                 </div>
               )}
               <ol className="space-y-2">
                 {SCRIPT.map(([step, text], i) => (
-                  <li key={step} className="flex gap-3 text-[13px]"><span className="w-6 h-6 rounded-lg bg-maroon text-white text-[12px] font-bold flex items-center justify-center shrink-0">{i + 1}</span>
+                  <li key={step} className="flex gap-3 text-[13px]"><span className="w-6 h-6 rounded-sm bg-maroon text-white text-[12px] font-bold flex items-center justify-center shrink-0">{i + 1}</span>
                     <div><b className="adm-t1">{step}.</b> <span className="adm-t2">{text}</span></div></li>
                 ))}
               </ol>
@@ -266,8 +268,8 @@ function LeadCall({ initial, plan, queue, reload }) {
                 return (
                   <Card key={o.q} className={`!p-3 ${on ? '!border-maroon' : ''}`}>
                     <div className="font-semibold adm-t1 text-[13px]">“{o.q}”</div>
-                    <div className="adm-t2 text-[12.5px] mt-1">{o.a}</div>
-                    <Btn size="sm" variant={on ? 'primary' : 'outline'} className="mt-2" onClick={() => setObjection(on ? '' : o.q)}>{on ? '✓ They said this' : 'They said this'}</Btn>
+                    <div className="adm-t2 text-[13px] mt-1">{o.a}</div>
+                    <Btn size="sm" variant={on ? 'primary' : 'outline'} icon={on ? 'check' : undefined} aria-pressed={on} className="mt-2" onClick={() => setObjection(on ? '' : o.q)}>They said this</Btn>
                   </Card>
                 );
               })}
@@ -280,7 +282,7 @@ function LeadCall({ initial, plan, queue, reload }) {
                 : history.map((h, i) => (
                   <div key={i} className="py-2 border-b adm-border last:border-0">
                     <div className="text-[13px] adm-t1">{h.title}</div>
-                    {h.body && <div className="text-[12.5px] adm-t2 whitespace-pre-wrap">{h.body}</div>}
+                    {h.body && <div className="text-[13px] adm-t2 whitespace-pre-wrap">{h.body}</div>}
                     <div className="text-[12px] adm-t3">{when(h.at)}</div>
                   </div>
                 ))}
@@ -291,14 +293,14 @@ function LeadCall({ initial, plan, queue, reload }) {
         {/* Right — outcome */}
         <div className="w-full lg:w-[300px] lg:shrink-0 space-y-3">
           <Card className="!p-3">
-            <h3 className="text-[14px] font-bold adm-t1 mb-2" style={HEADING}>Call outcome</h3>
+            <h3 className="text-[14px] font-bold adm-t1 mb-2">Call outcome</h3>
             <div className="grid grid-cols-2 gap-1.5">
               {OUTCOMES.map((o) => {
                 const on = outcome === o.key;
                 return (
                   <button key={o.key} type="button" onClick={() => pick(o.key)}
-                    className={`!min-h-0 flex items-center gap-2 h-8 px-2 rounded-lg border text-[12.5px] text-left transition-colors ${o.key === 'wrong_number' ? 'col-span-2' : ''} ${on ? 'border-maroon bg-maroon/[0.08] text-maroon font-semibold' : 'adm-border adm-t1 adm-hoverable'}`}>
-                    <span className={`w-5 h-5 rounded-md text-[12px] font-bold flex items-center justify-center shrink-0 ${on ? 'bg-maroon text-white' : 'adm-chip'}`}>{o.hotkey}</span>
+                    className={`!min-h-0 flex items-center gap-2 h-8 px-2 rounded-sm border text-[13px] text-left transition-colors ${o.key === 'wrong_number' ? 'col-span-2' : ''} ${on ? 'border-maroon bg-maroon/[0.08] text-maroon font-semibold' : 'adm-border adm-t1 adm-hoverable'}`}>
+                    <span className={`w-5 h-5 rounded-xs text-[12px] font-bold flex items-center justify-center shrink-0 ${on ? 'bg-maroon text-white' : 'adm-chip'}`}>{o.hotkey}</span>
                     <span className="truncate">{o.key === 'callback' ? 'Call back' : o.label}</span>
                   </button>
                 );
@@ -307,11 +309,11 @@ function LeadCall({ initial, plan, queue, reload }) {
           </Card>
 
           <Card className="!p-3 space-y-2">
-            <h3 className="text-[13.5px] font-bold adm-t1" style={HEADING}>{isCallback ? 'Call back at' : <>Next follow-up <span className="adm-t3 text-[12px] font-medium">(optional)</span></>}</h3>
+            <h3 className="text-[13px] font-bold adm-t1">{isCallback ? 'Call back at' : <>Next follow-up <span className="adm-t3 text-[12px] font-medium">(optional)</span></>}</h3>
             <div className="flex flex-wrap gap-1">
               {callbackPresets(new Date()).map((p) => (
                 <button key={p.label} type="button" onClick={() => setNextAt(p.at.toISOString())}
-                  className={`!min-h-0 px-1.5 py-0.5 rounded-md text-[12px] font-semibold border ${nextAt && +new Date(nextAt) === +p.at ? 'border-maroon text-maroon bg-maroon/[0.08]' : 'adm-border adm-t2 adm-hoverable'}`}>{p.label}</button>
+                  className={`!min-h-0 px-1.5 py-0.5 rounded-xs text-[12px] font-semibold border ${nextAt && +new Date(nextAt) === +p.at ? 'border-maroon text-maroon bg-maroon/[0.08]' : 'adm-border adm-t2 adm-hoverable'}`}>{p.label}</button>
               ))}
             </div>
             <div className="flex items-center gap-2">
@@ -323,13 +325,13 @@ function LeadCall({ initial, plan, queue, reload }) {
             <div className="flex gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" aria-label="Quick notes">
               {NOTE_CHIPS.map((c) => (
                 <button key={c} type="button" onClick={() => setNote((n) => addChip(n, c))}
-                  className="!min-h-0 px-1.5 py-0.5 rounded-md text-[12px] font-semibold border adm-border adm-t2 adm-hoverable">+ {c}</button>
+                  className="!min-h-0 px-1.5 py-0.5 rounded-xs text-[12px] font-semibold border adm-border adm-t2 adm-hoverable">+ {c}</button>
               ))}
             </div>
           </Card>
 
           <div className="grid grid-cols-[1fr_auto] gap-2">
-            <Btn className="justify-center" onClick={() => save(true)} disabled={!outcome || busy}>{busy ? 'Saving…' : 'Save call →'}</Btn>
+            <Btn className="justify-center" onClick={() => save(true)} disabled={!outcome || busy}>{busy ? 'Saving…' : 'Save call'}</Btn>
             <Btn variant="outline" onClick={() => save(false)} disabled={!outcome || busy}>Save only</Btn>
           </div>
           <p className="text-[12px] adm-t3 text-center leading-snug">Keys 1–7 outcome · Enter save · T timer</p>
@@ -373,6 +375,6 @@ export default function ColdCallLead() {
   }, [nextId, leadId]);
 
   if (missing) return <Card className="!p-10 text-center adm-t3">Lead not found. <Link to={`${BASE}/today`} className="text-maroon font-semibold">Back to today's calls</Link></Card>;
-  if (!lead) return <Skeleton className="h-96 rounded-2xl" />;
+  if (!lead) return <div className="flex flex-wrap items-start gap-3 lg:flex-nowrap"><div className="min-w-0 flex-1 space-y-3"><Skeleton className="h-36 !rounded-md" /><Skeleton className="h-80 !rounded-md" /></div><div className="w-full space-y-3 lg:w-[300px]"><Skeleton className="h-52 !rounded-md" /><Skeleton className="h-48 !rounded-md" /></div></div>;
   return <LeadCall key={lead.id} initial={lead} plan={plan} queue={queue} reload={reload} />;
 }

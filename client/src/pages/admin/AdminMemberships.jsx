@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adminGetMemberships } from '../../services/api';
-import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
+import { PageHeader, Card, Badge, FilterBar, SearchBox } from '../../components/admin/ui';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import { LoadError, H2 } from './pageBits';
 import MemberPass from '../../components/membership/MemberPass';
 import { passView } from '../../utils/memberPass';
 
@@ -21,21 +22,21 @@ function Program({ program }) {
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 className="!mb-0 min-w-0 break-words text-lg adm-t1">{program.name}</h2>
+        <h2 className={`${H2} min-w-0 break-words`}>{program.name}</h2>
         <Status status={program.status} />
-        <span className="text-sm adm-t2">{members(program.members)}</span>
+        <span className="text-[13px] adm-t2">{members(program.members)}</span>
       </div>
-      <p className="mb-0 mt-1 text-sm adm-t2">
+      <p className="mb-0 mt-1 text-[13px] adm-t2">
         {host
           ? <Link to={`/admin/host360/${host.id}`} className="text-maroon hover:underline">{host.name || host.username || 'Host'}</Link>
           : 'Unknown host'}
       </p>
-      {tiers.length === 0 ? <p className="mb-0 mt-4 text-sm adm-t2">No tiers yet.</p> : (
+      {tiers.length === 0 ? <p className="mb-0 mt-4 text-[13px] adm-t2">No tiers yet.</p> : (
         <ul className="m-0 mt-4 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4 p-0">
           {tiers.map((tier) => (
             <li key={tier.id} className="min-w-0">
               <MemberPass view={passView({ tier, program, host })} />
-              <p className="mb-0 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm adm-t2">
+              <p className="mb-0 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] adm-t2">
                 <Status status={tier.status} />
                 <span>{tier.max_members > 0 ? `${tier.members} of ${tier.max_members} seats` : members(tier.members)}</span>
                 {tier.past_members > 0 && <span>{`${tier.past_members} past`}</span>}
@@ -67,23 +68,19 @@ export default function AdminMemberships() {
 
   let body;
   if (failed) {
-    body = (
-      <Card role="alert" className="flex flex-wrap items-center gap-3">
-        <p className="mb-0 text-sm adm-t1">Couldn&apos;t load memberships.</p>
-        <Btn variant="outline" size="sm" onClick={load}>Try again</Btn>
-      </Card>
-    );
+    body = <LoadError onRetry={load}>Couldn&apos;t load memberships.</LoadError>;
   } else if (!programs) body = <SkeletonRows rows={4} />;
-  else if (!programs.length) body = <Card><p className="mb-0 text-sm adm-t2">No host has set up a membership yet.</p></Card>;
+  else if (!programs.length) body = <Card><p className="mb-0 text-[13px] adm-t2">No host has set up a membership yet.</p></Card>;
   else {
     body = (
       <>
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search by host or membership" placeholder="Search by host or membership"
-          className="fb-input mb-4 w-full text-sm sm:max-w-sm" />
+        <FilterBar>
+          <SearchBox value={query} onChange={setQuery} aria-label="Search by host or membership" placeholder="Search by host or membership" className="w-full sm:w-80" />
+          <span className="text-[12px] adm-t3 sm:ml-auto">{`${shown.length} of ${programs.length} memberships`}</span>
+        </FilterBar>
         {shown.length
           ? <div className="space-y-4">{shown.map((p) => <Program key={p.id} program={p} />)}</div>
-          : <p className="text-sm adm-t2">No membership matches that search.</p>}
+          : <p className="text-[13px] adm-t2">No membership matches that search.</p>}
       </>
     );
   }

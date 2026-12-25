@@ -5,8 +5,8 @@
 // The open depth is derived from the URL on every route change, so deep links,
 // refresh and the browser Back button all land at the right level.
 //
-// Density: weight decreases and chrome drops as you descend — L1/L2 carry an icon,
-// L3 leaves reserve the indent but omit the glyph. Colours/fonts unchanged.
+// Every row carries an icon. On desktop the column folds to a 72px icon rail
+// (`collapsed`); names then show on hover and stay in the accessible name.
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import Ic from './Ic';
@@ -26,11 +26,11 @@ const indexBranches = (nav) => {
 const DANGER = 'var(--adm-danger)';
 
 // One row: a branch (button that pushes) or a leaf (Link that navigates).
-const NavRow = ({ node, area, pathname, counts, onNavigate, onOpen }) => {
+const NavRow = ({ node, area, pathname, counts, onNavigate, onOpen, collapsed }) => {
   const isBranch = !!node.children;
   const active = !isBranch && itemActive(pathname, node);
   const count = rollupBadge(node, counts);
-  const cls = `w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--mt-rose)]/40 ${active ? 'font-semibold' : 'text-white/80 hover:text-white hover:bg-white/[0.06]'}`;
+  const cls = `relative w-full flex items-center gap-2.5 rounded-lg ${collapsed ? 'justify-center px-0 h-10' : 'px-2.5 py-2'} text-left text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--mt-rose)]/40 ${active ? 'font-semibold' : 'text-white/80 hover:text-white hover:bg-white/[0.06]'}`;
 
   const icon = node.icon
     ? <Ic d={IC[node.icon]} size={16} strokeWidth={active ? 2.1 : 1.75}
@@ -38,7 +38,13 @@ const NavRow = ({ node, area, pathname, counts, onNavigate, onOpen }) => {
         className={active ? '' : 'text-white/50'} />
     : <span className="w-[14px] flex-shrink-0" aria-hidden="true" />; // L3 leaf: keep indent, drop glyph
 
-  const inner = (
+  const inner = collapsed ? (
+    <>
+      {icon}
+      <span className="sr-only">{node.label}{count > 0 ? `, ${count} waiting` : ''}</span>
+      {count > 0 && <span className="absolute right-2.5 top-2 w-[7px] h-[7px] rounded-full" style={{ background: DANGER }} />}
+    </>
+  ) : (
     <>
       {icon}
       <span className="flex-1 truncate">{node.label}</span>
@@ -55,9 +61,9 @@ const NavRow = ({ node, area, pathname, counts, onNavigate, onOpen }) => {
     </>
   );
 
-  if (isBranch) return <button type="button" onClick={() => onOpen(node.key)} className={cls}>{inner}</button>;
+  if (isBranch) return <button type="button" title={collapsed ? node.label : undefined} onClick={() => onOpen(node.key)} className={cls}>{inner}</button>;
   return (
-    <Link to={node.to} onClick={onNavigate} aria-current={active ? 'page' : undefined}
+    <Link to={node.to} title={collapsed ? node.label : undefined} onClick={onNavigate} aria-current={active ? 'page' : undefined}
       className={cls} style={active ? { background: 'rgba(255,159,176,0.14)', color: 'var(--pink-200)' } : undefined}>
       {inner}
     </Link>
@@ -65,20 +71,20 @@ const NavRow = ({ node, area, pathname, counts, onNavigate, onOpen }) => {
 };
 
 // One panel = the current level's header + its rows (with optional group labels).
-const Panel = ({ node, area, isRoot, pathname, counts, onNavigate, onOpen, onBack }) => {
+const Panel = ({ node, area, isRoot, pathname, counts, onNavigate, onOpen, onBack, collapsed }) => {
   let lastGroup = null;
   return (
     <div className="adm-stack-panel absolute inset-0 flex flex-col overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
-      <div className="h-11 flex items-center gap-1.5 px-1.5 flex-shrink-0 sticky top-0 z-[1] bg-[var(--maroon-900)]">
-        {isRoot ? (
+      <div className={`h-11 flex items-center gap-1.5 px-1.5 flex-shrink-0 sticky top-0 z-[1] bg-[var(--maroon-900)] ${collapsed ? 'justify-center' : ''}`}>
+        {isRoot ? !collapsed && (
           <span className="px-2 text-[12px] font-bold text-white/50 select-none">Meeticulous Admin</span>
         ) : (
           <>
-            <button type="button" onClick={onBack} aria-label="Back"
+            <button type="button" onClick={onBack} aria-label="Back" title={collapsed ? `Back from ${node.label}` : undefined}
               className="w-[30px] h-[30px] rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors">
               <Ic d={IC.chevL} size={17} strokeWidth={2.1} />
             </button>
-            <span className="text-[13px] font-bold text-white truncate">{node.label}</span>
+            {!collapsed && <span className="text-[13px] font-bold text-white truncate">{node.label}</span>}
           </>
         )}
       </div>
@@ -88,8 +94,8 @@ const Panel = ({ node, area, isRoot, pathname, counts, onNavigate, onOpen, onBac
           if (child.group) lastGroup = child.group;
           return (
             <div key={child.key || child.to} style={{ display: 'contents' }}>
-              {grp && <p className="px-2.5 pt-3.5 pb-1 text-[12px] font-bold text-white/50 select-none">{grp}</p>}
-              <NavRow node={child} area={area} pathname={pathname} counts={counts} onNavigate={onNavigate} onOpen={onOpen} />
+              {grp && !collapsed && <p className="px-2.5 pt-3.5 pb-1 text-[12px] font-bold text-white/50 select-none">{grp}</p>}
+              <NavRow node={child} area={area} pathname={pathname} counts={counts} onNavigate={onNavigate} onOpen={onOpen} collapsed={collapsed} />
             </div>
           );
         })}
@@ -104,7 +110,7 @@ const STYLE = `
 @media (prefers-reduced-motion: reduce) { .adm-stack-panel { animation: none } }
 `;
 
-const StackSidebar = ({ nav, pathname, counts, onNavigate, onOpenPalette, onLogout, variant = 'desktop' }) => {
+const StackSidebar = ({ nav, pathname, counts, onNavigate, onOpenPalette, onLogout, variant = 'desktop', collapsed = false, onToggle }) => {
   const branches = useMemo(() => indexBranches(nav), [nav]);
   const chainKeys = useMemo(() => resolveChain(pathname, nav).chain.map(n => n.key), [pathname, nav]);
   const [openKeys, setOpenKeys] = useState(chainKeys);
@@ -124,7 +130,7 @@ const StackSidebar = ({ nav, pathname, counts, onNavigate, onOpenPalette, onLogo
     <div className="relative flex-1 overflow-hidden">
       <Panel key={isRoot ? '__root' : openKeys.join('/')}
         node={node} area={area} isRoot={isRoot || node === undefined}
-        pathname={pathname} counts={counts} onNavigate={onNavigate} onOpen={open} onBack={back} />
+        pathname={pathname} counts={counts} onNavigate={onNavigate} onOpen={open} onBack={back} collapsed={collapsed} />
     </div>
   );
 
@@ -138,30 +144,36 @@ const StackSidebar = ({ nav, pathname, counts, onNavigate, onOpenPalette, onLogo
   }
 
   return (
-    <aside className="hidden lg:flex flex-col w-[272px] flex-shrink-0 fixed inset-y-0 left-0 z-30 bg-[var(--maroon-900)] border-r border-white/10">
+    <aside className={`hidden lg:flex flex-col ${collapsed ? 'w-[72px]' : 'w-[272px]'} flex-shrink-0 fixed inset-y-0 left-0 z-30 bg-[var(--maroon-900)] border-r border-white/10`}>
       <style>{STYLE}</style>
-      <div className="h-[60px] flex items-center gap-2.5 px-4 flex-shrink-0 border-b border-white/10">
+      <div className={`h-[60px] flex items-center gap-2.5 flex-shrink-0 border-b border-white/10 ${collapsed ? 'justify-center' : 'px-4'}`}>
         <Link to="/super-dashboard" title="Meeticulous Admin" className="flex-shrink-0">
           {/* Official camera+calendar icon, reversed for the maroon rail. Never redraw. */}
           <img src="/brand/ds/01-logo/icon/mt-icon-color-reversed.svg" alt="" width="28" height="28" className="w-7 h-7" />
         </Link>
-        <span className="text-white font-bold text-[13px]">Meeticulous</span>
-        <span className="ml-auto text-[12px] font-bold text-[var(--pink-200)] bg-white/[0.08] px-2 py-0.5 rounded-full">Admin</span>
+        {!collapsed && <span className="text-white font-bold text-[13px]">Meeticulous</span>}
+        {!collapsed && <span className="ml-auto text-[12px] font-bold text-[var(--pink-200)] bg-white/[0.08] px-2 py-0.5 rounded-full">Admin</span>}
       </div>
-      <button type="button" onClick={onOpenPalette}
-        className="mx-3 mt-2.5 mb-1.5 h-[34px] rounded-lg border border-white/10 flex items-center gap-2 px-2.5 text-white/50 hover:text-white hover:border-white/20 transition-colors text-[12.5px]">
-        <Ic d={IC.search} size={13} /><span>Search…</span>
-        <span className="ml-auto text-[12px] font-mono border border-white/10 rounded px-1">⌘K</span>
+      <button type="button" onClick={onOpenPalette} aria-label="Search" title={collapsed ? 'Search' : undefined}
+        className={`mx-3 mt-2.5 mb-1.5 h-[34px] rounded-lg border border-white/10 flex items-center gap-2 px-2.5 ${collapsed ? 'justify-center' : ''} text-white/50 hover:text-white hover:border-white/20 transition-colors text-[12.5px]`}>
+        <Ic d={IC.search} size={13} />{!collapsed && <><span>Search…</span>
+        <span className="ml-auto text-[12px] font-mono border border-white/10 rounded px-1">⌘K</span></>}
       </button>
       {panels}
       <div className="border-t border-white/10 flex-shrink-0 p-2 space-y-0.5">
-        <Link to="/dashboard" className="flex items-center gap-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors text-[12.5px] px-2.5 py-2">
-          <Ic d={IC.external} size={14} /><span>Host Dashboard</span>
+        <Link to="/dashboard" title={collapsed ? 'Host Dashboard' : undefined} className="flex items-center gap-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors text-[12.5px] px-2.5 py-2">
+          <Ic d={IC.external} size={14} className={collapsed ? 'mx-auto' : ''} /><span className={collapsed ? 'sr-only' : ''}>Host Dashboard</span>
         </Link>
-        <button type="button" onClick={onLogout}
+        <button type="button" onClick={onLogout} title={collapsed ? 'Sign out' : undefined}
           className="w-full flex items-center gap-2.5 rounded-lg text-white/60 hover:text-[var(--pink-400)] hover:bg-white/[0.06] transition-colors text-[12.5px] px-2.5 py-2">
-          <Ic d={IC.logout} size={14} /><span>Sign out</span>
+          <Ic d={IC.logout} size={14} className={collapsed ? 'mx-auto' : ''} /><span className={collapsed ? 'sr-only' : ''}>Sign out</span>
         </button>
+        {onToggle && (
+          <button type="button" onClick={onToggle} aria-expanded={!collapsed} title={collapsed ? 'Open menu' : undefined}
+            className="w-full flex items-center gap-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors text-[12.5px] px-2.5 py-2">
+            <Ic d={collapsed ? IC.chevR : IC.chevL} size={14} className={collapsed ? 'mx-auto' : ''} /><span className={collapsed ? 'sr-only' : ''}>{collapsed ? 'Open menu' : 'Collapse menu'}</span>
+          </button>
+        )}
       </div>
     </aside>
   );
