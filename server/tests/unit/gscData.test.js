@@ -112,13 +112,17 @@ describe('GSC data reaches the v2 score', () => {
   it('without GSC: search_performance and answer_coverage say "no data"', () => {
     const r = v2.scorePage(page, {});
     expect(dim(r.seo, 'search_performance').reason).toMatch(/No Search Console/);
-    expect(dim(r.geo, 'answer_coverage').reason).toMatch(/judged on structure only/);
+    expect(dim(r.geo, 'answer_coverage').reason).toMatch(/Not enough search data yet/);
   });
 
   it('with a matched (www-variant) GSC row + queries: both dimensions use real data', async () => {
     const db = fakeDb({
       seo_gsc_urls: [{ url: 'https://www.meeticulous.com/pricing/', impressions: 120, clicks: 9, ctr: 0.075, position: 4.2 }],
-      seo_gsc_queries: [{ url: 'https://meeticulous.com/pricing/', query: 'booking software pricing', impressions: 80 }],
+      seo_gsc_queries: [
+        { url: 'https://meeticulous.com/pricing/', query: 'booking software pricing', impressions: 80 },
+        { url: 'https://meeticulous.com/pricing/', query: 'scheduling plans', impressions: 9 },
+        { url: 'https://meeticulous.com/pricing/', query: 'pricing for creators', impressions: 4 },
+      ],
     });
     const ctx = await gscData.loadGscForUrl(page.url, db);
     const r = v2.scorePage(page, ctx);
