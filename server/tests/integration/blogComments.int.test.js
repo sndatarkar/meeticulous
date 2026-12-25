@@ -220,6 +220,26 @@ describe('reactions', () => {
     expect(db._rows('blog_reactions')).toHaveLength(0);
   });
 
+  test('readers get the totals of this post only, with the comments', async () => {
+    db._rows('blog_reaction_totals').push(
+      { blog_slug: 'live', reaction: 'heart', total: 12 },
+      { blog_slug: 'live', reaction: 'sad', total: 1 },
+      { blog_slug: 'other', reaction: 'heart', total: 99 },
+    );
+    const { body } = await request(app).get('/api/blogs/live/comments');
+    expect(body).toMatchObject({ open: true, reactions: { heart: 12, sad: 1 } });
+  });
+
+  test('totals that cannot be read never hide the comments', async () => {
+    const { from } = db;
+    const c = new Proxy({}, { get: (_o, k) => (k === 'then' ? (ok) => ok({ data: null, error: { code: 'XX000' } }) : () => c) });
+    db.from = (t) => (t === 'blog_reaction_totals' ? c : from.call(db, t));
+    try {
+      const { body } = await request(app).get('/api/blogs/live/comments');
+      expect(body).toMatchObject({ open: true, reactions: {}, comments: [] });
+    } finally { db.from = from; }
+  });
+
   test('refuses an unknown reaction or visitor id', async () => {
     expect((await react('explode')).status).toBe(400);
     expect((await react('heart', 'me')).status).toBe(400);
