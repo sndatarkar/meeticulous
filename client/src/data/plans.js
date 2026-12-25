@@ -29,7 +29,7 @@ import { DEFAULT_THEME_COLOR } from '../utils/themeUtils.js';
  * subscription_plans.commission_rates, read by server planService.getRate;
  * __tests__/commissionRates.test.js fails if these differ from it, or if public
  * copy states any other rate. Goods = products, courses and memberships, all-in:
- * Meeticulous covers the gateway fee and TDS/TCS (founder 2026-12-11).
+ * the gateway fee and TDS/TCS are included in the commission (founder 2026-12-11).
  * Starter appointments are all-in too since the founder's decision of 2026-12-25: the 9%
  * covers the payment charge, its GST, TDS at the PAN rate and TCS. Pro appointments are NOT:
  * 0% commission, and the payment charge and tax come off the payout. Words: data/allIn.js.
