@@ -1332,15 +1332,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
             </div>
           )}
 
-          {host.is_verified === false && (
-            <div
-              className="px-4 py-2 text-center text-sm font-medium"
-              style={{ background: 'var(--marigold-100)', color: 'var(--marigold-800)' }}
-            >
-              This creator's account is pending admin verification.
-            </div>
-          )}
-
           <div id="top" className="hp-main">
             <div className="hp-container">
               {isDemo && (
