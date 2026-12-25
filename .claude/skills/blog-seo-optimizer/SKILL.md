@@ -37,7 +37,7 @@ It owns the facts, prices and voice; this skill owns scoring and shipping.
 
 2. **Cannibalization pre-check (gating).** Query existing posts:
    `SELECT slug, title, category FROM blogs WHERE status='published'` via Supabase MCP (project =
-   prod Mumbai `ayjhlwyzszykqtnaktpb`). If Supabase is unreachable, parse `BLOG_POSTS` from
+   live `spquowzrefozmrzoszkf`). If Supabase is unreachable, parse `BLOG_POSTS` from
    `client/src/data/blogPosts.js` instead and note reduced confidence. Compare the target query's
    intent to each post. If one already owns the same intent → STOP, report HIGH cannibalization
    with the overlapping slug(s) + options (update existing / re-angle / override). Do not proceed
