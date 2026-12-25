@@ -61,7 +61,8 @@ const HANDLERS = {
   reviews: {
     answer:
       "After a completed booking, guests and hosts can review each other — you'll get a link " +
-      "once the session is done, and reviews show on every host's public page.",
+      "once the session is done, and reviews show on the host's public page. Some hosts don't take reviews, " +
+      "often because of their profession's rules; hosts can switch theirs off in Settings → Account.",
     cards: [
       { label: 'My reviews', action: { type: 'route', value: '/reviews' } },
     ],

@@ -16,6 +16,7 @@ const { LEADERBOARD_MIN_INDEXABLE } = require('../../config/karmaRules');
 const karma = require('../karma/karmaService');
 const { listSlug, listSeo } = require('./listNaming');
 const { closedHosts } = require('../hostPage');
+const { reviewsOffHosts, isOff, withoutRating } = require('../hostReviews');
 
 const MAX_HOSTS = 16; // ranks 1–10 as full rows, 11–16 as two rows of three cards (founder, 2026-12-11)
 
@@ -121,6 +122,20 @@ function withoutClosed(list, closed) {
   };
 }
 
+// A host who turned reviews off keeps their rank, but the list no longer shows or counts their
+// rating, quote or Five Star badge. Words that name the top host are written again.
+function withoutOffRatings(list, off) {
+  const all = list?.data?.hosts || [];
+  if (!all.some((h) => isOff(off, h))) return list;
+  const hosts = all.map((h) => (isOff(off, h) ? withoutRating(h) : h));
+  const { profession, city } = list.data;
+  const seo = listSeo({ professionLabel: profession?.label || '', cityName: city?.name || '', citySlug: city?.slug, hosts, total: list.host_count, weekOf: list.week_of });
+  return {
+    ...list, title: seo.title, description: seo.description,
+    data: { ...list.data, hosts, faqs: seo.faqs, h2: { ...list.data.h2, top: seo.h2Top }, stats: statsOf(hosts, list.host_count) },
+  };
+}
+
 async function build({ now = new Date() } = {}) {
   karma.invalidate(); // read karma as it stands after this week's reconcile
   const all = await karma.getLeaderboard({ period: '90d' }, { includeIds: true });
@@ -190,7 +205,8 @@ async function getList(slug) {
     .select('slug, profession_slug, city_slug, host_count, indexable, week_of, title, h1, description, data, updated_at')
     .eq('slug', slug).maybeSingle();
   if (error) throw new Error(error.message);
-  return withoutClosed(data, await closedHosts());
+  const [closed, off] = await Promise.all([closedHosts(), reviewsOffHosts()]);
+  return withoutOffRatings(withoutClosed(data, closed), off);
 }
 
 async function indexableLists() {

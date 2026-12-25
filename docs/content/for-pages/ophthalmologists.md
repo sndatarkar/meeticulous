@@ -192,7 +192,7 @@ No, Meeticulous does not sell physical goods or do optical billing. It takes pay
 
 ### Can an eye clinic promote its booking page?
 
-Stay on the safe side and give it only to your patients, on the prescription slip or by message. The medical council limits advertising by doctors, including the use of testimonials. Reviews of completed visits can appear and cannot be turned off by the clinic.
+Stay on the safe side and give it only to your patients, on the prescription slip or by message. The medical council limits advertising by doctors, including the use of testimonials. Reviews of completed visits can appear, so switch off Guest reviews in your settings if you do not want them.
 
 ### Can patients book cataract surgery and pay for it?
 

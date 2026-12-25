@@ -15,6 +15,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const { fetchAll } = require('../lib/fetchAll');
 const { HIDDEN_USERNAMES } = require('./karma/karmaService');
 const { closedHosts } = require('./hostPage');
+const { reviewsOffHosts, RATING_BADGE } = require('./hostReviews');
 const { LEADERBOARD_MIN_INDEXABLE } = require('../config/karmaRules');
 const { orgNode } = require('../controllers/prerenderController');
 const { titleCase } = require('./lists/listNaming');
@@ -86,6 +87,17 @@ async function holdersByBadge(badgeIds) {
   return out;
 }
 
+// Reviews off: the host is not listed under the badge earned from ratings.
+async function publicHolders(badges) {
+  const holders = await holdersByBadge(badges.map((b) => b.id));
+  const rated = badges.find((b) => b.slug === RATING_BADGE);
+  if (rated) {
+    const off = await reviewsOffHosts();
+    holders.set(rated.id, holders.get(rated.id).filter((h) => !off.ids.has(h.id)));
+  }
+  return holders;
+}
+
 const card = (b, holders, hosts) => {
   const c = copyFor(b);
   return {
@@ -135,7 +147,7 @@ const INDEX_DESC = 'Every badge a host can earn on Meeticulous, what it takes to
 
 async function getBadgeIndex() {
   const badges = await publicBadges();
-  const [holders, hosts] = await Promise.all([holdersByBadge(badges.map((b) => b.id)), listedHostCount()]);
+  const [holders, hosts] = await Promise.all([publicHolders(badges), listedHostCount()]);
   const cards = badges.map((b) => card(b, holders.get(b.id), hosts));
   const faqs = indexFaqs(cards.length, cards.filter((c) => c.manual).length);
   const updated = newest([...holders.values()].flat());
@@ -164,7 +176,7 @@ async function getBadgePage(slug) {
   const c = copyFor(badge);
   const related = c.related.map((s) => badges.find((b) => b.slug === s)).filter((b) => b && b.slug !== slug).slice(0, 4);
   const [byBadge, hosts, cats] = await Promise.all([
-    holdersByBadge([badge, ...related].map((b) => b.id)),
+    publicHolders([badge, ...related]),
     listedHostCount(),
     supabaseAdmin.from('categories').select('slug, label'),
   ]);
