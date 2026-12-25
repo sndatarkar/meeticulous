@@ -36,6 +36,8 @@ async function resolveCatalogItem(table, hostId, key, cols) {
   return { data: null, error: null };
 }
 
+// For the prerendered product page. The reviews filter, limit and average match
+// loadProductPublicExtras in productController, so bots see the live page's rating.
 async function loadProductSeoExtras(hostId, productId) {
   const out = { reviews: [], avgRating: 0, reviewCount: 0, moreProducts: [] };
   if (!productId) return out;
@@ -45,9 +47,10 @@ async function loadProductSeoExtras(hostId, productId) {
         .from('reviews')
         .select('rating, comment, created_at')
         .eq('product_id', productId)
-        .or('is_hidden.is.null,is_hidden.eq.false')
+        .eq('direction', 'guest_to_host')
+        .neq('status', 'hidden')
         .order('created_at', { ascending: false })
-        .limit(10),
+        .limit(30),
       hostId
         ? supabaseAdmin
             .from('products')
@@ -63,7 +66,7 @@ async function loadProductSeoExtras(hostId, productId) {
       out.reviews = revRes.data;
       out.reviewCount = revRes.data.length;
       const sum = revRes.data.reduce((s, r) => s + (Number(r.rating) || 0), 0);
-      out.avgRating = Number((sum / out.reviewCount).toFixed(1));
+      out.avgRating = Number((sum / out.reviewCount).toFixed(2));
     }
     if (!moreRes.error && Array.isArray(moreRes.data)) {
       out.moreProducts = moreRes.data;
