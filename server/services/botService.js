@@ -975,7 +975,9 @@ async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, conte
   }
   if (place !== 'community' && await isFeatureEnabled('tithi_saved_answers')) {
     const past = history || (conversationId ? await getRecentMessages(conversationId, FREE_TALK_HISTORY) : []);
-    const ready = await savedAnswers.answer(q, { history: past });
+    const ready = await savedAnswers.answer(q, {
+      history: past, signedIn: !!identity, audience: identity ? (identity.isHost ? 'host' : 'guest') : audience,
+    });
     if (ready) return fixed({ answer: ready.answer, escalate: false, freeTalk: true }, ready.chat ? 'smalltalk' : 'faq');
   }
 
