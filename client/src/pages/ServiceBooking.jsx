@@ -1482,11 +1482,6 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   return (
     <>
       <Seo title={`Book ${service.title} with ${host.name} | Meeticulous`} robots="noindex,nofollow" />
-      {host?.is_verified === false && (
-        <p className="m-0 bg-[color:var(--warning-bg)] px-4 py-2 text-center text-sm text-ink">
-          This creator is pending admin verification. Bookings may be subject to confirmation.
-        </p>
-      )}
       <CheckoutFrame byline="Services by" host={host} offeringTitle={service?.title} back={back} embedded={embedded}
         progress={(STEPS.indexOf(step) + 1) / STEPS.length} total={totalText}
         stepKey={finalizing ? "finalizing" : payError ? "pay-error" : step}
