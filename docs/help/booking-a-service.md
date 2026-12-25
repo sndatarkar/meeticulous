@@ -149,7 +149,7 @@ Yes. Your completed and previous bookings remain available in [My Bookings](/use
 
 ## Can I leave a review after my booking?
 
-Yes. Once your booking is completed, you'll be able to submit a review and rating.
+Yes. Once your booking is completed, you'll be able to submit a review and rating. Some hosts don't take reviews; you won't see the option for those.
 
 ## Can I review before my appointment?
 

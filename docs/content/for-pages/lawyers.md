@@ -194,7 +194,7 @@ No, one account holds one calendar, so two advocates cannot take clients at the 
 
 ### Can an advocate switch off client reviews?
 
-Not today: a client can review a completed booking, and you cannot delete that review yourself. Reviews may be a problem under Bar Council rules, so weigh this before you use the page. You can write to our support team about a review that should not be shown.
+Yes. Switch off Guest reviews in your settings before you share the page, because reviews may be a problem under Bar Council rules. Clients are then never asked for a review, new ones are refused, and any reviews or ratings you already have are hidden from your page. Nothing is deleted.
 
 ### Does Meeticulous store case files or privileged documents?
 
@@ -245,7 +245,7 @@ Add your consultation, set your hours and send the link to the next client who a
 ## Needs you
 
 - The Rule 36 wording was checked against online reports on 25 December 2026, not the official text, which could not be opened. It takes the cautious side and gives no clearance. It is not legal advice.
-- Product gap: an advocate cannot switch off reviews. A per-host switch would remove the biggest risk on this page.
+- Reviews: an advocate can switch them off since `v3.282` (Guest reviews in settings). Publish this page's review answer only once that is live.
 - A real quote from a practising advocate, with their consent. Until then the page shows hosts from other professions, named as such.
 
 ## Needs design

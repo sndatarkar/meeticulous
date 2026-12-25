@@ -30,6 +30,7 @@ const payoutEligibility = require('../services/payoutEligibility');
 const { runInBackground } = require('../utils/background');
 const { sendCourseEnrolled } = require('../services/courseEmails');
 const { closedCode, sendPageClosed, refuseClosedSale } = require('../services/hostPage');
+const { reviewsOff, reviewsOffHosts } = require('../services/hostReviews');
 
 // ponytail: schema-fallback — if the v3.214 tables aren't applied yet, Supabase
 // returns a "relation does not exist" error. Treat that as "no courses" for
@@ -314,8 +315,10 @@ const getCoursePublic = async (req, res) => {
       // Review availability must not block course access.
       console.warn('Course reviews unavailable', err.code || err.name);
     }
+    const noReviews = await reviewsOff({ id: host.id });
+    if (noReviews) reviews = [];
     res.json({
-      ...data, reviews, delivery_mode: data.delivery_mode === 'online' ? 'online' : 'watch', course_lessons: lessons, lesson_count: lessons.length,
+      ...data, reviews, ...(noReviews && { reviews_off: true }), delivery_mode: data.delivery_mode === 'online' ? 'online' : 'watch', course_lessons: lessons, lesson_count: lessons.length,
       // The checkout's "Powered by Meeticulous" pill, as on the host page: Pro hides it.
       ...(data.profiles && { profiles: { ...data.profiles, show_branding: planService.showsBranding(host) } }),
       compare_price: sanitizeCompare(data.compare_price, price),
@@ -411,10 +414,12 @@ const getPurchasedCourses = async (req, res) => {
       if (isMissingTable(error)) return res.json([]);
       return safeError(res, error);
     }
+    const off = await reviewsOffHosts();
     res.json((data || []).filter((r) => r.courses).map((r) => ({
       ...r.courses,
       purchase_id: r.id,
       reviews_available: r.reviews !== undefined,
+      host_reviews_off: off.usernames.has(String(r.courses.profiles?.username || '').toLowerCase()),
       review: [r.reviews].flat().find(review => review?.reviewer_id === req.user.id) || null,
       delivery_mode: r.courses.delivery_mode === 'online' ? 'online' : 'watch',
       access_url: r.courses.access_url || null,

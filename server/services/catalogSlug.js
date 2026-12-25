@@ -10,6 +10,7 @@
 // exist; that lookup then errors and is treated as "not found", so this works
 // on both sides of the migration.
 const { supabaseAdmin } = require('../config/supabase');
+const { reviewsOff } = require('./hostReviews');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // Only plain slugs reach the array filter (no PostgREST syntax in a URL key).
@@ -59,7 +60,7 @@ async function loadProductSeoExtras(hostId, productId) {
             .limit(4)
         : Promise.resolve({ data: [] }),
     ]);
-    if (!revRes.error && Array.isArray(revRes.data) && revRes.data.length > 0) {
+    if (!revRes.error && Array.isArray(revRes.data) && revRes.data.length > 0 && !(await reviewsOff({ id: hostId }))) {
       out.reviews = revRes.data;
       out.reviewCount = revRes.data.length;
       const sum = revRes.data.reduce((s, r) => s + (Number(r.rating) || 0), 0);
