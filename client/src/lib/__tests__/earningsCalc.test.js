@@ -37,7 +37,7 @@ describe('earningsCalc', () => {
 
   it('free keeps less per booking because of the 9% commission', () => {
     const free = byKey(resultsFor(1000, 10, 'annual'), 'free');
-    expect(free.perBookingTakeHome).toBe(885.16); // ₹90 commission vs premium
+    expect(free.perBookingTakeHome).toBe(910); // ₹90, and nothing else
     expect(free.fee).toBe(0);
   });
 
@@ -55,7 +55,7 @@ describe('earningsCalc', () => {
 
 describe('the upgrade verdict', () => {
   it('free wins at low volume — the honest answer is "stay free"', () => {
-    const results = resultsFor(1000, 1, 'annual'); // 12 bookings/yr, ₹1,080 commission < ₹1,199
+    const results = resultsFor(1000, 1, 'annual'); // 12 bookings/yr, Pro would leave ₹782 more < ₹1,199
     expect(pickWinner(results)).toBe('free');
     expect(deltaVsFree(results, 'free')).toBe(0);
   });
@@ -66,11 +66,11 @@ describe('the upgrade verdict', () => {
     expect(deltaVsFree(results, 'premium')).toBeGreaterThan(0);
   });
 
-  it('crossover = the month count where 9% saved beats the annual fee', () => {
-    // ₹1,199 / (9% × ₹1,500 × 12) = 0.74 → 1 session a month
-    expect(premiumCrossover(1500)).toBe(1);
-    // Cheaper sessions need more volume: ₹1,199 / (9% × ₹300 × 12) = 3.70 → 4
-    expect(premiumCrossover(300)).toBe(4);
+  it('crossover = the month count where what Pro leaves extra beats the annual fee', () => {
+    // ₹1,199 / (₹97.86 × 12) = 1.02 → 2 sessions a month
+    expect(premiumCrossover(1500)).toBe(2);
+    // Cheaper sessions need more volume: ₹1,199 / (₹19.38 × 12) = 5.15 → 6
+    expect(premiumCrossover(300)).toBe(6);
   });
 
   it('a ₹0 price never justifies paying', () => {
@@ -96,13 +96,13 @@ describe('the upgrade verdict', () => {
 });
 
 describe('platformFeesPerYear', () => {
-  it('prices Topmate at 10%/20% plus GST on the fee, Starter at 9%, Pro flat (no band since 2026-11-28)', () => {
+  it('puts the payment charge in every row: Topmate 10%/20% + GST + charge, Starter 9% flat, Pro its plan + charge', () => {
     // ₹5,000 × 12 sessions/month × 12 months = ₹7,20,000 in sales
     const rows = Object.fromEntries(platformFeesPerYear(5000, 12).map((r) => [r.key, r.fee]));
-    expect(rows['topmate-own']).toBe(84960);
-    expect(rows['topmate-marketplace']).toBe(169920);
+    expect(rows['topmate-own']).toBe(84960 + 16992);
+    expect(rows['topmate-marketplace']).toBe(169920 + 16992);
     expect(rows.free).toBe(64800);
-    expect(rows.premium).toBe(ANNUAL_FEE.premium);
+    expect(rows.premium).toBe(ANNUAL_FEE.premium + 17025.98); // 2.36% of ₹5,010 × 144
   });
 });
 
@@ -118,10 +118,10 @@ describe('monthly band helper', () => {
     expect(proBandCommissionPerYear(2000, 12)).toBe(0);
     expect(proBandCommissionPerYear(50000, 50)).toBe(0);
   });
-  it('₹5,000 × 12 a month: ₹7,01,055 a year on yearly Pro, ₹6,37,454 on Starter', () => {
-    // Each session: − ₹118.236 gateway − ₹5 TDS (− ₹450 commission on Starter), × 144.
+  it('₹5,000 × 12 a month: ₹7,01,055 a year on yearly Pro, ₹6,55,200 on Starter', () => {
+    // Pro, each session: − ₹118.236 payment charge − ₹5 TDS. Starter: − ₹450, nothing else. × 144.
     const net = Object.fromEntries(resultsFor(5000, 12, 'annual').map((r) => [r.plan.key, Math.round(r.netAnnual)]));
-    expect(net).toEqual({ premium: 701055, free: 637454 });
+    expect(net).toEqual({ premium: 701055, free: 655200 });
   });
 });
 
