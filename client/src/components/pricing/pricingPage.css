@@ -36,37 +36,13 @@
 .keep-table tfoot td { font: var(--weight-black) var(--text-h2)/1 var(--font-display); letter-spacing: var(--ls-h2); }
 .keep-table tr > :last-child { background: var(--mt-maroon); color: var(--fg-on-brand); border-color: var(--border-on-brand); }
 
-/* Calculator */
-.calc-sheet {
-  display: grid;
-  gap: var(--space-9);
-  margin-top: var(--space-9);
-  padding: var(--space-9);
-  border: var(--stroke-hairline) solid var(--border-1);
-  border-radius: var(--radius-2xl);
-  background: var(--bg-surface);
-}
-.calc-verdict { margin: 0 0 var(--space-7); min-height: 2.3em; color: var(--fg-1); font: var(--weight-black) var(--text-h3)/1.15 var(--font-display); letter-spacing: var(--ls-h3); text-wrap: balance; }
-.calc-verdict b { font-weight: inherit; color: var(--mt-maroon); font-variant-numeric: tabular-nums; }
-.calc-result dl { display: grid; gap: var(--space-6); margin: 0; }
-.calc-bar { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3); font-size: var(--text-body); font-weight: var(--weight-semibold); }
-.calc-bar dd { margin: 0; font-variant-numeric: tabular-nums; }
-.calc-bar small { font-size: var(--text-body-s); font-weight: var(--weight-regular); color: var(--fg-2); }
-.calc-bar > span { grid-column: 1 / -1; height: 20px; border-radius: var(--radius-pill); background: var(--bg-sunken); overflow: hidden; }
-.calc-bar i { display: block; height: 100%; border-radius: inherit; transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
-.calc-bar--starter i { background: var(--mt-pink); }
-.calc-bar--pro i { background: var(--mt-maroon); }
-
 /* Founder's note */
 .founder-note > p { margin: 0; color: var(--fg-1); font-size: var(--text-body-l); line-height: var(--lh-body-l); max-width: 60ch; }
 .founder-note > p + p { margin-top: var(--space-6); }
 .founder-note b { font-weight: var(--weight-semibold); color: var(--mt-maroon); }
 
-@media (min-width: 900px) {
-  .calc-sheet { grid-template-columns: 1fr 1fr; gap: var(--space-11); }
-}
 @media (max-width: 767px) {
-  .free-sheet, .calc-sheet { padding: var(--space-7) var(--space-6); }
+  .free-sheet { padding: var(--space-7) var(--space-6); }
   .free-sheet h2 { font-size: var(--text-h3); }
   .free-row ul { grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--space-5); }
   .free-row li { font-size: var(--text-body-s); }
