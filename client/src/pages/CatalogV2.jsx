@@ -50,7 +50,7 @@ const ring = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:
 const control = `rounded-[12px] ${ring} ${press}`;
 const chip = (on) => cn('h-10 shrink-0 snap-start rounded-[12px] px-3.5 text-[13.5px] font-semibold', ring, press,
   on ? 'bg-maroon text-white' : 'bg-white text-muted hover:bg-pink-50 hover:text-maroon');
-const serif = 'font-serif font-normal italic text-pink';
+const bandAccent = 'not-italic text-pink';
 const bandBtn = 'inline-flex h-11 items-center gap-2 rounded-[12px] px-5 text-[14px] font-semibold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-pink';
 
 const load = async (kind, fn) => {
@@ -491,7 +491,7 @@ const CatalogV2 = () => {
   if (none) {
     band = (
       <InsightBand mascot="ankur" compact className="sm:py-7" eyebrow="Your catalog"
-        title={<>Add your first service. <em className={serif}>Guests can book it today.</em></>}
+        title={<>Add your first service. <em className={bandAccent}>Guests can book it today.</em></>}
         sub="A service puts paid time on your calendar. Products and courses sell while you sleep."
         actions={<button type="button" onClick={() => add('service')} className={cn(bandBtn, 'bg-white text-maroon hover:bg-pink-100')}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add a service</button>} />
     );
@@ -499,8 +499,8 @@ const CatalogV2 = () => {
     band = (
       <InsightBand compact className="sm:py-7" eyebrow="Your catalog"
         title={top && top.n > 0
-          ? <>{top.i.title} <em className={serif}>is booked the most.</em></>
-          : <>{live} of {sellable} on your page. <em className={serif}>Ready to book.</em></>}
+          ? <>{top.i.title} <em className={bandAccent}>is booked the most.</em></>
+          : <>{live} of {sellable} on your page. <em className={bandAccent}>Ready to book.</em></>}
         sub={top && top.n > 0
           ? `${top.n} ${top.n === 1 ? 'booking' : 'bookings'} so far. Under each service is what you get after our commission.`
           : 'Under each service is what you get after our commission. Hidden items stay off your page.'}

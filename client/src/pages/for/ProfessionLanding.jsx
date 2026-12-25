@@ -30,6 +30,7 @@ import { FREE_PLAN, PAID_PLANS, PREMIUM_PER_DAY } from '../../data/plans';
 import useFeeOnly from '../../hooks/useFeeOnly';
 import { getProfessionLanding } from './professionLandingData';
 import ProfessionLandingV2 from './ProfessionLandingV2';
+import { FlowLast } from '../../components/common/HeadlineFlow';
 import { getV2Landing } from './professionLandingV2Data';
 import { FEES_LINE } from './planFacts';
 import AllInNote from '../../components/pricing/AllInNote';
@@ -347,7 +348,7 @@ function ProfessionLandingV1() {
             </Reveal>
             <Reveal instant as="h1" delay={0.05} className="mt-5 text-[clamp(2rem,5.4vw,3.6rem)] font-bold leading-[1.08] tracking-[-0.02em] text-white">
               {hero.headline}{' '}
-              <span className="italic" style={{ color: 'var(--lp-accent)' }}>{hero.headlineAccent}</span>{' '}
+              <span style={{ color: 'var(--lp-accent)' }}>{hero.headlineAccent}</span>{' '}
               {hero.headlineTail}
             </Reveal>
             <Reveal as="p" delay={0.12} className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg lg:mx-0">
@@ -419,8 +420,8 @@ function ProfessionLandingV1() {
           <Reveal as="p" className="text-center text-sm font-medium uppercase tracking-[0.2em]" style={{ color: 'var(--lp-accent-cta)' }}>
             {headings.problems.eyebrow}
           </Reveal>
-          <Reveal as="h2" delay={0.05} className="mx-auto mt-3 max-w-[750px] text-center text-3xl font-bold leading-tight sm:text-4xl">
-            {headings.problems.title} <span className="italic" style={{ color: 'var(--lp-accent-cta)' }}>{headings.problems.titleAccent}</span>
+          <Reveal as="h2" delay={0.05} className="isolate mx-auto mt-3 max-w-[750px] text-center text-3xl font-bold leading-tight sm:text-4xl">
+            {headings.problems.title} <span style={{ color: 'var(--lp-accent-cta)' }}><FlowLast text={headings.problems.titleAccent} drawing="wave" /></span>
           </Reveal>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 sm:gap-6">
             {painPoints.map((p, i) => (
@@ -454,8 +455,8 @@ function ProfessionLandingV1() {
           <Reveal as="p" className="text-center text-sm font-medium uppercase tracking-[0.2em]" style={{ color: 'var(--lp-accent-cta)' }}>
             {headings.features.eyebrow}
           </Reveal>
-          <Reveal as="h2" delay={0.05} className="mx-auto mt-3 max-w-[750px] text-center text-3xl font-bold leading-tight sm:text-4xl">
-            {headings.features.title} <span className="italic" style={{ color: 'var(--lp-accent-cta)' }}>{headings.features.titleAccent}</span>
+          <Reveal as="h2" delay={0.05} className="isolate mx-auto mt-3 max-w-[750px] text-center text-3xl font-bold leading-tight sm:text-4xl">
+            {headings.features.title} <span style={{ color: 'var(--lp-accent-cta)' }}><FlowLast text={headings.features.titleAccent} drawing="drift" /></span>
           </Reveal>
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
             {features.map((f, i) => (
@@ -477,7 +478,7 @@ function ProfessionLandingV1() {
       <section id="how" className="scroll-mt-20 px-5 py-20 text-white sm:px-8 lg:py-28" style={{ background: 'var(--lp-primary)' }}>
         <div className="mx-auto max-w-6xl">
           <Reveal as="h2" className="mx-auto max-w-[750px] text-center text-3xl font-bold leading-tight text-white sm:text-4xl">
-            From link to paid. <span className="italic" style={{ color: 'var(--lp-accent)' }}>In three steps.</span>
+            From link to paid. <span style={{ color: 'var(--lp-accent)' }}>In three steps.</span>
           </Reveal>
           <div className="mt-14 grid gap-6 sm:grid-cols-3">
             {HOW_STEPS.map((s, i) => (

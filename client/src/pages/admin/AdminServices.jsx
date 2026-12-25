@@ -205,7 +205,7 @@ const AdminServices = () => {
                       ) : catLabel ? (
                         <Badge tone="neutral">{catLabel}</Badge>
                       ) : (
-                        <span className="text-xs adm-t3 italic">Not set</span>
+                        <span className="text-xs adm-t3">Not set</span>
                       )}
                     </td>
 

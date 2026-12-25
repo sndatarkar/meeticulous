@@ -41,7 +41,7 @@ const ReviewRow = ({ r }) => {
         <p className="mb-0 truncate text-[12.5px] text-muted">{[svc, relDay(r.created_at)].filter(Boolean).join(' · ')}</p>
         {r.comment
           ? <p className="mb-0 mt-1.5 line-clamp-4 break-words text-[14px] leading-relaxed text-ink/80">{r.comment}</p>
-          : <p className="mb-0 mt-1.5 text-[13px] italic text-faint">Left a rating without a comment.</p>}
+          : <p className="mb-0 mt-1.5 text-[13px] text-faint">Left a rating without a comment.</p>}
       </div>
     </li>
   );
