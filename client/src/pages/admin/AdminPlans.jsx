@@ -56,6 +56,9 @@ const grossWithGst = (price) => Math.round((Number(price) || 0) * 1.18);
 const RATE_KEYS = [['appointments', 'Appointments'], ['products', 'Products'], ['courses', 'Courses'], ['memberships', 'Memberships']];
 // A legacy row without the map is charged its scalar on every surface.
 const ratesOf = (plan) => Object.fromEntries(RATE_KEYS.map(([k]) => [k, Number(plan?.commission_rates?.[k] ?? plan?.commission_percentage) || 0]));
+// commission_rates.appointments_all_in: the appointments rate also pays the payment charge and
+// standard TDS/TCS, so the host gets price − commission. Applies to new bookings only.
+const isAllIn = (plan) => plan?.commission_rates?.appointments_all_in === true;
 
 const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 const limitText = (plan, k) => (plan.limits?.[k] === -1 ? 'Unlimited' : (plan.limits?.[k] ?? 0));
@@ -63,7 +66,7 @@ const calendarsOf = (plan) => (plan.integrations?.calendar_apps || []).join(', '
 const CHECK = 'h-4 !min-h-0 !w-4';
 
 const EMPTY_PLAN = {
-  name: '', annual_price: 0, monthly_price: 0, billing_cycle: 'yearly', commission_rates: ratesOf(null),
+  name: '', annual_price: 0, monthly_price: 0, billing_cycle: 'yearly', commission_rates: { ...ratesOf(null), appointments_all_in: false },
   support_type: 'standard',
   limits: Object.fromEntries(LIMIT_KEYS.map(([k]) => [k, 0])),
   features: Object.fromEntries(FEATURE_KEYS.map((k) => [k, false])),
@@ -105,7 +108,7 @@ const AdminPlans = () => {
       annual_price: Number(plan.annual_price),
       monthly_price: Number(plan.monthly_price) || 0,
       billing_cycle: plan.billing_cycle || 'yearly',
-      commission_rates: ratesOf(plan),
+      commission_rates: { ...ratesOf(plan), appointments_all_in: isAllIn(plan) },
       support_type: plan.support_type || 'standard',
       limits: { ...EMPTY_PLAN.limits, ...(plan.limits || {}) },
       features: { ...EMPTY_PLAN.features, ...(plan.features || {}) },
@@ -179,6 +182,8 @@ const AdminPlans = () => {
   };
 
   const activeCount = plans.filter((p) => p.active).length;
+  // Same rule as the server (planAdminController.commissionPatch).
+  const allInAtZero = form.commission_rates.appointments_all_in && !(form.commission_rates.appointments > 0);
   const subscribers = plans.reduce((sum, p) => sum + (Number(p.subscriber_count) || 0), 0);
   const withSubscribers = plans.filter((p) => Number(p.subscriber_count) > 0);
   const planFields = (value) => plans.map((p) => ({ label: p.name, value: value(p) }));
@@ -191,6 +196,7 @@ const AdminPlans = () => {
       { label: 'Monthly price', value: Number(plan.monthly_price) > 0 ? rupees(plan.monthly_price) : 'Not set' },
       { label: 'Subscribers', value: plan.subscriber_count },
       ...RATE_KEYS.map(([k, label]) => ({ label: `Commission: ${label.toLowerCase()}`, value: `${ratesOf(plan)[k]}%` })),
+      ...(isAllIn(plan) ? [{ label: 'Appointments commission covers', value: 'Payment charge and standard TDS/TCS' }] : []),
       ...LIMIT_KEYS.map(([k, label]) => ({ label, value: limitText(plan, k) })),
       { label: 'Calendars', value: calendarsOf(plan) },
     ],
@@ -246,7 +252,7 @@ const AdminPlans = () => {
               </div>
               <p className="mb-0.5 mt-3 text-2xl font-extrabold adm-t1">{rupees(plan.annual_price)}<span className="text-xs font-medium adm-t3"> / year</span></p>
               <p className="text-sm font-bold adm-t2 mb-1">{Number(plan.monthly_price) > 0 ? <>{rupees(plan.monthly_price)}<span className="text-xs font-medium adm-t3"> / month</span></> : <span className="text-xs font-medium adm-t3">no monthly price set</span>}</p>
-              <p className="text-xs adm-t2 mb-3">Commission: {RATE_KEYS.map(([k, label], n) => <span key={k}>{n > 0 && ', '}{label.toLowerCase()} <strong>{ratesOf(plan)[k]}%</strong></span>)} · {plan.subscriber_count} subscriber{plan.subscriber_count === 1 ? '' : 's'}</p>
+              <p className="text-xs adm-t2 mb-3">Commission: {RATE_KEYS.map(([k, label], n) => <span key={k}>{n > 0 && ', '}{label.toLowerCase()} <strong>{ratesOf(plan)[k]}%</strong></span>)}{isAllIn(plan) && ' (appointments: covers the payment charge and tax)'} · {plan.subscriber_count} subscriber{plan.subscriber_count === 1 ? '' : 's'}</p>
               <div className="text-xs adm-t2 space-y-1 border-t adm-border pt-3 mb-4">
                 {LIMIT_KEYS.map(([k, label]) => (
                   <div key={k} className="flex justify-between">
@@ -333,6 +339,16 @@ const AdminPlans = () => {
                 </label>
               ))}
             </div>
+            <label className="flex items-start gap-1.5 -mt-1 mb-4 text-xs adm-t2">
+              <input type="checkbox" className="mt-0.5" checked={form.commission_rates.appointments_all_in}
+                onChange={(e) => setForm((f) => ({ ...f, commission_rates: { ...f.commission_rates, appointments_all_in: e.target.checked } }))} />
+              Appointments commission also covers the payment charge, TDS and TCS. New bookings only.
+            </label>
+            {allInAtZero && (
+              <p role="alert" className="-mt-2 mb-4 text-[12px] text-[var(--adm-warn)] bg-[var(--adm-warn-bg)] rounded-sm px-3 py-2">
+                A 0% commission cannot cover the payment charge and tax. Set an appointments rate above 0, or turn this off.
+              </p>
+            )}
 
             {(grossWithGst(form.annual_price) > AUTO_DEBIT_THRESHOLD || grossWithGst(form.monthly_price) > AUTO_DEBIT_THRESHOLD) && (
               <div className="mb-4 -mt-1 text-[12px] text-[var(--adm-warn)] bg-[var(--adm-warn-bg)] rounded-sm px-3 py-2">
@@ -386,7 +402,7 @@ const AdminPlans = () => {
 
             <div className="flex justify-end gap-2 pt-4 border-t adm-border">
               <Btn variant="ghost" size="sm" onClick={() => setEditing(null)}>Cancel</Btn>
-              <Btn size="sm" onClick={save} disabled={saving}>
+              <Btn size="sm" onClick={save} disabled={saving || allInAtZero}>
                 {saving ? 'Saving…' : 'Save Plan'}
               </Btn>
             </div>

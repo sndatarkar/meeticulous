@@ -88,6 +88,22 @@ test('maps an ORDER_PAYMENT entry to split platform_fee + commission rows, and a
   expect(body.entries).toHaveLength(4);
 });
 
+test('tax we bear on 4100 does not shrink the commission: with no invoice the row equals what the invoice would say', async () => {
+  process.env.SYNC_REVENUE_TOKEN = 'secret';
+  mockTables({
+    journal_entries: { data: ['ORDER_PAYMENT', 'PRODUCT_PAYMENT'].map((source_type, i) => (
+      { id: `T${i}`, journal_date: '2026-12-10', source_type, source_id: `S${i}`, description: source_type })), error: null },
+    journal_lines: { data: ['T0', 'T1'].flatMap((id) => [
+      { journal_entry_id: id, debit: 0, credit: 100, chart_of_accounts: { code: '4100' } },
+      { journal_entry_id: id, debit: 7, credit: 0, chart_of_accounts: { code: '4100' } },
+    ]), error: null },
+    invoices: { data: [], error: null },
+  });
+  const r = res();
+  await exportRevenue(req({ token: 'secret', query: { since: '2026-12-01', until: '2026-12-13' } }), r);
+  expect(r.json.mock.calls[0][0].entries.map((e) => [e.type, e.gross, e.gst])).toEqual([['commission', 118, 18], ['commission', 118, 18]]);
+});
+
 test('order-MDR that nets to zero (host-borne 5000) is NOT emitted as a cost', async () => {
   process.env.SYNC_REVENUE_TOKEN = 'secret';
   mockTables({

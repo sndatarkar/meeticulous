@@ -60,7 +60,7 @@ describe('AdminFinanceDashboard', () => {
     adminFinanceSummary.mockRejectedValueOnce(new Error('down'));
     renderDash();
     expect(await screen.findByText('Could not load the finance figures.')).toBeTruthy();
-    expect(screen.getAllByText('—').length).toBe(12); // 4 main cards + 8 small ones
+    expect(screen.getAllByText('—').length).toBe(13); // 4 main cards + 8 small ones
     expect(screen.queryByText('₹0.00')).toBeNull();
   });
 });

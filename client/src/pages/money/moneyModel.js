@@ -4,6 +4,8 @@
 // (transfer_status, transfer_settlement_status, recipient_settlement_id,
 // transfer_settled_at). We only group and word them.
 
+import { PRICES } from '../../data/plans.js';
+
 const num = (v) => Number(v) || 0;
 const r2 = (v) => Math.round(v * 100) / 100;
 
@@ -77,18 +79,64 @@ export const byMonth = (items, dateOf) => {
 };
 
 // A payment's breakdown, guest price down to what the host gets. ₹0 lines are
-// dropped (Kept: hide zero lines). Section names only — no rate is asserted here.
+// dropped (Kept: hide zero lines). Section names only — no rate is asserted here
+// except the commission % stored on the booking itself.
+//
+// All-in booking (tx.all_in): our commission covered the payment charge and the tax, so
+// those lines say `note` instead of an amount. Without a PAN the host still bears the TDS
+// above the normal rate: the server works it out from the stored TDS (extra_tds).
 export const feeLines = (tx) => {
   const gateway = r2(num(tx.razorpay_fee_actual) + num(tx.razorpay_tax_actual));
   // Guest cancelled late and the host keeps the rest: the server sends the other lines
   // already cut to that share, so the refund is what makes them add up.
   const kept = tx.status === 'cancelled' && tx.settlement_status === 'eligible_for_settlement';
+  const price = num(tx.service_price ?? tx.services?.price ?? tx.amount); // after any coupon
+  // refunded_amount is written once the refund is sent; until then the server says what is due.
+  const sent = num(tx.refunded_amount) > 0;
+  const refunded = kept ? num(sent ? tx.refunded_amount : tx.refund_due) : 0;
+  const refundLabel = sent ? 'Refunded to guest' : 'Refund to guest';
+  if (tx.all_in === true) {
+    const pct = tx.commission_percentage != null ? ` ${num(tx.commission_percentage)}%` : ' commission';
+    const byUs = (label, amount) => (num(amount) > 0 ? { label, value: 0, note: 'Paid by us', tax: true } : null);
+    return [
+      { label: 'Your price', value: price },
+      refunded > 0 && { label: refundLabel, value: -refunded },
+      num(tx.commission_applied) > 0 && { label: `Meeticulous${pct}`, value: -num(tx.commission_applied) },
+      { label: 'Payment charge', value: 0, note: 'Paid by us' },
+      byUs('TDS (section 194-O)', tx.tds_amount),
+      byUs('TCS (GST section 52)', tx.tcs_amount),
+      num(tx.extra_tds) > 0 && { label: 'Extra TDS until you add your PAN', value: -num(tx.extra_tds), tax: true, to: '/dashboard/kyc' },
+    ].filter(Boolean);
+  }
   return [
-    { label: 'Guest paid', value: num(tx.services?.price ?? tx.amount) },
-    { label: 'Refunded to guest', value: kept ? -num(tx.refunded_amount) : 0 },
+    { label: 'Guest paid', value: price },
+    { label: refundLabel, value: -refunded },
     { label: 'Meeticulous commission', value: -num(tx.commission_applied) },
     { label: 'Payment gateway', value: -gateway },
     { label: 'TDS (section 194-O)', value: -num(tx.tds_amount), tax: true },
     { label: 'TCS (GST section 52)', value: -num(tx.tcs_amount), tax: true },
   ].filter((l) => l.value !== 0);
 };
+
+// The small print under those lines. null when no tax is involved.
+export const taxNote = (lines) => {
+  if (lines.some((l) => l.to)) return 'With no PAN on file, the law makes us hold back more TDS. Add your PAN and new bookings go back to the normal rate.';
+  return lines.some((l) => l.tax) ? 'TDS and TCS go to the government against your PAN. Claim them when you file your return.' : null;
+};
+
+// The rest of the "₹X …" upgrade line on a Starter booking (both booking pages).
+export const commissionLine = (b) => {
+  const pct = b.commission_percentage != null ? Number(b.commission_percentage) : null;
+  const rate = pct != null ? `the ${pct}%` : 'it';
+  const included = num(b.extra_tds) > 0
+    ? `The payment charge and the standard tax are included in ${rate}. Extra TDS came off separately, as there was no PAN on file.`
+    : `The payment charge and tax are included in ${rate}.`;
+  return b.all_in === true
+    ? `went to our ${pct != null ? `${pct}%` : 'commission'}. ${included} Pro takes ${PRICES.proCut} commission on appointments, and the payment charge and tax then come off your payout.`
+    : `went to platform commission${pct != null ? ` (${pct}%)` : ''}. Pro charges ${PRICES.proCut} Meeticulous platform commission on appointments.`;
+};
+
+// Price for totals and the statement. All-in bookings use what was charged after any
+// coupon, so it agrees with the payment detail; older rows keep the listed price.
+export const listedPrice = (b) =>
+  (b.all_in === true ? b.service_price : null) ?? b.services?.price ?? null;

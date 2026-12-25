@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { commissionLine } from "./money/moneyModel";
 import { Link, useNavigate } from "react-router-dom";
 import {
   getHostBookings, cancelBooking, completeBooking, markNoShow,
@@ -340,7 +341,7 @@ export const BookingDetailModal = ({ booking, onClose, onAction, review, onRevie
                   className="mt-1 flex items-center justify-between gap-3 rounded-xl border border-maroon/20 bg-maroon/5 px-3 py-2.5 transition-colors hover:bg-maroon/10"
                 >
                   <span className="text-sm text-ink/70">
-                    <span className="font-semibold text-maroon">{formatInr(Math.round(Number(booking.commission_applied)))}</span> went to platform commission{booking.commission_percentage != null && ` (${Number(booking.commission_percentage)}%)`}. Pro charges {PRICES.proCut} Meeticulous platform commission on appointments.
+                    <span className="font-semibold text-maroon">{formatInr(Math.round(Number(booking.commission_applied)))}</span> {commissionLine(booking)}
                   </span>
                   <span className="shrink-0 whitespace-nowrap text-xs font-bold text-maroon">Upgrade →</span>
                 </Link>
