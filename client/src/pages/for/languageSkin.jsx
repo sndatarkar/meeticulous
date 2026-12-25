@@ -306,7 +306,7 @@ export default function LanguageSections({ data, wrap, Counter, icons, routeStar
       </section>
 
       {/* ════════ PRICING ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={StampDecor} cardClass={CARD} lift={false} />
+      <V2Pricing Decor={StampDecor} cardClass={CARD} lift={false} />
 
       {/* ════════ ABOUT ════════ */}
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" Decor={StampDecor} cardClass={CARD} cardsOnLeft />

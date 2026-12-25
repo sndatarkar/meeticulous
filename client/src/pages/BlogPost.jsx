@@ -591,7 +591,7 @@ const BlogPost = () => {
               </div>
 
               <div ref={engagement.ref} />
-              {engagement.open && <BlogReactions key={post.slug} slug={post.slug} />}
+              {engagement.open && <BlogReactions key={post.slug} slug={post.slug} totals={engagement.reactions} />}
               {/* Cluster-aware internal links (static, prerendered) */}
               <RelatedPosts slug={post.slug} />
               {engagement.open && <BlogComments key={`c-${post.slug}`} slug={post.slug} comments={engagement.comments} />}
