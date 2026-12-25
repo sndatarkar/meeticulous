@@ -8,9 +8,9 @@ import { useAuth } from '../../context/AuthContext';
 import { getMe } from '../../services/communityApi';
 import ErrorPage from '../ErrorPage';
 
-// ── FOUNDER: fill these before launch (spec §23). Draft copy below is yours to edit. ──
-const GRIEVANCE_OFFICER_NAME = '{{GRIEVANCE_OFFICER_NAME}}';
-const GRIEVANCE_OFFICER_EMAIL = '{{GRIEVANCE_OFFICER_EMAIL}}';
+// Same person and address as Privacy §11, the guest terms and the host agreement.
+const GRIEVANCE_OFFICER_NAME = 'Shubham Narendra Datarkar';
+const GRIEVANCE_OFFICER_EMAIL = 'team@meeticulous.com';
 // Must match CURRENT_TERMS_VERSION in server/middleware/communityGate.js.
 const TERMS_VERSION = '2026-11-v1';
 
