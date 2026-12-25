@@ -100,6 +100,8 @@ async function escalateLoggedIn(req, result, question) {
   return { ...rec, chatUrl: null };
 }
 
+// The saved answer behind a tapped button. A made-up key finds nothing and is ignored.
+const keyOf = (req) => (/^[a-z_]{2,40}$/.test(req.body?.key || '') ? req.body.key : null);
 const visitorOf = (req) => (typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : null);
 
 exports.ask = async (req, res) => {
@@ -112,7 +114,7 @@ exports.ask = async (req, res) => {
 
     const sessionRef = req.user?.id || req.body?.visitorId || null;
     const audience = await resolveAudience(req);
-    const result = await askBot({ question, conversationId, sessionRef, ip: getClientIp(req), audience, viewerId: req.user?.id || null, visitorId: visitorOf(req) });
+    const result = await askBot({ question, key: keyOf(req), conversationId, sessionRef, ip: getClientIp(req), audience, viewerId: req.user?.id || null, visitorId: visitorOf(req) });
 
     let reference = null;
     let escalationId = null;
@@ -167,7 +169,7 @@ exports.askStream = async (req, res) => {
   try {
     const sessionRef = req.user?.id || req.body?.visitorId || null;
     const audience = await resolveAudience(req);
-    const result = await askBotStream({ question, conversationId, sessionRef, ip: getClientIp(req), audience, viewerId: req.user?.id || null, visitorId: visitorOf(req), onDelta: (text) => sse('delta', { text }) });
+    const result = await askBotStream({ question, key: keyOf(req), conversationId, sessionRef, ip: getClientIp(req), audience, viewerId: req.user?.id || null, visitorId: visitorOf(req), onDelta: (text) => sse('delta', { text }) });
 
     let reference = null;
     let escalationId = null;

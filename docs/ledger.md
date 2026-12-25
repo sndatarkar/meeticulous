@@ -44,7 +44,7 @@ only the booking fee + commission + subscription, each net of GST.
 | 5300 | Refund Losses | Debit | BAS cost | Refund money BAS eats (non-recoverable MDR) |
 | 5400 | Referral Expense | Debit | BAS cost | Host referral reward — marketing spend |
 
-## All-in bookings (`bookings.all_in`, v3.281)
+## All-in bookings (`bookings.all_in`, v3.282)
 
 On an all-in booking the commission also covers the gateway MDR and the standard TDS/TCS, so the host's
 payout is `price − commission`. TDS and TCS are still withheld, paid to the government and credited to the
