@@ -167,8 +167,8 @@ async function exportRevenue(req, res) {
         row(def.type, gross, gst, `${def.label} — ${e.description || e.source_id}`, inv || null);
       }
 
-      // Real gateway cost we bear: net debit on 5000 (fee-only ₹0 bookings, where the
-      // host is owed nothing so we eat the MDR) + 5100 (subscriptions, always ours).
+      // Real gateway cost we bear: net debit on 5000 (all-in goods and bookings, and fee-only
+      // ₹0 bookings where the host is owed nothing) + 5100 (subscriptions, always ours).
       // Host-borne order MDR nets to 0 on 5000 and is correctly skipped. No output GST.
       const rzp = Math.max(debitOf('5000'), 0) + Math.max(debitOf('5100'), 0);
       if (rzp > 0) row('razorpay_charge', rzp, 0, e.description || `Razorpay charge — ${e.source_id}`, null);

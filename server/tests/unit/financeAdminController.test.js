@@ -59,6 +59,17 @@ test('getSummary JS-reduces booking + subscription rows into collection metrics'
   expect(body.metrics.razorpay_charges_orders).toBe(3.54); // (2+0.36)+(1+0.18)
 });
 
+test('net revenue takes off the order charges we paid ourselves (account 5000), as well as the rest', async () => {
+  const acct = (code, balance) => ({ balance, chart_of_accounts: { code, name: code, type: 'X' } });
+  supabaseAdmin.from.mockImplementation((t) => makeChain({ data: t === 'account_balances'
+    ? [acct('4000', 20), acct('4100', 100), acct('5000', 24), acct('5100', 5)] : [], error: null }));
+  const res = mockRes();
+  await ctrl.getSummary({ query: {} }, res);
+  const { metrics } = res.json.mock.calls[0][0];
+  expect(metrics.net_revenue).toBe(91);
+  expect(metrics.razorpay_charges_orders_platform).toBe(24);
+});
+
 test('postRefund records a booking refund and audits it', async () => {
   recordBookingRefund.mockResolvedValue({ posted: true, transferReversed: true, bookingId: 'b1' });
   const res = mockRes();
