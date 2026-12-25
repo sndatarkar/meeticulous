@@ -10,6 +10,8 @@ import {
   otherPlatformAnnual, OTHER_PLATFORM,
 } from "../lib/earningsCalc";
 import { PRICES } from "../data/plans";
+import { ALL_IN_SHORT, PRO_LINE } from "../data/allIn";
+import AllInNote from "../components/pricing/AllInNote";
 
 // /earnings-calculator — public conversion tool. Host sets price, monthly volume and
 // monthly product/course/membership sales; sees annual take-home per plan as a bar
@@ -25,12 +27,12 @@ const CTA_LABEL = { free: "Get Started", premium: "Start on Pro" };
 // One-line "who's this for" per plan.
 const POSITION = {
   free: "Test the waters, free.",
-  premium: `Bookings grow, ${PRICES.proCut} commission on appointments.`,
+  premium: `Bookings grow. On appointments: ${PRO_LINE}`,
 };
 
 // Concise, REAL feature highlights — mirrors data/plans.js. Keep in sync if plans change.
 const FEATURES = {
-  free: [`${PRICES.starterCut} per appointment, ${PRICES.starterGoods} on products, courses & memberships (all-in)`, "Unlimited paid services, bookings & products", "Booking page + payments", "24-hour and 1-hour reminders", "Email support"],
+  free: [`${PRICES.starterCut} per appointment, ${PRICES.starterGoods} on products, courses & memberships`, "Payment charge, GST, TDS & TCS included in both", "Unlimited paid services, bookings & products", "Booking page + payments", "24-hour and 1-hour reminders", "Email support"],
   premium: [`${PRICES.proCut} commission on appointments, no limit`, `${PRICES.proGoods} on products, courses & memberships, everything included`, "Client CRM + full history", "Day-21 rebook automation", "Priority support"],
 };
 
@@ -134,7 +136,7 @@ function StepperInput({ n, title, sublabel, value, min, max, step, prefix, onCha
 // is coloured + crowned, others muted. No truncated axis, no exaggeration.
 // The third bar is a typical platform charging 10% + a transaction fee (2.36%, the same rate we show for our own)
 // on the same sales — muted, never crowned: it is the yardstick, not an option.
-const FEE_LABEL = { free: `${PRICES.starterCut} · ${PRICES.starterGoods} on goods`, premium: `${PRICES.proCut} · ${PRICES.proGoods} on goods`, other: "10% + transaction fee" };
+const FEE_LABEL = { free: `${PRICES.starterCut} · ${PRICES.starterGoods} on goods, all in`, premium: `${PRICES.proCut} + payment charge · ${PRICES.proGoods} on goods`, other: "10% + transaction fee" };
 
 function EarningsBars({ results, winnerKey, otherNet }) {
   const order = ["free", "premium"];
@@ -194,7 +196,7 @@ function PlanCard({ result, cycle, proAdvantage }) {
             <span className="earnings-plan__icon"><Icon size={20} /></span>
             <div>
               <h3 className="earnings-plan__name">{plan.name}</h3>
-              <p className="earnings-plan__note">{priceNote}</p>
+              <p className="earnings-plan__note">{priceNote}{plan.key === "free" && <AllInNote />}</p>
             </div>
           </div>
           <p className="earnings-plan__position">{POSITION[plan.key]}</p>
@@ -233,7 +235,7 @@ const REASSURE = [
   { icon: Zap, title: "Free to start", body: "Test the waters at zero cost." },
   { icon: Wallet, title: "Paid after each session", body: "About 24 hours after each session, once KYC is done." },
   { icon: Lock, title: "Cancel anytime", body: "No lock-in." },
-  { icon: Receipt, title: "Tax shown", body: `${PRICES.tds} TDS, plus ${PRICES.tcs} TCS if you're GST-registered.` },
+  { icon: Receipt, title: "Payment charge and tax", body: `${ALL_IN_SHORT} On Pro appointments, you pay them.` },
 ];
 
 // Module-level (stable identity) so it doesn't remount on every parent render.
@@ -361,18 +363,18 @@ export default function EarningsCalculator() {
             </div>
 
             <p className="earnings-fineprint mt-5 text-center">
-              Your guest pays <strong>{inr2(winner.guestPays)}</strong> at a {inr0(earning)} price — your price plus a flat {PRICES.platformFee} Platform Fee, GST included. You never pay it; your appointment take-home is your price minus Meeticulous platform commission, the gateway charge and statutory TDS/TCS.
+              Your guest pays <strong>{inr2(winner.guestPays)}</strong> at a {inr0(earning)} price — your price plus a flat {PRICES.platformFee} Platform Fee, GST included. You never pay it; on Starter, your appointment take-home is your price minus {PRICES.starterCut}, with the payment charge, GST, TDS and TCS included. On Pro, it is your price minus the payment charge ({PRICES.gateway}) and TDS. Both assume your PAN is on file.
             </p>
           </div>
 
-          {/* VS TOPMATE — platform fees only; gateway charges apply everywhere */}
+          {/* VS TOPMATE — fees with the payment charge counted in every row */}
           <div className="mt-20">
             <p className="mt-overline text-maroon">Compare platforms</p>
             <h2 className="mt-2 font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.035em] text-maroon sm:text-[2.5rem]">
-              Platform fees per year vs Topmate
+              Fees per year vs Topmate
             </h2>
             <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-neutral-600">
-              At {inr0(earning)} a session and {bookings} sessions a month, this is what each option takes in platform fees over a year.
+              At {inr0(earning)} a session and {bookings} sessions a month, this is what each option takes in fees over a year, payment charge included.
             </p>
             <div className="earnings-compare">
               <table>
@@ -402,7 +404,7 @@ export default function EarningsCalculator() {
               </table>
             </div>
             <p className="earnings-fineprint mt-4">
-              Topmate fees as published on <a href={TOPMATE_FEES.source} target="_blank" rel="noopener noreferrer">topmate.io</a> ({TOPMATE_FEES.checked}). Payment gateway charges apply on every platform and are left out of all rows. See the full{" "}
+              Topmate fees as published on <a href={TOPMATE_FEES.source} target="_blank" rel="noopener noreferrer">topmate.io</a> ({TOPMATE_FEES.checked}). It doesn&rsquo;t publish an exact payment charge, so we used {PRICES.gateway}, the same as for Pro. On Starter, the {PRICES.starterCut} already includes it. TDS is left out of the Topmate and Pro rows. See the full{" "}
               <Link to="/compare/topmate-alternative">Topmate comparison</Link>.
             </p>
           </div>

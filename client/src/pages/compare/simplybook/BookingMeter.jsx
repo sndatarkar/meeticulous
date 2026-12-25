@@ -106,7 +106,7 @@ export default function BookingMeter() {
           plan={`${FREE} plan`}
           included="No cap"
           price={glue(`${FREE_MONTHLY} / month`)}
-          sentence={`${FREE} has no booking cap, so ${n} bookings stay on the free plan at ${commission.free} commission per paid booking. Or move to ${PREM} at ${MONTHLY} a month for ${commission.premium} commission on appointments.`}
+          sentence={`${FREE} has no booking cap, so ${n} bookings stay on the free plan at ${commission.free} commission per paid booking, payment charge and tax included. Or move to ${PREM} at ${MONTHLY} a month for ${commission.premium} commission on appointments.`}
         />
       </ul>
       <p className="mx-auto mb-0 mt-8 max-w-[640px] text-balance text-center text-[15px] leading-relaxed text-muted">

@@ -28,6 +28,7 @@ import {
 import { CALC_PLANS, EXAMPLE_PAYOUTS, computeMorBreakdown } from "../lib/morPricing";
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
 import YearCalculator from "../components/pricing/YearCalculator";
+import { WholeBillSection } from "../components/pricing/WholeBill";
 import "../components/pricing/Comparison.css";
 import "../components/pricing/pricingPage.css";
 import PricingIntegrations from "../components/pricing/PricingIntegrations";
@@ -37,7 +38,7 @@ import { analytics, EVENTS } from "../services/analytics";
 import useUtm from "../hooks/useUtm";
 
 // /pricing. The order is the argument (founder, 2026-12-25): it costs nothing → here is
-// all of it → then why would I pay → what you keep of one booking → your own numbers →
+// all of it → 9% is the whole bill → then why would I pay → what you keep of one booking → your own numbers →
 // why it is priced this way → the full table → questions.
 //
 // Every price, rate and limit comes from data/plans.js, every payout from
@@ -127,8 +128,8 @@ const FREE_LIMITS = [
 
 // `rupee`: only useful to someone paying in rupees. Answers follow docs/help and /refund.
 const FAQS = [
-  { q: "How much does Meeticulous cost?", a: `Meeticulous Starter is free. There is no monthly fee, and we take ${PRICES.starterCut} of each paid appointment and ${PRICES.starterGoods} of each product, course or membership sale. Meeticulous Pro is ${PRICES.proMonth} a month or ${PRICES.proYear} a year, GST included, with ${PRICES.proCut} Meeticulous platform commission on appointments and ${PRICES.proGoods} on products, courses and memberships. The first ${PRICES.foundingPlaces} Pro customers pay ${PRICES.founding} a year, locked for life. On appointments, the payment gateway charge and TDS/TCS are separate on both plans.`, rupee: true },
-  { q: "What do I actually keep?", a: `On a ₹1,000 appointment, ${EXAMPLE_PAYOUTS.starter} on Starter and ${EXAMPLE_PAYOUTS.pro} on Pro, with your PAN on file and no GST registration. Our commission (${PRICES.starterCut} or ${PRICES.proCut}), the payment gateway charge of ${PRICES.gatewayFull} and TDS of ${PRICES.tds} come off your price. On products, courses and memberships everything is included in our ${PRICES.starterGoods} or ${PRICES.proGoods}.` },
+  { q: "How much does Meeticulous cost?", a: `Meeticulous Starter is free. There is no monthly fee, and we take ${PRICES.starterCut} of each paid appointment and ${PRICES.starterGoods} of each product, course or membership sale. Meeticulous Pro is ${PRICES.proMonth} a month or ${PRICES.proYear} a year, GST included, with ${PRICES.proCut} Meeticulous platform commission on appointments and ${PRICES.proGoods} on products, courses and memberships. The first ${PRICES.foundingPlaces} Pro customers pay ${PRICES.founding} a year, locked for life. Starter's ${PRICES.starterCut} covers the payment charge, GST, TDS and TCS, with your PAN on file. On Pro appointments, the payment charge and TDS/TCS come off your payout.`, rupee: true },
+  { q: "What do I actually keep?", a: `On a ₹1,000 appointment, ${EXAMPLE_PAYOUTS.starter} on Starter and ${EXAMPLE_PAYOUTS.pro} on Pro, with your PAN on file and no GST registration. Starter's ${PRICES.starterCut} is the whole bill: the payment charge, GST, TDS and TCS are in it. On Pro we take ${PRICES.proCut}, and the payment charge of ${PRICES.gatewayFull} and TDS of ${PRICES.tds} come off your price. On products, courses and memberships everything is included in our ${PRICES.starterGoods} or ${PRICES.proGoods}.` },
   { q: `Who pays the ${PRICES.platformFee}?`, a: `Your client. It is our ${PLATFORM_FEE_LABEL}, GST included, on appointments of ${PRICES.feeFloor} or more. There is none on cheaper appointments, free services, products, courses or memberships.` },
   { q: "When do I get paid?", a: "Your share goes to your bank 24 hours after the session ends, on its own. Money from products, courses and memberships goes out 7 days after the sale. Finish KYC first; until then your earnings are kept for you." },
   { q: "What happens if I cancel Pro?", a: `Pro runs to the end of the period you paid for, then you are back on Starter. Nothing is deleted. Your page, bookings, clients and earnings history stay, and Starter's ${PRICES.starterCut} applies again.` },
@@ -154,7 +155,7 @@ export default function Pricing() {
     <div className="pricing-page bg-canvas">
       <Seo
         title="Meeticulous Pricing: Appointment Booking Software in India"
-        description={`Appointment booking software priced in rupees. Starter is free with ${PRICES.starterCut} commission on appointments. Pro is ${PRICES.proYear} a year with GST, or ${PRICES.founding} for the first ${PRICES.foundingPlaces}.`}
+        description={`Appointment booking software for India. Starter is free: ${PRICES.starterCut} per paid appointment, payment charge and tax included. Pro is ${PRICES.proYear} a year, GST included.`}
         image={ogCard('pricing')}
         canonical={`${SITE_URL}/pricing`}
         jsonLd={[JSON_LD, faqJsonLd({ faqs }), marketingEntityJsonLd("/pricing")]}
@@ -165,7 +166,7 @@ export default function Pricing() {
           Pay nothing until you get <HeadlineFlow drawing="drift">paid.</HeadlineFlow>
         </h1>
         <p className="mx-auto mt-6 max-w-[34rem] text-lg leading-relaxed text-ink/75">
-          Meeticulous is appointment booking software for independent professionals in India. Starter has no monthly fee. We take {PRICES.starterCut} of an appointment when your client pays, and nothing when nobody books.
+          Meeticulous is appointment booking software for independent professionals in India. Starter has no monthly fee. We take {PRICES.starterCut} of an appointment when your client pays, and nothing when nobody books.{!intl && " The payment charge and tax are in it."}
         </p>
         <Link to={ROUTE_START} className="mt-btn mt-btn--l mt-8 hover:no-underline">
           Get your booking link <ArrowRight size={20} aria-hidden="true" />
@@ -181,6 +182,8 @@ export default function Pricing() {
         </div>
       </section>
 
+      <WholeBillSection />
+
       <section id="plans" aria-labelledby="plans-title" className="scroll-mt-20 px-5 pt-20 sm:px-8 lg:pt-28">
         <h2 id="plans-title" className="pricing-h2 isolate text-center">
           Then why would I <HeadlineFlow drawing="swell">pay?</HeadlineFlow>
@@ -191,8 +194,8 @@ export default function Pricing() {
         <BlogSeoPricing />
         <p className="mx-auto mt-8 max-w-[52rem] text-center text-sm leading-relaxed text-muted">
           {intl
-            ? "Prices in US dollars. Payment gateway charges and any statutory taxes are separate."
-            : `On appointments, payment gateway charges and TDS/TCS are separate on both plans, and your client pays a ${PRICES.platformFee} ${PLATFORM_FEE_LABEL} from ${PRICES.feeFloor} up. On products, courses and memberships, our rate includes all of it.`}
+            ? "Prices in US dollars. On Pro appointments, payment gateway charges and any statutory taxes come off your payout."
+            : `On Starter appointments, our ${PRICES.starterCut} covers the payment charge, GST, TDS and TCS. On Pro appointments, the payment charge and TDS/TCS come off your payout. Your client pays a ${PRICES.platformFee} ${PLATFORM_FEE_LABEL} from ${PRICES.feeFloor} up. On products, courses and memberships, our ${PRICES.starterGoods} or ${PRICES.proGoods} includes all of it.`}
         </p>
       </section>
 
@@ -241,11 +244,13 @@ function FreeRow({ title, items, limited = false }) {
 function WhatYouKeep() {
   const bills = CALC_PLANS.map((p) => computeMorBreakdown({ targetEarning: 1000, ...p.charge }));
   const less = (n) => (n > 0 ? `− ${paise(n)}` : inr(0));
+  // What Starter's commission already covers.
+  const covered = (n, plan) => (plan.charge.allIn ? "Included" : less(n));
   const rows = [
     ["Your price", "", (b) => paise(b.targetEarning)],
     ["Our commission", `${PRICES.starterCut} on Starter, ${PRICES.proCut} on Pro`, (b) => less(b.commission)],
-    ["Payment gateway", `${PRICES.gatewayFull}. It goes to them, not us`, (b) => less(b.pgCharge)],
-    ["TDS", `${PRICES.tds}, held back for your income tax`, (b) => less(b.tds)],
+    ["Payment gateway", `${PRICES.gatewayFull}. It goes to them, not us`, (b, plan) => covered(b.pgCharge, plan)],
+    ["TDS", `${PRICES.tds}, held back for your income tax`, (b, plan) => covered(b.tds, plan)],
   ];
   return (
     <section id="what-you-keep" aria-labelledby="keep-title" className="mt-20 scroll-mt-20 bg-blush px-5 py-16 sm:px-8 lg:mt-28 lg:py-24">
@@ -253,7 +258,7 @@ function WhatYouKeep() {
         <div>
           <h2 id="keep-title" className="pricing-h2">What you keep of ₹1,000.</h2>
           <p className="mt-5 max-w-[30rem] text-lg leading-relaxed text-ink/75">
-            One appointment, every deduction, including the ones that aren&apos;t ours. Your client pays {inr(bills[0].guestTotal)}, because our {PRICES.platformFee} {PLATFORM_FEE_LABEL} goes on top.
+            One appointment on each plan, with every deduction. On Starter there is only one. Your client pays {inr(bills[0].guestTotal)}, because our {PRICES.platformFee} {PLATFORM_FEE_LABEL} goes on top.
           </p>
           <p className="mt-5 max-w-[30rem] text-base leading-relaxed text-ink/75">
             Selling a ₹1,000 product, course or membership? You keep exactly {PRICES.starterGoodsOn1000} on Starter and {PRICES.proGoodsOn1000} on Pro. Gateway and taxes are on us.
@@ -271,7 +276,7 @@ function WhatYouKeep() {
               {rows.map(([label, note, value]) => (
                 <tr key={label}>
                   <th scope="row">{label}{note && <small>{note}</small>}</th>
-                  {bills.map((b, i) => <td key={CALC_PLANS[i].key}>{value(b)}</td>)}
+                  {bills.map((b, i) => <td key={CALC_PLANS[i].key}>{value(b, CALC_PLANS[i])}</td>)}
                 </tr>
               ))}
             </tbody>

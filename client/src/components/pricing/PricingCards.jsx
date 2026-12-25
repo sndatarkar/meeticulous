@@ -12,6 +12,8 @@ import { PRICES, FREE_PLAN,
   STARTER_COMMISSION_PCT,
 } from "../../data/plans";
 import useFeeOnly from "../../hooks/useFeeOnly";
+import { ALL_IN_EXAMPLE_LINE, ALL_IN_LINE } from "../../data/allIn";
+import AllInNote from "./AllInNote";
 import FoundingNote from "./FoundingNote";
 import { getPricingRegion } from "../../lib/pricingRegion";
 
@@ -177,7 +179,9 @@ export default function PricingCards({ freeAccent, startLabel = "Start free" } =
               <span className="mb-1.5 text-sm text-muted">/ forever</span>
             </div>
             <p className="mt-1 text-xs text-muted">
-              We take {STARTER_COMMISSION_PCT}% Meeticulous platform commission when you get paid. Nothing when you don't.
+              {intl
+                ? `We take ${STARTER_COMMISSION_PCT}% when you get paid. Nothing when you don't.`
+                : <><span className="font-semibold text-maroon">{ALL_IN_LINE}<AllInNote /></span> {ALL_IN_EXAMPLE_LINE} Nothing when you don&apos;t get paid.</>}
             </p>
             <Link
               to={ROUTE_START}

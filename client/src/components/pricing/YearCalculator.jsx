@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { animate, useInView, useReducedMotion } from "framer-motion";
 import { ArrowRight, Minus, Plus } from "lucide-react";
 import { BillingSwitch, OdometerPrice } from "../home/BlogSeoPricing";
-import { PRICES, breakEvenFor, proPriceNow } from "../../data/plans";
-import { CALC_PLANS } from "../../lib/morPricing";
+import { PRICES, aboutRupees, breakEvenFor, proPriceNow } from "../../data/plans";
+import { CALC_PLANS, computeMorBreakdown } from "../../lib/morPricing";
 import { yearRace } from "../../lib/earningsCalc";
 import "./yearCalculator.css";
 
@@ -174,7 +174,9 @@ export default function YearCalculator({ founding }) {
   const [yearly, setYearly] = useState(true);
   const proPrice = proPriceNow(yearly, founding);
   const appointments = price * count;
-  const race = yearRace({ appointments, goods: goods || 0, proPrice, yearly });
+  // Starter's commission already covers these; a Pro host pays them, so the race counts them.
+  const proCharges = (price - computeMorBreakdown({ targetEarning: price, ...PRO.charge }).hostExact) * count;
+  const race = yearRace({ appointments, goods: goods || 0, proPrice, yearly, proCharges });
   const { saves, crossesAt } = race;
   const proWins = saves > 0;
   const gap = Math.round(Math.abs(saves));
@@ -203,7 +205,7 @@ export default function YearCalculator({ founding }) {
 
         <div className="calc-board">
           <div className="calc-chart">
-            <h3>What you&apos;ve paid us, month by month</h3>
+            <h3>What each plan has cost you, month by month</h3>
             <RaceChart race={race} />
             <dl>
               <div>
@@ -214,7 +216,7 @@ export default function YearCalculator({ founding }) {
               <div>
                 <dt><i className="key key--pro" />Pro</dt>
                 <dd><b>{inr(race.proAt(12))}</b> a year</dd>
-                <dd>{yearly ? `${inr(proPrice)} plan` : `12 × ${inr(proPrice)} plan`} + {sum(PRO)}</dd>
+                <dd>{yearly ? `${inr(proPrice)} plan` : `12 × ${inr(proPrice)} plan`} + {inr(proCharges * 12)} payment charge and TDS + {sum(PRO)}</dd>
               </div>
             </dl>
           </div>
@@ -222,14 +224,14 @@ export default function YearCalculator({ founding }) {
           <div className="calc-win" data-winner={proWins ? "pro" : "starter"}>
             <img src="/pricing/rupy.webp" alt="" width="335" height="368" loading="lazy" />
             <div className="calc-win__top">
-              <p>{proWins ? "Go Pro and pay us" : saves < 0 ? "Stay on Starter and pay us" : "Both plans cost you"}</p>
+              <p>{proWins ? "Go Pro and pay" : saves < 0 ? "Stay on Starter and pay" : "Both plans cost you"}</p>
               <p className="calc-win__sum" data-long={gap > 99999}>
                 <OdometerPrice value={saves === 0 ? Math.round(race.proAt(12)) : gap} currency="₹" locale="en-IN" />
               </p>
               <p>{saves === 0 ? "in a year." : "less in a year."}</p>
             </div>
             <p className="calc-win__why" aria-live="polite">
-              {!proWins ? `On appointments alone, Pro starts to pay off at about ${inr(breakEvenFor(proPrice, yearly))} a month.`
+              {!proWins ? `On appointments alone, Pro starts to pay off at about ${aboutRupees(breakEvenFor(proPrice, yearly))} a month.`
                 : crossesAt > 0 ? `Pro has paid for itself in month ${Math.ceil(crossesAt)}.`
                   : "Pro costs you less from the first month."}
             </p>
@@ -244,7 +246,7 @@ export default function YearCalculator({ founding }) {
           </div>
         </div>
         <p className="calc-foot">
-          This counts our commission ({PRICES.starterCut} or {PRICES.proCut} on appointments) and the Pro price. Gateway charges and TDS on appointments are the same on both plans.
+          Starter&apos;s {PRICES.starterCut} on appointments already covers the payment charge, GST, TDS and TCS. On Pro appointments you pay the payment charge ({PRICES.gateway}) and TDS ({PRICES.tds}), and both are counted here. Assumes your PAN is on file and you aren&apos;t GST-registered.
         </p>
       </div>
     </section>

@@ -8,11 +8,13 @@ import {
   PREMIUM_PLAN_USD,
   PREMIUM_USD_YEARLY_PER_MONTH,
   PRICES,
+  aboutRupees,
   breakEvenFor,
   perMonth,
   proPriceNow,
 } from "../../data/plans";
 import { getPricingRegion } from "../../lib/pricingRegion";
+import AllInNote from "../pricing/AllInNote";
 import useFoundingSpots from "../../hooks/useFoundingSpots";
 import "./planCards.css";
 
@@ -25,7 +27,6 @@ import "./planCards.css";
    - outside India → USD list price + "Get early access" (no USD checkout yet) */
 
 const ROUTE_START = "/become-a-host"; // must match Home.jsx
-const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 
 // One icon per CARD_FEATURES.premium line, in the same order.
 const PRO_ICONS = [Bell, CalendarSync, Users, CalendarRange, Repeat, TrendingUp, Sparkles, Headset];
@@ -118,10 +119,10 @@ function Rates({ rows }) {
     <div className="plan-rates">
       <p>We take</p>
       <dl>
-        {rows.map(([rate, of]) => (
+        {rows.map(([rate, of, note]) => (
           <div key={of}>
             <dd>{rate}</dd>
-            <dt>{of}</dt>
+            <dt>{of}{note}</dt>
           </div>
         ))}
       </dl>
@@ -152,7 +153,7 @@ export default function BlogSeoPricing({
 
   const why = intl
     ? "When bookings pile up and you want help running them."
-    : `When ${PRICES.starterCut} costs more than ${rupees(amount)} ${period}. That's about ${rupees(breakEvenFor(amount, yearly))} a month in bookings.`;
+    : `When you take over about ${aboutRupees(breakEvenFor(amount, yearly))} a month in bookings. From there, Pro leaves you with more.`;
   const less = (intl ? PREMIUM_PLAN_USD.monthly : PREMIUM_PLAN.monthly) * 12 - amount;
   const lead = founding
     ? `Founding price, then ${PRICES.proYear} a year.`
@@ -168,7 +169,7 @@ export default function BlogSeoPricing({
   const copy = !theme ? { value: amount, period, why, lead, small } : {
     value: !yearly ? amount : intl ? PREMIUM_USD_YEARLY_PER_MONTH : perMonth(amount),
     period: "a month",
-    why: intl ? why : `For when bookings are steady. Pays for itself from about ${rupees(breakEvenFor(amount, yearly))} a month in bookings.`,
+    why: intl ? why : `For when bookings are steady. Pays for itself from about ${aboutRupees(breakEvenFor(amount, yearly))} a month in bookings.`,
     lead: founding ? `${billed} billed yearly, locked for life.` : yearly ? `${billed} billed yearly.` : "Billed monthly.",
     small: founding ? `Founding price for the first ${PRICES.foundingPlaces} customers, then ${PRICES.proYear} a year. GST included.` : yearly && !intl ? `${lead} GST included.` : small,
   };
@@ -191,7 +192,7 @@ export default function BlogSeoPricing({
           <p>No card, no trial, no time limit.</p>
         </div>
         <Link to={ROUTE_START} className="mt-btn mt-btn--secondary mt-btn--l mt-btn--block">{startLabel}</Link>
-        <Rates rows={[[PRICES.starterCut, "of each appointment"], [PRICES.starterGoods, "of products, courses and memberships"]]} />
+        <Rates rows={[intl ? [PRICES.starterCut, "of each appointment"] : [PRICES.starterCut, "of each appointment, payment charge and tax included", <AllInNote key="note" className="-my-2" />], [PRICES.starterGoods, "of products, courses and memberships"]]} />
         <div className="plan-list">
           <p>What you get</p>
           <ul>
@@ -217,7 +218,7 @@ export default function BlogSeoPricing({
         <Link to={intl ? "/contact" : `${ROUTE_START}?plan=premium`} className="mt-btn mt-btn--onbrand mt-btn--l mt-btn--block">
           {intl ? "Get early access" : "Start on Pro"} <ArrowRight size={20} aria-hidden="true" />
         </Link>
-        <Rates rows={[[PRICES.proCut, "of each appointment"], [PRICES.proGoods, "of products, courses and memberships"]]} />
+        <Rates rows={[[PRICES.proCut, intl ? "of each appointment" : "of each appointment. You pay the payment charge and tax"], [PRICES.proGoods, "of products, courses and memberships"]]} />
         <div className="plan-list">
           {decor}
           <p>Everything in Starter, plus</p>

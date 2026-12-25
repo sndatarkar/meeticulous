@@ -33,6 +33,7 @@ import ProfessionLandingV2 from './ProfessionLandingV2';
 import { FlowLast } from '../../components/common/HeadlineFlow';
 import { getV2Landing } from './professionLandingV2Data';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import FooterFade from '../../components/common/footer/FooterFade';
 
@@ -571,7 +572,7 @@ function ProfessionLandingV1() {
             Start free. <span style={{ color: 'var(--lp-accent-cta)' }}>Go Pro when it pays for itself.</span>
           </Reveal>
           <Reveal as="p" delay={0.1} className="mx-auto mt-4 max-w-xl text-base text-neutral-500">
-            {pricing.line} {FEES_LINE}
+            {pricing.line} {FEES_LINE}<AllInNote />
           </Reveal>
           <Reveal delay={0.08} amount={0.05} className="mt-10">
             <BlogSeoPricing theme="var(--lp-primary)" />

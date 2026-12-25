@@ -6,7 +6,7 @@ import LegalLayout, { Section } from '../components/common/LegalLayout';
 // MARKETPLACE MODEL v4 (reconciled to production main, Aug 2026): the Host SELLS TO THE
 // GUEST; Meeticulous lists/books/collects and pays the Host via Razorpay Route (held
 // transfer to the host's linked account, released after the service or reversed on
-// cancel/dispute) net of commission, gateway charge, and TDS/TCS. No twice-
+// cancel/dispute), computed under clause 5.3 and the Fee Schedule. No twice-
 // monthly cycle / 10% holdback / Payment Advice doc / Form 16A exist in the product —
 // wording matches routeAutoPayoutService.js (automatic payouts, ₹1 minimum transfer).
 
@@ -32,7 +32,8 @@ const HostAgreement = () => (
         <p className="rounded-xl border-2 border-primary/20 bg-primary/5 p-4">
           <strong>Read this first.</strong> You are the seller of your Service to the Guest. Meeticulous is the
           marketplace that lists your Service, takes the booking, collects payment, and pays you Your Price net of its
-          commission (if any), the payment-gateway charge, and tax deducted or collected at source. See the{' '}
+          commission (if any) and, where the commission does not include them, the payment-gateway charge and tax deducted
+          or collected at source. See the{' '}
           <Link to="/host-fees" className="text-primary hover:underline">Host Fee &amp; Payment Schedule</Link> for the
           figures. Clauses <strong>2</strong>, <strong>5</strong>, <strong>6</strong>, <strong>7</strong>, <strong>8</strong>{' '}
           and <strong>9</strong> are the ones that affect your money &mdash; read them properly.
@@ -56,7 +57,7 @@ const HostAgreement = () => (
         <li><strong>&ldquo;Your Price&rdquo;</strong> or <strong>&ldquo;E&rdquo;</strong> — the price you set on the Platform for a Service.</li>
         <li><strong>&ldquo;Meeticulous Fees&rdquo;</strong> — the Platform Fee and, on some Plans, the commission that Meeticulous charges for the platform services, as set out in the Fee Schedule.</li>
         <li><strong>&ldquo;Platform Fee&rdquo;</strong> — the flat fee per Booking, GST included, that the Guest pays to Meeticulous on top of Your Price for an appointment, as set out in the Fee Schedule.</li>
-        <li><strong>&ldquo;Your Payout&rdquo;</strong> or <strong>&ldquo;H&rdquo;</strong> — the amount payable to you for a Booking, being Your Price less the commission (if any), the payment-gateway charge, and tax deducted/collected at source, computed under clause 5. For products, courses and memberships, the commission already includes the payment-gateway charge and that tax.</li>
+        <li><strong>&ldquo;Your Payout&rdquo;</strong> or <strong>&ldquo;H&rdquo;</strong> — the amount payable to you for a Booking, being Your Price less the commission (if any) and, where the commission does not include them, the payment-gateway charge and tax deducted/collected at source, computed under clause 5.</li>
         <li><strong>&ldquo;Guest Price&rdquo;</strong> — the total amount payable by the Guest for a Booking (Your Price plus the Platform Fee, which already includes GST).</li>
         <li><strong>&ldquo;Linked Account&rdquo;</strong> — your Razorpay Route account, activated from your KYC, to which Your Payout is transferred under clause 7.</li>
         <li><strong>&ldquo;Plan&rdquo;</strong> — the subscription tier applicable to your Host account (Starter or Pro).</li>
@@ -87,9 +88,7 @@ const HostAgreement = () => (
             routeAutoPayoutService.js. Requires an activated linked account. */}
         <strong>2.4 Payments.</strong> Meeticulous collects the Guest Price through <strong>Razorpay</strong>, an
         authorised payment aggregator regulated by the Reserve Bank of India, and pays Your Payout to your{' '}
-        <strong>Razorpay Linked Account</strong> using <strong>Razorpay Route</strong> &mdash; Your Price less the
-        commission (if any), the payment-gateway charge, and any tax deducted or collected at source, or, for products, courses
-        and memberships, Your Price less the commission only (clause 5.3). The transfer is created
+        <strong>Razorpay Linked Account</strong> using <strong>Razorpay Route</strong>, computed under clause 5.3. The transfer is created
         when the Guest pays and released to you after the Service, or reversed if the Booking is cancelled or disputed
         (clause 7). Paying you requires an activated Linked Account (clause 7.2). Meeticulous&rsquo;s own revenue consists of the{' '}
         <strong>Meeticulous Fees</strong>; it does not own or retain Your Price. See also clause 16.
@@ -158,15 +157,18 @@ const HostAgreement = () => (
       </p>
       <div className="rounded-xl border-2 border-gray-200 bg-white p-4 font-mono text-xs leading-relaxed">
         Guest Price&nbsp;&nbsp;=&nbsp;Your Price + Platform Fee (GST included)<br />
-        Your Payout&nbsp;&nbsp;=&nbsp;Your Price &minus; commission (if any) &minus; payment-gateway charge &minus; tax deducted/collected at source<br />
+        Starter appointments: Your Payout&nbsp;=&nbsp;Your Price &minus; commission<br />
+        Pro appointments: Your Payout&nbsp;=&nbsp;Your Price &minus; commission (if any) &minus; payment-gateway charge &minus; tax deducted/collected at source<br />
         Products, courses &amp; memberships: Your Payout&nbsp;=&nbsp;Your Price &minus; commission
       </div>
       <p>
         The Platform Fee, the commission (where applicable), payment-gateway charge, and the tax deducted/collected
         at source are set out in the <Link to="/host-fees" className="text-primary hover:underline">Fee Schedule</Link>,
-        which forms part of this Agreement and contains worked examples. For products, courses and memberships, the
-        commission already includes the payment-gateway charge and the tax deducted/collected at source; neither is
-        deducted from you again.
+        which forms part of this Agreement and contains worked examples. For Starter appointments, the commission is
+        inclusive of applicable payment charges and of taxes at standard rates, where a valid PAN is on file (clause 8.3); clauses 9 and 12
+        continue to apply.
+        For products, courses and memberships, the commission already includes the payment-gateway charge and the tax
+        deducted/collected at source; neither is deducted from you again.
       </p>
       <p>
         <strong>5.4 Tax.</strong> Meeticulous charges GST on the Meeticulous Fees. Meeticulous does not charge GST on
@@ -310,7 +312,8 @@ const HostAgreement = () => (
       <p>
         <strong>8.3 PAN.</strong> You should add a valid PAN <strong>before your first paid Booking</strong>. If no
         valid PAN is on file when a paid Booking is made, TDS is deducted at the higher rate the law sets for a missing
-        PAN (section 206AA of the Income-tax Act) instead of the standard rate, and Your Payout is held until your KYC is
+        PAN (section 206AA of the Income-tax Act) instead of the standard rate, for appointments the additional amount is deducted from
+        Your Payout, and Your Payout is held until your KYC is
         complete. You are responsible for keeping your PAN accurate, and Meeticulous has no liability for any
         consequence of an incorrect or missing PAN, including tax deducted at the higher rate.
       </p>
@@ -486,8 +489,7 @@ const HostAgreement = () => (
             or reversed on cancel/dispute. routeAutoPayoutService.js / routeTransferService.js. */}
         Meeticulous collects the Guest Price through <strong>Razorpay</strong>, an authorised payment aggregator
         regulated by the Reserve Bank of India, and transfers Your Payout to your Razorpay <strong>Linked Account</strong>{' '}
-        using <strong>Razorpay Route</strong> &mdash; Your Price less the commission (if any), the payment-gateway charge, and
-        any tax deducted or collected at source. The transfer is held until after the Service and released or reversed
+        using <strong>Razorpay Route</strong>, computed under clause 5.3. The transfer is held until after the Service and released or reversed
         under clause 7. Meeticulous&rsquo;s own revenue consists of the <strong>Meeticulous Fees</strong>; it does not own or retain
         Your Price. You authorise Meeticulous and Razorpay to collect the Guest Price and to make the deductions in
         clauses 8 and 9 before transferring Your Payout, and to reverse a held transfer where a Booking is cancelled,
