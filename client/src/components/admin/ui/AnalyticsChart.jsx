@@ -13,7 +13,7 @@ import { ChartSkeleton } from './Skeleton';
 import { RANGES, addDays, bucketRows, fmtDay, fmtValue, summarise, todayIst, totalOf, windowOf } from './chartMath';
 
 const VIEWS = [['line', 'Line'], ['pie', 'Pie'], ['table', 'Table']];
-const FIELD = 'h-9 !w-auto !py-0 sm:!min-h-0 rounded-[var(--radius-input)] border adm-border bg-[var(--adm-bg)] px-2.5 text-[12px] adm-t1 adm-focus';
+const FIELD = 'h-9 !w-auto !py-0 sm:!min-h-0 rounded-sm border adm-border bg-[var(--adm-bg)] px-2.5 text-[12px] adm-t1 adm-focus';
 
 const Change = ({ value }) => (value == null ? null : (
   <span className="text-[12px] font-semibold tabular-nums" style={{ color: value >= 0 ? 'var(--adm-ok)' : 'var(--adm-danger)' }}>

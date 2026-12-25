@@ -13,7 +13,7 @@ const GroupCard = ({ label, note, value, sub, caption, icon, bar, parts = [], on
   return (
     <div aria-busy={loading || undefined}
       className={`adm-card relative flex min-h-[206px] flex-col justify-between rounded-md p-4 transition-colors ${onClick && !loading ? 'hover:bg-[var(--adm-card-hover)]' : ''} ${highlight ? '!bg-[var(--adm-info-bg)]' : ''}`}>
-      {onClick && !loading && <button type="button" onClick={onClick} aria-label={`${label}: open details`} className="absolute inset-0 z-[1] rounded-[inherit] adm-focus" />}
+      {onClick && !loading && <button type="button" onClick={onClick} aria-label={`${label}: open details`} className="absolute inset-0 z-[1] rounded-md adm-focus" />}
       <div>
         <div className="flex items-center justify-between gap-2 text-[12px]">
           <span className="font-semibold adm-t2">{label}</span>
