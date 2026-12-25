@@ -11,9 +11,11 @@ import {
   adminGuest360Get, adminGuest360Notes, adminGuest360AddNote,
   adminGuest360DeleteNote, adminGuest360Email, adminGuest360Suspend,
 } from '../../services/api';
-import { Card, Btn, Badge } from '../../components/admin/ui';
+import { Card, Btn, Badge, StatCard, Skeleton } from '../../components/admin/ui';
+import Ic from '../../components/admin/Ic';
+import { IC } from '../../components/admin/icons';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
-import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import { StatCardSkeleton } from '../../components/admin/ui/Skeleton';
 import AdminKarmaCard from '../../components/admin/AdminKarmaCard';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
@@ -32,16 +34,9 @@ const STATUS_TONE = {
   completed: 'ok', confirmed: 'info', pending: 'warn', cancelled: 'danger', no_show: 'danger',
 };
 
-const Stat = ({ label, value, tone }) => (
-  <Card className="!p-4">
-    <p className={`text-2xl font-bold ${tone || 'adm-t1'}`}>{value}</p>
-    <p className="text-[12px] adm-t3 mt-1">{label}</p>
-  </Card>
-);
-
 const Section = ({ title, count, children }) => (
-  <Card className="!p-4">
-    <h3 className="text-[13px] font-semibold adm-t1 mb-3">{title}{count != null ? ` · ${count}` : ''}</h3>
+  <Card>
+    <h2 className="!mb-3 text-base leading-6 font-bold adm-t1">{title}{count != null && <span className="text-[13px] font-normal adm-t3"> ({count})</span>}</h2>
     {children}
   </Card>
 );
@@ -106,20 +101,27 @@ const Guest360Detail = () => {
   };
 
   if (err) return (
-    <div className="adm-card rounded-2xl py-12 text-center adm-t3 text-sm">
+    <div className="adm-card rounded-md py-12 text-center adm-t3 text-sm">
       {err}<div className="mt-3"><Btn size="sm" variant="outline" onClick={() => navigate('/admin/guest360')}>Back to Guest 360°</Btn></div>
     </div>
   );
-  if (!data) return <div className="adm-card rounded-2xl p-4"><SkeletonRows /></div>;
+  if (!data) return (
+    <div className="space-y-5" role="status" aria-busy="true">
+      <div className="flex items-center gap-3"><Skeleton className="h-12 w-12 !rounded-full" /><Skeleton className="h-9 w-56" /></div>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((i) => <StatCardSkeleton key={i} />)}</div>
+      <div className="grid gap-5 lg:grid-cols-2">{[0, 1].map((i) => <Skeleton key={i} className="h-56 !rounded-md" />)}</div>
+    </div>
+  );
 
   const { guest, red_flags = [], hosts_booked = [], bookings = [], reviews = [], support = [], marketing, timeline = [] } = data;
 
   return (
-    <div className="space-y-4">
+    <>
+    <div className="space-y-5">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white text-lg font-bold flex-shrink-0 bg-maroon">
+          <div className="w-12 h-12 rounded-full flex items-center justify-center text-white text-lg font-bold flex-shrink-0 bg-maroon">
             {(guest.name || '?')[0].toUpperCase()}
           </div>
           <div className="min-w-0">
@@ -132,7 +134,7 @@ const Guest360Detail = () => {
             <p className="text-[13px] adm-t3 break-words">{fmtPhone(guest.phone) || guest.email || '—'}{guest.phone && guest.email ? ` · ${guest.email}` : ''}</p>
           </div>
         </div>
-        <Btn size="sm" variant="outline" onClick={() => navigate('/admin/guest360')}>← All guests</Btn>
+        <Btn size="sm" variant="outline" icon="arrowL" onClick={() => navigate('/admin/guest360')}>All guests</Btn>
       </div>
 
       {red_flags.length > 0 && (
@@ -145,31 +147,31 @@ const Guest360Detail = () => {
 
       {/* Actions */}
       <div className="flex flex-wrap gap-2">
-        <Btn size="sm" onClick={() => setEmailOpen(true)} disabled={!guest.email}
+        <Btn size="sm" icon="mail" onClick={() => setEmailOpen(true)} disabled={!guest.email}
           title={guest.email ? '' : 'No email on file for this guest'}>Email guest</Btn>
         {guest.phone && (
           <a href={`https://wa.me/91${guest.phone}`} target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center rounded-sm adm-card px-3 py-1.5 min-h-[40px] text-[13px] font-semibold adm-t1 adm-hoverable transition-colors">WhatsApp</a>
+            className="inline-flex items-center gap-2 rounded-sm adm-card px-3 py-1.5 min-h-[40px] sm:min-h-[34px] text-[13px] font-semibold adm-t1 adm-hoverable transition-colors"><Ic d={IC.chat} size={13} />WhatsApp</a>
         )}
         {guest.has_account && (
-          <Btn size="sm" variant="outline" onClick={() => toggleSuspend(true)} disabled={busy}>Suspend account</Btn>
+          <Btn size="sm" variant="outline" icon="ban" onClick={() => toggleSuspend(true)} disabled={busy}>Suspend account</Btn>
         )}
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-        <Stat label="Bookings" value={guest.bookings} />
-        <Stat label="Spent" value={inr(guest.spent)} />
-        <Stat label="Completed" value={guest.completed} tone="text-[color:var(--adm-ok)]" />
-        <Stat label="Cancelled" value={guest.cancelled} tone={guest.cancelled ? 'text-[color:var(--adm-danger)]' : 'adm-t1'} />
-        <Stat label="No-shows" value={guest.no_show} tone={guest.no_show ? 'text-[color:var(--adm-danger)]' : 'adm-t1'} />
-        <Stat label="Refunded" value={guest.refunded} tone={guest.refunded ? 'text-[color:var(--adm-warn)]' : 'adm-t1'} />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        <StatCard label="Bookings" value={guest.bookings} icon="calendar" info="Every booking this guest has made, with any host." />
+        <StatCard label="Spent" value={inr(guest.spent)} icon="wallet" iconColor="amber" info="What this guest has paid for bookings." />
+        <StatCard label="Completed" value={guest.completed} icon="checkCircle" iconColor="green" />
+        <StatCard label="Cancelled" value={guest.cancelled} icon="xCircle" iconColor={guest.cancelled ? 'red' : 'gray'} />
+        <StatCard label="No-shows" value={guest.no_show} icon="ban" iconColor={guest.no_show ? 'red' : 'gray'} />
+        <StatCard label="Refunded" value={guest.refunded} icon="refresh" iconColor={guest.refunded ? 'amber' : 'gray'} />
       </div>
 
       <AdminKarmaCard karma={data.karma} subject="guest" profileId={guest.guest_ids?.[0]} threads={support}
         onChange={() => setReload((n) => n + 1)} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         {/* Bookings */}
         <Section title="Bookings" count={bookings.length}>
           {bookings.length === 0 ? <p className="text-[12px] adm-t3">No bookings.</p> : (
@@ -213,7 +215,8 @@ const Guest360Detail = () => {
             <div className="space-y-2">
               {reviews.map((r) => (
                 <div key={r.id} className="border-b adm-border pb-2 last:border-0 last:pb-0">
-                  <p className="text-[12px] adm-t1">{'★'.repeat(r.rating)}<span className="adm-t3">{'★'.repeat(5 - r.rating)}</span>
+                  <p className="text-[12px] adm-t1"><span role="img" aria-label={`${r.rating} out of 5`} className="inline-flex items-center gap-0.5 align-middle">
+                      {[1, 2, 3, 4, 5].map((k) => <Ic key={k} d={IC.star} size={13} className={k <= r.rating ? 'text-[color:var(--adm-warn)]' : 'adm-t3 opacity-40'} />)}</span>
                     {r.host_name && <span className="adm-t3"> · {r.host_name}</span>}</p>
                   {r.comment && <p className="text-[12px] adm-t2 mt-0.5">{r.comment}</p>}
                 </div>
@@ -269,20 +272,22 @@ const Guest360Detail = () => {
                   <p className="text-[13px] adm-t1 whitespace-pre-wrap break-words">{n.body}</p>
                   <p className="text-[12px] adm-t3 mt-0.5">{n.admin_email || 'admin'} · {fmtDateTime(n.created_at)}</p>
                 </div>
-                <button onClick={() => delNote(n.id)} className="text-[12px] text-maroon shrink-0 hover:underline">Delete</button>
+                <button onClick={() => delNote(n.id)} className="inline-flex shrink-0 items-center gap-1 text-[12px] text-maroon hover:underline sm:!min-h-0"><Ic d={IC.trash} size={13} />Delete</button>
               </div>
             ))}
           </div>
         )}
       </Section>
 
+    </div>
+
       {/* Email modal */}
       {emailOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setEmailOpen(false)}>
-          <div className="adm-card rounded-xl w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
+          <div className="adm-card rounded-md w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-4 py-3 border-b adm-border">
-              <p className="text-sm font-semibold adm-t1">Email {guest.name}</p>
-              <button onClick={() => setEmailOpen(false)} className="adm-t3 text-lg leading-none">×</button>
+              <h2 className="!mb-0 text-base font-bold adm-t1">Email {guest.name}</h2>
+              <button onClick={() => setEmailOpen(false)} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-sm adm-t3 adm-hoverable"><Ic d={IC.x} size={18} /></button>
             </div>
             <div className="p-4 space-y-3">
               <p className="text-[12px] adm-t3">To: {guest.email}</p>
@@ -296,7 +301,7 @@ const Guest360Detail = () => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

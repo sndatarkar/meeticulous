@@ -7,7 +7,9 @@ import {
   adminCampSegments, adminCampSegPreview, adminCampSyncContacts,
   adminEmailTemplates, adminCampWaTemplates, adminCampWaCreate, adminCampRecipients, adminCampResolveAudience,
 } from '../../services/api';
-import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
+import Ic from '../../components/admin/Ic';
+import { IC } from '../../components/admin/icons';
+import { PageHeader, Card, Btn, Badge, Tabs, FilterBar, SearchBox, Table, TableSkeleton, Pager, usePaged, Skeleton } from '../../components/admin/ui';
 import AdminCampaignComposer from './AdminCampaignComposer';
 import AdminPushComposer from './AdminPushComposer';
 import { sessionCan } from '../../components/admin/adminNav';
@@ -29,12 +31,19 @@ const PUSH_CHIPS = [['converted_pro', 'Upgraded to Pro in 7 days'], ['dismissed'
   ['on_android', 'Android'], ['on_ios', 'iPhone'], ['on_desktop', 'Desktop']];
 const LAUNCH_ERRORS = { test_required: 'Send a test of this exact content first.', no_content: 'Add the content first.' };
 const canPush = () => { try { return sessionCan(JSON.parse(localStorage.getItem('bas_admin') || 'null'), 'campaigns.push'); } catch { return false; } };
-const Pill = ({ s }) => <Badge tone={STATUS_TONE[s] || 'neutral'}><span className="capitalize">{s}</span></Badge>;
+const Pill = ({ s }) => <Badge tone={STATUS_TONE[s] || 'neutral'}>{cap(s)}</Badge>;
+const cap = (t) => (t === 'whatsapp' ? 'WhatsApp' : t ? (t[0].toUpperCase() + t.slice(1)).replace(/_/g, ' ') : '—');
+const day = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+const num = (n) => Number(n ?? 0).toLocaleString('en-IN');
+const LABEL = 'mb-1 block text-[12px] font-semibold adm-t2';
 
 const BLANK = { name: '', channel: 'email', segment_id: '', template_id: '', whatsapp_template_id: '', subject_override: '', throttle_per_min: 120 };
 
 const AdminCampaigns = () => {
-  const [list, setList] = useState([]);
+  const [list, setList] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [q, setQ] = useState('');
+  const [channel, setChannel] = useState('all');
   const [segments, setSegments] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [waTemplates, setWaTemplates] = useState([]);
@@ -56,7 +65,7 @@ const AdminCampaigns = () => {
   const [waManage, setWaManage] = useState(false);
   const [waForm, setWaForm] = useState({ name: '', aisensy_campaign_name: '', fields: '' });
 
-  const load = useCallback(() => { adminCampaigns().then((r) => setList(r.data)).catch(() => toast.error('Failed to load campaigns')); }, []);
+  const load = useCallback(() => { adminCampaigns().then((r) => { setList(r.data); setFailed(false); }).catch(() => { setFailed(true); toast.error('Failed to load campaigns'); }); }, []);
   const loadWa = useCallback(() => { adminCampWaTemplates().then((r) => setWaTemplates(r.data)).catch(() => {}); }, []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -126,6 +135,22 @@ const AdminCampaigns = () => {
   };
 
   const isWa = form.channel === 'whatsapp';
+  const all = list || [];
+  const term = q.trim().toLowerCase();
+  const { rows, pager } = usePaged(all.filter((c) => (channel === 'all' || c.channel === channel) && (!term || (c.name || '').toLowerCase().includes(term))), 10, `${channel}|${term}`);
+  const inChannel = (k) => (list ? all.filter((c) => c.channel === k).length : undefined);
+  const columns = [
+    { key: 'name', label: 'Campaign', render: (c) => <span className="font-semibold adm-t1">{c.name}</span> },
+    { key: 'channel', label: 'Channel', render: (c) => cap(c.channel) },
+    { key: 'status', label: 'Status', render: (c) => <Pill s={c.status} /> },
+    { key: 'sent', label: 'Sent / total', className: 'text-right', render: (c) => <span className="whitespace-nowrap tabular-nums adm-t1">{num(c.stats?.sent)} / {num(c.stats?.total)}</span> },
+    { key: 'created_at', label: 'Created', render: (c) => <span className="whitespace-nowrap">{day(c.created_at)}</span> },
+    { key: 'actions', label: <span className="sr-only">Actions</span>, className: 'text-right', render: (c) => (
+      <div className="flex justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+        <Btn size="sm" variant="ghost" aria-label={`Details of ${c.name}`} onClick={() => openDetail(c)}>Details</Btn>
+        {['draft', 'scheduled'].includes(c.status) && <Btn size="sm" variant="outline" icon="send" aria-label={`Launch ${c.name}`} onClick={() => openLaunch(c)}>Launch</Btn>}
+      </div>) },
+  ];
 
   if (composing) return <AdminCampaignComposer onClose={() => { setComposing(false); load(); }} />;
   if (pushComposing) {
@@ -134,24 +159,25 @@ const AdminCampaigns = () => {
   }
 
   return (
-    <div>
-      <PageHeader title="Campaigns" subtitle="Targeted Email, WhatsApp & Push campaigns to consented segments."
+    <>
+    <div className="space-y-5">
+      <PageHeader title="Campaigns" subtitle="Email, WhatsApp and push messages to people who said yes to them."
         actions={<>
-          <Btn variant="outline" size="sm" onClick={() => setWaManage((v) => !v)}>WhatsApp templates</Btn>
-          <Btn variant="outline" size="sm" onClick={syncContacts}>Sync contacts</Btn>
-          <Btn variant="outline" size="sm" onClick={() => setBuilding(true)}>Template campaign</Btn>
-          {canPush() && <Btn variant="outline" size="sm" onClick={() => setPushComposing(true)}>Create Push</Btn>}
-          <Btn size="sm" onClick={() => setComposing(true)}>Create Email</Btn>
+          <Btn variant="outline" size="sm" icon="chat" aria-expanded={waManage} onClick={() => setWaManage((v) => !v)}>WhatsApp templates</Btn>
+          <Btn variant="outline" size="sm" icon="refresh" onClick={syncContacts}>Sync contacts</Btn>
+          <Btn variant="outline" size="sm" icon="file" onClick={() => setBuilding(true)}>Template campaign</Btn>
+          {canPush() && <Btn variant="outline" size="sm" icon="bell" onClick={() => setPushComposing(true)}>Create push</Btn>}
+          <Btn size="sm" icon="plus" onClick={() => setComposing(true)}>Create email</Btn>
         </>} />
 
       {/* WhatsApp template registry */}
       {waManage && (
-        <Card className="mb-6 max-w-2xl">
-          <p className="text-sm font-semibold adm-t1 mb-3">Approved AiSensy templates</p>
+        <Card>
+          <h2 className="!mb-3 text-base leading-6 font-bold adm-t1">Approved AiSensy templates</h2>
           <div className="space-y-1 mb-4">
             {waTemplates.map((t) => (
               <div key={t.id} className="flex items-center justify-between text-sm border-b adm-border last:border-0 py-1.5">
-                <span className="font-medium adm-t1">{t.name} <span className="adm-t3 font-mono text-xs">({t.aisensy_campaign_name})</span></span>
+                <span className="font-medium adm-t1">{t.name} <span className="text-[12px] adm-t3">({t.aisensy_campaign_name})</span></span>
                 <span className="text-[12px] adm-t3">{t.param_count} vars · {t.approval_status}</span>
               </div>
             ))}
@@ -168,14 +194,15 @@ const AdminCampaigns = () => {
       )}
 
       {building && (
-        <Card className="mb-6 max-w-2xl space-y-3">
-          <div><label className="block text-xs font-semibold adm-t3 mb-1">Channel</label>
+        <Card className="space-y-3">
+          <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">Template campaign</h2>
+          <div><label className={LABEL}>Channel</label>
             <MeetDropdown size="sm" ariaLabel="Channel" value={form.channel}
               onChange={(channel) => { setForm({ ...form, channel }); if (form.segment_id) previewCount(form.segment_id, channel); }}
               options={[{ value: 'email', label: 'Email' }, { value: 'whatsapp', label: 'WhatsApp' }]} /></div>
-          <div><label className="block text-xs font-semibold adm-t3 mb-1">Campaign name</label>
+          <div><label className={LABEL}>Campaign name</label>
             <input className="fb-input text-sm" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-          <div><label className="block text-xs font-semibold adm-t3 mb-1">Audience (segment)</label>
+          <div><label className={LABEL}>Audience (segment)</label>
             <MeetDropdown size="sm" ariaLabel="Audience segment" value={form.segment_id} placeholder="Select a segment…"
               onChange={(v) => { setForm({ ...form, segment_id: v }); previewCount(v, form.channel); }}
               options={segments.map((s) => ({ value: s.id, label: s.name }))} />
@@ -183,7 +210,7 @@ const AdminCampaigns = () => {
           </div>
 
           {isWa ? (
-            <div><label className="block text-xs font-semibold adm-t3 mb-1">Approved WhatsApp template</label>
+            <div><label className={LABEL}>Approved WhatsApp template</label>
               <MeetDropdown size="sm" ariaLabel="WhatsApp template" value={form.whatsapp_template_id} placeholder="Select a template…"
                 onChange={(v) => setForm({ ...form, whatsapp_template_id: v })}
                 options={waTemplates.map((t) => ({ value: t.id, label: `${t.name} (${t.param_count} vars)` }))} />
@@ -191,11 +218,11 @@ const AdminCampaigns = () => {
             </div>
           ) : (
             <>
-              <div><label className="block text-xs font-semibold adm-t3 mb-1">Email template</label>
+              <div><label className={LABEL}>Email template</label>
                 <MeetDropdown size="sm" ariaLabel="Email template" value={form.template_id} placeholder="Select a template…"
                   onChange={(v) => setForm({ ...form, template_id: v })}
                   options={templates.map((t) => ({ value: t.id, label: t.name }))} /></div>
-              <div><label className="block text-xs font-semibold adm-t3 mb-1">Subject override (optional)</label>
+              <div><label className={LABEL}>Subject override (optional)</label>
                 <input className="fb-input text-sm" value={form.subject_override} onChange={(e) => setForm({ ...form, subject_override: e.target.value })} /></div>
             </>
           )}
@@ -207,44 +234,38 @@ const AdminCampaigns = () => {
         </Card>
       )}
 
-      <div className="adm-card rounded-xl overflow-hidden">
-        <table className="adm-table w-full text-sm">
-          <thead><tr className="text-left text-[12px] adm-t3 border-b adm-border">
-            <th className="px-4 py-2.5">Campaign</th><th className="px-4 py-2.5">Channel</th><th className="px-4 py-2.5">Status</th>
-            <th className="px-4 py-2.5">Sent/Total</th><th className="px-4 py-2.5">Created</th><th className="px-4 py-2.5">Actions</th>
-          </tr></thead>
-          <tbody>
-            {list.map((c) => (
-              <tr key={c.id} className="border-b adm-border last:border-0 adm-hoverable">
-                <td className="px-4 py-2.5 font-medium adm-t1">
-                  <button onClick={() => openDetail(c)} className="hover:underline text-left">{c.name}</button>
-                </td>
-                <td className="px-4 py-2.5 text-xs capitalize adm-t2">{c.channel}</td>
-                <td className="px-4 py-2.5"><Pill s={c.status} /></td>
-                <td className="px-4 py-2.5 text-xs adm-t2">{(c.stats?.sent ?? 0)}/{(c.stats?.total ?? 0)}</td>
-                <td className="px-4 py-2.5 text-xs adm-t3">{c.created_at ? new Date(c.created_at).toLocaleDateString('en-IN') : '—'}</td>
-                <td className="px-4 py-2.5 text-xs">
-                  {['draft', 'scheduled'].includes(c.status)
-                    ? <button onClick={() => openLaunch(c)} className="text-maroon font-semibold hover:underline">Launch</button>
-                    : <span className="adm-t3">—</span>}
-                </td>
-              </tr>
-            ))}
-            {list.length === 0 && <tr><td colSpan="6" className="text-center text-sm adm-t3 py-8">No campaigns yet.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      {failed && (
+        <div role="alert" className="adm-badge-danger flex flex-wrap items-center justify-between gap-3 rounded-sm px-4 py-3 text-[13px]">
+          <span>Could not load the campaigns. Check your connection and try again.</span>
+          <Btn size="sm" variant="outline" icon="refresh" onClick={load}>Try again</Btn>
+        </div>
+      )}
+      <FilterBar className="!mb-0">
+        <SearchBox className="min-w-[220px] flex-1" placeholder="Search by name…" value={q} onChange={setQ} />
+        <Tabs label="Channel" value={channel} onChange={setChannel}
+          options={[['all', 'All', list?.length], ['email', 'Email', inChannel('email')], ['whatsapp', 'WhatsApp', inChannel('whatsapp')], ['push', 'Push', inChannel('push')]]} />
+      </FilterBar>
+      {!list ? !failed && <TableSkeleton rows={6} cols={6} /> : (
+        <Table columns={columns} rows={rows} rowKey={(c) => c.id} onRowClick={openDetail} footer={<Pager {...pager} noun="campaigns" />}
+          empty={(
+            <div className="px-6 py-12 text-center">
+              <p className="mb-1 text-sm font-semibold adm-t1">{all.length ? 'Nothing matches' : 'No campaigns yet'}</p>
+              <p className="mb-4 text-[13px] adm-t3">{all.length ? 'Try another name or channel.' : 'Write your first email and send yourself a test.'}</p>
+              {all.length ? <Btn size="sm" variant="outline" onClick={() => { setQ(''); setChannel('all'); }}>Clear filters</Btn> : <Btn size="sm" icon="plus" onClick={() => setComposing(true)}>Write an email</Btn>}
+            </div>)} />
+      )}
+    </div>
 
       {/* Campaign history / delivery detail */}
       {detailTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setDetailTarget(null)}>
-          <div className="adm-card rounded-xl w-full max-w-2xl max-h-[85vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label={detailTarget.name} className="adm-card rounded-md w-full max-w-3xl max-h-[85vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-4 py-3 border-b adm-border">
               <div>
-                <p className="text-sm font-semibold adm-t1">{detailTarget.name}</p>
-                <p className="text-[12px] adm-t3 capitalize">{detailTarget.channel} · {detailTarget.status}</p>
+                <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">{detailTarget.name}</h2>
+                <p className="text-[12px] adm-t3">{cap(detailTarget.channel)} · {cap(detailTarget.status)} · {day(detailTarget.created_at)}</p>
               </div>
-              <button onClick={() => setDetailTarget(null)} className="adm-t3 text-lg leading-none">×</button>
+              <button type="button" aria-label="Close" onClick={() => setDetailTarget(null)} className="grid h-9 w-9 shrink-0 place-items-center rounded-sm adm-t2 adm-hoverable adm-focus sm:!min-h-0"><Ic d={IC.x} size={16} /></button>
             </div>
 
             {!detail ? <SkeletonRows /> : (
@@ -261,14 +282,14 @@ const AdminCampaigns = () => {
                       const pct = (k === 'opened' || k === 'clicked') && d ? ` (${Math.round((detail.summary[k] / d) * 100)}%)`
                         : k === 'converted_pro' && detail.summary.clicked ? ` (${Math.round((detail.summary[k] / detail.summary.clicked) * 100)}% of taps)` : '';
                       return (
-                        <span key={k} className="text-[12px] px-2 py-1 rounded border adm-border adm-t2">
+                        <span key={k} className="text-[12px] px-2 py-1 rounded-xs border adm-border adm-t2">
                           {label}: <span className="font-semibold adm-t1">{detail.summary[k]}{pct}</span>
                         </span>
                       );
                     })}
                 </div>
                 <div className="overflow-auto">
-                  <table className="w-full text-xs">
+                  <table className="adm-table w-full text-[13px]">
                     <thead><tr className="text-left adm-t3 border-b adm-border sticky top-0 adm-card">
                       <th className="px-4 py-2">Name</th><th className="px-4 py-2">{detailTarget.channel === 'push' ? 'Devices' : 'Email'}</th><th className="px-4 py-2">Status</th><th className="px-4 py-2">Delivery</th>
                     </tr></thead>
@@ -297,10 +318,10 @@ const AdminCampaigns = () => {
       {/* Launch confirmation + typed-count guardrail */}
       {launchTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={closeLaunch}>
-          <div className="adm-card rounded-xl w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
-            <p className="text-sm font-semibold adm-t1 mb-1">Send “{launchTarget.name}”?</p>
+          <div role="dialog" aria-modal="true" aria-label={`Send ${launchTarget.name}`} className="adm-card rounded-md w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
+            <h2 className="!mb-1 text-base leading-6 font-bold adm-t1">Send “{launchTarget.name}”?</h2>
             {launchCount === null ? (
-              <p className="text-xs adm-t3 py-3">Counting recipients…</p>
+              <div role="status" className="py-3"><span className="sr-only">Counting recipients…</span><Skeleton className="h-4 w-56" /></div>
             ) : launchCount === -1 ? (
               <p className="text-xs text-[color:var(--adm-warn)] py-2">Couldn’t resolve the recipient count. You can still send, but double-check the audience first.</p>
             ) : (
@@ -313,7 +334,7 @@ const AdminCampaigns = () => {
             )}
             {needsTyped && (
               <div className="my-3">
-                <label className="block text-xs font-semibold adm-t3 mb-1">Large audience — type <span className="font-mono adm-t1">{launchCount}</span> to confirm</label>
+                <label className={LABEL}>Large audience — type <span className="adm-t1">{launchCount}</span> to confirm</label>
                 <input className="fb-input text-sm" value={launchTyped} onChange={(e) => setLaunchTyped(e.target.value)} placeholder={String(launchCount)} />
               </div>
             )}
@@ -326,7 +347,7 @@ const AdminCampaigns = () => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 
