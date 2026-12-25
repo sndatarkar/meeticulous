@@ -612,7 +612,6 @@ export const notifyFeatureInterest = (feature) => API.post('/host/feature-intere
 export const getTransactions    = (params)    => API.get('/vendor/transactions', { params });
 export const getPayoutBalance   = ()          => API.get('/vendor/payout/balance');
 export const getPayoutRequests  = ()          => API.get('/vendor/payout/requests');
-export const requestPayout      = (data)      => API.post('/vendor/payout/request', data);
 export const toggleService      = (id)        => API.put(`/vendor/services/${id}/toggle`);
 
 // ── Refer & Earn (host-refers-host) ───────────────────────────

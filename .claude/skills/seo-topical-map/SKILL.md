@@ -32,7 +32,7 @@ Verify the target page opens its answer **answer-first** (self-contained 1–2 s
 FAQPage-backed FAQ — if not, that's a fix, not just a gap.
 
 ## Step 4 — Reconcile against REAL supply (the step everyone skips)
-Run (read-only, aggregates only, prod `ayjhlwyzszykqtnaktpb`):
+Run (read-only, aggregates only, live `spquowzrefozmrzoszkf`):
 `select primary_category, count(*) from profiles where role='host' and is_verified
  and coalesce(is_indexable,true) group by 1 order by 2 desc`.
 - Industry/directory pages for a category with **~0 hosts** are thin doorway pages — do NOT prioritise

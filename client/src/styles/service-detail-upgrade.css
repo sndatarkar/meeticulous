@@ -543,7 +543,7 @@
   font-weight: 800;
   font-size: 20px;
   line-height: 1.2;
-  letter-spacing: -0.025em;
+  letter-spacing: var(--ls-heading);
   color: var(--mt-cream);
 }
 
@@ -771,6 +771,7 @@
   font-weight: 800;
   font-size: 15.5px;
   line-height: 1.25;
+  letter-spacing: var(--ls-heading);
   color: var(--mt-ink);
 }
 

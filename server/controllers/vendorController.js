@@ -2,13 +2,12 @@
  * vendorController.js
  * Vendor-specific dashboard operations:
  *   - Transactions list
- *   - Payout / withdrawal requests
+ *   - Payout balance and history
  *   - Service soft-disable/enable
  */
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
 const platformConfig = require('../services/platformConfig');
-const { formatInr } = require('../utils/bookingEmailExtras');
 const { computeSettlementBalance } = require('../services/settlementService');
 const { sanitizeLikeTerm } = require('../utils/searchSanitize');
 const { canActivateMore, canAddFreeService } = require('../middleware/planMiddleware');
@@ -91,9 +90,9 @@ const getPayoutBalance = async (req, res) => {
     const { clearingDays } = await platformConfig.getConfig();
     const balance = await computeSettlementBalance(hostId, clearingDays);
 
-    // A payout requires approved KYC (requestPayout enforces it). Until then matured
+    // A payout requires approved KYC. Until then matured
     // funds are HELD, not withdrawable — surface them as `heldForKyc` with available=0
-    // so the UI never offers a withdraw the API will 403. This matters once a host can
+    // so the UI never calls unverified money ready. This matters once a host can
     // take paid bookings BEFORE KYC (paid_booking_without_pan): the money accrues and
     // waits for verification instead of looking spendable.
     const { data: kyc } = await supabaseAdmin
@@ -131,62 +130,11 @@ const getPayoutRequests = async (req, res) => {
   }
 };
 
-// POST /api/vendor/payout/request
-const requestPayout = async (req, res) => {
-  try {
-    const { amount, notes } = req.body;
-    const hostId = req.user.id;
-
-    if (!amount || isNaN(amount) || parseFloat(amount) < 1) {
-      return res.status(400).json({ message: 'Minimum withdrawal amount is ₹1' });
-    }
-
-    // KYC gate (server-side, v3.77): the client already hides withdrawal behind
-    // approved KYC (Payouts.jsx), but the API must enforce it too — a direct call
-    // otherwise bypasses identity verification (and could drain referral cash).
-    const { data: kyc } = await supabaseAdmin
-      .from('kyc_submissions').select('status').eq('user_id', hostId).maybeSingle();
-    if (!kyc || kyc.status !== 'approved') {
-      return res.status(403).json({ message: 'Complete KYC verification before requesting a payout.' });
-    }
-
-    const { clearingDays } = await platformConfig.getConfig();
-    const { available } = await computeSettlementBalance(hostId, clearingDays);
-
-    if (parseFloat(amount) > available) {
-      return res.status(400).json({
-        message: `Cannot exceed available balance of ${formatInr(Math.round(available))}`,
-      });
-    }
-
-    const { data, error } = await supabaseAdmin
-      .from('payout_requests')
-      .insert({
-        host_id: hostId,
-        amount: parseFloat(amount),
-        notes: notes || '',
-        status: 'pending',
-        created_at: new Date().toISOString(),
-      })
-      .select()
-      .single();
-
-    if (error) {
-      // TOCTOU guard: the partial unique index (v3.16) rejects a second concurrent
-      // open request for the same host — so even if two requests both pass the
-      // available-balance check above, only one row is created.
-      if (error.code === '23505' || /duplicate key|unique constraint/i.test(error.message || '')) {
-        return res.status(409).json({
-          message: 'You already have a payout request in progress. Please wait for it to be processed.',
-        });
-      }
-      return safeError(res, error);
-    }
-    res.status(201).json(data);
-  } catch (error) {
-    safeError(res, error);
-  }
-};
+// POST /api/vendor/payout/request — closed. Payouts are automatic (host agreement 7.3), and a
+// host cannot request one. 410 rather than no route, so an old client gets the reason.
+const requestPayout = async (req, res) => res.status(410).json({
+  message: 'Payouts are automatic. There is nothing to request.',
+});
 
 // ─── SERVICE TOGGLE ───────────────────────────────────────────────────────────
 
