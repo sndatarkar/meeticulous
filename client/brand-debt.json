@@ -43,7 +43,6 @@
     "colour": 9
   },
   "components/admin/seo/SeoDashboard.jsx": {
-    "offPalette": 8,
     "rawErrorToast": 1
   },
   "components/admin/seo/SeoList.jsx": {
@@ -703,7 +702,7 @@
     "rawErrorToast": 2
   },
   "pages/admin/AdminSeo.jsx": {
-    "rawErrorToast": 6
+    "rawErrorToast": 4
   },
   "pages/admin/AdminServiceCategories.jsx": {
     "rawErrorToast": 3
