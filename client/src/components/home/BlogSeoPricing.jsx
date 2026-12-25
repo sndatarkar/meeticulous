@@ -1,55 +1,41 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, animate, useReducedMotion } from "framer-motion";
-import { Check } from "lucide-react";
-import { PRICES, FOUNDING_PRICE_LINE,
-  FREE_PLAN,
+import { animate, useReducedMotion } from "framer-motion";
+import { ArrowRight, Bell, CalendarRange, CalendarSync, Check, Headset, Repeat, Sparkles, TrendingUp, Users } from "lucide-react";
+import {
+  CARD_FEATURES,
   PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVING,
-  PREMIUM_YEARLY_MONTHLY_EQUIV,
   PREMIUM_PLAN_USD,
-  PREMIUM_USD_YEARLY_PER_MONTH,
-  STARTER_COMMISSION_PCT,
+  PRICES,
+  breakEvenFor,
+  proPriceNow,
 } from "../../data/plans";
 import { getPricingRegion } from "../../lib/pricingRegion";
+import useFoundingSpots from "../../hooks/useFoundingSpots";
+import "./planCards.css";
 
-/* Homepage pricing — BlogSEO-style wide cards. Each plan is one card: a features
-   page on the LEFT (plan name, blurb, two-column checklist) and a price panel on
-   the RIGHT (per-card billing toggle, big price, CTA). Same data + rules as
-   components/pricing/PricingCards and the old NotebookPricing it replaced:
-   - Pro on top, Starter below it. Starter always shows (founder 2026-11-28,
-     overriding the interim fee-only hide); only Pro has a billing toggle
-   - outside India → USD list price + "Get early access" (no USD checkout yet)
-   - Pro shows the charge for the selected billing period */
+/* The two plan cards, on the homepage and /pricing (founder 2026-12-25: two vertical
+   cards, side by side). Rules:
+   - Starter first, and the plan name always comes before its price
+   - Starter always shows (founder 2026-11-28); only Pro has a billing switch
+   - the big Pro price is what checkout charges today: the founding price while places
+     are open, the standard price once they are gone or the count is not known
+   - outside India → USD list price + "Get early access" (no USD checkout yet) */
 
 const ROUTE_START = "/become-a-host"; // must match Home.jsx
+const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 
-/* Small "Billed yearly" switch (off = monthly, on = yearly). */
-function BillToggle({ yearly, onChange }) {
-  const reduce = useReducedMotion();
+// One icon per CARD_FEATURES.premium line, in the same order.
+const PRO_ICONS = [Bell, CalendarSync, Users, CalendarRange, Repeat, TrendingUp, Sparkles, Headset];
+
+/** Monthly / Yearly, with a thumb that slides. `onBrand` = on the maroon card. */
+export function BillingSwitch({ yearly, onChange, onBrand = false }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={yearly}
-      aria-label="Billed yearly"
-      onClick={() => onChange(!yearly)}
-      className="inline-flex items-center gap-2.5 text-sm font-semibold text-ink"
-    >
-      <span
-        className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors ${
-          yearly ? "bg-maroon" : "bg-neutral-300"
-        }`}
-      >
-        <motion.span
-          layout
-          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 32 }}
-          className={`absolute h-4 w-4 rounded-full bg-white shadow-sm ${yearly ? "right-1" : "left-1"}`}
-        />
-      </span>
-      {/* Stable label: a switch names its ON state; the price suffix shows the period. */}
-      Billed yearly
-    </button>
+    <div role="group" aria-label="Pro billing" className={`plan-switch ${onBrand ? "plan-switch--brand" : ""}`} data-yearly={yearly}>
+      <span aria-hidden="true" className="plan-switch__thumb" />
+      <button type="button" aria-pressed={!yearly} onClick={() => onChange(false)}>Monthly</button>
+      <button type="button" aria-pressed={yearly} onClick={() => onChange(true)}>Yearly</button>
+    </div>
   );
 }
 
@@ -122,170 +108,99 @@ function OdometerPrice({ value, currency, locale }) {
   );
 }
 
-const compactLists = {
-  free: [
-    "Unlimited paid services & bookings",
-    "Booking page & UPI payments",
-    "24h and 1h reminders",
-    "WhatsApp reminders (14 days)",
-    "Online & in-person sessions",
-    "Unlimited digital products",
-    "Unlimited video courses",
-    "Unlimited coupons",
-    "Day 3 rebooking reminders",
-    "Bank payouts",
-  ],
-  premium: [
-    `${PRICES.proCut} appointment commission on Pro`,
-    "No monthly appointment cap",
-    `${PRICES.proGoods} on products & courses`,
-    `${PRICES.proGoods} on memberships`,
-    "WhatsApp booking reminders",
-    "Guest rescheduling & alerts",
-    "Client history & exports",
-    "Day 21 rebooking reminders",
-    "Forecasts & benchmarks",
-    "Client win-back tools",
-    "Daily & weekly booking limits",
-    "Booking limits per guest",
-    "Unlimited AI service writing",
-    "Priority support",
-  ],
-};
-
-function PlanCard({
-  plan,
-  compactFeatures,
-  intro,
-  amount,
-  currency,
-  locale,
-  suffix,
-  note,
-  offer,
-  cta,
-  ctaTo,
-  yearly,
-  onToggle,
-  chip,
-  Heading,
-}) {
+function Rates({ rows }) {
   return (
-    <div className="overflow-hidden rounded-3xl border border-black/5 bg-white shadow-[0_24px_60px_-34px_rgba(61,5,22,0.4)]">
-      <div className="grid lg:grid-cols-[1.4fr_1fr]">
-        {/* LEFT — who it's for + what's included */}
-        <div className={compactFeatures ? "p-7 sm:p-10 lg:max-xl:px-6" : "p-7 sm:p-10"}>
-          <Heading className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            {plan.name} Plan
-          </Heading>
-          <p className="mt-4 max-w-[480px] text-[15px] leading-relaxed text-muted">
-            {plan.persona.blurb}
-          </p>
-
-          <p className="mt-8 font-semibold text-maroon">
-            {intro.lead}{" "}
-            <span className="underline decoration-maroon/40 decoration-2 underline-offset-4">
-              {intro.accent}
-            </span>
-          </p>
-          <div className="mt-3 h-px w-full bg-black/5" />
-
-          <ul className={`mt-5 grid gap-y-3 sm:grid-cols-2 ${compactFeatures ? "gap-x-4" : "gap-x-8"}`}>
-            {(compactFeatures ? compactLists[plan.slug] : plan.features).map((f) => (
-              <li key={f} className={`flex items-start text-neutral-700 ${compactFeatures ? "gap-2 text-sm xl:text-[15px]" : "gap-2.5 text-[15px]"}`}>
-                <Check size={18} className="mt-0.5 flex-shrink-0 text-maroon" aria-hidden />
-                <span>{f}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* RIGHT — price + CTA */}
-        <div className={`flex flex-col justify-center border-black/5 bg-cream p-7 text-center sm:p-10 lg:border-l ${compactFeatures ? "max-lg:order-first max-lg:border-b" : "max-lg:border-t"}`}>
-          <div className="flex items-center justify-between gap-3">
-            {onToggle && <BillToggle yearly={yearly} onChange={onToggle} />}
-            {chip && (
-              <span className="ml-auto rounded-full bg-maroon/10 px-2.5 py-1 text-xs font-bold text-maroon">
-                {chip}
-              </span>
-            )}
+    <div className="plan-rates">
+      <p>We take</p>
+      <dl>
+        {rows.map(([rate, of]) => (
+          <div key={of}>
+            <dd>{rate}</dd>
+            <dt>{of}</dt>
           </div>
-
-          <p className="mt-6 flex items-baseline justify-center gap-1.5">
-            <span className="font-display text-5xl font-extrabold text-ink sm:text-6xl">
-              <OdometerPrice value={amount} currency={currency} locale={locale} />
-            </span>
-            <span className="text-left text-sm font-semibold leading-tight text-muted">{suffix}</span>
-          </p>
-          <p className="mt-2 text-sm text-muted" aria-live={onToggle ? "polite" : undefined}>{note}</p>
-          {offer && <p className="mt-3 text-sm font-semibold text-maroon">{offer}</p>}
-
-          <Link
-            to={ctaTo}
-            className="mt-7 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-maroon px-6 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 hover:no-underline"
-          >
-            {cta}
-          </Link>
-          <p className="mt-4 text-xs text-muted">Cancel anytime. No contracts.</p>
-        </div>
-      </div>
+        ))}
+      </dl>
     </div>
   );
 }
 
-// headingAs: the plan-name level. h3 under a section h2 (Home); /pricing passes
-// "h2" because the cards sit straight under its h1 (no h1 → h3 skip).
-export default function BlogSeoPricing({ startLabel = "Get Started - Free", headingAs = "h3", compactFeatures = false }) {
+// headingAs: the plan-name level (h3, because both pages have a section h2 above).
+export default function BlogSeoPricing({ startLabel = "Get your booking link", headingAs: Heading = "h3" }) {
   const [yearly, setYearly] = useState(true);
   const [intl] = useState(() => getPricingRegion() === "INTL");
+  const open = Boolean(useFoundingSpots()?.open) && !intl;
 
-  const prices = intl ? PREMIUM_PLAN_USD : PREMIUM_PLAN;
   const currency = intl ? "$" : "₹";
-  const period = yearly ? "year" : "month";
-  const amount = yearly ? prices.yearly : prices.monthly;
   const locale = intl ? "en-US" : "en-IN";
-  const monthlyEquivalent = intl ? PREMIUM_USD_YEARLY_PER_MONTH.toFixed(2) : PREMIUM_YEARLY_MONTHLY_EQUIV;
-  const taxNote = intl ? "USD" : "incl. GST";
-  const proNote = yearly
-    ? `Equivalent to ${currency}${monthlyEquivalent}/month · ${taxNote}`
-    : `Billed monthly · ${taxNote}`;
-  const proSave = intl
-    ? `$${PREMIUM_PLAN_USD.monthly * 12 - PREMIUM_PLAN_USD.yearly} / year`
-    : `₹${PREMIUM_ANNUAL_SAVING.toLocaleString("en-IN")} / year`;
+  const usd = yearly ? PREMIUM_PLAN_USD.yearly : PREMIUM_PLAN_USD.monthly;
+  const amount = intl ? usd : proPriceNow(yearly, open);
+  const period = yearly ? "a year" : "a month";
+  const founding = open && yearly;
+
+  const why = intl
+    ? "When bookings pile up and you want help running them."
+    : `When ${PRICES.starterCut} costs more than ${rupees(amount)} ${period}. That's about ${rupees(breakEvenFor(amount, yearly))} a month in bookings.`;
+  const less = (intl ? PREMIUM_PLAN_USD.monthly : PREMIUM_PLAN.monthly) * 12 - amount;
+  const lead = founding
+    ? `Founding price, then ${PRICES.proYear} a year for new customers.`
+    : yearly
+    ? `${currency}${less.toLocaleString(locale)} less than paying monthly for a year.`
+    : "Pay as you go. Switch to yearly any time.";
+  const small = founding
+    ? "It stays yours for as long as you stay subscribed. GST included."
+    : intl ? "Billed in US dollars." : "GST included. Cancel any time.";
 
   return (
-    <div className="space-y-6 lg:space-y-8">
-      <PlanCard
-        plan={PREMIUM_PLAN}
-        compactFeatures={compactFeatures}
-        intro={{ lead: "Everything in Starter,", accent: "plus" }}
-        amount={amount}
-        currency={currency}
-        locale={locale}
-        suffix={`/ ${period}`}
-        note={proNote}
-        offer={yearly && !intl ? FOUNDING_PRICE_LINE : undefined}
-        cta={intl ? "Get early access" : "Start on Pro"}
-        ctaTo={intl ? "/contact" : `${ROUTE_START}?plan=premium`}
-        yearly={yearly}
-        onToggle={setYearly}
-        chip={yearly ? `Save ${proSave}` : undefined}
-        Heading={headingAs}
-      />
-      <PlanCard
-        plan={FREE_PLAN}
-        compactFeatures={compactFeatures}
-        intro={{ lead: "What you get", accent: "for free" }}
-        amount={0}
-        currency={currency}
-        locale={locale}
-        suffix="/ forever"
-        note={`We take ${STARTER_COMMISSION_PCT}% Meeticulous platform commission only when you get paid. Nothing when you don't.`}
-        cta={startLabel}
-        ctaTo={ROUTE_START}
-        chip="Always free"
-        Heading={headingAs}
-      />
+    <div className="plan-cards">
+      <article className="plan-card">
+        <img className="plan-mascot" src="/pricing/ankur.webp" width="238" height="368" alt="" loading="lazy" />
+        <header>
+          <Heading>Starter</Heading>
+          <p>When you&apos;re starting out, and for as long as it suits you.</p>
+        </header>
+        <div className="plan-price">
+          <p><OdometerPrice value={0} currency={currency} locale={locale} /> <span>for good</span></p>
+          <p>We earn only when you get paid.</p>
+          <p>No card, no trial, no time limit.</p>
+        </div>
+        <Link to={ROUTE_START} className="mt-btn mt-btn--secondary mt-btn--l mt-btn--block">{startLabel}</Link>
+        <Rates rows={[[PRICES.starterCut, "of each appointment"], [PRICES.starterGoods, "of products, courses and memberships"]]} />
+        <div className="plan-list">
+          <p>What you get</p>
+          <ul>
+            {CARD_FEATURES.free.map((f) => <li key={f}><Check size={20} aria-hidden="true" />{f}</li>)}
+          </ul>
+        </div>
+      </article>
+
+      <article className="plan-card plan-card--pro">
+        <img className="plan-mascot" src="/pricing/tara.webp" width="344" height="368" alt="" loading="lazy" />
+        <header>
+          <div>
+            <Heading>Pro</Heading>
+            <BillingSwitch yearly={yearly} onChange={setYearly} onBrand />
+          </div>
+          <p>{why}</p>
+        </header>
+        <div className="plan-price" aria-live="polite">
+          <p><OdometerPrice value={amount} currency={currency} locale={locale} /> <span>{period}</span></p>
+          <p>{lead}</p>
+          <p>{small}</p>
+        </div>
+        <Link to={intl ? "/contact" : `${ROUTE_START}?plan=premium`} className="mt-btn mt-btn--onbrand mt-btn--l mt-btn--block">
+          {intl ? "Get early access" : "Start on Pro"} <ArrowRight size={20} aria-hidden="true" />
+        </Link>
+        <Rates rows={[[PRICES.proCut, "of each appointment"], [PRICES.proGoods, "of products, courses and memberships"]]} />
+        <div className="plan-list">
+          <p>Everything in Starter, plus</p>
+          <ul>
+            {CARD_FEATURES.premium.map((f, i) => {
+              const Icon = PRO_ICONS[i];
+              return <li key={f}><Icon size={20} aria-hidden="true" />{f}</li>;
+            })}
+          </ul>
+        </div>
+      </article>
     </div>
   );
 }

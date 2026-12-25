@@ -2,13 +2,18 @@ import { describe, it, expect } from 'vitest';
 import {
   resultsFor, pickWinner, annualSaving, deltaVsFree, premiumCrossover,
   freeCommissionPerYear, annualBookings, ANNUAL_FEE, platformFeesPerYear,
-  bookingsBelowBand, proBandCommissionPerYear, otherPlatformAnnual,
+  bookingsBelowBand, proBandCommissionPerYear, otherPlatformAnnual, monthlyPlanCosts,
 } from '../earningsCalc';
 import { PREMIUM_PLAN } from '../../data/plans';
 
 const byKey = (results, key) => results.find((r) => r.plan.key === key);
 
 describe('earningsCalc', () => {
+  it('compares one month on both plans, goods included', () => {
+    expect(monthlyPlanCosts({ appointments: 10000, goods: 1000, proPerMonth: 100 })).toEqual({ starter: 1020, pro: 160, saves: 860 });
+    expect(monthlyPlanCosts({ appointments: 0, proPerMonth: 100 })).toEqual({ starter: 0, pro: 100, saves: -100 });
+  });
+
   it('annual fees come from the single pricing source, GST-inclusive', () => {
     expect(ANNUAL_FEE.free).toBe(0);
     expect(ANNUAL_FEE.premium).toBe(PREMIUM_PLAN.yearly); // 1199

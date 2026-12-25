@@ -855,7 +855,7 @@ const HOME_CONTENT = {
   pricing: {
     title: "We earn when you do.",
     accent: "Or you pay us rent.",
-    sub: `Starter has no monthly fee and takes ${STARTER_COMMISSION_PCT}% of each paid appointment. Pro is ${PRO_YEAR} a year and takes ${PRICES.proCut} of your appointments. Gateway charges and taxes are separate on both. Once you take more than about ${PRICES.breakEvenYearly} a month in bookings, yearly Pro is the cheaper plan.`,
+    sub: `Starter has no monthly fee and takes ${STARTER_COMMISSION_PCT}% of each paid appointment. Pro is one flat price and takes ${PRICES.proCut} of your appointments. Gateway charges and taxes are separate on both.`,
   },
   trust: {
     title: "They're your clients.",

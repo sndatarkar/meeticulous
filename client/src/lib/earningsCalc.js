@@ -167,3 +167,14 @@ export function premiumCrossover(earning) {
   if (price <= 0) return Infinity;
   return Math.ceil(ANNUAL_FEE.premium / (rate * price * 12));
 }
+
+// The /pricing calculator: what each plan costs in one month, for the same sales.
+// Gateway charges and TDS on appointments are the same on both plans, so they are
+// left out. `proPerMonth` is the Pro price spread over a month.
+export function monthlyPlanCosts({ appointments, goods = 0, proPerMonth }) {
+  const cost = (plan, fee) => round2(
+    (Number(appointments) || 0) * plan.charge.commissionRate + (Number(goods) || 0) * plan.goodsRate + fee,
+  );
+  const [starter, pro] = [cost(CALC_PLANS[0], 0), cost(CALC_PLANS[1], proPerMonth)];
+  return { starter, pro, saves: round2(starter - pro) };
+}
