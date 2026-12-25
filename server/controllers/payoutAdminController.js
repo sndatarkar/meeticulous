@@ -18,10 +18,11 @@ const platformConfig = require('../services/platformConfig');
 const payoutRail = require('../services/payoutRail');
 const payoutReconciler = require('../services/payoutReconciler');
 const { runLocked } = require('../utils/jobLock');
+const { REWARD_PAYOUT_NOTE } = require('../services/referralService');
 
 const now = () => new Date().toISOString();
 
-// Minimum available balance a host can withdraw (mirrors vendorController.requestPayout).
+// Smallest amount that can be paid out (routeAutoPayoutService MIN_TRANSFER_RUPEES).
 const MIN_WITHDRAWAL = 1;
 
 const fetchPayout = async (id) => {
@@ -140,6 +141,12 @@ const releasePayoutViaRoute = async (req, res) => {
     // Same segregation of duties as markPayoutPaid — approver ≠ releaser.
     if (p.approved_by && p.approved_by === req.admin.id) {
       return res.status(403).json({ message: 'A different admin must release a payout you approved.' });
+    }
+
+    // The rail pays bookings. A reward has no booking: this would pay the host's bookings and
+    // record the reward as paid.
+    if (p.notes === REWARD_PAYOUT_NOTE) {
+      return res.status(409).json({ message: 'Pay a referral reward by bank transfer, then use Mark Paid.' });
     }
 
     const { feeOnlyMode } = await platformConfig.getConfig();

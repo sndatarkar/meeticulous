@@ -41,15 +41,15 @@ Yes. Set the price to 0. Buyers enter their details and a verification code, the
 
 ## How much commission does Meeticulous take on digital products?
 
-**12% on Starter and 6% on Pro, everything included.** The payment gateway fee and TDS/TCS are on us, so you keep exactly 88% (Starter) or 94% (Pro) of what the buyer pays: ₹880 or ₹940 on a ₹1,000 product. See [Pricing and commission](/help/docs/pricing-and-commission).
+**{{starterGoods}} on Starter and {{proGoods}} on Pro, everything included.** The payment gateway fee and TDS/TCS are on us, so you keep exactly {{starterGoodsKept}} (Starter) or {{proGoodsKept}} (Pro) of what the buyer pays: {{starterGoodsOn1000}} or {{proGoodsOn1000}} on a ₹1,000 product. See [Pricing and commission](/help/docs/pricing-and-commission).
 
 ## Does the buyer pay any extra fee on a digital product?
 
-No. The buyer pays exactly the price you set, with no Platform Fee on products. The ₹10 Platform Fee applies only to appointments.
+No. The buyer pays exactly the price you set, with no Platform Fee on products. The {{platformFee}} Platform Fee applies only to appointments.
 
 ## Do I need a paid plan to sell digital products?
 
-No. Digital products are on both plans, including the free Starter plan. Pro lowers the commission from 12% to 6%.
+No. Digital products are on both plans, including the free Starter plan. Pro lowers the commission from {{starterGoods}} to {{proGoods}}.
 
 ## How many digital products can I sell?
 

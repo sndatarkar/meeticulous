@@ -21,7 +21,7 @@ export const chargeFor = (plan, cadence, foundingOpen = false) => {
 
 /** Paid appointments a month at which Starter's commission equals this charge. */
 export const breakEven = (charge, cadence) =>
-  Math.ceil((cadence === 'annual' ? charge / 12 : charge) / (STARTER_COMMISSION_PCT / 100));
+  Math.round((cadence === 'annual' ? charge / 12 : charge) / (STARTER_COMMISSION_PCT / 100));
 
 // Every line maps to a PLAN_MATRIX row where Starter and Pro differ. Never add a
 // benefit Starter already has (the 1-hour reminder was listed here once; it is free).

@@ -16,15 +16,19 @@
 const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const planService = require('./planService');
+const { fetchAll } = require('../lib/fetchAll');
 
 const nowIso = () => new Date().toISOString();
 
-/** Active reward rule for a (plan, cadence), or null. */
+// Marks a payout_requests row as a referral reward (read by payoutAdminController too).
+const REWARD_PAYOUT_NOTE = 'Referral reward';
+
+/** Active reward rule for a (plan, cadence), or null. Founding Pro is Pro at another price: same rule. */
 async function getActiveRule(plan, cadence) {
   const { data } = await supabaseAdmin
     .from('referral_reward_rules')
     .select('*')
-    .eq('referred_plan', plan)
+    .eq('referred_plan', plan === 'premium_founding' ? 'premium' : plan)
     .eq('cadence', cadence)
     .eq('active', true)
     .maybeSingle();
@@ -211,7 +215,7 @@ async function releaseDue(nowMs = Date.now()) {
               emailData: { first_name: firstName, reward_amount: amount },
               inApp: {
                 title: 'Referral reward released',
-                body: `You earned ${amount} — it's in your withdrawable balance.`,
+                body: `You earned ${amount} — it's in your payout balance.`,
                 link: '/dashboard/referrals',
               },
             },
@@ -221,6 +225,59 @@ async function releaseDue(nowMs = Date.now()) {
     }
   }
   return { released, clawed };
+}
+
+/**
+ * Put released rewards in the admin payout queue. Automatic transfers only follow a
+ * guest's payment, and a reward has none, so an admin pays it by bank transfer and
+ * records the reference (Admin → Payouts → Approve → Mark Paid).
+ *
+ * Owed = released cash rewards − every reward payout ever queued. A refused one counts as
+ * handled, so it never comes back by itself. Hosts without approved KYC wait. Any failed
+ * read throws: treating it as "nothing queued yet" would pay a host twice. One open payout
+ * per host is enforced by the database (v3.16); a clash simply waits for the next run.
+ *
+ * @returns {Promise<{queued:number}>}
+ */
+async function queueRewardPayouts() {
+  const rows = async (build, what) => {
+    const { data, error } = await fetchAll(build);
+    if (error) throw new Error(`referral payouts: ${what} read failed: ${error.message}`);
+    return data;
+  };
+  const rewards = await rows(() => supabaseAdmin.from('referrals')
+    .select('referrer_id, reward_value').eq('status', 'rewarded').eq('reward_type', 'cash_inr').order('id'), 'referrals');
+  if (!rewards.length) return { queued: 0 };
+
+  const paise = new Map(); // host → owed, in paise so sums stay exact
+  const add = (host, amount) => paise.set(host, (paise.get(host) || 0) + Math.round((Number(amount) || 0) * 100));
+  for (const r of rewards) add(r.referrer_id, Math.max(0, Number(r.reward_value) || 0));
+  const handled = await rows(() => supabaseAdmin.from('payout_requests')
+    .select('host_id, amount').eq('notes', REWARD_PAYOUT_NOTE).order('id'), 'payout_requests');
+  for (const p of handled) if (paise.has(p.host_id)) add(p.host_id, -Number(p.amount));
+  const verified = new Set((await rows(() => supabaseAdmin.from('kyc_submissions')
+    .select('user_id').eq('status', 'approved').order('user_id'), 'kyc_submissions')).map((k) => k.user_id));
+
+  let queued = 0, total = 0;
+  for (const [hostId, owed] of paise) {
+    if (owed < 100 || !verified.has(hostId)) continue;
+    const { error } = await supabaseAdmin.from('payout_requests')
+      .insert({ host_id: hostId, amount: owed / 100, notes: REWARD_PAYOUT_NOTE, status: 'pending', created_at: nowIso() });
+    if (error) {
+      if (error.code !== '23505') console.error(`referral payout not queued (${hostId}):`, error.message);
+      continue;
+    }
+    queued++; total += owed;
+  }
+  if (queued) {
+    require('../utils/adminAlert').adminAlert({
+      key: 'referral_payouts_queued',
+      subject: `${queued} referral reward${queued === 1 ? '' : 's'} to pay`,
+      lines: [`Total: ₹${(total / 100).toLocaleString('en-IN')}.`, 'Approve each one, pay it by bank transfer, then use Mark Paid with the reference. A different admin must do the second step.'],
+      link: `${process.env.CLIENT_URL || 'https://meeticulous.com'}/admin/finance/payouts`,
+    });
+  }
+  return { queued };
 }
 
 /** Host dashboard payload: referral code, stats, and the referral list. */
@@ -251,4 +308,4 @@ async function getMine(hostId) {
   };
 }
 
-module.exports = { capture, onReferredCharge, releaseDue, getMine, getActiveRule, countPaidCharges };
+module.exports = { REWARD_PAYOUT_NOTE, queueRewardPayouts, capture, onReferredCharge, releaseDue, getMine, getActiveRule, countPaidCharges };

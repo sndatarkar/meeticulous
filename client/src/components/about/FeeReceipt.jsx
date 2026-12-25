@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { CALC_PLANS, computeMorBreakdown, TDS_RATE } from "../../lib/morPricing";
-import { PLATFORM_FEE_LABEL } from "../../data/plans";
+import { PLATFORM_FEE_LABEL, PRICES } from "../../data/plans";
 import { receipt } from "./aboutContent";
 import useGsapReveal from "./useGsapReveal";
 
@@ -88,7 +88,7 @@ export default function FeeReceipt() {
             <dl className="mt-4 divide-y divide-dashed divide-ink/15">
               <Line label="Your price" value={money(bill.targetEarning)} />
               <Line label={`Our commission (${pct(plan.charge.commissionRate)})`} value={less(bill.commission)} />
-              <Line label={`Payment gateway (about ${pct(plan.charge.pgRate)})`} value={less(bill.pgCharge)} />
+              <Line label={`Payment gateway, ${PRICES.gatewayFull}`} value={less(bill.pgCharge)} />
               <Line label={`TDS, held back for income tax (${pct(TDS_RATE)})`} value={less(bill.tds)} />
               <div className="flex items-baseline justify-between gap-4 pt-4">
                 <dt className="text-base font-semibold text-ink">You receive</dt>

@@ -3,6 +3,7 @@
 import { Link } from 'react-router-dom';
 import { COMPETITORS, CALENDLY_STANDARD } from '../../../data/competitors';
 import { STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../../../data/plans';
+import { EXAMPLE_PAYOUTS } from '../../../lib/morPricing.js';
 
 export const C = COMPETITORS.calendly;
 
@@ -24,8 +25,8 @@ export const BOOKING_FEE_TAXABLE = 8.47; // 10 / 1.18, GST backed out (pricingEn
 export const BOOKING_FEE_GST = 1.53;     // the remainder
 export const EXAMPLE_PRICE = 1000;
 export const EXAMPLE_TOTAL = EXAMPLE_PRICE + BOOKING_FEE;
-export const EXAMPLE_PAYOUT = '₹978.80';
-export const EXAMPLE_PAYOUT_FREE = '₹888.80'; // same booking on Starter, after its 9% commission (/host-fees 5.2)
+export const EXAMPLE_PAYOUT = EXAMPLE_PAYOUTS.pro;
+export const EXAMPLE_PAYOUT_FREE = EXAMPLE_PAYOUTS.starter; // same booking on Starter, after its 9% commission (/host-fees 5.2)
 
 const ROUTE_START = '/become-a-host';
 

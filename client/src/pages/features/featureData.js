@@ -16,6 +16,7 @@
 
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
 import { pickTestimonials } from '../../data/testimonials.js';
+import { PRICES } from '../../data/plans.js';
 
 // Shared social proof: real, consented hosts only (data/testimonials.js).
 // Invented host voices removed 2026-12-10 (search readiness P0).
@@ -231,7 +232,7 @@ export const FEATURES = [
     stats: [
       { value: "0", label: "payment failures on verified UPI" },
       { value: "₹0", label: "setup fee to start accepting payments" },
-      { value: "0%", label: "Meeticulous platform commission on Pro appointments" },
+      { value: PRICES.proCut, label: "Meeticulous platform commission on Pro appointments" },
     ],
     benefits: {
       heading: "Upfront payment, without chasing money",
