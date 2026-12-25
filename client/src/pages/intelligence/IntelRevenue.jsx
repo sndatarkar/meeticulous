@@ -15,7 +15,7 @@ import { getIntelligenceMoney } from '../../services/api';
 import { Skeleton } from '../../components/dashboard/ui';
 import { BarChart, InsightBand, Panel, RankedBars, Tile, cn, inr } from '../../components/dashboard/ui/v2';
 import { periodStart } from '../money/earningsModel';
-import { BandLink, Failed, Fact, Loading, Notice, linkBtn, monthLabel, monthLong, plural, serif, useInsight } from './insightsUi';
+import { BandLink, Failed, Fact, Loading, Notice, linkBtn, monthLabel, monthLong, plural, bandAccent, useInsight } from './insightsUi';
 
 const PERIODS = [
   { value: 'all', label: 'All time', phrase: '' },
@@ -208,8 +208,8 @@ const IntelRevenue = () => {
   const band = !data ? null : has ? (
     <InsightBand mascot="tara" eyebrow={`Revenue${p.phrase ? ` · ${p.label}` : ''}`}
       title={kept != null
-        ? <>You keep {inr(kept)} <em className={serif}>of every ₹100 guests pay.</em></>
-        : <>{plural(s.bookings, 'paid booking')} <em className={serif}>{p.phrase ? p.phrase.trim() : 'so far'}.</em></>}
+        ? <>You keep {inr(kept)} <em className={bandAccent}>of every ₹100 guests pay.</em></>
+        : <>{plural(s.bookings, 'paid booking')} <em className={bandAccent}>{p.phrase ? p.phrase.trim() : 'so far'}.</em></>}
       sub={[
         commission > 0 && `Commission took ${inr(commission)}${p.phrase}.`,
         pending > 0 && `${inr(pending)} is on its way to your bank.`,
@@ -217,7 +217,7 @@ const IntelRevenue = () => {
       actions={<BandLink to="/dashboard/payments/payouts">See payouts <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></BandLink>} />
   ) : (
     <InsightBand mascot="tara" eyebrow="Revenue"
-      title={period === 'all' ? <>No paid bookings <em className={serif}>yet.</em></> : <>No paid bookings <em className={serif}>{p.phrase.trim()}.</em></>}
+      title={period === 'all' ? <>No paid bookings <em className={bandAccent}>yet.</em></> : <>No paid bookings <em className={bandAccent}>{p.phrase.trim()}.</em></>}
       sub={period === 'all' ? 'What guests pay, what comes out and what reaches you fills in here once a guest pays.' : 'Try a longer period to see more.'}
       actions={period === 'all' ? <BandLink to="/dashboard/bookings">See bookings <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></BandLink> : null} />
   );

@@ -91,10 +91,8 @@
   margin: 0;
 }
 .mt-agent-duty__copy em {
-  font-family: var(--font-script, 'Instrument Serif', Georgia, serif);
-  font-style: italic;
-  font-size: 19px;
-  font-weight: 400;
+  font-style: normal;
+  font-weight: 600;
   color: var(--mt-rose, #E0506F);
   margin-right: 3px;
 }
