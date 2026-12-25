@@ -27,9 +27,8 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
-import { SITE_URL, faqJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PAID_PLANS } from '../../data/plans';
-import useFeeOnly from '../../hooks/useFeeOnly';
+import { SITE_URL, faqJsonLd, offersJsonLd } from '../../utils/seo';
+import { PLAN_OFFERS } from '../../data/plans';
 import { getV2Landing } from './professionLandingV2Data';
 import StudioSections from './photoStudioSkin';
 import CoworkingSections, { FloorPlanMock } from './coworkingSkin';
@@ -216,7 +215,6 @@ export default function ProfessionLandingV2() {
   const heroZoom = useHeroZoom(heroGridRef);
   const { profession } = useParams();
   const data = getV2Landing(profession);
-  const feeOnly = useFeeOnly();
   if (!data) return null; // dispatcher only sends real v2 slugs here
 
   const { design, seo, hero, stats, flow, whatYouGet, beforeAfter, testimonials, faq, finalCta, madeFor, label } = data;
@@ -260,12 +258,7 @@ export default function ProfessionLandingV2() {
       '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Meeticulous',
       applicationCategory: 'BusinessApplication', applicationSubCategory: 'Appointment Scheduling Software',
       operatingSystem: 'Web', url: canonical, description: seo.description,
-      offers: feeOnly
-        ? [{ '@type': 'Offer', price: String(PAID_PLANS[0].yearly), priceCurrency: 'INR', name: `${PAID_PLANS[0].name} plan (yearly)` }]
-        : [
-            { '@type': 'Offer', price: '0', priceCurrency: 'INR', name: `${FREE_PLAN.name} plan` },
-            { '@type': 'Offer', price: String(PAID_PLANS[0].yearly), priceCurrency: 'INR', name: `${PAID_PLANS[0].name} plan (yearly)` },
-          ],
+      offers: offersJsonLd(PLAN_OFFERS),
     },
     {
       '@context': 'https://schema.org', '@type': 'Service',
@@ -473,7 +466,7 @@ export default function ProfessionLandingV2() {
           </section>
 
           {/* ════════ PRICING ════════ */}
-          <V2Pricing routeStart={ROUTE_START} />
+          <V2Pricing />
 
           {/* ════════ ABOUT ════════ */}
           <V2About wrap={wrap} label={label} background="transparent" />

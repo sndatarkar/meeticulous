@@ -3,7 +3,7 @@
  * details → code (WhatsApp + email) → Razorpay opens by itself → confirming → "It's yours."
  * jsdom has no media queries, so this is the phone layout (pay = swipe).
  */
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, configure } from '@testing-library/react';
 import { vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
@@ -29,6 +29,9 @@ import {
   getProductPublic, sendOtp, createProductOrder, verifyProductPayment, freeDownloadProduct, validateCoupon,
 } from '../services/api';
 import ProductCheckout from '../pages/ProductCheckout';
+
+// The green boxes hold the page for OTP_GOOD_MS before it moves on.
+configure({ asyncUtilTimeout: 3000 });
 
 const HOST = { name: 'Jane Doe', username: 'jane', theme_color: '#960D32' };
 const PAID = { id: 'p1', slug: 'brand-kit', title: 'Brand kit', type: 'template', price: 499, platform_fee: 0, platform_fee_gst: 0, total: 499, profiles: HOST };
@@ -117,13 +120,15 @@ test('a server total that differs waits for Pay instead of opening Razorpay', as
 
 test('a wrong code shows the server reason under the slots', async () => {
   sendOtp.mockResolvedValue({ data: {} });
-  createProductOrder.mockRejectedValue({ response: { data: { message: 'Invalid OTP. 2 attempt(s) left.' } } });
+  createProductOrder.mockRejectedValue({ response: { status: 400, data: { message: 'Invalid OTP. 2 attempt(s) left.', field: 'otp' } } });
   renderAt(PAID);
   await fill();
   fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
   await screen.findByText('Enter the code');
   fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: '000000' } });
   expect(await screen.findByText('Invalid OTP. 2 attempt(s) left.')).toBeTruthy();
+  expect(document.querySelector('.otp-slots').className).toContain('is-bad');
+  await waitFor(() => expect(document.querySelector('.otp-slots').className).not.toMatch(/is-/));
 });
 
 test('paid: no invoice promise, no GSTIN; a refused billing state goes back to the State field', async () => {
@@ -185,5 +190,42 @@ test('signed in: no code step, the button pays (as in booking)', async () => {
   expect(screen.queryByText(/Step 1 of/)).toBeNull();
   fireEvent.keyDown(screen.getByRole('button', { name: /swipe to pay\. pay ₹499/i }), { key: 'Enter' });
   await waitFor(() => expect(razorpay.open).toHaveBeenCalled());
+  expect(sendOtp).not.toHaveBeenCalled();
+});
+
+const toCode = async () => {
+  sendOtp.mockResolvedValue({ data: {} });
+  renderAt(PAID);
+  await fill();
+  fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+  await screen.findByText('Enter the code');
+  return document.querySelector('.otp-slots');
+};
+
+test('the boxes turn green once the server accepts the code, then the payment opens', async () => {
+  createProductOrder.mockResolvedValue({ data: { key: 'k', amount: 49900, currency: 'INR', razorpay_order_id: 'o1', total: 499 } });
+  const boxes = await toCode();
+  type(screen.getByLabelText('6-digit code'), '123456');
+  await waitFor(() => expect(boxes.className).toContain('is-good'));
+  expect(razorpay.open).not.toHaveBeenCalled();
+  await waitFor(() => expect(razorpay.open).toHaveBeenCalled());
+});
+
+test('a refusal that is not about the code does not shake the boxes', async () => {
+  createProductOrder.mockRejectedValue({ response: { status: 403, data: { message: 'Not accepting payments yet.', code: 'seller_not_ready' } } });
+  const boxes = await toCode();
+  type(screen.getByLabelText('6-digit code'), '123456');
+  await screen.findByText('Not accepting payments yet.');
+  expect(boxes.className).not.toMatch(/is-/);
+});
+
+test('a wrong Indian number is stopped at the field', async () => {
+  renderAt(PAID);
+  await fill();
+  for (const v of ['98765432', '5876543210']) {
+    type(screen.getByLabelText('Mobile number'), v);
+    fireEvent.click(screen.getByRole('button', { name: 'Send my code' }));
+    expect(screen.getByText('Enter a valid mobile number.')).toBeTruthy();
+  }
   expect(sendOtp).not.toHaveBeenCalled();
 });

@@ -10,7 +10,7 @@ const region = vi.fn(() => "IN");
 vi.mock("../../../lib/pricingRegion", () => ({ getPricingRegion: () => region() }));
 
 const OPEN = { limit: 100, taken: 0, left: 100, open: true };
-const setup = () => render(<MemoryRouter><BlogSeoPricing /></MemoryRouter>);
+const setup = (props) => render(<MemoryRouter><BlogSeoPricing {...props} /></MemoryRouter>);
 const bigPrices = () => screen.getAllByRole("img", { name: /^[₹$]/ }).map((n) => n.getAttribute("aria-label"));
 
 describe("the two plan cards", () => {
@@ -29,6 +29,27 @@ describe("the two plan cards", () => {
       expect(bigPrices()).toEqual(["₹0", PRICES.proYear]);
       expect(container.textContent).not.toContain(PRICES.founding);
     });
+
+  it.each([["open", OPEN, "₹75", PRICES.founding], ["closed", null, "₹100", PRICES.proYear]])(
+    "on a /for page, shows a monthly figure and the yearly charge with founding %s", (_, value, monthly, charged) => {
+      spots.mockReturnValue(value);
+      const { container } = setup({ theme: "var(--ca-primary)" });
+      expect(bigPrices()).toEqual(["₹0", monthly]);
+      expect(container.textContent).toContain(`${charged} billed yearly`);
+      expect(container.querySelector(".plan-cards--themed").style.getPropertyValue("--plan-theme")).toBe("var(--ca-primary)");
+      expect(container.querySelector(".plan-mascot")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Monthly" }));
+      expect(bigPrices()).toEqual(["₹0", PRICES.proMonth]);
+      expect(container.textContent).toContain("Billed monthly.");
+    });
+
+  it("on a /for page outside India, shows the USD monthly figure and the yearly charge", () => {
+    region.mockReturnValue("INTL");
+    const { container } = setup({ theme: "var(--ca-primary)" });
+    expect(bigPrices()).toEqual(["$0", "$8.25"]);
+    expect(container.textContent).toContain("$99 billed yearly");
+    expect(container.textContent).not.toContain("₹");
+  });
 
   it("has no founding price on monthly billing", () => {
     const { container } = setup();
