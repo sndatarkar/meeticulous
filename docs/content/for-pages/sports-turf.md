@@ -18,7 +18,7 @@
 
 **OG title:** Turf booking software for one ground
 
-**OG description:** The captain books the 8 pm slot and pays in full. You just switch on the lights.
+**OG description:** Players book your ground without to-and-fro calls and messages, and pay in full.
 
 ## 1. Hero
 
@@ -36,7 +36,7 @@ The captain picks a slot on your ground and pays in full by UPI, card or netbank
 
 **Hero cards:**
 
-- **Slots on one page:** Players see what is free without calling you.
+- **No to-and-fro:** Players book without to-and-fro calls and messages.
 - **Full amount, one payer:** The captain pays. The team settles among themselves.
 - **Reminder before the game:** A day before and an hour before.
 - **One list for tonight:** Who is playing, when, and that it is paid.
@@ -180,7 +180,7 @@ Meeticulous is not a marketplace that shows players ten other turfs. The link op
 
 ### Can I charge more for evenings and weekends?
 
-Not automatically, because each service has one price. List "Morning slot" and "Weekend evening slot" as separate services. Players could book the cheaper one for a peak hour, so state the hours in the name and check bookings.
+Not automatically, because each service has one price. List "Morning slot" and "Weekend evening slot" as separate services, with the hours in each name. All services share your opening hours, so glance at the time when a booking comes in.
 
 ### Can I manage two pitches or three courts?
 
@@ -246,7 +246,6 @@ Add your evening slot, set the price and drop the link in the group that always 
 
 ## Needs you
 
-- Check with product: a morning-priced service can be booked for a peak hour, because services share weekly hours. The FAQ says so openly. Confirm you are happy with that wording.
 - A real quote from a turf owner, with their consent. Until then the page shows hosts from other professions, named as such.
 
 ## Needs design
