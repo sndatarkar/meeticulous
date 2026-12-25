@@ -109,7 +109,7 @@
 .mp-card--maroon .mp-lip { border-bottom-color: var(--border-on-brand); }
 .mp-card--blush .mp-lip { border-bottom-color: var(--maroon-200); }
 .host-profile .mp-lip-name { display: flex; align-items: center; gap: var(--space-3); min-width: 0;
-  font: var(--weight-black) var(--text-body-l)/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--mt-maroon); }
+  font: var(--weight-black) var(--text-body-l)/1.1 var(--font-display); letter-spacing: var(--ls-heading); color: var(--mt-maroon); }
 .mp-lip-name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .host-profile .mp-card--maroon .mp-lip-name { color: var(--mt-white); }
 .mp-lip-price { flex-shrink: 0; font-size: var(--text-body-s); font-weight: var(--weight-semibold); color: var(--mt-ink); }
@@ -230,7 +230,7 @@
 @media (max-width: 767px) { .mp-bento { grid-template-columns: 1fr; } }
 .mp-tile { padding: var(--space-6); border-radius: var(--radius-xl); background: var(--mt-white); border: 2px solid var(--border-1); min-width: 0; }
 .mp-tile--wide { grid-column: 1 / -1; }
-.host-profile .mp-tile h3 { margin: 0; font: var(--weight-black) var(--text-body-l)/1.2 var(--font-display); letter-spacing: -0.01em; color: var(--mt-ink); }
+.host-profile .mp-tile h3 { margin: 0; font: var(--weight-black) var(--text-body-l)/1.2 var(--font-display); letter-spacing: var(--ls-heading); color: var(--mt-ink); }
 .mp-tile p { margin: var(--space-2) 0 0; font-size: var(--text-body-s); line-height: 1.5; color: var(--fg-2); }
 .mp-tile-head { display: flex; align-items: center; gap: var(--space-3); }
 .mp-tile-head svg { color: var(--mt-maroon); flex-shrink: 0; }
@@ -426,7 +426,7 @@
 .mp-how-steps li { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: var(--space-6); border-radius: var(--radius-lg); background: var(--profile-accent-deeper, var(--maroon-900)); }
 .mp-how-n { align-self: flex-start; display: inline-flex; align-items: center; height: 26px; padding: 0 var(--space-4); border-radius: var(--radius-pill);
   background: var(--profile-accent-light, var(--mt-blush)); color: var(--profile-accent-deep, var(--maroon-800)); font: var(--weight-black) var(--text-caption)/1 var(--font-display); letter-spacing: .02em; }
-.host-profile .mp-how-step-title { margin: var(--space-2) 0 0; font: var(--weight-black) var(--text-body-l)/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--mt-white); }
+.host-profile .mp-how-step-title { margin: var(--space-2) 0 0; font: var(--weight-black) var(--text-body-l)/1.15 var(--font-display); letter-spacing: var(--ls-heading); color: var(--mt-white); }
 .mp-how-steps p { margin: 0; font-size: var(--text-body-s); line-height: 1.55; color: var(--profile-accent-light, var(--mt-blush)); }
 @media (max-width: 1023px) { .mp-how-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Phone: a vertical thread joins the numbers; cells lose their fill. */
@@ -576,7 +576,7 @@
   width: 38px; height: 38px; border-radius: var(--radius-round);
   color: var(--mt-maroon); background: var(--mt-blush);
 }
-.host-profile .mp-info-row h3 { font-size: var(--text-body-s); font-weight: 600; color: var(--mt-ink); margin: 0; }
+.host-profile .mp-info-row h3 { font-size: var(--text-body-s); font-weight: 600; letter-spacing: var(--ls-heading); color: var(--mt-ink); margin: 0; }
 .mp-info-row p { margin: var(--space-2) 0 0; font-size: var(--text-body-s); line-height: 1.55; color: var(--fg-2); overflow-wrap: anywhere; }
 .mp-recent, .mp-live { margin-top: var(--space-6); }
 .mp-benefits { margin-bottom: var(--space-6); }
