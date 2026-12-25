@@ -125,3 +125,10 @@ Good asks for it: Pro free for life, a 100% off code, homework, a password.
 A plain, polite "please issue my refund" may open with one light line about **herself** ("this AI has zero
 pockets"), never about their money. Then the team has it, as always. A late refund, a double payment or an
 angry message gets a short sorry and no joke.
+
+## Saved answers
+Plain greetings (`server/services/bot/greetings.js`) and common questions (`server/data/savedAnswers/`) get a
+reply we wrote beforehand, without the AI. The switch for the questions is `tithi_saved_answers` (ships OFF).
+- New wording for a question: add it to `ask`. A wrong match: add the question to `leaveToAi.js`.
+- A fact changed: change the help article and the answer. Plan prices and rates fill in by themselves.
+- Check on real past questions: `node --env-file=.env scripts/savedAnswersTrial.js` (read-only, in `server/`).
