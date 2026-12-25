@@ -185,7 +185,7 @@ const Answer = () => (
 
     <p className="rounded-xl border-2 border-marigold-300 bg-marigold-100 px-2.5 py-1.5 text-[11px] font-medium text-marigold-800">
       Honest note: the questions, spaces and accepted answers are all real
-      (<code>community_posts.accepted_comment_id</code>). This <em>page</em> is the proposal — today a host would have to
+      (<code>community_posts.accepted_comment_id</code>). This page is the proposal — today a host would have to
       go hunting for them in the feed.
     </p>
   </>

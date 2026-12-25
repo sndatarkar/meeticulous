@@ -34,7 +34,7 @@ const BadgeRow = ({ b }) => (
     <div className="min-w-0 flex-1">
       <p className="mb-0 text-[14.5px] font-semibold text-ink">{b.name}</p>
       {b.description && <p className="mb-0 mt-0.5 text-[13px] text-muted">{b.description}</p>}
-      {b.manual && !b.earned && <p className="mb-0 mt-1.5 text-[13px] italic text-faint">Awarded by the Meeticulous team.</p>}
+      {b.manual && !b.earned && <p className="mb-0 mt-1.5 text-[13px] text-faint">Awarded by the Meeticulous team.</p>}
       {!b.earned && b.steps.length > 0 && <ul className="mb-0 mt-2 flex list-none flex-col gap-2 p-0">{b.steps.map((s, i) => <Step key={i} s={s} />)}</ul>}
     </div>
   </li>

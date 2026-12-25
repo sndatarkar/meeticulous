@@ -206,7 +206,7 @@ export default function QrDesignSystemPlayground() {
               </span>
               <h1 className="m-0 mt-3 font-display text-[32px] font-extrabold leading-[1.06] tracking-[-0.04em] text-white sm:text-[42px]">
                 Three QR treatments. Three independent holders.{' '}
-                <span className="font-serif font-normal italic" style={{ color: BRAND_COLORS.blush }}>
+                <span className="" style={{ color: BRAND_COLORS.blush }}>
                   Nine working combinations.
                 </span>
               </h1>
