@@ -171,7 +171,6 @@
   --card-line: var(--plan-theme);
   --card-accent: var(--fg-on-brand);
   --card-tile: var(--plan-theme-dark);
-  --card-rule: var(--plan-theme-edge);
   --card-lead: var(--mt-white);
   --card-lead-fg: var(--plan-theme);
 }
@@ -188,14 +187,27 @@
 .plan-cards--themed .mt-btn:hover { --_bg: var(--plan-theme-tint); --_fg: var(--plan-theme-dark); }
 .plan-cards--themed .mt-btn:active { --_bg: var(--plan-theme-press); --_fg: var(--plan-theme-dark); }
 
+/* Pro's features sit on a white panel, 12px inside the card, with the text still on the
+   card's own column. */
+.plan-cards--themed .plan-card { --card-pad: var(--space-7); --card-foot: var(--space-8); padding-inline: var(--card-pad); }
+.plan-cards--themed .plan-card--pro .plan-list {
+  --card-fg: var(--fg-1);
+  --card-accent: var(--plan-theme);
+  margin: 0 calc(var(--space-4) - var(--card-pad)) calc(var(--space-4) - var(--card-foot));
+  padding: var(--space-7) calc(var(--card-pad) - var(--space-4));
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--fg-1);
+}
+
 /* A skin's own card border (cardClass) and drawing (Decor). */
 .plan-cards--themed .plan-card--skinned { border-width: var(--stroke-hairline); }
 .plan-card--skinned::before { border: 0; }
 .plan-card--pro.plan-card--skinned::before { inset: calc(var(--stroke-hairline) * -1); }
-.plan-card > .plan-decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.plan-card--pro > .plan-decor { --v2-accent: var(--fg-on-brand); }
-.plan-card--pro > .plan-decor--mark { top: auto; height: 64px; }
+.plan-card > .plan-decor, .plan-list > .plan-decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 
 @media (min-width: 720px) {
   .plan-cards--themed { row-gap: 0; padding-top: var(--space-5); }
+  .plan-cards--themed .plan-card { --card-pad: clamp(var(--space-7), 3.4vw, var(--space-9)); --card-foot: calc(var(--space-9) + var(--space-5)); }
 }

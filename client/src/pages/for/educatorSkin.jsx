@@ -40,9 +40,12 @@ const TAB_COLOURS = ['var(--v2-ink)', RED, HIGHLIGHT, 'var(--v2-accent-ink)'];
 const STEP_ICONS = [Link2, CreditCard, BookOpen];
 
 /* Red margin line — the card ornament for the shared sections. */
-function MarginDecor() {
-  return <span aria-hidden="true" className="pointer-events-none absolute bottom-4 right-5 top-4 w-[2px] rounded-full" style={{ background: RED, opacity: 0.45 }} />;
+function MarginDecor({ side = 'right-5' }) {
+  return <span aria-hidden="true" className={`pointer-events-none absolute bottom-4 top-4 w-[2px] rounded-full ${side}`} style={{ background: RED, opacity: 0.45 }} />;
 }
+
+// Nearer the edge on a phone, clear of the plan cards' text.
+const PlanMargin = () => <MarginDecor side="right-2 sm:right-5" />;
 
 function SectionHead({ title, accent, lead, dark = false, center = false, oneLine = false }) {
   return (
@@ -309,7 +312,7 @@ export default function EducatorSections({ data, wrap, Counter, icons, routeStar
       </section>
 
       {/* ════════ PRICING ════════ */}
-      <V2Pricing Decor={MarginDecor} decorFills cardClass={CARD} lift={false} />
+      <V2Pricing Decor={PlanMargin} cardClass={CARD} lift={false} />
 
       {/* ════════ ABOUT ════════ */}
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" compact />

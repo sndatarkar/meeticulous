@@ -38,13 +38,11 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, Check, X, Plus, ChevronLeft, ChevronRight,
-  CalendarCheck, LayoutDashboard, BellRing, Share2, MessageCircle,
+  CalendarCheck, LayoutDashboard, BellRing, Share2,
   Smile, Sparkles, Stethoscope, Activity, ShieldCheck, Baby, Syringe, Clock3,
-  Lock, Landmark, BadgePercent, Zap,
+  Lock, Landmark, BadgePercent,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
-import { Smile as SmileArt, CalendarCheck as CalendarArt, BellRing as BellArt } from 'lucide-react';
-import IconArt from '../../components/common/IconArt';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
@@ -563,7 +561,7 @@ export default function DentistPage() {
         </div>
       </section>
 
-      {/* ═══════════════ 10 · PRICING (two clean cards, sky header strip) ═══════════════ */}
+      {/* ═══════════════ 10 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
