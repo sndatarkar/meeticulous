@@ -69,10 +69,11 @@ test('page: first to earn it is first; leaderboard opt-outs are listed; holders 
 // Listed hosts in the fixture: asha, ravi, meera, zoya, kabir. Tithi, the guest, the banned host and the unfinished one don't count.
 test('rarity is the share of listed hosts who hold the badge, whatever label is stored', async () => {
   const find = async (slug) => (await getBadgeIndex()).badges.find((b) => b.slug === slug);
-  expect(await find('linkedin-verified')).toMatchObject({ holders: 3, hosts: 5, rarity: 'common' }); // 60%, stored as rare
-  expect((await getBadgePage('linkedin-verified')).badge).toMatchObject({ holders: 3, hosts: 5, rarity: 'common' });
+  expect(await find('linkedin-verified')).toMatchObject({ holders: 3, rarity: 'common' }); // 60%, stored as rare
+  expect((await getBadgePage('linkedin-verified')).badge).toMatchObject({ holders: 3, rarity: 'common' });
   tables.vendor_badges = tables.vendor_badges.filter((a) => a.vendor_id !== 'meera');
   expect(await find('linkedin-verified')).toMatchObject({ holders: 2, rarity: 'uncommon' }); // 40%
+  expect(await find('linkedin-verified')).not.toHaveProperty('hosts'); // how many hosts we have is not shown (founder, 2026-12-25)
 });
 
 test('rarity bands, edges included', () => {
@@ -123,7 +124,6 @@ describe('crawler HTML', () => {
     expect(text).not.toContain('<b>Asha');
     expect(text.indexOf('/asha"')).toBeLessThan(text.indexOf('/meera"'));
     expect(text.match(/<h1>/g)).toHaveLength(1);
-    expect(text).toContain('3 of 5 hosts have it.');
   });
 
   test('an unheld badge says its places are open; unknown and malformed slugs 404', async () => {
