@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { adminGetReports, adminResolveReport, adminModerate, adminPatchMember } from '../../../services/communityApi';
 import AdminEmptyState from '../../../components/admin/AdminEmptyState';
-import { Badge, Btn, Card, Skeleton } from '../../../components/admin/ui';
+import { Badge, Btn, Card, SkeletonRows } from '../../../components/admin/ui';
 import { askNote, banUntil, canModerate, errMsg } from './shared';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
 import { IC } from '../../../components/admin/icons';
-
+import { FIELD, LoadError } from '../pageBits';
 
 function Group({ g, busy, run, moderate }) {
   const [days, setDays] = useState('7'); // '1'..'365' or 'permanent'
@@ -36,7 +36,7 @@ function Group({ g, busy, run, moderate }) {
         <div className="flex flex-wrap items-center gap-2 mt-3">
           {content && status === 'visible' && <Btn size="sm" variant="outline" disabled={busy} onClick={() => moderate(type, g.target_id, 'hide')}>Hide</Btn>}
           {content && status === 'hidden' && <Btn size="sm" variant="outline" disabled={busy} onClick={() => moderate(type, g.target_id, 'restore')}>Restore</Btn>}
-          {content && ['visible', 'hidden'].includes(status) && <Btn size="sm" variant="danger" disabled={busy} onClick={() => moderate(type, g.target_id, 'remove')}>Remove</Btn>}
+          {content && ['visible', 'hidden'].includes(status) && <Btn size="sm" variant="danger" icon="trash" disabled={busy} onClick={() => moderate(type, g.target_id, 'remove')}>Remove</Btn>}
           <Btn size="sm" variant="ghost" disabled={busy} onClick={() => run(() => adminResolveReport(g.report_id, 'dismissed'), 'Dismissed')}>Dismiss</Btn>
           {g.author.id && (
             <span className="inline-flex items-center gap-1 ml-auto">
@@ -46,7 +46,7 @@ function Group({ g, busy, run, moderate }) {
                 options={[{ value: 'days', label: 'Days' }, { value: 'permanent', label: 'Permanent' }]} />
               {days !== 'permanent' && (
                 <input type="number" min="1" max="365" value={days} onChange={(e) => setDays(e.target.value)} aria-label="Ban days"
-                  className="w-16 adm-card adm-t1 rounded-sm px-2 py-1.5 text-[12px]" />
+                  className={`${FIELD} !w-16`} />
               )}
               <Btn size="sm" variant="danger" disabled={busy} onClick={ban}>Ban author</Btn>
             </span>
@@ -60,8 +60,9 @@ function Group({ g, busy, run, moderate }) {
 export default function ReportsTab() {
   const [groups, setGroups] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const load = useCallback(() => adminGetReports({ status: 'open', limit: 50 })
-    .then((d) => setGroups(d.groups || [])).catch((e) => { setGroups([]); toast.error(errMsg(e)); }), []);
+    .then((d) => { setFailed(false); setGroups(d.groups || []); }).catch((e) => { setGroups([]); setFailed(true); toast.error(errMsg(e)); }), []);
   useEffect(() => { load(); }, [load]);
 
   const run = async (fn, ok) => {
@@ -75,7 +76,8 @@ export default function ReportsTab() {
     run(() => adminModerate(type, id, action, note), COPY[action][1]);
   };
 
-  if (!groups) return <Skeleton className="h-40" />;
+  if (!groups) return <SkeletonRows rows={5} />;
+  if (failed) return <LoadError onRetry={() => { setGroups(null); load(); }}>Could not load the reports.</LoadError>;
   if (!groups.length) return <AdminEmptyState icon={IC.flag} title="No open reports" description="Nothing needs review right now." />;
   return (
     <div className="space-y-3">

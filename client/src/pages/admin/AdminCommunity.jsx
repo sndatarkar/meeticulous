@@ -20,13 +20,13 @@ export default function AdminCommunity() {
   const [tab, setTab] = useState('reports');
   const { Panel } = TABS.find((t) => t.key === tab);
   return (
-    <div className="max-w-[1100px]">
+    <div className="space-y-5">
       <PageHeader title="Community" subtitle="Reports, content, members and spaces"
         actions={(
-          <div role="tablist" aria-label="Community sections" className="flex gap-1 adm-card rounded-md p-1">
+          <div role="tablist" aria-label="Community sections" className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-sm border adm-border bg-[var(--adm-hover)] p-0.5">
             {TABS.map((t) => (
               <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-                className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all ${tab === t.key ? 'bg-maroon text-white' : 'adm-t2 adm-hoverable'}`}>
+                className={`whitespace-nowrap rounded-xs px-3 py-1.5 text-[12px] font-medium transition-colors adm-focus sm:!min-h-0 ${tab === t.key ? 'adm-card font-semibold adm-t1' : 'border border-transparent adm-t2'}`}>
                 {t.label}
               </button>
             ))}
