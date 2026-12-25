@@ -921,7 +921,7 @@ export default function ServiceDetail() {
       node: <FAQTab faqs={faqs} /> },
     service.important_note && { id: 'notes', label: 'Important Notes', heading: 'Important Notes',
       node: <ImportantNotes text={service.important_note} /> },
-    { id: 'reviews', label: 'Reviews', count: displayReviews?.length || 0, heading: 'Reviews',
+    !data.reviews_off && { id: 'reviews', label: 'Reviews', count: displayReviews?.length || 0, heading: 'Reviews',
       node: <ListingReviews username={profileSlug} key={service.id} reviews={displayReviews} /> },
   ].filter(Boolean);
 

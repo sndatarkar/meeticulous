@@ -18,7 +18,7 @@ const { refundPctFor } = require('./cancellationPolicy');
 
 // Booking columns hostPayoutDue() reads, for callers that select explicitly. all_in is left
 // out on purpose: borneWithholding() reads the terms from the amounts, so no payout read
-// can fail on a database without v3.282.
+// can fail on a database without v3.283.
 const PAYOUT_DUE_COLS = 'vendor_amount, status, settlement_status, cancelled_at, scheduled_at, cancellation_policy, '
   + 'service_price, customer_total, platform_fee_amount, platform_fee_gst, '
   + 'commission_applied, commission_taxable, commission_gst, tds_amount, tcs_amount';

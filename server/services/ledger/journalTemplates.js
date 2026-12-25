@@ -11,7 +11,7 @@
  *   • Host pass-through  — the host's money, a liability we owe on to the host
  *   • Government payable  — GST / TDS(194-O) / TCS(§52); collected, never revenue
  *   • Razorpay cost      — gateway MDR; host-borne on older and Pro bookings, BAS-borne
- *                          on all-in sales (goods, Starter bookings from v3.283) and subs
+ *                          on all-in sales (goods, Starter bookings from v3.284) and subs
  *
  *  Code  Account                Normal  Owner                Meaning
  *  1000  Bank                   DEBIT   BAS asset            Cash actually in bank
