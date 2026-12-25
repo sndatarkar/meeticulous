@@ -7355,7 +7355,7 @@ export const BLOG_POSTS = [
       "h2": "What does Meeticulous cost?"
     },
     {
-      "p": "Meeticulous Starter is free to set up and takes 9% commission on an appointment, only when you are paid. Pro is ₹1,199 a year or ₹199 a month, GST included, with 0% commission on appointments."
+      "p": "Meeticulous Starter is free to set up and takes 9% of an appointment, only when you are paid. That's the whole bill: the payment charge, GST, TDS and TCS are in it. Pro is ₹1,199 a year or ₹199 a month, GST included, with 0% commission on appointments. On Pro, the payment charge and any TDS or TCS come off your payout."
     },
     {
       "p": "Here is a ₹1,000 session. Your client pays ₹1,010, because we add a ₹10 Platform Fee to appointments of ₹300 or more."
@@ -7375,27 +7375,27 @@ export const BLOG_POSTS = [
           ],
           [
             "Payment gateway, about",
-            "₹23.84",
+            "Included",
             "₹23.84"
           ],
           [
             "TDS, with your PAN on file",
-            "₹1",
+            "Included",
             "₹1"
           ],
           [
             "You receive",
-            "₹885.16",
+            "₹910",
             "₹975.16"
           ]
         ]
       }
     },
     {
-      "p": "This sum is for a host who isn't GST-registered. The gateway charge comes from Razorpay, which [lists 2% plus GST](https://razorpay.com/pricing/) as its standard rate, and we add nothing to it. TDS is tax we deposit against your PAN, and you claim it in your return."
+      "p": "The Pro sum is for a host who isn't GST-registered. The gateway charge comes from Razorpay, which [lists 2% plus GST](https://razorpay.com/pricing/) as its standard rate, and we add nothing to it. On both plans, TDS is deposited against your PAN, and you claim it in your return. Without a PAN on file, a higher TDS applies and the extra comes off your payout."
     },
     {
-      "p": "A free service carries no fee of any kind, and Starter includes two. Yearly Pro becomes cheaper than Starter at about ₹1,110 of bookings a month. Products, courses and memberships have their own rates: 12% on Starter and 6% on Pro. [Pricing](/pricing) lists every plan."
+      "p": "A free service carries no fee of any kind, and Starter includes two. Yearly Pro becomes cheaper than Starter at about ₹1,530 of bookings a month. Products, courses and memberships have their own rates: 12% on Starter and 6% on Pro. [Pricing](/pricing) lists every plan."
     },
     {
       "h2": "What happens when someone cancels?"
