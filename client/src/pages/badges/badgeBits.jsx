@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 const RARITY = { common: [1, 'Common'], uncommon: [2, 'Uncommon'], rare: [3, 'Rare'], very_rare: [4, 'Very rare'], legendary: [5, 'Legendary'] };
 export const rarityLabel = (r) => (RARITY[r] || RARITY.common)[1];
-export const hostCount = (n) => `${n} host${n === 1 ? '' : 's'}`;
+const hostCount = (n) => `${n} host${n === 1 ? '' : 's'}`;
 
 export function Face({ host, className = '' }) {
   const [broken, setBroken] = useState(false);
