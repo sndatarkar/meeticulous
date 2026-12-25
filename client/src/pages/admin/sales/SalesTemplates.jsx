@@ -77,7 +77,7 @@ export default function SalesTemplates() {
     { key: 'actions', label: <span className="sr-only">Actions</span>, className: 'text-right', render: (t) => (
       <div className="flex justify-end gap-2" onClick={(e) => e.stopPropagation()}>
         <Btn size="sm" variant="outline" icon="eye" aria-label={`Preview ${t.label}`} onClick={() => preview(t)}>Preview</Btn>
-        <Btn size="sm" variant="ghost" icon="trash" className="!text-maroon" aria-label={`Remove ${t.label}`} onClick={() => del(t.id)}>Remove</Btn>
+        <Btn size="sm" variant="ghost" icon="trash" className="!text-[color:var(--adm-accent)]" aria-label={`Remove ${t.label}`} onClick={() => del(t.id)}>Remove</Btn>
       </div>) },
   ];
   const add = <Btn size="sm" icon="plus" onClick={() => setShowNew(true)}>New template</Btn>;
