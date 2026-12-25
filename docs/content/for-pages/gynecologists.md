@@ -192,7 +192,7 @@ You can list a service, but it shares your one calendar. If the scan room runs w
 
 ### Does a patient's review show their name on the page?
 
-Yes, a review of a completed booking shows the name, the rating, any comment and the date. You cannot turn reviews off, so tell patients that writing one is optional and public. Never ask a patient to post about a visit.
+Yes, a review of a completed booking shows the name, the rating, any comment and the date. You can switch off Guest reviews in your settings, and then none are asked for or shown. If you leave it on, tell patients that writing one is optional and public. Never ask a patient to post about a visit.
 
 ### Does it keep pregnancy or medical records?
 
