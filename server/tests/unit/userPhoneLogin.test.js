@@ -516,4 +516,21 @@ describe('resetPassword', () => {
     await resetPassword(req({ email: 'a@b.com', otp: '123456', newPassword: 'Secret123' }), r);
     expect(supabaseAdmin.auth.admin.updateUserById).toHaveBeenCalledWith('u1', { password: 'Secret123', app_metadata: { email_proven: 'a@b.com' } });
   });
+
+  const LATER = () => new Date(Date.now() + 60000).toISOString();
+  const row = (over) => ({ email: 'a@b.com', type: 'password_reset', otp: '123456', attempts: 0, expires_at: LATER(), ...over });
+  test.each([
+    ['wrong', row({ otp: '999999' }), 400],
+    ['wrong for the last time', row({ otp: '999999', attempts: 4 }), 429],
+    ['locked', row({ locked_until: LATER() }), 429],
+    ['expired', row({ expires_at: new Date(Date.now() - 1000).toISOString() }), 400],
+    ['never sent', null, 400],
+  ])('a code that is %s is tagged as the code, so the page can say so', async (_n, data, status) => {
+    const { resetPassword } = require('../../controllers/authController');
+    queueFrom(chain({ data }), chain());
+    const r = res();
+    await resetPassword(req({ email: 'a@b.com', otp: '123456', newPassword: 'Secret123' }), r);
+    expect(r.status).toHaveBeenCalledWith(status);
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ field: 'otp' }));
+  });
 });

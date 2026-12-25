@@ -89,7 +89,8 @@ describe('a visitor without an account', () => {
   test('a wrong code, another address, or a used code publishes nothing', async () => {
     await post(comment());
     const code = lastCode();
-    expect((await post(comment({ otp: code === '111111' ? '222222' : '111111' }))).status).toBe(400);
+    const wrong = await post(comment({ otp: code === '111111' ? '222222' : '111111' }));
+    expect([wrong.status, wrong.body.field]).toEqual([400, 'otp']); // the page shakes the boxes on this tag alone
     expect((await post(comment({ email: 'other@mail.test', otp: code }))).status).toBe(400);
     expect((await post(comment({ otp: code }))).status).toBe(201);
     expect((await post(comment({ otp: code }))).status).toBe(400);

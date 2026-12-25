@@ -81,7 +81,7 @@ describe('a visitor on a closed host', () => {
     fireEvent.change(await screen.findByLabelText('6-digit code'), { target: { value: '123456' } });
     fireEvent.click(screen.getByRole('button', { name: 'Get my link' }));
     await waitFor(() => expect(api.resendProductLink).toHaveBeenCalledWith({ product_id: 'p1', buyer_email: 'buyer@x.com', otp: '123456' }));
-    expect(toast.success).toHaveBeenCalledWith('A new link is on its way.');
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('A new link is on its way.'), { timeout: 3000 }); // after the green boxes
   });
 });
 
