@@ -1,6 +1,6 @@
-// AdminSeo.jsx — /admin/seo control center. A secondary rail switches between the
-// Dashboard, list-first views (Services / Profiles / Products / Courses / Memberships / Blog / Pages) each with a
-// right-side inspector drawer, and the operational tabs (Issues / Fixes / Search
+// AdminSeo.jsx — /admin/seo control center. Section tabs switch between the Dashboard,
+// list-first views (Services / Profiles / Products / Courses / Memberships / Blog / Pages) each
+// with a side panel per page, and the operational tabs (Issues / Fixes / Search
 // Console). View is the :view route param so every tab is a real, linkable URL.
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -8,7 +8,7 @@ import { useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Ic from '../../components/admin/Ic';
 import { IC } from '../../components/admin/adminNav';
-import { PageHeader, Card, Badge, Btn } from '../../components/admin/ui';
+import { PageHeader, Card, Badge, Btn, Tabs, FilterBar, SearchBox, Table, Pager, usePaged, openDetail, closeDetail } from '../../components/admin/ui';
 import {
   adminSeoIssues, adminSeoFixes, adminSeoGenerateFixes, adminSeoDecideFix,
   adminSeoApplyFix, adminSeoMarkApplied, adminSeoRollbackFix, adminSeoRetestFix,
@@ -26,9 +26,9 @@ const secs = (ms) => (ms == null ? '' : `${(ms / 1000).toFixed(ms < 10000 ? 1 : 
 function PhaseLine({ label, state, elapsed, note }) {
   return (
     <div className="flex items-center gap-2">
-      {state === 'active' && <span className="inline-block w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" style={{ color: 'var(--adm-accent)' }} />}
+      {state === 'active' && <span className="inline-block h-3.5 w-3.5 animate-pulse rounded-full bg-[var(--adm-accent)]" />}
       {state === 'done' && <Ic d={IC.check} size={14} style={{ color: 'var(--adm-ok)' }} />}
-      {state === 'error' && <span style={{ color: 'var(--adm-danger)' }}>✕</span>}
+      {state === 'error' && <Ic d={IC.x} size={14} style={{ color: 'var(--adm-danger)' }} />}
       {state === 'pending' && <span className="inline-block w-3.5 h-3.5 rounded-full border-2 adm-t3" style={{ opacity: 0.3 }} />}
       {state === 'skipped' && <span className="adm-t3">–</span>}
       <span className={state === 'pending' ? 'adm-t3' : 'adm-t1 font-medium'}>{label}</span>
@@ -57,7 +57,7 @@ function RunStatus({ job, onDismiss }) {
           {job.phase === 'done' && <Badge tone="ok">Done in {secs(total)}</Badge>}
           {job.phase === 'error' && <Badge tone="danger">{job.error || 'Failed'}</Badge>}
           {job.active && <span className="adm-t3 text-[12px] tabular-nums">{secs(total)}</span>}
-          {!job.active && <button onClick={onDismiss} className="adm-t3 text-[12px] adm-hoverable rounded px-2 py-1">Dismiss</button>}
+          {!job.active && <button onClick={onDismiss} className="adm-t3 text-[12px] adm-hoverable rounded-xs px-2 py-1 sm:!min-h-0 adm-focus">Dismiss</button>}
         </div>
       </div>
     </Card>
@@ -66,6 +66,11 @@ function RunStatus({ job, onDismiss }) {
 
 const SEVERITY_TONE = { P0: 'danger', P1: 'danger', P2: 'warn', P3: 'neutral', P4: 'neutral' };
 const LEVEL_TONE = { AUTO: 'ok', REVIEW: 'warn', DO_NOT: 'danger' };
+const SECTIONS = [
+  ['dashboard', 'Dashboard'], ['services', 'Services'], ['profiles', 'Profiles'], ['products', 'Products'], ['courses', 'Courses'], ['memberships', 'Memberships'],
+  ['blogs', 'Blog'], ['pages', 'Pages'], ['network', 'Link network'], ['issues', 'Issues'], ['fixes', 'Fixes'], ['search-console', 'Search Console'],
+];
+const words = (v) => String(v ?? '').replace(/_/g, ' ');
 const CATEGORIES = ['technical', 'onpage', 'content', 'semantic', 'structured_data', 'indexability', 'internal_linking'];
 
 export default function AdminSeo() {
@@ -130,6 +135,7 @@ export default function AdminSeo() {
         subtitle="Traditional search health + AI/GEO readiness. List → inspect → diagnose → fix → measure."
         actions={<Btn variant="primary" size="sm" icon="refresh" onClick={runAll} disabled={job?.active}>{job?.active ? (job.phase === 'crawl' ? 'Crawling…' : 'Syncing…') : 'Run crawl + sync'}</Btn>}
       />
+      <Tabs label="SEO sections" options={SECTIONS} value={view} to={(v) => (v === 'dashboard' ? '/admin/seo' : `/admin/seo/${v}`)} className="mb-5" />
       {job && <RunStatus job={job} onDismiss={() => setJob(null)} />}
 
       {view === 'dashboard' && <SeoDashboard />}
@@ -155,7 +161,7 @@ function IssuesTab() {
   const [failed, setFailed] = useState(false);
   const [severity, setSeverity] = useState('');
   const [category, setCategory] = useState('');
-  const [selected, setSelected] = useState(null);
+  const { rows, pager } = usePaged(issues, 10, `${severity}|${category}`);
 
   const load = useCallback(async () => {
     setLoading(true); setFailed(false);
@@ -173,70 +179,50 @@ function IssuesTab() {
 
   useEffect(() => { load(); }, [load]);
 
+  const openIssue = (iss) => openDetail({
+    title: iss.title, subtitle: words(iss.category), icon: 'alert', badge: iss.severity, badgeTone: SEVERITY_TONE[iss.severity],
+    fields: [{ label: 'Severity', value: iss.severity }, { label: 'Category', value: words(iss.category) }, { label: 'Affected URL', value: iss.affected_url || '—' }],
+    content: <IssueDetails issue={iss} onMuted={load} />,
+  });
+  const columns = [
+    { key: 'severity', label: 'Severity', render: (iss) => <Badge tone={SEVERITY_TONE[iss.severity]}>{iss.severity}</Badge> },
+    { key: 'category', label: 'Category', className: 'whitespace-nowrap', render: (iss) => <span className="capitalize">{words(iss.category)}</span> },
+    { key: 'title', label: 'Title', render: (iss) => <span className="font-semibold adm-t1">{iss.title}</span> },
+    { key: 'url', label: 'Affected URL', render: (iss) => <span className="break-all text-[12px] adm-t3">{iss.affected_url || '—'}</span> },
+  ];
+
   return (
     <div>
-      <div className="flex gap-3 mb-4">
+      <FilterBar>
         <MeetDropdown size="sm" ariaLabel="Severity" placeholder="All severities" value={severity} onChange={setSeverity}
           options={[{ value: '', label: 'All severities' }, 'P0', 'P1', 'P2', 'P3', 'P4']} />
         <MeetDropdown size="sm" ariaLabel="Category" placeholder="All categories" value={category} onChange={setCategory}
-          options={[{ value: '', label: 'All categories' }, ...CATEGORIES]} />
-      </div>
-      {failed ? <LoadFailed what="The issues list" onRetry={load} /> : loading ? <TableLoading label="Loading issues" heads={[{ label: 'Severity' }, { label: 'Category' }, { label: 'Title' }]} /> : (
-        <Card className="!p-0 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead><tr className="text-[12px] adm-t3 border-b adm-border">
-              <th className="text-left py-2 px-4">Severity</th>
-              <th className="text-left py-2 px-4">Category</th>
-              <th className="text-left py-2 px-4">Title</th>
-            </tr></thead>
-            <tbody>
-              {issues.map((iss) => (
-                <tr key={iss.id} className="border-b adm-border last:border-0 cursor-pointer adm-hoverable" onClick={() => setSelected(iss)}>
-                  <td className="py-2 px-4"><Badge tone={SEVERITY_TONE[iss.severity]}>{iss.severity}</Badge></td>
-                  <td className="py-2 px-4 capitalize">{iss.category}</td>
-                  <td className="py-2 px-4">{iss.title}</td>
-                </tr>
-              ))}
-              {!issues.length && <tr><td colSpan={3} className="py-6 text-center adm-t3">No issues found.</td></tr>}
-            </tbody>
-          </table>
-        </Card>
-      )}
-      {selected && <IssueDrawer issue={selected} onClose={() => setSelected(null)} onMuted={load} />}
+          options={[{ value: '', label: 'All categories' }, ...CATEGORIES.map((c) => ({ value: c, label: words(c) }))]} />
+      </FilterBar>
+      {failed ? <LoadFailed what="The issues list" onRetry={load} /> : loading ? <TableLoading label="Loading issues" heads={columns} />
+        : <Table columns={columns} rows={rows} rowKey={(iss) => iss.id} onRowClick={openIssue} footer={<Pager {...pager} noun="issues" />}
+          empty={<p className="p-8 text-center text-[13px] adm-t3">{severity || category ? 'No issues match these filters.' : 'No issues found.'}</p>} />}
     </div>
   );
 }
 
-function IssueDrawer({ issue, onClose, onMuted }) {
+function IssueDetails({ issue, onMuted }) {
   const [muting, setMuting] = useState(false);
+  const [err, setErr] = useState('');
   const mute = async () => {
-    setMuting(true);
+    setMuting(true); setErr('');
     try {
       await adminSeoMuteIssue(issue.id, { ruleType: true });
-      toast.success('Issue muted'); onMuted?.(); onClose();
-    } catch (e) { toast.error(e.response?.data?.message || 'Mute failed'); } finally { setMuting(false); }
+      toast.success('Issue muted'); onMuted?.(); closeDetail();
+    } catch (e) { const m = e.response?.data?.message || 'Mute failed'; toast.error(m); setErr(m); } finally { setMuting(false); }
   };
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative h-full w-full max-w-md overflow-y-auto adm-canvas shadow-xl p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-bold adm-t1">{issue.title}</h2>
-          <button onClick={onClose} className="adm-t3" aria-label="Close">✕</button>
-        </div>
-        <div className="space-y-3 text-sm">
-          <div><span className="adm-t3">Severity</span><div><Badge tone={SEVERITY_TONE[issue.severity]}>{issue.severity}</Badge></div></div>
-          <div><span className="adm-t3">Category</span><div className="capitalize">{issue.category}</div></div>
-          {issue.detail && <div><span className="adm-t3">Why it matters</span><div>{issue.detail}</div></div>}
-          {issue.affected_url && <div><span className="adm-t3">Affected URL</span><div className="break-all">{issue.affected_url}</div></div>}
-          {issue.evidence && <div><span className="adm-t3">Evidence</span><pre className="text-xs adm-card p-2 rounded whitespace-pre-wrap">{typeof issue.evidence === 'string' ? issue.evidence : JSON.stringify(issue.evidence, null, 2)}</pre></div>}
-        </div>
-        <div className="mt-6 flex justify-end gap-2">
-          <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-medium adm-t2 adm-hoverable">Cancel</button>
-          <button onClick={mute} disabled={muting} className="rounded-lg bg-maroon px-4 py-2 text-sm font-semibold text-white hover:bg-ink disabled:opacity-50">{muting ? 'Muting…' : 'Mute this type'}</button>
-        </div>
-      </div>
-    </div>
+    <Card className="space-y-3 text-[13px]">
+      {issue.detail && <div><p className="adm-t3">Why it matters</p><p className="adm-t1">{issue.detail}</p></div>}
+      {issue.evidence && <div><p className="adm-t3">Evidence</p><pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-sm border adm-border bg-[var(--adm-bg)] p-3 text-[12px] adm-t2">{typeof issue.evidence === 'string' ? issue.evidence : JSON.stringify(issue.evidence, null, 2)}</pre></div>}
+      {err && <p role="alert" className="text-[color:var(--adm-danger)]">{err}</p>}
+      <Btn size="sm" icon="bellOff" onClick={mute} disabled={muting}>{muting ? 'Muting…' : 'Mute this type'}</Btn>
+    </Card>
   );
 }
 
@@ -250,7 +236,7 @@ function FixesTab() {
   const [generating, setGenerating] = useState(false);
   const [level, setLevel] = useState('');
   const [status, setStatus] = useState('proposed');
-  const [selected, setSelected] = useState(null);
+  const { rows, pager } = usePaged(fixes, 10, `${level}|${status}`);
 
   const load = useCallback(async () => {
     setLoading(true); setFailed(false);
@@ -281,53 +267,42 @@ function FixesTab() {
   };
 
   const byLevel = summary.byLevel || {};
+  const openFix = (f) => openDetail({
+    title: f.rule_key || 'Proposed fix', subtitle: f.url, icon: 'checkCircle', badge: f.approval_level, badgeTone: LEVEL_TONE[f.approval_level] || 'neutral',
+    fields: [{ label: 'Status', value: words(f.status) }, { label: 'Target / field', value: `${f.target || '—'}${f.field ? ` · ${f.field}` : ''}` }, { label: 'Evidence', value: f.evidence_maturity || '—' }],
+    content: <FixDetails fix={f} onDecided={load} />,
+  });
+  const columns = [
+    { key: 'level', label: 'Level', render: (f) => <Badge tone={LEVEL_TONE[f.approval_level] || 'neutral'}>{f.approval_level}</Badge> },
+    { key: 'rule', label: 'Rule', render: (f) => <span className="font-semibold adm-t1">{f.rule_key}</span> },
+    { key: 'url', label: 'URL', render: (f) => <span className="break-all">{f.url}</span> },
+    { key: 'target', label: 'Target' },
+    { key: 'evidence', label: 'Evidence', render: (f) => f.evidence_maturity || '—' },
+  ];
   return (
     <div>
-      <Card className="mb-4 text-sm flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <Card className="mb-4 !p-4 text-[13px] flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {dryRun ? <Badge tone="warn">DRY RUN</Badge> : <Badge tone="danger">LIVE APPLY</Badge>}
-          <span className="ml-3 adm-t3">Proposals only — approving stages a fix; nothing publishes in this phase.</span>
+          <span className="adm-t2">Proposals only — approving stages a fix; nothing publishes in this phase.</span>
         </div>
         <Btn variant="primary" size="sm" onClick={generate} disabled={generating}>{generating ? 'Generating…' : 'Generate proposals'}</Btn>
       </Card>
-      <div className="flex gap-3 mb-4 items-center flex-wrap">
+      <FilterBar>
         <MeetDropdown size="sm" ariaLabel="Status" placeholder="all statuses" value={status} onChange={setStatus}
-          options={['proposed', 'approved', 'applied', 'failed', 'rejected', 'rolled_back', { value: '', label: 'all statuses' }]} />
+          options={['proposed', 'approved', 'applied', 'failed', 'rejected', { value: 'rolled_back', label: 'rolled back' }, { value: '', label: 'all statuses' }]} />
         <MeetDropdown size="sm" ariaLabel="Level" placeholder="All levels" value={level} onChange={setLevel}
-          options={[{ value: '', label: 'All levels' }, 'AUTO', 'REVIEW', 'DO_NOT']} />
-        <div className="flex gap-2">{['AUTO', 'REVIEW', 'DO_NOT'].map((l) => <Badge key={l} tone={LEVEL_TONE[l]}>{l}: {loading || failed ? '…' : byLevel[l] || 0}</Badge>)}</div>
-      </div>
-      {failed ? <LoadFailed what="The fixes list" onRetry={load} /> : loading ? <TableLoading label="Loading fixes" heads={['Level', 'Rule', 'URL', 'Target', 'Evidence'].map((label) => ({ label }))} /> : (
-        <Card className="!p-0 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead><tr className="text-[12px] adm-t3 border-b adm-border">
-              <th className="text-left py-2 px-4">Level</th>
-              <th className="text-left py-2 px-4">Rule</th>
-              <th className="text-left py-2 px-4">URL</th>
-              <th className="text-left py-2 px-4">Target</th>
-              <th className="text-left py-2 px-4">Evidence</th>
-            </tr></thead>
-            <tbody>
-              {fixes.map((f) => (
-                <tr key={f.id} className="border-b adm-border last:border-0 cursor-pointer adm-hoverable" onClick={() => setSelected(f)}>
-                  <td className="py-2 px-4"><Badge tone={LEVEL_TONE[f.approval_level] || 'neutral'}>{f.approval_level}</Badge></td>
-                  <td className="py-2 px-4">{f.rule_key}</td>
-                  <td className="py-2 px-4 break-all">{f.url}</td>
-                  <td className="py-2 px-4">{f.target}</td>
-                  <td className="py-2 px-4">{f.evidence_maturity || '—'}</td>
-                </tr>
-              ))}
-              {!fixes.length && <tr><td colSpan={5} className="py-6 text-center adm-t3">No proposals — run Generate proposals after a crawl.</td></tr>}
-            </tbody>
-          </table>
-        </Card>
-      )}
-      {selected && <FixDrawer fix={selected} onClose={() => setSelected(null)} onDecided={load} />}
+          options={[{ value: '', label: 'All levels' }, 'AUTO', 'REVIEW', { value: 'DO_NOT', label: 'DO NOT' }]} />
+        <div className="flex flex-wrap gap-2">{['AUTO', 'REVIEW', 'DO_NOT'].map((l) => <Badge key={l} tone={LEVEL_TONE[l]}>{words(l)}: {loading || failed ? '—' : byLevel[l] || 0}</Badge>)}</div>
+      </FilterBar>
+      {failed ? <LoadFailed what="The fixes list" onRetry={load} /> : loading ? <TableLoading label="Loading fixes" heads={columns} />
+        : <Table columns={columns} rows={rows} rowKey={(f) => f.id} onRowClick={openFix} footer={<Pager {...pager} noun="fixes" />}
+          empty={<p className="p-8 text-center text-[13px] adm-t3">No proposals — run Generate proposals after a crawl.</p>} />}
     </div>
   );
 }
 
-function FixDrawer({ fix, onClose, onDecided }) {
+function FixDetails({ fix, onDecided }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState(null);
   const run = async (fn, okMsg) => {
@@ -339,55 +314,44 @@ function FixDrawer({ fix, onClose, onDecided }) {
         setNote(d.message || d.reason || 'No change applied.');
         if (d.dryRun) toast('DRY_RUN — nothing applied.'); else if (d.requiresPr) toast('Land this as a PR, then Mark applied.'); else toast(d.message || 'No change applied.');
       } else if (d.retest) {
-        toast(d.resolved ? 'Re-test: issue resolved ✓' : 'Re-test: issue still present');
+        toast(d.resolved ? 'Re-test: issue resolved' : 'Re-test: issue still present');
         setNote(`Re-test → ${d.retest.status} · health ${d.retest.health}${d.resolved != null ? ` · resolved: ${d.resolved}` : ''}`);
-      } else { toast.success(okMsg); onDecided?.(); onClose(); return; }
+      } else { toast.success(okMsg); onDecided?.(); closeDetail(); return; }
       onDecided?.();
-    } catch (e) { toast.error(e.response?.data?.message || 'Action failed'); } finally { setBusy(false); }
+    } catch (e) { const m = e.response?.data?.message || 'Action failed'; toast.error(m); setNote(m); } finally { setBusy(false); }
   };
   const st = fix.status;
   const canApprove = fix.approval_level !== 'DO_NOT';
+  const PRE = 'mt-1 overflow-x-auto whitespace-pre-wrap rounded-sm border adm-border bg-[var(--adm-bg)] p-3 text-[12px] adm-t2';
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative h-full w-full max-w-md overflow-y-auto adm-canvas shadow-xl p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-bold adm-t1">{fix.rule_key}</h2>
-          <button onClick={onClose} className="adm-t3" aria-label="Close">✕</button>
-        </div>
-        <div className="space-y-3 text-sm">
-          <div className="flex gap-2"><Badge tone={LEVEL_TONE[fix.approval_level] || 'neutral'}>{fix.approval_level}</Badge><Badge tone="neutral">{st}</Badge></div>
-          <div><span className="adm-t3">URL</span><div className="break-all">{fix.url}</div></div>
-          <div><span className="adm-t3">Target / field</span><div>{fix.target}{fix.field ? ` · ${fix.field}` : ''}</div></div>
-          {fix.reason && <div><span className="adm-t3">Reason</span><div>{fix.reason}</div></div>}
-          {fix.new_value != null && (
-            <div><span className="adm-t3">Change</span><pre className="text-xs adm-card p-2 rounded whitespace-pre-wrap"><span className="text-[color:var(--adm-danger)]">- {fix.old_value ?? '(none)'}</span>{'\n'}<span className="text-[color:var(--adm-ok)]">+ {fix.new_value}</span></pre></div>
-          )}
-          {fix.new_value == null && <div><span className="adm-t3">Content context</span><pre className="text-xs adm-card p-2 rounded whitespace-pre-wrap">{JSON.stringify(fix.context || {}, null, 2)}</pre></div>}
-          {fix.test_after && Object.keys(fix.test_after).length > 0 && (
-            <div><span className="adm-t3">Re-test</span><div>{fix.test_after.status} · health {fix.test_after.health} · resolved: {String(fix.test_after.resolved)}</div></div>
-          )}
-          {note && <div className="text-xs rounded adm-badge-warn p-2">{note}</div>}
-        </div>
-        <div className="mt-6 flex flex-wrap justify-end gap-2">
-          <button onClick={() => run(() => adminSeoRetestFix(fix.id))} disabled={busy} className="rounded-lg px-3 py-2 text-sm font-medium adm-t2 adm-hoverable disabled:opacity-50">Re-test</button>
-          {st === 'proposed' && (
-            <>
-              <button onClick={() => run(() => adminSeoDecideFix(fix.id, { decision: 'reject' }), 'Rejected')} disabled={busy} className="rounded-lg px-3 py-2 text-sm font-medium adm-t2 adm-hoverable disabled:opacity-50">Reject</button>
-              {canApprove && <button onClick={() => run(() => adminSeoDecideFix(fix.id, { decision: 'approve' }), 'Approved (staged)')} disabled={busy} className="rounded-lg bg-maroon px-3 py-2 text-sm font-semibold text-white hover:bg-ink disabled:opacity-50">Approve (stage)</button>}
-            </>
-          )}
-          {st === 'approved' && (
-            fix.target === 'db_field'
-              ? <button onClick={() => run(() => adminSeoApplyFix(fix.id), 'Applied')} disabled={busy} className="rounded-lg bg-maroon px-3 py-2 text-sm font-semibold text-white hover:bg-ink disabled:opacity-50">Apply</button>
-              : <button onClick={() => run(() => adminSeoMarkApplied(fix.id, {}), 'Marked applied')} disabled={busy} className="rounded-lg bg-maroon px-3 py-2 text-sm font-semibold text-white hover:bg-ink disabled:opacity-50">Mark applied (PR landed)</button>
-          )}
-          {(st === 'applied' || st === 'failed') && (
-            <button onClick={() => run(() => adminSeoRollbackFix(fix.id), 'Rolled back')} disabled={busy} className="rounded-lg bg-maroon px-3 py-2 text-sm font-semibold text-white hover:bg-maroon-700 disabled:opacity-50">Rollback</button>
-          )}
-        </div>
+    <Card className="space-y-3 text-[13px]">
+      {fix.reason && <div><p className="adm-t3">Reason</p><p className="adm-t1">{fix.reason}</p></div>}
+      {fix.new_value != null && (
+        <div><p className="adm-t3">Change</p><pre className={PRE}><span className="text-[color:var(--adm-danger)]">- {fix.old_value ?? '(none)'}</span>{'\n'}<span className="text-[color:var(--adm-ok)]">+ {fix.new_value}</span></pre></div>
+      )}
+      {fix.new_value == null && <div><p className="adm-t3">Content context</p><pre className={PRE}>{JSON.stringify(fix.context || {}, null, 2)}</pre></div>}
+      {fix.test_after && Object.keys(fix.test_after).length > 0 && (
+        <div><p className="adm-t3">Re-test</p><p className="adm-t1">{fix.test_after.status} · health {fix.test_after.health} · resolved: {String(fix.test_after.resolved)}</p></div>
+      )}
+      {note && <div role="status" className="rounded-sm adm-badge-warn p-3">{note}</div>}
+      <div className="flex flex-wrap justify-end gap-2 border-t adm-border pt-3">
+        <Btn size="sm" variant="outline" onClick={() => run(() => adminSeoRetestFix(fix.id))} disabled={busy}>Re-test</Btn>
+        {st === 'proposed' && (
+          <>
+            <Btn size="sm" variant="outline" onClick={() => run(() => adminSeoDecideFix(fix.id, { decision: 'reject' }), 'Rejected')} disabled={busy}>Reject</Btn>
+            {canApprove && <Btn size="sm" onClick={() => run(() => adminSeoDecideFix(fix.id, { decision: 'approve' }), 'Approved (staged)')} disabled={busy}>Approve (stage)</Btn>}
+          </>
+        )}
+        {st === 'approved' && (
+          fix.target === 'db_field'
+            ? <Btn size="sm" onClick={() => run(() => adminSeoApplyFix(fix.id), 'Applied')} disabled={busy}>Apply</Btn>
+            : <Btn size="sm" onClick={() => run(() => adminSeoMarkApplied(fix.id, {}), 'Marked applied')} disabled={busy}>Mark applied (PR landed)</Btn>
+        )}
+        {(st === 'applied' || st === 'failed') && (
+          <Btn size="sm" onClick={() => run(() => adminSeoRollbackFix(fix.id), 'Rolled back')} disabled={busy}>Rollback</Btn>
+        )}
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -397,6 +361,9 @@ function GscTab() {
   const [configured, setConfigured] = useState(true);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [search, setSearch] = useState('');
+  const shown = gsc.filter((row) => (row.url || '').toLowerCase().includes(search.trim().toLowerCase()));
+  const { rows, pager } = usePaged(shown, 10, search);
 
   const loadGsc = useCallback(async () => {
     setLoading(true); setFailed(false);
@@ -409,35 +376,30 @@ function GscTab() {
 
   useEffect(() => { loadGsc(); }, [loadGsc]);
 
+  const columns = [
+    { key: 'url', label: 'URL', render: (row) => <span className="break-all font-medium adm-t1">{row.url}</span> },
+    { key: 'coverage', label: 'Coverage', render: (row) => (row.coverage_state ? <Badge tone={/^submitted and indexed$/i.test(row.coverage_state) ? 'ok' : 'neutral'}>{row.coverage_state}</Badge> : '—') },
+    { key: 'impressions', label: 'Impressions', right: true, className: 'text-right tabular-nums', render: (row) => row.impressions ?? 0 },
+    { key: 'clicks', label: 'Clicks', right: true, className: 'text-right tabular-nums', render: (row) => row.clicks ?? 0 },
+    { key: 'position', label: 'Position', right: true, className: 'text-right tabular-nums', render: (row) => (row.position != null ? Math.round(row.position) : '—') },
+  ];
+  const openRow = (row) => openDetail({
+    title: row.url, subtitle: 'Google Search Console', icon: 'search',
+    fields: [{ label: 'Coverage', value: row.coverage_state || '—' }, { label: 'Impressions', value: row.impressions ?? 0 }, { label: 'Clicks', value: row.clicks ?? 0 }, { label: 'Average position', value: row.position != null ? Number(row.position).toFixed(1) : '—' }],
+    actions: /^https?:/.test(row.url || '') ? [{ label: 'Open live page', onClick: () => window.open(row.url, '_blank', 'noopener,noreferrer') }] : [],
+  });
+
   if (failed) return <LoadFailed what="Search Console data" onRetry={loadGsc} />;
-  if (loading) return <TableLoading label="Loading Search Console data" heads={[{ label: 'URL', two: true }, { label: 'Coverage' }, { label: 'Impressions', right: true }, { label: 'Clicks', right: true }, { label: 'Position', right: true }]} />;
+  if (loading) return <TableLoading label="Loading Search Console data" heads={columns} />;
   return (
     <div>
-      {!configured && <Card className="mb-4 text-sm">Google Search Console not connected — set GSC_SA_KEY and GSC_PROPERTY to enable.</Card>}
-      <div className="flex justify-end mb-3"><span className="text-[12px] adm-t3">Use <b>Run crawl + sync</b> in the header to refresh this data.</span></div>
-      <Card className="!p-0 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead><tr className="text-[12px] adm-t3 border-b adm-border">
-            <th className="text-left py-2 px-4">URL</th>
-            <th className="text-left py-2 px-4">Coverage</th>
-            <th className="text-right py-2 px-4">Impressions</th>
-            <th className="text-right py-2 px-4">Clicks</th>
-            <th className="text-right py-2 px-4">Position</th>
-          </tr></thead>
-          <tbody>
-            {gsc.map((row) => (
-              <tr key={row.id || row.url} className="border-b adm-border last:border-0">
-                <td className="py-2 px-4 break-all">{row.url}</td>
-                <td className="py-2 px-4">{row.coverage_state || '—'}</td>
-                <td className="py-2 px-4 text-right">{row.impressions ?? 0}</td>
-                <td className="py-2 px-4 text-right">{row.clicks ?? 0}</td>
-                <td className="py-2 px-4 text-right">{row.position != null ? Math.round(row.position) : '—'}</td>
-              </tr>
-            ))}
-            {!gsc.length && <tr><td colSpan={5} className="py-6 text-center adm-t3">{configured ? 'No Search Console data yet — runs on the next gsc-sync' : 'No data — connect Search Console to enable.'}</td></tr>}
-          </tbody>
-        </table>
-      </Card>
+      {!configured && <Card className="mb-4 !p-4 text-[13px]">Google Search Console not connected — set GSC_SA_KEY and GSC_PROPERTY to enable.</Card>}
+      <FilterBar>
+        <SearchBox value={search} onChange={setSearch} placeholder="Search URL" className="w-full sm:w-72" />
+        <span className="text-[12px] adm-t3 sm:ml-auto">Use <b>Run crawl + sync</b> in the header to refresh this data.</span>
+      </FilterBar>
+      <Table columns={columns} rows={rows} rowKey={(row) => row.id || row.url} onRowClick={openRow} footer={<Pager {...pager} noun="pages" />}
+        empty={<p className="p-8 text-center text-[13px] adm-t3">{gsc.length ? 'No pages match your search.' : configured ? 'No Search Console data yet — runs on the next gsc-sync' : 'No data — connect Search Console to enable.'}</p>} />
     </div>
   );
 }

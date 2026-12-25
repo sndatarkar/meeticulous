@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 
-vi.mock('../../../services/api', () => ({ adminGetSearchReport: vi.fn(), adminHideFromSearch: vi.fn(), adminCreateSearchPin: vi.fn() }));
+vi.mock('../../../services/api', () => ({ adminGetSearchReport: vi.fn(), adminGetHistory: vi.fn(async () => ({ data: { rows: [] } })), adminHideFromSearch: vi.fn(), adminCreateSearchPin: vi.fn() }));
 import { adminGetSearchReport } from '../../../services/api';
 import SearchOverview from '../search/SearchOverview';
 import SearchQueries from '../search/SearchQueries';

@@ -9,40 +9,24 @@ import {
 } from "../../services/api";
 import toast from "react-hot-toast";
 import SeoDrawer from "../../components/admin/SeoDrawer";
-import { PageHeader, Badge } from "../../components/admin/ui";
+import { PageHeader, Badge, Btn, StatRow, FilterBar, SearchBox, Tabs, Table, Pager, usePaged, openDetail, TableSkeleton } from "../../components/admin/ui";
+import AdminEmptyState from "../../components/admin/AdminEmptyState";
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
-import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 import { formatInrPrice } from "../../components/profile/ProfileIcons";
+import Ic from '../../components/admin/Ic';
+import { IC } from '../../components/admin/icons';
 
-// ── Inline SVG icons (1.75 stroke, no emoji) ──────────────────────
-const Ic = ({ d, size = 16, className = "", strokeWidth = 1.75 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round"
-    className={`flex-shrink-0 ${className}`}>
-    {(Array.isArray(d) ? d : [d]).map((p, i) => <path key={i} d={p} />)}
-  </svg>
+
+const FETCH_CAP = 500; // the server sends the newest 500 at most
+const priceText = (n) => (Number(n) === 0 ? "Free" : formatInrPrice(n));
+
+// Mode = video (Online) / map marker (Offline), beside the words.
+const isOffline = (s) => s.meeting_mode === "offline";
+const Mode = ({ s }) => (
+  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+    <Ic d={isOffline(s) ? IC.mapPin : IC.video} size={14} className="adm-t3" />{s.duration} min · {isOffline(s) ? "In person" : "Online"}
+  </span>
 );
-
-const IC = {
-  video:   ['M23 7l-7 5 7 5V7z', 'M14 5H3a2 2 0 00-2 2v10a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2z'],
-  mapPin:  ['M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z', 'M12 7a3 3 0 100 6 3 3 0 000-6z'],
-  pencil:  ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z'],
-  globe:   ['M12 2a10 10 0 100 20 10 10 0 000-20z', 'M2 12h20', 'M12 2c2.5 2.7 4 6.3 4 10s-1.5 7.3-4 10c-2.5-2.7-4-6.3-4-10s1.5-7.3 4-10z'],
-  trash:   ['M3 6h18', 'M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2'],
-  x:       ['M18 6L6 18', 'M6 6l12 12'],
-  layers:  ['M12 2L2 7l10 5 10-5-10-5z', 'M2 17l10 5 10-5', 'M2 12l10 5 10-5'],
-};
-
-// Mode = video (Online, maroon) / map marker (Offline, red). Icon-only + tooltip.
-const ModeIcon = ({ mode }) => {
-  const offline = mode === "offline";
-  return (
-    <span title={offline ? "Offline" : "Online"} aria-label={offline ? "Offline" : "Online"}
-      className={`inline-flex items-center justify-center w-7 h-7 rounded-lg ${offline ? "adm-badge-danger" : "adm-badge-info"}`}>
-      <Ic d={offline ? IC.mapPin : IC.video} size={15} />
-    </span>
-  );
-};
 
 const IconBtn = ({ icon, label, onClick, tone = "gray" }) => {
   const tones = {
@@ -51,7 +35,7 @@ const IconBtn = ({ icon, label, onClick, tone = "gray" }) => {
   };
   return (
     <button type="button" title={label} aria-label={label} onClick={onClick}
-      className={`inline-flex items-center justify-center w-8 h-8 rounded-lg transition-colors ${tones[tone]}`}>
+      className={`inline-flex items-center justify-center w-8 h-8 sm:!min-h-0 rounded-sm transition-colors ${tones[tone]}`}>
       <Ic d={icon} size={16} />
     </button>
   );
@@ -61,6 +45,9 @@ const AdminServices = () => {
   const [services, setServices] = useState([]);
   const [cats, setCats] = useState([]);          // all taxonomy rows (every profession)
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState("");
+  const [state, setState] = useState("all");
   const [seoEntity, setSeoEntity] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [savingId, setSavingId] = useState(null);
@@ -77,7 +64,9 @@ const AdminServices = () => {
       ]);
       setServices(svc.data || []);
       setCats(cat.data?.categories || []);
+      setFailed(false);
     } catch {
+      setFailed(true);
       toast.error("Failed to load services");
     } finally {
       setLoading(false);
@@ -136,130 +125,126 @@ const AdminServices = () => {
     }
   };
 
-  if (loading) return <SkeletonRows />;
+  const catOf = (s) => labelFor(s.profiles?.primary_category, s.category);
+  const found = services.filter((s) => {
+    const q = query.trim().toLowerCase();
+    return (state === "all" || !!s.is_active === (state === "active"))
+      && (!q || [s.title, catOf(s), s.profiles?.name, s.profiles?.username].some((t) => t?.toLowerCase().includes(q)));
+  });
+  const { rows, pager } = usePaged(found, 10, `${state}|${query}`);
+
+  const active = services.filter((s) => s.is_active);
+  const paid = services.filter((s) => Number(s.price) > 0).map((s) => Number(s.price));
+  const noIndex = services.filter((s) => s.is_indexable === false).length;
+  const num = (v) => (failed ? "—" : v);
+  const sub = (v) => (failed ? undefined : v);
+  const capped = services.length >= FETCH_CAP;
+  const cards = [
+    { label: "Total services", value: num(capped ? `${FETCH_CAP}+` : services.length), sub: sub(capped ? `The newest ${FETCH_CAP} are listed here` : `${services.filter((s) => s.category).length} have a category`), icon: "layers", info: "Every service hosts have made, active or not.",
+      onClick: failed ? undefined : () => openDetail({ title: "Total services", subtitle: "Every service hosts have made", icon: "layers", value: services.length, caption: capped ? `Newest ${FETCH_CAP} only` : "Services",
+        share: { title: "Online or in person", items: [{ label: "Online", value: services.filter((s) => !isOffline(s)).length }, { label: "In person", value: services.filter(isOffline).length }] },
+        fields: [{ label: "With a category", value: services.filter((s) => s.category).length }, { label: "Free", value: services.length - paid.length }] }) },
+    { label: "Active", value: num(active.length), sub: sub(`${services.length - active.length} inactive`), icon: "checkCircle", iconColor: "green", info: "Services guests can book now.",
+      onClick: failed ? undefined : () => openDetail({ title: "Active services", subtitle: "Services guests can book now", icon: "checkCircle", value: active.length, caption: `of ${services.length} services`,
+        share: { title: "Active and inactive", items: [{ label: "Active", value: active.length }, { label: "Inactive", value: services.length - active.length }] } }) },
+    { label: "Average price", value: num(paid.length ? formatInrPrice(Math.round(paid.reduce((a, b) => a + b, 0) / paid.length)) : "—"), sub: sub(paid.length ? `${formatInrPrice(Math.min(...paid))} to ${formatInrPrice(Math.max(...paid))}` : "No priced services yet"), icon: "rupee", iconColor: "amber", info: "The average of all priced services. Free services are left out." },
+    { label: "Hidden from Google", value: num(noIndex), sub: sub(noIndex ? "Set to No-index" : "All can be found"), icon: "eye", iconColor: noIndex ? "red" : "gray", info: "Services whose page asks search engines not to list it. Change it in SEO settings." },
+  ];
+
+  const open = (url) => window.open(url, "_blank", "noopener,noreferrer");
+  const panel = (s) => {
+    const username = s.profiles?.username;
+    return {
+      title: s.title, subtitle: `By ${s.profiles?.name || "—"}`, icon: "layers", badge: s.is_active ? "Active" : "Inactive", badgeTone: s.is_active ? "ok" : "neutral",
+      value: priceText(s.price), caption: `${s.duration} min`, description: s.short_description || s.description || undefined,
+      fields: [
+        { label: "Category", value: catOf(s) || "Not set" }, { label: "Where", value: isOffline(s) ? "In person" : "Online" },
+        { label: "Host", value: username ? `@${username}` : "—" },
+        { label: "Search engines", value: s.is_indexable === false ? "Asked not to list it" : "May list it", tone: s.is_indexable === false ? "warn" : undefined },
+        ...(s.created_at ? [{ label: "Created", value: new Date(s.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) }] : []),
+      ],
+      actions: [
+        { label: "Edit category", variant: "outline", onClick: () => startEdit(s) }, { label: "SEO settings", variant: "outline", onClick: () => setSeoEntity(s) },
+        ...(s.host_id ? [{ label: "Open Host 360", variant: "outline", to: `/admin/host360/${s.host_id}` }] : []),
+        ...(username && s.slug ? [{ label: "Open the page", onClick: () => open(`/${username}/${s.slug}`) }] : []),
+      ],
+    };
+  };
+
+  const stop = (e) => e.stopPropagation();
+  const columns = [
+    // Service — links to the public service page
+    { key: "title", label: "Service", render: (s) => (s.profiles?.username && s.slug
+      ? <a href={`/${s.profiles.username}/${s.slug}`} target="_blank" rel="noreferrer" onClick={stop} className="font-semibold adm-t1 hover:underline">{s.title}</a>
+      : <span className="font-semibold adm-t1">{s.title}</span>) },
+    // Service Category — inline editable
+    { key: "category", label: "Service category", render: (s) => (editingId === s.id ? (
+      <div className="flex items-center gap-1.5" onClick={stop}>
+        <MeetDropdown
+          size="sm"
+          className="min-w-[180px] max-w-[200px]"
+          ariaLabel="Category"
+          placeholder="— No category —"
+          value={s.category || ""}
+          disabled={savingId === s.id}
+          onChange={(v) => saveCategory(s, v)}
+          options={[{ value: '', label: '— No category —' }, ...optionsFor(s.profiles?.primary_category).map((c) => ({ value: c.slug, label: c.name }))]}
+        />
+        <IconBtn icon={IC.x} label="Cancel" onClick={() => setEditingId(null)} />
+      </div>
+    ) : catOf(s) || <span className="adm-t3">Not set</span>) },
+    { key: "mode", label: "Duration · Mode", render: (s) => <Mode s={s} /> },
+    // Host — links to the public profile
+    { key: "host", label: "Host", render: (s) => (s.profiles?.username ? (
+      <a href={`/${s.profiles.username}`} target="_blank" rel="noreferrer" onClick={stop} className="block hover:underline">
+        <span className="block font-medium adm-t1">{s.profiles.name}</span>
+        <span className="block text-[12px] adm-t3">@{s.profiles.username}</span>
+      </a>
+    ) : s.profiles?.name || "—") },
+    { key: "price", label: "Price", className: "text-right whitespace-nowrap", render: (s) => <span className="font-semibold adm-t1 tabular-nums">{priceText(s.price)}</span> },
+    { key: "status", label: "Status", render: (s) => (
+      <span className="flex flex-wrap items-center gap-1">
+        <Badge tone={s.is_active ? "ok" : "neutral"}>{s.is_active ? "Active" : "Inactive"}</Badge>
+        {s.is_indexable === false && <Badge tone="danger">No-index</Badge>}
+      </span>) },
+    // Actions — Edit · SEO · Delete
+    { key: "actions", label: <span className="sr-only">Actions</span>, render: (s) => (
+      <div className="flex items-center justify-end gap-0.5" onClick={stop}>
+        <IconBtn icon={IC.pencil} label="Edit category" onClick={() => startEdit(s)} />
+        <IconBtn icon={IC.globe} label="SEO settings" onClick={() => setSeoEntity(s)} />
+        <IconBtn icon={IC.trash} label="Delete service" tone="danger" onClick={() => handleDelete(s.id)} />
+      </div>) },
+  ];
 
   return (
-    <div className="max-w-6xl">
-      <PageHeader
-        title="All Services"
-        subtitle={`${services.length} services on the platform.`}
-        actions={
-          <Link to="/admin/services/categories"
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium bg-maroon text-white hover:bg-maroon-700 transition-colors">
-            <Ic d={IC.layers} size={15} />All Service Categories
-          </Link>
-        }
-      />
-
-      <div className="adm-card rounded-xl overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="adm-table w-full text-sm fb-table">
-            <thead className="text-left text-xs adm-t2">
-              <tr>
-                <th className="px-4 py-3">Service</th>
-                <th className="px-4 py-3">Service Category</th>
-                <th className="px-4 py-3">Duration</th>
-                <th className="px-4 py-3">Mode</th>
-                <th className="px-4 py-3">Host</th>
-                <th className="px-4 py-3">Price</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y adm-border">
-              {services.map((s) => {
-                const username = s.profiles?.username;
-                const primary = s.profiles?.primary_category;
-                const catLabel = labelFor(primary, s.category);
-                const editing = editingId === s.id;
-                return (
-                  <tr key={s.id}>
-                    {/* Service — links to the public service page */}
-                    <td data-label="Service" className="px-4 py-3">
-                      {username && s.slug ? (
-                        <a href={`/${username}/${s.slug}`} target="_blank" rel="noreferrer"
-                          className="font-medium adm-t1 hover:text-maroon hover:underline">
-                          {s.title}
-                        </a>
-                      ) : (
-                        <span className="font-medium adm-t1">{s.title}</span>
-                      )}
-                    </td>
-
-                    {/* Service Category — inline editable */}
-                    <td data-label="Service Category" className="px-4 py-3">
-                      {editing ? (
-                        <div className="flex items-center gap-1.5">
-                          <MeetDropdown
-                            size="sm"
-                            className="max-w-[200px]"
-                            ariaLabel="Category"
-                            placeholder="— No category —"
-                            value={s.category || ""}
-                            disabled={savingId === s.id}
-                            onChange={(v) => saveCategory(s, v)}
-                            options={[{ value: '', label: '— No category —' }, ...optionsFor(primary).map((c) => ({ value: c.slug, label: c.name }))]}
-                          />
-                          <IconBtn icon={IC.x} label="Cancel" onClick={() => setEditingId(null)} />
-                        </div>
-                      ) : catLabel ? (
-                        <Badge tone="neutral">{catLabel}</Badge>
-                      ) : (
-                        <span className="text-xs adm-t3">Not set</span>
-                      )}
-                    </td>
-
-                    {/* Duration */}
-                    <td data-label="Duration" className="px-4 py-3 adm-t2 tabular-nums whitespace-nowrap">
-                      {s.duration} min
-                    </td>
-
-                    {/* Mode — icon only */}
-                    <td data-label="Mode" className="px-4 py-3">
-                      <ModeIcon mode={s.meeting_mode} />
-                    </td>
-
-                    {/* Host — links to the public profile */}
-                    <td data-label="Host" className="px-4 py-3 text-xs adm-t2">
-                      {username ? (
-                        <a href={`/${username}`} target="_blank" rel="noreferrer"
-                          className="block hover:text-maroon">
-                          <span className="font-medium adm-t1">{s.profiles?.name}</span>
-                          <span className="block adm-t3">@{username}</span>
-                        </a>
-                      ) : (
-                        <span className="adm-t3">{s.profiles?.name || "—"}</span>
-                      )}
-                    </td>
-
-                    {/* Price */}
-                    <td data-label="Price" className="px-4 py-3 font-medium adm-t1 whitespace-nowrap">
-                      {s.price === 0 ? "Free" : formatInrPrice(s.price)}
-                    </td>
-
-                    {/* Status */}
-                    <td data-label="Status" className="px-4 py-3">
-                      <div className="flex flex-wrap items-center gap-1">
-                        <Badge tone={s.is_active ? "ok" : "neutral"}>
-                          {s.is_active ? "Active" : "Inactive"}
-                        </Badge>
-                        {s.is_indexable === false && <Badge tone="danger">No-index</Badge>}
-                      </div>
-                    </td>
-
-                    {/* Actions — Edit · SEO · Delete */}
-                    <td data-label="Actions" className="px-4 py-3">
-                      <div className="flex items-center gap-0.5 justify-end">
-                        <IconBtn icon={IC.pencil} label="Edit category" onClick={() => startEdit(s)} />
-                        <IconBtn icon={IC.globe} label="SEO settings" onClick={() => setSeoEntity(s)} />
-                        <IconBtn icon={IC.trash} label="Delete service" tone="danger" onClick={() => handleDelete(s.id)} />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+    <>
+      <div className="space-y-5">
+        <PageHeader
+          title="All Services"
+          subtitle={loading || failed ? "Every service hosts offer." : `${services.length}${capped ? "+" : ""} services on the platform.`}
+          actions={
+            <Link to="/admin/services/categories"
+              className="inline-flex items-center gap-2 rounded-sm bg-maroon px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-700 sm:!min-h-[34px] adm-focus">
+              <Ic d={IC.tag} size={13} />Service Categories
+            </Link>
+          }
+        />
+        {failed && (
+          <p role="alert" className="flex flex-wrap items-center gap-3 text-[13px] font-medium text-[color:var(--adm-danger)]">
+            The services did not load. <Btn size="sm" variant="outline" onClick={() => { setLoading(true); load(); }}>Try again</Btn>
+          </p>
+        )}
+        <StatRow className="!mb-0" loading={loading} cards={cards} />
+        <div>
+          <FilterBar>
+            <SearchBox value={query} onChange={setQuery} placeholder="Search service, category or host" className="w-full sm:w-72" />
+            <Tabs label="Status" className="sm:ml-auto" value={state} onChange={setState}
+              options={[["all", "All", loading || failed ? null : services.length], ["active", "Active", loading || failed ? null : active.length], ["inactive", "Inactive", loading || failed ? null : services.length - active.length]]} />
+          </FilterBar>
+          {loading ? <TableSkeleton rows={10} cols={7} /> : failed ? null : (
+            <Table columns={columns} rows={rows} rowKey={(s) => s.id} onRowClick={(s) => openDetail(panel(s))} footer={<Pager {...pager} noun="services" />}
+              empty={<AdminEmptyState icon={IC.layers} title={services.length ? "No services match" : "No services yet"} description={services.length ? "Try another word or tab." : "Services appear here once a host makes one."} />} />
+          )}
         </div>
       </div>
 
@@ -271,7 +256,7 @@ const AdminServices = () => {
           onSaved={handleSeoSaved}
         />
       )}
-    </div>
+    </>
   );
 };
 
