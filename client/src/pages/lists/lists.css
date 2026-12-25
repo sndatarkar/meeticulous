@@ -37,8 +37,8 @@
 .ls-week::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--mt-pink); } /* booked dot = live data */
 .ls-h1 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.05em; line-height: 0.95; color: var(--mt-maroon);
   font-size: clamp(40px, 5.8vw, 80px); margin: 20px 0 0; text-wrap: balance; }
-.ls-serif-line { font-family: var(--font-script); font-style: italic; font-weight: 400; color: var(--mt-rose);
-  font-size: clamp(28px, 3.4vw, 46px); line-height: 1.05; margin: 6px 0 0; }
+.ls-h1-line { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.04em; color: var(--mt-maroon);
+  font-size: clamp(26px, 3vw, 40px); line-height: 1.05; margin: 6px 0 0; }
 .ls-updated { margin: 12px 0 0; font-size: 13.5px; color: var(--fg-2); }
 .ls-lede { font-size: 18px; line-height: 1.6; color: var(--fg-1); max-width: 58ch; margin: 24px 0 0; }
 .ls-lede a { color: var(--mt-maroon); font-weight: var(--weight-semibold); text-decoration: none; border-bottom: 2px solid var(--mt-pink); }

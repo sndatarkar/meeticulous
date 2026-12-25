@@ -106,7 +106,7 @@ export function PhrasebookMock({ mock }) {
         </div>
         <div className="mt-4 rounded-[18px] px-5 py-4" style={{ background: 'var(--v2-wash)' }}>
           <div className="font-heading text-[30px] font-extrabold leading-none" style={{ color: 'var(--v2-ink)' }} lang={['fr', 'de', 'ja', 'en'][g]}>{GREETINGS[g].hello}</div>
-          <div className="mt-1.5 text-[12px] italic text-black/60">/{GREETINGS[g].say}/ · your first lesson starts here</div>
+          <div className="mt-1.5 text-[12px] text-black/60">/{GREETINGS[g].say}/ · your first lesson starts here</div>
         </div>
         <div className="mt-3 space-y-1.5">
           {mock.services.map((x, i) => (

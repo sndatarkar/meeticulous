@@ -54,7 +54,7 @@ export default function InfoPage({ path, crumbs = [], crumb, og, title, descript
               </ol>
             </nav>
             <h1 id="page-title" className="font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] text-maroon sm:text-6xl">
-              {heading} <span className="font-serif font-normal italic tracking-normal">{accent}</span>
+              {heading} <span>{accent}</span>
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed">{lead}</p>
           </div>
