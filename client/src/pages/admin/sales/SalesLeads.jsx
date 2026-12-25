@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { PageHeader, Card, Btn, Badge, Table, Skeleton } from '../../../components/admin/ui';
+import { PageHeader, Card, Btn, Badge, Table, StatRow, Tabs, FilterBar, SearchBox, Pager, TableSkeleton, openDetail } from '../../../components/admin/ui';
 import AdminFilters from '../../../components/admin/ui/AdminFilters';
 import LeadDrawer from './LeadDrawer';
 import {
@@ -11,12 +11,13 @@ import {
 } from '../../../services/api';
 import { categoryLabel } from '../../../utils/categoryUtils';
 import LeadsBoard from './LeadsBoard';
-import { ALL_STATUSES, STATUS_LABEL, STATUS_TONE, SOURCES, SMART_VIEWS, needsReason, rupees, relTime } from './salesConstants';
+import { ALL_STATUSES, STATUS_LABEL, STATUS_TONE, SOURCES, SMART_VIEWS, needsReason, rupees, count, relTime } from './salesConstants';
 import { guardedSetStatus } from './statusMove';
 import { colorMap, TAG_PALETTE, swatchClass } from './salesTagColors';
 import TagChip from './TagChip';
 import MeetDropdown from '../../../components/ui/MeetDropdown';
-import MetricStrip from './MetricStrip';
+import Ic from '../../../components/admin/Ic';
+import { IC } from '../../../components/admin/icons';
 import EmptyState from './EmptyState';
 import { InlineText, InlineStatus } from './InlineCell';
 import { useSearchParams } from 'react-router-dom';
@@ -25,6 +26,12 @@ import { confirmDialog } from '../../../components/admin/ui/ConfirmDialog';
 import { toastError } from '../../../utils/toastError';
 
 const PAGE_SIZE = 25;
+
+// Live count for each smart view. Views the dashboard does not count (Has value) show no number.
+const viewCount = (s, key) => ({
+  all: s?.total, new: s?.byStatus?.new, needs_followup: s?.followUpsDueToday, overdue: s?.followUpsOverdue,
+  contacted: s?.byStatus?.contacted, qualified: s?.byStatus?.qualified, subscribed: s?.byStatus?.paid,
+}[key]);
 
 // Minimal CSV parse (handles quoted fields + escaped quotes).
 function parseCsv(text) {
@@ -44,6 +51,7 @@ function parseCsv(text) {
   if (field !== '' || row.length) { row.push(field); rows.push(row); }
   return rows;
 }
+const CHECK = 'h-4 !min-h-0 !w-4 accent-[var(--mt-maroon)]';
 const HEADER_MAP = { name: 'name', phone: 'phone', whatsapp: 'whatsapp', email: 'email', business: 'business', company: 'business', profession: 'profession', city: 'city', source: 'source', tags: 'tags' };
 
 // Status pill for the lead's funnel stage. Restored after #707 dropped the
@@ -86,10 +94,10 @@ function BulkSendModal({ mode, count, onClose, onSubmit }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <Card className="rounded-2xl p-5 w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
+      <Card className="w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-bold adm-t1">{title} · {count} lead{count === 1 ? '' : 's'}</h2>
-          <button onClick={onClose} className="adm-t3 text-xl leading-none">×</button>
+          <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">{title} · {count} lead{count === 1 ? '' : 's'}</h2>
+          <button type="button" aria-label="Close" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-sm adm-t2 adm-hoverable adm-focus sm:!min-h-0"><Ic d={IC.x} size={16} /></button>
         </div>
         <div className="space-y-3">
           {mode === 'wa' && (waTemplates.length === 0
@@ -192,7 +200,6 @@ export default function SalesLeads() {
   useEffect(() => { setSel(new Set()); }, [rows]);
 
   const tagColors = colorMap(tagCatalog);
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const filtersActive = view !== 'all' || stage || source || tag || dq;
 
   const pickView = (key) => { setView(key); setStage(''); setPage(1); };
@@ -278,20 +285,48 @@ export default function SalesLeads() {
     } catch (e) { toast.error(e.response?.data?.message || 'Could not save audience'); }
   };
 
+  // ── Number cards ──
+  const has = !!stats;
+  const showView = (key, label) => ({ label, onClick: () => pickView(key) });
+  const stages = ALL_STATUSES.map((s) => ({ label: STATUS_LABEL[s], value: stats?.byStatus?.[s] || 0 }));
+  const panel = (d) => (has ? () => openDetail({ subtitle: 'Leads', ...d }) : undefined);
+  const cards = [
+    { label: 'Total leads', icon: 'users', value: count(stats?.total), sub: 'Cold lists left out',
+      info: 'Every lead your team is working or has worked. People who are only on a cold list are not counted.',
+      onClick: panel({ title: 'Total leads', icon: 'users', value: count(stats?.total), caption: 'All stages', share: { title: 'By stage', unit: 'count', items: stages },
+        fields: [{ label: 'Paying customers', value: count(stats?.paidCustomers) }, { label: 'Contacted today', value: count(stats?.contactedToday) }], actions: [showView('all', 'Show all leads')] }) },
+    { label: 'Overdue follow-ups', icon: 'clock', iconColor: 'red', value: count(stats?.followUpsOverdue), sub: has ? `${count(stats.followUpsDueToday)} more due today` : undefined, highlight: stats?.followUpsOverdue > 0,
+      info: 'Leads whose follow-up time has passed. Automatic next steps are counted too.',
+      onClick: panel({ title: 'Overdue follow-ups', icon: 'clock', value: count(stats?.followUpsOverdue), caption: 'Leads waiting',
+        fields: [{ label: 'Overdue', value: count(stats?.followUpsOverdue), tone: stats?.followUpsOverdue ? 'danger' : 'ok' }, { label: 'Due today', value: count(stats?.followUpsDueToday) }],
+        actions: [{ label: 'Open follow-ups', to: '/admin/sales/follow-ups' }, showView('overdue', 'Show these leads')] }) },
+    { label: 'Qualified', icon: 'userCheck', iconColor: 'green', value: count(viewCount(stats, 'qualified')), sub: 'Good fit, not subscribed yet',
+      info: 'Leads at the Qualified stage right now.',
+      onClick: panel({ title: 'Qualified leads', icon: 'userCheck', value: count(viewCount(stats, 'qualified')), caption: 'At this stage now',
+        fields: ['contacted', 'replied', 'qualified', 'demo', 'paid'].map((s) => ({ label: STATUS_LABEL[s], value: count(stats?.byStatus?.[s]) })),
+        actions: [{ label: 'Open pipeline', to: '/admin/sales/pipeline' }, showView('qualified', 'Show these leads')] }) },
+    { label: 'Pipeline value', icon: 'rupee', iconColor: 'amber', value: has ? rupees(stats.pipelineValuePaise) : '—', sub: has ? `${stats.conversionRate ?? 0}% conversion rate` : undefined,
+      info: 'The deal values set on leads that are still open, added up. Leads with no value set add nothing.',
+      onClick: panel({ title: 'Pipeline value', icon: 'rupee', value: rupees(stats?.pipelineValuePaise), caption: 'Open leads with a deal value',
+        fields: [{ label: 'Revenue from customers so far', value: rupees(stats?.revenuePaise), tone: 'ok' }, { label: 'Conversion rate', value: `${stats?.conversionRate ?? 0}%` }, { label: 'Paying customers', value: count(stats?.paidCustomers) }],
+        actions: [showView('value', 'Show leads with a value')] }) },
+  ];
+  const pager = <Pager page={page} total={total} pageSize={PAGE_SIZE} onPage={setPage} noun="leads" />;
+
   const columns = [
-    { key: 'sel', label: <input type="checkbox" checked={allSelected} onChange={toggleAll} onClick={(e) => e.stopPropagation()} />,
-      className: 'w-8', render: (r) => <input type="checkbox" checked={sel.has(r.id)} onChange={() => toggleSel(r.id)} onClick={(e) => e.stopPropagation()} /> },
+    { key: 'sel', label: <input type="checkbox" aria-label="Select all on this page" className={CHECK} checked={allSelected} onChange={toggleAll} onClick={(e) => e.stopPropagation()} />,
+      className: 'w-8', render: (r) => <input type="checkbox" aria-label={`Select ${r.name || 'lead'}`} className={CHECK} checked={sel.has(r.id)} onChange={() => toggleSel(r.id)} onClick={(e) => e.stopPropagation()} /> },
     { key: 'name', label: 'Lead', render: (r) => (
-      <div className="min-w-0 px-1.5">
-        <div className="font-semibold adm-t1 truncate">{r.name || <span className="adm-t3">Unnamed</span>}</div>
-        <p className="text-[12px] adm-t3 truncate">{[r.phone, r.email].filter(Boolean).join(' · ') || '—'}</p>
+      <div className="min-w-0">
+        <div className="max-w-[220px] font-semibold adm-t1 truncate">{r.name || <span className="adm-t3">Unnamed</span>}</div>
+        <p className="max-w-[220px] text-[12px] adm-t3 truncate">{[r.phone, r.email].filter(Boolean).join(' · ') || '—'}</p>
       </div>
     )},
     { key: 'business', label: 'Business', render: (r) => (
       // Cap the width so long business names clip (InlineText truncates) and the table stays visible.
       <div className="adm-t2 min-w-0 max-w-[160px] sm:max-w-[200px]"><InlineText value={r.business_name} onSave={(v) => saveField(r.id, 'business_name', v)} placeholder={categoryLabel(r.profession, categories) || '—'} /></div>
     )},
-    { key: 'source', label: 'Source', render: (r) => <span className="text-[12px] adm-t3">{r.source}</span> },
+    { key: 'source', label: 'Source', render: (r) => <span className="text-[12px] adm-t3">{r.source || '—'}</span> },
     { key: 'tags', label: 'Tags', render: (r) => (
       (r.tags || []).length
         ? <div className="flex flex-wrap gap-1">
@@ -311,67 +346,56 @@ export default function SalesLeads() {
   ];
 
   return (
-    <div className="max-w-7xl">
+    <>
+    <div className="space-y-5">
       <PageHeader title="Leads" subtitle="Manage prospects, follow-ups and conversations from one place."
-        actions={<div className="flex flex-wrap gap-2">
-          <Btn variant="outline" size="sm" onClick={() => setShowTags(true)}>Manage tags</Btn>
-          <Btn variant="outline" size="sm" onClick={exportCsv}>Export</Btn>
-          <Btn variant="outline" size="sm" onClick={() => setShowImport(true)}>Import</Btn>
-          <Btn size="sm" onClick={() => setShowNew(true)}>+ Add Lead</Btn>
-        </div>} />
+        actions={<>
+          <Btn variant="outline" size="sm" icon="tag" onClick={() => setShowTags(true)}>Manage tags</Btn>
+          <Btn variant="outline" size="sm" icon="download" onClick={exportCsv}>Export</Btn>
+          <Btn variant="outline" size="sm" icon="upload" onClick={() => setShowImport(true)}>Import</Btn>
+          <Btn size="sm" icon="plus" onClick={() => setShowNew(true)}>Add lead</Btn>
+        </>} />
 
-      {/* Merged stat + smart-view filter bar */}
-      <MetricStrip stats={stats} active={view} loading={statsLoading} onPick={pickView} />
+      {!statsLoading && !stats && <div role="alert" className="adm-badge-warn rounded-sm px-4 py-3 text-[13px]">Could not load the totals. The list below still works.</div>}
+      <StatRow loading={statsLoading && !stats} cards={cards} />
 
-      {/* View toggle (table/board/list) + saved views */}
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-        <div className="inline-flex rounded-lg border adm-border overflow-hidden">
-          {['table', 'board', 'list'].map((vt) => (
-            <button key={vt} type="button" onClick={() => setViewType(vt)}
-              className={`text-[12px] px-3 py-1 capitalize ${viewType === vt ? 'bg-maroon text-white' : 'adm-t2 adm-hoverable'}`}>
-              {vt}
-            </button>
-          ))}
+      <FilterBar className="!mb-0">
+        <Tabs label="Leads to show" value={view} onChange={pickView} options={SMART_VIEWS.map((v) => [v.key, v.label, viewCount(stats, v.key)])} />
+        <div className="flex w-full flex-wrap items-center gap-3">
+          <Tabs label="Layout" value={viewType} onChange={setViewType} options={[['table', 'Table'], ['board', 'Board'], ['list', 'List']]} />
+          <SearchBox className="min-w-[220px] flex-1" placeholder="Search name, business, phone, email…" value={q} onChange={setQ} />
+          <AdminFilters
+            showClear={false}
+            value={{ stage: stage || undefined, source: source || undefined, tag: tag || undefined }}
+            onChange={(next) => { setStage(next.stage || ''); setSource(next.source || ''); setTag(next.tag || ''); setPage(1); }}
+            config={[
+              { key: 'stage', label: 'Stage', options: ALL_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] })) },
+              { key: 'source', label: 'Source', options: SOURCES.map((s) => ({ value: s, label: s })) },
+              { key: 'tag', label: 'Tag', options: tagCatalog.map((tg) => ({ value: tg.name, label: tg.name })) },
+            ]}
+          />
+          {filtersActive && <Btn variant="outline" size="sm" onClick={clearFilters}>Clear</Btn>}
         </div>
         {/* Saved views + segments: ONE horizontal-scroll row (was wrapping to 3+ rows);
             the save buttons stay pinned on the right so they never scroll out of reach. */}
-        <div className="flex items-center gap-2 flex-1 min-w-[min(100%,330px)]">
-          <div className="flex items-center gap-1.5 overflow-x-auto flex-1 min-w-0 py-0.5" style={{ scrollbarWidth: 'thin' }}>
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 border-t adm-border pt-3">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto" style={{ scrollbarWidth: 'thin' }}>
+            {savedViews.length === 0 && <span className="text-[12px] adm-t3">No saved views yet</span>}
             {savedViews.map((v) => (
-              <span key={v.id} className="group inline-flex items-center gap-1 text-[12px] px-2 py-1 rounded-full border border-[color:var(--adm-border)] adm-t2 hover:border-maroon whitespace-nowrap shrink-0">
-                <button type="button" onClick={() => applyView(v)}>{v.name}</button>
-                <button type="button" onClick={() => deleteView(v.id)} className="opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 adm-t3 hover:text-[color:var(--adm-danger)]">×</button>
+              <span key={v.id} className="inline-flex shrink-0 items-center whitespace-nowrap rounded-xs border adm-border text-[12px] adm-t2">
+                <button type="button" onClick={() => applyView(v)} className="px-2 py-1 adm-focus hover:text-maroon sm:!min-h-0">{v.name}</button>
+                <button type="button" aria-label={`Delete view ${v.name}`} onClick={() => deleteView(v.id)} className="py-1 pr-1.5 adm-t3 adm-focus hover:text-maroon sm:!min-h-0"><Ic d={IC.x} size={12} /></button>
               </span>
             ))}
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button type="button" onClick={saveView} className="text-[12px] px-2 py-1 rounded-full border border-dashed border-[color:var(--adm-border)] adm-t3 hover:border-maroon whitespace-nowrap">+ Save view</button>
-            <button type="button" onClick={saveAudience} title="Save the current filter as a reusable campaign audience"
-              className="text-[12px] px-2 py-1 rounded-full border border-dashed border-maroon/40 text-maroon hover:border-maroon whitespace-nowrap">↗ Save as audience</button>
-          </div>
+          <Btn variant="ghost" size="sm" icon="bookmark" onClick={saveView}>Save view</Btn>
+          <Btn variant="ghost" size="sm" icon="users2" title="Save the current filter as a reusable campaign audience" onClick={saveAudience}>Save as audience</Btn>
         </div>
-      </div>
-
-      {/* Single compact filter toolbar: search + stage/source/tag chip-builder + clear */}
-      <div className="flex flex-wrap items-center gap-2 mb-4">
-        <input className="fb-input text-sm flex-1 min-w-[220px]" placeholder="Search name, business, phone, email…"
-          value={q} onChange={(e) => setQ(e.target.value)} />
-        <AdminFilters
-          showClear={false}
-          value={{ stage: stage || undefined, source: source || undefined, tag: tag || undefined }}
-          onChange={(next) => { setStage(next.stage || ''); setSource(next.source || ''); setTag(next.tag || ''); setPage(1); }}
-          config={[
-            { key: 'stage', label: 'Stage', options: ALL_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] })) },
-            { key: 'source', label: 'Source', options: SOURCES.map((s) => ({ value: s, label: s })) },
-            { key: 'tag', label: 'Tag', options: tagCatalog.map((tg) => ({ value: tg.name, label: tg.name })) },
-          ]}
-        />
-        {filtersActive && <Btn variant="outline" size="sm" onClick={clearFilters}>Clear</Btn>}
-      </div>
+      </FilterBar>
 
       {/* Bulk bar */}
       {sel.size > 0 && (
-        <Card className="mb-3 rounded-xl !p-3 flex flex-wrap items-center gap-2">
+        <Card className="!p-3 flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-semibold adm-t1">{sel.size} selected</span>
           <MeetDropdown size="sm" value="" onChange={(v) => { if (v) moveSelected(v); }} placeholder="Set stage…" ariaLabel="Set stage" options={ALL_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
           <Btn variant="outline" size="sm" onClick={() => { const tg = prompt('Tag to add:'); if (tg) bulk('tag_add', tg.trim()); }}>Add tag</Btn>
@@ -381,53 +405,50 @@ export default function SalesLeads() {
           <Btn variant="outline" size="sm" onClick={() => setBulkMode('enroll')}>Enrol</Btn>
           <Btn variant="outline" size="sm" onClick={async () => { if (await confirmDialog('Mark selected as Do Not Contact?')) bulk('dnc'); }}>Do Not Contact</Btn>
           <Btn variant="outline" size="sm" onClick={async () => { if (await confirmDialog('Move selected back to a List (cold)? Paying customers are skipped.')) bulk('status', 'list'); }}>Move to List</Btn>
-          <button className="text-[12px] adm-t3 ml-auto" onClick={() => setSel(new Set())}>Clear selection</button>
+          <button type="button" className="ml-auto text-[12px] adm-t3 adm-focus hover:text-maroon sm:!min-h-0" onClick={() => setSel(new Set())}>Clear selection</button>
         </Card>
       )}
-
-      {bulkMode && <BulkSendModal mode={bulkMode} count={sel.size} onClose={() => setBulkMode(null)}
-        onSubmit={(action, payload) => { bulk(action, null, payload); setBulkMode(null); }} />}
 
       {/* Body: board / list / table */}
       {viewType === 'board' ? (
         <LeadsBoard filters={{ source: source || undefined, tag: tag || undefined, q: dq || undefined, followup: viewFilter.followup, hasValue: viewFilter.hasValue }} onOpen={(id) => setDrawerId(id)} />
       ) : error ? (
-        <Card className="rounded-2xl !p-10 text-center">
-          <p className="adm-t1 font-semibold mb-1">Couldn't load leads</p>
-          <p className="adm-t3 text-sm mb-4">Something went wrong reaching the server.</p>
+        <Card className="!p-10 text-center">
+          <p role="alert" className="mb-1 text-sm font-semibold adm-t1">Couldn't load leads</p>
+          <p className="mb-4 text-[13px] adm-t3">Something went wrong reaching the server.</p>
           <Btn size="sm" onClick={load}>Retry</Btn>
         </Card>
       ) : loading ? (
-        <div className="space-y-2">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-12 rounded-xl" />)}</div>
+        <TableSkeleton rows={8} cols={6} />
       ) : rows.length === 0 ? (
-        <Card className="rounded-2xl"><EmptyState filtered={filtersActive} onAdd={() => setShowNew(true)} onImport={() => setShowImport(true)} onClear={clearFilters} /></Card>
+        <Card><EmptyState filtered={filtersActive} onAdd={() => setShowNew(true)} onImport={() => setShowImport(true)} onClear={clearFilters} /></Card>
       ) : viewType === 'list' ? (
-        <Card className="rounded-2xl !p-0 overflow-hidden divide-y divide-[color:var(--adm-border)]">
+        <Card className="!p-0 overflow-hidden divide-y divide-[color:var(--adm-border)] [&>:last-child]:!border-t">
           {rows.map((r) => {
             const due = nextFollow(r); const overdue = due && new Date(due) < new Date();
             return (
-              <div key={r.id} className="flex items-center gap-3 px-4 py-2.5 adm-hoverable cursor-pointer" onClick={() => setDrawerId(r.id)}>
-                <span className="font-medium adm-t1 truncate flex-1 min-w-0">{r.name || '—'}</span>
+              <div key={r.id} className="relative flex items-center gap-3 px-4 py-2.5 adm-hoverable sm:px-5">
+                <button type="button" onClick={() => setDrawerId(r.id)} className="min-w-0 flex-1 truncate text-left text-[13px] font-semibold adm-t1 after:absolute after:inset-0 adm-focus sm:!min-h-0">{r.name || '—'}</button>
                 <Badge tone={STATUS_TONE[r.status] || 'neutral'}>{STATUS_LABEL[r.status] || r.status}</Badge>
                 <span className={`text-[12px] w-28 text-right ${overdue ? 'text-[color:var(--adm-danger)]' : 'adm-t3'}`}>{due ? `Follow up ${relTime(due)}` : relTime(r.last_activity_at || r.created_at)}</span>
-                <span className="text-[12px] adm-t2 w-20 text-right">{(r.expected_value_paise || r.revenue_paise) ? rupees(r.expected_value_paise || r.revenue_paise) : '—'}</span>
+                <span className="hidden w-20 text-right text-[12px] adm-t2 sm:block">{(r.expected_value_paise || r.revenue_paise) ? rupees(r.expected_value_paise || r.revenue_paise) : '—'}</span>
               </div>
             );
           })}
+          {pager}
         </Card>
       ) : (
         <>
           <div className="hidden md:block">
             <Table columns={columns} rows={rows} rowKey={(r) => r.id}
-              onRowClick={(r) => setDrawerId(r.id)}
-              empty={null} />
+              onRowClick={(r) => setDrawerId(r.id)} footer={pager} />
           </div>
           {/* Mobile cards */}
           <div className="md:hidden space-y-2">
             {rows.map((r) => {
               const due = nextFollow(r); const overdue = due && new Date(due) < new Date();
               return (
-                <Card key={r.id} className="rounded-xl p-3 cursor-pointer adm-hoverable" onClick={() => setDrawerId(r.id)}>
+                <Card key={r.id} className="!p-3 cursor-pointer adm-hoverable" onClick={() => setDrawerId(r.id)}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold adm-t1 truncate">{r.name || '—'}</p>
@@ -443,25 +464,20 @@ export default function SalesLeads() {
                 </Card>
               );
             })}
+            <div className="adm-card overflow-hidden rounded-md">{pager}</div>
           </div>
         </>
       )}
 
-      {viewType !== 'board' && !loading && !error && rows.length > 0 && (
-        <div className="flex items-center justify-between mt-4">
-          <span className="text-[12px] adm-t3">{total} leads · page {page} of {totalPages}</span>
-          <div className="flex gap-2">
-            <Btn variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Prev</Btn>
-            <Btn variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</Btn>
-          </div>
-        </div>
-      )}
+    </div>
 
+      {bulkMode && <BulkSendModal mode={bulkMode} count={sel.size} onClose={() => setBulkMode(null)}
+        onSubmit={(action, payload) => { bulk(action, null, payload); setBulkMode(null); }} />}
       {showNew && <NewLeadModal onClose={() => setShowNew(false)} onCreated={() => { setShowNew(false); load(); loadStats(); }} />}
       {showImport && <ImportModal onClose={() => setShowImport(false)} onDone={() => { setShowImport(false); load(); loadStats(); }} />}
       {showTags && <ManageTagsModal tags={tagCatalog} onClose={() => setShowTags(false)} onChanged={() => { loadTags(); load(); }} />}
       <LeadDrawer leadId={drawerId} onClose={() => setDrawerId(null)} onChanged={() => { load(); loadStats(); loadFollowups(); }} />
-    </div>
+    </>
   );
 }
 
@@ -584,8 +600,8 @@ function ManageTagsModal({ tags, onClose, onChanged }) {
                     className={`w-4 h-4 min-h-0 shrink-0 rounded-full ${swatchClass(c)} ${t.color === c ? 'ring-2 ring-[color:var(--adm-text-2)]' : 'opacity-60 hover:opacity-100'}`} />
                 ))}
               </div>
-              <button onClick={() => rename(t)} className="text-[12px] adm-t3 hover:text-[color:var(--adm-accent)]">rename</button>
-              <button onClick={() => del(t)} className="text-[12px] text-[color:var(--adm-danger)]">delete</button>
+              <button onClick={() => rename(t)} className="text-[12px] adm-t3 adm-focus hover:text-[color:var(--adm-accent)] sm:!min-h-0">rename</button>
+              <button onClick={() => del(t)} className="text-[12px] text-maroon adm-focus sm:!min-h-0">delete</button>
             </div>
           ))}
         </div>
@@ -597,11 +613,11 @@ function ManageTagsModal({ tags, onClose, onChanged }) {
 function Modal({ title, onClose, children }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <Card className="rounded-2xl p-5 w-full max-w-lg max-h-[90vh] overflow-auto">
-        <div onClick={(e) => e.stopPropagation()}>
+      <Card className="w-full max-w-lg max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
+        <div>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-bold adm-t1">{title}</h2>
-            <button onClick={onClose} className="adm-t3 text-xl leading-none">×</button>
+            <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">{title}</h2>
+            <button type="button" aria-label="Close" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-sm adm-t2 adm-hoverable adm-focus sm:!min-h-0"><Ic d={IC.x} size={16} /></button>
           </div>
           {children}
         </div>
