@@ -8,7 +8,7 @@
  * host receives. Never "we pay / absorb / bear your TDS": TDS stays the host's tax, in the host's PAN.
  * Lead pages use ALL_IN_LINE and WholeBill; support pages use ALL_IN_SHORT and the AllInNote badge.
  */
-import { ALL_IN_EXAMPLE, GATEWAY_RATE, PRICES } from './plans.js';
+import { ALL_IN_EXAMPLE, GATEWAY_RATE, PRICES, STARTER_COMMISSION_PCT } from './plans.js';
 import { TOPMATE_FEES } from './competitors.js';
 
 const rupees = (n) => `₹${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
@@ -18,6 +18,8 @@ export const ALL_IN_LINE = `${PRICES.starterCut}. That's the whole bill.`;
 export const ALL_IN_EXAMPLE_LINE = `You charge ${rupees(price)}. You get ${PRICES.starterOn1000}.`;
 export const ALL_IN_SHORT = `${PRICES.starterCut} covers the payment charge, GST, TDS and TCS.`;
 export const ALL_IN_NOTE = `Your ${PRICES.starterCut} covers the payment charge, the GST on our fees, TDS and TCS at standard rates, and Meeticulous itself. Nothing else comes off your price. Assumes your PAN is on file.`;
+/** What a Starter host gets for one paid appointment at `amount`, formatted: "₹454.09". PAN on file. */
+export const starterKeeps = (amount) => rupees(Math.round(amount * (100 - STARTER_COMMISSION_PCT)) / 100);
 /** What the note leaves out, for pages with room for it: a host with no PAN. */
 export const ALL_IN_NO_PAN = `No PAN yet? The law then sets TDS at ${PRICES.tdsNoPan}, not ${PRICES.tds}, and the difference comes off your payout until you add your PAN.`;
 export const PRO_LINE = `${PRICES.proCut} commission. You pay only the payment charge and tax.`; // Pro appointments only

@@ -148,7 +148,9 @@ export default function Pricing() {
   return (
     <div className="bg-canvas">
       <Seo
-        title={feeOnly ? "Pricing — Meeticulous | Pro for creators & professionals" : `Pricing: Start Free, ${PRICES.starterCut} Is the Whole Bill | Meeticulous`}
+        title={feeOnly
+          ? "Pricing — Meeticulous | Pro for creators & professionals"
+          : `Pricing: Start Free, ${PRICES.starterCut} Is the Whole Bill | Meeticulous`}
         description={feeOnly ? `Simple, honest pricing for your booking page. ${FOUNDING_PRICE_LINE}` : `Starter is free. You charge ₹1,000, you get ${PRICES.starterOn1000}: the ${PRICES.starterCut} covers the payment charge, GST, TDS and TCS. Pro is ${PRICES.proYear} a year.`}
         image={ogCard('pricing')}
         canonical={`${SITE_URL}/pricing`}

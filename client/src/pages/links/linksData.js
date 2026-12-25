@@ -15,7 +15,7 @@ export const SOCIALS = [
 ];
 
 export const LINKS = [
-  { primary: true, icon: `${ICONS}/nav-bookings-onbrand.svg`, title: 'Get your booking link', sub: `Free to start · ${STARTER_COMMISSION_PCT}% per booking`, to: '/become-a-host' },
+  { primary: true, icon: `${ICONS}/nav-bookings-onbrand.svg`, title: 'Get your booking link', sub: `Free to start · ${STARTER_COMMISSION_PCT}%, and that's the whole bill`, to: '/become-a-host' },
   { icon: `${ICONS}/nav-services-active.svg`, title: 'Explore live host pages', sub: 'See how others sell their time on Meeticulous', to: '/explore/hosts' },
   { icon: `${ICONS}/nav-courses-active.svg`, title: 'Read the setup guide', sub: 'From an empty page to your first booking, step by step', to: '/blog/get-started-with-meeticulous' },
 ];
