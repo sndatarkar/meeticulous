@@ -291,7 +291,7 @@ export default function MomentPage() {
         {moment.body.map((block, i) => <Block key={i} block={block} />)}
       </div>
 
-      {moment.credits && <p className="mt-12 text-xs italic text-muted">{moment.credits}</p>}
+      {moment.credits && <p className="mt-12 text-xs text-muted">{moment.credits}</p>}
 
       {moment.cta && (
         <Link

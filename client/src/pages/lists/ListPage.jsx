@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CalendarCheck, ChevronDown, Repeat, ShieldCheck } from 'lucide-react';
+import HeadlineFlow from '../../components/common/HeadlineFlow';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, organizationJsonLd } from '../../utils/seo';
@@ -211,7 +212,7 @@ export default function ListPage() {
           <div className="ls-hero__title">
             <p className="ls-week">Week of {week} · updated every Sunday</p>
             <h1 className="ls-h1">{list.h1}</h1>
-            <p className="ls-serif-line">chosen by the people who booked them.</p>
+            <p className="ls-h1-line isolate">chosen by the people who booked <HeadlineFlow drawing="drift">them.</HeadlineFlow></p>
             <p className="ls-updated">Last updated {new Date(list.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
           </div>
           <div className="ls-hero__grid">
