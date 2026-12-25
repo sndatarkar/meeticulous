@@ -35,6 +35,7 @@ export const TOPMATE_BILL = Object.freeze({
   commission: rupees(commission),
   gst: rupees(gst),
   charge: `about ${rupees(Math.round(charge))}`,
+  total: rupees(Math.round(commission + gst + charge)), // 142: say "about"
   hostGets: rupees(Math.round(price - commission - gst - charge)), // 858: say "about"
 });
 export const ALL_IN_VS_TOPMATE = `Topmate says ${TOPMATE_BILL.pct}. Then adds GST and the payment charge. On ${rupees(price)}, you'd get about ${TOPMATE_BILL.hostGets} there and ${PRICES.starterOn1000} here.`;
