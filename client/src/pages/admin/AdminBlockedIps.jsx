@@ -1,14 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import Ic from '../../components/admin/Ic';
-import { IC } from '../../components/admin/adminNav';
-import { PageHeader, Btn, Badge } from '../../components/admin/ui';
+import { IC } from '../../components/admin/icons';
+import { PageHeader, Card, Btn, Badge, Table, TableSkeleton, Pager, usePaged, openDetail } from '../../components/admin/ui';
 import {
   adminGetBlockedIps, adminCreateBlockedIp, adminDeleteBlockedIp,
   adminGetAllowlist, adminCreateAllowlistIp, adminDeleteAllowlistIp,
 } from '../../services/api';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
-import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import { Empty, FIELD, H2, LoadError } from './pageBits';
 
 const fmtDate = (s) => {
   if (!s) return '—';
@@ -35,10 +35,23 @@ const SOURCE_BADGE = {
   admin_lockout: { label: 'Admin lock', tone: 'info' },
 };
 
+// One list of IP rules: heading, add row, table.
+const RuleCard = ({ icon, tone, title, text, form, table }) => (
+  <Card>
+    <div className="mb-4 flex items-start gap-3">
+      <span className={`adm-badge-${tone} flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-sm`}><Ic d={IC[icon]} size={16} /></span>
+      <div><h2 className={H2}>{title}</h2><p className="text-[13px] leading-5 adm-t3">{text}</p></div>
+    </div>
+    <div className="mb-4 flex flex-wrap items-center gap-3">{form}</div>
+    {table}
+  </Card>
+);
+
 const AdminBlockedIps = () => {
   const [blocked, setBlocked] = useState([]);
   const [allowlist, setAllowlist] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const [ip, setIp] = useState('');
   const [reason, setReason] = useState('');
@@ -51,12 +64,13 @@ const AdminBlockedIps = () => {
 
   const load = useCallback(() => {
     setLoading(true);
+    setFailed(false);
     Promise.all([adminGetBlockedIps(), adminGetAllowlist()])
       .then(([b, a]) => {
         setBlocked(b.data?.blocked || []);
         setAllowlist(a.data?.allowlist || []);
       })
-      .catch(() => toast.error('Failed to load IP rules'))
+      .catch(() => { setFailed(true); toast.error('Failed to load IP rules'); })
       .finally(() => setLoading(false));
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -111,137 +125,82 @@ const AdminBlockedIps = () => {
     }
   };
 
+  const blockedPage = usePaged(blocked);
+  const allowPage = usePaged(allowlist);
+  const added = (row) => `${fmtDate(row.created_at)}${row.created_by ? ` · ${row.created_by}` : ''}`;
+  const sourceBadge = (row) => SOURCE_BADGE[row.source] || SOURCE_BADGE.manual;
+  const rowButton = (label, run) => (row) => (
+    <Btn variant="outline" size="sm" aria-label={`${label} ${row.ip}`} onClick={(e) => { e.stopPropagation(); run(row); }}>{label}</Btn>
+  );
+  const ipColumn = { key: 'ip', label: 'IP Address', render: (row) => <span className="font-mono font-semibold adm-t1">{row.ip}</span> };
+  const addedColumn = { key: 'created_at', label: 'Added', className: 'whitespace-nowrap', render: added };
+
+  const openBlocked = (row) => openDetail({
+    title: row.ip, subtitle: 'Blocked IP', icon: 'ban', badge: sourceBadge(row).label, badgeTone: sourceBadge(row).tone,
+    description: row.reason || 'No reason was recorded.',
+    fields: [{ label: 'Expires', value: timeLeft(row.expires_at) }, { label: 'Added', value: added(row) }],
+    actions: [{ label: 'Unblock', onClick: () => unblock(row) }],
+  });
+  const openAllowed = (row) => openDetail({
+    title: row.ip, subtitle: 'Allowlisted IP', icon: 'shieldOk', badge: 'Never blocked', badgeTone: 'ok',
+    description: row.note || 'No note was recorded.', fields: [{ label: 'Added', value: added(row) }],
+    actions: [{ label: 'Remove', onClick: () => unallow(row) }],
+  });
+
+  const table = (cols, props) => (loading ? <TableSkeleton rows={3} cols={cols} /> : failed ? null : <Table rowKey={(row) => row.ip} {...props} />);
+
   return (
-    <div className="max-w-5xl">
-      <PageHeader
-        title={<span className="flex items-center gap-2"><Ic d={IC.ban} size={20} className="text-[var(--adm-danger)]" /> Blocked IPs</span>}
-        subtitle="IPs are auto-banned for repeated rate-limit violations, attack patterns, and admin-login brute-force. Add or remove bans manually below. Allowlisted IPs can never be auto-banned — add your office IP and monitors there first."
-      />
+    <div className="space-y-5">
+      <PageHeader title="Blocked IPs" subtitle="Who the platform turns away, and who it never does." />
+      {failed && <LoadError onRetry={load}>Could not load the IP rules.</LoadError>}
 
-      {/* ── Block an IP ─────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center gap-2 mb-6">
-        <input className="fb-input adm-t1 flex-1 min-w-[160px]" placeholder="IP address (e.g. 203.0.113.5)"
-          value={ip} onChange={(e) => setIp(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && block()} />
-        <input className="fb-input adm-t1 flex-1 min-w-[180px]" placeholder="Reason (optional)"
-          value={reason} onChange={(e) => setReason(e.target.value)} />
-        <label className="flex items-center gap-1.5 text-sm adm-t2 select-none">
-          <input type="checkbox" checked={permanent} onChange={(e) => setPermanent(e.target.checked)} />
-          Permanent
-        </label>
-        <Btn variant="danger" onClick={block} disabled={blocking} className="shrink-0">
-          <Ic d={IC.ban} size={16} strokeWidth={2.5} /> Block
-        </Btn>
-      </div>
+      <RuleCard icon="ban" tone="danger" title="Blocked"
+        text="IPs are auto-banned for repeated rate-limit violations, attack patterns, and admin-login brute-force. Add or remove bans manually below. Allowlisted IPs can never be auto-banned — add your office IP and monitors there first."
+        form={<>
+          <input className={`${FIELD} min-w-[160px] flex-1`} aria-label="IP address to block" placeholder="IP address (e.g. 203.0.113.5)"
+            value={ip} onChange={(e) => setIp(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && block()} />
+          <input className={`${FIELD} min-w-[180px] flex-1`} aria-label="Reason" placeholder="Reason (optional)"
+            value={reason} onChange={(e) => setReason(e.target.value)} />
+          <label className="flex select-none items-center gap-2 text-[13px] adm-t2">
+            <input type="checkbox" className="h-4 !min-h-0 !w-4" checked={permanent} onChange={(e) => setPermanent(e.target.checked)} />
+            Permanent
+          </label>
+          <Btn variant="danger" size="sm" icon="ban" onClick={block} disabled={blocking} className="shrink-0">Block</Btn>
+        </>}
+        table={table(6, {
+          rows: blockedPage.rows, onRowClick: openBlocked, footer: <Pager {...blockedPage.pager} noun="blocked IPs" />,
+          empty: <Empty>No IPs are currently blocked.</Empty>,
+          columns: [
+            ipColumn,
+            { key: 'source', label: 'Source', render: (row) => <Badge tone={sourceBadge(row).tone}>{sourceBadge(row).label}</Badge> },
+            { key: 'reason', label: 'Reason', render: (row) => <span className="block max-w-[320px] truncate" title={row.reason || ''}>{row.reason || '—'}</span> },
+            { key: 'expires_at', label: 'Expires', className: 'whitespace-nowrap', render: (row) => timeLeft(row.expires_at) },
+            addedColumn,
+            { key: 'actions', label: 'Actions', className: 'text-right', render: rowButton('Unblock', unblock) },
+          ],
+        })} />
 
-      {loading ? (
-        <SkeletonRows />
-      ) : (
-        <>
-          <div className="adm-card rounded-md overflow-hidden mb-10">
-            <div className="overflow-x-auto">
-            <table className="adm-table w-full text-sm">
-              <thead>
-                <tr className="adm-th text-left text-xs font-semibold adm-t3">
-                  <th className="px-3 py-2">IP Address</th>
-                  <th className="px-3 py-2">Source</th>
-                  <th className="px-3 py-2">Reason</th>
-                  <th className="px-3 py-2">Expires</th>
-                  <th className="px-3 py-2">Added</th>
-                  <th className="px-3 py-2 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {blocked.map((row) => {
-                  const badge = SOURCE_BADGE[row.source] || SOURCE_BADGE.manual;
-                  return (
-                    <tr key={row.ip} className="adm-hoverable">
-                      <td className="px-3 py-2.5 font-mono adm-t1">{row.ip}</td>
-                      <td className="px-3 py-2.5">
-                        <Badge tone={badge.tone}>{badge.label}</Badge>
-                      </td>
-                      <td className="px-3 py-2.5 adm-t2 max-w-[220px] truncate" title={row.reason || ''}>{row.reason || '—'}</td>
-                      <td className="px-3 py-2.5 text-xs adm-t3 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1">
-                          {!row.expires_at && <Ic d={IC.clock} size={12} className="adm-t3" />}
-                          {timeLeft(row.expires_at)}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2.5 text-xs adm-t3 whitespace-nowrap">
-                        {fmtDate(row.created_at)}{row.created_by ? ` · ${row.created_by}` : ''}
-                      </td>
-                      <td className="px-3 py-2.5 text-right">
-                        <button onClick={() => unblock(row)} title="Unblock"
-                          className="adm-t3 hover:text-[var(--adm-danger)] p-1">
-                          <Ic d={IC.trash} size={16} />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-                {blocked.length === 0 && (
-                  <tr><td colSpan={6} className="px-4 py-6 text-sm adm-t3 text-center">No IPs are currently blocked.</td></tr>
-                )}
-              </tbody>
-            </table>
-            </div>
-          </div>
-
-          {/* ── Allowlist ─────────────────────────────────────────── */}
-          <h2 className="text-lg font-bold adm-t1 mb-1 flex items-center gap-2">
-            <Ic d={IC.shieldOk} size={20} className="text-[var(--adm-ok)]" /> Allowlist
-          </h2>
-          <p className="text-sm adm-t3 mb-4">
-            These IPs are <strong>never</strong> blocked or auto-banned. Add the founder/office IP and any uptime monitors here.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-2 mb-5">
-            <input className="fb-input adm-t1 flex-1 min-w-[160px]" placeholder="IP address"
-              value={allowIp} onChange={(e) => setAllowIp(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && allow()} />
-            <input className="fb-input adm-t1 flex-1 min-w-[180px]" placeholder="Note (e.g. office, UptimeRobot)"
-              value={allowNote} onChange={(e) => setAllowNote(e.target.value)} />
-            <Btn onClick={allow} disabled={allowing} className="shrink-0">
-              <Ic d={IC.plus} size={16} strokeWidth={3} /> Allow
-            </Btn>
-          </div>
-
-          <div className="adm-card rounded-md overflow-hidden">
-            <div className="overflow-x-auto">
-            <table className="adm-table w-full text-sm">
-              <thead>
-                <tr className="adm-th text-left text-xs font-semibold adm-t3">
-                  <th className="px-3 py-2">IP Address</th>
-                  <th className="px-3 py-2">Note</th>
-                  <th className="px-3 py-2">Added</th>
-                  <th className="px-3 py-2 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {allowlist.map((row) => (
-                  <tr key={row.ip} className="adm-hoverable">
-                    <td className="px-3 py-2.5 font-mono adm-t1">{row.ip}</td>
-                    <td className="px-3 py-2.5 adm-t2">{row.note || '—'}</td>
-                    <td className="px-3 py-2.5 text-xs adm-t3 whitespace-nowrap">
-                      {fmtDate(row.created_at)}{row.created_by ? ` · ${row.created_by}` : ''}
-                    </td>
-                    <td className="px-3 py-2.5 text-right">
-                      <button onClick={() => unallow(row)} title="Remove"
-                        className="adm-t3 hover:text-[var(--adm-danger)] p-1">
-                        <Ic d={IC.trash} size={16} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {allowlist.length === 0 && (
-                  <tr><td colSpan={4} className="px-4 py-6 text-sm adm-t3 text-center">No allowlisted IPs yet.</td></tr>
-                )}
-              </tbody>
-            </table>
-            </div>
-          </div>
-        </>
-      )}
+      <RuleCard icon="shieldOk" tone="ok" title="Allowlist"
+        text={<>These IPs are <strong>never</strong> blocked or auto-banned. Add the founder/office IP and any uptime monitors here.</>}
+        form={<>
+          <input className={`${FIELD} min-w-[160px] flex-1`} aria-label="IP address to allow" placeholder="IP address"
+            value={allowIp} onChange={(e) => setAllowIp(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && allow()} />
+          <input className={`${FIELD} min-w-[180px] flex-1`} aria-label="Note" placeholder="Note (e.g. office, UptimeRobot)"
+            value={allowNote} onChange={(e) => setAllowNote(e.target.value)} />
+          <Btn size="sm" icon="plus" onClick={allow} disabled={allowing} className="shrink-0">Allow</Btn>
+        </>}
+        table={table(4, {
+          rows: allowPage.rows, onRowClick: openAllowed, footer: <Pager {...allowPage.pager} noun="allowed IPs" />,
+          empty: <Empty>No allowlisted IPs yet.</Empty>,
+          columns: [
+            ipColumn,
+            { key: 'note', label: 'Note', render: (row) => row.note || '—' },
+            addedColumn,
+            { key: 'actions', label: 'Actions', className: 'text-right', render: rowButton('Remove', unallow) },
+          ],
+        })} />
     </div>
   );
 };
