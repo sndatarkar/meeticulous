@@ -280,14 +280,29 @@ async function queueRewardPayouts() {
   return { queued };
 }
 
-/** Host dashboard payload: referral code, stats, and the referral list. */
+/** What a Pro invite earns today, for the Refer & earn page. [] = nothing set, null = could not read. */
+async function getRewardRules() {
+  const { data, error } = await supabaseAdmin
+    .from('referral_reward_rules')
+    .select('cadence, reward_type, reward_value, min_qualifying_charges, hold_days, monthly_cap')
+    .eq('referred_plan', 'premium').eq('active', true).order('cadence');
+  if (error || !data) return null;
+  return data
+    .filter((r) => r.reward_type === 'cash_inr' && Number(r.reward_value) > 0)
+    .map((r) => ({
+      cadence: r.cadence, value: Number(r.reward_value), minCharges: Number(r.min_qualifying_charges) || 1,
+      holdDays: Number(r.hold_days) || 0, monthlyCap: Number(r.monthly_cap) || 0,
+    }));
+}
+
+/** Host dashboard payload: referral code, stats, the referral list and the live reward rules. */
 async function getMine(hostId) {
   const { data: me } = await supabaseAdmin
     .from('profiles').select('username').eq('id', hostId).maybeSingle();
 
   const { data: rows } = await supabaseAdmin
     .from('referrals')
-    .select('id, status, referred_plan, cadence, reward_type, reward_value, created_at, qualified_at, rewarded_at')
+    .select('id, status, referred_plan, cadence, reward_type, reward_value, created_at, qualified_at, release_at, rewarded_at')
     .eq('referrer_id', hostId)
     .order('created_at', { ascending: false })
     .limit(200);
@@ -305,6 +320,7 @@ async function getMine(hostId) {
       pendingValue: sum((r) => r.status === 'qualified'),                // ₹ awaiting release
     },
     referrals: list,
+    rules: await getRewardRules(),
   };
 }
 

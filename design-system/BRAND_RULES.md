@@ -208,7 +208,9 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
   (standing on the ee), one per metric tile (80px, 96px on desktop) in the tile's empty right side,
   matched by domain (Rupy = money, Tara = insights, Pal = bookings, Ankur = growth) and placed
   out of the flow so it never adds height, and Ankur on the setup checklist (64px beside
-  the heading on a phone; on desktop it fills the space under the heading). Every other page keeps one mascot per screen. Never in
+  the heading on a phone; on desktop it fills the space under the heading). **Grow → Refer & earn** is the second exception (founder call
+  2026-12-25): Ankur holds the link in the band, cheers when it is copied or sent, and breathes (`refer.css`, off with reduced
+  motion); Pal, Tara and Rupy each own one step under it. Every other page keeps one mascot per screen. Never in
   a table or a list row. Never recolour or crop through the face.
 - **Charts:** one hue (maroon-600); a second series or deduction is rose-500. Human labels
   ("Oct", "Mon", "9 am"), 11px minimum, every chart has a tooltip.
@@ -230,4 +232,4 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
 - [ ] Official logo files used, untouched
 - [ ] Visit is called what the customer calls it (appointment / session / booking)
 - [ ] Dashboard: no text under 12px (charts 11px), no bordered cards, one band, one mascot per
-  screen (Today's exceptions above)
+  screen (Today and Refer & earn are the exceptions above)
