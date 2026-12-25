@@ -58,7 +58,7 @@
 }
 .plan-card header > p { max-width: 38ch; margin: var(--space-3) 0 0; color: var(--card-fg-2); font-size: var(--text-body); line-height: var(--lh-body-s); }
 
-.plan-price > p { margin: 0; font-size: var(--text-body-s); line-height: var(--lh-body-s); color: var(--card-fg-2); }
+.plan-price > p { margin: 0; font-size: var(--text-body-s); line-height: var(--lh-body-s); color: var(--card-fg-2); text-wrap: pretty; }
 .plan-price > p:first-child {
   display: flex;
   align-items: baseline;
@@ -83,6 +83,9 @@
   background: var(--status-open);
 }
 .plan-card--pro .plan-rates dl > div { background: var(--mt-maroon-dark); }
+/* 0% is the reason to pay, so it is the brightest thing on the card after the price. */
+.plan-card--pro .plan-rates dl > div:first-child { background: var(--mt-pink); }
+.plan-card--pro .plan-rates dl > div:first-child :is(dd, dt) { color: var(--mt-maroon-dark); }
 .plan-rates dd { margin: 0; color: var(--card-accent); font: var(--weight-black) var(--text-h1)/1 var(--font-display); letter-spacing: var(--ls-h1); }
 .plan-rates dt { color: var(--card-fg-2); font-size: var(--text-body-s); line-height: 1.35; }
 
@@ -134,6 +137,7 @@
   .plan-cards { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); row-gap: 0; padding-bottom: var(--space-5); }
   .plan-card { grid-row: 1 / -1; grid-template-rows: subgrid; row-gap: var(--space-8); padding: var(--space-9); }
   /* Pro stands a little taller, top and bottom; its rows still line up with Starter's. */
+  .plan-card--pro > .plan-mascot { top: -96px; }
   .plan-card--pro { margin-block: calc(var(--space-5) * -1); padding-block: calc(var(--space-9) + var(--space-5)); }
 }
 @media (hover: hover) and (pointer: fine) {

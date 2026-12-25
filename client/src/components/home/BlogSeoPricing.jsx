@@ -45,7 +45,7 @@ export function BillingSwitch({ yearly, onChange, onBrand = false }) {
    units wheel turns fastest and the last two wheels visibly slow into place at
    the end. Wheels that are leading zeros mid-roll (₹1,199 → ₹199) collapse.
    Reduced motion: jumps straight to the value. */
-function OdometerPrice({ value, currency, locale }) {
+export function OdometerPrice({ value, currency, locale }) {
   const reduce = useReducedMotion();
   const [v, setV] = useState(value);
   const shown = useRef(value);
@@ -142,12 +142,12 @@ export default function BlogSeoPricing({ startLabel = "Get your booking link", h
     : `When ${PRICES.starterCut} costs more than ${rupees(amount)} ${period}. That's about ${rupees(breakEvenFor(amount, yearly))} a month in bookings.`;
   const less = (intl ? PREMIUM_PLAN_USD.monthly : PREMIUM_PLAN.monthly) * 12 - amount;
   const lead = founding
-    ? `Founding price, then ${PRICES.proYear} a year for new customers.`
+    ? `Founding price, then ${PRICES.proYear} a year.`
     : yearly
     ? `${currency}${less.toLocaleString(locale)} less than paying monthly for a year.`
     : "Pay as you go. Switch to yearly any time.";
   const small = founding
-    ? "It stays yours for as long as you stay subscribed. GST included."
+    ? `For the first ${PRICES.foundingPlaces} customers, for as long as they stay. GST included.`
     : intl ? "Billed in US dollars." : "GST included. Cancel any time.";
 
   return (

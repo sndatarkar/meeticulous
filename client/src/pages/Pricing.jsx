@@ -24,12 +24,10 @@ import {
   PLATFORM_FEE_INR,
   PLATFORM_FEE_FLOOR_INR,
   PLATFORM_FEE_LABEL,
-  breakEvenFor,
-  proPriceNow,
 } from "../data/plans";
-import { CALC_PLANS, computeMorBreakdown } from "../lib/morPricing";
-import { monthlyPlanCosts } from "../lib/earningsCalc";
-import BlogSeoPricing, { BillingSwitch } from "../components/home/BlogSeoPricing";
+import { CALC_PLANS, EXAMPLE_PAYOUTS, computeMorBreakdown } from "../lib/morPricing";
+import BlogSeoPricing from "../components/home/BlogSeoPricing";
+import YearCalculator from "../components/pricing/YearCalculator";
 import "../components/pricing/Comparison.css";
 import "../components/pricing/pricingPage.css";
 import PricingIntegrations from "../components/pricing/PricingIntegrations";
@@ -66,7 +64,6 @@ const withRows = (swap) => PLAN_MATRIX.map((s) => ({
 const PLAN_MATRIX_USD = withRows(USD_PRICE_ROWS);
 // While founding places are open, the yearly row says what checkout charges.
 const PLAN_MATRIX_FOUNDING = withRows({ "Yearly price": { premium: `${PRICES.founding}, then ${PRICES.proYear} for new customers` } });
-
 
 const JSON_LD = {
   "@context": "https://schema.org",
@@ -130,7 +127,7 @@ const FREE_LIMITS = [
 
 // `rupee`: only useful to someone paying in rupees. Answers follow docs/help and /refund.
 const FAQS = [
-  { q: "What do I actually keep?", a: `On a ₹1,000 appointment, about ₹885 on Starter and ₹975 on Pro. Our commission (${PRICES.starterCut} or ${PRICES.proCut}), the payment gateway charge of ${PRICES.gatewayFull} and TDS of ${PRICES.tds} come off your price. On products, courses and memberships everything is included in our ${PRICES.starterGoods} or ${PRICES.proGoods}.` },
+  { q: "What do I actually keep?", a: `On a ₹1,000 appointment, ${EXAMPLE_PAYOUTS.starter} on Starter and ${EXAMPLE_PAYOUTS.pro} on Pro, with your PAN on file and no GST registration. Our commission (${PRICES.starterCut} or ${PRICES.proCut}), the payment gateway charge of ${PRICES.gatewayFull} and TDS of ${PRICES.tds} come off your price. On products, courses and memberships everything is included in our ${PRICES.starterGoods} or ${PRICES.proGoods}.` },
   { q: `Who pays the ${PRICES.platformFee}?`, a: `Your client. It is our ${PLATFORM_FEE_LABEL}, GST included, on appointments of ${PRICES.feeFloor} or more. There is none on cheaper appointments, free services, products, courses or memberships.` },
   { q: "When do I get paid?", a: "Your share goes to your bank 24 hours after the session ends, on its own. Money from products, courses and memberships goes out 7 days after the sale. Finish KYC first; until then your earnings are kept for you." },
   { q: "What happens if I cancel Pro?", a: `Pro runs to the end of the period you paid for, then you are back on Starter. Nothing is deleted. Your page, bookings, clients and earnings history stay, and Starter's ${PRICES.starterCut} applies again.` },
@@ -178,8 +175,8 @@ export default function Pricing() {
       <section aria-labelledby="free-title" className="px-5 sm:px-8">
         <div className="free-sheet">
           <h2 id="free-title">Here&apos;s everything {intl ? "$0" : "₹0"} gets you.</h2>
-          <FreeRow title="No limit on these" items={FREE_OPEN} />
-          <FreeRow title="A limit on these" items={FREE_LIMITS} limited />
+          <FreeRow title="Included" items={FREE_OPEN} />
+          <FreeRow title="Included, up to a limit" items={FREE_LIMITS} limited />
         </div>
       </section>
 
@@ -199,7 +196,7 @@ export default function Pricing() {
       </section>
 
       {!intl && <WhatYouKeep />}
-      {!intl && <Calculator founding={founding} />}
+      {!intl && <YearCalculator founding={founding} />}
       <FounderNote />
       <PricingIntegrations />
       <Compare intl={intl} founding={founding} />
@@ -216,16 +213,13 @@ export default function Pricing() {
 
       <PageByline className="" />
 
-      <section className="px-5 pb-24 pt-20 sm:px-8 lg:pt-28">
-        <div className="mx-auto max-w-[1040px] rounded-3xl bg-maroon px-7 py-14 text-center sm:px-12 lg:py-20">
-          <h2 className="pricing-h2 !text-white">Start with ₹0 and one link.</h2>
-          <p className="mx-auto mt-5 max-w-[32rem] text-lg leading-relaxed text-blush">
-            Get booked. Get paid. Skip asking for anything and everything.
-          </p>
-          <Link to={ROUTE_START} className="mt-btn mt-btn--l mt-btn--onbrand mt-8 hover:no-underline">
-            Get your booking link <ArrowRight size={20} aria-hidden="true" />
-          </Link>
-        </div>
+      {/* Same maroon as the footer and flush against it, so the two read as one
+          block. No button here: the footer's "Get started for free" strip is the button. */}
+      <section className="mt-20 rounded-t-3xl bg-maroon-dark px-5 pb-2 pt-16 text-center sm:px-8 lg:mt-28 lg:pt-24">
+        <h2 className="pricing-h2 !text-white">Start with ₹0 and one link.</h2>
+        <p className="mx-auto mt-5 max-w-[34rem] text-balance text-lg leading-relaxed text-blush">
+          Get booked. Get paid. Skip asking for anything and everything.
+        </p>
       </section>
     </div>
   );
@@ -293,79 +287,6 @@ function WhatYouKeep() {
   );
 }
 
-const SALES = { min: 0, max: 50000, step: 500 };
-
-function SalesSlider({ id, label, value, onChange }) {
-  return (
-    <div>
-      <label htmlFor={id} className="flex items-end justify-between gap-4 text-base font-semibold text-ink">
-        {label}
-        <span className="font-display text-3xl font-extrabold leading-none tabular-nums text-maroon">{inr(value)}</span>
-      </label>
-      <input
-        id={id}
-        type="range"
-        {...SALES}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        aria-valuetext={`${inr(value)} a month`}
-        className="mt-2 h-11 w-full cursor-pointer"
-        style={{ accentColor: "var(--mt-maroon)" }}
-      />
-    </div>
-  );
-}
-
-// "Which plan costs you less?" Our fees only: gateway and TDS on appointments are the
-// same on both plans.
-function Calculator({ founding }) {
-  const [appointments, setAppointments] = useState(8000);
-  const [goods, setGoods] = useState(0);
-  const [yearly, setYearly] = useState(true);
-  const price = proPriceNow(yearly, founding);
-  const { starter, pro, saves } = monthlyPlanCosts({ appointments, goods, proPerMonth: yearly ? price / 12 : price });
-  const top = Math.max(starter, pro, 1);
-  const proWins = saves > 0;
-  const gap = inr(Math.abs(saves));
-
-  return (
-    <section id="calculator" aria-labelledby="calc-title" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
-      <div className="mx-auto max-w-[1140px]">
-        <h2 id="calc-title" className="pricing-h2 text-center">Which plan costs you less?</h2>
-        <div className="calc-sheet">
-          <div className="grid content-start gap-7">
-            <SalesSlider id="calc-appointments" label="Appointments a month" value={appointments} onChange={setAppointments} />
-            <SalesSlider id="calc-goods" label="Products, courses and memberships a month" value={goods} onChange={setGoods} />
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <p className="text-base font-semibold text-ink">Pro at {inr(price)} {yearly ? "a year" : "a month"}</p>
-              <BillingSwitch yearly={yearly} onChange={setYearly} />
-            </div>
-          </div>
-          <div className="calc-result">
-            <p className="calc-verdict" aria-live="polite">
-              {proWins ? <>Pro costs you <b>{gap}</b> less every month.</>
-                : saves < 0 ? <>Stay on Starter. It costs you <b>{gap}</b> less.</>
-                : <>Both cost you the same.</>}
-            </p>
-            <dl>
-              {[["Starter", starter], ["Pro", pro]].map(([name, cost]) => (
-                <div key={name} className={`calc-bar calc-bar--${name.toLowerCase()}`}>
-                  <dt>{name}</dt>
-                  <dd>{inr(cost)} <small>a month</small></dd>
-                  <span aria-hidden="true"><i style={{ transform: `scaleX(${cost / top})` }} /></span>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-6 text-sm leading-relaxed text-ink/75">
-              Selling only appointments, the two cost the same at about {inr(breakEvenFor(price, yearly))} a month. This counts our commission and the Pro price. Gateway charges and TDS on appointments are the same on both plans.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // DRAFT for the founder to edit (2026-12-25). It uses only what he has already said in
 // components/about/aboutContent.js. Never add an event, client or number he didn't give us.
 function FounderNote() {
@@ -376,8 +297,8 @@ function FounderNote() {
         <div className="founder-note">
           <p>I&apos;m shy about chasing payments, so writing a page that asks you for money feels odd. I&apos;d rather explain it once and leave it here.</p>
           <p><b>Why {PRICES.starterCut}.</b> When you&apos;re starting out, a monthly fee is a bill for work you haven&apos;t got yet. So Starter has none. If nobody books you this month, you owe us nothing.</p>
-          <p><b>Why {PRICES.proCut}.</b> Once people book you every week, a percentage starts to feel like a fine for doing well. So Pro is one flat price, and your appointments are no longer our business.</p>
-          <p><b>What we won&apos;t do.</b> We won&apos;t sell your clients&apos; details, or yours. We won&apos;t delete your work if you leave Pro. And we won&apos;t take a rupee that isn&apos;t written on this page.</p>
+          <p><b>Why {PRICES.proCut}.</b> Once people book you every week, a percentage starts to feel like a fine for doing well. So Pro is one flat price, and we stop taking a share of your appointments.</p>
+          <p><b>What we won&apos;t do.</b> We won&apos;t sell your clients&apos; details, or yours. We won&apos;t delete your work if you leave Pro. And we won&apos;t hide what we take. It&apos;s all on this page.</p>
           <img src="/about/founder-signature.webp" alt="" loading="lazy" className="mt-7 h-16 w-auto" />
           <p className="!mt-3 text-base"><b>Shubham Datarkar</b><br />Founder</p>
         </div>

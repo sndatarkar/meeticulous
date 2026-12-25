@@ -2,16 +2,25 @@ import { describe, it, expect } from 'vitest';
 import {
   resultsFor, pickWinner, annualSaving, deltaVsFree, premiumCrossover,
   freeCommissionPerYear, annualBookings, ANNUAL_FEE, platformFeesPerYear,
-  bookingsBelowBand, proBandCommissionPerYear, otherPlatformAnnual, monthlyPlanCosts,
+  bookingsBelowBand, proBandCommissionPerYear, otherPlatformAnnual, yearRace,
 } from '../earningsCalc';
 import { PREMIUM_PLAN } from '../../data/plans';
 
 const byKey = (results, key) => results.find((r) => r.plan.key === key);
 
 describe('earningsCalc', () => {
-  it('compares one month on both plans, goods included', () => {
-    expect(monthlyPlanCosts({ appointments: 10000, goods: 1000, proPerMonth: 100 })).toEqual({ starter: 1020, pro: 160, saves: 860 });
-    expect(monthlyPlanCosts({ appointments: 0, proPerMonth: 100 })).toEqual({ starter: 0, pro: 100, saves: -100 });
+  it('runs both plans through a year, yearly Pro paid on day one', () => {
+    const r = yearRace({ appointments: 10000, goods: 1000, proPrice: 1200, yearly: true });
+    expect([r.starterAt(0), r.starterAt(12)]).toEqual([0, 12240]);
+    expect([r.proAt(0), r.proAt(12)]).toEqual([1200, 1920]);
+    expect(r.saves).toBe(10320);
+    expect(r.starterAt(r.crossesAt)).toBeCloseTo(r.proAt(r.crossesAt), 1);
+  });
+
+  it('spreads monthly Pro, and never crosses when Starter is cheaper', () => {
+    const r = yearRace({ appointments: 1000, proPrice: 100, yearly: false });
+    expect([r.proAt(0), r.proAt(12), r.saves, r.crossesAt]).toEqual([0, 1200, -120, null]);
+    expect(yearRace({ appointments: 0, proPrice: 1200, yearly: true }).crossesAt).toBeNull();
   });
 
   it('annual fees come from the single pricing source, GST-inclusive', () => {
