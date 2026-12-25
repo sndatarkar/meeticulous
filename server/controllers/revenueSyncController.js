@@ -157,7 +157,10 @@ async function exportRevenue(req, res) {
 
       // Forward entries: one row per BAS revenue stream actually present (credit > 0).
       for (const [code, def] of Object.entries(REVENUE)) {
-        const rev = creditOf(code);
+        // TDS/TCS we bear is a debit on 4100. It is a cost, not less commission: netting it here
+        // made the figure disagree with the commission invoice.
+        // ponytail: that cost has no row of its own; add one when Papertrail accepts a type for it.
+        const rev = code === '4100' ? round2(net[code]?.credit || 0) : creditOf(code);
         if (rev <= 0) continue;
         const source = (code === '4100' && GOODS_COMMISSION_SOURCE[e.source_type]) || def.invoiceSource;
         const inv = invByKey[`${source}:${e.source_id}`];
