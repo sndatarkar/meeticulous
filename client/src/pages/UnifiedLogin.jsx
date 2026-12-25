@@ -5,7 +5,8 @@ import { sendOtp } from "../services/api";
 import AuthBrandPanel from "../components/auth/AuthBrandPanel";
 import AuthMobilePattern from "../components/auth/AuthMobilePattern";
 import Seo from "../components/common/Seo";
-import OtpSlots from "../components/common/OtpSlots";
+import OtpSlots, { OTP_BAD_MS, OTP_GOOD_MS } from "../components/common/OtpSlots";
+import { MtArrowRight } from "../components/profile/ProfileIcons";
 import toast from "react-hot-toast";
 import ContinueWithLinkedIn, { useLinkedinEnabled } from "../components/ContinueWithLinkedIn";
 import { isInternalPath } from "../utils/safePath";
@@ -97,6 +98,8 @@ const initialView = (search, pathname) => {
   return "guest";
 };
 
+const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+
 const UnifiedLogin = () => {
   const { startVendorGoogleAuth, loginWithOtp, user, mode, setMode, logout } = useAuth();
   const navigate = useNavigate();
@@ -125,6 +128,7 @@ const UnifiedLogin = () => {
   const [step, setStep] = useState("phone"); // 'phone' | 'otp'
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
+  const [otpStatus, setOtpStatus] = useState(""); // '' | 'good' | 'bad', shown on the code boxes
   const verifying = useRef(false);     // in-flight guard: auto-submit + button can't double-fire
   const justLoggedIn = useRef(false);  // set on OTP success so the switch-guard never fires post-login
 
@@ -177,7 +181,6 @@ const UnifiedLogin = () => {
 
   // ── Guest: OTP ──
   const finish = () => {
-    justLoggedIn.current = true;
     setMode("traveling");
     toast.success("Welcome back!");
     navigate(redirectTo);
@@ -208,10 +211,19 @@ const UnifiedLogin = () => {
     verifying.current = true;
     setBusy(true);
     try {
-      const data = await loginWithOtp(phone, otp);
-      finish(data);
+      await loginWithOtp(phone, otp);
+      justLoggedIn.current = true; // before the wait, or the switch guard above would redirect first
+      setOtpStatus("good");
+      await wait(OTP_GOOD_MS);
+      finish();
     } catch (err) {
       toastError(err, "Invalid code");
+      // Shake only when the server turned the code down, not when the network failed.
+      if (err?.response && !(err.response.status >= 500)) {
+        setOtpStatus("bad");
+        await wait(OTP_BAD_MS);
+      }
+      setOtpStatus("");
       setOtp("");
     } finally {
       verifying.current = false;
@@ -229,7 +241,8 @@ const UnifiedLogin = () => {
   return (
     <div className="relative grid h-[100dvh] w-full overflow-hidden lg:grid-cols-[1.05fr_1fr]">
       <Seo title={isHost ? "Host login — Meeticulous" : "Log in — Meeticulous"} robots="noindex,nofollow" />
-      <AuthMobilePattern />
+      {/* Not on the guest form: with the keyboard open the line ran across its buttons (founder, 2026-12-25). */}
+      {isHost && <AuthMobilePattern />}
 
       {/* ── LEFT · brand panel (host copy by default; guest copy when booking) ── */}
       {isHost ? (
@@ -342,7 +355,10 @@ const UnifiedLogin = () => {
 
           {!isHost && step === "otp" && (
             <>
-              <button onClick={() => setStep("phone")} className="text-sm text-muted hover:text-ink mb-4">← Back</button>
+              <button onClick={() => setStep("phone")} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+                {/* -3px: the arrow has that much empty space on its left, so its tip lines up with the heading */}
+                <MtArrowRight size={16} className="-ml-[3px] shrink-0 rotate-180" />Back
+              </button>
               <h1 className="font-display text-maroon text-2xl font-bold mb-2">Enter your code</h1>
               <p className="mb-6 text-sm text-muted">
                 We sent a 6-digit code to <strong>{phone}</strong> on WhatsApp.
@@ -353,7 +369,8 @@ const UnifiedLogin = () => {
                   placeholder="123456"
                   aria-label="Enter your code"
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  status={otpStatus}
+                  onChange={(e) => !verifying.current && setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 />
                 <button
                   type="submit"
