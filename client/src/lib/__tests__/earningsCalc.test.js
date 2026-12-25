@@ -2,13 +2,33 @@ import { describe, it, expect } from 'vitest';
 import {
   resultsFor, pickWinner, annualSaving, deltaVsFree, premiumCrossover,
   freeCommissionPerYear, annualBookings, ANNUAL_FEE, platformFeesPerYear,
-  bookingsBelowBand, proBandCommissionPerYear, otherPlatformAnnual,
+  bookingsBelowBand, proBandCommissionPerYear, otherPlatformAnnual, yearRace,
 } from '../earningsCalc';
 import { PREMIUM_PLAN } from '../../data/plans';
 
 const byKey = (results, key) => results.find((r) => r.plan.key === key);
 
 describe('earningsCalc', () => {
+  it('runs both plans through a year, yearly Pro paid on day one', () => {
+    const r = yearRace({ appointments: 10000, goods: 1000, proPrice: 1200, yearly: true });
+    expect([r.starterAt(0), r.starterAt(12)]).toEqual([0, 12240]);
+    expect([r.proAt(0), r.proAt(12)]).toEqual([1200, 1920]);
+    expect(r.saves).toBe(10320);
+    expect(r.starterAt(r.crossesAt)).toBeCloseTo(r.proAt(r.crossesAt), 1);
+  });
+
+  it('saves what the yearly take-home says, once the charges a Pro host pays are in', () => {
+    const [free, pro] = resultsFor(1000, 8, 'annual');
+    const r = yearRace({ appointments: 8000, proPrice: PREMIUM_PLAN.yearly, yearly: true, proCharges: 8 * (1000 - 975.164) });
+    expect(r.saves).toBeCloseTo(pro.netAnnual - free.netAnnual, 1);
+  });
+
+  it('spreads monthly Pro, and never crosses when Starter is cheaper', () => {
+    const r = yearRace({ appointments: 1000, proPrice: 100, yearly: false });
+    expect([r.proAt(0), r.proAt(12), r.saves, r.crossesAt]).toEqual([0, 1200, -120, null]);
+    expect(yearRace({ appointments: 0, proPrice: 1200, yearly: true }).crossesAt).toBeNull();
+  });
+
   it('annual fees come from the single pricing source, GST-inclusive', () => {
     expect(ANNUAL_FEE.free).toBe(0);
     expect(ANNUAL_FEE.premium).toBe(PREMIUM_PLAN.yearly); // 1199

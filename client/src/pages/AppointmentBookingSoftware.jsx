@@ -67,7 +67,7 @@ const STEPS = [
 
 export const FAQ = [
   { q: "Is there free appointment booking software in India?", a: `Yes. Meeticulous Starter has no monthly fee and unlimited bookings. It takes ${STARTER_COMMISSION_PCT}% of a paid appointment, payment charge and tax included. Calendly and Zoho Bookings also have free plans with their own limits.` },
-  { q: "How much does appointment booking software cost?", a: `Meeticulous starts at ₹0 with ${STARTER_COMMISSION_PCT}% on paid appointments, payment charge and tax included. Pro is ${PRO_YEAR} a year or ${PRO_MONTH} a month, GST included, with ${PRICES.proCut} platform commission on appointments. If you earn ₹10,000 a month from appointments, Starter costs ${inr((10000 * 12 * STARTER_COMMISSION_PCT) / 100)} a year. On Pro, the payment charge and tax are separate.` },
+  { q: "How much does appointment booking software cost?", a: `Meeticulous starts at ₹0 with ${STARTER_COMMISSION_PCT}% on paid appointments, payment charge and tax included. Pro is ${PRO_YEAR} a year (${PRICES.founding} for the first ${PRICES.foundingPlaces} customers) or ${PRO_MONTH} a month, GST included, with ${PRICES.proCut} platform commission on appointments. If you earn ₹10,000 a month from appointments, Starter costs ${inr((10000 * 12 * STARTER_COMMISSION_PCT) / 100)} a year. On Pro, the payment charge and tax are separate.` },
   { q: "Is Meeticulous an appointment booking app?", a: "Yes, one that runs in your browser. You and your clients open it on a phone or computer, with nothing to install. There is no separate Android or iPhone app." },
   { q: "Can clients pay by UPI when they book an appointment?", a: "Yes, on Meeticulous. UPI is part of checkout, along with cards and netbanking. The booking is confirmed once the payment goes through." },
   { q: "Does Calendly accept UPI?", a: "No. Calendly takes payments through Stripe or PayPal on its paid plans." },
@@ -224,7 +224,7 @@ const CONTENT = {
   pricing: {
     title: "How much does booking",
     accent: "software cost?",
-    sub: `Meeticulous starts at ₹0. On Starter you pay ${STARTER_COMMISSION_PCT}% of an appointment only when you get paid, and it covers the payment charge, GST, TDS and TCS. Pro is ${PRO_YEAR} a year or ${PRO_MONTH} a month, GST included, with ${PRICES.proCut} platform commission on appointments.`,
+    sub: `Meeticulous starts at ₹0. On Starter you pay ${STARTER_COMMISSION_PCT}% of an appointment only when you get paid, and it covers the payment charge, GST, TDS and TCS. Pro is ${PRO_YEAR} a year (${PRICES.founding} for the first ${PRICES.foundingPlaces} customers) or ${PRO_MONTH} a month, GST included, with ${PRICES.proCut} platform commission on appointments.`,
   },
   trust: {
     title: "How to set up",
