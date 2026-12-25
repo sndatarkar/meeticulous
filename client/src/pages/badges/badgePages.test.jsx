@@ -40,6 +40,13 @@ describe('/badges/:slug', () => {
     expect(screen.getByText('You could be number 5.')).toBeTruthy();
   });
 
+  it('shows the rarity without a count of who holds it', async () => {
+    detail(badge('linkedin-verified', { rarity: 'uncommon' }), ['asha', 'ravi']);
+    const { container } = open();
+    expect(await screen.findByText('Uncommon')).toBeTruthy();
+    expect(container.querySelector('.bdp-facts').textContent).toBe('RarityUncommonTypeAutomatic');
+  });
+
   it('nobody yet: three open places and no table', async () => {
     detail(badge('linkedin-verified'), []);
     open();

@@ -403,6 +403,8 @@
 
 Founder rulings (2026-12-17): places go to whoever earned the badge first; hosts hidden from the karma leaderboard are still listed here; a reschedule is not a cancellation; a free booking counts. Not shown: `needs-improvement`, the team-member badge, negative and archived badges, and holders with no public page.
 
+**Rarity (founder, 2026-12-25):** the share of listed hosts who hold the badge: over 50% Common, 20 to 50% Uncommon, 5 to 20% Rare, 1 to 5% Very rare, under 1% Legendary (`rarityOf` in `badgeDirectory.js`, worked out on each read). The number of hosts behind it is not shown or sent. Badges given by hand, and badges nobody holds yet, show the label set in Admin → Badges. That admin value also sets the karma bonus, which does **not** follow the live rarity: otherwise hosts would lose karma when a badge became common.
+
 ## 23. Course checkout — on the shared checkout frame, 2026-12-18
 
 `/:username/courses/:slug/checkout` and `/enrolled` use `CheckoutFrame` like service booking ("Courses by <name>", no site navbar/footer: App.jsx `isBookingPage`).
