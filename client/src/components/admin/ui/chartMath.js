@@ -70,7 +70,7 @@ export const summarise = (rows, series, win) => {
 
 const stepUp = (v) => {
   const p = 10 ** Math.floor(Math.log10(v));
-  return [1, 2, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((m) => m >= v);
+  return [1, 2, 2.5, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((m) => m >= v && Number.isInteger(m));
 };
 
 // A round top for the axis: 1, 2, 2.5, 5 or 10 times a power of ten.

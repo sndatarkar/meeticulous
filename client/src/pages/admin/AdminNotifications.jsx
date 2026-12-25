@@ -275,7 +275,7 @@ const AdminNotifications = () => {
             <Btn size="sm" onClick={() => saveProvider()} disabled={savingProvider}>{savingProvider ? 'Saving…' : 'Save'}</Btn>
             <Btn size="sm" variant="outline" onClick={testConnection} disabled={testingConn}>{testingConn ? 'Testing…' : 'Test connection'}</Btn>
             {whatsappEnabled && (
-              <Btn size="sm" variant="outline" className="!text-maroon" onClick={() => { setWhatsappEnabled(false); saveProvider(false); }}>Turn off</Btn>
+              <Btn size="sm" variant="outline" className="!text-[color:var(--adm-accent)]" onClick={() => { setWhatsappEnabled(false); saveProvider(false); }}>Turn off</Btn>
             )}
           </div>
         </Card>
