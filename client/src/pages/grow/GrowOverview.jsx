@@ -14,7 +14,7 @@ import { buildSetupSteps } from '../../components/dashboard/SetupGuide';
 import { Skeleton } from '../../components/dashboard/ui';
 import { useRegisterRefresh } from '../../components/dashboard/ui/refreshContext';
 import { InsightBand, Tile, WhatsAppIcon, inr } from '../../components/dashboard/ui/v2';
-import GrowShell, { BandGhost, BandPrimary, readShared, serif, useCopyPageLink, useIsDesktop } from './GrowShell';
+import GrowShell, { BandGhost, BandPrimary, readShared, bandAccent, useCopyPageLink, useIsDesktop } from './GrowShell';
 import { GROW_PAGE, growBand, pageUrl, waShare } from './growModel';
 
 const settle = (p, pick) => p.then((r) => pick(r)).catch(() => null);
@@ -93,7 +93,7 @@ export default function GrowOverview() {
   return (
     <GrowShell sub="More people to your page, and more proof on it.">
       <InsightBand mascot="ankur" compact className="sm:py-5" eyebrow="Grow"
-        title={<>{band.title[0]} <em className={serif}>{band.title[1]}</em></>}
+        title={<>{band.title[0]} <em className={bandAccent}>{band.title[1]}</em></>}
         sub={band.sub} actions={actions} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
         {/* Phone tiles are half-width: the whole tile is the tap target, so the

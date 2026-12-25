@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { forgotPassword } from "../services/api";
 import toast from "react-hot-toast";
 import AuthBrandPanel from "../components/auth/AuthBrandPanel";
-import AuthMobilePattern from "../components/auth/AuthMobilePattern";
 import Seo from "../components/common/Seo";
 import { toastError } from '../utils/toastError';
 
@@ -12,9 +11,8 @@ import { toastError } from '../utils/toastError';
 const Shell = ({ children }) => (
   <div className="relative grid h-[100dvh] w-full overflow-hidden lg:grid-cols-[1.05fr_1fr]">
     <Seo title="Forgot password — Meeticulous" robots="noindex,nofollow" />
-    <AuthMobilePattern />
     <AuthBrandPanel
-      title={<>Forgot your password?<br /><span className="font-serif italic text-primary-light">Let’s get you back in.</span></>}
+      title={<>Forgot your password?<br /><span className="text-primary-light">Let’s get you back in.</span></>}
       subtitle="Reset it with a 6-digit code sent to your email — you’ll be back in under a minute."
       points={["Secure reset", "Code expires in 10 min", "Prefer Google? Just log in"]}
     />

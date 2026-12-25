@@ -228,7 +228,7 @@ export function EmptyState({ illo, title, script, text, action }) {
     <div className="mt-card items-center px-6 py-12 text-center">
       <img src={`/brand/ds/04-illustrations/${illo}`} alt="" width="240" height="160" className="h-auto w-60" />
       <h2 className="font-display text-2xl font-extrabold tracking-tight text-maroon">
-        {title}{script && <> <span className="font-serif font-normal italic text-rose">{script}</span></>}
+        {title}{script && <> <span className="text-rose">{script}</span></>}
       </h2>
       <p className="max-w-sm text-sm text-muted">{text}</p>
       {action}

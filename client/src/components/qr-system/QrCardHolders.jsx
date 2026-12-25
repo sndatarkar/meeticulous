@@ -244,7 +244,7 @@ export function Holder02BrandExperience({
               {ctaHeadline}
             </p>
             <p
-              className="m-0 mt-0.5 font-serif text-[12px] italic leading-tight"
+              className="m-0 mt-0.5 font-display text-[10px] font-extrabold leading-tight tracking-[-0.02em]"
               style={{ color: BRAND_COLORS.blush }}
             >
               {ctaAccent}
@@ -310,14 +310,14 @@ export function Holder02BrandExperience({
           />
         </div>
 
-        {/* Two-beat Meeticulous headline (Display + single Instrument Serif italic phrase) */}
+        {/* Two-beat Meeticulous headline (display face, second beat in blush) */}
         <div className="relative z-10 mt-4">
           <h3 className="m-0 font-display text-[20px] font-extrabold leading-[1.08] tracking-[-0.035em] text-white">
             {ctaHeadline}
           </h3>
           {ctaAccent && (
             <p
-              className="m-0 mt-1 font-serif text-[17px] italic leading-tight"
+              className="m-0 mt-1 font-display text-[14px] font-extrabold leading-tight tracking-[-0.03em]"
               style={{ color: BRAND_COLORS.blush }}
             >
               {ctaAccent}

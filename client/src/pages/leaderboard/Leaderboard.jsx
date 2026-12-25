@@ -301,7 +301,7 @@ export default function Leaderboard() {
           {data && <p className="mb-3 text-[13px] font-semibold text-pink">{seo.featured ? `${data.total} ranked so far ·` : `Top ${Math.min(data.total, 10)} · ranked`} {new Date(data.updated_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</p>}
           {/* H1 = the search query itself ("Best physiotherapists in Nagpur"). */}
           <h1 className="max-w-3xl text-4xl sm:text-6xl">{seo.h1}</h1>
-          <p className="lb-hero__serif mt-1 text-4xl sm:text-6xl"><em>Earned one guest at a time.</em></p>
+          <p className="lb-hero__line mt-1 text-4xl sm:text-6xl">Earned one guest at a time.</p>
           <p className="mt-4 max-w-xl text-[15px] text-white/80">
             Ranked by karma: sessions delivered, guests who come back, honest reviews and slots kept. Nobody can buy their way up.
             {!isHub && <> <Link to={`/lists/${seo.listSlug}`} className="font-semibold text-pink underline-offset-4 hover:text-white hover:underline">See this week’s list</Link></>}
