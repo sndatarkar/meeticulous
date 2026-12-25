@@ -1,14 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { adminGetUsers, adminUpdateUser, adminGetUser, adminDeleteUser } from '../../services/api';
+import { adminGetProviderOverview, adminGetUsers, adminUpdateUser, adminGetUser, adminDeleteUser } from '../../services/api';
 import { SUSPEND_HOST_NOTE } from './suspendNote';
 import toast from 'react-hot-toast';
 import AdminEmptyState from '../../components/admin/AdminEmptyState';
 import SeoDrawer from '../../components/admin/SeoDrawer';
-import { PageHeader, Badge, Btn } from '../../components/admin/ui';
+import { PageHeader, Badge, Btn, StatRow, FilterBar, SearchBox, Tabs, Table, Pager, openDetail, TableSkeleton } from '../../components/admin/ui';
+import { hostPanel } from '../../components/admin/panels';
+import { exportCsv } from '../../components/admin/exportCsv';
 import { normalizePlan, getPlanBorderLabel } from '../../utils/themeUtils';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
-import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 import { toastError } from '../../utils/toastError';
 import { sessionCan } from '../../components/admin/adminNav';
 import Ic from '../../components/admin/Ic';
@@ -57,7 +58,7 @@ const RowActions = ({ p, onEdit, onVerify, onBan, onSeo, onDelete }) => {
   return (
     <>
       <button ref={btnRef} type="button" onClick={toggle}
-        className="inline-flex items-center gap-1 rounded-lg adm-card px-2.5 py-1.5 text-[12px] font-medium adm-t2 adm-hoverable">
+        className="inline-flex items-center gap-1 rounded-sm adm-card px-2.5 py-1.5 sm:!min-h-[34px] text-[12px] font-medium adm-t2 adm-hoverable">
         Manage
         <Ic d={IC.chevD} size={12} />
       </button>
@@ -122,7 +123,7 @@ export const ProviderEditModal = ({ entity, onClose, onSaved }) => {
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-md adm-card">
         <div className="flex items-center justify-between border-b adm-border px-5 py-4">
-          <h2 className="text-base font-bold adm-t1">Edit provider</h2>
+          <h2 className="!mb-0 text-base font-bold adm-t1">Edit provider</h2>
           <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 adm-hoverable" aria-label="Close">
             <Ic d={IC.x} size={20} />
           </button>
@@ -165,6 +166,14 @@ const TABS = [
   { key: 'pending',   label: 'Unverified', to: '/admin/providers/pending' },
   { key: 'suspended', label: 'Suspended',  to: '/admin/providers/suspended' },
 ];
+const PAGE_SIZE = 20;
+const int = (n) => (n == null ? '—' : Number(n).toLocaleString('en-IN'));
+const joined = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+const statusOf = (p) => (p.is_banned ? ['Suspended', 'danger'] : p.is_verified ? ['Verified', 'ok'] : ['Not verified', 'warn']);
+const CSV = [
+  ['Name', (p) => p.name], ['Username', (p) => p.username], ['Email', (p) => p.email], ['Phone', (p) => p.phone],
+  ['Plan', (p) => getPlanBorderLabel(normalizePlan(p.plan))], ['Status', (p) => statusOf(p)[0]], ['Joined', (p) => p.created_at],
+];
 const TITLES = { all: 'All Hosts', active: 'Active Hosts', pending: 'Unverified Hosts', suspended: 'Suspended Hosts' };
 
 const AdminProviders = () => {
@@ -176,8 +185,12 @@ const AdminProviders = () => {
   const [page, setPage]           = useState(1);
   const [search, setSearch]       = useState('');
   const [debounced, setDebounced] = useState('');
+  const [err, setErr]             = useState(false);
+  const [overview, setOverview]   = useState(null);   // null = loading, {} = could not load
   const [seoEntity, setSeoEntity] = useState(null);
   const [editEntity, setEditEntity] = useState(null);
+
+  useEffect(() => { adminGetProviderOverview().then(({ data }) => setOverview(data || {})).catch(() => setOverview({})); }, []);
 
   // Debounce the search box so we don't hit the API on every keystroke.
   useEffect(() => {
@@ -204,7 +217,7 @@ const AdminProviders = () => {
   const fetchProviders = async () => {
     setLoading(true);
     try {
-      const { data } = await adminGetUsers({ role: 'host', page, limit: 20, search: debounced || undefined });
+      const { data } = await adminGetUsers({ role: 'host', page, limit: PAGE_SIZE, search: debounced || undefined });
       let list = data.users || [];
       const filter = STATUS_FILTER[active];
       if (filter) {
@@ -213,7 +226,8 @@ const AdminProviders = () => {
       }
       setProviders(list);
       setTotal(data.total || list.length);
-    } catch { toast.error('Failed to load providers'); }
+      setErr(false);
+    } catch { setErr(true); toast.error('Failed to load providers'); }
     finally { setLoading(false); }
   };
 
@@ -247,97 +261,81 @@ const AdminProviders = () => {
     } catch (err) { toastError(err, 'That didn’t go through. Please try again.'); }
   };
 
-  return (
-    <div>
-      <PageHeader
-        title={TITLES[active] || 'Hosts'}
-        subtitle={`${total} host${total !== 1 ? 's' : ''}`}
-        actions={
-          <div className="flex gap-1 adm-card rounded-md p-1">
-            {TABS.map(t => (
-              <Link key={t.key} to={t.to}
-                className={`inline-flex items-center px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all
-                  ${active === t.key ? 'bg-maroon text-white' : 'adm-t2 hover:text-[color:var(--adm-text-1)]'}`}>
-                {t.label}
-              </Link>
-            ))}
-          </div>
-        }
-      />
-
-      {/* Search — name, phone, or email (server-side, debounced) */}
-      <div className="relative mb-4 max-w-md">
-        <Ic d={IC.search} size={16} className="absolute left-3 top-1/2 -translate-y-1/2 adm-t3" />
-        <input
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          placeholder="Search by name, phone, or email…"
-          className="w-full pl-10 pr-9 py-2.5 adm-card border rounded-md text-sm adm-t1 placeholder:text-[color:var(--adm-text-3)] focus:ring-2 focus:ring-maroon/25 focus:border-maroon outline-none transition"
-        />
-        {search && (
-          <button onClick={() => setSearch('')} aria-label="Clear search"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-[color:var(--adm-text-1)]">
-            <Ic d={IC.x} size={16} />
-          </button>
-        )}
-      </div>
-
-      {loading ? (
-        <div className="adm-card rounded-md p-4"><SkeletonRows /></div>
-      ) : providers.length === 0 ? (
-        <AdminEmptyState icon={IC.userCheck} title={debounced ? 'No matches' : (TITLES[active] || 'No hosts')}
-          description={debounced ? 'No hosts match that name, phone, or email.' : 'No hosts found for this filter.'} />
-      ) : (
-        <div className="adm-card rounded-md overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="adm-table w-full text-sm">
-              <thead>
-                <tr>{['Host','Username','Plan','Status','Joined','Actions'].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-[12px] font-semibold adm-t2 whitespace-nowrap">{h}</th>
-                ))}</tr>
-              </thead>
-              <tbody className="divide-y adm-border">
-                {providers.map(p => (
-                  <tr key={p.id} className="adm-hoverable transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-[12px] font-bold flex-shrink-0 bg-maroon">
-                          {(p.name || '?')[0].toUpperCase()}
-                        </div>
-                        <div>
-                          <p className="font-medium adm-t1 text-[13px]">{p.name}</p>
-                          <p className="text-[12px] adm-t3">{p.email}</p>
-                          {p.phone && <p className="text-[12px] adm-t3">{p.phone}</p>}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-[13px] adm-t2">@{p.username || '—'}</td>
-                    <td className="px-4 py-3">
-                      {(() => {
-                        const canon = normalizePlan(p.plan);
-                        const label = getPlanBorderLabel(canon);
-                        const tone = canon === 'supreme' ? 'warn' : canon === 'professional' || canon === 'creator' ? 'info' : 'neutral';
-                        return <Badge tone={tone}>{label}</Badge>;
-                      })()}
-                    </td>
-                    <td className="px-4 py-3">
-                      {p.is_banned ? <Badge tone="danger">Suspended</Badge>
-                        : p.is_verified ? <Badge tone="ok">Verified</Badge>
-                        : <Badge tone="warn">Pending</Badge>}
-                    </td>
-                    <td className="px-4 py-3 text-[12px] adm-t3">
-                      {new Date(p.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' })}
-                    </td>
-                    <td className="px-4 py-3">
-                      <RowActions p={p} onEdit={openEdit} onVerify={handleVerify} onBan={handleBan} onSeo={openSeo} onDelete={handleDelete} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+  const ov = overview || {};
+  const cards = [
+    { label: 'Total hosts', value: int(ov.totalHosts), sub: ov.newHosts30 == null ? undefined : `${int(ov.newHosts30)} joined in the last 30 days`, icon: 'users', info: 'Every host account, whatever its state.',
+      onClick: ov.totalHosts == null ? undefined : () => openDetail({ title: 'Total hosts', subtitle: 'Every host account', icon: 'users', value: int(ov.totalHosts), caption: 'Hosts',
+        fields: [{ label: 'Joined in the last 30 days', value: int(ov.newHosts30) }, { label: 'Active in the last 30 days', value: int(ov.activeHosts30) }, { label: 'Never booked', value: int(ov.zeroBookingHosts) }],
+        share: { title: 'Paid and free', items: [{ label: 'Paid for a plan', value: ov.premiumHosts }, { label: 'Free', value: ov.freeHosts }] } }) },
+    { label: 'Verified', value: ov.totalHosts == null ? '—' : int(ov.totalHosts - ov.unverifiedHosts), sub: 'Identity checked', icon: 'badgeCheck', iconColor: 'green', to: '/admin/providers/active', info: 'Hosts whose identity is checked. A suspended host who was verified is still counted here.' },
+    { label: 'Not verified', value: int(ov.unverifiedHosts), sub: 'Not shown in Explore yet', icon: 'clock', iconColor: 'amber', to: '/admin/providers/pending', info: 'Hosts still to be verified. Not all of them have sent their documents.' },
+    { label: 'Suspended', value: int(ov.suspendedHosts), sub: 'Blocked by the team', icon: 'ban', iconColor: ov.suspendedHosts ? 'red' : 'gray', to: '/admin/providers/suspended', info: 'Hosts our team has suspended.' },
+  ];
+  // The totals know "not verified" and "suspended" but not hosts who are both, so the Active and
+  // Unverified tabs can carry an exact count only when nobody is suspended.
+  const split = ov.suspendedHosts === 0;
+  const counts = debounced ? {} : {
+    all: ov.totalHosts, suspended: ov.suspendedHosts,
+    active: split ? ov.totalHosts - ov.unverifiedHosts : undefined, pending: split ? ov.unverifiedHosts : undefined,
+  };
+  const stop = (e) => e.stopPropagation();
+  const columns = [
+    { key: 'host', label: 'Host', render: (p) => (
+      <div className="flex items-center gap-2.5">
+        <span aria-hidden="true" className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-maroon text-[13px] font-bold text-white">{(p.name || '?')[0].toUpperCase()}</span>
+        <div className="min-w-0">
+          <p className="font-semibold adm-t1">{p.name}</p>
+          <p className="text-[12px] adm-t3">{p.email}</p>
+          {p.phone && <p className="text-[12px] adm-t3 tabular-nums">{p.phone}</p>}
         </div>
-      )}
+      </div>) },
+    { key: 'username', label: 'Username', render: (p) => (p.username ? `@${p.username}` : '—') },
+    { key: 'plan', label: 'Plan', render: (p) => {
+      const canon = normalizePlan(p.plan);
+      return <Badge tone={canon === 'supreme' ? 'warn' : canon === 'professional' || canon === 'creator' ? 'info' : 'neutral'}>{getPlanBorderLabel(canon)}</Badge>;
+    } },
+    { key: 'status', label: 'Status', render: (p) => { const [label, tone] = statusOf(p); return <Badge tone={tone}>{label}</Badge>; } },
+    { key: 'joined', label: 'Joined', className: 'whitespace-nowrap', render: (p) => joined(p.created_at) },
+    { key: 'actions', label: <span className="sr-only">Actions</span>, className: 'text-right', render: (p) => (
+      <div className="flex items-center justify-end gap-2" onClick={stop}>
+        {!p.is_verified && !p.is_banned && (
+          <Link to="/admin/kyc" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm bg-maroon px-2.5 py-1.5 text-[12px] font-semibold text-white hover:bg-maroon-700 adm-focus"><Ic d={IC.shieldOk} size={12} />Review KYC</Link>
+        )}
+        <RowActions p={p} onEdit={openEdit} onVerify={handleVerify} onBan={handleBan} onSeo={openSeo} onDelete={handleDelete} />
+      </div>) },
+  ];
+
+  return (
+    <>
+      <div className="space-y-5">
+        <PageHeader title={TITLES[active] || 'Hosts'}
+          subtitle={ov.totalHosts == null ? 'Host accounts and their verification' : `Host accounts and their verification, across ${int(ov.totalHosts)} hosts`}
+          actions={<Btn size="sm" variant="outline" icon={IC.download} disabled={!providers.length} onClick={() => exportCsv('hosts.csv', CSV, providers)}>{total > PAGE_SIZE ? 'Export this page' : 'Export CSV'}</Btn>} />
+
+        <StatRow className="!mb-0" loading={!overview} cards={cards} />
+        {overview && overview.totalHosts == null && <p role="alert" className="text-[13px] font-medium text-[color:var(--adm-danger)]">The totals did not load. The list below still works.</p>}
+
+        <div>
+          <FilterBar>
+            {/* Name, phone, or email (server-side, debounced) */}
+            <SearchBox value={search} onChange={setSearch} placeholder="Search by name, phone or email" className="w-full sm:w-72" />
+            <Tabs label="Host status" className="lg:ml-auto" value={active} to={(k) => TABS.find((t) => t.key === k).to} options={TABS.map((t) => [t.key, t.label, counts[t.key]])} />
+            {active !== 'all' && total > PAGE_SIZE && <p className="text-[12px] adm-t3">This tab checks one page of {PAGE_SIZE} hosts at a time. Use the pages below for the rest.</p>}
+          </FilterBar>
+
+          {loading ? <TableSkeleton rows={8} cols={6} /> : err ? (
+            <div role="alert" className="adm-card rounded-md p-10 text-center">
+              <p className="mb-4 text-[13px] font-semibold adm-t1">The hosts did not load</p>
+              <Btn size="sm" variant="outline" onClick={fetchProviders}>Try again</Btn>
+            </div>
+          ) : (
+            <Table columns={columns} rows={providers} rowKey={(p) => p.id} onRowClick={(p) => openDetail(hostPanel(p))}
+              footer={<Pager page={page} total={total} pageSize={PAGE_SIZE} onPage={setPage} noun="hosts" />}
+              empty={<AdminEmptyState icon={IC.userCheck} title={debounced ? 'No matches' : 'Nobody here'}
+                description={debounced ? 'No hosts match that name, phone, or email.' : total > PAGE_SIZE ? 'No hosts on this page fit this tab. Try the next page.' : 'No hosts found for this filter.'} />} />
+          )}
+        </div>
+      </div>
 
       {seoEntity && (
         <SeoDrawer
@@ -354,7 +352,7 @@ const AdminProviders = () => {
           onSaved={fetchProviders}
         />
       )}
-    </div>
+    </>
   );
 };
 
