@@ -42,7 +42,7 @@ const Donut = ({ items, unit = 'count', size = 128 }) => {
           <li key={p.label}>
             <button type="button" aria-pressed={on === p.label} onClick={() => setOn(on === p.label ? null : p.label)}
               className={`flex w-full items-center gap-2.5 rounded-sm border adm-border px-2.5 py-2 text-left text-[12px] transition-colors adm-focus ${on === p.label ? 'bg-[var(--adm-hover)]' : 'adm-hoverable'}`}>
-              <span aria-hidden="true" className="h-3 w-3 flex-shrink-0 rounded-[4px]" style={{ background: p.color }} />
+              <span aria-hidden="true" className="h-3 w-3 flex-shrink-0 rounded-xs" style={{ background: p.color }} />
               <span className="min-w-0 flex-1 truncate font-medium adm-t1">{p.label}</span>
               <span className="font-semibold adm-t1 tabular-nums">{fmtValue(p.value, unit, true)}</span>
               <span className="w-12 text-right adm-t3 tabular-nums">{pct(p.value)}</span>

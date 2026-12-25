@@ -8,7 +8,7 @@ import { StatCardSkeleton } from './Skeleton';
 // A card is pressable only when it has somewhere to go. The link/button is a layer over
 // the card, not a wrapper, so the "i" button beside it stays a real, separate button.
 const Shell = ({ to, onClick, label, className, children }) => {
-  const cover = 'absolute inset-0 z-[1] rounded-[inherit] adm-focus';
+  const cover = 'absolute inset-0 z-[1] rounded-md adm-focus';
   return (
     <div className={`relative ${className} ${to || onClick ? 'hover:bg-[var(--adm-card-hover)]' : ''}`}>
       {onClick ? <button type="button" onClick={onClick} aria-label={`${label}: open details`} className={cover} />

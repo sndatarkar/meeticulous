@@ -73,7 +73,7 @@ const Compare = ({ items, unit }) => {
         {[0, 1].map((slot) => (
           <select key={slot} aria-label={slot ? 'Second part' : 'First part'} value={pair[slot]}
             onChange={(e) => setPair((p) => p.map((v, i) => (i === slot ? Number(e.target.value) : v)))}
-            className="h-9 w-full rounded-[var(--radius-input)] border adm-border bg-[var(--adm-bg)] px-2.5 text-[13px] adm-t1 adm-focus">
+            className="h-9 w-full rounded-sm border adm-border bg-[var(--adm-bg)] px-2.5 text-[13px] adm-t1 adm-focus">
             {items.map((it, i) => <option key={it.label} value={i}>{it.label}</option>)}
           </select>
         ))}
