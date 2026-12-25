@@ -36,3 +36,15 @@ test('the all-in switch shows the plan\'s value and is saved with the rates', as
   fireEvent.click(screen.getByRole('button', { name: /save plan/i }));
   expect(api.adminUpdatePlan).toHaveBeenCalledWith('p1', expect.objectContaining({ commission_rates: { ...rates, appointments_all_in: false } }));
 });
+
+test('0% on appointments with the all-in switch on: says why and does not save', async () => {
+  const rates = { appointments: 9, products: 12, courses: 12, memberships: 12, appointments_all_in: true };
+  api.adminListPlans.mockResolvedValue({ data: { plans: [{ id: 'p1', name: 'Starter', slug: 'free', active: true, commission_percentage: 9, commission_rates: rates }], rules: { min_active_plans: 2, max_active_plans: 3 } } });
+  api.adminUpdatePlan.mockClear();
+  render(<AdminPlans />);
+  fireEvent.click(await screen.findByRole('button', { name: /^edit/i }));
+  expect(screen.queryByRole('alert')).toBeNull();
+  fireEvent.change(screen.getByLabelText('Appointments'), { target: { value: '0' } });
+  expect(screen.getByRole('alert').textContent).toMatch(/0% commission cannot cover/i);
+  expect(screen.getByRole('button', { name: /save plan/i }).disabled).toBe(true);
+});
