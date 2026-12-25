@@ -44,8 +44,8 @@ const Glossary = () => (
       <PageByline inline />
       <p className="mt-3 max-w-2xl text-neutral-600">
         Plain-English definitions of the booking, scheduling and payment terms that come up when you
-        sell your time — from <em>booking page</em> and <em>no-show</em> to <em>UPI</em> and{" "}
-        <em>GST invoice</em>.
+        sell your time — from <strong className="font-medium text-ink">booking page</strong> and <strong className="font-medium text-ink">no-show</strong> to <strong className="font-medium text-ink">UPI</strong> and{" "}
+        <strong className="font-medium text-ink">GST invoice</strong>.
       </p>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-2">

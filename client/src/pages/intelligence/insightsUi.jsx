@@ -6,7 +6,7 @@ import { Lock } from 'lucide-react';
 import { ErrorState, Skeleton } from '../../components/dashboard/ui';
 import { cn } from '../../components/dashboard/ui/v2';
 
-export const serif = 'font-serif font-normal italic text-pink';
+export const bandAccent = 'not-italic text-pink';
 export const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 /* Band actions — same shapes as Today's band buttons (TodayV2 keeps its own copy). */

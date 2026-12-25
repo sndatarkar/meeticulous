@@ -4,7 +4,7 @@ import {
   PLAN_COLUMNS, PLAN_MATRIX, PREMIUM_PLAN_USD, PREMIUM_YEARLY_PER_MONTH,
   PREMIUM_ANNUAL_SAVING, PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_PER_DAY,
   STARTER_COMMISSION_RATE, STARTER_COMMISSION_PCT, PRO_COMMISSION_RATE,
-  PREMIUM_YEARLY_MONTHLY_EQUIV, PRO_MONTHLY_BREAKEVEN, PRO_ANNUAL_BREAKEVEN, GATEWAY_RATE, FOUNDING_PRICE_LINE, fillPrices,
+  PREMIUM_YEARLY_MONTHLY_EQUIV, PRO_MONTHLY_BREAKEVEN, PRO_ANNUAL_BREAKEVEN, GATEWAY_RATE, FOUNDING_PRICE_LINE, fillPrices, proPriceNow, breakEvenFor,
   PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR, PLATFORM_FEE_LABEL,
 } from "../plans";
 
@@ -53,6 +53,15 @@ describe("pricing is coherent", () => {
     const perDay = PREMIUM_PLAN.yearly / 365;
     expect(perDay).toBeLessThan(10);
     expect(PREMIUM_PER_DAY).toBe(`₹${perDay.toFixed(2)}`);
+  });
+
+  it("knows what checkout charges now, and where 9% costs the same", () => {
+    expect(proPriceNow(true, true)).toBe(FOUNDING.yearly);
+    expect(proPriceNow(true, false)).toBe(PREMIUM_PLAN.yearly);
+    expect(proPriceNow(false, true)).toBe(PREMIUM_PLAN.monthly); // the offer is yearly only
+    expect(breakEvenFor(PREMIUM_PLAN.yearly, true)).toBe(PRO_ANNUAL_BREAKEVEN);
+    expect(breakEvenFor(PREMIUM_PLAN.monthly, false)).toBe(PRO_MONTHLY_BREAKEVEN);
+    expect(breakEvenFor(FOUNDING.yearly, true)).toBe(832);
   });
 
   it("free is actually free", () => {
