@@ -6,18 +6,16 @@ import Ic from '../../../components/admin/Ic';
 import { IC } from '../../../components/admin/adminNav';
 import { DEFAULT_THEME_COLOR } from '../../../utils/themeUtils';
 
-export const HEADING = { fontFamily: "'Poppins',sans-serif" };
-
 /** options: [{ value, label, count? }] */
 export function Chips({ options, value, onChange, label }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex flex-wrap gap-0.5 p-1 rounded-xl adm-chip">
+    <div role="tablist" aria-label={label} className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-sm border adm-border bg-[var(--adm-hover)] p-0.5">
       {options.map((o) => {
         const on = o.value === value;
         return (
           <button key={o.value} type="button" role="tab" aria-selected={on} onClick={() => onChange(o.value)}
-            className={`!min-h-0 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold transition-colors ${on ? 'adm-card adm-t1 shadow-sm' : 'adm-t3 hover:text-[color:var(--adm-text-1)]'}`}>
-            {o.label}{o.count != null && <span className="ml-1 adm-t3 font-medium">{o.count}</span>}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xs px-3 py-1.5 text-[12px] transition-colors adm-focus sm:!min-h-0 ${on ? 'adm-card font-semibold adm-t1' : 'border border-transparent font-medium adm-t2 hover:text-[color:var(--adm-text-1)]'}`}>
+            {o.label}{o.count != null && <span className="tabular-nums adm-t3">{o.count}</span>}
           </button>
         );
       })}
@@ -45,26 +43,26 @@ export function TabBar({ tabs, value, onChange }) {
 export function SectionTitle({ children, right }) {
   return (
     <div className="flex items-center justify-between gap-3 mb-3">
-      <h2 className="!mb-0 text-[15px] font-bold adm-t1" style={HEADING}>{children}</h2>
+      <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">{children}</h2>
       {right}
     </div>
   );
 }
 
-// KPI card from the mockups: soft orange icon tile, big value, label, optional delta.
+// Number card: label, icon tile and big value, then an optional change. Same look as ui/StatCard.
 export function Kpi({ icon, value, label, sub, delta, tone = 'orange' }) {
   const tile = {
     orange: 'adm-badge-info', red: 'adm-badge-danger', green: 'adm-badge-ok',
     blue: 'adm-badge-info', gray: 'adm-chip adm-t2', amber: 'adm-badge-warn',
   }[tone];
   return (
-    <div className="adm-card rounded-md h-full px-4 py-3.5 flex items-center gap-3 min-w-0">
-      <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tile}`}><Ic d={IC[icon] || IC.grid} size={18} /></span>
-      <div className="min-w-0">
-        <div className="text-[22px] leading-6 font-extrabold adm-t1" style={HEADING}>{value}</div>
-        <div className="text-[12.5px] adm-t2">{label}</div>
-        {(delta || sub) && <div className="text-[12px] mt-0.5">{delta && <span className={delta.startsWith('↓') ? 'text-[color:var(--adm-danger)] font-semibold' : 'text-[color:var(--adm-ok)] font-semibold'}>{delta} </span>}<span className="adm-t3">{sub}</span></div>}
+    <div className="adm-card h-full min-w-0 rounded-md p-4">
+      <p className="text-[13px] adm-t2">{label}</p>
+      <div className="mt-2 flex items-center gap-2.5">
+        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-sm ${tile}`}><Ic d={IC[icon] || IC.grid} size={16} /></span>
+        <span className="font-display text-2xl leading-none font-bold tabular-nums adm-t1">{value}</span>
       </div>
+      {(delta || sub) && <p className="mt-2 text-[12px]">{delta && <span className={delta.startsWith('↓') ? 'text-[color:var(--adm-danger)] font-semibold' : 'text-[color:var(--adm-ok)] font-semibold'}>{delta} </span>}<span className="adm-t3">{sub}</span></p>}
     </div>
   );
 }
@@ -80,9 +78,9 @@ export function TodayStrip({ today, totals, compact = false }) {
     ['Signed up', totals?.signedUp ?? 0],
   ];
   return (
-    <div className={`flex items-center gap-4 rounded-xl border adm-border ${compact ? 'px-3 py-1.5' : 'px-4 py-2'}`}>
+    <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 rounded-sm border adm-border bg-[var(--adm-card)] ${compact ? 'px-3 py-1.5' : 'px-4 py-2'}`}>
       {cells.map(([l, v]) => (
-        <div key={l} className="leading-tight"><div className="text-[12px] adm-t3">{l}</div><div className="text-[14px] font-bold adm-t1" style={HEADING}>{v}</div></div>
+        <div key={l} className="leading-tight"><div className="text-[12px] adm-t3">{l}</div><div className="text-[14px] font-bold adm-t1">{v}</div></div>
       ))}
     </div>
   );
