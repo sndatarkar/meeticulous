@@ -24,6 +24,8 @@ test('guidelines show the terms version, grievance officer and timelines', () =>
   expect(screen.getByRole('heading', { level: 1, name: 'Community Guidelines' })).toBeTruthy();
   expect(screen.getByText(/2026-11-v1/)).toBeTruthy();
   expect(screen.getByRole('heading', { name: /grievance officer/i })).toBeTruthy();
+  expect(screen.getByText('Shubham Narendra Datarkar')).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'team@meeticulous.com' }).getAttribute('href')).toBe('mailto:team@meeticulous.com');
   expect(screen.getByText(/24 hours/)).toBeTruthy();
   expect(screen.getByText(/15 days/)).toBeTruthy();
 });
