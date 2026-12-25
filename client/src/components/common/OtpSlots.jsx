@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { errorMessage } from '../../utils/toastError';
 import './otpSlots.css';
 
 // How long each answer takes to read: the shake, and six slots turning green one by one.
@@ -6,22 +7,26 @@ export const OTP_BAD_MS = 500;
 export const OTP_GOOD_MS = 750;
 
 /**
- * The boxes' answer to a code, for every screen that checks one. Pass `status` to OtpSlots.
+ * The boxes' answer to a code, for every screen that checks one: `<OtpSlots answer={answer} />`.
  * `good()` once the server accepted the code, `bad(err)` when the call failed: both resolve when
- * the answer has been read. `bad` shakes only when the server turned the code down, not when the
- * network or the server failed. Green stays until `clear()` or the next code.
+ * the answer has been read. `bad` puts the reason under the boxes (never in a pop-up) until the
+ * next digit, and shakes only when the server turned the code down, not when the network or the
+ * server failed. Pass `shake` when one call checks more than the code. Green stays until `clear()`.
  */
 export function useOtpAnswer() {
   const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
   const show = (next, ms) => { setStatus(next); return new Promise((done) => { setTimeout(done, ms); }); };
   return {
     status,
-    good: () => show('good', OTP_GOOD_MS),
-    bad: async (err) => {
-      if (err?.response && !(err.response.status >= 500)) await show('bad', OTP_BAD_MS);
+    error,
+    good: () => { setError(''); return show('good', OTP_GOOD_MS); },
+    bad: async (err, shake = !!err?.response && !(err.response.status >= 500)) => {
+      setError(errorMessage(err));
+      if (shake) await show('bad', OTP_BAD_MS);
       setStatus('');
     },
-    clear: () => setStatus(''),
+    clear: () => { setStatus(''); setError(''); },
   };
 }
 
@@ -35,8 +40,8 @@ export function useOtpAnswer() {
  * passthrough. Native `autoComplete="one-time-code"` gives mobile OTP autofill
  * for free. Callers still own filtering/slicing and auto-submit.
  *
- * `status`: 'bad' = the code was wrong (slots go red and shake once), 'good' = the server
- * accepted it (slots go green one by one). Never 'good' before the server has said yes.
+ * `answer` (useOtpAnswer): a wrong code turns the slots red and shakes them once, an accepted one
+ * turns them green one by one, and the reason a code failed sits right under them.
  *
  * ponytail: fake slots over one input, not a 6-input rewrite — same reason the
  * auth/booking OTP tests pass unchanged.
@@ -51,14 +56,15 @@ export default function OtpSlots({
   disabled = false,
   'aria-label': ariaLabel,
   className = '',
-  status = '',
+  answer,
 }) {
+  const { status = '', error = '' } = answer || {};
   const inputRef = useRef(null);
   const [focused, setFocused] = useState(false);
   const digits = value.split('').slice(0, length);
   const activeIndex = Math.min(digits.length, length - 1);
 
-  return (
+  return (<>
     <div
       className={`relative ${className}`}
       onClick={() => inputRef.current?.focus()}
@@ -79,7 +85,8 @@ export default function OtpSlots({
         disabled={disabled}
         placeholder={placeholder}
         value={value}
-        onChange={onChange}
+        onChange={(e) => { if (error) answer.clear(); onChange(e); }}
+        aria-invalid={error ? true : undefined}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         className="absolute inset-0 w-full h-full !border-0 !bg-transparent !shadow-none !outline-none text-transparent placeholder:!text-transparent caret-transparent z-10 disabled:cursor-not-allowed"
@@ -111,5 +118,6 @@ export default function OtpSlots({
         })}
       </div>
     </div>
-  );
+    {error && <p role="alert" className="mb-0 mt-3 text-center text-sm text-error-fg">{error}</p>}
+  </>);
 }

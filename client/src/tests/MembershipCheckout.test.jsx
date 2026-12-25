@@ -139,6 +139,7 @@ describe('membership checkout', () => {
     await waitFor(() => expect(document.querySelector('.otp-slots').className).toContain('is-bad'));
     await waitFor(() => expect(screen.getByLabelText('6-digit code').value).toBe(''));
     expect(document.querySelector('.otp-slots').className).not.toMatch(/is-/);
+    expect(screen.getByRole('alert').textContent).toBe('Invalid code'); // under the boxes, kept after they clear
     expect(createMembershipSubscription).not.toHaveBeenCalled();
   });
 

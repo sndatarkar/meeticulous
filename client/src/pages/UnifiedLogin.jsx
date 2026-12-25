@@ -212,7 +212,6 @@ const UnifiedLogin = () => {
       await answer.good();
       finish();
     } catch (err) {
-      toastError(err, "Invalid code");
       await answer.bad(err);
       setOtp("");
     } finally {
@@ -364,7 +363,7 @@ const UnifiedLogin = () => {
                   placeholder="123456"
                   aria-label="Enter your code"
                   value={otp}
-                  status={answer.status}
+                  answer={answer}
                   onChange={(e) => !verifying.current && setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 />
                 <button

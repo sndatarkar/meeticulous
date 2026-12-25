@@ -1092,8 +1092,9 @@ input:where([type='checkbox'], [type='radio']) {
 @media (prefers-reduced-motion: reduce) {
   .mt-hot-toast { transform: none !important; }
 }
-/* Bottom-right, clear of the phone tab bar (KeptTabBar shows below lg) and the home
-   indicator. The library sets the inset inline, hence !important. */
+/* Below lg they come in from the top (BrandToaster), so they drop in instead of rising. */
 @media (max-width: 1023.98px) {
-  [data-rht-toaster] { bottom: calc(env(safe-area-inset-bottom, 0px) + 76px) !important; }
+  @starting-style {
+    .mt-hot-toast { opacity: 0; transform: translateY(-6px) scale(.97); }
+  }
 }

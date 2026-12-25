@@ -173,7 +173,7 @@
   .host-profile:has(> .hp-mobile-bottom-tabs) > footer {
     padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
   }
-  /* The cookie banner and toasts rest above the bar, as they do above a checkout's button. */
+  /* The cookie banner rests above the bar, as it does above a checkout's button. */
   :root:has(.hp-mobile-bottom-tabs) { --page-dock: calc(62px + env(safe-area-inset-bottom, 0px)); }
 }
 

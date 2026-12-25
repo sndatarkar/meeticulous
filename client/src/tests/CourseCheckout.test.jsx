@@ -482,6 +482,7 @@ describe('code boxes', () => {
     const boxes = await toCode();
     type('6-digit code', '000000');
     await waitFor(() => expect(boxes.className).toContain('is-bad'));
+    expect(screen.getByRole('alert').textContent).toBe('Invalid code');
     await waitFor(() => expect(boxes.className).not.toMatch(/is-/));
     auth.loginWithOtp.mockRejectedValueOnce(new Error('Network Error'));
     type('6-digit code', '111111');
