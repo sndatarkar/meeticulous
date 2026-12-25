@@ -21,7 +21,8 @@ jest.mock('../../config/supabase', () => {
 });
 jest.mock('../../services/ai/anthropicClient', () => ({ MODELS: {}, isConfigured: () => false, getClient: () => null }));
 jest.mock('../../services/ai/voyageClient', () => ({ isConfigured: () => false }));
-jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: async () => false }));
+let mockSavedAnswers = false;
+jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: async (k) => k === 'tithi_saved_answers' && mockSavedAnswers }));
 
 const freeTalk = require('../../services/bot/freeTalk');
 const { askBot, askBotStream, SMALLTALK_REPLIES } = require('../../services/botService');
@@ -29,7 +30,7 @@ const reply = (over = {}) => ({ answer: 'Morning! Chai first?', escalate: false,
 const saved = (role) => mockInserts.filter((r) => r.table === 'bot_messages' && r.role === role);
 const gaps = () => mockInserts.filter((r) => r.table === 'knowledge_gaps').map((r) => [r.reason, r.question]);
 
-beforeEach(() => { mockOn = true; mockAllowed = true; mockInserts.length = 0; mockTalk.mockReset().mockResolvedValue(reply()); mockTake.mockClear(); });
+beforeEach(() => { mockOn = true; mockSavedAnswers = false; mockAllowed = true; mockInserts.length = 0; mockTalk.mockReset().mockResolvedValue(reply()); mockTake.mockClear(); });
 
 test('switch off: the old path answers and she is never called', async () => {
   mockOn = false;
@@ -133,6 +134,27 @@ test('community silence is passed on and not saved', async () => {
 });
 
 // ── Saved replies to a plain greeting (bot/greetings.js) ─────────────────────
+describe('a common question with a saved answer', () => {
+  test('switch on: no AI, not counted as a message, and saved like any reply', async () => {
+    mockSavedAnswers = true;
+    const joke = await askBotStream({ question: 'tell me a joke', visitorId: 'v1' });
+    expect(joke).toMatchObject({ source: 'smalltalk', freeTalk: true, escalate: false });
+    const fact = await askBot({ question: 'what is kyc', visitorId: 'v1' });
+    expect(fact).toMatchObject({ source: 'faq', freeTalk: true });
+    expect(saved('assistant').map((r) => r.content)).toEqual([joke.answer, fact.answer]);
+    expect(mockTalk).not.toHaveBeenCalled();
+    expect(mockTake).not.toHaveBeenCalled();
+  });
+
+  test('switch off, in the community, or a signed-in guest asking a host question: the AI answers', async () => {
+    await askBot({ question: 'what is kyc' });
+    mockSavedAnswers = true;
+    await askBot({ question: 'tell me a joke', channel: 'community', viewerId: 'u1' });
+    await askBot({ question: 'what is kyc', identity: { userId: 'u1', isHost: false }, history: [] });
+    expect(mockTalk).toHaveBeenCalledTimes(3);
+  });
+});
+
 describe('a plain greeting', () => {
   const { ALL_LINES } = require('../../services/bot/greetings');
 
