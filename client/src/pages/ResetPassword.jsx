@@ -3,7 +3,6 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { resetPassword } from "../services/api";
 import toast from "react-hot-toast";
 import AuthBrandPanel from "../components/auth/AuthBrandPanel";
-import AuthMobilePattern from "../components/auth/AuthMobilePattern";
 import Seo from "../components/common/Seo";
 
 const ResetPassword = () => {
@@ -47,9 +46,8 @@ const ResetPassword = () => {
   return (
     <div className="relative grid h-[100dvh] w-full overflow-hidden lg:grid-cols-[1.05fr_1fr]">
       <Seo title="Reset password — Meeticulous" robots="noindex,nofollow" />
-      <AuthMobilePattern />
       <AuthBrandPanel
-        title={<>Almost there.<br /><span className="font-serif italic text-primary-light">Set a new password.</span></>}
+        title={<>Almost there.<br /><span className="text-primary-light">Set a new password.</span></>}
         subtitle="Enter the 6-digit code from your email and choose a new password — then you’re back in."
         points={["Secure reset", "Code expires in 10 min", "8+ chars, 1 upper, 1 number"]}
       />

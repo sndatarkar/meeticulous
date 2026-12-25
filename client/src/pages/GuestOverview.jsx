@@ -10,7 +10,7 @@ import RescheduleModal from "../components/booking/RescheduleModal";
 import {
   canConfirm, fmtWhen, homeBand, hostOf, isUpcoming, rebookHref, relWhen, svcOf,
 } from "./guest/guestModel";
-import { BandGhost, BandPrimary, DateBlock, serif, useBookingActions, ring } from "./guest/GuestKit";
+import { BandGhost, BandPrimary, DateBlock, bandAccent, useBookingActions, ring } from "./guest/GuestKit";
 
 // /user — guest Home (Kept). Mirrors the host Today order: greeting in the topbar
 // (the shell renders it on the home path) → one band → 4 tiles → recent bookings.
@@ -32,7 +32,7 @@ const HomeBand = ({ band, actions, onReschedule, canReschedule }) => {
     const busy = actions.busyId === b.id;
     return (
       <InsightBand mascot="pal" compact eyebrow="Your session has ended"
-        title={<>Did your session with {hostOf(b).name || "your host"} <em className={serif}>happen?</em></>}
+        title={<>Did your session with {hostOf(b).name || "your host"} <em className={bandAccent}>happen?</em></>}
         sub={`${svcOf(b).title || "Your session"} · ${fmtWhen(b.scheduled_at)}. Saying yes pays your host now.`}
         actions={(
           <>
@@ -62,14 +62,14 @@ const HomeBand = ({ band, actions, onReschedule, canReschedule }) => {
   if (band.kind === "again") {
     return (
       <InsightBand mascot="pal" compact eyebrow="Nothing coming up"
-        title={<>Book again with <em className={serif}>{hostOf(b).name || "your host"}</em></>}
+        title={<>Book again with <em className={bandAccent}>{hostOf(b).name || "your host"}</em></>}
         sub={`Your last session was ${svcOf(b).title || "a session"} on ${fmtWhen(b.scheduled_at)}.`}
         actions={<BandPrimary onClick={() => navigate(rebookHref(b))}>Book again <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></BandPrimary>} />
     );
   }
   return (
     <InsightBand mascot="pal" compact eyebrow="Welcome"
-      title={<>Find your first <em className={serif}>session.</em></>}
+      title={<>Find your first <em className={bandAccent}>session.</em></>}
       sub="Coaches, teachers and experts you can book in a few taps."
       actions={<BandPrimary onClick={() => navigate("/explore")}>Browse creators <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></BandPrimary>} />
   );

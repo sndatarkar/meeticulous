@@ -293,7 +293,7 @@ const PageStep = () => {
               <div className="flex items-end gap-3">
                 <div className="min-w-0 flex-1">
                   <h1 className="font-display text-[clamp(28px,4.5vw,42px)] font-extrabold leading-[1.1] tracking-tight text-primary">
-                    {firstName ? `Hi ${firstName}, pick` : 'Pick'} your <span className="font-serif font-normal italic tracking-normal text-rose">link.</span>
+                    {firstName ? `Hi ${firstName}, pick` : 'Pick'} your <span className="text-rose">link.</span>
                   </h1>
                   <p className="mt-2.5 text-[15px] text-muted">This is what you share. Add a photo so guests know who they’re booking.</p>
                 </div>

@@ -1,5 +1,5 @@
 .plan-compare {
-  border: 2px solid var(--border-1);
+  border: var(--stroke-hairline) solid var(--border-1);
   border-radius: var(--radius-card);
   overflow: clip;
   color: var(--mt-ink);
@@ -9,7 +9,7 @@
   top: calc(3.5rem + 1px);
   z-index: 10;
   background: var(--mt-cream);
-  border-bottom: 2px solid var(--border-1);
+  border-bottom: var(--stroke-hairline) solid var(--border-1);
 }
 .compare-head + .compare-group { border-top: 0; }
 .compare-group > summary { scroll-margin-top: 16rem; }
@@ -20,7 +20,7 @@
 .compare-head > div, .compare-row > *, .compare-group > summary {
   padding: var(--space-7) var(--space-7);
 }
-.compare-head > div + div { border-left: 2px solid var(--border-1); }
+.compare-head > div + div { border-left: var(--stroke-hairline) solid var(--border-1); }
 .compare-action {
   display: grid;
   place-items: center;
@@ -32,7 +32,7 @@
   font-weight: 600;
 }
 .compare-action:hover { text-decoration: underline; }
-.compare-group, .compare-row { border-top: 2px solid var(--border-1); }
+.compare-group, .compare-row { border-top: var(--stroke-hairline) solid var(--border-1); }
 .compare-group > summary {
   display: flex;
   justify-content: space-between;
@@ -68,7 +68,7 @@
     font-size: var(--text-caption);
     border: 0;
   }
-  .compare-head > div:last-child:not(:nth-child(2)) { border-left: 2px solid var(--border-1); }
+  .compare-head > div:last-child:not(:nth-child(2)) { border-left: var(--stroke-hairline) solid var(--border-1); }
   .compare-action { font-size: var(--text-caption); }
   .compare-row { align-items: start; }
   .compare-label { display: block; margin: 0 0 var(--space-2); font-size: var(--text-caption); }
