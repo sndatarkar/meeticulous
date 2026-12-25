@@ -13,6 +13,7 @@
   --card-fg-2: var(--fg-2);
   --card-line: var(--border-1);
   --card-accent: var(--mt-maroon);
+  --card-tile: var(--status-open);
   position: relative;
   display: grid;
   gap: var(--space-7);
@@ -37,6 +38,10 @@
   --card-fg-2: var(--fg-on-brand-2);
   --card-line: var(--mt-maroon);
   --card-accent: var(--mt-pink);
+  --card-tile: var(--mt-maroon-dark);
+  --card-rule: var(--border-on-brand);
+  --card-lead: var(--mt-pink);
+  --card-lead-fg: var(--mt-maroon-dark);
 }
 .plan-card > .plan-mascot {
   position: absolute;
@@ -80,17 +85,15 @@
   gap: var(--space-3);
   padding: var(--space-5);
   border-radius: var(--slot-radius);
-  background: var(--status-open);
+  background: var(--card-tile);
 }
-.plan-card--pro .plan-rates dl > div { background: var(--mt-maroon-dark); }
 /* 0% is the reason to pay, so it is the brightest thing on the card after the price. */
-.plan-card--pro .plan-rates dl > div:first-child { background: var(--mt-pink); }
-.plan-card--pro .plan-rates dl > div:first-child :is(dd, dt) { color: var(--mt-maroon-dark); }
+.plan-card--pro .plan-rates dl > div:first-child { background: var(--card-lead); }
+.plan-card--pro .plan-rates dl > div:first-child :is(dd, dt) { color: var(--card-lead-fg); }
 .plan-rates dd { margin: 0; color: var(--card-accent); font: var(--weight-black) var(--text-h1)/1 var(--font-display); letter-spacing: var(--ls-h1); }
 .plan-rates dt { color: var(--card-fg-2); font-size: var(--text-body-s); line-height: 1.35; }
 
-.plan-list { padding-top: var(--space-7); border-top: var(--stroke-hairline) solid var(--card-line); }
-.plan-card--pro .plan-list { border-color: var(--border-on-brand); }
+.plan-list { padding-top: var(--space-7); border-top: var(--stroke-hairline) solid var(--card-rule, var(--card-line)); }
 .plan-list ul { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .plan-list li { display: flex; gap: var(--space-4); font-size: var(--text-body); line-height: 1.4; }
 .plan-list svg { flex: none; margin-top: 1px; color: var(--card-accent); }
@@ -145,4 +148,66 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .plan-card:hover > .plan-mascot { transform: none; }
+}
+
+/* On a /for/* page: that page's colour in place of maroon, and no mascots. Every shade
+   comes from --plan-theme, so a new page needs nothing here. */
+.plan-cards--themed {
+  --plan-theme-dark: color-mix(in srgb, var(--plan-theme) 78%, black);
+  --plan-theme-edge: color-mix(in srgb, var(--plan-theme) 70%, white);
+  --plan-theme-tint: color-mix(in srgb, var(--plan-theme) 8%, white);
+  --plan-theme-press: color-mix(in srgb, var(--plan-theme) 16%, white);
+  row-gap: var(--space-7);
+  padding-top: 0;
+  text-align: left;
+}
+.plan-cards--themed .plan-card {
+  --card-accent: var(--plan-theme);
+  --card-tile: var(--plan-theme-tint);
+}
+.plan-cards--themed .plan-card--pro {
+  --card-bg: var(--plan-theme);
+  --card-fg-2: var(--fg-on-brand);
+  --card-line: var(--plan-theme);
+  --card-accent: var(--fg-on-brand);
+  --card-tile: var(--plan-theme-dark);
+  --card-lead: var(--mt-white);
+  --card-lead-fg: var(--plan-theme);
+}
+.plan-cards--themed .plan-card:not(.plan-card--pro) .plan-rates dt { color: var(--fg-1); }
+/* The edge keeps the darker shade visible on a black page colour (/for/salon). */
+.plan-cards--themed .plan-card--pro .plan-rates dl > div:last-child,
+.plan-cards--themed .plan-switch { outline: var(--stroke-hairline) solid var(--plan-theme-edge); outline-offset: -1px; }
+.plan-cards--themed .plan-switch { background: var(--plan-theme-dark); }
+.plan-cards--themed .plan-switch button { color: var(--fg-on-brand); }
+.plan-cards--themed .plan-switch button[aria-pressed="true"] { color: var(--plan-theme); }
+
+.plan-cards--themed .mt-btn--secondary { --_fg: var(--plan-theme); --_bd: var(--plan-theme); }
+.plan-cards--themed .mt-btn--onbrand { --_bg: var(--mt-white); --_fg: var(--plan-theme); }
+.plan-cards--themed .mt-btn:hover { --_bg: var(--plan-theme-tint); --_fg: var(--plan-theme-dark); }
+.plan-cards--themed .mt-btn:active { --_bg: var(--plan-theme-press); --_fg: var(--plan-theme-dark); }
+
+/* Pro's features sit on a white panel, 12px inside the card, with the text still on the
+   card's own column. */
+.plan-cards--themed .plan-card { --card-pad: var(--space-7); --card-foot: var(--space-8); padding-inline: var(--card-pad); }
+.plan-cards--themed .plan-card--pro .plan-list {
+  --card-fg: var(--fg-1);
+  --card-accent: var(--plan-theme);
+  margin: 0 calc(var(--space-4) - var(--card-pad)) calc(var(--space-4) - var(--card-foot));
+  padding: var(--space-7) calc(var(--card-pad) - var(--space-4));
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--fg-1);
+}
+
+/* A skin's own card border (cardClass) and drawing (Decor). */
+.plan-cards--themed .plan-card--skinned { border-width: var(--stroke-hairline); }
+.plan-card--skinned::before { border: 0; }
+.plan-card--pro.plan-card--skinned::before { inset: calc(var(--stroke-hairline) * -1); }
+.plan-card > .plan-decor, .plan-list > .plan-decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+
+@media (min-width: 720px) {
+  .plan-cards--themed { row-gap: 0; padding-top: var(--space-5); }
+  .plan-cards--themed .plan-card { --card-pad: clamp(var(--space-7), 3.4vw, var(--space-9)); --card-foot: calc(var(--space-9) + var(--space-5)); }
 }

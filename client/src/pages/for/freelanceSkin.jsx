@@ -325,7 +325,7 @@ export default function FreelanceSections({ data, wrap, Counter, icons, routeSta
       </section>
 
       {/* ════════ PRICING ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={DotsDecor} cardClass={CARD} lift={false} />
+      <V2Pricing Decor={DotsDecor} cardClass={CARD} lift={false} />
 
       {/* ════════ ABOUT ════════ */}
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" Decor={DotsDecor} cardClass={CARD} cardsOnLeft />
