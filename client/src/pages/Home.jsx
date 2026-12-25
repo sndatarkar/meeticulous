@@ -570,8 +570,8 @@ export const HomeLayout = ({ content }) => {
       {/* Homepage only: free / Pro path, just above the prices it explains. */}
       {beforePricing}
 
-      {/* ════════════ PRICING (home-only notebook cards — Starter + Pro) ════════════
-         /pricing and the other pages keep the shared PricingCards. */}
+      {/* ════════════ PRICING (the same Starter and Pro cards as /pricing) ════════════
+         The profession pages keep the shared PricingCards. */}
       <section id="pricing" className="px-5 pb-12 pt-20 sm:px-8 lg:pb-16 lg:pt-28">
         <div className="mx-auto max-w-6xl">
           <Reveal as="h2" className="text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">
@@ -855,7 +855,7 @@ const HOME_CONTENT = {
   pricing: {
     title: "We earn when you do.",
     accent: "Or you pay us rent.",
-    sub: `Starter has no monthly fee and takes ${STARTER_COMMISSION_PCT}% of each paid appointment. Pro is ${PRO_YEAR} a year and takes ${PRICES.proCut} of your appointments. Gateway charges and taxes are separate on both. Once you take more than about ${PRICES.breakEvenYearly} a month in bookings, yearly Pro is the cheaper plan.`,
+    sub: `Starter has no monthly fee and takes ${STARTER_COMMISSION_PCT}% of each paid appointment. Pro is one flat price and takes ${PRICES.proCut} of your appointments. Gateway charges and taxes are separate on both.`,
   },
   trust: {
     title: "They're your clients.",

@@ -2,7 +2,7 @@
 // Peer benchmarks are not built; social links are free on every plan, so neither
 // may appear as a Pro benefit or a plan difference.
 import { describe, expect, it } from 'vitest';
-import { FREE_PLAN, PLAN_MATRIX, PREMIUM_PLAN } from '../data/plans';
+import { CARD_FEATURES, FREE_PLAN, PLAN_MATRIX, PREMIUM_PLAN } from '../data/plans';
 import { BENEFITS } from '../pages/upgrade/offerModel';
 
 const cells = (r) => [r.label, r.free, r.premium].map((c) => (typeof c === 'object' && c ? `${c.v} ${c.tip}` : String(c)));
@@ -10,6 +10,7 @@ const strings = [
   ...PLAN_MATRIX.flatMap((g) => g.rows.flatMap(cells)),
   ...PREMIUM_PLAN.features,
   ...FREE_PLAN.features,
+  ...Object.values(CARD_FEATURES).flat(),
   ...Object.values(BENEFITS),
 ];
 
