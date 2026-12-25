@@ -5,8 +5,10 @@
 //
 // Rules (founder, 2026-12-25):
 // - The WHOLE message must be a greeting. "hi, my payment failed" goes to the AI.
-// - A greeting of faith, community or region is answered with the same greeting, and nothing
-//   clever is said about it. Never add a joke, a pun or an emoji to those (`kept: true`).
+// - A greeting of faith or community (`neutral: true`) always gets the same plain Namaste, whoever
+//   it is from, so nobody is treated differently. Never return one of them and not the others.
+// - Regional hellos (Vanakkam, Kem cho, Khamma Ghani) are returned in kind.
+// - Never add a joke, a pun or an emoji to either (`kept: true`).
 // - Never the same line twice in one chat, and after two saved lines in a row the AI takes over.
 // - Reply in the script the person used. She is "she", the person is always "aap" or its equal.
 //
@@ -71,31 +73,29 @@ const CHAT = {
 // Most telling first: "hello, jai bhim" is answered as Jai Bhim, "hi good morning" as good morning.
 const GREETINGS = [
   // ── Faith, community and region: return it, with respect ──────────────────
-  // Jai Bhim is the Ambedkarite greeting (Dr. B. R. Ambedkar). Founder, 2026-12-25: answer it with a
-  // neutral Namaste. Never a pun on the name.
-  { kept: true, key: 'jai_bhim', say: ['jai bhim', 'jay bhim', 'jai bheem', 'jay bheem', 'jaibhim', 'jaybhim', 'jai bhim namo buddhay', 'krantikari jai bhim', 'जय भीम'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi' } },
-  { kept: true, key: 'namo_buddhay', say: ['namo buddhay', 'namo buddhaya', 'namo budhay', 'नमो बुद्धाय'], back: ['Namo Buddhay!'], then: 'hinglish', native: { back: ['नमो बुद्धाय!'], then: 'hi' } },
-  { kept: true, key: 'salaam', say: ['assalamualaikum', 'assalam alaikum', 'assalamu alaikum', 'as salamu alaykum', 'asalam alekum', 'salam alaikum', 'salam walekum', 'salaam alaikum', 'aslam alekum', 'assalamualaikum warahmatullahi wabarakatuh', 'السلام علیکم', 'السلام عليكم', 'अस्सलामु अलैकुम', 'अस्सलाम वालेकुम'], back: ['Wa alaikum assalam!'], then: 'urLatin', native: { back: ['وعلیکم السلام!'], then: 'ur', script: 'Arabic' } },
-  { kept: true, key: 'adaab', say: ['adaab', 'aadab', 'adab arz hai', 'salaam', 'salam', 'آداب', 'سلام', 'आदाब', 'सलाम'], back: ['Adaab!'], then: 'urLatin', native: { back: ['آداب!'], then: 'ur', script: 'Arabic' } },
-  { kept: true, key: 'sat_sri_akal', say: ['sat sri akal', 'sat shri akal', 'satsriakal', 'sasriakal', 'sasrikal', 'ssa ji', 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ', 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ', 'सत श्री अकाल'], back: ['Sat Sri Akal ji!'], then: 'paLatin', native: { back: ['ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ!'], then: 'pa', script: 'Gurmukhi' } },
-  { kept: true, key: 'waheguru', say: ['waheguru ji ka khalsa waheguru ji ki fateh', 'waheguru', 'ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖ਼ਾਲਸਾ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫ਼ਤਿਹ'], back: ['Waheguru ji ka Khalsa, Waheguru ji ki Fateh!'], then: 'paLatin', native: { back: ['ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖ਼ਾਲਸਾ, ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫ਼ਤਿਹ!'], then: 'pa' } },
-  { kept: true, key: 'jai_jinendra', say: ['jai jinendra', 'jay jinendra', 'जय जिनेन्द्र', 'જય જિનેન્દ્ર'], back: ['Jai Jinendra!'], then: 'hinglish', native: { back: ['जय जिनेन्द्र!'], then: 'hi', script: 'Devanagari' } },
-  { kept: true, key: 'jai_shri_ram', say: ['jai shri ram', 'jai shree ram', 'jay shree ram', 'jay shri ram', 'jai siya ram', 'jai sri ram', 'जय श्री राम', 'जय सिया राम'], back: ['Jai Shri Ram!'], then: 'hinglish', native: { back: ['जय श्री राम!'], then: 'hi' } },
-  { kept: true, key: 'ram_ram', say: ['ram ram', 'ram ram sa', 'राम राम'], back: ['Ram Ram!'], then: 'hinglish', native: { back: ['राम राम!'], then: 'hi' } },
-  { kept: true, key: 'radhe_radhe', say: ['radhe radhe', 'radhey radhey', 'राधे राधे'], back: ['Radhe Radhe!'], then: 'hinglish', native: { back: ['राधे राधे!'], then: 'hi' } },
-  { kept: true, key: 'jai_shri_krishna', say: ['jai shri krishna', 'jai shree krishna', 'jay shree krishna', 'jay shri krishna', 'jsk', 'hare krishna', 'जय श्री कृष्ण', 'જય શ્રી કૃષ્ણ', 'हरे कृष्ण'], back: ['Jai Shri Krishna!'], then: 'hinglish', native: { back: ['जय श्री कृष्ण!'], then: 'hi', script: 'Devanagari' } },
-  { kept: true, key: 'jai_swaminarayan', say: ['jai swaminarayan', 'jay swaminarayan', 'જય સ્વામિનારાયણ'], back: ['Jai Swaminarayan!'], then: 'guLatin', native: { back: ['જય સ્વામિનારાયણ!'], then: 'gu' } },
-  { kept: true, key: 'har_har_mahadev', say: ['har har mahadev', 'jai mahadev', 'om namah shivay', 'om namah shivaya', 'jai bholenath', 'हर हर महादेव', 'ॐ नमः शिवाय'], back: ['Har Har Mahadev!'], then: 'hinglish', native: { back: ['हर हर महादेव!'], then: 'hi' } },
-  { kept: true, key: 'jai_mata_di', say: ['jai mata di', 'jay mata di', 'jai mataji', 'jay mataji', 'जय माता दी'], back: ['Jai Mata Di!'], then: 'hinglish', native: { back: ['जय माता दी!'], then: 'hi' } },
-  { kept: true, key: 'jai_jagannath', say: ['jai jagannath', 'jay jagannath', 'jay jagannatha', 'ଜୟ ଜଗନ୍ନାଥ'], back: ['Jai Jagannath!'], then: 'orLatin', native: { back: ['ଜୟ ଜଗନ୍ନାଥ!'], then: 'or' } },
-  { kept: true, key: 'ram_krishna_hari', say: ['ram krishna hari', 'jai hari vitthal', 'jay hari vitthal', 'राम कृष्ण हरी', 'राम कृष्ण हरि'], back: ['Ram Krishna Hari!'], then: 'mrLatin', native: { back: ['राम कृष्ण हरी!'], then: 'mr' } },
-  { kept: true, key: 'jai_shivray', say: ['jai shivray', 'jay shivray', 'jai shivrai', 'jay shivrai', 'jai jijau', 'jay jijau', 'jai bhavani jai shivaji', 'jay bhavani jay shivaji', 'जय शिवराय', 'जय जिजाऊ', 'जय भवानी जय शिवाजी'], back: ['Jai Shivray!'], then: 'mrLatin', native: { back: ['जय शिवराय!'], then: 'mr' } },
-  { kept: true, key: 'jai_maharashtra', say: ['jai maharashtra', 'jay maharashtra', 'जय महाराष्ट्र'], back: ['Jai Maharashtra!'], then: 'mrLatin', native: { back: ['जय महाराष्ट्र!'], then: 'mr' } },
-  { kept: true, key: 'jai_johar', say: ['jai johar', 'jay johar', 'johar', 'जय जोहार', 'जोहार'], back: ['Johar!'], then: 'hinglish', native: { back: ['जोहार!'], then: 'hi' } },
+  { kept: true, neutral: true, key: 'jai_bhim', say: ['jai bhim', 'jay bhim', 'jai bheem', 'jay bheem', 'jaibhim', 'jaybhim', 'jai bhim namo buddhay', 'krantikari jai bhim', 'जय भीम'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi' } },
+  { kept: true, neutral: true, key: 'namo_buddhay', say: ['namo buddhay', 'namo buddhaya', 'namo budhay', 'नमो बुद्धाय'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi' } },
+  { kept: true, neutral: true, key: 'salaam', say: ['assalamualaikum', 'assalam alaikum', 'assalamu alaikum', 'as salamu alaykum', 'asalam alekum', 'salam alaikum', 'salam walekum', 'salaam alaikum', 'aslam alekum', 'assalamualaikum warahmatullahi wabarakatuh', 'السلام علیکم', 'السلام عليكم', 'अस्सलामु अलैकुम', 'अस्सलाम वालेकुम'], back: ['Namaste!'], then: 'urLatin', native: { back: ['نمستے!'], then: 'ur', script: 'Arabic' } },
+  { kept: true, neutral: true, key: 'adaab', say: ['adaab', 'aadab', 'adab arz hai', 'salaam', 'salam', 'آداب', 'سلام', 'आदाब', 'सलाम'], back: ['Namaste!'], then: 'urLatin', native: { back: ['نمستے!'], then: 'ur', script: 'Arabic' } },
+  { kept: true, neutral: true, key: 'sat_sri_akal', say: ['sat sri akal', 'sat shri akal', 'satsriakal', 'sasriakal', 'sasrikal', 'ssa ji', 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ', 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ', 'सत श्री अकाल'], back: ['Namaste!'], then: 'paLatin', native: { back: ['ਨਮਸਤੇ!'], then: 'pa', script: 'Gurmukhi' } },
+  { kept: true, neutral: true, key: 'waheguru', say: ['waheguru ji ka khalsa waheguru ji ki fateh', 'waheguru', 'ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖ਼ਾਲਸਾ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫ਼ਤਿਹ'], back: ['Namaste!'], then: 'paLatin', native: { back: ['ਨਮਸਤੇ!'], then: 'pa' } },
+  { kept: true, neutral: true, key: 'jai_jinendra', say: ['jai jinendra', 'jay jinendra', 'जय जिनेन्द्र', 'જય જિનેન્દ્ર'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi', script: 'Devanagari' } },
+  { kept: true, neutral: true, key: 'jai_shri_ram', say: ['jai shri ram', 'jai shree ram', 'jay shree ram', 'jay shri ram', 'jai siya ram', 'jai sri ram', 'जय श्री राम', 'जय सिया राम'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi' } },
+  { kept: true, neutral: true, key: 'ram_ram', say: ['ram ram', 'ram ram sa', 'राम राम'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi' } },
+  { kept: true, neutral: true, key: 'radhe_radhe', say: ['radhe radhe', 'radhey radhey', 'राधे राधे'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi' } },
+  { kept: true, neutral: true, key: 'jai_shri_krishna', say: ['jai shri krishna', 'jai shree krishna', 'jay shree krishna', 'jay shri krishna', 'jsk', 'hare krishna', 'जय श्री कृष्ण', 'જય શ્રી કૃષ્ણ', 'हरे कृष्ण'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi', script: 'Devanagari' } },
+  { kept: true, neutral: true, key: 'jai_swaminarayan', say: ['jai swaminarayan', 'jay swaminarayan', 'જય સ્વામિનારાયણ'], back: ['Namaste!'], then: 'guLatin', native: { back: ['નમસ્તે!'], then: 'gu' } },
+  { kept: true, neutral: true, key: 'har_har_mahadev', say: ['har har mahadev', 'jai mahadev', 'om namah shivay', 'om namah shivaya', 'jai bholenath', 'हर हर महादेव', 'ॐ नमः शिवाय'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi' } },
+  { kept: true, neutral: true, key: 'jai_mata_di', say: ['jai mata di', 'jay mata di', 'jai mataji', 'jay mataji', 'जय माता दी'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi' } },
+  { kept: true, neutral: true, key: 'jai_jagannath', say: ['jai jagannath', 'jay jagannath', 'jay jagannatha', 'ଜୟ ଜଗନ୍ନାଥ'], back: ['Namaste!'], then: 'orLatin', native: { back: ['ନମସ୍କାର!'], then: 'or' } },
+  { kept: true, neutral: true, key: 'ram_krishna_hari', say: ['ram krishna hari', 'jai hari vitthal', 'jay hari vitthal', 'राम कृष्ण हरी', 'राम कृष्ण हरि'], back: ['Namaste!'], then: 'mrLatin', native: { back: ['नमस्कार!'], then: 'mr' } },
+  { kept: true, neutral: true, key: 'jai_shivray', say: ['jai shivray', 'jay shivray', 'jai shivrai', 'jay shivrai', 'jai jijau', 'jay jijau', 'jai bhavani jai shivaji', 'jay bhavani jay shivaji', 'जय शिवराय', 'जय जिजाऊ', 'जय भवानी जय शिवाजी'], back: ['Namaste!'], then: 'mrLatin', native: { back: ['नमस्कार!'], then: 'mr' } },
+  { kept: true, neutral: true, key: 'jai_maharashtra', say: ['jai maharashtra', 'jay maharashtra', 'जय महाराष्ट्र'], back: ['Namaste!'], then: 'mrLatin', native: { back: ['नमस्कार!'], then: 'mr' } },
+  { kept: true, neutral: true, key: 'jai_johar', say: ['jai johar', 'jay johar', 'johar', 'जय जोहार', 'जोहार'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi' } },
   { kept: true, key: 'khamma_ghani', say: ['khamma ghani', 'khama ghani', 'खम्मा घणी'], back: ['Khamma Ghani sa!'], then: 'hinglish', native: { back: ['खम्मा घणी सा!'], then: 'hi' } },
-  { kept: true, key: 'jhulelal', say: ['jhulelal', 'jai jhulelal', 'jay jhulelal', 'जय झूलेलाल'], back: ['Jai Jhulelal!'], then: 'hinglish', native: { back: ['जय झूलेलाल!'], then: 'hi' } },
+  { kept: true, neutral: true, key: 'jhulelal', say: ['jhulelal', 'jai jhulelal', 'jay jhulelal', 'जय झूलेलाल'], back: ['Namaste!'], then: 'hinglish', native: { back: ['नमस्ते!'], then: 'hi' } },
   { kept: true, key: 'jai_hind', say: ['jai hind', 'jay hind', 'जय हिंद', 'जय हिन्द'], back: ['Jai Hind!'], then: 'hinglish', native: { back: ['जय हिंद!'], then: 'hi' } },
-  { kept: true, key: 'praise_the_lord', say: ['praise the lord', 'jai masih ki', 'jai yeshu', 'जय मसीह की'], back: ['Praise the Lord!'], then: 'en', native: { back: ['जय मसीह की!'], then: 'hi' } },
+  { kept: true, neutral: true, key: 'praise_the_lord', say: ['praise the lord', 'jai masih ki', 'jai yeshu', 'जय मसीह की'], back: ['Namaste!'], then: 'en', native: { back: ['नमस्ते!'], then: 'hi' } },
   { kept: true, key: 'julley', say: ['julley', 'jullay'], back: ['Julley!'], then: 'hinglish' },
 
   // ── "How are you", language by language ───────────────────────────────────
