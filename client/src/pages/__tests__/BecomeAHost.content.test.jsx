@@ -9,6 +9,8 @@ vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: null, star
 vi.mock('../../components/ContinueWithLinkedIn', () => ({ default: () => null, useLinkedinEnabled: () => false }));
 // Flags settled and onboarding_v2 off: today's Google button.
 vi.mock('../../hooks/useFeatureFlags', () => ({ default: () => ({ flags: {}, on: () => true, ready: true }) }));
+// CI runs in UTC, which reads as a visitor outside India.
+vi.mock('../../lib/pricingRegion', () => ({ getPricingRegion: () => 'IN' }));
 const seoProps = vi.fn();
 vi.mock('../../components/common/Seo', () => ({ default: (p) => { seoProps(p); return null; } }));
 
