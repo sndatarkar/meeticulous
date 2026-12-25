@@ -60,7 +60,7 @@ function serviceHostEarnings(svc, commissionPct, noPanTds = null) {
   const commission = calculateCommission(p, commissionPct);
   const beforeTax = round2(p - commission);
   if (!noPanTds) return { host_earnings: beforeTax };
-  const host_earnings = calculateAllInPayout(p, commission, calculateTds(p, noPanTds.rate), noPanTds.standardRate);
+  const host_earnings = calculateAllInPayout(p, commission, calculateTds(p, { tdsRate: noPanTds.rate }), noPanTds.standardRate);
   return { host_earnings, host_extra_tds: round2(beforeTax - host_earnings) };
 }
 
