@@ -26,22 +26,21 @@ function Node({ tone, icon, title, sub, wait, width = 340 }) {
   const bg = tone?.bg || T.card;
   const bd = tone?.border || T.border;
   return (
-    <div style={{
-      width: `min(${width}px, 100%)`, border: `1.5px solid ${bd}`, background: bg,
-      borderRadius: 12, padding: '10px 13px',
+    <div className="rounded-sm" style={{
+      width: `min(${width}px, 100%)`, border: `1px solid ${bd}`, background: bg, padding: '10px 13px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         {icon && (
-          <span style={{
-            width: 26, height: 26, borderRadius: 7, flex: '0 0 auto', display: 'grid',
+          <span className="rounded-xs" style={{
+            width: 26, height: 26, flex: '0 0 auto', display: 'grid',
             placeItems: 'center', background: tone?.iconBg || 'transparent', color,
           }}>{icon}</span>
         )}
-        <span style={{ fontWeight: 700, fontSize: 13.5, lineHeight: 1.25, color: T.ink1 }}>{title}</span>
+        <span style={{ fontWeight: 700, fontSize: 13, lineHeight: 1.25, color: T.ink1 }}>{title}</span>
         {wait != null && (
-          <span style={{
+          <span className="rounded-xs" style={{
             marginLeft: 'auto', whiteSpace: 'nowrap', fontSize: 12, color: T.ink3,
-            border: `1px solid ${T.border}`, borderRadius: 20, padding: '1px 8px',
+            border: `1px solid ${T.border}`, padding: '1px 8px',
             fontVariantNumeric: 'tabular-nums',
           }}>{wait}</span>
         )}
@@ -59,10 +58,10 @@ const ICON = {
 };
 
 const YN = ({ v }) => (
-  <span style={{
-    width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center',
+  <span className="rounded-full" style={{
+    width: 34, height: 34, display: 'grid', placeItems: 'center',
     fontSize: 12, fontWeight: 700, color: T.card, margin: '5px 0',
-    fontFamily: 'ui-monospace, monospace', background: v === 'YES' ? T.ink1 : T.ink3,
+    background: v === 'Yes' ? T.ink1 : T.ink3,
   }}>{v}</span>
 );
 
@@ -86,18 +85,18 @@ export default function SequenceFlow({ seq }) {
       {stops.length > 0 && (
         <>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 'min(360px,100%)' }}>
-            <div style={{
-              background: T.warnBg, border: `1.5px solid ${T.warn}`, color: T.warn, fontWeight: 700,
-              fontSize: 12, borderRadius: 10, padding: '7px 13px', textAlign: 'center',
-            }}>Before every send — has the contact {stops.join(' or ')}?</div>
+            <div className="rounded-sm" style={{
+              background: T.warnBg, border: `1px solid ${T.warn}`, color: T.warn, fontWeight: 700,
+              fontSize: 12, padding: '7px 13px', textAlign: 'center',
+            }}>Before every message: has the contact {stops.join(' or ')}?</div>
             <div style={{ display: 'flex', width: '100%', justifyContent: 'space-around', position: 'relative' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <YN v="YES" />
-                <Node tone={stopTone} icon={ICON.stop} title="Stop Flow" width={150} />
+                <YN v="Yes" />
+                <Node tone={stopTone} icon={ICON.stop} title="Stop" width={150} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <YN v="NO" />
-                <span style={{ fontSize: 12, color: T.ink3 }}>continue ↓</span>
+                <YN v="No" />
+                <span style={{ fontSize: 12, color: T.ink3 }}>keep going</span>
               </div>
             </div>
           </div>
@@ -111,7 +110,7 @@ export default function SequenceFlow({ seq }) {
         const label = isWa
           ? `Send WhatsApp · ${st.template_key || 'template'}`
           : `Send Email · ${st.subject || '(no subject)'}`;
-        const sub = isWa ? 'AiSensy template — does not count against the email cap' : null;
+        const sub = isWa ? 'AiSensy template. Does not count towards the daily email limit.' : null;
         return (
           <div key={st.id || st.step_no} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
             <Node
@@ -127,7 +126,7 @@ export default function SequenceFlow({ seq }) {
       })}
 
       {/* terminal */}
-      <Node tone={stopTone} icon={ICON.stop} title="Stop Flow · sequence complete" width={240} />
+      <Node tone={stopTone} icon={ICON.stop} title="End of the sequence" width={240} />
 
       {/* legend */}
       <div style={{
@@ -135,10 +134,10 @@ export default function SequenceFlow({ seq }) {
         borderTop: `1px solid ${T.border}`, fontSize: 12, color: T.ink2, justifyContent: 'center',
       }}>
         <Legend c={T.ok} label="Trigger" />
-        <Legend c={T.info} label="Email (counts vs cap)" />
-        <Legend c={T.ok} label="WhatsApp (free of cap)" />
+        <Legend c={T.info} label="Email (counts towards the daily limit)" />
+        <Legend c={T.ok} label="WhatsApp (no daily limit)" />
         <Legend c={T.warn} label="Stop condition" />
-        <Legend c={T.danger} label="Stop Flow" />
+        <Legend c={T.danger} label="Stop" />
       </div>
     </div>
   );
@@ -146,6 +145,6 @@ export default function SequenceFlow({ seq }) {
 
 const Legend = ({ c, label }) => (
   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-    <i style={{ width: 11, height: 11, borderRadius: 3, background: c, display: 'inline-block' }} />{label}
+    <i className="rounded-full" style={{ width: 9, height: 9, background: c, display: 'inline-block' }} />{label}
   </span>
 );
