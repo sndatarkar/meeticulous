@@ -22,7 +22,7 @@ import { balanceBuckets, byMonth, feeLines, payoutState, splitPayouts } from './
 import { EASE, Sheet } from './Sheet';
 
 export const ring = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
-const serif = 'font-serif font-normal italic text-pink';
+const bandAccent = 'not-italic text-pink';
 // Rows used as controls: no long-press callout or text selection on a phone.
 export const tappable = 'touch-manipulation select-none [-webkit-touch-callout:none]';
 
@@ -156,7 +156,7 @@ const BalanceBand = ({ data, buckets, copy, onVerify }) => {
   return (
     <section aria-label="Your balance" className="flex flex-col gap-3">
       <InsightBand mascot="rupy" compact className="sm:py-6" eyebrow={c.eyebrow}
-        title={<>{c.title[0]} <em className={serif}>{c.title[1]}</em></>}
+        title={<>{c.title[0]} <em className={bandAccent}>{c.title[1]}</em></>}
         sub={c.sub} />
       {/* Nothing in any bucket: the band already says so, three "nothing" rows would repeat it. */}
       {buckets.total > 0 && <BalanceCells buckets={buckets} verified={isVerified(data.kyc)} verifyLabel={c.verify && VERIFY[c.verify]} onVerify={onVerify} />}
