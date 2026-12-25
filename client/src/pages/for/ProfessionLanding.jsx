@@ -30,6 +30,7 @@ import { FREE_PLAN, PAID_PLANS, PREMIUM_PER_DAY } from '../../data/plans';
 import useFeeOnly from '../../hooks/useFeeOnly';
 import { getProfessionLanding } from './professionLandingData';
 import ProfessionLandingV2 from './ProfessionLandingV2';
+import { FlowLast } from '../../components/common/HeadlineFlow';
 import { getV2Landing } from './professionLandingV2Data';
 import { FEES_LINE } from './planFacts';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
@@ -418,8 +419,8 @@ function ProfessionLandingV1() {
           <Reveal as="p" className="text-center text-sm font-medium uppercase tracking-[0.2em]" style={{ color: 'var(--lp-accent-cta)' }}>
             {headings.problems.eyebrow}
           </Reveal>
-          <Reveal as="h2" delay={0.05} className="mx-auto mt-3 max-w-[750px] text-center text-3xl font-bold leading-tight sm:text-4xl">
-            {headings.problems.title} <span style={{ color: 'var(--lp-accent-cta)' }}>{headings.problems.titleAccent}</span>
+          <Reveal as="h2" delay={0.05} className="isolate mx-auto mt-3 max-w-[750px] text-center text-3xl font-bold leading-tight sm:text-4xl">
+            {headings.problems.title} <span style={{ color: 'var(--lp-accent-cta)' }}><FlowLast text={headings.problems.titleAccent} drawing="wave" /></span>
           </Reveal>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 sm:gap-6">
             {painPoints.map((p, i) => (
@@ -453,8 +454,8 @@ function ProfessionLandingV1() {
           <Reveal as="p" className="text-center text-sm font-medium uppercase tracking-[0.2em]" style={{ color: 'var(--lp-accent-cta)' }}>
             {headings.features.eyebrow}
           </Reveal>
-          <Reveal as="h2" delay={0.05} className="mx-auto mt-3 max-w-[750px] text-center text-3xl font-bold leading-tight sm:text-4xl">
-            {headings.features.title} <span style={{ color: 'var(--lp-accent-cta)' }}>{headings.features.titleAccent}</span>
+          <Reveal as="h2" delay={0.05} className="isolate mx-auto mt-3 max-w-[750px] text-center text-3xl font-bold leading-tight sm:text-4xl">
+            {headings.features.title} <span style={{ color: 'var(--lp-accent-cta)' }}><FlowLast text={headings.features.titleAccent} drawing="drift" /></span>
           </Reveal>
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
             {features.map((f, i) => (

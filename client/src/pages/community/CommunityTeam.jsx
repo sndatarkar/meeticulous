@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import HeadlineFlow from '../../components/common/HeadlineFlow';
 import Seo from '../../components/common/Seo';
 import { MtArrowRight } from '../../components/profile/ProfileIcons';
 
@@ -22,8 +23,8 @@ export default function CommunityTeam() {
       <div className="mx-auto max-w-5xl px-5 py-12 lg:py-16">
         <header className="flex flex-col gap-3">
           <p className="mt-overline text-faint">Meeticulous Circle</p>
-          <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-maroon sm:text-5xl">
-            Meet the team <span className="text-rose">here for you.</span>
+          <h1 className="isolate font-display text-4xl font-extrabold leading-tight tracking-tight text-maroon sm:text-5xl">
+            Meet the team here for <HeadlineFlow drawing="wave">you.</HeadlineFlow>
           </h1>
           <p className="max-w-xl text-base leading-relaxed text-muted">
             The team that keeps the Circle warm, one of us an AI. Say hi any time, we read everything.
