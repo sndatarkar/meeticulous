@@ -200,4 +200,4 @@ function reply(message, { history = [], random = Math.random } = {}) {
   return fresh.length ? fresh[Math.floor(random() * fresh.length)] : null;
 }
 
-module.exports = { reply, match, linesFor, GREETINGS, CHAT, ALL_LINES };
+module.exports = { reply, match, linesFor, canon, GREETINGS, CHAT, ALL_LINES };
