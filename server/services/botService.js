@@ -30,6 +30,7 @@ const botTools = require('./bot/botTools'); // read-only account status tools (a
 const institutionalMemory = require('./bot/institutionalMemory'); // Slice 6: recall prior community answers
 const freeTalk = require('./bot/freeTalk'); // the free-talking Tithi (tithi_free_talk, ships OFF)
 const greetings = require('./bot/greetings'); // saved replies to a plain hello
+const savedAnswers = require('./bot/savedAnswers'); // saved answers to common questions (tithi_saved_answers, ships OFF)
 const talkLimit = require('../lib/talkLimit');
 const { isFeatureEnabled } = require('./featureFlags'); // gates the account tool-loop (bot_tool_loop)
 
@@ -948,7 +949,7 @@ async function answerWithoutAi(question, { community = false } = {}) {
 
 // ── The free-talking Tithi takes the whole turn ───────────────────────────────
 // null = switched off, or the AI could not be reached: the ladder below answers as before.
-// Order: self-harm reply, a saved line for a plain greeting (free), the person's daily limit, the AI.
+// Order: self-harm reply, a saved greeting or answer (free), the person's daily limit, the AI.
 const LIMIT_MSG = "That's all my chatting for today, you wore me out! Come back tomorrow. If something can't wait, a person on our team can still help.";
 const FREE_TALK_HISTORY = 20;
 const REASON_CODE = { their_case: 'sensitive', asked_for_person: 'user_asked', stuck: 'model_unsure' };
@@ -971,6 +972,11 @@ async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, conte
   if (place !== 'community' && greetings.match(q)) {
     const hello = greetings.reply(q, { history: history || (conversationId ? await getRecentMessages(conversationId, FREE_TALK_HISTORY) : []) });
     if (hello) return fixed({ answer: hello, escalate: false, freeTalk: true }, 'smalltalk');
+  }
+  if (place !== 'community' && await isFeatureEnabled('tithi_saved_answers')) {
+    const past = history || (conversationId ? await getRecentMessages(conversationId, FREE_TALK_HISTORY) : []);
+    const ready = await savedAnswers.answer(q, { history: past });
+    if (ready) return fixed({ answer: ready.answer, escalate: false, freeTalk: true }, ready.chat ? 'smalltalk' : 'faq');
   }
 
   if (place !== 'community' && !(await talkLimit.take({ userId: who, visitorId: visitorId || null, ip: ip || null })).allowed) {
