@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { PRICES } from '../../data/plans.js';
 
 // Crimson brand-art panel for the left side of auth pages (login / signup).
@@ -27,14 +28,14 @@ const AuthBrandPanel = ({
 
     <div className="relative max-w-md">
       {/* brand lockup — ee mark (blush tile) + wordmark */}
-      <div className="flex items-center gap-3">
+      <Link to="/" aria-label="Meeticulous — home" className="flex w-fit items-center gap-3 text-white no-underline">
         <img
           src="/brand/ee-rounded-blush.svg"
-          alt="Meeticulous"
+          alt=""
           className="h-10 w-10 rounded-[16px] shadow-[0_2px_8px_-2px_rgba(0,0,0,.4)]"
         />
         <span className="font-display text-lg font-bold tracking-tight">Meeticulous</span>
-      </div>
+      </Link>
 
       <h2 className="mt-9 font-display text-[2.1rem] font-extrabold leading-[1.12] tracking-tight text-white xl:text-[2.6rem]">
         {title}
