@@ -26,13 +26,19 @@ test('a greeting of faith or community gets a plain reply, with nothing clever',
     expect(l).not.toMatch(/\p{Extended_Pictographic}/u);
     Object.values(CHAT).forEach((c) => expect(l).not.toContain(c));
   }));
-  every(GREETINGS.find((g) => g.key === 'jai_bhim')).forEach((l) => expect(l).toMatch(/^(Namaste!|नमस्ते!) /));
+  // The same word for every faith and community, so nobody is treated differently.
+  const neutral = kept.filter((g) => g.neutral);
+  expect(neutral.map((g) => g.key)).toEqual(expect.arrayContaining(['jai_bhim', 'namo_buddhay', 'salaam', 'adaab', 'sat_sri_akal', 'waheguru', 'jai_jinendra', 'jai_shri_ram', 'har_har_mahadev', 'praise_the_lord', 'jai_johar']));
+  neutral.forEach((g) => {
+    expect([g.key, g.back]).toEqual([g.key, ['Namaste!']]);
+    if (g.native) expect(['नमस्ते!', 'नमस्कार!', 'નમસ્તે!', 'ਨਮਸਤੇ!', 'نمستے!', 'ନମସ୍କାର!']).toContain(g.native.back[0]);
+  });
 });
 
 test('she answers in the script the person used', () => {
   expect(reply('जय भीम')).toMatch(/^नमस्ते! [\p{Script=Devanagari}]/u);
   expect(reply('kem cho')).toMatch(/^[\p{Script=Latin}\P{L}]+$/u);
-  expect(reply('السلام علیکم')).toMatch(/^وعلیکم السلام!/);
+  expect(reply('السلام علیکم')).toMatch(/^نمستے!/);
 });
 
 test('there are several ways to answer, and none is used twice in a chat', () => {
