@@ -268,7 +268,7 @@ export const PaymentDetail = ({ tx, verified }) => {
         </div>
       </div>
       <Group title="How it adds up">
-        {lines.map((l) => <Line key={l.label} label={l.to ? <Link to={l.to} className={cn('rounded-[6px] font-semibold text-maroon underline underline-offset-2', ring)}>{l.label}</Link> : l.label}
+        {lines.map((l) => <Line key={l.label} label={l.to ? <Link to={l.to} className={cn('rounded-md font-semibold text-maroon underline underline-offset-2', ring)}>{l.label}</Link> : l.label}
           value={l.note || (l.value < 0 ? `− ${money(-l.value)}` : money(l.value))} />)}
         <div className="border-t border-neutral-200"><Line label="You get" value={money(tx.vendor_amount)} strong /></div>
         {note && <p className="mb-2 text-[12.5px] leading-snug text-muted">{note}</p>}
