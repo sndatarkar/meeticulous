@@ -91,7 +91,7 @@
   place-items: center; background: var(--mt-white); color: var(--mt-maroon); border: 2px solid var(--mt-cream);
   font: 800 13px/1 var(--font-display); box-shadow: 0 0 0 1px var(--border-1); }
 .ls-entry--1 .ls-rankbadge { background: var(--mt-maroon); color: var(--mt-white); box-shadow: none; }
-.ls-name { font: 800 26px/1.1 var(--font-display); letter-spacing: -0.03em; color: var(--mt-ink); margin: 0; }
+.ls-name { font: 800 26px/1.1 var(--font-display); letter-spacing: var(--ls-heading); color: var(--mt-ink); margin: 0; }
 .ls-entry--rest .ls-name { font-size: 20px; }
 .ls-name a { color: inherit; text-decoration: none; }
 .ls-name a:hover { color: var(--mt-maroon); }
@@ -159,7 +159,7 @@
 .ls-how > div:first-child { padding-left: 0; }
 .ls-how > div + div { border-left: 1px solid var(--border-1); }
 .ls-how svg { color: var(--mt-rose); }
-.ls-how h3 { font: 800 20px/1.2 var(--font-display); letter-spacing: -0.02em; color: var(--mt-maroon); margin: 18px 0 8px; }
+.ls-how h3 { font: 800 20px/1.2 var(--font-display); letter-spacing: var(--ls-heading); color: var(--mt-maroon); margin: 18px 0 8px; }
 .ls-how p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--fg-1); }
 
 /* ── FAQ: heading column + ruled accordion ─────────────────────────── */
