@@ -46,7 +46,7 @@ import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import BlogSeoPricing from '../../components/home/BlogSeoPricing';
-import { PRICES, FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import meetLogo from '../enterprise-v2/assets/logo/meet.svg';
 import calendarLogo from '../enterprise-v2/assets/logo/calendar.svg';
@@ -329,10 +329,7 @@ export default function Astrologers() {
     serviceType: 'Appointment booking software for astrologers and Vedic consultants',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Celestial cosmic-violet + gold. Legacy --ca-* names kept (shared classNames depend on them).

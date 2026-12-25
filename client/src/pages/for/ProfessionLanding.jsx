@@ -23,11 +23,11 @@ import { ogCard } from '../../config/ogImages';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ErrorPage from '../ErrorPage';
-import { SITE_URL, faqJsonLd } from '../../utils/seo';
+import { SITE_URL, faqJsonLd, offersJsonLd } from '../../utils/seo';
 import { HERO_FACES } from '../../components/home/images';
 import { TESTIMONIALS } from '../../data/testimonials';
 import BlogSeoPricing from '../../components/home/BlogSeoPricing';
-import { FREE_PLAN, PAID_PLANS } from '../../data/plans';
+import { PLAN_OFFERS } from '../../data/plans';
 import { getProfessionLanding } from './professionLandingData';
 import ProfessionLandingV2 from './ProfessionLandingV2';
 import { FlowLast } from '../../components/common/HeadlineFlow';
@@ -232,10 +232,7 @@ function ProfessionLandingV1() {
       operatingSystem: 'Web',
       url: canonical,
       description: seo.description,
-      offers: [
-        { '@type': 'Offer', price: '0', priceCurrency: 'INR', name: `${FREE_PLAN.name} plan` },
-        { '@type': 'Offer', price: String(PAID_PLANS[0].yearly), priceCurrency: 'INR', name: `${PAID_PLANS[0].name} plan (yearly)` },
-      ],
+      offers: offersJsonLd(PLAN_OFFERS),
       // No aggregateRating: a testimonial-derived 5.0 self-rating is exactly the
       // "self-serving review" markup Google's policy flags (enterpriseSeo.js made
       // the same call). Re-add only if backed by genuine on-page review data.
