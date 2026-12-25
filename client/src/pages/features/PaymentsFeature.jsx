@@ -247,8 +247,8 @@ function KeepCalculator() {
             <dl className={`mt-5 space-y-2 text-sm ${i === 1 ? 'text-neutral-600' : 'text-cream/65'}`}>
               <div className="flex justify-between"><dt>Your client pays</dt><dd className="tabular-nums">{inr(p.b.guestPays)}</dd></div>
               <div className="flex justify-between"><dt>Platform commission ({i === 1 ? PRO_COMMISSION_PCT : STARTER_COMMISSION_PCT}%)</dt><dd className="tabular-nums">− {inr(p.b.commission)}</dd></div>
-              <div className="flex justify-between"><dt>Gateway, {PRICES.gatewayFull}</dt><dd className="tabular-nums">− {inr(p.b.gateway)}</dd></div>
-              <div className="flex justify-between"><dt>Statutory TDS {PRICES.tds} (indicative; +{PRICES.tcs} TCS if GST-reg.)</dt><dd className="tabular-nums">− {inr(p.b.tds + p.b.tcs)}</dd></div>
+              <div className="flex justify-between"><dt>Gateway, {PRICES.gatewayFull}</dt><dd className="whitespace-nowrap pl-3 tabular-nums">− {inr(p.b.gateway)}</dd></div>
+              <div className="flex justify-between"><dt>Statutory TDS {PRICES.tds} (indicative; +{PRICES.tcs} TCS if GST-reg.)</dt><dd className="whitespace-nowrap pl-3 tabular-nums">− {inr(p.b.tds + p.b.tcs)}</dd></div>
             </dl>
             <div className={`mt-5 flex items-baseline justify-between border-t pt-4 ${i === 1 ? 'border-black/10' : 'border-white/10'}`}>
               <span className="text-sm font-semibold">Indicative payout</span>
