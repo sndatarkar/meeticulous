@@ -6,7 +6,7 @@ import {
 import { getTransactions } from "../services/api";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
-import { feeLines, taxNote } from "./money/moneyModel";
+import { feeLines, listedPrice, taxNote } from "./money/moneyModel";
 import {
   Modal, EmptyState, ErrorState, Skeleton, fmtMoney, cn,
 } from "../components/dashboard/ui";
@@ -290,7 +290,7 @@ const TxRow = ({ tx, onView }) => {
         <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">Booking</span>
       </td>
       <td className="whitespace-nowrap px-4 py-2.5">
-        <p className="text-sm font-bold text-ink">{isFree ? "Free" : fmtMoney(tx.services?.price, { decimals: true })}</p>
+        <p className="text-sm font-bold text-ink">{isFree ? "Free" : fmtMoney(listedPrice(tx), { decimals: true })}</p>
         {!isFree && <p className="text-[11px] text-primary">nets {fmtMoney(tx.vendor_amount, { decimals: true })}</p>}
       </td>
       <td className="whitespace-nowrap px-4 py-2.5">
@@ -389,7 +389,7 @@ const Transactions = ({ embedded = false } = {}) => {
         return [
           fmtDate(d), fmtTime(d), tx.guest_name || "Guest", tx.guest_email || "",
           tx.services?.title || "", "Booking",
-          tx.services?.price ?? "", tx.vendor_amount ?? "",
+          listedPrice(tx) ?? "", tx.vendor_amount ?? "",
           paymentMethod(tx), statusLabel(tx),
         ].map(esc).join(",");
       });

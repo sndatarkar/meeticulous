@@ -114,6 +114,12 @@ describe('capture', () => {
     expect(before.vendor_amount).toBe(round2(1000 - 90 - 23.84 - 10));
   });
 
+  test('the stored column wins over the amounts: false is captured as host-borne', async () => {
+    const row = { ...booked(PAN), all_in: false }; // all-in amounts, host-borne terms
+    balanced(await capture(row));
+    expect(row.vendor_amount).toBe(round2(1000 - 90 - 23.84 - 10));
+  });
+
   test('an all-in row that lost its stored payout is worked out again, never paid ₹0 or the full price', async () => {
     const row = { ...booked({ tdsRate: WITHHOLDING_DEFAULTS.tdsRate, tcsRate: 0 }), vendor_amount: null };
     await capture(row);
@@ -224,6 +230,23 @@ describe('refunds', () => {
     guestCancels(row, 10);
     delete row.all_in;
     expect(withPayoutDue(row)).toMatchObject({ all_in: true, vendor_amount: 455, commission_applied: 45 });
+  });
+
+  test.each([['PAN', PAN, 0], ['PAN and GSTIN', GSTIN, 0], ['no PAN', NO_PAN, 25], ['no PAN and GSTIN', { ...NO_PAN, tcsRate: 0.02 }, 25]])(
+    'late cancel, %s: the host sees the refund due and only their own extra TDS', async (_n, rates, extra) => {
+      const { row } = await afterCapture(rates);
+      guestCancels(row, 10);
+      const cut = withPayoutDue(row);
+      expect(cut.refund_due).toBe(500);
+      expect(cut.extra_tds || 0).toBe(extra);
+      expect(round2(1000 - cut.refund_due - cut.commission_applied - (cut.extra_tds || 0))).toBe(cut.vendor_amount);
+    });
+
+  test('extra TDS is named on a normal no-PAN booking, and on no other', async () => {
+    const seen = async (r) => withPayoutDue((await afterCapture(r)).row).extra_tds;
+    expect(await seen(NO_PAN)).toBe(50);
+    expect(await seen(GSTIN)).toBeUndefined();
+    expect(await seen({ ...NO_PAN, allIn: false })).toBeUndefined();
   });
 
   test('with a PAN the kept share is exactly the unrefunded price less commission, to the paisa', async () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { balanceBuckets, payoutState, splitPayouts, byMonth, feeLines, commissionLine, listedPrice } from '../pages/money/moneyModel';
+import { balanceBuckets, payoutState, splitPayouts, byMonth, feeLines, commissionLine, listedPrice, taxNote } from '../pages/money/moneyModel';
 
 const NOW = Date.parse('2026-11-26T10:00:00Z');
 const tx = (o) => ({ vendor_amount: 100, scheduled_at: '2026-11-20T10:00:00Z', transfer_status: null, ...o });
@@ -93,7 +93,7 @@ describe('feeLines on an all-in booking', () => {
     expect(feeLines({ ...allIn, tcs_amount: 0 }).some((l) => /TCS/.test(l.label))).toBe(false);
   });
   it('without a PAN, one more line: the extra TDS, with the way to stop it', () => {
-    const noPan = { ...allIn, tds_amount: 57, vendor_amount: 860 };
+    const noPan = { ...allIn, tds_amount: 57, vendor_amount: 860, extra_tds: 50 };
     expect(feeLines(noPan).at(-1)).toMatchObject({ label: 'Extra TDS until you add your PAN', value: -50, to: '/dashboard/kyc' });
     expect(total(noPan)).toBe(860);
   });
@@ -103,6 +103,25 @@ describe('feeLines on an all-in booking', () => {
     expect(total(cut)).toBe(455);
     expect(feeLines(cut).some((l) => l.to)).toBe(false);
   });
+  // The rows the server sends right after a 50% late cancel, before the refund is recorded.
+  const lateCancel = { ...allIn, status: 'cancelled', settlement_status: 'eligible_for_settlement', refunded_amount: null, refund_due: 500,
+    commission_applied: 45, tds_amount: 3.5, tcs_amount: 0, vendor_amount: 455 };
+  it('late cancel with a PAN, refund not recorded yet: the refund is named, never called extra TDS', () => {
+    const lines = feeLines(lateCancel);
+    expect(lines[1]).toEqual({ label: 'Refund to guest', value: -500 });
+    expect(lines.some((l) => l.to)).toBe(false);
+    expect(taxNote(lines)).not.toMatch(/no PAN/i);
+    expect(total(lateCancel)).toBe(455);
+  });
+  it('late cancel without a PAN, refund not recorded yet: the refund and the extra TDS are separate lines', () => {
+    const noPan = { ...lateCancel, tds_amount: 28.5, vendor_amount: 430, extra_tds: 25 };
+    expect(feeLines(noPan).filter((l) => l.value < 0).map((l) => l.value)).toEqual([-500, -45, -25]);
+    expect(feeLines(noPan).at(-1).to).toBe('/dashboard/kyc');
+    expect(total(noPan)).toBe(430);
+  });
+  it('a payout that is short for any other reason is never blamed on a missing PAN', () => {
+    expect(feeLines({ ...allIn, vendor_amount: 400 }).some((l) => l.to)).toBe(false);
+  });
   it('totals and the statement use the price after a coupon on all-in bookings only', () => {
     const b = { service_price: 800, services: { price: 1000 } };
     expect(listedPrice({ ...b, all_in: true })).toBe(800);
@@ -110,8 +129,13 @@ describe('feeLines on an all-in booking', () => {
     expect(listedPrice({})).toBe(null);
   });
   it('the upgrade line never says the whole commission is what Pro saves', () => {
-    expect(commissionLine({ ...allIn, commission_applied: 90 })).toBe('went to our 9%, which also paid the payment charge and tax. Pro takes 0% commission on appointments, and the payment charge and tax then come off your payout.');
+    expect(commissionLine(allIn)).toBe('went to our 9%. The payment charge and tax are included in the 9%. Pro takes 0% commission on appointments, and the payment charge and tax then come off your payout.');
     expect(commissionLine({ commission_percentage: 9 })).toBe('went to platform commission (9%). Pro charges 0% Meeticulous platform commission on appointments.');
+  });
+  it('without a PAN, the upgrade line does not say all the tax was included', () => {
+    const line = commissionLine({ ...allIn, extra_tds: 50 });
+    expect(line).toContain('The payment charge and the standard tax are included in the 9%.');
+    expect(line).toContain('Extra TDS came off separately, as there was no PAN on file.');
   });
   it('older and Pro bookings keep their lines, and a coupon booking starts from the price charged', () => {
     const old = { ...allIn, all_in: false, vendor_amount: 866.16 };
