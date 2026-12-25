@@ -9,7 +9,7 @@ import { PRICES } from '../../data/plans.js';
 const HOST_POINTS = [`${PRICES.proCut} appointment commission on Pro`, 'Calendar synced', 'Paid out after each session', 'Google Meet built-in'];
 
 const AuthBrandPanel = ({
-  title = (<><span className="whitespace-nowrap">Whatever you’re great at,</span><br /><span className="font-serif italic text-primary-light">get booked for it.</span></>),
+  title = (<><span className="whitespace-nowrap">Whatever you’re great at,</span><br /><span className="text-primary-light">get booked for it.</span></>),
   subtitle = `Coaches, consultants, tutors and more run their whole booking business on Meeticulous — with ${PRICES.proCut} Meeticulous platform commission on Pro appointments.`,
   points = HOST_POINTS,
 }) => (

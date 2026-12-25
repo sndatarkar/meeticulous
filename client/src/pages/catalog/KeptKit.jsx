@@ -22,7 +22,7 @@ export const ring = 'focus-visible:outline-none focus-visible:ring-[3px] focus-v
 export const control = `rounded-[12px] ${ring} ${press}`;
 export const primaryBtn = cn(control, 'inline-flex h-11 items-center justify-center gap-2 bg-maroon px-5 text-[14px] font-semibold text-white hover:bg-maroon-dark disabled:opacity-60');
 export const quietBtn = cn(control, 'inline-flex h-11 items-center justify-center gap-2 bg-cream px-4 text-[14px] font-semibold text-maroon hover:bg-blush disabled:opacity-60');
-const serif = 'font-serif font-normal italic text-pink';
+const bandAccent = 'not-italic text-pink';
 const bandBtn = 'inline-flex h-11 items-center gap-2 rounded-[12px] bg-white px-5 text-[14px] font-semibold text-maroon transition hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-pink';
 
 /** Page wrapper: room under the last card for the pinned phone action. */
@@ -51,7 +51,7 @@ export const pinnedBtn = cn(control, 'flex h-12 flex-1 items-center justify-cent
 
 export const KeptBand = ({ eyebrow, title, human, sub, mascot, action }) => (
   <InsightBand compact mascot={mascot} className="sm:py-7" eyebrow={eyebrow}
-    title={<>{title} {human && <em className={serif}>{human}</em>}</>}
+    title={<>{title} {human && <em className={bandAccent}>{human}</em>}</>}
     sub={sub} actions={action ? <button type="button" onClick={action.onClick} aria-haspopup={action.hasPopup} className={bandBtn}>{action.icon}{action.label}</button> : null} />
 );
 
