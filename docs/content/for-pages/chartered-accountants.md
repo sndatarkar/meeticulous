@@ -195,7 +195,7 @@ No, one account has one calendar, and bookings are not assigned to team members.
 
 ### Will client reviews show on a CA's page?
 
-They can, because a client may review a completed booking and you have no switch to turn this off. Do not ask for reviews or share them. Contact our support team if one needs to be looked at.
+They can unless you switch off Guest reviews in your settings. With it off, clients are not asked for a review, new ones are refused, and none are shown on your page. It is on by default, so change it before you share your link.
 
 ### Can I block my calendar during due-date weeks?
 
@@ -250,7 +250,7 @@ Add your tax consultation now, before the season starts, and send the link when 
 ## Needs you
 
 - The ICAI wording was checked against online reports on 25 December 2026, not the official Code, which could not be opened. It takes the cautious side and gives no clearance.
-- Product gap: a CA cannot switch off reviews.
+- Reviews: a CA can switch them off since `v3.282` (Guest reviews in settings). Publish this page's review answer only once that is live.
 - A real quote from a practising CA, with their consent. Until then the page shows hosts from other professions, named as such.
 
 ## Needs design

@@ -21,6 +21,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const { isFeatureEnabled } = require('./featureFlags');
 const notificationEngine = require('./notificationEngine');
 const { alreadyNotified } = require('../utils/notificationDedupe');
+const { reviewsOffHosts } = require('./hostReviews');
 
 const WINDOW_MIN_HOURS = 48;
 const WINDOW_MAX_DAYS  = 7;
@@ -64,9 +65,10 @@ async function runReviewNudges() {
     .gt('completed_at', maxIso);
   if (error || !rows) return { skipped: 'query_failed' };
 
+  const off = await reviewsOffHosts();
   let processed = 0, skipped = 0;
   for (const b of rows) {
-    if (!b.guest_email) { skipped++; continue; }
+    if (!b.guest_email || off.ids.has(b.host_id)) { skipped++; continue; }
     if (await hasReview(b.id)) { skipped++; continue; }
     if (await alreadyNudged(b.id)) { skipped++; continue; }
 

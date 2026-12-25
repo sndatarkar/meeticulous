@@ -15,6 +15,7 @@ const { resolveCatalogItem } = require('../services/catalogSlug');
 const { isPlainKey, namesOtherOwner, inOwnFolder } = require('../utils/storageKey');
 const { securityLog } = require('../utils/logger');
 const { closedCode, sendPageClosed, refuseClosedSale } = require('../services/hostPage');
+const { reviewsOff, reviewsOffHosts } = require('../services/hostReviews');
 const { locate } = require('../services/storage/productFiles');
 
 
@@ -430,6 +431,7 @@ const loadProductPublicExtras = async (hostId, productId) => {
   let reviews = [];
   let moreProducts = [];
   let totalProducts = 0;
+  const noReviews = await reviewsOff({ id: hostId });
 
   await Promise.all([
     (async () => {
@@ -442,7 +444,7 @@ const loadProductPublicExtras = async (hostId, productId) => {
           .neq('status', 'hidden')
           .order('created_at', { ascending: false })
           .limit(30);
-        if (!error && Array.isArray(data)) reviews = data;
+        if (!error && Array.isArray(data) && !noReviews) reviews = data;
       } catch (_) { /* pre-v3.256 DB or partial test mock -> empty reviews */ }
     })(),
     (async () => {
@@ -472,7 +474,7 @@ const loadProductPublicExtras = async (hostId, productId) => {
     }))
     : emptyBreakdown;
 
-  return { reviews, avgRating, ratingBreakdown, moreProducts, totalProducts };
+  return { reviews, ...(noReviews && { reviews_off: true }), avgRating, ratingBreakdown, moreProducts, totalProducts };
 };
 
 // Did this visitor pay for this product: the emailed link's token (?dl=), or signed in as the
@@ -546,10 +548,12 @@ const getPurchasedProducts = async (req, res) => {
         .eq('buyer_id', req.user.id).eq('payment_status', 'paid')
         .order('created_at', { ascending: false });
       if (error) return safeError(res, error);
+      const off = await reviewsOffHosts();
       return res.json(purchases.filter(row => row.products).map(row => ({
         ...row.products,
         purchase_id: row.id,
         purchased_at: row.created_at,
+        host_reviews_off: off.usernames.has(String(row.products.profiles?.username || '').toLowerCase()),
         review: [row.reviews].flat().find(review => review?.reviewer_id === req.user.id) || null,
       })));
     }

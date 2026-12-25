@@ -197,7 +197,7 @@ We suggest you do not promote it, since the dental code of ethics limits adverti
 
 ### Can dental patients leave a review?
 
-Yes, after a completed visit, and a dentist cannot turn reviews off or remove one. The National Dental Commission is reported to have warned dentists in October 2026 against publishing patient testimonials. Do not ask for reviews or repost them, and contact our support team if one worries you.
+Yes, after a completed visit, unless you switch off Guest reviews in your settings. The National Dental Commission is reported to have warned dentists in October 2026 against publishing patient testimonials. With the switch off, patients are not asked for a review and none are shown.
 
 ### What happens to the fee if a dental patient cancels?
 
