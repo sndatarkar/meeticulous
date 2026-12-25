@@ -5,18 +5,19 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { toastError } from '../../utils/toastError';
-import { Bell, BellOff, Clock } from '../../components/admin/MtIcons';
 import { getRealtime } from '../../services/supabaseClient';
 import {
   adminSupportQueue, adminGetSupportThread, adminReplySupport, adminNoteSupport, adminResolveSupport,
   adminAssignSupport, adminTransferSupport, adminUnassignSupport, adminSupportAgents, adminSupportContext, adminListEscalations,
 } from '../../services/api';
-import { PageHeader, Badge, Skeleton } from '../../components/admin/ui';
+import { PageHeader, Badge, Btn, Card, Skeleton, StatRow, Tabs, FilterBar, SearchBox, openDetail } from '../../components/admin/ui';
+import AdminEmptyState from '../../components/admin/AdminEmptyState';
 import Ic from '../../components/admin/Ic';
-import { IC } from '../../components/admin/adminNav';
+import { IC } from '../../components/admin/icons';
+import { LoadError, FIELD } from './pageBits';
 import EscalationDetail from './bolt/EscalationDetail';
 import { priorityOf, waitMinutes, slaLevel, fmtWait, inboxSort, SLA_BREACH_MIN } from '../../utils/supportSla';
-import { teamForText, teamFor, priorityFor, TEAM_FILTERS } from '../../utils/supportTeams';
+import { teamForText, teamFor, priorityFor, TEAM_FILTERS, TEAM_LABEL } from '../../utils/supportTeams';
 import { playChime, isMuted, setMuted } from '../../utils/chime';
 import { useMessageChime } from '../../hooks/useMessageChime';
 import { REASON_GROUPS } from '../../utils/supportReasons';
@@ -25,24 +26,11 @@ import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 import { mergeMessages } from '../../utils/supportMessages';
 import firstNameOf from '../../utils/firstName';
 
-const FILTERS = [
-  { id: 'mine', label: 'My inbox' },
-  { id: 'unassigned', label: 'Unassigned' },
-  { id: 'all', label: 'All open' },
-  { id: 'waiting', label: 'Waiting' },
-  { id: 'resolved', label: 'Resolved' },
-];
+const FILTERS = [['mine', 'My inbox'], ['unassigned', 'Unassigned'], ['all', 'All open'], ['waiting', 'Waiting'], ['resolved', 'Resolved']];
 const RESOLVED_PAGE = 50; // server page size for the resolved list
+const OPEN_CAP = 100; // the server sends at most this many open chats
 const STATUS_TONE = { bot: 'neutral', waiting: 'warn', assigned: 'ok', resolved: 'neutral' };
 const ESC_TONE = { open: 'warn', replied: 'ok', closed: 'neutral' };
-// Card icons not in the shared IC map — 24x24 stroke paths for the inbox chips.
-const ICN = {
-  robot:   ['M12 3v2', 'M5 8h14a1 1 0 011 1v8a1 1 0 01-1 1H5a1 1 0 01-1-1V9a1 1 0 011-1z', 'M9 13h.01', 'M15 13h.01', 'M2 12v3', 'M22 12v3'],
-  headset: ['M3 14v-2a9 9 0 0118 0v2', 'M4 13h2a1 1 0 011 1v4a1 1 0 01-1 1H5a2 2 0 01-2-2z', 'M20 13h-2a1 1 0 00-1 1v4a1 1 0 001 1h1a2 2 0 002-2z', 'M18 19a3 3 0 01-3 3h-2'],
-  user:    ['M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1', 'M12 11a4 4 0 100-8 4 4 0 000 8'],
-  sparkle: ['M12 4l1.4 3.6L17 9l-3.6 1.4L12 14l-1.4-3.6L7 9l3.6-1.4z', 'M18.5 15l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z'],
-  monitor: ['M3 4h18a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V5a1 1 0 011-1z', 'M8 20h8', 'M12 16v4'],
-};
 // Normalize both stores into one queue row. _kind routes the click + detail view.
 const normThread = (t) => ({
   _kind: 'thread', id: t.id, reference: t.reference, status: t.status, tone: STATUS_TONE[t.status] || 'neutral',
@@ -75,7 +63,7 @@ const PILL = {
 const Pill = ({ v }) => (v ? <Badge tone={PILL[v]}>{String(v).replace('_', ' ')}</Badge> : null);
 const fmtDay = (s) => { try { return s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—'; } catch { return '—'; } };
 const Row = ({ k, children }) => (
-  <div className="flex items-center justify-between gap-2 py-1 text-[12px]"><span className="adm-t3">{k}</span><span className="text-right font-medium adm-t1">{children}</span></div>
+  <div className="flex items-center justify-between gap-2 py-1.5 text-[13px]"><span className="adm-t3">{k}</span><span className="text-right font-medium adm-t1">{children}</span></div>
 );
 
 // One-click canned replies — short chip label + the full, warm customer-care
@@ -101,21 +89,54 @@ const QUICK_REPLIES = [
   { label: 'Anything else?', text: 'Is there anything else I can help you with today? I would be more than happy to assist.' },
 ];
 
+const QUEUE_GRID = 'grid gap-3 md:grid-cols-2 xl:grid-cols-3';
+
 // Tones for a past support thread's status in the Previous-tickets list.
 const TICKET_TONE = { resolved: 'ok', assigned: 'info', waiting: 'warn', bot: 'neutral' };
 
+// The number cards count every open conversation, whichever tab or filter is on.
+const queueCards = (open, now) => {
+  const breached = (it) => slaLevel(waitMinutes(it, now)) === 'breach';
+  const n = (test) => open.items.filter(test).length;
+  const shown = (v) => (open ? `${v()}${open.capped ? '+' : ''}` : '—');
+  const late = open ? n(breached) : 0;
+  const teams = open && { title: 'By team', items: TEAM_FILTERS.slice(1).map((t) => ({ label: t.label, value: n((it) => it.team === t.id) })) };
+  const kinds = open && { title: 'Where they came from', items: [{ label: 'Dashboard chat', value: n((it) => it._kind === 'thread') }, { label: 'Tithi widget', value: n((it) => it._kind === 'esc') }] };
+  return [
+    { label: 'Open Conversations', value: shown(() => open.items.length), sub: 'chats and Tithi escalations', icon: 'inbox',
+      info: 'Everything that is not resolved or closed, for the whole team.', share: kinds },
+    { label: `Late Replies (${Math.floor(SLA_BREACH_MIN / 60)}h+)`, value: shown(() => late), sub: late ? 'needs a reply now' : 'nobody is waiting too long', icon: 'alert', iconColor: late ? 'red' : 'green', highlight: late > 0,
+      info: `Conversations that have waited ${Math.floor(SLA_BREACH_MIN / 60)} hours or more for our reply.` },
+    { label: 'Unassigned', value: shown(() => n((it) => !it.agent)), sub: 'nobody has claimed these', icon: 'clock', iconColor: 'amber',
+      info: 'Open conversations with no team member on them. Tithi escalations have no owner, so they are counted here.', share: teams },
+    { label: 'Waiting on Us', value: shown(() => n((it) => it.waitingOnUs)), sub: 'the customer spoke last', icon: 'chat',
+      info: 'Conversations where the next message should come from our team.', share: teams },
+  ].map(({ share, ...c }) => ({
+    ...c, onClick: open ? () => openDetail({ title: c.label, subtitle: 'Support inbox', icon: c.icon, value: c.value, caption: c.sub, description: c.info, share,
+      notes: open.capped ? [`The server sends the newest ${OPEN_CAP} chats, so there may be more.`] : undefined }) : undefined,
+  }));
+};
+
 // The context rail — "give support eyes". Customer's live record beside the chat.
 function ContextRail({ ctx, thread }) {
-  if (!ctx) return <div className="adm-card rounded-lg p-4 text-[12px] adm-t3">Loading customer context…</div>;
+  if (ctx === false) return <Card role="alert" className="!p-4 text-[13px] adm-t2">Could not load this customer's details.</Card>;
+  if (!ctx) {
+    return (
+      <div role="status" aria-busy="true" className="space-y-3">
+        <span className="sr-only">Loading…</span>
+        {['h-40', 'h-32', 'h-24'].map((h) => <Skeleton key={h} className={`${h} !rounded-md`} />)}
+      </div>
+    );
+  }
   const p = ctx.profile || {};
   const isHost = ctx.kind === 'host';
   return (
     <aside className="flex flex-col gap-3">
-      <div className="adm-card rounded-lg p-4">
+      <div className="adm-card rounded-md p-4">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-[12px] font-semibold adm-t3">Customer</p>
+          <p className="text-[13px] font-bold adm-t1">Customer</p>
           {isHost && thread.user_id && (
-            <a href={`/admin/host360/${thread.user_id}`} target="_blank" rel="noreferrer" className="text-[12px] font-medium text-maroon hover:opacity-80">Open Host360 ↗</a>
+            <a href={`/admin/host360/${thread.user_id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12px] font-semibold text-maroon">Open Host 360 <Ic d={IC.external} size={12} /></a>
           )}
         </div>
         <div className="flex items-center gap-2.5">
@@ -153,8 +174,8 @@ function ContextRail({ ctx, thread }) {
         )}
       </div>
 
-      <div className="adm-card rounded-lg p-4">
-        <p className="mb-2 text-[12px] font-semibold adm-t3">Recent bookings</p>
+      <div className="adm-card rounded-md p-4">
+        <p className="mb-2 text-[13px] font-bold adm-t1">Recent bookings</p>
         {(!ctx.bookings || ctx.bookings.length === 0)
           ? <p className="text-[12px] adm-t3">None found.</p>
           : (
@@ -173,8 +194,8 @@ function ContextRail({ ctx, thread }) {
           )}
       </div>
 
-      <div className="adm-card rounded-lg p-4">
-        <p className="mb-2 text-[12px] font-semibold adm-t3">Previous tickets</p>
+      <div className="adm-card rounded-md p-4">
+        <p className="mb-2 text-[13px] font-bold adm-t1">Previous tickets</p>
         {(!ctx.tickets || ctx.tickets.total === 0)
           ? <p className="text-[12px] adm-t3">No earlier conversations.</p>
           : (
@@ -248,6 +269,9 @@ export default function AdminSupportChat() {
   const [teamFilter, setTeamFilter] = useState('all');
   const [items, setItems] = useState([]);      // merged threads + Bolt escalations
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [openSet, setOpenSet] = useState(undefined); // every open conversation, for the number cards. null = did not load
+  const [q, setQ] = useState('');              // search over the conversations on screen
   const [sel, setSel] = useState(null);        // { thread, messages }
   const [selEsc, setSelEsc] = useState(null);  // escalation id when a Bolt row is open
   const [reply, setReply] = useState({ body: '', busy: false });
@@ -277,6 +301,16 @@ export default function AdminSupportChat() {
   // Debounce the search box (300ms) — no polling, one request per pause in typing.
   useEffect(() => { const id = setTimeout(() => setDq(search.trim()), 300); return () => clearTimeout(id); }, [search]);
 
+  // The other tabs load only a part of the queue, so the number cards read the open set themselves.
+  const loadOpenSet = useCallback(async () => {
+    try {
+      const [t, e] = await Promise.all([adminSupportQueue('all'), adminListEscalations({ status: 'all' })]);
+      const threads = t.data?.threads || [];
+      const escs = (e.data?.escalations || []).filter((x) => x.status !== 'closed');
+      setOpenSet({ items: [...threads.map(normThread), ...escs.map(normEsc)], capped: threads.length >= OPEN_CAP });
+    } catch { setOpenSet((cur) => cur || null); }
+  }, []);
+
   // Unified queue: dashboard threads + Bolt escalations in one list. Escalations
   // have no assignee, so the "Mine" filter shows threads only.
   const loadQueue = useCallback(async ({ silent = false } = {}) => {
@@ -291,7 +325,9 @@ export default function AdminSupportChat() {
       wantEsc ? adminListEscalations({ status: serverFilter === 'waiting' ? 'open' : 'all' }) : Promise.resolve({ data: { escalations: [] } }),
     ]);
     if (seq !== seqRef.current) return; // a newer filter/search superseded this request
-    if (tq.status === 'rejected' && eq.status === 'rejected') toast.error('Could not load the inbox');
+    const bothFailed = tq.status === 'rejected' && eq.status === 'rejected';
+    if (bothFailed) toast.error('Could not load the inbox');
+    setFailed(bothFailed || (serverFilter === 'resolved' && tq.status === 'rejected'));
     const threads = (tq.value?.data?.threads || []).map(normThread);
     // A refresh that finds MORE unread host messages than the last one (same view)
     // means someone wrote on a thread the agent isn't looking at — chime.
@@ -302,10 +338,13 @@ export default function AdminSupportChat() {
     }
     let escs = (eq.value?.data?.escalations || []);
     if (serverFilter === 'all') escs = escs.filter((e) => e.status !== 'closed'); // "All" = open work only
-    setItems([...threads, ...escs.map(normEsc)]); // sorted at render with the live clock
+    const merged = [...threads, ...escs.map(normEsc)];
+    setItems(merged); // sorted at render with the live clock
+    if (serverFilter === 'all' && tq.status === 'fulfilled' && eq.status === 'fulfilled') setOpenSet({ items: merged, capped: threads.length >= OPEN_CAP });
+    else loadOpenSet();
     setMore({ page: 0, hasMore: serverFilter === 'resolved' && threads.length === RESOLVED_PAGE, busy: false });
     setLoading(false);
-  }, [filter, dq]);
+  }, [filter, dq, loadOpenSet]);
   useEffect(() => { loadQueue(); }, [loadQueue]);
 
   const loadMore = async () => {
@@ -356,7 +395,7 @@ export default function AdminSupportChat() {
     try { const { data } = await adminGetSupportThread(id); setSel(data); }
     catch { toast.error('Could not open thread'); return; }
     // Context rail loads independently — the transcript never waits on it.
-    adminSupportContext(id).then(({ data }) => setContext(data.context)).catch(() => {});
+    adminSupportContext(id).then(({ data }) => setContext(data.context || false)).catch(() => setContext(false));
   };
 
   // "Assign to me": claim the thread; the server posts the one-time warm intro.
@@ -533,9 +572,9 @@ export default function AdminSupportChat() {
       <div className="flex flex-col h-[calc(100dvh-6.5rem)] lg:h-[calc(100dvh-7.5rem)]">
         {/* Minimal contextual header — not a card. Back + ticket identity only. */}
         <div className="mb-2.5 flex flex-shrink-0 flex-wrap items-center gap-2 text-[12px]">
-          <button onClick={() => setSel(null)} className="text-sm font-medium text-maroon">← Back to queue</button>
+          <button type="button" onClick={() => setSel(null)} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-maroon adm-focus"><Ic d={IC.arrowL} size={14} /> Back to queue</button>
           <span className="adm-border ml-1 border-l pl-2.5" />
-          <code className="text-sm font-bold tracking-tight adm-t1">{t.reference}</code>
+          <span className="text-sm font-bold adm-t1">{t.reference}</span>
           <span className="adm-t3">· {who(t)}</span>
           <Badge tone={STATUS_TONE[t.status] || 'neutral'}><span className="capitalize">{t.status}</span></Badge>
           {pri === 'high' && <Badge tone="danger">High</Badge>}
@@ -543,16 +582,16 @@ export default function AdminSupportChat() {
           {t.status === 'assigned' && (
             <>
               <select aria-label="Transfer" value="" onChange={(e) => transferTo(e.target.value)}
-                className="!w-auto adm-card adm-t1 rounded-sm px-2 py-0.5 text-[12px]">
+                className="h-8 !w-auto !py-0 sm:!min-h-0 rounded-sm border adm-border bg-[var(--adm-card)] px-2 text-[12px] adm-t1 adm-focus">
                 <option value="">Transfer…</option>
                 {agents.filter((a) => a.id !== t.assigned_admin).map((a) => <option key={a.id} value={a.id}>{a.label || a.name}</option>)}
               </select>
-              <button onClick={unassign} className="rounded-full border adm-border px-2.5 py-0.5 text-[12px] font-medium text-maroon">Unassign</button>
+              <Btn type="button" size="sm" variant="outline" onClick={unassign}>Unassign</Btn>
             </>
           )}
           {wmin != null && (
             <span className={'ml-auto inline-flex items-center gap-1 font-medium ' + (wlvl === 'breach' ? 'text-[var(--adm-danger)]' : wlvl === 'warn' ? 'text-[var(--adm-warn)]' : 'adm-t3')}>
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" />{fmtWait(wmin)}
+              <Ic d={IC.clock} size={14} />{fmtWait(wmin)}
             </span>
           )}
         </div>
@@ -584,14 +623,11 @@ export default function AdminSupportChat() {
             {/* Dock — the one thing that changes with ownership. */}
             <div className="flex-shrink-0 border-t adm-border">
               {t.status === 'resolved' ? (
-                <div className="px-4 py-4 text-center text-sm adm-t3">✓ This conversation is resolved.</div>
+                <p className="flex items-center justify-center gap-2 px-4 py-4 text-[13px] adm-t3"><Ic d={IC.checkCircle} size={16} /> This conversation is resolved.</p>
               ) : unclaimed ? (
                 // Unassigned: no composer — take ownership first.
                 <div className="flex flex-col items-center gap-1.5 px-4 py-5">
-                  <button onClick={assignToMe} disabled={assigning}
-                    className="rounded-lg bg-maroon px-6 py-2.5 text-sm font-semibold text-white hover:bg-maroon-700 disabled:opacity-40">
-                    {assigning ? 'Assigning…' : 'Assign to me'}
-                  </button>
+                  <Btn type="button" onClick={assignToMe} disabled={assigning}>{assigning ? 'Assigning…' : 'Assign to me'}</Btn>
                   <p className="text-[12px] adm-t3">Take ownership of this conversation to start replying.</p>
                 </div>
               ) : (
@@ -621,24 +657,22 @@ export default function AdminSupportChat() {
                     value={reply.body} onChange={(ev) => setReply((r) => ({ ...r, body: ev.target.value }))}
                     onKeyDown={(ev) => { if (ev.key === 'Enter' && !ev.shiftKey) send(ev); }}
                     rows={2} placeholder={noteMode ? 'Only agents can see this note…' : `Reply to ${firstName}…`} aria-label={noteMode ? 'Internal note' : 'Reply'}
-                    className={'w-full resize-none rounded-sm adm-card adm-t1 px-3 py-2 text-sm outline-none focus:ring-0 ' + (noteMode ? '!border-dashed !border-[var(--adm-accent)] !bg-[var(--adm-th-bg)]' : '')} />
+                    className={`${FIELD} !h-auto resize-none py-2 ` + (noteMode ? '!border-dashed !border-[var(--adm-accent)] !bg-[var(--adm-th-bg)]' : '')} />
                   <div className="mt-2 flex items-center justify-end gap-2">
-                    <button type="button" onClick={() => setResolveOpen((v) => !v)}
-                      className="rounded-lg border adm-border px-3 py-2 text-sm font-medium adm-t2 adm-hoverable">Resolve</button>
-                    <button type="submit" disabled={reply.busy || !reply.body.trim()}
-                      className="rounded-lg bg-maroon px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
-                      {reply.busy ? 'Sending…' : noteMode ? 'Add note' : 'Send →'}
-                    </button>
+                    <Btn type="button" size="sm" variant="outline" onClick={() => setResolveOpen((v) => !v)}>Resolve</Btn>
+                    <Btn type="submit" size="sm" icon={noteMode ? 'note' : 'send'} disabled={reply.busy || !reply.body.trim()}>
+                      {reply.busy ? 'Sending…' : noteMode ? 'Add note' : 'Send'}
+                    </Btn>
                   </div>
                   {resolveOpen && (
-                    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border adm-border adm-th px-3 py-2">
-                      <span className="text-xs font-medium adm-t2">Why did they need us?</span>
+                    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-sm border adm-border adm-th px-3 py-2">
+                      <span className="text-[12px] font-medium adm-t2">Why did they need us?</span>
                       {/* MeetDropdown has no optgroups — the category rides as each option's sublabel. */}
                       <MeetDropdown size="sm" searchable ariaLabel="Resolution reason" className="w-64"
                         value={reasonCode} onChange={setReasonCode} placeholder="Select a reason…"
                         options={REASON_GROUPS.flatMap((g) => g.items.map((r) => ({ value: r.code, label: r.label, sublabel: g.category })))} />
-                      <button type="button" onClick={doResolve} disabled={!reasonCode} className="rounded-lg bg-maroon px-2.5 py-1 text-xs font-medium text-white disabled:opacity-40">Resolve ticket</button>
-                      <button type="button" onClick={() => { setResolveOpen(false); setReasonCode(''); }} className="text-xs adm-t3">Cancel</button>
+                      <Btn type="button" size="sm" onClick={doResolve} disabled={!reasonCode}>Resolve ticket</Btn>
+                      <Btn type="button" size="sm" variant="ghost" onClick={() => { setResolveOpen(false); setReasonCode(''); }}>Cancel</Btn>
                     </div>
                   )}
                 </form>
@@ -656,103 +690,108 @@ export default function AdminSupportChat() {
   }
 
   // Queue view — sorted live (waiting-on-us longest-first), SLA + priority surfaced.
+  const word = q.trim().toLowerCase();
   const sorted = [...items]
     .filter((it) => teamFilter === 'all' || it.team === teamFilter)
     .filter((it) => filter !== 'unassigned' || (!it.agent && it.status !== 'resolved')) // no assignee only
+    // Resolved chats are searched on the server; the open ones are all here already.
+    .filter((it) => filter === 'resolved' || !word || [it.reference, it.title, it.preview, it.agent, it.whoLabel].some((t) => String(t || '').toLowerCase().includes(word)))
     .sort((a, b) => (filter === 'resolved' ? 0 : inboxSort(a, b, now))); // resolved keeps the server's newest-resolved-first order
   const breaches = sorted.reduce((n, it) => n + (slaLevel(waitMinutes(it, now)) === 'breach' ? 1 : 0), 0);
+  const narrowed = word || teamFilter !== 'all';
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader title="Support Inbox" subtitle="Every conversation in one place — dashboard chats and Tithi widget escalations."
         actions={(
-          <button type="button" onClick={toggleMute} aria-pressed={muted}
-            aria-label={muted ? 'Unmute message sounds' : 'Mute message sounds'} title={muted ? 'Sounds off' : 'Sounds on'}
-            className="grid h-9 w-9 place-items-center rounded-lg border adm-border adm-t2 adm-hoverable">
-            {muted ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
-          </button>
+          <Btn type="button" size="sm" variant="outline" icon={muted ? 'bellOff' : 'bell'} onClick={toggleMute} aria-pressed={muted}
+            aria-label={muted ? 'Unmute message sounds' : 'Mute message sounds'}>{muted ? 'Sounds off' : 'Sounds on'}</Btn>
         )} />
-      {/* Underlined pill-tabs */}
-      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 border-b adm-border">
-        {FILTERS.map((f) => (
-          <button key={f.id} onClick={() => setFilter(f.id)}
-            className={'-mb-px rounded-xs border-b-2 pb-2 text-sm font-semibold transition-colors ' +
-              (filter === f.id ? 'border-[var(--adm-accent)] text-maroon' : 'border-transparent adm-t3 hover:text-[var(--adm-text-1)]')}>
-            {f.label}
-          </button>
-        ))}
-      </div>
-      {filter === 'resolved' && (
-        <div className="mb-3">
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={80}
-            placeholder="Search reference, subject or name" aria-label="Search resolved chats"
-            className="w-full max-w-sm rounded-sm adm-card px-3 py-2 text-sm adm-t1 focus:outline-none" />
-        </div>
-      )}
-      {/* Team dropdown */}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-1.5 text-sm adm-t2" title="Route: CXO handles money & bugs, Support the rest">
-          <span className="adm-t3">Team:</span>
+
+      {openSet === null && <LoadError onRetry={loadOpenSet}>The totals did not load. The conversations below still work.</LoadError>}
+      <StatRow cards={queueCards(openSet || null, now)} loading={openSet === undefined} />
+
+      <FilterBar>
+        <Tabs label="Queue" options={FILTERS} value={filter} onChange={setFilter} />
+        {filter === 'resolved'
+          ? <SearchBox value={search} onChange={setSearch} maxLength={80} placeholder="Search reference, subject or name" aria-label="Search resolved chats" className="w-full sm:w-72 xl:ml-auto" />
+          : <SearchBox value={q} onChange={setQ} placeholder="Search these conversations" className="w-full sm:w-64 xl:ml-auto" />}
+        <div title="Route: CXO handles money & bugs, Support the rest">
           <MeetDropdown size="sm" ariaLabel="Team" value={teamFilter} onChange={setTeamFilter}
             options={TEAM_FILTERS.map((f) => ({ value: f.id, label: f.label }))} />
         </div>
-      </div>
+      </FilterBar>
+
       {breaches > 0 && (
-        <div className="mb-3 flex items-center gap-2 rounded-sm bg-[var(--adm-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--adm-danger)]">
-          <Clock className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+        <p className="flex items-center gap-2 rounded-md bg-[var(--adm-danger-bg)] px-4 py-3 text-[13px] font-medium text-[var(--adm-danger)]">
+          <Ic d={IC.clock} size={16} />
           <span>{breaches} conversation{breaches > 1 ? 's' : ''} breaching SLA — waiting {Math.floor(SLA_BREACH_MIN / 60)}h+ for a reply.</span>
-        </div>
+        </p>
       )}
-      {loading ? <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)}</div>
-        : sorted.length === 0 ? <p className="text-sm adm-t3">{filter === 'waiting' ? 'Nothing waiting — Tithi is handling everything.' : filter === 'resolved' ? 'No resolved chats match.' : 'Nothing open here.'}</p>
-          : (
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {sorted.map((it) => {
-                const mins = waitMinutes(it, now);
-                const lvl = slaLevel(mins);
-                // Claimable = nobody owns it yet → the CTA is the live maroon action.
-                const claimable = it._kind === 'thread' ? (it.status === 'waiting' || it.status === 'bot') : it.status === 'open';
-                const ageMins = it.at ? Math.max(0, Math.round((now - new Date(it.at).getTime()) / 60000)) : null;
-                // Left accent = urgency at a glance, scanning down the column.
-                const accent = lvl === 'breach' ? 'bg-[var(--adm-danger)]' : it.waitingOnUs ? 'bg-[var(--adm-accent)]' : it.agent ? 'bg-[var(--adm-ok)]' : 'bg-[var(--adm-border)]';
-                return (
-                  <button key={`${it._kind}:${it.id}`}
-                    onClick={() => (it._kind === 'thread' ? open(it.id) : setSelEsc(it.id))}
-                    className="group relative flex min-w-0 flex-col rounded adm-card p-4 text-left transition-colors hover:bg-[var(--adm-card-hover)]">
-                    <span className={'absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded ' + accent} />
-                    <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                      <span className="adm-badge-neutral flex h-5 w-5 items-center justify-center rounded-xs"
-                        title={it._kind === 'thread' ? 'Dashboard chat' : 'Tithi widget escalation'}>
-                        <Ic d={it._kind === 'thread' ? IC.chat : ICN.robot} size={11} />
-                      </span>
-                      <code className="text-[12px] font-bold tracking-tight adm-t1">{it.reference}</code>
-                      {it.team === 'cxo' && <Badge tone="info">CXO</Badge>}
-                      {it.priority === 'high' && <Badge tone="danger">High</Badge>}
-                      {mins != null && (
-                        <Badge tone={lvl === 'breach' ? 'danger' : lvl === 'warn' ? 'warn' : 'neutral'}>
-                          {lvl === 'breach' ? `Overdue ${fmtWait(mins)}` : `Waiting ${fmtWait(mins)}`}
-                        </Badge>
-                      )}
-                      {ageMins != null && <span className="ml-auto text-[12px] adm-t3">{fmtWait(ageMins)} ago</span>}
-                    </div>
-                    <p className="max-w-full truncate text-[13.5px] font-semibold adm-t1">{it.title}</p>
-                    {it.preview && <p className="mt-0.5 truncate text-[12px] adm-t3">{it.preview}</p>}
-                    <div className="mt-auto flex items-center gap-1.5 pt-2.5 text-[12px] adm-t3">
-                      <span>{it.whoLabel}</span>
-                      <span>·</span>
-                      {it.agent ? <span className="truncate font-medium text-maroon">{it.agent}</span> : <span>Unassigned</span>}
-                      {it.unread > 0 && <Badge tone="warn">{it.unread} new</Badge>}
-                      <span className={'ml-auto flex-shrink-0 whitespace-nowrap rounded px-2.5 py-1 text-[12px] font-semibold ' + (claimable ? 'bg-maroon text-white' : 'adm-badge-neutral')}>
-                        {claimable ? 'Open & claim →' : it.agent ? 'View →' : 'Open →'}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
+
+      {loading ? (
+        <div role="status" aria-busy="true" className={QUEUE_GRID}>
+          <span className="sr-only">Loading…</span>
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="adm-card space-y-3 rounded-md p-4">
+              <Skeleton className="h-4 w-32" />
+              <div className="flex gap-3"><Skeleton className="h-9 w-9 !rounded-full" /><div className="flex-1 space-y-2"><Skeleton className="h-3.5 w-3/4" /><Skeleton className="h-3 w-full" /></div></div>
+              <Skeleton className="h-8 w-full" />
             </div>
-          )}
+          ))}
+        </div>
+      ) : failed ? <LoadError onRetry={() => loadQueue()}>Could not load the inbox.</LoadError>
+        : sorted.length === 0 ? (
+          <AdminEmptyState icon={IC.inbox} title={narrowed ? 'No conversation matches' : filter === 'waiting' ? 'Nothing waiting' : filter === 'resolved' ? 'No resolved chats match.' : 'Nothing open here.'}
+            description={narrowed ? 'Try another word, team or tab.' : filter === 'waiting' ? 'Tithi is handling everything.' : 'New conversations show up here by themselves.'} />
+        ) : (
+          <div className={QUEUE_GRID}>
+            {sorted.map((it) => {
+              const mins = waitMinutes(it, now);
+              const lvl = slaLevel(mins);
+              // Claimable = nobody owns it yet → the CTA is the live maroon action.
+              const claimable = it._kind === 'thread' ? (it.status === 'waiting' || it.status === 'bot') : it.status === 'open';
+              const ageMins = it.at ? Math.max(0, Math.round((now - new Date(it.at).getTime()) / 60000)) : null;
+              return (
+                <button key={`${it._kind}:${it.id}`} type="button"
+                  onClick={() => (it._kind === 'thread' ? open(it.id) : setSelEsc(it.id))}
+                  className={`flex min-w-0 flex-col rounded-md adm-card adm-focus p-4 text-left transition-colors hover:bg-[var(--adm-card-hover)] ${lvl === 'breach' ? '!border-[var(--adm-danger)]' : ''}`}>
+                  <span className="mb-3 flex w-full flex-wrap items-center gap-1.5">
+                    <span className="text-[12px] font-bold adm-t1">{it.reference}</span>
+                    {it.priority === 'high' && <Badge tone="danger">High</Badge>}
+                    {mins != null && (
+                      <Badge tone={lvl === 'breach' ? 'danger' : lvl === 'warn' ? 'warn' : 'neutral'}>
+                        {lvl === 'breach' ? `Overdue ${fmtWait(mins)}` : `Waiting ${fmtWait(mins)}`}
+                      </Badge>
+                    )}
+                    {ageMins != null && <span className="ml-auto text-[12px] adm-t3">{fmtWait(ageMins)} ago</span>}
+                  </span>
+                  <span className="flex w-full min-w-0 items-start gap-3">
+                    <span className="adm-badge-info grid h-9 w-9 flex-shrink-0 place-items-center rounded-full" title={it._kind === 'thread' ? 'Dashboard chat' : 'Tithi widget escalation'}>
+                      <Ic d={it._kind === 'thread' ? IC.user : IC.bot} size={16} />
+                    </span>
+                    <span className="block min-w-0 flex-1">
+                      <span className="flex items-center gap-2 text-[12px] adm-t3">{it.whoLabel} · {it._kind === 'thread' ? 'Dashboard chat' : 'Tithi widget'}{it.unread > 0 && <Badge tone="ok">{it.unread} new</Badge>}</span>
+                      <span className="mt-0.5 block text-[13px] font-bold leading-snug adm-t1 line-clamp-2">{it.title}</span>
+                      {it.preview && <span className="mt-1 block text-[12px] leading-relaxed adm-t2 line-clamp-2">{it.preview}</span>}
+                    </span>
+                  </span>
+                  <span className="mt-auto block w-full pt-3">
+                    <span className="flex items-center gap-2 border-t adm-border pt-3 text-[12px] adm-t3">
+                      <Badge tone={it.team === 'cxo' ? 'info' : 'neutral'}>{TEAM_LABEL[it.team]}</Badge>
+                      <span className={`min-w-0 truncate ${it.agent ? 'font-semibold text-maroon' : ''}`}>{it.agent || 'Unassigned'}</span>
+                      <span className={`ml-auto flex-shrink-0 whitespace-nowrap rounded-sm px-3 py-1.5 font-semibold ${claimable ? 'bg-maroon text-white' : 'border adm-border adm-t1'}`}>
+                        {claimable ? 'Open & claim' : it.agent ? 'View' : 'Open'}
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       {filter === 'resolved' && more.hasMore && !loading && (
-        <div className="mt-3 text-center">
-          <button type="button" onClick={loadMore} disabled={more.busy} className="mt-btn mt-btn--secondary mt-btn--s">{more.busy ? 'Loading…' : 'Load more'}</button>
+        <div className="text-center">
+          <Btn type="button" size="sm" variant="outline" onClick={loadMore} disabled={more.busy}>{more.busy ? 'Getting more…' : 'Load more'}</Btn>
         </div>
       )}
     </div>
