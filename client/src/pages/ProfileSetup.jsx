@@ -28,6 +28,7 @@ import {
 } from "../components/dashboard/ui";
 import { PageHeading as PageHeadingV2, SubNav } from "../components/dashboard/ui/v2";
 import { SETTINGS_NAV } from "./dashboardNav";
+import GuestReviewsSwitch from "../components/dashboard/GuestReviewsSwitch";
 
 
 // Canonical cover-photo aspect ratio. Cropped to this on upload and rendered at
@@ -281,6 +282,7 @@ const ProfileSetup = ({ embedded = false } = {}) => {
     date_of_birth: "",
     is_indexable: true, // listed in Explore + search by default
     page_closed: false,
+    reviews_enabled: true, // guest reviews on their page, on by default
     social_links: {
       instagram: "", youtube: "", linkedin: "", facebook: "",
       twitter: "", whatsapp: "", website: "", github: "", email: "",
@@ -308,6 +310,7 @@ const ProfileSetup = ({ embedded = false } = {}) => {
         date_of_birth:  user.date_of_birth || "",
         is_indexable:   user.is_indexable !== false, // default listed unless explicitly hidden
         page_closed:    user.page_closed === true,
+        reviews_enabled: user.reviews_enabled !== false, // on unless explicitly turned off
         social_links: {
           instagram: sl.instagram || "",
           youtube:   sl.youtube   || "",
@@ -362,6 +365,7 @@ const ProfileSetup = ({ embedded = false } = {}) => {
       // Sent only when changed here, so an old screen never reopens a page closed elsewhere.
       if (payload.page_closed === (user.page_closed === true)) delete payload.page_closed;
       if (payload.is_indexable === (user.is_indexable !== false)) delete payload.is_indexable;
+      if (payload.reviews_enabled === (user.reviews_enabled !== false)) delete payload.reviews_enabled;
       const { data } = await updateProfile(payload);
       updateUser({ ...data, token: user.token, refresh_token: user.refresh_token });
       toast.success("Profile saved!");
@@ -370,6 +374,9 @@ const ProfileSetup = ({ embedded = false } = {}) => {
     } catch (err) {
       if (err?.response?.data?.code === 'PAGE_CLOSE_UNAVAILABLE') {
         setForm((f) => ({ ...f, page_closed: user.page_closed === true }));
+      }
+      if (err?.response?.data?.code === 'REVIEWS_SETTING_UNAVAILABLE') {
+        setForm((f) => ({ ...f, reviews_enabled: user.reviews_enabled !== false }));
       }
       toast.error(fieldError(err, "Failed to save profile"));
     } finally {
@@ -729,6 +736,14 @@ const ProfileSetup = ({ embedded = false } = {}) => {
                 <ProfileVisibility id="is_indexable" value={form}
                   onChange={(patch) => { setForm((f) => ({ ...f, ...patch })); setDirty(true); }} />
               </FormField>
+            </Card>
+
+            {/* Guest reviews: for professions whose advertising rules bar client reviews
+                (advocates, CAs, doctors, dentists). Defaults to on; nothing is deleted. */}
+            <Card padded={false} className="p-5">
+              <h3 className="mb-1 text-sm font-semibold text-ink">Guest reviews</h3>
+              <GuestReviewsSwitch value={form.reviews_enabled}
+                onChange={(reviews_enabled) => { setForm((f) => ({ ...f, reviews_enabled })); setDirty(true); }} />
             </Card>
           </div>
         )}

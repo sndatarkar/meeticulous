@@ -192,7 +192,7 @@ No, bookings on one account follow one after another. A second doctor or room ne
 
 ### Should a skin clinic post before and after photos on its page?
 
-No, leave them out, along with claims about results and patient praise. Medical council rules limit how doctors may promote themselves. Patients can still review a completed booking, and that cannot be switched off today.
+No, leave them out, along with claims about results and patient praise. Medical council rules limit how doctors may promote themselves. Patients can still review a completed booking, unless you switch off Guest reviews in your settings.
 
 ### Can patients send photos before an online skin consultation?
 

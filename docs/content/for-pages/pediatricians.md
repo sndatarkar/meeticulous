@@ -192,7 +192,7 @@ No, it is one calendar per account. A second pediatrician can open another accou
 
 ### Can a pediatrician share parents' reviews?
 
-Better not, because medical council guidance is reported to stop doctors from using testimonials to promote themselves. Parents may still review a visit after it is completed, and only our support team can hide a review.
+Better not, because medical council guidance is reported to stop doctors from using testimonials to promote themselves. Parents may still review a visit after it is completed, unless you switch off Guest reviews in your settings.
 
 ### What if a child needs urgent care?
 
