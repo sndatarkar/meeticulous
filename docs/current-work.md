@@ -5,6 +5,41 @@
 _Last updated: 2026-12-24_
 
 
+## Checkout code boxes and phone check — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- Login and all four checkouts (booking, product, course, membership) use `useOtpAnswer()` from `components/common/OtpSlots.jsx`: a refused code shakes the boxes, an accepted one turns them green one by one before the next screen. A network or server failure does neither.
+- The reason a code failed shows under the boxes, never in a pop-up. Other pop-ups come in at the top below 1024px (`BrandToaster.jsx`), bottom right on desktop.
+- Product calls check the code and the product together, so the server tags a wrong code with `field: 'otp'`. Only that tag shakes the boxes.
+- The phone rule is `utils/phone.js`: a +91 number is ten digits starting 6 to 9. A number typed with another country's code still works. A 91 or 0 that autofill adds is dropped on bookings and products.
+
+## Article reactions: our icons, counts and click effects — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env. Works with either side shipped first: with no totals from the API the row shows no numbers.
+
+- The six reactions under a blog post use the community icon set (`CommunityIcons.jsx`, `useClickFx.jsx`). Five new drawings, also in `design-system/icons/community/`; the heart is the community like icon.
+- `GET /api/blogs/:slug/comments` also returns `reactions` (`{ heart: 12, … }`) from `blog_reaction_totals`. All six counts are public, "Missed the mark" included (founder, 2026-12-25). The reply is cached for a minute, so other readers see a new click after a short delay.
+
+## Hosts can turn guest reviews off — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** `v3.282_host_reviews_enabled.sql` is APPLIED (2026-12-25). No flag, no new env: live with the next ship.
+
+- For professions whose rules bar client reviews. "Guest reviews" switch in Settings → Account and the old profile editor, on by default.
+- Off: plain thank-you email and in-app message, no 48-hour nudge, new guest reviews refused, and no review, rating, quote, `aggregateRating` or Five Star badge on any public page. Rows are kept; ranking and karma do not change.
+- The completed-booking WhatsApp message is not sent for these hosts, because its approved text (in AiSensy) may ask for a review.
+- A new public read that shows a rating must ask `services/hostReviews.js` and be added to `tests/unit/hostReviewsOff.test.js`.
+
+## Team profiles: one page for Tithi and the founder — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- `/community/tithi`, `/agent-tithi` and `/community/sndatarkar` all render `components/community/TeamProfile.jsx`. It first says who you are talking to (an AI, or a person) and what they can help with. **Team members only** (founder, 2026-12-25): no levels or profile like this for hosts or guests.
+- Words and facts live in `pages/community/teamProfiles.js`. Quotes are copied from things they published, each with its link. Do not quote the founder's answers under seeded demo posts.
+- **A new team member:** add them to `teamProfiles.js`, to `TEAM` in `server/services/community/teamProfile.js`, add a route in `App.jsx`, a card on `/community/team`, and a `.tp--<slug>` wallpaper with a `.tp-ground--<slug>` colour in `teamProfile.css`.
+- The month calendar is `GET /api/community/team/:slug?month=YYYY-MM`: public posts and replies by India-time day. Members-only, hidden and demo-seeded content is left out. With no month it returns the last one they were seen in.
+- The support box (amounts, QR code, UPI, slide) is the same `TipWidget` as before, with the same UPI IDs and notes.
+
 ## GST credit notes for refunded bookings — 2026-12-24
 
 > **Status: PR to `release/2026-12`, on top of the settlement PR below.** `v3.278_credit_notes.sql` is APPLIED (2026-12-24). Notes start with the first refund after the code ships. No flag, no new env.
@@ -30,7 +65,7 @@ _Last updated: 2026-12-24_
 
 - **Replies.** With free talk on she reads every new post herself (words, up to two photos, poll, service, slots, first post or not, her own last lines: `services/community/tithiContext.js`) and picks words, a like, or silence. The advert check, "someone already answered" and "one friendly reply a day" rules are only for the old path now.
 - **Members-only posts:** she stays out unless tagged.
-- **Her profile** (`pages/community/ContributorTithi.jsx`, one page at `/community/tithi` and `/agent-tithi`) says she is an AI and that tips go to the team. Counts, posts, replies and badges are read from the database (`GET /api/community/tithi/stats` gives her id and counts); never type numbers into the page. Icons are our own set (`ProfileTabIcon`), not Lucide. Look: soft cards, hairline edges, no thick outlines (founder, 2026-12-24). The founder's page keeps the older `ContributorProfile` layout.
+- **Her profile** (`pages/community/ContributorTithi.jsx`, one page at `/community/tithi` and `/agent-tithi`) says she is an AI and that tips go to the team. Since 2026-12-25 it shares `TeamProfile` with the founder's page, see the top of this file.
 - **Feed cards** no longer drop the opening words of a post whose title repeats them; only cards that print the title do.
 - **Her own posts** (`services/community/tithiPosts.js`, switch `tithi_posts`): a tip about 10:00 and a conversation about 18:30 India time, checked by code, no approval. Unique slug per slot, so never twice.
 - **Ideas box:** Admin → Community → Tithi. One idea per line, used from the top (`platform_settings.tithi_post_ideas`).

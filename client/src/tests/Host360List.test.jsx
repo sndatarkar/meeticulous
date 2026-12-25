@@ -22,6 +22,8 @@ const noPhoto = {
 
 vi.mock('../services/api', () => ({
   adminHost360List: vi.fn(() => Promise.resolve({ data: { hosts: [withPhoto, noPhoto], total: 2, page: 1, pageSize: 20 } })),
+  adminGetProviderOverview: vi.fn(() => Promise.resolve({ data: { totalHosts: 2, premiumHosts: 1, freeHosts: 1, unverifiedHosts: 1, suspendedHosts: 0, newHosts30: 0 } })),
+  adminGetStats: vi.fn(() => Promise.resolve({ data: { services: 3 } })),
   adminHost360Managers: vi.fn(() => Promise.resolve({ data: { managers: [{ id: 'am1', name: 'Ravi' }] } })),
 }));
 

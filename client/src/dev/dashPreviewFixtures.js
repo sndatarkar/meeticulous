@@ -72,8 +72,8 @@ const OVERVIEW = (pro) => ({
   asOf: new Date().toISOString(), freshness: 'live', range: 'all', locked: !pro,
   headline: { netRevenue: 11365.9, paidBookings: 13, profileViews: pro ? 465 : null, viewToBook: pro ? 2.8 : null },
   commissionLeak: {
-    commissionPaid: 1124.1, proCost: 1199, stillToBreakEven: 74.9, aheadBy: 0,
-    projectedYear: 9582.52, window: 'trailing_12_months', basis: 'Projected from 43 days of bookings.',
+    commissionPaid: 1124.1, proSaving: 816.85, proCost: 1199, stillToBreakEven: 382.15, aheadBy: 0,
+    projectedYear: 9582.52, projectedSaving: 6963.3, window: 'trailing_12_months', basis: 'Projected from 43 days of bookings.',
   },
   forecast: pro
     ? { confirmedUnpaid: { value: 1499, bookings: 1 }, projectedMonth: 6400, basis: 'From your last 43 days.' }
@@ -167,7 +167,7 @@ const EMPTY = (pro) => ({
   '/bookings/host': [],
   '/vendor/intelligence/overview': {
     ...OVERVIEW(pro), headline: { netRevenue: 0, paidBookings: 0, profileViews: null, viewToBook: null },
-    commissionLeak: { commissionPaid: 0, proCost: 1199, stillToBreakEven: 1199, aheadBy: 0, projectedYear: null, window: 'trailing_12_months', basis: 'Not enough history yet to project a year.' },
+    commissionLeak: { commissionPaid: 0, proSaving: 0, proCost: 1199, stillToBreakEven: 1199, aheadBy: 0, projectedYear: null, projectedSaving: null, window: 'trailing_12_months', basis: 'Not enough history yet to project a year.' },
     ...(pro ? { forecast: { confirmedUnpaid: { value: 0, bookings: 0 }, projectedMonth: null, basis: 'Fewer than 5 paid bookings in the window — too little to project from.' }, winBack: { staleDays: 60, atStake: 0, guests: [] } } : {}),
   },
   '/vendor/intelligence/money': {
@@ -211,12 +211,16 @@ const GROW = (c) => {
     '/reviews/received': { reviews, count: reviews.length, avg: reviews.length ? Math.round((reviews.reduce((n, r) => n + r.rating, 0) / reviews.length) * 10) / 10 : 0 },
     '/referrals/mine': {
       username: 'riyakapoor',
-      stats: empty ? { total: 0, earned: 0, pendingValue: 0 } : { total: 3, earned: 1000, pendingValue: 500 },
+      stats: empty ? { total: 0, pending: 0, earned: 0, pendingValue: 0 } : { total: 4, pending: 1, earned: 200, pendingValue: 150 },
       referrals: empty ? [] : [
-        { id: 'rf1', status: 'rewarded', referred_plan: 'premium', cadence: 'monthly', reward_type: 'cash', reward_value: 500, created_at: at(-40) },
-        { id: 'rf2', status: 'rewarded', referred_plan: 'premium', cadence: 'annual', reward_type: 'cash', reward_value: 500, created_at: at(-25) },
-        { id: 'rf3', status: 'qualified', referred_plan: 'premium', cadence: 'monthly', reward_type: 'cash', reward_value: 500, created_at: at(-6) },
-        { id: 'rf4', status: 'pending', referred_plan: null, cadence: null, reward_type: 'cash', reward_value: 0, created_at: at(-2) },
+        { id: 'rf1', status: 'rewarded', referred_plan: 'premium', cadence: 'monthly', reward_type: 'cash_inr', reward_value: 50, created_at: at(-60) },
+        { id: 'rf2', status: 'rewarded', referred_plan: 'premium', cadence: 'annual', reward_type: 'cash_inr', reward_value: 150, created_at: at(-25) },
+        { id: 'rf3', status: 'qualified', referred_plan: 'premium', cadence: 'annual', reward_type: 'cash_inr', reward_value: 150, created_at: at(-6), release_at: at(8) },
+        { id: 'rf4', status: 'pending', referred_plan: null, cadence: null, reward_type: null, reward_value: 0, created_at: at(-2) },
+      ],
+      rules: [
+        { cadence: 'annual', value: 150, minCharges: 1, holdDays: 14, monthlyCap: 10 },
+        { cadence: 'monthly', value: 50, minCharges: 2, holdDays: 14, monthlyCap: 10 },
       ],
     },
     '/community/users/host-preview/activity': empty ? { posts: [], comments: [] } : {

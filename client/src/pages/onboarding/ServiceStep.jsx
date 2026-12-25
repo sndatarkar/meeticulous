@@ -22,6 +22,8 @@ import LivePreviewCard from './LivePreviewCard';
 import { DEFAULT_SUGGESTIONS, personaForSlug } from './personas';
 import { AgentMarch } from '../../components/loaders/MeeticulousLoader';
 import MeetDropdown from '../../components/ui/MeetDropdown';
+import { STARTER_COMMISSION_PCT } from '../../data/plans';
+import { starterKeeps } from '../../data/allIn';
 
 // First-service durations — the common set; host refines everything else in the
 // dashboard. Kept tiny on purpose: this screen exists to get ONE bookable
@@ -359,6 +361,11 @@ const ServiceStep = () => {
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">₹</span>
                     <input id="svc-price" type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Or type any amount" className={`${fieldCls} pl-7`} />
                   </div>
+                  {Number(price) >= 100 && (
+                    <p className="mt-2 text-sm text-muted">
+                      You&rsquo;ll get <b className="font-semibold text-ink">{starterKeeps(Number(price))}</b>. Our {STARTER_COMMISSION_PCT}% covers the payment charge and tax, with your PAN on file.
+                    </p>
+                  )}
                 </div>
               )}
 

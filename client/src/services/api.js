@@ -218,7 +218,7 @@ export const rateSupportThread  = (id, data) => API.post(`/support/thread/${id}/
 // browser). Calls onDelta(text) per chunk, onDone({escalate, cited_sources,
 // conversationId, messageId}) at the end, onError({message}) on failure. Returns a
 // promise that resolves when the stream closes; pass an AbortSignal to cancel.
-export async function streamBot({ question, conversationId, visitorId, pageUrl }, { onDelta, onDone, onError, signal } = {}) {
+export async function streamBot({ question, key, conversationId, visitorId, pageUrl }, { onDelta, onDone, onError, signal } = {}) {
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
   const session = JSON.parse(localStorage.getItem('user') || 'null');
   const headers = { 'Content-Type': 'application/json' };
@@ -227,7 +227,7 @@ export async function streamBot({ question, conversationId, visitorId, pageUrl }
   let res;
   try {
     res = await fetch(`${base}/bot/ask/stream`, {
-      method: 'POST', headers, body: JSON.stringify({ question, conversationId, visitorId, pageUrl }), signal,
+      method: 'POST', headers, body: JSON.stringify({ question, key, conversationId, visitorId, pageUrl }), signal,
     });
   } catch (e) {
     if (e.name !== 'AbortError') onError?.({ message: 'network' });
@@ -612,7 +612,6 @@ export const notifyFeatureInterest = (feature) => API.post('/host/feature-intere
 export const getTransactions    = (params)    => API.get('/vendor/transactions', { params });
 export const getPayoutBalance   = ()          => API.get('/vendor/payout/balance');
 export const getPayoutRequests  = ()          => API.get('/vendor/payout/requests');
-export const requestPayout      = (data)      => API.post('/vendor/payout/request', data);
 export const toggleService      = (id)        => API.put(`/vendor/services/${id}/toggle`);
 
 // ── Refer & Earn (host-refers-host) ───────────────────────────
@@ -700,6 +699,7 @@ export const adminGetProviderOverview = ()      => API.get('/admin/provider-over
 export const adminGetMemberships = ()          => API.get('/admin/memberships');
 export const adminGetRevenueTrend = ()          => API.get('/admin/revenue-trend');
 export const adminGetRevenueBreakdown = ()      => API.get('/admin/revenue-breakdown');
+export const adminGetHistory     = (area)      => API.get(`/admin/history/${area}`);
 export const adminGetUsers       = (params)    => API.get('/admin/users', { params });
 export const adminGetUser        = (id)        => API.get(`/admin/users/${id}`);
 export const adminUpdateUser     = (id, data)  => API.put(`/admin/users/${id}`, data);

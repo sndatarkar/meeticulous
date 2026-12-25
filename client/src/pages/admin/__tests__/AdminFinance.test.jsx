@@ -56,10 +56,12 @@ describe('AdminFinanceDashboard', () => {
     expect(screen.queryByText(/Razorpay has collected/)).toBeNull();
   });
 
-  it('keeps the empty state when the summary fails', async () => {
+  it('says so when the summary fails, and shows a dash instead of zero', async () => {
     adminFinanceSummary.mockRejectedValueOnce(new Error('down'));
     renderDash();
-    expect(await screen.findByText('No financial data yet.')).toBeTruthy();
+    expect(await screen.findByText('Could not load the finance figures.')).toBeTruthy();
+    expect(screen.getAllByText('—').length).toBe(13); // 4 main cards + 8 small ones
+    expect(screen.queryByText('₹0.00')).toBeNull();
   });
 });
 

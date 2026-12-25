@@ -1,4 +1,4 @@
-import { User, Bot } from 'lucide-react';
+import { User, Bot } from '../../../components/admin/MtIcons';
 import { relTime } from './salesConstants';
 
 // TwoClock — the relationship clock and the machine clock, side by side.

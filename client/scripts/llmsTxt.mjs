@@ -21,7 +21,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { PLAN_MATRIX, PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR } from '../src/data/plans.js';
+import { PLAN_MATRIX, PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR, PRICES, fillPrices } from '../src/data/plans.js';
 import { GLOSSARY } from '../src/data/glossaryData.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -45,7 +45,7 @@ export function readHelpDocs(slugs = TOP_HELP, dir = HELP_DIR) {
   return slugs
     .filter((slug) => existsSync(join(dir, `${slug}.md`)))
     .map((slug) => {
-      const raw = readFileSync(join(dir, `${slug}.md`), 'utf8').replace(/\r\n/g, '\n').replace(/^﻿?---\n[\s\S]*?\n---\n/, '');
+      const raw = fillPrices(readFileSync(join(dir, `${slug}.md`), 'utf8')).replace(/\r\n/g, '\n').replace(/^﻿?---\n[\s\S]*?\n---\n/, '');
       const m = raw.match(/^#\s+(.+)$/m);
       const body = (m ? raw.slice(raw.indexOf(m[0]) + m[0].length) : raw).trim();
       return { slug, title: m ? m[1].trim() : slug, body };
@@ -94,7 +94,9 @@ export function buildLlmsFull({ intro = '', posts = [], helpDocs = [], glossary 
     out.push('');
   }
   out.push(
-    `Guests pay a flat ₹${PLATFORM_FEE_INR} Platform Fee (GST included) on appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more; none below that and none on products, courses or memberships. Payment-gateway charges (Razorpay) and TDS/TCS withholding apply separately.`,
+    `Guests pay a flat ₹${PLATFORM_FEE_INR} Platform Fee (GST included) on appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more; none below that and none on products, courses or memberships. On Starter appointments, the ${PRICES.starterCut} commission covers the payment charge, GST, TDS and TCS at standard rates, with a PAN on file: the host gets ${PRICES.starterOn1000} of ₹1,000. On Pro appointments, the host pays only the payment charge of ${PRICES.gatewayFull} of what the guest pays, and TDS/TCS: ${PRICES.proOn1000} of ₹1,000.`,
+    '',
+    PRICES.foundingLine,
     '',
     '## Key policies',
     '',
@@ -136,7 +138,7 @@ async function fetchPosts() {
 
 async function main() {
   // Read the SOURCE (public/), not dist/, so a re-run can never double-insert.
-  const base = readFileSync(join(__dirname, '..', 'public', 'llms.txt'), 'utf8');
+  const base = fillPrices(readFileSync(join(__dirname, '..', 'public', 'llms.txt'), 'utf8'));
   const posts = await fetchPosts();
   const helpDocs = readHelpDocs();
   const intro = (base.replace(/\r\n/g, '\n').match(/^> .+$/m) || [''])[0];

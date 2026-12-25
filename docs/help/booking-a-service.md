@@ -17,7 +17,7 @@ Booking on Meeticulous takes a minute, and you don't need an account to do it.
 
 ## Do I need to pay?
 
-If the service has a price, yes — you pay when you book, so the slot is yours and confirmed on the spot. On appointments of ₹300 or more, a **Platform Fee** of ₹10 (GST included) is added at checkout on top of the service price. There's no Platform Fee on cheaper appointments, free services, products, courses or memberships.
+If the service has a price, yes — you pay when you book, so the slot is yours and confirmed on the spot. On appointments of {{feeFloor}} or more, a **Platform Fee** of {{platformFee}} (GST included) is added at checkout on top of the service price. There's no Platform Fee on cheaper appointments, free services, products, courses or memberships.
 
 If the host offers the service for free, there's no payment step — the booking confirms straight away.
 
@@ -149,7 +149,7 @@ Yes. Your completed and previous bookings remain available in [My Bookings](/use
 
 ## Can I leave a review after my booking?
 
-Yes. Once your booking is completed, you'll be able to submit a review and rating.
+Yes. Once your booking is completed, you'll be able to submit a review and rating. Some hosts don't take reviews; you won't see the option for those.
 
 ## Can I review before my appointment?
 

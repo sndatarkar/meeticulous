@@ -11,7 +11,7 @@
 2. **Explicit Verification Date:** Every comparison page must display when competitor facts were last checked (`CHECKED_LABEL`). Re-verify before shipping updates or quarterly.
 3. **No Manufactured Disadvantages:** Use `null` → `"Not listed"` when a feature is not stated on the competitor's pricing page — never print `"No"` unless confirmed absent.
 4. **Show Where Competitors Win:** Every comparison page must include an honest *"When to pick [Competitor]"* section (e.g., international Stripe/PayPal-only workflows, multi-seat team scheduling, or free non-paid scheduling).
-5. **Commercial Precision for Meeticulous:** Always distinguish appointment commission (9% Starter / 0% Pro) from digital products, courses & memberships (12% Starter / 6% Pro all-in), and disclose the ₹10 guest Platform Fee (on appointments ≥ ₹300), Razorpay gateway fee (~2.4% on appointments), and statutory TDS/TCS.
+5. **Commercial Precision for Meeticulous:** Always distinguish appointment commission (9% Starter, payment charge and tax included / 0% Pro, payment charge and tax separate) from digital products, courses & memberships (12% Starter / 6% Pro all-in), and disclose the ₹10 guest Platform Fee (on appointments ≥ ₹300), and, on Pro appointments, the payment charge (~2.36%) and statutory TDS/TCS. Never write "all-in" beside Pro appointments, and never compare Starter with Book A Sloth.
 
 ---
 

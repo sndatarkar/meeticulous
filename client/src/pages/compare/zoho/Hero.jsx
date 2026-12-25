@@ -7,7 +7,7 @@
 import { Link } from 'react-router-dom';
 import { CalendarPlus, Smartphone, Receipt, Landmark, Check } from 'lucide-react';
 import { COMPETITORS } from '../../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN } from '../../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN } from '../../../data/plans';
 
 const FREE_MO = `₹${FREE_PLAN.monthly.toLocaleString('en-IN')}`;
 const CRUMB = 'inline-flex min-h-[44px] items-center text-blush hover:text-white hover:no-underline';
@@ -67,7 +67,7 @@ function FlowCard({ payout }) {
           <span className="text-sm font-medium text-ink">Indicative payout</span>
           <span className="text-2xl font-semibold tabular-nums text-maroon">{payout}</span>
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-muted">After the ₹10 Platform Fee, ~2% gateway charge and 0.1% TDS.</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted">On Pro, after the payment charge of {PRICES.gatewayFull} and {PRICES.tds} TDS. On Starter, you get {PRICES.starterOn1000}: our {PRICES.starterCut} covers both.</p>
       </div>
     </div>
   );

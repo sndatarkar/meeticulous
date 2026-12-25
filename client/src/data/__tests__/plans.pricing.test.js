@@ -4,7 +4,8 @@ import {
   PLAN_COLUMNS, PLAN_MATRIX, PREMIUM_PLAN_USD, PREMIUM_YEARLY_PER_MONTH,
   PREMIUM_ANNUAL_SAVING, PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_PER_DAY,
   STARTER_COMMISSION_RATE, STARTER_COMMISSION_PCT, PRO_COMMISSION_RATE,
-  PREMIUM_YEARLY_MONTHLY_EQUIV, PRO_MONTHLY_BREAKEVEN, PRO_ANNUAL_BREAKEVEN,
+  PREMIUM_YEARLY_MONTHLY_EQUIV, PRO_MONTHLY_BREAKEVEN, PRO_ANNUAL_BREAKEVEN, GATEWAY_RATE, FOUNDING_PRICE_LINE, fillPrices, proPriceNow, breakEvenFor,
+  PRO_SAVING_RATE, proSavingFromCommission, ALL_IN_EXAMPLE, PRICES,
   PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR, PLATFORM_FEE_LABEL,
 } from "../plans";
 
@@ -40,13 +41,28 @@ describe("pricing is coherent", () => {
     expect(PREMIUM_PLAN.yearly).toBeLessThan(PREMIUM_PLAN.monthly * 12);
     expect(PREMIUM_ANNUAL_SAVING).toBe(1189);
     expect(PREMIUM_ANNUAL_SAVE_PCT).toBe(50);
-    expect(PREMIUM_YEARLY_PER_MONTH).toBe(99); // ₹99.92 floored, never rounded up
+    expect(PREMIUM_YEARLY_PER_MONTH).toBe(100); // ₹99.92, shown as "about ₹100 a month"
+  });
+
+  it("the founding offer is worded once, and placeholders fill or fail", () => {
+    expect(FOUNDING_PRICE_LINE).toBe("Founding price: ₹899 a year for the first 100 Pro customers, locked for life. After those 100 places, Pro is ₹1,199 a year. GST included.");
+    expect(fillPrices("Pro is {{proYear}} a year.")).toBe("Pro is ₹1,199 a year.");
+    expect(() => fillPrices("{{proYaer}}")).toThrow(/proYaer/);
   });
 
   it("the per-day headline is under ₹10 and matches the yearly price", () => {
     const perDay = PREMIUM_PLAN.yearly / 365;
     expect(perDay).toBeLessThan(10);
     expect(PREMIUM_PER_DAY).toBe(`₹${perDay.toFixed(2)}`);
+  });
+
+  it("knows what checkout charges now, and where Pro starts to leave more", () => {
+    expect(proPriceNow(true, true)).toBe(FOUNDING.yearly);
+    expect(proPriceNow(true, false)).toBe(PREMIUM_PLAN.yearly);
+    expect(proPriceNow(false, true)).toBe(PREMIUM_PLAN.monthly); // the offer is yearly only
+    expect(breakEvenFor(PREMIUM_PLAN.yearly, true)).toBe(PRO_ANNUAL_BREAKEVEN);
+    expect(breakEvenFor(PREMIUM_PLAN.monthly, false)).toBe(PRO_MONTHLY_BREAKEVEN);
+    expect(breakEvenFor(FOUNDING.yearly, true)).toBe(1146); // 899 / 12 / 0.0654
   });
 
   it("free is actually free", () => {
@@ -114,8 +130,9 @@ describe("pricing v2", () => {
   it("commission rows match the rate maps", () => {
     expect(row("Commission on appointments")).toMatchObject({ free: "9%", premium: "0%, no monthly limit" });
     expect(row("Commission on products, courses & memberships")).toMatchObject({ free: "12%", premium: "6%" });
-    // All-in (2026-12-11): the goods rate covers gateway + TDS/TCS on both plans.
-    expect(row("Gateway fee & TDS/TCS on products, courses & memberships")).toMatchObject({ free: "Included, on us", premium: "Included, on us" });
+    // Goods are all-in on both plans (2026-12-11); appointments only on Starter (2026-12-25).
+    expect(row("Payment charge, GST, TDS & TCS on products, courses & memberships")).toMatchObject({ free: "Included", premium: "Included" });
+    expect(row("Payment charge, GST, TDS & TCS on appointments")).toMatchObject({ free: "Included", premium: "At cost" });
   });
 
   it("the Platform Fee row says it is GST-inclusive, floored at ₹300, appointments only", () => {
@@ -146,8 +163,15 @@ describe("pricing v2", () => {
     expect(STARTER_COMMISSION_PCT).toBe(9);
     expect(PRO_COMMISSION_RATE).toBe(0);
     expect(PREMIUM_YEARLY_MONTHLY_EQUIV).toBe(99.92);
-    expect(PRO_MONTHLY_BREAKEVEN).toBe(2212);
-    expect(PRO_ANNUAL_BREAKEVEN).toBe(1111);
+    // Pro saves 9% less the 2.36% payment charge and 0.1% TDS a Pro host pays: 6.54%.
+    expect(PRO_SAVING_RATE).toBe(0.0654);
+    expect(proSavingFromCommission(90)).toBeCloseTo(65.4, 6);
+    expect(PRO_MONTHLY_BREAKEVEN).toBe(3043);
+    expect(PRO_ANNUAL_BREAKEVEN).toBe(1528);
+    expect([PRICES.breakEvenYearly, PRICES.breakEvenMonthly]).toEqual(["₹1,530", "₹3,050"]);
+    expect(ALL_IN_EXAMPLE).toEqual({ price: 1000, hostGets: 910 });
+    expect([PRICES.starterOn1000, PRICES.starterNoPanOn1000, PRICES.starterKept]).toEqual(["₹910", "₹861", "91%"]);
+    expect(GATEWAY_RATE).toBe(0.0236); // 0.02 × 1.18
     expect(PLATFORM_FEE_INR).toBe(10);
     expect(PLATFORM_FEE_FLOOR_INR).toBe(300);
     expect(PLATFORM_FEE_LABEL).toBe("Platform Fee");

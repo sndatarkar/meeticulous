@@ -319,7 +319,7 @@ export default function DrivingSections({ data, wrap, Counter, icons, routeStart
       </section>
 
       {/* ════════ PRICING ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={LPlateDecor} cardClass={CARD} lift={false} />
+      <V2Pricing Decor={LPlateDecor} cardClass={CARD} lift={false} />
 
       {/* ════════ ABOUT ════════ */}
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" Decor={LPlateDecor} cardClass={CARD} cardsOnLeft />

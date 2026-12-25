@@ -40,7 +40,7 @@ function Reviews({ username }) {
         reviews.push(...page.reviews);
       }
       reviews.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-      if (!cancelled) setData({ host, reviews });
+      if (!cancelled) setData({ host, reviews, off: first.reviews_off });
     }
     load().catch((err) => { if (!cancelled) setFailed(closedReason(err) || true); });
     return () => { cancelled = true; };
@@ -54,6 +54,17 @@ function Reviews({ username }) {
   const title = filter === 'All' ? 'All reviews' : filter + ' reviews';
 
   if (isClosedCode(failed)) return <HostPageClosed code={failed} />;
+  if (data?.off) return (
+    <div className="grid min-h-[60vh] place-items-center bg-cream px-5 text-center text-ink">
+      <div>
+        <h1 className="font-heading text-2xl font-extrabold !text-ink">This host doesn&apos;t take reviews</h1>
+        <p className="mt-2 text-sm text-[var(--fg-2)]">{host.name || username} has turned guest reviews off for their page.</p>
+        <Link to={`/${username}`} className="mt-5 inline-flex min-h-11 items-center gap-1 rounded-full bg-maroon px-5 text-sm font-semibold text-white hover:bg-maroon-dark">
+          Visit profile <ArrowRight size={16} />
+        </Link>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-cream text-ink">

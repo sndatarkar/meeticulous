@@ -50,7 +50,7 @@ const ring = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:
 const control = `rounded-[12px] ${ring} ${press}`;
 const chip = (on) => cn('h-10 shrink-0 snap-start rounded-[12px] px-3.5 text-[13.5px] font-semibold', ring, press,
   on ? 'bg-maroon text-white' : 'bg-white text-muted hover:bg-pink-50 hover:text-maroon');
-const serif = 'font-serif font-normal italic text-pink';
+const bandAccent = 'not-italic text-pink';
 const bandBtn = 'inline-flex h-11 items-center gap-2 rounded-[12px] px-5 text-[14px] font-semibold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-pink';
 
 const load = async (kind, fn) => {
@@ -101,7 +101,12 @@ const priceFacts = (item) => {
   // server-computed host_earnings); products and courses still show the guest total.
   if (item.kind === 'service') {
     const e = item.hostEarnings;
-    return { big: inr(item.price), small: e !== null && e !== undefined ? `You'll get ${inr(e, { decimals: e % 1 !== 0 })}` : null };
+    const x = item.hostExtraTds;
+    return {
+      big: inr(item.price),
+      small: e !== null && e !== undefined ? `You'll get ${inr(e, { decimals: e % 1 !== 0 })}` : null,
+      note: x ? `Extra TDS until you add your PAN: ${inr(x, { decimals: x % 1 !== 0 })}` : null,
+    };
   }
   return { big: inr(item.price), small: g && g > item.price ? `Guests pay ${inr(g, { decimals: g % 1 !== 0 })}` : null };
 };
@@ -146,7 +151,7 @@ const useLiftOnHold = (onLift, delay = 420) => {
 /* ── Phone row ──────────────────────────────────────────────────────────── */
 const Row = ({ item, onOpen, onToggle, busy, canDrag, lifting, setLifting }) => {
   const controls = useDragControls();
-  const { big, small } = priceFacts(item);
+  const { big, small, note } = priceFacts(item);
   const lift = useLiftOnHold((ev) => {
     if (!canDrag) return;
     navigator.vibrate?.(10);
@@ -169,6 +174,7 @@ const Row = ({ item, onOpen, onToggle, busy, canDrag, lifting, setLifting }) => 
             <span className="truncate text-[13px] font-semibold tabular-nums text-maroon">
               {big}{small && <span className="font-normal text-faint"> · {small}</span>}
             </span>
+            {note && <span className="text-[12.5px] text-muted">{note}</span>}
           </span>
         </button>
         {item.kind === 'membership' ? (
@@ -187,7 +193,7 @@ const Row = ({ item, onOpen, onToggle, busy, canDrag, lifting, setLifting }) => 
 
 /* ── Desktop card ───────────────────────────────────────────────────────── */
 const Card = ({ item, onOpen, onToggle, onDuplicate, busy }) => {
-  const { big, small } = priceFacts(item);
+  const { big, small, note } = priceFacts(item);
   return (
     <article className="group flex min-w-0 flex-col overflow-hidden rounded-[24px] bg-white">
       <button type="button" onClick={() => onOpen(item)} className={cn('flex min-w-0 flex-1 flex-col text-left transition-colors hover:bg-pink-50', ring)}>
@@ -199,6 +205,7 @@ const Card = ({ item, onOpen, onToggle, onDuplicate, busy }) => {
           <span className="truncate text-[13.5px] text-muted">{item.detail || ' '}</span>
           <span className="mt-2 truncate font-display text-[22px] font-extrabold tabular-nums tracking-[-0.02em] text-maroon">{big}</span>
           <span className="truncate text-[13px] text-faint">{small || ' '}</span>
+          {note && <span className="text-[12.5px] text-muted">{note}</span>}
         </span>
       </button>
       <footer className="flex items-center gap-2 border-t border-neutral-200 px-3 py-2">
@@ -484,7 +491,7 @@ const CatalogV2 = () => {
   if (none) {
     band = (
       <InsightBand mascot="ankur" compact className="sm:py-7" eyebrow="Your catalog"
-        title={<>Add your first service. <em className={serif}>Guests can book it today.</em></>}
+        title={<>Add your first service. <em className={bandAccent}>Guests can book it today.</em></>}
         sub="A service puts paid time on your calendar. Products and courses sell while you sleep."
         actions={<button type="button" onClick={() => add('service')} className={cn(bandBtn, 'bg-white text-maroon hover:bg-pink-100')}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add a service</button>} />
     );
@@ -492,8 +499,8 @@ const CatalogV2 = () => {
     band = (
       <InsightBand compact className="sm:py-7" eyebrow="Your catalog"
         title={top && top.n > 0
-          ? <>{top.i.title} <em className={serif}>is booked the most.</em></>
-          : <>{live} of {sellable} on your page. <em className={serif}>Ready to book.</em></>}
+          ? <>{top.i.title} <em className={bandAccent}>is booked the most.</em></>
+          : <>{live} of {sellable} on your page. <em className={bandAccent}>Ready to book.</em></>}
         sub={top && top.n > 0
           ? `${top.n} ${top.n === 1 ? 'booking' : 'bookings'} so far. Under each service is what you get after our commission.`
           : 'Under each service is what you get after our commission. Hidden items stay off your page.'}

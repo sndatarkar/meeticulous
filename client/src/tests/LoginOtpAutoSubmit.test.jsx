@@ -21,7 +21,6 @@ vi.mock('../context/FeatureContext', () => ({
   useFeatures: () => ({ flags: {} }),
 }));
 vi.mock('../components/auth/AuthBrandPanel', () => ({ default: () => null }));
-vi.mock('../components/auth/AuthMobilePattern', () => ({ default: () => null }));
 vi.mock('../components/common/Seo', () => ({ default: () => null }));
 
 vi.mock('../services/api', () => ({
@@ -55,6 +54,39 @@ beforeEach(() => {
   localStorage.clear();
 });
 
+it('the ee opens the homepage', () => {
+  renderLogin();
+  expect(screen.getByRole('link', { name: 'Meeticulous — home' }).getAttribute('href')).toBe('/');
+});
+
+describe('Send code button', () => {
+  const type = (v) => fireEvent.change(screen.getByPlaceholderText('+91 98765 43210'), { target: { value: v } });
+  const button = () => screen.getByRole('button', { name: 'Send code on WhatsApp' });
+
+  it('works only for a whole mobile number', () => {
+    renderLogin();
+    expect(button().disabled).toBe(true);
+    for (const v of ['9', '987654321', '5876543210', '0987654321', '98765432101', 'abcdefghij', '+91 5876543210', '+1 555']) {
+      type(v);
+      expect([v, button().disabled]).toEqual([v, true]);
+    }
+    for (const v of ['9876543210', '8876543210', '7876543210', '6876543210', '+91 98765 43210', '919876543210', '+1 (415) 555-0100']) {
+      type(v);
+      expect([v, button().disabled]).toEqual([v, false]);
+    }
+  });
+
+  it('says what is wrong once ten digits are in, not while typing', () => {
+    renderLogin();
+    type('58765');
+    expect(screen.queryByText(/starts with 6, 7, 8 or 9/)).toBeNull();
+    type('5876543210');
+    expect(screen.getByText(/starts with 6, 7, 8 or 9/)).toBeTruthy();
+    type('9876543210');
+    expect(screen.queryByText(/starts with 6, 7, 8 or 9/)).toBeNull();
+  });
+});
+
 describe('Login OTP auto-submit', () => {
   it('verifies automatically when the 6th digit is entered, no button click', async () => {
     loginWithOtp.mockResolvedValue({ is_host: false });
@@ -65,6 +97,39 @@ describe('Login OTP auto-submit', () => {
 
     await waitFor(() => expect(loginWithOtp).toHaveBeenCalledWith('+91 98765 43210', '123456'));
     expect(loginWithOtp).toHaveBeenCalledTimes(1);
+  });
+
+  it('the boxes turn green only once the server accepts the code, then the page moves on', async () => {
+    let accept;
+    loginWithOtp.mockReturnValue(new Promise((ok) => { accept = ok; }));
+    const { container } = renderLogin();
+    fireEvent.change(await reachOtpStep(), { target: { value: '123456' } });
+    await waitFor(() => expect(loginWithOtp).toHaveBeenCalled());
+    const boxes = container.querySelector('.otp-slots');
+    expect(boxes.className).not.toMatch(/is-/); // still checking
+    accept({ is_host: false });
+    await waitFor(() => expect(boxes.className).toContain('is-good'));
+    expect([...boxes.children].map((b) => b.style.getPropertyValue('--slot'))).toEqual(['0', '1', '2', '3', '4', '5']);
+    expect(mockNavigate).not.toHaveBeenCalled(); // the last box gets its turn first
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/user'), { timeout: 2000 });
+  });
+
+  it('a wrong code shakes the boxes; a failed connection does not blame the code', async () => {
+    loginWithOtp.mockRejectedValueOnce({ response: { status: 400, data: { message: 'Invalid code' } } });
+    const { container } = renderLogin();
+    const input = await reachOtpStep();
+    fireEvent.change(input, { target: { value: '000000' } });
+    const boxes = container.querySelector('.otp-slots');
+    await waitFor(() => expect(boxes.className).toContain('is-bad'));
+    await waitFor(() => expect(input.value).toBe(''));
+    expect(boxes.className).not.toMatch(/is-/);
+    expect(screen.getByRole('alert').textContent).toBe('Invalid code'); // under the boxes, kept after they clear
+
+    loginWithOtp.mockRejectedValueOnce(new Error('Network Error'));
+    fireEvent.change(input, { target: { value: '111111' } });
+    await waitFor(() => expect(loginWithOtp).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(input.value).toBe(''));
+    expect(boxes.className).not.toContain('is-bad');
   });
 
   it('clears the input after a wrong code (prevents re-fire loop)', async () => {

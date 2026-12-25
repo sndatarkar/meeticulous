@@ -23,9 +23,9 @@ const sectionHeading = 'font-[family-name:var(--font-display)] text-3xl font-ext
 const headingAccent = 'text-[color:var(--maroon-600)]';
 const sectionSpacing = 'mt-10 scroll-mt-24 pt-8 sm:mt-16 sm:pt-12';
 const exampleRevenue = 10000;
-const starterRate = Number.parseFloat(commission.free);
+
 const slothRate = Number.parseFloat(sloth.commission); // "5% on Sloth, …"
-const exampleCommission = inr(exampleRevenue * starterRate / 100);
+
 const slothExampleCommission = inr(exampleRevenue * slothRate / 100);
 // Monthly bookings at which Pro's flat price equals a commission rate, to the nearest ₹100.
 const proBreakEven = (rate) => inr(Math.round(PREMIUM_PLAN.monthly / rate) * 100);
@@ -50,7 +50,7 @@ const rows = [
   ['Free plan', `${FREE_PLAN.name}: unlimited bookings, ${commission.free} per paid booking`, sloth.freePlan],
   ['Paid subscription', `${PREMIUM_PLAN.name}: ${inr(PREMIUM_PLAN.monthly)} / month or ${inr(PREMIUM_PLAN.yearly)} / year`, sloth.paidFrom],
   ['Billing currency', 'INR, GST included', sloth.currency],
-  ['Commission on appointments', `${commission.free} on ${FREE_PLAN.name}, ${proAppointmentRate} on ${PREMIUM_PLAN.name}`, sloth.commission],
+  ['Commission on appointments', `${proAppointmentRate} on ${PREMIUM_PLAN.name}; ${commission.free} on ${FREE_PLAN.name}, payment charge and tax included`, sloth.commission],
   ['Commission on products, courses & memberships', `${goodsCommission.free} on ${FREE_PLAN.name}, ${goodsCommission.premium} on ${PREMIUM_PLAN.name}`, 'Not listed'],
   ['Booking payments', 'UPI and cards via Razorpay', sloth.payments],
   ['WhatsApp reminders', `First 14 days of bookings on ${FREE_PLAN.name}; every booking on ${PREMIUM_PLAN.name}`, sloth.whatsapp],
@@ -62,7 +62,7 @@ const rows = [
 const faqs = [
   {
     q: 'Can I start for free on both platforms?',
-    a: `Yes. Meeticulous ${FREE_PLAN.name} and the free Sloth plan both have no subscription fee and include unlimited bookings. Meeticulous charges ${commission.free} on paid appointments, and Book A Sloth charges 5%.`,
+    a: `Yes. Meeticulous ${FREE_PLAN.name} and the free Sloth plan both have no subscription fee and include unlimited bookings. Meeticulous charges ${commission.free} on paid appointments, payment charge and tax included, and Book A Sloth charges 5%.`,
   },
   {
     q: 'Can my clients pay by UPI when they book?',
@@ -70,7 +70,7 @@ const faqs = [
   },
   {
     q: 'Is Meeticulous Pro commission-free?',
-    a: `${PREMIUM_PLAN.name} charges ${proAppointmentRate} Meeticulous platform commission on appointments and ${goodsCommission.premium} on products, courses and memberships, everything included. On appointments, payment gateway fees are separate and still apply when you take an online payment.`,
+    a: `${PREMIUM_PLAN.name} charges ${proAppointmentRate} Meeticulous platform commission on appointments and ${goodsCommission.premium} on products, courses and memberships, everything included. On ${PREMIUM_PLAN.name} appointments, you pay only the payment charge and tax.`,
   },
   {
     q: 'How do WhatsApp reminders work on the free plans?',
@@ -140,7 +140,7 @@ export default function BookASlothVsMeeticulous() {
                 <dd className="text-xl font-bold">{sloth.monthlyPrice} <span className="text-sm font-normal">/ month</span></dd>
               </div>
             </dl>
-            <p className="text-sm">GST included. Payment gateway fees are separate.</p>
+            <p className="text-sm">GST included. On these plans, the payment charge is separate.</p>
             <a href="#booking-cost" className="inline-flex items-center gap-2 self-start font-semibold text-[color:var(--rupy-brown)] underline underline-offset-2">
               Compare yearly prices <ArrowRight size={16} aria-hidden="true" />
             </a>
@@ -203,7 +203,7 @@ export default function BookASlothVsMeeticulous() {
             </table>
           </div>
           <p className="mt-4 text-sm text-[color:var(--fg-1)]">
-            Payment gateway charges are separate from subscription prices and platform commission. Book A Sloth pricing checked {CHECKED_LABEL}.{' '}
+            On Meeticulous {PREMIUM_PLAN.name}, the payment charge and tax are separate from the subscription price. Book A Sloth pricing checked {CHECKED_LABEL}.{' '}
             <a href={sloth.source} target="_blank" rel="nofollow noopener noreferrer" className="underline underline-offset-2">Book A Sloth pricing</a>
           </p>
         </section>
@@ -240,9 +240,8 @@ export default function BookASlothVsMeeticulous() {
             <h3 className="text-lg font-bold text-[color:var(--fg-brand)]">At {inr(exampleRevenue)} in monthly paid bookings</h3>
             <dl className="grid gap-3 sm:grid-cols-2">
               {[
-                [`Meeticulous ${FREE_PLAN.name} at ${commission.free} appointment commission`, exampleCommission],
+                [`Meeticulous ${PREMIUM_PLAN.name} at ${proAppointmentRate} appointment commission`, inr(PREMIUM_PLAN.monthly)],
                 [`Book A Sloth free plan at ${slothRate}% commission`, slothExampleCommission],
-                [`Meeticulous ${PREMIUM_PLAN.name}`, inr(PREMIUM_PLAN.monthly)],
                 ['Sloth Active', sloth.monthlyPrice],
               ].map(([label, cost]) => (
                 <div key={label} className="rounded-[var(--radius-lg)] bg-[var(--bg-page)] p-4">
@@ -252,10 +251,9 @@ export default function BookASlothVsMeeticulous() {
               ))}
             </dl>
             <p className="text-sm">
-              Staying on a free plan? Theirs takes {slothRate}%, ours {starterRate}%. Past about {proBreakEven(starterRate)} a month,
-              our {PREMIUM_PLAN.name} at {inr(PREMIUM_PLAN.monthly)} costs less than our {starterRate}%. Past about {proBreakEven(slothRate)}, it costs less than their {slothRate}%.
+              Past about {proBreakEven(slothRate)} a month in bookings, our {PREMIUM_PLAN.name} at {inr(PREMIUM_PLAN.monthly)} costs less than their free plan&rsquo;s {slothRate}%.
             </p>
-            <p className="text-sm">Example assumes appointment bookings, monthly billing, and excludes payment gateway fees.</p>
+            <p className="text-sm">Example assumes appointment bookings, monthly billing, and leaves out the payment charge and tax you pay on {PREMIUM_PLAN.name}.</p>
             <Link to="/earnings-calculator" className="self-start font-semibold text-[color:var(--fg-brand)] underline underline-offset-2">
               Estimate your Meeticulous fees
             </Link>

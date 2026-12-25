@@ -129,3 +129,19 @@ describe('upcoming is firm money', () => {
     expect(money.upcoming([PAID, UNPAID, cancelled])).toEqual({ bookings: 1, value: 1000 });
   });
 });
+
+describe('all-in bookings: what we paid is never shown as the host\'s deduction', () => {
+  // ₹1,000 at 9%, non-statutory withholding. Host gets price less commission.
+  const ALL_IN = { ...PAID, id: 'a1', all_in: true, commission_applied: 90, commission_gst: 13.73, vendor_amount: 910 };
+  it('leaves the charge out of the host deductions and reports it as paid by us', () => {
+    const s = money.summarise([ALL_IN]);
+    expect(s).toMatchObject({ razorpayFee: 0, razorpayPaidByUs: 23.88, commission: 90, net: 910 });
+    // Withheld tax is still credited to the host, so the totals stay as they are.
+    expect(s).toMatchObject({ tds: 7, tcs: 13 });
+    expect(s.gross - s.commission - s.razorpayFee).toBe(s.net);
+  });
+  it('mixes with older bookings line by line', () => {
+    expect(money.summarise([ALL_IN, PAID])).toMatchObject({ razorpayFee: 23.88, razorpayPaidByUs: 23.88 });
+    expect(money.summarise([PAID])).toMatchObject({ razorpayFee: 23.88, razorpayPaidByUs: 0 });
+  });
+});

@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, CreditCard, Globe, Minus, Smartphone } from 'lucide-react';
-import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../../data/plans';
 import { S, SET_FREE, PAY_OR, commission, inr, cap } from './facts';
 
 const BOOKINGS = PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === 'Paid services, bookings & digital products').free;
@@ -37,12 +37,12 @@ const OURS = {
     ['Payments', 'UPI + cards via Razorpay'],
     ['Payouts', 'To your Indian bank (KYC)'],
     ['Team seats', 'Just you'],
-    ['Commission', `${commission.free} per paid booking`],
+    ['Commission', `${commission.free}, payment charge and tax included`],
   ],
   notes: [
-    <>Clients pay a <b>flat ₹10 Platform Fee</b> (GST included, appointments of ₹300+) per paid booking.</>,
-    <>The indicative <b>gateway charge (~2%)</b> and statutory <b>TDS 0.1%</b> (plus <b>0.5% TCS</b> if <span className="whitespace-nowrap">GST-registered</span>) come off your payout.</>,
-    <>{PREMIUM_PLAN.name}: {inr(PREMIUM_PLAN.monthly)} / month, {commission.premium} Meeticulous platform commission on appointments.</>,
+    <>Clients pay a <b>flat {PRICES.platformFee} Platform Fee</b> (GST included, appointments of {PRICES.feeFloor}+) per paid booking.</>,
+    <>The <b>{commission.free}</b> covers the payment charge, GST, TDS and TCS, with your PAN on file.</>,
+    <>{PREMIUM_PLAN.name}: {inr(PREMIUM_PLAN.monthly)} / month, {commission.premium} commission on appointments. You pay the payment charge of {PRICES.gatewayFull} and TDS of {PRICES.tds} (plus {PRICES.tcs} TCS if <span className="whitespace-nowrap">GST-registered</span>).</>,
   ],
 };
 

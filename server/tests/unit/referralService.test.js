@@ -147,3 +147,24 @@ test('capture: already-converted referred is NOT retro-attributed', async () => 
   expect(r).toMatchObject({ captured: false, reason: 'already converted' });
   expect(inserts).toHaveLength(0);
 });
+
+// ── getMine: the amounts the Refer & earn page shows come from the live rules ──
+
+test('getMine sends the active Pro cash rules, and only those', async () => {
+  const rule = (o) => ({ cadence: 'annual', reward_type: 'cash_inr', reward_value: 150, min_qualifying_charges: 1, hold_days: 14, monthly_cap: 10, ...o });
+  queues.profiles = [{ data: { username: 'riya' } }];
+  queues.referrals = [{ data: [] }];
+  queues.referral_reward_rules = [{ data: [rule(), rule({ cadence: 'monthly', reward_value: '50.00', min_qualifying_charges: 2 }), rule({ reward_value: 0 }), rule({ reward_type: 'account_credit' })] }];
+  const { rules } = await referralService.getMine('A');
+  expect(rules).toEqual([
+    { cadence: 'annual', value: 150, minCharges: 1, holdDays: 14, monthlyCap: 10 },
+    { cadence: 'monthly', value: 50, minCharges: 2, holdDays: 14, monthlyCap: 10 },
+  ]);
+});
+
+test('getMine: a failed rules read is null (unknown), never an empty list', async () => {
+  queues.profiles = [{ data: { username: 'riya' } }];
+  queues.referrals = [{ data: [] }];
+  queues.referral_reward_rules = [{ data: null, error: { message: 'boom' } }];
+  expect((await referralService.getMine('A')).rules).toBeNull();
+});

@@ -4,8 +4,8 @@
 import { Link } from 'react-router-dom';
 import { BellRing, Check, CreditCard, Landmark, Mail, Smartphone, Video } from 'lucide-react';
 import { STRIPE_INDIA } from '../../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN, PLATFORM_FEE_INR, PLATFORM_FEE_LABEL } from '../../../data/plans';
-import { CALC_PLANS, TDS_RATE, computeMorBreakdown } from '../../../lib/morPricing';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN, PLATFORM_FEE_INR, PLATFORM_FEE_LABEL } from '../../../data/plans';
+import { EXAMPLE_PAYOUTS, CALC_PLANS, computeMorBreakdown } from '../../../lib/morPricing';
 import { commission, inr } from './facts';
 
 // The same ₹800 session as the hero and the intro.
@@ -15,10 +15,10 @@ const TOTAL = inr(SESSION + PLATFORM_FEE_INR);
 // The Starter worked example on /host-fees, from the site's one payout calculation. Its
 // defaults are a host with a PAN and no GST registration, so the card says so.
 const PRICE = 1000;
-const paise = (n) => `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+
 const { charge } = CALC_PLANS.find((p) => p.key === FREE_PLAN.slug);
 const CUT = computeMorBreakdown({ targetEarning: PRICE, ...charge });
-const PAYOUT = paise(CUT.hostConsideration);
+const PAYOUT = inr(CUT.hostConsideration);
 const CONDITIONS = 'Indicative. PAN on file, not GST-registered.';
 
 function CheckoutArt() {
@@ -45,14 +45,14 @@ function PayoutArt() {
     <div className="smx-pic__stage">
       <div className="smx-payout">
         <p className="smx-payout__title">Your {FREE_PLAN.name} payout on {inr(PRICE)}</p>
-        {/* The column is to scale: each slice is its share of ₹1,000 (TDS is a hairline). */}
+        {/* The column is to scale: each slice is its share of ₹1,000. The first covers three lines. */}
         <div className="smx-payout__split">
-          <div className="smx-payout__column"><i /><i /><i /><i><Landmark /></i></div>
-          <svg viewBox="0 0 30 204" preserveAspectRatio="none"><path d="M0 9.2H30M0 20.4H8V41H30M0 22.5H4V71.5H30M0 140H30" /></svg>
+          <div className="smx-payout__column"><i /><i><Landmark /></i></div>
+          <svg viewBox="0 0 30 204" preserveAspectRatio="none"><path d="M0 9.2H30M12 9.2V71.5M12 41H30M12 71.5H30M0 140H30" /></svg>
           <ul>
-            <li><span>Commission, {commission.free}</span><b>−{paise(CUT.commission)}</b></li>
-            <li><span>Gateway, ~{charge.pgRate * 100}%</span><b>−{paise(CUT.pgCharge)}</b></li>
-            <li><span>TDS, {TDS_RATE * 100}%</span><b>−{paise(CUT.tds)}</b></li>
+            <li><span>Commission, {commission.free}</span><b>−{inr(CUT.commission)}</b></li>
+            <li><span>Payment charge, GST</span><b>Included</b></li>
+            <li><span>TDS and TCS</span><b>Included</b></li>
             <li><span>To your Indian bank</span><strong>{PAYOUT}</strong><p>{CONDITIONS}</p></li>
           </ul>
         </div>
@@ -112,7 +112,7 @@ const ROWS = [
   },
   {
     Art: PayoutArt,
-    alt: `Sample payout on a ${inr(PRICE)} session on ${FREE_PLAN.name}: less ${paise(CUT.commission)} commission, ${paise(CUT.pgCharge)} gateway charge and ${paise(CUT.tds)} TDS, ${PAYOUT} goes to your Indian bank after a one-time KYC. ${CONDITIONS}`,
+    alt: `Sample payout on a ${inr(PRICE)} session on ${FREE_PLAN.name}: less ${inr(CUT.commission)} commission, with the payment charge, GST, TDS and TCS included, ${PAYOUT} goes to your Indian bank after a one-time KYC. ${CONDITIONS}`,
     title: 'No gateway account to set up',
     body: `Meeticulous collects the payment and settles it to your Indian bank account after a one-time KYC. You never open a payment gateway account of your own. ${STRIPE_INDIA}`,
   },
@@ -159,7 +159,7 @@ export default function Different() {
         <div className="mt-16 border-t border-ink/15 pt-8 md:mt-20 lg:mt-[100px] lg:pt-10">
           <p className="text-base leading-relaxed text-ink md:grid md:grid-cols-[48%_1fr] md:gap-12 lg:gap-24">
             <b className="mb-3 block font-display text-2xl font-extrabold leading-tight tracking-[-0.02em] md:mb-0">What it costs, in full:</b>{' '}
-            <span className="block max-w-[58ch] text-pretty first-letter:uppercase">clients pay a flat ₹10 Platform Fee (GST included, appointments of ₹300+) per paid booking. Separately, the indicative payment gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) are deducted on payout, so on ₹1,000 on {PREMIUM_PLAN.name}, indicative payout is ₹978.80.{' '}
+            <span className="block max-w-[58ch] text-pretty first-letter:uppercase">clients pay a flat {PRICES.platformFee} Platform Fee (GST included, appointments of {PRICES.feeFloor}+) per paid booking. On {FREE_PLAN.name}, you pay {commission.free} and nothing else: it covers the payment charge, GST, TDS and TCS, so you get {PAYOUT} of a {inr(PRICE)} session. On {PREMIUM_PLAN.name} appointments, you pay only the payment charge of {PRICES.gatewayFull} and TDS of {PRICES.tds} (plus {PRICES.tcs} TCS if GST-registered), so you get {EXAMPLE_PAYOUTS.pro}.{' '}
             <Link to="/host-fees" className="py-3 font-semibold text-primary underline underline-offset-4">See every fee on the host fees page</Link>.</span>
           </p>
         </div>

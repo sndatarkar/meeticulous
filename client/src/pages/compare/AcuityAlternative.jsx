@@ -27,10 +27,11 @@ import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import useUtm from '../../hooks/useUtm';
 import { analytics, EVENTS } from '../../services/analytics';
 import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL, NOT_YET, STRIPE_INDIA, SELL_MORE } from '../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN, PREMIUM_ANNUAL_SAVING, PREMIUM_YEARLY_PER_MONTH, STARTER_COMMISSION_PCT, STARTER_COMMISSION_RATE, PRO_COMMISSION_PCT, REMINDER_TIMES } from '../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN, PREMIUM_ANNUAL_SAVING, PREMIUM_YEARLY_PER_MONTH, STARTER_COMMISSION_PCT, STARTER_COMMISSION_RATE, PRO_COMMISSION_PCT, REMINDER_TIMES } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 import '../../styles/rival-tokens.css';
 import '../../styles/acuity-nav.css';
+import { EXAMPLE_PAYOUTS } from '../../lib/morPricing.js';
 
 const SLUG = 'acuity-alternative';
 const ACU = COMPETITORS.acuity;
@@ -117,12 +118,12 @@ const QUOTES = PICKED.map((n) => TESTIMONIALS.find((t) => t.name === n)).filter(
 
 // One array feeds the visible FAQ AND the FAQPage JSON-LD. Answers are strings.
 export const FAQ = [
-  { q: 'Is Acuity Scheduling free?', a: `No. Acuity Scheduling has no free plan; it offers a ${ACU_TRIAL} free trial. Its cheapest plan, ${ACU_PLAN}, costs ${usd(ACU_YR)} a month billed yearly or ${usd(ACU_MO)} billed monthly, in US dollars with taxes extra. Meeticulous's ${FREE} plan is free, with unlimited paid services and bookings and a ${COMMISSION.free} commission on each paid booking.` },
+  { q: 'Is Acuity Scheduling free?', a: `No. Acuity Scheduling has no free plan; it offers a ${ACU_TRIAL} free trial. Its cheapest plan, ${ACU_PLAN}, costs ${usd(ACU_YR)} a month billed yearly or ${usd(ACU_MO)} billed monthly, in US dollars with taxes extra. Meeticulous's ${FREE} plan is free, with unlimited paid services and bookings and a ${COMMISSION.free} commission on each paid booking, payment charge and tax included.` },
   { q: 'How much does Acuity Scheduling cost in India?', a: `Acuity Scheduling lists its prices in US dollars, with taxes extra: ${ACU_PLAN} is ${usd(ACU_YR)} a month billed yearly (${usd(ACU_YR * 12)} a year) or ${usd(ACU_MO)} month to month. We don't convert that to rupees because exchange rates change. Meeticulous bills in rupees with GST included: ${FREE} is ${inr(FREE_PLAN.monthly)} and ${PREM} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year.` },
   { q: 'Does Acuity Scheduling support UPI?', a: `No. Acuity Scheduling takes payments through ${ACU_PAYMENTS}, and UPI isn't one of them. On Meeticulous, clients pay by UPI or card through Razorpay when they book, on both plans. Meeticulous collects the payment and settles it to your Indian bank account after a one-time KYC, so you don't need a payment gateway account of your own.` },
   { q: 'Does Acuity Scheduling send WhatsApp reminders?', a: `Acuity's pricing page doesn't list WhatsApp reminders. It lists SMS reminders on the ${ACU.sms}. Meeticulous sends WhatsApp reminders on ${PREM}. On the free ${FREE} plan you get them for your first 14 days of bookings, then reminders go by email.` },
-  { q: 'Is there a free alternative to Acuity Scheduling?', a: `Yes. Meeticulous's ${FREE} plan costs ${inr(FREE_PLAN.monthly)} a month, with unlimited paid services and bookings, UPI and card payments, and Google Calendar and Meet. You pay a ${COMMISSION.free} commission only on paid bookings, plus the gateway charge (about 2%) at cost. When that commission adds up to more than ${inr(PREMIUM_YEARLY_PER_MONTH)} a month, ${PREM} at ${inr(PREMIUM_PLAN.yearly)} a year removes it.` },
-  { q: 'How much does Meeticulous cost?', a: `${FREE} is free, with a ${COMMISSION.free} commission on each paid booking. ${PREM} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included, with ${COMMISSION.premium} Meeticulous platform commission on appointments. On both plans your client pays a flat ₹10 Platform Fee (GST included, appointments of ₹300+), the indicative gateway charge (~2%) and statutory TDS 0.1% (plus 0.5% TCS if GST-registered) apply separately. On ₹1,000 on ${PREMIUM_PLAN.name}, indicative payout is ₹978.80.` },
+  { q: 'Is there a free alternative to Acuity Scheduling?', a: `Yes. Meeticulous's ${FREE} plan costs ${inr(FREE_PLAN.monthly)} a month, with unlimited paid services and bookings, UPI and card payments, and Google Calendar and Meet. You pay a ${COMMISSION.free} commission only on paid bookings, and it covers the payment charge, GST, TDS and TCS. Above about ${PRICES.breakEvenYearly} a month in bookings, ${PREM} at ${inr(PREMIUM_PLAN.yearly)} a year costs you less.` },
+  { q: 'How much does Meeticulous cost?', a: `${FREE} is free, with a ${COMMISSION.free} commission on each paid booking, payment charge and tax included. ${PREM} is ${inr(PREMIUM_PLAN.monthly)} a month or ${inr(PREMIUM_PLAN.yearly)} a year, GST included, with ${COMMISSION.premium} Meeticulous platform commission on appointments. On both plans your client pays a flat ${PRICES.platformFee} Platform Fee (GST included, appointments of ${PRICES.feeFloor}+). On ₹1,000 you get ${PRICES.starterOn1000} on ${FREE}, and ${EXAMPLE_PAYOUTS.pro} on ${PREM} after the payment charge and TDS, with your PAN on file.` },
   { q: 'Can I move from Acuity Scheduling to Meeticulous?', a: 'Yes. Sign in with Google, add your services and weekly availability, and share your new booking link with clients wherever you used your Acuity link. Google Calendar and Meet work on both plans. To receive payouts, complete a one-time KYC so Meeticulous can settle payments to your Indian bank account. Keep Acuity until your existing appointments are done.' },
 ];
 
@@ -503,7 +504,7 @@ function FirstYearCost() {
       <p className="mx-auto mt-8 max-w-4xl text-sm leading-relaxed text-pal-body lg:text-center">
         Paying yearly instead of monthly saves {usd((ACU_MO - ACU_YR) * 12)} on Acuity {ACU_PLAN} and {inr(PREMIUM_ANNUAL_SAVING)} on {PREM}.
         These are subscription prices only, as each product publishes them. We don&rsquo;t convert dollars to rupees, because exchange rates change.
-        On Meeticulous, your client also pays a flat ₹10 Platform Fee (GST included, appointments of ₹300+) on each paid booking, the gateway charge (about 2%) is passed through at cost, and TDS 0.1% (plus 0.5% TCS if GST-registered) is deducted on payout.{' '}
+        On Meeticulous, your client also pays a flat {PRICES.platformFee} Platform Fee (GST included, appointments of {PRICES.feeFloor}+) on each paid booking. Our {PRICES.starterCut} on {FREE} covers the payment charge, GST, TDS and TCS. On {PREM}, you pay only the payment charge of {PRICES.gatewayFull} and TDS of {PRICES.tds} (plus {PRICES.tcs} TCS if GST-registered).{' '}
         <Link to="/host-fees" className={`-my-3 inline-block rounded-md py-3 ${TEXT_LINK} ${FOCUS}`}>See every Meeticulous fee</Link>
       </p>
     </>
@@ -598,7 +599,7 @@ export default function AcuityAlternative() {
           </nav>
           <h1 className="mx-auto mt-2 max-w-4xl font-display text-[clamp(2.6rem,6.4vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-pal-ink">
             Acuity Scheduling alternative{' '}
-            <span className="whitespace-nowrap font-serif text-[1.08em] font-normal italic tracking-[-0.02em]">for India</span>
+            <span className="whitespace-nowrap">for India</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-pal-body lg:text-[17px]">{HERO_SUB}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">

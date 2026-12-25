@@ -33,7 +33,7 @@
 - **Invariants:**
   - **Razorpay is the source of truth; verify signatures server-side; never trust client pricing** — always snapshot.
   - Webhook `payment.captured` **binds** before finalising: payment's `order_id` must equal the booking's `razorpay_order_id` **and** `amount` must equal `customer_total` (paise); **bail on any kinded payment** (`notes.kind`, e.g. `reschedule_fee`) so a fee capture can't flip the booking paid (audit C3). Exception: `course` payments go to `captureCourseOrder` (courseController), which fetches the Razorpay **order**, trusts only its notes, and checks the amount; a mismatch grants nothing and alerts an admin.
-  - Pricing is caller-injected — **nothing about plans or rates is hardcoded** in `pricingEngine.js`. `commission% = plan row`; `commissionGst` is **extracted** (`commission − commission/(1+gstRate)`), not added. **TDS (194-O) + TCS (Sec 52) are flat 1% each on the base price**, govt's money, behind flag `tds_tcs_v2`. `payout = price − commission − razorpayFee − tds − tcs`.
+  - Pricing is caller-injected — **nothing about plans or rates is hardcoded** in `pricingEngine.js`. `commission% = plan row`; `commissionGst` is **extracted** (`commission − commission/(1+gstRate)`), not added. **TDS (194-O) + TCS (Sec 52) are flat 1% each on the base price**, govt's money, behind flag `tds_tcs_v2`. `payout = price − commission − razorpayFee − tds − tcs` on Pro appointments; on goods and Starter appointments the commission includes them, so `payout = price − commission` (extra no-PAN TDS still comes off a Starter appointment). See `docs/payment-model.md` v6.
   - Reschedule fee (`services/rescheduleFee.js`): the slot is checked **before** the fee order is created, and a captured fee no move has used covers the guest's next try. One payment backs one move (`reschedule_payments` unique index).
   - A paid booking/product is **not our sale** — we invoice only our fee + commission.
 - **Tables/flags:** `bookings`, `product_purchases`, `plan_purchases`, `payout_requests`, ledger tables; flag `tds_tcs_v2`, `reschedule_fee`.
@@ -243,7 +243,7 @@
 - **Client:** `UpgradePlan.jsx`
 - **Plans:** `free` (Starter, ₹0), `premium` (Pro, ₹199/mo or ₹1,199/yr incl. GST)
 - **DB Tables:** `profiles` (plan, plan_expires_at), `plan_purchases`
-- **Commission:** Starter 9% of appointments, 12% of products/courses/memberships; Pro 0% / 6% (goods all-in). Stored in `subscription_plans.commission_rates`, read through `planService.getRate`, edited in Admin → Plans; website copy in `client/src/data/plans.js`.
+- **Commission:** Starter 9% of appointments, 12% of products/courses/memberships; Pro 0% / 6% (goods and Starter appointments all-in). Stored in `subscription_plans.commission_rates`, read through `planService.getRate`, edited in Admin → Plans; website copy in `client/src/data/plans.js`.
 - **Related:** Pricing Engine, Payments
 
 ---
@@ -268,6 +268,7 @@
 - **Primary:** `reviewController.js`, `reviewRoutes.js`
 - **Routes:** `POST /api/reviews`, `GET /api/reviews/:username`, `GET /api/reviews/booking/:id`
 - **DB Table:** `reviews`
+- **Host turned reviews off:** `profiles.reviews_enabled` (v3.282, default on). `server/services/hostReviews.js` is the one check; every public read that shows a review, rating, quote or the Five Star badge asks it, and `tests/unit/hostReviewsOff.test.js` lists them. Switch: `components/dashboard/GuestReviewsSwitch.jsx`, in Settings → Account and `ProfileSetup.jsx`.
 - **Related:** Public Profile, Bookings
 
 ---
@@ -364,6 +365,7 @@
 - **Services:** `services/community/` — `store.js` (all DB access), `adminStore.js`, `text.js` (limits, phone/email/link guard, slugs, mentions), `visibility.js` (the ONE who-can-see rule), `serialize.js` (the ONE author serializer — guests: first name only), `indexable.js`, `cursor.js`, `jsonLd.js`, `notify.js`.
 - **Gate:** `middleware/communityGate.js` — flags `community` / `community_writes` / `community_tithi` / `community_ads` (all OFF + fail-closed); early access via `community_members.early_access` or badge official/staff; terms version `2026-11-v1`; per-account limiters.
 - **Client:** `pages/community/*`, `components/community/*`, `services/communityApi.js`, `utils/communitySeo.js` (JSON-LD, parity-tested against `server/tests/fixtures/community-jsonld.json`); admin `pages/admin/community/*`; edge bot routing for `/community` in `client/middleware.js`.
+- **Team profiles** (`/community/tithi`, `/agent-tithi`, `/community/sndatarkar`): `components/community/TeamProfile.jsx` + `teamProfile.css`, words in `pages/community/teamProfiles.js`; month of activity from `server/services/community/teamProfile.js` (`GET /api/community/team/:slug`, team members only).
 - **DB:** 18 `community_*` tables (v3.185). Counters are trigger-owned — never write them from app code.
 - **Launch checklist:** name Grievance Officer (`CommunityGuidelines.jsx` placeholders), daily moderation owner, seed 20–30 posts with early access, re-add the llms.txt community line, then flip `community` + `community_writes`.
 
@@ -401,6 +403,8 @@
 | Sitemap | `sitemap-lists.xml` (index + badges with 5 or more holders) |
 
 Founder rulings (2026-12-17): places go to whoever earned the badge first; hosts hidden from the karma leaderboard are still listed here; a reschedule is not a cancellation; a free booking counts. Not shown: `needs-improvement`, the team-member badge, negative and archived badges, and holders with no public page.
+
+**Rarity (founder, 2026-12-25):** the share of listed hosts who hold the badge: over 50% Common, 20 to 50% Uncommon, 5 to 20% Rare, 1 to 5% Very rare, under 1% Legendary (`rarityOf` in `badgeDirectory.js`, worked out on each read). The number of hosts behind it is not shown or sent. Badges given by hand, and badges nobody holds yet, show the label set in Admin → Badges. That admin value also sets the karma bonus, which does **not** follow the live rarity: otherwise hosts would lose karma when a badge became common.
 
 ## 23. Course checkout — on the shared checkout frame, 2026-12-18
 

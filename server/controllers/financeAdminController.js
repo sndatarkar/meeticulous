@@ -57,11 +57,11 @@ const getSummary = async (req, res) => {
     let subCollections = 0;
     for (const s of subRows || []) subCollections += Number(s.total_charged || 0);
 
-    // Order gateway charges are vendor-borne (account 5000 nets 0), so they are
-    // excluded from net revenue; only subscription/settlement/refund losses bite.
+    // Account 5000 holds only the order gateway charges WE paid: all-in sales (goods and
+    // all-in bookings) and fee-only ₹0 bookings. Host-borne charges net to 0 there.
     const netRevenue = round2(
       bal('4000') + bal('4100') + bal('4200')
-      - bal('5100') - bal('5200') - bal('5300'),
+      - bal('5000') - bal('5100') - bal('5200') - bal('5300'),
     );
     const availableCash = round2(bal('1000') - bal('2000') - bal('2100'));
 
@@ -75,6 +75,7 @@ const getSummary = async (req, res) => {
         subscription_revenue: bal('4200'),
         gst_liability: bal('2100'),
         razorpay_charges_orders: round2(rzpChargesOrders),
+        razorpay_charges_orders_platform: bal('5000'),
         razorpay_charges_subscriptions: bal('5100'),
         net_revenue: netRevenue,
         available_business_cash: availableCash,

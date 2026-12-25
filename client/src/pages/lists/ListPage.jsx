@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CalendarCheck, ChevronDown, Repeat, ShieldCheck } from 'lucide-react';
+import HeadlineFlow from '../../components/common/HeadlineFlow';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, organizationJsonLd } from '../../utils/seo';
@@ -32,7 +33,8 @@ function Avatar({ h }) {
 }
 
 // Rating sits on the category · location line: "4.9/5 Ratings (12)", or "0/5 Ratings" (founder, 2026-12-11).
-const ratingLabel = (h) => (h.rating ? `${h.rating}/5 Ratings (${h.review_count})` : '0/5 Ratings');
+// A host who turned reviews off shows none.
+const ratingLabel = (h) => (h.reviews_off ? '' : h.rating ? `${h.rating}/5 Ratings (${h.review_count})` : '0/5 Ratings');
 
 // The Google / LinkedIn marks already name the provider, so their chips just say "Verified".
 const ICON_SAYS_IT = new Set(['google-verified', 'linkedin-verified']);
@@ -53,7 +55,7 @@ function HostCard({ h, visit, i }) {
           <div className="min-w-0">
             <h3 className="ls-name"><Link to={`/${h.username}`}>{h.name}</Link></h3>
             <p className="ls-meta mb-0 mt-1">
-              {[h.profession?.label || 'Independent professional', h.city?.name].filter(Boolean).join(' · ')} · <span className="whitespace-nowrap">{ratingLabel(h)}</span>
+              {[h.profession?.label || 'Independent professional', h.city?.name].filter(Boolean).join(' · ')}{ratingLabel(h) && <> · <span className="whitespace-nowrap">{ratingLabel(h)}</span></>}
             </p>
           </div>
         </div>
@@ -211,7 +213,7 @@ export default function ListPage() {
           <div className="ls-hero__title">
             <p className="ls-week">Week of {week} · updated every Sunday</p>
             <h1 className="ls-h1">{list.h1}</h1>
-            <p className="ls-serif-line">chosen by the people who booked them.</p>
+            <p className="ls-h1-line isolate">chosen by the people who booked <HeadlineFlow drawing="drift">them.</HeadlineFlow></p>
             <p className="ls-updated">Last updated {new Date(list.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
           </div>
           <div className="ls-hero__grid">

@@ -7,11 +7,11 @@
 // --v2-* palette. Pass `Decor` to add a skin's card ornament (e.g. the studio
 // viewfinder corners).
 
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from '../../components/home/Reveal';
-import { ArrowRight, Check, Lock, Landmark, ShieldCheck, BadgePercent } from 'lucide-react';
-import { FREE_PLAN, PREMIUM_PLAN, PREMIUM_YEARLY_PER_MONTH, PREMIUM_ANNUAL_SAVE_PCT } from '../../data/plans';
+import { ArrowRight, Lock, Landmark, ShieldCheck, BadgePercent } from 'lucide-react';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import { FEES_LINE } from './planFacts';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
@@ -31,7 +31,7 @@ const TRUST = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 // `lift={false}` turns off the hover lift (the photo-studio page has none).
@@ -75,20 +75,10 @@ export function V2Integrations({ wrap, Decor = null, cardClass = 'rounded-[24px]
   );
 }
 
-/* Two plans from data/plans (the single price source) with a monthly / yearly
-   toggle — same plans and maths as the bespoke /for pages. */
-// `wrap` (optional) widens pricing to the page's full content width instead of max-w-5xl.
-export function V2Pricing({ routeStart, Decor = null, cardClass = 'rounded-[24px] border border-black/[0.08]', lift = true, wrap = 'max-w-5xl' }) {
-  const [yearly, setYearly] = useState(true);
-  const proPrice = yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly;
-  const plans = [
-    { plan: FREE_PLAN, price: 0, note: `${FREE_PLAN.badge} · free forever`, features: FREE_PLAN.features.slice(0, 5), cta: 'Start free', featured: false },
-    {
-      plan: PREMIUM_PLAN, price: proPrice,
-      note: yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included',
-      features: PREMIUM_PLAN.features.slice(0, 5), cta: `Go ${PREMIUM_PLAN.name}`, featured: true,
-    },
-  ];
+/* The shared plan cards in this page's colours. They have no hover lift, so a skin's
+   `lift={false}` always holds. `wrap` (optional) widens pricing to the page's full
+   content width instead of max-w-5xl. */
+export function V2Pricing({ Decor = null, cardClass = 'rounded-[24px] border border-black/[0.08]', wrap = 'max-w-5xl' }) {
   return (
     <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-24">
       <div className={`mx-auto ${wrap}`}>
@@ -100,56 +90,9 @@ export function V2Pricing({ routeStart, Decor = null, cardClass = 'rounded-[24px
             One price, GST included. No setup fee, no lock-in, cancel anytime. {FEES_LINE}
           </Reveal>
         </div>
-        <div className="mt-8 flex items-center justify-center gap-3">
-          <button type="button" onClick={() => setYearly(false)} className={`rounded-full text-sm font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose ${!yearly ? '' : 'text-black/60'}`}>Monthly</button>
-          <button
-            type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)}
-            className="relative h-6 w-11 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose"
-            style={{ background: yearly ? 'var(--v2-accent-cta)' : 'rgba(0,0,0,0.18)', minHeight: 0 }}
-          >
-            <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-          </button>
-          <button type="button" onClick={() => setYearly(true)} className={`rounded-full text-sm font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose ${yearly ? '' : 'text-black/60'}`}>
-            Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: 'var(--v2-wash)', color: 'var(--v2-accent-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-          </button>
-        </div>
-        <div className="mt-10 grid auto-rows-fr gap-5 md:grid-cols-2">
-          {plans.map(({ plan, price, note, features, cta, featured }, i) => (
-            <Reveal key={plan.slug} delay={i * 0.06}>
-              <div
-                className={`group relative flex h-full min-h-[32rem] flex-col p-7 ${cardClass} ${featured ? '' : 'bg-white'}`}
-                style={featured ? { borderColor: 'var(--v2-accent)', borderWidth: 2, background: '#fff' } : undefined}
-              >
-                {Decor && <Decor />}
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-heading text-lg font-bold" style={{ margin: 0 }}>{plan.name}</h3>
-                  {featured && <span className="rounded-full px-3 py-1 text-[11px] font-bold text-white" style={{ background: 'var(--v2-accent-cta)' }}>Most popular</span>}
-                </div>
-                <p className="mt-1 text-[13.5px] text-black/55">{plan.tagline}</p>
-                <div className="mt-6 flex items-end gap-1">
-                  <span className="pb-1.5 text-lg font-bold">₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight">{price}</span>
-                  <span className="pb-1.5 text-sm text-black/60">/mo</span>
-                </div>
-                <p className="mt-1.5 text-[12px] font-semibold text-black/60">{note}</p>
-                <ul className="mt-6 flex-1 space-y-2.5">
-                  {features.map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-[14px] text-black/70">
-                      <Check size={16} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--v2-accent)' }} />{f}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to={featured ? `${routeStart}?plan=premium` : routeStart}
-                  className={`mt-7 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold ${lift ? 'transition-transform hover:-translate-y-0.5' : ''} hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose`}
-                  style={featured ? { background: 'var(--v2-accent-cta)', color: '#fff' } : { border: '2px solid var(--v2-accent)', color: 'var(--v2-accent-ink)' }}
-                >
-                  {cta} <ArrowRight size={16} />
-                </Link>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+        <Reveal delay={0.08} amount={0.05} className="mt-10">
+          <BlogSeoPricing theme="var(--v2-accent-cta)" Decor={Decor} cardClass={cardClass} />
+        </Reveal>
         <Reveal delay={0.1} className="mt-8 text-center">
           <Link to="/pricing" className="inline-flex items-center gap-2 rounded-full text-sm font-semibold hover:no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose" style={{ color: 'var(--v2-accent-ink)' }}>
             Compare every feature <ArrowRight size={16} />

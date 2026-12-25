@@ -45,7 +45,7 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -127,13 +127,13 @@ const PICKED = ['Happy Singh', 'Ar. Pranav Kadoo', 'Vishal Chaware', 'Mukesh Tid
 const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).filter(Boolean);
 
 const FAQ = [
-  { q: 'Is the booking page really free?', a: `Yes. On ${FREE_PLAN.name} the page costs ₹0 a month and we take a 9% commission on paid appointments. On ${PREMIUM_PLAN.name} (₹${PREMIUM_PLAN.monthly} a month or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')} a year, GST included) appointment commission is 0%.` },
+  { q: 'Is the booking page really free?', a: `Yes. On ${FREE_PLAN.name} the page costs ₹0 a month and we take a ${PRICES.starterCut} commission on paid appointments, payment charge and tax included. On ${PREMIUM_PLAN.name} (₹${PREMIUM_PLAN.monthly} a month or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')} a year, GST included) appointment commission is ${PRICES.proCut}.` },
   { q: 'What will my link look like?', a: 'meeticulous.com/yourname. Usernames use lowercase letters, numbers and single hyphens, between 3 and 30 characters.' },
   { q: 'Can I change my username later?', a: 'Yes, up to two times in any 12 months, with at least six months between changes, once your WhatsApp number is verified. Your old link keeps working and redirects to the new one.' },
   { q: 'Can I use my own domain?', a: 'Not today. Your page lives at meeticulous.com/yourname. If you have a website, link a "Book a session" button to it.' },
   { q: 'How many services can I list?', a: `As many paid services as you like, on both plans. ${FREE_PLAN.name} also includes up to 2 free (₹0) services. Paid services start at ₹100.` },
   { q: 'Do my clients need an account or an app?', a: 'No. They open your link in any browser, pick a slot, verify their phone number with a one-time code and pay.' },
-  { q: 'Are reviews shown on my page?', a: 'Yes, once you have them. Only a client whose booking was completed can review you, and the rating and count appear near your name.' },
+  { q: 'Are reviews shown on my page?', a: 'Yes, once you have them. Only a client whose booking was completed can review you, and the rating and count appear near your name. If your profession’s rules don’t allow reviews, you can turn them off in your settings.' },
   { q: 'Can I put the link in my Instagram bio?', a: 'Yes, that is what it is built for. One link carries your bio, socials, services and booking.' },
 ];
 

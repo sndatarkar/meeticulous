@@ -3,9 +3,10 @@
 // page says so plainly rather than showing fabricated numbers.
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { PageHeader, Card, Skeleton } from '../../components/admin/ui';
+import { PageHeader, Card, StatRow } from '../../components/admin/ui';
 import { adminGstItc } from '../../services/api';
-import { inr } from './gstShared';
+import { inr, GstTabs } from './gstShared';
+import { H2, LoadError } from './pageBits';
 
 const TILES = [
   ['available', 'ITC Available'], ['claimed', 'ITC Claimed'], ['pending', 'ITC Pending'],
@@ -30,29 +31,20 @@ export default function AdminGstItc() {
   }, []);
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader title="Input Tax Credit" subtitle="ITC on the platform's own purchases" />
+      <GstTabs />
 
-      {loading ? (
-        <Skeleton className="h-24" />
-      ) : (
-        <>
-          <Card className="mb-4" style={{ borderColor: 'var(--adm-warn)' }}>
-            <div className="text-sm font-semibold mb-1">No ITC data</div>
-            <div className="text-sm adm-t2">{data?.reason || 'No input-GST / purchase data is captured in the platform.'}</div>
-            <div className="text-xs adm-t3 mt-2">When an input-GST source (vendor bills / expense GST) is added, this page will populate automatically — the numbers below stay 0 until then.</div>
-          </Card>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            {TILES.map(([key, label]) => (
-              <Card key={key}>
-                <div className="text-[12px] adm-t3">{label}</div>
-                <div className="text-2xl font-semibold tabular-nums mt-1">{inr(data?.summary?.[key] || 0)}</div>
-              </Card>
-            ))}
-          </div>
-        </>
+      {!loading && !data && <LoadError>Could not load the ITC figures. Reload the page to try again.</LoadError>}
+      {data && (
+        <Card>
+          <h2 className={H2}>No ITC data</h2>
+          <p className="mt-1 text-[13px] adm-t2">{data.reason || 'No input-GST / purchase data is captured in the platform.'}</p>
+          <p className="mt-2 text-[12px] adm-t3">When an input-GST source (vendor bills / expense GST) is added, this page will populate automatically — the numbers below stay 0 until then.</p>
+        </Card>
       )}
+
+      <StatRow loading={loading} className="!mb-0 lg:!grid-cols-3" cards={TILES.map(([key, label]) => ({ label, value: data ? inr(data.summary?.[key] || 0) : '—' }))} />
     </div>
   );
 }

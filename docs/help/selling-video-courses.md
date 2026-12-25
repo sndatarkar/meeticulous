@@ -27,11 +27,11 @@ For a paid course, buyers can only pay once your KYC (PAN) is approved, plus you
 
 ## How much commission does Meeticulous take on a course?
 
-**12% on Starter and 6% on Pro, everything included.** The payment gateway fee and TDS/TCS are on us, so you keep exactly 88% (Starter) or 94% (Pro) of what the buyer pays. On a ₹1,000 course that's ₹880 or ₹940. Your buyers pay no Platform Fee on courses. See [Pricing and commission](/help/docs/pricing-and-commission).
+**{{starterGoods}} on Starter and {{proGoods}} on Pro, everything included.** The payment gateway fee and TDS/TCS are included in the commission, so you keep exactly {{starterGoodsKept}} (Starter) or {{proGoodsKept}} (Pro) of what the buyer pays. On a ₹1,000 course that's {{starterGoodsOn1000}} or {{proGoodsOn1000}}. Your buyers pay no Platform Fee on courses. See [Pricing and commission](/help/docs/pricing-and-commission).
 
 ## Do I need a paid plan to sell courses?
 
-No. Courses are on both plans, including the free Starter plan. Pro lowers the commission from 12% to 6%.
+No. Courses are on both plans, including the free Starter plan. Pro lowers the commission from {{starterGoods}} to {{proGoods}}.
 
 ## How many courses can I create?
 
@@ -94,4 +94,4 @@ Still missing? Reach us from the [Help](/help) page with the course name.
 
 ## Can buyers leave a review or get a certificate?
 
-Not yet. Meeticulous has no course reviews or course certificates today.
+Buyers can review a course from their library, and the review shows on the course page, unless you've turned **Guest reviews** off in your settings. There are no course certificates today.

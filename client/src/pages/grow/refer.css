@@ -1,0 +1,22 @@
+/* Grow → Refer & earn: the only motion on the page. Transform and opacity only.
+   Founder exception 2026-12-25 (BRAND_RULES, Mascots): Ankur breathes here. */
+.rf-hold, .rf-cheer { transition: opacity 180ms var(--ease-out), transform 260ms var(--ease-out); }
+.rf-breathe { transform-origin: 50% 100%; animation: rf-breathe 4.5s ease-in-out infinite; }
+.rf-cheer, .rf-say { opacity: 0; transform: translateY(8px); }
+.rf-say { transition: opacity 180ms var(--ease-out), transform 200ms var(--ease-out); }
+.is-cheering .rf-cheer, .is-cheering .rf-say { opacity: 1; transform: none; }
+.is-cheering .rf-hold { opacity: 0; transform: scale(0.96); }
+
+.rf-rise { animation: rf-rise 320ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.rf-fill { transform-origin: 0 50%; animation: rf-fill 500ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 100ms); }
+.rf-now { animation: rf-now 1.8s ease-in-out infinite; }
+
+@keyframes rf-breathe { 50% { transform: scale(1.018, 0.985); } }
+@keyframes rf-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rf-fill { from { transform: scaleX(0); } }
+@keyframes rf-now { 50% { opacity: 0.35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-breathe, .rf-rise, .rf-fill, .rf-now { animation: none; }
+  .rf-hold, .rf-cheer, .rf-say { transform: none !important; }
+}

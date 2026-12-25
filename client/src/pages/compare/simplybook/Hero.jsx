@@ -82,7 +82,7 @@ export default function Hero({ rival, rivalMark, cap, freePlan, proPlan, commiss
         </div>
 
         <p className="mx-auto mt-5 max-w-[680px] text-pretty text-sm leading-relaxed text-muted">
-          You pay {commission.free} per paid booking, or {monthly} a month on {proPlan} for {commission.premium} commission on appointments.
+          You pay {commission.free} per paid booking, payment charge and tax included, or {monthly} a month on {proPlan} for {commission.premium} commission on appointments.
         </p>
       </div>
 

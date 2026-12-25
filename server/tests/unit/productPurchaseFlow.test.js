@@ -93,6 +93,8 @@ describe('createProductOrder — OTP gate + order notes', () => {
     const r = res();
     await createProductOrder({ body: { product_id: 'prod_1', buyer_email: 'b@x.com', otp: '000000' }, ip: '1.1.1.1' }, r);
     expect(r.status).toHaveBeenCalledWith(400);
+    // Checkout shakes the code boxes on this tag alone: other refusals are not the code's fault.
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ field: 'otp' }));
     expect(ordersCreate).not.toHaveBeenCalled();
   });
 
