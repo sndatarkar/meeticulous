@@ -183,10 +183,6 @@
   "components/community/CommunityProfileRail.jsx": {
     "colour": 2
   },
-  "components/community/ContributorProfile.jsx": {
-    "colour": 2,
-    "radius": 4
-  },
   "components/community/IdentityBadge.jsx": {
     "colour": 3,
     "radius": 1,
