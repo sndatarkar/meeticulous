@@ -370,7 +370,7 @@ export default function NotificationsFeature() {
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" className="text-cream/85">Notifications</span>
             </nav>
-            <Reveal as="h1" instant className="mt-4 font-heading text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-cream">
+            <Reveal as="h1" instant className="mt-4 font-heading text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.035em] text-cream">
               The appointment reminder system that <span style={{ color: GREEN }}>texts clients for you.</span>
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mt-4 max-w-xl text-base leading-relaxed text-cream/75 lg:text-[17px]">

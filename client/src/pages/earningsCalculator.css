@@ -286,7 +286,7 @@
 .earnings-plan__name {
   margin: 0;
   font: var(--weight-black) 1.5rem/1.1 var(--font-display);
-  letter-spacing: -0.03em;
+  letter-spacing: var(--ls-heading);
   color: var(--mt-maroon);
 }
 
