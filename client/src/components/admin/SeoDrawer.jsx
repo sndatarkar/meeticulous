@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { adminUpdateServiceSeo, adminUpdateProviderSeo, adminUploadImage } from '../../services/api';
 import { SITE_URL } from '../../utils/seo';
+import Ic from './Ic';
+import { IC } from './icons';
+import { Btn } from './ui';
 
 /**
  * SeoDrawer — admin-only SEO + index control for a service or host profile.
@@ -104,38 +107,35 @@ const SeoDrawer = ({ kind, entity, onClose, onSaved }) => {
   };
 
   const input =
-    'mt-1 w-full rounded-lg border adm-border adm-canvas adm-t1 px-3 py-2 text-sm focus:border-maroon focus:outline-none';
+    'mt-1 w-full rounded-sm border adm-border bg-[var(--adm-card)] adm-t1 px-3 py-2 text-[13px] adm-focus';
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-50 !mt-0 flex justify-end">
       <div className="absolute inset-0 bg-black/30" onClick={onClose} />
-      <div className="relative h-full w-full max-w-md overflow-y-auto adm-card shadow-xl">
+      <div role="dialog" aria-modal="true" aria-label={`SEO for ${heading}`} className="adm-panel adm-canvas relative h-full w-full max-w-md overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b adm-border bg-[var(--adm-card)] px-5 py-4">
           <div className="min-w-0">
-            <h2 className="truncate text-base font-bold adm-t1">SEO · {heading}</h2>
+            <h2 className="!mb-0 truncate text-base font-bold leading-6 adm-t1">SEO · {heading}</h2>
             <p className="text-[12px] adm-t3">Admin-managed. Hosts can't see these.</p>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 adm-t3 adm-hoverable" aria-label="Close">
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+          <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-sm adm-t2 adm-hoverable adm-focus" aria-label="Close">
+            <Ic d={IC.x} size={20} />
           </button>
         </div>
 
         <div className="space-y-5 px-5 py-5">
           {/* Index status */}
-          <div className="rounded-xl border adm-border p-4">
+          <div className="adm-card rounded-md p-4">
             <p className="text-[12px] font-semibold adm-t3">Index Status</p>
             <div className="mt-1.5 flex items-center justify-between gap-3">
               <span className="flex items-center gap-2 text-sm font-semibold adm-t1">
                 <span className={`inline-block h-2.5 w-2.5 rounded-full ${indexable ? 'bg-[var(--adm-ok)]' : 'bg-[var(--adm-danger)]'}`} />
                 {indexable ? 'Indexed' : 'No Index'}
               </span>
-              <button
-                onClick={toggleIndex}
-                disabled={busyIndex}
-                className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold text-white disabled:opacity-50 ${indexable ? 'bg-maroon hover:bg-maroon-700' : 'bg-[var(--green-600)] hover:bg-[var(--green-700)]'}`}>
+              <Btn size="sm" variant={indexable ? 'outline' : 'primary'} onClick={toggleIndex} disabled={busyIndex}>
                 {busyIndex ? 'Saving…' : indexable ? 'Remove From Google' : 'Allow Google Indexing'}
-              </button>
+              </Btn>
             </div>
             <p className="mt-2 text-[12px] adm-t3">
               Controls the page <code>robots</code> tag and whether this URL appears in the sitemap.
@@ -169,12 +169,12 @@ const SeoDrawer = ({ kind, entity, onClose, onSaved }) => {
                   : <span className="text-[12px] adm-t3">No image</span>}
               </div>
               <div className="flex flex-col gap-1">
-                <label className="cursor-pointer rounded-lg border adm-border px-3 py-1.5 text-[12px] font-medium adm-t2 hover:adm-canvas">
+                <label className="cursor-pointer rounded-sm border adm-border bg-[var(--adm-card)] px-3 py-1.5 text-[12px] font-medium adm-t2">
                   {uploading ? 'Uploading…' : 'Upload image'}
                   <input type="file" accept="image/*" className="hidden" onChange={handleUpload} disabled={uploading} />
                 </label>
                 {form.seo_image && (
-                  <button onClick={() => setForm((f) => ({ ...f, seo_image: '' }))} className="text-left text-[12px] text-[color:var(--adm-danger)] hover:underline">Remove</button>
+                  <button onClick={() => setForm((f) => ({ ...f, seo_image: '' }))} className="text-left text-[12px] font-semibold text-maroon">Remove</button>
                 )}
               </div>
             </div>
@@ -183,10 +183,8 @@ const SeoDrawer = ({ kind, entity, onClose, onSaved }) => {
 
         {/* Footer */}
         <div className="sticky bottom-0 flex justify-end gap-2 border-t adm-border bg-[var(--adm-card)] px-5 py-4">
-          <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-medium adm-t2 adm-hoverable">Cancel</button>
-          <button onClick={handleSave} disabled={saving} className="rounded-lg bg-maroon px-4 py-2 text-sm font-semibold text-white hover:bg-ink disabled:opacity-50">
-            {saving ? 'Saving…' : 'Save SEO'}
-          </button>
+          <Btn size="sm" variant="outline" onClick={onClose}>Cancel</Btn>
+          <Btn size="sm" onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : 'Save SEO'}</Btn>
         </div>
       </div>
     </div>

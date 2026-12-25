@@ -16,7 +16,7 @@ export default function TagPicker({ tags = [], exclude = [], onSelect, onCreate,
   const exactExists = tags.some((t) => t.name.toLowerCase() === query.toLowerCase());
 
   return (
-    <div className="absolute z-20 mt-1 w-64 rounded-xl adm-card shadow-lg p-2" onClick={(e) => e.stopPropagation()}>
+    <div className="absolute z-20 mt-1 w-64 rounded-md adm-card shadow-lg p-2" onClick={(e) => e.stopPropagation()}>
       <input autoFocus className="fb-input text-sm w-full mb-2" placeholder="Search or create a tag…"
         value={q} onChange={(e) => setQ(e.target.value)} />
 

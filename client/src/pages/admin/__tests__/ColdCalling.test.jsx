@@ -201,14 +201,14 @@ test('signals: clicked + signed-up leads, setup call first, checklist, note chip
   };
   const t = renderAt('/admin/sales/cold-calling/today');
   await waitFor(() => expect(screen.getByText('Setup call')).toBeTruthy());
-  expect(screen.getByText('🔥 clicked')).toBeTruthy();
+  expect(screen.getByText('clicked')).toBeTruthy();
   t.unmount();
 
   renderAt('/admin/sales/cold-calling/lead/S');
   await onLead('Smile Studio');
-  expect(screen.getByText('✓ Signed up')).toBeTruthy();
+  expect(screen.getByText('Signed up', { selector: 'span' })).toBeTruthy();
   expect(screen.getByText('Get them live · 2 left')).toBeTruthy();
-  expect(screen.getByText('Open their page ↗').getAttribute('href')).toBe('/smile');
+  expect(screen.getByText('Open their page').getAttribute('href')).toBe('/smile');
   expect(screen.getByText(/Lead 1 of .* · Setup call/)).toBeTruthy();
 
   fireEvent.click(screen.getByRole('button', { name: '+ Owner not in' }));
@@ -216,7 +216,7 @@ test('signals: clicked + signed-up leads, setup call first, checklist, note chip
   expect(screen.getByLabelText('Call notes').value).toBe('Owner not in; Call after 5');
 
   fireEvent.click(screen.getByText('Open in dialer'));
-  expect(screen.getByText('● On call')).toBeTruthy();
+  expect(screen.getByText('On call')).toBeTruthy();
   fireEvent.keyDown(window, { key: '1' });
   expect(screen.queryByText('● On call')).toBeNull();          // picking an outcome stops the timer
 

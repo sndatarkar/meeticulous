@@ -6,8 +6,9 @@ import {
   adminBadgeStatus, adminPreviewRules, adminRunBadgeEval,
   adminVendorBadges, adminAssignBadge, adminRevokeBadge, adminGetUsers, adminUploadImage,
 } from '../../services/api';
-import { PageHeader, Card, Btn, Badge } from '../../components/admin/ui';
-import { SkeletonRows } from '../../components/admin/ui/Skeleton';
+import Ic from '../../components/admin/Ic';
+import { IC } from '../../components/admin/icons';
+import { PageHeader, Card, Btn, Badge, StatRow, Tabs, FilterBar, SearchBox, Table, TableSkeleton, Pager, usePaged, openDetail } from '../../components/admin/ui';
 
 const STATUS_TONE = {
   draft: 'neutral',
@@ -28,11 +29,23 @@ const EMPTY_FORM = {
   rules: [{ field: 'completed_bookings', operator: '>=', value: '', group_id: 0 }],
 };
 
+const NO_FILTERS = { search: '', type: '', status: '' };
+const CHECK = 'h-4 !min-h-0 !w-4 accent-[var(--mt-maroon)]';
+const LINK = 'text-[13px] font-semibold text-maroon hover:underline adm-focus sm:!min-h-0';
+const count = (n) => (n == null ? '—' : Number(n).toLocaleString('en-IN'));
+const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : '—');
+const day = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+const earned = (list) => list.reduce((a, b) => a + (Number(b.earned_count) || 0), 0);
+
+const hostRows = (data) => (Array.isArray(data) ? data : data?.users || []).filter((u) => u.role === 'host');
+
 const AdminBadges = () => {
   const [badges, setBadges] = useState([]);
   const [meta, setMeta] = useState({ categories: [], fields: [], operators: [] });
-  const [filters, setFilters] = useState({ search: '', type: '', status: '' });
+  const [filters, setFilters] = useState(NO_FILTERS);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [all, setAll] = useState(null);          // every badge, for the cards and tab counts
 
   // create/edit wizard
   const [showForm, setShowForm] = useState(false);
@@ -65,21 +78,33 @@ const AdminBadges = () => {
   // vendor badge management
   const [vendorPanel, setVendorPanel] = useState(null); // { vendor, awards }
   const [vendorQuery, setVendorQuery] = useState('');
-  const [vendorResults, setVendorResults] = useState([]);
+  const [hosts, setHosts] = useState(null);
+  const [searched, setSearched] = useState(false);
   const [assignForm, setAssignForm] = useState({ badge_id: '', reason: '' });
 
+  const filtered = !!(filters.search || filters.type || filters.status);
   const load = useCallback(() => {
     setLoading(true);
     const params = {};
     if (filters.search) params.search = filters.search;
     if (filters.type)   params.type = filters.type;
     if (filters.status) params.status = filters.status;
-    adminListBadges(params).then((r) => setBadges(r.data)).catch(() => toast.error('Failed to load badges'))
+    adminListBadges(params).then((r) => {
+      setBadges(r.data); setFailed(false);
+      if (!Object.keys(params).length) setAll(r.data);
+    }).catch(() => { setFailed(true); toast.error('Failed to load badges'); })
       .finally(() => setLoading(false));
   }, [filters]);
 
   useEffect(() => { adminGetBadgeMeta().then((r) => setMeta(r.data)).catch(() => {}); }, []);
   useEffect(() => { load(); }, [load]);
+  // After a change: refresh the list, and the totals too when the list is filtered.
+  const reload = () => {
+    load();
+    if (filtered) adminListBadges({}).then((r) => setAll(r.data)).catch(() => {});
+  };
+  // The newest hosts, so the section is not empty before a search.
+  useEffect(() => { adminGetUsers({ role: 'host' }).then((r) => setHosts((h) => h ?? hostRows(r.data))).catch(() => setHosts((h) => h ?? [])); }, []); // a search that finished first wins
 
   const openCreate = () => { setEditingId(null); setForm(EMPTY_FORM); setStep(1); setPreview(null); setShowForm(true); };
 
@@ -119,7 +144,7 @@ const AdminBadges = () => {
         await adminCreateBadge(payload);
         toast.success('Badge created');
       }
-      setShowForm(false); load();
+      setShowForm(false); reload();
     } catch (e) {
       toast.error(e?.response?.data?.message || 'Save failed');
     } finally {
@@ -131,7 +156,7 @@ const AdminBadges = () => {
     try {
       await adminBadgeStatus(badge.id, status);
       toast.success(`${badge.name} → ${status}`);
-      load();
+      reload();
     } catch (e) { toast.error(e?.response?.data?.message || 'Status change failed'); }
   };
 
@@ -139,8 +164,7 @@ const AdminBadges = () => {
     if (!vendorQuery.trim()) return;
     try {
       const r = await adminGetUsers({ search: vendorQuery, role: 'host' });
-      const rows = Array.isArray(r.data) ? r.data : r.data?.users || [];
-      setVendorResults(rows.filter((u) => u.role === 'host').slice(0, 8));
+      setHosts(hostRows(r.data)); setSearched(true);
     } catch { toast.error('Host search failed'); }
   };
 
@@ -158,7 +182,7 @@ const AdminBadges = () => {
     try {
       await adminAssignBadge(vendorPanel.vendor.id, assignForm);
       toast.success('Badge assigned');
-      openVendor(vendorPanel.vendor); load();
+      openVendor(vendorPanel.vendor); reload();
     } catch (e) { toast.error(e?.response?.data?.message || 'Assignment failed'); }
   };
 
@@ -168,141 +192,186 @@ const AdminBadges = () => {
     try {
       await adminRevokeBadge(vendorPanel.vendor.id, award.badge_id, reason.trim());
       toast.success('Badge revoked');
-      openVendor(vendorPanel.vendor); load();
+      openVendor(vendorPanel.vendor); reload();
     } catch (e) { toast.error(e?.response?.data?.message || 'Revoke failed'); }
   };
 
-  const manualBadges = badges.filter((b) => b.badge_type === 'manual' && b.status !== 'archived');
+  const manualBadges = (all || badges).filter((b) => b.badge_type === 'manual' && b.status !== 'archived');
+
+  // ── Number cards ──
+  const list = all || [];
+  const active = list.filter((b) => b.status === 'active');
+  const manual = list.filter((b) => b.badge_type === 'manual');
+  const auto = active.filter((b) => b.badge_type === 'automatic');
+  const topEarned = (rows) => [...rows].filter((b) => b.earned_count > 0).sort((a, b) => b.earned_count - a.earned_count).slice(0, 8).map((b) => ({ label: b.name, value: b.earned_count }));
+  const num = (n) => count(all ? n : null);
+  const panel = (d) => (all ? () => openDetail({ subtitle: 'Badges', ...d }) : undefined);
+  const cards = [
+    { label: 'Badges', icon: 'badgeCheck', value: num(list.length), sub: all ? `${count(active.length)} active` : undefined,
+      info: 'Every badge you have made, in any state.',
+      onClick: panel({ title: 'Badges', icon: 'badgeCheck', value: num(list.length), caption: 'In any state',
+        share: { title: 'By status', unit: 'count', items: ['active', 'draft', 'archived'].map((k) => ({ label: cap(k), value: list.filter((b) => b.status === k).length })) } }) },
+    { label: 'Active rules', icon: 'zap', iconColor: 'green', value: num(auto.length), sub: 'Given by the engine',
+      info: 'Active badges that hosts get by themselves when they meet the rules.',
+      onClick: panel({ title: 'Active rules', icon: 'zap', value: num(auto.length), caption: 'Automatic and active', fields: auto.map((b) => ({ label: b.name, value: `${count(b.earned_count)} earned` })) }) },
+    { label: 'Badges given', icon: 'star', iconColor: 'amber', value: num(earned(list)), sub: 'Held by hosts now',
+      info: 'How many badges hosts hold, all badges added up. One host can hold many.',
+      onClick: panel({ title: 'Badges given', icon: 'star', value: num(earned(list)), caption: 'Held by hosts now', share: { title: 'Most earned', unit: 'count', items: topEarned(list) } }) },
+    { label: 'Given by hand', icon: 'userCheck', value: num(earned(manual)), sub: all ? `From ${count(manual.length)} manual badges` : undefined,
+      info: 'Badges your team gave a host with a reason.',
+      onClick: panel({ title: 'Given by hand', icon: 'userCheck', value: num(earned(manual)), caption: 'Manual badges held now', fields: manual.map((b) => ({ label: b.name, value: count(b.earned_count) })) }) },
+  ];
+
+  const openBadge = (b) => openDetail({
+    title: b.name, subtitle: b.badge_categories?.name || 'Badge', icon: 'badgeCheck', badge: cap(b.status), badgeTone: STATUS_TONE[b.status],
+    value: count(b.earned_count), caption: 'Hosts who hold it', description: b.description || undefined,
+    fields: [
+      { label: 'Type', value: cap(b.badge_type) }, { label: 'Category', value: b.badge_categories?.name || '—' },
+      ...(b.is_bas_team ? [{ label: 'Team badge', value: 'Yes' }] : []),
+      ...(b.is_negative ? [{ label: 'Seen by', value: 'Admins only' }] : []),
+    ],
+    actions: [
+      ...(b.status !== 'archived' ? [{ label: 'Archive', onClick: () => setStatus(b, 'archived') }] : []),
+      ...(b.status !== 'active' ? [{ label: 'Activate', onClick: () => setStatus(b, 'active') }] : []),
+      { label: 'Edit badge', onClick: () => openEdit(b) },
+    ],
+  });
+
+  const { rows, pager } = usePaged(badges, 10, filters);
+  const hostPages = usePaged(hosts || [], 5, hosts);
+  const columns = [
+    { key: 'name', label: 'Badge', render: (b) => (
+      <div className="flex items-center gap-2.5">
+        {b.image_url
+          ? <img src={b.image_url} alt="" className="h-8 w-8 rounded-xs border adm-border object-contain p-0.5" />
+          : <span aria-hidden="true" className="adm-badge-info grid h-8 w-8 place-items-center rounded-xs text-[12px] font-bold">{b.name[0]}</span>}
+        <span className="font-semibold adm-t1">{b.name}</span>
+        {b.is_bas_team && <Badge tone="warn">Team</Badge>}
+        {b.is_negative && <Badge tone="danger">Admin only</Badge>}
+      </div>) },
+    { key: 'category', label: 'Category', render: (b) => b.badge_categories?.name || '—' },
+    { key: 'badge_type', label: 'Type', render: (b) => cap(b.badge_type) },
+    { key: 'status', label: 'Status', render: (b) => <Badge tone={STATUS_TONE[b.status]}>{cap(b.status)}</Badge> },
+    { key: 'earned_count', label: 'Earned', className: 'text-right', render: (b) => <span className="font-semibold tabular-nums adm-t1">{count(b.earned_count)}</span> },
+    { key: 'actions', label: <span className="sr-only">Actions</span>, className: 'text-right', render: (b) => (
+      <div className="flex justify-end gap-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+        <button type="button" onClick={() => openEdit(b)} className={LINK}>Edit</button>
+        {b.status !== 'active' && <button type="button" onClick={() => setStatus(b, 'active')} className={LINK}>Activate</button>}
+        {b.status !== 'archived' && <button type="button" onClick={() => setStatus(b, 'archived')} className={LINK}>Archive</button>}
+      </div>) },
+  ];
+  const hostColumns = [
+    { key: 'name', label: 'Host', render: (h) => <div><p className="font-semibold adm-t1">{h.name || 'No name'}</p><p className="text-[12px] adm-t3">{h.email || '—'}</p></div> },
+    { key: 'open', label: <span className="sr-only">Badges</span>, className: 'text-right', render: (h) => (
+      <button type="button" className={LINK} aria-pressed={vendorPanel?.vendor?.id === h.id} onClick={(e) => { e.stopPropagation(); openVendor(h); }}>{vendorPanel?.vendor?.id === h.id ? 'Open now' : 'See badges'}</button>) },
+  ];
+  const kind = (t) => (all ? list.filter((b) => !t || b.badge_type === t).length : undefined);
 
   return (
-    <div>
-      <PageHeader title="Badges" subtitle="Rules-driven host credentialing — all badge logic lives in the database"
+    <>
+    <div className="space-y-5">
+      <PageHeader title="Badges" subtitle="Badges hosts earn from rules, or that your team gives by hand."
         actions={<>
-          <Btn variant="outline" size="sm" onClick={() => adminRunBadgeEval().then((r) => toast.success(`Evaluated: +${r.data.awarded} awarded, -${r.data.revoked} revoked`)).catch(() => toast.error('Evaluation failed'))}>Run Engine Now</Btn>
-          <Btn size="sm" onClick={openCreate}>+ New Badge</Btn>
+          <Btn variant="outline" size="sm" icon="refresh" onClick={() => adminRunBadgeEval().then((r) => toast.success(`Evaluated: +${r.data.awarded} awarded, -${r.data.revoked} revoked`)).catch(() => toast.error('Evaluation failed'))}>Run engine now</Btn>
+          <Btn size="sm" icon="plus" onClick={openCreate}>New badge</Btn>
         </>} />
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-2 mb-4">
-        <input className="fb-input text-sm w-56" placeholder="Search badges…" value={filters.search}
-          onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))} />
-        <div className="w-36"><MeetDropdown size="sm" ariaLabel="Badge type" value={filters.type} placeholder="All types"
-          onChange={(v) => setFilters((f) => ({ ...f, type: v }))}
-          options={[{ value: 'automatic', label: 'Automatic' }, { value: 'manual', label: 'Manual' }]} /></div>
-        <div className="w-36"><MeetDropdown size="sm" ariaLabel="Badge status" value={filters.status} placeholder="All statuses"
-          onChange={(v) => setFilters((f) => ({ ...f, status: v }))}
-          options={[{ value: 'draft', label: 'Draft' }, { value: 'active', label: 'Active' }, { value: 'archived', label: 'Archived' }]} /></div>
-      </div>
+      {failed && (
+        <div role="alert" className="adm-badge-danger flex flex-wrap items-center justify-between gap-3 rounded-sm px-4 py-3 text-[13px]">
+          <span>Could not load the badges. Check your connection and try again.</span>
+          <Btn size="sm" variant="outline" icon="refresh" onClick={load}>Try again</Btn>
+        </div>
+      )}
+      <StatRow loading={loading && !all} cards={cards} />
 
-      {/* Badge list */}
-      <div className="adm-card rounded-xl overflow-hidden mb-8">
-        {loading ? <SkeletonRows /> : (
-          <div className="overflow-x-auto">
-            <table className="adm-table w-full text-sm">
-              <thead>
-                <tr className="text-left text-[12px] adm-t3 border-b adm-border">
-                  <th className="px-4 py-2.5">Badge</th><th className="px-4 py-2.5">Category</th>
-                  <th className="px-4 py-2.5">Type</th><th className="px-4 py-2.5">Status</th>
-                  <th className="px-4 py-2.5">Earned</th><th className="px-4 py-2.5">Flags</th><th className="px-4 py-2.5">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {badges.map((b) => (
-                  <tr key={b.id} className="border-b adm-border last:border-0 adm-hoverable">
-                    <td className="px-4 py-2.5">
-                      <div className="flex items-center gap-2.5">
-                        {b.image_url
-                          ? <img src={b.image_url} alt={b.name} className="w-8 h-8 rounded object-contain border adm-border p-0.5" />
-                          : <div className="w-8 h-8 rounded adm-badge-info flex items-center justify-center text-xs font-bold">{b.name[0]}</div>}
-                        <span className="font-medium adm-t1">{b.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-2.5 text-xs adm-t2">{b.badge_categories?.name || '—'}</td>
-                    <td className="px-4 py-2.5 text-xs capitalize adm-t2">{b.badge_type}</td>
-                    <td className="px-4 py-2.5"><Badge tone={STATUS_TONE[b.status]}><span className="capitalize">{b.status}</span></Badge></td>
-                    <td className="px-4 py-2.5 text-xs font-semibold adm-t1">{b.earned_count}</td>
-                    <td className="px-4 py-2.5 text-[12px] space-x-1">
-                      {b.is_bas_team && <span className="px-1.5 py-0.5 rounded adm-badge-warn font-bold">MTCLS</span>}
-                      {b.is_negative && <span className="px-1.5 py-0.5 rounded adm-badge-danger font-bold">NEG</span>}
-                    </td>
-                    <td className="px-4 py-2.5 text-xs whitespace-nowrap">
-                      <button onClick={() => openEdit(b)} className="text-maroon font-semibold hover:underline mr-3">Edit</button>
-                      {b.status !== 'active' && <button onClick={() => setStatus(b, 'active')} className="text-[color:var(--adm-ok)] font-semibold hover:underline mr-3">Activate</button>}
-                      {b.status !== 'archived' && <button onClick={() => setStatus(b, 'archived')} className="text-[color:var(--adm-warn)] font-semibold hover:underline">Archive</button>}
-                    </td>
-                  </tr>
-                ))}
-                {badges.length === 0 && <tr><td colSpan="7" className="text-center text-sm adm-t3 py-8">No badges match.</td></tr>}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <FilterBar className="!mb-0">
+        <SearchBox className="min-w-[220px] flex-1" placeholder="Search badges…" value={filters.search} onChange={(v) => setFilters((f) => ({ ...f, search: v }))} />
+        <Tabs label="Badge type" value={filters.type} onChange={(v) => setFilters((f) => ({ ...f, type: v }))}
+          options={[['', 'All', kind()], ['automatic', 'Automatic', kind('automatic')], ['manual', 'Manual', kind('manual')]]} />
+        <div className="w-40"><MeetDropdown size="sm" ariaLabel="Badge status" value={filters.status} placeholder="Any status"
+          onChange={(v) => setFilters((f) => ({ ...f, status: v }))}
+          options={[{ value: '', label: 'Any status' }, { value: 'draft', label: 'Draft' }, { value: 'active', label: 'Active' }, { value: 'archived', label: 'Archived' }]} /></div>
+      </FilterBar>
+
+      {loading ? <TableSkeleton rows={6} cols={6} /> : failed ? null : (
+        <Table columns={columns} rows={rows} rowKey={(b) => b.id} onRowClick={openBadge} footer={<Pager {...pager} noun="badges" />}
+          empty={(
+            <div className="px-6 py-12 text-center">
+              <p className="mb-1 text-sm font-semibold adm-t1">{filtered ? 'No badges match' : 'No badges yet'}</p>
+              <p className="mb-4 text-[13px] adm-t3">{filtered ? 'Try another word, type or status.' : 'Make a badge and set the rule that earns it.'}</p>
+              {filtered ? <Btn size="sm" variant="outline" onClick={() => setFilters(NO_FILTERS)}>Clear filters</Btn> : <Btn size="sm" icon="plus" onClick={openCreate}>New badge</Btn>}
+            </div>)} />
+      )}
 
       {/* Vendor badge management */}
-      <Card className="max-w-3xl">
-        <h2 className="text-sm font-bold adm-t1 mb-1">Host Badges</h2>
-        <p className="text-xs adm-t3 mb-3">Search a host to view earned badges and manage manual assignments (reason required, full audit trail).</p>
-        <div className="flex gap-2 mb-3">
-          <input className="fb-input text-sm flex-1" placeholder="Search host by name/email…" value={vendorQuery}
-            onChange={(e) => setVendorQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && searchVendors()} />
-          <Btn variant="outline" size="sm" onClick={searchVendors}>Search</Btn>
+      <section className="space-y-3">
+        <div>
+          <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">Host badges</h2>
+          <p className="text-[13px] adm-t2">See the badges a host has, give one by hand or take it back. Every change needs a reason and is kept in the record.</p>
         </div>
-        {vendorResults.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-4">
-            {vendorResults.map((v) => (
-              <button key={v.id} onClick={() => openVendor(v)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border adm-border ${vendorPanel?.vendor?.id === v.id ? 'bg-maroon text-white' : 'adm-t2 adm-hoverable'}`}>
-                {v.name} <span className="opacity-60">({v.email})</span>
-              </button>
-            ))}
+        <FilterBar className="!mb-0">
+          <SearchBox className="min-w-[220px] flex-1" placeholder="Search host by name or email…" value={vendorQuery} onChange={setVendorQuery}
+            onKeyDown={(e) => e.key === 'Enter' && searchVendors()} />
+          <Btn variant="outline" size="sm" icon="search" onClick={searchVendors}>Search</Btn>
+        </FilterBar>
+        <div className={`grid items-start gap-4 ${vendorPanel ? 'xl:grid-cols-2' : ''}`}>
+          <div className="min-w-0">
+            {hosts === null ? <TableSkeleton rows={4} cols={2} /> : (
+              <Table columns={hostColumns} rows={hostPages.rows} rowKey={(h) => h.id} onRowClick={openVendor}
+                rowClassName={(h) => (vendorPanel?.vendor?.id === h.id ? 'bg-[var(--adm-hover)]' : '')}
+                footer={<Pager {...hostPages.pager} noun={searched ? 'hosts found' : 'newest hosts'} />}
+                empty={<p className="px-6 py-10 text-center text-[13px] adm-t3">{searched ? 'No host matches that search.' : 'Search for a host to see their badges.'}</p>} />
+            )}
           </div>
-        )}
 
-        {vendorPanel && (
-          <div className="border-t adm-border pt-4">
-            <p className="text-sm font-semibold adm-t1 mb-2">{vendorPanel.vendor.name} — badge history</p>
-            <div className="space-y-1.5 mb-4">
-              {vendorPanel.awards.length === 0 && <p className="text-xs adm-t3">No badges yet.</p>}
-              {vendorPanel.awards.map((a) => (
-                <div key={a.id} className={`flex items-center justify-between text-xs px-3 py-2 rounded-lg ${a.revoked_at ? 'bg-[var(--adm-hover)] adm-t3' : 'bg-[var(--adm-ok-bg)]'}`}>
-                  <div>
-                    <span className="font-semibold adm-t1">{a.badges?.name}</span>
-                    <span className="ml-2 adm-t3">
-                      {a.assigned_by ? 'manual' : 'engine'} · {new Date(a.assigned_at).toLocaleDateString('en-IN')}
-                      {a.reason && ` · "${a.reason}"`}
-                      {a.revoked_at && ` · REVOKED ${new Date(a.revoked_at).toLocaleDateString('en-IN')}${a.revocation_reason ? ` ("${a.revocation_reason}")` : ''}`}
-                    </span>
+          {vendorPanel && (
+            <Card className="min-w-0">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h3 className="!mb-0 text-sm font-bold adm-t1">{vendorPanel.vendor.name}: badge history</h3>
+                <button type="button" aria-label="Close" onClick={() => setVendorPanel(null)} className="grid h-9 w-9 shrink-0 place-items-center rounded-sm adm-t2 adm-hoverable adm-focus sm:!min-h-0"><Ic d={IC.x} size={16} /></button>
+              </div>
+              <div className="mb-4 space-y-2">
+                {vendorPanel.awards.length === 0 && <p className="text-[13px] adm-t3">No badges yet.</p>}
+                {vendorPanel.awards.map((a) => (
+                  <div key={a.id} className={`flex items-start justify-between gap-3 rounded-sm border adm-border px-3 py-2.5 text-[13px] ${a.revoked_at ? 'bg-[var(--adm-hover)]' : ''}`}>
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-center gap-2 font-semibold adm-t1">{a.badges?.name}<Badge tone={a.revoked_at ? 'neutral' : 'ok'}>{a.revoked_at ? 'Taken back' : 'Held'}</Badge></p>
+                      <p className="mt-0.5 text-[12px] adm-t3">
+                        {a.assigned_by ? 'Given by hand' : 'Given by the engine'} · {day(a.assigned_at)}{a.reason && ` · “${a.reason}”`}
+                        {a.revoked_at && ` · Taken back ${day(a.revoked_at)}${a.revocation_reason ? ` (“${a.revocation_reason}”)` : ''}`}
+                      </p>
+                    </div>
+                    {!a.revoked_at && a.badges?.badge_type === 'manual' && (
+                      <button type="button" onClick={() => revoke(a)} className={LINK}>Revoke</button>
+                    )}
                   </div>
-                  {!a.revoked_at && a.badges?.badge_type === 'manual' && (
-                    <button onClick={() => revoke(a)} className="text-[color:var(--adm-danger)] font-semibold hover:underline">Revoke</button>
-                  )}
+                ))}
+              </div>
+              <div className="flex flex-wrap items-end gap-3 border-t adm-border pt-4">
+                <div className="min-w-[180px] flex-1">
+                  <p className="mb-1 text-[12px] font-semibold adm-t2">Assign manual badge</p>
+                  <MeetDropdown size="sm" ariaLabel="Assign manual badge" value={assignForm.badge_id} placeholder="Select badge…"
+                    onChange={(v) => setAssignForm((f) => ({ ...f, badge_id: v }))}
+                    options={manualBadges.map((b) => ({ value: b.id, label: b.name }))} />
                 </div>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2 items-end">
-              <div className="flex-1 min-w-[180px]">
-                <label className="block text-[12px] font-semibold adm-t3 mb-1">Assign manual badge</label>
-                <MeetDropdown size="sm" ariaLabel="Assign manual badge" value={assignForm.badge_id} placeholder="Select badge…"
-                  onChange={(v) => setAssignForm((f) => ({ ...f, badge_id: v }))}
-                  options={manualBadges.map((b) => ({ value: b.id, label: b.name }))} />
+                <label className="min-w-[200px] flex-[2]">
+                  <span className="mb-1 block text-[12px] font-semibold adm-t2">Reason (required)</span>
+                  <input className="fb-input text-sm" value={assignForm.reason} onChange={(e) => setAssignForm((f) => ({ ...f, reason: e.target.value }))} placeholder="Why is this badge being assigned?" />
+                </label>
+                <Btn size="sm" onClick={assign}>Assign</Btn>
               </div>
-              <div className="flex-[2] min-w-[220px]">
-                <label className="block text-[12px] font-semibold adm-t3 mb-1">Reason (required)</label>
-                <input className="fb-input text-sm" value={assignForm.reason} onChange={(e) => setAssignForm((f) => ({ ...f, reason: e.target.value }))} placeholder="Why is this badge being assigned?" />
-              </div>
-              <Btn size="sm" onClick={assign}>Assign</Btn>
-            </div>
-          </div>
-        )}
-      </Card>
+            </Card>
+          )}
+        </div>
+      </section>
+    </div>
 
       {/* Create / Edit wizard */}
       {showForm && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-start justify-center overflow-y-auto py-10" onClick={() => setShowForm(false)}>
-          <div className="adm-card rounded-2xl w-full max-w-xl p-6 mx-4" onClick={(e) => e.stopPropagation()}>
+          <div className="adm-card rounded-md w-full max-w-xl p-6 mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold adm-t1">{editingId ? 'Edit Badge' : 'New Badge'}</h2>
+              <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">{editingId ? 'Edit badge' : 'New badge'}</h2>
               <div className="flex gap-1">
                 {[1, 2, 3, 4].map((s) => (
                   <span key={s} className={`w-6 h-1.5 rounded-full ${step >= s ? 'bg-maroon' : 'bg-[var(--adm-border)]'}`} />
@@ -312,7 +381,7 @@ const AdminBadges = () => {
 
             {step === 1 && (
               <div className="space-y-3">
-                <p className="text-xs font-bold adm-t3">Step 1 — Basic information</p>
+                <p className="text-xs font-bold adm-t3">Step 1: Basic information</p>
                 <div><label className="block text-sm font-medium adm-t1 mb-1">Name</label>
                   <input className="fb-input" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} /></div>
                 <div><label className="block text-sm font-medium adm-t1 mb-1">Description</label>
@@ -320,7 +389,7 @@ const AdminBadges = () => {
                 <div>
                   <label className="block text-sm font-medium adm-t1 mb-1">Badge image</label>
                   <div className="flex items-center gap-3">
-                    <div className="w-16 h-16 rounded-xl border adm-border bg-[var(--adm-hover)] flex items-center justify-center overflow-hidden flex-shrink-0 p-1">
+                    <div className="w-16 h-16 rounded-sm border adm-border bg-[var(--adm-hover)] flex items-center justify-center overflow-hidden flex-shrink-0 p-1">
                       {form.image_url
                         ? <img src={form.image_url} alt="badge" className="w-full h-full object-contain" />
                         : <span className="text-[12px] adm-t3 text-center px-1">No image</span>}
@@ -349,7 +418,7 @@ const AdminBadges = () => {
                           title={ic}
                           aria-label={`Select ${ic} icon`}
                           onClick={() => setForm((f) => ({ ...f, image_url: url }))}
-                          className={`w-9 h-9 rounded-lg border p-1 flex items-center justify-center transition-colors ${active ? 'border-maroon bg-blush ring-1 ring-maroon' : 'adm-border adm-hoverable'}`}
+                          className={`w-9 h-9 sm:!min-h-0 rounded-sm border p-1 flex items-center justify-center transition-colors ${active ? 'border-maroon bg-blush ring-1 ring-maroon' : 'adm-border adm-hoverable'}`}
                         >
                           <img src={url} alt={ic} className="w-full h-full object-contain" />
                         </button>
@@ -362,23 +431,23 @@ const AdminBadges = () => {
                     onChange={(v) => setForm((f) => ({ ...f, category_id: v }))}
                     options={meta.categories.map((c) => ({ value: c.id, label: c.name }))} /></div>
                 <div className="flex flex-wrap gap-x-5 gap-y-3 pt-1">
-                  <label className="flex items-center gap-2 text-sm adm-t2"><input type="checkbox" checked={form.is_bas_team} onChange={(e) => setForm((f) => ({ ...f, is_bas_team: e.target.checked }))} /> Team badge</label>
+                  <label className="flex items-center gap-2 text-sm adm-t2"><input type="checkbox" className={CHECK} checked={form.is_bas_team} onChange={(e) => setForm((f) => ({ ...f, is_bas_team: e.target.checked }))} /> Team badge</label>
                   <label className="flex items-center gap-2 text-sm adm-t2">Karma value and starting rarity
                     <select value={form.rarity} onChange={(e) => setForm((f) => ({ ...f, rarity: e.target.value }))} className="rounded-md border adm-border bg-transparent px-2 py-1 text-sm adm-t1">
                       {[['common', 'Common (+10 karma)'], ['uncommon', 'Uncommon (+25)'], ['rare', 'Rare (+50)'], ['very_rare', 'Very rare (+100)'], ['legendary', 'Legendary (+250)']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                     </select>
                   </label>
                   <p className="w-full text-xs adm-t3">Visitors see this label only for badges you give by hand, or until the first host earns one. After that, rarity comes from how many hosts have it. The karma stays as set here.</p>
-                  <label className="flex items-center gap-2 text-sm adm-t2"><input type="checkbox" checked={form.is_negative} onChange={(e) => setForm((f) => ({ ...f, is_negative: e.target.checked }))} /> Negative (admin-only)</label>
+                  <label className="flex items-center gap-2 text-sm adm-t2"><input type="checkbox" className={CHECK} checked={form.is_negative} onChange={(e) => setForm((f) => ({ ...f, is_negative: e.target.checked }))} /> Negative (admin-only)</label>
                 </div>
               </div>
             )}
 
             {step === 2 && (
               <div className="space-y-3">
-                <p className="text-xs font-bold adm-t3">Step 2 — Badge type</p>
+                <p className="text-xs font-bold adm-t3">Step 2: Badge type</p>
                 {['automatic', 'manual'].map((t) => (
-                  <label key={t} className={`flex items-start gap-3 border rounded-xl p-3 cursor-pointer ${form.badge_type === t ? 'border-[color:var(--adm-accent)] bg-[var(--adm-hover)]' : 'adm-border'}`}>
+                  <label key={t} className={`flex items-start gap-3 border rounded-sm p-3 cursor-pointer ${form.badge_type === t ? 'border-[color:var(--adm-accent)] bg-[var(--adm-hover)]' : 'adm-border'}`}>
                     <input type="radio" checked={form.badge_type === t} onChange={() => setForm((f) => ({ ...f, badge_type: t }))} className="mt-1" />
                     <span>
                       <span className="block text-sm font-semibold capitalize adm-t1">{t}</span>
@@ -394,12 +463,12 @@ const AdminBadges = () => {
             {step === 3 && form.badge_type === 'automatic' && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold adm-t3">Step 3 — Rules</p>
+                  <p className="text-xs font-bold adm-t3">Step 3: Rules</p>
                   <div className="flex items-center gap-1 text-xs">
                     <span className="adm-t3">Combine with</span>
                     {['AND', 'OR'].map((l) => (
                       <button key={l} onClick={() => setForm((f) => ({ ...f, rule_logic: l }))}
-                        className={`px-2 py-1 rounded font-bold ${form.rule_logic === l ? 'bg-maroon text-white' : 'adm-chip adm-t3'}`}>{l}</button>
+                        className={`px-2 py-1 sm:!min-h-0 rounded-xs font-bold ${form.rule_logic === l ? 'bg-maroon text-white' : 'adm-chip adm-t3'}`}>{l}</button>
                     ))}
                   </div>
                 </div>
@@ -411,13 +480,13 @@ const AdminBadges = () => {
                       onChange={(v) => setForm((f) => ({ ...f, rules: f.rules.map((x, j) => j === i ? { ...x, operator: v } : x) }))} /></div>
                     <input type="number" className="fb-input text-sm w-28" value={r.value}
                       onChange={(e) => setForm((f) => ({ ...f, rules: f.rules.map((x, j) => j === i ? { ...x, value: e.target.value } : x) }))} />
-                    <button onClick={() => setForm((f) => ({ ...f, rules: f.rules.filter((_, j) => j !== i) }))}
-                      className="text-[color:var(--adm-danger)] hover:text-[color:var(--adm-danger)] text-lg leading-none px-1">×</button>
+                    <button type="button" aria-label={`Remove rule ${i + 1}`} onClick={() => setForm((f) => ({ ...f, rules: f.rules.filter((_, j) => j !== i) }))}
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-sm text-maroon adm-hoverable adm-focus sm:!min-h-0"><Ic d={IC.trash} size={14} /></button>
                   </div>
                 ))}
                 <div className="flex items-center gap-3">
                   <button onClick={() => setForm((f) => ({ ...f, rules: [...f.rules, { field: meta.fields[0] || 'completed_bookings', operator: '>=', value: '', group_id: 0 }] }))}
-                    className="text-xs font-semibold text-maroon hover:underline">+ Add rule</button>
+                    className="inline-flex items-center gap-1 text-[12px] font-semibold text-maroon hover:underline sm:!min-h-0"><Ic d={IC.plus} size={12} />Add rule</button>
                   <Btn variant="outline" size="sm" onClick={runPreview}>Preview eligible hosts</Btn>
                   {preview !== null && <span className="text-xs font-bold text-[color:var(--adm-ok)]">{preview} host(s) would earn this badge now</span>}
                 </div>
@@ -426,9 +495,9 @@ const AdminBadges = () => {
 
             {step === 4 && (
               <div className="space-y-3">
-                <p className="text-xs font-bold adm-t3">Step 4 — Publish</p>
+                <p className="text-xs font-bold adm-t3">Step 4: Publish</p>
                 {['draft', 'active', 'archived'].map((s) => (
-                  <label key={s} className={`flex items-start gap-3 border rounded-xl p-3 cursor-pointer ${form.status === s ? 'border-[color:var(--adm-accent)] bg-[var(--adm-hover)]' : 'adm-border'}`}>
+                  <label key={s} className={`flex items-start gap-3 border rounded-sm p-3 cursor-pointer ${form.status === s ? 'border-[color:var(--adm-accent)] bg-[var(--adm-hover)]' : 'adm-border'}`}>
                     <input type="radio" checked={form.status === s} onChange={() => setForm((f) => ({ ...f, status: s }))} className="mt-1" />
                     <span>
                       <span className="block text-sm font-semibold capitalize adm-t1">{s}</span>
@@ -452,14 +521,14 @@ const AdminBadges = () => {
                 }}>Next</Btn>
               ) : (
                 <Btn size="sm" onClick={save} disabled={saving}>
-                  {saving ? 'Saving…' : editingId ? 'Save Changes' : 'Create Badge'}
+                  {saving ? 'Saving…' : editingId ? 'Save changes' : 'Create badge'}
                 </Btn>
               )}
             </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

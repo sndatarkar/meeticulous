@@ -1,114 +1,232 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { adminGetStats, adminGetBookings, adminGetUsers, adminOpsSummary, adminGetProviderPlanAnalytics, adminGetProviderOverview, adminGetRevenueTrend, adminGetRevenueBreakdown } from '../../services/api';
 import Ic from '../../components/admin/Ic';
-import { IC } from '../../components/admin/adminNav';
+import { IC, sessionCan } from '../../components/admin/adminNav';
 import AdminInsights from './AdminInsights';
-import { PageHeader, Card, StatCard, Badge } from '../../components/admin/ui';
+import {
+  PageHeader, Card, StatRow, GroupCard, Badge, Btn, Table, Tabs, SearchBox, Pager, usePaged,
+  HistoryChart, useHistory, openDetail, TableSkeleton, ChartSkeleton, SkeletonRows, Skeleton,
+} from '../../components/admin/ui';
+import { totalOf, windowOf, todayIst, summarise } from '../../components/admin/ui/chartMath';
+import { hostPanel, bookingPanel } from '../../components/admin/panels';
+import { exportCsv } from '../../components/admin/exportCsv';
 import { planLabel } from '../../utils/themeUtils';
-import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
-const TABS = [
-  { id: 'overview',   label: 'Overview',        to: '/super-dashboard' },
-  { id: 'revenue',    label: 'Revenue',          to: '/super-dashboard/revenue' },
-  { id: 'providers',  label: 'Hosts',            to: '/super-dashboard/providers' },
-  { id: 'bookings',   label: 'Bookings',         to: '/super-dashboard/bookings' },
-  { id: 'pending',    label: 'Pending Actions',  to: '/super-dashboard/pending' },
-  { id: 'insights',   label: 'Insights',         to: '/super-dashboard/insights' },
-];
+// The host growth chart needs analytics.view; this page opens with professionals.view.
+const canSeeAnalytics = () => { try { return sessionCan(JSON.parse(localStorage.getItem('bas_admin') || 'null'), 'analytics.view'); } catch { return false; } };
 
 // Booking status → badge tone. Anything else (pending, no-show) stays a warning, as before.
 const STATUS_TONE = { confirmed: 'ok', completed: 'info', cancelled: 'danger' };
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+const int = (n) => (Number(n) || 0).toLocaleString('en-IN');
+const shortDay = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 // Host plan → display label. normalizeSlug already collapses explorer/legacy to
 // the free tier, so anything not creator/professional/supreme reads as Starter.
 const planLabelOf = (p) => planLabel(p, 'Starter');
 
-const STAT_GRID = 'grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4';
+const OVERVIEW_SERIES = [
+  { key: 'collections', label: 'Collected', unit: 'currency' },
+  { key: 'revenue', label: 'Our revenue', unit: 'currency' },
+  { key: 'bookings', label: 'Bookings', unit: 'count' },
+];
+const REVENUE_SERIES = [
+  { key: 'gross', label: 'Gross', unit: 'currency' },
+  { key: 'bookingFees', label: 'Booking fees', unit: 'currency' },
+  { key: 'subscriptions', label: 'Plan payments', unit: 'currency' },
+  { key: 'tax', label: 'GST', unit: 'currency' },
+];
+const HOST_SERIES = [
+  { key: 'signups', label: 'New hosts' },
+  { key: 'services', label: 'New services' },
+  { key: 'firstPaid', label: 'First paid booking' },
+];
+const BOOKING_SERIES = [
+  { key: 'total', label: 'All bookings' },
+  { key: 'paid', label: 'Paid' },
+  { key: 'other', label: 'Not paid or refunded' },
+];
+const QUEUE_SERIES = [
+  { key: 'emails', label: 'Failed emails' },
+  { key: 'notifications', label: 'Failed messages' },
+  { key: 'reports', label: 'Community reports' },
+];
+
+// Last 30 days of one line, with its change on the 30 before when those are recorded.
+const last30 = (history, key) => {
+  if (!history.rows) return null;
+  const [s] = summarise(history.rows, [{ key, mode: 'sum' }], windowOf('30d', todayIst())).totals;
+  return { total: totalOf(history.rows.slice(-30), { key, mode: 'sum' }), change: s?.change ?? null };
+};
+const trendOf = (l) => (l?.change == null ? undefined : { text: `${Math.abs(l.change).toFixed(1)}%`, dir: l.change >= 0 ? 'up' : 'down' });
 
 // ── Shortcut card (icon, title, one line) ─────────────────────
 const QuickLink = ({ to, title, desc, icon }) => (
-  <Link to={to} className="flex items-center gap-4 adm-card rounded-lg p-4 transition-colors hover:bg-[var(--adm-card-hover)] adm-focus">
-    <span className="w-10 h-10 rounded-sm adm-badge-info flex items-center justify-center flex-shrink-0">
-      <Ic d={IC[icon]} size={17} />
+  <Link to={to} className="flex items-center gap-3.5 adm-card rounded-md px-4 py-3.5 transition-colors hover:bg-[var(--adm-card-hover)] adm-focus">
+    <span className="w-10 h-10 rounded-full adm-badge-info flex items-center justify-center flex-shrink-0">
+      <Ic d={IC[icon]} size={16} />
     </span>
     <span className="min-w-0">
       <span className="block font-semibold adm-t1 text-sm">{title}</span>
       <span className="block text-[12px] adm-t3 mt-0.5">{desc}</span>
     </span>
-    <Ic d={IC.chevR} size={16} className="adm-t3 ml-auto" />
+    <Ic d={IC.arrow} size={16} className="adm-t3 ml-auto" />
   </Link>
-);
-
-// ── Segmented control (chart period / granularity) ────────────
-const Segments = ({ label, options, value, onChange }) => (
-  <div role="group" aria-label={label} className="flex flex-wrap gap-0.5 rounded-sm bg-[var(--adm-hover)] p-0.5">
-    {options.map(([k, lbl]) => (
-      <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)}
-        className={`px-3 py-1.5 rounded-sm text-[12px] font-medium transition-colors adm-focus ${value === k ? 'adm-card adm-t1' : 'border border-transparent adm-t2'}`}>
-        {lbl}
-      </button>
-    ))}
-  </div>
 );
 
 // ── Attention queue pieces (Overview + Pending) ───────────────
 // ops is null when the summary failed to load: that must never read as "nothing pending".
 const OpsNotice = ({ failed }) => (
-  <Card className="flex items-center gap-4">
-    <span className={`w-10 h-10 rounded-sm flex items-center justify-center flex-shrink-0 ${failed ? 'adm-badge-danger' : 'adm-badge-ok'}`}>
-      <Ic d={failed ? IC.alert : IC.check} size={18} />
-    </span>
+  <div className={`flex items-center gap-3 rounded-md px-4 py-3 text-[13px] ${failed ? 'adm-badge-danger' : 'adm-badge-ok'}`}>
+    <Ic d={failed ? IC.alert : IC.check} size={16} />
     <div role={failed ? 'alert' : undefined}>
-      <p className="font-semibold adm-t1">{failed ? "Couldn't load pending actions" : 'All clear'}</p>
-      <p className="text-sm adm-t2">{failed ? 'Refresh the page to check what is waiting.' : 'Nothing needs attention right now.'}</p>
+      <span className="font-semibold">{failed ? "Couldn't load pending actions" : 'All clear'}</span>
+      <span className="ml-2 adm-t2">{failed ? 'Refresh the page to check what is waiting.' : 'Nothing needs attention right now.'}</span>
     </div>
-  </Card>
-);
-
-const AttentionLink = ({ item, showCount = true, note = 'Needs attention', onClick }) => {
-  const tone = !showCount ? 'neutral' : item.severity === 'danger' ? 'danger' : 'warn';
-  return (
-    <Link to={item.to} onClick={onClick}
-      className="adm-card rounded-lg px-4 py-3.5 flex items-center gap-3.5 transition-colors hover:bg-[var(--adm-card-hover)] adm-focus">
-      <span className={`w-10 h-10 rounded-sm flex items-center justify-center flex-shrink-0 adm-badge-${tone}`}>
-        <Ic d={showCount ? IC.alert : IC.check} size={16} />
-      </span>
-      <span className="flex-1 min-w-0">
-        <span className="block font-semibold adm-t1 text-sm">{item.label}</span>
-        <span className="block text-[12px] adm-t3 mt-0.5">{note}</span>
-      </span>
-      {showCount && <span className="text-xl font-bold adm-t1 tabular-nums">{item.count.toLocaleString('en-IN')}</span>}
-      <Ic d={IC.chevR} size={16} className="adm-t3" />
-    </Link>
-  );
-};
-
-// ── Empty state ───────────────────────────────────────────────
-const Empty = ({ icon, title, desc }) => (
-  <div className="flex flex-col items-center justify-center py-20 text-center">
-    <div className="w-14 h-14 rounded-2xl bg-[var(--adm-hover)] flex items-center justify-center mb-4">
-      <Ic d={IC[icon]} size={22} className="adm-t3" />
-    </div>
-    <p className="text-base font-semibold adm-t2 mb-1">{title}</p>
-    <p className="text-sm adm-t3 max-w-xs">{desc}</p>
   </div>
 );
 
+// ── Empty state ───────────────────────────────────────────────
+const Empty = ({ icon, title, desc }) => (
+  <div className="flex flex-col items-center justify-center py-16 text-center">
+    <div className="w-12 h-12 rounded-md bg-[var(--adm-hover)] flex items-center justify-center mb-3">
+      <Ic d={IC[icon]} size={20} className="adm-t3" />
+    </div>
+    <p className="text-sm font-semibold adm-t2 mb-1">{title}</p>
+    <p className="text-[13px] adm-t3 max-w-xs">{desc}</p>
+  </div>
+);
+
+// ── Recent hosts (Overview + Hosts) ───────────────────────────
+const HOST_FILTERS = [['all', 'All'], ['verified', 'Verified'], ['unverified', 'Not verified'], ['pro', 'Paid plan']];
+const HOST_TEST = { all: () => true, verified: (h) => h.is_verified, unverified: (h) => !h.is_verified, pro: (h) => planLabelOf(h.plan) !== 'Starter' };
+
+const RecentHosts = () => {
+  const navigate = useNavigate();
+  const [hosts, setHosts] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [filter, setFilter] = useState('all');
+  const [q, setQ] = useState('');
+  useEffect(() => {
+    adminGetUsers({ page: 1, limit: 50, role: 'host' })
+      .then((r) => setHosts(r.data.users || []))
+      .catch(() => setFailed(true));
+  }, []);
+  const list = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return (hosts || []).filter((h) => HOST_TEST[filter](h)
+      && (!term || [h.name, h.username, h.email].some((v) => String(v || '').toLowerCase().includes(term))));
+  }, [hosts, filter, q]);
+  const { rows, pager } = usePaged(list, 5, `${filter}|${q}`);
+  const columns = [
+    { key: 'host', label: 'Host', render: (h) => (
+      <div className="flex items-center gap-3">
+        <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-maroon text-[12px] font-bold text-white">{(h.name || h.email || '?')[0].toUpperCase()}</span>
+        <span className="min-w-0"><span className="block font-semibold adm-t1">{h.name || '—'}</span><span className="block text-[12px] adm-t3">@{h.username || h.email}</span></span>
+      </div>) },
+    { key: 'plan', label: 'Plan', render: (h) => <Badge tone={planLabelOf(h.plan) === 'Starter' ? 'neutral' : 'info'}>{planLabelOf(h.plan)}</Badge> },
+    { key: 'joined', label: 'Joined', className: 'whitespace-nowrap tabular-nums', render: (h) => (h.created_at ? shortDay(h.created_at) : '—') },
+    { key: 'status', label: 'Status', render: (h) => <Badge tone={h.is_verified ? 'ok' : 'warn'}>{h.is_verified ? 'Verified' : 'Not verified'}</Badge> },
+    { key: 'action', label: 'Action', className: 'text-right', render: (h) => (h.is_verified
+      ? <span className="text-[12px] font-semibold text-maroon">View</span>
+      : <Btn size="sm" onClick={(e) => { e.stopPropagation(); navigate('/admin/providers/pending'); }}>Review</Btn>) },
+  ];
+  return (
+    <section aria-labelledby="recent-hosts">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="recent-hosts" className="!mb-0 text-base leading-6 font-bold adm-t1">Recent hosts</h2>
+          <p className="text-[12px] adm-t3">The newest 50 hosts. Press a row for the full picture. <Link to="/admin/providers/active" className="font-semibold text-maroon hover:underline">View all</Link></p>
+        </div>
+        <div className="flex max-w-full flex-wrap items-center gap-2">
+          <SearchBox value={q} onChange={setQ} placeholder="Name, handle or email" className="w-full sm:w-56" />
+          <Tabs label="Filter hosts" options={HOST_FILTERS} value={filter} onChange={setFilter} />
+        </div>
+      </div>
+      {failed ? <Card><p role="alert" className="text-[13px] text-[color:var(--adm-danger)]">Couldn't load hosts. Refresh the page to try again.</p></Card>
+        : !hosts ? <TableSkeleton rows={5} cols={5} />
+          : (
+            <Table columns={columns} rows={rows} rowKey={(h) => h.id} onRowClick={(h) => openDetail(hostPanel(h))}
+              footer={<Pager {...pager} noun="hosts" />}
+              empty={hosts.length ? <Empty icon="search" title="No host matches" desc="Change the search or the filter." />
+                : <Empty icon="building" title="No hosts yet" desc="Hosts will appear here once they register." />} />
+          )}
+    </section>
+  );
+};
+
 // ── Overview Tab ──────────────────────────────────────────────
-const OverviewTab = ({ stats, ops }) => {
+const OverviewTab = ({ stats, ops, loading }) => {
+  const history = useHistory('overview');
+  const navigate = useNavigate();
   const s = stats || {};
-  const num = (v) => (stats ? (v || 0).toLocaleString() : '—');
+  const num = (v) => (stats ? int(v) : '—');
   const waiting = (ops?.attention || []).filter(i => i.count > 0);
+  const toVerify = waiting.find((i) => i.key === 'pending_verifications')?.count || 0;
+  const money = last30(history, 'revenue');
+  const made = last30(history, 'bookings');
+  const notPaid = Math.max(0, (s.bookings || 0) - (s.confirmed || 0) - (s.cancelled || 0));
+  const trendRows = (keys) => (history.rows ? { rows: history.rows, series: OVERVIEW_SERIES.filter((x) => keys.includes(x.key)) } : undefined);
+
   const cards = [
-    { label: 'Platform Revenue', value: stats ? inr(s.revenue) : '—', icon: 'rupee', iconColor: 'green', to: '/super-dashboard/revenue' },
-    { label: 'Total Bookings',   value: num(s.bookings), icon: 'calendar', to: '/super-dashboard/bookings' },
-    { label: 'Active Hosts',     value: num(s.vendors),  icon: 'building', to: '/super-dashboard/providers' },
-    { label: 'Total Users',      value: num(s.users),    icon: 'users' },
-    { label: 'Active Services',  value: num(s.services), icon: 'grid', to: '/admin/services' },
-    { label: 'Pending Actions',  value: ops ? (ops.totalAttention ?? 0).toLocaleString() : '—', icon: 'alert', iconColor: ops?.totalAttention ? 'amber' : 'neutral', to: '/super-dashboard/pending' },
+    { label: 'Platform Revenue', value: stats ? inr(s.revenue) : '—', icon: 'rupee', iconColor: 'green',
+      trend: trendOf(money), sub: money && `${inr(money.total)} in 30 days`,
+      info: 'What we keep from paid bookings: platform fee plus commission, without GST. Plan payments are counted separately.',
+      onClick: () => openDetail({
+        title: 'Platform revenue', subtitle: 'All time, demo bookings left out', icon: 'rupee', value: stats ? inr(s.revenue) : '—', caption: 'From paid bookings',
+        description: 'Platform fee plus commission on every paid booking, without GST. GST is money we pass on, not money we earn.',
+        trend: trendRows(['collections', 'revenue']),
+        share: { title: 'Where our income comes from', unit: 'currency', items: [{ label: 'Bookings', value: s.platformFeeRevenue || 0 }, { label: 'Plan payments', value: s.subscriptionRevenue || 0 }] },
+        fields: stats && [{ label: 'Paid by guests (before our fee)', value: inr(s.gmv) }, { label: 'Booking income', value: inr(s.platformFeeRevenue ?? s.revenue), tone: 'ok' },
+          { label: 'Plan payments, after gateway fees', value: inr(s.subscriptionRevenue) }, { label: 'Paid bookings', value: int(s.confirmed) }, { label: 'Paying guests', value: int(s.payingCustomers) }],
+        actions: [{ label: 'Open revenue', to: '/super-dashboard/revenue' }],
+      }) },
+    { label: 'Total Bookings', value: num(s.bookings), icon: 'calendar',
+      trend: trendOf(made), sub: stats && `${int(s.confirmed)} paid · ${int(notPaid)} not paid`,
+      info: 'Every booking ever made, paid or not. Demo bookings are left out.',
+      onClick: () => openDetail({
+        title: 'Total bookings', subtitle: 'All time', icon: 'calendar', value: num(s.bookings), caption: 'Demo bookings left out',
+        trend: trendRows(['bookings']),
+        share: { title: 'By payment', unit: 'count', items: [{ label: 'Paid', value: s.confirmed || 0 }, { label: 'Not paid', value: notPaid }, { label: 'Refunded', value: s.cancelled || 0 }] },
+        fields: stats && [{ label: 'Paid', value: int(s.confirmed), tone: 'ok' }, { label: 'Not paid', value: int(notPaid) }, { label: 'Refunded', value: int(s.cancelled) },
+          { label: 'Paid and completed', value: int(s.completedPaidBookings) }, { label: 'Open disputes', value: int(s.disputed), tone: s.disputed ? 'danger' : undefined }],
+        actions: [{ label: 'Open bookings', to: '/super-dashboard/bookings' }],
+      }) },
+    { label: 'Active Hosts', value: num(s.vendors), icon: 'building',
+      trend: toVerify ? { text: int(toVerify), dir: 'flat' } : undefined, sub: toVerify ? 'waiting for verification' : 'registered hosts',
+      info: 'Everyone with a host account, on any plan.',
+      onClick: () => openDetail({
+        title: 'Active hosts', subtitle: 'All registered hosts', icon: 'building', value: num(s.vendors), caption: 'On any plan',
+        actions: [{ label: 'Open hosts', to: '/super-dashboard/providers' }],
+        load: async () => {
+          const { data: o } = await adminGetProviderOverview();
+          return {
+            share: { title: 'Paying or free', unit: 'count', items: [{ label: 'Paid for a plan', value: o.premiumHosts || 0 }, { label: 'Free', value: o.freeHosts || 0 }] },
+            fields: [{ label: 'Not verified', value: int(o.unverifiedHosts), tone: o.unverifiedHosts ? 'warn' : undefined }, { label: 'Suspended', value: int(o.suspendedHosts) },
+              { label: 'Joined in 30 days', value: int(o.newHosts30) }, { label: 'Got a booking in 30 days', value: int(o.activeHosts30) }, { label: 'Never booked', value: int(o.zeroBookingHosts) }],
+          };
+        },
+      }) },
+    { label: 'Pending Actions', value: ops ? int(ops.totalAttention) : '—', icon: 'alert', iconColor: ops?.totalAttention ? 'red' : 'neutral', highlight: !!ops?.totalAttention,
+      trend: ops && (ops.totalAttention ? { text: 'Needs attention', dir: 'down' } : { text: 'Nothing waiting', dir: 'up' }),
+      sub: waiting.slice(0, 2).map((i) => `${int(i.count)} ${i.label.toLowerCase()}`).join(' · '),
+      info: 'Everything waiting for a person: payouts, failed messages, unpaid bookings, reviews, reports and new hosts.',
+      onClick: () => (ops ? openDetail({
+        title: 'Pending actions', subtitle: 'What is waiting right now', icon: 'alert', value: int(ops.totalAttention), caption: 'Across all queues',
+        badge: ops.totalAttention ? 'Needs attention' : 'All clear', badgeTone: ops.totalAttention ? 'danger' : 'ok',
+        share: { title: 'By queue', unit: 'count', items: waiting.map((i) => ({ label: i.label, value: i.count })) },
+        fields: ops.attention.map((i) => ({ label: i.label, value: int(i.count), tone: i.count ? (i.severity === 'danger' ? 'danger' : 'warn') : undefined })),
+        actions: [{ label: 'Open pending actions', to: '/super-dashboard/pending' }],
+      }) : navigate('/super-dashboard/pending')) },
+  ];
+
+  const more = [
+    { label: 'Total Users', value: num(s.users), icon: 'users', tone: 'ok', to: '/admin/guest360' },
+    { label: 'Active Services', value: num(s.services), icon: 'layers', tone: 'info', to: '/admin/services' },
+    { label: 'Host Activation', value: 'Open', icon: 'trendUp', to: '/admin/activation' },
+    { label: 'Disputes', value: stats ? `${int(s.disputed)} open` : '—', icon: 'shieldOk', to: '/admin/support/disputes' },
   ];
 
   const manage = [
@@ -120,26 +238,37 @@ const OverviewTab = ({ stats, ops }) => {
   ];
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       {/* What is waiting comes first. Server counts, same as the Pending Actions total:
           "Cleared for today" only hides badges on the Pending tab. */}
-      <section aria-labelledby="attention-title">
-        <div className="flex items-center gap-2 mb-3">
-          <h2 id="attention-title" className="!mb-0 text-lg leading-6 font-semibold adm-t1">Needs attention</h2>
-          {waiting.length > 0 && (
-            <Link to="/super-dashboard/pending" className="ml-auto text-[13px] font-medium text-maroon adm-focus rounded-sm">View all</Link>
-          )}
-        </div>
-        {waiting.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            {waiting.map(item => <AttentionLink key={item.key} item={item} />)}
-          </div>
-        ) : <OpsNotice failed={!ops} />}
-      </section>
+      {loading ? <Skeleton className="h-12 w-full !rounded-md" /> : waiting.length > 0 ? (
+        <section aria-labelledby="attention-title" className="adm-badge-info flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border adm-border px-4 py-3 text-[13px]">
+          <h2 id="attention-title" className="!mb-0 text-[13px] leading-5 font-bold text-[color:var(--adm-accent)]">Needs attention</h2>
+          {waiting.map((item) => (
+            <Link key={item.key} to={item.to} className="rounded-sm adm-t1 adm-focus">
+              <strong className="tabular-nums">{int(item.count)}</strong> <span className="underline underline-offset-2">{item.label}</span>
+            </Link>
+          ))}
+          <Link to="/super-dashboard/pending" className="ml-auto rounded-sm font-semibold text-[color:var(--adm-accent)] adm-focus">View all</Link>
+        </section>
+      ) : <OpsNotice failed={!ops} />}
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-        {cards.map(c => <StatCard key={c.label} {...c} />)}
+      <StatRow cards={cards} loading={loading} className="!mb-0" />
+
+      <HistoryChart history={history} title="Collections, revenue and bookings" subtitle="Compare the lines over any period. Everything is counted from real payments."
+        series={OVERVIEW_SERIES} note="Collected includes GST and the host's share. Our revenue is what we keep, without GST." />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        {more.map((m) => (
+          <Link key={m.label} to={m.to} className={`flex items-center justify-between gap-3 rounded-md border adm-border px-4 py-3 text-[13px] transition-colors adm-focus ${m.tone ? `adm-badge-${m.tone}` : 'adm-card adm-hoverable'}`}>
+            <span className="inline-flex items-center gap-2 font-medium"><Ic d={IC[m.icon]} size={15} />{m.label}</span>
+            {loading ? <Skeleton className="h-4 w-10" />
+              : <span className="inline-flex items-center gap-1.5 font-bold adm-t1 tabular-nums">{m.value}<Ic d={IC.chevR} size={13} className="adm-t3" /></span>}
+          </Link>
+        ))}
       </div>
+
+      <RecentHosts />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
         {manage.map(item => <QuickLink key={item.to} {...item} />)}
@@ -213,10 +342,10 @@ const RevenueTrendChart = () => {
     <Card className="sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
         <div>
-          <p className="text-sm font-semibold adm-t1">Gross revenue trend</p>
+          <p className="font-display text-base font-bold adm-t1">Gross revenue by week, month or quarter</p>
           <p className="text-[12px] adm-t3 mt-0.5">Gross = Total + tax, per period · since 30 Jun 2026 · tap a point for the breakdown</p>
         </div>
-        <Segments label="Trend period" options={TREND_GRAN} value={gran} onChange={setGran} />
+        <Tabs label="Trend period" options={TREND_GRAN} value={gran} onChange={setGran} />
       </div>
 
       <p className="text-2xl font-bold adm-t1 tabular-nums mt-2 mb-4">{inr(total)}
@@ -226,7 +355,7 @@ const RevenueTrendChart = () => {
       {err ? (
         <div className="py-10 text-center text-[12px] adm-t3">Couldn't load trend data.</div>
       ) : !data ? (
-        <div className="py-10 text-center text-[12px] adm-t3">Loading trend…</div>
+        <ChartSkeleton height={200} />
       ) : total === 0 ? (
         <div className="py-10 text-center text-[12px] adm-t3">No revenue in this window yet.</div>
       ) : (
@@ -292,67 +421,76 @@ const RevenueTrendChart = () => {
 };
 
 // ── Revenue Tab ───────────────────────────────────────────────
-// 10 cards over 3 rows: revenue streams → lifetime averages → 30-Jun cohort LTV.
+// Three cards: revenue streams, lifetime averages, 30-Jun cohort LTV.
 const inr0 = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 
-const RevenueTab = ({ stats }) => {
+const RevenueTab = () => {
+  const history = useHistory('revenue');
   const [rb, setRb] = useState(null);
   const [err, setErr] = useState(false);
   useEffect(() => { adminGetRevenueBreakdown().then(r => setRb(r.data)).catch(() => setErr(true)); }, []);
   const b = rb || {};
 
-  // Loading shows "…", a failed fetch shows "—" — never a misleading ₹0.
+  // A failed fetch shows "—", never a misleading ₹0.
   const loading = !rb && !err;
-  const money = (v) => (loading ? '…' : err ? '—' : inr(v));
-  const money0 = (v) => (loading ? '…' : err ? '—' : inr0(v));
-
-  // Row 1 — revenue streams. Gross = Total + taxes; Total = net income (money kept).
-  const revenueCards = [
-    { label: 'Gross Revenue',        value: money(b.grossRevenue), icon: 'rupee', iconColor: 'green' },
-    { label: 'Total Revenue',        value: money(b.totalRevenue), icon: 'rupee', iconColor: 'green' },
-    { label: 'Subscription Revenue', value: money(b.subscriptionRevenue), icon: 'rupee' },
-    { label: 'Platform Fee Revenue', value: money(b.platformFeeRevenue), icon: 'rupee' },
-  ];
-  // Row 2 — average values (rounded to whole ₹).
-  const avgCards = [
-    { label: 'Avg Revenue / Host',    value: money0(b.ltvPerHost), icon: 'rupee' },
-    { label: 'Avg Revenue / Guest',   value: money0(b.ltvPerGuest), icon: 'rupee' },
-    { label: 'Avg Revenue / Booking', value: money0(b.revenuePerBooking), icon: 'rupee' },
-    { label: 'Avg Revenue / Week',    value: money0(b.revenuePerWeek), icon: 'rupee' },
-  ];
-  // Row 3 — post-launch registered-user cohort.
-  const cohortCards = [
-    { label: 'LTV / Registered User', value: money0(b.ltvPerRegisteredUser), icon: 'rupee' },
-    { label: 'Govt Tax', value: money(b.govtExtorted), icon: 'rupee', iconColor: 'neutral' },
-  ];
+  const money = (v) => (err ? '—' : inr(v));
+  const money0 = (v) => (err ? '—' : inr0(v));
+  const count = (v) => (err || v == null ? '—' : int(v));
+  const netPct = b.grossRevenue > 0 ? Math.round((b.totalRevenue / b.grossRevenue) * 100) : null;
+  const trend = history.rows ? { rows: history.rows, series: REVENUE_SERIES } : undefined;
 
   return (
     <div className="space-y-6">
-      <p className="text-[12px] adm-t3 -mb-2">
-        All figures from <span className="font-semibold adm-t2">30 Jun 2026, 00:00 IST</span> (monetization start). Earlier test payments are excluded.
-      </p>
       {err && (
         <p role="alert" className="text-[13px] font-medium text-[color:var(--adm-danger)]">Couldn't load revenue — retry in a moment (server may be waking up).</p>
       )}
-      <div className={STAT_GRID}>
-        {revenueCards.map(c => <StatCard key={c.label} {...c} />)}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Gross = Total + taxes; Total = net income (money kept). */}
+        <GroupCard loading={loading} label="Gross Revenue" icon="rupee" value={money(b.grossRevenue)}
+          sub={netPct != null && `${netPct}% ours · ${100 - netPct}% tax`}
+          bar={rb && [{ label: 'Ours', value: b.totalRevenue, tone: 'ok' }, { label: 'Tax', value: b.govtExtorted, tone: 'danger' }]}
+          parts={[{ label: 'Total Revenue', value: money(b.totalRevenue), tone: 'ok' }, { label: 'Platform Fee Revenue', value: money(b.platformFeeRevenue) },
+            { label: 'Subscription Revenue', value: money(b.subscriptionRevenue) }, { label: 'Govt Tax', value: money(b.govtExtorted), tone: 'danger' }]}
+          onClick={() => openDetail({
+            title: 'Gross revenue', subtitle: 'Since 30 Jun 2026', icon: 'rupee', value: money(b.grossRevenue), caption: `Ours: ${money(b.totalRevenue)}`,
+            description: 'Booking fees and plan payments with GST included. GST is held for the government, so only the total below is ours.', trend,
+            share: rb && { title: 'What it is made of', unit: 'currency', items: [{ label: 'Booking fees', value: b.platformFeeRevenue }, { label: 'Plan payments', value: b.subscriptionRevenue }, { label: 'GST', value: b.govtExtorted }] },
+            fields: [{ label: 'Total revenue', value: money(b.totalRevenue), tone: 'ok' }, { label: 'Platform fee revenue', value: money(b.platformFeeRevenue) }, { label: 'Subscription revenue', value: money(b.subscriptionRevenue) }, { label: 'Govt tax', value: money(b.govtExtorted), tone: 'danger' }],
+            actions: [{ label: 'Open ledger', to: '/admin/finance/ledger' }],
+          })} />
+        {/* Average values (rounded to whole ₹). */}
+        <GroupCard loading={loading} label="Avg Revenue / Host" icon="building" note={b.payingHosts != null && `${int(b.payingHosts)} paying hosts`} value={money0(b.ltvPerHost)}
+          caption="What we have earned from each host who has brought in money"
+          parts={[{ label: 'Avg / Guest', value: money0(b.ltvPerGuest) }, { label: 'Avg / Booking', value: money0(b.revenuePerBooking) }, { label: 'Avg / Week', value: money0(b.revenuePerWeek) }]}
+          onClick={() => openDetail({
+            title: 'Average revenue', subtitle: 'Since 30 Jun 2026', icon: 'building', value: money(b.ltvPerHost), caption: 'Per paying host',
+            fields: [{ label: 'Per paying host', value: money(b.ltvPerHost) }, { label: 'Per paying guest', value: money(b.ltvPerGuest) }, { label: 'Per paid booking', value: money(b.revenuePerBooking) }, { label: 'Per week', value: money(b.revenuePerWeek) },
+              { label: 'Paying hosts', value: count(b.payingHosts) }, { label: 'Paying guests', value: count(b.payingGuests) }, { label: 'Paid bookings', value: count(b.paidBookings) }, { label: 'Weeks counted', value: count(b.weeksSinceStart) }],
+            notes: ['Guest and booking averages use booking fees only. Host and week averages also count plan payments.'],
+            actions: [{ label: 'Open hosts', to: '/super-dashboard/providers' }],
+          })} />
+        {/* Post-launch registered-user cohort. */}
+        <GroupCard loading={loading} label="LTV / Registered User" icon="users" note={b.registeredCohort != null && `${int(b.registeredCohort)} users`} value={money0(b.ltvPerRegisteredUser)}
+          caption="Only people who signed up on or after 30 Jun 2026"
+          parts={[{ label: 'Paid bookings', value: count(b.paidBookings) }, { label: 'Paying hosts', value: count(b.payingHosts) }, { label: 'Paying guests', value: count(b.payingGuests) }]}
+          onClick={() => openDetail({
+            title: 'Lifetime value per user', subtitle: 'People who joined since 30 Jun 2026', icon: 'users', value: money(b.ltvPerRegisteredUser), caption: `${count(b.registeredCohort)} registered users`,
+            description: 'Revenue from everyone who signed up since we started charging, divided by how many of them there are. Most have not paid yet, so this is low by design.',
+            fields: [{ label: 'Registered users', value: count(b.registeredCohort) }, { label: 'Paying guests', value: count(b.payingGuests) }, { label: 'Paying hosts', value: count(b.payingHosts) }, { label: 'Paid bookings', value: count(b.paidBookings) }],
+            actions: [{ label: 'Open fee settings', to: '/admin/settings' }],
+          })} />
       </div>
-
-      <div className={STAT_GRID}>
-        {avgCards.map(c => <StatCard key={c.label} {...c} />)}
-      </div>
-
-      <div className={STAT_GRID}>
-        {cohortCards.map(c => <StatCard key={c.label} {...c} />)}
-      </div>
-
-      <RevenueTrendChart />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
         <QuickLink to="/admin/finance/journal" title="Accounting Journal" desc="View double-entry ledger" icon="file" />
-        <QuickLink to="/admin/bookings" title="Refunds & Bookings" desc="Issue policy or full refunds" icon="calendar" />
+        <QuickLink to="/admin/bookings" title="Refunds & Bookings" desc="Issue policy or full refunds" icon="refresh" />
         <QuickLink to="/admin/finance/payouts" title="Payouts" desc="Approve & release" icon="rupee" />
       </div>
+
+      <HistoryChart history={history} title="Revenue stream comparison" subtitle="Gross, booking fees, plan payments and GST over any period" parts={['bookingFees', 'subscriptions', 'tax']}
+        series={REVENUE_SERIES} note="Gross is booking fees plus plan payments plus GST." />
+
+      <RevenueTrendChart />
     </div>
   );
 };
@@ -401,7 +539,7 @@ const PlanSharePie = ({ distribution }) => {
 
   return (
     <Card>
-      <p className="text-sm font-semibold adm-t1 mb-0.5">Plan Share</p>
+      <p className="font-display text-base font-bold adm-t1 mb-0.5">Plan Share</p>
       <p className="text-[12px] adm-t3 mb-4">Hosts by subscription plan</p>
       {total === 0 ? (
         <div className="py-10 text-center text-[12px] adm-t3">No hosts on any plan yet.</div>
@@ -482,11 +620,11 @@ const PlanEarningsBars = ({ planContracted, planEarnings, period, onPeriod }) =>
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
         <div>
-          <p className="text-sm font-semibold adm-t1 mb-0.5">Earnings by Plan</p>
+          <p className="font-display text-base font-bold adm-t1 mb-0.5">Earnings by Plan</p>
           <p className="text-[12px] adm-t3">Contracted plan value vs cash actually collected</p>
         </div>
         {onPeriod && (
-          <Segments label="Collected in" options={EARN_PERIODS} value={period} onChange={onPeriod} />
+          <Tabs label="Collected in" options={EARN_PERIODS} value={period} onChange={onPeriod} />
         )}
       </div>
 
@@ -547,168 +685,159 @@ const periodSince = (key) => {
 };
 
 const ProvidersTab = () => {
-  const [providers, setProviders] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [analytics, setAnalytics] = useState(null);
   const [period, setPeriod] = useState('all');
   const [ov, setOv] = useState(null);
   const [ovErr, setOvErr] = useState(false);
 
   useEffect(() => {
-    adminGetUsers({ page: 1, limit: 10, role: 'host' })
-      .then(r => setProviders(r.data.users || []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
     adminGetProviderOverview().then(r => setOv(r.data)).catch(() => setOvErr(true));
   }, []);
 
+  const [planErr, setPlanErr] = useState(false);
   useEffect(() => {
     adminGetProviderPlanAnalytics({ since: periodSince(period) })
-      .then(r => setAnalytics(r.data))
-      .catch(() => {});
+      .then(r => { setAnalytics(r.data); setPlanErr(false); })
+      .catch(() => setPlanErr(true));
   }, [period]);
 
   const o = ov || {};
-  const ovLoading = !ov && !ovErr;
-  const num = (v) => (ovLoading ? '…' : ovErr ? '—' : (Number(v) || 0).toLocaleString('en-IN'));
-  const money = (v) => (ovLoading ? '…' : ovErr ? '—' : inr(v));
-  const pct = (v) => (ovLoading ? '…' : ovErr ? '—' : `${Number(v) || 0}%`);
+  const num = (v) => (ovErr ? '—' : int(v));
+  const money = (v) => (ovErr ? '—' : inr(v));
+  const pct = (v) => (ovErr ? '—' : `${Number(v) || 0}%`);
+  const since = 'Since 30 Jun 2026';
 
-  // Row 1 — host overview (all-time; entitlement / verification / suspension independent)
-  const row1 = [
-    { label: 'Total Hosts',      value: num(o.totalHosts),      icon: 'users' },
-    { label: 'Premium Hosts',    value: num(o.premiumHosts),    icon: 'card' },
-    { label: 'Free Hosts',       value: num(o.freeHosts),       icon: 'userCheck', iconColor: 'neutral' },
-    { label: 'Unverified Hosts', value: num(o.unverifiedHosts), icon: 'alert', iconColor: 'amber', to: '/admin/providers/pending' },
-  ];
-  // Row 2 — business generated (since 30 Jun 2026)
-  const row2 = [
-    { label: 'Total Revenue',      value: money(o.completedValue),    icon: 'rupee', iconColor: 'green' },
-    { label: 'Completed Bookings', value: num(o.completedBookings),   icon: 'calCheck' },
-    { label: 'Upcoming Bookings',  value: num(o.upcomingBookings),    icon: 'calendar' },
-    { label: 'Cancel / No-show Rate', value: pct(o.failRate),         icon: 'ban', iconColor: 'red' },
-  ];
-  // Row 3 — growth
-  const row3 = [
-    { label: 'New Hosts (30d)',      value: num(o.newHosts30),       icon: 'trendUp' },
-    { label: 'Active Hosts (30d)',   value: num(o.activeHosts30),    icon: 'activity' },
-    { label: 'Zero-Booking Hosts',   value: num(o.zeroBookingHosts), icon: 'alert', iconColor: 'amber' },
-    { label: 'Avg Revenue / Host',   value: money(o.avgRevenuePerHost), icon: 'rupee' },
-  ];
-  // Row 4 — revenue breakdown (since 30 Jun 2026)
-  const row4 = [
-    { label: 'GMV (Booking Value)',  value: money(o.gmv),                icon: 'rupee' },
-    { label: 'Platform Revenue',     value: money(o.platformRevenue),    icon: 'rupee', iconColor: 'green' },
-    { label: 'Subscription Revenue', value: money(o.subscriptionRevenue),icon: 'rupee' },
-    { label: 'Booking Fee Revenue',  value: money(o.bookingFeeRevenue),  icon: 'rupee' },
+  const cards = [
+    { label: 'Total Hosts', value: num(o.totalHosts), icon: 'users', trend: { text: num(o.unverifiedHosts), dir: 'flat' }, sub: `not verified · ${num(o.premiumHosts)} paid for a plan`,
+      info: 'Every host account, on any plan. Paid for a plan means a real plan payment exists; plans we gave away do not count.',
+      onClick: () => openDetail({ title: 'Total hosts', subtitle: 'All time', icon: 'users', value: num(o.totalHosts), caption: 'Host accounts',
+        share: { title: 'Paying or free', unit: 'count', items: [{ label: 'Paid for a plan', value: o.premiumHosts || 0 }, { label: 'Free', value: o.freeHosts || 0 }] },
+        fields: [{ label: 'Paid for a plan', value: num(o.premiumHosts), tone: 'ok' }, { label: 'Free hosts', value: num(o.freeHosts) }, { label: 'Not verified', value: num(o.unverifiedHosts), tone: 'warn' }, { label: 'Suspended', value: num(o.suspendedHosts) }],
+        actions: [{ label: 'Hosts to verify', to: '/admin/providers/pending' }, { label: 'Open all hosts', to: '/admin/providers' }] }) },
+    { label: 'New Hosts (30d)', value: num(o.newHosts30), icon: 'trendUp', trend: { text: num(o.activeHosts30), dir: 'up' }, sub: `got bookings · ${num(o.zeroBookingHosts)} never booked`,
+      info: 'Hosts who joined in the last 30 days. Got bookings counts hosts with at least one booking in the same 30 days.',
+      onClick: () => openDetail({ title: 'New hosts', subtitle: 'Last 30 days', icon: 'trendUp', value: num(o.newHosts30), caption: 'Joined in 30 days',
+        fields: [{ label: 'Got a booking in 30 days', value: num(o.activeHosts30), tone: 'ok' }, { label: 'Never booked', value: num(o.zeroBookingHosts), tone: 'warn' }, { label: 'Avg revenue / host', value: money(o.avgRevenuePerHost) }],
+        actions: [{ label: 'Open host activation', to: '/admin/activation' }] }) },
+    { label: 'Completed Bookings', value: num(o.completedBookings), icon: 'calCheck', iconColor: 'green', trend: { text: pct(o.failRate), dir: 'flat' }, sub: `cancelled or no-show · worth ${money(o.completedValue)}`,
+      info: 'Paid bookings that took place since 30 Jun 2026.',
+      onClick: () => openDetail({ title: 'Completed bookings', subtitle: since, icon: 'calCheck', value: num(o.completedBookings), caption: 'Paid and completed',
+        fields: [{ label: 'Worth', value: money(o.completedValue), tone: 'ok' }, { label: 'Upcoming bookings', value: num(o.upcomingBookings) }, { label: 'Cancel / no-show rate', value: pct(o.failRate) }],
+        actions: [{ label: 'Open bookings', to: '/admin/bookings' }] }) },
+    { label: 'Platform Revenue', value: money(o.platformRevenue), icon: 'rupee', iconColor: 'green', trend: { text: `GMV ${money(o.gmv)}`, dir: 'flat' }, sub: `plans ${money(o.subscriptionRevenue)}`,
+      info: 'Booking fees plus plan payments since 30 Jun 2026, without GST. GMV is the full value of paid bookings.',
+      onClick: () => openDetail({ title: 'Platform revenue', subtitle: since, icon: 'rupee', value: money(o.platformRevenue), caption: 'Without GST',
+        share: { title: 'Where it comes from', unit: 'currency', items: [{ label: 'Booking fees', value: o.bookingFeeRevenue || 0 }, { label: 'Plan payments', value: o.subscriptionRevenue || 0 }] },
+        fields: [{ label: 'GMV (booking value)', value: money(o.gmv) }, { label: 'Booking fee revenue', value: money(o.bookingFeeRevenue), tone: 'ok' }, { label: 'Subscription revenue', value: money(o.subscriptionRevenue) }, { label: 'Avg revenue / host', value: money(o.avgRevenuePerHost) }],
+        actions: [{ label: 'Open revenue', to: '/super-dashboard/revenue' }] }) },
   ];
 
   return (
-    <div className="space-y-5">
-      <p className="text-[12px] adm-t3 -mb-1">
-        Host counts are all-time. Business &amp; revenue figures are since <span className="font-semibold adm-t2">30 Jun 2026 IST</span> (pre-launch test data excluded).
-      </p>
-      {[row1, row2, row3, row4].map((row, i) => (
-        <div key={i} className={STAT_GRID}>
-          {row.map(c => <StatCard key={c.label} {...c} />)}
-        </div>
-      ))}
+    <div className="space-y-6">
+      {ovErr && <p role="alert" className="text-[13px] font-medium text-[color:var(--adm-danger)]">Couldn't load host numbers. Refresh the page to try again.</p>}
+      <StatRow cards={cards} loading={!ov && !ovErr} className="!mb-0" />
 
       {/* Plan analytics — two columns: share pie + earnings bars */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <PlanSharePie distribution={analytics?.distribution} />
-        <PlanEarningsBars planContracted={analytics?.planContracted} planEarnings={analytics?.planEarnings} period={period} onPeriod={setPeriod} />
+        {analytics ? (
+          <>
+            <PlanSharePie distribution={analytics.distribution} />
+            <PlanEarningsBars planContracted={analytics.planContracted} planEarnings={analytics.planEarnings} period={period} onPeriod={setPeriod} />
+          </>
+        ) : planErr ? (
+          <Card className="lg:col-span-2"><p role="alert" className="text-[13px] text-[color:var(--adm-danger)]">Couldn't load the plan charts. Refresh the page to try again.</p></Card>
+        ) : [0, 1].map((i) => <Card key={i}><SkeletonRows rows={5} /></Card>)}
       </div>
 
-      <Card className="!p-0 overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b adm-border">
-          <p className="font-semibold adm-t1 text-sm">Active Hosts</p>
-          <Link to="/admin/providers/active" className="text-[12px] text-maroon hover:underline font-medium">View all</Link>
-        </div>
-        {loading ? (
-          <SkeletonRows className="px-5" />
-        ) : providers.length === 0 ? (
-          <Empty icon="building" title="No hosts yet" desc="Hosts will appear here once they register." />
-        ) : (
-          <div className="divide-y divide-[var(--adm-border)]">
-            {providers.map(p => (
-              <div key={p.id} className="flex items-center gap-3 px-5 py-3">
-                <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[12px] font-bold flex-shrink-0 bg-maroon">
-                  {(p.name || p.email || '?')[0].toUpperCase()}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium adm-t1 truncate">{p.name || '—'}</p>
-                    <Badge tone={p.is_verified ? 'ok' : 'warn'}>{p.is_verified ? 'Verified' : 'Unverified'}</Badge>
-                  </div>
-                  <p className="text-[12px] adm-t3 truncate">@{p.username || p.email}</p>
-                </div>
-                <span className="text-[12px] font-semibold flex-shrink-0 px-2 py-0.5 rounded-sm bg-[var(--adm-hover)] adm-t2">{planLabelOf(p.plan)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
+      {canSeeAnalytics() && <HistoryChart area="activation" title="Host growth" subtitle="New hosts, new services and first paid bookings over any period" series={HOST_SERIES} />}
+
+      <RecentHosts />
     </div>
   );
 };
 
 // ── Bookings Tab ──────────────────────────────────────────────
-const BookingsTab = ({ stats }) => {
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
+const SEG_TEST = { all: () => true, paid: (b) => b.payment_status === 'paid', cancelled: (b) => b.payment_status === 'refunded', pending: (b) => !['paid', 'refunded'].includes(b.payment_status) };
+const CSV_COLUMNS = [['Booking', (b) => b.id], ['Service', (b) => b.services?.title], ['Guest', (b) => b.guest_name || b.guest_email], ['Host', (b) => b.profiles?.name],
+  ['Session', (b) => b.scheduled_at], ['Amount', (b) => b.customer_total ?? b.services?.price], ['Payment', (b) => b.payment_status], ['Status', (b) => b.status]];
+
+const BookingsTab = ({ stats, loading: statsLoading }) => {
+  const navigate = useNavigate();
+  const [bookings, setBookings] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [seg, setSeg] = useState('all');
 
   useEffect(() => {
-    adminGetBookings({ page: 1, limit: 10 })
+    adminGetBookings({ page: 1, limit: 50 })
       .then(r => setBookings(r.data.bookings || []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .catch(() => setFailed(true));
   }, []);
 
-  const num = (v) => (stats ? (v || 0).toLocaleString() : '—');
-  const pending = (stats?.bookings || 0) - (stats?.confirmed || 0) - (stats?.cancelled || 0);
-  const cards = [
-    { label: 'Total',     value: num(stats?.bookings), icon: 'calendar' },
-    { label: 'Paid',      value: num(stats?.confirmed), icon: 'calCheck', iconColor: 'green' },
-    { label: 'Pending',   value: num(Math.max(0, pending)),     icon: 'clock', iconColor: 'amber' },
-    { label: 'Cancelled', value: num(stats?.cancelled), icon: 'ban', iconColor: 'red' },
-    { label: 'Disputed',  value: num(stats?.disputed), icon: 'alert', iconColor: 'amber' },
+  const num = (v) => (stats ? int(v) : '—');
+  const pending = Math.max(0, (stats?.bookings || 0) - (stats?.confirmed || 0) - (stats?.cancelled || 0));
+  const segs = [
+    { key: 'all',       label: 'Total',     value: num(stats?.bookings),  icon: 'calendar' },
+    { key: 'paid',      label: 'Paid',      value: num(stats?.confirmed), icon: 'calCheck' },
+    { key: 'pending',   label: 'Pending',   value: num(pending),          icon: 'clock' },
+    { key: 'cancelled', label: 'Cancelled', value: num(stats?.cancelled), icon: 'ban' },
+    { key: 'disputed',  label: 'Disputed',  value: num(stats?.disputed),  icon: 'alert' },
+  ];
+  const list = (bookings || []).filter(SEG_TEST[seg]);
+  const { rows, pager } = usePaged(list, 10, seg);
+  const share = (n) => (stats?.bookings ? `${Math.round(((n || 0) / stats.bookings) * 100)}%` : null);
+  const columns = [
+    { key: 'service', label: 'Service', render: (b) => <span className="font-semibold adm-t1">{b.services?.title || 'Service'}</span> },
+    { key: 'guest', label: 'Guest', render: (b) => b.guest_name || b.guest_email || '—' },
+    { key: 'host', label: 'Host', render: (b) => b.profiles?.name || '—' },
+    { key: 'date', label: 'Session', className: 'whitespace-nowrap tabular-nums', render: (b) => (b.scheduled_at ? shortDay(b.scheduled_at) : '—') },
+    { key: 'amount', label: 'Amount', className: 'text-right tabular-nums', render: (b) => <span className="font-semibold adm-t1">{inr(b.customer_total ?? b.services?.price ?? 0)}</span> },
+    { key: 'status', label: 'Status', render: (b) => <Badge tone={STATUS_TONE[b.status] || 'warn'}><span className="capitalize">{b.status?.replace('_', ' ')}</span></Badge> },
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
-        {cards.map(c => <StatCard key={c.label} {...c} />)}
-      </div>
-      <Card className="!p-0 overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b adm-border">
-          <p className="font-semibold adm-t1 text-sm">Recent Bookings</p>
-          <Link to="/admin/bookings" className="text-[12px] text-maroon hover:underline font-medium">View all</Link>
-        </div>
-        {loading ? (
-          <SkeletonRows className="px-5" />
-        ) : bookings.length === 0 ? (
-          <Empty icon="calendar" title="No bookings yet" desc="Bookings will appear here once guests start booking." />
-        ) : (
-          <div className="divide-y divide-[var(--adm-border)]">
-            {bookings.map(b => {
-              const dt = new Date(b.scheduled_at);
-              return (
-                <div key={b.id} className="flex items-center gap-3 px-5 py-3">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium adm-t1 truncate">{b.services?.title || 'Service'}</p>
-                    <p className="text-[12px] adm-t3">{b.guest_name || b.guest_email} · {dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>
-                  </div>
-                  <div className="text-right flex-shrink-0">
-                    <p className="text-sm font-semibold adm-t1">{inr(b.services?.price || 0)}</p>
-                    <Badge tone={STATUS_TONE[b.status] || 'warn'}><span className="capitalize">{b.status?.replace('_', ' ')}</span></Badge>
-                  </div>
-                </div>
-              );
-            })}
+    <div className="space-y-6">
+      <Card>
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">Bookings by payment</h2>
+            <p className="text-[12px] adm-t3">Press one to filter the recent bookings below</p>
           </div>
-        )}
+          {stats?.bookings > 0 && <p className="text-[12px] font-semibold text-[color:var(--adm-ok)] tabular-nums">{share(stats.confirmed)} paid · {share(pending)} pending</p>}
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+          {segs.map((c) => (
+            <button key={c.key} type="button" aria-pressed={c.key === 'disputed' ? undefined : seg === c.key}
+              onClick={() => (c.key === 'disputed' ? navigate('/admin/support/disputes') : setSeg(c.key))}
+              className={`rounded-sm border px-3.5 py-3 text-left transition-colors adm-focus ${seg === c.key ? 'border-[var(--adm-accent)] bg-[var(--adm-info-bg)]' : 'adm-border bg-[var(--adm-bg)] hover:bg-[var(--adm-hover)]'}`}>
+              <span className="block text-[12px] font-medium adm-t2">{c.label}</span>
+              <span className="mt-2 flex items-center gap-2.5">
+                <span className="grid h-8 w-8 place-items-center rounded-sm adm-card adm-t2"><Ic d={IC[c.icon]} size={14} /></span>
+                {statsLoading ? <Skeleton className="h-6 w-12" /> : <span className="font-display text-xl leading-none font-bold adm-t1 tabular-nums">{c.value}</span>}
+              </span>
+            </button>
+          ))}
+        </div>
       </Card>
+
+      <HistoryChart area="bookings" title="Booking volume and payment" subtitle="All, paid and unpaid bookings over any period, by the day they were made" series={BOOKING_SERIES} parts={['paid', 'other']} />
+
+      <section aria-labelledby="recent-bookings">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="recent-bookings" className="!mb-0 text-base leading-6 font-bold adm-t1">Recent bookings</h2>
+            <p className="text-[12px] adm-t3">The newest 50. <Link to="/admin/bookings" className="font-semibold text-maroon hover:underline">View all</Link></p>
+          </div>
+          <Btn size="sm" variant="outline" icon="file" disabled={!list.length} onClick={() => exportCsv('recent-bookings.csv', CSV_COLUMNS, list)}>Export CSV</Btn>
+        </div>
+        {failed ? <Card><p role="alert" className="text-[13px] text-[color:var(--adm-danger)]">Couldn't load bookings. Refresh the page to try again.</p></Card>
+          : !bookings ? <TableSkeleton rows={6} cols={6} />
+            : (
+              <Table columns={columns} rows={rows} rowKey={(b) => b.id} onRowClick={(b) => openDetail(bookingPanel(b))}
+                footer={<Pager {...pager} noun="bookings" />}
+                empty={bookings.length ? <Empty icon="search" title="None among the newest 50" desc="Open all bookings to look further back." />
+                  : <Empty icon="calendar" title="No bookings yet" desc="Bookings will appear here once guests start booking." />} />
+            )}
+      </section>
     </div>
   );
 };
@@ -728,40 +857,105 @@ const readDismissed = () => {
   } catch { return {}; }
 };
 
-const PendingTab = ({ ops }) => {
+// What each queue holds, in plain words. Keys come from the server (opsAdminController).
+const QUEUE_NOTE = {
+  pending_payouts: 'Hosts asked to be paid and are waiting for approval',
+  failed_emails: 'Emails from the last 14 days that did not go out',
+  failed_notifications: 'WhatsApp messages from the last 14 days that did not go out',
+  stale_unpaid_bookings: 'Started more than an hour ago and never paid',
+  pending_reviews: 'Reviews flagged for a decision',
+  open_community_reports: 'Posts or comments members reported',
+  pending_verifications: 'New hosts who finished sign-up and wait for approval',
+};
+
+const PendingTab = ({ ops, loading }) => {
   const items = ops?.attention || [];
-  const clear = ops?.totalAttention === 0;
   const [dismissed, setDismissed] = useState(readDismissed);
 
-  const dismiss = (key) => {
-    const next = { ...readDismissed(), [key]: Date.now() };
+  const dismiss = (...keys) => {
+    const next = { ...readDismissed(), ...Object.fromEntries(keys.map((k) => [k, Date.now()])) };
     try { localStorage.setItem(DISMISS_KEY, JSON.stringify(next)); } catch { /* ignore quota */ }
     setDismissed(next);
   };
 
-  return (
-    <div className="space-y-4">
-      {(!ops || clear) && <OpsNotice failed={!ops} />}
+  const waiting = items.filter((i) => i.count > 0);
+  const clear = items.filter((i) => !i.count);
+  const showing = waiting.filter((i) => !dismissed[i.key]);
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-        {items.map(item => {
-          const isDismissed = !!dismissed[item.key];
-          const showCount = item.count > 0 && !isDismissed;
-          return (
-            <AttentionLink key={item.key} item={item} showCount={showCount}
-              note={showCount ? 'Needs attention' : isDismissed && item.count > 0 ? 'Cleared for today' : 'Nothing pending'}
-              onClick={() => item.count > 0 && dismiss(item.key)} />
-          );
-        })}
-      </div>
+  return (
+    <div className="space-y-6">
+      {loading ? <Card><SkeletonRows rows={4} /></Card> : (
+        <>
+          {(!ops || ops.totalAttention === 0) && <OpsNotice failed={!ops} />}
+
+          {waiting.length > 0 && (
+            <div>
+              {showing.length > 0 && (
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-[13px] adm-t2">Hiding a number lasts 24 hours and only in this browser. The item stays in its queue.</p>
+                  <Btn size="sm" variant="outline" onClick={() => dismiss(...showing.map((i) => i.key))}>Hide all for today</Btn>
+                </div>
+              )}
+              <ul className="adm-card divide-y divide-[var(--adm-border)] overflow-hidden rounded-md">
+                {waiting.map((item) => {
+                  const hidden = !!dismissed[item.key];
+                  const danger = item.severity === 'danger';
+                  return (
+                    <li key={item.key}>
+                      <Link to={item.to} onClick={() => dismiss(item.key)} className="flex items-center gap-3.5 px-4 py-4 transition-colors hover:bg-[var(--adm-card-hover)] adm-focus sm:px-5">
+                        <span className={`grid h-10 min-w-10 flex-shrink-0 place-items-center rounded-sm px-1.5 text-sm font-bold tabular-nums ${hidden ? 'adm-badge-neutral' : danger ? 'adm-badge-danger' : 'adm-badge-info'}`}>
+                          {hidden ? <Ic d={IC.check} size={16} /> : int(item.count)}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex flex-wrap items-center gap-2 text-sm font-semibold adm-t1">{item.label}
+                            <Badge tone={hidden ? 'neutral' : danger ? 'danger' : 'warn'}>{hidden ? 'Cleared for today' : 'Needs attention'}</Badge>
+                          </span>
+                          <span className="mt-0.5 block text-[12px] adm-t3">{QUEUE_NOTE[item.key]}</span>
+                        </span>
+                        <span className="hidden flex-shrink-0 rounded-sm border adm-border px-3 py-1.5 text-[13px] font-semibold adm-t1 sm:block">{danger ? 'Open log' : 'Review'}</span>
+                        <Ic d={IC.chevR} size={16} className="adm-t3 sm:hidden" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          {clear.length > 0 && (
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {clear.map((item) => (
+                <Link key={item.key} to={item.to} className="adm-card flex items-center justify-between gap-2 rounded-md px-4 py-3 transition-colors hover:bg-[var(--adm-card-hover)] adm-focus">
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-semibold adm-t1">{item.label}</span>
+                    <span className="mt-0.5 flex items-center gap-1 text-[12px] text-[color:var(--adm-ok)]"><Ic d={IC.checkCircle} size={12} />Clear</span>
+                  </span>
+                  <Ic d={IC.chevR} size={15} className="adm-t3" />
+                </Link>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      <HistoryChart area="pending" title="New items per day" subtitle="Failed emails, failed messages and community reports, by the day they came in" series={QUEUE_SERIES} parts={['emails', 'notifications', 'reports']}
+        note="We record when an item comes in, not how long the queue was on a past day." />
     </div>
   );
 };
 
 // ── SuperDashboard ────────────────────────────────────────────
+const VIEWS = {
+  overview:  { title: 'Dashboard', sub: 'Platform overview and key numbers' },
+  revenue:   { title: 'Revenue', sub: <>All figures from <strong className="font-semibold adm-t1">30 Jun 2026, 00:00 IST</strong> (monetization start). Earlier test payments are excluded.</> },
+  providers: { title: 'Hosts', sub: <>Host counts are all-time. Business and revenue figures are since <strong className="font-semibold adm-t1">30 Jun 2026 IST</strong> (pre-launch test data excluded).</> },
+  bookings:  { title: 'Bookings', sub: 'Booking volume, payments and disputes' },
+  pending:   { title: 'Pending Actions', sub: 'What is waiting for a person' },
+};
+
 const SuperDashboard = () => {
   const { view } = useParams();
-  const navigate  = useNavigate();
+  const navigate = useNavigate();
   const [stats, setStats]     = useState(null);
   const [ops, setOps]         = useState(null);
   const [loading, setLoading] = useState(true);
@@ -777,54 +971,25 @@ const SuperDashboard = () => {
     });
   }, []);
 
+  if (activeTab === 'insights') return <AdminInsights />; // has its own heading
+  const page = VIEWS[activeTab] || VIEWS.overview;
+
   return (
     <div>
-      <PageHeader
-        title="Dashboard"
-        subtitle="Platform overview and key metrics"
-        actions={
-          <div className="text-[12px] adm-t2">
-            {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
-          </div>
-        }
-      />
+      <PageHeader title={page.title}
+        subtitle={activeTab === 'pending' && ops ? (ops.totalAttention ? `${int(ops.totalAttention)} waiting for a person` : 'All queues clear') : page.sub}
+        actions={activeTab === 'revenue'
+          ? <Btn size="sm" onClick={() => navigate('/admin/settings')}>Fee settings</Btn>
+          : <div className="text-[12px] adm-t2 tabular-nums">{new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</div>} />
 
-      {/* Tabs */}
-      <div className="flex items-center gap-1 mb-6 adm-card rounded-md p-1 w-fit max-w-full flex-wrap">
-        {TABS.map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => navigate(tab.to)}
-            aria-current={activeTab === tab.id ? 'page' : undefined}
-            className={`px-3.5 py-2 rounded-sm text-[13px] font-medium transition-colors adm-focus
-              ${activeTab === tab.id ? 'bg-maroon text-white' : 'adm-t2 adm-hoverable'}`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Tab content */}
-      {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-8 h-8 border-2 border-maroon border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm adm-t3">Loading dashboard...</p>
-          </div>
-        </div>
-      ) : (
-        <>
-          {!stats && ['overview', 'bookings'].includes(activeTab) && (
-            <p role="alert" className="mb-4 text-[13px] font-medium text-[color:var(--adm-danger)]">Couldn't load platform numbers. Refresh the page to try again.</p>
-          )}
-          {activeTab === 'overview'  && <OverviewTab  stats={stats} ops={ops} />}
-          {activeTab === 'revenue'   && <RevenueTab   stats={stats} />}
-          {activeTab === 'providers' && <ProvidersTab />}
-          {activeTab === 'bookings'  && <BookingsTab   stats={stats} />}
-          {activeTab === 'pending'   && <PendingTab ops={ops} />}
-          {activeTab === 'insights'  && <AdminInsights />}
-        </>
+      {!loading && !stats && ['overview', 'bookings'].includes(activeTab) && (
+        <p role="alert" className="mb-4 text-[13px] font-medium text-[color:var(--adm-danger)]">Couldn't load platform numbers. Refresh the page to try again.</p>
       )}
+      {activeTab === 'overview'  && <OverviewTab  stats={stats} ops={ops} loading={loading} />}
+      {activeTab === 'revenue'   && <RevenueTab />}
+      {activeTab === 'providers' && <ProvidersTab />}
+      {activeTab === 'bookings'  && <BookingsTab  stats={stats} loading={loading} />}
+      {activeTab === 'pending'   && <PendingTab ops={ops} loading={loading} />}
     </div>
   );
 };

@@ -212,5 +212,5 @@ module.exports = {
   INVOICE_COLS, sellerStateCode: seller.stateCode, ratePct,
   summarize, liability, byHead, byRate, byPos, bySource, gstr3bWorking, gstr1Working,
   CREDIT_NOTE_CSV_HEADER, creditNoteCsvRow,
-  fetchInvoiceRows, fetchCreditNoteRows, fetchRegister, fetchInvoiceById,
+  asDeductions, fetchInvoiceRows, fetchCreditNoteRows, fetchRegister, fetchInvoiceById,
 };

@@ -1200,6 +1200,11 @@ export const articleGraphJsonLd = ({
   return { '@context': 'https://schema.org', '@graph': graph };
 };
 
+/** Plan offers for a SoftwareApplication node: [{ price, name, description? }], in INR. */
+export const offersJsonLd = (offers) => (offers || [])
+  .filter((o) => o && o.price != null)
+  .map(({ price, name, description }) => ({ '@type': 'Offer', price: String(price), priceCurrency: 'INR', name, ...(description && { description }) }));
+
 /**
  * professionGraphJsonLd — the ONE structured-data object a bespoke /for/<profession>
  * landing page emits. Mirrors articleGraphJsonLd: a single `@graph` whose nodes
@@ -1225,7 +1230,7 @@ export const professionGraphJsonLd = ({
   image,
   steps = [],           // [{ title, desc }] → HowTo
   faqs = [],            // [{ q, a }] → FAQPage
-  appOffers = [],       // [{ price, name }] → SoftwareApplication.offers
+  appOffers = [],       // [{ price, name, description? }] → SoftwareApplication.offers
 } = {}) => {
   const site = trimSlash(siteUrl);
   const pageUrl = canonical || `${site}/`;
@@ -1271,9 +1276,7 @@ export const professionGraphJsonLd = ({
       url: pageUrl,
       description: description || undefined,
       publisher: { '@id': id.org },
-      offers: (appOffers || [])
-        .filter((o) => o && o.price != null)
-        .map((o) => ({ '@type': 'Offer', price: String(o.price), priceCurrency: 'INR', name: o.name })),
+      offers: offersJsonLd(appOffers),
       // No aggregateRating — platform rating lives only on the homepage node.
     },
     {
