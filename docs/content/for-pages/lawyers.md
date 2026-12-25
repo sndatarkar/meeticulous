@@ -178,7 +178,7 @@ We cannot confirm that it is, because Rule 36 bars advertising and soliciting, a
 
 ### Should the consultation fee be separate from the case fee?
 
-That is your choice, and many clients find it clearer when it is. On Meeticulous you list the consultation alone, and it is paid when booked. Agree and bill drafting, appearances and the matter itself in your own way.
+That is your choice. On Meeticulous you list the consultation alone, and it is paid when booked. Agree and bill drafting, appearances and the matter itself in your own way.
 
 ### What does Meeticulous charge a lawyer?
 
