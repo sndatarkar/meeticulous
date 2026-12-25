@@ -8,7 +8,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Gauge, IndianRupee, ReceiptIndianRupee, Wallet } from 'lucide-react';
 import { STRIPE_INDIA } from '../../../data/competitors';
-import { PLATFORM_FEE_FLOOR_INR, PLATFORM_FEE_INR } from '../../../data/plans';
+import { PRICES, PLATFORM_FEE_FLOOR_INR, PLATFORM_FEE_INR } from '../../../data/plans';
 import DifferentArt, { EXAMPLE } from './DifferentArt';
 import { FREE, MONTHLY, PREM, YEARLY, commission, inr } from './facts';
 import { SECTION, TITLE } from './shared';
@@ -31,7 +31,7 @@ const DIFFERENT = [
   },
   {
     id: 'fees', icon: Wallet, title: 'Every fee, written down',
-    body: `Clients pay a flat ${inr(PLATFORM_FEE_INR)} Platform Fee (GST included, appointments of ${inr(PLATFORM_FEE_FLOOR_INR)}+) on top of your price. Separately, the indicative gateway charge (${EXAMPLE.gateway}) and statutory TDS ${EXAMPLE.tds} (plus ${EXAMPLE.tcs} TCS if GST-registered) are deducted on payout. On ${EXAMPLE.price} on ${PREM}, indicative payout is ${EXAMPLE.payout}.`,
+    body: `Clients pay a flat ${inr(PLATFORM_FEE_INR)} Platform Fee (GST included, appointments of ${inr(PLATFORM_FEE_FLOOR_INR)}+) on top of your price. Separately, the indicative gateway charge of ${PRICES.gatewayFull} and statutory TDS ${EXAMPLE.tds} (plus ${EXAMPLE.tcs} TCS if GST-registered) are deducted on payout. On ${EXAMPLE.price} on ${PREM}, indicative payout is ${EXAMPLE.payout}.`,
     link: { to: '/host-fees', label: 'Read the host fees' },
   },
 ];

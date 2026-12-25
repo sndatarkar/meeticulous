@@ -362,7 +362,7 @@ export const BLOG_POSTS = [
 },
 {
   "slug": "cal-com-alternatives-india",
-  "title": "Cal.com Alternatives in India: 8 Tools Compared (2027)",
+  "title": "Cal.com Alternatives in India: 8 Tools Compared (December 2026)",
   "date": "Dec 24, 2026",
   "icons": [
     "scale",
@@ -534,7 +534,7 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "Two things stand out. A flat plan beats a percentage early: Meeticulous Pro costs less than our own free plan once you sell more than about ₹2,200 of appointments a month. And Zoho’s price is per user on yearly billing, so a clinic with three practitioners pays three times that."
+      "p": "Two things stand out. A flat plan beats a percentage early: Meeticulous Pro costs less than our own free plan once you sell more than about ₹2,211 of appointments a month on monthly billing, or about ₹1,110 on yearly. And Zoho’s price is per user on yearly billing, so a clinic with three practitioners pays three times that."
     },
     {
       "h2": "1. Meeticulous: UPI at booking, billed in rupees"
@@ -680,7 +680,7 @@ export const BLOG_POSTS = [
 },
 {
   "slug": "upi-appointment-booking-apps-india",
-  "title": "Appointment Booking Apps That Take UPI in India (2027)",
+  "title": "Appointment Booking Apps That Take UPI in India (December 2026)",
   "date": "Dec 23, 2026",
   "icons": [
     "wallet",
@@ -864,7 +864,7 @@ export const BLOG_POSTS = [
 },
 {
   "slug": "topmate-alternatives-india",
-  "title": "Topmate Alternatives in India: Fees Compared (2027)",
+  "title": "Topmate Alternatives in India: Fees Compared (December 2026)",
   "date": "Dec 23, 2026",
   "icons": [
     "scale",
@@ -1204,7 +1204,7 @@ export const BLOG_POSTS = [
 },
 {
   "slug": "whatsapp-appointment-reminders-india",
-  "title": "WhatsApp Appointment Reminder Templates for India (2027)",
+  "title": "WhatsApp Appointment Reminder Templates for India (December 2026)",
   "date": "Dec 23, 2026",
   "icons": [
     "bell",
@@ -1701,7 +1701,7 @@ export const BLOG_POSTS = [
 },
 {
   "slug": "clinic-appointment-booking-software-india",
-  "title": "Clinic Appointment Booking Software in India (2027)",
+  "title": "Clinic Appointment Booking Software in India (December 2026)",
   "date": "Dec 23, 2026",
   "icons": [
     "heart",
@@ -2038,7 +2038,7 @@ export const BLOG_POSTS = [
 },
 {
   "slug": "paid-appointment-booking-apps-india",
-  "title": "Paid Appointment Booking Apps in India: 11 Compared in ₹ (2027)",
+  "title": "Paid Appointment Booking Apps in India: 11 Compared in ₹ (December 2026)",
   "date": "Dec 20, 2026",
   "icons": [
     "wallet",
@@ -2436,7 +2436,7 @@ export const BLOG_POSTS = [
       "p": "<b>Who it is for:</b> paid appointment booking for independent professionals in India: therapists, coaches, consultants, tutors, doctors and CAs who want clients to pay by UPI when they book. Meeticulous is our product."
     },
     {
-      "p": "<b>Price in ₹:</b> Starter is free and charges 9% commission per paid appointment. Pro is ₹199 a month or ₹1,199 a year and charges 0% Meeticulous platform commission on appointments. Both prices include GST, and a founding offer of ₹899 a year for the first 100 Pro hosts was open when we checked. The client pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more. You pay the actual gateway charge, passed through at cost. Full details are on the [host fee schedule](/host-fees)."
+      "p": "<b>Price in ₹:</b> Starter is free and charges 9% commission per paid appointment. Pro is ₹199 a month or ₹1,199 a year and charges 0% Meeticulous platform commission on appointments. Both prices include GST, and the founding price is ₹899 a year for the first 100 Pro customers, locked for life. The client pays a ₹10 Platform Fee (GST included) on appointments of ₹300 or more. You pay the actual gateway charge, passed through at cost. Full details are on the [host fee schedule](/host-fees)."
     },
     {
       "p": "<b>How payment at booking works:</b> the client picks a slot and pays by UPI, card or netbanking on Razorpay’s checkout. The booking is confirmed only after the payment is verified. Your payout goes to your Razorpay linked account about 24 hours after the session. See [how UPI payments at booking work](/features/payments)."
@@ -2448,7 +2448,7 @@ export const BLOG_POSTS = [
       "p": "<b>Limits:</b> payouts wait until your KYC is complete. Meeticulous issues a GST invoice for its own commission, not for your fee to your client. It is single-host (no multi-staff or round-robin), takes one client per slot (no group classes), syncs with Google Calendar only (no Outlook or iCloud), has no mobile app, Zapier or public API, and is built for clients paying in India. It is also a young product with no marketplace audience of the size Topmate has. Full list: [what Meeticulous does not do yet](/help/docs/whats-not-supported-yet)."
     },
     {
-      "p": "<b>Choose it if</b> your clients pay in rupees. Stay on Starter until your paid bookings pass about ₹1,111 a month (Pro yearly) or ₹2,212 a month (Pro monthly); above that, Pro costs less than the 9%."
+      "p": "<b>Choose it if</b> your clients pay in rupees. Stay on Starter until your paid bookings pass about ₹1,110 a month (Pro yearly) or about ₹2,211 a month (Pro monthly); above that, Pro costs less than the 9%."
     },
     {
       "h2": "Topmate: commission-only with a marketplace"
@@ -3287,7 +3287,7 @@ export const BLOG_POSTS = [
       "h2": "Starter or Pro: which plan should you start on?"
     },
     {
-      "p": "Start on Starter. It costs ₹0, so you only pay when you earn. Move to Pro once commission on your bookings costs more than the subscription. On Pro yearly, that crossover is about ₹1,111 a month in appointment bookings."
+      "p": "Start on Starter. It costs ₹0, so you only pay when you earn. Move to Pro once commission on your bookings costs more than the subscription. On Pro yearly, that crossover is about ₹1,110 a month in appointment bookings."
     },
     {
       "table": {
@@ -9796,7 +9796,7 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "Pro at ₹199 a month pays for itself once you bill about ₹2,212 a month compared with the 9% free plan; on the ₹1,199 yearly plan the line is about ₹1,111 a month. Run your own numbers in the [earnings calculator](/earnings-calculator)."
+      "p": "Pro at ₹199 a month pays for itself once you bill about ₹2,211 a month compared with the 9% free plan; on the ₹1,199 yearly plan the line is about ₹1,110 a month. Run your own numbers in the [earnings calculator](/earnings-calculator)."
     },
     {
       "h2": "Where Meeticulous fits"
@@ -10566,7 +10566,7 @@ export const BLOG_POSTS = [
       }
     },
     {
-      "p": "Add platform commission if you pay one. If Ananya also paid a 9% commission per booking, her total fee would be 11.36%, and ₹1,650 ÷ 0.8864 gives about ₹1,861. She would publish ₹1,900. Above about ₹2,212 a month in bookings, a flat ₹199 monthly plan costs less than a 9% commission, so check which plan fits your volume."
+      "p": "Add platform commission if you pay one. If Ananya also paid a 9% commission per booking, her total fee would be 11.36%, and ₹1,650 ÷ 0.8864 gives about ₹1,861. She would publish ₹1,900. Above about ₹2,211 a month in bookings, a flat ₹199 monthly plan costs less than a 9% commission, so check which plan fits your volume."
     },
     {
       "h2": "Consultation fee kitna lena chahiye? Public ₹ benchmarks"
@@ -23523,7 +23523,7 @@ export const BLOG_POSTS = [
         "faq": [
           {
             "q": "Does Meeticulous charge a subscription to get started?",
-            "a": "No. You can list services and take bookings on the free plan with no monthly charge and no card. Guests pay a small flat Platform Fee per booking and the free plan takes a 9% commission on paid bookings; the subscription is optional and only worth it once the free-plan commission exceeds the plan price, which on Pro monthly happens at about ₹2,212 a month in bookings."
+            "a": "No. You can list services and take bookings on the free plan with no monthly charge and no card. Guests pay a small flat Platform Fee per booking and the free plan takes a 9% commission on paid bookings; the subscription is optional and only worth it once the free-plan commission exceeds the plan price, which on Pro monthly happens at about ₹2,211 a month in bookings."
           },
           {
             "q": "What does the paid plan (Pro) actually remove?",

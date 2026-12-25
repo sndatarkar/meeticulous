@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
-import { FOUNDING_PRICE_LINE, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../../data/plans";
+import { PRICES, FOUNDING_PRICE_LINE, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../../data/plans";
 import "./homeSections.css";
 
 /* Homepage panel before pricing (founder, 2026-12-24): one path that splits into Starter
@@ -8,8 +8,6 @@ import "./homeSections.css";
 
 const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
 const PRO_YEAR = inr(PREMIUM_PLAN.yearly);
-// Same rounding as the pricing copy in Home.jsx: past this, yearly Pro beats Starter's commission.
-const BREAK_EVEN = inr(Math.floor(PREMIUM_PLAN.yearly / 12 / (STARTER_COMMISSION_PCT / 100) / 10) * 10);
 const STEP_MS = 3600;
 
 const ROUTES = {
@@ -20,7 +18,7 @@ const ROUTES = {
 
 export const OPTIONS = [
   { key: "start", title: "No monthly fee", body: `Starter takes ${STARTER_COMMISSION_PCT}% of an appointment, only when you get paid.` },
-  { key: "pro", title: "Go Pro when it's cheaper", body: `${PRO_YEAR} a year, 0% of your appointments. Past about ${BREAK_EVEN} a month in bookings, yearly Pro costs less.` },
+  { key: "pro", title: "Go Pro when it's cheaper", body: `${PRO_YEAR} a year, ${PRICES.proCut} of your appointments. Past about ${PRICES.breakEvenYearly} a month in bookings, yearly Pro costs less.` },
   { key: "stay", title: "Leave whenever you want", body: "No contract. Stop Pro and you go back to Starter. Your page, clients and bookings stay." },
 ];
 
@@ -91,7 +89,7 @@ export default function FreeOrPro() {
             <g fill="var(--mt-blush)" fontSize="15">
               <text className={dim("start")} x="60" y="308">₹0 a month</text>
               <text className={dim("stay")} x="474" y="121" textAnchor="end">{STARTER_COMMISSION_PCT}% when you're paid</text>
-              <text className={dim("pro")} x="474" y="386" textAnchor="end">{PRO_YEAR} a year, 0%</text>
+              <text className={dim("pro")} x="474" y="386" textAnchor="end">{PRO_YEAR} a year, {PRICES.proCut}</text>
             </g>
           </svg>
         </div>

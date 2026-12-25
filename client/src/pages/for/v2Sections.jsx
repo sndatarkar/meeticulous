@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from '../../components/home/Reveal';
 import { ArrowRight, Check, Lock, Landmark, ShieldCheck, BadgePercent } from 'lucide-react';
-import { FREE_PLAN, PREMIUM_PLAN, PREMIUM_YEARLY_PER_MONTH, PREMIUM_ANNUAL_SAVE_PCT } from '../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN, PREMIUM_YEARLY_PER_MONTH, PREMIUM_ANNUAL_SAVE_PCT } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import { FEES_LINE } from './planFacts';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
@@ -31,7 +31,7 @@ const TRUST = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 // `lift={false}` turns off the hover lift (the photo-studio page has none).
@@ -127,6 +127,7 @@ export function V2Pricing({ routeStart, Decor = null, cardClass = 'rounded-[24px
                 </div>
                 <p className="mt-1 text-[13.5px] text-black/55">{plan.tagline}</p>
                 <div className="mt-6 flex items-end gap-1">
+                  {featured && yearly && <span className="pb-1.5 text-sm text-black/60">about</span>}
                   <span className="pb-1.5 text-lg font-bold">₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight">{price}</span>
                   <span className="pb-1.5 text-sm text-black/60">/mo</span>

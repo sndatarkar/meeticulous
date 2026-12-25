@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { REMINDER_TIMES, STARTER_WHATSAPP_DAYS } from "../../data/plans";
 import {
   Link2,
   CalendarX2,
@@ -49,7 +50,7 @@ export const FLOW_STEPS = [
     key: "pay",
     title: "Pay",
     short: "Paid upfront, before the session.",
-    desc: "Clients pay by UPI, card or netbanking through Razorpay at checkout, so every slot on your calendar is already paid for.",
+    desc: "Clients pay by UPI, card or netbanking through Razorpay at checkout, so every paid booking is paid for before the session.",
     events: [
       { icon: CreditCard, text: "Checkout: UPI, card or netbanking", color: "var(--c-blue)" },
       { icon: Wallet, text: "Client pays upfront", color: "var(--c-emerald)" },
@@ -73,7 +74,7 @@ export const FLOW_STEPS = [
     key: "remind",
     title: "Get reminders",
     short: "Reminders go out on their own.",
-    desc: "Automatic WhatsApp and email reminders go out before the session, so nobody forgets and you never have to chase.",
+    desc: `Automatic WhatsApp and email reminders go out ${REMINDER_TIMES}. WhatsApp reminders run for your first ${STARTER_WHATSAPP_DAYS} days on Starter, and on every booking with Pro.`,
     events: [
       { icon: MessageCircle, text: "WhatsApp reminder sent", color: "var(--c-emerald)" },
       { icon: Mail, text: "Email reminder with session details", color: "var(--c-amber)" },

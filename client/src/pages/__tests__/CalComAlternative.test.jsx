@@ -150,7 +150,7 @@ describe('/compare/cal-com-alternative sections', () => {
   });
 
   it('founding price shows on yearly only, and only while places are left', () => {
-    const offer = /Founding price: ₹899 a year for the first 100 Pro customers\. GST included\./;
+    const offer = /Founding price: ₹899 a year for the first 100 Pro customers, locked for life\. After those 100 places, Pro is ₹1,199 a year\. GST included\./;
     const yearly = () => fireEvent.click(screen.getByRole('button', { name: 'Yearly' }));
     founding.spots = { limit: 100, left: 40, open: true };
     show();

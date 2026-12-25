@@ -122,13 +122,15 @@ function selfCheck() {
 async function main() {
   const { supabaseAdmin } = require('../config/supabase');
   const crypto = require('crypto');
+  // Articles hold price placeholders ({{proYear}}); the website's price file fills them.
+  const { fillPrices } = await import('../../client/src/data/plans.js');
   const files = walk(DOCS_DIR);
   const rows = [];
   const perFile = [];
   const fileHashes = {}; // source_file → sha1(content), for version-aware cache invalidation
   for (const file of files) {
     const rel = path.relative(path.resolve(__dirname, '../..'), file).replace(/\\/g, '/');
-    const raw = stripFrontmatter(fs.readFileSync(file, 'utf8'));
+    const raw = fillPrices(stripFrontmatter(fs.readFileSync(file, 'utf8')));
     fileHashes[rel] = crypto.createHash('sha1').update(raw).digest('hex');
     const chunks = chunkMarkdown(raw);
     for (const c of chunks) rows.push({ source_file: rel, heading: c.heading, content: c.content });

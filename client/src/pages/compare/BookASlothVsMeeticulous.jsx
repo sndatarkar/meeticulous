@@ -5,7 +5,7 @@ import Seo from '../../components/common/Seo';
 import PageByline from '../../components/common/PageByline';
 import { ogCard } from '../../config/ogImages';
 import { COMPETITORS, COMPETITOR_LIST, CHECKED_LABEL } from '../../data/competitors';
-import { FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN, PLAN_MATRIX } from '../../data/plans';
 import { TESTIMONIALS } from '../../data/testimonials';
 import { SITE_URL, comparisonGraphJsonLd } from '../../utils/seo';
 import './bookASlothComparison.css';
@@ -252,7 +252,7 @@ export default function BookASlothVsMeeticulous() {
               ))}
             </dl>
             <p className="text-sm">
-              Staying on a free plan? Theirs takes {slothRate}%, ours {starterRate}%. Past about {proBreakEven(starterRate)} a month,
+              Staying on a free plan? Theirs takes {slothRate}%, ours {starterRate}%. Past about {PRICES.breakEvenMonthly} a month,
               our {PREMIUM_PLAN.name} at {inr(PREMIUM_PLAN.monthly)} costs less than our {starterRate}%. Past about {proBreakEven(slothRate)}, it costs less than their {slothRate}%.
             </p>
             <p className="text-sm">Example assumes appointment bookings, monthly billing, and excludes payment gateway fees.</p>

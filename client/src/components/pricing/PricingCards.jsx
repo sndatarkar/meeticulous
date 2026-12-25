@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Sprout, Rocket } from "lucide-react";
-import {
-  FREE_PLAN,
+import { PRICES, FREE_PLAN,
   PREMIUM_PLAN,
   PREMIUM_PER_DAY,
   PREMIUM_ANNUAL_SAVE_PCT,
@@ -80,7 +79,7 @@ function PlanBadge({ plan, yearly, savePct }) {
         className="rounded-full px-3 py-1 text-xs font-semibold"
         style={{ color: plan.accent, background: `${plan.accent}14` }}
       >
-        0% appointment commission on Pro
+        {PRICES.proCut} appointment commission on Pro
       </span>
     );
   }
@@ -130,7 +129,7 @@ export default function PricingCards({ freeAccent, startLabel = "Start free" } =
   const [intl] = useState(() => getPricingRegion() === "INTL");
   const savePct = intl ? PREMIUM_USD_ANNUAL_SAVE_PCT : PREMIUM_ANNUAL_SAVE_PCT;
 
-  // On the yearly tab we lead with the monthly-equivalent (₹1,199 / 12 = ₹99)
+  // On the yearly tab we lead with the monthly-equivalent (₹1,199 / 12, about ₹100)
   // so annual reads as the cheaper per-month price, with the real ₹1,199/year
   // charge stated underneath. Monthly leads with ₹199. Both are GST-inclusive.
   const displayPrice = intl
@@ -192,6 +191,7 @@ export default function PricingCards({ freeAccent, startLabel = "Start free" } =
         {/* Pro — premium */}
         <PlanCard plan={PREMIUM_PLAN} yearly={yearly} savePct={savePct}>
           <div className="mt-6 flex items-end gap-2">
+            {yearly && !intl && <span className="mb-1.5 text-sm text-muted">about</span>}
             <span className="font-heading text-5xl font-extrabold text-ink">{displayPrice}</span>
             <span className="mb-1.5 text-sm text-muted">/ month</span>
           </div>

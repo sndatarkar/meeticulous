@@ -54,6 +54,7 @@ export default function LpTestimonials() {
               <Quote size={26} className="text-primary/30" />
               <blockquote className="mt-4 flex-1 text-[17px] leading-relaxed text-ink">
                 "{t.quote}"
+                {t.note && <p className="mt-2 text-xs opacity-70">{t.note}</p>}
               </blockquote>
               <figcaption className="mt-6 flex items-center gap-3 border-t border-black/5 pt-5">
                 <Avatar src={t.avatar} name={t.name} className="h-11 w-11 rounded-[16px]" />

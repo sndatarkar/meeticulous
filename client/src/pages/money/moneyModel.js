@@ -4,6 +4,8 @@
 // (transfer_status, transfer_settlement_status, recipient_settlement_id,
 // transfer_settled_at). We only group and word them.
 
+import { PRICES } from '../../data/plans.js';
+
 const num = (v) => Number(v) || 0;
 const r2 = (v) => Math.round(v * 100) / 100;
 
@@ -130,8 +132,8 @@ export const commissionLine = (b) => {
     ? `The payment charge and the standard tax are included in ${rate}. Extra TDS came off separately, as there was no PAN on file.`
     : `The payment charge and tax are included in ${rate}.`;
   return b.all_in === true
-    ? `went to our ${pct != null ? `${pct}%` : 'commission'}. ${included} Pro takes 0% commission on appointments, and the payment charge and tax then come off your payout.`
-    : `went to platform commission${pct != null ? ` (${pct}%)` : ''}. Pro charges 0% Meeticulous platform commission on appointments.`;
+    ? `went to our ${pct != null ? `${pct}%` : 'commission'}. ${included} Pro takes ${PRICES.proCut} commission on appointments, and the payment charge and tax then come off your payout.`
+    : `went to platform commission${pct != null ? ` (${pct}%)` : ''}. Pro charges ${PRICES.proCut} Meeticulous platform commission on appointments.`;
 };
 
 // Price for totals and the statement. All-in bookings use what was charged after any
