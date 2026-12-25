@@ -9,7 +9,8 @@
 jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }));
 jest.mock('../../services/platformConfig', () => ({ getConfig: jest.fn() }));
 jest.mock('../../services/paidMode', () => ({ feeOnlyForHost: jest.fn() }));
-jest.mock('../../services/planService', () => ({ getRate: jest.fn(), resolveVendorPlan: jest.fn((p) => p.plan || 'free') }));
+jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: jest.fn(async () => true) }));
+jest.mock('../../services/planService', () => ({ getRate: jest.fn(), getPlan: jest.fn(async () => ({})), resolveVendorPlan: jest.fn((p) => p.plan || 'free') }));
 
 const { supabaseAdmin } = require('../../config/supabase');
 const platformConfig = require('../../services/platformConfig');
@@ -18,6 +19,7 @@ const {
   compareHostOrder, sortHostOrder, applyHostOrder, parseReorder, makeReorderHandler, MAX_IDS,
 } = require('../../services/catalogOrder');
 const planService = require('../../services/planService');
+const featureFlags = require('../../services/featureFlags');
 const { guestPrice, serviceGuestPrice, serviceHostEarnings, withGuestPrices } = require('../../services/guestPrice');
 const { computeBreakdown } = require('../../lib/pricingEngine');
 
@@ -192,5 +194,37 @@ describe('guest price (display only, same engine as checkout)', () => {
 
     const [prod] = await withGuestPrices([{ id: 'p', price: 300 }], 'product', 'h');
     expect(prod).not.toHaveProperty('host_earnings');
+  });
+
+  // Made-up tax rates (1% with a PAN, 6% without); the real ones come from platform_settings.
+  describe('all-in plan: the figure is what the host really gets', () => {
+    const taxCfg = { ...cfg, tdsRate: 0.01, tdsRateNoPan: 0.06, tcsRate: 0 };
+    const list = async ({ pan, allIn = true, noPanAllowed = true }) => {
+      platformConfig.getConfig.mockResolvedValue(taxCfg);
+      feeOnlyForHost.mockResolvedValue(false);
+      featureFlags.isFeatureEnabled.mockImplementation(async (k) => (k === 'paid_booking_without_pan' ? noPanAllowed : true));
+      planService.getRate.mockResolvedValue(7);
+      planService.getPlan.mockResolvedValue({ commission_rates: { appointments_all_in: allIn } });
+      supabaseAdmin.from.mockImplementation((t) => {
+        const c = { select: () => c, eq: () => c, not: () => c };
+        c.maybeSingle = async () => ({ data: t === 'kyc_submissions' ? (pan ? { user_id: 'h' } : null) : { plan: 'free' }, error: null });
+        return c;
+      });
+      return (await withGuestPrices([{ id: 's', price: 1000 }], 'service', 'h'))[0];
+    };
+    test('PAN on file: price less commission', async () => {
+      const row = await list({ pan: true });
+      expect(row.host_earnings).toBe(930);
+      expect(row).not.toHaveProperty('host_extra_tds');
+    });
+    test('no PAN: the extra TDS is taken off and named', async () => {
+      expect(await list({ pan: false })).toMatchObject({ host_earnings: 880, host_extra_tds: 50 });
+    });
+    test('no PAN while paid bookings need one: the first paid booking will have a PAN, so no extra', async () => {
+      expect((await list({ pan: false, noPanAllowed: false })).host_earnings).toBe(930);
+    });
+    test('any other plan keeps its figure as it was', async () => {
+      expect((await list({ pan: false, allIn: false })).host_earnings).toBe(930);
+    });
   });
 });

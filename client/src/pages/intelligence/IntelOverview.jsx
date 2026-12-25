@@ -40,14 +40,14 @@ export const overviewBand = (data) => {
     return {
       eyebrow: 'Commission · last 12 months',
       title: <>Pro would have saved you {inr(leak.aheadBy, { compact: true })} <em className={serif}>this year.</em></>,
-      sub: `You paid ${inr(leak.commissionPaid)} in commission over the last 12 months. Pro costs ${inr(leak.proCost)} a year.`,
+      sub: `You paid ${inr(leak.commissionPaid)} in commission over the last 12 months. This is what is left after the payment charge and TDS a Pro host pays, and after Pro's price of ${inr(leak.proCost)} a year.`,
     };
   }
   if (!pro && leak?.projectedYear > 0) {
     return {
       eyebrow: 'Commission · at this pace',
       title: <>You&apos;re on track to pay {inr(leak.projectedYear, { compact: true })} <em className={serif}>in commission this year.</em></>,
-      sub: `${inr(leak.commissionPaid)} paid in the last 12 months.${leak.projectedYear > leak.proCost ? ` That's more than Pro costs (${inr(leak.proCost)} a year).` : ''}`,
+      sub: `${inr(leak.commissionPaid)} paid in the last 12 months.${leak.projectedSaving > leak.proCost ? ` Pro would save you about ${inr(leak.projectedSaving)} of it and costs ${inr(leak.proCost)} a year.` : ''}`,
     };
   }
   if (paidCount > 0) {
@@ -64,20 +64,20 @@ export const overviewBand = (data) => {
   };
 };
 
-/* The band's side card (mock): projected year against Pro's price. Starter only,
+/* The band's side card (mock): what Pro would save in a year against Pro's price. Starter only,
  * and only when there is a projection to show. */
 // The mascot sits beside the card here (mock), not behind it, so the band gets
 // no `mascot` prop when the aside shows — still one mascot on the screen.
 const BandAside = ({ leak }) => {
-  const share = leak.projectedYear ? Math.min(1, leak.proCost / leak.projectedYear) : 0;
+  const share = leak.projectedSaving ? Math.min(1, leak.proCost / leak.projectedSaving) : 0;
   return (
     // Desktop only: on a phone the card stacks under the headline and the band's
     // thread runs through it; "Commission so far" below carries the same figures.
     <div className="hidden items-center gap-4 lg:flex">
     <div className="min-w-0 flex-1 rounded-[20px] bg-white/[0.1] p-4 text-white ring-1 ring-inset ring-white/15 sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[13px] text-white/80">Commission, projected year</span>
-        <span className="font-display text-[20px] font-extrabold tabular-nums">{inr(leak.projectedYear, { compact: true })}</span>
+        <span className="text-[13px] text-white/80">Pro would save you, a year</span>
+        <span className="font-display text-[20px] font-extrabold tabular-nums">{inr(leak.projectedSaving, { compact: true })}</span>
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-3">
         <span className="text-[13px] text-white/80">Pro, per year</span>
@@ -102,27 +102,28 @@ const chip = (Icon, label) => (
 );
 
 const CommissionPanel = ({ leak, go, panelRef }) => {
-  const share = leak.proCost ? Math.min(1, leak.commissionPaid / leak.proCost) : 0;
+  const share = leak.proCost ? Math.min(1, leak.proSaving / leak.proCost) : 0;
   const notYet = <span className="text-[14px] font-medium tracking-normal text-muted">Not enough history yet</span>;
   const facts = [
+    ['Commission paid', inr(leak.commissionPaid), 'Last 12 months'],
     leak.aheadBy > 0 ? ['Past break-even by', inr(leak.aheadBy)] : ['Still to break even', inr(leak.stillToBreakEven)],
     ['Pro costs', inr(leak.proCost), 'A year'],
-    ['Projected year', leak.projectedYear == null ? notYet : inr(leak.projectedYear, { compact: true }), leak.projectedYear == null ? null : 'At this pace'],
+    ['Commission, projected year', leak.projectedYear == null ? notYet : inr(leak.projectedYear, { compact: true }), leak.projectedYear == null ? null : 'At this pace'],
   ];
   return (
     <section ref={panelRef} id="commission" className="scroll-mt-24">
       <Panel title="Commission so far" subtitle="How close you are to Pro paying for itself"
         action={<button type="button" onClick={() => go('/dashboard/intelligence/revenue')} className={linkBtn}>Revenue <ArrowRight className="h-4 w-4" strokeWidth={2.4} /></button>}>
-        <div role="img" aria-label={`${inr(leak.commissionPaid)} paid in commission, Pro breaks even at ${inr(leak.proCost)}`}>
+        <div role="img" aria-label={`Pro would have saved you ${inr(leak.proSaving)}, and breaks even at ${inr(leak.proCost)}`}>
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-neutral-100">
             <div className="h-full rounded-full bg-maroon" style={{ width: `${Math.max(share * 100, share ? 2 : 0)}%` }} />
           </div>
           <div className="mt-2 flex justify-between gap-3 text-[13px]">
-            <span className="text-ink"><b className="tabular-nums">{inr(leak.commissionPaid)}</b> <span className="text-muted">paid in the last 12 months</span></span>
+            <span className="text-ink"><b className="tabular-nums">{inr(leak.proSaving)}</b> <span className="text-muted">Pro would have saved you</span></span>
             <span className="shrink-0 text-muted">Pro breaks even <b className="tabular-nums text-ink">{inr(leak.proCost)}</b></span>
           </div>
         </div>
-        {/* Phone: grouped list rows. sm and up: three figures side by side (mock). */}
+        {/* Phone: grouped list rows. sm and up: the figures two by two. */}
         <ul className="mt-3 flex flex-col divide-y divide-neutral-200 sm:hidden">
           {facts.map(([label, v]) => (
             <li key={label} className="flex min-h-[48px] items-center justify-between gap-3 py-2">
@@ -131,12 +132,12 @@ const CommissionPanel = ({ leak, go, panelRef }) => {
             </li>
           ))}
         </ul>
-        <div className="mt-4 hidden grid-cols-3 gap-2 sm:grid">
+        <div className="mt-4 hidden grid-cols-2 gap-2 sm:grid">
           {facts.map(([label, v, hint]) => <Fact key={label} label={label} value={v} hint={hint} />)}
         </div>
         {leak.basis && (
           <p className="mb-0 mt-3 flex items-start gap-1.5 text-[12.5px] text-faint">
-            <Info className="mt-px h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />{leak.basis} Includes GST on commission.
+            <Info className="mt-px h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />{leak.basis} Includes GST on commission. The saving is your commission less the payment charge and TDS a Pro host pays.
           </p>
         )}
       </Panel>
@@ -261,7 +262,7 @@ const IntelOverview = () => {
   const pro = !data.locked;
   const band = overviewBand(data);
   const showCommission = !pro && !!leak; // a Starter argument; a Pro host pays none
-  const showAside = showCommission && leak.projectedYear > 0;
+  const showAside = showCommission && leak.projectedSaving > 0;
 
   const copyLink = async () => {
     if (!user?.username) { go('/dashboard/profile'); return; }

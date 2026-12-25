@@ -30,6 +30,9 @@ const {
   calculateCustomerTotal,
   computeBreakdown,
   splitInclusiveFee,
+  calculateAllInPayout,
+  borneWithholding,
+  isAllInBooking,
   computeSubscriptionBreakdown,
   round2,
 } = require('../../lib/pricingEngine');
@@ -402,5 +405,75 @@ describe('computeBreakdown — allIn (products / courses / memberships)', () => 
 
   test('without allIn the booking model is unchanged (host bears gateway + withholding)', () => {
     expect(sale(12, { allIn: false }).vendorPayout).toBe(round2(1000 - 120 - 23.6 - 30 - 20));
+  });
+});
+
+// ─── Appointments on a plan with appointments_all_in ──────────────────────────
+// The host gets price − commission. Only TDS ABOVE the standard rate (no PAN on file)
+// stays theirs. Rates here are deliberately non-statutory; the real ones are asserted
+// in pricingEngineWithholding.test.js.
+describe('computeBreakdown — allIn with a standard TDS rate (appointments)', () => {
+  const book = (extra = {}) => computeBreakdown({
+    servicePrice: 1000, commissionPercentage: 9, platformFee: 10, gstRate: 0.18,
+    tdsRate: 0.03, tcsRate: 0.02, standardTdsRate: 0.03, allIn: true, ...extra,
+  });
+
+  test('standard TDS, TCS and the payment charge never touch the payout', () => {
+    expect(book().vendorPayout).toBe(910);
+    expect(book({ tcsRate: 0 }).vendorPayout).toBe(910);
+    expect(book({ razorpayFee: 23.6 }).vendorPayout).toBe(910);
+  });
+
+  test('TDS above the standard rate is taken from the host, and only the part above it', () => {
+    expect(book({ tdsRate: 0.08 }).vendorPayout).toBe(860);
+  });
+
+  test('a coupon price pays 91% of what was charged; ₹0 pays ₹0', () => {
+    expect(book({ servicePrice: 800 }).vendorPayout).toBe(728);
+    expect(book({ servicePrice: 0 }).vendorPayout).toBe(0);
+  });
+
+  test('tax, commission and the guest total are the same as without allIn', () => {
+    const { vendorPayout: _a, ...allIn } = book({ tdsRate: 0.08 });
+    const { vendorPayout: _b, ...plain } = book({ tdsRate: 0.08, allIn: false });
+    expect(allIn).toEqual(plain);
+  });
+
+  test('goods pass no standard rate, so no extra is ever taken from them', () => {
+    expect(book({ standardTdsRate: undefined, tdsRate: 0.08 }).vendorPayout).toBe(910);
+  });
+
+  test('the payout is never negative', () => {
+    expect(calculateAllInPayout(1000, 900, 300, 0)).toBe(0);
+  });
+});
+
+describe('borneWithholding / isAllInBooking — read back from a stored booking', () => {
+  const row = (over = {}) => ({
+    service_price: 1000, commission_applied: 90, vendor_amount: 910, tds_amount: 30, tcs_amount: 20, all_in: true, ...over,
+  });
+
+  test('all TDS and TCS is ours when the host got price − commission', () => {
+    expect(borneWithholding(row())).toBe(50);
+  });
+
+  test('the part the host paid is not ours', () => {
+    expect(borneWithholding(row({ tds_amount: 80, vendor_amount: 860 }))).toBe(50);
+  });
+
+  test('a host-borne booking has none, before and after the payment charge comes off', () => {
+    expect(borneWithholding(row({ all_in: false, vendor_amount: 860 }))).toBe(0);
+    expect(borneWithholding(row({ all_in: undefined, vendor_amount: 836.4 }))).toBe(0);
+    expect(borneWithholding(row({ all_in: undefined, vendor_amount: 860 }))).toBe(0);
+  });
+
+  test('without the all_in column the stored amounts still tell the two apart', () => {
+    expect(isAllInBooking(row({ all_in: undefined }))).toBe(true);
+    expect(isAllInBooking(row({ all_in: undefined, vendor_amount: 836.4 }))).toBe(false);
+  });
+
+  test('the column wins, and a row with no price snapshot is never guessed at', () => {
+    expect(isAllInBooking(row({ all_in: false }))).toBe(false);
+    expect(borneWithholding(row({ all_in: undefined, service_price: null, services: { price: 1000 } }))).toBe(0);
   });
 });

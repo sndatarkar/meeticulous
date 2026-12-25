@@ -13,7 +13,7 @@ const inr = (n) =>
 
 const MAIN = [
   { key: 'gross_collections',           label: 'Gross Collections',       hint: 'All customer + host payments received', icon: 'card' },
-  { key: 'net_revenue',                 label: 'Net Revenue',             hint: 'Fee + commission + subscription − platform-borne charges', icon: 'rupee', iconColor: 'bg-green-500' },
+  { key: 'net_revenue',                 label: 'Net Revenue',             hint: 'Fee + commission + subscription − charges we paid', icon: 'rupee', iconColor: 'bg-green-500' },
   { key: 'available_business_cash',     label: 'Available Business Cash', hint: 'Bank − host payables − GST liability', icon: 'wallet' },
   { key: 'outstanding_vendor_payables', label: 'Host Payables',           hint: 'Owed to hosts, pending settlement', icon: 'users' },
 ];
@@ -28,7 +28,8 @@ const GROUPS = [
   { title: 'Bank and Razorpay', cards: [
     { key: 'bank_balance',                   label: 'Bank',                      hint: 'Per ledger (bank transfers recorded)' },
     { key: 'razorpay_receivable',            label: 'Razorpay Receivable',       hint: 'Collected by Razorpay, not yet in bank' },
-    { key: 'razorpay_charges_orders',        label: 'Razorpay Charges (Orders)', hint: 'Host-borne gateway fees' },
+    { key: 'razorpay_charges_orders',        label: 'Razorpay Charges (Orders)', hint: 'All appointment gateway fees, whoever paid them' },
+    { key: 'razorpay_charges_orders_platform', label: 'Order Charges We Paid', hint: 'Part of net revenue: goods and all-in appointments' },
     { key: 'razorpay_charges_subscriptions', label: 'Razorpay Charges (Subs)',   hint: 'Platform-borne gateway fees' },
   ] },
 ];
