@@ -65,7 +65,7 @@ const CommandPalette = ({ open, session, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center pt-[12vh] bg-black/40" onMouseDown={onClose}>
-      <div className="w-full max-w-lg mx-4 adm-card rounded-xl shadow-2xl overflow-hidden" onMouseDown={e => e.stopPropagation()}>
+      <div className="w-full max-w-lg mx-4 adm-card rounded-md shadow-2xl overflow-hidden" onMouseDown={e => e.stopPropagation()}>
         <div className="flex items-center gap-2.5 px-4 border-b adm-border">
           <Ic d={IC.search} size={16} className="adm-t3" />
           <input ref={inputRef} value={query} onChange={e => { setQuery(e.target.value); setActive(0); }} onKeyDown={onKeyDown}

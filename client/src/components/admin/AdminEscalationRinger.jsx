@@ -7,7 +7,7 @@
 // gesture; otherwise the visual toast + title flash still fire, never a silent miss.
 import { useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
-import { BellRing } from 'lucide-react';
+import { BellRing } from './MtIcons';
 import { useNavigate } from 'react-router-dom';
 import { getRealtime } from '../../services/supabaseClient';
 import { adminSupportChannel } from '../../services/api';
