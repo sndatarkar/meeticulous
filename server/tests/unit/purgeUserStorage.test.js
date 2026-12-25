@@ -271,7 +271,7 @@ describe('purgeUserStorage — R2', () => {
   test('asks R2 only for its two folders, at the same time, and deletes at most 10 at once', async () => {
     const prefixes = [];
     let listing = 0; let mostLists = 0; let deleting = 0; let mostDeletes = 0;
-    const pause = () => new Promise((ok) => { setTimeout(ok, 5); });
+    const pause = () => new Promise((ok) => { setTimeout(ok, 100); }); // long enough for ten to be open at once on a busy computer
     global.fetch = jest.fn(async (r) => {
       const u = new URL(r.url);
       if (r.method === 'DELETE') {
