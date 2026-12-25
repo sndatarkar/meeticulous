@@ -255,6 +255,16 @@ h2.font-sans {
   font-family: var(--font-display);
 }
 
+/* One letter spacing for every Bricolage H1/H2/H3 (--ls-heading in brand.css).
+   !important on purpose: hundreds of headings carry their own tracking-* utility, and
+   this is the single switch that keeps them alike. Left out: small uppercase labels, the
+   headings set in Poppins (.ck-*, .process-card-title, admin sub-headings), and H3s, which
+   are Poppins unless they ask for the display face. H3s given the display face by their own
+   class read the token there. */
+:is(h1, h2, h3.font-display):not(.uppercase, .cl-rail__label, .ck-svc, .ck-what h1, .process-card-title, .admin-shell :is(h2, h3)) {
+  letter-spacing: var(--ls-heading) !important;
+}
+
 /* design-system/BRAND_RULES.md: display + headings are maroon. Same selectors
    (and specificity) as above, so `h1.font-heading` out-specifies a text-*
    utility on it — except on /for pages (.for-page) and the bespoke dark
@@ -402,7 +412,7 @@ html:has(.admin-shell.dark) { color-scheme: dark; }
 .admin-main .fb-table th, .admin-main .fb-table td::before { font-size: 12px; letter-spacing: normal; text-transform: none; }
 
 /* Page titles in the display face (Bricolage 800, tight tracking). */
-.admin-shell h1 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; }
+.admin-shell h1 { font-family: var(--font-display); font-weight: 800; }
 
 /* No link underline on host profile page (incl. hover). */
 .host-profile a,
