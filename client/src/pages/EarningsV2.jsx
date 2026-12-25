@@ -29,9 +29,10 @@ const EarningsV2 = () => {
   const [err, setErr] = useState(false);
   const [period, setPeriod] = useState('all');
   const [commissionPaid, setCommissionPaid] = useState(0);
+  const [proSaving, setProSaving] = useState(null);
 
   useEffect(() => {
-    getHostNudges().then(({ data }) => setCommissionPaid(Number(data?.commissionPaid) || 0)).catch(() => {});
+    getHostNudges().then(({ data }) => { setCommissionPaid(Number(data?.commissionPaid) || 0); setProSaving(data?.proSaving ?? null); }).catch(() => {});
   }, []);
 
   const load = async () => {
@@ -61,7 +62,7 @@ const EarningsV2 = () => {
     <div className="flex flex-col gap-4 sm:gap-6">
       {header}
 
-      <CommissionMeter commissionPaid={commissionPaid} isFree={isFreePlan(user?.plan)} src="earnings" />
+      <CommissionMeter commissionPaid={commissionPaid} proSaving={proSaving} isFree={isFreePlan(user?.plan)} src="earnings" />
 
       <SegmentedControl value={period} onChange={setPeriod} options={PERIODS} />
 

@@ -43,8 +43,8 @@ const slugify = (text) =>
 const RATE_SURFACES = ['appointments', 'products', 'courses', 'memberships'];
 const validRate = (v) => v !== null && v !== '' && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 100;
 
-/** Pure. Request body + the row's current map → the columns to write, or { error }. */
-const commissionPatch = (body, currentRates) => {
+/** Pure. Request body + the row's current map and scalar → the columns to write, or { error }. */
+const commissionPatch = (body, currentRates, currentPct = 0) => {
   const sent = body.commission_rates && typeof body.commission_rates === 'object' ? body.commission_rates : {};
   const picked = Object.fromEntries(RATE_SURFACES.filter((k) => k in sent).map((k) => [k, sent[k]]));
   if ('commission_percentage' in body && !('appointments' in picked)) {
@@ -52,10 +52,24 @@ const commissionPatch = (body, currentRates) => {
     if (!currentRates && !Object.keys(picked).length) return { commission_percentage: Number(body.commission_percentage) };
     picked.appointments = body.commission_percentage;
   }
-  if (!Object.keys(picked).length) return {};
+  // Whether the appointments rate also covers the payment charge and the tax (v3.282).
+  const allIn = 'appointments_all_in' in sent ? { appointments_all_in: sent.appointments_all_in } : {};
+  if ('appointments_all_in' in allIn && typeof allIn.appointments_all_in !== 'boolean') return { error: 'appointments_all_in must be true or false' };
+  if (!Object.keys(picked).length && !Object.keys(allIn).length) return {};
   if (!Object.values(picked).every(validRate)) return { error: 'Commission must be a number from 0 to 100' };
-  const rates = { ...(currentRates || {}), ...Object.fromEntries(Object.entries(picked).map(([k, v]) => [k, Number(v)])) };
+  const rates = { ...(currentRates || {}), ...Object.fromEntries(Object.entries(picked).map(([k, v]) => [k, Number(v)])), ...allIn };
+  // Judged on the merged row, so lowering the rate to 0 while the switch is on is refused too.
+  if (rates.appointments_all_in === true && !(Number(rates.appointments ?? currentPct) > 0)) {
+    return { error: 'A 0% commission cannot cover the payment charge and tax. Set an appointments rate above 0, or turn that switch off.' };
+  }
   return { commission_rates: rates, ...(rates.appointments != null ? { commission_percentage: rates.appointments } : {}) };
+};
+
+/** Turning appointments_all_in on needs bookings.all_in to store it. Error message, or null when fine. */
+const allInBlocked = async (commission, currentRates) => {
+  if (commission.commission_rates?.appointments_all_in !== true || currentRates?.appointments_all_in === true) return null;
+  const { error } = await supabaseAdmin.from('bookings').select('all_in').limit(1);
+  return error ? 'The database is not ready for this switch. Apply migration v3.281 (bookings.all_in) first. Nothing was saved.' : null;
 };
 
 const countActive = async (excludeId = null) => {
@@ -96,6 +110,8 @@ const createPlan = async (req, res) => {
     if (!name) return res.status(400).json({ message: 'Plan name is required' });
     const commission = commissionPatch(req.body, null);
     if (commission.error) return res.status(400).json({ message: commission.error });
+    const blocked = await allInBlocked(commission, null);
+    if (blocked) return res.status(409).json({ message: blocked });
 
     if (active !== false) {
       const activeCount = await countActive();
@@ -150,8 +166,10 @@ const updatePlan = async (req, res) => {
     // prices, so "key present" alone would needlessly recreate plans every save.
     const { data: current } = await supabaseAdmin
       .from('subscription_plans').select('*').eq('id', req.params.id).maybeSingle();
-    const commission = commissionPatch(req.body, current?.commission_rates);
+    const commission = commissionPatch(req.body, current?.commission_rates, current?.commission_percentage);
     if (commission.error) return res.status(400).json({ message: commission.error });
+    const blocked = await allInBlocked(commission, current?.commission_rates);
+    if (blocked) return res.status(409).json({ message: blocked });
     Object.assign(updates, commission);
     if ('monthly_price' in updates && current && Number(updates.monthly_price) !== Number(current.monthly_price)) {
       updates.razorpay_plan_id_monthly = null;

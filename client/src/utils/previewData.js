@@ -1,3 +1,5 @@
+import { STARTER_COMMISSION_PCT, STARTER_COMMISSION_RATE } from '../data/plans';
+
 // ─────────────────────────────────────────────────────────────────────────────
 // DEV-ONLY UI preview fixtures.  TEMPORARY / REMOVABLE.
 //
@@ -101,9 +103,13 @@ export function getPreviewPayoutBalance() {
  * ------------------------------------------------------------------------- */
 export function getPreviewTransactions() {
   if (!import.meta.env.DEV) return null;
+  // Starter bookings: all-in, so the host gets the price less our commission.
   const mk = (o) => ({
     payment_status: 'paid',
-    commission_applied: 0,
+    all_in: o.services.price > 0,
+    commission_percentage: STARTER_COMMISSION_PCT,
+    commission_applied: o.services.price * STARTER_COMMISSION_RATE,
+    vendor_amount: o.services.price * (1 - STARTER_COMMISSION_RATE),
     razorpay_fee_actual: 0,
     razorpay_tax_actual: 0,
     tds_amount: 0,
@@ -111,13 +117,13 @@ export function getPreviewTransactions() {
     ...o,
   });
   return [
-    mk({ id: 'pv-t1', guest_name: 'Ananya Iyer',  guest_email: 'ananya@example.com', guest_phone: '+919800000001', status: 'completed', created_at: daysAgo(1, 10), scheduled_at: daysAgo(1, 11), services: { title: 'Strategy Call', price: 1500, duration: 45 }, vendor_amount: 1410, commission_applied: 60, razorpay_fee_actual: 30, transfer_status: 'processed', razorpay_order_id: 'order_PV0001', razorpay_payment_id: 'pay_PV0001' }),
-    mk({ id: 'pv-t2', guest_name: 'Rohit Sharma', guest_email: 'rohit@example.com',  guest_phone: '+919800000002', status: 'completed', created_at: daysAgo(2, 14), scheduled_at: daysAgo(2, 15), services: { title: 'Portfolio Review', price: 2000, duration: 60 }, vendor_amount: 1880, commission_applied: 80, razorpay_fee_actual: 40, transfer_status: 'pending', razorpay_order_id: 'order_PV0002', razorpay_payment_id: 'pay_PV0002' }),
-    mk({ id: 'pv-t3', guest_name: 'Meera Nair',   guest_email: 'meera@example.com',  guest_phone: '+919800000003', status: 'confirmed', created_at: daysAgo(3, 9), scheduled_at: daysAgo(3, 10), services: { title: 'Tax Consult', price: 1800, duration: 45 }, vendor_amount: 1710, commission_applied: 72, razorpay_fee_actual: 18, transfer_status: null, razorpay_order_id: 'order_PV0003', razorpay_payment_id: 'pay_PV0003' }),
-    mk({ id: 'pv-t4', guest_name: 'Kabir Khan',   guest_email: 'kabir@example.com',  guest_phone: '+919800000004', status: 'completed', created_at: daysAgo(5, 16), scheduled_at: daysAgo(5, 17), services: { title: 'Design Review', price: 2500, duration: 60 }, vendor_amount: 2350, commission_applied: 100, razorpay_fee_actual: 50, transfer_status: 'processed', razorpay_order_id: 'order_PV0004', razorpay_payment_id: 'pay_PV0004' }),
+    mk({ id: 'pv-t1', guest_name: 'Ananya Iyer',  guest_email: 'ananya@example.com', guest_phone: '+919800000001', status: 'completed', created_at: daysAgo(1, 10), scheduled_at: daysAgo(1, 11), services: { title: 'Strategy Call', price: 1500, duration: 45 }, razorpay_fee_actual: 30, transfer_status: 'processed', razorpay_order_id: 'order_PV0001', razorpay_payment_id: 'pay_PV0001' }),
+    mk({ id: 'pv-t2', guest_name: 'Rohit Sharma', guest_email: 'rohit@example.com',  guest_phone: '+919800000002', status: 'completed', created_at: daysAgo(2, 14), scheduled_at: daysAgo(2, 15), services: { title: 'Portfolio Review', price: 2000, duration: 60 }, razorpay_fee_actual: 40, transfer_status: 'pending', razorpay_order_id: 'order_PV0002', razorpay_payment_id: 'pay_PV0002' }),
+    mk({ id: 'pv-t3', guest_name: 'Meera Nair',   guest_email: 'meera@example.com',  guest_phone: '+919800000003', status: 'confirmed', created_at: daysAgo(3, 9), scheduled_at: daysAgo(3, 10), services: { title: 'Tax Consult', price: 1800, duration: 45 }, razorpay_fee_actual: 18, transfer_status: null, razorpay_order_id: 'order_PV0003', razorpay_payment_id: 'pay_PV0003' }),
+    mk({ id: 'pv-t4', guest_name: 'Kabir Khan',   guest_email: 'kabir@example.com',  guest_phone: '+919800000004', status: 'completed', created_at: daysAgo(5, 16), scheduled_at: daysAgo(5, 17), services: { title: 'Design Review', price: 2500, duration: 60 }, razorpay_fee_actual: 50, transfer_status: 'processed', razorpay_order_id: 'order_PV0004', razorpay_payment_id: 'pay_PV0004' }),
     mk({ id: 'pv-t5', guest_name: 'Diya Patel',   guest_email: 'diya@example.com',   guest_phone: '+919800000005', status: 'completed', created_at: daysAgo(8, 11), scheduled_at: daysAgo(8, 12), services: { title: 'Intro Session', price: 0, duration: 30 }, vendor_amount: 0, transfer_status: null, razorpay_order_id: null, razorpay_payment_id: null }),
-    mk({ id: 'pv-t6', guest_name: 'Sara Ali',     guest_email: 'sara@example.com',   guest_phone: '+919800000006', status: 'cancelled', created_at: daysAgo(10, 13), scheduled_at: daysAgo(10, 14), services: { title: 'Coaching Call', price: 1500, duration: 45 }, vendor_amount: 1410, commission_applied: 60, razorpay_fee_actual: 30, transfer_status: 'reversed', razorpay_order_id: 'order_PV0006', razorpay_payment_id: 'pay_PV0006' }),
-    mk({ id: 'pv-t7', guest_name: 'Vikram Sethi', guest_email: 'vikram@example.com', guest_phone: '+919800000007', status: 'completed', created_at: daysAgo(12, 10), scheduled_at: daysAgo(12, 11), services: { title: 'Audit Session', price: 3000, duration: 90 }, vendor_amount: 2820, commission_applied: 120, razorpay_fee_actual: 60, transfer_status: 'processed', razorpay_order_id: 'order_PV0007', razorpay_payment_id: 'pay_PV0007' }),
+    mk({ id: 'pv-t6', guest_name: 'Sara Ali',     guest_email: 'sara@example.com',   guest_phone: '+919800000006', status: 'cancelled', created_at: daysAgo(10, 13), scheduled_at: daysAgo(10, 14), services: { title: 'Coaching Call', price: 1500, duration: 45 }, razorpay_fee_actual: 30, transfer_status: 'reversed', razorpay_order_id: 'order_PV0006', razorpay_payment_id: 'pay_PV0006' }),
+    mk({ id: 'pv-t7', guest_name: 'Vikram Sethi', guest_email: 'vikram@example.com', guest_phone: '+919800000007', status: 'completed', created_at: daysAgo(12, 10), scheduled_at: daysAgo(12, 11), services: { title: 'Audit Session', price: 3000, duration: 90 }, razorpay_fee_actual: 60, transfer_status: 'processed', razorpay_order_id: 'order_PV0007', razorpay_payment_id: 'pay_PV0007' }),
   ];
 }
 
