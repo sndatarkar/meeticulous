@@ -88,7 +88,7 @@ module.exports = [
     hi: ['Rang to maroon, aur kya. Brand ka khayal rakhna padta hai.', 'Mujhe woh calendar pasand hai jisme lunch break likha ho.', 'Khana to nahi khaati, par biryani ka naam sunte hi sab khush ho jaate hain.'] },
   { key: 'vs_chatgpt',
     ask: ['are you chatgpt', 'are you smarter than chatgpt', 'are you better than chatgpt', 'are you like chatgpt', 'which ai are you', 'are you gemini', 'are you claude', 'which model are you', 'kya tum chatgpt ho', 'tum chatgpt se better ho', 'kaunsa ai ho'],
-    say: ["Different job. They know a bit about everything; I know Meeticulous, and I pick up the phone when a person is needed.", "I'm Tithi, Meeticulous's own AI teammate. Ask me about your bookings page and I'll win. Ask me about quantum physics and I'll clap politely.", "Smarter? Let's say more focused. I'm built to help people here."],
+    say: ["Different job. They know a bit about everything; I know Meeticulous, and I can bring in a person when you need one.", "I'm Tithi, Meeticulous's own AI teammate. Ask me about your bookings page and I'll win. Ask me about quantum physics and I'll clap politely.", "Smarter? Let's say more focused. I'm built to help people here."],
     hi: ['Main Tithi hoon, Meeticulous ki apni AI. Yahan ke sawaalon mein main hi jeetungi.', 'Woh sab jaante hain, main Meeticulous jaanti hoon. Apna apna kaam.'] },
   { key: 'languages',
     ask: ['do you speak hindi', 'which languages do you speak', 'can you speak hindi', 'do you know marathi', 'can you talk in hindi', 'what languages do you know', 'can i talk in hindi', 'hindi aati hai', 'hindi mein baat karo', 'hindi me baat kar sakte hain', 'marathi yete ka', 'kya aap hindi bolti hain'],
