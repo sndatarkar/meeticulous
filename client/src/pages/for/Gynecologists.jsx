@@ -40,8 +40,7 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
+import { PRICES, FREE_PLAN, PREMIUM_PLAN,
   PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
@@ -87,7 +86,7 @@ const TOOLS = [
 
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night', note: 'Patients book privately, any time — no call to the desk.' },
-  { v: '0%', l: 'Appointment commission on Pro', note: 'No Meeticulous platform commission on paid appointments.' },
+  { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'No Meeticulous platform commission on paid appointments.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
@@ -114,7 +113,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -125,7 +124,7 @@ const FAQ = [
   { q: 'Can I collect the consultation fee online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the appointment.' },
   { q: 'Can I manage multiple doctors and services?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two doctors cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — consultation, antenatal care, fertility, menopause care — each with its own duration, fee and availability. Until team scheduling ships, each doctor can run their own account and booking link.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and clinic hours, and your booking page is ready to share — your patients need nothing more than the link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -481,7 +480,7 @@ export default function Gynecologists() {
                   <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
                   <span className="pb-2 text-sm text-slate-500">/month</span>
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">Free forever · 9% per booking</p>
+                <p className="mt-1.5 text-xs font-semibold text-slate-500">Free forever · {PRICES.starterCut} per booking</p>
                 <ul className="mt-6 flex flex-col gap-3 flex-1">
                   {FREE_PLAN.features.slice(0, 5).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
@@ -499,8 +498,9 @@ export default function Gynecologists() {
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: 'var(--ca-accent)' }}>Recommended</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
+                <p className="mt-1 text-sm text-slate-500">{PRICES.proCut} Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                 <div className="mt-6 flex items-end gap-1">
+                  {yearly && <span className="pb-2 text-sm">about</span>}
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-slate-500">/month</span>
@@ -596,7 +596,7 @@ export default function Gynecologists() {
           <Reveal delay={0.14} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
           </Reveal>
           <Reveal delay={0.18} className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            {['No credit card required', 'Private by design', '0% appointment commission on Pro'].map((t) => (
+            {['No credit card required', 'Private by design', `${PRICES.proCut} appointment commission on Pro`].map((t) => (
               <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-white/70">
                 <Check size={14} style={{ color: '#6EE7B7' }} /> {t}
               </span>

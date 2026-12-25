@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import {
-  FREE_PLAN, PREMIUM_PLAN, PREMIUM_ANNUAL_SAVING, FOUNDING,
+  FREE_PLAN, PREMIUM_PLAN, PREMIUM_ANNUAL_SAVING, FOUNDING_PRICE_LINE,
   STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT,
   PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR, PLATFORM_FEE_LABEL,
 } from '../../../data/plans';
@@ -129,7 +129,7 @@ export default function Pricing() {
                 amount={inr(yearly ? PREMIUM_PLAN.yearly : PREMIUM_PLAN.monthly)}
                 per={yearly ? 'a year' : 'a month'}
                 note={yearly && spots
-                  ? `Founding price: ${inr(FOUNDING.yearly)} a year for the first ${FOUNDING.limit} Pro customers. GST included.`
+                  ? FOUNDING_PRICE_LINE
                   : `GST included. Yearly saves ${inr(PREMIUM_ANNUAL_SAVING)} over 12 months.`}
               />
               <Link to="/become-a-host" className="mt-btn mt-btn--onbrand mt-btn--block hover:text-maroon-dark hover:no-underline">Choose {PREMIUM_PLAN.name}</Link>

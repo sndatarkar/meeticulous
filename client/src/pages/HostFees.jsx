@@ -12,9 +12,11 @@ import { FREE_PLAN, PREMIUM_PLAN } from '../data/plans';
 //
 // The worked examples are the source of truth hosts quote back at us, so they must
 // stay numerically identical to docs/payment-model.md v4 and to what pricingEngine
-// computes (₹1000 → guest ₹1,010.00; host ₹978.80 Pro / ₹888.80 Starter, for a
+// computes (₹1000 → guest ₹1,010.00; host ₹975.16 Pro / ₹885.16 Starter, gateway 2.36%, for a
 // host with a PAN who is not GST-registered — withholding per tds_tcs_v2: TDS 0.1%,
-// 5% without a PAN, TCS 0.5% only with a GSTIN). If one changes, change all three. Pricing v2: the Platform Fee is GST-INCLUSIVE and appointments-only, and
+// 5% without a PAN, TCS 0.5% only with a GSTIN). If one changes, change all three.
+// The figures stay typed here on purpose: a price change must not reword a legal page by
+// itself. __tests__/legalFeeExamples.test.js fails if they stop matching lib/morPricing.js. Pricing v2: the Platform Fee is GST-INCLUSIVE and appointments-only, and
 // Starter's commission is 9% (12% on digital goods).
 
 const Mail = () => <a href="mailto:team@meeticulous.com" className="text-primary hover:underline">team@meeticulous.com</a>;
@@ -29,7 +31,7 @@ const Td = ({ children, className = '' }) => (
 const HostFees = () => (
   <LegalLayout
     title="Host Fee & Payment Schedule"
-    updated="8 December 2026"
+    updated="25 December 2026"
     effective="on your acceptance during host onboarding"
     current="/host-fees"
     description="What Meeticulous charges hosts — Platform Fee, platform commission, payment processing, TDS/TCS, how and when you are paid, and worked examples."
@@ -107,7 +109,8 @@ const HostFees = () => (
       <p>
         Payments are collected through our payment gateway. On appointments, the <strong>actual gateway charge on the
         transaction is borne by you</strong> and is deducted from your payout. The charge varies by the method your Guest
-        uses (UPI, card, net banking, wallet); we pass through what the gateway actually charges, not a marked-up rate.
+        uses (UPI, card, net banking, wallet); we pass through what the gateway actually charges, not a marked-up rate. Razorpay&rsquo;s standard charge is 2% plus
+        18% GST on that fee, about <strong>2.36%</strong> of what your Guest pays.
         On products, courses and memberships, the gateway charge is covered by our all-in commission and is not
         deducted from your share.
       </p>
@@ -155,8 +158,8 @@ const HostFees = () => (
       </p>
       <p>
         GST on your own service (your price) is your responsibility, not ours — we do not charge GST on your price. The
-        examples below use a payment-gateway charge of ~2% for illustration; your actual charge depends on the payment
-        method.
+        examples below use a payment-gateway charge of about 2.36% (Razorpay&rsquo;s 2% plus 18% GST) for illustration; your
+        actual charge depends on the payment method.
       </p>
     </Section>
 
@@ -168,10 +171,10 @@ const HostFees = () => (
             <tr><Td>Your price</Td><Td className="text-right">₹1,000.00</Td></tr>
             <tr><Td>Platform Fee, GST included (₹8.47 + ₹1.53 GST) — paid by your Guest</Td><Td className="text-right">₹10.00</Td></tr>
             <tr><Td><strong>Your Guest pays</strong></Td><Td className="text-right"><strong>₹1,010.00</strong></Td></tr>
-            <tr><Td>&minus; Payment gateway (~2%)</Td><Td className="text-right">₹20.20</Td></tr>
+            <tr><Td>&minus; Payment gateway (2.36% of ₹1,010)</Td><Td className="text-right">₹23.84</Td></tr>
             <tr><Td>&minus; TDS (194-O, 0.1%)</Td><Td className="text-right">₹1.00</Td></tr>
             <tr><Td>&minus; TCS (§52) — not GST-registered</Td><Td className="text-right">₹0.00</Td></tr>
-            <tr><Td className="border-b-0"><strong>You receive</strong></Td><Td className="border-b-0 text-right"><strong>₹978.80</strong></Td></tr>
+            <tr><Td className="border-b-0"><strong>You receive</strong></Td><Td className="border-b-0 text-right"><strong>₹975.16</strong></Td></tr>
           </tbody>
         </table>
       </div>
@@ -184,10 +187,10 @@ const HostFees = () => (
             <tr><Td>Platform Fee, GST included (₹8.47 + ₹1.53 GST) — paid by your Guest</Td><Td className="text-right">₹10.00</Td></tr>
             <tr><Td><strong>Your Guest pays</strong></Td><Td className="text-right"><strong>₹1,010.00</strong></Td></tr>
             <tr><Td>&minus; Commission 9% (incl. GST ₹13.73)</Td><Td className="text-right">₹90.00</Td></tr>
-            <tr><Td>&minus; Payment gateway (~2%)</Td><Td className="text-right">₹20.20</Td></tr>
+            <tr><Td>&minus; Payment gateway (2.36% of ₹1,010)</Td><Td className="text-right">₹23.84</Td></tr>
             <tr><Td>&minus; TDS (194-O, 0.1%)</Td><Td className="text-right">₹1.00</Td></tr>
             <tr><Td>&minus; TCS (§52) — not GST-registered</Td><Td className="text-right">₹0.00</Td></tr>
-            <tr><Td className="border-b-0"><strong>You receive</strong></Td><Td className="border-b-0 text-right"><strong>₹888.80</strong></Td></tr>
+            <tr><Td className="border-b-0"><strong>You receive</strong></Td><Td className="border-b-0 text-right"><strong>₹885.16</strong></Td></tr>
           </tbody>
         </table>
       </div>
@@ -219,7 +222,7 @@ const HostFees = () => (
       </p>
       <ul className="list-disc pl-5 space-y-1.5 pt-2">
         <li><strong>Complete KYC first.</strong> Payouts require an <strong>activated Razorpay Linked Account</strong> (set up from your KYC). Until it is active, amounts due are held to your credit and paid once it is activated &mdash; nothing is lost.</li>
-        <li><strong>Minimum ₹100</strong> for a payout you request; amounts below ₹1 accrue to your credit.</li>
+        <li><strong>Payouts are automatic.</strong> There is nothing to request, and you cannot request one. Amounts below ₹1 accrue to your credit until they can be transferred.</li>
         <li>We may defer payment while a complaint, refund, chargeback, or verification is open, or while your KYC, PAN, or bank details are incomplete. See clause 7.4 of the Agreement.</li>
         <li>Without a valid PAN on file, TDS is 5% instead of 0.1%, and payouts wait until your KYC is complete.</li>
         <li>Raise any query on a statement within <strong>30 days</strong>. After that it is treated as accepted.</li>
