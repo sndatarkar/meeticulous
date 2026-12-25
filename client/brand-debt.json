@@ -1076,7 +1076,7 @@
     "radius": 3
   },
   "pages/grow/GrowRefer.jsx": {
-    "radius": 5
+    "radius": 2
   },
   "pages/grow/GrowReviews.jsx": {
     "radius": 3,

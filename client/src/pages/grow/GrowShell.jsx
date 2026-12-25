@@ -49,7 +49,7 @@ export const BandPrimary = ({ children, to, ...p }) => (to
   ? <Link to={to} className={cn(bandBtn, tappable, 'bg-white text-maroon hover:bg-pink-100')}>{children}</Link>
   : <button type="button" className={cn(bandBtn, 'bg-white text-maroon hover:bg-pink-100')} {...p}>{children}</button>);
 export const BandGhost = ({ children, href, ...p }) => (href
-  ? <a href={href} target="_blank" rel="noreferrer" className={cn(bandBtn, tappable, 'bg-maroon-700 text-white ring-2 ring-inset ring-white/35 hover:ring-white/60')}>{children}</a>
+  ? <a href={href} target="_blank" rel="noreferrer" className={cn(bandBtn, tappable, 'bg-maroon-700 text-white ring-2 ring-inset ring-white/35 hover:ring-white/60')} {...p}>{children}</a>
   : <button type="button" className={cn(bandBtn, 'bg-maroon-700 text-white ring-2 ring-inset ring-white/35 hover:ring-white/60')} {...p}>{children}</button>);
 
 /* ── Tabs — real links over the old routes. ─────────────────────────────── */
