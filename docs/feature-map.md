@@ -364,6 +364,7 @@
 - **Services:** `services/community/` — `store.js` (all DB access), `adminStore.js`, `text.js` (limits, phone/email/link guard, slugs, mentions), `visibility.js` (the ONE who-can-see rule), `serialize.js` (the ONE author serializer — guests: first name only), `indexable.js`, `cursor.js`, `jsonLd.js`, `notify.js`.
 - **Gate:** `middleware/communityGate.js` — flags `community` / `community_writes` / `community_tithi` / `community_ads` (all OFF + fail-closed); early access via `community_members.early_access` or badge official/staff; terms version `2026-11-v1`; per-account limiters.
 - **Client:** `pages/community/*`, `components/community/*`, `services/communityApi.js`, `utils/communitySeo.js` (JSON-LD, parity-tested against `server/tests/fixtures/community-jsonld.json`); admin `pages/admin/community/*`; edge bot routing for `/community` in `client/middleware.js`.
+- **Team profiles** (`/community/tithi`, `/agent-tithi`, `/community/sndatarkar`): `components/community/TeamProfile.jsx` + `teamProfile.css`, words in `pages/community/teamProfiles.js`; month of activity from `server/services/community/teamProfile.js` (`GET /api/community/team/:slug`, team members only).
 - **DB:** 18 `community_*` tables (v3.185). Counters are trigger-owned — never write them from app code.
 - **Launch checklist:** name Grievance Officer (`CommunityGuidelines.jsx` placeholders), daily moderation owner, seed 20–30 posts with early access, re-add the llms.txt community line, then flip `community` + `community_writes`.
 
