@@ -92,13 +92,13 @@ const UPGRADE = [
   } },
   { code: 'upgrade_price', render: ({ cta }) => (
     <div className="mtad-content center">
-      <div><span className="mtad-pill">Save ~50% yearly</span><h3 className="mtad-bigH">{PRICES.proCut} appointment <span className="q">commission.</span></h3><p className="mtad-muted">{PRICES.proCut} Meeticulous platform commission on paid appointments — on Pro.</p><div className="mtad-price"><span className="old">₹2,388</span><span className="new">{PRICES.proYear}</span><span className="per">/yr</span></div></div>
+      <div><span className="mtad-pill">Save ~50% yearly</span><h3 className="mtad-bigH">{PRICES.proCut} appointment <span className="q">commission.</span></h3><p className="mtad-muted">{PRICES.proCut} Meeticulous platform commission on paid appointments — on Pro. You pay only the payment charge and tax.</p><div className="mtad-price"><span className="old">₹2,388</span><span className="new">{PRICES.proYear}</span><span className="per">/yr</span></div></div>
       <Ribbon /><button type="button" className="mtad-btn" onClick={cta}>Go Pro</button>
     </div>
   ) },
   { code: 'upgrade_personal', render: ({ user, cta }) => (
     <div className="mtad-content center">
-      <div><div className="mtad-avRing"><div className="ph" style={user?.avatar_url ? { backgroundImage: `url(${user.avatar_url})` } : undefined} /><span className="mtad-avBadge">Pro</span></div><h3 className="mtad-bigH" style={{ marginTop: 12 }}>Switch to <span className="q">{PRICES.proCut} appointment commission.</span></h3><p className="mtad-muted"><b>{firstName(user?.name)}</b>, Starter charges {PRICES.starterCut} commission. Pro brings paid appointments to {PRICES.proCut} Meeticulous platform commission.</p></div>
+      <div><div className="mtad-avRing"><div className="ph" style={user?.avatar_url ? { backgroundImage: `url(${user.avatar_url})` } : undefined} /><span className="mtad-avBadge">Pro</span></div><h3 className="mtad-bigH" style={{ marginTop: 12 }}>Switch to <span className="q">{PRICES.proCut} appointment commission.</span></h3><p className="mtad-muted"><b>{firstName(user?.name)}</b>, Starter takes {PRICES.starterCut} of an appointment, payment charge and tax included. Pro takes {PRICES.proCut} platform commission; you pay only the payment charge and tax.</p></div>
       <Ribbon /><button type="button" className="mtad-btn" onClick={cta}>Go Pro</button>
     </div>
   ) },

@@ -1279,7 +1279,7 @@ const EXACT_ROUTES = {
   '/host-fees': {
     card: 'host-fees',
     title: 'Host Fee Schedule | Meeticulous',
-    description: 'Complete schedule of platform fees, commissions, Razorpay processing and statutory taxes on Meeticulous.',
+    description: 'What Meeticulous charges hosts on each plan, what each rate covers, and worked examples of what you receive.',
   },
   '/leaderboard': {
     card: 'leaderboard-default',
