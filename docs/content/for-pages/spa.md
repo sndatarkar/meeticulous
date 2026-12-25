@@ -239,7 +239,6 @@ List two lengths of your best massage and add the link to your Google listing.
 
 ## Needs you
 
-- Please confirm spa memberships are live for hosts. The membership FAQ is based on the FAQ on the page today.
 - A real quote from a spa owner or massage therapist, with their consent. Until then the page shows hosts from other professions, named as such.
 
 ## Needs design
