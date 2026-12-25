@@ -46,6 +46,7 @@ vi.mock('../services/analytics', async () => {
 import {
   getServiceBySlug, sendOtp, verifyOtp, createBooking, getAvailableSlots, createPaymentOrder,
 } from '../services/api';
+import toast from 'react-hot-toast';
 import ServiceBooking from '../pages/ServiceBooking';
 import { analytics, EVENTS } from '../services/analytics';
 
@@ -115,7 +116,7 @@ const countOf = (name) => names().filter((n) => n === name).length;
 
 let razorpay;
 beforeEach(() => {
-  analytics.track.mockClear();
+  analytics.track.mockClear(); toast.error.mockClear();
   sendOtp.mockReset(); verifyOtp.mockReset(); createBooking.mockReset(); createPaymentOrder.mockReset();
   getAvailableSlots.mockResolvedValue({ data: { slots: [] } });
   mockUser = null;
@@ -531,10 +532,16 @@ describe('ServiceBooking — code boxes and phone', () => {
     const { container, boxes } = await toCode();
     enterOtp(container);
     await waitFor(() => expect(boxes.className).toContain('is-bad'));
+    // The reason sits under the boxes, not in a pop-up over the button.
+    expect(screen.getByRole('alert').textContent).toBe('Invalid OTP. 2 attempt(s) left.');
+    expect(toast.error).not.toHaveBeenCalled();
     await waitFor(() => expect(boxes.className).not.toMatch(/is-/));
+    expect(screen.getByRole('alert')).toBeTruthy(); // stays until they type again
     const input = container.querySelector('input[autocomplete="one-time-code"]');
     expect(input.value).toBe('123456');
     verifyOtp.mockRejectedValueOnce(new Error('Network Error'));
+    fireEvent.change(input, { target: { value: '65432' } });
+    expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.change(input, { target: { value: '654321' } });
     await waitFor(() => expect(verifyOtp).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(input.disabled).toBe(false));

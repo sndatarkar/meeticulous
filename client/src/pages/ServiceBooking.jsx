@@ -761,7 +761,6 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       const { data: otpResult } = await verifyOtp({ email, phone: fullPhone, otp });
       if (!otpResult.verified) {
         analytics.track(EVENTS.BOOKING_OTP_FAILED, { ...ids, status: 200 });
-        toast.error("Verification failed");
         await answer.bad({ response: { status: 200 } });
         return;
       }
@@ -798,8 +797,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         otpOk ? EVENTS.BOOKING_CREATE_FAILED : EVENTS.BOOKING_OTP_FAILED,
         otpOk ? { ...ids, status, logged_in: false } : { ...ids, status },
       );
-      toastError(err, "Booking failed");
-      if (otpOk) answer.clear(); else await answer.bad(err);
+      if (otpOk) { toastError(err, "Booking failed"); answer.clear(); } else await answer.bad(err);
     } finally {
       verifyingRef.current = false;
       setVerifying(false);
@@ -1340,9 +1338,9 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         <p className="ck-sub">
           {otpViaWhatsApp ? <>Sent on WhatsApp to <b>{maskedPhone}</b></> : <>Sent to <b>{email}</b>. Not there in a minute? Check your spam folder.</>}
         </p>
-        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={verifying} status={answer.status}
+        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={verifying} answer={answer}
           onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} />
-        <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>
+        {!answer.error && <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>}
         <button type="button" className="ck-link" disabled={resendIn > 0 || otpSending || verifying} onClick={handleSendOtp}>
           {resendIn > 0 ? `Send it again in 0:${String(resendIn).padStart(2, "0")}` : "Send it again"}
         </button>

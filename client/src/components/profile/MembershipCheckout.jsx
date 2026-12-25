@@ -216,7 +216,7 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
         // They asked to join: no second tap. Razorpay opens (or the free join runs) now.
         await pay(u);
       })
-      .catch(async (err) => { toastError(err, 'That code did not work'); await answer.bad(err); setOtp(''); setBusy(false); })
+      .catch(async (err) => { await answer.bad(err); setOtp(''); setBusy(false); })
       .finally(() => { verifying.current = false; });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [otp, step]);
@@ -410,9 +410,9 @@ export default function MembershipCheckout({ host, data, tier, tierSlug, onReloa
         {count}
         <h2>Enter the code</h2>
         <p className="ck-sub">Sent {otpVia === 'whatsapp' ? 'on WhatsApp ' : ''}to <b>+91 {phone.replace(/\D/g, '').slice(-10)}</b></p>
-        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={busy} status={answer.status}
+        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={busy} answer={answer}
           onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} />
-        <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>
+        {!answer.error && <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>}
         <button type="button" className="ck-link" disabled={busy} onClick={sendCode}>Send it again</button>
         <button type="button" className="ck-link" disabled={busy} onClick={() => setStep('details')}>Change number</button>
       </div>

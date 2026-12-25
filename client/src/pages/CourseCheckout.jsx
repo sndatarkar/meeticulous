@@ -310,7 +310,6 @@ export default function CourseCheckout() {
       await green;
       await buy(data);
     } catch (err) {
-      toastError(err, "That code did not work");
       await answer.bad(err);
     } finally {
       setVerifying(false);
@@ -482,9 +481,9 @@ export default function CourseCheckout() {
         <p className="ck-sub">{via === "whatsapp"
           ? <>Sent on WhatsApp to <b>+91 {form.phone.slice(0, 5)} {form.phone.slice(5)}</b></>
           : <>Sent to <b>{form.email.trim()}</b>. Not there in a minute? Check your spam folder.</>}</p>
-        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={verifying} status={answer.status}
+        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={verifying} answer={answer}
           onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} />
-        <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>
+        {!answer.error && <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>}
         <button type="button" className="ck-link" disabled={resendIn > 0 || busy || verifying} onClick={sendCode}>
           {resendIn > 0 ? `Send it again in 0:${String(resendIn).padStart(2, "0")}` : "Send it again"}
         </button>

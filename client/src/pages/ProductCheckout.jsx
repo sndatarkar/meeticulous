@@ -72,7 +72,6 @@ export default function ProductCheckout() {
   const [errors, setErrors] = useState({});
   const clearError = (k) => setErrors((e) => (e[k] ? { ...e, [k]: undefined } : e));
   const [otp, setOtp] = useState("");
-  const [otpError, setOtpError] = useState("");
   const [resendIn, setResendIn] = useOtpCooldown();
   const answer = useOtpAnswer();
   const [busy, setBusy] = useState(false);
@@ -156,7 +155,7 @@ export default function ProductCheckout() {
       const { data } = await sendOtp({ email: email.trim().toLowerCase(), name: name.trim(), ...(resend ? {} : { phone: fullPhone }) });
       setViaWhatsApp(!resend && !!data?.channels?.whatsapp);
       if (step === "otp") toast.success("New code sent");
-      setOtp(""); setOtpError(""); answer.clear(); autoTried.current = "";
+      setOtp(""); answer.clear(); autoTried.current = "";
       setResendIn(30);
       setStep("otp");
     } catch (err) {
@@ -166,7 +165,7 @@ export default function ProductCheckout() {
 
   const handleVerify = async (code = otp) => {
     if (busy) return;
-    setBusy(true); setOtpError("");
+    setBusy(true);
     const buyer = { product_id: product.id, buyer_name: name.trim(), buyer_email: email.trim().toLowerCase(), buyer_phone: fullPhone, buyer_state: billing.state, otp: code };
     try {
       if (resend) {
@@ -202,11 +201,8 @@ export default function ProductCheckout() {
       else if (field === "coupon_code") { setCoupon(null); setCouponMsg(msg); setStep("details"); toast.error(msg); }
       else if (at) { setErrors({ [at]: msg }); setStep("details"); }
       else if (signedIn && step === "details") toast.error(msg);
-      else {
-        setOtpError(msg);
-        // This one call checks the code and the product: shake only when the code was the problem.
-        if (field === "otp") await answer.bad(err);
-      }
+      // This one call checks the code and the product: shake only when the code was the problem.
+      else await answer.bad(err, field === "otp");
     } finally { setBusy(false); }
   };
 
@@ -400,10 +396,9 @@ export default function ProductCheckout() {
         {!resend && count(2)}
         <h2>Enter the code</h2>
         <p className="ck-sub">{viaWhatsApp ? <>Sent on WhatsApp to <b>{dialCode} {phone}</b> and to <b>{email}</b></> : <>Sent to <b>{email}</b>. Not there in a minute? Check your spam folder.</>}</p>
-        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={busy} status={answer.status}
-          onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "").slice(0, 6)); setOtpError(""); }} />
-        {otpError ? <p className="ck-sub" role="alert" style={{ color: "var(--danger)" }}>{otpError}</p>
-          : <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>}
+        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={busy} answer={answer}
+          onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "").slice(0, 6)); }} />
+        {!answer.error && <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>}
         <button type="button" className="ck-link" disabled={resendIn > 0 || busy} onClick={sendCode}>
           {resendIn > 0 ? `Send it again in 0:${String(resendIn).padStart(2, "0")}` : "Send it again"}
         </button>
