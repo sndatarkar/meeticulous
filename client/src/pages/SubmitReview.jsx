@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
 import { getMyPlatformReview, saveMyPlatformReview } from "../services/api";
+import HeadlineFlow from "../components/common/HeadlineFlow";
 import Seo from "../components/common/Seo";
 import { EeStroke } from "../components/loaders/MeeticulousLoader";
 
@@ -32,8 +33,8 @@ const Shell = ({ children }) => (
 
 const Heading = () => (
   <>
-    <h1 className="font-display text-3xl font-extrabold tracking-tight text-maroon">
-      How is Meeticulous <span>working for you?</span>
+    <h1 className="isolate font-display text-3xl font-extrabold tracking-tight text-maroon">
+      How is Meeticulous working for <HeadlineFlow drawing="swell">you?</HeadlineFlow>
     </h1>
     <p className="mt-2 text-sm text-ink/70">
       Your honest review helps other hosts and guests decide. It takes a minute.
