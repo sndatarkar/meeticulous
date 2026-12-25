@@ -18,7 +18,29 @@ const MAX_CATEGORY = 60;
 // The injection tripwire and output guard log into knowledge_gaps too, but they are
 // NOT coverage gaps — excluding them keeps attack noise out of the gap-review queue
 // and the "open gaps" KPI so real "Bolt couldn't answer this" rows aren't buried.
-const NON_GAP_REASONS = '("injection_attempt","blocked_output")';
+const NON_GAP_REASONS = '("injection_attempt","blocked_output","ai_answered")';
+// Questions the AI answered because nothing saved fitted (botService.routedTurn). One shows up in
+// the review list once it has been asked this often; the founder decides if it gets an answer.
+const REPEATED = 2;
+const REPEAT_DAYS = 30;
+
+async function repeatedQuestions() {
+  const { data, error } = await supabaseAdmin
+    .from('knowledge_gaps').select('id, question, created_at')
+    .eq('reason', 'ai_answered').eq('resolved', false)
+    .gte('created_at', new Date(Date.now() - REPEAT_DAYS * 864e5).toISOString())
+    .order('created_at', { ascending: false }).limit(1000);
+  if (error) throw error;
+  const { canon } = require('../services/bot/greetings');
+  const groups = new Map();
+  for (const g of data || []) {
+    const k = canon(g.question);
+    if (!k) continue;
+    const at = groups.get(k);
+    if (at) { at.times += 1; at.ids.push(g.id); } else groups.set(k, { ...g, reason: 'ai_answered', times: 1, ids: [g.id] });
+  }
+  return [...groups.values()].filter((g) => g.times >= REPEATED).sort((a, b) => b.times - a.times);
+}
 
 // GET /api/admin/bot/gaps?status=open|resolved|all
 // Newest-first, open before resolved. For a 👎 (question is null, message_id set)
@@ -51,7 +73,8 @@ const listGaps = async (req, res) => {
       ...g,
       downvoted_answer: g.message_id ? (msgMap[g.message_id] || null) : null,
     }));
-    res.json({ gaps: out });
+    const repeated = status === 'open' ? await repeatedQuestions().catch((e) => { console.error('[bot] repeated questions failed:', e.message); return []; }) : [];
+    res.json({ gaps: [...repeated, ...out] });
   } catch (error) {
     safeError(res, error);
   }
@@ -62,6 +85,12 @@ const updateGap = async (req, res) => {
   try {
     if (!UUID_RE.test(req.params.id)) return res.status(400).json({ message: 'Invalid gap id.' });
     const resolved = !!req.body?.resolved;
+    // A repeated question is several rows: close them together.
+    const also = (Array.isArray(req.body?.ids) ? req.body.ids : []).filter((id) => UUID_RE.test(id)).slice(0, 1000);
+    if (also.length) {
+      const { error: manyErr } = await supabaseAdmin.from('knowledge_gaps').update({ resolved }).in('id', also).eq('reason', 'ai_answered');
+      if (manyErr) return safeError(res, manyErr);
+    }
     const { data, error } = await supabaseAdmin
       .from('knowledge_gaps').update({ resolved }).eq('id', req.params.id)
       .select('id, resolved').single();
@@ -174,6 +203,17 @@ const analytics = async (req, res) => {
         .eq('role', 'assistant').eq('source', s).gte('created_at', since);
       bySource[s] = count || 0;
     }));
+    // Per route: how many replies and what they cost (botService.routedTurn, migration v3.281).
+    // ponytail: the API returns at most 1000 rows, the newest; group in SQL once a month has more.
+    const routes = {};
+    const { data: routed } = await supabaseAdmin
+      .from('bot_messages').select('route, cost_usd').not('route', 'is', null).gte('created_at', since).order('created_at', { ascending: false }).limit(1000);
+    for (const m of routed || []) {
+      routes[m.route] ||= { replies: 0, cost_usd: 0 };
+      routes[m.route].replies += 1;
+      routes[m.route].cost_usd += Number(m.cost_usd) || 0;
+    }
+
     const answered = LAYERS.reduce((a, s) => a + bySource[s], 0);
     const pct = (n) => (answered ? Math.round((n / answered) * 1000) / 10 : 0);
 
@@ -186,6 +226,7 @@ const analytics = async (req, res) => {
     res.json({
       since, answered,
       bySource,
+      routes,
       // Deflection = solved WITHOUT Claude (smalltalk + faq + cache). ai = model.
       pct: {
         ai: pct(bySource.model),
