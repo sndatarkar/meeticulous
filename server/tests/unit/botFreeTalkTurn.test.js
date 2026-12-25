@@ -21,7 +21,8 @@ jest.mock('../../config/supabase', () => {
 });
 jest.mock('../../services/ai/anthropicClient', () => ({ MODELS: {}, isConfigured: () => false, getClient: () => null }));
 jest.mock('../../services/ai/voyageClient', () => ({ isConfigured: () => false }));
-jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: async () => false }));
+let mockSavedAnswers = false;
+jest.mock('../../services/featureFlags', () => ({ isFeatureEnabled: async (k) => k === 'tithi_saved_answers' && mockSavedAnswers }));
 
 const freeTalk = require('../../services/bot/freeTalk');
 const { askBot, askBotStream, SMALLTALK_REPLIES } = require('../../services/botService');
@@ -29,7 +30,7 @@ const reply = (over = {}) => ({ answer: 'Morning! Chai first?', escalate: false,
 const saved = (role) => mockInserts.filter((r) => r.table === 'bot_messages' && r.role === role);
 const gaps = () => mockInserts.filter((r) => r.table === 'knowledge_gaps').map((r) => [r.reason, r.question]);
 
-beforeEach(() => { mockOn = true; mockAllowed = true; mockInserts.length = 0; mockTalk.mockReset().mockResolvedValue(reply()); mockTake.mockClear(); });
+beforeEach(() => { mockOn = true; mockSavedAnswers = false; mockAllowed = true; mockInserts.length = 0; mockTalk.mockReset().mockResolvedValue(reply()); mockTake.mockClear(); });
 
 test('switch off: the old path answers and she is never called', async () => {
   mockOn = false;
@@ -38,13 +39,13 @@ test('switch off: the old path answers and she is never called', async () => {
   expect(mockTake).not.toHaveBeenCalled();
 });
 
-test('switch on: even a greeting is hers, streamed and saved', async () => {
+test('switch on: small talk is hers, streamed and saved', async () => {
   mockTalk.mockImplementation(async ({ onDelta }) => { onDelta('Morning! '); onDelta('Chai first?'); return reply(); });
   const seen = [];
-  const out = await askBotStream({ question: 'good morning', sessionRef: 'v1', visitorId: 'v1', ip: '1.1.1.1', onDelta: (t) => seen.push(t) });
+  const out = await askBotStream({ question: 'tell me a joke', sessionRef: 'v1', visitorId: 'v1', ip: '1.1.1.1', onDelta: (t) => seen.push(t) });
   expect(out).toMatchObject({ answer: 'Morning! Chai first?', escalate: false, source: 'free_talk', messageId: 'row', pills: [], freeTalk: true });
   expect(seen).toEqual(['Morning! ', 'Chai first?']);
-  expect(saved('user')[0].content).toBe('good morning');
+  expect(saved('user')[0].content).toBe('tell me a joke');
   expect(saved('assistant')[0]).toMatchObject({ content: 'Morning! Chai first?', source: 'free_talk', escalated: false });
   expect(mockTake).toHaveBeenCalledWith({ userId: null, visitorId: 'v1', ip: '1.1.1.1' });
 });
@@ -81,7 +82,7 @@ test('Hindi script is welcome', async () => {
 
 test('AI unreachable: the old path answers', async () => {
   mockTalk.mockResolvedValue(null);
-  expect((await askBot({ question: 'good morning' })).answer).toBe(SMALLTALK_REPLIES.greeting);
+  expect((await askBot({ question: 'thanks' })).answer).toBe(SMALLTALK_REPLIES.thanks);
 });
 
 test('self-harm gets the helpline reply before anything else, with no AI and no limit', async () => {
@@ -130,4 +131,55 @@ test('community silence is passed on and not saved', async () => {
   mockTalk.mockResolvedValue(reply({ answer: '', skip: true }));
   expect(await askBot({ question: 'Carousel test', channel: 'community' })).toMatchObject({ skip: true, freeTalk: true, escalate: false });
   expect(mockInserts).toEqual([]);
+});
+
+// ── Saved replies to a plain greeting (bot/greetings.js) ─────────────────────
+describe('a common question with a saved answer', () => {
+  test('switch on: no AI, not counted as a message, and saved like any reply', async () => {
+    mockSavedAnswers = true;
+    const joke = await askBotStream({ question: 'tell me a joke', visitorId: 'v1' });
+    expect(joke).toMatchObject({ source: 'smalltalk', freeTalk: true, escalate: false });
+    const fact = await askBot({ question: 'what is kyc', visitorId: 'v1' });
+    expect(fact).toMatchObject({ source: 'faq', freeTalk: true });
+    expect(saved('assistant').map((r) => r.content)).toEqual([joke.answer, fact.answer]);
+    expect(mockTalk).not.toHaveBeenCalled();
+    expect(mockTake).not.toHaveBeenCalled();
+  });
+
+  test('switch off, in the community, or a signed-in guest asking a host question: the AI answers', async () => {
+    await askBot({ question: 'what is kyc' });
+    mockSavedAnswers = true;
+    await askBot({ question: 'tell me a joke', channel: 'community', viewerId: 'u1' });
+    await askBot({ question: 'what is kyc', identity: { userId: 'u1', isHost: false }, history: [] });
+    expect(mockTalk).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('a plain greeting', () => {
+  const { ALL_LINES } = require('../../services/bot/greetings');
+
+  test('gets a saved line on the website and in Help: no AI, and it does not count as a message', async () => {
+    const seen = [];
+    const out = await askBotStream({ question: 'Hiii Tithi!', visitorId: 'v1', onDelta: (t) => seen.push(t) });
+    expect(ALL_LINES.has(out.answer)).toBe(true);
+    expect(out).toMatchObject({ source: 'smalltalk', escalate: false, freeTalk: true });
+    expect(seen.join('')).toBe(out.answer);
+    expect(saved('assistant')[0]).toMatchObject({ content: out.answer, source: 'smalltalk' });
+    const help = await askBot({ question: 'Jai Bhim', context: { kind: 'host', profile: {} }, identity: { userId: 'u1', isHost: true }, history: [] });
+    expect(help.answer).toMatch(/^Namaste!/);
+    expect(mockTalk).not.toHaveBeenCalled();
+    expect(mockTake).not.toHaveBeenCalled();
+  });
+
+  test('a greeting with a question in it, or in the community, still goes to her', async () => {
+    await askBot({ question: 'Hi, my payment failed' });
+    await askBot({ question: 'Good morning', channel: 'community', viewerId: 'u1' });
+    expect(mockTalk).toHaveBeenCalledTimes(2);
+  });
+
+  test('after two saved lines in a row she answers herself', async () => {
+    const [a, b] = [...ALL_LINES];
+    await askBot({ question: 'hello', identity: { userId: 'u1' }, history: [{ role: 'user', content: 'hi' }, { role: 'assistant', content: a }, { role: 'user', content: 'hey' }, { role: 'assistant', content: b }] });
+    expect(mockTalk).toHaveBeenCalledTimes(1);
+  });
 });
