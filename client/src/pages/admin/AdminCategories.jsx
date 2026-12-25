@@ -43,9 +43,7 @@ const AdminCategories = () => {
   const word = query.trim().toLowerCase();
   const listed = groupCategories(live).flatMap((g) => g.items.map((c) => ({ ...c, group: g.group })))
     .filter((c) => `${c.label} ${c.slug} ${c.group}`.toLowerCase().includes(word));
-  const { rows, pager } = usePaged(listed);
-  const { onPage } = pager;
-  useEffect(() => { onPage(1); }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { rows, pager } = usePaged(listed, 10, query);
   const knownGroups = useMemo(
     () => [...new Set(categories.map((c) => c.group_label).filter(Boolean))],
     [categories]

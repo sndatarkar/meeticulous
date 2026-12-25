@@ -46,7 +46,7 @@ const AdminTestimonials = () => {
     navigator.clipboard?.writeText(SHARE_URL).then(() => toast.success('Link copied'), () => toast.error(SHARE_URL));
   };
 
-  const { rows: shown, pager } = usePaged(rows, 10);
+  const { rows: shown, pager } = usePaged(rows, 10, status);
 
   return (
     <div className="space-y-5">

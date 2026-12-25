@@ -49,6 +49,11 @@ it('counts only a host\'s first paid booking', async () => {
   expect(day(h, '2026-12-10').firstPaid).toBe(1);
 });
 
+it('searches use the same match rule as the search report', async () => {
+  tables.search_views = ['exact', 'partial', 'relaxed_city', 'none'].map((match, id) => ({ id, match, created_at: '2026-12-25T01:00:00Z' }));
+  expect(day(await buildHistory('search', NOW), '2026-12-25')).toEqual({ date: '2026-12-25', searches: 4, found: 2, empty: 2 });
+});
+
 it('a failed read is an error, not a row of zeros', async () => {
   tables.support_threads = { error: { message: 'boom' } };
   await expect(buildHistory('support', NOW)).rejects.toMatchObject({ message: 'boom' });

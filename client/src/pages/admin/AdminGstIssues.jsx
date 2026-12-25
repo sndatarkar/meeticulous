@@ -66,7 +66,7 @@ export default function AdminGstIssues() {
   };
 
   const s = data.summary;
-  const { rows, pager } = usePaged(data.issues);
+  const { rows, pager } = usePaged(data.issues, 10, statusFilter);
   const count = (key) => (s ? num(s[key]) : '—');
   const columns = [
     { key: 'severity', label: 'Severity', render: (i) => <Badge tone={SEV_TONE[i.severity]}>{i.severity}</Badge> },

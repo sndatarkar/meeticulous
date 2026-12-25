@@ -41,7 +41,7 @@ export default function SalesFollowUps() {
   const inTab = (k) => (k === 'all' ? all : all.filter((f) => f.bucket === k));
   const number = (k) => (items ? inTab(k).length : null);
   const capped = all.length >= LIMIT;
-  const { rows, pager } = usePaged(inTab(tab), 10);
+  const { rows, pager } = usePaged(inTab(tab), 10, tab);
 
   const openRow = (f) => {
     const base = [

@@ -84,7 +84,7 @@ export default function AdminGstOverview() {
           info: 'Input tax credit: GST paid on purchases that can be set against GST collected. Purchase invoices are not recorded here yet.' },
       ]} />
 
-      <HistoryChart area="gst" title="GST and taxable value" subtitle="Per day, after credit notes. These dates are separate from the period above." series={SERIES} />
+      <HistoryChart area="gst" title="GST and taxable value" subtitle="Per day, after credit notes. These dates are separate from the period above." series={SERIES} parts={['taxable', 'gst']} />
 
       {loading ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

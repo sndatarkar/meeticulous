@@ -80,7 +80,7 @@ export default function SearchOverview() {
         : !now ? <Card><Empty title="Nothing recorded yet">Numbers appear here once guests use the Explore results pages.</Empty></Card> : (
           <>
             <StatRow className="!mb-0" cards={cards} />
-            <HistoryChart area="search" title="Searches per day" subtitle="Typed searches, and whether we had an answer" series={SERIES} />
+            <HistoryChart area="search" title="Searches per day" subtitle="Typed searches, and whether we had a match" series={SERIES} parts={['found', 'empty']} />
             <section>
               <div className="mb-3 flex items-baseline justify-between gap-3"><h2 className={H2}>Top searches</h2><Link to="/admin/search/queries" className={LINK}>See all searches</Link></div>
               <Table columns={QUERY_COLUMNS} rows={report.queries.slice(0, 8)} rowKey={(q) => q.query} onRowClick={(q) => openDetail(queryPanel(q, days))} empty={<Empty title="No typed searches">Guests browsed without typing in this period.</Empty>} />

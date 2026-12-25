@@ -220,9 +220,7 @@ const AdminServiceCategories = () => {
         .sort((a, b) => labelFor(a.primary_category).localeCompare(labelFor(b.primary_category)) || (a.display_order ?? 0) - (b.display_order ?? 0) || a.name.localeCompare(b.name)),
     [cats, selected, query, labelFor]
   );
-  const { rows, pager } = usePaged(listed);
-  const { onPage } = pager;
-  useEffect(() => { onPage(1); }, [selected, query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { rows, pager } = usePaged(listed, 10, `${selected}|${query}`);
 
   const pending = useMemo(
     () => cats.filter((c) => c.status === 'pending')
@@ -271,7 +269,8 @@ const AdminServiceCategories = () => {
   const totalActive = decided.filter((c) => c.is_active).length;
 
   const used = cats.reduce((n, c) => n + (c.serviceCount || 0), 0);
-  const covered = Object.keys(countByPrimary).length;
+  const perProfession = decided.reduce((m, c) => ({ ...m, [c.primary_category]: (m[c.primary_category] || 0) + 1 }), {});
+  const covered = Object.keys(perProfession).length;
   const num = (v) => (failed ? '—' : v);
   const sub = (v) => (failed ? undefined : v);
   const cards = [
@@ -281,7 +280,7 @@ const AdminServiceCategories = () => {
     { label: 'Active', value: num(totalActive), sub: sub('Hosts can pick these'), icon: 'checkCircle', iconColor: 'green', info: 'Services switched on, so hosts of that profession can choose them.' },
     { label: 'Professions covered', value: num(covered), sub: sub(`${used.toLocaleString('en-IN')} host services use a category`), icon: 'briefcase', info: 'Professions with at least one service on their list.',
       onClick: failed ? undefined : () => openDetail({ title: 'Professions covered', subtitle: 'Professions with at least one service', icon: 'briefcase', value: covered, caption: 'Professions',
-        fields: Object.entries(countByPrimary).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([slug, n]) => ({ label: labelFor(slug), value: n })), notes: covered > 12 ? ['Showing the 12 professions with the most services.'] : undefined }) },
+        fields: Object.entries(perProfession).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([slug, n]) => ({ label: labelFor(slug), value: n })), notes: covered > 12 ? ['Showing the 12 professions with the most services.'] : undefined }) },
   ];
 
   const panel = (cat) => ({

@@ -131,9 +131,7 @@ const AdminServices = () => {
     return (state === "all" || !!s.is_active === (state === "active"))
       && (!q || [s.title, catOf(s), s.profiles?.name, s.profiles?.username].some((t) => t?.toLowerCase().includes(q)));
   });
-  const { rows, pager } = usePaged(found);
-  const { onPage } = pager;
-  useEffect(() => { onPage(1); }, [query, state]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { rows, pager } = usePaged(found, 10, `${state}|${query}`);
 
   const active = services.filter((s) => s.is_active);
   const paid = services.filter((s) => Number(s.price) > 0).map((s) => Number(s.price));

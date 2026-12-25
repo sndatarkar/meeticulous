@@ -137,7 +137,7 @@ const AdminCampaigns = () => {
   const isWa = form.channel === 'whatsapp';
   const all = list || [];
   const term = q.trim().toLowerCase();
-  const { rows, pager } = usePaged(all.filter((c) => (channel === 'all' || c.channel === channel) && (!term || (c.name || '').toLowerCase().includes(term))));
+  const { rows, pager } = usePaged(all.filter((c) => (channel === 'all' || c.channel === channel) && (!term || (c.name || '').toLowerCase().includes(term))), 10, `${channel}|${term}`);
   const inChannel = (k) => (list ? all.filter((c) => c.channel === k).length : undefined);
   const columns = [
     { key: 'name', label: 'Campaign', render: (c) => <span className="font-semibold adm-t1">{c.name}</span> },

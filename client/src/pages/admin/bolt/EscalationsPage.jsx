@@ -44,7 +44,7 @@ export default function EscalationsPage() {
   };
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [escStatus]);
 
-  const { rows, pager } = usePaged(escs.filter((e) => hit(q, e.reference, e.summary, e.email, e.phone, e.name)), 10);
+  const { rows, pager } = usePaged(escs.filter((e) => hit(q, e.reference, e.summary, e.email, e.phone, e.name)), 10, `${escStatus}|${q}`);
 
   if (selId) return <EscalationDetail id={selId} onBack={() => setSelId(null)} onChanged={load} />;
 

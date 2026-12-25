@@ -73,7 +73,7 @@ export default function MembersTab() {
     try { await adminPatchMember(m.user_id, patch); toast.success('Saved'); await load(); } catch (e) { toast.error(errMsg(e)); }
   };
   const can = canModerate();
-  const { rows, pager } = usePaged(members || [], 10);
+  const { rows, pager } = usePaged(members || [], 10, q);
   return (
     <div>
       <FilterBar><SearchBox aria-label="Search members" value={q} onChange={setQ} placeholder="Search by name or username" className="w-full sm:w-80" /></FilterBar>

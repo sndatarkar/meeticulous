@@ -104,7 +104,7 @@ const AdminBadges = () => {
     if (filtered) adminListBadges({}).then((r) => setAll(r.data)).catch(() => {});
   };
   // The newest hosts, so the section is not empty before a search.
-  useEffect(() => { adminGetUsers({ role: 'host' }).then((r) => setHosts(hostRows(r.data))).catch(() => setHosts([])); }, []);
+  useEffect(() => { adminGetUsers({ role: 'host' }).then((r) => setHosts((h) => h ?? hostRows(r.data))).catch(() => setHosts((h) => h ?? [])); }, []); // a search that finished first wins
 
   const openCreate = () => { setEditingId(null); setForm(EMPTY_FORM); setStep(1); setPreview(null); setShowForm(true); };
 
@@ -237,8 +237,8 @@ const AdminBadges = () => {
     ],
   });
 
-  const { rows, pager } = usePaged(badges);
-  const hostPages = usePaged(hosts || [], 5);
+  const { rows, pager } = usePaged(badges, 10, filters);
+  const hostPages = usePaged(hosts || [], 5, hosts);
   const columns = [
     { key: 'name', label: 'Badge', render: (b) => (
       <div className="flex items-center gap-2.5">

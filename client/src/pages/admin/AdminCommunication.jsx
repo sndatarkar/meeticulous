@@ -120,7 +120,7 @@ const AdminCommunication = () => {
   };
 
   const tplPaged = usePaged(templates || [], 10);
-  const logPaged = usePaged(logs || [], 10);
+  const logPaged = usePaged(logs || [], 10, logFilter);
   const evPaged = usePaged(events || [], 10);
   const bind = (obj, setObj) => (k) => ({ value: obj?.[k] || '', onChange: (e) => setObj({ ...obj, [k]: e.target.value }), className: FIELD });
   const tpl = bind(form, setForm);
@@ -232,6 +232,7 @@ const AdminCommunication = () => {
             : !logs ? <TableSkeleton rows={8} cols={6} />
               : <Table columns={logCols} rows={logPaged.rows} rowKey={(l) => l.id} footer={<Pager {...logPaged.pager} noun="emails" />}
                   empty={<Empty>{logFilter.email || logFilter.event || logFilter.status ? 'No email matches these filters.' : 'No email logs.'}</Empty>} />}
+          {logs?.length >= 100 && <p className="text-[12px] adm-t3">Showing the newest 100 emails.</p>}
         </>
       )}
 

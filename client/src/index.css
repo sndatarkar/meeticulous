@@ -388,6 +388,8 @@ h2.font-sans:where(:not(.for-page *):not(.feature-page-dark *)) {
 
 /* Dark content-area default ink — replaces the deleted legacy override */
 .admin-shell.dark .admin-main { color: var(--adm-text-2); }
+/* A pop-up's backdrop inside a spaced stack must still cover the whole screen. */
+.admin-shell .fixed.inset-0 { margin: 0 !important; }
 /* Pages write links as `text-maroon`, which is unreadable on the wine cards. Light chips and white panels keep maroon. */
 .admin-shell.dark .admin-main .text-maroon:not(.bg-white, .bg-white *, .bg-maroon-50) { color: var(--adm-accent); }
 .admin-shell.dark .admin-main .hover\:text-maroon:hover:not(.bg-white, .bg-white *) { color: var(--adm-accent); }

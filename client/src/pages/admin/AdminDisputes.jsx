@@ -33,7 +33,7 @@ const cardsFor = (t) => {
     { label: 'Open Disputes', value: v((x) => x.open), sub: 'waiting for a decision', icon: 'alert', iconColor: t?.open ? 'amber' : undefined,
       info: 'Reports from guests, holds by our team and Razorpay disputes that nobody has resolved yet.', share: raisedBy },
     { label: 'Payouts in Dispute', value: v((x) => inr(x.payouts)), sub: 'can still be taken back', icon: 'wallet',
-      info: 'Host payouts on bookings with an open dispute that have been sent and not reversed.',
+      info: 'Host payouts on bookings with an open dispute, where a transfer was made and has not been reversed.',
       fields: t && [{ label: 'Bookings', value: t.payoutCount }, { label: 'Host payouts', value: inr(t.payouts) }] },
     { label: 'Resolved', value: v((x) => x.resolved), sub: 'all time', icon: 'checkCircle', iconColor: 'green',
       info: 'Every dispute our team has closed with a note.',
@@ -119,7 +119,7 @@ const AdminDisputes = () => {
 
   const word = q.trim().toLowerCase();
   const found = rows.filter((d) => !word || [refOf(d), d.bookings?.services?.title, d.bookings?.guest_name, d.bookings?.guest_email, d.reason].some((t) => String(t || '').toLowerCase().includes(word)));
-  const { rows: shown, pager } = usePaged(found, 10);
+  const { rows: shown, pager } = usePaged(found, 10, `${tab}|${q}`);
 
   const columns = [
     { key: 'booking', label: 'Booking', render: (d) => (

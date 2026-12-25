@@ -86,6 +86,15 @@ describe('admin chart, panel and paging', () => {
   });
 });
 
+test('the pie is offered only for parts of one total', () => {
+  const p = { title: 'T', rows: days(30, todayIst(), () => ({ all: 3, a: 1, b: 2 })), series: [{ key: 'all', label: 'All' }, { key: 'a', label: 'A' }, { key: 'b', label: 'B' }] };
+  const { rerender } = render(<AnalyticsChart {...p} />);
+  expect(screen.queryByRole('tab', { name: 'Pie' }) || screen.queryByRole('button', { name: 'Pie' })).toBeNull();
+  rerender(<AnalyticsChart {...p} parts={['a', 'b']} />);
+  fireEvent.click(screen.queryByRole('tab', { name: 'Pie' }) || screen.getByRole('button', { name: 'Pie' }));
+  expect(screen.getByText('90')).toBeTruthy(); // 30 + 60, without the 90 of "All" on top
+});
+
 test('a count axis keeps whole steps', () => {
   [1, 3, 9, 15, 24, 37, 250, 1201].forEach((v) => {
     const top = niceMax(v, true);
