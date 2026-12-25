@@ -6,6 +6,7 @@
 const store = require('../services/community/store');
 const notify = require('../services/community/notify');
 const tithi = require('../services/community/tithi');
+const teamProfile = require('../services/community/teamProfile');
 const { validateDraft, validateComment, checkSafety, makeSlug, extractMentions } = require('../services/community/text');
 const { serializeItem, serializeComment } = require('../services/community/serialize');
 const { canView, filterVisible, filterVisibleComments } = require('../services/community/visibility');
@@ -46,6 +47,7 @@ const MESSAGES = {
   INVALID_COMMENT: 'Pick a visible reply on this question.',
   INVALID_PARENT: "That reply isn't part of this conversation.",
   INVALID_TARGET: 'Invalid target.',
+  INVALID_MONTH: 'Choose a month, like 2026-12.',
   INVALID_REASON: 'Choose a reason for the report.',
   INVALID_DETAILS: 'Report details can be at most 1000 characters.',
   CANNOT_REPORT_SELF: "You can't report yourself.",
@@ -868,6 +870,18 @@ const tithiStats = handleRead(async (req, res) => {
   return res.json({ id, posts, replies });
 });
 
+// GET /team/:slug?month=YYYY-MM — a team member's month in the community, for their public profile.
+const teamMonth = handleRead(async (req, res) => {
+  const slug = String(req.params.slug || '');
+  const month = req.query.month === undefined ? null : String(req.query.month);
+  if (!teamProfile.isTeamSlug(slug)) return fail(res, 404, 'NOT_FOUND');
+  if (month !== null && !teamProfile.MONTH.test(month)) return fail(res, 400, 'INVALID_MONTH');
+  const data = await teamProfile.getTeamMonth(slug, month);
+  if (!data) return fail(res, 404, 'NOT_FOUND');
+  setCache(req, res);
+  return res.json(data);
+});
+
 // GET /mentions — posts/comments that @mention the signed-in member, newest first. Private.
 const listMentions = handle(async (req, res) => {
   const items = (await store.listMentions(req.user.id, 30)).filter((m) => m.post);
@@ -984,7 +998,7 @@ const linkPreview = handle(async (req, res) => {
 });
 
 module.exports = {
-  listSpaces, feed, search, spaceThreads, tags, tagThreads, itemDetail, itemComments, me, myCard, authorActivity, tithiStats, listMentions, mentionSuggest, linkPreview, updatePrefs,
+  listSpaces, feed, search, spaceThreads, tags, tagThreads, itemDetail, itemComments, me, myCard, authorActivity, tithiStats, teamMonth, listMentions, mentionSuggest, linkPreview, updatePrefs,
   acceptTerms, createItem, votePoll, updateItem, deleteItem, createComment, updateComment, deleteComment,
   acceptAnswer, addReaction, removeReaction, createReport,
   createSave, removeSave, createBlock, removeBlock,
