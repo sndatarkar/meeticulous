@@ -26,7 +26,7 @@ const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numer
 
 const STEPS = [
   { icon: Link2, text: 'Another creator signs up as a host with your link.' },
-  { icon: UserPlus, text: 'They pay for a plan.' },
+  { icon: UserPlus, text: 'They pay for Pro. On a monthly plan, it counts from the second payment.' },
   { icon: Gift, text: 'After a short review, your cash reward lands in your payout balance.' },
 ];
 
