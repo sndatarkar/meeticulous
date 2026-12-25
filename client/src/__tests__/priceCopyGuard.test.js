@@ -22,6 +22,7 @@ const PHRASES = [
   { why: 'nothing here is end-to-end encrypted', re: /end-to-end encrypt(ed|ion)/i },
   { why: 'data is shared with the services that run Meeticulous', re: /never shared/i },
   { why: 'WhatsApp reminders on Starter run for 14 days, not 60', re: /WhatsApp.{0,200}\b(60|sixty)[- ]days?\b|\b(60|sixty)[- ]days?\b.{0,200}WhatsApp|first booking.{0,30}before 1 January 2027/i },
+  { why: 'a placeholder nobody filled in', re: /\{\{[A-Z][A-Z_]{2,}\}\}/ },
   { why: 'old break-even: read PRICES.breakEvenYearly / breakEvenMonthly', re: /₹1,111 a month|₹2,212\b|₹2,200 of appointments/ },
 ];
 
