@@ -29,6 +29,7 @@ const { SENSITIVE_RE, isSensitiveTopic, needsPerson, isDemand, mustReachPerson, 
 const botTools = require('./bot/botTools'); // read-only account status tools (authenticated tool-loop)
 const institutionalMemory = require('./bot/institutionalMemory'); // Slice 6: recall prior community answers
 const freeTalk = require('./bot/freeTalk'); // the free-talking Tithi (tithi_free_talk, ships OFF)
+const greetings = require('./bot/greetings'); // saved replies to a plain hello
 const talkLimit = require('../lib/talkLimit');
 const { isFeatureEnabled } = require('./featureFlags'); // gates the account tool-loop (bot_tool_loop)
 
@@ -947,7 +948,7 @@ async function answerWithoutAi(question, { community = false } = {}) {
 
 // ── The free-talking Tithi takes the whole turn ───────────────────────────────
 // null = switched off, or the AI could not be reached: the ladder below answers as before.
-// Order: self-harm reply, then the person's daily limit, then the AI.
+// Order: self-harm reply, a saved line for a plain greeting (free), the person's daily limit, the AI.
 const LIMIT_MSG = "That's all my chatting for today, you wore me out! Come back tomorrow. If something can't wait, a person on our team can still help.";
 const FREE_TALK_HISTORY = 20;
 const REASON_CODE = { their_case: 'sensitive', asked_for_person: 'user_asked', stuck: 'model_unsure' };
@@ -965,6 +966,12 @@ async function freeTalkTurn({ q, conversationId, sessionRef, ip, audience, conte
 
   const gate = await abuseGuard.evaluate({ q, conversationId, ip });
   if (gate) return fixed({ answer: gate.answer, escalate: false, locked: !!gate.locked }, gate.source);
+
+  // Only a message that is nothing but a greeting costs this look at the earlier turns.
+  if (place !== 'community' && greetings.match(q)) {
+    const hello = greetings.reply(q, { history: history || (conversationId ? await getRecentMessages(conversationId, FREE_TALK_HISTORY) : []) });
+    if (hello) return fixed({ answer: hello, escalate: false, freeTalk: true }, 'smalltalk');
+  }
 
   if (place !== 'community' && !(await talkLimit.take({ userId: who, visitorId: visitorId || null, ip: ip || null })).allowed) {
     return needsPerson(q) || mustReachPerson(q)
