@@ -925,10 +925,10 @@
     "shadow": 8
   },
   "pages/for/DentistPage.jsx": {
-    "colour": 11,
-    "offPalette": 30,
-    "radius": 9,
-    "shadow": 7
+    "colour": 10,
+    "offPalette": 23,
+    "radius": 7,
+    "shadow": 6
   },
   "pages/for/Dermatologists.jsx": {
     "colour": 16,
@@ -1082,7 +1082,6 @@
     "colour": 64
   },
   "pages/for/v2Sections.jsx": {
-    "colour": 3,
     "radius": 3
   },
   "pages/grow/GrowCommunity.jsx": {

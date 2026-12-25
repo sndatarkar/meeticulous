@@ -10,7 +10,7 @@ const region = vi.fn(() => "IN");
 vi.mock("../../../lib/pricingRegion", () => ({ getPricingRegion: () => region() }));
 
 const OPEN = { limit: 100, taken: 0, left: 100, open: true };
-const setup = () => render(<MemoryRouter><BlogSeoPricing /></MemoryRouter>);
+const setup = (props) => render(<MemoryRouter><BlogSeoPricing {...props} /></MemoryRouter>);
 const bigPrices = () => screen.getAllByRole("img", { name: /^[₹$]/ }).map((n) => n.getAttribute("aria-label"));
 
 describe("the two plan cards", () => {
@@ -28,6 +28,15 @@ describe("the two plan cards", () => {
       const { container } = setup();
       expect(bigPrices()).toEqual(["₹0", PRICES.proYear]);
       expect(container.textContent).not.toContain(PRICES.founding);
+    });
+
+  it.each([["open", OPEN, PRICES.founding], ["closed", null, PRICES.proYear]])(
+    "takes a page's colour, drops the mascots and keeps the right price with founding %s", (_, value, price) => {
+      spots.mockReturnValue(value);
+      const { container } = setup({ theme: "var(--ca-primary)" });
+      expect(bigPrices()).toEqual(["₹0", price]);
+      expect(container.querySelector(".plan-cards--themed").style.getPropertyValue("--plan-theme")).toBe("var(--ca-primary)");
+      expect(container.querySelector(".plan-mascot")).toBeNull();
     });
 
   it("has no founding price on monthly billing", () => {

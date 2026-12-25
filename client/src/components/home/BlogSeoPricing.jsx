@@ -14,7 +14,7 @@ import { getPricingRegion } from "../../lib/pricingRegion";
 import useFoundingSpots from "../../hooks/useFoundingSpots";
 import "./planCards.css";
 
-/* The two plan cards, on the homepage and /pricing (founder 2026-12-25: two vertical
+/* The two plan cards, on the homepage, /pricing and every /for/* page (founder 2026-12-25: two vertical
    cards, side by side). Rules:
    - Starter first, and the plan name always comes before its price
    - Starter always shows (founder 2026-11-28); only Pro has a billing switch
@@ -124,8 +124,16 @@ function Rates({ rows }) {
   );
 }
 
-// headingAs: the plan-name level (h3, because both pages have a section h2 above).
-export default function BlogSeoPricing({ startLabel = "Get your booking link", headingAs: Heading = "h3" }) {
+/* headingAs: the plan-name level (h3, because every page has a section h2 above).
+   theme: a /for/* page's own colour, such as "var(--ca-primary)". It replaces maroon on
+   both cards and leaves the mascots out: those pages have their own artwork, and a
+   screen gets one mascot. White on the colour must be at least 4.5:1.
+   Decor, cardClass: a skin's card drawing and border classes (pages/for/*Skin.jsx).
+   decorFills: the drawing spans the whole card, so it stays put on Pro; a small corner
+   mark moves to Pro's bottom corner, clear of the billing switch. */
+export default function BlogSeoPricing({
+  startLabel = "Get your booking link", headingAs: Heading = "h3", theme = null, Decor = null, decorFills = false, cardClass = "",
+}) {
   const [yearly, setYearly] = useState(true);
   const [intl] = useState(() => getPricingRegion() === "INTL");
   const open = Boolean(useFoundingSpots()?.open) && !intl;
@@ -150,10 +158,14 @@ export default function BlogSeoPricing({ startLabel = "Get your booking link", h
     ? `For the first ${PRICES.foundingPlaces} customers, for as long as they stay. GST included.`
     : intl ? "Billed in US dollars." : "GST included. Cancel any time.";
 
+  const skin = cardClass ? `plan-card--skinned group ${cardClass}` : "";
+  const decor = Decor && <span className={`plan-decor ${decorFills ? "" : "plan-decor--mark"}`} aria-hidden="true"><Decor /></span>;
+
   return (
-    <div className="plan-cards">
-      <article className="plan-card">
-        <img className="plan-mascot" src="/pricing/ankur.webp" width="238" height="368" alt="" loading="lazy" />
+    <div className={`plan-cards ${theme ? "plan-cards--themed" : ""}`} style={theme ? { "--plan-theme": theme } : undefined}>
+      <article className={`plan-card ${skin}`}>
+        {!theme && <img className="plan-mascot" src="/pricing/ankur.webp" width="238" height="368" alt="" loading="lazy" />}
+        {decor}
         <header>
           <Heading>Starter</Heading>
           <p>When you&apos;re starting out, and for as long as it suits you.</p>
@@ -173,8 +185,9 @@ export default function BlogSeoPricing({ startLabel = "Get your booking link", h
         </div>
       </article>
 
-      <article className="plan-card plan-card--pro">
-        <img className="plan-mascot" src="/pricing/tara.webp" width="344" height="368" alt="" loading="lazy" />
+      <article className={`plan-card plan-card--pro ${skin}`}>
+        {!theme && <img className="plan-mascot" src="/pricing/tara.webp" width="344" height="368" alt="" loading="lazy" />}
+        {decor}
         <header>
           <div>
             <Heading>Pro</Heading>
