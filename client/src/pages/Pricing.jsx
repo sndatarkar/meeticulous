@@ -30,12 +30,16 @@ import { PRICES, PLAN_COLUMNS,
   PREMIUM_USD_ANNUAL_SAVE_PCT,
   STARTER_COMMISSION_PCT,
   STARTER_COMMISSION_RATE,
+  GATEWAY_RATE,
+  TDS_RATE,
   PRO_MONTHLY_BREAKEVEN,
   PRO_ANNUAL_BREAKEVEN,
   PLATFORM_FEE_INR,
   PLATFORM_FEE_FLOOR_INR,
   PLATFORM_FEE_LABEL,
 } from "../data/plans";
+import { ALL_IN_LINE, PRO_LINE } from "../data/allIn";
+import { WholeBillSection } from "../components/pricing/WholeBill";
 import BlogSeoPricing from "../components/home/BlogSeoPricing";
 import "../components/pricing/Comparison.css";
 import PricingIntegrations from "../components/pricing/PricingIntegrations";
@@ -80,7 +84,7 @@ const JSON_LD = {
   "@type": "Product",
   name: "Meeticulous",
   description:
-    `${DEFINITION} Publish services, get booked and collect payments through Razorpay. Starter has ${STARTER_COMMISSION_PCT}% platform commission; Pro offers ${PRICES.proCut} Meeticulous platform commission on paid appointments.`,
+    `${DEFINITION} Publish services, get booked and collect payments through Razorpay. Starter takes ${STARTER_COMMISSION_PCT}% of each paid appointment, with the payment charge, GST, TDS and TCS included; Pro takes ${PRICES.proCut} Meeticulous platform commission on paid appointments.`,
   brand: { "@type": "Brand", name: "Meeticulous" },
   // Prices are GST-INCLUSIVE, matching what the cards show and what Razorpay
   // actually charges. These are indexed into rich results, so a stale number
@@ -144,8 +148,8 @@ export default function Pricing() {
   return (
     <div className="bg-canvas">
       <Seo
-        title={feeOnly ? "Pricing — Meeticulous | Pro for creators & professionals" : "Pricing — Meeticulous | Start free. Go Pro as you grow."}
-        description={feeOnly ? `Simple, honest pricing for your booking page. ${FOUNDING_PRICE_LINE}` : `Starter is free. ${FOUNDING_PRICE_LINE}`}
+        title={feeOnly ? "Pricing — Meeticulous | Pro for creators & professionals" : `Pricing: Start Free, ${PRICES.starterCut} Is the Whole Bill | Meeticulous`}
+        description={feeOnly ? `Simple, honest pricing for your booking page. ${FOUNDING_PRICE_LINE}` : `Starter is free. You charge ₹1,000, you get ${PRICES.starterOn1000}: the ${PRICES.starterCut} covers the payment charge, GST, TDS and TCS. Pro is ${PRICES.proYear} a year.`}
         image={ogCard('pricing')}
         canonical={`${SITE_URL}/pricing`}
         jsonLd={[JSON_LD, marketingEntityJsonLd("/pricing")]}
@@ -175,10 +179,12 @@ export default function Pricing() {
               ? `Prices in USD · Yearly saves ${PREMIUM_USD_ANNUAL_SAVE_PCT}% · Cancel anytime`
               : feeOnly
               ? "All prices include GST · Cancel anytime"
-              : `All prices include GST · Yearly saves ${PREMIUM_ANNUAL_SAVE_PCT}% · Separate from platform commission: ${PLATFORM_FEE_LABEL} (₹${PLATFORM_FEE_INR}, GST included on appointments ₹${PLATFORM_FEE_FLOOR_INR}+), payment gateway charges & statutory TDS/TCS · Cancel anytime`}
+              : `All prices include GST · Yearly saves ${PREMIUM_ANNUAL_SAVE_PCT}% · Your client pays a ₹${PLATFORM_FEE_INR} ${PLATFORM_FEE_LABEL} (GST included) on appointments of ₹${PLATFORM_FEE_FLOOR_INR} or more · On Pro appointments, you pay the payment charge and tax · Cancel anytime`}
           </p>
         </div>
       </section>
+
+      {!feeOnly && <WholeBillSection className="bg-sand/60" />}
 
       <PricingIntegrations />
 
@@ -279,8 +285,8 @@ function OperateGrowPills() {
 
 // The four growth stages as one horizontal, connected timeline — replaces the
 // old Operate-vs-Grow panels, the "Your business is growing" band and the stage
-// grid. No fake numbers: the only figure named (₹1,110/mo) is the real breakeven
-// Cadence-aware break-even: ₹1,110/mo on annual Pro (~₹99.92/mo), ₹2,211/mo on monthly Pro (₹199/mo).
+// grid. No fake numbers: the only figures named are the real break-evens from plans.js, which
+// count the payment charge and TDS a Pro host pays.
 const STAGES = [
   {
     tag: "Starting out",
@@ -309,16 +315,13 @@ const STAGES = [
   {
     tag: "Running the business",
     lead: "Bookings are your engine",
-    body: `Taking over about ${inrIfStatic(PRO_ANNUAL_BREAKEVEN)} a month (yearly Pro) or about ${inrIfStatic(PRO_MONTHLY_BREAKEVEN)} a month (monthly Pro)? Pro already costs less than Starter's ${STARTER_COMMISSION_PCT}% — with ${PRICES.proCut} Meeticulous platform commission on paid appointments.`,
+    body: `Taking over about ${PRICES.breakEvenYearly} a month (yearly Pro) or about ${PRICES.breakEvenMonthly} a month (monthly Pro)? Pro already leaves you with more than Starter. On Pro appointments: ${PRO_LINE}`,
     accent: GROW,
     plan: "Pro",
     icon: Rocket,
   },
 ];
 
-function inrIfStatic(n) {
-  return `₹${n.toLocaleString("en-IN")}`;
-}
 
 function GrowthTimeline() {
   return (
@@ -433,9 +436,8 @@ function ProValueAndCalculator() {
   );
 }
 
-// "Does Pro pay for itself?" — cadence-aware break-even calculator:
-// compares Starter's 9% appointment platform commission against Pro's subscription cost
-// (₹199/mo -> break-even about ₹2,211/mo; ₹1,199/yr = ₹99.92/mo equiv -> about ₹1,110/mo).
+// "Does Pro pay for itself?" — cadence-aware break-even calculator: Starter's 9%, which covers the
+// payment charge and tax, against Pro's price plus the payment charge and TDS a Pro host pays.
 const inr = (n) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
 function PayForItself() {
@@ -445,14 +447,16 @@ function PayForItself() {
   const commission = earn * STARTER_COMMISSION_RATE;
   const activeCost = isAnnual ? PREMIUM_YEARLY_MONTHLY_EQUIV : PREMIUM_PLAN.monthly;
   const breakeven = isAnnual ? PRO_ANNUAL_BREAKEVEN : PRO_MONTHLY_BREAKEVEN;
-  const activeWins = commission >= activeCost;
-  const saved = Math.max(0, commission - activeCost);
+  const proTotal = activeCost + earn * (GATEWAY_RATE + TDS_RATE);
+  const activeWins = commission >= proTotal;
+  const saved = Math.max(0, commission - proTotal);
+  const breakevenLine = isAnnual ? PRICES.breakEvenYearly : PRICES.breakEvenMonthly;
 
   let verdict;
   if (earn < breakeven) {
-    verdict = `You're just starting out. Starter is free and ${STARTER_COMMISSION_PCT}% applies only when you actually get paid — below about ${inr(breakeven)} a month on ${isAnnual ? "annual" : "monthly"} billing, Starter costs less.`;
+    verdict = `You're just starting out. Starter is free and ${STARTER_COMMISSION_PCT}% applies only when you actually get paid. Below about ${breakevenLine} a month on ${isAnnual ? "annual" : "monthly"} billing, Starter costs less.`;
   } else if (earn < 15000) {
-    verdict = `Above about ${inr(breakeven)} a month, Pro's flat subscription already costs less than Starter's ${STARTER_COMMISSION_PCT}% platform commission — with ${PRICES.proCut} Meeticulous platform commission on paid appointments, plus automation and CRM.`;
+    verdict = `Above about ${breakevenLine} a month, Pro costs less than Starter's ${STARTER_COMMISSION_PCT}%, even after the payment charge and tax you pay on Pro. You also get automation and CRM.`;
   } else {
     verdict = "You're running a real business. Pro pays for itself several times over, and the automation and CRM keep the volume manageable.";
   }
@@ -479,7 +483,7 @@ function PayForItself() {
         </div>
       </div>
       <p className="mt-2 text-sm leading-relaxed text-neutral-500">
-        Compare Starter&apos;s {STARTER_COMMISSION_PCT}% platform commission against Pro&apos;s {isAnnual ? `₹${PREMIUM_YEARLY_MONTHLY_EQUIV}/mo effective annual` : `${inr(PREMIUM_PLAN.monthly)}/mo`} price.
+        Starter&apos;s {STARTER_COMMISSION_PCT}%, with everything in it, against Pro&apos;s {isAnnual ? `₹${PREMIUM_YEARLY_MONTHLY_EQUIV}/mo effective annual` : `${inr(PREMIUM_PLAN.monthly)}/mo`} price plus the payment charge and tax.
       </p>
 
       <label htmlFor="earn" className="mt-7 flex items-baseline justify-between gap-4">
@@ -499,7 +503,7 @@ function PayForItself() {
       />
       <div className="mt-1 flex justify-between text-[11px] text-muted">
         <span>₹0</span>
-        <span>Break-even: {inr(breakeven)}/mo</span>
+        <span>Break-even: about {breakevenLine}/mo</span>
         <span>₹50,000+</span>
       </div>
 
@@ -507,16 +511,16 @@ function PayForItself() {
         <div className="rounded-[var(--radius-card)] border-2 p-4" style={{ borderColor: `${OPERATE}44`, background: `${OPERATE}0d` }}>
           <p className="text-xs font-semibold tracking-wide" style={{ color: OPERATE }}>Starter · {STARTER_COMMISSION_PCT}%</p>
           <p className="mt-1 font-heading text-2xl font-extrabold text-ink">{inr(commission)}<span className="text-sm font-semibold text-muted"> /mo</span></p>
-          <p className="mt-1 text-xs text-muted">platform commission on paid bookings</p>
+          <p className="mt-1 text-xs text-muted">the whole bill, payment charge and tax included</p>
         </div>
         <div className="rounded-[var(--radius-card)] border-2 p-4" style={{ borderColor: `${GROW}55`, background: `${GROW}0d` }}>
           <p className="text-xs font-semibold tracking-wide" style={{ color: GROW }}>Pro · {isAnnual ? "Annual" : "Monthly"}</p>
           <p className="mt-1 font-heading text-2xl font-extrabold text-ink">
-            {isAnnual ? `₹${PREMIUM_YEARLY_MONTHLY_EQUIV}` : inr(PREMIUM_PLAN.monthly)}
+            {inr(proTotal)}
             <span className="text-sm font-semibold text-muted"> /mo</span>
           </p>
           <p className="mt-1 text-xs text-muted">
-            {PRICES.proCut} Meeticulous platform commission on appointments · {isAnnual ? `${inr(PREMIUM_PLAN.yearly)}/yr (~${PREMIUM_PER_DAY}/day)` : "billed monthly"}
+            Pro {isAnnual ? `${inr(PREMIUM_PLAN.yearly)}/yr (about ${PREMIUM_PER_DAY} a day)` : `${inr(PREMIUM_PLAN.monthly)}/mo`} plus about {inr(proTotal - activeCost)} payment charge and tax
           </p>
         </div>
       </div>
@@ -524,14 +528,14 @@ function PayForItself() {
       <div className="mt-5 rounded-[var(--radius-card)] border-2 border-neutral-200 bg-sand p-4 text-sm text-neutral-700">
         {activeWins && saved > 0 && (
           <p className="mb-1 font-heading font-bold" style={{ color: GROW }}>
-            Pro saves you about {inr(saved)}/month vs. Starter commission — before you count automation and CRM.
+            Pro saves you about {inr(saved)} a month, before you count automation and CRM.
           </p>
         )}
         <p>{verdict}</p>
       </div>
 
       <p className="mt-4 text-center text-[11px] text-muted">
-        Compares Meeticulous platform commission vs. Pro subscription cost only (excludes free bookings, guest {PLATFORM_FEE_LABEL} of ₹{PLATFORM_FEE_INR} incl. GST on appointments ₹{PLATFORM_FEE_FLOOR_INR}+, gateway charges, and TDS/TCS).
+        Appointments only, with your PAN on file. Uses a {PRICES.gateway} payment charge and {PRICES.tds} TDS on Pro. Your client pays the ₹{PLATFORM_FEE_INR} {PLATFORM_FEE_LABEL} (appointments of ₹{PLATFORM_FEE_FLOOR_INR} or more) on both plans.
       </p>
     </div>
   );
@@ -545,7 +549,8 @@ const shortFeatures = {
   "24-hour and 1-hour reminders": "24h & 1h reminders",
   "Commission on appointments": "Appointment commission",
   "Commission on products, courses & memberships": "Sales commission",
-  "Gateway fee & TDS/TCS on products, courses & memberships": "Gateway fees & TDS/TCS",
+  "Payment charge, GST, TDS & TCS on appointments": "Payment charge & tax on appointments",
+  "Payment charge, GST, TDS & TCS on products, courses & memberships": "Payment charge & tax on sales",
   "Confirmations & cancellation notices (email + WhatsApp)": "Booking & cancellation alerts",
   "Creator Intelligence — forecast, win-back, benchmarks, audience, cohorts, moves": "Creator Intelligence",
   "Commission tracker — see what you've paid": "Commission tracker",
@@ -561,6 +566,7 @@ const featureDescriptions = {
   "Yearly price": "One payment for 12 months of access.",
   "Commission on appointments": "Meeticulous’s share of each paid booking.",
   "Commission on products, courses & memberships": "The percentage deducted from each sale.",
+  "Payment charge, GST, TDS & TCS on appointments": `On Starter, the ${PRICES.starterCut} covers all of it. On Pro you pay it at cost: ${PRICES.gatewayFull}, plus TDS and any TCS.`,
   "Booking page + custom URL": "Share one link so guests can book a time with you.",
   "Online & in-person appointments": "Meet clients on a video call or at your location.",
   "UPI & card payments": "Collect payment when a guest books.",

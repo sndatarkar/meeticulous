@@ -20,7 +20,7 @@ export const ALL_IN_SHORT = `${PRICES.starterCut} covers the payment charge, GST
 export const ALL_IN_NOTE = `Your ${PRICES.starterCut} covers the payment charge, the GST on our fees, TDS and TCS at standard rates, and Meeticulous itself. Nothing else comes off your price. Assumes your PAN is on file.`;
 /** What the note leaves out, for pages with room for it: a host with no PAN. */
 export const ALL_IN_NO_PAN = `No PAN yet? The law then sets TDS at ${PRICES.tdsNoPan}, not ${PRICES.tds}, and the difference comes off your payout until you add your PAN.`;
-export const PRO_LINE = `${PRICES.proCut} commission. You pay only the payment charge and tax.`;
+export const PRO_LINE = `${PRICES.proCut} commission. You pay only the payment charge and tax.`; // Pro appointments only
 
 /**
  * The same ₹1,000 through your own Topmate link: 10%, 18% GST on that, and a payment charge.

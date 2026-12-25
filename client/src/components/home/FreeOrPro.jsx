@@ -17,8 +17,8 @@ const ROUTES = {
 };
 
 export const OPTIONS = [
-  { key: "start", title: "No monthly fee", body: `Starter takes ${STARTER_COMMISSION_PCT}% of an appointment, only when you get paid.` },
-  { key: "pro", title: "Go Pro when it's cheaper", body: `${PRO_YEAR} a year, ${PRICES.proCut} of your appointments. Past about ${PRICES.breakEvenYearly} a month in bookings, yearly Pro costs less.` },
+  { key: "start", title: "No monthly fee", body: `Starter takes ${STARTER_COMMISSION_PCT}% of an appointment, only when you get paid. The payment charge and tax are in it.` },
+  { key: "pro", title: "Go Pro when it's cheaper", body: `${PRO_YEAR} a year, ${PRICES.proCut} of your appointments. You pay only the payment charge and tax. Past about ${PRICES.breakEvenYearly} a month in bookings, yearly Pro costs less.` },
   { key: "stay", title: "Leave whenever you want", body: "No contract. Stop Pro and you go back to Starter. Your page, clients and bookings stay." },
 ];
 
@@ -57,7 +57,7 @@ export default function FreeOrPro() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm leading-relaxed text-blush">{FOUNDING_PRICE_LINE} Gateway charges and taxes are separate on both plans.</p>
+          <p className="mt-4 text-sm leading-relaxed text-blush">{FOUNDING_PRICE_LINE}</p>
         </div>
 
         <div className="fop-map grid min-h-[300px] place-items-center bg-maroon-dark">
