@@ -150,6 +150,7 @@ One row per host. JSONB schedule.
 | notes | TEXT | Guest notes |
 | vendor_amount | NUMERIC | Pricing snapshot: vendor payout |
 | platform_fee_amount | NUMERIC | Pricing snapshot: platform fee |
+| all_in | BOOLEAN | Default false. Pricing snapshot: the commission also covered the payment charge and standard TDS/TCS (v3.281, `pricingEngine.isAllInBooking`) |
 | commission_applied | NUMERIC | Pricing snapshot: commission (v1.7 — applied live) |
 | customer_total | NUMERIC | v2.2 money model: service + platform fee + GST (amount charged online) |
 | platform_fee_gst | NUMERIC | v2.2: 18% GST on the platform fee |
@@ -776,6 +777,10 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.282** (`v3.282_starter_all_in_values.sql`) — **NOT APPLIED.** Data only: sets `commission_rates.appointments_all_in = true` on `free`, `starter`, `starter_legacy`.
+  Apply AFTER v3.281 and after the server release that reads the key is live. New bookings then store `all_in = true`; bookings already made do not change. Rollback in file header.
+- **v3.281** (`v3.281_booking_all_in.sql`) — **NOT APPLIED.** `bookings.all_in` boolean, NOT NULL, default false. Additive. Apply BEFORE the deploy.
+  The server also runs without it: `createBooking` drops only that column and retries, and capture, refunds and payouts read the terms back from the stored amounts.
 - **v3.280** (`v3.280_membership_host_suspended_event.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: event `MEMBERSHIP_HOST_SUSPENDED` present with email and bell on, WhatsApp off. Additive.
 - **v3.279** (`v3.279_host_page_closed.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: `profiles.page_closed` boolean, NOT NULL, default false, no page closed, no anon/authenticated read or write. Additive.
 - **v3.278** (`v3.278_credit_notes.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: table `credit_notes` with 30 columns, 7 indexes, RLS on, no policy, no anon/authenticated grant; `create_credit_note` runs for service_role only, `search_path` pinned; 0 rows and no `CRN` counter yet. Additive. The code that issues notes ships after it.
