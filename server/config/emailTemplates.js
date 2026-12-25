@@ -25,9 +25,10 @@ const { color: T, font: F, radius: R } = require('../services/email/emailTokens.
 // owns its top margin, so helpers and components stack without double gaps. The header
 // sign is the only status label, so bodies carry no eyebrow repeating it.
 // Fee disclosure under every Pro price claim (canonical-pricing brief, 2026-12-08).
-const UPGRADE_DISCLOSURE = "Payment gateway charges and TDS/TCS apply on both plans and show separately on every payout. Your guests' ₹10 Platform Fee (GST included, appointments of ₹300 or more) is the same on both plans.";
+const UPGRADE_DISCLOSURE = "Starter's 9% includes the payment charge, GST, TDS and TCS once your PAN is on file. On Pro, the payment charge and TDS/TCS come off your payout. Every payout statement shows the full breakdown. Your guests' ₹10 Platform Fee (GST included, appointments of ₹300 or more) is the same on both plans.";
 
 // ── New design families (2026-12) ─────────────────────────────────────────────
+const { PRO_PAYS_FROM } = require('../lib/planCopy');
 const D = require('../services/email/p0/components');
 const { design } = require('../services/email/emailShells');
 const G = require('../services/email/community/components');
@@ -528,7 +529,7 @@ const TEMPLATES = [
     email_reason: 'You received this email because your Meeticulous plan ends soon and is not set to renew.',
     html_content:
       design({ family: 'transactional', status: 'pending', label: 'Ends soon' }) +
-      hero('Your {{plan_name}} plan ends on {{expiry_date}}.', 'Hi {{first_name}}, it is not set to renew. After that, appointments carry {{commission_pct}}% commission, the client list shows your {{crm_limit}} most recent clients with phone numbers masked, and Day-21 rebook stops.') +
+      hero('Your {{plan_name}} plan ends on {{expiry_date}}.', 'Hi {{first_name}}, it is not set to renew. After that, appointments carry {{commission_pct}}% commission, payment charge included, the client list shows your {{crm_limit}} most recent clients with phone numbers masked, and Day-21 rebook stops.') +
       D.EmailDetails([['Plan', '{{plan_name}}'], ['Ends on', '{{expiry_date}}']]) +
       '<!--cta-->' +
       D.EmailNotice({ tone: 'warning', title: 'Nothing is deleted', body: 'Your services, bookings and clients stay exactly as they are. Renew any time to get the Pro tools back.' }),
@@ -994,7 +995,7 @@ const TEMPLATES = [
 
   // ── Pro upgrade track (Starter → Pro, 2026-12-08) ─────────────────────────────
   // One track, four emails, sent by services/upgradeNudge.js:
-  //   1 UPGRADE_COMMISSION_NUDGE  — the math, when 30-day commission passes Pro's cost
+  //   1 UPGRADE_COMMISSION_NUDGE  — "You've outgrown 9%": what Pro would have saved ({{pro_saving}})
   //   2 PRO_UPGRADE_CLIENTS       — +3 days: what Pro does for regulars
   //   3 FOUNDING_SPOTS_LOW        — founding offer, once spots run low
   //   4 PRO_UPGRADE_FOUNDER       — +12 days: Shubham's note, last email
@@ -1003,16 +1004,16 @@ const TEMPLATES = [
 
   {
     event_key: 'UPGRADE_COMMISSION_NUDGE', audience: 'all', category: 'Marketing', sender_key: 'news',
-    name: 'Upgrade — 0% Commission', subject: 'What 9% cost you in the last 30 days',
-    preview_text: 'One number from your bookings, and what it would be on Pro.',
+    name: 'Upgrade — 0% Commission', subject: "You've outgrown 9%",
+    preview_text: 'What Pro would have left with you in the last 30 days.',
     email_category: 'Upgrade',
     email_reason: 'You received this because you are a Meeticulous host on the free plan.',
     html_content:
-      life('Your numbers', 'credit-card') + top('You paid {{commission_total}} in commission in the last 30 days', 'Your bookings, your math, {{first_name}}. On Starter, Meeticulous takes a 9% platform commission on each appointment.') +
-      D.EmailMetricRow({ items: [{ label: 'Commission', value: '{{commission_total}}', sub: 'Last 30 days' }, { label: 'Paid bookings', value: '{{bookings_count}}', sub: 'Last 30 days' }] }) +
-      para('Pro charges 0% Meeticulous platform commission on appointments, with no monthly limit. Yearly, it costs ₹1,199, about ₹100 a month.') +
-      D.EmailDetails([['Starter', '9% per appointment'], ['Pro', '0% on appointments'], ['Pro yearly', '₹1,199 incl. GST'], ['Pro pays for itself at', 'About ₹1,110 a month in bookings']]) +
-      CTA + mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'The simple test', 'If your bookings already pass that line, Starter is the more expensive plan.') + small(UPGRADE_DISCLOSURE),
+      life('Your numbers', 'credit-card') + top("You've outgrown 9%, {{first_name}}", 'On your last 30 days of bookings, Pro would have left you about {{pro_saving}} more, before the price of the plan.') +
+      D.EmailMetricRow({ items: [{ label: 'Pro would have saved', value: '{{pro_saving}}', sub: 'Before the plan price' }, { label: 'You paid on Starter', value: '{{commission_total}}', sub: 'Last 30 days' }, { label: 'Paid bookings', value: '{{bookings_count}}', sub: 'Last 30 days' }] }) +
+      para('Starter is made for getting going: 9%, with the payment charge and tax included. At your pace, Pro costs you less. It takes 0% commission on appointments, with no monthly limit, and you pay only the payment charge and tax. Yearly, it costs ₹1,199, about ₹100 a month.') +
+      D.EmailDetails([['Starter', '9%, payment charge and tax included'], ['Pro', '0% on appointments, plus the payment charge and tax'], ['Pro yearly', '₹1,199 incl. GST'], ['Pro pays for itself at', `About ${PRO_PAYS_FROM.yearly} a month in bookings`]]) +
+      CTA + mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'The simple test', 'If your bookings pass that line most months, Pro is the cheaper plan for you.') + small(UPGRADE_DISCLOSURE),
     cta_label: 'See my numbers on Pro', cta_url: '{{upgrade_url}}',
   },
 
@@ -1043,7 +1044,7 @@ const TEMPLATES = [
     html_content:
       life('Founding price', 'gift') + top('{{spots_left}} of 100 founding spots left, {{first_name}}', 'The first 100 hosts who go Pro yearly pay ₹899 instead of ₹1,199, and keep that price for life.') +
       D.EmailDetails([['Founding yearly', '₹899 incl. GST, locked'], ['Standard yearly', '₹1,199 incl. GST'], ['Monthly', '₹199 either way'], ['Includes', 'Everything in Pro']]) +
-      CTA + mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'Your numbers', "You've paid {{commission_total}} in commission so far.") +
+      CTA + mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'Your numbers', "You've paid {{commission_total}} on Starter so far. On Pro you would have kept about {{pro_saving}} of it, before the plan price.") +
       para('When the 100 are taken, yearly goes back to ₹1,199. Nothing else about Pro changes.') + small(UPGRADE_DISCLOSURE),
     cta_label: 'Claim a founding spot', cta_url: '{{upgrade_url}}',
   },
@@ -1057,10 +1058,10 @@ const TEMPLATES = [
     html_content:
       life('A note', 'message-circle') + D.EmailHero({ headline: 'Hi {{first_name}},' }) +
       para('I built Meeticulous so people who sell their time can stop chasing bookings. Starter is free and stays free. You can run your whole practice on it.') +
-      para("Pro is for the point where you're booked often enough that 9% starts to add up. For most hosts that's about two paid appointments a month. Past that, Pro costs less than the commission, and you get the client tools on top.") +
+      para(`Starter's 9% includes the payment charge and tax, so there is one number to remember. Pro is for the point where you've outgrown it. On the yearly plan, that's about ${PRO_PAYS_FROM.yearly} a month in bookings. Past that, Pro costs less, and you get the client tools on top.`) +
       para("If you're not there yet, ignore this, honestly. If you are, the founding price is still open while spots last.") +
       para('Either way, hit reply and tell me what would make Meeticulous more useful to you. I read every one.') +
-      CTA + C.signOff('Shubham', 'Founder, Meeticulous'),
+      CTA + C.signOff('Shubham', 'Founder, Meeticulous') + small(UPGRADE_DISCLOSURE),
     cta_label: 'Compare Starter and Pro', cta_url: '{{upgrade_url}}',
   },
 

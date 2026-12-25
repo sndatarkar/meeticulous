@@ -116,6 +116,8 @@ async function liveValues() {
     proMonth: withGst(pro.monthly_price), proYear: withGst(pro.annual_price),
     starterCut: starter.commission_rates?.appointments, starterGoods: starter.commission_rates?.products,
     proGoods: pro.commission_rates?.products,
+    // What a Starter host gets from a ₹1,000 appointment, PAN on file: say that with it.
+    starterKeeps: String(1000 - 10 * Number(starter.commission_rates?.appointments)),
   };
 }
 const HAS_VALUE = /\{(\w+)\}/g;

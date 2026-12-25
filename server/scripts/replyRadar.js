@@ -33,6 +33,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { PRO_PAYS_FROM } = require('../lib/planCopy');
 
 // ── Tune these ──────────────────────────────────────────────────────────────
 // Leads: people asking how to take paid bookings/consultations. Brand: broader
@@ -65,10 +66,12 @@ consultants, coaches, therapists, tutors, doctors, salons.
 - Hosts publish services (1:1 calls, sessions, packages, digital products) on a page like meeticulous.com/<username>.
 - Guests book with WhatsApp OTP (no account/password), pay via Razorpay (UPI, cards, netbanking).
 - Google Calendar sync, Google Meet links, WhatsApp + email reminders, payouts to the host's bank.
-- Plans (prices include GST): Starter = free forever, 9% Meeticulous platform commission only when you get paid.
+- Plans (prices include GST): Starter = free forever, 9% on appointments only when you get paid.
+  That 9% includes the payment charge, GST, TDS and TCS: charge ₹1,000, get ₹910 (with a PAN on file; without one the law sets a higher TDS).
   Pro = ₹199/month or ₹1,199/year (~₹99/month), 0% commission on appointments, adds automation + client CRM.
-  Guests pay a ₹10 Platform Fee (GST included) on appointments of ₹300+; the payment-gateway charge and TDS/TCS apply on both plans.
-- Breakeven: above ~₹2,212/month in paid bookings (Pro monthly) or ~₹1,111/month (Pro yearly), Pro costs less than the 9%.`;
+  On Pro the payment charge (about 2.36%) and TDS/TCS come off the payout.
+  Guests pay a ₹10 Platform Fee (GST included) on appointments of ₹300+.
+- Breakeven: above about ${PRO_PAYS_FROM.monthly}/month in paid bookings (Pro monthly) or about ${PRO_PAYS_FROM.yearly}/month (Pro yearly), Pro costs less than Starter.`;
 
 const SYSTEM = `You help the founder of Meeticulous find online threads worth replying to,
 and draft the reply they will post by hand from their own account.
@@ -353,4 +356,4 @@ if (require.main === module) {
   main().catch((e) => { console.error(e); process.exit(1); });
 }
 
-module.exports = { redditQueries, parseRedditAtom, canonicalPost, tagLinks, toMarkdown };
+module.exports = { PRODUCT_FACTS, redditQueries, parseRedditAtom, canonicalPost, tagLinks, toMarkdown };
