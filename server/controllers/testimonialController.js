@@ -15,6 +15,7 @@
  */
 const { supabaseAdmin } = require('../config/supabase');
 const { safeError } = require('../utils/httpError');
+const { reviewsOff } = require('../services/hostReviews');
 const MAX_QUOTE = 2000;
 const MAX_NAME = 120;
 const MAX_ROLE = 160;
@@ -113,6 +114,8 @@ const getPublicTestimonials = async (req, res) => {
     const { data: host } = await supabaseAdmin
       .from('profiles').select('id').eq('username', req.params.username).single();
     if (!host) return res.status(404).json({ message: 'Host not found' });
+    // Reviews off hides the host's own quotes too; they are kept (services/hostReviews.js).
+    if (await reviewsOff({ id: host.id })) return res.json([]);
 
     const { data, error } = await supabaseAdmin
       .from('host_testimonials')

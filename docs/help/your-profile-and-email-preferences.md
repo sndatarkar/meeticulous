@@ -1,6 +1,6 @@
 ---
-last_verified: 2026-12-24
-verified_against: server/controllers/authController.js, server/services/hostPage.js, client/src/pages/CustomerProfile.jsx
+last_verified: 2026-12-25
+verified_against: server/controllers/authController.js, server/services/hostPage.js, server/services/hostReviews.js, client/src/pages/CustomerProfile.jsx
 product_area: profile
 ---
 
@@ -176,7 +176,7 @@ Yes, they can book available services directly.
 
 ## Can customers see my reviews?
 
-Yes. Reviews and ratings may appear on your profile to build trust.
+Yes, unless you turn them off. Reviews and ratings appear on your profile to build trust. If your profession's rules don't allow client reviews, switch off **Guest reviews** in your settings: they're hidden, not deleted, and guests are no longer asked for one.
 
 ## Can I customize my profile colors?
 
