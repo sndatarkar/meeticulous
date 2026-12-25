@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { adminGetPayouts, adminApprovePayout, adminRejectPayout, adminMarkPayoutPaid, adminReleasePayoutRoute, adminGetPayoutClearing, adminRunPayoutReconcile } from '../../services/api';
 import toast from 'react-hot-toast';
-import { PageHeader, Card, Btn, Badge, Skeleton } from '../../components/admin/ui';
+import { PageHeader, Btn, Badge, StatRow, Tabs, FilterBar, Table, TableSkeleton, Pager, usePaged, openDetail } from '../../components/admin/ui';
+import { Empty, FIELD, LoadError } from './pageBits';
 import { toastError } from '../../utils/toastError';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
@@ -17,6 +18,39 @@ const STATUS_TONE = {
 // 'clearing' is a read-only view of funds not yet in the payout queue (maturing
 // or below the withdrawal minimum) — it is not a payout_requests status.
 const TABS = ['all', 'pending', 'approved', 'paid', 'rejected', 'clearing'];
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+const total = (list, key) => list.reduce((t, r) => t + (Number(r[key]) || 0), 0);
+const many = (n, one) => `${n.toLocaleString('en-IN')} ${one}${n === 1 ? '' : 's'}`;
+
+const Host = ({ row }) => (
+  <>
+    <span className="block font-semibold adm-t1">{row?.name || '—'}</span>
+    {row?.username && <span className="block text-[12px] adm-t3">@{row.username}</span>}
+  </>
+);
+
+const payoutPanel = (r) => ({
+  title: r.profiles?.name || 'Payout request', subtitle: r.profiles?.username ? `@${r.profiles.username}` : 'Payout request', icon: 'payout',
+  badge: cap(r.status), badgeTone: STATUS_TONE[r.status] || 'warn', value: inr(r.amount), caption: `Requested ${fmt(r.created_at)}`,
+  fields: [
+    { label: 'Email', value: r.profiles?.email || '—' },
+    { label: 'Requested', value: fmt(r.created_at) },
+    ...(r.approved_at ? [{ label: 'Approved', value: fmt(r.approved_at) }] : []),
+    { label: 'Payment reference', value: r.payment_reference || '—' },
+    ...(r.transfer_status ? [{ label: 'Route transfer', value: r.transfer_status }] : []),
+    ...(r.admin_note ? [{ label: 'Note', value: r.admin_note }] : []),
+    { label: 'Request ID', value: r.id },
+  ],
+  actions: r.host_id ? [{ label: 'Open Host 360', to: `/admin/host360/${r.host_id}` }] : [],
+});
+
+const clearingPanel = (h, threshold) => ({
+  title: h.name || 'Host', subtitle: h.username ? `@${h.username}` : 'Funds in clearing', icon: 'clock',
+  badge: h.eligible ? 'Eligible' : `Below ${inr(threshold)}`, badgeTone: h.eligible ? 'ok' : 'warn', value: inr(h.available), caption: 'Available',
+  fields: [{ label: 'In Clearing', value: inr(h.clearing) }, { label: 'Pending Completion', value: inr(h.pendingCompletion) }, { label: 'Available', value: inr(h.available) }],
+  notes: [`A host can request a payout once Available reaches the ${inr(threshold)} minimum.`],
+  actions: [{ label: 'Open Host 360', to: `/admin/host360/${h.host_id}` }],
+});
 
 const Modal = ({ title, label, placeholder, confirmText, onClose, onConfirm }) => {
   const [val, setVal] = useState('');
@@ -28,7 +62,7 @@ const Modal = ({ title, label, placeholder, confirmText, onClose, onConfirm }) =
         <label className="block mb-3">
           <span className="text-[12px] adm-t3">{label}</span>
           <input autoFocus value={val} onChange={e => setVal(e.target.value)} placeholder={placeholder}
-            className="mt-1.5 w-full adm-card adm-t1 rounded-sm px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-maroon/30 focus:border-maroon" />
+            className={`${FIELD} mt-1.5`} />
         </label>
         <div className="flex justify-end gap-2">
           <Btn variant="ghost" size="sm" onClick={onClose}>Cancel</Btn>
@@ -47,11 +81,13 @@ const AdminPayouts = () => {
   const [rows, setRows] = useState([]);
   const [clearing, setClearing] = useState({ threshold: 1, hosts: [] });
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [summary, setSummary] = useState(null); // { all, hosts }: null inside = that read failed
   const [modal, setModal] = useState(null); // { kind: 'reject'|'pay', id }
   const [reconciling, setReconciling] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    setLoading(true); setFailed(false);
     try {
       if (tab === 'clearing') {
         const { data } = await adminGetPayoutClearing();
@@ -61,14 +97,24 @@ const AdminPayouts = () => {
         setRows(data || []);
       }
     }
-    catch { toast.error('Failed to load payouts'); }
+    catch { toast.error('Failed to load payouts'); setFailed(true); }
     finally { setLoading(false); }
   }, [tab]);
 
   useEffect(() => { load(); }, [load]);
 
+  // The cards and tab counts cover every request, whichever tab is open.
+  const loadSummary = useCallback(async () => {
+    const [all, hosts] = await Promise.allSettled([
+      Promise.resolve().then(() => adminGetPayouts('all')),
+      Promise.resolve().then(() => adminGetPayoutClearing()),
+    ]);
+    setSummary({ all: all.status === 'fulfilled' ? all.value.data || [] : null, hosts: hosts.status === 'fulfilled' ? hosts.value.data?.hosts || [] : null });
+  }, []);
+  useEffect(() => { loadSummary(); }, [loadSummary]);
+
   const act = async (fn, id, ...args) => {
-    try { await fn(id, ...args); toast.success('Done'); load(); }
+    try { await fn(id, ...args); toast.success('Done'); load(); loadSummary(); }
     catch (e) { toastError(e, 'Action failed'); }
   };
 
@@ -80,130 +126,115 @@ const AdminPayouts = () => {
       const { data } = await adminRunPayoutReconcile();
       if (data?.skipped === 'off') toast('Reconciler is off (set mode to observe/live).');
       else toast.success(`Reconcile (${data.mode}): created ${data.created || 0}, finalized ${data.finalized || 0}, released ${data.released || 0}`);
-      load();
+      load(); loadSummary();
     } catch (e) { toastError(e, 'Reconcile failed'); }
     finally { setReconciling(false); }
   };
 
-  return (
-    <div className="max-w-[1100px]">
-      <PageHeader title="Payouts" subtitle="Approve, reject, and mark host payout requests as paid." />
+  const of = (status) => (summary?.all ? summary.all.filter((r) => r.status === status) : null);
+  const hosts = summary?.hosts;
+  const requestCard = (status, card) => {
+    const list = of(status);
+    return {
+      ...card, value: list ? inr(total(list, 'amount')) : '—', sub: list ? many(list.length, 'request') : undefined,
+      onClick: list ? () => openDetail({
+        title: card.label, subtitle: 'Payout requests', icon: card.icon, value: inr(total(list, 'amount')), caption: many(list.length, 'request'), description: card.info,
+        fields: list.slice(0, 10).map((r) => ({ label: `${r.profiles?.name || r.profiles?.username || 'Host'} · ${fmt(r.created_at)}`, value: inr(r.amount) })),
+        notes: list.length > 10 ? ['Only the 10 newest requests are listed here.'] : [],
+        actions: [{ label: `Show ${status} requests`, onClick: () => setTab(status) }],
+      }) : undefined,
+    };
+  };
+  const cards = [
+    requestCard('pending', { label: 'Pending Requests', icon: 'clock', iconColor: 'amber', info: 'Payouts hosts have asked for that nobody has approved or rejected yet.' }),
+    requestCard('approved', { label: 'Approved, Not Paid', icon: 'checkCircle', info: 'Approved requests that still have to be paid through Route or marked as paid.' }),
+    requestCard('paid', { label: 'Paid Requests', icon: 'payout', iconColor: 'green', info: 'Every payout request marked as paid so far.' }),
+    {
+      label: 'In Clearing', icon: 'wallet', value: hosts ? inr(total(hosts, 'clearing')) : '—',
+      sub: hosts ? `${many(hosts.length, 'host')} · ${inr(total(hosts, 'pendingCompletion'))} pending completion` : undefined,
+      info: 'Host money still inside the settlement window. It is not in the payout queue yet.',
+      onClick: hosts ? () => openDetail({
+        title: 'In Clearing', subtitle: 'Host funds not in the payout queue', icon: 'wallet', value: inr(total(hosts, 'clearing')), caption: many(hosts.length, 'host'),
+        fields: [{ label: 'In Clearing', value: inr(total(hosts, 'clearing')) }, { label: 'Pending Completion', value: inr(total(hosts, 'pendingCompletion')) }, { label: 'Available', value: inr(total(hosts, 'available')) }],
+        notes: ['These three move with time: a session is completed, the settlement window passes, then the money is available.', 'Hosts with only available money above the minimum are not in this list.'],
+        actions: [{ label: 'Show hosts in clearing', onClick: () => setTab('clearing') }],
+      }) : undefined,
+    },
+  ];
+  const countOf = (t) => (t === 'clearing' ? hosts?.length : t === 'all' ? summary?.all?.length : of(t)?.length);
 
-      <div className="flex flex-wrap items-center gap-1.5 mb-5">
-        {TABS.map(t => (
-          <button key={t} onClick={() => setTab(t)}
-            className={`px-3 py-1.5 rounded-full text-[12.5px] font-medium capitalize transition-colors
-              ${t === tab ? 'bg-maroon text-white' : 'adm-card adm-t2 adm-hoverable'}`}>
-            {t}
-          </button>
-        ))}
-        <Btn variant="outline" size="sm" className="ml-auto" disabled={reconciling} onClick={runReconcile}
-          title="Run the payout reconciler now (create/finalize transfers, sync bank-settlement status)">
-          {reconciling ? 'Running…' : 'Run reconcile'}
-        </Btn>
+  const list = usePaged(rows);
+  const clearingList = usePaged(clearing.hosts);
+  const money = 'text-right tabular-nums whitespace-nowrap';
+  const columns = [
+    { key: 'host', label: 'Host', render: (r) => <Host row={r.profiles} /> },
+    { key: 'amount', label: 'Amount', className: money, render: (r) => <span className="font-bold adm-t1">{inr(r.amount)}</span> },
+    { key: 'created_at', label: 'Requested', className: 'whitespace-nowrap tabular-nums', render: (r) => fmt(r.created_at) },
+    { key: 'status', label: 'Status', render: (r) => <Badge tone={STATUS_TONE[r.status] || 'warn'}>{cap(r.status)}</Badge> },
+    { key: 'actions', label: 'Actions', className: 'text-right', render: (r) => (
+      <div className="flex items-center justify-end gap-1.5" onClick={(e) => { if (e.target.closest('button')) e.stopPropagation(); }}>
+        {r.status === 'pending' && (
+          <>
+            <Btn size="sm" onClick={() => act(adminApprovePayout, r.id)}>Approve</Btn>
+            <Btn variant="outline" size="sm" onClick={() => setModal({ kind: 'reject', id: r.id })}>Reject</Btn>
+          </>
+        )}
+        {r.status === 'approved' && (
+          <>
+            <Btn size="sm" onClick={() => act(adminReleasePayoutRoute, r.id)}>Pay via Route</Btn>
+            <Btn variant="outline" size="sm" onClick={() => setModal({ kind: 'pay', id: r.id })}>Mark Paid</Btn>
+          </>
+        )}
+        {r.status === 'paid' && (
+          <span className="font-mono text-[12px] adm-t3" title={r.transfer_status ? `Route transfer: ${r.transfer_status}` : undefined}>{r.payment_reference || '—'}</span>
+        )}
+        {r.status === 'rejected' && <span className="max-w-[200px] truncate text-[12px] adm-t3" title={r.admin_note}>{r.admin_note || '—'}</span>}
       </div>
+    ) },
+  ];
+  const clearingColumns = [
+    { key: 'host', label: 'Host', render: (h) => <Host row={h} /> },
+    { key: 'clearing', label: 'In Clearing', className: money, render: (h) => <span className="font-medium text-[color:var(--adm-warn)]">{inr(h.clearing)}</span> },
+    { key: 'pendingCompletion', label: 'Pending Completion', className: money, render: (h) => <span className="text-[color:var(--adm-info)]">{inr(h.pendingCompletion)}</span> },
+    { key: 'available', label: 'Available', className: money, render: (h) => <span className="font-bold adm-t1">{inr(h.available)}</span> },
+    { key: 'eligible', label: 'Eligibility', render: (h) => (h.eligible ? <Badge tone="ok">Eligible</Badge> : <Badge tone="warn">Below {inr(clearing.threshold)}</Badge>) },
+  ];
 
-      {loading ? (
-        <div className="space-y-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14" />)}</div>
-      ) : tab === 'clearing' ? (
-        <div>
-          <p className="text-[12.5px] adm-t3 mb-3 leading-relaxed">
-            Funds owed to hosts that are <strong className="adm-t2">not yet in the payout queue</strong>.
-            <span className="mx-1">·</span><span className="text-[var(--adm-warn)] font-medium">In Clearing</span> and
-            <span className="text-[var(--adm-info)] font-medium"> Pending Completion</span> mature over the settlement window (time-based).
-            A host can request a payout once <span className="text-[var(--adm-ok)] font-medium">Available</span> reaches the
-            {' '}{inr(clearing.threshold)} minimum.
-          </p>
-          {clearing.hosts.length === 0 ? (
-            <div className="adm-card rounded-md py-16 text-center text-[13px] adm-t3">No host funds in clearing right now.</div>
-          ) : (
-            <div className="adm-card rounded-md overflow-x-auto">
-              <table className="adm-table w-full border-collapse text-[13px]">
-                <thead>
-                  <tr className="text-[12px] adm-t3 text-left">
-                    <th className="px-4 py-2.5 font-semibold">Host</th>
-                    <th className="px-4 py-2.5 font-semibold text-right">In Clearing</th>
-                    <th className="px-4 py-2.5 font-semibold text-right">Pending Completion</th>
-                    <th className="px-4 py-2.5 font-semibold text-right">Available</th>
-                    <th className="px-4 py-2.5 font-semibold">Eligibility</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {clearing.hosts.map(h => (
-                    <tr key={h.host_id} className="border-t adm-border">
-                      <td className="px-4 py-3">
-                        <p className="font-medium adm-t2">{h.name || '—'}</p>
-                        {h.username && <p className="text-[12px] adm-t3">@{h.username}</p>}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[var(--adm-warn)] font-medium">{inr(h.clearing)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[var(--adm-info)]">{inr(h.pendingCompletion)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums font-bold adm-t1">{inr(h.available)}</td>
-                      <td className="px-4 py-3">
-                        {h.eligible
-                          ? <Badge tone="ok">Eligible</Badge>
-                          : <Badge tone="warn">Below {inr(clearing.threshold)}</Badge>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+  return (
+    <div className="space-y-5">
+      <PageHeader title="Payouts" subtitle="Approve, reject, and mark host payout requests as paid."
+        actions={(
+          <Btn size="sm" icon="refresh" disabled={reconciling} onClick={runReconcile}
+            title="Run the payout reconciler now (create/finalize transfers, sync bank-settlement status)">
+            {reconciling ? 'Running…' : 'Run reconcile'}
+          </Btn>
+        )} />
+
+      {summary && (!summary.all || !hosts) && <LoadError onRetry={loadSummary}>Some payout totals could not be loaded.</LoadError>}
+      <StatRow cards={cards} loading={!summary} className="!mb-0" />
+
+      <FilterBar className="!mb-0">
+        <Tabs label="Payout status" value={tab} onChange={setTab} options={TABS.map((t) => [t, cap(t), countOf(t)])} />
+      </FilterBar>
+
+      {loading ? <TableSkeleton rows={5} cols={5} />
+        : failed ? <LoadError onRetry={load}>Could not load this list.</LoadError>
+          : tab === 'clearing' ? (
+            <div>
+              <p className="mb-3 text-[13px] leading-relaxed adm-t3">
+                Funds owed to hosts that are <strong className="adm-t2">not yet in the payout queue</strong>.
+                {' '}<span className="font-medium text-[color:var(--adm-warn)]">In Clearing</span> and
+                {' '}<span className="font-medium text-[color:var(--adm-info)]">Pending Completion</span> mature over the settlement window (time-based).
+                A host can request a payout once <span className="font-medium text-[color:var(--adm-ok)]">Available</span> reaches the
+                {' '}{inr(clearing.threshold)} minimum.
+              </p>
+              <Table columns={clearingColumns} rows={clearingList.rows} rowKey={(h) => h.host_id} onRowClick={(h) => openDetail(clearingPanel(h, clearing.threshold))}
+                empty={<Empty>No host funds in clearing right now.</Empty>} footer={<Pager {...clearingList.pager} noun="hosts" />} />
             </div>
+          ) : (
+            <Table columns={columns} rows={list.rows} rowKey={(r) => r.id} onRowClick={(r) => openDetail(payoutPanel(r))}
+              empty={<Empty>No {tab === 'all' ? '' : `${tab} `}payout requests.</Empty>} footer={<Pager {...list.pager} noun="requests" />} />
           )}
-        </div>
-      ) : rows.length === 0 ? (
-        <div className="adm-card rounded-md py-16 text-center text-[13px] adm-t3">No {tab === 'all' ? '' : tab} payout requests.</div>
-      ) : (
-        <div className="adm-card rounded-md overflow-x-auto">
-          <table className="adm-table w-full border-collapse text-[13px]">
-            <thead>
-              <tr className="text-[12px] adm-t3 text-left">
-                <th className="px-4 py-2.5 font-semibold">Host</th>
-                <th className="px-4 py-2.5 font-semibold text-right">Amount</th>
-                <th className="px-4 py-2.5 font-semibold">Requested</th>
-                <th className="px-4 py-2.5 font-semibold">Status</th>
-                <th className="px-4 py-2.5 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(r => (
-                <tr key={r.id} className="border-t adm-border">
-                  <td className="px-4 py-3">
-                    <p className="font-medium adm-t2">{r.profiles?.name || '—'}</p>
-                    {r.profiles?.username && <p className="text-[12px] adm-t3">@{r.profiles.username}</p>}
-                  </td>
-                  <td className="px-4 py-3 text-right font-bold adm-t1 tabular-nums">{inr(r.amount)}</td>
-                  <td className="px-4 py-3 adm-t2 tabular-nums">{fmt(r.created_at)}</td>
-                  <td className="px-4 py-3">
-                    <Badge tone={STATUS_TONE[r.status] || 'warn'}><span className="capitalize">{r.status}</span></Badge>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-1.5 justify-end">
-                      {r.status === 'pending' && (
-                        <>
-                          <Btn size="sm" onClick={() => act(adminApprovePayout, r.id)}>Approve</Btn>
-                          <Btn variant="outline" size="sm" onClick={() => setModal({ kind: 'reject', id: r.id })}>Reject</Btn>
-                        </>
-                      )}
-                      {r.status === 'approved' && (
-                        <>
-                          <Btn size="sm" onClick={() => act(adminReleasePayoutRoute, r.id)}>Pay via Route</Btn>
-                          <Btn variant="outline" size="sm" onClick={() => setModal({ kind: 'pay', id: r.id })}>Mark Paid</Btn>
-                        </>
-                      )}
-                      {r.status === 'paid' && (
-                        <span className="text-[12px] adm-t3 font-mono" title={r.transfer_status ? `Route transfer: ${r.transfer_status}` : undefined}>
-                          {r.payment_reference || '—'}
-                        </span>
-                      )}
-                      {r.status === 'rejected' && <span className="text-[12px] adm-t3 truncate max-w-[200px]" title={r.admin_note}>{r.admin_note || '—'}</span>}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
 
       {modal?.kind === 'reject' && (
         <Modal title="Reject payout request" label="Reason (shown to host)" placeholder="e.g. Bank details missing" confirmText="Reject"
