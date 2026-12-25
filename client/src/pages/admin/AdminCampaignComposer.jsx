@@ -12,7 +12,9 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import MeetDropdown from '../../components/ui/MeetDropdown';
 import toast from 'react-hot-toast';
 import { adminCampSegments, adminCampSegPreview, adminCampPreview, adminCampCreate, adminUploadImage, adminCampContacts, adminCampResolveAudience, adminCampTest } from '../../services/api';
-import { Card, Btn } from '../../components/admin/ui';
+import Ic from '../../components/admin/Ic';
+import { IC } from '../../components/admin/icons';
+import { Card, Btn, PageHeader, Tabs } from '../../components/admin/ui';
 import { confirmDialog } from '../../components/admin/ui/ConfirmDialog';
 import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
@@ -62,7 +64,7 @@ const STARTER_DESIGNS = [
 ];
 
 const Field = ({ label, children }) => (
-  <div><label className="block text-xs font-semibold adm-t3 mb-1">{label}</label>{children}</div>
+  <div><label className="block text-[12px] font-semibold adm-t3 mb-1">{label}</label>{children}</div>
 );
 const AlignPicker = ({ value, onChange }) => (
   <MeetDropdown size="sm" ariaLabel="Alignment" value={value || 'left'} onChange={onChange}
@@ -93,9 +95,9 @@ const BlockEditor = ({ block, onChange, onUpload }) => {
     case 'image':
       return (
         <div className="space-y-2">
-          {block.src ? <img src={block.src} alt="" className="max-h-28 rounded border adm-border" /> : null}
+          {block.src ? <img src={block.src} alt="" className="max-h-28 rounded-xs border adm-border" /> : null}
           <div className="flex gap-2 items-center">
-            <label className="text-xs adm-t2 cursor-pointer underline">
+            <label className="text-[12px] adm-t2 cursor-pointer underline">
               Upload
               <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0], (url) => set({ src: url }))} />
             </label>
@@ -119,7 +121,7 @@ const BlockEditor = ({ block, onChange, onUpload }) => {
     case 'spacer':
       return <input className="fb-input text-sm" type="number" value={block.size} onChange={(e) => set({ size: +e.target.value })} placeholder="Height px" />;
     case 'divider':
-      return <p className="text-xs adm-t3">Horizontal divider.</p>;
+      return <p className="text-[12px] adm-t3">Horizontal divider.</p>;
     case 'metric':
       return (
         <div className="space-y-2">
@@ -140,7 +142,7 @@ const BlockEditor = ({ block, onChange, onUpload }) => {
           <textarea className="fb-input text-sm font-sans" rows={4}
             value={(block.items || []).join('\n')}
             onChange={(e) => set({ items: e.target.value.split('\n') })}
-            placeholder="One item per line — each gets a ✔" />
+            placeholder="One item per line, each gets a tick" />
           <MeetDropdown size="sm" ariaLabel="Columns" value={String(block.columns || 1)} onChange={(v) => set({ columns: +v })}
             options={[{ value: '1', label: 'One column' }, { value: '2', label: 'Two columns' }]} />
         </div>
@@ -309,22 +311,18 @@ const AdminCampaignComposer = ({ onClose }) => {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
-          <h1 className="!mb-0 text-lg font-semibold adm-t1">Create Email</h1>
-          <p className="text-xs adm-t3">From Shubham · Founder &lt;shubham@meeticulous.in&gt;</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <input className="fb-input text-sm w-52" value={testEmail} onChange={(e) => setTestEmail(e.target.value)} placeholder="test to (your email)" />
-          <Btn variant="outline" size="sm" onClick={sendTest} disabled={testing}>{testing ? 'Sending…' : 'Send test'}</Btn>
-          <Btn variant="outline" size="sm" onClick={onClose}>Cancel</Btn>
-          <Btn size="sm" onClick={saveDraft} disabled={saving}>{saving ? 'Saving…' : 'Save draft'}</Btn>
-        </div>
-      </div>
+      <PageHeader title="Create email" subtitle="From Shubham · Founder <shubham@meeticulous.in>" actions={(
+        <>
+          <input className="fb-input text-sm !w-52" aria-label="Send the test to" value={testEmail} onChange={(e) => setTestEmail(e.target.value)} placeholder="Test to (your email)" />
+          <Btn variant="outline" icon="send" onClick={sendTest} disabled={testing}>{testing ? 'Sending…' : 'Send test'}</Btn>
+          <Btn variant="outline" onClick={onClose}>Cancel</Btn>
+          <Btn onClick={saveDraft} disabled={saving}>{saving ? 'Saving…' : 'Save draft'}</Btn>
+        </>
+      )} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* ── Editor ── */}
-        <div className="space-y-3">
+        <div className="space-y-5">
           <Card className="space-y-3">
             <Field label="Campaign name (internal)"><input className="fb-input text-sm" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. August host update" /></Field>
             <Field label="Subject"><input className="fb-input text-sm" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Inbox subject line" /></Field>
@@ -337,13 +335,8 @@ const AdminCampaignComposer = ({ onClose }) => {
 
           <Card className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold adm-t1">Recipients</p>
-              <div className="flex gap-1">
-                {[['segment', 'Segment'], ['people', 'Pick people']].map(([m, label]) => (
-                  <button key={m} onClick={() => setAudMode(m)}
-                    className={`text-[12px] px-2.5 py-1 rounded border ${audMode === m ? 'bg-maroon text-white border-maroon' : 'adm-border adm-t2 adm-hoverable'}`}>{label}</button>
-                ))}
-              </div>
+              <p className="text-[15px] font-semibold adm-t1">Recipients</p>
+              <Tabs label="Who gets it" value={audMode} onChange={setAudMode} options={[['segment', 'Segment'], ['people', 'Pick people']]} />
             </div>
 
             {audMode === 'segment' ? (
@@ -357,9 +350,9 @@ const AdminCampaignComposer = ({ onClose }) => {
               <>
                 <input className="fb-input text-sm" value={peopleQuery} onChange={(e) => searchPeople(e.target.value)} placeholder="Search name, email, or phone…" />
                 {peopleResults.length > 0 && (
-                  <div className="border adm-border rounded-lg max-h-40 overflow-auto divide-y adm-border">
+                  <div className="border adm-border rounded-sm max-h-40 overflow-auto divide-y adm-border">
                     {peopleResults.map((c) => (
-                      <button key={c.id} onClick={() => addPerson(c)} className="block w-full text-left px-3 py-1.5 text-xs adm-hoverable">
+                      <button key={c.id} onClick={() => addPerson(c)} className="block w-full text-left px-3 py-1.5 text-[12px] adm-hoverable">
                         <span className="font-medium adm-t1">{c.name || '—'}</span> <span className="adm-t3">{c.email || c.phone}</span>
                         <span className="adm-t3 ml-1">· {c.contact_type}</span>
                       </button>
@@ -371,7 +364,7 @@ const AdminCampaignComposer = ({ onClose }) => {
                     {selected.map((p) => (
                       <span key={p.id} className="inline-flex items-center gap-1 text-[12px] adm-badge-info rounded-full px-2 py-0.5">
                         {p.name || p.email}
-                        <button onClick={() => removePerson(p.id)} className="font-bold">×</button>
+                        <button type="button" aria-label={`Remove ${p.name || p.email}`} onClick={() => removePerson(p.id)} className="!min-h-0 adm-focus"><Ic d={IC.x} size={12} /></button>
                       </span>
                     ))}
                   </div>
@@ -382,58 +375,53 @@ const AdminCampaignComposer = ({ onClose }) => {
 
             <button onClick={viewRecipients}
               disabled={audMode === 'segment' ? !segmentId : selected.length === 0}
-              className="text-xs text-maroon font-semibold hover:underline disabled:opacity-40 disabled:no-underline">View recipients</button>
+              className="text-[12px] text-maroon font-semibold hover:underline disabled:opacity-40 disabled:no-underline">View recipients</button>
           </Card>
 
           <Card className="space-y-2">
             <Field label="Start from a layout (optional)">
-              <MeetDropdown size="sm" ariaLabel="Starter layout" value="" placeholder="Blank — build your own"
+              <MeetDropdown size="sm" ariaLabel="Starter layout" value="" placeholder="Blank, build your own"
                 onChange={(v) => { if (v !== '') loadStarter(+v); }}
                 options={STARTER_DESIGNS.map((d, i) => ({ value: String(i), label: d.name }))} />
             </Field>
             <div className="flex flex-col gap-2">
-              <p className="text-sm font-semibold adm-t1">Content blocks</p>
+              <p className="text-[15px] font-semibold adm-t1">Content blocks</p>
               <div className="flex flex-wrap gap-1">
-                {PALETTE.map((t) => <button key={t} onClick={() => addBlock(t)} className="text-[12px] px-2 py-1 rounded border adm-border adm-hoverable capitalize adm-t2">+ {t}</button>)}
+                {PALETTE.map((t) => <button key={t} onClick={() => addBlock(t)} className="inline-flex items-center gap-1 rounded-xs border adm-border px-2 py-1 text-[12px] capitalize adm-t2 adm-hoverable adm-focus sm:!min-h-0"><Ic d={IC.plus} size={12} />{t}</button>)}
               </div>
             </div>
             {blocks.map((b, i) => (
-              <div key={i} className="border adm-border rounded-lg p-2.5">
+              <div key={i} className="border adm-border rounded-sm p-2.5">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[12px] font-semibold adm-t3 capitalize">{b.type}</span>
-                  <div className="flex gap-1 text-xs adm-t3">
-                    <button onClick={() => move(i, -1)} disabled={i === 0} className="px-1 disabled:opacity-30">↑</button>
-                    <button onClick={() => move(i, 1)} disabled={i === blocks.length - 1} className="px-1 disabled:opacity-30">↓</button>
-                    <button onClick={() => removeBlock(i)} className="px-1 text-[color:var(--adm-danger)]">✕</button>
+                  <div className="flex gap-1 text-[12px] adm-t3">
+                    <button type="button" aria-label="Move up" onClick={() => move(i, -1)} disabled={i === 0} className="grid h-8 w-8 place-items-center rounded-xs sm:!min-h-0 adm-t2 adm-hoverable adm-focus disabled:opacity-30"><Ic d={IC.chevU} size={14} /></button>
+                    <button type="button" aria-label="Move down" onClick={() => move(i, 1)} disabled={i === blocks.length - 1} className="grid h-8 w-8 place-items-center rounded-xs sm:!min-h-0 adm-t2 adm-hoverable adm-focus disabled:opacity-30"><Ic d={IC.chevD} size={14} /></button>
+                    <button type="button" aria-label="Remove block" onClick={() => removeBlock(i)} className="grid h-8 w-8 place-items-center rounded-xs sm:!min-h-0 text-maroon adm-hoverable adm-focus disabled:opacity-30"><Ic d={IC.trash} size={14} /></button>
                   </div>
                 </div>
                 <BlockEditor block={b} onChange={(nb) => patchBlock(i, nb)} onUpload={upload} />
               </div>
             ))}
-            {blocks.length === 0 && <p className="text-xs adm-t3 py-3 text-center">No blocks yet — add one above.</p>}
+            {blocks.length === 0 && <p className="text-[12px] adm-t3 py-3 text-center">No blocks yet. Add one above.</p>}
           </Card>
         </div>
 
         {/* ── Preview ── */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-semibold adm-t1">Live preview</p>
-            <div className="flex gap-1">
-              {['desktop', 'mobile'].map((d) => (
-                <button key={d} onClick={() => setDevice(d)}
-                  className={`text-[12px] px-2.5 py-1 rounded border capitalize ${device === d ? 'bg-maroon text-white border-maroon' : 'adm-border adm-t2 adm-hoverable'}`}>{d}</button>
-              ))}
-            </div>
+            <p className="text-[15px] font-semibold adm-t1">Live preview</p>
+            <Tabs label="Preview size" value={device} onChange={setDevice} options={[['desktop', 'Desktop'], ['mobile', 'Mobile']]} />
           </div>
           <div className="adm-card rounded-md p-3 flex justify-center overflow-auto" style={{ minHeight: 480 }}>
             {previewErr
-              ? <p className="text-xs text-[color:var(--adm-danger)] self-center">Preview failed to render.</p>
+              ? <p className="text-[12px] text-[color:var(--adm-danger)] self-center">Could not show the preview.</p>
               : (
                 <iframe title="Email preview" srcDoc={html} sandbox=""
                   style={{ width: device === 'mobile' ? 375 : '100%', maxWidth: device === 'mobile' ? 375 : 640, height: 620, border: '1px solid var(--adm-border)', borderRadius: 8, background: '#fff' }} />
               )}
           </div>
-          <p className="text-[12px] adm-t3 mt-2">Approximate — real inboxes (Gmail, Outlook, Apple Mail) vary slightly. Send a test before launching.</p>
+          <p className="text-[12px] adm-t3 mt-2">Real inboxes (Gmail, Outlook, Apple Mail) differ a little. Send a test before launching.</p>
         </div>
       </div>
 
@@ -441,12 +429,12 @@ const AdminCampaignComposer = ({ onClose }) => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setViewing(false)}>
           <div className="adm-card rounded-md w-full max-w-lg max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-4 py-3 border-b adm-border">
-              <p className="text-sm font-semibold adm-t1">Recipients{recips ? ` · ${recips.count}` : ''}</p>
-              <button onClick={() => setViewing(false)} className="adm-t3 text-lg leading-none">×</button>
+              <p className="text-[15px] font-semibold adm-t1">Recipients{recips ? ` · ${recips.count}` : ''}</p>
+              <button type="button" aria-label="Close" onClick={() => setViewing(false)} className="grid h-9 w-9 place-items-center rounded-sm adm-t2 adm-hoverable adm-focus"><Ic d={IC.x} size={16} /></button>
             </div>
             <div className="overflow-auto">
               {!recips ? <SkeletonRows /> : (
-                <table className="w-full text-xs">
+                <table className="w-full text-[12px]">
                   <thead><tr className="text-left adm-t3 border-b adm-border">
                     <th className="px-4 py-2">Name</th><th className="px-4 py-2">Email</th><th className="px-4 py-2">Type</th>
                   </tr></thead>
