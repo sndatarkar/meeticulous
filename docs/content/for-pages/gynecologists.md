@@ -38,7 +38,7 @@ A patient chooses a visit and pays by UPI, card or netbanking without saying the
 
 ## 2. Services
 
-*Goes in: section 2 of the live page, now headed "Appointment booking software for gynecologists, built around how you work.". Keep service names neutral. A family member may see the reminder.*
+*Goes in: section 2 of the live page, now headed "Appointment booking software for gynecologists, built around how you work.". Keep service names neutral. The reminder includes the service name, and a family member may see it.*
 
 **H2:** Which gynecology visits can patients book?
 
@@ -190,6 +190,10 @@ Doctors often ask for earlier reports, a list of medicines and the date of the l
 
 You can list a service, but it shares your one calendar. If the scan room runs while you consult, it needs a separate account.
 
+### Does a patient's review show their name on the page?
+
+Yes, a review of a completed booking shows the name, the rating, any comment and the date. You cannot turn reviews off, so tell patients that writing one is optional and public. Never ask a patient to post about a visit.
+
 ### Does it keep pregnancy or medical records?
 
 No, there is no health record of any kind. It keeps booking and contact details, encrypted in transit and at rest.
@@ -238,7 +242,7 @@ List a consultation and a follow-up under simple names, then share the link with
 
 ## Needs you
 
-- Check with product whether the service name appears in WhatsApp and email reminders. If it does, the advice about neutral names matters even more.
+- Confirmed in the code: the service name is part of every reminder, so the advice about neutral names stays.
 - A real quote from a gynaecologist, with their consent. Until then the page shows hosts from other professions, named as such.
 
 ## Needs design
