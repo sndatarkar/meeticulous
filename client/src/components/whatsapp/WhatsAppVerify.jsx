@@ -3,7 +3,8 @@ import { Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { whatsappSendOtp, whatsappVerifyOtp } from '../../services/api';
 import CountryCodeSelect, { defaultDialCode } from './CountryCodeSelect';
-import OtpSlots from '../common/OtpSlots';
+import OtpSlots, { useOtpAnswer } from '../common/OtpSlots';
+import { fullPhone as phoneWithCode, isCheckoutPhone, phoneLooksWrong, PHONE_HINT } from '../../utils/phone';
 
 const RESEND_SECONDS = 30;
 
@@ -21,14 +22,15 @@ const WhatsAppVerify = ({ initialPhone = '', initialCountry, onVerified, onPhone
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [verified, setVerified] = useState(false);
-  const [error, setError] = useState('');
+  const answer = useOtpAnswer();
   const [cooldown, setCooldown] = useState(0);
   const timerRef = useRef(null);
   const sendingRef = useRef(false);
   const verifyingRef = useRef(false);   // in-flight guard (auto-submit + button)
   const autoTriedRef = useRef('');       // last code auto-submitted — stops re-fire loop
 
-  const fullPhone = `${country}${number.replace(/[^\d]/g, '')}`;
+  const fullPhone = phoneWithCode(country, number);
+  const phoneWrong = phoneLooksWrong(fullPhone);
 
   useEffect(() => () => clearInterval(timerRef.current), []);
   // Surface the entry to a parent so it can preserve it across an accidental close.
@@ -49,14 +51,13 @@ const WhatsAppVerify = ({ initialPhone = '', initialCountry, onVerified, onPhone
 
   const handleSend = async () => {
     if (sendingRef.current) return;
-    setError('');
-    if (number.replace(/[^\d]/g, '').length < 7) { setError('Enter a valid WhatsApp number.'); return; }
     setLoading(true);
     sendingRef.current = true;
     try {
       const { data } = await whatsappSendOtp(fullPhone);
       if (!data?.success) throw new Error(data?.message || 'Could not send OTP');
       toast.success('OTP sent to your WhatsApp.');
+      answer.clear();
       setScreen('otp');
       startCooldown();
     } catch (e) {
@@ -69,17 +70,17 @@ const WhatsAppVerify = ({ initialPhone = '', initialCountry, onVerified, onPhone
 
   const handleVerify = async () => {
     if (verified || verifyingRef.current) return; // latch + in-flight guard
-    setError('');
-    if (otp.trim().length !== 6) { setError('Enter the 6-digit code.'); return; }
     verifyingRef.current = true;
     setLoading(true);
     try {
       const { data } = await whatsappVerifyOtp(fullPhone, otp.trim());
-      if (!data?.verified) { setError(data?.message || 'Invalid OTP.'); return; }
+      // A wrong code comes back as a 200 with verified: false.
+      if (!data?.verified) { await answer.bad({ response: { status: 400, data: { message: data?.message || 'Invalid OTP.' } } }); return; }
       setVerified(true);
+      await answer.good();
       onVerified?.(fullPhone);
     } catch (e) {
-      setError(e.response?.data?.message || 'Could not verify OTP.');
+      await answer.bad(e);
     } finally {
       verifyingRef.current = false;
       setLoading(false);
@@ -102,7 +103,7 @@ const WhatsAppVerify = ({ initialPhone = '', initialCountry, onVerified, onPhone
   const handleChangeNumber = () => {
     setScreen('number');
     setOtp('');
-    setError('');
+    answer.clear();
     clearInterval(timerRef.current);
     setCooldown(0);
   };
@@ -118,11 +119,12 @@ const WhatsAppVerify = ({ initialPhone = '', initialCountry, onVerified, onPhone
             className="fb-input flex-1" placeholder="98765 43210"
             value={number} disabled={loading}
             onChange={(e) => setNumber(e.target.value.replace(/[^\d\s]/g, ''))}
+            aria-invalid={phoneWrong || undefined} aria-describedby="wa-number-hint"
           />
         </div>
-        {error && <p className="text-red-500 text-xs mt-1.5">{error}</p>}
+        <p id="wa-number-hint" aria-live="polite" className="mb-0 mt-1.5 text-xs text-error-fg empty:hidden">{phoneWrong && PHONE_HINT}</p>
         <button
-          onClick={handleSend} disabled={loading}
+          onClick={handleSend} disabled={loading || !isCheckoutPhone(country, number)}
           className="btn bg-primary text-white w-full mt-4 flex items-center justify-center gap-2 disabled:opacity-60"
         >
           {loading && <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.5} />}
@@ -138,12 +140,11 @@ const WhatsAppVerify = ({ initialPhone = '', initialCountry, onVerified, onPhone
       <label htmlFor="wa-otp" className="block text-sm font-medium text-gray-700 mb-1.5">Enter OTP</label>
       <OtpSlots
         id="wa-otp" placeholder="––––––"
-        value={otp} disabled={loading}
+        value={otp} disabled={loading} answer={answer}
         onChange={(e) => setOtp(e.target.value.replace(/[^\d]/g, ''))}
       />
-      {error && <p className="text-red-500 text-xs mt-1.5">{error}</p>}
       <button
-        onClick={handleVerify} disabled={loading || verified}
+        onClick={handleVerify} disabled={loading || verified || otp.length !== 6}
         className="btn bg-primary text-white w-full mt-4 flex items-center justify-center gap-2 disabled:opacity-60"
       >
         {loading && <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.5} />}

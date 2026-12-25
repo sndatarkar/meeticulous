@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, configure } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../../services/api', () => ({
@@ -9,6 +9,8 @@ vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() 
 
 import { whatsappSendOtp, whatsappVerifyOtp } from '../../services/api';
 import WhatsAppVerify from './WhatsAppVerify';
+
+configure({ asyncUtilTimeout: 3000 }); // the green boxes hold the page for a moment
 
 describe('WhatsAppVerify', () => {
   beforeEach(() => vi.clearAllMocks());
