@@ -30,6 +30,29 @@ test('sendPayoutSent: claims the flag + emails PAYOUT_SENT when it wins', async 
   }));
 });
 
+describe('sendPayoutSent: the commission line for a free host', () => {
+  const planService = require('../../services/planService');
+  const lineFor = async (booking) => {
+    jest.spyOn(planService, 'getRate').mockResolvedValue(9);
+    supabaseAdmin.from
+      .mockReturnValueOnce(chain({ data: { id: 'bk1' }, error: null }))
+      .mockReturnValueOnce(chain({ data: { name: 'Asha', email: 'a@b.com', plan: 'free' }, error: null }));
+    await payoutEmails.sendPayoutSent({ id: 'bk1', host_id: 'h1', service_price: 1000, commission_applied: 90, tds_amount: 7, tcs_amount: 0, ...booking }, 910);
+    return NotificationEngine.send.mock.calls.at(-1)[0].data.emailData.commission_line;
+  };
+  test('all-in booking: says what the commission covered and the real Pro saving', async () => {
+    const line = await lineFor({ all_in: true, vendor_amount: 910 });
+    expect(line).toContain('₹90.00');
+    expect(line).toContain('payment charge');
+    expect(line).toContain(require('../../utils/bookingEmailExtras').formatInr(require('../../lib/proSaving').proSavingFromCommission(90, 9), { decimals: 2 }));
+    expect(line).not.toMatch(/0%/);
+  });
+  test('an older booking keeps the line it had', async () => {
+    expect(await lineFor({ all_in: false, vendor_amount: 880 }))
+      .toBe('₹90.00 of this booking went to commission. On Pro it is 0% Meeticulous commission on appointments.');
+  });
+});
+
 test('sendPayoutSent: does NOT email when the claim is already taken (dedup)', async () => {
   supabaseAdmin.from.mockReturnValueOnce(chain({ data: null, error: null })); // claim lost
   await payoutEmails.sendPayoutSent({ id: 'bk1', host_id: 'h1' }, 500);

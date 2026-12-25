@@ -18,6 +18,8 @@ const { getLimit } = require('../../services/planService');
 const { GATED, hasInsights, lockGatedBlocks, applyGate, gatedValues } = require('../../services/intel/gate');
 const { buildOverview } = require('../../services/intel/overview');
 
+const { proSavingFromCommission } = require('../../lib/proSaving');
+
 const NOW = Date.parse('2026-11-17T00:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -44,6 +46,21 @@ describe('commission leak', () => {
   it('counts commission_applied once: its GST is already inside', () => {
     // 120 + 60 + 225 + 60 + 45. Adding commission_gst on top told a 9% host they paid 10.4%.
     expect(build().commissionLeak.commissionPaid).toBe(510);
+  });
+
+  it('compares what Pro would really have saved, not the whole commission, with the price of Pro', () => {
+    const leak = buildOverview(bookings, { now: NOW, proYearly: 300, starterPct: 9 }).commissionLeak;
+    const saving = proSavingFromCommission(510, 9);
+    expect(saving).toBeLessThan(510);
+    expect(leak).toMatchObject({ commissionPaid: 510, proSaving: saving, stillToBreakEven: 0 });
+    expect(leak.aheadBy).toBeCloseTo(saving - 300, 2);
+    expect(leak.projectedSaving).toBeCloseTo(proSavingFromCommission(leak.projectedYear, 9), 2);
+  });
+
+  it('does not say Pro has paid for itself when only the commission passed its price', () => {
+    const leak = buildOverview(bookings, { now: NOW, proYearly: 500, starterPct: 9 }).commissionLeak;
+    expect(leak.aheadBy).toBe(0);
+    expect(leak.stillToBreakEven).toBeCloseTo(500 - leak.proSaving, 2);
   });
 });
 

@@ -20,7 +20,8 @@
  *   platform_fee_amount + platform_fee_gst     the guest-side fee
  *   commission_applied  our cut, GST-INCLUSIVE (0% on Pro). commission_gst is the tax
  *                       already inside it — never add the two (pricingEngine v4)
- *   razorpay_fee_actual + razorpay_tax_actual  the gateway's cut, borne by host
+ *   razorpay_fee_actual + razorpay_tax_actual  the gateway's cut. Borne by the host, unless
+ *                       all_in (v3.281): then commission_applied already covered it
  *   refunded_amount     money returned
  *   vendor_amount       THE AUTHORITATIVE NET. Not recomputed here — see below.
  */
@@ -73,7 +74,7 @@ function summarise(bookings = []) {
   const paid = bookings.filter(isPaid);
 
   let gross = 0, platformFee = 0, platformFeeGst = 0, commission = 0, commissionGst = 0;
-  let razorpay = 0, tds = 0, tcs = 0, refunded = 0, net = 0, derivedCount = 0, derivedValue = 0;
+  let razorpay = 0, razorpayPaidByUs = 0, tds = 0, tcs = 0, refunded = 0, net = 0, derivedCount = 0, derivedValue = 0;
 
   for (const b of paid) {
     gross += n(b.customer_total);
@@ -81,7 +82,9 @@ function summarise(bookings = []) {
     platformFeeGst += n(b.platform_fee_gst);
     commission += n(b.commission_applied);
     commissionGst += n(b.commission_gst);
-    razorpay += n(b.razorpay_fee_actual) + n(b.razorpay_tax_actual);
+    const charge = n(b.razorpay_fee_actual) + n(b.razorpay_tax_actual);
+    if (b.all_in === true) razorpayPaidByUs += charge; // never came off this host's payout
+    else razorpay += charge;
     tds += n(b.tds_amount);
     tcs += n(b.tcs_amount);
     refunded += n(b.refunded_amount);
@@ -103,6 +106,7 @@ function summarise(bookings = []) {
     commission: round2(commission),       // GST-inclusive: the whole deduction
     commissionGst: round2(commissionGst), // the part of `commission` that is GST, not extra
     razorpayFee: round2(razorpay),
+    razorpayPaidByUs: round2(razorpayPaidByUs),
     tds: round2(tds),
     tcs: round2(tcs),
     refunded: round2(refunded),

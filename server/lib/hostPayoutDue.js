@@ -13,7 +13,7 @@
  * other path writes that pair. The amount is derived from the booking's own snapshots and
  * its cancellation time, so no snapshot column is ever rewritten.
  */
-const { round2, resolveBookingServicePrice, borneWithholding } = require('./pricingEngine');
+const { round2, resolveBookingServicePrice, borneWithholding, isAllInBooking } = require('./pricingEngine');
 const { refundPctFor } = require('./cancellationPolicy');
 
 // Booking columns hostPayoutDue() reads, for callers that select explicitly. all_in is left
@@ -45,7 +45,11 @@ function splitPolicyRefund(b) {
   const tds_amount = share(b.tds_amount);
   const tcs_amount = share(b.tcs_amount);
   const payout = Math.max(0, num(b.vendor_amount));
-  const borne_withholding = share(borneWithholding(b)); // our part of that tax, so not the host's to lose
+  // Our part of that tax, so not the host's to lose. Worked out from what the host bears, so
+  // a host who bears none keeps exactly their share of price less commission.
+  const borne = borneWithholding(b);
+  const borne_withholding = borne > 0
+    ? round2(tds_amount + tcs_amount - share(num(b.tds_amount) + num(b.tcs_amount) - borne)) : 0;
   const vendor_amount = Math.min(payout, Math.max(0, round2(refund - commission - tds_amount - tcs_amount + borne_withholding)));
   return {
     refund,
@@ -79,6 +83,7 @@ function withPayoutDue(b) {
   const left = (k) => round2(num(b[k]) - legs[k]);
   return {
     ...b,
+    all_in: isAllInBooking(b), // the cut amounts below no longer show which terms it was on
     vendor_amount: keeps,
     commission_applied: round2(num(b.commission_applied) - legs.commission_taxable - legs.commission_gst),
     commission_taxable: left('commission_taxable'),

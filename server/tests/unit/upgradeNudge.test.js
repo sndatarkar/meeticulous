@@ -5,12 +5,15 @@ jest.mock('../../config/supabase', () => ({ supabaseAdmin: { from: jest.fn() } }
 jest.mock('../../services/notificationEngine', () => ({ send: jest.fn().mockResolvedValue({ ok: true }) }));
 jest.mock('../../services/planService', () => ({
   resolveVendorPlan: (o) => (o && o.plan) || 'starter',
+  getRate: async () => 9,
   isFreeSlug: (s) => ['starter', 'explorer', 'free', 'starter_legacy'].includes(String(s || '').toLowerCase()),
 }));
 
 const { supabaseAdmin } = require('../../config/supabase');
 const NotificationEngine = require('../../services/notificationEngine');
 const { maybeSendUpgradeNudge, THRESHOLD_INR } = require('../../services/upgradeNudge');
+
+const { proSavingFromCommission } = require('../../lib/proSaving');
 
 const HOST = { id: 'h1', email: 'host@example.com', name: 'Asha Rao' };
 
@@ -41,6 +44,20 @@ test('free host over the threshold, not yet emailed → sends', async () => {
   const sent = NotificationEngine.send.mock.calls[0][0];
   expect(sent.event).toBe('UPGRADE_COMMISSION_NUDGE');
   expect(sent.data.emailData).toMatchObject({ commission_total: '₹400', bookings_count: 2 });
+});
+
+test('shows the real Pro saving beside the commission', async () => {
+  wire({ bookings: [{ commission_applied: 400 }] });
+  await maybeSendUpgradeNudge({ host: HOST, booking: { id: 'b1' } });
+  const { emailData } = NotificationEngine.send.mock.calls[0][0].data;
+  const saving = Math.round(proSavingFromCommission(400, 9));
+  expect(saving).toBeLessThan(400);
+  expect(emailData).toMatchObject({ commission_total: '₹400', pro_saving: `₹${saving}` });
+});
+
+test('commission past the threshold is not enough: the saving itself must cover Pro', async () => {
+  wire({ bookings: [{ commission_applied: THRESHOLD_INR + 1 }] });
+  expect(await maybeSendUpgradeNudge({ host: HOST, booking: { id: 'b1' } })).toEqual({ sent: false, reason: 'below_threshold' });
 });
 
 test('paid host → skipped (already 0% commission)', async () => {

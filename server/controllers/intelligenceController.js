@@ -18,7 +18,7 @@
  * instead of re-proved at every branch.
  */
 const { supabaseAdmin } = require('../config/supabase');
-const { resolveVendorPlan, getPlan } = require('../services/planService');
+const { resolveVendorPlan, getPlan, getRate } = require('../services/planService');
 const platformConfig = require('../services/platformConfig');
 const { computeSubscriptionBreakdown } = require('../lib/pricingEngine');
 const money = require('../services/intel/money');
@@ -48,13 +48,18 @@ const BOOKING_COLUMNS = [
 
 /** Every booking for the signed-in host. One read, reused by both endpoints. */
 async function hostBookings(hostId, { from, to } = {}) {
-  let q = supabaseAdmin
-    .from('bookings')
-    .select(BOOKING_COLUMNS)
-    .eq('host_id', hostId);
-  if (from) q = q.gte('created_at', from);
-  if (to) q = q.lte('created_at', to);
-  const { data, error } = await q;
+  const read = (cols) => {
+    let q = supabaseAdmin
+      .from('bookings')
+      .select(cols)
+      .eq('host_id', hostId);
+    if (from) q = q.gte('created_at', from);
+    if (to) q = q.lte('created_at', to);
+    return q;
+  };
+  let { data, error } = await read(`${BOOKING_COLUMNS}, all_in`);
+  // v3.281 not applied: no booking is all-in yet, so the older columns say everything.
+  if (error && /all_in/.test(error.message || '')) ({ data, error } = await read(BOOKING_COLUMNS));
   if (error) throw error;
   return data || [];
 }
@@ -141,15 +146,17 @@ const getOverview = async (req, res) => {
     const rows = await hostBookings(hostId);
     const [plan, views] = await Promise.all([planOf(hostId), viewsOf(hostId)]);
     let proYearly = 1199;
+    let starterPct; // undefined → the builder's default
     try {
       const [proPlan, cfg] = await Promise.all([getPlan('premium'), platformConfig.getConfig()]);
       const annualExGst = Number(proPlan?.annual_price);
       if (Number.isFinite(annualExGst) && annualExGst > 0) {
         proYearly = Math.round(computeSubscriptionBreakdown({ planPrice: annualExGst, gstRate: cfg?.gstRate }).totalCharged);
       }
+      starterPct = await getRate('free', 'appointments');
     } catch (_) { /* fail-safe: default ₹1,199 */ }
 
-    const full = buildOverview(rows, { now: Date.now(), proYearly, views });
+    const full = buildOverview(rows, { now: Date.now(), proYearly, starterPct, views });
     const gated = await applyGate(plan, full);
 
     return res.json({ ...envelope(req.query.range), ...gated });
