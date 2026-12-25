@@ -133,7 +133,7 @@ const FAQ = [
   { q: 'Can I use my own domain?', a: 'Not today. Your page lives at meeticulous.com/yourname. If you have a website, link a "Book a session" button to it.' },
   { q: 'How many services can I list?', a: `As many paid services as you like, on both plans. ${FREE_PLAN.name} also includes up to 2 free (₹0) services. Paid services start at ₹100.` },
   { q: 'Do my clients need an account or an app?', a: 'No. They open your link in any browser, pick a slot, verify their phone number with a one-time code and pay.' },
-  { q: 'Are reviews shown on my page?', a: 'Yes, once you have them. Only a client whose booking was completed can review you, and the rating and count appear near your name.' },
+  { q: 'Are reviews shown on my page?', a: 'Yes, once you have them. Only a client whose booking was completed can review you, and the rating and count appear near your name. If your profession’s rules don’t allow reviews, you can turn them off in your settings.' },
   { q: 'Can I put the link in my Instagram bio?', a: 'Yes, that is what it is built for. One link carries your bio, socials, services and booking.' },
 ];
 

@@ -192,7 +192,7 @@ Ask them to book a consultation. Say this in the first line of your page, so nob
 
 ### How should an ENT doctor share the booking link?
 
-Hand it to people who already come to your clinic, and keep the page to plain facts. Medical councils restrict advertising, so avoid claims, offers and patient testimonials. A completed booking can still be reviewed by the patient.
+Hand it to people who already come to your clinic, and keep the page to plain facts. Medical councils restrict advertising, so avoid claims, offers and patient testimonials. A patient can review a completed booking unless you switch off Guest reviews in your settings.
 
 ### Does the software store audiograms or scan reports?
 

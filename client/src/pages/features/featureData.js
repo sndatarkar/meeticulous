@@ -883,6 +883,7 @@ export const FEATURES = [
     faq: [
       { q: "Can clients leave a review without booking?", a: "No. Every review requires a completed, verified booking, which keeps ratings honest and spam-free." },
       { q: "Can I remove a review I disagree with?", a: "You can respond publicly to any review, but reviews tied to genuine bookings cannot be deleted by hosts." },
+      { q: "Can I turn reviews off?", a: "Yes. Switch off Guest reviews in your settings if your profession's rules don't allow them. Reviews and ratings leave your page and guests are no longer asked. Nothing is deleted." },
       { q: "Do guests review hosts, or is it two-way?", a: "Reviews are bidirectional. Hosts can also rate guests, helping build trust on both sides of a booking." },
       { q: "Where do reviews show up?", a: "On your public booking page and in your dashboard, so you can track your rating trend over time." },
     ],
