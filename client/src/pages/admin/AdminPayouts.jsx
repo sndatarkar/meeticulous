@@ -87,7 +87,7 @@ const AdminPayouts = () => {
 
   return (
     <div className="max-w-[1100px]">
-      <PageHeader title="Payouts" subtitle="Approve, reject, and mark host payout requests as paid." />
+      <PageHeader title="Payouts" subtitle="Booking and sale payouts are automatic. Referral rewards land here: approve, pay by bank transfer, then mark as paid." />
 
       <div className="flex flex-wrap items-center gap-1.5 mb-5">
         {TABS.map(t => (
@@ -111,8 +111,8 @@ const AdminPayouts = () => {
             Funds owed to hosts that are <strong className="adm-t2">not yet in the payout queue</strong>.
             <span className="mx-1">·</span><span className="text-[var(--adm-warn)] font-medium">In Clearing</span> and
             <span className="text-[var(--adm-info)] font-medium"> Pending Completion</span> mature over the settlement window (time-based).
-            A host can request a payout once <span className="text-[var(--adm-ok)] font-medium">Available</span> reaches the
-            {' '}{inr(clearing.threshold)} minimum.
+            Payouts are automatic; <span className="text-[var(--adm-ok)] font-medium">Available</span> is money with no transfer yet
+            (minimum {inr(clearing.threshold)}).
           </p>
           {clearing.hosts.length === 0 ? (
             <div className="adm-card rounded-2xl py-16 text-center text-[13px] adm-t3">No host funds in clearing right now.</div>
@@ -170,6 +170,7 @@ const AdminPayouts = () => {
                   <td className="px-4 py-3">
                     <p className="font-medium adm-t2">{r.profiles?.name || '—'}</p>
                     {r.profiles?.username && <p className="text-[12px] adm-t3">@{r.profiles.username}</p>}
+                    {r.notes && <p className="text-[12px] adm-t2">{r.notes}</p>}
                   </td>
                   <td className="px-4 py-3 text-right font-bold adm-t1 tabular-nums">{inr(r.amount)}</td>
                   <td className="px-4 py-3 adm-t2 tabular-nums">{fmt(r.created_at)}</td>
@@ -186,7 +187,7 @@ const AdminPayouts = () => {
                       )}
                       {r.status === 'approved' && (
                         <>
-                          <Btn size="sm" onClick={() => act(adminReleasePayoutRoute, r.id)}>Pay via Route</Btn>
+                          {r.notes !== 'Referral reward' && <Btn size="sm" onClick={() => act(adminReleasePayoutRoute, r.id)}>Pay via Route</Btn>}
                           <Btn variant="outline" size="sm" onClick={() => setModal({ kind: 'pay', id: r.id })}>Mark Paid</Btn>
                         </>
                       )}

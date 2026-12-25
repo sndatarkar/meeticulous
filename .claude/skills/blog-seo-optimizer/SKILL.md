@@ -17,6 +17,17 @@ reimplements the rubric. Spec: `docs/superpowers/specs/2026-09-10-blog-seo-geo-a
 - **Scores alone never unlock the PR** — the full quality gate must pass.
 - **Fresh branch from origin/main** before writing files; re-seed reminder in the PR body.
 
+## Writing rules — load first
+Before writing or rewriting ANY reader-facing text (title, description, body, FAQ, CTA), load the
+team writing skill `meeticulous-skills:meeticulous` (private repo `sndatarkar/meeticulous-skills`).
+It owns the facts, prices and voice; this skill owns scoring and shipping.
+- Run its `check_copy.py` on the new text. An ERROR blocks the PR, whatever the score.
+- **Facts beat score.** Never reword a price, fee or limit, or add a claim, to win a point.
+- Prices in code come from `client/src/data/plans.js` (`PRICES`). If it disagrees with the skill's
+  `facts.md`, STOP and ask the founder.
+- That skill hands finished drafts back to this one. If you came from it, don't load it again.
+- Not installed? Say so in the report, use `PRICES` for every number, and list the copy as NEEDS YOU.
+
 ## Pipeline
 
 1. **Parse** the MD → front-matter (`title, slug, category, date, author, excerpt`) + body →
@@ -26,7 +37,7 @@ reimplements the rubric. Spec: `docs/superpowers/specs/2026-09-10-blog-seo-geo-a
 
 2. **Cannibalization pre-check (gating).** Query existing posts:
    `SELECT slug, title, category FROM blogs WHERE status='published'` via Supabase MCP (project =
-   prod Mumbai `ayjhlwyzszykqtnaktpb`). If Supabase is unreachable, parse `BLOG_POSTS` from
+   live `spquowzrefozmrzoszkf`). If Supabase is unreachable, parse `BLOG_POSTS` from
    `client/src/data/blogPosts.js` instead and note reduced confidence. Compare the target query's
    intent to each post. If one already owns the same intent → STOP, report HIGH cannibalization
    with the overlapping slug(s) + options (update existing / re-angle / override). Do not proceed
@@ -105,6 +116,7 @@ reimplements the rubric. Spec: `docs/superpowers/specs/2026-09-10-blog-seo-geo-a
   only when FAQs exist; required BlogPosting fields set.
 - No broken links — every internal `/blog/slug` is a real published slug from step 2; every
   outbound URL came from WebSearch and is well-formed.
+- Writing rules pass — the writing skill's `check_copy.py` shows 0 errors on the final text.
 - No major unsupported claims — every important claim verified, softened, or removed.
 - Intent match — article format matches the classified intent.
 - Cannibalization not HIGH (or user overrode).
