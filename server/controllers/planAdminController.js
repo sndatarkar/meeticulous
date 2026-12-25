@@ -52,7 +52,7 @@ const commissionPatch = (body, currentRates, currentPct = 0) => {
     if (!currentRates && !Object.keys(picked).length) return { commission_percentage: Number(body.commission_percentage) };
     picked.appointments = body.commission_percentage;
   }
-  // Whether the appointments rate also covers the payment charge and the tax (v3.282).
+  // Whether the appointments rate also covers the payment charge and the tax (v3.283).
   const allIn = 'appointments_all_in' in sent ? { appointments_all_in: sent.appointments_all_in } : {};
   if ('appointments_all_in' in allIn && typeof allIn.appointments_all_in !== 'boolean') return { error: 'appointments_all_in must be true or false' };
   if (!Object.keys(picked).length && !Object.keys(allIn).length) return {};
@@ -69,7 +69,7 @@ const commissionPatch = (body, currentRates, currentPct = 0) => {
 const allInBlocked = async (commission, currentRates) => {
   if (commission.commission_rates?.appointments_all_in !== true || currentRates?.appointments_all_in === true) return null;
   const { error } = await supabaseAdmin.from('bookings').select('all_in').limit(1);
-  return error ? 'The database is not ready for this switch. Apply migration v3.281 (bookings.all_in) first. Nothing was saved.' : null;
+  return error ? 'The database is not ready for this switch. Apply migration v3.282 (bookings.all_in) first. Nothing was saved.' : null;
 };
 
 const countActive = async (excludeId = null) => {

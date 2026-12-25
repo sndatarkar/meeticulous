@@ -1,8 +1,8 @@
 -- ============================================================
--- v3.282: turn on appointments_all_in for Starter
+-- v3.283: turn on appointments_all_in for Starter
 --         (founder decision 2026-12-25)
 -- ------------------------------------------------------------
--- APPLY ONLY AFTER (1) v3.281 is applied and (2) the server release that reads this key
+-- APPLY ONLY AFTER (1) v3.282 is applied and (2) the server release that reads this key
 -- is live. Until then the key does nothing. Live within planService's 60s cache.
 --
 -- The Starter appointments rate does not change. From here it also covers the payment
@@ -18,12 +18,12 @@
 --    WHERE slug IN ('free', 'starter', 'starter_legacy');
 -- ============================================================
 
--- Stop here if v3.281 has not run: the bookings made from now on must be able to store their terms.
+-- Stop here if v3.282 has not run: the bookings made from now on must be able to store their terms.
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
                   WHERE table_schema = 'public' AND table_name = 'bookings' AND column_name = 'all_in') THEN
-    RAISE EXCEPTION 'bookings.all_in does not exist. Apply v3.281_booking_all_in.sql first.';
+    RAISE EXCEPTION 'bookings.all_in does not exist. Apply v3.282_booking_all_in.sql first.';
   END IF;
 END $$;
 
