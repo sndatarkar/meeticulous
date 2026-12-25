@@ -47,7 +47,7 @@ async function finalizeBookingCapture({ bookingId, paymentId, feePaise, taxPaise
   const read = (cols) => supabaseAdmin.from('bookings').select(cols).eq('id', bookingId).single();
   const COLS = `${BASE_COLS}, vendor_amount, service_price, discount_amount, platform_fee_gross`;
   let { data: bk, error: bkErr } = await read(`${COLS}, all_in`);
-  if (bkErr && isMissingCol(bkErr)) ({ data: bk, error: bkErr } = await read(COLS)); // v3.281 not applied
+  if (bkErr && isMissingCol(bkErr)) ({ data: bk, error: bkErr } = await read(COLS)); // v3.282 not applied
   if (bkErr && isMissingCol(bkErr)) ({ data: bk, error: bkErr } = await read(BASE_COLS));
   // PGRST116 = no such row. Any other read error must surface: the payment is
   // already captured, and "no row" reads as "already paid" to the callers.
