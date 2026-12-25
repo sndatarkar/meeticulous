@@ -149,7 +149,7 @@ describe('appointments_all_in (the commission covers the payment charge and tax)
     };
     const on = await noColumn({ commission_rates: RATES }, { commission_rates: { appointments_all_in: true } });
     expect(on.res.status).toHaveBeenCalledWith(409);
-    expect(on.res.json.mock.calls[0][0].message).toMatch(/v3\.281/);
+    expect(on.res.json.mock.calls[0][0].message).toMatch(/v3\.282/);
     expect(on.written).toEqual({});
     const off = await noColumn({ commission_rates: ALL_IN }, { commission_rates: { appointments_all_in: false } });
     expect(off.written.commission_rates.appointments_all_in).toBe(false);
