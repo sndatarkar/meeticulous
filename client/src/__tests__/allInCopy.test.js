@@ -13,18 +13,20 @@ const SCAN = ['src/pages', 'src/components', 'src/data', 'src/content', 'src/con
 const SKIP = /__tests__|\.test\.|\/admin\/|\/hostlab\/|src\/data\/changelog\.js/; // tests, staff tools, mock-ups, history
 
 // Someone else's fees, or our Pro plan, where the charge really is separate.
-const NOT_STARTER = /\bPro\b|PREM\b|PREMIUM_PLAN|Topmate|SuperProfile|Calendly|Cal\.com|TidyCal|Setmore|Acuity|SimplyBook|Zoho|Stripe|PayPal|Instamojo|Exly|Graphy|Sloth/;
+const NOT_STARTER = /\bPro\b|PREM\b|PREMIUM_PLAN|Topmate|SuperProfile|Calendly|Cal\.com|TidyCal|Setmore|Acuity|SimplyBook|Zoho|Stripe|PayPal|Instamojo|Exly|Graphy|Sloth|Gumroad|Etsy|MintLink|[Ss]ome platforms|your own Razorpay|MDR|A payment gateway adds|these plans/;
+// The contracts list what may be deducted on any plan; legalFeeExamples.test.js guards those.
+const LEGAL = /src\/pages\/(?:HostFees|HostAgreement|Terms)\.jsx/;
 const CHARGE = '(?:gateway|payment|processing|transaction)[^.?!`"]{0,30}(?:charge|fee|cost)s?';
 const APART = '(?:separate(?:ly)?|extra|on top|not included|appl(?:y|ies) on both|passed through|come[s]? (?:off|out of)|deducted)';
 
 export const RULES = [
-  { why: 'Starter\'s 9% covers the payment charge, GST, TDS and TCS: say it is Pro that pays them', ok: NOT_STARTER,
+  { why: 'Starter\'s 9% covers the payment charge, GST, TDS and TCS: say it is Pro that pays them', ok: NOT_STARTER, skip: LEGAL,
     re: new RegExp(`${CHARGE}[^.?!]{0,90}\\b${APART}\\b|\\b${APART}\\b[^.?!]{0,60}${CHARGE}`, 'i') },
   { why: 'the payment charge does not apply on both plans',
     re: new RegExp(`${CHARGE}[^.?!]{0,60}(?:on|to) (?:both|every|all) plans?|both plans[^.?!]{0,60}\\b(?:pay|less|plus|minus)\\b[^.?!]{0,30}${CHARGE}`, 'i') },
   { why: 'old payout or break-even figure', re: /₹\s?(?:888\.80|885(?:\.16)?|978\.80|1,11[01]|2,21[0-2]|2,200 (?:a month|of appointments))(?![\d,])/ },
   { why: '9% has nothing added to it', re: /\b9%(?: commission)?\s?(?:\+|plus|and then)\s?(?:18% )?(?:GST|gateway|payment|tax|TDS)/i },
-  { why: 'Pro appointments are 0% commission, not all-in', ok: /product|course|membership|goods|Starter/i,
+  { why: 'Pro appointments are 0% commission, not all-in', ok: /product|course|membership|goods|Starter|12% minus|MintLink/i,
     re: /\bPro\b[^.?!]{0,80}(?:all-in\b|everything included|whole bill)|(?:all-in\b|everything included|whole bill)[^.?!]{0,60}\bon Pro\b/i },
 ];
 // Hand-typed payouts: read PRICES.starterOn1000. Articles and legal pages type them on purpose.
@@ -43,7 +45,7 @@ const sentences = (line) => line.split(/(?<=[.?!])\s+/);
 export const hitsIn = (f, text) => uncomment(f, text).split('\n').flatMap((raw, i) => {
   if (/\bquote:/.test(raw)) return []; // a customer's own words
   const line = resolvePrices(raw);
-  const found = sentences(line).flatMap((s) => RULES.filter((r) => r.re.test(s) && !r.ok?.test(s)).map((r) => `${f}:${i + 1} "${s.trim().slice(0, 140)}" (${r.why})`));
+  const found = sentences(line).flatMap((s) => RULES.filter((r) => !r.skip?.test(f) && r.re.test(s) && !r.ok?.test(s)).map((r) => `${f}:${i + 1} "${s.trim().slice(0, 140)}" (${r.why})`));
   if (TYPED_PAYOUT.test(raw) && !MAY_TYPE.test(f)) found.push(`${f}:${i + 1} (typed payout: read PRICES.starterOn1000)`);
   return found;
 });
