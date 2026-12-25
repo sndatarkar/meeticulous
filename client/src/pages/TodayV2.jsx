@@ -581,9 +581,9 @@ const TodayV2 = () => {
   // "₹1,424" and "₹7.5k" in the same grid read as two different units.
   const money = (v) => inr(v, { compact: Math.abs(Number(v) || 0) >= 1e5 });
   const moneyTile = !balance
-    ? { label: 'Ready to withdraw', value: null, note: 'Balance unavailable right now' }
+    ? { label: 'Ready to pay out', value: null, note: 'Balance unavailable right now' }
     : ready > 0 || held === 0
-      ? { label: 'Ready to withdraw', value: money(ready), hint: held ? `${inr(held)} clearing or held` : 'Paid out as bookings clear' }
+      ? { label: 'Ready to pay out', value: money(ready), hint: held ? `${inr(held)} clearing or held` : 'Paid out as bookings clear' }
       : { label: 'Waiting for you', value: money(held), hint: balance.payoutsBlocked ? '₹0 ready right now' : '₹0 ready · clearing now' };
   // The "verify" ask lives in the setup checklist and the bell, not here (Kept: one fact, one place).
   const pageTo = user?.username ? `/${user.username}` : PROFILE_TO;

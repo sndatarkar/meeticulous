@@ -4,7 +4,7 @@ import {
   PLAN_COLUMNS, PLAN_MATRIX, PREMIUM_PLAN_USD, PREMIUM_YEARLY_PER_MONTH,
   PREMIUM_ANNUAL_SAVING, PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_PER_DAY,
   STARTER_COMMISSION_RATE, STARTER_COMMISSION_PCT, PRO_COMMISSION_RATE,
-  PREMIUM_YEARLY_MONTHLY_EQUIV, PRO_MONTHLY_BREAKEVEN, PRO_ANNUAL_BREAKEVEN,
+  PREMIUM_YEARLY_MONTHLY_EQUIV, PRO_MONTHLY_BREAKEVEN, PRO_ANNUAL_BREAKEVEN, GATEWAY_RATE, FOUNDING_PRICE_LINE, fillPrices,
   PLATFORM_FEE_INR, PLATFORM_FEE_FLOOR_INR, PLATFORM_FEE_LABEL,
 } from "../plans";
 
@@ -40,7 +40,13 @@ describe("pricing is coherent", () => {
     expect(PREMIUM_PLAN.yearly).toBeLessThan(PREMIUM_PLAN.monthly * 12);
     expect(PREMIUM_ANNUAL_SAVING).toBe(1189);
     expect(PREMIUM_ANNUAL_SAVE_PCT).toBe(50);
-    expect(PREMIUM_YEARLY_PER_MONTH).toBe(99); // ₹99.92 floored, never rounded up
+    expect(PREMIUM_YEARLY_PER_MONTH).toBe(100); // ₹99.92, shown as "about ₹100 a month"
+  });
+
+  it("the founding offer is worded once, and placeholders fill or fail", () => {
+    expect(FOUNDING_PRICE_LINE).toBe("Founding price: ₹899 a year for the first 100 Pro customers, locked for life. After those 100 places, Pro is ₹1,199 a year. GST included.");
+    expect(fillPrices("Pro is {{proYear}} a year.")).toBe("Pro is ₹1,199 a year.");
+    expect(() => fillPrices("{{proYaer}}")).toThrow(/proYaer/);
   });
 
   it("the per-day headline is under ₹10 and matches the yearly price", () => {
@@ -146,8 +152,9 @@ describe("pricing v2", () => {
     expect(STARTER_COMMISSION_PCT).toBe(9);
     expect(PRO_COMMISSION_RATE).toBe(0);
     expect(PREMIUM_YEARLY_MONTHLY_EQUIV).toBe(99.92);
-    expect(PRO_MONTHLY_BREAKEVEN).toBe(2212);
-    expect(PRO_ANNUAL_BREAKEVEN).toBe(1111);
+    expect(PRO_MONTHLY_BREAKEVEN).toBe(2211); // 199 / 0.09 = 2,211.11, "about ₹2,211 a month"
+    expect(PRO_ANNUAL_BREAKEVEN).toBe(1110); // 1199 / 12 / 0.09 = 1,110.19, "about ₹1,110 a month"
+    expect(GATEWAY_RATE).toBe(0.0236); // 0.02 × 1.18
     expect(PLATFORM_FEE_INR).toBe(10);
     expect(PLATFORM_FEE_FLOOR_INR).toBe(300);
     expect(PLATFORM_FEE_LABEL).toBe("Platform Fee");

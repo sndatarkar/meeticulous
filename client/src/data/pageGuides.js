@@ -6,7 +6,7 @@
 export const PAGE_GUIDES = {
   '/features/payments': [
     { to: '/features/cancellations-and-refunds', title: 'Cancellations and refunds: who gets what back' },
-    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (2027)' },
+    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (December 2026)' },
     { to: '/templates#payment-reminders', title: 'Payment reminder messages, polite to firm' },
     { to: '/compare/calendly-alternative', title: 'Calendly and Meeticulous compared' },
   ],
@@ -63,7 +63,7 @@ export const PAGE_GUIDES = {
     { to: '/tools/no-show-cost-calculator', title: 'No-show cost calculator: what missed bookings cost you' },
   ],
   '/tools/no-show-cost-calculator': [
-    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (2027)' },
+    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (December 2026)' },
     { to: '/templates#cancellation-policy', title: 'Cancellation and no-show policy templates' },
     { to: '/features/payments', title: 'Take payment before the appointment' },
     { to: '/templates#reminders', title: 'Appointment reminder messages to copy' },
@@ -99,7 +99,7 @@ export const PAGE_GUIDES = {
     { to: '/templates#intake-questions', title: 'Client intake questions by profession' },
   ],
   '/for/business-consultant': [
-    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (2027)' },
+    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (December 2026)' },
     { slug: 'how-to-get-clients-as-a-consultant', title: 'How to Get Clients as a Consultant in India: 12 Ways' },
     { slug: 'content-marketing-for-financial-advisors', title: 'Content Marketing for Financial Advisors: A 2026 Guide' },
     { to: '/earnings-calculator', title: 'Earnings calculator: what your hours could bring in' },
@@ -107,7 +107,7 @@ export const PAGE_GUIDES = {
     { to: '/features/payments', title: 'Take payment before the appointment' },
   ],
   '/for/therapists': [
-    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (2027)' },
+    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (December 2026)' },
     { to: '/templates#intake-questions', title: 'Client intake questions by profession' },
     { to: '/templates#cancellation-policy', title: 'Cancellation and no-show policy templates' },
     { to: '/earnings-calculator', title: 'Earnings calculator: what your hours could bring in' },
@@ -118,7 +118,7 @@ export const PAGE_GUIDES = {
     { to: '/features/booking-pages', title: 'One booking page for your bio, Google and WhatsApp' },
   ],
   '/for/doctors': [
-    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (2027)' },
+    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (December 2026)' },
     { to: '/tools/no-show-cost-calculator', title: 'No-show cost calculator: what missed bookings cost you' },
     { to: '/templates#reminders', title: 'Appointment reminder messages to copy' },
     { to: '/templates#cancellation-policy', title: 'Cancellation and no-show policy templates' },
@@ -255,7 +255,7 @@ export const PAGE_GUIDES = {
     { to: '/templates#cancellation-policy', title: 'Cancellation and no-show policy templates' },
   ],
   '/for/coaches': [
-    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (2027)' },
+    { slug: 'paid-appointment-booking-apps-india', title: 'Paid Appointment Booking Apps in India: 11 Compared in ₹ (December 2026)' },
     { slug: 'how-to-get-coaching-clients', title: 'How to Get Coaching Clients in India (Coaches, Consultants)' },
     { slug: 'how-to-create-digital-products', title: 'How to Create Digital Products: A 5-Step Guide' },
     { to: '/earnings-calculator', title: 'Earnings calculator: what your hours could bring in' },

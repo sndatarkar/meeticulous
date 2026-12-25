@@ -8,8 +8,9 @@
 //   claim "0% commission" unqualified, and never hardcode the % here (read data/plans.js).
 // - Testimonials must come from real hosts — never from team members.
 
+import { TESTIMONIALS } from '../../data/testimonials';
 import { DEFINITION } from '../../utils/seo';
-import { BUILT_IN_CITY, PRO_COMMISSION_PCT, STARTER_COMMISSION_PCT } from '../../data/plans';
+import { PRICES, BUILT_IN_CITY, PRO_COMMISSION_PCT, STARTER_COMMISSION_PCT } from '../../data/plans';
 
 // Shared CTA destination — matches homepage ROUTE_START.
 export const ROUTE_START = "/become-a-host";
@@ -186,15 +187,8 @@ export const team = {
 export const testimonials = {
   heading: "What hosts tell us.",
   sub: "People who sell their time, on what changed once bookings and payments started running themselves.",
-  items: [
-    { quote: "Half my day used to go in 'is a cabin free at 4?' WhatsApps. Now people just book it themselves.", name: "Mukesh Tidke", role: "Coworking Space Owner", avatar: "/images/testimonials/mukesh-tidke.webp" },
-    { quote: "Clients book site-visit slots straight off my link and pay upfront. No more chasing dates over WhatsApp.", name: "Ar. Pranav Kadoo", role: "Architect", avatar: "/images/testimonials/pranav-kadoo.webp" },
-    { quote: "I send the link, they pick a slot, payment's sorted before the call. No more awkward money talk.", name: "Vishal Chaware", role: "Salesforce Developer", avatar: "/images/testimonials/vishal-chaware.webp" },
-    { quote: "Set up my weekend mentoring in one evening and kind of forgot about it. Slots fill, money's already in.", name: "Sangharata Somkuvar", role: "DevOps Engineer", avatar: "/images/testimonials/sangharata-somkuvar.webp" },
-    { quote: "My patients forget appointments easily. The reminder texts have honestly been a lifesaver.", name: "Dr. Yukta Bawankar", role: "Physiotherapist", avatar: "/images/testimonials/yukta-bawankar.webp" },
-    { quote: "Stuck the link in my Insta bio. Looks way better than sending a GPay QR after the call.", name: "Happy Singh", role: "Creative Lead", avatar: "/images/testimonials/happy-singh.webp" },
-    { quote: "I run mentoring calls on the side — slots fill, payment's sorted, zero admin after work hours.", name: "Tushar Malvi", role: "Management Trainee, ECL", avatar: "/images/testimonials/tushar-malvi.webp" },
-  ],
+  // Arjun Ravikumar's quote is about commission; this section is about time saved.
+  items: TESTIMONIALS.filter((t) => t.name !== "Arjun Ravikumar"),
 };
 
 // Only questions with verifiable answers. Also emitted as FAQPage JSON-LD (About.jsx).
@@ -220,7 +214,7 @@ export const faq = {
     },
     {
       q: "Does Meeticulous take a commission?",
-      a: "The free Starter plan takes a small commission on what you sell. Pro takes 0% on appointments and a lower commission on products, courses and memberships. The current rates are on the pricing page.",
+      a: `Yes. Starter takes ${PRICES.starterCut} of each paid appointment and ${PRICES.starterGoods} of products, courses and memberships. Pro takes ${PRICES.proCut} of appointments and ${PRICES.proGoods} of the rest. On appointments, gateway charges and taxes are separate.`,
     },
     {
       q: "Do clients get reminders?",

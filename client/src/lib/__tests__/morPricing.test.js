@@ -1,35 +1,46 @@
 /**
- * Drift guard: the calculator must reproduce the published /host-fees §5 numbers
- * to the paisa (pricing v2). Guest = price + ₹10 fee, GST included; host = price −
- * commission − gateway(~2% of the whole charge) − TDS − TCS. Withholding per
+ * Drift guard: the calculator must reproduce the numbers the founder confirmed
+ * on 24 December 2026, to the paisa (pricing v2). Guest = price + ₹10 fee, GST included; host = price −
+ * commission − gateway(2% + 18% GST = 2.36% of the whole charge) − TDS − TCS. Withholding per
  * tds_tcs_v2 for a host with a PAN who is not GST-registered: TDS 0.1%, TCS nil.
  * Withholding amounts here are illustration only — statutory rates are asserted
  * on the server (pricingEngineWithholding.test.js). If it drifts, these fail.
  */
 import { describe, it, expect } from 'vitest';
-import { computeMorBreakdown, monthlyForPlan, CALC_PLANS } from '../morPricing';
+import { computeMorBreakdown, monthlyForPlan, CALC_PLANS, EXAMPLE_PAYOUTS } from '../morPricing';
+import { GATEWAY_RATE } from '../../data/plans';
 
-const HOSTPLUS = { bookingCharge: 10, commissionRate: 0, pgRate: 0.02, absorbsPg: false };
-const STARTER  = { bookingCharge: 10, commissionRate: 0.09, pgRate: 0.02, absorbsPg: false };
+const HOSTPLUS = { bookingCharge: 10, commissionRate: 0, pgRate: GATEWAY_RATE, absorbsPg: false };
+const STARTER  = { bookingCharge: 10, commissionRate: 0.09, pgRate: GATEWAY_RATE, absorbsPg: false };
 
-describe('computeMorBreakdown matches /host-fees §5 (E = ₹1,000, 18%)', () => {
-  it('Pro: guest ₹1,010.00, host keeps ₹978.80', () => {
+describe('computeMorBreakdown (E = ₹1,000, 18%)', () => {
+  it('Pro: guest ₹1,010.00, host keeps ₹975.16', () => {
     const b = computeMorBreakdown({ targetEarning: 1000, ...HOSTPLUS });
     expect(b.guestTotal).toBe(1010);
     expect(b.taxableValue).toBe(8.47);   // the ₹10 fee, GST backed out
     expect(b.gstAmount).toBe(1.53);
-    expect(b.pgCharge).toBe(20.2);       // ~2% of the whole charge
+    expect(b.pgCharge).toBe(23.84);      // 2.36% of the whole charge
     expect(b.tds).toBe(1);
     expect(b.tcs).toBe(0);               // not GST-registered → no TCS
-    expect(b.hostConsideration).toBe(978.8);
+    expect(b.hostConsideration).toBe(975.16);
   });
 
-  it('Starter: same guest price, host keeps ₹888.80 (bears commission + PG)', () => {
+  it('Starter: same guest price, host keeps ₹885.16 (bears commission + PG)', () => {
     const b = computeMorBreakdown({ targetEarning: 1000, ...STARTER });
     expect(b.guestTotal).toBe(1010);
     expect(b.commission).toBe(90);
-    expect(b.pgCharge).toBe(20.2);
-    expect(b.hostConsideration).toBe(888.8);
+    expect(b.pgCharge).toBe(23.84);
+    expect(b.hostConsideration).toBe(885.16);
+  });
+
+  it('₹2,000 session: guest ₹2,010, Pro keeps ₹1,950.56, Starter ₹1,770.56', () => {
+    const pro = computeMorBreakdown({ targetEarning: 2000, ...HOSTPLUS });
+    expect([pro.guestTotal, pro.pgCharge, pro.tds, pro.hostConsideration]).toEqual([2010, 47.44, 2, 1950.56]);
+    expect(computeMorBreakdown({ targetEarning: 2000, ...STARTER }).hostConsideration).toBe(1770.56);
+  });
+
+  it('the ₹1,000 example every page quotes is this one', () => {
+    expect(EXAMPLE_PAYOUTS).toEqual({ pro: '₹975.16', starter: '₹885.16' });
   });
 
   it('GST-registered host also has TCS; a host with no PAN has the higher TDS', () => {
@@ -55,8 +66,8 @@ describe('monthlyForPlan', () => {
   it('nets the subscription off gross monthly income', () => {
     const free = monthlyForPlan(CALC_PLANS[0], 1000, 10);
     const premium = monthlyForPlan(CALC_PLANS[1], 1000, 10);
-    expect(free.netMonthly).toBe(8888);         // 888.80 × 10 − 0
-    expect(premium.netMonthly).toBe(9589);      // 978.80 × 10 − 199 (GST-incl price)
+    expect(free.netMonthly).toBe(8851.6);       // 885.16 × 10 − 0
+    expect(premium.netMonthly).toBe(9552.6);    // 975.16 × 10 − 199 (GST-incl price)
   });
 
   it('Pro overtakes free once volume is high enough', () => {

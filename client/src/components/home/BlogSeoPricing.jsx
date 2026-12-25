@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, animate, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
-import {
-  FOUNDING_PRICE_LINE,
+import { PRICES, FOUNDING_PRICE_LINE,
   FREE_PLAN,
   PREMIUM_PLAN,
   PREMIUM_ANNUAL_SAVING,
@@ -137,10 +136,10 @@ const compactLists = {
     "Bank payouts",
   ],
   premium: [
-    "0% appointment commission on Pro",
+    `${PRICES.proCut} appointment commission on Pro`,
     "No monthly appointment cap",
-    "6% on products & courses",
-    "6% on memberships",
+    `${PRICES.proGoods} on products & courses`,
+    `${PRICES.proGoods} on memberships`,
     "WhatsApp booking reminders",
     "Guest rescheduling & alerts",
     "Client history & exports",

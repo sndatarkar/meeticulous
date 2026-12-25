@@ -8,7 +8,7 @@ import Footer from "../../components/common/Footer";
 import { ogCard } from "../../config/ogImages";
 import { SITE_URL, comparisonGraphJsonLd } from "../../utils/seo";
 import { FAQ as TOPMATE_FAQ, PRICE_LINE } from "../../components/lp/lpData";
-import { PREMIUM_PLAN } from "../../data/plans";
+import { PRICES, PREMIUM_PLAN } from "../../data/plans";
 
 import LpHero from "../../components/lp/LpHero";
 import LpCreatorsCarousel from "../../components/lp/LpCreatorsCarousel";
@@ -29,8 +29,8 @@ import { useHideChrome } from "../../context/ChromeContext";
 // Analytics slug kept from the old /lp URL so LP_VIEWED / LP_CTA_CLICKED history stays continuous.
 const SLUG = "topmate-vs-meeticulous";
 const CANONICAL = `${SITE_URL}/compare/topmate-alternative`;
-const TITLE = "Topmate Alternative: 0% Commission on Pro Appointments";
-const DESCRIPTION = `Meeticulous is a Topmate alternative for Indian creators: 0% appointment commission on ${PREMIUM_PLAN.name} (${PRICE_LINE}) and UPI at booking.`;
+const TITLE = `Topmate Alternative: ${PRICES.proCut} Commission on Pro Appointments`;
+const DESCRIPTION = `Meeticulous is a Topmate alternative for Indian creators: ${PRICES.proCut} appointment commission on ${PREMIUM_PLAN.name} (${PRICE_LINE}) and UPI at booking.`;
 
 const TopmateVsMeeticulous = () => {
   useHideChrome();
@@ -52,7 +52,7 @@ const TopmateVsMeeticulous = () => {
         canonical={CANONICAL}
         jsonLd={comparisonGraphJsonLd({
           canonical: CANONICAL,
-          name: "Topmate Alternative: 0% Commission on Pro Appointments",
+          name: `Topmate Alternative: ${PRICES.proCut} Commission on Pro Appointments`,
           description: DESCRIPTION,
           breadcrumbName: "Topmate Alternative",
           faqs: TOPMATE_FAQ,
@@ -66,7 +66,7 @@ const TopmateVsMeeticulous = () => {
               Meeticulous
             </span>
             <span className="hidden rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary sm:inline">
-              0% appointment commission on Pro
+              {PRICES.proCut} appointment commission on Pro
             </span>
           </div>
         </div>

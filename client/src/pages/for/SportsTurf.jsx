@@ -43,8 +43,7 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
+import { PRICES, FREE_PLAN, PREMIUM_PLAN,
   PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
@@ -127,7 +126,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: FileText, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -138,7 +137,7 @@ const FAQ = [
   { q: 'What if I run more than one turf or court?', a: 'Right now Meeticulous is built for a single bookable ground or court per account — two facilities on one account share the same calendar, so they cannot be booked in parallel. If you run a multi-court arena, true parallel-court booking is on our roadmap; in the meantime a separate account per court is the workaround. We would rather tell you this upfront than have it surprise you after setup.' },
   { q: 'Can I set different prices for peak and off-peak hours?', a: 'Each service has its own fixed price, so automatic time-based (peak vs off-peak) pricing is not built yet. You can create separate listings — for example an off-peak morning slot and an evening slot at different prices — as a manual workaround.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your ground, slots and availability, and your booking page is ready to share — players need nothing more than the link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited slots and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited slots and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -487,7 +486,7 @@ export default function SportsTurf() {
               Real impact for <span style={{ color: '#A3E635' }}>turf &amp; arena owners.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-white/60">
-              Fill more slots, chase fewer payments — and pay 0% Meeticulous platform commission on Pro appointments.
+              Fill more slots, chase fewer payments — and pay {PRICES.proCut} Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
 
@@ -495,7 +494,7 @@ export default function SportsTurf() {
           <div className="mt-12 grid gap-px overflow-hidden rounded-[20px] border border-white/10 bg-white/10 sm:grid-cols-3">
             {[
               { v: '24/7', l: 'Bookings taken, day or night', note: 'Your page never sleeps' },
-              { v: '0%', l: 'Appointment commission on Pro', note: 'On appointments; gateway and TDS/TCS apply' },
+              { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'On appointments; gateway and TDS/TCS apply' },
               { v: '₹0', l: 'To get started', note: 'Free forever, no card' },
             ].map((s, i) => (
               <Reveal key={s.l} delay={i * 0.08} className="bg-ink p-8 text-center">
@@ -659,7 +658,7 @@ export default function SportsTurf() {
                     <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
                     <span className="pb-2 text-sm text-neutral-500">/month</span>
                   </div>
-                  <p className="mt-1.5 text-xs font-semibold text-neutral-500">Free forever · 9% per booking</p>
+                  <p className="mt-1.5 text-xs font-semibold text-neutral-500">Free forever · {PRICES.starterCut} per booking</p>
                   <ul className="mt-6 flex flex-col gap-3 flex-1">
                     {FREE_PLAN.features.slice(0, 5).map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">
@@ -680,8 +679,9 @@ export default function SportsTurf() {
                     <div className="font-heading text-lg font-bold text-white">{PREMIUM_PLAN.name}</div>
                     {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-ink" style={{ background: '#A3E635' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
                   </div>
-                  <p className="relative mt-1 text-sm text-white/60">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
+                  <p className="relative mt-1 text-sm text-white/60">{PRICES.proCut} Meeticulous platform commission on Pro appointments. Automate the rest.</p>
                   <div className="relative mt-6 flex items-end gap-1">
+                    {yearly && <span className="pb-2 text-sm">about</span>}
                     <span className="pb-1.5 text-2xl font-bold" style={{ color: '#A3E635' }}>₹</span>
                     <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: '#A3E635' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                     <span className="pb-2 text-sm text-white/60">/month</span>
