@@ -87,11 +87,11 @@ Paid plans bill **monthly or annually** via auto-renewing Razorpay Subscriptions
 
 | Plan | Price (GST incl.) | Appointment Commission | Products, Courses & Memberships |
 |---|---|---|---|
-| **Starter** | Free forever | 9% | 12% all-in |
+| **Starter** | Free forever | 9% all-in | 12% all-in |
 | **Pro** | ₹199/mo or ₹1,199/yr | **0%** | 6% all-in |
 
 - Guests pay a flat **₹10 Platform Fee** (GST included) on appointments of ₹300 or more.
-- On appointments, Razorpay gateway fees (~2.4%) and applicable statutory TDS/TCS are handled separately; on products, courses, and memberships, the all-in rate covers gateway fees and taxes.
+- All-in means the rate covers the payment charge, GST on our fees, and TDS/TCS at standard rates, with the host's PAN on file: a Starter host gets ₹910 of a ₹1,000 appointment. On Pro appointments, the host pays only the payment charge (~2.36%) and TDS/TCS.
 - Switching tier or billing cadence prorates remaining value into free days on the new plan.
 
 For implementation details, see [docs/payment-model.md](docs/payment-model.md) and [docs/razorpay-webhook-setup.md](docs/razorpay-webhook-setup.md).

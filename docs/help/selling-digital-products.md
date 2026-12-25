@@ -41,7 +41,7 @@ Yes. Set the price to 0. Buyers enter their details and a verification code, the
 
 ## How much commission does Meeticulous take on digital products?
 
-**{{starterGoods}} on Starter and {{proGoods}} on Pro, everything included.** The payment gateway fee and TDS/TCS are on us, so you keep exactly {{starterGoodsKept}} (Starter) or {{proGoodsKept}} (Pro) of what the buyer pays: {{starterGoodsOn1000}} or {{proGoodsOn1000}} on a ₹1,000 product. See [Pricing and commission](/help/docs/pricing-and-commission).
+**{{starterGoods}} on Starter and {{proGoods}} on Pro, everything included.** The rate covers the payment gateway fee and TDS/TCS, so you keep exactly {{starterGoodsKept}} (Starter) or {{proGoodsKept}} (Pro) of what the buyer pays: {{starterGoodsOn1000}} or {{proGoodsOn1000}} on a ₹1,000 product. See [Pricing and commission](/help/docs/pricing-and-commission).
 
 ## Does the buyer pay any extra fee on a digital product?
 
