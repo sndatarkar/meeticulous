@@ -6,7 +6,7 @@ import {
   adminHost360Managers, adminHost360CreateManager, adminHost360UpdateManager,
 } from '../../services/api';
 import toast from 'react-hot-toast';
-import { PageHeader, Btn, Badge, Skeleton } from '../../components/admin/ui';
+import { PageHeader, Btn, Badge, StatRow, Table, Pager, usePaged, TableSkeleton, openDetail } from '../../components/admin/ui';
 
 // Admin Staff & Roles (Super Admin only). Lists staff, creates/edits accounts,
 // activates/deactivates, resets passwords. One-time temp passwords are shown
@@ -16,10 +16,30 @@ const EMPTY_FORM = { email: '', username: '', name: '', role_key: 'operations', 
 
 const fmtDate = (d) => (d ? new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 
+// The text buttons at the end of a row. The row itself opens the panel, so clicks stop here.
+const RowActions = ({ active, onEdit, onReset, onToggle }) => {
+  const cls = 'rounded-xs px-2 py-1 text-[12px] font-semibold whitespace-nowrap sm:!min-h-0 adm-hoverable adm-focus';
+  return (
+    <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+      <button type="button" onClick={onEdit} className={`${cls} adm-t1`}>Edit</button>
+      {onReset && <button type="button" onClick={onReset} className={`${cls} adm-t2`}>Reset PW</button>}
+      <button type="button" onClick={onToggle} className={`${cls} ${active ? 'text-maroon' : 'text-[color:var(--adm-ok)]'}`}>{active ? 'Deactivate' : 'Activate'}</button>
+    </div>
+  );
+};
+const ActiveBadge = ({ on }) => <Badge tone={on ? 'ok' : 'neutral'}>{on ? 'Active' : 'Inactive'}</Badge>;
+const Failed = ({ what, onRetry }) => (
+  <p role="alert" className="flex flex-wrap items-center gap-3 text-[13px] font-medium text-[color:var(--adm-danger)]">
+    The {what} did not load. <Btn size="sm" variant="outline" onClick={onRetry}>Try again</Btn>
+  </p>
+);
+
 const AdminStaff = () => {
   const [staff, setStaff]     = useState([]);
   const [roles, setRoles]     = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed]   = useState(false);
+  const [managers, setManagers] = useState();           // from <AccountManagers>: undefined = loading, null = failed
   const [showForm, setShow]   = useState(false);
   const [editing, setEditing] = useState(null);          // staff row being edited, or null
   const [form, setForm]       = useState(EMPTY_FORM);
@@ -32,7 +52,9 @@ const AdminStaff = () => {
       const [s, r] = await Promise.all([adminListStaff(), adminListRoles()]);
       setStaff(s.data.staff || []);
       setRoles(r.data.roles || []);
+      setFailed(false);
     } catch (e) {
+      setFailed(true);
       toast.error(e.response?.data?.message || 'Failed to load staff');
     } finally {
       setLoading(false);
@@ -90,83 +112,72 @@ const AdminStaff = () => {
     }
   };
 
+  const active = staff.filter((r) => r.is_active).length;
+  const fullAccess = new Set(roles.filter((r) => r.permissions?.includes('*') || r.key === 'super_admin').map((r) => r.key));
+  const supers = staff.filter((r) => fullAccess.has(r.role_key)).length;
+  const num = (v) => (failed ? '—' : v);
+  const cards = [
+    { label: 'Total staff', value: num(staff.length), sub: failed ? undefined : `${active} active · ${staff.length - active} inactive`, icon: 'users', info: 'Every account that can sign in to this admin.',
+      onClick: failed ? undefined : () => openDetail({ title: 'Total staff', subtitle: 'Who has which role', icon: 'users', value: staff.length, caption: 'Accounts',
+        share: { title: 'By role', items: [...new Set(staff.map((r) => r.role_key))].map((k) => ({ label: roleName(k), value: staff.filter((r) => r.role_key === k).length })) },
+        fields: [{ label: 'Active', value: active, tone: 'ok' }, { label: 'Inactive', value: staff.length - active }] }) },
+    { label: 'Super admins', value: num(supers), sub: 'Can see and change everything', icon: 'shieldOk', iconColor: 'amber', info: 'Accounts whose role has full access.',
+      onClick: failed ? undefined : () => openDetail({ title: 'Super admins', subtitle: 'Accounts with full access', icon: 'shieldOk', value: supers, caption: `of ${staff.length} accounts`,
+        fields: staff.filter((r) => fullAccess.has(r.role_key)).map((r) => ({ label: r.name, value: r.is_active ? 'Active' : 'Inactive', tone: r.is_active ? 'ok' : undefined })) }) },
+    { label: 'Account managers', value: managers ? managers.length : '—', sub: managers ? `${managers.filter((m) => m.is_active).length} active` : undefined, icon: 'userCheck', iconColor: 'green', info: 'People who look after hosts. Give a host a manager from Host 360.',
+      onClick: managers ? () => openDetail({ title: 'Account managers', subtitle: 'People who look after hosts', icon: 'userCheck', value: managers.length, caption: 'Managers',
+        fields: managers.map((m) => ({ label: m.name, value: m.is_active ? 'Active' : 'Inactive', tone: m.is_active ? 'ok' : undefined })), actions: [{ label: 'Open Host 360', to: '/admin/host360' }] }) : undefined },
+  ];
+  const panel = (row) => ({
+    title: row.name, subtitle: row.email, icon: 'user', badge: row.is_active ? 'Active' : 'Inactive', badgeTone: row.is_active ? 'ok' : 'neutral', description: roles.find((r) => r.key === row.role_key)?.description,
+    fields: [{ label: 'Username', value: `@${row.username}` }, { label: 'Role', value: roleName(row.role_key) }, { label: 'CRM team', value: row.crm_team || 'None' }, { label: 'Last login', value: row.last_login_at ? fmtDate(row.last_login_at) : 'Never' }],
+    actions: [{ label: row.is_active ? 'Deactivate' : 'Activate', variant: 'outline', onClick: () => toggleActive(row) }, { label: 'Edit', onClick: () => openEdit(row) }],
+  });
+  const { rows, pager } = usePaged(staff);
+  const columns = [
+    { key: 'name', label: 'Name', render: (row) => <><p className="font-semibold adm-t1">{row.name}</p><p className="text-[12px] adm-t3">{row.email}</p></> },
+    { key: 'username', label: 'Username', render: (row) => `@${row.username}` },
+    { key: 'role', label: 'Role', render: (row) => <Badge tone="info">{roleName(row.role_key)}</Badge> },
+    { key: 'login', label: 'Last login', className: 'whitespace-nowrap', render: (row) => fmtDate(row.last_login_at) },
+    { key: 'status', label: 'Status', render: (row) => <ActiveBadge on={row.is_active} /> },
+    { key: 'actions', label: 'Actions', className: 'text-right', render: (row) => <RowActions active={row.is_active} onEdit={() => openEdit(row)} onReset={() => resetPass(row)} onToggle={() => toggleActive(row)} /> },
+  ];
+
   return (
-    <div>
+    <>
+    <div className="space-y-5">
       <PageHeader title="Staff & Roles" subtitle="Admin accounts and their access level. Super Admin only."
-        actions={<Btn size="sm" onClick={openCreate}>+ Add Staff</Btn>} />
+        actions={<Btn size="sm" icon="plus" onClick={openCreate}>Add Staff</Btn>} />
 
       {/* One-time credential banner */}
       {secret && (
-        <div className="mb-5 rounded-md border-2 border-maroon bg-[var(--adm-card)] p-4">
+        <div className="rounded-md border-2 border-maroon bg-[var(--adm-card)] p-4">
           <p className="text-sm font-bold adm-t1">Temporary password for @{secret.username}</p>
           <p className="text-[12px] adm-t3 mb-2">Share it securely. It cannot be shown again.</p>
-          <div className="flex items-center gap-2">
-            <code className="flex-1 px-3 py-2 adm-card border adm-border rounded-lg text-sm font-mono select-all">{secret.password}</code>
+          <div className="flex flex-wrap items-center gap-2">
+            <code className="flex-1 px-3 py-2 adm-card border adm-border rounded-sm text-sm font-mono select-all">{secret.password}</code>
             <Btn variant="outline" size="sm" onClick={() => { navigator.clipboard?.writeText(secret.password); toast.success('Copied'); }}>Copy</Btn>
             <Btn variant="outline" size="sm" onClick={() => setSecret(null)}>Done</Btn>
           </div>
         </div>
       )}
 
-      {loading ? (
-        <div className="space-y-2">
-          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-14" />)}
-        </div>
-      ) : (
-        <div className="adm-card rounded-md overflow-x-auto">
-          <table className="adm-table w-full text-sm">
-            <thead>
-              <tr className="text-left text-[12px] adm-t2 border-b adm-border">
-                <th className="px-4 py-3 font-semibold">Name</th>
-                <th className="px-4 py-3 font-semibold">Username</th>
-                <th className="px-4 py-3 font-semibold hidden md:table-cell">Role</th>
-                <th className="px-4 py-3 font-semibold hidden lg:table-cell">Last login</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {staff.map((row) => (
-                <tr key={row.id} className="border-b adm-border last:border-0 adm-hoverable transition-colors">
-                  <td className="px-4 py-3">
-                    <p className="font-semibold adm-t2">{row.name}</p>
-                    <p className="text-[12px] adm-t3">{row.email}</p>
-                  </td>
-                  <td className="px-4 py-3 adm-t2">@{row.username}</td>
-                  <td className="px-4 py-3 hidden md:table-cell">
-                    <Badge tone="info">{roleName(row.role_key)}</Badge>
-                  </td>
-                  <td className="px-4 py-3 hidden lg:table-cell text-[12px] adm-t3">{fmtDate(row.last_login_at)}</td>
-                  <td className="px-4 py-3">
-                    <Badge tone={row.is_active ? 'ok' : 'danger'}>{row.is_active ? 'Active' : 'Inactive'}</Badge>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button onClick={() => openEdit(row)} className="text-[12px] adm-t3 hover:text-[color:var(--adm-text-1)] px-2 py-1 rounded adm-hoverable">Edit</button>
-                      <button onClick={() => resetPass(row)} className="text-[12px] adm-t3 hover:text-[color:var(--adm-text-1)] px-2 py-1 rounded adm-hoverable">Reset PW</button>
-                      <button onClick={() => toggleActive(row)} className={`text-[12px] px-2 py-1 rounded adm-hoverable ${row.is_active ? 'text-maroon' : 'text-[color:var(--adm-ok)]'}`}>
-                        {row.is_active ? 'Deactivate' : 'Activate'}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {staff.length === 0 && (
-                <tr><td colSpan={6} className="px-4 py-12 text-center adm-t3">No staff yet.</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+      <StatRow className="!mb-0" loading={(loading && !staff.length) || managers === undefined} cards={cards} />
+      {loading && !staff.length ? <TableSkeleton rows={6} cols={6} /> : failed ? <Failed what="staff" onRetry={load} /> : (
+        <Table columns={columns} rows={rows} rowKey={(row) => row.id} onRowClick={(row) => openDetail(panel(row))}
+          footer={staff.length > 10 ? <Pager {...pager} noun="accounts" /> : null}
+          empty={<p className="px-4 py-12 text-center text-[13px] adm-t3">No staff yet. Add the first account with Add Staff.</p>} />
       )}
 
       {/* Account Managers — assignable to hosts in Host 360. */}
-      <AccountManagers />
+      <AccountManagers onLoad={setManagers} />
+    </div>
 
       {/* Create / edit modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setShow(false)}>
           <div className="adm-card rounded-md w-full max-w-md max-h-[90vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold adm-t1 mb-4">{editing ? 'Edit staff' : 'Add staff'}</h2>
+            <h2 className="!mb-4 text-lg font-bold adm-t1">{editing ? 'Edit staff' : 'Add staff'}</h2>
             <form onSubmit={submit} className="space-y-3">
               <div>
                 <label className="block text-xs font-medium adm-t3 mb-1">Full name</label>
@@ -211,7 +222,7 @@ const AdminStaff = () => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 
@@ -219,8 +230,9 @@ const AdminStaff = () => {
 // a host from Host 360. Managed here alongside staff (staff.manage gated).
 const AM_EMPTY = { name: '', email: '', phone: '' };
 
-const AccountManagers = () => {
+const AccountManagers = ({ onLoad }) => {
   const [managers, setManagers] = useState([]);
+  const [failed, setFailed]     = useState(false);
   const [loading, setLoading]   = useState(true);
   const [showForm, setShow]     = useState(false);
   const [editing, setEditing]   = useState(null);
@@ -232,7 +244,11 @@ const AccountManagers = () => {
     try {
       const { data } = await adminHost360Managers();
       setManagers(data.managers || []);
+      onLoad(data.managers || []);
+      setFailed(false);
     } catch (e) {
+      setFailed(true);
+      onLoad(null);
       toast.error(e.response?.data?.error || 'Failed to load account managers');
     } finally {
       setLoading(false);
@@ -268,54 +284,41 @@ const AccountManagers = () => {
     }
   };
 
-  return (
-    <div className="mt-10">
-      <PageHeader title="Account Managers" subtitle="People who own hosts. Assign them from Host 360."
-        actions={<Btn size="sm" onClick={openCreate}>+ Add Manager</Btn>} />
+  const { rows, pager } = usePaged(managers);
+  const columns = [
+    { key: 'name', label: 'Name', render: (row) => <span className="font-semibold adm-t1">{row.name}</span> },
+    { key: 'email', label: 'Email', render: (row) => row.email || '—' },
+    { key: 'phone', label: 'Phone', className: 'whitespace-nowrap tabular-nums', render: (row) => row.phone || '—' },
+    { key: 'status', label: 'Status', render: (row) => <ActiveBadge on={row.is_active} /> },
+    { key: 'actions', label: 'Actions', className: 'text-right', render: (row) => <RowActions active={row.is_active} onEdit={() => openEdit(row)} onToggle={() => toggleActive(row)} /> },
+  ];
+  const panel = (row) => ({
+    title: row.name, subtitle: 'Account manager', icon: 'userCheck', badge: row.is_active ? 'Active' : 'Inactive', badgeTone: row.is_active ? 'ok' : 'neutral',
+    fields: [{ label: 'Email', value: row.email || '—' }, { label: 'Phone', value: row.phone || '—' }, ...(row.created_at ? [{ label: 'Added', value: fmtDate(row.created_at) }] : [])],
+    actions: [{ label: row.is_active ? 'Deactivate' : 'Activate', variant: 'outline', onClick: () => toggleActive(row) }, { label: 'Edit', onClick: () => openEdit(row) }],
+  });
 
-      {loading ? (
-        <div className="space-y-2">{[0, 1].map((i) => <Skeleton key={i} className="h-14" />)}</div>
-      ) : (
-        <div className="adm-card rounded-md overflow-x-auto">
-          <table className="adm-table w-full text-sm">
-            <thead>
-              <tr className="text-left text-[12px] adm-t2 border-b adm-border">
-                <th className="px-4 py-3 font-semibold">Name</th>
-                <th className="px-4 py-3 font-semibold hidden md:table-cell">Email</th>
-                <th className="px-4 py-3 font-semibold hidden lg:table-cell">Phone</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {managers.map((row) => (
-                <tr key={row.id} className="border-b adm-border last:border-0 adm-hoverable transition-colors">
-                  <td className="px-4 py-3 font-semibold adm-t2">{row.name}</td>
-                  <td className="px-4 py-3 hidden md:table-cell adm-t3">{row.email || '—'}</td>
-                  <td className="px-4 py-3 hidden lg:table-cell adm-t3">{row.phone || '—'}</td>
-                  <td className="px-4 py-3"><Badge tone={row.is_active ? 'ok' : 'danger'}>{row.is_active ? 'Active' : 'Inactive'}</Badge></td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button onClick={() => openEdit(row)} className="text-[12px] adm-t3 hover:text-[color:var(--adm-text-1)] px-2 py-1 rounded adm-hoverable">Edit</button>
-                      <button onClick={() => toggleActive(row)} className={`text-[12px] px-2 py-1 rounded adm-hoverable ${row.is_active ? 'text-maroon' : 'text-[color:var(--adm-ok)]'}`}>
-                        {row.is_active ? 'Deactivate' : 'Activate'}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {managers.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-12 text-center adm-t3">No account managers yet.</td></tr>
-              )}
-            </tbody>
-          </table>
+  return (
+    <>
+      <section className="pt-3">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="!mb-0 text-base leading-6 font-bold adm-t1">Account Managers</h2>
+            <p className="text-[13px] adm-t2">People who own hosts. Assign them from Host 360.</p>
+          </div>
+          <Btn size="sm" icon="plus" onClick={openCreate}>Add Manager</Btn>
         </div>
-      )}
+        {loading && !managers.length ? <TableSkeleton rows={3} cols={5} /> : failed ? <Failed what="account managers" onRetry={load} /> : (
+          <Table columns={columns} rows={rows} rowKey={(row) => row.id} onRowClick={(row) => openDetail(panel(row))}
+            footer={managers.length > 10 ? <Pager {...pager} noun="managers" /> : null}
+            empty={<p className="px-4 py-12 text-center text-[13px] adm-t3">No account managers yet.</p>} />
+        )}
+      </section>
 
       {showForm && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setShow(false)}>
+        <div className="fixed inset-0 !mt-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setShow(false)}>
           <div className="adm-card rounded-md w-full max-w-md max-h-[90vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold adm-t1 mb-4">{editing ? 'Edit manager' : 'Add manager'}</h2>
+            <h2 className="!mb-4 text-lg font-bold adm-t1">{editing ? 'Edit manager' : 'Add manager'}</h2>
             <form onSubmit={submit} className="space-y-3">
               <div>
                 <label className="block text-xs font-medium adm-t3 mb-1">Full name</label>
@@ -339,7 +342,7 @@ const AccountManagers = () => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 
