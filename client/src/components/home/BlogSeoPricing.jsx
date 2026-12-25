@@ -165,7 +165,7 @@ export default function BlogSeoPricing({ startLabel = "Get your booking link", h
           <p>No card, no trial, no time limit.</p>
         </div>
         <Link to={ROUTE_START} className="mt-btn mt-btn--secondary mt-btn--l mt-btn--block">{startLabel}</Link>
-        <Rates rows={[intl ? [PRICES.starterCut, "of each appointment"] : [PRICES.starterCut, "of each appointment, payment charge and tax included", <AllInNote key="note" />], [PRICES.starterGoods, "of products, courses and memberships"]]} />
+        <Rates rows={[intl ? [PRICES.starterCut, "of each appointment"] : [PRICES.starterCut, "of each appointment, payment charge and tax included", <AllInNote key="note" className="-my-2" />], [PRICES.starterGoods, "of products, courses and memberships"]]} />
         <div className="plan-list">
           <p>What you get</p>
           <ul>
