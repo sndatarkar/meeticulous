@@ -3,12 +3,14 @@
 // arrives if/when a gst_settings table is introduced.
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { PageHeader, Card, Badge, Skeleton } from '../../components/admin/ui';
+import { PageHeader, Card, Badge, SkeletonRows } from '../../components/admin/ui';
 import { adminGstSettings } from '../../services/api';
+import { GstTabs } from './gstShared';
+import { H2, LoadError } from './pageBits';
 
 const Row = ({ label, value }) => (
-  <div className="flex justify-between gap-4 border-b adm-border py-2 text-sm last:border-0">
-    <span className="adm-t3">{label}</span><span className="font-medium text-right">{value ?? '—'}</span>
+  <div className="flex justify-between gap-4 border-b adm-border py-2 text-[13px] last:border-0">
+    <span className="adm-t3">{label}</span><span className="font-semibold text-right adm-t1">{value ?? '—'}</span>
   </div>
 );
 
@@ -24,19 +26,30 @@ export default function AdminGstSettings() {
     })();
   }, []);
 
-  if (loading) return <div><PageHeader title="GST Settings" /><Skeleton className="h-40" /></div>;
-  if (!d) return <div><PageHeader title="GST Settings" /><Card>Could not load settings.</Card></div>;
+  if (loading || !d) {
+    return (
+      <div className="space-y-5">
+        <PageHeader title="GST Settings" subtitle="Registration, tax and invoice configuration (read-only)" />
+        <GstTabs />
+        {!loading ? <LoadError>Could not load the GST settings. Reload the page to try again.</LoadError> : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">{[7, 4, 4, 4].map((rows, i) => <Card key={i}><SkeletonRows rows={rows} /></Card>)}</div>
+        )}
+      </div>
+    );
+  }
 
   const reg = d.registration || {}, tax = d.taxConfig || {}, inv = d.invoiceConfig || {}, itg = d.integrations || {};
   const pct = (f) => (f == null ? '—' : `${(f * 100).toFixed(f * 100 % 1 ? 2 : 0)}%`);
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader title="GST Settings" subtitle="Registration, tax and invoice configuration (read-only)" actions={<Badge tone="neutral">Read-only</Badge>} />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <GstTabs />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <Card>
-          <div className="text-sm font-semibold mb-2">GST registration</div>
+          <h2 className={`${H2} !mb-2`}>GST registration</h2>
           <Row label="GSTIN" value={reg.gstin} />
           <Row label="Legal name" value={reg.legalName} />
           <Row label="PAN" value={reg.pan} />
@@ -48,7 +61,7 @@ export default function AdminGstSettings() {
         </Card>
 
         <Card>
-          <div className="text-sm font-semibold mb-2">Tax configuration</div>
+          <h2 className={`${H2} !mb-2`}>Tax configuration</h2>
           <Row label="GST rate" value={pct(tax.gstRate)} />
           <Row label="TDS rate (194-O)" value={pct(tax.tdsRate)} />
           <Row label="TCS rate (§52)" value={pct(tax.tcsRate)} />
@@ -56,7 +69,7 @@ export default function AdminGstSettings() {
         </Card>
 
         <Card>
-          <div className="text-sm font-semibold mb-2">Invoice configuration</div>
+          <h2 className={`${H2} !mb-2`}>Invoice configuration</h2>
           <Row label="Fiscal year" value={inv.fiscalYear} />
           {inv.series && Object.entries(inv.series).map(([k, v]) => (
             <Row key={k} label={`${k} series`} value={`${v.prefix} (${v.code})`} />
@@ -64,7 +77,7 @@ export default function AdminGstSettings() {
         </Card>
 
         <Card>
-          <div className="text-sm font-semibold mb-2">Integrations</div>
+          <h2 className={`${H2} !mb-2`}>Integrations</h2>
           <Row label="GST portal / GSP" value={<Badge tone={itg.gstPortal ? 'ok' : 'neutral'}>{itg.gstPortal ? 'connected' : 'not connected'}</Badge>} />
           <Row label="E-invoicing" value={<Badge tone={itg.eInvoicing ? 'ok' : 'neutral'}>{itg.eInvoicing ? 'on' : 'off'}</Badge>} />
           <Row label="E-way bill" value={<Badge tone={itg.eWayBill ? 'ok' : 'neutral'}>{itg.eWayBill ? 'on' : 'off'}</Badge>} />
@@ -72,7 +85,7 @@ export default function AdminGstSettings() {
         </Card>
       </div>
 
-      {d.note && <div className="text-xs adm-t3 mt-4">{d.note}</div>}
+      {d.note && <div className="text-[12px] adm-t3">{d.note}</div>}
     </div>
   );
 }

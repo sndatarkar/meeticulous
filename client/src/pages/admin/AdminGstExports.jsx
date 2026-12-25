@@ -4,9 +4,10 @@
 // period reuses its stored pack.
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { PageHeader, Card, Badge, Btn, Skeleton } from '../../components/admin/ui';
+import { PageHeader, Card, Badge, Btn, Table, Pager, usePaged, TableSkeleton } from '../../components/admin/ui';
 import { adminGstExports, adminGstCreateExport, adminGstDownloadExport } from '../../services/api';
-import { inr, num, PeriodFilter, defaultPeriod, periodParams } from './gstShared';
+import { inr, num, PeriodFilter, defaultPeriod, periodParams, GstTabs } from './gstShared';
+import { Empty, H2, LoadError } from './pageBits';
 
 const MODE_TO_PACK = { month: 'monthly', quarter: 'quarterly', annual: 'annual' };
 const TONE = { complete: 'ok', running: 'info', pending: 'neutral', failed: 'danger' };
@@ -16,12 +17,13 @@ export default function AdminGstExports() {
   const [period, setPeriod] = useState(defaultPeriod);
   const [runs, setRuns] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState('');
 
   const load = useCallback(async () => {
-    setLoading(true);
+    setLoading(true); setFailed(false);
     try { setRuns((await adminGstExports()).data.exports || []); }
-    catch (e) { toast.error(e.response?.data?.message || 'Failed to load exports'); }
+    catch (e) { toast.error(e.response?.data?.message || 'Failed to load exports'); setFailed(true); }
     finally { setLoading(false); }
   }, []);
 
@@ -51,12 +53,26 @@ export default function AdminGstExports() {
     }
   };
 
+  const { rows, pager } = usePaged(runs);
+  const columns = [
+    { key: 'name', label: 'Name', render: (r) => <span className="font-semibold adm-t1">{r.name}</span> },
+    { key: 'pack_type', label: 'Type', className: 'capitalize' },
+    { key: 'record_count', label: 'Records', className: 'text-right tabular-nums', render: (r) => (r.record_count != null ? num(r.record_count) : '—') },
+    { key: 'taxable_total', label: 'Taxable', className: 'text-right tabular-nums', render: (r) => (r.taxable_total != null ? inr(r.taxable_total) : '—') },
+    { key: 'gst_total', label: 'GST', className: 'text-right tabular-nums', render: (r) => (r.gst_total != null ? inr(r.gst_total) : '—') },
+    { key: 'generated_at', label: 'Generated', className: 'whitespace-nowrap', render: (r) => fmt(r.generated_at) },
+    { key: 'status', label: 'Status', render: (r) => <Badge tone={TONE[r.status] || 'neutral'}>{r.status}</Badge> },
+    { key: 'download', label: '', className: 'text-right', render: (r) => r.status === 'complete' && <Btn variant="outline" size="sm" icon="download" onClick={() => download(r.id)}>Download</Btn> },
+  ];
+
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader title="CA & Accounting Exports" subtitle="Generate a complete GST pack for your CA — zipped registers, working papers & summary" />
 
-      <Card className="mb-4">
-        <div className="text-sm font-semibold mb-3">Generate a pack</div>
+      <GstTabs />
+
+      <Card>
+        <h2 className={`${H2} !mb-3`}>Generate a pack</h2>
         <div className="flex flex-wrap items-end gap-3">
           <PeriodFilter value={period} onChange={setPeriod} />
           <Btn variant="primary" size="sm" disabled={!!busy} onClick={() => generate(MODE_TO_PACK[period.mode] || 'monthly')}>
@@ -66,53 +82,21 @@ export default function AdminGstExports() {
             {busy === 'full' ? 'Generating…' : 'Generate Full Accounting Pack (FY)'}
           </Btn>
         </div>
-        <div className="text-xs adm-t3 mt-3">
+        <div className="text-[12px] adm-t3 mt-3">
           The Full Accounting Pack covers the whole financial year and adds a financial-transactions file for your accountant.
           GSTR-1/3B files are working papers, not government filing files.
         </div>
       </Card>
 
-      <div className="text-sm font-semibold mb-2">Export history</div>
-      {loading ? (
-        <div className="space-y-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-12" />)}</div>
-      ) : !runs.length ? (
-        <div className="adm-card rounded-md py-16 text-center adm-t3">No exports yet — generate one above.</div>
-      ) : (
-        <Card className="!p-0 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="adm-table w-full text-sm">
-              <thead>
-                <tr className="text-[12px] adm-t3 border-b adm-border">
-                  <th className="text-left px-4 py-3">Name</th>
-                  <th className="text-left px-4 py-3">Type</th>
-                  <th className="text-right px-4 py-3">Records</th>
-                  <th className="text-right px-4 py-3">Taxable</th>
-                  <th className="text-right px-4 py-3">GST</th>
-                  <th className="text-left px-4 py-3">Generated</th>
-                  <th className="text-left px-4 py-3">Status</th>
-                  <th className="text-left px-4 py-3"></th>
-                </tr>
-              </thead>
-              <tbody className="tabular-nums">
-                {runs.map((r) => (
-                  <tr key={r.id} className="border-b adm-border last:border-0">
-                    <td className="px-4 py-3">{r.name}</td>
-                    <td className="px-4 py-3 capitalize">{r.pack_type}</td>
-                    <td className="px-4 py-3 text-right">{r.record_count != null ? num(r.record_count) : '—'}</td>
-                    <td className="px-4 py-3 text-right">{r.taxable_total != null ? inr(r.taxable_total) : '—'}</td>
-                    <td className="px-4 py-3 text-right">{r.gst_total != null ? inr(r.gst_total) : '—'}</td>
-                    <td className="px-4 py-3 whitespace-nowrap adm-t3">{fmt(r.generated_at)}</td>
-                    <td className="px-4 py-3"><Badge tone={TONE[r.status] || 'neutral'}>{r.status}</Badge></td>
-                    <td className="px-4 py-3">
-                      {r.status === 'complete' && <Btn variant="outline" size="sm" onClick={() => download(r.id)}>Download</Btn>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
+      <section>
+        <h2 className={`${H2} !mb-3`}>Export history</h2>
+        {loading ? <TableSkeleton rows={4} cols={7} />
+          : failed ? <LoadError onRetry={load}>Could not load the export history.</LoadError>
+            : (
+              <Table columns={columns} rows={rows} rowKey={(r) => r.id} empty={<Empty>No exports yet — generate one above.</Empty>}
+                footer={<Pager {...pager} noun="exports" />} />
+            )}
+      </section>
     </div>
   );
 }
