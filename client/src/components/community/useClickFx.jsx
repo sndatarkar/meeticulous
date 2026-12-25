@@ -9,7 +9,7 @@ const MAROON = 'var(--mt-maroon)';
 const GOLD = 'var(--mt-marigold)';
 
 // Particles sit at fixed offsets rather than random ones: a burst that lands differently
-// every time reads as a glitch. [class, dx, dy, colour, size, delay]
+// every time reads as a glitch. [class, dx, dy, colour, size, delay, angle (streaks)]
 const PARTICLES = {
   like: [
     ['fx-ring'], ['fx-ring fx-ring--soft'],
@@ -26,10 +26,24 @@ const PARTICLES = {
     ['fx-ribbon'],
     ['fx-star', 0, -18, GOLD, 0, 0], ['fx-star', 13, -13, PINK, 0, 45], ['fx-star', -13, -13, ROSE, 0, 45],
   ],
+  // The blog article reactions (its heart plays `like`).
+  fire: [
+    ['fx-dot', -7, -24, GOLD, 5, 40], ['fx-dot', 6, -28, ROSE, 4.5, 0], ['fx-dot', 12, -20, PINK, 4, 70],
+    ['fx-dot', -12, -17, MAROON, 3.5, 85], ['fx-dot', 1, -22, GOLD, 3.5, 100],
+  ],
+  idea: [
+    ['fx-streak', 0, -24, GOLD, 0, 0, 90], ['fx-streak', -17, -17, PINK, 0, 20, 45], ['fx-streak', 17, -17, PINK, 0, 20, -45],
+    ['fx-streak', -23, -2, ROSE, 0, 50, 0], ['fx-streak', 23, -2, ROSE, 0, 50, 0],
+  ],
+  okay: [['fx-dot', -22, 0, PINK, 4.5, 0], ['fx-dot', 22, 0, PINK, 4.5, 0]],
+  question: [
+    ['fx-echo', 12, -17, PINK, 5, 0], ['fx-echo', 19, -12, ROSE, 4, 65], ['fx-echo', 7, -23, MAROON, 3.5, 100],
+  ],
+  sad: [['fx-dot', 6, 21, PINK, 5.5, 60]],
 };
 
-const vars = ([, dx, dy, col, sz, del]) => (dx === undefined ? undefined : {
-  '--dx': `${dx}px`, '--dy': `${dy}px`, '--col': col, '--del': `${del}ms`, ...(sz && { '--sz': `${sz}px` }),
+const vars = ([, dx, dy, col, sz, del, rot]) => (dx === undefined ? undefined : {
+  '--dx': `${dx}px`, '--dy': `${dy}px`, '--col': col, '--del': `${del}ms`, ...(sz && { '--sz': `${sz}px` }), ...(rot !== undefined && { '--rot': `${rot}deg` }),
 });
 
 // Plays a click effect on a community icon, independent of any request: the effect answers

@@ -339,7 +339,7 @@ const freeDownload = async (req, res) => {
     if (!buyerId) {
       const otpResult = await otpStore.verifyContact({ email: buyerEmail, phone: buyer_phone, otp });
       if (!otpResult.valid) {
-        return res.status(400).json({ message: 'Invalid or expired code' });
+        return res.status(400).json({ message: 'Invalid or expired code', field: 'otp' });
       }
     }
 
@@ -683,7 +683,7 @@ const resendDownloadLink = async (req, res) => {
     const owns = purchase && req.user?.id && purchase.buyer_id && req.user.id === purchase.buyer_id;
     if (!owns) {
       const otpResult = await otpStore.verify(buyerEmail, otp);
-      if (!otpResult.valid) return res.status(400).json({ message: otpResult.reason || 'Invalid or expired code' });
+      if (!otpResult.valid) return res.status(400).json({ message: otpResult.reason || 'Invalid or expired code', field: 'otp' });
     }
 
     const genericOk = { message: 'If a purchase exists for that email, a fresh download link is on its way.' };
