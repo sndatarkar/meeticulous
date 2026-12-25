@@ -79,15 +79,15 @@ Goods         Guest pays  =  price
 **The guest pays the same total whatever plan the host is on** — the Platform Fee is constant
 and the commission is taken from the host's side, never added to the guest price.
 
-Reference (`E = ₹1,000` appointment, gateway ~2%, PAN on file, not GST-registered — same as `/host-fees` §5):
+Reference (`E = ₹1,000` appointment, gateway 2.36%, PAN on file, not GST-registered — same as `/host-fees` §5):
 
 | | Pro | Starter |
 |---|---|---|
 | Guest pays | ₹1,010.00 | ₹1,010.00 |
 | − commission | — | ₹90.00 (incl. GST ₹13.73) |
-| − gateway (~2%) | ₹20.20 | ₹20.20 |
+| − gateway (2.36%) | ₹23.84 | ₹23.84 |
 | − TDS | ₹1.00 | ₹1.00 |
-| **Host receives** | **₹978.80** | **₹888.80** |
+| **Host receives** | **₹975.16** | **₹885.16** |
 
 TDS and TCS are the government's, deposited against the host's PAN and claimable in the
 host's returns — not Meeticulous's revenue.
@@ -119,13 +119,13 @@ payment**. Keep the checkout disclosure in step with the Refund Policy.
 **The host keeps the part of the price that is not refunded** (Host Agreement cl 12.5): that share,
 less the same share of commission, TDS and TCS, less the **whole** gateway charge, which the host
 bears on appointments. It pays out on the normal date (session end + 24 h). ₹1,000 booking, gateway
-₹20.20, host without GSTIN:
+₹23.84, host without GSTIN:
 
 | Guest cancels | Refund | Starter host gets | Pro host gets |
 |---|---|---|---|
 | 24 h or more | ₹1,000 | ₹0 (platform bears the gateway charge) | ₹0 |
-| 6 to 24 h | ₹500 | ₹434.30 | ₹479.30 |
-| Under 6 h, or no-show | ₹0 | ₹888.80 | ₹978.80 |
+| 6 to 24 h | ₹500 | ₹430.66 | ₹475.66 |
+| Under 6 h, or no-show | ₹0 | ₹885.16 | ₹975.16 |
 
 The windows are the tiers saved on the booking, not fixed hours. In code: `server/lib/hostPayoutDue.js`.
 Such a booking is `status='cancelled'` with `settlement_status='eligible_for_settlement'`; the
