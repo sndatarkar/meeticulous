@@ -570,8 +570,8 @@ export const HomeLayout = ({ content }) => {
       {/* Homepage only: free / Pro path, just above the prices it explains. */}
       {beforePricing}
 
-      {/* ════════════ PRICING (home-only notebook cards — Starter + Pro) ════════════
-         /pricing and the other pages keep the shared PricingCards. */}
+      {/* ════════════ PRICING (the same Starter and Pro cards as /pricing) ════════════
+         The profession pages keep the shared PricingCards. */}
       <section id="pricing" className="px-5 pb-12 pt-20 sm:px-8 lg:pb-16 lg:pt-28">
         <div className="mx-auto max-w-6xl">
           <Reveal as="h2" className="text-center text-4xl font-extrabold leading-tight text-maroon sm:text-5xl">

@@ -18,7 +18,7 @@
   vertical-align: middle;
 }
 .dial:focus-within { border-color: var(--mt-maroon); }
-.calc-say .dial input { /* beats the 16px phone rule for form fields */
+.calc-say .dial input[inputmode][aria-label] { /* attributes only to beat the 16px phone rule in index.css; this text is never smaller */
   padding: 0;
   border: 0;
   background: none;
