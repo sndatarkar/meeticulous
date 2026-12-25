@@ -52,6 +52,6 @@ Stuck on a step? Reach us from the [Help](/help) page.
 
 **Can I book my own service?** No — you can't book your own service from your own host account; the system blocks it. To test your booking flow, open your page from a different phone number or a guest account.
 
-**Do I need KYC to start?** No. You can onboard, publish services, and take bookings without KYC — it's only needed before **payouts** can reach your bank. Add your **PAN** before your first paid booking, though: without one, TDS is withheld at 5% instead of 0.1%. See [KYC and identity verification](/help/docs/kyc-and-verification).
+**Do I need KYC to start?** No. You can onboard, publish services, and take bookings without KYC — it's only needed before **payouts** can reach your bank. Add your **PAN** before your first paid booking, though: without one, TDS is withheld at {{tdsNoPan}} instead of {{tds}}. See [KYC and identity verification](/help/docs/kyc-and-verification).
 
 **Stuck during onboarding?** Reach us from the [Help](/help) page (chat, WhatsApp or email) and mention the screen you're on.

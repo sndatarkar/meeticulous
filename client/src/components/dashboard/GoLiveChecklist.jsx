@@ -60,7 +60,7 @@ export default function GoLiveChecklist({ kyc, hasPaidService, username }) {
       Icon: ShieldCheck,
       title: 'Verify to get paid',
       subtitle: moneyWaiting
-        ? `${rupees(kyc.pending_earnings)} is waiting — finish KYC to withdraw.`
+        ? `${rupees(kyc.pending_earnings)} is waiting — finish KYC to get paid.`
         : kycDone ? 'Verification in progress or complete.' : 'A one-time PAN & bank check.',
       to: '/dashboard/kyc',
       cta: 'Verify now',

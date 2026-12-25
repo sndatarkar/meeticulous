@@ -5,7 +5,7 @@
  * presentation-only. Display/illustration only — real pricing is server-side.
  */
 import { computeMorBreakdown, CALC_PLANS, DEFAULT_GST_RATE } from './morPricing';
-import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT } from '../data/plans';
+import { PREMIUM_PLAN, STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, GATEWAY_RATE, TDS_RATE } from '../data/plans';
 import { CHECKED_LABEL } from '../data/competitors';
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
@@ -38,10 +38,10 @@ export function bookingsBelowBand(price, n, bandInr) {
 // up to its band and 3% after it.
 function appointmentMonth(plan, earning, perMonth) {
   const base = computeMorBreakdown({ targetEarning: earning, ...plan.charge, gstRate: DEFAULT_GST_RATE });
-  if (!plan.band) return { base, gross: base.hostConsideration * perMonth };
+  if (!plan.band) return { base, gross: base.hostExact * perMonth };
   const below = bookingsBelowBand(earning, perMonth, plan.band.inr);
   const above = computeMorBreakdown({ targetEarning: earning, ...plan.charge, commissionRate: plan.band.rateAbove, gstRate: DEFAULT_GST_RATE });
-  return { base, gross: base.hostConsideration * below + above.hostConsideration * (perMonth - below) };
+  return { base, gross: base.hostExact * below + above.hostExact * (perMonth - below) };
 }
 
 /**
@@ -119,13 +119,14 @@ export function proBandCommissionPerYear(earning, sessionsPerMonth) {
 }
 
 // The comparison bar (spec §4 item 11): "a platform charging 10% + transaction
-// fee" — 12% of everything the host sells, appointments and goods alike. Same
-// 0.1% TDS as on Meeticulous (any e-commerce operator deducts it). Never a winner.
-export const OTHER_PLATFORM = { key: 'other', name: 'Typical platform', label: 'a platform charging 10% + transaction fee', rate: 0.12 };
+// fee" — 10% plus the same 2.36% gateway charge, on everything the host sells,
+// appointments and goods alike. Same TDS as on Meeticulous (any e-commerce operator
+// deducts it). Never a winner.
+export const OTHER_PLATFORM = { key: 'other', name: 'Typical platform', label: 'a platform charging 10% + transaction fee', rate: 0.10 + GATEWAY_RATE };
 export function otherPlatformAnnual(earning, sessionsPerMonth, goodsMonthly = 0) {
   const sales = (Math.max(0, Number(earning) || 0) * annualBookings(sessionsPerMonth))
     + Math.max(0, Number(goodsMonthly) || 0) * 12;
-  return round2(sales * (1 - OTHER_PLATFORM.rate - 0.001));
+  return round2(sales * (1 - OTHER_PLATFORM.rate - TDS_RATE));
 }
 
 // Topmate's published fees, as stated in the pricing FAQ on topmate.io (checked

@@ -24,6 +24,7 @@ import { useRegisterRefresh } from "../components/dashboard/ui/refreshContext";
 import { isFreePlan } from "../utils/themeUtils";
 import { toastError } from '../utils/toastError';
 import { formatInr } from '../utils/membershipPricing';
+import { PRICES } from '../data/plans.js';
 
 const fmtDate = (iso) =>
   new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });

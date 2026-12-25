@@ -35,9 +35,10 @@ const Earnings = () => {
   // Commission paid — drives the free→Pro CommissionMeter. Non-blocking: on error
   // it stays 0 and the meter simply doesn't show (same pattern as the dashboard home).
   const [commissionPaid, setCommissionPaid] = useState(0);
+  const [proSaving, setProSaving] = useState(null);
   useEffect(() => {
     getHostNudges()
-      .then(({ data }) => setCommissionPaid(Number(data?.commissionPaid) || 0))
+      .then(({ data }) => { setCommissionPaid(Number(data?.commissionPaid) || 0); setProSaving(data?.proSaving ?? null); })
       .catch(() => {});
   }, []);
 
@@ -96,7 +97,7 @@ const Earnings = () => {
       <PageHeader title="Earnings" subtitle="Track your revenue and per-service performance." />
 
       {/* The commission a free host has paid is sharpest right here, on the money page. */}
-      <CommissionMeter commissionPaid={commissionPaid} isFree={isFreePlan(user?.plan)} src="earnings" />
+      <CommissionMeter commissionPaid={commissionPaid} proSaving={proSaving} isFree={isFreePlan(user?.plan)} src="earnings" />
 
       {/* Period scope — filters both the trend chart and the per-service breakdown */}
       <SegmentedControl

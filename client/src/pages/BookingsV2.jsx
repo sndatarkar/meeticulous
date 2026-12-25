@@ -42,6 +42,7 @@ import { RescheduleModal } from './Bookings';
 import { focusBooking, whenWord } from './TodayV2';
 import { toastError } from '../utils/toastError';
 import useHeldLayout from '../hooks/useHeldLayout';
+import { PRICES } from '../data/plans.js';
 
 const DAY = 86_400_000;
 const lower = (s) => String(s || '').toLowerCase();

@@ -5,9 +5,11 @@
 import { Check, CreditCard, IndianRupee, Infinity as Unlimited, Landmark, Smartphone, UserRound } from 'lucide-react';
 import { PLATFORM_FEE_INR } from '../../../data/plans';
 import { FREE, MONTHLY, PREM, YEARLY, commission, inr } from './facts';
+import { PRICES } from '../../../data/plans.js';
+import { EXAMPLE_PAYOUTS } from '../../../lib/morPricing.js';
 
 // The worked example in "Every fee, written down": the text and the receipt read the same figures.
-export const EXAMPLE = { price: '₹1,000', gateway: '~2%', tds: '0.1%', tcs: '0.5%', payout: '₹978.80' };
+export const EXAMPLE = { price: '₹1,000', gateway: `About ${PRICES.gateway}`, tds: PRICES.tds, tcs: PRICES.tcs, payout: EXAMPLE_PAYOUTS.pro };
 
 const PRICE = 'block whitespace-nowrap font-display font-extrabold leading-none tracking-[-0.03em]';
 

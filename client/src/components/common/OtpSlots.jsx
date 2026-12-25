@@ -1,4 +1,9 @@
 import { useRef, useState } from 'react';
+import './otpSlots.css';
+
+// How long each answer takes to read: the shake, and six slots turning green one by one.
+export const OTP_BAD_MS = 500;
+export const OTP_GOOD_MS = 750;
 
 /**
  * OTP entry rendered as separate digit slots (Loop & Slot).
@@ -9,6 +14,9 @@ import { useRef, useState } from 'react';
  * `e.target.value`, native paste, `.value` readback, and placeholder/label/id
  * passthrough. Native `autoComplete="one-time-code"` gives mobile OTP autofill
  * for free. Callers still own filtering/slicing and auto-submit.
+ *
+ * `status`: 'bad' = the code was wrong (slots go red and shake once), 'good' = the server
+ * accepted it (slots go green one by one). Never 'good' before the server has said yes.
  *
  * ponytail: fake slots over one input, not a 6-input rewrite — same reason the
  * auth/booking OTP tests pass unchanged.
@@ -23,6 +31,7 @@ export default function OtpSlots({
   disabled = false,
   'aria-label': ariaLabel,
   className = '',
+  status = '',
 }) {
   const inputRef = useRef(null);
   const [focused, setFocused] = useState(false);
@@ -36,7 +45,8 @@ export default function OtpSlots({
     >
       {/* Real input: transparent, full-area, source of truth for every caller + test.
           The `!` classes beat the app-wide text-field border and focus ring: the six slots are
-          the only frame, never a border around the group (BRAND_RULES). */}
+          the only frame, never a border around the group (BRAND_RULES). The placeholder is
+          see-through too: drawn as one string, it ran across the first two slots. */}
       <input
         ref={inputRef}
         id={id}
@@ -52,16 +62,17 @@ export default function OtpSlots({
         onChange={onChange}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className="absolute inset-0 w-full h-full !border-0 !bg-transparent !shadow-none !outline-none text-transparent caret-transparent z-10 disabled:cursor-not-allowed"
+        className="absolute inset-0 w-full h-full !border-0 !bg-transparent !shadow-none !outline-none text-transparent placeholder:!text-transparent caret-transparent z-10 disabled:cursor-not-allowed"
       />
       {/* Display boxes (presentation only). */}
-      <div className="flex justify-center gap-2 sm:gap-3" aria-hidden="true">
+      <div className={`otp-slots flex justify-center gap-2 sm:gap-3 ${status ? `is-${status}` : ''}`} aria-hidden="true">
         {Array.from({ length }).map((_, i) => {
           const filled = i < digits.length;
           const isActive = focused && !disabled && i === activeIndex;
           return (
             <div
               key={i}
+              style={{ '--slot': i }}
               className={[
                 'flex items-center justify-center',
                 'flex-1 min-w-0 max-w-11 h-14 sm:max-w-12 sm:h-16 rounded-lg border-2 transition-colors duration-150',
