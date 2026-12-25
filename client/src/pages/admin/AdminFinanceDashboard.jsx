@@ -14,7 +14,7 @@ const inr = (n) =>
 const MAIN = [
   { key: 'gross_collections',           label: 'Gross Collections',       hint: 'All guest and host payments received', icon: 'card',
     info: 'Everything paid through Meeticulous: bookings paid by guests and plans paid by hosts. Most of it belongs to hosts, not to the platform.' },
-  { key: 'net_revenue',                 label: 'Net Revenue',             hint: 'Fee + commission + subscription − platform-borne charges', icon: 'rupee', iconColor: 'green',
+  { key: 'net_revenue',                 label: 'Net Revenue',             hint: 'Fee + commission + subscription − charges we paid', icon: 'rupee', iconColor: 'green',
     info: 'What the platform earns after the charges it bears itself. GST and host money are not in it.' },
   { key: 'available_business_cash',     label: 'Available Business Cash', hint: 'Bank − host payables − GST liability', icon: 'wallet',
     info: 'What would be left in the bank after paying every host and setting GST aside.' },
@@ -32,7 +32,8 @@ const GROUPS = [
   { title: 'Bank and Razorpay', icon: 'card', cards: [
     { key: 'bank_balance',                   label: 'Bank',                      hint: 'Per ledger (bank transfers recorded)' },
     { key: 'razorpay_receivable',            label: 'Razorpay Receivable',       hint: 'Collected by Razorpay, not yet in bank' },
-    { key: 'razorpay_charges_orders',        label: 'Razorpay Charges (Orders)', hint: 'Host-borne gateway fees' },
+    { key: 'razorpay_charges_orders',        label: 'Razorpay Charges (Orders)', hint: 'All appointment gateway fees, whoever paid them' },
+    { key: 'razorpay_charges_orders_platform', label: 'Order Charges We Paid', hint: 'Part of net revenue: goods and all-in appointments' },
     { key: 'razorpay_charges_subscriptions', label: 'Razorpay Charges (Subs)',   hint: 'Platform-borne gateway fees' },
   ] },
 ];

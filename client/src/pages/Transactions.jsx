@@ -5,6 +5,8 @@ import {
 } from "lucide-react";
 import { getTransactions } from "../services/api";
 import toast from "react-hot-toast";
+import { Link } from "react-router-dom";
+import { feeLines, listedPrice, taxNote } from "./money/moneyModel";
 import {
   Modal, EmptyState, ErrorState, Skeleton, fmtMoney, cn,
 } from "../components/dashboard/ui";
@@ -106,6 +108,7 @@ const Section = ({ icon: Icon, title, children }) => (
 
 const Detail = ({ tx }) => {
   const isFree = tx.services?.price === 0;
+  const allIn = tx.all_in === true ? feeLines(tx) : null; // same lines as the Money drawer
   const pg = Math.round(((Number(tx.razorpay_fee_actual) || 0) + (Number(tx.razorpay_tax_actual) || 0)) * 100) / 100;
   return (
     <div>
@@ -148,15 +151,18 @@ const Detail = ({ tx }) => {
             <Row label="Service price" value="Free" />
           ) : (
             <>
-              <Row label="Service price" value={fmtMoney(tx.services?.price, { decimals: true })} />
-              {Number(tx.commission_applied) > 0 && (
+              {allIn ? allIn.map((l) => (
+                <Row key={l.label} value={l.note || fmtMoney(Math.abs(l.value), { decimals: true })}
+                  label={l.to ? <Link to={l.to} className="font-semibold text-primary underline underline-offset-2">− {l.label}</Link> : `${l.value < 0 ? "− " : ""}${l.label}`} />
+              )) : <Row label="Service price" value={fmtMoney(tx.service_price ?? tx.services?.price, { decimals: true })} />}
+              {!allIn && Number(tx.commission_applied) > 0 && (
                 <Row label="− Commission" value={fmtMoney(tx.commission_applied, { decimals: true })} />
               )}
-              {pg > 0 && <Row label="− Payment gateway" value={fmtMoney(pg, { decimals: true })} />}
-              {Number(tx.tds_amount) > 0 && (
+              {!allIn && pg > 0 && <Row label="− Payment gateway" value={fmtMoney(pg, { decimals: true })} />}
+              {!allIn && Number(tx.tds_amount) > 0 && (
                 <Row label="− TDS (194-O)" value={fmtMoney(tx.tds_amount, { decimals: true })} />
               )}
-              {Number(tx.tcs_amount) > 0 && (
+              {!allIn && Number(tx.tcs_amount) > 0 && (
                 <Row label="− TCS (GST §52)" value={fmtMoney(tx.tcs_amount, { decimals: true })} />
               )}
               <div className="mt-1 flex items-center justify-between border-t border-maroon/10 pt-2">
@@ -175,7 +181,7 @@ const Detail = ({ tx }) => {
             </>
           )}
           <p className="mt-2 text-[10px] leading-snug text-ink/40">
-            Payment advice, not a tax invoice. TDS &amp; TCS are deposited with the government against your PAN — claim credit when you file.
+            Payment advice, not a tax invoice. {allIn?.some((l) => l.to) ? taxNote(allIn) : "TDS & TCS are deposited with the government against your PAN — claim credit when you file."}
           </p>
         </Section>
 
@@ -284,7 +290,7 @@ const TxRow = ({ tx, onView }) => {
         <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">Booking</span>
       </td>
       <td className="whitespace-nowrap px-4 py-2.5">
-        <p className="text-sm font-bold text-ink">{isFree ? "Free" : fmtMoney(tx.services?.price, { decimals: true })}</p>
+        <p className="text-sm font-bold text-ink">{isFree ? "Free" : fmtMoney(listedPrice(tx), { decimals: true })}</p>
         {!isFree && <p className="text-[11px] text-primary">nets {fmtMoney(tx.vendor_amount, { decimals: true })}</p>}
       </td>
       <td className="whitespace-nowrap px-4 py-2.5">
@@ -383,7 +389,7 @@ const Transactions = ({ embedded = false } = {}) => {
         return [
           fmtDate(d), fmtTime(d), tx.guest_name || "Guest", tx.guest_email || "",
           tx.services?.title || "", "Booking",
-          tx.services?.price ?? "", tx.vendor_amount ?? "",
+          listedPrice(tx) ?? "", tx.vendor_amount ?? "",
           paymentMethod(tx), statusLabel(tx),
         ].map(esc).join(",");
       });

@@ -6,7 +6,7 @@
  *
  * Before this, ONLY verifyPayment finalised a paid booking correctly: it flipped
  * unpaid→paid/confirmed AND recomputed vendor_amount with the real Razorpay fee
- * subtracted AND posted the ORDER_PAYMENT ledger entry. The webhook and the
+ * subtracted (host-borne bookings; an all-in one keeps its stored amount) AND posted the ORDER_PAYMENT ledger entry. The webhook and the
  * booking-payment reconciler only flipped the status flags — so a booking
  * confirmed via the webhook/reconciler (the norm for redirect-based UPI flows)
  * kept its provisional vendor_amount (computed at creation with razorpayFee=0),
@@ -20,7 +20,8 @@
 
 const { supabaseAdmin } = require('../config/supabase');
 const {
-  calculateVendorPayout, calculateTds, calculateTcs, calculateCommissionTaxable, resolveBookingServicePrice,
+  calculateVendorPayout, calculateAllInPayout, calculateTds, calculateTcs, calculateCommissionTaxable, resolveBookingServicePrice,
+  borneWithholding, isAllInBooking, WITHHOLDING_DEFAULTS,
 } = require('../lib/pricingEngine');
 const { keepsPayout, splitPolicyRefund } = require('../lib/hostPayoutDue');
 
@@ -44,7 +45,9 @@ async function finalizeBookingCapture({ bookingId, paymentId, feePaise, taxPaise
   // (found on a live booking, 2026-12-15).
   const BASE_COLS = 'commission_applied, commission_gst, commission_taxable, tds_amount, tcs_amount, platform_fee_amount, platform_fee_gst, customer_total, host_id, services(price)';
   const read = (cols) => supabaseAdmin.from('bookings').select(cols).eq('id', bookingId).single();
-  let { data: bk, error: bkErr } = await read(`${BASE_COLS}, service_price, discount_amount, platform_fee_gross`);
+  const COLS = `${BASE_COLS}, vendor_amount, service_price, discount_amount, platform_fee_gross`;
+  let { data: bk, error: bkErr } = await read(`${COLS}, all_in`);
+  if (bkErr && isMissingCol(bkErr)) ({ data: bk, error: bkErr } = await read(COLS)); // v3.283 not applied
   if (bkErr && isMissingCol(bkErr)) ({ data: bk, error: bkErr } = await read(BASE_COLS));
   // PGRST116 = no such row. Any other read error must surface: the payment is
   // already captured, and "no row" reads as "already paid" to the callers.
@@ -69,7 +72,13 @@ async function finalizeBookingCapture({ bookingId, paymentId, feePaise, taxPaise
   const commissionTaxable = snap.commission_taxable != null ? Number(snap.commission_taxable)
     : (commission > 0 ? calculateCommissionTaxable(commission) : 0);
   // commission is GST-inclusive (its GST is inside), so it is NOT re-subtracted here.
-  let vendorAmount = calculateVendorPayout(servicePrice, commission, feeTotal, tds, tcs);
+  // All-in: the payout was fixed when the booking was made. The real payment charge is
+  // recorded below as ours and never moves it.
+  const allIn = isAllInBooking(bk);
+  let vendorAmount;
+  if (!allIn) vendorAmount = calculateVendorPayout(servicePrice, commission, feeTotal, tds, tcs);
+  else if (bk.vendor_amount != null) vendorAmount = Number(bk.vendor_amount);
+  else vendorAmount = calculateAllInPayout(servicePrice, commission, tds, WITHHOLDING_DEFAULTS.tdsRate);
   const ledgerTotal = Number(snap.customer_total) || 0;
   // Defensive invariant (F-02): never credit/transfer a host payout exceeding what the guest paid.
   if (ledgerTotal > 0 && vendorAmount > ledgerTotal) {
@@ -129,6 +138,10 @@ async function finalizeBookingCapture({ bookingId, paymentId, feePaise, taxPaise
         razorpay_tax_actual: tax,
         vendor_amount: vendorAmount,
         customer_total: ledgerTotal,
+        all_in: allIn,
+        borne_withholding: allIn ? borneWithholding({
+          all_in: true, service_price: servicePrice, commission_applied: commission, vendor_amount: vendorAmount, tds_amount: tds, tcs_amount: tcs,
+        }) : 0,
       }),
     });
   }
@@ -200,7 +213,7 @@ async function keptPayoutSplit(bk, amount) {
 async function recordBookingRefund({
   bookingId, paymentId, refundAmount, refundAmountPaise, refundId, reason, reverseTransfer = true,
 }) {
-  const baseCols = 'id, host_id, guest_id, razorpay_payment_id, vendor_amount, commission_taxable, commission_gst, platform_fee_amount, platform_fee_gst, tds_amount, tcs_amount, customer_total, services(price)';
+  const baseCols = 'id, host_id, guest_id, razorpay_payment_id, vendor_amount, commission_applied, commission_taxable, commission_gst, platform_fee_amount, platform_fee_gst, tds_amount, tcs_amount, customer_total, services(price)';
   const fetchBk = (cols) => {
     const q = supabaseAdmin.from('bookings').select(cols);
     return bookingId ? q.eq('id', bookingId).maybeSingle() : q.eq('razorpay_payment_id', paymentId).maybeSingle();
@@ -250,6 +263,7 @@ async function recordBookingRefund({
     platform_fee_gst: Number(bk.platform_fee_gst) || 0,
     tds_amount: Number(bk.tds_amount) || 0,
     tcs_amount: Number(bk.tcs_amount) || 0,
+    borne_withholding: borneWithholding(bk),
     // Host keeps a share: each leg gives back only its share of the refund.
     ...(kept ? kept.legs : {}),
   });
