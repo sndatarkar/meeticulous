@@ -544,9 +544,6 @@
   "pages/Refund.jsx": {
     "offPalette": 5
   },
-  "pages/ResetPassword.jsx": {
-    "rawErrorToast": 1
-  },
   "pages/ReviewPage.jsx": {
     "offPalette": 9,
     "rawErrorToast": 1
