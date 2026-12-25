@@ -1,0 +1,180 @@
+/* The /pricing calculator (YearCalculator.jsx). */
+.calc-say {
+  margin: var(--space-8) 0 0;
+  color: var(--fg-1);
+  font: var(--weight-bold) clamp(22px, 2.6vw, var(--text-h3))/2.15 var(--font-display);
+  letter-spacing: var(--ls-h3);
+}
+.dial {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline: var(--space-2);
+  padding: var(--space-2);
+  border: var(--stroke-hairline) solid var(--border-1);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  line-height: 1;
+  vertical-align: middle;
+}
+.dial:focus-within { border-color: var(--mt-maroon); }
+.calc-say .dial input[inputmode][aria-label] { /* attributes only to beat the 16px phone rule in index.css; this text is never smaller */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mt-maroon);
+  font: inherit;
+  font-size: 1em !important;
+  font-weight: var(--weight-black);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+  outline: none;
+  box-shadow: none;
+}
+.dial button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-round);
+  background: var(--mt-blush);
+  color: var(--mt-maroon);
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.dial button:active { transform: scale(.94); }
+.dial button:disabled { opacity: .4; }
+.dial button:focus-visible, .calc-goods:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.calc-goods {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+  min-height: 44px;
+  margin-top: var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--mt-maroon);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+
+/* Chart and verdict, one object */
+.calc-board {
+  display: grid;
+  margin-top: var(--space-10); /* Rupy stands beside the sentence, behind the top edge */
+  isolation: isolate;
+}
+.calc-chart {
+  min-width: 0;
+  padding: var(--space-8);
+  border: var(--stroke-hairline) solid var(--border-1);
+  border-radius: var(--radius-2xl);
+  background: var(--bg-surface);
+}
+.calc-chart h3 { margin: 0; text-wrap: balance; color: var(--fg-1); font: var(--weight-black) var(--text-h4)/var(--lh-h4) var(--font-display); letter-spacing: var(--ls-h4); }
+.calc-chart dl { display: grid; gap: var(--space-6); margin: var(--space-7) 0 0; padding-top: var(--space-6); border-top: var(--stroke-hairline) solid var(--border-1); }
+.calc-chart dt { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-body-s); font-weight: var(--weight-semibold); color: var(--fg-1); }
+.calc-chart dd { margin: var(--space-2) 0 0; color: var(--fg-2); font-size: var(--text-body-s); line-height: var(--lh-body-s); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.calc-chart dd b { color: var(--fg-1); font: var(--weight-black) var(--text-h3)/1.1 var(--font-display); letter-spacing: var(--ls-h3); }
+.key { display: inline-block; flex: none; width: 20px; height: 4px; border-radius: var(--radius-pill); }
+.key--starter { background: var(--mt-rose); }
+.key--pro { background: var(--mt-maroon); }
+
+.race { margin-top: var(--space-8); }
+.race-plot { position: relative; height: 320px; margin: 0 104px 0 60px; }
+.race-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; clip-path: inset(-8px 100% -8px 0); }
+.race[data-seen="true"] svg { clip-path: inset(-8px -8px -8px 0); transition: clip-path 700ms var(--ease-in-out); }
+.race-plot polygon { fill: var(--mt-blush); }
+.race-plot line { stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.race-starter { stroke: var(--mt-rose); }
+.race-pro { stroke: var(--mt-maroon); }
+.race-grid { position: absolute; inset-inline: 0; border-top: var(--stroke-hairline) solid var(--border-1); }
+.race-grid i { position: absolute; right: 100%; padding-right: var(--space-4); transform: translateY(-50%); color: var(--fg-2); font-size: var(--text-caption); font-style: normal; font-variant-numeric: tabular-nums; }
+.race-plot > :is(.race-dot, .race-note, .race-meet, .race-end, .race-tip, .race-hair) { position: absolute; pointer-events: none; }
+.race-dot { width: 14px; height: 14px; margin: -7px; border: var(--stroke-ui) solid var(--bg-surface); border-radius: var(--radius-round); }
+.race-dot--starter { background: var(--mt-rose); }
+.race-dot--pro { background: var(--mt-maroon); }
+.race-note { transform: translate(-50%, -50%); color: var(--mt-maroon); font-size: var(--text-body-s); font-weight: var(--weight-semibold); line-height: 1.35; text-align: center; white-space: nowrap; }
+.race-meet { border-left: var(--stroke-hairline) solid var(--fg-2); }
+.race-meet i { position: absolute; bottom: -7px; left: -7.5px; width: 14px; height: 14px; border: var(--stroke-ui-strong) solid var(--mt-maroon); border-radius: var(--radius-round); background: var(--bg-surface); }
+.race-meet b { position: absolute; bottom: 100%; left: 0; color: var(--fg-1); font-size: var(--text-body-s); font-weight: var(--weight-semibold); white-space: nowrap; }
+.race-meet[data-late="true"] b { right: 0; left: auto; }
+.race-end { padding-left: var(--space-5); transform: translateY(-50%); color: var(--fg-2); font-size: var(--text-body-s); line-height: 1.3; white-space: nowrap; }
+.race-end b { display: block; color: var(--fg-1); font-size: var(--text-body); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.race-hair { inset-block: 0; border-left: var(--stroke-hairline) solid var(--fg-2); }
+.race-tip {
+  top: 0;
+  display: grid;
+  gap: var(--space-2);
+  margin-left: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: var(--stroke-hairline) solid var(--border-1);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--fg-2);
+  font-size: var(--text-body-s);
+  white-space: nowrap;
+}
+.race-tip--left { margin-left: calc(-1 * var(--space-4)); transform: translateX(-100%); }
+.race-tip small { font-size: var(--text-caption); }
+.race-tip > span { display: flex; align-items: center; gap: var(--space-3); }
+.race-tip b { color: var(--fg-1); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.race-plot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair; touch-action: pan-y; }
+.race-plot:has(input:focus-visible) { border-radius: var(--radius-xs); box-shadow: var(--focus-ring); }
+.race-months { display: flex; justify-content: space-between; margin: var(--space-4) 104px 0 60px; color: var(--fg-2); font-size: var(--text-caption); }
+.race-months span { width: 0; white-space: nowrap; display: flex; justify-content: center; }
+
+/* The verdict */
+.calc-win {
+  --win-bg: var(--mt-maroon);
+  --win-fg: var(--fg-on-brand);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-7);
+  border-radius: var(--radius-2xl);
+  color: var(--win-fg);
+}
+.calc-win[data-winner="starter"] { --win-bg: var(--mt-blush); --win-fg: var(--mt-maroon-dark); }
+.calc-win::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--win-bg); transition: background-color var(--dur-base) var(--ease-out); }
+.calc-win > img { position: absolute; z-index: -2; top: -92px; right: var(--space-8); width: auto; height: 160px; }
+.calc-win p { margin: 0; }
+.calc-win__top { font-size: var(--text-body-l); font-weight: var(--weight-semibold); }
+.calc-win .calc-win__sum { margin-block: var(--space-4); font: var(--weight-black) var(--text-display-l)/1 var(--font-display); letter-spacing: var(--ls-display-l); }
+.calc-win .calc-win__sum[data-long="true"] { font-size: var(--text-h1); }
+.calc-win__why { font-size: var(--text-body); line-height: var(--lh-body); text-wrap: pretty; }
+.calc-slots p { text-wrap: balance; font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.calc-slots > div { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--space-2); margin-top: var(--space-4); }
+.calc-slots i { aspect-ratio: 1; border-radius: var(--radius-xs); background: var(--mt-pink); }
+.calc-slots span { grid-column: 1 / -1; font-size: var(--text-body-s); font-weight: var(--weight-semibold); }
+.calc-win__bill { display: grid; justify-items: start; gap: var(--space-4); margin-top: auto; padding-top: var(--space-6); border-top: var(--stroke-hairline) solid color-mix(in srgb, currentColor 22%, transparent); font-size: var(--text-body-s); font-weight: var(--weight-semibold); }
+.calc-win .mt-btn { width: 100%; }
+.calc-foot { margin: var(--space-6) 0 0; color: var(--fg-2); font-size: var(--text-body-s); line-height: var(--lh-body-s); }
+
+@media (hover: hover) and (pointer: fine) {
+  .dial button:hover:not(:disabled) { background: var(--mt-pink); }
+  .calc-goods:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (min-width: 640px) {
+  .calc-chart dl { grid-template-columns: 1fr 1fr; gap: var(--space-8); }
+}
+@media (min-width: 1000px) {
+  .calc-board { grid-template-columns: 1fr 340px; gap: var(--space-4); }
+}
+@media (max-width: 999px) {
+  .calc-board { margin-top: var(--space-8); gap: 112px; }
+}
+@media (max-width: 639px) {
+  .calc-say { line-height: 2.6; }
+  .calc-chart { padding: var(--space-7) var(--space-6); }
+  .race-plot { height: 240px; margin: 0 var(--space-4) 0 48px; }
+  .race-months { margin: var(--space-4) var(--space-4) 0 48px; }
+  .race-months span:nth-child(even) { visibility: hidden; }
+  .race-months span:last-child { justify-content: flex-end; }
+  .race-end, .race-meet b { display: none; }
+  .race-meet { border-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .race[data-seen] svg { clip-path: none; transition: none; }
+}
