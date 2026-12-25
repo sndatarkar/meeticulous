@@ -4,12 +4,28 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import MeetDropdown from '../../components/ui/MeetDropdown';
-import { PageHeader, Card, Badge, Btn, Skeleton } from '../../components/admin/ui';
+import { PageHeader, Badge, Btn, Table, Pager, TableSkeleton, openDetail } from '../../components/admin/ui';
 import { adminGstTransactions, adminGstReportCsv } from '../../services/api';
-import { inr, num, PeriodFilter, defaultPeriod, periodParams, downloadBlob, SOURCE_LABEL } from './gstShared';
+import { inr, PeriodFilter, defaultPeriod, periodParams, downloadBlob, SOURCE_LABEL, GstTabs, TAX_COLUMNS, fmtDate } from './gstShared';
+import { Empty, FIELD, Field, LoadError } from './pageBits';
 
 const LIMIT = 50;
-const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : '—');
+const stream = (r) => SOURCE_LABEL[r.source_type] || r.source_type;
+const COLUMNS = [
+  { key: 'issued_at', label: 'Date', className: '!px-3 whitespace-nowrap', render: (r) => fmtDate(r.issued_at) },
+  { key: 'invoice_number', label: 'Invoice', className: '!px-3 whitespace-nowrap', render: (r) => <span className="font-semibold adm-t1">{r.invoice_number}</span> },
+  { key: 'source_type', label: 'Stream', className: '!px-3 whitespace-nowrap', render: (r) => <Badge tone="neutral">{stream(r)}</Badge> },
+  ...TAX_COLUMNS,
+];
+const rowPanel = (r) => ({
+  title: r.invoice_number, subtitle: `${stream(r)} · ${fmtDate(r.issued_at)}`, icon: 'receipt', value: inr(r.total), caption: 'Invoice total',
+  fields: [
+    { label: 'Buyer', value: r.buyer_name }, { label: 'GSTIN', value: r.buyer_gstin || 'No GSTIN' }, { label: 'Place of supply', value: r.place_of_supply || '—' },
+    { label: 'SAC', value: r.sac_code || '—' }, { label: 'Taxable value', value: inr(r.taxable_value) },
+    { label: 'CGST', value: inr(r.cgst) }, { label: 'SGST', value: inr(r.sgst) }, { label: 'IGST', value: inr(r.igst) },
+  ],
+  actions: [{ label: 'All GST invoices', to: '/admin/gst/invoices' }],
+});
 
 // Seed the period from ?fy/&month/&quarter if we arrived via an overview drill-down.
 function periodFromSearch(sp) {
@@ -28,6 +44,7 @@ export default function AdminGstTransactions() {
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   const query = useCallback(() => {
@@ -39,14 +56,14 @@ export default function AdminGstTransactions() {
   }, [period, filters, page]);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    setLoading(true); setFailed(false);
     try {
       const res = await adminGstTransactions(query());
       setRows(res.data.rows || []);
       setTotal(res.data.total || 0);
     } catch (e) {
       toast.error(e.response?.data?.message || 'Failed to load GST transactions');
-      setRows([]); setTotal(0);
+      setRows([]); setTotal(0); setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -54,7 +71,6 @@ export default function AdminGstTransactions() {
 
   useEffect(() => { load(); }, [load]);
 
-  const totalPages = Math.max(1, Math.ceil(total / LIMIT));
   const setFilter = (patch) => { setPage(1); setFilters((f) => ({ ...f, ...patch })); };
 
   const exportCsv = async () => {
@@ -70,83 +86,36 @@ export default function AdminGstTransactions() {
   };
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader
         title="GST Transactions"
         subtitle="Master GST register — every taxed supply, from the invoices ledger"
-        actions={<Btn variant="outline" size="sm" onClick={exportCsv} disabled={exporting || !rows.length}>{exporting ? 'Exporting…' : 'Export CSV'}</Btn>}
+        actions={<Btn variant="outline" size="sm" icon="download" onClick={exportCsv} disabled={exporting || !rows.length}>{exporting ? 'Exporting…' : 'Export CSV'}</Btn>}
       />
 
-      <div className="flex flex-wrap items-end gap-3 mb-4">
+      <GstTabs />
+
+      <div className="flex flex-wrap items-end gap-3">
         <PeriodFilter value={period} onChange={(v) => { setPage(1); setPeriod(v); }} />
-        <label className="flex flex-col gap-1 text-[12px] adm-t3">
-          Stream
+        <Field label="Stream">
           <MeetDropdown size="sm" ariaLabel="Source" value={filters.source_type} onChange={(v) => setFilter({ source_type: v })}
             options={[{ value: '', label: 'All' }, { value: 'booking', label: 'Booking fee' }, { value: 'subscription', label: 'Subscription' }, { value: 'commission', label: 'Commission' }]} />
-        </label>
-        <label className="flex flex-col gap-1 text-[12px] adm-t3">
-          Buyer GSTIN
-          <input className="fb-input adm-t1 text-sm" value={filters.gstin} placeholder="27ABC…" onChange={(e) => setFilter({ gstin: e.target.value })} />
-        </label>
-        <label className="flex flex-col gap-1 text-[12px] adm-t3">
-          Place of supply
-          <input className="fb-input adm-t1 text-sm w-24" value={filters.pos} placeholder="e.g. 27" onChange={(e) => setFilter({ pos: e.target.value })} />
-        </label>
+        </Field>
+        <Field label="Buyer GSTIN">
+          <input className={FIELD} value={filters.gstin} placeholder="27ABC…" onChange={(e) => setFilter({ gstin: e.target.value })} />
+        </Field>
+        <Field label="Place of supply">
+          <input className={`${FIELD} sm:!w-28`} value={filters.pos} placeholder="e.g. 27" onChange={(e) => setFilter({ pos: e.target.value })} />
+        </Field>
       </div>
 
-      {loading ? (
-        <div className="space-y-2">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-12" />)}</div>
-      ) : !rows.length ? (
-        <div className="adm-card rounded-md py-16 text-center adm-t3">No GST transactions match these filters.</div>
-      ) : (
-        <Card className="!p-0 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="adm-table w-full text-sm tabular-nums">
-              <thead>
-                <tr className="text-[12px] adm-t3 border-b adm-border">
-                  <th className="text-left px-4 py-3">Date</th>
-                  <th className="text-left px-4 py-3">Invoice</th>
-                  <th className="text-left px-4 py-3">Stream</th>
-                  <th className="text-left px-4 py-3">Buyer</th>
-                  <th className="text-left px-4 py-3">GSTIN</th>
-                  <th className="text-right px-4 py-3">POS</th>
-                  <th className="text-right px-4 py-3">Taxable</th>
-                  <th className="text-right px-4 py-3">CGST</th>
-                  <th className="text-right px-4 py-3">SGST</th>
-                  <th className="text-right px-4 py-3">IGST</th>
-                  <th className="text-right px-4 py-3">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id} className="border-b adm-border last:border-0 adm-hoverable">
-                    <td className="px-4 py-3 whitespace-nowrap">{fmtDate(r.issued_at)}</td>
-                    <td className="px-4 py-3 whitespace-nowrap font-medium">{r.invoice_number}</td>
-                    <td className="px-4 py-3 whitespace-nowrap"><Badge tone="neutral">{SOURCE_LABEL[r.source_type] || r.source_type}</Badge></td>
-                    <td className="px-4 py-3 max-w-[180px] truncate" title={r.buyer_name}>{r.buyer_name}</td>
-                    <td className="px-4 py-3 whitespace-nowrap adm-t3">{r.buyer_gstin || '—'}</td>
-                    <td className="px-4 py-3 text-right">{r.place_of_supply || '—'}</td>
-                    <td className="px-4 py-3 text-right">{inr(r.taxable_value)}</td>
-                    <td className="px-4 py-3 text-right">{inr(r.cgst)}</td>
-                    <td className="px-4 py-3 text-right">{inr(r.sgst)}</td>
-                    <td className="px-4 py-3 text-right">{inr(r.igst)}</td>
-                    <td className="px-4 py-3 text-right font-medium">{inr(r.total)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
-
-      <div className="flex items-center justify-between mt-4">
-        <span className="text-sm adm-t3">{num(total)} transactions</span>
-        <div className="flex items-center gap-3">
-          <Btn variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Btn>
-          <span className="text-sm">Page {page} of {totalPages}</span>
-          <Btn variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</Btn>
-        </div>
-      </div>
+      {loading ? <TableSkeleton rows={8} cols={8} />
+        : failed ? <LoadError onRetry={load}>Could not load the GST transactions.</LoadError>
+          : (
+            <Table columns={COLUMNS} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => openDetail(rowPanel(r))}
+              empty={<Empty>No GST transactions match these filters.</Empty>}
+              footer={<Pager page={page} total={total} pageSize={LIMIT} onPage={setPage} noun="transactions" />} />
+          )}
     </div>
   );
 }
