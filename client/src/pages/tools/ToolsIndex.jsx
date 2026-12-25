@@ -30,7 +30,7 @@ const TOOLS = [
     to: "/earnings-calculator",
     icon: Wallet,
     title: "Earnings calculator",
-    desc: `See your annual take-home on each plan, and how much more Pro's ${PRICES.proCut} appointment commission keeps in your pocket.`,
+    desc: `See your annual take-home on each plan after every charge: Starter's ${PRICES.starterCut}, or Pro's ${PRICES.proCut} appointment commission plus the payment charge and tax.`,
   },
 ];
 

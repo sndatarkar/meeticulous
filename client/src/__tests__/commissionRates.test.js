@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   STARTER_COMMISSION_PCT, PRO_COMMISSION_PCT, STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT,
-  PLAN_MATRIX, commissionLines,
+  PLAN_MATRIX, commissionLines, GATEWAY_RATE, TDS_RATE, PRO_SAVING_RATE, PRO_ANNUAL_BREAKEVEN, PRO_MONTHLY_BREAKEVEN,
+  PRO_YEARLY_INR, PRO_MONTHLY_INR,
 } from '../data/plans';
 import { CALC_PLANS } from '../lib/morPricing';
 import { resolvePrices } from './helpers/priceText';
@@ -28,6 +29,17 @@ describe('commission rates', () => {
     const rate = (k) => Number(row.match(new RegExp(`\\b${k}: ([\\d.]+)`))[1]);
     expect(rate('appointments')).toBe(appointments);
     expect([rate('products'), rate('courses'), rate('memberships')]).toEqual([goods, goods, goods]);
+  });
+
+  it('what Pro saves matches the server (server/lib/proSaving.js), so site and emails quote one break-even', () => {
+    const server = read('../server/lib/proSaving.js');
+    expect(Number(server.match(/GATEWAY_RATE = ([\d.]+)/)[1])).toBe(GATEWAY_RATE);
+    const tds = Number(read('../server/lib/pricingEngine.js').match(/WITHHOLDING_DEFAULTS\s*=[\s\S]*?tdsRate:\s*([\d.]+)/)[1]);
+    expect(tds).toBe(TDS_RATE);
+    const rate = STARTER_COMMISSION_PCT / 100 - GATEWAY_RATE - tds;
+    expect(PRO_SAVING_RATE).toBeCloseTo(rate, 10);
+    expect([PRO_ANNUAL_BREAKEVEN, PRO_MONTHLY_BREAKEVEN]).toEqual([Math.ceil(PRO_YEARLY_INR / 12 / rate), Math.ceil(PRO_MONTHLY_INR / rate)]);
+    expect([PRO_ANNUAL_BREAKEVEN, PRO_MONTHLY_BREAKEVEN]).toEqual([1528, 3043]);
   });
 
   it('drive the pricing table and the calculator', () => {

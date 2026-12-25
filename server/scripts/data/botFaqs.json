@@ -115,13 +115,13 @@
   },
   {
     "pattern": "how much is host+?",
-    "answer": "Host+ was an older plan — it's retired. Today there are just two:\n\n- **Starter** — ₹0 forever, 9% per paid appointment (12% on products, courses and memberships)\n- **Pro** — **₹199/month or ₹1,199/year** (about ₹3/day), **0% Meeticulous platform commission on appointments**, with no monthly limit, and 6% on products, courses and memberships\n\nThe 12% / 6% on products, courses and memberships is everything included — gateway fees and taxes are on us; your invoice shows the full breakdown. Prices include GST. Yearly saves 50%. See [both plans](/pricing).",
+    "answer": "Host+ was an older plan — it's retired. Today there are just two:\n\n- **Starter** — ₹0 forever, 9% per paid appointment, which covers the payment charge, GST, TDS and TCS once your PAN is on file (12% on products, courses and memberships)\n- **Pro** — **₹199/month or ₹1,199/year** (about ₹3/day), **0% Meeticulous platform commission on appointments**, with no monthly limit (the payment charge and TDS/TCS come off your payout), and 6% on products, courses and memberships\n\nThe 12% / 6% on products, courses and memberships is everything included, the payment charge and taxes too. Your invoice shows the full breakdown. Prices include GST. Yearly saves 50%. See [both plans](/pricing).",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "how you are better than topmate.io?",
-    "answer": "Meeticulous is built to **run your entire appointment business**, not just sell one-on-one calls.\n\nSome key differences:\n\n- **Works for both online and offline bookings**, not just virtual sessions.\n- **Dedicated booking website** with your own public link and branding.\n- **WhatsApp-first experience** with confirmations and reminders by WhatsApp and email.\n- **Built for recurring service businesses** like clinics, salons, coaches, trainers, photographers, consultants, and studios.\n- **Multiple services, availability, and scheduling** in one place.\n- **0% Meeticulous platform commission on appointments on Pro** (gateway charges and TDS/TCS apply separately).\n- **Made for India**, with phone-first booking and local payment support.\n\nIf you mainly sell advice calls, my pal, Topmate is a solid option. If you run a service business that depends on appointments every day, Meeticulous is built for that.",
+    "answer": "Meeticulous is built to **run your entire appointment business**, not just sell one-on-one calls.\n\nSome key differences:\n\n- **Works for both online and offline bookings**, not just virtual sessions.\n- **Dedicated booking website** with your own public link and branding.\n- **WhatsApp-first experience** with confirmations and reminders by WhatsApp and email.\n- **Built for recurring service businesses** like clinics, salons, coaches, trainers, photographers, consultants, and studios.\n- **Multiple services, availability, and scheduling** in one place.\n- **One 9% on Starter** that covers the payment charge, GST, TDS and TCS. You charge ₹1,000, you get ₹910 (with your PAN on file). Topmate's 10% has GST and the payment charge added to it, so you'd get about ₹858.\n- **0% Meeticulous platform commission on appointments on Pro**. Only the payment charge and TDS/TCS come off your payout.\n- **Made for India**, with phone-first booking and local payment support.\n\nIf you mainly sell advice calls, my pal, Topmate is a solid option. If you run a service business that depends on appointments every day, Meeticulous is built for that.",
     "enabled": true,
     "category": "General"
   },
@@ -133,7 +133,7 @@
   },
   {
     "pattern": "i need money",
-    "answer": "If you're looking to earn money, the fastest way is to **become a host** — set up a service, share your link, and get paid when clients book.\n\nHere's how it works:\n\n**You set your own price.** On **Pro**, Meeticulous takes 0% platform commission on appointments (gateway charges and TDS/TCS still apply). On the free **Starter** plan, a small commission applies per booking instead.\n\n**Payouts are automatic.** Once a guest pays, your share is set aside and released to your bank about 24 hours after the session ends, once your payout KYC is verified.\n\n**Start free, upgrade when you're ready.** The **Starter** plan costs nothing, includes real payments, and has no credit card needed. If you want 0% platform commission on appointments and more features, upgrade to **Pro**.\n\nReady to start? Head to [Become a host](/become-a-host) and sign in with Google — the setup takes about 5 minutes.",
+    "answer": "If you're looking to earn money, the fastest way is to **become a host** — set up a service, share your link, and get paid when clients book.\n\nHere's how it works:\n\n**You set your own price.** On **Pro**, Meeticulous takes 0% platform commission on appointments (only the payment charge and TDS/TCS come off your payout). On the free **Starter** plan it's 9% per booking, and that covers the payment charge, GST, TDS and TCS: you charge ₹1,000, you get ₹910 (with your PAN on file).\n\n**Payouts are automatic.** Once a guest pays, your share is set aside and released to your bank about 24 hours after the session ends, once your payout KYC is verified.\n\n**Start free, upgrade when you're ready.** The **Starter** plan costs nothing, includes real payments, and has no credit card needed. If you want 0% platform commission on appointments and more features, upgrade to **Pro**.\n\nReady to start? Head to [Become a host](/become-a-host) and sign in with Google — the setup takes about 5 minutes.",
     "enabled": true,
     "category": "General"
   },
@@ -157,7 +157,7 @@
   },
   {
     "pattern": "is it free",
-    "answer": "Yep — **Starter is free forever**. No credit card needed.\n\nCatch: a **9% commission** per paid appointment (12% on products, courses and memberships) keeps it free. Want 0% Meeticulous platform commission on appointments? Upgrade to **Pro** (₹199/month or ₹1,199/year, incl. GST).\n\nDetails on the [pricing](/pricing) page.",
+    "answer": "Yep — **Starter is free forever**. No credit card needed.\n\nCatch: we take **9% of each paid appointment** (12% on products, courses and memberships). That covers the payment charge, GST, TDS and TCS: you charge ₹1,000, you get ₹910 (with your PAN on file). Want 0% Meeticulous platform commission on appointments? Upgrade to **Pro** (₹199/month or ₹1,199/year, incl. GST).\n\nDetails on the [pricing](/pricing) page.",
     "enabled": true,
     "category": "General"
   },
@@ -199,13 +199,13 @@
   },
   {
     "pattern": "plans pricing",
-    "answer": "Meeticulous has two plans:\n\n**Starter** — ₹0 forever, no credit card. Unlimited services, bookings and digital products (up to 2 free ₹0 services), your booking page with UPI payments, 24-hour and 1-hour reminders, video courses and coupons. A **9% commission** applies per paid appointment (12% on products, courses and memberships).\n\n**Pro** — **₹199/month or ₹1,199/year** (incl. GST; yearly saves 50%). Everything in Starter plus **0% Meeticulous platform commission on appointments**, with no monthly limit, and 6% on products, courses and memberships, the full client CRM, guest self-reschedule and reschedule alerts, day-21 rebook automation, Creator Intelligence and priority support.\n\nThe 12% / 6% on products, courses and memberships is everything included — gateway fees and taxes are on us; your invoice shows the full breakdown. On appointments, the gateway fee and TDS/TCS apply on both plans.\n\nPaying yearly and taking over about ₹1,110 a month in appointments? Pro already costs less than the 9%. Guests pay a ₹10 **Platform Fee** (GST included) only on appointments of ₹300 or more.\n\nFull comparison on the [pricing](/pricing) page.",
+    "answer": "Meeticulous has two plans:\n\n**Starter** — ₹0 forever, no credit card. Unlimited services, bookings and digital products (up to 2 free ₹0 services), your booking page with UPI payments, 24-hour and 1-hour reminders, video courses and coupons. We take **9% per paid appointment**, which covers the payment charge, GST, TDS and TCS: you charge ₹1,000, you get ₹910 (with your PAN on file). Products, courses and memberships are 12%.\n\n**Pro** — **₹199/month or ₹1,199/year** (incl. GST; yearly saves 50%). Everything in Starter plus **0% Meeticulous platform commission on appointments**, with no monthly limit, and 6% on products, courses and memberships, the full client CRM, guest self-reschedule and reschedule alerts, day-21 rebook automation, Creator Intelligence and priority support.\n\nThe 12% / 6% on products, courses and memberships is everything included, the payment charge and taxes too. Your invoice shows the full breakdown. On Pro appointments, the payment charge and TDS/TCS come off your payout.\n\nPaying yearly and taking over about ₹1,530 a month in appointments? Pro already costs less than Starter. Guests pay a ₹10 **Platform Fee** (GST included) only on appointments of ₹300 or more.\n\nFull comparison on the [pricing](/pricing) page.",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "price",
-    "answer": "Depends on the plan.\n\n**Starter** is free forever — no upfront cost, 9% commission per paid appointment. **Pro** is ₹199/month or ₹1,199/year (incl. GST) with **0% Meeticulous platform commission on appointments**, however much you earn (gateway fee and TDS/TCS still apply). Paying yearly and taking over about ₹1,110 a month in appointments? Pro already costs less than the 9%. Compare both on the [pricing](/pricing) page.\n\nYour guest pays a flat **₹10 Platform Fee, GST included**, on appointments of ₹300 or more — nothing on cheaper appointments, free services, products, courses or memberships. It's shown at checkout and isn't charged to you.",
+    "answer": "Depends on the plan.\n\n**Starter** is free forever — no upfront cost, 9% per paid appointment. The 9% covers the payment charge, GST, TDS and TCS: you charge ₹1,000, you get ₹910 (with your PAN on file). **Pro** is ₹199/month or ₹1,199/year (incl. GST) with **0% Meeticulous platform commission on appointments**, however much you earn (the payment charge and TDS/TCS come off your payout). Paying yearly and taking over about ₹1,530 a month in appointments? Pro already costs less than Starter. Compare both on the [pricing](/pricing) page.\n\nYour guest pays a flat **₹10 Platform Fee, GST included**, on appointments of ₹300 or more — nothing on cheaper appointments, free services, products, courses or memberships. It's shown at checkout and isn't charged to you.",
     "enabled": true,
     "category": "General"
   },
@@ -235,13 +235,37 @@
   },
   {
     "pattern": "what does it cost",
-    "answer": "Our plans:\n\n- **Starter** — ₹0 forever (+9% per paid appointment)\n- **Pro** — ₹199/mo or ₹1,199/yr (~₹3/day), 0% Meeticulous platform commission on appointments, no limit\n\nPrices include GST. Yearly saves 50%. Paying yearly and taking over about ₹1,110 a month in appointments? Pro already costs less than the 9%. Guests pay a ₹10 Platform Fee (GST included) only on appointments of ₹300 or more. [See both plans](/pricing).",
+    "answer": "Our plans:\n\n- **Starter** — ₹0 forever, then 9% per paid appointment. That covers the payment charge, GST, TDS and TCS: you charge ₹1,000, you get ₹910 (with your PAN on file)\n- **Pro** — ₹199/mo or ₹1,199/yr (~₹3/day), 0% Meeticulous platform commission on appointments, no limit (the payment charge and TDS/TCS come off your payout)\n\nPrices include GST. Yearly saves 50%. Paying yearly and taking over about ₹1,530 a month in appointments? Pro already costs less than Starter. Guests pay a ₹10 Platform Fee (GST included) only on appointments of ₹300 or more. [See both plans](/pricing).",
     "enabled": true,
     "category": "General"
   },
   {
     "pattern": "who can see my details",
     "answer": "When you book, the host sees your **name, email, phone number, booking time and any notes** you add.\n\n- Hosts on **Starter** see your phone number only from **15 minutes before** the session.\n- Hosts on **Pro** keep your details in their client book and can export them.\n\nNobody else sees them, and your data is never sold. More in [Is my payment and data safe?](/help/docs/is-my-payment-and-data-safe).",
+    "enabled": true,
+    "category": "General"
+  },
+  {
+    "pattern": "9% me kya",
+    "answer": "Starter par appointments ke 9% mein payment charge, GST, TDS aur TCS sab shamil hain. **Aap ₹1,000 charge karte hain, aapko ₹910 milte hain.**\n\nYeh tab hai jab aapka PAN jama ho. TDS kanoon ke hisaab se katta hai aur aapke PAN par credit hota hai. PAN ke bina TDS zyada lagta hai, aur woh extra aapke payout se katta hai: usi ₹1,000 par ₹861 milte hain. PAN [KYC](/dashboard/kyc) mein add kar sakte hain.\n\nPoora hisaab har payout statement par hota hai.",
+    "enabled": true,
+    "category": "General"
+  },
+  {
+    "pattern": "9% mein kya",
+    "answer": "Starter par appointments ke 9% mein payment charge, GST, TDS aur TCS sab shamil hain. **Aap ₹1,000 charge karte hain, aapko ₹910 milte hain.**\n\nYeh tab hai jab aapka PAN jama ho. TDS kanoon ke hisaab se katta hai aur aapke PAN par credit hota hai. PAN ke bina TDS zyada lagta hai, aur woh extra aapke payout se katta hai: usi ₹1,000 par ₹861 milte hain. PAN [KYC](/dashboard/kyc) mein add kar sakte hain.\n\nPoora hisaab har payout statement par hota hai.",
+    "enabled": true,
+    "category": "General"
+  },
+  {
+    "pattern": "what does the 9% cover",
+    "answer": "On Starter, the 9% on appointments covers the payment charge, GST, TDS and TCS. **You charge ₹1,000. You get ₹910.**\n\nThat's with your PAN on file. TDS is still deducted as the law requires and credited to your PAN. Without a PAN the law sets a higher TDS, and the extra comes off your payout: ₹861 on the same ₹1,000. You can add your PAN under [KYC](/dashboard/kyc).\n\nThe full breakdown is on each payout statement. On Starter, products, courses and memberships are 12%, with the same things included.",
+    "enabled": true,
+    "category": "General"
+  },
+  {
+    "pattern": "what is included in the 9%",
+    "answer": "On Starter, the 9% on appointments covers the payment charge, GST, TDS and TCS. **You charge ₹1,000. You get ₹910.**\n\nThat's with your PAN on file. TDS is still deducted as the law requires and credited to your PAN. Without a PAN the law sets a higher TDS, and the extra comes off your payout: ₹861 on the same ₹1,000. You can add your PAN under [KYC](/dashboard/kyc).\n\nThe full breakdown is on each payout statement. On Starter, products, courses and memberships are 12%, with the same things included.",
     "enabled": true,
     "category": "General"
   }

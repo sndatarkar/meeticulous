@@ -100,7 +100,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: Clock3, value: '24/7', label: 'Consultations booked, even mid-hearing' },
       { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
 
@@ -189,7 +189,7 @@ export const PROFESSION_LANDING = {
       },
       {
         q: 'How much does it cost?',
-        a: `You can start free with a ${PRICES.starterCut} commission per paid appointment. Pro costs about ${PRICES.proDay} a day (billed yearly) and takes Meeticulous platform commission on appointments to ${PRICES.proCut}; gateway charges and TDS/TCS apply separately.`,
+        a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro costs about ${PRICES.proDay} a day (billed yearly) and takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.`,
       },
       {
         q: 'Is it suitable for Chartered Accountants and legal consultants too?',
@@ -294,7 +294,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Appointments booked, even after clinic hours' },
       { icon: TrendingDown, value: '1 in 5', label: 'Appointments go no-show industry-wide — reminders win them back' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your clinic page' },
     ],
 
@@ -485,7 +485,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Sessions booked, even between engagements' },
       { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
 
@@ -585,7 +585,7 @@ export const PROFESSION_LANDING = {
       },
       {
         q: 'How much does it cost?',
-        a: `You can start free with a ${PRICES.starterCut} commission per paid appointment. Pro costs about ${PRICES.proDay} a day (billed yearly) and takes Meeticulous platform commission on appointments to ${PRICES.proCut}; gateway charges and TDS/TCS apply separately.`,
+        a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro costs about ${PRICES.proDay} a day (billed yearly) and takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.`,
       },
       {
         q: 'Is it suitable for coaches, advisors and freelance consultants?',
@@ -676,7 +676,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Appointments booked, even after closing' },
       { icon: TrendingDown, value: 'Fewer', label: 'No-shows, thanks to upfront payment + reminders' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your salon page' },
     ],
 
@@ -867,7 +867,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Calls booked, across any client time zone' },
       { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
 
@@ -967,7 +967,7 @@ export const PROFESSION_LANDING = {
       },
       {
         q: 'How much does it cost?',
-        a: `You can start free with a ${PRICES.starterCut} commission per paid appointment. Pro costs about ${PRICES.proDay} a day (billed yearly) and takes Meeticulous platform commission on appointments to ${PRICES.proCut}; gateway charges and TDS/TCS apply separately.`,
+        a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro costs about ${PRICES.proDay} a day (billed yearly) and takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.`,
       },
       {
         q: 'Is it suitable for designers, developers, writers and consultants?',
@@ -1058,7 +1058,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Sessions booked, any hour' },
       { icon: TrendingDown, value: 'Fewer', label: 'No-shows, thanks to prepaid + reminders' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
 
@@ -1123,7 +1123,7 @@ export const PROFESSION_LANDING = {
     // ── Pricing framing ──────────────────────────────────────────────────────
     pricing: {
       hook: 'Less than a cup of chai a day.',
-      line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} appointment commission from about ${PRICES.proDay} a day, billed yearly — one recovered no-show covers a month.`,
+      line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} appointment commission. One recovered no-show covers a month.`,
     },
 
     // ── Mid-page CTA banners ─────────────────────────────────────────────────
@@ -1233,7 +1233,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Lessons & demos booked, any hour' },
       { icon: TrendingDown, value: 'Fewer', label: 'No-shows, thanks to prepaid + reminders' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
@@ -1250,7 +1250,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Student details stay private', desc: 'Encrypted, access-controlled and never sold. Your student list and history belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: `Email + WhatsApp reminders send themselves before every class — you never chase a student. ${WHATSAPP_LINE}` },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} appointment commission from about ${PRICES.proDay} a day, billed yearly — one enrolled student covers a year.` },
+    pricing: { hook: 'Less than a cup of chai a day.', line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} appointment commission. One enrolled student covers a year.` },
     midCtas: {
       afterProblems: { text: 'Spend your time teaching, not texting.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next student is ready to enrol. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1260,7 +1260,7 @@ export const PROFESSION_LANDING = {
       { q: 'Can I collect class fees when students book?', a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the class. Each lesson is booked and paid for on its own.' },
       { q: 'Can I run both batches and 1:1 lessons?', a: 'Not yet. Each slot takes one student, so group batches with shared seats are not supported today. It works best for demo classes and 1:1 lessons.' },
       { q: 'How does it reduce demo-class no-shows?', a: 'Automatic email and WhatsApp reminders go out before every class, and making demos confirmed or paid means only serious students book your time.' },
-      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment. Pro costs about ${PRICES.proDay} a day (billed yearly) and takes Meeticulous platform commission on appointments to ${PRICES.proCut}; gateway charges and TDS/TCS apply separately.` },
+      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
       { q: 'Is it suitable for coaching institutes and online educators?', a: 'Yes, for one teacher’s calendar per account. Tutors, music and language teachers, exam-prep coaches and online educators can take 1:1 bookings and payments from one link. If your institute has several teachers, each one runs their own account and link for now.' },
       GOODS_FAQ,
     ],
@@ -1321,7 +1321,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Shoots booked, even between sessions' },
       { icon: TrendingDown, value: 'Fewer', label: 'Cancellations, thanks to upfront payment' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
@@ -1338,7 +1338,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and shoots belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: `Email + WhatsApp reminders send themselves before every shoot — you never chase a client. ${WHATSAPP_LINE}` },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} appointment commission from about ${PRICES.proDay} a day, billed yearly — one secured shoot covers years.` },
+    pricing: { hook: 'Less than a cup of chai a day.', line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} appointment commission. One secured shoot covers years.` },
     midCtas: {
       afterProblems: { text: 'Stay behind the lens, not in your DMs.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next client is ready to book a shoot. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1407,7 +1407,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Consultations booked, any hour' },
       { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
@@ -1424,7 +1424,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your client list and events belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: `Email + WhatsApp reminders send themselves before every meeting — you never chase a client. ${WHATSAPP_LINE}` },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} appointment commission from about ${PRICES.proDay} a day, billed yearly — one booked event covers years.` },
+    pricing: { hook: 'Less than a cup of chai a day.', line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} appointment commission. One booked event covers years.` },
     midCtas: {
       afterProblems: { text: 'Plan events, not your calendar.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next client is ready to book a consultation. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1434,7 +1434,7 @@ export const PROFESSION_LANDING = {
       { q: 'Can clients pay an advance to hold their date?', a: 'Clients pay the full price of the service when they book, through Razorpay (UPI, cards, netbanking). To take only an advance, list a service priced at the advance amount and collect the rest yourself. The booking holds its own time slot, up to 8 hours.' },
       { q: 'Does it prevent double-booking peak dates?', a: 'It prevents double-booked slots. The slot locks the moment it is paid for, and Google Calendar busy times are blocked too. To hold a full day, list a full-day service (up to 8 hours) or block the date in your calendar.' },
       { q: 'How does it reduce no-shows for planning meetings?', a: 'Automatic email and WhatsApp reminders go out before every consultation, and paid consultations mean serious clients actually attend.' },
-      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment. Pro costs about ${PRICES.proDay} a day (billed yearly) and takes Meeticulous platform commission on appointments to ${PRICES.proCut}; gateway charges and TDS/TCS apply separately.` },
+      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
       { q: 'Is it suitable for wedding planners and decorators?', a: 'Yes. Wedding and event planners, decorators, caterers and venue managers can all use Meeticulous for consultation bookings and payments from one link.' },
     ],
     finalCta: { icon: Sparkles, urgency: 'Every unanswered enquiry is an event that went to another planner.', headline: 'More celebrations. Less coordination.', subline: 'Set up your event booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.', ctaText: 'Create My Booking Page' },
@@ -1493,7 +1493,7 @@ export const PROFESSION_LANDING = {
     stats: [
       { icon: CalendarClock, value: '24/7', label: 'Discovery calls booked, any hour' },
       { icon: Wallet, value: 'Upfront', label: 'Paid strategy sessions, money in first' },
-      { icon: IndianRupee, value: '~₹4', label: 'A day for the top, unlimited plan' },
+      { icon: IndianRupee, value: '₹0', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { icon: CalendarCheck, value: '< 5 min', label: 'To go live with your page' },
     ],
     painPoints: [
@@ -1510,7 +1510,7 @@ export const PROFESSION_LANDING = {
       { icon: ShieldCheck, title: 'Client details stay private', desc: 'Encrypted, access-controlled and never sold. Your pipeline and client list belong to you alone.' },
       { icon: BellRing, title: 'Reminders that cut no-shows', desc: `Email + WhatsApp reminders send themselves before every call — no one on the team chases leads. ${WHATSAPP_LINE}` },
     ],
-    pricing: { hook: 'Less than a cup of chai a day.', line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} appointment commission from about ${PRICES.proDay} a day, billed yearly — one closed lead covers years.` },
+    pricing: { hook: 'Less than a cup of chai a day.', line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} appointment commission. One closed lead covers years.` },
     midCtas: {
       afterProblems: { text: 'Let your team pitch, not schedule.', ctaText: 'Get My Booking Link' },
       afterHow: { text: 'Your next lead is ready to book a call. Make it one click.', ctaText: 'Set Up My Page Free' },
@@ -1520,7 +1520,7 @@ export const PROFESSION_LANDING = {
       { q: 'Can I route calls to different team members?', a: 'Not yet. Meeticulous is built for one bookable calendar per account, so team routing and multiple team members on one page are not available today. Each person who takes calls can run their own account and booking link.' },
       { q: 'Can I charge for paid strategy sessions or audits?', a: 'Yes. You can offer free discovery calls and paid sessions side by side, collecting fees at checkout through Razorpay.' },
       { q: 'Can I filter out unqualified leads?', a: 'Yes. Making strategy slots paid filters out tyre-kickers before they ever reach your calendar.' },
-      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment. Pro costs about ${PRICES.proDay} a day (billed yearly) and takes Meeticulous platform commission on appointments to ${PRICES.proCut}; gateway charges and TDS/TCS apply separately.` },
+      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
       { q: 'Is it suitable for design, marketing and dev studios?', a: 'Yes. Design, branding, marketing, development and creative studios can use Meeticulous to take discovery calls and collect payments from one link, with one calendar per account.' },
     ],
     finalCta: { icon: TrendingUp, urgency: 'Every slow reply is a lead that booked a competitor.', headline: 'More pitches. Less scheduling.', subline: 'Set up your agency booking page in minutes. Free to start, no card required — cancel anytime, no lock-in.', ctaText: 'Create My Booking Page' },
@@ -1657,7 +1657,7 @@ PROFESSION_LANDING.therapists = {
 
   pricing: {
     hook: 'Less than a cup of chai a day.',
-    line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Pro is ${PRICES.proMonth}/month or ${PRICES.proYear}/year, GST included, with ${PRICES.proCut} commission on appointments.`,
+    line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} commission on appointments. ${PRICES.foundingLine}`,
   },
 
   midCtas: {
@@ -1698,7 +1698,7 @@ PROFESSION_LANDING.therapists = {
     },
     {
       q: 'How much does it cost?',
-      a: `You can start free on the Starter plan, which charges ${PRICES.starterCut} per paid appointment. Pro costs ${PRICES.proMonth} a month or ${PRICES.proYear} a year, GST included, with ${PRICES.proCut} commission on appointments. Clients pay a ${PRICES.platformFee} Platform Fee, GST included, on appointments of ${PRICES.feeFloor} or more, and gateway charges and TDS/TCS apply separately on both plans.`,
+      a: `You can start free on the Starter plan, which charges ${PRICES.starterCut} per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro has ${PRICES.proCut} commission on appointments, where you pay only the payment charge and tax. Clients pay a ${PRICES.platformFee} Platform Fee, GST included, on appointments of ${PRICES.feeFloor} or more, on both plans.`,
     },
   ],
 
@@ -1843,7 +1843,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
 
   pricing: {
     hook: 'Less than a cup of chai a day.',
-    line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Pro is ${PRICES.proMonth}/month or ${PRICES.proYear}/year, GST included, with ${PRICES.proCut} commission on appointments.`,
+    line: `Start free on Starter with ${PRICES.starterCut} per paid appointment. Go Pro for ${PRICES.proCut} commission on appointments. ${PRICES.foundingLine}`,
   },
 
   midCtas: {
@@ -1880,7 +1880,7 @@ PROFESSION_LANDING['yoga-instructors'] = {
     },
     {
       q: 'How much does it cost?',
-      a: `You can start free on the Starter plan, which charges ${PRICES.starterCut} per paid booking. Pro costs ${PRICES.proMonth} a month or ${PRICES.proYear} a year, GST included, with ${PRICES.proCut} commission on bookings. Students pay a ${PRICES.platformFee} Platform Fee, GST included, at checkout for paid classes of ${PRICES.feeFloor} or more, and gateway charges and TDS/TCS apply separately on both plans.`,
+      a: `You can start free on the Starter plan, which charges ${PRICES.starterCut} per paid booking, payment charge and tax included. ${PRICES.proCost} Pro has ${PRICES.proCut} commission on bookings, where you pay only the payment charge and tax. Students pay a ${PRICES.platformFee} Platform Fee, GST included, at checkout for paid classes of ${PRICES.feeFloor} or more, on both plans.`,
     },
     GOODS_FAQ,
   ],

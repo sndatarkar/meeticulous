@@ -158,8 +158,8 @@ describe("SimplybookAlternative (/compare/simplybook-alternative)", () => {
       [
         /^Clients pay by UPI or card through Razorpay when they book, on both plans\. Meeticulous collects the payment and settles it to your Indian bank account after a one-time KYC\./,
         /^Pro is ₹199 a month or ₹1,199 a year, GST included\./,
-        /^Unlimited paid services and bookings on Starter and Pro\. Starter is free with 9% commission per paid booking; Pro takes 0% on appointments\./,
-        /^Clients pay a flat ₹10 Platform Fee \(GST included, appointments of ₹300\+\) on top of your price\. Separately, the indicative gateway charge of about 2\.36% \(Razorpay's 2% plus 18% GST\) and statutory TDS 0\.1% \(plus 0\.5% TCS if GST-registered\) are deducted on payout\. On ₹1,000 on Pro, indicative payout is ₹975\.16\./,
+        /^Unlimited paid services and bookings on Starter and Pro\. Starter is free with 9% commission per paid booking, payment charge and tax included; Pro takes 0% on appointments\./,
+        /^Clients pay a flat ₹10 Platform Fee \(GST included, appointments of ₹300\+\) on top of your price\. On Starter, our 9% covers the payment charge, GST, TDS and TCS: you get ₹910 of ₹1,000\. On Pro, you pay only the payment charge of about 2\.36% \(Razorpay's 2% plus 18% GST\) and TDS of 0\.1% \(plus 0\.5% TCS if GST-registered\): you get ₹975\.16\./,
       ].forEach((text, i) => expect(bodies[i].textContent).toMatch(text));
       // Why "no gateway of your own" matters here: read from competitors.js, whole.
       expect(bodies[0].querySelector("p").textContent.endsWith(` after a one-time KYC. ${STRIPE_INDIA}`)).toBe(true);
@@ -247,7 +247,7 @@ describe("SimplybookAlternative (/compare/simplybook-alternative)", () => {
         ["See both plans", "/pricing"],
       ]);
       expect(section.querySelector("p").textContent).toBe(
-        `The ${FREE_PLAN.name} plan has no monthly fee and takes UPI and cards at booking. You pay ${STARTER_COMMISSION_PCT}% per paid booking.`,
+        `The ${FREE_PLAN.name} plan has no monthly fee and takes UPI and cards at booking. You pay ${STARTER_COMMISSION_PCT}% per paid booking, payment charge and tax included.`,
       );
     });
 

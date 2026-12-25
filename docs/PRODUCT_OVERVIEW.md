@@ -46,16 +46,15 @@ Think Topmate.io or Cal.com, but with an opinionated Indian payment stack (Razor
 - Charged to the guest on top of the service price; none on products, courses or memberships
 
 **3. Commission**
-- Starter: 9% of appointments, 12% of products, courses and memberships
+- Starter: 9% of appointments (all-in), 12% of products, courses and memberships
 - Pro: 0% of appointments, 6% of products, courses and memberships
-- The goods rates are all-in: Meeticulous covers the gateway fee and TDS/TCS from them
+- All-in rates include the gateway fee and TDS/TCS at standard rates. On Pro appointments the host pays only the gateway fee and tax
 - GST-inclusive, calculated on the price and stored as a snapshot on each sale
 
 **Money flow example (Starter host, ₹1,000 appointment, PAN on file, not GST-registered):**
 ```
 Guest pays:    ₹1,010.00  (₹1,000 + ₹10 Platform Fee, GST included)
-Host gets:     ₹885.16    (₹1,000 − ₹90 commission − ~₹23.84 gateway − ₹1 TDS)
-Platform keeps: ₹84.74    (₹8.47 fee + ₹76.27 commission, both ex-GST)
+Host gets:     ₹910.00    (₹1,000 − 9%, payment charge and tax included)
 ```
 
 ---

@@ -1,6 +1,15 @@
 // The community action icons, three states each: rest (warm grey outline), hover (maroon
 // outline, pink dot) and solid (active). Same drawings as design-system/icons/community/.
 // Decorative: the button that holds one carries the accessible name.
+// fire, idea, okay, question and sad are the blog article reactions (BlogEngagement.jsx).
+const FLAME = 'M12.6 3.2c.3 3.4 5.9 5.4 5.9 10.9a6.5 6.5 0 0 1-13 0c0-2.4 1.1-4.2 2.6-5.5.2 1.5.8 2.5 1.8 3C9.6 8.3 10.5 5.2 12.6 3.2Z';
+const BULB = 'M9.3 16.6c0-1.5-.7-2.3-1.5-3.2a6.1 6.1 0 1 1 8.4 0c-.8.9-1.5 1.7-1.5 3.2Z';
+const BUBBLE = 'M8 3.75h8A4.25 4.25 0 0 1 20.25 8v5.25A4.25 4.25 0 0 1 16 17.5h-3.7L8 20.9v-3.4a4.25 4.25 0 0 1-4.25-4.25V8A4.25 4.25 0 0 1 8 3.75Z';
+const HOOK = 'M9.9 8.7a2.15 2.15 0 1 1 3.2 1.9c-.7.4-1.1.8-1.1 1.5'; // the question mark
+const FACE = { x: 4, y: 4, width: 16, height: 16, rx: 5.5 }; // a slot, not a circle
+const FLAT = 'M9 9.9v.6M15 9.9v.6M9.2 14.8h4';
+const FROWN = 'M9 9.4v.6M15 9.4v.6M9.2 16a3.7 3.7 0 0 1 5.6 0';
+
 const OUTLINE = {
   like: (c) => (
     <>
@@ -29,6 +38,42 @@ const OUTLINE = {
       <path d="M6.5 4.5h11a2 2 0 0 1 2 2v14l-7.5-4.4-7.5 4.4v-14a2 2 0 0 1 2-2Z" />
       <path d="M9.5 12.2h5" stroke={c.detail} />
       <circle cx="12" cy="8.5" r="1.1" fill={c.dot} stroke="none" />
+    </>
+  ),
+  fire: (c) => (
+    <>
+      <path d={FLAME} />
+      <path d="M9.3 14.7a2.8 2.8 0 0 0 2 2.7" stroke={c.detail} />
+      <circle cx="14.2" cy="14.4" r="1.2" fill={c.dot} stroke="none" />
+    </>
+  ),
+  idea: (c) => (
+    <>
+      <path d={BULB} />
+      <path d="M10 20h4" />
+      <path d="M8.9 9.3a3.2 3.2 0 0 1 2-2.7" stroke={c.detail} />
+      <circle cx="14.4" cy="9.8" r="1.2" fill={c.dot} stroke="none" />
+    </>
+  ),
+  okay: (c) => (
+    <>
+      <rect {...FACE} />
+      <path d={FLAT} />
+      <circle cx="16.2" cy="14.8" r="1.2" fill={c.dot} stroke="none" />
+    </>
+  ),
+  question: (c) => (
+    <>
+      <path d={BUBBLE} />
+      <path d={HOOK} />
+      <circle cx="12" cy="14.6" r="1.2" fill={c.dot} stroke="none" />
+    </>
+  ),
+  sad: (c) => (
+    <>
+      <rect {...FACE} />
+      <path d={FROWN} />
+      <circle cx="16.6" cy="12.7" r="1.2" fill={c.dot} stroke="none" />
     </>
   ),
 };
@@ -64,6 +109,42 @@ const SOLID = {
       <path d="M6.5 4h11a2.25 2.25 0 0 1 2.25 2.25v14.5L12 16.2l-7.75 4.55V6.25A2.25 2.25 0 0 1 6.5 4Z" fill={MAROON} />
       <path d="M9.4 12.4h5.2" stroke={BLUSH} strokeWidth="1.85" />
       <circle cx="12" cy="8.5" r="1.15" fill={PINK} />
+    </>
+  ),
+  fire: (
+    <>
+      <path d={FLAME} fill={MAROON} stroke={MAROON} strokeWidth="1.85" />
+      <path d="M9.3 14.7a2.8 2.8 0 0 0 2 2.7" stroke={BLUSH} strokeWidth="1.85" />
+      <circle cx="14.2" cy="14.4" r="1.2" fill={PINK} />
+    </>
+  ),
+  idea: (
+    <>
+      <path d={BULB} fill={MAROON} stroke={MAROON} strokeWidth="1.85" />
+      <path d="M10 20h4" stroke={MAROON} strokeWidth="1.85" />
+      <path d="M8.9 9.3a3.2 3.2 0 0 1 2-2.7" stroke={BLUSH} strokeWidth="1.85" />
+      <circle cx="14.4" cy="9.8" r="1.2" fill={PINK} />
+    </>
+  ),
+  okay: (
+    <>
+      <rect {...FACE} fill={MAROON} stroke={MAROON} strokeWidth="1.85" />
+      <path d={FLAT} stroke={BLUSH} strokeWidth="1.85" />
+      <circle cx="16.2" cy="14.8" r="1.2" fill={PINK} />
+    </>
+  ),
+  question: (
+    <>
+      <path d={BUBBLE} fill={MAROON} stroke={MAROON} strokeWidth="1.85" />
+      <path d={HOOK} stroke={BLUSH} strokeWidth="1.85" />
+      <circle cx="12" cy="14.6" r="1.2" fill={PINK} />
+    </>
+  ),
+  sad: (
+    <>
+      <rect {...FACE} fill={MAROON} stroke={MAROON} strokeWidth="1.85" />
+      <path d={FROWN} stroke={BLUSH} strokeWidth="1.85" />
+      <circle cx="16.6" cy="12.7" r="1.2" fill={PINK} />
     </>
   ),
   solved: (

@@ -37,7 +37,7 @@ export default function Related() {
               <th role="columnheader" scope="col" className="smx-table__name">UPI at booking</th>
               <th role="columnheader" scope="col" className="smx-table__name">Free plan</th>
             </tr>
-            {[{ key: 'ours', name: 'Meeticulous', upi: true, freePlan: `Yes: unlimited bookings, ${commission.free} commission on paid bookings (${FREE_PLAN.name})` }, ...OTHERS].map((c) => (
+            {[{ key: 'ours', name: 'Meeticulous', upi: true, freePlan: `Yes: unlimited bookings, ${commission.free} on paid bookings, payment charge and tax included (${FREE_PLAN.name})` }, ...OTHERS].map((c) => (
               <tr key={c.key} role="row" className="smx-table__row">
                 <th role="rowheader" scope="row">
                   {c.path ? (

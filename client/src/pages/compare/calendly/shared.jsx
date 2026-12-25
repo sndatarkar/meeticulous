@@ -18,15 +18,15 @@ export const CAL_STANDARD_INR = [CALENDLY_STANDARD.yearly, CALENDLY_STANDARD.mon
 export const favicon = (domain) => `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
 
 // /host-fees (pricing v2): client pays price + ₹10 booking fee, GST included
-// (₹8.47 + ₹1.53 GST; none under ₹300); on
-// Pro (0%) a ₹1,000 booking pays out ₹978.80 after ~2% gateway + TDS 0.1% (plus 0.5% TCS if GST-registered).
+// (₹8.47 + ₹1.53 GST; none under ₹300). On Pro the payment charge and TDS come off the payout
+// (plus 0.5% TCS if GST-registered); on Starter the 9% covers them.
 export const BOOKING_FEE = 10;          // GST included
 export const BOOKING_FEE_TAXABLE = 8.47; // 10 / 1.18, GST backed out (pricingEngine.splitInclusiveFee)
 export const BOOKING_FEE_GST = 1.53;     // the remainder
 export const EXAMPLE_PRICE = 1000;
 export const EXAMPLE_TOTAL = EXAMPLE_PRICE + BOOKING_FEE;
 export const EXAMPLE_PAYOUT = EXAMPLE_PAYOUTS.pro;
-export const EXAMPLE_PAYOUT_FREE = EXAMPLE_PAYOUTS.starter; // same booking on Starter, after its 9% commission (/host-fees 5.2)
+export const EXAMPLE_PAYOUT_FREE = EXAMPLE_PAYOUTS.starter; // the same booking on Starter: 9%, everything included
 
 const ROUTE_START = '/become-a-host';
 

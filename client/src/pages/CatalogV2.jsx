@@ -101,7 +101,12 @@ const priceFacts = (item) => {
   // server-computed host_earnings); products and courses still show the guest total.
   if (item.kind === 'service') {
     const e = item.hostEarnings;
-    return { big: inr(item.price), small: e !== null && e !== undefined ? `You'll get ${inr(e, { decimals: e % 1 !== 0 })}` : null };
+    const x = item.hostExtraTds;
+    return {
+      big: inr(item.price),
+      small: e !== null && e !== undefined ? `You'll get ${inr(e, { decimals: e % 1 !== 0 })}` : null,
+      note: x ? `Extra TDS until you add your PAN: ${inr(x, { decimals: x % 1 !== 0 })}` : null,
+    };
   }
   return { big: inr(item.price), small: g && g > item.price ? `Guests pay ${inr(g, { decimals: g % 1 !== 0 })}` : null };
 };
@@ -146,7 +151,7 @@ const useLiftOnHold = (onLift, delay = 420) => {
 /* ── Phone row ──────────────────────────────────────────────────────────── */
 const Row = ({ item, onOpen, onToggle, busy, canDrag, lifting, setLifting }) => {
   const controls = useDragControls();
-  const { big, small } = priceFacts(item);
+  const { big, small, note } = priceFacts(item);
   const lift = useLiftOnHold((ev) => {
     if (!canDrag) return;
     navigator.vibrate?.(10);
@@ -169,6 +174,7 @@ const Row = ({ item, onOpen, onToggle, busy, canDrag, lifting, setLifting }) => 
             <span className="truncate text-[13px] font-semibold tabular-nums text-maroon">
               {big}{small && <span className="font-normal text-faint"> · {small}</span>}
             </span>
+            {note && <span className="text-[12.5px] text-muted">{note}</span>}
           </span>
         </button>
         {item.kind === 'membership' ? (
@@ -187,7 +193,7 @@ const Row = ({ item, onOpen, onToggle, busy, canDrag, lifting, setLifting }) => 
 
 /* ── Desktop card ───────────────────────────────────────────────────────── */
 const Card = ({ item, onOpen, onToggle, onDuplicate, busy }) => {
-  const { big, small } = priceFacts(item);
+  const { big, small, note } = priceFacts(item);
   return (
     <article className="group flex min-w-0 flex-col overflow-hidden rounded-[24px] bg-white">
       <button type="button" onClick={() => onOpen(item)} className={cn('flex min-w-0 flex-1 flex-col text-left transition-colors hover:bg-pink-50', ring)}>
@@ -199,6 +205,7 @@ const Card = ({ item, onOpen, onToggle, onDuplicate, busy }) => {
           <span className="truncate text-[13.5px] text-muted">{item.detail || ' '}</span>
           <span className="mt-2 truncate font-display text-[22px] font-extrabold tabular-nums tracking-[-0.02em] text-maroon">{big}</span>
           <span className="truncate text-[13px] text-faint">{small || ' '}</span>
+          {note && <span className="text-[12.5px] text-muted">{note}</span>}
         </span>
       </button>
       <footer className="flex items-center gap-2 border-t border-neutral-200 px-3 py-2">

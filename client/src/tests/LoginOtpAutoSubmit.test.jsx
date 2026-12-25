@@ -123,6 +123,7 @@ describe('Login OTP auto-submit', () => {
     await waitFor(() => expect(boxes.className).toContain('is-bad'));
     await waitFor(() => expect(input.value).toBe(''));
     expect(boxes.className).not.toMatch(/is-/);
+    expect(screen.getByRole('alert').textContent).toBe('Invalid code'); // under the boxes, kept after they clear
 
     loginWithOtp.mockRejectedValueOnce(new Error('Network Error'));
     fireEvent.change(input, { target: { value: '111111' } });

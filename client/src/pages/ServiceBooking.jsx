@@ -1,5 +1,6 @@
 import { useOtpCooldown } from "../components/ui/OtpVerification";
-import OtpSlots from "../components/common/OtpSlots";
+import OtpSlots, { useOtpAnswer } from "../components/common/OtpSlots";
+import { fullPhone as phoneWithCode, isCheckoutPhone } from "../utils/phone";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Lock, MapPin, ReceiptText, Video } from "lucide-react";
@@ -118,11 +119,11 @@ const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 // Country dial codes offered on the phone field (India default).
 const DIAL_CODES = ["+91", "+1", "+44", "+971"];
 
-// "+91 98765 43210" → its dial code and the number without it (no code: as written).
+// "+91 98765 43210" → its dial code and the number without it (a code not offered here: as written).
 const splitPhone = (value) => {
   const raw = String(value || "").replace(/[^\d+]/g, "");
   const code = DIAL_CODES.find((c) => raw.startsWith(c));
-  return { code, number: code ? raw.slice(code.length) : raw.replace(/^\+/, "") };
+  return { code, number: code ? raw.slice(code.length) : raw };
 };
 
 const Field = CheckoutField;
@@ -168,7 +169,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   const [phone, setPhone] = useState(() => splitPhone(user?.phone).number);
   const [dialCode, setDialCode] = useState(() => splitPhone(user?.phone).code || "+91"); // India default; USA/UK/UAE also offered
   // Full E.164-ish number actually sent (India: backend still normalizes to last-10).
-  const fullPhone = `${dialCode}${phone.replace(/\D/g, "")}`;
+  const fullPhone = phoneWithCode(dialCode, phone);
   const [notes, setNotes] = useState("");
   // Coupon (v3.204, `coupons` flag). appliedCoupon = { code, discount } once validated.
   const [couponCode, setCouponCode] = useState("");
@@ -199,6 +200,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   const verifyingRef = useRef(false); // in-flight guard (auto-submit + button)
   const autoTriedRef = useRef("");     // last code auto-submitted — stops re-fire loop
   const [verifying, setVerifying] = useState(false);
+  const answer = useOtpAnswer();
   const [confirmation, setConfirmation] = useState(null);
   const [paymentLoading, setPaymentLoading] = useState(false);
   // What the payment step says: 'opening' | 'closed' (window closed or failed) |
@@ -705,7 +707,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
     }
   };
 
-  const isPhoneValid = /^\+?[\d\s\-()]{8,17}$/.test(phone.trim());
+  const isPhoneValid = isCheckoutPhone(dialCode, phone);
 
   const handleSendOtp = async () => {
     const bad = {};
@@ -734,6 +736,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       });
       if (step === "otp") toast.success("New code sent"); // the first one is on the screen itself
       setOtp("");
+      answer.clear();
       autoTriedRef.current = "";
       setResendIn(30);
       setStep("otp");
@@ -758,7 +761,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       const { data: otpResult } = await verifyOtp({ email, phone: fullPhone, otp });
       if (!otpResult.verified) {
         analytics.track(EVENTS.BOOKING_OTP_FAILED, { ...ids, status: 200 });
-        toast.error("Verification failed");
+        await answer.bad({ response: { status: 200 } });
         return;
       }
       otpOk = true;
@@ -770,7 +773,8 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         ...selectedTime.split(":").map(Number), hostTz
       );
 
-      const { data: bookingResult } = await createBooking({
+      // The slot is taken while the boxes turn green, not after.
+      const [{ data: bookingResult }] = await Promise.all([createBooking({
         service_id: service.id,
         host_id: host.id,
         guest_id: otpResult.user?._id || null,
@@ -784,7 +788,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         // H-1: short-lived grant proving this contact just passed OTP. The server
         // requires it for anonymous bookings (logged-in users use bookDirectly).
         booking_grant: otpResult.bookingGrant,
-      });
+      }), answer.good()]);
 
       afterBooking(bookingResult);
     } catch (err) {
@@ -793,7 +797,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         otpOk ? EVENTS.BOOKING_CREATE_FAILED : EVENTS.BOOKING_OTP_FAILED,
         otpOk ? { ...ids, status, logged_in: false } : { ...ids, status },
       );
-      toastError(err, "Booking failed");
+      if (otpOk) { toastError(err, "Booking failed"); answer.clear(); } else await answer.bad(err);
     } finally {
       verifyingRef.current = false;
       setVerifying(false);
@@ -932,9 +936,10 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
 
   // Masked phone for the verify screen: dial code + last 4, middle dotted.
   const maskedPhone = (() => {
-    const digits = String(phone || "").replace(/\D/g, "");
+    const { code, number } = splitPhone(fullPhone);
+    const digits = number.replace(/\D/g, "");
     if (digits.length < 4) return fullPhone;
-    return `${dialCode} ${"•".repeat(Math.max(3, digits.length - 4))} ${digits.slice(-4)}`;
+    return `${code || "+"} ${"•".repeat(Math.max(3, digits.length - 4))} ${digits.slice(-4)}`;
   })();
 
   // Once the host resolves, remember its theme colour so a refresh or a repeat
@@ -1333,9 +1338,9 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
         <p className="ck-sub">
           {otpViaWhatsApp ? <>Sent on WhatsApp to <b>{maskedPhone}</b></> : <>Sent to <b>{email}</b>. Not there in a minute? Check your spam folder.</>}
         </p>
-        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={verifying}
+        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={verifying} answer={answer}
           onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} />
-        <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>
+        {!answer.error && <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>}
         <button type="button" className="ck-link" disabled={resendIn > 0 || otpSending || verifying} onClick={handleSendOtp}>
           {resendIn > 0 ? `Send it again in 0:${String(resendIn).padStart(2, "0")}` : "Send it again"}
         </button>

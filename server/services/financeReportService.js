@@ -119,20 +119,21 @@ function aggregateFinance({ balanceRows, lineRows, bookingRows, subRows, payoutR
     return { platform_fee, commission, subscription, total: round2(platform_fee + commission + subscription) };
   };
   const costs = (get) => {
+    const razorpay_order_mdr = get(A.RZP_CHARGES_ORDERS);
     const razorpay_subscription_mdr = get(A.RZP_CHARGES_SUBS);
     const settlement_charges = get(A.SETTLEMENT_CHARGES);
     const refund_losses = get(A.REFUND_LOSSES);
     const referral_expense = get(A.REFERRAL_EXPENSE);
     return {
-      razorpay_subscription_mdr, settlement_charges, refund_losses, referral_expense,
-      total: round2(razorpay_subscription_mdr + settlement_charges + refund_losses + referral_expense),
+      razorpay_order_mdr, razorpay_subscription_mdr, settlement_charges, refund_losses, referral_expense,
+      total: round2(razorpay_order_mdr + razorpay_subscription_mdr + settlement_charges + refund_losses + referral_expense),
     };
   };
 
-  // Same formula as Admin → Finance summary (order MDR is host-borne, nets to 0).
+  // Same formula as Admin → Finance summary (5000 holds only the order MDR we bore; host-borne MDR nets to 0).
   const netRevenueLifetime = round2(
     b(A.PLATFORM_FEE_REVENUE) + b(A.COMMISSION_REVENUE) + b(A.SUBSCRIPTION_REVENUE)
-    - b(A.RZP_CHARGES_SUBS) - b(A.SETTLEMENT_CHARGES) - b(A.REFUND_LOSSES),
+    - b(A.RZP_CHARGES_ORDERS) - b(A.RZP_CHARGES_SUBS) - b(A.SETTLEMENT_CHARGES) - b(A.REFUND_LOSSES),
   );
 
   const awaiting = { pending: { amount: 0, count: 0 }, approved: { amount: 0, count: 0 } };
@@ -191,7 +192,7 @@ function aggregateFinance({ balanceRows, lineRows, bookingRows, subRows, payoutR
     },
     platform_costs: {
       label: VERIFIED,
-      source: 'ledger 5100 subscription MDR / 5200 settlement fees / 5300 refund losses / 5400 referral rewards (booking MDR is host-borne, excluded)',
+      source: 'ledger 5000 order MDR we bore / 5100 subscription MDR / 5200 settlement fees / 5300 refund losses / 5400 referral rewards (host-borne booking MDR nets to 0 and is not here)',
       mtd: costs((c) => mv('mtd', c)),
       lifetime: costs(b),
     },

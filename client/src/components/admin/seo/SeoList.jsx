@@ -1,16 +1,13 @@
 // client/src/components/admin/seo/SeoList.jsx
-// Reusable list view for services / profiles / blogs / pages. One table + inspector
-// drawer, driven by GET /admin/seo/list. Search, sortable columns, filter, pagination.
+// Reusable list view for services / profiles / blogs / pages. One table + side panel, driven by GET /admin/seo/list. Search, sortable columns, filter, pagination.
 import { useState, useEffect, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
 import Ic from '../Ic';
 import { IC } from '../adminNav';
-import { Table, Badge } from '../ui';
+import { Table, Badge, FilterBar, SearchBox, Tabs, Pager } from '../ui';
 import { adminSeoList } from '../../../services/api';
-import SeoInspector from './SeoInspector';
+import { openSeoPage } from './SeoInspector';
 import { TableLoading, LoadFailed } from './SeoLoading';
-import { EeStroke } from '../../loaders/MeeticulousLoader';
-import AdminFilters from '../ui/AdminFilters';
 import { ScoreChip, Delta, fmtNum, fmtPct, fmtPos } from './seoShared';
 
 const PAGE_SIZE = 50;
@@ -22,7 +19,7 @@ const INDEX_LABEL = (p) => (p.http_status && p.http_status !== 200 ? String(p.ht
 function SortHead({ label, field, sort, dir, onSort, align = 'left' }) {
   const active = sort === field;
   return (
-    <button onClick={() => onSort(field)} className={`inline-flex items-center gap-1 ${align === 'right' ? 'flex-row-reverse' : ''} ${active ? 'adm-t1' : ''}`}>
+    <button onClick={() => onSort(field)} className={`inline-flex items-center gap-1 sm:!min-h-0 adm-focus ${align === 'right' ? 'flex-row-reverse' : ''} ${active ? 'adm-t1' : ''}`}>
       {label}{active && <Ic d={IC.chevD} size={11} className={dir === 'asc' ? 'rotate-180' : ''} />}
     </button>
   );
@@ -36,7 +33,6 @@ export default function SeoList({ type, name = 'pages' }) {
   const [search, setSearch] = useState('');
   const [debounced, setDebounced] = useState('');
   const [indexable, setIndexable] = useState('');
-  const [selected, setSelected] = useState(null);
   const request = useRef(0);
 
   useEffect(() => { const t = setTimeout(() => setDebounced(search), 300); return () => clearTimeout(t); }, [search]);
@@ -68,8 +64,8 @@ export default function SeoList({ type, name = 'pages' }) {
   const H = (label, field, align) => <SortHead label={label} field={field} sort={sort} dir={dir} onSort={onSort} align={align} />;
   const columns = [
     { key: 'url', label: 'Page', render: (r) => (
-      <div className="min-w-0 max-w-[280px]">
-        <div className="font-medium adm-t1 truncate text-[13px]">{r.title || r.url}</div>
+      <div className="min-w-0 max-w-[340px]">
+        <div className="truncate text-[13px] font-semibold adm-t1">{r.title || r.url}</div>
         <div className="adm-t3 truncate text-[12px]">{r.url}</div>
       </div>
     ) },
@@ -86,29 +82,16 @@ export default function SeoList({ type, name = 'pages' }) {
 
   // Sorting, searching or paging keeps the current rows on screen until the new ones arrive.
   const updating = state.loading && state.rows.length > 0;
-  const totalPages = Math.max(1, Math.ceil(state.total / PAGE_SIZE));
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <Ic d={IC.search} size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 adm-t3" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search URL or title…"
-            className="fb-input text-sm w-full !pl-8" />
-        </div>
-        <AdminFilters
-          value={{ indexable: indexable || undefined }}
-          onChange={(next) => setIndexable(next.indexable || '')}
-          config={[{ key: 'indexable', label: 'Index', search: false, options: [
-            { value: 'true', label: 'Indexable' },
-            { value: 'false', label: 'Non-indexable' },
-          ] }]}
-        />
-        <div className="text-[12px] adm-t3 ml-auto inline-flex items-center gap-2" aria-live="polite">
-          {updating ? <><div aria-hidden="true"><EeStroke size={28} showWordmark={false} /></div>Updating</>
-            : !state.loading && !state.failed && `${state.total} page${state.total === 1 ? '' : 's'}`}
-        </div>
-      </div>
+      <FilterBar>
+        <SearchBox value={search} onChange={setSearch} placeholder="Search URL or title" className="w-full sm:w-72" />
+        <Tabs label="Can Google list it" value={indexable} onChange={setIndexable} options={[['', 'All'], ['true', 'Indexable'], ['false', 'Not indexable']]} />
+        <span className="text-[12px] adm-t3 sm:ml-auto tabular-nums" aria-live="polite">
+          {updating ? 'Updating' : !state.loading && !state.failed && `${state.total} page${state.total === 1 ? '' : 's'}`}
+        </span>
+      </FilterBar>
 
       {state.failed ? <LoadFailed what={`The ${name} list`} onRetry={load} />
         : state.loading && !updating ? <TableLoading label={`Loading ${name}`} heads={LOADING_HEADS} />
@@ -117,22 +100,11 @@ export default function SeoList({ type, name = 'pages' }) {
           columns={columns}
           rows={state.rows}
           rowKey={(r) => r.id}
-          onRowClick={(r) => setSelected(r.id)}
-          empty={<div className="p-8 text-center adm-t3 text-sm">No pages{debounced ? ' match your search' : ' in the latest crawl'}.</div>}
+          onRowClick={(r) => openSeoPage(r.id, r)}
+          footer={<Pager page={page} total={state.total} pageSize={PAGE_SIZE} onPage={setPage} noun={name} disabled={state.loading} />}
+          empty={<div className="p-8 text-center adm-t3 text-[13px]">No pages{debounced || indexable ? ' match your search' : ' in the latest crawl'}.</div>}
         /></div>
       )}
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-3 text-[12px] adm-t3">
-          <span>Page {page} of {totalPages}</span>
-          <div className="flex gap-1">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="adm-hoverable rounded-lg px-3 py-1.5 disabled:opacity-40">Prev</button>
-            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="adm-hoverable rounded-lg px-3 py-1.5 disabled:opacity-40">Next</button>
-          </div>
-        </div>
-      )}
-
-      {selected && <SeoInspector pageId={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }

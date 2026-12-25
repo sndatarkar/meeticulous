@@ -39,15 +39,15 @@ import {
   CalendarCheck, Wallet, BellRing, Activity,
   Landmark,TrendingUp, FileText,
   Dumbbell, Bone, PersonStanding, Footprints, Video,
-  BadgePercent, Lock, ShieldCheck, Zap,
+  BadgePercent, Lock, ShieldCheck,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { PRICES, FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -56,10 +56,9 @@ import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import FooterFade from '../../components/common/footer/FooterFade';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';      // real host signup funnel
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
 const SLOT_ICON = ActivityIcon; // stands in for the removed mascot art
@@ -96,7 +95,7 @@ const TOOLS = [
 // Bento impact metrics.
 const METRICS = [
   { v: '24/7', l: 'Sessions, day or night', note: 'Your booking page never sleeps — patients reserve sessions any time.' },
-  { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
+  { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'You pay only the payment charge and tax.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
@@ -137,7 +136,7 @@ const FAQ = [
   { q: 'Is our clinic and patient information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and centre hours, and your booking page is ready to share — your patients need nothing more than the link.' },
   { q: 'Can I manage multiple physiotherapists?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two physiotherapists cannot be booked for the same slot, and bookings are not assigned to a team member. Until team scheduling ships, each physiotherapist can run their own account and booking link.' },
-  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -206,7 +205,6 @@ function FaqAccordion() {
 
 export default function Physiotherapists() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/physiotherapists`;
   const seo = {
@@ -228,10 +226,7 @@ export default function Physiotherapists() {
     serviceType: 'Appointment booking software for physiotherapists and rehab centres',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Style H — Light + Lime/teal. Legacy --ca-* var names kept so shared classNames
@@ -560,83 +555,19 @@ export default function Physiotherapists() {
         </div>
       </section>
 
-      {/* ═══════════════ 10 · PRICING (horizontal plan bars) ═══════════════ */}
+      {/* ═══════════════ 10 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-5xl">
           <div className="flex flex-col items-center gap-6 text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start small. <span style={{ color: 'var(--ca-primary)' }}>Grow as your centre does.</span>
             </Reveal>
-            <Reveal className="flex items-center gap-3">
-              <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-neutral-500'}`}>Monthly</button>
-              <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#d4d4d4', minHeight: 0 }}>
-                <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-              </button>
-              <span className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-neutral-500'}`}>
-                Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-primary)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-              </span>
-            </Reveal>
           </div>
-
-          <div className="mt-10 grid auto-rows-fr gap-4">
-            {/* Free — horizontal bar */}
-            <Reveal>
-              <div className="grid h-full min-h-56 items-center gap-6 rounded-[18px] border border-black/[0.08] bg-white p-6 sm:p-7 lg:grid-cols-[1fr_1.4fr_auto]">
-                <div>
-                  <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                  <p className="mt-1 text-sm text-neutral-500">Everything you need to get booked.</p>
-                  <div className="mt-3 flex items-end gap-1">
-                    <span className="pb-1 text-xl font-bold">₹</span>
-                    <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                    <span className="pb-1.5 text-sm text-neutral-500">/mo · {PRICES.starterCut} per booking</span>
-                  </div>
-                </div>
-                <ul className="grid gap-2 sm:grid-cols-2">
-                  {FREE_PLAN.features.slice(0, 4).map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-[13px] text-neutral-600">
-                      <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START} variant="ghost" className="w-full lg:w-auto">Start on the Free Plan</CtaButton>
-              </div>
-            </Reveal>
-            {/* Premium — horizontal bar, highlighted */}
-            <Reveal delay={0.08}>
-              <div className="relative grid h-full min-h-56 items-center gap-6 overflow-hidden rounded-[18px] border-2 bg-white p-6 shadow-[0_24px_60px_-30px_rgba(16,24,40,0.14)] sm:p-7 lg:grid-cols-[1fr_1.4fr_auto]" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: 'linear-gradient(180deg, var(--ca-lime), var(--ca-primary))' }} />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                    <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[color:var(--ca-ink)]" style={{ background: 'var(--ca-lime)' }}>Recommended</span>
-                  </div>
-                  <p className="mt-1 text-sm text-neutral-500">{PRICES.proCut} Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                  <div className="mt-3 flex items-end gap-1">
-                    {yearly && <span className="pb-2 text-sm">about</span>}
-                    <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                    <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                    <span className="pb-1.5 text-sm text-neutral-500">/mo{yearly ? '' : ''}</span>
-                    {yearly && <span className="pb-1.5 ml-1 text-sm text-muted line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                  </div>
-                  <p className="mt-1 text-xs font-semibold text-neutral-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/yr · GST incl.` : 'Billed monthly · GST included'}</p>
-                </div>
-                <ul className="grid gap-2 sm:grid-cols-2">
-                  <li className="flex items-start gap-2 text-[13px] font-semibold text-[color:var(--ca-ink)]">
-                    <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
-                  </li>
-                  {PREMIUM_PLAN.features.slice(0, 3).map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-[13px] text-neutral-600">
-                      <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START_PRO} className="w-full lg:w-auto">Go Pro</CtaButton>
-              </div>
-            </Reveal>
-          </div>
-
+          <Reveal delay={0.08} amount={0.05} className="mt-10">
+            <BlogSeoPricing theme="var(--ca-primary)" />
+          </Reveal>
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
+            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> <span>{FEES_LINE}<AllInNote /></span></span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

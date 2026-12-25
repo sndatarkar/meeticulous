@@ -191,7 +191,7 @@ describe('UpgradePlan — billing facts', () => {
   test('the cancel dialog says what Starter changes, from the free row', async () => {
     show(payer());
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel auto-renew' }));
-    expect(await screen.findByText(/you move to Starter: 9% on appointments, 50 most recent clients, phone numbers masked/)).toBeTruthy();
+    expect(await screen.findByText(/you move to Starter: 9% on appointments \(payment charge and tax included\), 50 most recent clients, phone numbers masked/)).toBeTruthy();
   });
 });
 
