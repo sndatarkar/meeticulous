@@ -94,4 +94,4 @@ Still missing? Reach us from the [Help](/help) page with the course name.
 
 ## Can buyers leave a review or get a certificate?
 
-Not yet. Meeticulous has no course reviews or course certificates today.
+Buyers can review a course from their library, and the review shows on the course page, unless you've turned **Guest reviews** off in your settings. There are no course certificates today.

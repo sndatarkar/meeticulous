@@ -1,5 +1,5 @@
 -- ============================================================
--- v3.282: bookings.all_in, the terms an appointment was booked on
+-- v3.283: bookings.all_in, the terms an appointment was booked on
 -- ------------------------------------------------------------
 -- true  = the commission also covers the payment charge and the standard TDS/TCS,
 --         so the host gets price - commission (less TDS above the standard rate when
@@ -18,7 +18,7 @@
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS all_in boolean NOT NULL DEFAULT false;
 
 COMMENT ON COLUMN bookings.all_in IS
-  'Pricing snapshot: commission covered the payment charge and standard TDS/TCS. Immutable after insert. v3.282';
+  'Pricing snapshot: commission covered the payment charge and standard TDS/TCS. Immutable after insert. v3.283';
 
 -- ── Verify ──────────────────────────────────────────────────────────────────
 SELECT data_type, is_nullable, column_default FROM information_schema.columns

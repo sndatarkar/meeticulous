@@ -54,7 +54,7 @@ export default function ReviewPage() {
         if (!b) { setError("We couldn't find this booking on your account."); return; }
         setBooking(b);
         setOtherCompleted(
-          list.filter((x) => x.id !== bookingId && x.status === "completed").length
+          list.filter((x) => x.id !== bookingId && x.status === "completed" && !x.host_reviews_off).length
         );
         if (b.status === "completed") {
           try {
@@ -120,6 +120,21 @@ export default function ReviewPage() {
         <h1 className="mb-2 text-xl font-bold">Not just yet</h1>
         <p className="text-sm text-gray-500">
           You can leave a review once this booking is marked completed.
+        </p>
+        <Link to="/user/my-bookings" className="mt-4 inline-block text-sm text-primary hover:underline">
+          Go to my bookings
+        </Link>
+      </Shell>
+    );
+  }
+
+  // A review already left can still be edited.
+  if (booking.host_reviews_off && !isEdit && !done) {
+    return (
+      <Shell>
+        <h1 className="mb-2 text-xl font-bold">This host doesn&apos;t take reviews</h1>
+        <p className="text-sm text-muted">
+          {host.name || "Your host"} has turned guest reviews off, so there is nothing to do here.
         </p>
         <Link to="/user/my-bookings" className="mt-4 inline-block text-sm text-primary hover:underline">
           Go to my bookings

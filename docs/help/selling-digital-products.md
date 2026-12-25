@@ -112,7 +112,7 @@ No. Only people who bought it (or claimed it, if free) get a download link, and 
 
 ## Can buyers leave a review on a digital product?
 
-Not yet. Product pages have space for reviews from verified buyers, but buyers have no way to write one yet. Reviews today come from completed bookings.
+Yes. Buyers can review a product from their library, and the review shows on the product page. If you turn **Guest reviews** off in your settings, they can't, and none are shown.
 
 ## Does the buyer get an invoice?
 
