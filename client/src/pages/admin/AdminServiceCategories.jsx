@@ -334,7 +334,7 @@ const AdminServiceCategories = () => {
                   <span className="text-[12px] adm-t3"> · {labelFor(cat.primary_category)}</span>
                 </span>
                 <button type="button" onClick={() => moderate(cat, 'active')}
-                  className="inline-flex items-center gap-1.5 rounded-[12px] bg-[var(--green-600)] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[var(--green-700)] sm:!min-h-[34px] adm-focus"><Ic d={IC.check} size={13} />Approve</button>
+                  className="inline-flex items-center gap-1.5 rounded-sm bg-[var(--green-600)] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[var(--green-700)] sm:!min-h-[34px] adm-focus"><Ic d={IC.check} size={13} />Approve</button>
                 <Btn size="sm" variant="outline" onClick={() => moderate(cat, 'rejected')}>Reject</Btn>
               </div>
             ))}
