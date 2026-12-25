@@ -282,9 +282,6 @@
     "radius": 3,
     "shadow": 2
   },
-  "components/home/BlogSeoPricing.jsx": {
-    "shadow": 1
-  },
   "components/home/HomeHero.jsx": {
     "colour": 2,
     "radius": 2,
@@ -540,10 +537,6 @@
   "pages/Press.jsx": {
     "colour": 1,
     "radius": 5
-  },
-  "pages/Pricing.jsx": {
-    "colour": 3,
-    "radius": 6
   },
   "pages/Privacy.jsx": {
     "offPalette": 3

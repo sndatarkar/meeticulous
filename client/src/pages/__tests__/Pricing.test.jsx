@@ -1,0 +1,51 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+
+import Pricing from "../Pricing";
+import { PRICES } from "../../data/plans";
+import { EXAMPLE_PAYOUTS } from "../../lib/morPricing";
+
+vi.mock("../../hooks/useFoundingSpots", () => ({ default: () => null }));
+const region = vi.fn(() => "IN");
+vi.mock("../../lib/pricingRegion", () => ({ getPricingRegion: () => region() }));
+
+const setup = () => render(<MemoryRouter><Pricing /></MemoryRouter>);
+
+describe("/pricing", () => {
+  beforeEach(() => {
+    region.mockReturnValue("IN");
+    // The public config never answers: the page must still be the normal two-plan page.
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("offline"))));
+  });
+
+  it("is the two-plan page from the first paint, whatever the config call does", async () => {
+    const { container } = setup();
+    for (const wait of [0, 20]) {
+      await new Promise((r) => setTimeout(r, wait));
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Pay nothing until you get paid.");
+      expect(container.querySelector("#calculator")).not.toBeNull();
+      expect(container.textContent).not.toContain("practice.");
+    }
+  });
+
+  it("prints the worked example from the fee engine", () => {
+    const keep = setup().container.querySelector("#what-you-keep").textContent;
+    expect(keep).toContain(EXAMPLE_PAYOUTS.starter);
+    expect(keep).toContain(EXAMPLE_PAYOUTS.pro);
+    expect(keep).toContain(PRICES.gateway);
+  });
+
+  it("answers eight questions and starts with the table closed", () => {
+    const { container } = setup();
+    expect(container.querySelectorAll("#faq .faq-q")).toHaveLength(8);
+    expect(container.querySelectorAll(".compare-group[open]")).toHaveLength(0);
+  });
+
+  it("has no rupee sums outside India", () => {
+    region.mockReturnValue("INTL");
+    const { container } = setup();
+    expect(container.querySelector("#what-you-keep")).toBeNull();
+    expect(container.querySelector("#calculator")).toBeNull();
+  });
+});
