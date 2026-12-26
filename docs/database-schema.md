@@ -778,6 +778,11 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.291** (`v3.291_team_hosts_internal.sql`) — **PENDING**. Apply ONLY AFTER the server release that reads `is_test_account` is live.
+  `host_activation.is_internal` now also covers the internal Supreme plan (our team), so the team leaves the admin host counts, the KYC report
+  and the host reminders. New last column `is_test_account` keeps the old rule for `lib/professionIndexing.js`, so the profession pages listed
+  in search do not change. Rollback in file header.
+
 - **v3.288** (`v3.288_host_activation_real_counts.sql`) — **APPLIED 2026-12-26** on the Meeticulous DB (founder approved), before the deploy, and verified: counts match the dry run, browser keys still refused. Rebuilds the views `host_activation` and
   `host_activation_funnel`: demo bookings left out, paid = above ₹0, booked = not cancelled or unfinished, listed = any live service, new last
   column `live_services`. Service role only, as before. Apply before or after the deploy: the server falls back to `priced_services`.

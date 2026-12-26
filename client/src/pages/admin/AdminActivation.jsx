@@ -85,7 +85,7 @@ export default function AdminActivation() {
       <PageHeader title="Host Activation" subtitle={<>North Star: new hosts reaching their <strong>first payout</strong>. Not signups.</>}
         actions={<label className="flex cursor-pointer items-center gap-2 text-[13px] adm-t2">
           <input type="checkbox" className="h-4 !min-h-0 !w-4 accent-[var(--mt-maroon)]" checked={includeInternal} onChange={(e) => setIncludeInternal(e.target.checked)} />
-          Include internal/test
+          Include our team and test accounts
         </label>} />
 
       {loading && !data && <><Card><SkeletonRows rows={8} /></Card><TableSkeleton rows={5} cols={5} /></>}
