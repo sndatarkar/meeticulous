@@ -1,0 +1,21 @@
+/* Shapes for /for/yoga-instructors (yogaSkin.jsx) that the radius scale can't
+   express: river stones and studio-window arches. */
+.yoga-stone { border-radius: 60px 40px 56px 36px / 46px 56px 40px 58px; }
+:nth-child(3n + 2) > .yoga-stone { border-radius: 40px 62px 38px 58px / 58px 42px 56px 40px; }
+:nth-child(3n) > .yoga-stone { border-radius: 52px 36px 62px 42px / 40px 58px 46px 60px; }
+
+.yoga-arch { border-radius: 200px 200px var(--radius-xl, 24px) var(--radius-xl, 24px); }
+
+.yoga-petal { transform-box: view-box; transform-origin: 32px 50px; transition: transform 220ms var(--ease-out, ease-out), opacity 220ms var(--ease-out, ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .yoga-petal { transition: none; }
+}
+
+/* Integrations, pricing, about and guides are shared with the other /for pages,
+   so their tighter spacing is scoped to this page. No box of its own. */
+.yoga-body { display: contents; }
+.yoga-body > :is(#integrations, #pricing, #about) { padding-block: 56px; }
+.yoga-body > section[aria-labelledby='page-guides-title'] { padding-block: 40px; }
+@media (min-width: 1024px) {
+  .yoga-body > :is(#integrations, #pricing, #about) { padding-block: 64px; }
+}

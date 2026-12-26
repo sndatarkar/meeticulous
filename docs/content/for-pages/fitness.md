@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/for/fitness` |
-| Words live in | `client/src/pages/for/professionLandingData.js` |
+| Words live in | `client/src/pages/for/professionLandingV2Data.js` |
 | Primary keyword | personal trainer booking software |
 | Supporting queries | personal training scheduling software; fitness trainer booking app India; home personal trainer booking; collect personal training fees online |
 | Word for the visit | session |

@@ -11,7 +11,6 @@
 //   · testimonials: signboards on posts
 //   · with/without: traffic lights — red for the old way, green for the new
 //   · FAQ: two lanes of questions, the open one in the amber lane
-//   · final CTA: a green light at the end of the road
 // Integrations, pricing and about come from the shared v2Sections, wearing an
 // L-plate ornament. No hover lift anywhere. Colours from --v2-* (amber/asphalt).
 
@@ -23,9 +22,7 @@ import PageByline from '../../components/common/PageByline';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import { ArrowRight, ChevronRight, Car, Bike, RotateCcw, Link2, CreditCard, GraduationCap, Check, X } from 'lucide-react';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
-import FooterFade from '../../components/common/footer/FooterFade';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 const CARD = 'rounded-[24px] border-2 border-[rgba(28,28,26,0.1)]';
 const ASPHALT = '#1C1C1A';
 const ASPHALT_DEEP = '#121211';
@@ -74,7 +71,7 @@ function SectionHead({ title, accent, lead, dark = false, center = false, oneLin
       <h2 className={`font-heading text-[clamp(1.7rem,3.3vw,2.4rem)] font-extrabold leading-tight tracking-[-0.02em] ${oneLine ? 'sm:whitespace-nowrap' : ''} ${dark ? 'text-white' : ''}`}>
         {title}{accent ? <> <span style={{ color: dark ? LINE : 'var(--v2-accent-ink)' }}>{accent}</span></> : null}
       </h2>
-      {lead && <p className={`mt-4 max-w-2xl text-[15.5px] leading-relaxed ${center ? 'mx-auto' : ''} ${dark ? 'text-white/60' : 'text-black/55'}`}>{lead}</p>}
+      {lead && <p className={`mt-4 max-w-2xl text-[15.5px] leading-relaxed ${center ? 'mx-auto' : ''} ${dark ? 'text-white/60' : 'text-black/60'}`}>{lead}</p>}
     </div>
   );
 }
@@ -111,7 +108,7 @@ export function LessonRouteMock({ mock }) {
         {vehicles.map((x, i) => (
           <button
             key={x.label} type="button" onClick={() => setV(i)} aria-pressed={v === i}
-            className={`flex flex-col items-center gap-1 rounded-[16px] border-2 py-2.5 text-[11.5px] font-semibold transition-colors ${FOCUS}`}
+            className={`flex flex-col items-center gap-1 rounded-[16px] border-2 py-2.5 text-[11.5px] font-semibold transition-colors`}
             style={v === i ? { borderColor: ASPHALT, background: ASPHALT, color: '#fff' } : { borderColor: 'rgba(28,28,26,0.12)', color: 'var(--v2-ink)' }}
           >
             <x.icon size={18} style={{ color: v === i ? LINE : 'var(--v2-accent-ink)' }} />{x.label}
@@ -124,7 +121,7 @@ export function LessonRouteMock({ mock }) {
         {SLOTS.map((s) => (
           <button
             key={s.t} type="button" disabled={!s.open} onClick={() => setSlot(s.t)} aria-pressed={slot === s.t}
-            className={`rounded-full py-1.5 text-[10.5px] font-bold transition-colors ${FOCUS} ${s.open ? '' : 'cursor-not-allowed line-through'}`}
+            className={`rounded-full py-1.5 text-[10.5px] font-bold transition-colors ${s.open ? '' : 'cursor-not-allowed line-through'}`}
             style={!s.open ? { color: 'rgba(28,28,26,0.45)', background: 'rgba(28,28,26,0.05)' }
               : slot === s.t ? { background: ASPHALT, color: LINE } : { background: 'var(--v2-wash)', color: 'var(--v2-accent-ink)' }}
           >
@@ -136,7 +133,7 @@ export function LessonRouteMock({ mock }) {
       <div className="mt-3 flex items-center justify-between gap-3 rounded-[18px] p-3 pl-4" style={{ background: ASPHALT }}>
         <div className="min-w-0">
           <div className="truncate text-[13px] font-bold text-white">{cur.svc?.name}</div>
-          <div className="truncate text-[11px] text-white/55">Today · {slot} · {cur.svc?.meta?.split('·')[1]?.trim()}</div>
+          <div className="truncate text-[11px] text-white/70">Today · {slot} · {cur.svc?.meta?.split('·')[1]?.trim()}</div>
         </div>
         <div className="flex items-center gap-3">
           <span className="whitespace-nowrap text-[15px] font-extrabold text-white">{cur.svc?.price}</span>
@@ -158,7 +155,7 @@ function LaneFaq({ items }) {
       <div key={f.q} className="relative rounded-[20px] border-2 pl-3 transition-colors duration-200" style={{ borderColor: isOpen ? 'var(--v2-accent)' : 'rgba(28,28,26,0.1)', background: isOpen ? 'var(--v2-wash)' : '#fff' }}>
         <span aria-hidden="true" className="absolute bottom-4 left-4 top-4 w-[3px] rounded-full" style={{ backgroundImage: `repeating-linear-gradient(180deg, ${isOpen ? 'var(--v2-accent)' : 'rgba(28,28,26,0.18)'} 0 8px, transparent 8px 14px)` }} />
         <h3 style={{ margin: 0 }}>
-          <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`ds-faq-${i}`} className={`flex w-full items-center gap-3 rounded-[18px] py-4 pl-6 pr-5 text-left ${FOCUS}`}>
+          <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`ds-faq-${i}`} className={`flex w-full items-center gap-3 rounded-[18px] py-4 pl-6 pr-5 text-left`}>
             <span className="flex-1 font-heading text-[15px] font-bold" style={{ color: 'var(--v2-ink)' }}>{f.q}</span>
             <ChevronRight size={18} className="flex-shrink-0 transition-transform duration-200" style={{ color: 'var(--v2-accent-ink)', transform: isOpen ? 'rotate(90deg)' : 'none' }} />
           </button>
@@ -177,7 +174,7 @@ function LaneFaq({ items }) {
 }
 
 export default function DrivingSections({ data, wrap, Counter, icons, routeStart }) {
-  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq, finalCta } = data;
+  const { stats, flow, whatYouGet, beforeAfter, testimonials, faq } = data;
 
   return (
     <>
@@ -192,7 +189,7 @@ export default function DrivingSections({ data, wrap, Counter, icons, routeStart
                 <Reveal key={it.title} delay={(i % 4) * 0.05} className="h-full">
                   <Link
                     to={routeStart} aria-label={`${it.title} — create your page`}
-                    className={`block h-full rounded-[24px] border-2 bg-white p-6 text-[color:var(--v2-ink)] transition-colors duration-200 hover:bg-[color:var(--v2-wash)] hover:no-underline ${FOCUS}`}
+                    className={`block h-full rounded-[24px] border-2 bg-white p-6 text-[color:var(--v2-ink)] transition-colors duration-200 hover:bg-[color:var(--v2-wash)] hover:no-underline`}
                     style={{ borderColor: 'rgba(28,28,26,0.1)' }}
                   >
                     <div className="flex items-center gap-3">
@@ -213,7 +210,7 @@ export default function DrivingSections({ data, wrap, Counter, icons, routeStart
             </div>
           )}
           <Reveal delay={0.1} className="mt-10 text-center">
-            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline ${FOCUS}`} style={{ background: 'var(--v2-accent-cta)' }}>
+            <Link to={routeStart} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white hover:no-underline`} style={{ background: 'var(--v2-accent-cta)' }}>
               Create your page <ArrowRight size={16} />
             </Link>
           </Reveal>
@@ -336,15 +333,6 @@ export default function DrivingSections({ data, wrap, Counter, icons, routeStart
             <ForFaqIntro accent="var(--v2-accent-ink)" />
           </div>
           <div className="min-w-0"><LaneFaq items={faq} /></div>
-        </div>
-      </section>
-
-      {/* ════════ FINAL CTA — a green light at the end of the road ════════ */}
-      <section className="ft-fade-pad relative w-full overflow-hidden px-5 py-16 text-center sm:px-8 lg:py-20" style={{ background: ASPHALT }}>
-        <FooterFade />
-        <div className="relative mx-auto w-full lg:w-[70%]">
-          <h2 className="font-heading text-[clamp(1.9rem,3.8vw,2.8rem)] font-extrabold leading-tight tracking-[-0.02em] text-white">{finalCta.headline}</h2>
-          <p className="mt-4 text-[15px] leading-relaxed text-white/65">{finalCta.subline}</p>
         </div>
       </section>
     </>

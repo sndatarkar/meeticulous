@@ -45,6 +45,30 @@ describe('signed-in public navbar', () => {
     expect(auth.logout).toHaveBeenCalledOnce();
   });
 
+  it('walks the keyboard through the phone menu and back to its button', () => {
+    auth.user = null;
+    setup('/pricing');
+    const button = screen.getByRole('button', { name: 'Open navigation menu' });
+    fireEvent.click(button);
+    const menu = document.getElementById('mobile-menu');
+    const stops = () => [...menu.querySelectorAll('a[href], button')];
+    expect(document.activeElement).toBe(stops()[0]);
+
+    fireEvent.keyDown(document.activeElement, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(button);
+    fireEvent.keyDown(button, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(stops().at(-1));
+
+    fireEvent.click(within(menu).getByRole('button', { name: "Who it's for" }));
+    expect(document.activeElement.textContent).toMatch(/Go back/);
+    fireEvent.click(document.activeElement);
+    expect(document.activeElement.textContent).toMatch(/Who it's for/);
+
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+    expect(document.getElementById('mobile-menu')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
   it('gives a guest the guest links, their photo and the guest app', () => {
     auth.user = { id: 'g1', role: 'user', name: 'Aarav', email: 'aarav@example.com', profile_image: '/aarav.jpg' };
     setup('/pricing');
