@@ -1,4 +1,4 @@
-// Below the hero — The trail: services on a signpost · steps as camps up a mountain · figures on compasses · testimonials on postcards · lost against marked path · backpack-tag pricing.
+// Below the hero — The trail: services on simple trail-sign cards · steps as camps up a mountain · figures on compasses · testimonials on postcards · lost against marked path · backpack-tag pricing.
 // (Where the older notes below differ, this line wins.)
 //
 // /for/life-coaches — bespoke, conversion-focused landing page for life &
@@ -161,19 +161,19 @@ function Camp({ i, icon: Icon }) {
 }
 function Compass4({ children, turn }) {
   return (
-    <div className="relative mx-auto h-[176px] w-[176px]">
+    <div className="relative mx-auto h-[144px] w-[144px]">
       <svg aria-hidden="true" viewBox="0 0 176 176" className="absolute inset-0 h-full w-full" fill="none">
         <circle cx="88" cy="88" r="84" fill="#fff" stroke="var(--ca-primary)" strokeWidth="7" /><circle cx="88" cy="88" r="70" stroke="var(--ca-accent)" strokeWidth="7" strokeDasharray="2 7.16" />
         <g transform={`rotate(${turn} 88 88)`}><path d="M88 10 98 40H78Z" fill="var(--ca-accent)" /><path d="M88 166 98 136H78Z" fill="var(--ca-ink)" /></g>
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center font-heading text-3xl font-extrabold tracking-tight text-[color:var(--ca-ink)]">{children}</span>
+      <span className="absolute inset-0 flex items-center justify-center font-heading text-[26px] font-extrabold tracking-tight text-[color:var(--ca-ink)]">{children}</span>
     </div>
   );
 }
 /* Going round in circles, or a waymarked path. */
 function Path({ good }) {
   return (
-    <svg viewBox="0 0 240 124" className="h-32 w-60" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 240 124" className="h-[72px] w-36" fill="none" strokeLinecap="round" strokeLinejoin="round">
       {good
         ? <><path d="M8 112C60 112 50 70 104 70s50-44 122-46" stroke="var(--ca-primary)" strokeWidth="7" strokeDasharray="1 14" /><path d="M56 100V62l22 9-22 9M132 66V28l22 9-22 9M224 24V-2" stroke="var(--ca-ink)" strokeWidth="4" fill="var(--ca-accent)" /><circle cx="224" cy="24" r="9" fill="var(--ca-accent)" /></>
         : <><path d="M8 108c50 6 90-20 74-52S20 44 50 80s92 22 96-22-60-40-46 8 74 52 84 10" stroke="#94a3b8" strokeWidth="7" strokeDasharray="1 14" /><path d="M202 44q0-16 14-16t14 14c0 12-14 10-14 24M216 82v1" stroke="#64748b" strokeWidth="7" /></>}
@@ -221,7 +221,7 @@ function FaqAccordion() {
           type="button"
           onClick={() => setOpen(isOpen ? -1 : i)}
           aria-expanded={isOpen}
-          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
+          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-3 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
           <Compass size={27} aria-hidden="true" className="flex-shrink-0 transition-transform duration-200 motion-reduce:transition-none" style={{ color: isOpen ? 'var(--ca-accent)' : 'var(--ca-primary)', transform: isOpen ? 'rotate(90deg)' : 'none' }} />
@@ -237,7 +237,7 @@ function FaqAccordion() {
     );
   };
   return (
-    <div className="space-y-3">{FAQ.map((f, i) => renderItem(f, i))}</div>
+    <div className="space-y-2.5">{FAQ.map((f, i) => renderItem(f, i))}</div>
   );
 }
 
@@ -338,8 +338,8 @@ export default function LifeCoaches() {
       </section>
 
       {/* ═══════════════ 3 · SERVICES (editorial numbered offering rows) ═══════════════ */}
-      <section id="usecases" className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-4xl">
+      <section id="usecases" className="px-5 py-14 sm:px-8 lg:py-16">
+        <div className="mx-auto max-w-6xl">
           <div className="max-w-2xl">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for life coaches, <span style={{ color: 'var(--ca-primary)' }}>built around how you work.</span>
@@ -348,17 +348,18 @@ export default function LifeCoaches() {
               From discovery calls to 1:1s and courses — manage every session in one place.
             </Reveal>
           </div>
-          {/* boards on a trail signpost, pointing both ways */}
-          <div className="relative">
-            <span aria-hidden="true" className="absolute bottom-20 left-1/2 top-4 w-5 -translate-x-1/2 rounded-t-full" style={{ background: 'color-mix(in srgb, var(--ca-accent) 55%, var(--ca-ink))' }} />
-            <ServiceCards items={SERVICES} cols={1} grid="relative gap-5">
+          {/* one plain card per session; the icon sits on a small trail sign */}
+          <div className="[&>div]:!mt-9">
+            <ServiceCards items={SERVICES} grid="gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {(s, i) => (
-                <span
-                  className={`flex w-full items-center gap-5 py-5 text-white transition-[filter] duration-200 group-hover:brightness-110 sm:w-[82%] ${i % 2 ? 'pl-12 pr-6 sm:self-start sm:pr-10' : 'pl-6 pr-12 sm:self-end sm:pl-10'}`}
-                  style={{ background: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)', clipPath: i % 2 ? 'polygon(34px 0,100% 0,100% 100%,34px 100%,0 50%)' : 'polygon(0 0,calc(100% - 34px) 0,100% 50%,calc(100% - 34px) 100%,0 100%)' }}
-                >
-                  <s.icon size={30} aria-hidden="true" className="flex-shrink-0" />
-                  <span><span className="block font-heading text-[17.5px] font-bold">{s.label}</span><span className="mt-1 block text-[14px] leading-relaxed text-white/90">{s.desc}</span></span>
+                <span className="flex h-full items-start gap-4 rounded-xl bg-[color:color-mix(in_srgb,var(--ca-primary)_7%,white)] p-5 transition-colors duration-200 group-hover:bg-[color:color-mix(in_srgb,var(--ca-primary)_14%,white)]">
+                  <span
+                    aria-hidden="true" className="flex h-10 w-12 flex-shrink-0 items-center pl-2.5 text-white"
+                    style={{ background: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)', clipPath: 'polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)' }}
+                  >
+                    <s.icon size={20} />
+                  </span>
+                  <span><span className="block font-heading text-[16px] font-bold leading-snug">{s.label}</span><span className="mt-1 block text-[14px] leading-relaxed text-neutral-600">{s.desc}</span></span>
                 </span>
               )}
             </ServiceCards>
@@ -367,7 +368,7 @@ export default function LifeCoaches() {
       </section>
 
       {/* ═══════════════ 4 · HOW IT WORKS (rising journey line) ═══════════════ */}
-      <section id="how" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section id="how" className="px-5 py-14 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -377,12 +378,12 @@ export default function LifeCoaches() {
               From &ldquo;when are you free?&rdquo; to a booked session — in four gentle steps.
             </Reveal>
           </div>
-          <StepScene steps={STEPS} grid="gap-x-0" artClass="" art={(i, st) => <Camp i={i} icon={st.icon} />} />
+          <StepScene steps={STEPS} grid="!mt-6 gap-x-0 !gap-y-9" artClass="" art={(i, st) => <Camp i={i} icon={st.icon} />} />
         </div>
       </section>
 
       {/* ═══════════════ 5 · INTEGRATIONS (unified logo-row strip) ═══════════════ */}
-      <section id="features" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="features" className="px-5 py-14 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -392,9 +393,9 @@ export default function LifeCoaches() {
               Calendar, video, payments and WhatsApp — Meeticulous fits your workflow, no rewiring.
             </Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-black/[0.08] bg-black/[0.06] sm:grid-cols-3 lg:grid-cols-6">
+          <Reveal delay={0.08} className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-black/[0.08] bg-black/[0.06] sm:grid-cols-3 lg:grid-cols-6">
             {TOOLS.map((t) => (
-              <div key={t.name} className="flex flex-col items-center justify-center gap-3 bg-white px-4 py-8 text-center">
+              <div key={t.name} className="flex flex-col items-center justify-center gap-2.5 bg-white px-4 py-6 text-center">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[color:var(--ca-grey)]">
                   {t.logo ? <img src={t.logo} alt="" loading="lazy" className="h-6 w-6 object-contain" /> : <ToolLogo name={t.icon} size={24} className="h-6 w-6" />}
                 </span>
@@ -402,7 +403,7 @@ export default function LifeCoaches() {
               </div>
             ))}
           </Reveal>
-          <Reveal delay={0.1} className="mt-10 text-center">
+          <Reveal delay={0.1} className="mt-7 text-center">
             <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
@@ -411,9 +412,9 @@ export default function LifeCoaches() {
       </section>
 
       {/* ═══════════════ 6 · IMPACT (warm big-numeral band) ═══════════════ */}
-      <section className="px-5 py-16 sm:px-8 lg:py-20" style={{ background: 'linear-gradient(180deg, var(--ca-cream) 0%, #F3E7D7 100%)' }}>
+      <section className="px-5 py-12 sm:px-8 lg:py-14" style={{ background: 'linear-gradient(180deg, var(--ca-cream) 0%, #F3E7D7 100%)' }}>
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
+          <div className="mx-auto mb-8 max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Real impact for <span style={{ color: 'var(--ca-primary)' }}>a modern coaching practice.</span>
             </Reveal>
@@ -426,7 +427,7 @@ export default function LifeCoaches() {
       </section>
 
       {/* ═══════════════ 7 · TESTIMONIALS (magazine pull-quotes) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section className="px-5 py-14 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="max-w-2xl">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -436,14 +437,14 @@ export default function LifeCoaches() {
               How hosts book more paid sessions and cut the admin with Meeticulous.
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
             {TESTIMONIALS.map((t, i) => (
               <Reveal key={t.name} delay={(i % 2) * 0.06} className="h-full">
                 {/* a postcard: message, divider, stamp and postmark */}
-                <figure className="grid h-full grid-cols-[1fr_auto] gap-5 rounded-lg border-2 p-6 sm:p-7" style={{ borderColor: i % 3 ? CLAY : TINT, background: i % 3 ? 'var(--ca-cream)' : PALE }}>
+                <figure className="grid h-full grid-cols-[1fr_auto] gap-5 rounded-lg border-2 p-5 sm:p-6" style={{ borderColor: i % 3 ? CLAY : TINT, background: i % 3 ? 'var(--ca-cream)' : PALE }}>
                   <div className="flex flex-col border-r-2 pr-5" style={{ borderColor: HAIR }}>
                     <blockquote className="flex-1 text-[15.5px] font-medium leading-relaxed text-[color:var(--ca-ink)]">&ldquo;{t.quote}&rdquo;</blockquote>
-                    <Person t={t} className="mt-5" />
+                    <Person t={t} className="mt-4" />
                   </div>
                   <span aria-hidden="true" className="relative">
                     <span className="flex h-20 w-16 items-center justify-center border-4 border-dotted border-white text-white" style={{ background: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)' }}><Compass size={30} /></span>
@@ -458,7 +459,7 @@ export default function LifeCoaches() {
       </section>
 
       {/* ═══════════════ 8 · COMPARISON (split editorial columns) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
+      <section className="px-5 py-14 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -466,12 +467,12 @@ export default function LifeCoaches() {
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-neutral-500">See a coach&apos;s day before and after Meeticulous.</Reveal>
           </div>
-          <ComparePair old={OLD_WAY} now={NEW_WAY} oldTitle="The manual way" art={(good) => <Path good={good} />} />
+          <ComparePair old={OLD_WAY} now={NEW_WAY} oldTitle="The manual way" art={(good) => <Path good={good} />} compact />
         </div>
       </section>
 
       {/* ═══════════════ 9 · PRICING (Free + Premium two cards) ═══════════════ */}
-      <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="pricing" className="px-5 py-14 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-4xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -492,21 +493,21 @@ export default function LifeCoaches() {
             </button>
           </Reveal>
 
-          <div className="mt-20 grid auto-rows-fr gap-x-6 gap-y-16 sm:grid-cols-2">
+          <div className="mt-16 grid gap-x-6 gap-y-14 sm:auto-rows-fr sm:grid-cols-2">
             {/* Starter (free) */}
             <Reveal className="relative">
               <Strap pro={false} />
-              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-3xl border-2 border-black/10 bg-white p-7 pt-3">
-                <span aria-hidden="true" className="mx-auto mb-5 block h-7 w-7 rounded-full border-[6px] bg-white" style={{ borderColor: MIDTONE }} />
+              <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border-2 border-black/10 bg-white p-6 pt-3">
+                <span aria-hidden="true" className="mx-auto mb-3 block h-7 w-7 rounded-full border-[6px] bg-white" style={{ borderColor: MIDTONE }} />
                 <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
                 <p className="mt-1 text-sm text-neutral-500">Everything you need to get booked.</p>
-                <div className="mt-6 flex items-end gap-1">
+                <div className="mt-4 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold">₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
                   <span className="pb-2 text-sm text-neutral-500">/month</span>
                 </div>
                 <p className="mt-1.5 text-xs font-semibold text-neutral-500">Free forever · 9% per booking</p>
-                <ul className="mt-6 flex flex-col gap-3 flex-1">
+                <ul className="mt-5 flex flex-col gap-2.5 flex-1">
                   {FREE_PLAN.features.slice(0, 5).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">
                       <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} />
@@ -514,15 +515,15 @@ export default function LifeCoaches() {
                     </li>
                   ))}
                 </ul>
-                <CtaButton to={START} variant="ghost" className="mt-7 w-full">Claim Your Free Link</CtaButton>
+                <CtaButton to={START} variant="ghost" className="mt-6 w-full">Claim Your Free Link</CtaButton>
               </div>
             </Reveal>
 
             {/* Pro (premium) — recommended */}
             <Reveal delay={0.08} className="relative">
               <Strap pro={true} />
-              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-3xl border-2 bg-white p-7 pt-3" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden="true" className="mx-auto mb-5 block h-7 w-7 rounded-full border-[6px] bg-white" style={{ borderColor: 'var(--ca-primary)' }} />
+              <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border-2 bg-white p-6 pt-3" style={{ borderColor: 'var(--ca-primary)' }}>
+                <span aria-hidden="true" className="mx-auto mb-3 block h-7 w-7 rounded-full border-[6px] bg-white" style={{ borderColor: 'var(--ca-primary)' }} />
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
@@ -531,14 +532,14 @@ export default function LifeCoaches() {
                   {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: 'var(--ca-accent)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
                 </div>
                 <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="mt-6 flex items-end gap-1">
+                <div className="mt-4 flex items-end gap-1">
                   <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
                   <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
                   <span className="pb-2 text-sm text-neutral-500">/month</span>
                   {yearly && <span className="ml-1 pb-2 text-sm text-muted line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
                 <p className="mt-1.5 text-xs font-semibold text-neutral-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-6 flex flex-col gap-3 flex-1">
+                <ul className="mt-5 flex flex-col gap-2.5 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
                     <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
                     <span>Everything in Starter</span>
@@ -550,7 +551,7 @@ export default function LifeCoaches() {
                     </li>
                   ))}
                 </ul>
-                <CtaButton to={START_PRO} className="mt-7 w-full">Go Pro</CtaButton>
+                <CtaButton to={START_PRO} className="mt-6 w-full">Go Pro</CtaButton>
               </div>
             </Reveal>
           </div>
@@ -565,7 +566,7 @@ export default function LifeCoaches() {
       </section>
 
       {/* ═══════════════ 10 · ABOUT (drop-cap editorial statement + ruled trust rows) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-10" style={{ background: 'var(--ca-cream)' }}>
+      <section className="px-5 py-14 sm:px-8 lg:py-10" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-2">
           <Reveal><img src="/images/ca-about.png" alt="Meeticulous mascots with a laptop, booking calendar and checklist" loading="lazy" width={588} height={425} className="mx-auto h-auto w-full max-w-xl object-contain" /></Reveal>
 
@@ -600,7 +601,7 @@ export default function LifeCoaches() {
       <PageByline />
       <PageGuides />
 
-      <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="faq" className="px-5 py-14 sm:px-8 lg:py-16">
         <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="text-center lg:sticky lg:top-28 lg:text-left lg:[&_.text-center]:text-left lg:[&_.mx-auto]:mx-0">
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
