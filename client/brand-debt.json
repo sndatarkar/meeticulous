@@ -968,11 +968,6 @@
     "radius": 3,
     "shadow": 1
   },
-  "pages/for/ProfessionLanding.jsx": {
-    "colour": 1,
-    "radius": 9,
-    "shadow": 7
-  },
   "pages/for/ProfessionLandingV2.jsx": {
     "colour": 2,
     "radius": 11,
@@ -1049,9 +1044,6 @@
     "colour": 8,
     "radius": 15,
     "lowContrast": 2
-  },
-  "pages/for/professionLandingData.js": {
-    "colour": 72
   },
   "pages/for/professionLandingV2Data.js": {
     "colour": 122

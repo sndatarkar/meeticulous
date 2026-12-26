@@ -1,12 +1,12 @@
 /* One theme per /for page. Every page root has `for-theme` and sets its own palette
-   (--ca-*, --v2-* or --lp-*); this maps it to four roles and points the shared parts
+   (--ca-* or --v2-*); this maps it to four roles and points the shared parts
    (Guides, byline, FAQ intro, muted text, focus ring) at them, so none falls back to the
    Meeticulous maroon. The navbar, footer and the fade into the footer stay brand. */
 .for-theme {
-  --page-primary: var(--ca-primary, var(--v2-accent-ink, var(--lp-accent-cta)));
-  --page-ink: var(--ca-ink, var(--v2-ink, var(--lp-primary)));
+  --page-primary: var(--ca-primary, var(--v2-accent-ink));
+  --page-ink: var(--ca-ink, var(--v2-ink));
   --page-muted: color-mix(in srgb, var(--page-ink) 72%, white);
-  --page-wash: var(--ca-cream, var(--v2-wash, var(--lp-tint))); /* the page's own section tint */
+  --page-wash: var(--ca-cream, var(--v2-wash)); /* the page's own section tint */
   --focus-ring-color: var(--page-primary);
 }
 /* The bare `a` colour is maroon in index.css; :where keeps utilities in charge. */

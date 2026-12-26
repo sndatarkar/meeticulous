@@ -2,14 +2,11 @@
  * professionLandingV2Data.js — content + per-page DESIGN config for the v2
  * /for/:profession template (ProfessionLandingV2.jsx).
  *
- * v2 vs v1: a richer, Timewheel-referenced structure (light/dark bands, numbered
- * sections, animated counters, a before/after slider, a "what you get" grid) AND
- * a per-page `design` block so each page can look genuinely DIFFERENT — not just
- * a different accent, but its own palette, hero layout variant, texture and dark
- * band. One engine, distinct skins.
+ * Each page has its own `design` block (palette, hero layout, texture and skin), so
+ * pages look genuinely different, not just recoloured. One engine, distinct skins.
  *
- * Routing: ProfessionLanding.jsx dispatches a slug here first; if a v2 entry
- * exists it renders v2, else it falls back to the v1 template. New v2 slugs must
+ * Routing: ProfessionLanding.jsx renders a slug that has an entry here and shows the
+ * branded 404 for any other. New slugs must
  * also be added to scripts/prerender.mjs, public/llms.txt and Solutions.jsx.
  *
  * design:
@@ -1523,8 +1520,6 @@ export const V2_LANDING = {
     madeFor: "India's Fitness Trainers & Studios",
 
     // ── Design — orange on burnt brown, gym-floor skin (fitnessSkin.jsx) ──────
-    // The v1 page's own palette, unchanged. professionLandingData.js keeps the
-    // old entry, but the dispatcher serves v2 first. SEO and FAQ are v1's.
     design: {
       ink: '#431407',
       accent: '#f97316',
@@ -1657,8 +1652,6 @@ export const V2_LANDING = {
     testimonialRoles: ['Physiotherapist'],
 
     // ── Design — forest + lime, sunrise-studio skin (yogaSkin.jsx) ───────────
-    // The v1 page's own palette, unchanged. professionLandingData.js keeps the
-    // old entry, but the dispatcher serves v2 first. SEO and FAQ are v1's.
     design: {
       ink: '#1a2e05',
       accent: '#84cc16',
@@ -1790,8 +1783,6 @@ export const V2_LANDING = {
     testimonialRoles: ['Physiotherapist'],
 
     // ── Design — ocean blue, quiet-room skin (therapistSkin.jsx)
-    // The v1 page's own palette, unchanged. professionLandingData.js keeps the
-    // old entry, but the dispatcher serves v2 first. SEO and FAQ are v1's.
     design: {
       ink: '#082f49',
       accent: '#0ea5e9',
@@ -1926,8 +1917,6 @@ export const V2_LANDING = {
     testimonialRoles: [],
 
     // ── Design — ink indigo, blackboard skin (tutorSkin.jsx)
-    // The v1 page's own palette, unchanged. professionLandingData.js keeps the
-    // old entry, but the dispatcher serves v2 first. SEO and FAQ are v1's.
     design: {
       ink: '#1e1b4b',
       accent: '#6366f1',
@@ -2041,8 +2030,6 @@ export const V2_LANDING = {
     testimonialRoles: [],
 
     // ── Design — studio magenta, gallery-wall skin (photographerSkin.jsx)
-    // The v1 page's own palette, unchanged. professionLandingData.js keeps the
-    // old entry, but the dispatcher serves v2 first. SEO and FAQ are v1's.
     design: {
       ink: '#4a044e',
       accent: '#d946ef',
@@ -2154,8 +2141,6 @@ export const V2_LANDING = {
     testimonialRoles: [],
 
     // ── Design — celebration purple, invitation skin (eventSkin.jsx)
-    // The v1 page's own palette, unchanged. professionLandingData.js keeps the
-    // old entry, but the dispatcher serves v2 first. SEO and FAQ are v1's.
     design: {
       ink: '#3b0764',
       accent: '#a855f7',
@@ -2268,8 +2253,6 @@ export const V2_LANDING = {
     testimonialRoles: [],
 
     // ── Design — deep cyan, studio-board skin (agencySkin.jsx)
-    // The v1 page's own palette, unchanged. professionLandingData.js keeps the
-    // old entry, but the dispatcher serves v2 first. SEO and FAQ are v1's.
     design: {
       ink: '#083344',
       accent: '#06b6d4',

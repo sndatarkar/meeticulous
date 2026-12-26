@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/for/events` |
-| Words live in | `client/src/pages/for/professionLandingData.js` |
+| Words live in | `client/src/pages/for/professionLandingV2Data.js` |
 | Primary keyword | event planner booking software |
 | Supporting queries | wedding planner consultation booking; event planner appointment booking; charge for wedding consultation; venue visit booking |
 | Word for the visit | booking |

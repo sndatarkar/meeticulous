@@ -198,7 +198,7 @@ export const STATS = [
 
 /* ── Audience segmentation — Creators / Pros / Bros ──
    Rendered by components/home/AudienceCarousel. `learnMore` must point at a
-   /for/<slug> page that exists (bespoke route or professionLandingData) —
+   /for/<slug> page that exists (bespoke route or professionLandingV2Data) —
    an unknown /for/<slug> 404s. */
 export const AUDIENCES = [
   // Five groups of independent professionals with repeat clients (positioning,
