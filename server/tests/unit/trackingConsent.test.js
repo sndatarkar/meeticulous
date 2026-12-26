@@ -67,6 +67,86 @@ describe('consent gate', () => {
   });
 });
 
+describe('an event with no name for a tool skips that tool', () => {
+  const names = () => sent().map((s) => [s.to, s.to === 'ga4' ? s.body.events[0].name : s.body.data[0].event_name]);
+
+  test('a new host is one GA4 event, and both Meta events', () => {
+    mod.trackServer('host-1', 'user_registered', {}, { req: req('a1m1') });
+    mod.trackServer('host-1', 'lead_captured', {}, { req: req('a1m1') });
+    expect(names()).toEqual([['ga4', 'sign_up'], ['meta', 'CompleteRegistration'], ['meta', 'Lead']]);
+  });
+
+  test('no Meta name: GA4 only', () => {
+    mod.CONVERSIONS.ga4_only = { ga4: 'ga4_only', meta: null }; // fresh module per test
+    mod.trackServer('host-1', 'ga4_only', {}, { req: req('a1m1') });
+    expect(names()).toEqual([['ga4', 'ga4_only']]);
+  });
+});
+
+describe('GA4 visit link', () => {
+  const withGa = (ga, session, consent = 'a1m1') => {
+    const r = req(consent);
+    r.headers.cookie += `${ga ? `; _ga=${ga}` : ''}${session ? `; _ga_FAKE=${session}` : ''}`;
+    return r;
+  };
+  const link = () => {
+    const { body } = sent().find((s) => s.to === 'ga4');
+    return [body.client_id, body.events[0].params.session_id];
+  };
+  const madeUp = () => mod._internal.ga4ClientId('user-1');
+
+  test.each([
+    ['GS1 cookie', 'GS1.1.1766700000.3.1.1766700100.0.0.0'],
+    ['GS2 cookie', 'GS2.1.s1766700000$o3$g1$t1766700100$j60$l0$h0'],
+    ['GS2 cookie, URL-encoded', 'GS2.1.s1766700000%24o3%24g1'],
+  ])('%s gives the browser id and the session', (_n, session) => {
+    pay({ req: withGa('GA1.1.123.456', session) });
+    expect(link()).toEqual(['123.456', '1766700000']);
+  });
+
+  test.each(['junk', 'GA1.1.abc.456', 'GA1.1.123', 'GA1.1.123.456.789', 'GA1.1.123.456<x>'])('bad _ga %s keeps the made-up id, no session', (ga) => {
+    pay({ req: withGa(ga, 'GS1.1.1766700000.3') });
+    expect(link()).toEqual([madeUp(), undefined]);
+  });
+
+  test.each(['junk', 'GS1.1.12ab.3', 'GS2.1.o3$s1766700000', 'GS2.1.s17x$o3', 'GS3.1.1766700000.3'])('bad session %s is left out', (session) => {
+    pay({ req: withGa('GA1.1.123.456', session) });
+    expect(link()).toEqual(['123.456', undefined]);
+    expect(sent()[0].body.events[0].params).not.toHaveProperty('session_id');
+  });
+
+  test("another property's session cookie is ignored", () => {
+    const r = withGa('GA1.1.123.456');
+    r.headers.cookie += '; _ga_OTHER=GS1.1.1766700000.3';
+    pay({ req: r });
+    expect(link()).toEqual(['123.456', undefined]);
+  });
+
+  test('a passed id wins, and takes the session only from its own browser', () => {
+    pay({ req: withGa('GA1.1.123.456', 'GS1.1.1766700000.3'), gaClientId: '123.456' });
+    expect(link()).toEqual(['123.456', '1766700000']);
+    global.fetch.mockClear();
+    pay({ req: withGa('GA1.1.123.456', 'GS1.1.1766700000.3'), gaClientId: '9.9' });
+    expect(link()).toEqual(['9.9', undefined]);
+  });
+
+  test.each([['junk'], [{ a: 1 }]])('a passed id that is junk (%j) falls back to the cookie', (gaClientId) => {
+    pay({ req: withGa('GA1.1.123.456', 'GS1.1.1766700000.3'), gaClientId });
+    expect(link()).toEqual(['123.456', '1766700000']);
+  });
+
+  test('ids carried in signed sign-in state work without a cookie', () => {
+    pay({ req: req(), consent: 'a1m0', gaClientId: '123.456', gaSessionId: '1766700000' });
+    expect(link()).toEqual(['123.456', '1766700000']);
+  });
+
+  test('no Analytics consent: nothing to GA4, and Meta never gets the ids', () => {
+    pay({ req: withGa('GA1.1.123.456', 'GS1.1.1766700000.3', 'a0m1'), gaClientId: '123.456', gaSessionId: '1766700000' });
+    expect(sent().map((s) => s.to)).toEqual(['meta']);
+    expect(JSON.stringify(sent())).not.toMatch(/123\.456|1766700000/);
+  });
+});
+
 describe('Meta Graph version', () => {
   const metaUrl = () => {
     mod.sendMetaCrmLead({ email: 'a@b.com', req: req('a0m1') });

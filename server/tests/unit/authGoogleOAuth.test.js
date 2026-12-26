@@ -21,6 +21,7 @@
 // State secret must be set BEFORE the controller is required (it reads it once).
 process.env.OAUTH_STATE_SECRET = 'test-oauth-secret';
 process.env.CLIENT_URL = 'https://app.test';
+process.env.GA4_MEASUREMENT_ID = 'G-FAKE'; // names the GA session cookie; also read once
 
 let mockGoogleUser = { id: 'g-1', email: 'new@vendor.com', name: 'New Vendor' };
 const mockMintSession = jest.fn();
@@ -159,6 +160,20 @@ describe('googleVendorAuth', () => {
     expect(cc(undefined)).toBeUndefined();
   });
 
+  test('carries the GA visit ids only when the choice allows Analytics', () => {
+    const ga = (cookie) => {
+      const r = res();
+      googleVendorAuth({ query: { intent: 'signup' }, headers: { cookie } }, r);
+      return jwt.verify(r.json.mock.calls[0][0].url.split('state=')[1], 'test-oauth-secret').ga;
+    };
+    const ids = '_ga=GA1.1.123.456; _ga_FAKE=GS2.1.s1766700000$o1$g0';
+    expect(ga(`${ids}; mt_consent=a1m0`)).toEqual({ clientId: '123.456', sessionId: '1766700000' });
+    expect(ga('_ga=GA1.1.123.456; mt_consent=a1m1')).toEqual({ clientId: '123.456' });
+    expect(ga('_ga=junk; _ga_FAKE=GS2.1.s1766700000$o1; mt_consent=a1m1')).toBeUndefined();
+    expect(ga(`${ids}; mt_consent=a0m1`)).toBeUndefined();
+    expect(ga(ids)).toBeUndefined();
+  });
+
   test('signup intent returns a consent URL carrying signed state', () => {
     const r = res();
     googleVendorAuth({ query: { intent: 'signup' } }, r);
@@ -215,6 +230,16 @@ describe('googleCallback — vendor signup (new)', () => {
     expect(spy).toHaveBeenCalledWith('p-1', draft);
     expect(r.redirect.mock.calls[0][0]).toContain('/auth/google/done#access_token=sess-at');
     spy.mockRestore();
+  });
+
+  test('the sign-up events get the visit ids from the signed state', async () => {
+    const state = signState({ flow: 'vendor_auth', intent: 'signup', cc: 'a1m0', ga: { clientId: '123.456', sessionId: '1766700000' } });
+    await googleCallback({ query: { code: 'abc', state } }, res());
+    for (const event of ['user_registered', 'lead_captured']) {
+      const [, , props, conversion] = trackServer.mock.calls.find((c) => c[1] === event);
+      expect(conversion).toMatchObject({ consent: 'a1m0', gaClientId: '123.456', gaSessionId: '1766700000' });
+      expect(JSON.stringify(props)).not.toMatch(/123\.456|1766700000/); // props go to PostHog
+    }
   });
 
   test('emails the founder a new-host alert', async () => {

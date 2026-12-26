@@ -97,7 +97,9 @@ Page crashes go to our own server log as `CLIENT_CRASH` for everyone, and to Pos
 
 Tools start on first interaction or 4 seconds after load. Consented events made before that are kept in memory and sent once. When a visitor accepts Analytics, GA4 and PostHog get one view of the current page; nothing earlier is sent.
 
- Pro and memberships carry the choice (see Sales). Google sign-in carries the choice in its signed state.
+ Pro and memberships carry the choice (see Sales). Google sign-in carries the choice in its signed state, and with Analytics allowed also GA4's browser and visit ids. Other server events read those ids from the request's `_ga` cookies, so GA4 gives them the source of the visit they came from; a sale confirmed by webhook alone stays unlinked.
+
+A new host sends `user_registered` and `lead_captured` together. GA4 gets only the first, as `sign_up`, so one host is one key event. Meta gets both (CompleteRegistration and Lead), and so does PostHog.
 
 ## Sales
 
@@ -112,6 +114,21 @@ Tools start on first interaction or 4 seconds after load. Consented events made 
 | `subscription_renewed`, `membership_renewed` | Later charges | PostHog only |
 
 Pro and memberships are confirmed by webhook, so the cookie choice is saved in the Razorpay subscription notes (`cc`) at checkout and used for the first charge only. A course confirmed by webhook alone, or any charge booked more than 72 hours late, reaches PostHog only.
+
+## Bookings and host firsts
+
+| Event | When | Goes to |
+|---|---|---|
+| `booking_completed_free` | A booking with nothing to pay is made. It is confirmed at once. | GA4, in place of `begin_checkout`, with value 0. Meta still gets InitiateCheckout and PostHog still gets `booking_created`. |
+| `booking_cancelled` | A host or guest cancels, logged in or by the guest's link. Admin edits and expired unpaid holds are not counted. | GA4 and PostHog. |
+| `host_first_booking_any` | The host's first booking, free or paid. Demo rows and unpaid holds are not counted. | PostHog only, because the request belongs to the guest. |
+| `first_service_published` | The host's first service goes live. | GA4 only. PostHog still gets `service_published` for every service. |
+
+A zero-price service that still owes a booking fee is not free: it stays `begin_checkout`.
+
+`host_first_booking` has not changed: it is still the first **paid** booking. Two bookings at the same moment can both be counted, or both be missed. A host who deletes their only service and adds a new one sends `first_service_published` again.
+
+GA4 gets a cancellation only when the person who cancels allowed Analytics, and under their own id. It does not get `cancelled_by`; that is in PostHog.
 
 ## Addresses
 

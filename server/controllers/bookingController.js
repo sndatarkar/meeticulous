@@ -23,8 +23,9 @@ const platformConfig = require("../services/platformConfig");
 const stateService = require("../services/stateService");
 const availabilityService = require("../services/availabilityService");
 const { decrypt: decryptToken } = require("../utils/cryptoTokens");
-const { capture: phCapture, resolveGuestId } = require("../utils/posthog");
+const { resolveGuestId } = require("../utils/posthog");
 const { trackServer } = require("../utils/trackServer");
+const { currentRequest } = require("../lib/requestContext");
 const manageBookingToken = require("../utils/manageBookingToken");
 const { runInBackground } = require("../utils/background");
 const { hostOf } = require("../utils/hostOf");
@@ -867,6 +868,8 @@ const createBooking = async (req, res) => {
     if (pricing.customerTotal === 0) {
       runInBackground("createBooking:host-webhook", () =>
         require("../services/hostWebhooks").enqueueBookingEvent("booking.confirmed", booking.id));
+      runInBackground("createBooking:host-first-booking", () =>
+        require("../services/hostActivation").trackFirstBookingOfAnyKind(booking));
     }
 
     // Only send confirmation emails when the booking is instant-confirmed (nothing
@@ -928,6 +931,7 @@ const createBooking = async (req, res) => {
     // booking_created is a CONVERSION (GA4 begin_checkout / Meta InitiateCheckout).
     // trackServer forwards to PostHog unchanged AND fans out to GA4 MP + Meta CAPI
     // with the amount + match keys; eventId=booking.id de-dupes vs the browser pixel.
+    // Nothing to pay = already booked, so GA4 gets booking_completed_free, not a checkout.
     trackServer(resolveGuestId({ guestId: resolvedGuestId, guestEmail: guest_email }), "booking_created", {
       booking_id: booking.id,
       service_id, // never the title: it can name a health matter
@@ -943,6 +947,7 @@ const createBooking = async (req, res) => {
       name: guest_name,
       req,                    // EMQ match keys: IP/UA/fbp/fbc
       eventId: booking.id,
+      ...(pricing.customerTotal === 0 && { ga4: { name: "booking_completed_free", value: 0 } }),
     });
   } catch (error) {
     safeError(res, error);
@@ -1213,11 +1218,15 @@ const cancelBookingRecord = async (booking, { cancelledBy, actorUserId = null } 
       require("../services/hostWebhooks").enqueueBookingEvent("booking.cancelled", booking.id, { cancelledBy }));
   }
 
-  phCapture(actorUserId || booking.guest_id || booking.host_id, "booking_cancelled", {
+  // The canceller is the one making this request, so their consent and GA ids go with their
+  // own id. No actorUserId = the guest's manage link. With nobody to name, the event is only
+  // counted in PostHog: no request is passed, so the host is never identified by a guest's yes.
+  const actorId = actorUserId || resolveGuestId({ guestId: booking.guest_id, guestEmail: booking.guest_email });
+  trackServer(actorId || booking.host_id, "booking_cancelled", {
     booking_id: booking.id,
     host_id: booking.host_id,
     cancelled_by: cancelledBy,
-  });
+  }, actorId ? { req: currentRequest(), eventId: booking.id } : {});
 
   return data;
 };
