@@ -778,7 +778,7 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
-- **v3.288** (`v3.288_host_activation_real_counts.sql`) — **PENDING** (needs the founder's yes). Rebuilds the views `host_activation` and
+- **v3.288** (`v3.288_host_activation_real_counts.sql`) — **APPLIED 2026-12-26** on the Meeticulous DB (founder approved), before the deploy, and verified: counts match the dry run, browser keys still refused. Rebuilds the views `host_activation` and
   `host_activation_funnel`: demo bookings left out, paid = above ₹0, booked = not cancelled or unfinished, listed = any live service, new last
   column `live_services`. Service role only, as before. Apply before or after the deploy: the server falls back to `priced_services`.
   Side effect: hosts can change stage, so `activationNudges` may email some of them on its next run.
