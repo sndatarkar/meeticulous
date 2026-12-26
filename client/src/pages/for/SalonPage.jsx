@@ -337,7 +337,7 @@ export default function SalonPage() {
               <span className="flex flex-1 flex-col items-center justify-between gap-3 overflow-hidden rounded-3xl px-3 pt-5 text-center transition-[filter] duration-200 group-hover:brightness-[0.97] sm:flex-row sm:items-end sm:gap-2 sm:pl-6 sm:pr-8 sm:text-left" style={{ background: PASTEL[i % 2] }}>
                 <span className="block sm:self-center sm:pb-5">
                   <span className="block font-heading text-[15.5px] font-bold leading-snug sm:text-[18px]">{s.label}</span>
-                  <span className="mt-1.5 block text-[13px] leading-relaxed text-[color:var(--ca-ink)]/80 sm:text-[13.5px]">{s.desc}</span>
+                  <span className="mt-1.5 block text-[13px] leading-relaxed text-[color:color-mix(in_srgb,var(--ca-ink)_80%,transparent)] sm:text-[13.5px]">{s.desc}</span>
                 </span>
                 <Mirror i={i} />
               </span>

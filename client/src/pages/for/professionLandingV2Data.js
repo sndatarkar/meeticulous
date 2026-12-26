@@ -18,8 +18,6 @@
  *   texture     — 'grid' | 'dots' | 'lines' | 'none' (hero background motif)
  *   wideLayout  — true → sections use the homepage width (home-wide: 80vw on lg+)
  *   skin        — 'studio' → photoStudioSkin.jsx · 'coworking' → coworkingSkin.jsx · 'conference' → conferenceSkin.jsx · 'driving' → drivingSkin.jsx · 'freelance' → freelanceSkin.jsx · 'language' → languageSkin.jsx · 'educator' → educatorSkin.jsx · 'creator' → creatorSkin.jsx · 'fitness' → fitnessSkin.jsx · 'yoga' → yogaSkin.jsx · 'therapist' → therapistSkin.jsx · 'tutor' → tutorSkin.jsx · 'photographer' → photographerSkin.jsx · 'event' → eventSkin.jsx · 'agency' → agencySkin.jsx
- *   heroDark    — optional CSS background: a dark hero with white copy
- *   heroFill    — true → on desktop the hero fills the first screen exactly (below the menu)
  */
 
 import { GOODS_FAQ, REFUND_LINE } from './planFacts.js';
@@ -1536,11 +1534,9 @@ export const V2_LANDING = {
       surfaceDark: '#431407',
       canvas: '#ffffff',
       heroVariant: 'split',
-      heroDark: 'linear-gradient(135deg, #431407, #7c2d12)',
       texture: 'none',
       wideLayout: true,
       skin: 'fitness',
-      heroFill: true,
     },
 
     seo: {
@@ -1567,14 +1563,6 @@ export const V2_LANDING = {
       ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['Personal trainers', 'Strength coaches', 'Pilates teachers', 'Fitness studios'],
-      mock: {
-        brand: 'Coach Arjun',
-        tag: 'Personal Trainer · Strength',
-        services: [
-          { name: '1:1 Training Session', meta: '45 min · In-studio', price: '₹800' },
-          { name: 'Personal Training', meta: '60 min · Prepaid', price: '₹800' },
-        ],
-      },
     },
 
     stats: [
@@ -1680,11 +1668,9 @@ export const V2_LANDING = {
       surfaceDark: '#1a2e05',
       canvas: '#ffffff',
       heroVariant: 'split',
-      heroDark: 'linear-gradient(135deg, #1a2e05, #365314)',
       texture: 'none',
       wideLayout: true,
       skin: 'yoga',
-      heroFill: true,
     },
 
     seo: {
@@ -1711,14 +1697,6 @@ export const V2_LANDING = {
       ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['Trial classes', 'Private classes', 'Online classes'],
-      mock: {
-        brand: 'Sunrise Yoga with Neha',
-        tag: 'Yoga Instructor · Hatha & Vinyasa',
-        services: [
-          { name: 'Trial Class', meta: '45 min · Google Meet', price: 'Free' },
-          { name: 'Private Session', meta: '60 min · In-person', price: '₹800' },
-        ],
-      },
     },
 
     stats: [
@@ -1823,11 +1801,9 @@ export const V2_LANDING = {
       surfaceDark: '#082f49',
       canvas: '#ffffff',
       heroVariant: 'split',
-      heroDark: 'linear-gradient(135deg, #082f49, #0c4a6e)',
       texture: 'none',
       wideLayout: true,
       skin: 'therapist',
-      heroFill: true,
     },
 
     seo: {
@@ -1854,14 +1830,6 @@ export const V2_LANDING = {
       ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['Psychologists', 'Counsellors', 'Therapists'],
-      mock: {
-        brand: 'Kavya’s Counselling Practice',
-        tag: 'Counselling Psychologist · Online & In-person',
-        services: [
-          { name: 'First Session', meta: '60 min · Google Meet', price: '₹1,500' },
-          { name: 'Follow-up Session', meta: '50 min · Online', price: '₹1,200' },
-        ],
-      },
     },
 
     stats: [
@@ -1969,11 +1937,9 @@ export const V2_LANDING = {
       surfaceDark: '#1e1b4b',
       canvas: '#ffffff',
       heroVariant: 'split',
-      heroDark: 'linear-gradient(135deg, #1e1b4b, #312e81)',
       texture: 'none',
       wideLayout: true,
       skin: 'tutor',
-      heroFill: true,
     },
 
     seo: {
@@ -2000,14 +1966,6 @@ export const V2_LANDING = {
       ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['Home tutors', 'Exam-prep coaches', 'Online educators'],
-      mock: {
-        brand: 'Priya’s Maths Class',
-        tag: 'Maths Tutor · Grades 9–12',
-        services: [
-          { name: 'Demo Class', meta: '30 min · Online', price: 'Free' },
-          { name: '1:1 Maths Lesson', meta: '60 min · Online', price: '₹600' },
-        ],
-      },
     },
 
     stats: [
@@ -2207,11 +2165,9 @@ export const V2_LANDING = {
       surfaceDark: '#3b0764',
       canvas: '#ffffff',
       heroVariant: 'split',
-      heroDark: 'linear-gradient(135deg, #3b0764, #581c87)',
       texture: 'none',
       wideLayout: true,
       skin: 'event',
-      heroFill: true,
     },
 
     seo: {
@@ -2238,14 +2194,6 @@ export const V2_LANDING = {
       ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['Wedding planners', 'Event organisers', 'Decorators'],
-      mock: {
-        brand: 'Celebrations by Neha',
-        tag: 'Wedding & Event Planner',
-        services: [
-          { name: 'Planning Consultation', meta: '45 min · Online', price: '₹1,500' },
-          { name: 'Event Day Advance', meta: '8-hour slot · Prepaid', price: '₹10,000' },
-        ],
-      },
     },
 
     stats: [
@@ -2331,11 +2279,9 @@ export const V2_LANDING = {
       surfaceDark: '#083344',
       canvas: '#ffffff',
       heroVariant: 'split',
-      heroDark: 'linear-gradient(135deg, #083344, #164e63)',
       texture: 'none',
       wideLayout: true,
       skin: 'agency',
-      heroFill: true,
     },
 
     seo: {
@@ -2362,14 +2308,6 @@ export const V2_LANDING = {
       ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       audiences: ['Design studios', 'Marketing agencies', 'Dev shops'],
-      mock: {
-        brand: 'Northlight Studio',
-        tag: 'Design & Brand Agency',
-        services: [
-          { name: 'Discovery Call', meta: '30 min · Online', price: 'Free' },
-          { name: 'Paid Strategy Session', meta: '60 min · Online', price: '₹5,000' },
-        ],
-      },
     },
 
     stats: [

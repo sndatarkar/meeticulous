@@ -1002,7 +1002,7 @@
     "shadow": 1
   },
   "pages/for/agencySkin.jsx": {
-    "colour": 10,
+    "colour": 7,
     "radius": 1
   },
   "pages/for/coachSkin.jsx": {
@@ -1054,7 +1054,7 @@
     "colour": 72
   },
   "pages/for/professionLandingV2Data.js": {
-    "colour": 134
+    "colour": 122
   },
   "pages/for/toolLogos.jsx": {
     "colour": 64
@@ -1063,7 +1063,7 @@
     "radius": 3
   },
   "pages/for/yogaSkin.jsx": {
-    "colour": 11
+    "colour": 8
   },
   "pages/grow/GrowCommunity.jsx": {
     "radius": 9

@@ -39,7 +39,6 @@ import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
 import BlogSeoPricing from '../../components/home/BlogSeoPricing';
 import { PRICES, PLAN_OFFERS } from '../../data/plans';
-import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -407,7 +406,7 @@ export default function Pediatricians() {
                   <Shape size={30} aria-hidden="true" className="-mt-1" style={{ color: i % 2 ? 'var(--ca-amber)' : 'var(--ca-primary)' }} fill="currentColor" />
                   <figure className="mt-2 flex w-full flex-1 flex-col rounded-3xl p-4 text-center" style={{ background: i % 2 ? SUN : TINT }}>
                     <blockquote className="flex-1 text-[14px] font-medium leading-relaxed text-[color:var(--ca-ink)]">&ldquo;{t.quote}&rdquo;</blockquote>
-                    <Person t={t} className="mt-3" />
+                    <Person t={t} className="mt-3 [&_.text-neutral-600]:!text-[color:var(--ca-ink)]" />
                   </figure>
                 </Reveal>
               ); })}

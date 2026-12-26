@@ -36,7 +36,7 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, Check, X, 
-  Calculator, Landmark, 
+  Landmark,
   Folder, 
   LayoutDashboard, CalendarCheck, BellRing,
   MessageCircle, Clock3, IndianRupee,
@@ -235,7 +235,7 @@ function LedgerPanel({ group, items }) {
             <Link
               to={START}
               aria-label={`${s.label} — create your page`}
-              className="flex items-baseline gap-7 px-4 py-2.5 transition-colors hover:bg-[color:var(--ca-primary)]/5 hover:no-underline"
+              className="flex items-baseline gap-7 px-4 py-2.5 transition-colors hover:bg-[color:color-mix(in_srgb,var(--ca-primary)_5%,white)] hover:no-underline"
             >
               <span aria-hidden className="w-6 flex-shrink-0 text-center font-heading text-[13px] font-bold tabular-nums" style={{ color: 'var(--ca-accent)' }}>
                 {String(i + 1).padStart(2, '0')}

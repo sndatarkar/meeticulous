@@ -1,14 +1,13 @@
 // agencySkin — the "studio board" body for /for/agencies (design.skin 'agency').
-//   · hero: a three-column board; the call you pick moves its card across
 //   · services: sticky notes · steps: artboards joined by connectors
 //   · real impact: colour swatches · testimonials: comment pins on a canvas
 //   · with/without: a long email thread against one tidy card
 //   · pricing: the shared plan cards · FAQ: a layers panel
 // No hover lift. Colours only from --v2-* (deep cyan).
 
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import {
-  ArrowRight, ArrowDown, Check, X, Layers, ChevronRight, Link2, CreditCard, Presentation,
+  ArrowDown, Check, X, Layers, ChevronRight, Link2, CreditCard, Presentation,
   CalendarCheck, Wallet, BellRing, Target, CalendarClock, Video, FileCheck, ShieldCheck,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
@@ -20,71 +19,6 @@ const STEP_ICONS = [Link2, CreditCard, Presentation];
 const CARD = `rounded-2xl ${BORDER}`;
 const MID = 'color-mix(in srgb, var(--v2-accent) 38%, white)';
 const DOTS = { backgroundImage: 'radial-gradient(color-mix(in srgb, var(--v2-ink) 18%, transparent) 1.4px, transparent 1.6px)', backgroundSize: '22px 22px' };
-
-/* ── Hero: the board ── */
-const COLUMNS = ['Enquiry', 'Booked', 'Paid'];
-const TIMES = [{ t: '11:00', open: true }, { t: '12:30', open: false }, { t: '15:00', open: true }, { t: '16:30', open: true }];
-
-export function StudioBoardMock({ mock }) {
-  const [active, setActive] = useState(0);
-  const [time, setTime] = useState('11:00');
-  if (!mock) return null;
-  const cur = mock.services[active];
-  const column = active + 1; // a free call is booked; a paid session is booked and paid
-  return (
-    <div className="mx-auto w-full max-w-md rounded-2xl bg-white p-5 text-[color:var(--v2-ink)] sm:p-6">
-      <div className="text-[16px] font-bold">{mock.brand}</div>
-      <div className="text-[12.5px] text-black/60">{mock.tag}</div>
-
-      <div className="relative mt-4 grid grid-cols-3 gap-2">
-        {COLUMNS.map((c, i) => (
-          <div key={c} className="h-[136px] rounded-md p-2.5" style={{ background: WASH }}>
-            <div className="flex items-center gap-1.5 text-[12px] font-bold"><span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: [MID, ACCENT, CTA][i] }} />{c}</div>
-            <span aria-hidden="true" className="mt-[74px] block h-6 rounded-full" style={{ background: SOFT }} />
-          </div>
-        ))}
-        {/* the card that moves */}
-        <div
-          className="absolute left-0 top-9 px-1.5 motion-reduce:transition-none"
-          style={{ width: 'calc((100% - 16px) / 3)', transform: `translateX(calc(${column} * (100% + 8px)))`, transition: 'transform var(--dur-slow, 360ms) var(--ease-out)' }}
-        >
-          <div className="rounded-md border-2 bg-white px-2 py-2" style={{ borderColor: CTA }}>
-            <div className="truncate text-[11.5px] font-bold leading-tight">{active ? 'Strategy' : 'Discovery'}</div>
-            <div className="mt-0.5 text-[11.5px] text-black/65">{time}</div>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {mock.services.map((s, i) => (
-          <button
-            key={s.name} type="button" onClick={() => setActive(i)} aria-pressed={active === i}
-            className="rounded-md border-2 px-3.5 py-2.5 text-left transition-colors" style={active === i ? { borderColor: CTA, background: WASH } : { borderColor: LINE }}
-          >
-            <span className="block text-[13px] font-semibold leading-snug">{s.name}</span>
-            <span className="block text-[12px] text-black/60">{s.meta}</span>
-            <span className="mt-1 block text-[14px] font-extrabold">{s.price}</span>
-          </button>
-        ))}
-      </div>
-      <div className="mt-3 grid grid-cols-4 gap-1.5">
-        {TIMES.map((s) => (
-          <button
-            key={s.t} type="button" disabled={!s.open} onClick={() => setTime(s.t)} aria-pressed={time === s.t}
-            className={`rounded-full py-2 text-[12px] font-bold transition-colors ${s.open ? '' : 'cursor-not-allowed line-through'}`}
-            style={!s.open ? { background: 'rgba(0,0,0,0.05)', color: 'rgba(0,0,0,0.55)' } : time === s.t ? { background: INK, color: '#fff' } : { background: SOFT }}
-          >
-            {s.t}
-          </button>
-        ))}
-      </div>
-      <div className="mt-4 flex items-center justify-between rounded-full py-3 pl-5 pr-4 text-[13.5px] font-bold text-white" style={{ background: CTA }}>
-        <span>{time} · {cur.price}</span>
-        <span className="inline-flex items-center gap-1">Book call <ArrowRight size={14} /></span>
-      </div>
-    </div>
-  );
-}
 
 /* Selection handles on the corners of an artboard. */
 function Handles() {
