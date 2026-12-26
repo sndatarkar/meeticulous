@@ -974,7 +974,7 @@ const TEMPLATES = [
   },
 
   // ── 14-day Pro taste (sent by services/proTasteNudges.js) ───────────────────────
-  // Free hosts get WhatsApp reminders + reschedule alerts for 14 days from their
+  // Free hosts get WhatsApp reminders (not reschedule alerts, those are Pro-only) for 14 days from their
   // first booking (60 for hosts grandfathered in; see services/proTaste.js). {{link}} is the dashboard / upgrade URL for each stage.
 
   {
