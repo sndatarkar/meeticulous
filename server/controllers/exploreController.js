@@ -16,6 +16,8 @@ const { trustOf } = require('../lib/exploreTrust');
 const { everythingIn } = require('../lib/exploreRank');
 const { isFeatureEnabled } = require('../services/featureFlags');
 const { controlRows, loadHidden, loadTeamHosts } = require('../services/searchControls');
+const { closedHosts } = require('../services/hostPage');
+const { reviewsOffHosts } = require('../services/hostReviews');
 
 // Read-through cache TTL for the public catalog (matches host/service pages).
 const EXPLORE_CACHE_MS = 120 * 1000;
@@ -179,7 +181,10 @@ async function buildCatalog() {
     svcLabel.set(`${r.primary_category}|${r.slug}`, r.name);
     if (!svcLabel.has(r.slug)) svcLabel.set(r.slug, r.name); // slug-only fallback
   }
-  const rows = (svcRes.data || []).filter((row) => !hidden.has(`service:${row.id}`) && !hidden.has(`host:${row.host_id}`));
+  const [closed, noReviews] = await Promise.all([closedHosts(), reviewsOffHosts()]);
+  const rows = (svcRes.data || []).filter((row) => !hidden.has(`service:${row.id}`) && !hidden.has(`host:${row.host_id}`) && !closed.ids.has(row.host_id))
+    // Reviews off: the card carries no rating. The score it is ranked by stays as it is.
+    .map((row) => (noReviews.ids.has(row.host_id) ? { ...row, rating: null, total_reviews: 0 } : row));
   const memberships = await liveMemberships([...new Set(rows.map((row) => row.host_id).filter(Boolean))]).catch(() => null);
   return rows.map((row) => toEntry(row, profLabel, svcLabel, team?.has(row.host_id) ? new Map() : pins, memberships, facts));
 }

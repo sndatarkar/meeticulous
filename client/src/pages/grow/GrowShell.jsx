@@ -15,6 +15,7 @@ import { Drawer, PageHeading, cn } from '../../components/dashboard/ui/v2';
 import { activeGrowTab, growTabs, pageUrl } from './growModel';
 import useFeatureFlags from '../../hooks/useFeatureFlags';
 import useHeldLayout from '../../hooks/useHeldLayout';
+import { FieldError } from '../../components/dashboard/ui/fieldErrors';
 
 /* Copy the public booking link. Ticks the setup checklist's "share" step with the
  * same localStorage key + share signal Today and GoLiveChecklist use. */
@@ -36,7 +37,7 @@ export const useCopyPageLink = (username, onCopied) => useCallback(async () => {
 
 export const ring = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
 export const card = 'rounded-[24px] bg-white';
-export const serif = 'font-serif font-normal italic text-pink';
+export const bandAccent = 'not-italic text-pink';
 // Sideways-scrolling rows on a phone: fade both ends so a cut-off chip reads as
 // "swipe for more", not as a broken label (MOBILE_APP_UI 3.5). Off from lg up.
 const edgeFade = '[mask-image:linear-gradient(90deg,transparent,black_16px,black_calc(100%_-_16px),transparent)] lg:[mask-image:none]';
@@ -49,7 +50,7 @@ export const BandPrimary = ({ children, to, ...p }) => (to
   ? <Link to={to} className={cn(bandBtn, tappable, 'bg-white text-maroon hover:bg-pink-100')}>{children}</Link>
   : <button type="button" className={cn(bandBtn, 'bg-white text-maroon hover:bg-pink-100')} {...p}>{children}</button>);
 export const BandGhost = ({ children, href, ...p }) => (href
-  ? <a href={href} target="_blank" rel="noreferrer" className={cn(bandBtn, tappable, 'bg-maroon-700 text-white ring-2 ring-inset ring-white/35 hover:ring-white/60')}>{children}</a>
+  ? <a href={href} target="_blank" rel="noreferrer" className={cn(bandBtn, tappable, 'bg-maroon-700 text-white ring-2 ring-inset ring-white/35 hover:ring-white/60')} {...p}>{children}</a>
   : <button type="button" className={cn(bandBtn, 'bg-maroon-700 text-white ring-2 ring-inset ring-white/35 hover:ring-white/60')} {...p}>{children}</button>);
 
 /* ── Tabs — real links over the old routes. ─────────────────────────────── */
@@ -213,13 +214,14 @@ export const input = 'w-full rounded-[16px] border border-neutral-200 bg-white p
 export const rowBase = cn('flex min-h-[56px] w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-pink-50 active:bg-pink-50 sm:px-6', tappable, ring);
 
 /* ── Field — label above, hint below; inputs stay 16px on a phone. */
-export const Field = ({ label, hint, htmlFor, children, count }) => (
+export const Field = ({ label, hint, htmlFor, children, count, error }) => (
   <div className="flex flex-col gap-1.5">
     <div className="flex items-baseline justify-between gap-2">
       <label htmlFor={htmlFor} className="text-[13px] font-semibold text-ink lg:text-[14px]">{label}</label>
       {count}
     </div>
     {children}
-    {hint && <p className="mb-0 text-[12px] text-muted lg:text-[12.5px]">{hint}</p>}
+    <FieldError id={htmlFor} message={error} className="" />
+    {hint && !error && <p className="mb-0 text-[12px] text-muted lg:text-[12.5px]">{hint}</p>}
   </div>
 );

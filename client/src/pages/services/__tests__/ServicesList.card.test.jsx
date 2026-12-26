@@ -1,14 +1,9 @@
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const api = vi.hoisted(() => ({
-  svcGetAll: vi.fn(),
-  svcDelete: vi.fn(),
-  svcToggle: vi.fn(),
-  svcDuplicate: vi.fn(),
-}));
-vi.mock('../../../services/api', () => api);
+const api = vi.hoisted(() => ({ svcGetAll: vi.fn(), svcDelete: vi.fn(), svcToggle: vi.fn(), svcDuplicate: vi.fn() }));
+vi.mock('../../../services/api', async (orig) => ({ ...(await orig()), ...api }));
 vi.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ user: { username: 'asha' } }) }));
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
 const navigate = vi.hoisted(() => vi.fn());
@@ -17,71 +12,42 @@ vi.mock('react-router-dom', async (orig) => ({ ...(await orig()), useNavigate: (
 import ServicesList from '../ServicesList';
 
 const SERVICE = {
-  id: 's1', title: 'Growth Sprint Workshop for early-stage founders', short_description: 'A working session.',
+  id: 's1', title: 'Growth Sprint Workshop', short_description: 'A working session.',
   price: 999, meeting_mode: 'online', duration: 90, total_bookings: 6, is_active: true, slug: 'growth-sprint',
-  created_at: '2026-12-01T00:00:00Z', thumbnail_url: '',
+  created_at: '2026-12-01T00:00:00Z', thumbnail_url: 'https://img.test/cover.jpg',
 };
-
-// The phone card list is the `lg:hidden` block; jsdom ignores media queries, so scope
-// queries to it (the desktop table renders the same service too).
-const cardList = () => screen.getByText('Disabled services remain in historical booking records.', { selector: 'p' }).parentElement;
 
 const renderList = async (services = [SERVICE]) => {
   api.svcGetAll.mockResolvedValue({ data: services });
-  render(<MemoryRouter><ServicesList /></MemoryRouter>);
-  await screen.findAllByText(SERVICE.title);
-  return within(cardList());
+  const view = render(<MemoryRouter><ServicesList /></MemoryRouter>);
+  await screen.findByText(services[0].title);
+  return view;
 };
 
-describe('ServicesList phone card', () => {
+describe('ServicesList cards', () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
-  it('taps through to the existing edit route', async () => {
-    const card = await renderList();
-    fireEvent.click(card.getByRole('button', { name: /edit growth sprint/i }));
-    expect(navigate).toHaveBeenCalledWith('/dashboard/service/edit/s1');
+  it('shows the facts and cover, and the body opens the editor', async () => {
+    const { container } = await renderList();
+    expect(screen.getByText('90 min · Online · 6 booked')).toBeInTheDocument();
+    expect(container.querySelector('article img')).toHaveAttribute('src', SERVICE.thumbnail_url);
+    fireEvent.click(screen.getByText(SERVICE.title));
+    expect(navigate).toHaveBeenCalledWith('/dashboard/service/edit/s1', undefined);
   });
 
-  it('shows the cover image when there is one, the letter avatar otherwise', async () => {
-    const card = await renderList([{ ...SERVICE, thumbnail_url: 'https://img.test/cover.jpg' }]);
-    const btn = card.getByRole('button', { name: /edit growth sprint/i });
-    expect(btn.querySelector('img')).toHaveAttribute('src', 'https://img.test/cover.jpg');
-  });
-
-  it('the Active switch calls the existing toggle API', async () => {
+  it('the switch calls the existing toggle API and refreshes without blanking the list', async () => {
     api.svcToggle.mockResolvedValue({});
-    const card = await renderList();
-    const sw = card.getByRole('switch', { name: /active: growth sprint/i });
-    expect(sw).toHaveAttribute('aria-checked', 'true');
-    fireEvent.click(sw);
-    await waitFor(() => expect(api.svcToggle).toHaveBeenCalledWith('s1'));
+    await renderList();
+    fireEvent.click(screen.getByRole('switch', { name: /hide growth sprint/i }));
+    await waitFor(() => expect(api.svcGetAll).toHaveBeenCalledTimes(2));
+    expect(api.svcToggle).toHaveBeenCalledWith('s1');
+    expect(screen.getByText(SERVICE.title)).toBeInTheDocument();
   });
 
-  it('the ⋯ menu opens, closes on Escape, and Delete asks for confirmation first', async () => {
-    api.svcDelete.mockResolvedValue({});
-    const card = await renderList();
-    const trigger = card.getByRole('button', { name: /more actions for growth sprint/i });
-    expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
-
-    fireEvent.click(trigger);
-    expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    const menu = screen.getByRole('menu');
-    expect(within(menu).getByRole('menuitem', { name: /view public page/i }))
-      .toHaveAttribute('href', '/asha/booking/growth-sprint');
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-
-    fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole('menuitem', { name: /delete/i }));
-    expect(api.svcDelete).not.toHaveBeenCalled();
-    expect(screen.getByText(/will be permanently deleted/i)).toBeInTheDocument();
-  });
-
-  it('closes the menu on an outside click', async () => {
-    const card = await renderList();
-    fireEvent.click(card.getByRole('button', { name: /more actions for growth sprint/i }));
-    expect(screen.getByRole('menu')).toBeInTheDocument();
-    fireEvent.mouseDown(document.body);
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  it('search still narrows the list', async () => {
+    await renderList([SERVICE, { ...SERVICE, id: 's2', title: 'Intro call', short_description: '' }]);
+    fireEvent.change(screen.getByPlaceholderText(/search services/i), { target: { value: 'intro' } });
+    expect(screen.queryByText(SERVICE.title)).toBeNull();
+    expect(screen.getByText('Intro call')).toBeInTheDocument();
   });
 });

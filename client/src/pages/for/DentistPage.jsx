@@ -18,7 +18,7 @@
 //   · IMPACT    — figures in round dental mirrors
 //   · TESTIMONIALS — clinic appointment cards in a scroll-snap row (arrows, no dots)
 //   · COMPARISON — a dental chart, one numbered tooth per task
-//   · PRICING   — two toothpaste boxes with a mint stripe, monthly/yearly toggle
+//   · PRICING   — the shared plan cards in this page\'s colour
 //   · ABOUT     — editorial beside the mascots
 //   · FAQ       — a tooth that turns mint when its answer opens
 // Only nav/hero-shell/footer (shared shell) may resemble sibling pages.
@@ -42,18 +42,15 @@ import {
   ArrowRight, Check, X, ChevronLeft, ChevronRight,
   CalendarCheck, LayoutDashboard, BellRing, Share2, MessageCircle,
   Smile, Sparkles, Stethoscope, Activity, ShieldCheck, Baby, Syringe, Clock3,
-  Lock, Landmark, BadgePercent, Zap,
+  Lock, Landmark, BadgePercent,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
-import { Smile as SmileArt, CalendarCheck as CalendarArt, BellRing as BellArt } from 'lucide-react';
-import IconArt from '../../components/common/IconArt';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -62,9 +59,9 @@ import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import './forTheme.css';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
 
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
@@ -104,7 +101,7 @@ const TOOLS = [
 
 // Impact — verifiable, admin-focused. No clinical/outcome claims.
 const METRICS = [
-  { value: '0%', label: 'Appointment commission on Pro', desc: 'No Meeticulous platform commission on your consult fees.', icon: BadgePercent },
+  { value: PRICES.proCut, label: 'Appointment commission on Pro', desc: 'No Meeticulous platform commission on your consult fees.', icon: BadgePercent },
   { value: '< 5 min', label: 'To go live', desc: 'Set up your services and share a booking page.', icon: Sparkles },
   { value: '24/7', label: 'Always open to book', desc: 'Patients book any time, and reschedule themselves on Pro.', icon: CalendarCheck },
 ];
@@ -126,18 +123,18 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
   { q: 'Is Meeticulous suitable for a dental clinic?', a: 'Yes — for managing appointments with your patients: an online booking page, automatic reminders, optional upfront fees and one clear diary. It is a scheduling and reminder tool for your practice, not a dental-records or advertising channel.' },
-  { q: 'Does using Meeticulous comply with dental council / NMC advertising norms?', a: 'Medical and dental practitioners are restricted from advertising or soliciting patients (NMC Code of Ethics, Reg. 6–7). Meeticulous is a scheduling and reminder tool — how you use it is your responsibility. We suggest sharing your booking link with your existing patients rather than as public advertising, and following your council’s guidance. We do not advertise your practice. Guests can leave a review after a booking and it can appear on your page, so check your council’s rules.' },
+  { q: 'Does using Meeticulous comply with dental council / NMC advertising norms?', a: 'Medical and dental practitioners are restricted from advertising or soliciting patients (NMC Code of Ethics, Reg. 6–7). Meeticulous is a scheduling and reminder tool — how you use it is your responsibility. We suggest sharing your booking link with your existing patients rather than as public advertising, and following your council’s guidance. We do not advertise your practice. Guests can leave a review after a booking and it can appear on your page. If your council’s rules don’t allow that, turn off Guest reviews in your settings: nobody is asked for one and none are shown.' },
   { q: 'Can patients book appointments online?', a: 'Yes. A patient opens your booking link, chooses an appointment type such as a check-up or consultation, picks a time and confirms — no calls to your front desk.' },
   { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic confirmations and reminders over WhatsApp and email before each appointment, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first 14 days of bookings on the Starter plan, then reminders go by email).' },
   { q: 'Can I collect fees online?', a: 'Optionally. Collect a consultation fee upfront through Razorpay — UPI, cards or netbanking — or leave it off and collect at the clinic.' },
   { q: 'Can I manage multiple dentists or chairs?', a: 'Right now Meeticulous is best for a single appointment calendar per account — two dentists or chairs on one account share one diary and cannot be booked in parallel. Parallel multi-chair scheduling is on our roadmap; in the meantime a separate account per dentist is the workaround. We would rather tell you upfront than have it surprise you after setup.' },
   { q: 'Is patient information kept private?', a: 'Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023. Meeticulous stores appointment and contact details for booking — it is not a dental-records system, and you control what a patient provides when booking. ' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited appointment types and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and more.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited appointment types and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and more.` },
 ];
 
 
@@ -282,7 +279,6 @@ function ReviewCarousel() {
 
 export default function DentistPage() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/dentists`;
   const seo = {
@@ -290,7 +286,7 @@ export default function DentistPage() {
     description: 'Appointment booking software for dentists and dental clinics in India. Patients book and pay online, with reminders before every visit. Free to start.',
     keywords: 'dental clinic appointment software, dentist booking software india, dental practice scheduling, patient appointment booking, dental clinic management booking',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
-    ogDescription: 'Patients book and pay online, get WhatsApp reminders, and your front desk spends less time on the phone. A calm scheduling page for dental clinics in India.',
+    ogDescription: 'Patients book and pay online, get WhatsApp reminders, and your front desk spends less time on the phone. One booking page for dental clinics in India.',
   };
 
   // One @graph (WebSite · Organization · WebPage · SoftwareApplication · Service ·
@@ -304,10 +300,7 @@ export default function DentistPage() {
     serviceType: 'Appointment booking software for dental clinics',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Clean clinical sky-blue + mint. Legacy --ca-* names kept (shared classNames).
@@ -586,88 +579,20 @@ export default function DentistPage() {
         </div>
       </section>
 
-      {/* ═══════════════ 10 · PRICING (two clean cards, sky header strip) ═══════════════ */}
+      {/* ═══════════════ 10 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start small. <span style={{ color: 'var(--ca-primary)' }}>Grow as your clinic does.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-600">Choose a plan that fits your clinic today. Upgrade when you need more.</Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </button>
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-          <div className="mt-10 grid auto-rows-fr gap-x-6 gap-y-10 pt-4 sm:grid-cols-2">
-            {/* Free */}
-            <Reveal className="relative">
-              <span aria-hidden className="absolute inset-x-9 -top-4 h-5" style={{ background: 'color-mix(in srgb, var(--ca-ink) 12%, white)', clipPath: 'polygon(5% 0, 95% 0, 100% 100%, 0 100%)' }} />
-              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-lg border-2 bg-white" style={{ borderColor: HAIR }}>
-                <div className="border-b border-black/5 px-8 pt-8" style={{ background: 'var(--ca-grey)' }}>
-                  <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                  <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
-                  <div className="mt-5 flex items-end gap-1 pb-6">
-                    <span className="pb-1 text-xl font-bold">₹</span>
-                    <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                    <span className="pb-1.5 text-sm text-slate-600">/mo · 9% per booking</span>
-                  </div>
-                </div>
-                <span aria-hidden className="block h-3" style={{ background: 'var(--ca-accent)' }} /><span aria-hidden className="mt-1 block h-1" style={{ background: 'var(--ca-accent)' }} />
-                <div className="flex flex-1 flex-col p-8">
-                  <ul className="flex flex-col gap-2.5 flex-1">
-                    {FREE_PLAN.features.slice(0, 5).map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                        <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <CtaButton to={START} variant="ghost" className="mt-7 w-full">Start on the Free Plan</CtaButton>
-                </div>
-              </div>
-            </Reveal>
-            {/* Premium */}
-            <Reveal delay={0.08} className="relative">
-              <span aria-hidden className="absolute inset-x-9 -top-4 h-5" style={{ background: 'color-mix(in srgb, var(--ca-primary) 70%, var(--ca-ink))', clipPath: 'polygon(5% 0, 95% 0, 100% 100%, 0 100%)' }} />
-              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-lg border-2 bg-white" style={{ borderColor: 'var(--ca-primary)' }}>
-                <div className="border-b border-black/5 px-8 pt-8 text-white" style={{ background: 'var(--ca-primary)' }}>
-                  <div className="flex items-center gap-2">
-                    <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                    <span className="rounded-full bg-black/20 px-2.5 py-0.5 text-[12px] font-bold">Recommended</span>
-                  </div>
-                  <p className="mt-1 text-sm text-white/90">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                  <div className="mt-5 flex items-end gap-1 pb-6">
-                    <span className="pb-1 text-xl font-bold">₹</span>
-                    <span className="font-heading text-4xl font-extrabold tracking-tight">{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                    <span className="pb-1.5 text-sm text-white/90">/mo</span>
-                    {yearly && <span className="pb-1.5 ml-1 text-sm text-white/90 line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                  </div>
-                </div>
-                <span aria-hidden className="block h-3" style={{ background: 'var(--ca-accent)' }} /><span aria-hidden className="mt-1 block h-1" style={{ background: 'var(--ca-accent)' }} />
-                <div className="flex flex-1 flex-col p-8">
-                  <p className="text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST incl.` : 'Billed monthly · GST included'}</p>
-                  <ul className="mt-5 flex flex-col gap-2.5 flex-1">
-                    <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                      <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
-                    </li>
-                    {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                        <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <CtaButton to={START_PRO} className="mt-7 w-full">Go Pro</CtaButton>
-                </div>
-              </div>
-            </Reveal>
-          </div>
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-600"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
+            <span className="text-sm text-slate-600"><Lock size={14} className="mr-1.5 inline align-[-2px]" style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}<AllInNote /></span>
             <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -685,7 +610,7 @@ export default function DentistPage() {
           <div className="order-1 text-center lg:order-2 lg:text-left">
             <Reveal as="h2" delay={0.05} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Small practices deserve better tools.</Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-slate-600">
-              Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, WhatsApp messages, a paper register and payment tools, your clinic manages patient appointments from one calm platform — a scheduling and payment tool, not a dental-records system.
+              Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, WhatsApp messages, a paper register and payment tools, your clinic manages patient appointments from one place — a scheduling and payment tool, not a dental-records system.
             </Reveal>
             <Reveal delay={0.12} className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:flex-nowrap lg:justify-start">
               {TRUST_STRIP.map((it) => (

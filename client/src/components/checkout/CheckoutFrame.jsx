@@ -67,8 +67,8 @@ export default function CheckoutFrame({
   const dockRef = useRef(null);
   const docked = !wide && !embedded && !!action;
 
-  // The cookie banner and toasts are pinned to the bottom too. Tell them how tall the
-  // pinned button is (--page-dock), so they rest above it instead of covering it.
+  // The cookie banner is pinned to the bottom too. Tell it how tall the pinned button is
+  // (--page-dock), so it rests above it instead of covering it.
   useLayoutEffect(() => {
     const root = document.documentElement;
     const el = dockRef.current;

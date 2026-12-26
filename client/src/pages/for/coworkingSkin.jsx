@@ -334,7 +334,7 @@ export default function CoworkingSections({ data, wrap, Counter, icons, routeSta
       </section>
 
       {/* ════════ PRICING — door-swing plan cards ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={DoorDecor} cardClass={PLAN_CARD} lift={false} />
+      <V2Pricing Decor={DoorDecor} cardClass={PLAN_CARD} lift={false} />
 
       {/* ════════ ABOUT ════════ */}
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" Decor={DoorDecor} cardClass={PLAN_CARD} cardsOnLeft />

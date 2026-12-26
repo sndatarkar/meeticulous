@@ -18,7 +18,7 @@ import { ListVideo, Lock } from "lucide-react";
 import toast from "react-hot-toast";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import Seo from "../components/common/Seo";
-import OtpSlots from "../components/common/OtpSlots";
+import OtpSlots, { useOtpAnswer } from "../components/common/OtpSlots";
 import { useOtpCooldown } from "../components/ui/OtpVerification";
 import BillingStateInput from "../components/ui/BillingStateInput";
 import CheckoutFrame, { CheckoutButton, useCheckoutWide } from "../components/checkout/CheckoutFrame";
@@ -31,6 +31,8 @@ import {
 import { useAuth } from "../context/AuthContext";
 import loadRazorpay from "../utils/loadRazorpay";
 import { toastError } from "../utils/toastError";
+import { closedReason } from "../utils/fetchError";
+import HostPageClosed from "../components/common/HostPageClosed";
 import { isValidHex, DEFAULT_THEME_COLOR, applyProfileTheme } from "../utils/themeUtils";
 import { SITE_URL, coursePath } from "../utils/seo";
 import { gaClientId } from "../services/analytics";
@@ -69,6 +71,7 @@ export default function CourseCheckout() {
   const wide = useCheckoutWide();
 
   const [course, setCourse] = useState(null);
+  const [pageClosed, setPageClosed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState("details"); // details | code | payment
   const [payState, setPayState] = useState(null); // opening | null (closed / failed)
@@ -85,6 +88,7 @@ export default function CourseCheckout() {
   const [coupon, setCoupon] = useState(null); // { code, discount, total } once the server accepts it
   const [resendIn, setResendIn] = useOtpCooldown();
   const [verifying, setVerifying] = useState(false);
+  const answer = useOtpAnswer();
   const [finalize, setFinalize] = useState(null); // { task, receipt } while the crew runs
   const [payError, setPayError] = useState(false);
 
@@ -112,8 +116,8 @@ export default function CourseCheckout() {
             return; // owned: leave loading on while the route changes
           } catch { /* not owned: checkout as normal */ }
         }
-      } catch {
-        if (live) setCourse(null);
+      } catch (err) {
+        if (live) { setCourse(null); setPageClosed(closedReason(err)); }
       } finally {
         if (live) setLoading(false);
       }
@@ -138,6 +142,8 @@ export default function CourseCheckout() {
   }, [otp, step]);
 
   if (loading) return <div className="py-20 text-center text-muted">Loading…</div>;
+  // A buyer with access has already been sent to /enrolled; nothing is sold here.
+  if (pageClosed || course?.page_closed) return <HostPageClosed code={pageClosed || course.closed_code} />;
   if (!course) {
     return (
       <RenamedHostRedirect username={username}>
@@ -296,13 +302,15 @@ export default function CourseCheckout() {
       let data = via === "whatsapp"
         ? await loginWithOtp(`+91${form.phone}`, otp)
         : await loginWithCourseEmail(form.email.trim(), otp, form.name.trim());
+      const green = answer.good();
       if (via === "whatsapp" && !data?.name && form.name.trim()) {
         try { await updateMe({ name: form.name.trim() }); data = { ...data, name: form.name.trim() }; } catch { /* keep going */ }
       }
       setMode?.("traveling");
+      await green;
       await buy(data);
     } catch (err) {
-      toastError(err, "That code did not work");
+      await answer.bad(err);
     } finally {
       setVerifying(false);
     }
@@ -321,6 +329,7 @@ export default function CourseCheckout() {
       }
       setResendIn(30);
       setOtp(""); autoTried.current = "";
+      answer.clear();
       setStep("code");
     } catch (err) {
       toastError(err, "Could not send the code");
@@ -395,7 +404,8 @@ export default function CourseCheckout() {
   );
 
   // ── What each step shows, and its one main button ──
-  const FLOW = ["details", ...(guest ? ["code"] : [])];
+  // The code signs them in while it is still on screen: keep its step count, or the boxes jump.
+  const FLOW = ["details", ...(guest || step === "code" ? ["code"] : [])];
   const stepNo = step === "payment" ? FLOW.length : FLOW.indexOf(step) + 1;
   const count = FLOW.length > 1 && stepNo > 0 && <p className="ck-count">Step {stepNo} of {FLOW.length}</p>;
   const secure = !free && <p className="ck-next"><Lock size={13} strokeWidth={2.2} aria-hidden="true" /> Secure payment via <b>Razorpay</b></p>;
@@ -471,9 +481,9 @@ export default function CourseCheckout() {
         <p className="ck-sub">{via === "whatsapp"
           ? <>Sent on WhatsApp to <b>+91 {form.phone.slice(0, 5)} {form.phone.slice(5)}</b></>
           : <>Sent to <b>{form.email.trim()}</b>. Not there in a minute? Check your spam folder.</>}</p>
-        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={verifying}
+        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={verifying} answer={answer}
           onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} />
-        <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>
+        {!answer.error && <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>}
         <button type="button" className="ck-link" disabled={resendIn > 0 || busy || verifying} onClick={sendCode}>
           {resendIn > 0 ? `Send it again in 0:${String(resendIn).padStart(2, "0")}` : "Send it again"}
         </button>

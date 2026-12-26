@@ -22,7 +22,7 @@ const ask = (text) => {
   fireEvent.click(screen.getByRole('button', { name: /^send$/i }));
 };
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); });
 
 describe('BotWidget', () => {
   it('renders the launcher button', () => {
@@ -35,6 +35,28 @@ describe('BotWidget', () => {
     open();
     expect(screen.getByText(/hey, i'm tithi/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /how do i book a service/i })).toBeInTheDocument();
+  });
+
+  it('sends the approved answer behind a button, and shows two buttons when a message has two meanings', async () => {
+    streamBot.mockImplementation(async (_p, { onDone }) => onDone({
+      answer: 'What would you like to cancel?', freeTalk: true, conversationId: 'c1', messageId: 'm1',
+      pills: [{ label: 'A booking', action: { type: 'send', value: 'A booking', key: 'cancel_booking' } }, { label: 'My Pro plan', action: { type: 'send', value: 'My Pro plan', key: 'cancel_plan' } }],
+    }));
+    renderWidget();
+    open();
+    fireEvent.click(screen.getByRole('button', { name: /plans & pricing/i }));
+    await waitFor(() => expect(streamBot).toHaveBeenCalledWith(expect.objectContaining({ question: 'Plans & pricing', key: 'plans' }), expect.anything()));
+    fireEvent.click(await screen.findByRole('button', { name: 'My Pro plan' }));
+    await waitFor(() => expect(streamBot).toHaveBeenLastCalledWith(expect.objectContaining({ question: 'My Pro plan', key: 'cancel_plan' }), expect.anything()));
+  });
+
+  it('takes 500 characters and says when few are left', () => {
+    renderWidget();
+    open();
+    const box = screen.getByLabelText(/type your question/i);
+    expect(box).toHaveAttribute('maxlength', '500');
+    fireEvent.change(box, { target: { value: 'a'.repeat(480) } });
+    expect(screen.getByText('20 characters left')).toBeInTheDocument();
   });
 
   it('streams a grounded answer and renders its cited source', async () => {
@@ -167,7 +189,7 @@ describe('BotWidget', () => {
     expect(await screen.findByRole('button', { name: /continue with whatsapp/i })).toBeInTheDocument();
   });
 
-  it('collects an emoji rating after the handoff, then offers ticket tracking', async () => {
+  it('collects a sticker rating after the handoff, then offers ticket tracking', async () => {
     streamBot.mockImplementation(async (_p, { onDelta, onDone }) => {
       onDelta('to a human.');
       onDone({ escalate: true, needsContact: false, reference: 'CHAT-8F92AB', escalationId: 'e-9', cited_sources: [], conversationId: 'c1', messageId: 'm4' });
@@ -176,7 +198,7 @@ describe('BotWidget', () => {
     open();
     ask('human please');
     // rating scale appears
-    const rate5 = await screen.findByRole('button', { name: /rate 5 of 5/i });
+    const rate5 = await screen.findByRole('button', { name: /on fire, 5 of 5/i });
     fireEvent.click(rate5);
     await waitFor(() => expect(botEscalateRating).toHaveBeenCalledWith({ escalationId: 'e-9', rating: 5 }));
     // then a reference/reply reassurance replaces the scale (no dead ticket link)

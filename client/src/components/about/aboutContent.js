@@ -5,26 +5,25 @@
 //   they are real and confirmed. Unknowns stay OUT of the copy, not bracketed in it.
 // - Commission is plan-dependent (subscription_plans.commission_percentage): the
 //   free Starter plan takes a commission on paid bookings, Pro takes 0%. Never
-//   claim "0% commission" unqualified, and never hardcode the % here.
+//   claim "0% commission" unqualified, and never hardcode the % here (read data/plans.js).
 // - Testimonials must come from real hosts — never from team members.
 
+import { TESTIMONIALS } from '../../data/testimonials';
 import { DEFINITION } from '../../utils/seo';
+import { PRICES, BUILT_IN_CITY, PRO_COMMISSION_PCT, STARTER_COMMISSION_PCT } from '../../data/plans';
 
 // Shared CTA destination — matches homepage ROUTE_START.
 export const ROUTE_START = "/become-a-host";
 
 export const hero = {
-  title: "Your time is the product.",
-  titleAccent: "We make it bookable.",
-  sub: `${DEFINITION} One page to list your services, take bookings, collect payment upfront and send the reminders, so the admin stops eating into the work.`,
+  title: "Nobody gets good at something",
+  titleAccent: "so they can chase payments for it.",
+  sub: `${DEFINITION} One page lists your services, takes the booking, asks for the fee and sends the reminder.`,
   ctaPrimary: "Create your booking page, free",
   ctaPrimaryHref: ROUTE_START,
   ctaGhost: "More about us",
-  // In-page anchor on the story section right under the hero (ProblemSection).
+  // In-page anchor on the founder's letter, just above the FAQ (ProblemSection).
   ctaGhostHref: "#our-story",
-  // Right-hand hero art: the brand silhouette (local asset, transparent PNG).
-  image: "/home/silhouette.png",
-  imageAlt: "Silhouette of people against a colourful backdrop",
 };
 
 // Illustrative booking card shown beside the hero (a UI sketch, not customer data).
@@ -43,9 +42,25 @@ export const heroMock = {
 };
 
 export const problem = {
-  heading: "Selling your time shouldn't feel like a second job.",
-  intro:
-    "Most people who sell their time run their bookings out of WhatsApp chats, Instagram DMs and a UPI QR code. It works — until the week gets busy.",
+  heading: "Why I built",
+  headingLast: "this.", // the pink curve runs behind it
+  // The founder's letter. Every fact in it is the founder's own: their account of 2026-12-24
+  // (shy about chasing, ten years in corporate, time above all) and their published story
+  // (/blog/introducing-free-ai-appointment-booking-app). Never add an event they didn't tell us.
+  letter: [
+    "I'm shy about chasing. Give me the work and I'll do it. Ask me to send “just checking on the payment” and I hesitate.",
+    "Ten years in corporate life taught me it isn't only the shy. Professionals far bigger than me had the same problem, and no better answer than jumping between apps.",
+    "It cost them time, and time is the thing I value most. Money can be earned again. Nobody has ever got a Thursday evening back.",
+    "I once helped build something in this same corner of the world. In the end, we disagreed about who it was for. I thought it should be for the person doing the work. So I built that.",
+    "Meeticulous does the awkward part. It finds the time, asks for the fee and sends the reminder. I'm still shy. It never has been.",
+    "The name is “meet” and “meticulous”. The spelling is deliberate. We try to make everything else deliberate too.",
+    "If we do this well, you'll forget we're here. We'd take that as a compliment.",
+  ],
+  // The founder's own signature (supplied 2026-12-24, kept in its blue ink), above the printed name.
+  signature: { image: "/about/founder-signature.webp", name: "Shubham Datarkar", role: "Founder" },
+  // The four prints beside the letter. null = blank print. Real photos arrive with the
+  // release: replace a null with { src: "/about/<file>.webp", alt: "what it shows" }.
+  photos: [null, null, null, null],
   // Before/after cards: each row is one pain ("The old way") and its fix
   // ("A smoother way"), each with a short title + one line.
   rows: [
@@ -57,19 +72,24 @@ export const problem = {
 };
 
 export const mission = {
-  statement: "Make every skill bookable — so the people who create, teach, coach and heal spend their time on the work, not the admin around it.",
+  statement: "You do the part only you can do. We'll ask for\u00a0the\u00a0money.",
+  // Small true numbers instead of big ones. Each must hold on every plan.
+  facts: [
+    { value: "₹0", label: "to put up your booking page" },
+    { value: "1", label: "link to send, for everything you offer" },
+    { value: "2", label: "reminders before each booking, sent for you" },
+    { value: "0", label: "messages from you asking to be paid" },
+  ],
 };
 
-export const difference = {
-  heading: "A booking platform, not just a calendar.",
-  sub: "A calendar link helps two people find a time. Selling that time takes more — so that's what we built.",
-  items: [
-    { title: "Services, not meetings", body: "Each service gets its own price, duration and description on your booking page — the way clients actually shop for your time." },
-    { title: "Paid before the session", body: "Clients pay when they book, through Razorpay with UPI, cards or netbanking. No chasing after the call." },
-    { title: "Reminders where clients read them", body: "Booking confirmations and reminders go out on WhatsApp as well as email, so fewer sessions are missed." },
-    { title: "Clear GST on fees", body: "Meeticulous issues a GST invoice for its own platform fee; you invoice your own service." },
-    { title: "Synced with Google Calendar", body: "Your availability stays in step with the calendar you already use, so you don't get double-booked." },
-    { title: "Pricing, stated plainly", body: "Start free on Starter, which takes a small commission on paid bookings. On Pro, commission on appointments is 0%." },
+// The itemised booking (FeeReceipt.jsx). Figures come from lib/morPricing.js, never from here.
+export const receipt = {
+  heading: "One booking, every rupee.",
+  sub: "Slide the price and read the whole bill, including the parts that aren't ours.",
+  note: "Assumes your PAN is on file and you aren't GST-registered. On Pro, the payment charge depends on how your client pays.",
+  links: [
+    { label: "Work out a whole year", to: "/earnings-calculator" },
+    { label: "See plans & pricing", to: "/pricing" },
   ],
 };
 
@@ -77,8 +97,8 @@ export const difference = {
 // people sell with Meeticulous — captioned by activity, never as named customers.
 // `id` = Unsplash photo id (checked to load and to match its caption).
 export const gallery = {
-  heading: "Made for every kind of booked time.",
-  sub: "Classes, sessions, shoots and lessons — the work people sell with one booking link.",
+  heading: "Work you can't put in a box.",
+  sub: "Classes, sessions, shoots and lessons, each sold with one booking link.",
   items: [
     { id: "1544367567-0f2fcb009e0b", title: "Yoga", caption: "Sunrise flows, booked by the slot." },
     { id: "1571019613454-1cb2f99b2d8b", title: "Fitness", caption: "Personal training, at home or in the studio." },
@@ -92,13 +112,17 @@ export const gallery = {
 };
 
 export const beliefs = {
-  heading: "What we believe.",
-  sub: "A few ideas that shape every feature we build.",
+  heading: "Three things you can hold us to.",
+  sub: "You can check every one of them.",
   // Three columns, each paired with an illustration in BeliefGrid (art: time, clients, pricing — keep the order).
   items: [
-    { art: "time", title: "Time should never be wasted.", body: "Every tap removed is a minute given back." },
-    { art: "clients", title: "Your clients are yours.", body: "They book you directly, on your own page, under your name." },
-    { art: "pricing", title: "Pricing should be honest.", body: "What we charge is on the pricing page — no surprises at payout." },
+    { art: "time", title: "The fee is settled first.", body: "Clients pay when they book a paid session. You never have to bring it up." },
+    { art: "clients", title: "Your clients are yours.", body: "They book you on your own page, under your name. We never sell their details, or yours." },
+    {
+      art: "pricing",
+      title: "Our price is in print.",
+      body: `Commission on appointments is ${STARTER_COMMISSION_PCT}% on Starter, with the payment charge and tax included, and ${PRO_COMMISSION_PCT}% on Pro. The receipt below shows every line.`,
+    },
   ],
 };
 
@@ -113,14 +137,14 @@ export const beliefs = {
 // per type) until individual links exist.
 export const team = {
   heading: "The people behind Meeticulous.",
-  sub: "A small team, building in India. Tap a photo to meet the person behind it.",
+  sub: `A small team in ${BUILT_IN_CITY}, India. Meeticulous is run by Rajmudra Media LLP.`,
   members: [
     {
       name: "Shubham Datarkar",
-      position: "Founding Engineer",
+      position: "Founder",
       role: "Engineering",
       photo: "/about/mascot-tara.png",
-      bio: "Shubham builds all the calm under the hood, shipping fast reliable systems that stay quietly out of your way so booking and payments simply just work.",
+      bio: "Shubham builds the parts nobody sees, so the booking goes through, the fee arrives and the reminder is sent without anyone thinking about it.",
       socials: [{ type: "linkedin" }, { type: "x" }, { type: "meeticulous" }],
     },
     {
@@ -144,7 +168,7 @@ export const team = {
       position: "Product Designer",
       role: "Product",
       photo: "/about/mascot-pal.png",
-      bio: "Aastha obsesses over each tap so you never think twice, removing friction for a living and shaping a product that feels calm, quick and humane in use.",
+      bio: "Aastha obsesses over each tap so you never think twice, removing friction for a living and shaping a product that is quick, clear and kind to use.",
       socials: [{ type: "linkedin" }, { type: "x" }, { type: "meeticulous" }],
     },
     {
@@ -163,15 +187,8 @@ export const team = {
 export const testimonials = {
   heading: "What hosts tell us.",
   sub: "People who sell their time, on what changed once bookings and payments started running themselves.",
-  items: [
-    { quote: "Half my day used to go in 'is a cabin free at 4?' WhatsApps. Now people just book it themselves.", name: "Mukesh Tidke", role: "Coworking Space Owner", avatar: "/images/testimonials/mukesh-tidke.webp" },
-    { quote: "Clients book site-visit slots straight off my link and pay upfront. No more chasing dates over WhatsApp.", name: "Ar. Pranav Kadoo", role: "Architect", avatar: "/images/testimonials/pranav-kadoo.webp" },
-    { quote: "I send the link, they pick a slot, payment's sorted before the call. No more awkward money talk.", name: "Vishal Chaware", role: "Salesforce Developer", avatar: "/images/testimonials/vishal-chaware.webp" },
-    { quote: "Set up my weekend mentoring in one evening and kind of forgot about it. Slots fill, money's already in.", name: "Sangharata Somkuvar", role: "DevOps Engineer", avatar: "/images/testimonials/sangharata-somkuvar.webp" },
-    { quote: "My patients forget appointments easily. The reminder texts have honestly been a lifesaver.", name: "Dr. Yukta Bawankar", role: "Physiotherapist", avatar: "/images/testimonials/yukta-bawankar.webp" },
-    { quote: "Stuck the link in my Insta bio. Looks way better than sending a GPay QR after the call.", name: "Happy Singh", role: "Creative Lead", avatar: "/images/testimonials/happy-singh.webp" },
-    { quote: "I run mentoring calls on the side — slots fill, payment's sorted, zero admin after work hours.", name: "Tushar Malvi", role: "Management Trainee, ECL", avatar: "/images/testimonials/tushar-malvi.webp" },
-  ],
+  // Arjun Ravikumar's quote is about commission; this section is about time saved.
+  items: TESTIMONIALS.filter((t) => t.name !== "Arjun Ravikumar"),
 };
 
 // Only questions with verifiable answers. Also emitted as FAQPage JSON-LD (About.jsx).
@@ -197,7 +214,7 @@ export const faq = {
     },
     {
       q: "Does Meeticulous take a commission?",
-      a: "The free Starter plan takes a small commission on what you sell. Pro takes 0% on appointments and a lower commission on products, courses and memberships. The current rates are on the pricing page.",
+      a: `Yes. Starter takes ${PRICES.starterCut} of each paid appointment and ${PRICES.starterGoods} of products, courses and memberships. Pro takes ${PRICES.proCut} of appointments and ${PRICES.proGoods} of the rest. The ${PRICES.starterCut} on Starter covers the payment charge, GST, TDS and TCS. On Pro appointments you pay only the payment charge and tax.`,
     },
     {
       q: "Do clients get reminders?",

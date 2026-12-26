@@ -28,7 +28,74 @@
 const SECTION_ORDER = ['New', 'Improved', 'Fixed', 'Deprecated', 'Security'];
 
 const RAW_RELEASES = [
-  // ── Dhanush (1.3) · Dec 16–31, 2026 ─────────────────────────────────────
+  // ── Dhanush (1.3, 1.4) · Dec 16–31, 2026 ────────────────────────────────
+  {
+    version: '1.4.1', name: 'Dhanush', date: 'Dec 25, 2026',
+    title: 'One 9% on Starter, a new pricing page and reviews you can turn off',
+    sections: {
+      New: [
+        'On the free Starter plan, our 9% on appointments now covers the payment charge, GST, TDS and TCS. You charge ₹1,000, you get ₹910, with your PAN on file. Without a PAN, a higher TDS applies and the extra comes off your payout. It applies to bookings made from this release on.',
+        'Hosts whose profession doesn’t allow client reviews can turn guest reviews off in Settings. Nothing is deleted, and they can be turned back on.',
+        'Tithi and Shubham have new Community profiles that say what each can help with, with a calendar of their posts.',
+        'Blog articles now show how many readers picked each reaction.',
+      ],
+      Improved: [
+        'Redesigned the pricing page, with a full bill for a ₹1,000 appointment and a one-year comparison of Starter and Pro.',
+        'All 36 profession pages now show both plans side by side, with Pro’s monthly price and the yearly charge below it.',
+        'Redesigned Refer & earn: see what you earn, follow each invite, and pick from three ready-made WhatsApp messages.',
+        'At login and checkout, a wrong code now shows the reason right under the boxes, and a correct one turns them green.',
+        'On phones, pop-up messages now appear at the top of the screen, clear of the buttons and keyboard.',
+        'Badge rarity now comes from how many hosts hold the badge.',
+        'Tithi now replies to greetings in 13 languages.',
+        'Pricing, plan and fee pages, help articles and guides now agree on prices and fees.',
+      ],
+      Fixed: [
+        'Fixed the Pro card on the pricing page showing ₹1,199 a year while checkout charged the founding price of ₹899.',
+        'Fixed checkout adding +91 twice when a phone filled in the number with its country code.',
+        'Fixed product pages leaving out buyers’ star ratings in the version search engines read.',
+        'Fixed visitors seeing that a host was waiting for our approval.',
+      ],
+    },
+  },
+  {
+    // 1.4 while still in the Dhanush half-month: founder's call for this ship (2026-12-24).
+    version: '1.4.0', name: 'Dhanush', date: 'Dec 24, 2026',
+    title: 'Member passes, new pages and fairer late cancellations',
+    sections: {
+      New: [
+        'A guest’s memberships now appear as member passes in folders: Free, Monthly, Yearly and Past.',
+        'Hosts can choose a pass style for their membership and a colour for each tier.',
+        'Hosts can close their public page; buyers keep access to what they paid for.',
+        'Added Security, Features, and Cancellations and refunds pages.',
+        'Added a free-or-Pro guide and step-by-step drawings to the homepage.',
+        'Added a GST credit note when a refunded booking had an invoice.',
+        'Added a links page with live times for a free demo.',
+        'Added a guide to Cal.com alternatives in India.',
+      ],
+      Improved: [
+        'Redesigned the homepage opening, the About page and the booking software page.',
+        'Redesigned seven comparison pages: Calendly, Cal.com, Acuity, Setmore, SimplyBook.me, TidyCal and Zoho Bookings.',
+        'When a guest cancels late, the host now receives the part of the price that is not refunded, after the usual deductions.',
+        'Members-only posts in the Community have a new card that shows how to join.',
+        'Tithi now reads the whole post and thread before replying, and answers refund questions from the help articles.',
+        'Tithi’s profile now shows her real posts and replies, and says clearly that she is an AI.',
+        'Members of a suspended host are told by email how to stop their payment.',
+        'Membership refund wording now matches on every page, and hosts see a notice when their membership is not live yet.',
+        'Updated plan, reminder, payout and pricing details across public pages, help and the blog.',
+      ],
+      Fixed: [
+        'Fixed festival greetings and three other kinds of email to hosts and guests never being sent.',
+        'Fixed membership tiers that nobody can join yet showing a price and an Unlock button.',
+        'Fixed members not being told when Tithi replies to them.',
+      ],
+      Security: [
+        'Your account now belongs to whoever proves its email or phone; hosts are signed out on other devices once at their next Google or LinkedIn sign-in.',
+        'Product downloads are now checked against the paid order.',
+        'Live support chat now uses private channels.',
+        'One-time codes no longer appear in our message logs.',
+      ],
+    },
+  },
   {
     version: '1.3.5', name: 'Dhanush', date: 'Dec 23, 2026',
     title: 'New menus, reviews on every listing and clearer cookie choices',
@@ -536,10 +603,10 @@ export const RELEASES = RAW_RELEASES.map((r) => {
 
 // Version numbers used before the 2026-12-20 renumbering whose slug no longer
 // exists → the release that now holds that content. /changelog/<old> redirects.
-// (Old 1.0.0, 1.1.0, 1.2.0, 1.2.1 and 1.3.0 are reused by the new scheme and
+// (Old 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0 and 1.4.0 are reused by the new scheme and
 // now show the new release of that number.)
 export const RENAMED_VERSIONS = {
-  '1.4.0': '1.0.3', '1.5.0': '1.1.0', '1.6.0': '1.1.1', '1.7.0': '1.1.2',
+  '1.5.0': '1.1.0', '1.6.0': '1.1.1', '1.7.0': '1.1.2',
   '2.0.0': '1.1.3', '2.1.0': '1.2.0', '2.2.0': '1.2.3', '2.3.0': '1.2.3',
   '2.4.0': '1.3.0', '2.5.0': '1.3.1', '2.6.0': '1.3.3',
 };
@@ -619,6 +686,7 @@ export const MASCOTS = [
 // Picked by hand for the releases so far; the keyword count is the fallback for
 // a new release without an entry here.
 const MASCOT_BY_VERSION = {
+  '1.4.1': 'rupy', '1.4.0': 'rupy',
   '1.3.5': 'ankur', '1.3.4': 'ankur',
   '1.3.3': 'rupy', '1.3.2': 'rupy', '1.3.1': 'tara', '1.3.0': 'ankur',
   '1.2.3': 'rupy', '1.2.2': 'ankur', '1.2.1': 'tara', '1.2.0': 'pal',

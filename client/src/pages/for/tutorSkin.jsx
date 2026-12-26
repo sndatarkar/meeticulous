@@ -3,7 +3,7 @@
 //   · services: subject flashcards · steps: a worked sum above a ruler
 //   · real impact: chalk-circled figures · testimonials: notes on a pinboard
 //   · with/without: a crossed-out sum against a clean one
-//   · pricing: library cards · FAQ: quiz cards
+//   · pricing: the shared plan cards · FAQ: quiz cards
 // (Educators owns the notebook, report card and red pen; none are used here.)
 // No hover lift. Colours only from --v2-* (ink indigo).
 
@@ -92,15 +92,6 @@ function ChalkRing({ small, children }) {
   );
 }
 
-/* Ruled header of a library card, with its punched hole. */
-function LibraryDecor() {
-  return (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 flex h-12 items-center justify-center border-b-2" style={{ background: WASH, borderColor: LINE }}>
-      <span className="absolute inset-x-6 top-1/2 border-t-2" style={{ borderColor: LINE }} />
-      <span className="relative h-5 w-5 rounded-full border-2 bg-white" style={{ borderColor: LINE }} />
-    </span>
-  );
-}
 
 const TICKS = {
   backgroundImage: `repeating-linear-gradient(90deg, ${INK} 0 2px, transparent 2px 60px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--v2-ink) 55%, transparent) 0 1.5px, transparent 1.5px 12px)`,
@@ -227,7 +218,7 @@ export default function TutorSections({ data, wrap, Counter, routeStart }) {
 
       <SkinTail
         data={data} wrap={wrap} routeStart={routeStart} idPrefix="tu" cardClass={CARD}
-        PricingDecor={LibraryDecor} pricingClass={`${CARD} overflow-hidden pt-20`}
+        
         renderFaq={(f, open, toggle, id) => (
           <div className="rounded-lg border-2 transition-colors duration-200" style={{ borderColor: open ? CTA : LINE, background: open ? WASH : 'var(--mt-white)' }}>
             <h3 style={{ margin: 0 }}>

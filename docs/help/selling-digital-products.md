@@ -41,15 +41,15 @@ Yes. Set the price to 0. Buyers enter their details and a verification code, the
 
 ## How much commission does Meeticulous take on digital products?
 
-**12% on Starter and 6% on Pro, everything included.** The payment gateway fee and TDS/TCS are on us, so you keep exactly 88% (Starter) or 94% (Pro) of what the buyer pays: ₹880 or ₹940 on a ₹1,000 product. See [Pricing and commission](/help/docs/pricing-and-commission).
+**{{starterGoods}} on Starter and {{proGoods}} on Pro, everything included.** The payment gateway fee and TDS/TCS are included in the commission, so you keep exactly {{starterGoodsKept}} (Starter) or {{proGoodsKept}} (Pro) of what the buyer pays: {{starterGoodsOn1000}} or {{proGoodsOn1000}} on a ₹1,000 product. See [Pricing and commission](/help/docs/pricing-and-commission).
 
 ## Does the buyer pay any extra fee on a digital product?
 
-No. The buyer pays exactly the price you set, with no Platform Fee on products. The ₹10 Platform Fee applies only to appointments.
+No. The buyer pays exactly the price you set, with no Platform Fee on products. The {{platformFee}} Platform Fee applies only to appointments.
 
 ## Do I need a paid plan to sell digital products?
 
-No. Digital products are on both plans, including the free Starter plan. Pro lowers the commission from 12% to 6%.
+No. Digital products are on both plans, including the free Starter plan. Pro lowers the commission from {{starterGoods}} to {{proGoods}}.
 
 ## How many digital products can I sell?
 
@@ -112,7 +112,7 @@ No. Only people who bought it (or claimed it, if free) get a download link, and 
 
 ## Can buyers leave a review on a digital product?
 
-Not yet. Product pages have space for reviews from verified buyers, but buyers have no way to write one yet. Reviews today come from completed bookings.
+Yes. Buyers can review a product from their library, and the review shows on the product page. If you turn **Guest reviews** off in your settings, they can't, and none are shown.
 
 ## Does the buyer get an invoice?
 

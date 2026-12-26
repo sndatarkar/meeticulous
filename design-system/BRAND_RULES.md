@@ -33,6 +33,8 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - **Red means error, and nothing else.** Inline errors, error toasts and danger badges use `--danger*` (Tailwind `error-fg` / `error-bg` / `red-*`, which are repointed to the
   same ramp). `--danger` is a vermilion pulled away from maroon (ΔE76 38, was 27 with #B42318) so an error
   can never be mistaken for a brand heading.
+- **Where a message goes** (founder, 2026-12-25): an error about one field or a code sits right under it, never in a pop-up. Every other
+  message is a toast: bottom right on desktop, at the top on phones and tablets, because the bottom belongs to the main button and the keyboard.
 - **Decoration behind hero text** (the ee, slot pattern, swirl artwork) stays at ≤0.12–0.15 opacity so the
   text over it keeps ≥4.5:1. Hero sub-text is blush or white, never white at partial opacity.
 - Creator theme colours (`--profile-accent*`, a host's `theme_color`), pass colourways and the logo are
@@ -52,6 +54,18 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   viewer can't open (`.mt-gated`) may use blur, one frosted-glass pill and soft gradients, built from the pink
   and marigold tokens only. What sits behind the blur is stock art or stock words, never the real photo or text.
   Never copy these styles to another surface.
+- **Comparison pages show the other product in its own colours** (2026-12-23, approved 2026-12-24): `tokens/rivals.css`,
+  applied with `data-rival="<key>"`, ONLY on the rival's column, card or checkout on `/compare/*`. The page ground,
+  headings, buttons and everything Meeticulous stay Loop & Slot. No rival logo beyond its favicon, and no gradients.
+  Text pairs are held at AA by `client/src/tests/rivalTokens.test.js`.
+  **One exception:** `/compare/acuity-alternative` wears Acuity's palette on the whole page (owner request, 2026-12-24),
+  through `data-palette="acuity"` in the same file. The top menu matches it there (`acuity-nav.css`). Fonts, radii, logo, mascots and footer stay ours.
+- **A comparison page may be set in the rival's layout** (founder request 2026-12-23, approved 2026-12-24; first used
+  on `/compare/calendly-alternative`): `data-look="<key>"` on the page wrapper supplies the
+  ground and the gradient panels (`--look-*` in `tokens/rivals.css`), built only from brand tokens. Type, buttons, radii and
+  artwork stay ours; see `docs/compare-calendly-redesign.md`. This is the only place those gradients are allowed.
+  Our logo, navbar and footer are unchanged, Meeticulous's product stays maroon + blush, the "not affiliated" line stays on the
+  page, and nothing of the rival's (artwork, logo, copy) is reused beyond its favicon.
 - **Community topic pills are the one multicoloured surface** (`.mt-topic--1..8`): a topic
   hashes its name to a fixed tone so the same topic is always the same colour. The tones are
   existing tokens only — maroon-600, maroon-800, rose-500, pink-400, marigold-400, green-600,
@@ -60,9 +74,12 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   topic never reads as an error. Everywhere else the two-grounds rule above still holds.
 
 ## Type
-- Display/headings: **Bricolage Grotesque 800**, tracking −3% to −4.5%. Marketing display headlines are maroon; product-page section and page titles are ink (`--fg-heading`, see *Colour roles*).
+- Display/headings: **Bricolage Grotesque 800**. Every H1, H2 and H3 set in it uses `--ls-heading`: −3.5% from 20px up, −2% below (founder call 2026-12-25). Never a one-off `tracking-*`. Marketing display headlines are maroon; product-page section and page titles are ink (`--fg-heading`, see *Colour roles*).
 - Body/UI: **Poppins** 400/500/600.
-- Accent: **Instrument Serif italic**, at most one phrase per layout, at ×1.08 size. Only the human half of a headline. Never in buttons, nav or body.
+- **Public pages: no italic headlines** (founder call 2026-12-24). A headline is Bricolage 800 throughout; its human half may take rose
+  (pink on maroon), or a headline flow behind it (see *Signature elements*).
+- **No italic text on signed-in screens either** (founder call 2026-12-25). The human half of a line keeps the same upright face and takes rose, or pink on maroon. Guarded by `client/src/tests/noItalics.test.js`.
+- **No italic in emails, invoices or link-preview images** (founder call 2026-12-26). Same upright face, colour carries the accent. Guarded by `server/tests/unit/emailBrand.test.js` and `noItalics.test.js`.
 - Sentence case everywhere. No ALL CAPS except overlines. One exception: the Explore card buttons below.
 - **Explore card buttons** (founder rule 2026-12-17). Every card on every Explore page uses these exact words,
   capitals included, whether the item is free or paid. No other wording, and no new type without a line here.
@@ -82,16 +99,31 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - Nothing is square-cornered. Radii: inputs 8 (`--radius-input`, a rectangle, PR #411) · slots 20 · cards 24 · dialogs 32 · buttons/tags/badges pill.
 - 12-col grid, 24 gutter, 80 margin (20 mobile), 1280 container. Spacing on a 4px scale (`--space-*`).
 - Slot grid: 96px cells, 10px gap, 20px radius.
-- Borders 2px (3px selected). Shadows only for overlays and hover lift (`--shadow-*`). Cards are flat fills.
+- Borders 2px (3px selected). Shadows only for overlays and hover lift (`--shadow-*`), plus one very light one under the public navbar (`--shadow-bar`, founder call 2026-12-24). Cards are flat fills.
 - Use a 2px ink rule between major document sections.
 - A form field is one box: the framed `.mt-input` carries the border/background; its inner `input`/`textarea`/`select` is bare (no border, fill, shadow or radius of its own). Never give a nested control its own chrome — it draws a second grey box inside the field. Guarded in `components.css`.
 
 ## Signature elements
 - **ee thread** (`assets/02-ee/`): ONE per layout, bleeding off an edge, behind content. Never under body text, never rotated, never two at once. One exception: the dashboard InsightBand runs its thread on a diagonal (founder call 2026-11-25). Second exception: every Explore host card has its own thread, running behind its button in `--mt-pink` and redrawn in 600ms on hover (founder design 2026-12-17). Third: the Explore page switcher is one thread of ten loops, the current page's loop in its own colour (founder call 2026-12-17). Fourth: the Explore start page has one line across the first screen that draws what the headline says (founder call 2026-12-17). One line that never lifts, the weight of the headline's ee, beside or under the search box and never behind words. New drawings: `client/src/components/explore/threadScenes.js`. Fifth: guest pass folders: one on each folder front (founder design 2026-12-11).
+- **Headline flow** (founder design 2026-12-24): one short marigold curve (pink until the founder call later that day) behind the last three or four letters of a public-page headline,
+  running off its end. A free wave: no e, no knot, no loop, and never as long as the word (that reads as an underline). The line is 80% as
+  thick as the letters, `--mt-marigold` on light grounds, and the words stay in front, in maroon or ink. At most two per
+  page, each a different drawing, and never on a screen that already shows the ee ribbon. It draws in once.
+  Use `client/src/components/common/HeadlineFlow.jsx`.
 - **ee clip** (About gallery only, founder call 2026-12-08): the official ee (`assets/02-ee/mt-ee-rose.svg`), turned 90°, is the clip that holds each print on the polaroid line, hung on a maroon string at the clip's own weight (5px). The ONE sanctioned rotation of the ee mark: never turned anywhere else, never redrawn or recoloured. Guarded by `client/src/tests/brandDebt.test.js`.
+- **Navbar on top** (founder rule 2026-12-24): an open navbar menu (mega menu, account, alerts, phone menu) sits above everything
+  on the page. The bar carries `.mt-sitenav`, which lifts it to `--z-overlay` while a menu is open; dialogs, toasts and the cookie
+  notice stay higher. An open mega menu also dims the page behind it (`--mega-scrim`, ink at 16%, faded in), so its notch shows on any ground. Nothing on a page may use a z-index of `--z-overlay` or more unless it is one of those. A demo or preview that
+  shows real product screens inside a page takes `isolate` on its outer box, so its own layers never escape it.
 - **Pink dot** = booked/live. It is data, not decoration.
 - **Slot cell** states: empty (outline) · open (soft rose: `--status-open` pink-100 fill, `--status-open-line` pink-300 edge, maroon label; hover blush + rose edge) · booked (maroon + pink dot) · busy (hatched) · selected (rose ring). Open slots moved from marigold to rose/blush on 2026-12-10 (founder call).
 - **Patterns** (`assets/03-patterns/`): tone-on-tone only, behind headlines, empty states, email headers or social posts. Never behind paragraphs.
+- **Heroes** (founder calls 2026-12-24): the homepage and `/appointment-booking-software` share one layout and one
+  headline size: words on the left, one mascot (Pal with a booked calendar) on the right, clear of the words. Pictures
+  inside the headline are smaller than its letters. No camera+calendar icon in the corner.
+- **Headline word icons** (`client/public/images/hero/words/`, founder call 2026-12-24): full colour in the profile-badge
+  style (dark outline, flat fills, one light stroke, badge palette), one drawing per word and named after it. Homepage
+  headline only, always on a round white disc. Professions keep faces, with a white ring.
 - **Illustrations** (`assets/04-illustrations/`): the camera+calendar grammar only, light or dark versions. Never stretch the icon body.
 
 ## Logo
@@ -109,7 +141,10 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 
 ## Icons
 - Lucide (`lucide-static@0.460.0`), 2px round stroke, sizes 16/20/24/32, `currentColor`. No filled sets, no emoji.
+- Rating a chat uses the blog reaction stickers, worst to best (`components/chat/ChatRating.jsx`), never smileys or stars (founder call 2026-12-26). `client/src/tests/smallPolish.test.jsx` fails if an emoji comes back outside the admin.
+- The three hero tabs on `/compare/calendly-alternative` use our own outline icons (`HeroIcons.jsx`, founder call 2026-12-24), not Lucide.
 - Host dashboard nav uses its own glyphs (`icons/dashboard/`, illustration grammar, pre-coloured): `-onbrand` on the maroon active row, `-inactive` elsewhere. Never filter or recolour them; regenerate with `gen-svg.mjs`.
+- The superadmin uses our own icon set, never Lucide (founder call 2026-12-25): `client/src/components/admin/icons.js`, drawn by `Ic`. New icon = new drawing in that file, in the dashboard glyphs' grammar.
 
 ## Interaction
 - Hover: primary 600→700, outline/ghost get a pink-100 tint, cards lift 2px.
@@ -119,12 +154,16 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
   2026-12-15). Keyboard focus underlines the label instead. Use `.mt-check`.
 - **One-time-code boxes: the six slots are the only frame.** Never a border, ring or fill around the
   group (founder call 2026-12-15). The active slot shows focus. Use `OtpSlots`.
+  Its `status` answers back: a wrong code turns the slots red and shakes them once; an accepted code turns them green one by one, and only after the server says yes (founder, 2026-12-25).
 - Motion: 140–220ms `--ease-out`, fades plus 4–8px moves. The thread may draw in once on hero load. No bounces. Respect reduced motion.
   One element moving between two places (the Explore search bar into the top bar) may take `--dur-slow`, transform only.
 
 ## Voice
-- Warm, calm, confident. Speak to "you". Short sentences.
-- Two-beat headlines: practical + human ("Sell your time. *Keep your calm.*").
+- Warm, plain, confident. Speak to "you". Short sentences. We do the asking, the client does the paying.
+- Two-beat headlines: practical + human ("Get booked. Get paid. Skip asking for anything and everything.").
+- "Calm" is not our promise (founder call 2026-12-24; it came from the old BookASloth brand). Never "the calm way",
+  "one calm link" or "a calmer clinic". Say what we do instead: book, collect, remind. "Calm" is fine for its plain
+  meaning, such as a spa selling calm or keeping your tone calm with a client.
 - Verb-first buttons ("Get your booking link"). Facts in product ("Tue 14 Nov · 10:30 · Paid £120").
 - No emoji. No hype words (seamless, revolutionary, supercharge).
 
@@ -174,7 +213,9 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
   (standing on the ee), one per metric tile (80px, 96px on desktop) in the tile's empty right side,
   matched by domain (Rupy = money, Tara = insights, Pal = bookings, Ankur = growth) and placed
   out of the flow so it never adds height, and Ankur on the setup checklist (64px beside
-  the heading on a phone; on desktop it fills the space under the heading). Every other page keeps one mascot per screen. Never in
+  the heading on a phone; on desktop it fills the space under the heading). **Grow → Refer & earn** is the second exception (founder call
+  2026-12-25): Ankur holds the link in the band, cheers when it is copied or sent, and breathes (`refer.css`, off with reduced
+  motion); Pal, Tara and Rupy each own one step under it. Every other page keeps one mascot per screen. Never in
   a table or a list row. Never recolour or crop through the face.
 - **Charts:** one hue (maroon-600); a second series or deduction is rose-500. Human labels
   ("Oct", "Mon", "9 am"), 11px minimum, every chart has a tooltip.
@@ -186,7 +227,8 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
 
 ## Before shipping any page, check
 - [ ] Only tokens, no stray hexes or fonts
-- [ ] At most one thread, at most one serif phrase
+- [ ] Open the mega menu and scroll: nothing on the page shows over it
+- [ ] At most one thread; no italic headline on a public page; at most two headline flows
 - [ ] Open slots in soft rose/blush (`--status-open*`); marigold only as a rare highlight / attention
 - [ ] All corners rounded per the radius scale
 - [ ] Contrast ≥4.5:1 for body text (≥3:1 for large text), including text over hero decoration
@@ -195,4 +237,4 @@ imagery). Pitch and guidelines: claude.ai/artifact/VKsrB9rmuxv2BN5rd3gGBH.
 - [ ] Official logo files used, untouched
 - [ ] Visit is called what the customer calls it (appointment / session / booking)
 - [ ] Dashboard: no text under 12px (charts 11px), no bordered cards, one band, one mascot per
-  screen (Today's exceptions above)
+  screen (Today and Refer & earn are the exceptions above)

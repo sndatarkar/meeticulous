@@ -15,6 +15,8 @@ const { supabaseAdmin } = require('../../config/supabase');
 const { LEADERBOARD_MIN_INDEXABLE } = require('../../config/karmaRules');
 const karma = require('../karma/karmaService');
 const { listSlug, listSeo } = require('./listNaming');
+const { closedHosts } = require('../hostPage');
+const { reviewsOffHosts, isOff, withoutRating } = require('../hostReviews');
 
 const MAX_HOSTS = 16; // ranks 1–10 as full rows, 11–16 as two rows of three cards (founder, 2026-12-11)
 
@@ -90,6 +92,50 @@ function boardsToBuild(all) {
   return boards;
 }
 
+// Real aggregates for the "this week in numbers" block (evidence, not adjectives).
+function statsOf(hosts, total) {
+  const rated = hosts.filter((h) => h.rating);
+  const prices = hosts.map((h) => h.from_price).filter((p) => p > 0);
+  return {
+    hosts: total,
+    bookings: hosts.reduce((s, h) => s + (h.bookings || 0), 0),
+    reviews: hosts.reduce((s, h) => s + (h.review_count || 0), 0),
+    avg_rating: rated.length ? Math.round((rated.reduce((s, h) => s + h.rating, 0) / rated.length) * 10) / 10 : null,
+    min_price: prices.length ? Math.min(...prices) : null,
+  };
+}
+
+// The list is frozen for the week, but a host who closed their page leaves it now: ranks close
+// up, and the title, first answer and numbers are written again without them.
+function withoutClosed(list, closed) {
+  const all = list?.data?.hosts || [];
+  const open = all.filter((h) => !closed.usernames.has(String(h.username || '').toLowerCase()));
+  if (open.length === all.length) return list;
+  const hosts = open.map((h, i) => ({ ...h, rank: i + 1 }));
+  const total = Math.max(0, list.host_count - (all.length - open.length));
+  const { profession, city } = list.data;
+  const seo = listSeo({ professionLabel: profession?.label || '', cityName: city?.name || '', citySlug: city?.slug, hosts, total, weekOf: list.week_of });
+  return {
+    ...list, host_count: total, indexable: list.indexable && total >= LEADERBOARD_MIN_INDEXABLE,
+    title: seo.title, description: seo.description,
+    data: { ...list.data, hosts, faqs: seo.faqs, h2: { ...list.data.h2, top: seo.h2Top }, stats: statsOf(hosts, total) },
+  };
+}
+
+// A host who turned reviews off keeps their rank, but the list no longer shows or counts their
+// rating, quote or Five Star badge. Words that name the top host are written again.
+function withoutOffRatings(list, off) {
+  const all = list?.data?.hosts || [];
+  if (!all.some((h) => isOff(off, h))) return list;
+  const hosts = all.map((h) => (isOff(off, h) ? withoutRating(h) : h));
+  const { profession, city } = list.data;
+  const seo = listSeo({ professionLabel: profession?.label || '', cityName: city?.name || '', citySlug: city?.slug, hosts, total: list.host_count, weekOf: list.week_of });
+  return {
+    ...list, title: seo.title, description: seo.description,
+    data: { ...list.data, hosts, faqs: seo.faqs, h2: { ...list.data.h2, top: seo.h2Top }, stats: statsOf(hosts, list.host_count) },
+  };
+}
+
 async function build({ now = new Date() } = {}) {
   karma.invalidate(); // read karma as it stands after this week's reconcile
   const all = await karma.getLeaderboard({ period: '90d' }, { includeIds: true });
@@ -124,19 +170,7 @@ async function build({ now = new Date() } = {}) {
       data: {
         profession: board.profession, city: board.city, hosts, faqs: seo.faqs, visit: seo.visit, phrase: seo.phrase,
         h2: { top: seo.h2Top, all: seo.h2All, how: seo.h2How, faq: seo.h2Faq },
-        // Real aggregates for the "this week in numbers" block (evidence, not adjectives).
-        stats: (() => {
-          const rated = hosts.filter((h) => h.rating);
-          const reviews = hosts.reduce((s, h) => s + (h.review_count || 0), 0);
-          const prices = hosts.map((h) => h.from_price).filter((p) => p > 0);
-          return {
-            hosts: board.total,
-            bookings: hosts.reduce((s, h) => s + (h.bookings || 0), 0),
-            reviews,
-            avg_rating: rated.length ? Math.round((rated.reduce((s, h) => s + h.rating, 0) / rated.length) * 10) / 10 : null,
-            min_price: prices.length ? Math.min(...prices) : null,
-          };
-        })(),
+        stats: statsOf(hosts, board.total),
         // Links to the related lists (same profession elsewhere / same city, other professions).
         related: [],
       },
@@ -171,14 +205,19 @@ async function getList(slug) {
     .select('slug, profession_slug, city_slug, host_count, indexable, week_of, title, h1, description, data, updated_at')
     .eq('slug', slug).maybeSingle();
   if (error) throw new Error(error.message);
-  return data;
+  const [closed, off] = await Promise.all([closedHosts(), reviewsOffHosts()]);
+  return withoutOffRatings(withoutClosed(data, closed), off);
 }
 
 async function indexableLists() {
+  const closed = await closedHosts();
+  // The hosts are only read (and the lists only re-counted) while somebody is closed.
   const { data, error } = await supabaseAdmin.from('list_snapshots')
-    .select('slug, h1, host_count, updated_at').eq('indexable', true).order('host_count', { ascending: false });
+    .select(`slug, h1, host_count, updated_at${closed.ids.size ? ', indexable, week_of, data' : ''}`).eq('indexable', true).order('host_count', { ascending: false });
   if (error) throw new Error(error.message);
-  return data || [];
+  if (!closed.ids.size) return data || [];
+  return (data || []).map((l) => withoutClosed(l, closed)).filter((l) => l.indexable)
+    .map(({ slug, h1, host_count, updated_at }) => ({ slug, h1, host_count, updated_at }));
 }
 
 module.exports = { build, getList, indexableLists, weekOf, boardsToBuild, tenure };

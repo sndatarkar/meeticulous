@@ -103,15 +103,41 @@ quotable by AI answer engines. Same page-type profiling applies.
 | AI-crawler access | 18 | official | robots.txt allows OAI-SearchBot, Claude-SearchBot, Claude-User, Googlebot; no page-level `nosnippet` |
 | Text extractability | 15 | official | important content is in server-rendered HTML text, not locked in images/JS |
 | Entity clarity | 15 | official+heuristic | Organization/Person/ProfilePage schema, author/provider named, `sameAs`, consistent naming |
-| Answer coverage | 15 | industry+heuristic | page directly addresses its ranking queries; Q→A structure; answer-first paragraphs |
+| Answer coverage | 15 | industry+heuristic | page directly addresses its ranking queries; until there is enough search data, the questions it answers (see below) |
 | Structure & extractable blocks | 12 | industry | clean heading outline, lists/tables, self-contained sections |
-| Evidence | 12 | industry (Princeton GEO) | statistics, quotations with attribution, citations to reputable sources |
+| Evidence | 12 | industry (Princeton GEO) | statistics, quotations with attribution, citations to reputable sources; for a host with guest reviews off, reviews are left out and the rest counts in full |
 | Structured-data validity & match | 8 | official | valid JSON-LD that matches visible content |
 | Freshness (where relevant) | 5 | heuristic | published/updated dates present on blog/time-sensitive pages |
 
 Weights sum to 100. **GPTBot / ClaudeBot (training) access is decoupled** — shown in
 the crawler map but never scored, because blocking training does not affect AI-search
 visibility (OpenAI/Anthropic docs).
+
+### Answer coverage: how it is judged
+
+Code: `server/services/seo/scoring/answerCoverage.js`.
+
+1. **Enough search data** (at least 3 queries with at least 10 impressions between them):
+   the share of the page's top queries whose words appear on the page.
+2. **Not enough search data, page built from host data:** the share of the main questions
+   for that kind of page that its text answers. The fix names each missing answer.
+
+| Page | Must answer |
+|---|---|
+| Profile | what the person does, what can be booked, what it costs, how to book |
+| Service | what the session covers, what it costs, how long it is, how to book |
+| Product, course | what is included, what it costs, how to get it |
+| Product list, course list | what is on sale, what it costs, how to get it |
+| Membership | what members get, what it costs, how to join, how to cancel (paid tiers only) |
+
+   "Price on request" does not count as a cost answer.
+3. **Not enough search data, website page or article:** starts at 60 (35 with a thin
+   outline) and reaches 100 with 3 answered questions, counted from FAQ data with a real
+   answer and from headings written as questions.
+
+Missing Search Console data never costs points by itself. Changed 26 December 2026: before
+that, a page with no query data was fixed at 60 whatever it said, and one stray search
+could move it to 0 or 100.
 
 ### GEO hard caps
 

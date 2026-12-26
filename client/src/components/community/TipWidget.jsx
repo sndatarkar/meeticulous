@@ -4,6 +4,8 @@ import { Heart, Pencil } from 'lucide-react';
 import { buildUpiUri } from '../../utils/upi';
 import SlideToConfirm from './SlideToConfirm';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils';
+import { isPhone, PHONE_HINT } from '../../utils/phone';
+import useFieldErrors from '../dashboard/ui/fieldErrors';
 
 // Peer-to-peer UPI tip jar. Payer scans the QR (desktop) or slides to pay (mobile)
 // and pays the recipient's VPA directly — nothing is recorded here. Push-only
@@ -19,7 +21,7 @@ const LOGO = '/brand/ee-rounded-primary.svg';
 // identifier@handle, per the NPCI VPA grammar (letters/digits/._- then @bank).
 const VPA_RE = /^[a-z0-9.\-_]{2,256}@[a-z]{2,64}$/i;
 
-export default function TipWidget({ vpa, payeeName, note = 'Community tip', heading = 'Say thanks', editableRecipient = false, contactEmail, displayName }) {
+export default function TipWidget({ vpa, payeeName, note = 'Community tip', heading = 'Say thanks', editableRecipient = false, contactEmail, displayName, blurb }) {
   const who = displayName || payeeName; // human name for the thank-you copy
   const [amount, setAmount] = useState(200);
   const [custom, setCustom] = useState('');
@@ -50,6 +52,14 @@ export default function TipWidget({ vpa, payeeName, note = 'Community tip', head
   const uri = buildUpiUri({ pa: recipient, pn: payeeName, am: effective || undefined, tn: note });
   const draftValid = VPA_RE.test(draft.trim());
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email.trim());
+  const fields = useFieldErrors(() => ({
+    'tip-name': !details.name.trim() && 'Enter your name',
+    'tip-phone': details.phone.trim() && !isPhone(details.phone) && PHONE_HINT,
+    'tip-email': !emailOk && (details.email.trim() ? 'Check this email' : 'Enter your email'),
+  }));
+  // On maroon the usual error red can't be read, so the reason is cream with a pink edge on the box.
+  const noteField = (id) => `h-11 w-full rounded-full border bg-white/10 px-4 text-sm text-cream outline-none transition-colors placeholder:text-cream/50 focus:border-white/60 ${fields.error(id) ? 'border-pink' : 'border-white/25'}`;
+  const reason = (id) => fields.error(id) && <p id={`${id}-error`} className="mb-0 mt-1.5 px-4 text-xs font-medium text-cream">{fields.error(id)}</p>;
 
   // Slide complete → open the UPI app, then reveal the note form after ~3s.
   const onPaid = () => {
@@ -60,7 +70,7 @@ export default function TipWidget({ vpa, payeeName, note = 'Community tip', head
   // Send the tipper's details to the host by email (platform mail via mailto).
   const sendNote = (e) => {
     e.preventDefault();
-    if (!details.name.trim() || !emailOk) return;
+    if (fields.stop(e.currentTarget)) return;
     const subject = `Tip of ₹${inr(effective)} from ${details.name.trim()}`;
     const body = [
       `${details.name.trim()} says they've sent you a tip of ₹${inr(effective)}.`,
@@ -85,7 +95,7 @@ export default function TipWidget({ vpa, payeeName, note = 'Community tip', head
             <h3 id="tip-heading" className="translate-y-[8px] font-display text-xl font-extrabold leading-none text-maroon">{heading}</h3>
           </div>
           <p className="-mt-2 text-sm leading-relaxed text-muted">
-            {who} keeps the community warm for free. A tip goes straight to their UPI — not to us.
+            {blurb || `${who} keeps the community warm for free. A tip goes straight to their UPI — not to us.`}
           </p>
 
           {/* amount — presets + an always-open custom field (₹ shows once typing) */}
@@ -174,7 +184,7 @@ export default function TipWidget({ vpa, payeeName, note = 'Community tip', head
 
       {/* After the slide, the panel turns maroon and the form (white) appears on it. */}
       {stage === 'form' && (
-        <form onSubmit={sendNote} className={`flex flex-col gap-3.5 ${enter}`}>
+        <form onSubmit={sendNote} noValidate onInput={fields.onInput} className={`flex flex-col gap-3.5 ${enter}`}>
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-cream">
               <Heart size={18} aria-hidden="true" />
@@ -184,16 +194,22 @@ export default function TipWidget({ vpa, payeeName, note = 'Community tip', head
           <p className="-mt-1.5 text-sm leading-relaxed text-cream/80">
             Thanks for the ₹{inr(effective)} tip. Leave your details so {who} can thank you.
           </p>
-          <input placeholder="Your name" value={details.name} onChange={setField('name')}
-            className="h-11 w-full rounded-full border border-white/25 bg-white/10 px-4 text-sm text-cream outline-none transition-colors placeholder:text-cream/50 focus:border-white/60" />
-          <input type="tel" inputMode="tel" placeholder="Phone number" value={details.phone} onChange={setField('phone')}
-            className="h-11 w-full rounded-full border border-white/25 bg-white/10 px-4 text-sm text-cream outline-none transition-colors placeholder:text-cream/50 focus:border-white/60" />
-          <input type="email" placeholder="Email" value={details.email} onChange={setField('email')}
-            className={`h-11 w-full rounded-full border bg-white/10 px-4 text-sm text-cream outline-none transition-colors placeholder:text-cream/50 focus:border-white/60 ${details.email && !emailOk ? 'border-[#FFB4B4]' : 'border-white/25'}`} />
-          <textarea rows={3} placeholder="Message (optional)" value={details.message} onChange={setField('message')}
+          <div>
+            <input {...fields.mark('tip-name')} placeholder="Your name" aria-label="Your name" value={details.name} onChange={setField('name')} autoComplete="name" className={noteField('tip-name')} />
+            {reason('tip-name')}
+          </div>
+          <div>
+            <input {...fields.mark('tip-phone')} type="tel" inputMode="tel" placeholder="Phone number (optional)" aria-label="Phone number (optional)" value={details.phone} onChange={setField('phone')} autoComplete="tel" className={noteField('tip-phone')} />
+            {reason('tip-phone')}
+          </div>
+          <div>
+            <input {...fields.mark('tip-email')} type="email" placeholder="Email" aria-label="Email" value={details.email} onChange={setField('email')} autoComplete="email" className={noteField('tip-email')} />
+            {reason('tip-email')}
+          </div>
+          <textarea rows={3} placeholder="Message (optional)" aria-label="Message (optional)" value={details.message} onChange={setField('message')}
             className="w-full resize-none rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm text-cream outline-none transition-colors placeholder:text-cream/50 focus:border-white/60" />
-          <button type="submit" disabled={!details.name.trim() || !emailOk}
-            className="h-12 w-full rounded-full bg-cream font-semibold text-maroon transition hover:bg-white disabled:opacity-50">Send</button>
+          <button type="submit"
+            className="h-12 w-full rounded-full bg-cream font-semibold text-maroon transition hover:bg-white">Send</button>
           <button type="button" onClick={() => setStage('slide')} className="text-sm font-semibold text-cream/70 hover:text-cream">Back</button>
         </form>
       )}

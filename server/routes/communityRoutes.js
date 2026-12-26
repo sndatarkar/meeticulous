@@ -26,6 +26,8 @@ router.get('/mentions', protect, communityGate, c.listMentions);
 router.get('/mention-suggest', protect, communityGate, requireWrites, c.mentionSuggest);
 router.patch('/prefs', protect, communityGate, requireWrites, c.updatePrefs);
 router.get('/users/:id/activity', ...read, c.authorActivity);
+router.get('/tithi/stats', ...read, c.tithiStats);
+router.get('/team/:slug', ...read, c.teamMonth);
 router.get('/link-preview', ...read, c.linkPreview);
 
 const write = [protect, communityGate, requireWrites, requireTerms];

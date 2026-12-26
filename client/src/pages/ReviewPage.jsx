@@ -5,6 +5,7 @@ import useFeatureFlags from "../hooks/useFeatureFlags";
 import Seo from "../components/common/Seo";
 import { EeStroke } from "../components/loaders/MeeticulousLoader";
 import toast from "react-hot-toast";
+import useFieldErrors, { FieldError } from "../components/dashboard/ui/fieldErrors";
 
 // Dedicated "leave a review" page reached from the booking-completed email
 // (cta -> /review/:bookingId). Guest reviews the host for one completed booking.
@@ -54,7 +55,7 @@ export default function ReviewPage() {
         if (!b) { setError("We couldn't find this booking on your account."); return; }
         setBooking(b);
         setOtherCompleted(
-          list.filter((x) => x.id !== bookingId && x.status === "completed").length
+          list.filter((x) => x.id !== bookingId && x.status === "completed" && !x.host_reviews_off).length
         );
         if (b.status === "completed") {
           try {
@@ -77,8 +78,9 @@ export default function ReviewPage() {
 
   const isEdit = !!existing;
 
+  const fields = useFieldErrors(() => ({ "review-rating": rating < 1 && "Pick a rating" }));
   const submit = async () => {
-    if (rating < 1) { toast.error("Pick a rating"); return; }
+    if (fields.stop()) return;
     setBusy(true);
     try {
       if (isEdit) {
@@ -120,6 +122,21 @@ export default function ReviewPage() {
         <h1 className="mb-2 text-xl font-bold">Not just yet</h1>
         <p className="text-sm text-gray-500">
           You can leave a review once this booking is marked completed.
+        </p>
+        <Link to="/user/my-bookings" className="mt-4 inline-block text-sm text-primary hover:underline">
+          Go to my bookings
+        </Link>
+      </Shell>
+    );
+  }
+
+  // A review already left can still be edited.
+  if (booking.host_reviews_off && !isEdit && !done) {
+    return (
+      <Shell>
+        <h1 className="mb-2 text-xl font-bold">This host doesn&apos;t take reviews</h1>
+        <p className="text-sm text-muted">
+          {host.name || "Your host"} has turned guest reviews off, so there is nothing to do here.
         </p>
         <Link to="/user/my-bookings" className="mt-4 inline-block text-sm text-primary hover:underline">
           Go to my bookings
@@ -172,7 +189,7 @@ export default function ReviewPage() {
         </p>
       )}
 
-      <div className="mb-3 flex gap-1" role="radiogroup" aria-label="Rating">
+      <div id="review-rating" className="flex gap-1" role="radiogroup" aria-label="Rating">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
@@ -186,9 +203,10 @@ export default function ReviewPage() {
           </button>
         ))}
       </div>
+      <FieldError id="review-rating" message={fields.error("review-rating")} />
 
       <textarea
-        className="fb-input mb-4"
+        className="fb-input mb-4 mt-3"
         rows={4}
         placeholder="Share a few words (optional)"
         value={comment}

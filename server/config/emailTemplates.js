@@ -25,9 +25,10 @@ const { color: T, font: F, radius: R } = require('../services/email/emailTokens.
 // owns its top margin, so helpers and components stack without double gaps. The header
 // sign is the only status label, so bodies carry no eyebrow repeating it.
 // Fee disclosure under every Pro price claim (canonical-pricing brief, 2026-12-08).
-const UPGRADE_DISCLOSURE = "Payment gateway charges and TDS/TCS apply on both plans and show separately on every payout. Your guests' ₹10 Platform Fee (GST included, appointments of ₹300 or more) is the same on both plans.";
+const UPGRADE_DISCLOSURE = "Starter's 9% includes the payment charge, GST, TDS and TCS once your PAN is on file. On Pro, the payment charge and TDS/TCS come off your payout. Every payout statement shows the full breakdown. Your guests' ₹10 Platform Fee (GST included, appointments of ₹300 or more) is the same on both plans.";
 
 // ── New design families (2026-12) ─────────────────────────────────────────────
+const { PRO_PAYS_FROM } = require('../lib/planCopy');
 const D = require('../services/email/p0/components');
 const { design } = require('../services/email/emailShells');
 const G = require('../services/email/community/components');
@@ -258,14 +259,16 @@ const TEMPLATES = [
   {
     event_key: 'BOOKING_COMPLETED_CUSTOMER', sender_key: 'bookings', audience: 'all', category: 'Booking',
     name: 'Booking Completed — Customer', subject: 'Thank you for booking with {{vendor_name}}',
-    preview_text: 'How was your session with {{vendor_name}}?',
+    // No review_url = the host takes no reviews (services/hostReviews.js): thank them, ask for nothing.
+    preview_text: '{{#review_url}}How was your session with {{vendor_name}}?{{/review_url}}{{^review_url}}Your session with {{vendor_name}} is complete.{{/review_url}}',
     email_category: 'Session Complete',
     email_reason: 'You received this email because your session was marked as complete.',
     html_content:
-      life('Thank you', 'message-circle') + top('Hope your session went well, {{first_name}}.', 'Thank you for booking with {{vendor_name}}. A quick review helps them, and helps the next guest decide.') +
+      life('Thank you', 'message-circle') + top('Hope your session went well, {{first_name}}.', 'Thank you for booking with {{vendor_name}}.{{#review_url}} A quick review helps them, and helps the next guest decide.{{/review_url}}') +
       D.EmailDetails([['Service', '{{service_name}}'], ['Host', '{{vendor_name}}'], ['When', '{{booking_date}} at {{booking_time}}']]) +
       CTA + small('Did something feel off? Reply to this email and we will take a look.'),
-    cta_label: 'Leave a review', cta_url: '{{review_url}}',
+    cta_label: '{{#review_url}}Leave a review{{/review_url}}{{^review_url}}Book again{{/review_url}}',
+    cta_url: '{{#review_url}}{{review_url}}{{/review_url}}{{^review_url}}{{profile_url}}{{/review_url}}',
   },
 
   {
@@ -528,7 +531,7 @@ const TEMPLATES = [
     email_reason: 'You received this email because your Meeticulous plan ends soon and is not set to renew.',
     html_content:
       design({ family: 'transactional', status: 'pending', label: 'Ends soon' }) +
-      hero('Your {{plan_name}} plan ends on {{expiry_date}}.', 'Hi {{first_name}}, it is not set to renew. After that, appointments carry {{commission_pct}}% commission, the client list shows your {{crm_limit}} most recent clients with phone numbers masked, and Day-21 rebook stops.') +
+      hero('Your {{plan_name}} plan ends on {{expiry_date}}.', 'Hi {{first_name}}, it is not set to renew. After that, appointments carry {{commission_pct}}% commission, payment charge included, the client list shows your {{crm_limit}} most recent clients with phone numbers masked, and Day-21 rebook stops.') +
       D.EmailDetails([['Plan', '{{plan_name}}'], ['Ends on', '{{expiry_date}}']]) +
       '<!--cta-->' +
       D.EmailNotice({ tone: 'warning', title: 'Nothing is deleted', body: 'Your services, bookings and clients stay exactly as they are. Renew any time to get the Pro tools back.' }),
@@ -631,13 +634,13 @@ const TEMPLATES = [
   {
     event_key: 'REFERRAL_REWARD_RELEASED', sender_key: 'payments', audience: 'vendor', category: 'Payments',
     name: 'Referral Reward Released', subject: 'You earned a {{reward_amount}} referral reward',
-    preview_text: 'It is now in your withdrawable balance.',
+    preview_text: 'It has been added to your payout balance.',
     email_category: 'Payout',
     email_reason: 'You received this email because a referral reward was credited to your Meeticulous account.',
     html_content:
       design({ family: 'transactional', status: 'paid', label: 'Reward' }) +
-      hero('You earned {{reward_amount}}, {{first_name}}.', 'A host you referred stayed with us, so your reward is now in your withdrawable balance.') +
-      D.EmailPaymentSummary({ amount: '{{reward_amount}}', status: 'paid', statusLabel: 'Released', rows: [['For', 'Referring a host'], ['Added to', 'Withdrawable balance']] }),
+      hero('You earned {{reward_amount}}, {{first_name}}.', 'A host you referred stayed with us, so your reward has been added to your payout balance.') +
+      D.EmailPaymentSummary({ amount: '{{reward_amount}}', status: 'paid', statusLabel: 'Released', rows: [['For', 'Referring a host'], ['Added to', 'Payout balance']] }),
     cta_label: 'View referrals', cta_url: '{{dashboard_url}}/referrals',
   },
 
@@ -972,7 +975,7 @@ const TEMPLATES = [
     email_reason: 'You received this because you are a Meeticulous host on the free plan.',
     html_content:
       life('Your plan', 'clock') + top('{{days_left}} days left of WhatsApp reminders', 'Since your first booking, Meeticulous has sent WhatsApp reminders for {{reminded_count}} of your bookings. On {{taste_ends_on}} they switch to email.') +
-      D.EmailNotice({ title: 'Keep them on with Pro', body: 'Founding price ₹899 a year incl. GST, locked for life. {{spots_line}}' }) +
+      D.EmailNotice({ title: 'Keep them on with Pro', body: 'Founding price: ₹899 a year for the first 100 Pro customers, locked for life. After those 100 places, Pro is ₹1,199 a year. GST included. {{spots_line}}' }) +
       CTA + C.signOff('Tithi', 'Meeticulous team. Just reply with any question.'),
     cta_label: 'Keep WhatsApp reminders', cta_url: '{{link}}',
   },
@@ -994,7 +997,7 @@ const TEMPLATES = [
 
   // ── Pro upgrade track (Starter → Pro, 2026-12-08) ─────────────────────────────
   // One track, four emails, sent by services/upgradeNudge.js:
-  //   1 UPGRADE_COMMISSION_NUDGE  — the math, when 30-day commission passes Pro's cost
+  //   1 UPGRADE_COMMISSION_NUDGE  — "You've outgrown 9%": what Pro would have saved ({{pro_saving}})
   //   2 PRO_UPGRADE_CLIENTS       — +3 days: what Pro does for regulars
   //   3 FOUNDING_SPOTS_LOW        — founding offer, once spots run low
   //   4 PRO_UPGRADE_FOUNDER       — +12 days: Shubham's note, last email
@@ -1003,16 +1006,16 @@ const TEMPLATES = [
 
   {
     event_key: 'UPGRADE_COMMISSION_NUDGE', audience: 'all', category: 'Marketing', sender_key: 'news',
-    name: 'Upgrade — 0% Commission', subject: 'What 9% cost you in the last 30 days',
-    preview_text: 'One number from your bookings, and what it would be on Pro.',
+    name: 'Upgrade — 0% Commission', subject: "You've outgrown 9%",
+    preview_text: 'What Pro would have left with you in the last 30 days.',
     email_category: 'Upgrade',
     email_reason: 'You received this because you are a Meeticulous host on the free plan.',
     html_content:
-      life('Your numbers', 'credit-card') + top('You paid {{commission_total}} in commission in the last 30 days', 'Your bookings, your math, {{first_name}}. On Starter, Meeticulous takes a 9% platform commission on each appointment.') +
-      D.EmailMetricRow({ items: [{ label: 'Commission', value: '{{commission_total}}', sub: 'Last 30 days' }, { label: 'Paid bookings', value: '{{bookings_count}}', sub: 'Last 30 days' }] }) +
-      para('Pro charges 0% Meeticulous platform commission on appointments, with no monthly limit. Yearly, it costs ₹1,199, about ₹99 a month.') +
-      D.EmailDetails([['Starter', '9% per appointment'], ['Pro', '0% on appointments'], ['Pro yearly', '₹1,199 incl. GST'], ['Pro pays for itself at', '₹1,111 a month in bookings']]) +
-      CTA + mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'The simple test', 'If your bookings already pass that line, Starter is the more expensive plan.') + small(UPGRADE_DISCLOSURE),
+      life('Your numbers', 'credit-card') + top("You've outgrown 9%, {{first_name}}", 'On your last 30 days of bookings, Pro would have left you about {{pro_saving}} more, before the price of the plan.') +
+      D.EmailMetricRow({ items: [{ label: 'Pro would have saved', value: '{{pro_saving}}', sub: 'Before the plan price' }, { label: 'You paid on Starter', value: '{{commission_total}}', sub: 'Last 30 days' }, { label: 'Paid bookings', value: '{{bookings_count}}', sub: 'Last 30 days' }] }) +
+      para('Starter is made for getting going: 9%, with the payment charge and tax included. At your pace, Pro costs you less. It takes 0% commission on appointments, with no monthly limit, and you pay only the payment charge and tax. Yearly, it costs ₹1,199, about ₹100 a month.') +
+      D.EmailDetails([['Starter', '9%, payment charge and tax included'], ['Pro', '0% on appointments, plus the payment charge and tax'], ['Pro yearly', '₹1,199 incl. GST'], ['Pro pays for itself at', `About ${PRO_PAYS_FROM.yearly} a month in bookings`]]) +
+      CTA + mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'The simple test', 'If your bookings pass that line most months, Pro is the cheaper plan for you.') + small(UPGRADE_DISCLOSURE),
     cta_label: 'See my numbers on Pro', cta_url: '{{upgrade_url}}',
   },
 
@@ -1043,7 +1046,7 @@ const TEMPLATES = [
     html_content:
       life('Founding price', 'gift') + top('{{spots_left}} of 100 founding spots left, {{first_name}}', 'The first 100 hosts who go Pro yearly pay ₹899 instead of ₹1,199, and keep that price for life.') +
       D.EmailDetails([['Founding yearly', '₹899 incl. GST, locked'], ['Standard yearly', '₹1,199 incl. GST'], ['Monthly', '₹199 either way'], ['Includes', 'Everything in Pro']]) +
-      CTA + mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'Your numbers', "You've paid {{commission_total}} in commission so far.") +
+      CTA + mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'Your numbers', "You've paid {{commission_total}} on Starter so far. On Pro you would have kept about {{pro_saving}} of it, before the plan price.") +
       para('When the 100 are taken, yearly goes back to ₹1,199. Nothing else about Pro changes.') + small(UPGRADE_DISCLOSURE),
     cta_label: 'Claim a founding spot', cta_url: '{{upgrade_url}}',
   },
@@ -1057,10 +1060,10 @@ const TEMPLATES = [
     html_content:
       life('A note', 'message-circle') + D.EmailHero({ headline: 'Hi {{first_name}},' }) +
       para('I built Meeticulous so people who sell their time can stop chasing bookings. Starter is free and stays free. You can run your whole practice on it.') +
-      para("Pro is for the point where you're booked often enough that 9% starts to add up. For most hosts that's about two paid appointments a month. Past that, Pro costs less than the commission, and you get the client tools on top.") +
+      para(`Starter's 9% includes the payment charge and tax, so there is one number to remember. Pro is for the point where you've outgrown it. On the yearly plan, that's about ${PRO_PAYS_FROM.yearly} a month in bookings. Past that, Pro costs less, and you get the client tools on top.`) +
       para("If you're not there yet, ignore this, honestly. If you are, the founding price is still open while spots last.") +
       para('Either way, hit reply and tell me what would make Meeticulous more useful to you. I read every one.') +
-      CTA + C.signOff('Shubham', 'Founder, Meeticulous'),
+      CTA + C.signOff('Shubham', 'Founder, Meeticulous') + small(UPGRADE_DISCLOSURE),
     cta_label: 'Compare Starter and Pro', cta_url: '{{upgrade_url}}',
   },
 
@@ -1761,7 +1764,7 @@ const TEMPLATES = [
   {
     event_key: 'MEMBERSHIP_ENDED', audience: 'all', category: 'Payments', sender_key: 'payments',
     name: 'Membership — Ended', subject: 'Your {{tier_name}} membership has ended',
-    preview_text: '{{#free_tier}}You are now on {{free_tier}}, which is free.{{/free_tier}}{{^free_tier}}You can join again any time.{{/free_tier}}',
+    preview_text: '{{#free_tier}}You are now on {{free_tier}}, which is free.{{/free_tier}}{{^free_tier}}{{#page_closed}}Your receipts stay in Your memberships.{{/page_closed}}{{^page_closed}}You can join again any time.{{/page_closed}}{{/free_tier}}',
     email_category: 'Ended',
     email_reason: 'You received this because a membership on Meeticulous ended.',
     html_content:
@@ -1769,7 +1772,26 @@ const TEMPLATES = [
       hero('Your membership has ended', 'Hi {{first_name}}, your {{tier_name}} membership with {{host_name}} has ended. You will not be charged again for it.') +
       '{{#free_tier}}' + para('You are now on {{free_tier}}, which is free, so you still hear from {{host_name}}.') + '{{/free_tier}}' + CTA +
       small('Your receipts stay in Your memberships.'),
-    cta_label: 'See the membership page', cta_url: '{{join_url}}',
+    // page_closed: the host closed their public page, so join_url is the member's own list.
+    cta_label: '{{#page_closed}}Open my memberships{{/page_closed}}{{^page_closed}}See the membership page{{/page_closed}}', cta_url: '{{join_url}}',
+  },
+
+  // Sent up to four times, always the same (services/community/suspendedHostEmails.js). renews_on
+  // is empty while a failed payment is being retried. No reason for the suspension, no promises.
+  {
+    event_key: 'MEMBERSHIP_HOST_SUSPENDED', audience: 'all', category: 'Payments', sender_key: 'payments',
+    name: 'Membership — Host Suspended', subject: 'Please cancel your {{tier_name}} membership payment',
+    preview_text: "{{host_name}}'s account is suspended. Your next payment is {{#renews_on}}on {{renews_on}}{{/renews_on}}{{^renews_on}}due now{{/renews_on}}.",
+    email_category: 'Action Needed',
+    email_reason: 'You received this because you have an automatic payment for a membership on Meeticulous.',
+    html_content:
+      design({ family: 'transactional', status: 'pending', label: 'Action needed' }) +
+      hero('Please cancel this payment', "Hi {{first_name}}, {{host_name}}'s account on Meeticulous is suspended, so their members-only posts are not available. Your automatic payment for {{tier_name}} is still on. To stop it, cancel it in your payment app.") +
+      D.EmailDetails([['Next payment', '{{#renews_on}}{{renews_on}}{{/renews_on}}{{^renews_on}}Due now{{/renews_on}}'], ['Amount', '{{#amount_due}}{{amount_due}}{{/amount_due}}{{^amount_due}}See your payment app{{/amount_due}}']]) +
+      D.EmailNotice({ title: 'How to cancel', body: 'UPI: open the app you paid with (Google Pay, PhonePe, Paytm or another), go to Autopay or Mandates, find this payment and cancel it.' }) +
+      D.EmailNotice({ body: "Card: open your bank's app or website, find automatic or recurring card payments, and cancel this one.", top: 8 }) +
+      small("Can't find it there? You can also cancel from your membership page.") + CTA,
+    cta_label: 'Open my membership', cta_url: '{{action_url}}',
   },
 
   // will_retry: Razorpay is still retrying. Without it the retries have run out.
@@ -1783,9 +1805,10 @@ const TEMPLATES = [
       design({ family: 'transactional', status: 'failed', label: 'Action required' }) +
       hero('Your membership payment did not go through', 'Hi {{first_name}}, we could not charge {{amount_due}} for your {{tier_name}} membership with {{host_name}}.') +
       '{{#will_retry}}' + para('We will try again automatically. Please check that your card or UPI account has enough balance and that the automatic payment is still switched on there.') + '{{/will_retry}}' +
-      '{{^will_retry}}' + para('We have stopped trying for this payment. Once your access ends, you can join again any time from the membership page.') + '{{/will_retry}}' +
+      '{{^will_retry}}' + '{{^page_closed}}' + para('We have stopped trying for this payment. Once your access ends, you can join again any time from the membership page.') + '{{/page_closed}}' +
+      '{{#page_closed}}' + para('We have stopped trying for this payment.{{#access_until}} To keep your membership, open it and choose Pay now before your access ends.{{/access_until}}') + '{{/page_closed}}' + '{{/will_retry}}' +
       '{{#access_until}}' + D.EmailNotice({ title: 'Your access', body: 'Members-only posts stay open to you until {{access_until}}.' }) + '{{/access_until}}' + CTA,
-    cta_label: '{{#will_retry}}Open my memberships{{/will_retry}}{{^will_retry}}View the membership page{{/will_retry}}', cta_url: '{{action_url}}',
+    cta_label: '{{#will_retry}}Open my memberships{{/will_retry}}{{^will_retry}}{{#page_closed}}Open my membership{{/page_closed}}{{^page_closed}}View the membership page{{/page_closed}}{{/will_retry}}', cta_url: '{{action_url}}',
   },
 
   {

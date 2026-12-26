@@ -21,6 +21,7 @@ const { spaceIndexable } = require('./community/indexable');
 const { MIN_REAL_HOSTS_TO_INDEX_PROFESSION, realHostCountsByProfession } = require('../lib/professionIndexing');
 const { logger } = require('../utils/logger');
 const { fetchAll } = require('../lib/fetchAll');
+const { closedHosts } = require('./hostPage');
 
 // ── Pure helpers ─────────────────────────────────────────────────────────────
 
@@ -87,6 +88,8 @@ const MOMENT_SLUGS = ['diwali-2026'];
 // KEEP IN SYNC with RELEASES[].version/date in client/src/data/changelog.js (ESM
 // data file, mirrored here by hand like above).
 const CHANGELOG_DATES = {
+  '1.4.1': '2026-12-25',
+  '1.4.0': '2026-12-24',
   '1.3.5': '2026-12-23',
   '1.3.4': '2026-12-20',
   '1.3.3': '2026-12-19',
@@ -149,6 +152,7 @@ const STATIC_ROUTES = [
   { path: '/glossary',                 changefreq: 'monthly', priority: '0.5' },
   ...GLOSSARY_SLUGS.map((s) => ({ path: `/glossary/${s}`, changefreq: 'monthly', priority: '0.4' })),
   { path: '/press',                    changefreq: 'monthly', priority: '0.4' },
+  { path: '/security',                 changefreq: 'monthly', priority: '0.5' },
   { path: '/stats',                    changefreq: 'monthly', priority: '0.4' },
   { path: '/newsletter',               changefreq: 'monthly', priority: '0.4' },
   { path: '/links',                    changefreq: 'monthly', priority: '0.3' },
@@ -157,6 +161,8 @@ const STATIC_ROUTES = [
   ...MOMENT_SLUGS.map((s) => ({ path: `/moments/${s}`, changefreq: 'monthly', priority: '0.5' })),
   { path: '/help/docs',                changefreq: 'monthly', priority: '0.4' },
   ...HELP_DOC_SLUGS.map((s) => ({ path: `/help/docs/${s}`, changefreq: 'monthly', priority: '0.4' })),
+  { path: '/features',                 changefreq: 'monthly', priority: '0.7' },
+  { path: '/features/cancellations-and-refunds', changefreq: 'monthly', priority: '0.6' },
   ...FEATURE_SLUGS.map((s) => ({ path: `/features/${s}`, changefreq: 'monthly', priority: '0.7' })),
   { path: '/compare/topmate-alternative', changefreq: 'monthly', priority: '0.7' },
   { path: '/compare/bookasloth-vs-meeticulous', changefreq: 'monthly', priority: '0.7' },
@@ -341,7 +347,8 @@ const fetchHosts = async () => {
       .order('updated_at', { ascending: false });
   }
   if (r.error) throw r.error;
-  return r.data || [];
+  const closed = await closedHosts();
+  return (r.data || []).filter((h) => !closed.ids.has(h.id)); // their tabs, products and courses go with them
 };
 
 // Profile tab pages (/:username/products|courses|membership) — one row per host
@@ -438,10 +445,12 @@ const fetchServices = async () => {
   }
   if (r.error) throw r.error;
 
+  const closed = await closedHosts();
   return (r.data || []).filter((s) => {
     const p = s.profiles;
     if (!p) return false;
     if (p.role !== 'host' || !p.is_verified || p.is_banned) return false;
+    if (closed.usernames.has(String(p.username || '').toLowerCase())) return false;
     if (p.is_indexable === false) return false; // host noindex cascades; missing col => true
     return true;
   });

@@ -3,8 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
 import { getMyPlatformReview, saveMyPlatformReview } from "../services/api";
+import HeadlineFlow from "../components/common/HeadlineFlow";
 import Seo from "../components/common/Seo";
 import { EeStroke } from "../components/loaders/MeeticulousLoader";
+import useFieldErrors, { FieldError } from "../components/dashboard/ui/fieldErrors";
 
 // /submit-review — a signed-in host or guest reviews Meeticulous itself (v3.185).
 // Shareable link for marketing social proof. Sign-in is required so every review
@@ -32,8 +34,8 @@ const Shell = ({ children }) => (
 
 const Heading = () => (
   <>
-    <h1 className="font-display text-3xl font-extrabold tracking-tight text-maroon">
-      How is Meeticulous <span className="font-serif font-normal italic">working for you?</span>
+    <h1 className="isolate font-display text-3xl font-extrabold tracking-tight text-maroon">
+      How is Meeticulous working for <HeadlineFlow drawing="swell">you?</HeadlineFlow>
     </h1>
     <p className="mt-2 text-sm text-ink/70">
       Your honest review helps other hosts and guests decide. It takes a minute.
@@ -77,10 +79,13 @@ export default function SubmitReview() {
     navigate("/login?as=host");
   };
 
+  const fields = useFieldErrors(() => ({
+    "review-rating": rating < 1 && "Pick a star rating",
+    "review-body": body.trim().length < MIN_BODY && `Write at least ${MIN_BODY} characters`,
+  }));
   const submit = async (e) => {
     e.preventDefault();
-    if (rating < 1) { toast.error("Pick a star rating"); return; }
-    if (body.trim().length < MIN_BODY) { toast.error(`Write at least ${MIN_BODY} characters`); return; }
+    if (fields.stop()) return;
     setBusy(true);
     try {
       const { data } = await saveMyPlatformReview({ rating, title, body, consent_public: consent });
@@ -148,7 +153,7 @@ export default function SubmitReview() {
       <form onSubmit={submit} className="mt-6 flex flex-col gap-5">
         <div className="mt-field">
           <span className="mt-label" id="rating-label">Your rating</span>
-          <div className="flex gap-1" role="radiogroup" aria-labelledby="rating-label">
+          <div id="review-rating" className="flex gap-1" role="radiogroup" aria-labelledby="rating-label">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
@@ -163,6 +168,7 @@ export default function SubmitReview() {
               </button>
             ))}
           </div>
+          <FieldError id="review-rating" message={fields.error("review-rating")} />
         </div>
 
         <label className="mt-field">
@@ -176,6 +182,7 @@ export default function SubmitReview() {
           <span className="mt-label">Your review</span>
           <span className="mt-input !h-auto !items-start py-3">
             <textarea
+              {...fields.mark("review-body")}
               rows={5}
               value={body}
               maxLength={MAX_BODY}
@@ -184,7 +191,8 @@ export default function SubmitReview() {
               className="w-full flex-1 resize-y bg-transparent text-ink outline-none placeholder:text-ink/40"
             />
           </span>
-          <span className="mt-hint">{body.trim().length < MIN_BODY ? `At least ${MIN_BODY} characters` : `${body.length}/${MAX_BODY}`}</span>
+          {!fields.error("review-body") && <span className="mt-hint">{body.trim().length < MIN_BODY ? `At least ${MIN_BODY} characters` : `${body.length}/${MAX_BODY}`}</span>}
+          <FieldError id="review-body" message={fields.error("review-body")} />
         </label>
 
         <label className="mt-check">

@@ -6,16 +6,18 @@ import {
 } from "../services/api";
 import {
   PageHeader, Card, Button, FormField, Input, Select,
-  Badge, EmptyState, ErrorState, ConfirmSheet, cn,
-} from "../components/dashboard/ui";
+  Badge, EmptyState, ErrorState, ConfirmSheet, cn, FieldErrors, useFieldErrors } from "../components/dashboard/ui";
 import ComingSoonTeaser from "../components/dashboard/ComingSoonTeaser";
 import useAddNewRoute from "../hooks/useAddNewRoute";
 import useFeatureFlags from "../hooks/useFeatureFlags";
 import useFormDraft from "../hooks/useFormDraft";
 import {
-  KeptPage, KeptHeader, KeptList, KeptRow, RowThumb, RowSwitch, IconAction, KeptEditor, KeptEmpty,
+  KeptPage, KeptHeader, KeptEditor, KeptEmpty,
   KeptError, KeptSkeleton, PinnedAction, pinnedBtn, primaryBtn, DraftNotice,
 } from "./catalog/KeptKit";
+import { normalise } from "./catalog/catalogModel";
+import ItemCard, { ItemGrid } from "./catalog/ItemCard";
+import useItemActions from "./catalog/useItemActions";
 import { formatInr } from "../utils/membershipPricing";
 
 const emptyForm = {
@@ -69,6 +71,9 @@ export default function HostCoupons() {
 
   useEffect(() => { load(); }, [load]);
 
+  const items = (coupons || []).map((c) => normalise(c, "coupon")).filter(Boolean);
+  const actions = useItemActions({ items, onChanged: load });
+
   // /dashboard/coupon/add-new opens the create form (rail +, Catalog "New"),
   // once we know coupons are switched on for this platform.
   const openNew = useCallback(() => setShowForm(true), []);
@@ -76,9 +81,10 @@ export default function HostCoupons() {
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
+  const fields = useFieldErrors(() => ({ "c-exp": form.expires_at && form.expires_at < todayIST() && "The end date can't be in the past" }));
   const submit = async (e) => {
     e.preventDefault();
-    if (form.expires_at && form.expires_at < todayIST()) { toast.error("The end date can't be in the past"); return; }
+    if (fields.stop(e.currentTarget)) return;
     const payload = {
       code: form.code.trim(),
       discount_type: form.discount_type,
@@ -152,6 +158,7 @@ export default function HostCoupons() {
 
   // Form fields, shared by the legacy card and the Kept editor.
   const couponFields = (
+        <FieldErrors value={fields}>
           <div className="space-y-4">
             <DraftNotice draft={draft} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -180,18 +187,11 @@ export default function HostCoupons() {
               </FormField>
             </div>
           </div>
+        </FieldErrors>
   );
 
   if (kept) {
     const closeForm = () => { setShowForm(false); setForm(emptyForm); };
-    const usage = (c) => {
-      const used = Number(c.times_redeemed) || 0;
-      const cap = c.max_redemptions != null ? ` of ${c.max_redemptions}` : "";
-      const ends = c.expires_at
-        ? `${isEnded(c) ? "Ended" : "Ends"} ${new Date(c.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
-        : "No end date";
-      return `${used}${cap} used · ${ends}`;
-    };
     const active = (coupons || []).filter((c) => couponState(c).label === "Active").length;
     return (
       <KeptPage>
@@ -206,37 +206,24 @@ export default function HostCoupons() {
             sub="A code that takes money off a booking. For a launch, a festival, or a client coming back."
             action={<button type="button" onClick={() => setShowForm(true)} className={primaryBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> New discount</button>} />
         ) : (
-          <KeptList label="Your discounts">
-            {coupons.map((c) => {
-              const st = couponState(c);
-              return (
-                <KeptRow key={c.id}
-                  thumb={<RowThumb glyph="%" />}
-                  title={c.code}
-                  detail={`${st.label === "Used up" ? `${st.label} · ` : ""}${usage(c)}`}
-                  price={describe(c)} note={c.min_amount > 0 ? `on bookings over ${formatInr(Math.round(c.min_amount))}` : null}
-                  trailing={(
-                    <>
-                      <RowSwitch checked={!!c.active && !isEnded(c)} busy={isEnded(c)} onChange={() => toggle(c)} word={isEnded(c) ? "Expired" : c.active ? "Active" : "Paused"}
-                        label={`${c.active ? "Pause" : "Turn on"} ${c.code}`} />
-                      <IconAction danger label={`Delete ${c.code}`} onClick={() => setConfirmDel(c)} />
-                    </>
-                  )} />
-              );
-            })}
-          </KeptList>
+          <ItemGrid label="Your discounts">
+            {items.map((it) => (
+              <li key={it.id} className="min-w-0">
+                <ItemCard item={it} onOpen={actions.opener(it)} onToggle={() => actions.toggle(it)}
+                  busy={actions.busyId === it.id} menu={actions.menu(it)} />
+              </li>
+            ))}
+          </ItemGrid>
         )}
 
         <KeptEditor open={showForm} onClose={closeForm} formId="coupon-form" saving={saving}
           title="New discount" subtitle="Guests type the code at checkout." saveLabel="Create discount">
-          <form id="coupon-form" onSubmit={submit} className="space-y-1">
+          <form id="coupon-form" onSubmit={submit} noValidate onInput={fields.onInput} className="space-y-1">
             {couponFields}
           </form>
         </KeptEditor>
 
-        <ConfirmSheet open={!!confirmDel} title="Delete discount?"
-          message={confirmDel ? `“${confirmDel.code}” will be removed. A code already used on a booking can't be deleted: pause it instead.` : ""}
-          confirmLabel="Delete" danger busy={deleting} onConfirm={doDelete} onClose={() => setConfirmDel(null)} />
+        {actions.dialogs}
 
         <PinnedAction show={!showForm && coupons !== null && !(loadError === "error" && coupons.length === 0)}>
           <button type="button" onClick={() => setShowForm(true)} className={pinnedBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> New discount</button>
@@ -265,7 +252,7 @@ export default function HostCoupons() {
 
       {showForm && (
         <Card padded={false} className="mb-5 p-4">
-          <form onSubmit={submit} className="space-y-4">
+          <form onSubmit={submit} noValidate onInput={fields.onInput} className="space-y-4">
             {couponFields}
             <div className="flex gap-2">
               <Button type="submit" variant="primary" disabled={saving}>

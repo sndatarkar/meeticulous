@@ -63,11 +63,11 @@ export function Answer({ id, label, open, children }) {
 
 /* Pricing → about → guides → FAQ. `renderFaq(item, isOpen, toggle, id)` draws one
    question; one is open at a time. `tight` is the smaller size. */
-export function SkinTail({ data, wrap, routeStart, PricingDecor, pricingClass, cardClass, idPrefix, renderFaq, faqClass = 'space-y-3', tight = false }) {
+export function SkinTail({ data, wrap, cardClass, idPrefix, renderFaq, faqClass = 'space-y-3', tight = false }) {
   const [open, setOpen] = useState(-1);
   return (
     <>
-      <V2Pricing routeStart={routeStart} Decor={PricingDecor} decorFeatured cardClass={pricingClass} lift={false} tight={tight} />
+      <V2Pricing cardClass={cardClass} tight={tight} />
       <V2About wrap={wrap} label={data.label} background={WASH} cardClass={cardClass} cardsOnLeft tight={tight} />
       {/* Guides sit directly above the FAQ, as on the bespoke /for pages. */}
       <PageByline />

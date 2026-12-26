@@ -10,12 +10,12 @@ describe('payoutBreakdown', () => {
     const b = payoutBreakdown(1000, 0);
     expect(b.guestPays).toBe(1010);
     expect([b.feeTaxable, b.feeGst]).toEqual([8.47, 1.53]);
-    expect(b.gateway).toBe(20.2);
-    expect(b.keep).toBe(978.8);
+    expect(b.gateway).toBe(23.84);
+    expect(b.keep).toBe(975.16);
   });
 
   it('matches the Starter (9%) example', () => {
-    expect(payoutBreakdown(1000, 9).keep).toBe(888.8);
+    expect(payoutBreakdown(1000, 9).keep).toBe(910);
   });
 });
 
@@ -42,7 +42,7 @@ describe('Payments feature page', () => {
   it('recalculates what you keep when the price changes', () => {
     renderPage();
     fireEvent.change(screen.getByLabelText(/your price for one session/i), { target: { value: '1000' } });
-    expect(screen.getByText('₹978.80')).toBeTruthy();
-    expect(screen.getByText('₹888.80')).toBeTruthy();
+    expect(screen.getByText('₹975.16')).toBeTruthy();
+    expect(screen.getByText('₹910.00')).toBeTruthy();
   });
 });

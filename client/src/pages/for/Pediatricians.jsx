@@ -12,8 +12,6 @@
 // tumbled bricks against a tower · crayon-box pricing · a star per FAQ.
 // Only nav/hero/footer (shared shell) may resemble siblings.
 //
-// IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
-//
 // HONESTY (medical): scheduling + payment tool, not a medical-records or advice
 // product. No treatment/outcome claims; testimonials are
 // real, consented Meeticulous hosts (data/testimonials.js);
@@ -24,8 +22,6 @@
 // accordion/toggle, AA-contrast palette, visible focus, no hover uplift.
 
 import { useState } from 'react';
-import { Baby as BabyIcon } from 'lucide-react';
-import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -41,9 +37,8 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -51,15 +46,13 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import './forTheme.css';
-import { HAIR, TINT, MIDTONE, ServiceCards, StepScene, ComparePair, ToolMark, Person } from './handParts';
+import { TINT, MIDTONE, ServiceCards, StepScene, ComparePair, ToolMark, Person } from './handParts';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
-const SLOT_ICON = BabyIcon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian clinics'];
 
 const SERVICES = [
@@ -89,7 +82,7 @@ const TOOLS = [
 
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night' },
-  { v: '0%', l: 'Appointment commission on Pro' },
+  { v: PRICES.proCut, l: 'Appointment commission on Pro' },
   { v: '₹0', l: 'To get started' },
   { v: 'GST', l: 'Clear on fees' },
 ];
@@ -98,17 +91,17 @@ const METRICS = [
 const TESTIMONIALS = pickTestimonials(['Physiotherapist'], 4);
 
 const OLD_WAY = ['Parents call to book', 'Forgotten vaccination visits', 'Fees chased at the desk', 'A paper appointment register', 'Double-booked slots'];
-const NEW_WAY = ['A booking link parents use in a minute', 'Reminders before every booked vaccination visit', 'Fees paid upfront over UPI', 'One calm, synced clinic calendar', 'Conflict-free slots, always accurate'];
+const NEW_WAY = ['A booking link parents use in a minute', 'Reminders before every booked vaccination visit', 'Fees paid upfront over UPI', 'One synced clinic calendar', 'Conflict-free slots, always accurate'];
 
 const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for paediatricians and child-care clinics?', a: 'Yes, for one paediatrician’s calendar per account. If your clinic has several doctors, each one runs their own account and link for now. Meeticulous manages your services, availability, appointments and communication from one place — so parents can book without calling and your reception stays calm. It is a scheduling and payment tool, not a medical-records system.' },
+  { q: 'Is Meeticulous suitable for paediatricians and child-care clinics?', a: 'Yes, for one paediatrician’s calendar per account. If your clinic has several doctors, each one runs their own account and link for now. Meeticulous manages your services, availability, appointments and communication from one place — so parents can book without calling and your reception isn’t tied to the phone. It is a scheduling and payment tool, not a medical-records system.' },
   { q: 'Can parents book appointments online?', a: 'Yes. A parent opens your booking link, chooses a service such as a consultation or vaccination, picks a convenient time and confirms — in under a minute, no calls needed.' },
   { q: 'Can I send vaccination reminders?', a: 'Meeticulous reminds parents 24 hours and 1 hour before a booked visit, by email and WhatsApp (WhatsApp on every Pro booking, and for your first 14 days of bookings on Starter). It does not track when the next dose is due.' },
   { q: 'Can I offer same-day sick visits and online consultations?', a: 'Yes. Open same-day slots for sick visits, and offer online consultations with automatic Google Meet links for quick follow-ups — or mark a service as in-clinic.' },
@@ -116,7 +109,7 @@ const FAQ = [
   { q: 'Is our clinic and family information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and clinic hours, and your booking page is ready to share — parents need nothing more than the link.' },
   { q: 'Can I manage multiple doctors?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two doctors cannot be booked for the same slot, and bookings are not assigned to a team member. Until team scheduling ships, each doctor can run their own account and booking link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -157,11 +150,6 @@ function Bricks({ good }) {
   return <svg viewBox={good ? '40 0 128 128' : '0 10 236 120'} className={good ? 'h-[60px] w-[60px]' : 'h-[60px] w-[118px]'}>{at.map(([x, y, r], n) => <g key={n} transform={`translate(${x} ${y}) rotate(${r} 34 14)`}><path d="M10 0h14v6H10ZM44 0h14v6H44Z" fill={c[n]} /><rect y="5" width="68" height="25" rx="5" fill={c[n]} /></g>)}</svg>;
 }
 const HANGERS = [Star, Moon, Cloud, Heart];
-/* Crayons standing up out of the box. */
-function Crayons({ pro }) {
-  const tones = pro ? ['var(--ca-primary)', 'var(--ca-amber)', 'var(--ca-ink)', MIDTONE, 'var(--ca-accent)'] : [MIDTONE, SUN, TINT, MIDTONE, SUN];
-  return <svg aria-hidden="true" viewBox="0 0 200 56" className="absolute -top-[31px] left-1/2 h-9 w-[129px] -translate-x-1/2">{tones.map((t, n) => <g key={n} transform={`translate(${6 + n * 39} ${[8, 0, 12, 4, 10][n]})`}><path d="M9 0h14l7 18H2Z" fill={t} /><rect y="18" width="32" height="44" rx="4" fill={t} /><path d="M0 28h32" stroke="color-mix(in srgb, var(--mt-white) 70%, transparent)" strokeWidth="4" /></g>)}</svg>;
-}
 
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
@@ -174,17 +162,6 @@ function CtaButton({ to, children, variant = 'solid', className = '' }) {
       {children}
     </Link>
   );
-}
-
-function ImgSlot({ alt, className = '', rounded = 'rounded-[24px]' }) {
-  const layout = className
-    .replace(/shadow-\[[^\]]*\]/g, '')
-    .replace(/shadow-\w+/g, '')
-    .replace(/rounded-\[[^\]]*\]/g, '')
-    .replace(/\bborder\b(-[^\s]+)?/g, '')
-    .replace(/bg-\[[^\]]*\]/g, '');
-  const pos = /\b(absolute|fixed)\b/.test(layout) ? '' : 'relative';
-  return <IconArt icon={SLOT_ICON} label={alt} rounded={rounded} className={`${pos} z-40 ${layout}`} />;
 }
 
 function FaqAccordion() {
@@ -221,7 +198,6 @@ function FaqAccordion() {
 
 export default function Pediatricians() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/pediatricians`;
   const seo = {
@@ -243,10 +219,7 @@ export default function Pediatricians() {
     serviceType: 'Appointment booking software for pediatricians and child-care clinics',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Friendly blue + warm amber. Legacy --ca-* names kept.
@@ -300,7 +273,7 @@ export default function Pediatricians() {
                 <span style={{ color: 'var(--ca-primary)' }}>pediatricians and child-care clinics.</span> Parents book without calling.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
-                Meeticulous is appointment booking software for pediatricians — parents book consultations and vaccinations, pay upfront, and get gentle reminders, so your waiting room stays calm.
+                Meeticulous is appointment booking software for pediatricians — parents book consultations and vaccinations, pay upfront, and get gentle reminders, so your front desk stops chasing.
               </Reveal>
               <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
                 <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
@@ -448,14 +421,14 @@ export default function Pediatricians() {
         <div className="mx-auto max-w-4xl">
           <div className="mx-auto max-w-2xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              From a busy front desk to <span style={{ color: 'var(--ca-ink)' }}>a calm one.</span>
+              From a ringing front desk to <span style={{ color: 'var(--ca-ink)' }}>a booked one.</span>
             </Reveal>
           </div>
           <ComparePair old={OLD_WAY} now={NEW_WAY} art={(good) => <Bricks good={good} />} compact />
         </div>
       </section>
 
-      {/* ═══════════════ 10 · PRICING (ribbon two-card) ═══════════════ */}
+      {/* ═══════════════ 10 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-3xl text-center">
@@ -463,66 +436,11 @@ export default function Pediatricians() {
               Start free. <span style={{ color: 'var(--ca-ink)' }}>Upgrade as your clinic grows.</span>
             </Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </button>
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-          <div className="mx-auto mt-14 grid max-w-3xl gap-x-5 gap-y-12 sm:auto-rows-fr sm:grid-cols-2">
-            <Reveal className="relative">
-              <Crayons pro={false} />
-              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white p-6" style={{ borderColor: HAIR }}>
-                <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold">₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-600">Free forever · 9% per booking</p>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  {FREE_PLAN.features.slice(0, 5).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START} variant="ghost" className="mt-5 w-full">Start on the Free Plan</CtaButton>
-              </div>
-            </Reveal>
-            <Reveal delay={0.08} className="relative">
-              <Crayons pro={true} />
-              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white p-6" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden className="absolute right-[-38px] top-[18px] rotate-45 px-12 py-1 text-[12px] font-bold text-white" style={{ background: 'var(--ca-amber)' }}>Popular</span>
-                <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                <p className="mt-1 pr-8 text-sm text-slate-600">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
-                  {yearly && <span className="pb-1.5 ml-1 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
-                  </li>
-                  {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START_PRO} className="mt-5 w-full">Go Pro</CtaButton>
-              </div>
-            </Reveal>
-          </div>
           <Reveal delay={0.12} className="mt-8 text-center">
-            <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
+            <p className="mb-2 text-sm text-muted"><span>{FEES_LINE}<AllInNote /></span></p>
             <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -537,7 +455,7 @@ export default function Pediatricians() {
 
         <div className="mx-auto max-w-none rounded-[28px] px-6 py-8 text-center sm:px-10 sm:py-10" style={{ background: 'var(--ca-cream)' }}>
           <Reveal as="h2" delay={0.04} className="mx-auto max-w-2xl font-heading text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">
-            Children&apos;s clinics deserve tools as caring as their care. Meeticulous turns a ringing phone and a paper register into <span style={{ color: 'var(--ca-ink)' }}>one friendly booking platform</span> — calm for your desk, easy for parents.
+            Children&apos;s clinics deserve tools as caring as their care. Meeticulous turns a ringing phone and a paper register into <span style={{ color: 'var(--ca-ink)' }}>one friendly booking platform</span> — less work for your desk, easy for parents.
           </Reveal>
           <Reveal delay={0.1} className="mt-6 flex flex-wrap items-center justify-center gap-2">
             {TRUST_STRIP.map((it) => (

@@ -8,9 +8,9 @@ import { useAuth } from '../../context/AuthContext';
 import { getMe } from '../../services/communityApi';
 import ErrorPage from '../ErrorPage';
 
-// ── FOUNDER: fill these before launch (spec §23). Draft copy below is yours to edit. ──
-const GRIEVANCE_OFFICER_NAME = '{{GRIEVANCE_OFFICER_NAME}}';
-const GRIEVANCE_OFFICER_EMAIL = '{{GRIEVANCE_OFFICER_EMAIL}}';
+// Same person and address as Privacy §11, the guest terms and the host agreement.
+const GRIEVANCE_OFFICER_NAME = 'Shubham Narendra Datarkar';
+const GRIEVANCE_OFFICER_EMAIL = 'team@meeticulous.com';
 // Must match CURRENT_TERMS_VERSION in server/middleware/communityGate.js.
 const TERMS_VERSION = '2026-11-v1';
 
@@ -71,7 +71,7 @@ export default function CommunityGuidelines() {
         <ul className="list-disc pl-5 space-y-1.5">{DONTS.map((t) => <li key={t} className={LI}>{t}</li>)}</ul>
 
         <h2 className={H2}>Reporting</h2>
-        <p>See something that breaks these guidelines? Use <strong>Report</strong> in the menu on any post or comment and pick a reason. Our team reviews every report. If you think something is false and harms someone's reputation, choose <em>Defamation</em> and we will look at it first.</p>
+        <p>See something that breaks these guidelines? Use <strong>Report</strong> in the menu on any post or comment and pick a reason. Our team reviews every report. If you think something is false and harms someone's reputation, choose <strong>Defamation</strong> and we will look at it first.</p>
 
         <h2 className={H2}>Consequences</h2>
         <p>We may hide or remove content, switch off links for an account, or suspend posting for a few days or permanently. We tell you when we remove something of yours. Serious or repeated breaches lead to a longer suspension.</p>

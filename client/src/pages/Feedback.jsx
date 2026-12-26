@@ -5,8 +5,7 @@ import { MessageSquarePlus } from 'lucide-react';
 import { submitFeedback, getMyFeedback } from '../services/api';
 import {
   PageHeader, Card, Section, Button, FormField, Select, Input, Textarea,
-  StatusBadge, EmptyState, SkeletonCard, cn,
-} from '../components/dashboard/ui';
+  StatusBadge, EmptyState, SkeletonCard, cn, useFieldErrors } from '../components/dashboard/ui';
 
 const TYPES = [
   { v: 'idea', label: 'Idea' },
@@ -33,9 +32,10 @@ export default function Feedback() {
   };
   useEffect(() => { load(); }, []);
 
+  const fields = useFieldErrors(() => ({ 'fb-body': !body.trim() && 'Please write your feedback' }));
   const submit = async (e) => {
     e.preventDefault();
-    if (!body.trim()) return toast.error('Please write your feedback');
+    if (fields.stop()) return;
     setSaving(true);
     try {
       await submitFeedback({ type, area: area || undefined, subject: subject || undefined, body, context: { page_url: window.location.href, user_agent: navigator.userAgent } });
@@ -88,8 +88,8 @@ export default function Feedback() {
           </FormField>
         </div>
 
-        <FormField label="Your feedback" htmlFor="fb-body" required className="mb-0">
-          <Textarea id="fb-body" value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} rows={5} placeholder="Your feedback…" />
+        <FormField label="Your feedback" htmlFor="fb-body" required error={fields.error('fb-body')} className="mb-0">
+          <Textarea {...fields.mark('fb-body')} invalid={!!fields.error('fb-body')} value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} rows={5} placeholder="Your feedback…" />
         </FormField>
 
         <Button type="submit" disabled={saving}>

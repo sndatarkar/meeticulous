@@ -6,10 +6,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, Quote, Star } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import {
   createTestimonial, deleteTestimonial, getMyTestimonials, getReceivedReviews, updateTestimonial,
 } from '../../services/api';
-import { ErrorState, Skeleton } from '../../components/dashboard/ui';
+import { ErrorState, Skeleton, useFieldErrors } from '../../components/dashboard/ui';
 import { useRegisterRefresh } from '../../components/dashboard/ui/refreshContext';
 import { Avatar, Tile, cn, relDay } from '../../components/dashboard/ui/v2';
 import GrowShell, {
@@ -41,7 +43,7 @@ const ReviewRow = ({ r }) => {
         <p className="mb-0 truncate text-[12.5px] text-muted">{[svc, relDay(r.created_at)].filter(Boolean).join(' · ')}</p>
         {r.comment
           ? <p className="mb-0 mt-1.5 line-clamp-4 break-words text-[14px] leading-relaxed text-ink/80">{r.comment}</p>
-          : <p className="mb-0 mt-1.5 text-[13px] italic text-faint">Left a rating without a comment.</p>}
+          : <p className="mb-0 mt-1.5 text-[13px] text-faint">Left a rating without a comment.</p>}
       </div>
     </li>
   );
@@ -49,6 +51,7 @@ const ReviewRow = ({ r }) => {
 
 export default function GrowReviews() {
   const isDesktop = useIsDesktop();
+  const off = useAuth()?.user?.reviews_enabled === false;
   const [reviews, setReviews] = useState(undefined); // undefined = loading, null = failed
   const [quotes, setQuotes] = useState(undefined);
   const [editing, setEditing] = useState(null); // null | 'new' | testimonial
@@ -67,8 +70,13 @@ export default function GrowReviews() {
   useRegisterRefresh(load);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const openNew = () => { setForm(EMPTY); setEditing('new'); };
+  const fields = useFieldErrors(() => ({
+    'rv-quote': !form.quote.trim() && 'Add the quote.',
+    'rv-name': !form.author_name.trim() && 'Add who said it.',
+  }));
+  const openNew = () => { fields.clear(); setForm(EMPTY); setEditing('new'); };
   const openEdit = (t) => {
+    fields.clear();
     setForm({ quote: t.quote || '', author_name: t.author_name || '', author_role: t.author_role || '', author_image_url: t.author_image_url || '' });
     setEditing(t);
   };
@@ -82,10 +90,10 @@ export default function GrowReviews() {
       author_role: form.author_role.trim() || null,
       author_image_url: form.author_image_url.trim() || null,
     };
-    if (!payload.quote || !payload.author_name) { toast.error('Add the quote and who said it.'); return; }
+    if (fields.stop(e?.currentTarget)) return;
     setSaving(true);
     try {
-      if (editing === 'new') { await createTestimonial(payload); toast.success('Quote added to your page'); }
+      if (editing === 'new') { await createTestimonial(payload); toast.success(off ? 'Quote saved. It shows once reviews are on.' : 'Quote added to your page'); }
       else { await updateTestimonial(editing.id, payload); toast.success('Quote updated'); }
       close();
       loadQuotes();
@@ -116,6 +124,16 @@ export default function GrowReviews() {
 
   return (
     <GrowShell sub="Reviews, formerly Social proof: what guests said, and quotes you collected.">
+      {off && (
+        <div role="status" className={cn(card, 'p-5 sm:p-6')}>
+          <p className="mb-0 text-[14.5px] font-semibold text-ink">Guest reviews are off for your page</p>
+          <p className="mb-0 mt-1 text-[14px] text-muted">
+            Only you can see what is here. Guests aren&apos;t asked for reviews, and your quotes are hidden too.{' '}
+            <Link to="/dashboard/settings/account" className="font-semibold text-maroon hover:underline">Change this in Settings</Link>
+          </p>
+        </div>
+      )}
+
       {/* Headline figures — sentences when there is nothing to count. */}
       {loading ? (
         <div className="grid grid-cols-2 gap-3 lg:gap-4">{[0, 1].map((i) => <Skeleton key={i} className="h-[120px] rounded-[20px]" />)}</div>
@@ -123,9 +141,9 @@ export default function GrowReviews() {
         <div className="grid grid-cols-2 gap-3 lg:gap-4">
           {reviews === null ? <Tile label="Guest rating" value={null} note="Could not load your rating" />
             : reviews.count ? <Tile label="Guest rating" value={`${reviews.avg.toFixed(1)}★`} hint={`${reviews.count} ${reviews.count === 1 ? 'review' : 'reviews'}`} />
-              : <Tile label="Guest rating" value={null} note="No ratings yet" hint="After a completed booking" />}
+              : <Tile label="Guest rating" value={null} note="No ratings yet" hint={off ? 'Reviews are off' : 'After a completed booking'} />}
           {quotes === null ? <Tile label="Quotes on your page" value={null} note="Could not load your quotes" />
-            : <Tile label="Quotes on your page" value={quotes.length} hint="No limit" />}
+            : <Tile label={off ? 'Quotes you collected' : 'Quotes on your page'} value={quotes.length} hint="No limit" />}
         </div>
       )}
 
@@ -137,7 +155,7 @@ export default function GrowReviews() {
             {reviews === undefined && <div className="flex flex-col gap-3 p-5">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-[16px]" />)}</div>}
             {reviews === null && <div className="p-5"><ErrorState message="Couldn't load your reviews." onRetry={loadReviews} /></div>}
             {reviews && reviews.list.length === 0 && (
-              <Empty compact title="No guest reviews yet" body="Guests can rate you after a completed booking. They show here and on your page." />
+              <Empty compact title="No guest reviews yet" body={off ? 'Turn guest reviews on in Settings to collect them.' : 'Guests can rate you after a completed booking. They show here and on your page.'} />
             )}
             {reviews && reviews.list.length > 0 && (
               <ul className="divide-y divide-neutral-200">{reviews.list.map((r) => <ReviewRow key={r.id} r={r} />)}</ul>
@@ -148,13 +166,13 @@ export default function GrowReviews() {
         {/* Quotes the host collected — WhatsApp, DMs, emails. Tap one to edit. */}
         <section aria-labelledby="rv-quotes" className={cn(card, 'overflow-hidden')}>
           <CardHead id="rv-quotes" title="Quotes you collected"
-            sub="Praise from WhatsApp, DMs or email. Shown on your page, never counted in your rating."
+            sub={off ? 'Praise from WhatsApp, DMs or email. Hidden while guest reviews are off.' : 'Praise from WhatsApp, DMs or email. Shown on your page, never counted in your rating.'}
             action={isDesktop && quotes?.length > 0 ? addBtn() : null} />
           <div className="mt-3 border-t border-neutral-200">
             {quotes === undefined && <div className="flex flex-col gap-3 p-5">{[0, 1].map((i) => <Skeleton key={i} className="h-16 rounded-[16px]" />)}</div>}
             {quotes === null && <div className="p-5"><ErrorState message="Couldn't load your quotes." onRetry={loadQuotes} /></div>}
             {quotes && quotes.length === 0 && (
-              <Empty compact title="No quotes yet" body="Paste a kind message a client sent you. It shows on your page as proof."
+              <Empty compact title="No quotes yet" body={off ? 'Paste a kind message a client sent you. It stays private while guest reviews are off.' : 'Paste a kind message a client sent you. It shows on your page as proof.'}
                 action={isDesktop ? addBtn() : null} />
             )}
             {quotes && quotes.length > 0 && (
@@ -195,26 +213,26 @@ export default function GrowReviews() {
               <button type="button" onClick={() => setConfirmDel(true)} disabled={saving} className={cn(btnDanger, 'flex-1')}>Remove</button>
             )}
             <button type="submit" form="rv-form" disabled={saving} className={cn(btnPrimary, 'flex-[2]')}>
-              {saving ? 'Saving…' : editing === 'new' ? 'Add to my page' : 'Save'}
+              {saving ? 'Saving…' : editing === 'new' && !off ? 'Add to my page' : 'Save'}
             </button>
           </div>
         )}>
         {confirmDel ? (
           <p className="mb-0 pt-1 text-[14px] text-muted">It comes off your page straight away. This can&apos;t be undone.</p>
         ) : (
-          <form id="rv-form" onSubmit={save} className="flex flex-col gap-4 pt-1">
-            <Field label="What they said" htmlFor="rv-quote">
-              <textarea id="rv-quote" rows={4} value={form.quote} onChange={set('quote')} maxLength={2000}
+          <form id="rv-form" onSubmit={save} noValidate onInput={fields.onInput} className="flex flex-col gap-4 pt-1">
+            <Field label="What they said" htmlFor="rv-quote" error={fields.error('rv-quote')}>
+              <textarea {...fields.mark('rv-quote')} rows={4} value={form.quote} onChange={set('quote')} maxLength={2000}
                 placeholder="In their words. One or two sentences read best." className={cn(input, 'resize-y py-3 leading-relaxed')} />
             </Field>
-            <Field label="Their name" htmlFor="rv-name">
-              <input id="rv-name" value={form.author_name} onChange={set('author_name')} maxLength={120} placeholder="Priya Sharma" className={cn(input, 'h-12')} />
+            <Field label="Their name" htmlFor="rv-name" error={fields.error('rv-name')}>
+              <input {...fields.mark('rv-name')} value={form.author_name} onChange={set('author_name')} maxLength={120} placeholder="Priya Sharma" className={cn(input, 'h-12')} />
             </Field>
             <Field label="What they do" htmlFor="rv-role" hint="Optional.">
               <input id="rv-role" value={form.author_role} onChange={set('author_role')} maxLength={160} placeholder="Founder, Acme Co." className={cn(input, 'h-12')} />
             </Field>
-            <Field label="Photo link" htmlFor="rv-img" hint="Optional. A web address for their photo.">
-              <input id="rv-img" type="url" value={form.author_image_url} onChange={set('author_image_url')} placeholder="https://…" autoCapitalize="off" className={cn(input, 'h-12')} />
+            <Field label="Photo link" htmlFor="rv-img" error={fields.error('rv-img')} hint="Optional. A web address for their photo.">
+              <input {...fields.mark('rv-img')} type="url" value={form.author_image_url} onChange={set('author_image_url')} placeholder="https://…" autoCapitalize="off" className={cn(input, 'h-12')} />
             </Field>
           </form>
         )}

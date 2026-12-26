@@ -24,6 +24,9 @@ import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
 import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
 import { EeStroke } from "../components/loaders/MeeticulousLoader";
 import toast from "react-hot-toast";
+import { closedReason } from "../utils/fetchError";
+import HostPageClosed from "../components/common/HostPageClosed";
+import LinkAgain from "../components/common/LinkAgain";
 import { toastError } from "../utils/toastError";
 import StickyBuyBar from "../components/common/StickyBuyBar";
 
@@ -173,21 +176,29 @@ const ProductPurchase = () => {
   const [downloading, setDownloading] = useState(false);
 
 
+  const dl = searchParams.get("dl");
+  const [closed, setClosed] = useState(null); // { code, id }: only the lost link is offered
+
   useEffect(() => {
-    getProductPublic(username, productKey)
+    setClosed(null);
+    setLoading(true);
+    getProductPublic(username, productKey, dl || undefined)
       .then(({ data }) => setProduct(data))
-      .catch(() => toast.error("Product not found"))
+      .catch((err) => {
+        const code = closedReason(err);
+        if (code) setClosed({ code, id: err.response.data.product_id });
+        else toast.error("Product not found");
+      })
       .finally(() => setLoading(false));
-  }, [productKey, username]);
+  }, [productKey, username, dl]);
 
   // Deep link from the download email (?dl=<token>) jumps straight to download.
   useEffect(() => {
-    const dl = searchParams.get("dl");
     if (dl) {
       setDownloadToken(dl);
       setStep("done");
     }
-  }, [searchParams]);
+  }, [dl]);
 
   const pageRef = useRef(null);
   const hostAccent = isValidHex(product?.profiles?.theme_color) ? product.profiles.theme_color : DEFAULT_THEME_COLOR;
@@ -240,6 +251,12 @@ const ProductPurchase = () => {
         </div>
       </>
     );
+  if (closed)
+    return (
+      <HostPageClosed code={closed.code}>
+        {closed.id && <LinkAgain productId={closed.id} productPath={productPathFor(username, productKey)} />}
+      </HostPageClosed>
+    );
   if (!product)
     return (
       <RenamedHostRedirect username={username}>
@@ -276,6 +293,95 @@ const ProductPurchase = () => {
   const canonical = `${SITE_URL}${productPath}`;
   const isPreview = searchParams.get("preview") === "1";
 
+
+  const downloadStep = step === "done" && (
+              <div className="text-center">
+                <div className="w-16 h-16 bg-success-bg rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg
+                    className="w-8 h-8 text-success-fg"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                </div>
+                <h2 className="text-xl font-bold !text-success-fg mb-1">
+                  {Number(product.price) === 0 ? "You got it!" : "Purchase Complete!"}
+                </h2>
+                <p className="text-sm text-muted mb-6">
+                  {downloadInfo
+                    ? `${downloadInfo.downloads_remaining} download${downloadInfo.downloads_remaining !== 1 ? "s" : ""} remaining`
+                    : "Ready to download"}
+                </p>
+                <button
+                  onClick={handleDownload}
+                  disabled={downloading}
+                  className="btn w-full bg-ink text-white py-3 text-sm font-semibold hover:bg-neutral-800 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 mb-3"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                    />
+                  </svg>
+                  {downloading ? "Opening..." : `Download ${product.title}`}
+                </button>
+                <p className="text-xs text-muted">
+                  Link expires in 24 hours · Max 3 downloads · A copy has been
+                  sent to your email
+                </p>
+                {!product.page_closed && <Link
+                  to={`/${username}`}
+                  className="block mt-4 text-sm hover:underline"
+                  style={{ color: "var(--product-accent-ink)" }}
+                >
+                  Back to {host?.name}'s profile
+                </Link>}
+              </div>
+  );
+
+  // The host closed their page: this is the buyer's copy. Nothing for sale, no links to the host.
+  if (product.page_closed)
+    return (
+      <div ref={pageRef} className="pp-page min-h-screen bg-canvas text-ink">
+        <Seo title={meta.title} robots="noindex" />
+        <div className="app-container max-w-2xl space-y-4 py-8">
+          <h1 className="break-words font-heading text-3xl font-extrabold text-ink">{product.title}</h1>
+          <p className="text-sm text-muted">By {hostName} · {productType}</p>
+          {downloadStep && <section aria-label="Your download" className="fb-card p-5 sm:p-6">{downloadStep}</section>}
+          <section className="fb-card space-y-3 p-5 sm:p-6">
+            {cover && <img src={cover} alt={`${product.title} cover`} className="block w-full rounded-xl" />}
+            {product.long_description && overviewText(product.long_description) ? (
+              <div className="listing-overview text-sm text-neutral-700"
+                dangerouslySetInnerHTML={{ __html: overviewHtml(product.long_description) }} />
+            ) : overview && <p className="whitespace-pre-wrap break-words text-sm text-neutral-700">{overview}</p>}
+            {product.included_items?.length > 0 && (
+              <ul className="list-disc pl-5 text-sm text-neutral-700">
+                {product.included_items.map((item, i) => <li key={i}>{item}</li>)}
+              </ul>
+            )}
+            {product.important_note && <p className="whitespace-pre-wrap text-sm text-neutral-700">{product.important_note}</p>}
+          </section>
+          <section className="fb-card p-5 sm:p-6">
+            <h2 className="mb-2 text-lg font-bold text-ink">Get your link again</h2>
+            <LinkAgain productId={product.id} productPath={productPath} />
+          </section>
+        </div>
+      </div>
+    );
 
   return (
     <div ref={pageRef} className={`pp-page ${heroHidden ? "is-scrolled" : ""} relative isolate min-h-screen text-ink bg-canvas lg:bg-pink-100`}>
@@ -411,65 +517,7 @@ const ProductPurchase = () => {
               className="fb-card min-w-0 scroll-mt-24 p-5 sm:p-6"
             >
 
-            {/* Step: done */}
-            {step === "done" && (
-              <div className="text-center">
-                <div className="w-16 h-16 bg-success-bg rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg
-                    className="w-8 h-8 text-success-fg"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                </div>
-                <h2 className="text-xl font-bold !text-success-fg mb-1">
-                  {Number(product.price) === 0 ? "You got it!" : "Purchase Complete!"}
-                </h2>
-                <p className="text-sm text-muted mb-6">
-                  {downloadInfo
-                    ? `${downloadInfo.downloads_remaining} download${downloadInfo.downloads_remaining !== 1 ? "s" : ""} remaining`
-                    : "Ready to download"}
-                </p>
-                <button
-                  onClick={handleDownload}
-                  disabled={downloading}
-                  className="btn w-full bg-ink text-white py-3 text-sm font-semibold hover:bg-neutral-800 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 mb-3"
-                >
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                    />
-                  </svg>
-                  {downloading ? "Opening..." : `Download ${product.title}`}
-                </button>
-                <p className="text-xs text-muted">
-                  Link expires in 24 hours · Max 3 downloads · A copy has been
-                  sent to your email
-                </p>
-                <Link
-                  to={`/${username}`}
-                  className="block mt-4 text-sm hover:underline"
-                  style={{ color: "var(--product-accent-ink)" }}
-                >
-                  Back to {host?.name}'s profile
-                </Link>
-              </div>
-            )}
+            {downloadStep}
             </section>
           </div>
 
@@ -478,7 +526,7 @@ const ProductPurchase = () => {
               id="product-section-nav"
               label="Product sections"
               activeSection={activeSection}
-              sections={PRODUCT_SECTIONS.map(section =>
+              sections={PRODUCT_SECTIONS.filter(({ id }) => !(product.reviews_off && id === "product-reviews")).map(section =>
                 section.id === "product-faq" ? { ...section, count: faqs.length } : section
               )}
             />
@@ -579,10 +627,10 @@ const ProductPurchase = () => {
                   })}
                 </div>
               </section>
-              <section id="product-reviews" className="scroll-mt-32 py-6">
+              {!product.reviews_off && <section id="product-reviews" className="scroll-mt-32 py-6">
                 <h2 className="mb-4 font-heading text-xl font-extrabold tracking-tight !text-ink">Reviews</h2>
                 <ListingReviews username={username} key={product.id} reviews={product.reviews} />
-              </section>
+              </section>}
             </div>
           </article>}
         </div>

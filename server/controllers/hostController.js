@@ -4,6 +4,8 @@ const { safeError } = require('../utils/httpError');
 const { setPublicCache } = require('../utils/httpCache');
 const responseCache = require('../services/responseCache');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
+const { setHostPageClosed } = require('../services/hostPage');
+const { reviewsOff, setReviewsEnabled } = require('../services/hostReviews');
 
 // Server-side read-through cache TTL for the assembled public host profile.
 const HOST_PROFILE_CACHE_MS = Number(process.env.HOST_PROFILE_CACHE_MS) || 120_000;
@@ -275,8 +277,8 @@ const buildHostProfile = async (username) => {
   delete host.otp_code;
   delete host.otp_expires_at;
 
-  // Task 10: Show unverified status but don't block -- client shows a banner
-  // (flip host.is_verified to true in Admin -> Users to go fully live)
+  // An unverified host's page works as normal. Visitors are not told (founder, 2026-12-25): they only miss the
+  // verified seal, and the page stays out of search engines until Admin -> Users sets is_verified.
 
   // Fetch services + availability + booking counts in parallel. Bookings is a lean
   // service_id-only read used purely for the public "booked N times" social proof;
@@ -354,6 +356,12 @@ const buildHostProfile = async (username) => {
       avgRating = Math.round((ratingRows.reduce((s, r) => s + (r.rating || 0), 0) / ratingRows.length) * 10) / 10;
     }
   } catch { /* rating is best-effort — a reviews read hiccup must not drop the profile */ }
+  // Reviews off: no review, rating or rating schema leaves the server for this page.
+  if (await reviewsOff({ id: host.id })) {
+    reviews = [];
+    avgRating = 0;
+    host.reviews_off = true;
+  }
 
   // Public payload: whole days off only, no private reasons (utils/timeOff).
   // plan_expires_at is read only to decide the badge; it never leaves the server.
@@ -404,7 +412,15 @@ const updateProfile = async (req, res) => {
       reschedule_fee,
       date_of_birth,
       is_indexable,
+      page_closed,
+      reviews_enabled,
     } = req.body;
+    if (page_closed !== undefined && typeof page_closed !== 'boolean') {
+      return res.status(400).json({ message: 'page_closed must be true or false' });
+    }
+    if (reviews_enabled !== undefined && typeof reviews_enabled !== 'boolean') {
+      return res.status(400).json({ message: 'reviews_enabled must be true or false' });
+    }
 
     // Username is NOT editable here. Changes go through the gated, rate-limited
     // PUT /api/host/username (WhatsApp-verified, max 2/year, 6-month gap). Any
@@ -417,6 +433,7 @@ const updateProfile = async (req, res) => {
       initialUsername = await usernameService.createInitialUsername(existingProfile?.email, name || existingProfile?.name);
     }
 
+    let reviewsUnavailable = false;
     const updates = { updated_at: new Date().toISOString() }; // BUG-05 fixed: removed forced role:"host"
     if (name) updates.name = name;
     if (date_of_birth !== undefined) {
@@ -555,6 +572,21 @@ const updateProfile = async (req, res) => {
     if ('cover_image' in updates) {
       await cleanupReplacedImage(existingProfile?.cover_image, updates.cover_image);
     }
+
+    // Guest reviews on or off is its own write too, before the page so a refusal there keeps it.
+    if (reviews_enabled !== undefined) {
+      const r = await setReviewsEnabled(req.user.id, reviews_enabled);
+      if (!r.ok) reviewsUnavailable = true;
+      else result.data.reviews_enabled = r.reviews_enabled;
+    }
+
+    // Closing or reopening the page is its own write, after the rest is safely saved.
+    if (page_closed !== undefined) {
+      const r = await setHostPageClosed(req.user.id, page_closed);
+      if (!r.ok) return res.status(503).json({ message: "Closing your page isn't available yet. Your other changes were saved.", code: 'PAGE_CLOSE_UNAVAILABLE' });
+      result.data.page_closed = r.page_closed;
+    }
+    if (reviewsUnavailable) return res.status(503).json({ message: "Turning reviews off isn't available yet. Your other changes were saved.", code: 'REVIEWS_SETTING_UNAVAILABLE' });
 
     // The client merges this row into the session user: send the EFFECTIVE plan, as
     // serializeProfile does, or saving the page would put an expired Pro back on Pro
@@ -943,6 +975,7 @@ const getServiceBySlug = async (req, res) => {
       .single();
 
     if (!service) return res.status(404).json({ message: "Service not found" });
+    if (await reviewsOff({ id: host.id })) Object.assign(service, { rating: null, total_reviews: 0 });
 
     // Audit B / F15: checkout shows the policy the booking will snapshot (same
     // resolver as createBooking), not the stored row — while the flag is OFF, or

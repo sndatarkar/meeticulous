@@ -15,11 +15,14 @@ import toast from 'react-hot-toast';
 import { Mail, Phone } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { updateProfile } from '../../services/api';
+import ProfileVisibility, { visibilityHint } from '../../components/dashboard/ProfileVisibility';
 import { fieldError } from '../../utils/apiError';
+import GuestReviewsSwitch from '../../components/dashboard/GuestReviewsSwitch';
 import UsernameField from '../../components/dashboard/UsernameField';
-import { Button, Select } from '../../components/dashboard/ui';
+import { Button, Select, FieldError, useFieldErrors } from '../../components/dashboard/ui';
 import { Panel } from '../../components/dashboard/ui/v2';
 import { cn } from '../../components/dashboard/ui/cn';
+import SwitchRow from '../../components/dashboard/ui/SwitchRow';
 import SettingsShell, { EASE, useIsDesktop } from './SettingsShell';
 
 const pick = (u) => ({
@@ -28,6 +31,8 @@ const pick = (u) => ({
   reschedule_fee: Number(u?.reschedule_fee ?? 0),
   map_link: u?.map_link || '',
   is_indexable: u?.is_indexable !== false,
+  page_closed: u?.page_closed === true,
+  reviews_enabled: u?.reviews_enabled !== false,
   tagline: u?.tagline || '', // NOT a public tagline: "Search keywords" (discovery)
 });
 
@@ -47,23 +52,6 @@ const Fact = ({ icon: Icon, label, value, missing }) => (
       <span className={cn('block truncate text-[14px] lg:text-[15px]', value ? 'font-medium text-ink' : 'text-muted')}>{value || missing}</span>
     </span>
   </li>
-);
-
-/* A whole-row switch: the row is the tap target (≥56px), the track is drawn
- * inside it. 44×26 track, 20px knob travelling 18px, so it never leaves its track. */
-export const SwitchRow = ({ checked, onChange, label, detail }) => (
-  <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
-    className="-mx-2 flex min-h-[56px] w-[calc(100%+1rem)] items-center gap-4 rounded-[12px] px-2 py-2 text-left transition-colors hover:bg-pink-50 active:bg-blush focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose">
-    <span className="min-w-0 flex-1">
-      <span className="block text-[13.5px] font-semibold text-ink lg:text-[14px]">{label}</span>
-      {detail && <span className="mt-0.5 block text-[12.5px] text-muted lg:text-[13px]">{detail}</span>}
-    </span>
-    <span aria-hidden="true" className={cn('relative h-[26px] w-[44px] shrink-0 rounded-full transition-colors duration-200',
-      checked ? 'bg-maroon' : 'bg-neutral-300')}>
-      <span className={cn('absolute left-[3px] top-[3px] h-5 w-5 rounded-full bg-white shadow-[var(--shadow-sm)] transition-transform duration-200 ease-out motion-reduce:transition-none',
-        checked && 'translate-x-[18px]')} />
-    </span>
-  </button>
 );
 
 /* Pinned save. Portaled to <body> so it sits OUTSIDE PullToRefresh (whose
@@ -110,15 +98,27 @@ export default function AccountPane({ root = false }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
+  const fields = useFieldErrors(() => ({ 'acct-name': !form.name.trim() && 'Please add your name.' }));
   const save = async () => {
-    if (!form.name.trim()) { toast.error('Please add your name.'); return; }
+    if (fields.stop()) return;
     setSaving(true);
+    const payload = Object.fromEntries(Object.keys(base).filter((k) => form[k] !== base[k]).map((k) => [k, form[k]]));
     try {
-      const payload = Object.fromEntries(Object.keys(base).filter((k) => form[k] !== base[k]).map((k) => [k, form[k]]));
       const { data } = await updateProfile(payload);
       updateUser({ ...user, ...(data && typeof data === 'object' && !data.preview ? data : payload), token: user.token, refresh_token: user.refresh_token });
       toast.success('Saved');
     } catch (err) {
+      if (err?.response?.data?.code === 'PAGE_CLOSE_UNAVAILABLE') {
+        // Everything else was saved: keep it, and put the visibility choice back.
+        const { page_closed: _refused, ...kept } = payload;
+        updateUser({ ...user, ...kept, page_closed: base.page_closed });
+        set('page_closed')(base.page_closed);
+      }
+      if (err?.response?.data?.code === 'REVIEWS_SETTING_UNAVAILABLE') {
+        const { reviews_enabled: _refused, ...kept } = payload;
+        updateUser({ ...user, ...kept });
+        set('reviews_enabled')(base.reviews_enabled);
+      }
       toast.error(fieldError(err, 'Could not save. Try again.'));
     } finally {
       setSaving(false);
@@ -134,8 +134,9 @@ export default function AccountPane({ root = false }) {
         <div className="flex flex-col gap-4">
           <div>
             <Label htmlFor="acct-name">Name</Label>
-            <div className="mt-input"><input id="acct-name" type="text" autoComplete="name" autoCapitalize="words" maxLength={80}
+            <div className="mt-input"><input {...fields.mark('acct-name')} type="text" autoComplete="name" autoCapitalize="words" maxLength={80}
               value={form.name} onChange={(e) => set('name')(e.target.value)} /></div>
+            <FieldError id="acct-name" message={fields.error('acct-name')} />
           </div>
           <div>
             <Label htmlFor="acct-dob" hint="Only used to wish you on the day. Never shown to guests.">Birthday</Label>
@@ -176,16 +177,20 @@ export default function AccountPane({ root = false }) {
 
       <Panel title="Being found">
         <div className="flex flex-col gap-5">
-          <SwitchRow checked={form.is_indexable} onChange={set('is_indexable')} label="Show me in Explore and search"
-            detail={form.is_indexable
-              ? 'Guests can find you on Meeticulous and on Google.'
-              : 'Hidden. Only people with your link can find and book you.'} />
+          <div>
+            <Label htmlFor="acct-visibility" hint={visibilityHint(form)}>Profile visibility</Label>
+            <ProfileVisibility id="acct-visibility" value={form} onChange={(patch) => setForm((f) => ({ ...f, ...patch }))} />
+          </div>
           <div>
             <Label htmlFor="acct-keywords" hint="Words guests might search for. Not shown on your page.">Search keywords</Label>
             <div className="mt-input"><input id="acct-keywords" type="text" maxLength={100} enterKeyHint="done"
               placeholder="e.g. prenatal yoga, Hindi" value={form.tagline} onChange={(e) => set('tagline')(e.target.value)} /></div>
           </div>
         </div>
+      </Panel>
+
+      <Panel title="Guest reviews">
+        <GuestReviewsSwitch value={form.reviews_enabled} onChange={set('reviews_enabled')} />
       </Panel>
 
       {/* Room so the last card can scroll clear of the floating save bar. */}

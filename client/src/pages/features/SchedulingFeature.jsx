@@ -41,7 +41,7 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN, REMINDER_TIMES } from '../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN, REMINDER_TIMES } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -118,7 +118,7 @@ const PICKED = ['Mukesh Tidke', 'Ar. Pranav Kadoo', 'Vishal Chaware'];
 const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).filter(Boolean);
 
 const FAQ = [
-  { q: 'Is the scheduling software really free?', a: `Yes. ${FREE_PLAN.name} costs ₹0 a month with unlimited paid services and bookings. Paid appointments carry a 9% commission. ${PREMIUM_PLAN.name} is ₹${PREMIUM_PLAN.monthly} a month or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')} a year with 0% commission on appointments.` },
+  { q: 'Is the scheduling software really free?', a: `Yes. ${FREE_PLAN.name} costs ₹0 a month with unlimited paid services and bookings. Paid appointments carry a ${PRICES.starterCut} commission, payment charge and tax included. ${PREMIUM_PLAN.name} is ₹${PREMIUM_PLAN.monthly} a month or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')} a year with ${PRICES.proCut} commission on appointments.` },
   { q: 'Do my clients need an account or an app?', a: 'No. They enter their phone number and type the 6-digit code we send them on WhatsApp. No password and nothing to download.' },
   { q: 'Can two people book the same slot?', a: 'No. Booked times disappear from your page, and the database itself rejects any overlapping booking for you. A paid slot is only confirmed once its payment is verified.' },
   { q: 'Does it work with Google Calendar?', a: 'Yes. Busy time on your connected Google Calendar is removed from your booking page, and online bookings get a Google Meet link. If Google is ever unreachable, booking keeps working on your Meeticulous availability.' },
@@ -381,7 +381,7 @@ export default function SchedulingFeature() {
             <nav aria-label="Breadcrumb" className="text-xs text-slate-500">
               <Link to="/" className="text-slate-500 hover:text-slate-800 hover:no-underline">Home</Link>
               <span aria-hidden className="mx-2">/</span>
-              <span>Features</span>
+              <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" className="text-slate-700">Online scheduling</span>
             </nav>

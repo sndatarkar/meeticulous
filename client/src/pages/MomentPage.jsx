@@ -280,7 +280,7 @@ export default function MomentPage() {
         src={moment.image}
         alt={moment.alt}
         onClick={isDiwali ? celebrate : undefined}
-        title={isDiwali ? 'Tap for Diwali fireworks 🎆' : undefined}
+        title={isDiwali ? 'Tap for Diwali fireworks' : undefined}
         className={`mx-auto mt-10 h-auto w-full max-w-2xl rounded-xl object-contain shadow-sm${isDiwali ? ' cursor-pointer' : ''}`}
       />
 
@@ -291,7 +291,7 @@ export default function MomentPage() {
         {moment.body.map((block, i) => <Block key={i} block={block} />)}
       </div>
 
-      {moment.credits && <p className="mt-12 text-xs italic text-muted">{moment.credits}</p>}
+      {moment.credits && <p className="mt-12 text-xs text-muted">{moment.credits}</p>}
 
       {moment.cta && (
         <Link

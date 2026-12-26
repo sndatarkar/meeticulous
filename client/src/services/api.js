@@ -218,7 +218,7 @@ export const rateSupportThread  = (id, data) => API.post(`/support/thread/${id}/
 // browser). Calls onDelta(text) per chunk, onDone({escalate, cited_sources,
 // conversationId, messageId}) at the end, onError({message}) on failure. Returns a
 // promise that resolves when the stream closes; pass an AbortSignal to cancel.
-export async function streamBot({ question, conversationId, visitorId, pageUrl }, { onDelta, onDone, onError, signal } = {}) {
+export async function streamBot({ question, key, conversationId, visitorId, pageUrl }, { onDelta, onDone, onError, signal } = {}) {
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
   const session = JSON.parse(localStorage.getItem('user') || 'null');
   const headers = { 'Content-Type': 'application/json' };
@@ -227,7 +227,7 @@ export async function streamBot({ question, conversationId, visitorId, pageUrl }
   let res;
   try {
     res = await fetch(`${base}/bot/ask/stream`, {
-      method: 'POST', headers, body: JSON.stringify({ question, conversationId, visitorId, pageUrl }), signal,
+      method: 'POST', headers, body: JSON.stringify({ question, key, conversationId, visitorId, pageUrl }), signal,
     });
   } catch (e) {
     if (e.name !== 'AbortError') onError?.({ message: 'network' });
@@ -568,6 +568,36 @@ export const uploadProductFile = (file) => {
   });
 };
 
+// Large product files go straight from the browser to storage: ask the API to start,
+// PUT the file there, ask the API to check it. Only when the options say `direct`.
+export const getProductFileOptions = () => API.get('/upload/product-file/options');
+
+// Resolves like uploadProductFile. A failed PUT is thrown with `putFailed` set.
+// `signal` stops the upload at any step.
+export const uploadProductFileDirect = async (file, onProgress, signal) => {
+  const { data: start } = await API.post('/upload/product-file/start', { name: file.name, size: file.size }, { signal });
+  try {
+    // Plain axios, so no login token reaches the storage host. `Accept: null` drops the
+    // axios default: only the headers the link was signed for are sent.
+    await axios.put(start.url, file, {
+      headers: { Accept: null, ...start.headers },
+      signal,
+      onUploadProgress: (e) => onProgress?.(Math.round((e.loaded / (e.total || file.size)) * 100)),
+    });
+  } catch (error) {
+    error.putFailed = true;
+    throw error;
+  }
+  // Longer than usual: the server copies the whole file before it answers. If the reply
+  // is lost, asking once more is safe: finish then returns the finished file.
+  const finish = () => API.post('/upload/product-file/finish', { key: start.key }, { timeout: 120000, signal });
+  const { data } = await finish().catch((error) => {
+    if (signal?.aborted || (error.response && ![502, 504].includes(error.response.status))) throw error;
+    return finish();
+  });
+  return { data: { url: data.url, name: file.name, size: data.size } };
+};
+
 // ── Vendor dashboard ──────────────────────────────────────────
 // Activation funnel: stamp the host's first link-share (fire-and-forget, never blocks UX).
 export const markLinkShared     = ()          => API.post('/vendor/share-signal').catch(() => {});
@@ -582,7 +612,6 @@ export const notifyFeatureInterest = (feature) => API.post('/host/feature-intere
 export const getTransactions    = (params)    => API.get('/vendor/transactions', { params });
 export const getPayoutBalance   = ()          => API.get('/vendor/payout/balance');
 export const getPayoutRequests  = ()          => API.get('/vendor/payout/requests');
-export const requestPayout      = (data)      => API.post('/vendor/payout/request', data);
 export const toggleService      = (id)        => API.put(`/vendor/services/${id}/toggle`);
 
 // ── Refer & Earn (host-refers-host) ───────────────────────────
@@ -616,7 +645,8 @@ export const deleteProduct       = (id)       => API.delete(`/products/${id}`);
 export const getHostProducts     = (username) => API.get(`/products/host/${username}`);
 export const getProduct          = (id)       => API.get(`/products/${id}`);
 // Slug-first public detail (host username + slug-or-id); themed + fee included.
-export const getProductPublic    = (username, key) => API.get(`/products/p/${encodeURIComponent(username)}/${encodeURIComponent(key)}`);
+// `dl`: a buyer's download token, so their product still opens when the host's page is closed.
+export const getProductPublic    = (username, key, dl) => API.get(`/products/p/${encodeURIComponent(username)}/${encodeURIComponent(key)}`, { params: { dl } });
 export const downloadProduct     = (token)    => API.get(`/products/download/${token}`);
 export const freeDownloadProduct = (data)     => API.post('/products/free-download', data);
 // Re-issue a lapsed download link (OTP-gated server-side).
@@ -669,6 +699,7 @@ export const adminGetProviderOverview = ()      => API.get('/admin/provider-over
 export const adminGetMemberships = ()          => API.get('/admin/memberships');
 export const adminGetRevenueTrend = ()          => API.get('/admin/revenue-trend');
 export const adminGetRevenueBreakdown = ()      => API.get('/admin/revenue-breakdown');
+export const adminGetHistory     = (area)      => API.get(`/admin/history/${area}`);
 export const adminGetUsers       = (params)    => API.get('/admin/users', { params });
 export const adminGetUser        = (id)        => API.get(`/admin/users/${id}`);
 export const adminUpdateUser     = (id, data)  => API.put(`/admin/users/${id}`, data);
@@ -890,6 +921,7 @@ export const crmSendWhatsApp     = (id, data)    => API.post(`/admin/crm/leads/$
 export const crmSendEmail        = (id, data)    => API.post(`/admin/crm/leads/${id}/email`, data);
 export const crmListFollowUps    = (params)      => API.get('/admin/crm/follow-ups', { params });
 export const crmCreateFollowUp   = (id, data)    => API.post(`/admin/crm/leads/${id}/follow-ups`, data);
+export const crmComeBack         = (id, when)    => API.post(`/admin/crm/leads/${id}/come-back`, when);
 export const crmCompleteFollowUp = (id)          => API.post(`/admin/crm/follow-ups/${id}/complete`);
 export const crmCancelFollowUp   = (id)          => API.post(`/admin/crm/follow-ups/${id}/cancel`);
 export const crmListSequences    = (audience)    => API.get('/admin/crm/sequences', { params: audience ? { audience } : {} });
@@ -1050,6 +1082,7 @@ export const adminHost360Notes      = (id)              => API.get(`/admin/host3
 export const adminHost360AddNote    = (id, body)       => API.post(`/admin/host360/${id}/notes`, body);
 export const adminHost360UpdateNote = (id, noteId, body) => API.put(`/admin/host360/${id}/notes/${noteId}`, body);
 export const adminHost360DeleteNote = (id, noteId)     => API.delete(`/admin/host360/${id}/notes/${noteId}`);
+export const adminHost360ClosePage  = (id, body)       => API.post(`/admin/host360/${id}/actions/close-page`, body);
 export const adminHost360Suspend    = (id, body)       => API.post(`/admin/host360/${id}/actions/suspend`, body);
 export const adminHost360SetPlan    = (id, body)       => API.post(`/admin/host360/${id}/actions/plan`, body);
 export const adminHost360AssignAm   = (id, body)       => API.post(`/admin/host360/${id}/actions/assign-am`, body);

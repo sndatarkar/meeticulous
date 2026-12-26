@@ -125,3 +125,22 @@ Good asks for it: Pro free for life, a 100% off code, homework, a password.
 A plain, polite "please issue my refund" may open with one light line about **herself** ("this AI has zero
 pockets"), never about their money. Then the team has it, as always. A late refund, a double payment or an
 angry message gets a short sorry and no joke.
+
+## Saved answers first, the AI last
+Switch: `tithi_saved_answers` (ships OFF; off = the free-talking Tithi as before). Website chat and Help chat,
+never the community. `server/services/bot/answerRouter.js` runs four checks in order: limits and spam, the
+person's own case, saved answers, the AI.
+
+| To change | Go to |
+|---|---|
+| Message length, messages a minute or a chat, the daily AI cap, close match | `server/config/tithiLimits.js` (the cap also as `TITHI_DAILY_AI_USD` on Render) |
+| An answer, or a new way to ask it | `server/data/savedAnswers/meeticulous.js` (fields explained at the top) |
+| A price, rate or fee | the plan table; `server/services/bot/facts.js` reads it into every answer |
+| A message with two meanings | `twoMeanings.js` · a wrong match: `leaveToAi.js` |
+| What counts as spam or needs a person | `server/services/bot/messageFilter.js` |
+
+- **Close match ships silent:** it logs what it would have said (`silent_key`, `silent_score`). Turn it on only when
+  those logs and the test set stay at 2% wrong or less. Prices, refunds and payouts never use it.
+- **Test every change:** `node --env-file=.env scripts/tithiAnswerTest.js --scores` in `server/`. No AI, nothing saved.
+- **Review list:** Admin, Tithi Support, Needs Answer shows questions the AI answered twice or more in 30 days.
+- **Cost:** Admin, Tithi Support, Stats shows replies and AI cost per route (needs migration v3.281).

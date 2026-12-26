@@ -48,10 +48,10 @@ const soft = (inner, pad = '18px 22px', radius = R.radiusLg) =>
 
 // ── Type ─────────────────────────────────────────────────────────────────────
 
-/** Hero: optional eyebrow, Bricolage 800 title, the ONE Instrument Serif phrase, lead. */
-function hero({ eyebrow, title, accent, lead } = {}) {
+/** Hero: optional eyebrow, Bricolage 800 title, lead. */
+function hero({ eyebrow, title, lead } = {}) {
   return `${eyebrow ? `<p class="mt-fg2" style="margin:0 0 10px;font:600 13px/1.4 ${F.body};color:${C.fg2};">${esc(eyebrow)}</p>` : ''}
-  <h1 class="mt-h mt-h1" style="margin:0;font-family:${F.display};font-weight:800;font-size:34px;line-height:1.08;letter-spacing:-0.03em;color:${C.fgBrand};">${esc(title)}${accent ? ` <span class="mt-fg1" style="font-family:${F.script};font-style:italic;font-weight:400;font-size:1.08em;letter-spacing:0;color:${C.fg1};">${esc(accent)}</span>` : ''}</h1>
+  <h1 class="mt-h mt-h1" style="margin:0;font-family:${F.display};font-weight:800;font-size:34px;line-height:1.08;letter-spacing:-0.03em;color:${C.fgBrand};">${esc(title)}</h1>
   ${lead ? `<p class="mt-fg1" style="margin:14px 0 0;font:400 16px/1.6 ${F.body};color:${C.fg1};">${lead}</p>` : ''}`;
 }
 /** Body paragraph. html is trusted template markup (may hold {{tokens}}). */
@@ -293,7 +293,7 @@ function accountRow({ initials, name, url, cta } = {}) {
 }
 /** Real reviews only: an approved platform_reviews row with consent_public. */
 function testimonial({ quote, name, role, initials } = {}) {
-  return block(soft(`<div class="mt-fg1" style="font-family:${F.script};font-style:italic;font-size:22px;line-height:1.35;color:${C.fg1};">&ldquo;${esc(quote)}&rdquo;</div>
+  return block(soft(`<div class="mt-fg1" style="font:500 20px/1.45 ${F.body};color:${C.fg1};">&ldquo;${esc(quote)}&rdquo;</div>
     <div style="padding-top:16px;">${tbl(`<tr><td width="40">${avatar(initials)}</td><td style="padding-left:12px;">${txt.h3(esc(name))}${role ? txt.p(esc(role), 13) : ''}</td></tr>`, '', 'width="auto"')}</div>`, '24px', R.radiusXl));
 }
 /** Team sign-off: photo (or maroon initial disc) + name and role. */

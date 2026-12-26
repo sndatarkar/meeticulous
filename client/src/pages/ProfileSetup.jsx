@@ -7,6 +7,7 @@ import { updateProfile } from "../services/api";
 import ImageCropper from "../components/common/ImageCropper";
 import FeatureGate from "../components/common/FeatureGate";
 import UsernameField from "../components/dashboard/UsernameField";
+import ProfileVisibility, { visibilityHint } from "../components/dashboard/ProfileVisibility";
 import CategoriesSection from "../components/dashboard/CategoriesSection";
 import toast from "react-hot-toast";
 import { fieldError } from "../utils/apiError";
@@ -23,10 +24,10 @@ import {
   DEFAULT_COVER_IMAGE,
 } from "../utils/themeUtils";
 import {
-  PageHeader, Card, Button, FormField, Input, Select, StickyActionBar, Tabs, cn,
-} from "../components/dashboard/ui";
+  PageHeader, Card, Button, FormField, Input, Select, StickyActionBar, Tabs, cn, FieldError, useFieldErrors } from "../components/dashboard/ui";
 import { PageHeading as PageHeadingV2, SubNav } from "../components/dashboard/ui/v2";
 import { SETTINGS_NAV } from "./dashboardNav";
+import GuestReviewsSwitch from "../components/dashboard/GuestReviewsSwitch";
 
 
 // Canonical cover-photo aspect ratio. Cropped to this on upload and rendered at
@@ -279,6 +280,8 @@ const ProfileSetup = ({ embedded = false } = {}) => {
     reschedule_fee: 0,
     date_of_birth: "",
     is_indexable: true, // listed in Explore + search by default
+    page_closed: false,
+    reviews_enabled: true, // guest reviews on their page, on by default
     social_links: {
       instagram: "", youtube: "", linkedin: "", facebook: "",
       twitter: "", whatsapp: "", website: "", github: "", email: "",
@@ -305,6 +308,8 @@ const ProfileSetup = ({ embedded = false } = {}) => {
         reschedule_fee: Number(user.reschedule_fee ?? 0),
         date_of_birth:  user.date_of_birth || "",
         is_indexable:   user.is_indexable !== false, // default listed unless explicitly hidden
+        page_closed:    user.page_closed === true,
+        reviews_enabled: user.reviews_enabled !== false, // on unless explicitly turned off
         social_links: {
           instagram: sl.instagram || "",
           youtube:   sl.youtube   || "",
@@ -347,21 +352,32 @@ const ProfileSetup = ({ embedded = false } = {}) => {
   // Commit one inline-edited field into form state (the Save bar persists it).
   const commitField = (key, v) => { setForm((f) => ({ ...f, [key]: v })); setDirty(true); };
 
+  // Name is required — inline edit has no HTML `required`, so guard here.
+  const fields = useFieldErrors(() => ({ 'ps-name': !form.name.trim() && 'Please add your name.' }));
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // Name is required — inline edit has no HTML `required`, so guard here.
-    if (!form.name.trim()) { toast.error('Please add your name.'); return; }
+    if (fields.stop()) return;
     setLoading(true);
     try {
       // Strip any non-http(s) scheme (javascript:, data:, …) before persisting —
       // these values render as href on public pages and would be stored XSS.
       const payload = { ...form, background_key: backgroundKey, social_links: sanitizeSocialLinks(form.social_links) };
+      // Sent only when changed here, so an old screen never reopens a page closed elsewhere.
+      if (payload.page_closed === (user.page_closed === true)) delete payload.page_closed;
+      if (payload.is_indexable === (user.is_indexable !== false)) delete payload.is_indexable;
+      if (payload.reviews_enabled === (user.reviews_enabled !== false)) delete payload.reviews_enabled;
       const { data } = await updateProfile(payload);
       updateUser({ ...data, token: user.token, refresh_token: user.refresh_token });
       toast.success("Profile saved!");
       setDirty(false);
       navigate("/dashboard");
     } catch (err) {
+      if (err?.response?.data?.code === 'PAGE_CLOSE_UNAVAILABLE') {
+        setForm((f) => ({ ...f, page_closed: user.page_closed === true }));
+      }
+      if (err?.response?.data?.code === 'REVIEWS_SETTING_UNAVAILABLE') {
+        setForm((f) => ({ ...f, reviews_enabled: user.reviews_enabled !== false }));
+      }
       toast.error(fieldError(err, "Failed to save profile"));
     } finally {
       setLoading(false);
@@ -475,7 +491,7 @@ const ProfileSetup = ({ embedded = false } = {}) => {
                 </button>
 
                 {/* Name + KYC verified tick — sit next to the avatar, under the cover */}
-                <div className="flex min-w-0 flex-1 items-center gap-2 pb-1">
+                <div id="ps-name" className="flex min-w-0 flex-1 flex-wrap items-center gap-2 pb-1">
                   <InlineField inline value={form.name} onCommit={(v) => commitField('name', v)}
                     placeholder="Your name" label="Host name" maxLength={80}
                     textClass="text-xl font-bold text-ink" inputClass="text-xl font-bold" />
@@ -491,6 +507,7 @@ const ProfileSetup = ({ embedded = false } = {}) => {
                       <Check className="h-3.5 w-3.5" strokeWidth={3} />
                     </button>
                   )}
+                  <FieldError id="ps-name" message={fields.error('ps-name')} className="basis-full" />
                 </div>
               </div>
 
@@ -714,18 +731,20 @@ const ProfileSetup = ({ embedded = false } = {}) => {
               <FormField
                 label="Profile visibility"
                 htmlFor="is_indexable"
-                hint="Hidden removes you from Explore, on-site search and search engines (noindex). Your booking link keeps working — anyone you share it with can still book you."
+                hint={visibilityHint(form)}
                 className="mb-0"
               >
-                <Select
-                  id="is_indexable"
-                  value={form.is_indexable ? 'listed' : 'hidden'}
-                  onChange={(e) => { setForm({ ...form, is_indexable: e.target.value === 'listed' }); setDirty(true); }}
-                >
-                  <option value="listed">Listed — discoverable in Explore &amp; search (default)</option>
-                  <option value="hidden">Hidden — reachable only by direct link</option>
-                </Select>
+                <ProfileVisibility id="is_indexable" value={form}
+                  onChange={(patch) => { setForm((f) => ({ ...f, ...patch })); setDirty(true); }} />
               </FormField>
+            </Card>
+
+            {/* Guest reviews: for professions whose advertising rules bar client reviews
+                (advocates, CAs, doctors, dentists). Defaults to on; nothing is deleted. */}
+            <Card padded={false} className="p-5">
+              <h3 className="mb-1 text-sm font-semibold text-ink">Guest reviews</h3>
+              <GuestReviewsSwitch value={form.reviews_enabled}
+                onChange={(reviews_enabled) => { setForm((f) => ({ ...f, reviews_enabled })); setDirty(true); }} />
             </Card>
           </div>
         )}

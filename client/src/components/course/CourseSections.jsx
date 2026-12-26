@@ -59,7 +59,7 @@ export default function CourseSections({
     access && { id: 'access', label: 'How you get it' },
     { id: 'host', label: 'Host' },
     faqs.length > 0 && { id: 'faq', label: 'FAQ', count: faqs.length },
-    { id: 'reviews', label: 'Reviews', count: reviews?.length || 0 },
+    !course.reviews_off && { id: 'reviews', label: 'Reviews', count: reviews?.length || 0 },
   ].filter(Boolean);
 
   // Height of the sticky stack (site header [+ slim bar] + pill row), read from the CSS
@@ -221,7 +221,7 @@ export default function CourseSections({
               <div className="sd-host-bio-col"><p className="sd-host-bio">{host.bio || host.tagline}</p></div>
             )}
             <div className={`sd-host-actions${host?.bio || (host?.profession && host?.tagline) ? '' : ' sd-host-actions--no-bio'}`}>
-              <Link to={`/${username}`} className="sd-host-btn-outline"><span>Visit profile</span></Link>
+              {!course.page_closed && <Link to={`/${username}`} className="sd-host-btn-outline"><span>Visit profile</span></Link>}
             </div>
           </div>
         </div>
@@ -251,10 +251,10 @@ export default function CourseSections({
           <FaqAccordion faqs={faqs} colors={FAQ_COLORS} />
         </section>
       )}
-      <section id="reviews" data-cd-section className="cd-sec" aria-labelledby="h-reviews">
+      {!course.reviews_off && <section id="reviews" data-cd-section className="cd-sec" aria-labelledby="h-reviews">
         <h2 id="h-reviews" className="cd-h2">Reviews</h2>
-        <ListingReviews username={username} key={course.id} reviews={reviews} />
-      </section>
+        <ListingReviews username={course.page_closed ? null : username} key={course.id} reviews={reviews} />
+      </section>}
     </div>
   );
 }

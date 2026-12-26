@@ -12,11 +12,9 @@
 //   IMPACT       · a Snellen eye-chart descending TYPE SCALE (big→small)
 //   TESTIMONIALS · open glasses cases
 //   COMPARISON   · blurred against sharp through the same spectacles
-//   PRICING      · optician's order cards with two lens slots
+//   PRICING      · the shared plan cards in this page\'s colour
 //   FAQ          · an eye that opens
 // Only nav/hero-shell/footer (shared shell) may resemble sibling pages.
-//
-// IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
 //
 // HONESTY (medical): scheduling + payment tool, not a medical-records or advice
 // product. No treatment/outcome claims; testimonials are
@@ -29,8 +27,6 @@
 // on it, dark text on amber), visible focus, NO hover uplift, Reveal guards motion.
 
 import { useState } from 'react';
-import { Eye as EyeIcon } from 'lucide-react';
-import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -44,9 +40,8 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -54,15 +49,13 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import './forTheme.css';
-import { HAIR, TINT, PALE, MIDTONE, ServiceCards, StepScene, ComparePair, ToolMark, Person } from './handParts';
+import { HAIR, ServiceCards, StepScene, ComparePair, ToolMark, Person } from './handParts';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';      // real host signup funnel
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
-const SLOT_ICON = EyeIcon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian clinics'];
 
 // Focus-grid services.
@@ -96,7 +89,7 @@ const TOOLS = [
 // Snellen-chart impact metrics (rendered big → small).
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night' },
-  { v: '0%', l: 'Appointment commission on Pro' },
+  { v: PRICES.proCut, l: 'Appointment commission on Pro' },
   { v: '₹0', l: 'To get started' },
   { v: 'GST', l: 'Clear on fees' },
 ];
@@ -133,7 +126,7 @@ const TRUST_FACTS = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -144,7 +137,7 @@ const FAQ = [
   { q: 'Can I manage multiple doctors and services?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two doctors cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — eye exam, refraction, cataract, LASIK, retina care — each with its own duration, fee and availability. Until team scheduling ships, each doctor can run their own account and booking link.' },
   { q: 'Is our clinic and patient information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and clinic hours, and your booking page is ready to share — your patients need nothing more than the link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -161,10 +154,6 @@ function Specs({ good }) {
       {good && <path d="M35 54q1-15 12-24M163 54q1-15 12-24" stroke="var(--ca-accent)" strokeWidth="5" strokeLinecap="round" />}
     </svg>
   );
-}
-/* Two trial lenses in their slots, across the top of an order card. */
-function LensSlots({ pro }) {
-  return <span aria-hidden="true" className="-mx-6 -mt-6 mb-5 flex h-14 items-center justify-center gap-3 border-b-2 border-dashed" style={{ background: pro ? 'var(--ca-primary)' : PALE, borderColor: HAIR }}>{[0, 1].map((n) => <span key={n} className="flex h-9 w-9 items-center justify-center rounded-full border-[3px]" style={{ borderColor: pro ? 'var(--ca-accent)' : MIDTONE }}><span className="h-4 w-4 rounded-full" style={{ background: pro ? 'rgba(255,255,255,.3)' : TINT }} /></span>)}</span>;
 }
 /* An eye that opens with the answer. */
 function Lid({ open }) {
@@ -188,17 +177,6 @@ function CtaButton({ to, children, variant = 'solid', className = '' }) {
       {children}
     </Link>
   );
-}
-
-function ImgSlot({ alt, className = '', rounded = 'rounded-[18px]' }) {
-  const layout = className
-    .replace(/shadow-\[[^\]]*\]/g, '')
-    .replace(/shadow-\w+/g, '')
-    .replace(/rounded-\[[^\]]*\]/g, '')
-    .replace(/\bborder\b(-[^\s]+)?/g, '')
-    .replace(/bg-\[[^\]]*\]/g, '');
-  const pos = /\b(absolute|fixed)\b/.test(layout) ? '' : 'relative';
-  return <IconArt icon={SLOT_ICON} label={alt} rounded={rounded} className={`${pos} z-40 ${layout}`} />;
 }
 
 function FaqAccordion() {
@@ -235,12 +213,11 @@ function FaqAccordion() {
 
 export default function Ophthalmologists() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/ophthalmologists`;
   const seo = {
     title: 'Appointment Booking for Eye Clinics | Meeticulous',
-    description: 'Appointment booking software for ophthalmologists and eye clinics in India. Patients book eye exams and consultations online. 0% appointment commission on Pro.',
+    description: `Appointment booking software for ophthalmologists and eye clinics in India. Patients book eye exams and consultations online. ${PRICES.proCut} appointment commission on Pro.`,
     keywords: 'appointment booking software for ophthalmologists, eye clinic scheduling software india, book eye exam online, eye hospital appointment booking, ophthalmology booking page, cataract consultation scheduling',
     ogTitle: 'Your clinic runs on appointments. Let Meeticulous schedule them.',
     ogDescription: 'Patients book eye exams and consultations, pay upfront and get WhatsApp reminders — automatically. A clean booking page for eye clinics in India.',
@@ -257,10 +234,7 @@ export default function Ophthalmologists() {
     serviceType: 'Appointment booking software for ophthalmologists and eye clinics',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Deep-blue optics + amber. Legacy --ca-* var names kept (shared classNames).
@@ -479,7 +453,7 @@ export default function Ophthalmologists() {
         </div>
       </section>
 
-      {/* ═══════════════ 9 · PRICING (Free + Premium two cards) ═══════════════ */}
+      {/* ═══════════════ 9 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-4xl">
           <div className="mx-auto max-w-3xl text-center">
@@ -487,69 +461,11 @@ export default function Ophthalmologists() {
               Start free. <span style={{ color: 'var(--ca-primary)' }}>Grow as your clinic does.</span>
             </Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </button>
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-          <div className="mt-8 grid gap-5 sm:auto-rows-fr sm:grid-cols-2">
-            {/* Free */}
-            <Reveal className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white p-6" style={{ borderColor: HAIR }}>
-                <LensSlots />
-                <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold">₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/mo · 9% per booking</span>
-                </div>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  {FREE_PLAN.features.slice(0, 5).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START} variant="ghost" className="mt-5 w-full">Start on the Free Plan</CtaButton>
-              </div>
-            </Reveal>
-            {/* Premium — recommended */}
-            <Reveal delay={0.08} className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white p-6" style={{ borderColor: 'var(--ca-primary)' }}>
-                <LensSlots pro />
-                <div className="flex items-center gap-2">
-                  <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="rounded-full px-2 py-0.5 text-[12px] font-bold text-[color:var(--ca-ink)]" style={{ background: 'color-mix(in srgb, var(--ca-accent) 24%, transparent)' }}>Recommended</span>
-                </div>
-                <p className="mt-1 text-sm text-slate-600">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/mo</span>
-                  {yearly && <span className="pb-1.5 ml-1 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                </div>
-                <p className="mt-1 text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST incl.` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                    <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
-                  </li>
-                  {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START_PRO} className="mt-5 w-full">Go Pro</CtaButton>
-              </div>
-            </Reveal>
-          </div>
           <Reveal delay={0.12} className="mt-6 text-center">
-            <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
+            <p className="mb-2 text-sm text-muted"><span>{FEES_LINE}<AllInNote /></span></p>
             <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -565,7 +481,7 @@ export default function Ophthalmologists() {
               Modern eye clinics deserve tools that feel as considered as their care.
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-slate-600">
-              Meeticulous turns a ringing phone, a paper register and payments at the desk into one calm booking platform — built for the way Indian practices actually work. It is a scheduling and payment tool, not a medical-records system.
+              Meeticulous turns a ringing phone, a paper register and payments at the desk into one booking page — built for the way Indian practices actually work. It is a scheduling and payment tool, not a medical-records system.
             </Reveal>
             <Reveal delay={0.12} className="mt-8 grid gap-3 sm:grid-cols-2">
               {TRUST_FACTS.map((it) => (

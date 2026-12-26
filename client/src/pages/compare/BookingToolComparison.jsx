@@ -1,4 +1,5 @@
-// Shared layout for the short /compare/* pages (Cal.com, TidyCal). Competitor facts
+// Shared layout for the short /compare/* pages (TidyCal). The Cal.com page draws its own
+// sections (./calcom/) and only takes sharedRows and cell from here. Competitor facts
 // come from data/competitors.js and ours from data/plans.js; each page file passes
 // only its own wording.
 import { Link } from 'react-router-dom';
@@ -19,9 +20,9 @@ const SECTION = 'mt-10 scroll-mt-24 pt-8 sm:mt-16 sm:pt-12';
 const RELATED = 'flex h-full min-h-14 items-center gap-3 rounded-xl border border-[color:var(--border-1)] bg-[var(--bg-surface)] p-4 text-sm font-semibold hover:no-underline hover:text-[color:var(--fg-brand)]';
 
 // null in competitors.js = their pages don't say. Never render that as "No".
-const cell = (v) => v ?? 'Not listed';
+export const cell = (v) => v ?? 'Not listed';
 
-const sharedRows = (c) => [
+export const sharedRows = (c) => [
   ['Free plan', `${FREE_PLAN.name}: unlimited bookings`, c.freePlan],
   ['Paid plans', `${PREMIUM_PLAN.name}: ${inr(PREMIUM_PLAN.monthly)} / month or ${inr(PREMIUM_PLAN.yearly)} / year`, c.paidFrom],
   ['Billing currency', 'INR, GST included', c.currency],
@@ -80,7 +81,7 @@ export default function BookingToolComparison({ competitor, og, description, lea
                 <dd className="mt-1 text-lg font-semibold">{c.priceSummary}</dd>
               </div>
             </dl>
-            <p className="text-sm">Subscription prices only. Commission and payment gateway fees are separate.</p>
+            <p className="text-sm">Subscription prices only. Our {FREE_PLAN.name} commission covers the payment charge and tax; on {PREMIUM_PLAN.name} they are separate.</p>
           </aside>
         </section>
 
@@ -108,7 +109,7 @@ export default function BookingToolComparison({ competitor, og, description, lea
           </div>
           <p className="mt-4 max-w-3xl text-sm">
             &ldquo;Not listed&rdquo; means the {c.name} pages we read don&rsquo;t say. It doesn&rsquo;t mean they can&rsquo;t.
-            Payment gateway fees are extra on appointments. {/Stripe/.test(c.payments) && `${STRIPE_INDIA} `}Prices checked {CHECKED_LABEL} on{' '}
+            On {FREE_PLAN.name}, our {STARTER_COMMISSION_PCT}% on appointments covers the payment charge and tax; on {PREMIUM_PLAN.name}, you pay them. {/Stripe/.test(c.payments) && `${STRIPE_INDIA} `}Prices checked {CHECKED_LABEL} on{' '}
             <a href={c.source} target="_blank" rel="nofollow noopener noreferrer" className="underline underline-offset-2">{c.name} pricing</a>.
             Meeticulous is not affiliated with {c.name}.
           </p>
@@ -137,7 +138,7 @@ export default function BookingToolComparison({ competitor, og, description, lea
           <h2 id="faq-heading" className={H2}>Frequently asked questions</h2>
           <div className="mt-5 divide-y divide-[color:var(--border-1)] rounded-xl bg-[var(--bg-surface)] px-5 sm:px-8">
             {faqs.map(({ q, a }) => (
-              <details key={q} className="group py-2">
+              <details key={q} name="faq" className="group py-2">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2 font-semibold text-[color:var(--fg-brand)] [&::-webkit-details-marker]:hidden">
                   {q}
                   <ChevronDown size={18} aria-hidden="true" className="shrink-0 group-open:rotate-180" />

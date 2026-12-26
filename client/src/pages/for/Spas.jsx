@@ -19,8 +19,6 @@
 // FAQ · a sage final CTA with a stone mix-blend glow. Only nav/hero-shell/footer
 // may resemble siblings.
 //
-// IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
-//
 // HONESTY: Meeticulous is a scheduling + payment tool, not a wellness/medical
 // product — no treatment or wellness-outcome claims. Testimonials are
 // real, consented Meeticulous hosts (data/testimonials.js). Trust facts are verifiable only; JSON-LD has NO aggregateRating.
@@ -30,24 +28,21 @@
 // focus, NO hover uplift anywhere, Reveal guards its own motion.
 
 import { useState } from 'react';
-import { Flower2 as Flower2Icon } from 'lucide-react';
-import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, Check, 
   CalendarCheck, BellRing,LayoutDashboard, Share2,
   Hand, Droplet, Sparkles, Wind, Sun, Leaf,
-  Landmark, Lock, ShieldCheck, BadgePercent, Flower2,
+  Landmark, Lock, ShieldCheck, BadgePercent,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -56,13 +51,11 @@ import { pickTestimonials } from '../../data/testimonials';
 import './forTheme.css';
 import { TINT, MIDTONE, StepScene, StatRow, ComparePair, ToolMark, Person } from './handParts';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';      // real host signup funnel
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
-const SLOT_ICON = Flower2Icon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian spas'];
 
 // Spa treatment MENU — grouped, leader-dot rows (not cards, not bento).
@@ -106,7 +99,7 @@ const TOOLS = [
 // Light-weight numeral impact band.
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night' },
-  { v: '0%', l: 'Appointment commission on Pro' },
+  { v: PRICES.proCut, l: 'Appointment commission on Pro' },
   { v: '₹0', l: 'To get started' },
   { v: 'GST', l: 'Clear on fees' },
 ];
@@ -126,7 +119,7 @@ const NEW_WAY = [
   'One booking link — guests self-serve 24/7',
   'Payment at booking cuts no-shows',
   'Fees collected upfront over UPI or card',
-  'One calm, calendar-synced spa view',
+  'One calendar-synced spa view',
   'Conflict-free slots — no double-booked appointments',
 ];
 
@@ -135,7 +128,7 @@ const TRUST = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -146,7 +139,7 @@ const FAQ = [
   { q: 'Can I share my booking link on Instagram?', a: 'Yes. Your link works anywhere — put it in your Instagram bio, on WhatsApp, on Google or on your reception desk. One link handles all your appointment requests.' },
   { q: 'Can I manage multiple therapists and rooms?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two therapists or rooms cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — massage, facials, body treatments — each with its own duration, fee and availability. Until team scheduling ships, each therapist can run their own account and booking link.' },
   { q: 'Does every appointment get a GST invoice?', a: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service. Payouts go to your bank once KYC is complete.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -188,10 +181,6 @@ function Pool({ good }) {
     </svg>
   );
 }
-/* A linen band wrapped round the plan, tucked with a leaf. */
-function LinenBand({ pro }) {
-  return <span aria-hidden="true" className="-mx-6 mb-5 flex h-9 items-center justify-center border-y-2" style={{ background: pro ? 'var(--ca-primary)' : STONE, borderColor: pro ? 'var(--ca-ink)' : 'var(--ca-accent)', color: pro ? '#fff' : 'var(--ca-ink)', backgroundImage: 'repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 1px, transparent 1px 6px)' }}><Leaf size={18} /></span>;
-}
 
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
@@ -204,17 +193,6 @@ function CtaButton({ to, children, variant = 'solid', className = '' }) {
       {children}
     </Link>
   );
-}
-
-function ImgSlot({ alt, className = '', rounded = 'rounded-[20px]' }) {
-  const layout = className
-    .replace(/shadow-\[[^\]]*\]/g, '')
-    .replace(/shadow-\w+/g, '')
-    .replace(/rounded-\[[^\]]*\]/g, '')
-    .replace(/\bborder\b(-[^\s]+)?/g, '')
-    .replace(/bg-\[[^\]]*\]/g, '');
-  const pos = /\b(absolute|fixed)\b/.test(layout) ? '' : 'relative';
-  return <IconArt icon={SLOT_ICON} label={alt} rounded={rounded} className={`${pos} z-40 ${layout}`} />;
 }
 
 function FaqAccordion() {
@@ -251,14 +229,13 @@ function FaqAccordion() {
 
 export default function Spas() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/spa`;
   const seo = {
     title: 'Appointment Booking for Spas & Wellness | Meeticulous',
     description: 'Appointment booking software for spas and wellness centres in India. Guests book massages and treatments online and pay upfront. Free to start.',
     keywords: 'spa appointment booking software, wellness centre booking system india, book spa treatment online, massage booking software, spa scheduling app india, wellness spa booking page',
-    ogTitle: 'The calm you sell — starting at your spa booking page.',
+    ogTitle: 'You sell the calm. We handle the asking.',
     ogDescription: 'Guests book massages, facials and spa journeys, pay upfront and get WhatsApp reminders — automatically. A serene booking page for spas and wellness centres in India. Free forever, no card required.',
   };
 
@@ -273,10 +250,7 @@ export default function Spas() {
     serviceType: 'Appointment booking software for spas and wellness centres',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Serene sage + stone "quiet luxury" spa palette — legacy --ca-* var names kept.
@@ -392,7 +366,7 @@ export default function Spas() {
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               From a ringing phone to a <span style={{ color: 'var(--ca-primary)' }}>confirmed treatment.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">Four calm steps — live in minutes, booked in seconds.</Reveal>
+            <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">Four steps. Live in minutes, booked in seconds.</Reveal>
           </div>
           <StepScene steps={STEPS} cols="grid-cols-2 lg:grid-cols-4" grid="gap-x-0" artClass="h-[110px]" art={(i) => <Candle height={[116, 90, 64, 38][i]} />} base={<span aria-hidden="true" className="block h-1" style={{ background: STONE }} />} />
         </div>
@@ -463,14 +437,14 @@ export default function Spas() {
         <div className="mx-auto max-w-4xl">
           <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              The old front desk vs <span style={{ color: 'var(--ca-primary)' }}>a calmer spa day.</span>
+              The old front desk vs <span style={{ color: 'var(--ca-primary)' }}>a spa day with no chasing.</span>
             </Reveal>
           </div>
           <ComparePair old={OLD_WAY} now={NEW_WAY} art={(good) => <Pool good={good} />} compact />
         </div>
       </section>
 
-      {/* ═══════════════ 9 · PRICING (two soft sage cards + billing toggle) ═══════════════ */}
+      {/* ═══════════════ 9 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-3xl text-center">
@@ -478,73 +452,11 @@ export default function Spas() {
               Start free. <span style={{ color: 'var(--ca-primary)' }}>Grow as your spa does.</span>
             </Reveal>
           </div>
-
-          <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </button>
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-
-          <div className="mx-auto mt-7 grid max-w-3xl gap-4 sm:auto-rows-fr sm:grid-cols-2">
-            {/* Starter (free) */}
-            <Reveal className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border-2 border-black/10 bg-white p-6 pt-5">
-                <LinenBand />
-                <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold">₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/mo · 9% per booking</span>
-                </div>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  {FREE_PLAN.features.slice(0, 5).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START} variant="ghost" className="mt-5 w-full">Start on the Free Plan</CtaButton>
-              </div>
-            </Reveal>
-
-            {/* Pro (premium) — recommended */}
-            <Reveal delay={0.08} className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border-2 p-6 pt-5" style={{ background: 'color-mix(in srgb, var(--ca-primary) 6%, white)', borderColor: 'var(--ca-primary)' }}>
-                <LinenBand pro />
-                <div className="flex items-center gap-2">
-                  <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="rounded-full px-2 py-0.5 text-[12px] font-bold text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
-                </div>
-                <p className="mt-1 text-sm text-slate-600">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/mo</span>
-                  {yearly && <span className="ml-1 pb-1.5 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST incl.` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
-                  </li>
-                  {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START_PRO} className="mt-5 w-full">Go Pro</CtaButton>
-              </div>
-            </Reveal>
-          </div>
-
           <Reveal delay={0.12} className="mt-6 text-center">
-            <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
+            <p className="mb-2 text-sm text-muted"><span>{FEES_LINE}<AllInNote /></span></p>
             <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -557,7 +469,7 @@ export default function Spas() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="order-2 text-center lg:order-1 lg:text-left">
             <Reveal as="h2" delay={0.04} className="font-heading text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">
-              Wellness businesses deserve tools as calm as the care they give.
+              You look after people. Your booking page should look after you.
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-slate-600">
               Meeticulous was built to make appointment-based businesses easier to run. Instead of a ringing phone, a paper diary and scattered payments, spas manage their appointments, guests and money from one serene platform — built for the way Indian practices actually work.

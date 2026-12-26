@@ -6,17 +6,17 @@
 // separately in services/api.js.
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { adminHost360List, adminHost360Managers } from '../../services/api';
+import { adminHost360List, adminHost360Managers, adminGetProviderOverview, adminGetStats } from '../../services/api';
 import toast from 'react-hot-toast';
-import { PageHeader, Btn, Badge } from '../../components/admin/ui';
+import { PageHeader, Btn, Badge, Card, StatRow, SearchBox, Table, Pager, TableSkeleton, openDetail } from '../../components/admin/ui';
+import { hostPanel } from '../../components/admin/panels';
+import AdminEmptyState from '../../components/admin/AdminEmptyState';
 import Ic from '../../components/admin/Ic';
 import { IC } from '../../components/admin/adminNav';
 import { normalizePlan, getPlanBorderLabel } from '../../utils/themeUtils';
 import MeetDropdown from '../../components/ui/MeetDropdown';
-import { SkeletonRows } from '../../components/admin/ui/Skeleton';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
-const SEARCH_ICON = 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z';
 const PAGE_SIZE = 20;
 
 const PlanBadge = ({ plan }) => {
@@ -33,11 +33,11 @@ const Avatar = ({ host }) => {
   if (src && !broken) {
     return (
       <img src={src} alt="" loading="lazy" onError={() => setBroken(true)}
-        className="w-8 h-8 rounded-lg object-cover flex-shrink-0 bg-[var(--adm-hover)]" />
+        className="w-9 h-9 rounded-full object-cover flex-shrink-0 bg-[var(--adm-hover)]" />
     );
   }
   return (
-    <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-[12px] font-bold flex-shrink-0 bg-maroon">
+    <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-[12px] font-bold flex-shrink-0 bg-maroon">
       {(host.name || '?')[0].toUpperCase()}
     </div>
   );
@@ -64,6 +64,8 @@ const RatingPill = ({ rating, count }) => {
 const Host360List = () => {
   const navigate = useNavigate();
   const [hosts, setHosts]       = useState([]);
+  const [failed, setFailed]     = useState(false);
+  const [totals, setTotals]     = useState(null);   // null = loading
   const [loading, setLoading]   = useState(true);
   const [total, setTotal]       = useState(0);
   const [page, setPage]         = useState(1);
@@ -90,6 +92,14 @@ const Host360List = () => {
     })();
   }, []);
 
+  // Whole-platform totals for the cards. Each may fail on its own and then shows "—".
+  useEffect(() => {
+    Promise.all([
+      adminGetProviderOverview().then(({ data }) => data).catch(() => null),
+      adminGetStats().then(({ data }) => data).catch(() => null),
+    ]).then(([hostTotals, stats]) => setTotals({ ...hostTotals, services: stats?.services }));
+  }, []);
+
   const fetchHosts = async () => {
     setLoading(true);
     try {
@@ -103,7 +113,8 @@ const Host360List = () => {
       });
       setHosts(data.hosts || []);
       setTotal(data.total || 0);
-    } catch { toast.error('Failed to load hosts'); }
+      setFailed(false);
+    } catch { setFailed(true); toast.error('Failed to load hosts'); }
     finally { setLoading(false); }
   };
 
@@ -111,111 +122,79 @@ const Host360List = () => {
   useEffect(() => { setPage(1); }, [debounced, plan, statusF, amId]);
   useEffect(() => { fetchHosts(); }, [page, debounced, plan, statusF, amId]);
 
-  const openDetail = (h) => navigate(`/admin/host360/${h.id}`);
+  const openPage = (h) => navigate(`/admin/host360/${h.id}`);
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const selCls = 'adm-card border rounded-xl px-3 py-2 text-[13px] adm-t1 outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/25 transition w-full min-w-0';
+  const t = totals || {};
+  const int = (n) => (n == null ? '—' : Number(n).toLocaleString('en-IN'));
+  const verified = t.totalHosts == null ? null : t.totalHosts - t.unverifiedHosts;
+  const cards = [
+    { label: 'Total hosts', value: int(t.totalHosts), sub: t.newHosts30 == null ? undefined : `${int(t.newHosts30)} joined in the last 30 days`, icon: 'users', info: 'Every host account, whatever its state.',
+      onClick: t.totalHosts == null ? undefined : () => openDetail({ title: 'Total hosts', subtitle: 'Every host account', icon: 'users', value: int(t.totalHosts), caption: 'Hosts',
+        share: { title: 'Paid and free', items: [{ label: 'Paid for a plan', value: t.premiumHosts }, { label: 'Free', value: t.freeHosts }] },
+        fields: [{ label: 'Joined in the last 30 days', value: int(t.newHosts30) }, { label: 'Suspended', value: int(t.suspendedHosts) }] }) },
+    { label: 'Paid for a plan', value: int(t.premiumHosts), sub: 'Gifted plans are not counted', icon: 'star', iconColor: 'amber', info: 'Hosts who have paid for a plan at least once. Plans we gave for free are left out.' },
+    { label: 'Total services', value: int(t.services), sub: 'Active and inactive', icon: 'layers', to: '/admin/services', info: 'Every service hosts have made.' },
+    { label: 'Verified hosts', value: int(verified), sub: t.unverifiedHosts == null ? undefined : `${int(t.unverifiedHosts)} not verified yet`, icon: 'shieldOk', iconColor: 'green', info: 'Hosts whose identity is checked.' },
+  ];
+  const filtered = debounced || plan || statusF || amId;
+
+  const columns = [
+    { key: 'name', label: 'Business', render: (h) => (
+      <div className="flex items-center gap-2.5">
+        <Avatar host={h} />
+        <div>
+          <p className="font-semibold adm-t1">{h.name}</p>
+          {h.username && <p className="text-[12px] adm-t3">@{h.username}</p>}
+        </div>
+      </div>) },
+    { key: 'contact', label: 'Contact Details', render: (h) => (
+      <>
+        <p className="tabular-nums">{h.phone || '—'}</p>
+        <p className="text-[12px] adm-t3">{h.email || '—'}</p>
+      </>) },
+    { key: 'plan', label: 'Plan', render: (h) => <PlanBadge plan={h.plan} /> },
+    // Status lives in the filter dropdown, so the column earns its width with the rating instead of repeating it.
+    { key: 'rating', label: 'Rating', className: 'whitespace-nowrap', render: (h) => <RatingPill rating={h.rating} count={h.reviews_count} /> },
+    { key: 'revenue', label: 'Revenue', className: 'text-right tabular-nums', render: (h) => <span className="font-semibold adm-t1">{inr(h.revenue)}</span> },
+    { key: 'manager', label: 'Account Manager', render: (h) => h.account_manager?.name || '—' },
+    { key: 'actions', label: 'Actions', className: 'text-right', render: (h) => (
+      <Btn size="sm" variant="outline" icon="external" className="whitespace-nowrap" onClick={(e) => { e.stopPropagation(); openPage(h); }}>Open 360°</Btn>) },
+  ];
 
   return (
-    <div>
-      <PageHeader title="Host 360°" subtitle={`${total} host${total !== 1 ? 's' : ''}`} />
+    <div className="space-y-5">
+      <PageHeader title="Host 360°" subtitle="Every host in one place: plan, rating, revenue and account manager." />
+      <StatRow className="!mb-0" loading={!totals} cards={cards} />
+      {totals && (t.totalHosts == null || t.services == null) && <p role="alert" className="text-[13px] font-medium text-[color:var(--adm-danger)]">Some totals did not load. The list below still works.</p>}
 
-      {/* Filters — search + all three dropdowns share one horizontal line. The
-          selects hold their width and the search takes the slack; on a narrow
-          viewport the row scrolls sideways rather than wrapping. */}
-      <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="relative flex-1 min-w-[200px]">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 adm-t3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={SEARCH_ICON} />
-          </svg>
-          <input
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search by name, phone, or email…"
-            className="w-full pl-10 pr-9 py-2.5 adm-card border rounded-xl text-sm adm-t1 placeholder:text-[color:var(--adm-text-3)] focus:ring-2 focus:ring-maroon/25 focus:border-maroon outline-none transition"
-          />
-          {search && (
-            <button onClick={() => setSearch('')} aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md adm-t3 hover:text-[color:var(--adm-text-1)]">
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-            </button>
-          )}
-        </div>
-        <MeetDropdown size="sm" ariaLabel="Plan" value={plan} onChange={setPlan}
-          options={[
-            { value: '', label: 'All plans' }, { value: 'starter', label: 'Starter' },
-            { value: 'creator', label: 'Pro (Partner)' }, { value: 'professional', label: 'Pro (Legacy Studio)' },
-            { value: 'supreme', label: 'Supreme' },
-          ]} />
-        <MeetDropdown size="sm" ariaLabel="Status" value={statusF} onChange={setStatusF}
-          options={[
-            { value: '', label: 'All statuses' }, { value: 'active', label: 'Active' },
-            { value: 'banned', label: 'Banned' }, { value: 'unverified', label: 'Unverified' },
-          ]} />
-        <MeetDropdown size="sm" ariaLabel="Account manager" value={amId} onChange={setAmId}
-          options={[{ value: '', label: 'All account managers' }, ...managers.map(m => ({ value: m.id, label: m.name || m.email }))]} />
+      <div>
+        {/* Search and all three dropdowns share one line on a wide screen. */}
+        <Card className="mb-4 !p-3 grid grid-cols-1 items-center gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div><SearchBox value={search} onChange={setSearch} placeholder="Search by name, handle or email" /></div>
+          <MeetDropdown size="sm" ariaLabel="Plan" value={plan} onChange={setPlan}
+            options={[
+              { value: '', label: 'All plans' }, { value: 'starter', label: 'Starter' },
+              { value: 'creator', label: 'Pro (Partner)' }, { value: 'professional', label: 'Pro (Legacy Studio)' },
+              { value: 'supreme', label: 'Supreme' },
+            ]} />
+          <MeetDropdown size="sm" ariaLabel="Status" value={statusF} onChange={setStatusF}
+            options={[
+              { value: '', label: 'All statuses' }, { value: 'active', label: 'Active' },
+              { value: 'banned', label: 'Banned' }, { value: 'unverified', label: 'Unverified' },
+            ]} />
+          <MeetDropdown size="sm" ariaLabel="Account manager" value={amId} onChange={setAmId}
+            options={[{ value: '', label: 'All account managers' }, ...managers.map(m => ({ value: m.id, label: m.name || m.email }))]} />
+        </Card>
+        {loading ? <TableSkeleton rows={10} cols={7} /> : failed ? (
+          <p role="alert" className="flex flex-wrap items-center gap-3 text-[13px] font-medium text-[color:var(--adm-danger)]">
+            The hosts did not load. <Btn size="sm" variant="outline" onClick={fetchHosts}>Try again</Btn>
+          </p>
+        ) : (
+          <Table columns={columns} rows={hosts} rowKey={(h) => h.id} onRowClick={(h) => openDetail(hostPanel(h))}
+            footer={<Pager page={page} total={total} pageSize={PAGE_SIZE} onPage={setPage} noun="hosts" />}
+            empty={<AdminEmptyState icon={IC.users} title={filtered ? 'No hosts match' : 'No hosts yet'} description={filtered ? 'Try another word or filter.' : 'Hosts appear here once they sign up.'} />} />
+        )}
       </div>
-
-      {loading ? (
-        <div className="adm-card rounded-2xl p-4"><SkeletonRows /></div>
-      ) : hosts.length === 0 ? (
-        <div className="adm-card rounded-2xl py-12 text-center adm-t3 text-sm">No hosts match these filters.</div>
-      ) : (
-        <div className="adm-card rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="adm-table w-full text-sm">
-              <thead>
-                <tr>{['Business','Contact Details','Plan','Rating','Revenue','Account Manager','Actions'].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-[12px] font-semibold adm-t2 whitespace-nowrap">{h}</th>
-                ))}</tr>
-              </thead>
-              <tbody className="divide-y adm-border">
-                {hosts.map(h => (
-                  <tr key={h.id} onClick={() => openDetail(h)} className="adm-hoverable cursor-pointer transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2.5">
-                        <Avatar host={h} />
-                        <div>
-                          <p className="font-medium adm-t1 text-[13px]">{h.name}</p>
-                          {h.username && <p className="text-[12px] adm-t3">@{h.username}</p>}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="space-y-0.5">
-                        <p className="text-[12px] adm-t2">{h.phone || '—'}</p>
-                        <p className="text-[12px] adm-t3">{h.email || '—'}</p>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3"><PlanBadge plan={h.plan} /></td>
-                    {/* Status lives in the filter dropdown, so the column earns
-                        its width with the rating instead of repeating it. */}
-                    <td className="px-4 py-3"><RatingPill rating={h.rating} count={h.reviews_count} /></td>
-                    <td className="px-4 py-3 text-[13px] adm-t2 font-medium">{inr(h.revenue)}</td>
-                    <td className="px-4 py-3 text-[12px] adm-t2">{h.account_manager?.name || '—'}</td>
-                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
-                      <Btn size="sm" variant="outline" icon="external" onClick={() => openDetail(h)}>Open 360°</Btn>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* Pagination */}
-      {!loading && total > PAGE_SIZE && (
-        <div className="mt-4 flex items-center justify-between">
-          <p className="text-[12px] adm-t3">Page {page} of {totalPages}</p>
-          <div className="flex gap-2">
-            <button disabled={page <= 1} onClick={() => setPage(p => p - 1)}
-              className="rounded-lg border adm-border px-3 py-1.5 text-[12px] adm-t2 disabled:opacity-40 adm-hoverable">Prev</button>
-            <button disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}
-              className="rounded-lg border adm-border px-3 py-1.5 text-[12px] adm-t2 disabled:opacity-40 adm-hoverable">Next</button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

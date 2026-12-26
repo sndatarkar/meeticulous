@@ -8,7 +8,7 @@ import {
 import { useFeature } from "../context/FeatureContext";
 import Dialog from "../components/community/Dialog";
 import BackButton from "../components/common/BackButton";
-import { Plus, Trash2, Lock, Users, Check, Pencil, Settings, X, EyeOff } from "lucide-react";
+import { Plus, Trash2, Lock, Users, Check, Settings, X, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import {
   PageHeader, Card, Button, FormField, Input, Textarea,
@@ -18,9 +18,12 @@ import {
 import useFeatureFlags from "../hooks/useFeatureFlags";
 import useFormDraft from "../hooks/useFormDraft";
 import {
-  KeptPage, KeptHeader, KeptBand, CardSwitch, KeptEmpty,
+  KeptPage, KeptHeader, KeptBand, KeptEmpty,
   KeptError, KeptSkeleton, KeptCard, PinnedAction, pinnedBtn, primaryBtn, quietBtn, DraftNotice, IconAction,
 } from "./catalog/KeptKit";
+import { normalise, tierRows } from "./catalog/catalogModel";
+import ItemCard, { ItemGrid } from "./catalog/ItemCard";
+import useItemActions from "./catalog/useItemActions";
 import { MAX_TIERS, MAX_PAID_TIERS, tierSlots } from "./catalog/TierEditor";
 import { formatInr } from "../utils/membershipPricing";
 
@@ -115,6 +118,8 @@ export default function Memberships() {
     finally { setFetched(true); }
   };
   useEffect(() => { if (on) fetchProgram(); }, [on]);
+  const tierItems = tierRows(program).map((t) => normalise(t, "membership"));
+  const actions = useItemActions({ items: tierItems, onChanged: fetchProgram });
   // Keep the "Saved … ago" note honest while it is on screen.
   useEffect(() => {
     if (!savedAt) return undefined;
@@ -367,12 +372,13 @@ export default function Memberships() {
                     <h2 className="mb-0 font-display text-xl font-bold text-ink">Membership tiers</h2>
                     <span className="text-sm text-muted">{tiers.length} of {tierLimits.maxTiers} tiers</span>
                   </div>
-                  <ul aria-label="Your tiers" className={`grid grid-cols-1 gap-4 ${tiers.length === 4 ? "sm:grid-cols-2" : "lg:grid-cols-3"}`}>
-                    {tiers.map(t => (
-                      <TierCard key={t.id} tier={t} family={program.pass_family}
-                        onEdit={() => openEditTier(t)} onToggle={() => toggleTierLive(t)} />
+                  <ItemGrid label="Your tiers">
+                    {tiers.map((t, i) => (
+                      <li key={t.id} className="min-w-0">
+                        <TierCard tier={t} item={tierItems[i]} family={program.pass_family} actions={actions} />
+                      </li>
                     ))}
-                  </ul>
+                  </ItemGrid>
                 </section>
               )
             )}
@@ -407,6 +413,7 @@ export default function Memberships() {
           </>
         )}
 
+        {actions.dialogs}
         <PinnedAction show={!!program}>
           <AddTierAction mobile disabled={!canAddTier} limitText={tierLimitText} onClick={openAddTier} />
         </PinnedAction>
@@ -525,47 +532,32 @@ function AddTierAction({ mobile = false, disabled, limitText = TIER_LIMIT, onCli
   );
 }
 
-function TierCard({ tier, family, onEdit, onToggle }) {
+// The shared Catalog card, with the tier's pass as its picture and its perks listed.
+function TierCard({ tier, item, family, actions }) {
   const key = passStyleFor(family, tier.pass_colourway, tier.position || 0);
   const [style, colourway] = key.split("-");
-  const live = tier.status === "live";
   // A tier with benefits lists them here too, saying which are still coming.
   const perks = tier.benefits?.length
     ? tier.benefits.map((b) => (b.status === "active" ? b.text : `${b.text} (coming)`))
     : Array.isArray(tier.perks) ? tier.perks : [];
+  const yearly = tier.type !== "free" && Number(tier.price_inr_yearly) > 0;
+  const media = (
+    <span data-pass={key} className="relative isolate block h-full w-full overflow-hidden bg-[var(--pass-bg)] [&>svg]:absolute [&>svg]:inset-0 [&>svg]:z-0 [&>svg]:h-full [&>svg]:w-full">
+      <PassArt family={style} colourway={colourway} />
+      {style === "mascot" && <img alt="" src={`/about/mascot-${colourway}.png`} className="absolute bottom-0 right-1 h-16 sm:right-4 sm:h-24" />}
+    </span>
+  );
   return (
-    <li className="flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] bg-white">
-      <button type="button" onClick={onEdit} aria-label={`Edit ${tier.name}`}
-        className="flex w-full flex-1 flex-col text-left hover:bg-pink-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-maroon">
-        <span data-pass={key} className="relative isolate block h-24 w-full overflow-hidden bg-[var(--pass-bg)] [&>svg]:absolute [&>svg]:inset-0 [&>svg]:z-0 [&>svg]:h-full [&>svg]:w-full">
-          <PassArt family={style} colourway={colourway} />
-          {style === "mascot" && <img alt="" src={`/about/mascot-${colourway}.png`} className="absolute bottom-0 right-4 h-20" />}
-          <span className="absolute left-4 top-4 rounded-lg bg-white px-2 py-1 text-xs font-semibold text-ink">
-            {tier.type === "free" ? "Free tier" : "Paid tier"}
-          </span>
+    <ItemCard item={item} media={media} onOpen={actions.opener(item)} onToggle={() => actions.toggle(item)}
+      busy={actions.busyId === item.id} menu={actions.menu(item)}>
+      {yearly && <span className="text-[13px] text-faint">or {formatInr(tier.price_inr_yearly)}/yr</span>}
+      {tier.description && <span className="mt-1 line-clamp-2 text-sm text-muted">{tier.description}</span>}
+      {perks.slice(0, 3).map((perk, i) => (
+        <span key={i} className="mt-1 flex gap-2 text-sm text-ink [overflow-wrap:anywhere]">
+          <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-maroon" />{perk}
         </span>
-        <span className="flex w-full min-w-0 flex-col gap-2 p-5 [overflow-wrap:anywhere]">
-          <span className="font-display text-xl font-bold text-ink">{tier.name}</span>
-          <span className="text-sm font-semibold text-maroon">
-            {tier.type === "free" ? "Free" : `${formatInr(tier.price_inr)}/mo`}
-            {tier.type !== "free" && Number(tier.price_inr_yearly) > 0 && ` · ${formatInr(tier.price_inr_yearly)}/yr`}
-          </span>
-          {tier.description && <span className="line-clamp-2 text-sm text-muted">{tier.description}</span>}
-          {perks.slice(0, 3).map((perk, i) => (
-            <span key={i} className="flex gap-2 text-sm text-ink">
-              <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-maroon" />{perk}
-            </span>
-          ))}
-          {perks.length > 3 && <span className="text-sm text-muted">+{perks.length - 3} more perks</span>}
-        </span>
-      </button>
-      <div className="mx-4 flex items-center justify-between border-t border-neutral-200 py-2">
-        <CardSwitch checked={live} onChange={onToggle} word={live ? "Live" : tier.status === "archived" ? "Archived" : "Draft"}
-          label={`${live ? "Move" : "Publish"} ${tier.name}${live ? " to draft" : ""}`} />
-        <button type="button" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-maroon hover:bg-blush" onClick={onEdit}>
-          <Pencil size={16} /> Edit
-        </button>
-      </div>
-    </li>
+      ))}
+      {perks.length > 3 && <span className="mt-1 text-sm text-muted">+{perks.length - 3} more perks</span>}
+    </ItemCard>
   );
 }

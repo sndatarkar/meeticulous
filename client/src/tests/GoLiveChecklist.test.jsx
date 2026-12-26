@@ -41,7 +41,7 @@ describe('GoLiveChecklist', () => {
   it('shows the money-waiting subtitle on the KYC step', () => {
     renderIt({ kyc: { status: 'none', pending_earnings: 2500, payouts_ready: false } });
     openPanel();
-    expect(screen.getByText(/₹2,500 is waiting — finish KYC to withdraw/i)).toBeInTheDocument();
+    expect(screen.getByText(/₹2,500 is waiting — finish KYC to get paid/i)).toBeInTheDocument();
   });
 
   it('copies the booking link and marks the step done', async () => {

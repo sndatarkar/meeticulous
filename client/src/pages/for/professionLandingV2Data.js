@@ -22,12 +22,10 @@
  *   heroFill    — true → on desktop the hero fills the first screen exactly (below the menu)
  */
 
-import { GOODS_FAQ, REFUND_LINE, WHATSAPP_LINE } from './planFacts.js';
+import { GOODS_FAQ, REFUND_LINE } from './planFacts.js';
 import { ogCard } from '../../config/ogImages.js';
-import { PREMIUM_PER_DAY } from '../../data/plans.js';
+import { PRICES } from '../../data/plans.js';
 import { DEFAULT_THEME_COLOR } from '../../utils/themeUtils.js';
-
-const PER_DAY = Number(PREMIUM_PER_DAY.replace('₹', '')); // the count-up needs a number
 
 export const V2_LANDING = {
   'driving-schools': {
@@ -100,7 +98,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Lesson slots bookable, even after the office shuts' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your school online' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -169,7 +167,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian driving schools run.',
       items: [
-        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any lesson fee. Gateway charges and TDS/TCS apply separately.' },
+        { title: `${PRICES.proCut} appointment commission on Pro`, desc: 'No Meeticulous platform commission on any lesson fee. You pay only the payment charge and tax.' },
         { title: 'Your learners are yours', desc: 'Learner and booking data stays private to your school — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
@@ -179,12 +177,12 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best driving school booking software in India?', a: 'Meeticulous lets learners book car and two-wheeler lessons online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best driving school booking software in India?', a: `Meeticulous lets learners book car and two-wheeler lessons online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can I list different lesson types with different prices?', a: 'Yes. Add each lesson — car, two-wheeler, refresher, highway practice — as its own service with its own duration and price. Learners pick the one they want and a free slot.' },
       { q: 'Can I run several cars at once?', a: 'Not in parallel yet. One account has one calendar, so two cars or two instructors cannot be booked for the same slot. Each car or instructor needs its own account for now.' },
       { q: 'Will it stop learners from skipping a booked lesson?', a: 'No tool can stop every no-show, but paying upfront and getting automatic WhatsApp and email reminders makes a missed lesson far less likely. The fee is already collected, so there is nothing to chase.' },
       { q: 'Do learners need an app or account to book?', a: 'No. Learners open your link, pick a lesson and a slot, and pay. It works straight from your website, Google profile, Instagram or WhatsApp.' },
-      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
     ],
 
   },
@@ -251,7 +249,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Slots booked, even when the sales desk is closed' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your venue online' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -320,7 +318,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian venues run.',
       items: [
-        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any hall booking. Gateway charges and TDS/TCS apply separately.' },
+        { title: `${PRICES.proCut} appointment commission on Pro`, desc: 'No Meeticulous platform commission on any hall booking. You pay only the payment charge and tax.' },
         { title: 'Your clients are yours', desc: 'Organiser and booking data stays private to your venue — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
@@ -330,11 +328,11 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best conference hall booking software in India?', a: 'Meeticulous lets organisers check live availability and book your conference hall, seminar room or boardroom online, pay the fee upfront via UPI or card, and get automatic reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best conference hall booking software in India?', a: `Meeticulous lets organisers check live availability and book your conference hall, seminar room or boardroom online, pay the fee upfront via UPI or card, and get automatic reminders. It syncs with Google Calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can I price my hall by the hour, half day or full day?', a: 'Yes. Add each slot length as its own service with its own price — one hour, a half day, or a full day of up to 8 hours. Organisers book the exact slot and pay upfront.' },
       { q: 'Can I manage several halls on one booking page?', a: 'Not in parallel yet. Meeticulous is built for one bookable space per account: services on one account share a single calendar, so two halls cannot be booked for the same slot. Parallel booking across several halls is on our roadmap; until then a separate account per hall is the workaround. We would rather tell you upfront.' },
       { q: 'Do organisers need an app or account to book?', a: 'No. Organisers open your link, pick a slot, and pay. It works straight from your website, venue listing, Google profile or WhatsApp.' },
-      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
     ],
 
   },
@@ -400,7 +398,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Shoots booked, even while you are mid-session' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your studio online' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -464,7 +462,7 @@ export const V2_LANDING = {
     whyUs: {
       title: 'Built for how Indian studios work.',
       items: [
-        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any shoot. Gateway charges and TDS/TCS apply separately.' },
+        { title: `${PRICES.proCut} appointment commission on Pro`, desc: 'No Meeticulous platform commission on any shoot. You pay only the payment charge and tax.' },
         { title: 'Your clients are yours', desc: 'Client and booking data stays private to your studio — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
@@ -474,11 +472,11 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best photo studio booking software in India?', a: 'Meeticulous lets clients book portrait sessions, product shoots and studio hire online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best photo studio booking software in India?', a: `Meeticulous lets clients book portrait sessions, product shoots and studio hire online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can I rent my studio by the hour and sell shoots too?', a: 'Yes. Add studio hire as an hourly service and each shoot type — portraits, products, family sessions — as its own service with its own duration and price. Everything shares one live calendar, so a studio hire and a shoot cannot run in the same slot.' },
       { q: 'Can I take bookings from my Instagram bio?', a: 'Yes. Meeticulous gives you one booking link you can put in your Instagram bio, website, Google profile or WhatsApp. Clients tap it, choose a slot and pay — no app or sign-up call needed.' },
       { q: 'Will it block my calendar when I am already booked?', a: 'Yes. With Google Calendar sync your busy times are blocked automatically and every new booking is added, so a client can never book a slot you are already on.' },
-      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
     ],
 
   },
@@ -522,7 +520,7 @@ export const V2_LANDING = {
       headlineAccent: 'coaches.',
       headlineTail: 'Clients book without the back-and-forth.',
       subline:
-        'One link for every session. Clients pick a time that works, pay online, and the slot lands on your calendar — so you spend your energy coaching, not scheduling and chasing fees. Pro takes 0% commission on appointments.',
+        `One link for every session. Clients pick a time that works, pay online, and the slot lands on your calendar — so you spend your energy coaching, not scheduling and chasing fees. Pro takes ${PRICES.proCut} commission on appointments.`,
       ctaText: 'Create Your Booking Page',
       microcopy: 'Free to start · No card needed · Live in minutes',
       image: '/images/hero/coach-hero-wide.webp',
@@ -545,7 +543,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Sessions booked, even while you are with a client' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your practice online' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -614,7 +612,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian coaches work.',
       items: [
-        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any session. Gateway charges and TDS/TCS apply separately.' },
+        { title: `${PRICES.proCut} appointment commission on Pro`, desc: 'No Meeticulous platform commission on any session. You pay only the payment charge and tax.' },
         { title: 'Your clients are yours', desc: 'Client and session data stays private to your practice — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
@@ -624,11 +622,11 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best booking software for coaches in India?', a: 'Meeticulous lets clients book coaching and mentoring sessions online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best booking software for coaches in India?', a: `Meeticulous lets clients book coaching and mentoring sessions online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can I offer an intro call and longer paid sessions?', a: 'Yes. Add each offering — an intro session, a one-to-one session, a mock interview — as its own service with its own duration and price. Clients pick the one they want and a free time.' },
       { q: 'Can clients book from LinkedIn or Instagram?', a: 'Yes. You get one booking link to put in your LinkedIn profile, Instagram bio, email signature or WhatsApp. Clients tap it, choose a time and pay — no app or sign-up call needed.' },
       { q: 'Will it stop clients from booking over my other commitments?', a: 'Yes. With Google Calendar sync your busy times are blocked automatically and every new booking is added, so clients only see the times you are really free.' },
-      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
       GOODS_FAQ,
     ],
 
@@ -699,7 +697,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Paid calls booked while you are editing, travelling or asleep' },
       { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To turn your bio link into a bookable page' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -768,7 +766,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian creators earn.',
       items: [
-        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any paid call. Gateway charges and TDS/TCS apply separately.' },
+        { title: `${PRICES.proCut} appointment commission on Pro`, desc: 'No Meeticulous platform commission on any paid call. You pay only the payment charge and tax.' },
         { title: 'Your audience is yours', desc: 'Client and booking data stays private to you — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page before your next upload. No developer, no lock-in.' },
@@ -778,11 +776,11 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best booking software for content creators in India?', a: 'Meeticulous lets you publish one booking page where followers, brands and clients pick a call type and a time, then pay upfront via UPI, card or netbanking. It sends automatic WhatsApp and email reminders, syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best booking software for content creators in India?', a: `Meeticulous lets you publish one booking page where followers, brands and clients pick a call type and a time, then pay upfront via UPI, card or netbanking. It sends automatic WhatsApp and email reminders, syncs with Google Calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can I charge for 1:1 calls with my followers?', a: 'Yes. Add each call type — a content audit, a strategy session, a paid Q&A — as its own service with its own price and duration. People pay when they book, so you are paid before the call starts.' },
       { q: 'Can brands book a discovery call with me?', a: 'Yes. Add a brand or collaboration call as a service and share the link in your media kit or bio. Sponsors choose a slot from your live availability instead of going back and forth over email.' },
       { q: 'Where do I put my booking link?', a: 'Anywhere you already share links — your Instagram bio, YouTube video descriptions, link-in-bio page, newsletter or WhatsApp. People open the link, pick a slot and pay; there is no app for them to install.' },
-      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
       GOODS_FAQ,
     ],
 
@@ -854,7 +852,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Class slots booked, even while you are mid-lesson' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your classes online' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -923,7 +921,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian educators teach.',
       items: [
-        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any class fee. Gateway charges and TDS/TCS apply separately.' },
+        { title: `${PRICES.proCut} appointment commission on Pro`, desc: 'No Meeticulous platform commission on any class fee. You pay only the payment charge and tax.' },
         { title: 'Your students are yours', desc: 'Student and booking data stays private to you — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your class page the same evening. No developer, no lock-in.' },
@@ -933,12 +931,12 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best booking software for educators in India?', a: 'Meeticulous lets students and parents book trial classes, 1:1 sessions and coaching slots online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best booking software for educators in India?', a: `Meeticulous lets students and parents book trial classes, 1:1 sessions and coaching slots online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can parents pay for a class before it starts?', a: 'Yes. The fee is collected when the slot is booked, via UPI, card or netbanking. You are paid before the class, not after a reminder.' },
       { q: 'Can I run group batches or workshops?', a: 'Not yet. Each slot takes one student, so group classes with shared seats are not supported today. It works best for trial classes, 1:1 lessons and doubt sessions.' },
       { q: 'Can I offer a trial class for new students?', a: 'Yes. Add a trial or demo class as its own service with a shorter duration and a lower price. New students book it themselves, with no phone call needed.' },
       { q: 'Does it work for online and in-person classes?', a: 'Yes. Add each class type as a service. You teach it online or in person as you prefer — the booking page handles the slot, the payment and the reminders either way.' },
-      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
       GOODS_FAQ,
     ],
 
@@ -1005,7 +1003,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Lessons and gigs booked, even mid-soundcheck' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your music online' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -1074,7 +1072,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian musicians work.',
       items: [
-        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any lesson or gig advance. Gateway charges and TDS/TCS apply separately.' },
+        { title: `${PRICES.proCut} appointment commission on Pro`, desc: 'No Meeticulous platform commission on any lesson or gig advance. You pay only the payment charge and tax.' },
         { title: 'Your students are yours', desc: 'Student, organiser and booking data stays private to you — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page before your next rehearsal. No developer, no lock-in.' },
@@ -1084,11 +1082,11 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best booking software for musicians in India?', a: 'Meeticulous lets students book music lessons and organisers book gigs online, paying the fee or booking advance upfront via UPI or card. It sends automatic WhatsApp and email reminders, syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best booking software for musicians in India?', a: `Meeticulous lets students book music lessons and organisers book gigs online, paying the fee or booking advance upfront via UPI or card. It sends automatic WhatsApp and email reminders, syncs with Google Calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can I take lesson bookings and gig advances on the same page?', a: 'Yes. Add each as its own service — a 45-minute guitar lesson, a vocal coaching hour, a gig booking advance — each with its own price and duration. The price you list is what they pay at booking, so set the gig service at the advance and collect the rest yourself. A booking holds its own slot, up to 8 hours; block the date in your calendar to keep the full day free.' },
       { q: 'Can I rent out my studio or rehearsal room by the hour?', a: 'Yes. Add studio or jam-room time as an hourly service; people pick the exact slot and pay upfront. The slot locks instantly so it can never be double-booked. Studio hours and your lessons share one calendar.' },
       { q: 'Do students need an app to book?', a: 'No. Students and organisers open your link, pick a slot and pay. It works straight from your Instagram bio, website or WhatsApp.' },
-      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
       GOODS_FAQ,
     ],
 
@@ -1160,7 +1158,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Lessons booked, even while you are mid-class' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your lessons online' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -1229,7 +1227,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian tutors teach.',
       items: [
-        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any lesson. Gateway charges and TDS/TCS apply separately.' },
+        { title: `${PRICES.proCut} appointment commission on Pro`, desc: 'No Meeticulous platform commission on any lesson. You pay only the payment charge and tax.' },
         { title: 'Your learners are yours', desc: 'Learner and booking data stays private to you — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your lesson page the same evening. No developer, no lock-in.' },
@@ -1239,11 +1237,11 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best booking software for language teachers in India?', a: 'Meeticulous lets learners book trial lessons, 1:1 classes and exam-prep sessions online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best booking software for language teachers in India?', a: `Meeticulous lets learners book trial lessons, 1:1 classes and exam-prep sessions online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can learners book a trial lesson?', a: 'Yes. Add a trial lesson as its own service with a shorter duration and a lower price. New learners book and pay for it online, with no messaging needed to find a time.' },
       { q: 'Does it work for online lessons?', a: 'Yes. Add each lesson type as a service with its own price and duration. You teach on whichever video app you already use — the booking page handles the slot, the payment and the reminders.' },
       { q: 'Can I teach more than one language from the same page?', a: 'Yes. Add each language or level — French beginner, German A1, spoken English — as a separate service with its own price, all under one link.' },
-      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
       GOODS_FAQ,
     ],
 
@@ -1310,7 +1308,7 @@ export const V2_LANDING = {
       { to: 24, suffix: '/7', label: 'Room slots booked, even after the front desk clocks off' },
       { to: 0, suffix: '%', label: 'Appointment commission on Pro' },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To put your room online' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
     ],
 
     // ── Why it works — numbered principles ────────────────────────────────────
@@ -1379,7 +1377,7 @@ export const V2_LANDING = {
       eyebrow: 'Why Meeticulous',
       title: 'Built for how Indian spaces run.',
       items: [
-        { title: '0% appointment commission on Pro', desc: 'No Meeticulous platform commission on any booking. Gateway charges and TDS/TCS apply separately.' },
+        { title: `${PRICES.proCut} appointment commission on Pro`, desc: 'No Meeticulous platform commission on any booking. You pay only the payment charge and tax.' },
         { title: 'Your members are yours', desc: 'Member and booking data stays private to your space — encrypted, never sold.' },
         { title: 'UPI, GST & WhatsApp', desc: 'Payments, clear GST on fees and reminders built for India, not bolted on.' },
         { title: 'Live in minutes', desc: 'Set up your booking page the same afternoon. No developer, no lock-in.' },
@@ -1389,11 +1387,11 @@ export const V2_LANDING = {
 
     // ── FAQ (drives FAQPage schema) ───────────────────────────────────────────
     faq: [
-      { q: 'What is the best meeting room booking software for coworking spaces in India?', a: 'Meeticulous lets your members book your meeting room online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best meeting room booking software for coworking spaces in India?', a: `Meeticulous lets your members book your meeting room online, pay the fee upfront via UPI or card, and get automatic WhatsApp and email reminders. It syncs with Google Calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can members book the meeting room by the hour?', a: 'Yes. Add the room as an hourly service, plus a half-day one if you like; members pick the exact slot they need and pay for it upfront. The slot locks instantly so it can never be double-booked.' },
       { q: 'Can I manage several rooms, hot desks or cabins?', a: 'Not in parallel yet. One account has one calendar, so booking one room blocks that time for everything else on the account. Hot desks and day passes are not a good fit today. Each room you rent out needs its own account and link for now.' },
       { q: 'Do members need an app or account to book?', a: 'No. Members open your link, pick a time, and pay. It works straight from your website, Google profile or WhatsApp.' },
-      { q: 'How much does it cost?', a: 'You can start free on Starter with a 9% Meeticulous platform commission per paid booking. Pro costs about ₹3.28 a day (billed yearly) and takes that commission to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free on Starter with a ${PRICES.starterCut} Meeticulous platform commission per paid booking, payment charge and tax included. ${PRICES.proCost} Pro takes that commission to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
     ],
 
   },
@@ -1460,7 +1458,7 @@ export const V2_LANDING = {
     stats: [
       { to: 24, suffix: '/7', label: 'Calls booked, any hour' },
       { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
     ],
 
@@ -1512,11 +1510,11 @@ export const V2_LANDING = {
 
     // ── FAQ (carried over from v1; drives FAQPage schema) ─────────────────────
     faq: [
-      { q: 'What is the best booking and payment software for freelancers in India?', a: 'Meeticulous is built for Indian freelancers — clients book calls online, pay the fee upfront via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best booking and payment software for freelancers in India?', a: `Meeticulous is built for Indian freelancers — clients book calls online, pay the fee upfront via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can I collect an advance payment when a client books?', a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the call. The client pays the full price of the service. To take only an advance, list a service priced at the advance amount and collect the rest yourself.' },
       { q: 'Does it handle clients in other time zones?', a: 'Slots are shown in your time zone, and the page says so. Payments work best for clients in India today.' },
       { q: 'How does it reduce no-shows on discovery calls?', a: 'Automatic email and WhatsApp reminders go out before every call, and making the slot paid means only serious prospects book your time.' },
-      { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
       { q: 'Is it suitable for designers, developers, writers and consultants?', a: 'Yes. Any freelancer who sells booked time — designers, developers, writers, marketers, video editors and consultants — can use Meeticulous to run bookings and payments from one professional link.' },
     ],
 
@@ -1582,7 +1580,7 @@ export const V2_LANDING = {
     stats: [
       { to: 24, suffix: '/7', label: 'Sessions booked, any hour' },
       { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
     ],
 
@@ -1637,7 +1635,7 @@ export const V2_LANDING = {
     faq: [
       {
         q: 'What is the best booking software for fitness trainers and studios in India?',
-        a: 'Meeticulous is built for Indian trainers and studios — clients book sessions online, pay upfront via UPI or card, and get automatic reminders that cut no-shows. Each slot takes one client, and Pro takes 0% Meeticulous platform commission on appointments.',
+        a: `Meeticulous is built for Indian trainers and studios — clients book sessions online, pay upfront via UPI or card, and get automatic reminders that cut no-shows. Each slot takes one client, and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.`,
       },
       {
         q: 'Can I sell prepaid session packages?',
@@ -1781,7 +1779,7 @@ export const V2_LANDING = {
     faq: [
       {
         q: 'What is the best yoga class booking software for instructors in India?',
-        a: 'Meeticulous is built for Indian yoga instructors. Students book trial and private classes from your link, pay upfront by UPI, card or netbanking, and get automatic reminders and a Google Meet link for online classes. Pro takes 0% Meeticulous platform commission on appointments.',
+        a: `Meeticulous is built for Indian yoga instructors. Students book trial and private classes from your link, pay upfront by UPI, card or netbanking, and get automatic reminders and a Google Meet link for online classes. Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.`,
       },
       {
         q: 'Can I offer a free trial class?',
@@ -1801,7 +1799,7 @@ export const V2_LANDING = {
       },
       {
         q: 'How much does it cost?',
-        a: 'You can start free on the Starter plan, which charges 9% per paid booking. Pro costs ₹199 a month or ₹1,199 a year, GST included, with 0% commission on bookings. Students pay a ₹10 Platform Fee, GST included, at checkout for paid classes of ₹300 or more, and gateway charges and TDS/TCS apply separately on both plans.',
+        a: `You can start free on the Starter plan, which charges ${PRICES.starterCut} per paid booking, payment charge and tax included. ${PRICES.proCost} Pro has ${PRICES.proCut} commission on bookings, where you pay only the payment charge and tax. Students pay a ${PRICES.platformFee} Platform Fee, GST included, at checkout for paid classes of ${PRICES.feeFloor} or more, on both plans.`,
       },
       GOODS_FAQ,
     ],
@@ -1924,7 +1922,7 @@ export const V2_LANDING = {
     faq: [
       {
         q: 'What is the best booking and payment software for therapists in India?',
-        a: 'Meeticulous is built for Indian therapists, psychologists and counsellors. Clients book a private session from your link, pay upfront by UPI, card or netbanking, and get automatic reminders and a Google Meet link for online sessions. Pro takes 0% Meeticulous platform commission on appointments.',
+        a: `Meeticulous is built for Indian therapists, psychologists and counsellors. Clients book a private session from your link, pay upfront by UPI, card or netbanking, and get automatic reminders and a Google Meet link for online sessions. Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.`,
       },
       {
         q: 'Can clients pay for therapy sessions in advance?',
@@ -1948,7 +1946,7 @@ export const V2_LANDING = {
       },
       {
         q: 'How much does it cost?',
-        a: 'You can start free on the Starter plan, which charges 9% per paid appointment. Pro costs ₹199 a month or ₹1,199 a year, GST included, with 0% commission on appointments. Clients pay a ₹10 Platform Fee, GST included, on appointments of ₹300 or more, and gateway charges and TDS/TCS apply separately on both plans.',
+        a: `You can start free on the Starter plan, which charges ${PRICES.starterCut} per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro has ${PRICES.proCut} commission on appointments, where you pay only the payment charge and tax. Clients pay a ${PRICES.platformFee} Platform Fee, GST included, on appointments of ${PRICES.feeFloor} or more, on both plans.`,
       },
     ],
   },
@@ -2015,7 +2013,7 @@ export const V2_LANDING = {
     stats: [
       { to: 24, suffix: '/7', label: 'Lessons & demos booked, any hour' },
       { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
     ],
 
@@ -2068,11 +2066,11 @@ export const V2_LANDING = {
     },
 
     faq: [
-      { q: 'What is the best booking software for tutors and coaching classes in India?', a: 'Meeticulous is built for Indian tutors and educators — students and parents book demo classes and 1:1 lessons online, pay the fee upfront via UPI or card, and get automatic reminders that cut no-shows. Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best booking software for tutors and coaching classes in India?', a: `Meeticulous is built for Indian tutors and educators — students and parents book demo classes and 1:1 lessons online, pay the fee upfront via UPI or card, and get automatic reminders that cut no-shows. Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can I collect class fees when students book?', a: 'Yes. Your fee is shown on the booking page and collected at checkout through Razorpay (UPI, cards, netbanking) before the class. Each lesson is booked and paid for on its own.' },
       { q: 'Can I run both batches and 1:1 lessons?', a: 'Not yet. Each slot takes one student, so group batches with shared seats are not supported today. It works best for demo classes and 1:1 lessons.' },
       { q: 'How does it reduce demo-class no-shows?', a: 'Automatic email and WhatsApp reminders go out before every class, and making demos confirmed or paid means only serious students book your time.' },
-      { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
       { q: 'Is it suitable for coaching institutes and online educators?', a: 'Yes, for one teacher’s calendar per account. Tutors, music and language teachers, exam-prep coaches and online educators can take 1:1 bookings and payments from one link. If your institute has several teachers, each one runs their own account and link for now.' },
       GOODS_FAQ,
     ],
@@ -2129,7 +2127,7 @@ export const V2_LANDING = {
     stats: [
       { to: 24, suffix: '/7', label: 'Shoots booked, even between sessions' },
       { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
     ],
 
@@ -2182,7 +2180,7 @@ export const V2_LANDING = {
     },
 
     faq: [
-      { q: 'What is the best booking software for photographers in India?', a: 'Meeticulous is built for Indian photographers — clients book shoots online, pay upfront via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best booking software for photographers in India?', a: `Meeticulous is built for Indian photographers — clients book shoots online, pay upfront via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can I collect payment when a client books?', a: 'Yes. The client pays the full fee at checkout through Razorpay (UPI, cards, netbanking) before the shoot.' },
       { q: 'Does it stop double-booking?', a: 'Yes, slot by slot. The slot locks the moment it is paid for, and Google Calendar busy times are blocked too. To hold a full day, list a full-day service (up to 8 hours) or block the date in your calendar.' },
       { q: 'How does it reduce cancellations and no-shows?', a: 'Requiring payment upfront filters out flaky enquiries, and automatic reminders before every shoot keep confirmed clients showing up.' },
@@ -2253,7 +2251,7 @@ export const V2_LANDING = {
     stats: [
       { to: 24, suffix: '/7', label: 'Consultations booked, any hour' },
       { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
     ],
 
@@ -2306,11 +2304,11 @@ export const V2_LANDING = {
     },
 
     faq: [
-      { q: 'What is the best booking software for event planners in India?', a: 'Meeticulous is built for Indian event planners — clients book consultations online, pay upfront via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best booking software for event planners in India?', a: `Meeticulous is built for Indian event planners — clients book consultations online, pay upfront via UPI or card, and get automatic reminders. It syncs with your calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can clients pay an advance to hold their date?', a: 'Clients pay the full price of the service when they book, through Razorpay (UPI, cards, netbanking). To take only an advance, list a service priced at the advance amount and collect the rest yourself. The booking holds its own time slot, up to 8 hours.' },
       { q: 'Does it prevent double-booking peak dates?', a: 'It prevents double-booked slots. The slot locks the moment it is paid for, and Google Calendar busy times are blocked too. To hold a full day, list a full-day service (up to 8 hours) or block the date in your calendar.' },
       { q: 'How does it reduce no-shows for planning meetings?', a: 'Automatic email and WhatsApp reminders go out before every consultation, and paid consultations mean serious clients actually attend.' },
-      { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
       { q: 'Is it suitable for wedding planners and decorators?', a: 'Yes. Wedding and event planners, decorators, caterers and venue managers can all use Meeticulous for consultation bookings and payments from one link.' },
     ],
   },
@@ -2377,7 +2375,7 @@ export const V2_LANDING = {
     stats: [
       { to: 24, suffix: '/7', label: 'Discovery calls booked, any hour' },
       { to: 0, suffix: '%', label: 'Meeticulous platform commission on Pro appointments' },
-      { to: PER_DAY, prefix: '₹', suffix: '/day', label: 'For the top, unlimited plan' },
+      { to: 0, prefix: '₹', label: `To start. Then ${PRICES.starterCut} of each paid appointment` },
       { to: 5, prefix: '< ', suffix: ' min', label: 'To go live with your page' },
     ],
 
@@ -2430,11 +2428,11 @@ export const V2_LANDING = {
     },
 
     faq: [
-      { q: 'What is the best booking software for agencies and studios in India?', a: 'Meeticulous is built for Indian agencies and studios — prospects book discovery calls online, pay for paid sessions upfront via UPI or card, and get automatic reminders. It syncs with Google Calendar and Pro takes 0% Meeticulous platform commission on appointments.' },
+      { q: 'What is the best booking software for agencies and studios in India?', a: `Meeticulous is built for Indian agencies and studios — prospects book discovery calls online, pay for paid sessions upfront via UPI or card, and get automatic reminders. It syncs with Google Calendar and Pro takes ${PRICES.proCut} Meeticulous platform commission on appointments.` },
       { q: 'Can I route calls to different team members?', a: 'Not yet. Meeticulous is built for one bookable calendar per account, so team routing and multiple team members on one page are not available today. Each person who takes calls can run their own account and booking link.' },
       { q: 'Can I charge for paid strategy sessions or audits?', a: 'Yes. You can offer free discovery calls and paid sessions side by side, collecting fees at checkout through Razorpay.' },
       { q: 'Can I filter out unqualified leads?', a: 'Yes. Making strategy slots paid filters out tyre-kickers before they ever reach your calendar.' },
-      { q: 'How much does it cost?', a: 'You can start free with a 9% commission per paid appointment. Pro costs about ₹3.28 a day (billed yearly) and takes Meeticulous platform commission on appointments to 0%; gateway charges and TDS/TCS apply separately.' },
+      { q: 'How much does it cost?', a: `You can start free with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. ${PRICES.proCost} Pro takes Meeticulous platform commission on appointments to ${PRICES.proCut}; on Pro, you pay only the payment charge and tax.` },
       { q: 'Is it suitable for design, marketing and dev studios?', a: 'Yes. Design, branding, marketing, development and creative studios can use Meeticulous to take discovery calls and collect payments from one link, with one calendar per account.' },
     ],
   },

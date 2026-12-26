@@ -4,11 +4,12 @@ import { SITE_URL, marketingEntityJsonLd } from "../utils/seo";
 import PageByline from "../components/common/PageByline";
 import useAboutMotion from "../components/about/useAboutMotion";
 import HeroV2 from "../components/about/HeroV2";
-import { ProblemSection, MissionBand, DifferenceSection } from "../components/about/StorySections";
+import { ProblemSection, CompareSection, MissionBand } from "../components/about/StorySections";
 import HostQuotes from "../components/about/HostQuotes";
 import FaqAccordion from "../components/about/FaqAccordion";
-import TeamMasonry from "../components/about/TeamMasonry";
+import TeamRow from "../components/about/TeamRow";
 import BeliefGrid from "../components/about/BeliefGrid";
+import FeeReceipt from "../components/about/FeeReceipt";
 import WorkGallery from "../components/about/WorkGallery";
 import { faq } from "../components/about/aboutContent";
 // Removed (2026-10 About rework): LogoMarquee (third-party brand logos implied
@@ -45,19 +46,21 @@ export default function About() {
         canonical={`${SITE_URL}/about`}
         jsonLd={JSON_LD}
       />
-      {/* Sequence: Hero → Why we built it → Mission → How we're different →
-          Team → Gallery (polaroid line) → Beliefs → Host quotes → FAQ.
-          ("Who it's for" and the closing "Make your time bookable." CTA were
-          removed 2026-10-31 at the owner's request; Beliefs moved after Team.) */}
+      {/* Sequence: Hero → Old way / smoother way → Host quotes → Mission + facts → Promises →
+          Fee receipt → Team → Gallery (polaroid line) → Founder's letter + prints → FAQ.
+          The letter moved from under the hero to just above the FAQ (founder, 2026-12-24); the
+          hero's "More about us" button still goes to it. ("Who it's for", the "how we're
+          different" cards and the closing CTA were removed earlier at the owner's request.) */}
       <HeroV2 />
-      <ProblemSection />
-      <MissionBand />
-      <DifferenceSection />
-      <TeamMasonry />
-      <WorkGallery />
-      <BeliefGrid />
+      <CompareSection />
       <HostQuotes />
+      <MissionBand />
+      <BeliefGrid />
+      <FeeReceipt />
+      <TeamRow />
+      <WorkGallery />
       <PageByline className="" />
+      <ProblemSection />
       <FaqAccordion />
     </div>
   );

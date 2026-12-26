@@ -6,6 +6,7 @@ import { FOUNDER } from '../../data/pageReviews';
 import { TESTIMONIALS } from '../../data/testimonials';
 import { cleanSlug, saveHeroSlug } from '../../utils/heroSlug';
 import { ICON_LINKEDIN, ICON_X } from './shareIcons';
+import { PRICES } from '../../data/plans.js';
 
 // The section being read is the last heading above this line (px from the top).
 const READING_LINE = 120;
@@ -143,7 +144,7 @@ export const AuthorCard = () => (
         ))}
       </div>
       <p className="text-[13px] leading-relaxed text-ink">
-        He is Founder and CEO of Meeticulous, building appointment booking with 0% appointment commission on Pro for
+        He is Founder and CEO of Meeticulous, building appointment booking with {PRICES.proCut} appointment commission on Pro for
         coaches, clinics, consultants and independent professionals. Writes about Time and Money.
       </p>
     </div>
@@ -155,7 +156,7 @@ export const BlogInlineAd = () => (
   <Link to="/become-a-host" className="bp-inad">
     <span className="bp-inad__text">
       <span className="font-display text-[26px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[32px]">
-        Stop chasing DMs. <em className="whitespace-nowrap font-serif text-[1.08em] font-normal italic text-pink">Get booked.</em>
+        Stop chasing DMs. <span className="whitespace-nowrap text-pink">Get booked.</span>
       </span>
       <span className="mt-2 text-[15px] leading-snug text-blush">One link for your bookings, payments and reminders. Free to start.</span>
       <span className="bp-inad__cta">Get your booking link <ArrowRight size={18} aria-hidden="true" /></span>
@@ -166,7 +167,7 @@ export const BlogInlineAd = () => (
 
 // A real host's words (data/testimonials.js), not a host count or a result we can't show.
 const PROOF = TESTIMONIALS.find((t) => t.name === 'Vishal Chaware') || TESTIMONIALS[0];
-const TICKS = ['Google Calendar sync', 'Paid before the call, by UPI or card', '0% appointment commission on Pro'];
+const TICKS = ['Google Calendar sync', 'Paid before the call, by UPI or card', `${PRICES.proCut} appointment commission on Pro`];
 
 export const BlogAd = () => {
   const [slug, setSlug] = useState('');

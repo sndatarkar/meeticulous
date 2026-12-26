@@ -10,6 +10,8 @@ import {
 import { submitEnterpriseLead } from '../../../services/api'
 import { analytics, EVENTS } from '../../../services/analytics'
 import MeetDropdown from '../../../components/ui/MeetDropdown'
+import useFieldErrors, { FieldError, FieldErrors, useFieldError } from '../../../components/dashboard/ui/fieldErrors'
+import { callPhone, CALL_PHONE_HINT } from '../../../utils/phone'
 
 const initialFormData = {
   name: '',
@@ -31,7 +33,7 @@ export function toLeadPayload(f) {
   return {
     orgName: f.organizationName,
     email: f.businessEmail,
-    phone: f.phone,
+    phone: callPhone(f.phone) || f.phone,
     website: f.website,
     industry: f.industry,
     teamSize: f.teamSize,
@@ -76,8 +78,13 @@ export function EnterpriseForm() {
     }))
   }
 
+  const fields = useFieldErrors(() => ({
+    phone: formData.phone.trim() && !callPhone(formData.phone) && CALL_PHONE_HINT,
+  }))
+
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (fields.stop(event.currentTarget)) return
     setIsSubmitting(true)
     setSubmitError('')
 
@@ -177,9 +184,11 @@ export function EnterpriseForm() {
               </button>
             </div>
           ) : (
+            <FieldErrors value={fields}>
             <form
               className="enterpriseForm"
               onSubmit={handleSubmit}
+              onInput={fields.onInput}
               noValidate
             >
               <div className="enterpriseForm__fields">
@@ -206,7 +215,6 @@ export function EnterpriseForm() {
                 <FormField
                   label="Website"
                   name="website"
-                  type="url"
                   value={formData.website}
                   onChange={handleChange}
                   placeholder="https://example.com"
@@ -349,6 +357,7 @@ export function EnterpriseForm() {
                 )}
               </button>
             </form>
+            </FieldErrors>
           )}
         </motion.div>
       </div>
@@ -366,6 +375,7 @@ function FormField({
   required = false,
   fullWidth = false,
 }) {
+  const error = useFieldError(name)
   return (
     <div
       className={`enterpriseFormField ${
@@ -389,7 +399,10 @@ function FormField({
         placeholder={placeholder}
         required={required}
         autoComplete="off"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${name}-error` : undefined}
       />
+      <FieldError id={name} />
     </div>
   )
 }

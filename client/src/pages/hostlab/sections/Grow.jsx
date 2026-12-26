@@ -165,7 +165,7 @@ const SocialProof = () => {
             <li key={t.id} className="flex items-start gap-2 px-2.5 py-2 max-lg:px-3.5 max-lg:py-3">
               <Quote className="mt-0.5 h-4 w-4 shrink-0 text-maroon/50" strokeWidth={2.4} />
               <div className="min-w-0 flex-1">
-                <p className="text-[11.5px] font-medium italic text-ink/80">{t.quote}</p>
+                <p className="text-[11.5px] font-medium text-ink/80">{t.quote}</p>
                 <p className="mt-0.5 text-[10.5px] font-bold text-ink/55">— {t.author_name}, {t.author_role}</p>
               </div>
               <div className="flex shrink-0 gap-1">

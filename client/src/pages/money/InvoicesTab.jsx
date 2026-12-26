@@ -1,9 +1,9 @@
 // Money › Invoices & tax (Kept).
-// Tax: the TDS / TCS already withheld from this host's payouts, FY-scoped (1 Apr–31 Mar,
+// Tax: the TDS / TCS already withheld for this host, FY-scoped (1 Apr–31 Mar,
 // computed server-side in /vendor/intelligence/money). Presentation of persisted
 // withholding only — no amount is derived here, so no CA sign-off is involved.
 // Invoices: GST invoices the host is the BUYER of (plan renewals + bookings they paid
-// for), same data and download link as the old Invoices page.
+// for) and credit notes issued to them when a booking is refunded, same data and download link as the old Invoices page.
 import { useCallback, useEffect, useState } from 'react';
 import { Download, FileText } from 'lucide-react';
 import { getIntelligenceMoney, getMyInvoices, invoiceUrl } from '../../services/api';
@@ -29,7 +29,7 @@ const TaxPanel = () => {
   return (
     <Panel title="Tax withheld" subtitle={w?.fyLabel || 'This financial year'} flush={lines.length > 0}>
       {w === null && <p className="mb-0 text-[14px] text-muted">Tax figures aren&apos;t available right now. Your payouts aren&apos;t affected.</p>}
-      {w && !lines.length && <p className="mb-0 text-[14px] text-muted">No tax has been withheld from your payouts this financial year.</p>}
+      {w && !lines.length && <p className="mb-0 text-[14px] text-muted">No tax has been withheld on your bookings this financial year.</p>}
       {lines.length > 0 && (
         <>
           <ul>
@@ -54,7 +54,9 @@ const TaxPanel = () => {
 };
 
 const InvoiceRow = ({ inv, first }) => {
-  const plan = inv.source_type === 'subscription';
+  const label = inv.credit_note
+    ? `Credit note · ${inv.source_type === 'commission' ? 'commission on a refunded booking' : 'platform fee refunded'}`
+    : inv.source_type === 'subscription' ? 'Plan renewal' : 'Booking you paid for';
   return (
     <li>
       <a href={invoiceUrl(inv.id, inv.access_token)} target="_blank" rel="noreferrer"
@@ -62,10 +64,10 @@ const InvoiceRow = ({ inv, first }) => {
         <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blush text-maroon"><FileText className="h-[18px] w-[18px]" strokeWidth={2} /></span>
         <span className={cn('flex min-h-[64px] min-w-0 flex-1 items-center gap-3 py-3 pr-4 sm:pr-5', !first && 'border-t border-neutral-200')}>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px] font-semibold text-ink lg:text-[15px]">{plan ? 'Plan renewal' : 'Booking you paid for'}</span>
+            <span className="block truncate text-[14px] font-semibold text-ink lg:text-[15px]">{label}</span>
             <span className="block truncate text-[12.5px] text-muted lg:text-[13.5px]">{fmtDay(inv.issued_at)} · {inv.invoice_number}</span>
           </span>
-          <span className="shrink-0 font-display text-[15px] font-extrabold tabular-nums text-ink lg:text-[16px]">{money(inv.total)}</span>
+          <span className="shrink-0 font-display text-[15px] font-extrabold tabular-nums text-ink lg:text-[16px]">{inv.credit_note && '−'}{money(inv.total)}</span>
           <Download aria-label="Download" className="h-[18px] w-[18px] shrink-0 text-maroon" strokeWidth={2.2} />
         </span>
       </a>

@@ -76,7 +76,7 @@ const FAQ = [
   { q: 'What does a member get?', a: 'The perks you list, the community posts you mark for their tier (higher tiers also see posts for lower tiers), and a member pass with a member number that stays theirs.' },
   { q: 'Can I cap a tier?', a: 'Yes. Set a seat cap and the tier page shows how many seats are left once only a few remain. Someone who has already paid is never turned away.' },
   { q: 'What happens if a payment fails?', a: 'The membership shows Payment due and the member keeps access for three days past the end of the period.' },
-  { q: 'How much commission do you take?', a: `${STARTER_GOODS_COMMISSION_PCT}% on ${FREE_PLAN.name} and ${PRO_GOODS_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, everything included. The gateway fee and TDS/TCS are on us, and members pay exactly your tier price with no Platform Fee.` },
+  { q: 'How much commission do you take?', a: `${STARTER_GOODS_COMMISSION_PCT}% on ${FREE_PLAN.name} and ${PRO_GOODS_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, everything included. The gateway fee and TDS/TCS are included in the commission, and members pay exactly your tier price with no Platform Fee.` },
   { q: 'Do I need KYC?', a: 'For paid tiers, yes: approved KYC with your PAN, plus your GSTIN if you are GST registered. Free tiers work without it.' },
   { q: 'When do I get paid?', a: 'Each payment is held for 7 days after the member pays, then sent to your bank automatically. Your KYC needs to be approved and your payout account active first.' },
   { q: 'Can a member get a refund?', a: 'No, memberships are not refundable. A member can cancel at any time and keeps access until the period they paid for ends. A charge made by mistake, such as a double charge or one after a cancellation took effect, is returned, as set out in our refund policy.' },
@@ -193,7 +193,7 @@ export default function MembershipsFeature() {
           <div>
             <nav aria-label="Breadcrumb" className="text-xs text-white/75">
               <Link to="/" className="text-white/75 hover:text-white hover:no-underline">Home</Link>
-              <span aria-hidden className="mx-2">/</span><span>Features</span>
+              <span aria-hidden className="mx-2">/</span><Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span><span aria-current="page" className="text-white">Memberships</span>
             </nav>
             <Reveal as="h1" instant className="mt-4 font-display text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold leading-[1] tracking-[-0.035em] text-white">

@@ -2,9 +2,10 @@ import { Link } from "react-router-dom";
 import { Clock, FileCheck, Link2, Share2, Sparkles } from "lucide-react";
 import { AUDIENCES, HomeLayout, PROBLEMS, TRUST, faqJsonLd } from "./Home";
 import Reveal from "../components/home/Reveal";
+import { PriceScene } from "../components/home/ProblemTabs";
 import { pickTestimonials } from "../data/testimonials";
 import { CHECKED_LABEL, COMPETITORS } from "../data/competitors";
-import { PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
+import { PRICES, PREMIUM_PLAN, STARTER_COMMISSION_PCT } from "../data/plans";
 import { SITE_URL, marketingEntityJsonLd } from "../utils/seo";
 import { ogCard } from "../config/ogImages";
 
@@ -23,15 +24,16 @@ const PRO_MONTH = inr(PREMIUM_PLAN.monthly);
 const { calendly, zoho, topmate } = COMPETITORS;
 
 // Laid over PROBLEMS in order, so each card keeps that card's colour and glyph.
+// Shown as tabs: `tab` is the short label, `scene` the picture in ProblemTabs.
 const FEATURES = [
-  { title: "Online booking page", fixes: ["Clients book at any hour from one link.", "It shows your services, prices and open slots."], link: { to: "/features/booking-pages", label: "Booking pages" } },
-  { title: "Payment while booking", fixes: ["Clients pay by UPI, card or netbanking.", "The slot is confirmed once the payment goes through."], link: { to: "/features/payments", label: "Payments" } },
-  { title: "Automatic reminders", fixes: ["Email reminders 24 hours and 1 hour before.", "WhatsApp reminders on every Pro booking."], link: { to: "/features/notifications", label: "Reminders" } },
-  { title: "Service pages written by AI", fixes: ["Type a service name and AI drafts the page.", "10 drafts a month on Starter, no monthly limit on Pro."], link: { to: "/features/booking-pages", label: "Booking pages" } },
-  { title: "Google Calendar sync", fixes: ["Times you are busy are hidden from clients.", "Online bookings land on your calendar with a Meet link."], link: { to: "/features/google-calendar", label: "Google Calendar" } },
-  { title: "Client list and follow-ups", fixes: ["Your client list builds itself from bookings.", "A rebooking nudge on day 3, and day 21 on Pro."], link: { to: "/features/client-management", label: "Client management" } },
-  { title: "Your hours, your rules", fixes: ["Set weekly hours, days off and gaps between sessions.", "Clients see your refund policy before they pay."], link: { to: "/features/availability", label: "Availability" } },
-  { title: "Prices in rupees", fixes: [`Starter has no monthly fee. We take ${STARTER_COMMISSION_PCT}% when you get paid for an appointment.`, `Pro is ${PRO_YEAR} a year, with 0% platform commission on appointments.`], link: { to: "/pricing", label: "Pricing" } },
+  { title: "Online booking page", tab: "Booking page", scene: "page", fixes: ["Clients book at any hour from one link.", "It shows your services, prices and open slots."], link: { to: "/features/booking-pages", label: "Booking pages" } },
+  { title: "Payment while booking", tab: "Payments", scene: "pay", fixes: ["Clients pay by UPI, card or netbanking.", "The slot is confirmed once the payment goes through."], link: { to: "/features/payments", label: "Payments" } },
+  { title: "Automatic reminders", tab: "Reminders", scene: "remind", fixes: ["Email reminders 24 hours and 1 hour before.", "WhatsApp reminders on every Pro booking."], link: { to: "/features/notifications", label: "Reminders" } },
+  { title: "Service pages written by AI", tab: "AI service pages", scene: "ai", fixes: ["Type a service name and AI drafts the page.", "10 drafts a month on Starter, no monthly limit on Pro."], link: { to: "/features/booking-pages", label: "Booking pages" } },
+  { title: "Google Calendar sync", tab: "Google Calendar", scene: "calendar", fixes: ["Times you are busy are hidden from clients.", "Online bookings land on your calendar with a Meet link."], link: { to: "/features/google-calendar", label: "Google Calendar" } },
+  { title: "Client list and follow-ups", tab: "Follow-ups", scene: "clients", fixes: ["Your client list builds itself from bookings.", "A rebooking nudge on day 3, and day 21 on Pro."], link: { to: "/features/client-management", label: "Client management" } },
+  { title: "Your hours, your rules", tab: "Your hours", scene: "hours", fixes: ["Set weekly hours, days off and gaps between sessions.", "Clients see your refund policy before they pay."], link: { to: "/features/availability", label: "Availability" } },
+  { title: "Prices in rupees", tab: "Prices", scene: "prices", fixes: [`Starter has no monthly fee. We take ${STARTER_COMMISSION_PCT}% when you get paid for an appointment, payment charge and tax included.`, `Pro is ${PRO_YEAR} a year, with ${PRICES.proCut} platform commission on appointments.`], link: { to: "/pricing", label: "Pricing" } },
 ];
 
 // Laid over AUDIENCES in order (same colours). `learnMore` must be a real /for/ page.
@@ -64,12 +66,12 @@ const STEPS = [
 ];
 
 export const FAQ = [
-  { q: "Is there free appointment booking software in India?", a: `Yes. Meeticulous Starter has no monthly fee and unlimited bookings. It takes ${STARTER_COMMISSION_PCT}% of a paid appointment. Calendly and Zoho Bookings also have free plans with their own limits.` },
-  { q: "How much does appointment booking software cost?", a: `Meeticulous starts at ₹0 with ${STARTER_COMMISSION_PCT}% on paid appointments. Pro is ${PRO_YEAR} a year or ${PRO_MONTH} a month, GST included, with 0% platform commission on appointments. If you earn ₹10,000 a month from appointments, Starter costs ${inr((10000 * 12 * STARTER_COMMISSION_PCT) / 100)} a year. The payment gateway fee and any statutory taxes are separate.` },
+  { q: "Is there free appointment booking software in India?", a: `Yes. Meeticulous Starter has no monthly fee and unlimited bookings. It takes ${STARTER_COMMISSION_PCT}% of a paid appointment, payment charge and tax included. Calendly and Zoho Bookings also have free plans with their own limits.` },
+  { q: "How much does appointment booking software cost?", a: `Meeticulous starts at ₹0 with ${STARTER_COMMISSION_PCT}% on paid appointments, payment charge and tax included. Pro is ${PRO_YEAR} a year (${PRICES.founding} for the first ${PRICES.foundingPlaces} customers) or ${PRO_MONTH} a month, GST included, with ${PRICES.proCut} platform commission on appointments. If you earn ₹10,000 a month from appointments, Starter costs ${inr((10000 * 12 * STARTER_COMMISSION_PCT) / 100)} a year. On Pro, the payment charge and tax are separate.` },
   { q: "Is Meeticulous an appointment booking app?", a: "Yes, one that runs in your browser. You and your clients open it on a phone or computer, with nothing to install. There is no separate Android or iPhone app." },
   { q: "Can clients pay by UPI when they book an appointment?", a: "Yes, on Meeticulous. UPI is part of checkout, along with cards and netbanking. The booking is confirmed once the payment goes through." },
   { q: "Does Calendly accept UPI?", a: "No. Calendly takes payments through Stripe or PayPal on its paid plans." },
-  { q: "Are WhatsApp reminders free?", a: "They are free for your first 14 days of bookings on Starter, then your clients get email reminders. Pro sends WhatsApp reminders on every booking." },
+  { q: "Are WhatsApp reminders free?", a: `${PRICES.starterWhatsApp} Pro sends WhatsApp reminders on every booking.` },
   { q: "How do I stop no-shows?", a: "Ask for payment upfront, send reminders a day and an hour before, and show your refund rules before checkout. Meeticulous does all three." },
   { q: "Can I use it for in-person appointments?", a: "Yes. Set a service as online, in person or both." },
   { q: "Can AI write my service page?", a: "Yes. Type the service name and AI drafts the text. You check it, change what you like and set the price yourself." },
@@ -83,7 +85,7 @@ const COMPARE_ROWS = [
   ["Best for", "Solo professionals with their own clients", "Meetings and teams", "Businesses using Zoho", "Creators selling to an audience"],
   ["Free plan", "Yes: unlimited bookings", calendly.freePlan, zoho.freePlan, topmate.freePlan],
   ["Paid plan", `${PRO_YEAR} a year, GST included`, calendly.paidFrom, zoho.paidFrom, topmate.paidFrom],
-  ["Commission on appointments", `${STARTER_COMMISSION_PCT}% on Starter, 0% on Pro appointments`, calendly.commission, zoho.commission, topmate.commission],
+  ["Commission on appointments", `${STARTER_COMMISSION_PCT}% on Starter, ${PRICES.proCut} on Pro appointments`, calendly.commission, zoho.commission, topmate.commission],
   ["Client payments", "UPI, cards and netbanking", calendly.payments, zoho.payments, topmate.payments],
 ];
 
@@ -201,6 +203,8 @@ const CONTENT = {
     ),
   },
   problems: {
+    tabs: true,
+    prices: <PriceScene starterPct={STARTER_COMMISSION_PCT} proYear={PRO_YEAR} />,
     title: "What is appointment",
     accent: "booking software?",
     sub: "It lets clients see when you are free and book a time online, without messaging you first. It checks your calendar, confirms the slot and sends reminders. Paid appointment booking adds one step: the client pays while booking, so a slot is far less likely to be forgotten. Here is what good software should do.",
@@ -220,7 +224,7 @@ const CONTENT = {
   pricing: {
     title: "How much does booking",
     accent: "software cost?",
-    sub: `Meeticulous starts at ₹0. On Starter you pay ${STARTER_COMMISSION_PCT}% of an appointment only when you get paid. Pro is ${PRO_YEAR} a year or ${PRO_MONTH} a month, GST included, with 0% platform commission on appointments.`,
+    sub: `Meeticulous starts at ₹0. On Starter you pay ${STARTER_COMMISSION_PCT}% of an appointment only when you get paid, and it covers the payment charge, GST, TDS and TCS. Pro is ${PRO_YEAR} a year (${PRICES.founding} for the first ${PRICES.foundingPlaces} customers) or ${PRO_MONTH} a month, GST included, with ${PRICES.proCut} platform commission on appointments.`,
   },
   trust: {
     title: "How to set up",

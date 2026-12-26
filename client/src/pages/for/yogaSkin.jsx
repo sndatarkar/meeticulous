@@ -11,7 +11,7 @@
 //   · real impact: figures at the heart of a lotus
 //   · testimonials: arched studio windows with a low sun
 //   · with/without: a tangled line against an even breath
-//   · pricing: arch-topped studio passes
+//   · pricing: the shared plan cards
 //   · FAQ: a lotus that opens with the answer
 // No hover lift anywhere. Colours only from --v2-* (forest and lime).
 
@@ -154,10 +154,6 @@ function LotusFigure({ children }) {
   );
 }
 
-/* Lotus stamped at the top of a studio pass. */
-function PassDecor() {
-  return <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-7 -translate-x-1/2" style={{ color: CTA }}><Lotus className="h-11 w-12" fill="var(--v2-wash)" /></span>;
-}
 
 /* ── FAQ: the lotus opens with the answer ── */
 function LotusFaq({ items }) {
@@ -327,8 +323,8 @@ export default function YogaSections({ data, wrap, Counter, routeStart }) {
         </div>
       </section>
 
-      {/* ════════ PRICING — arch-topped studio passes ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={PassDecor} decorFeatured cardClass={`yoga-pass ${BORDER} pt-20`} lift={false} />
+      {/* ════════ PRICING — the shared plan cards ════════ */}
+      <V2Pricing cardClass={BORDER} />
 
       {/* ════════ ABOUT ════════ */}
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" cardClass={`rounded-2xl ${BORDER}`} cardsOnLeft />

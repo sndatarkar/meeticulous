@@ -46,10 +46,10 @@ import {
 import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
-import IconArt from '../../components/common/IconArt';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN, PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import meetLogo from '../enterprise-v2/assets/logo/meet.svg';
 import calendarLogo from '../enterprise-v2/assets/logo/calendar.svg';
@@ -62,12 +62,11 @@ import './forTheme.css';
 import { ServiceCards, StepScene } from './handParts';
 import { tabKeys } from './tabKeys';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const WHATSAPP_LOGO = '/for/astrologers/whatsapp.svg'; // green WhatsApp mark (public asset)
 
 const START = '/become-a-host';      // real host signup funnel
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian astrologers'];
@@ -102,7 +101,7 @@ const TOOLS = [
 
 // Night-sky impact band — honest, verifiable (no fabricated client counts).
 const IMPACT_STATS = [
-  { value: '0%', desc: 'Meeticulous platform commission on paid appointments, on Pro.', icon: BadgePercent },
+  { value: PRICES.proCut, desc: 'Meeticulous platform commission on paid appointments, on Pro.', icon: BadgePercent },
   { value: '< 5 min', desc: 'To set up your services and go live with your own page.', icon: Sparkles },
   { value: '24/7', desc: 'Seekers book a reading any time — no phone, no waiting.', icon: CalendarCheck },
 ];
@@ -124,7 +123,7 @@ const WHY = [
 
 // Honest trust strip — verifiable facts only, NOT fabricated reading counts.
 const TRUST_STRIP = [
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
   { icon: Receipt, value: 'Clear GST', label: 'GST invoice for the Meeticulous platform fee' },
   { icon: Lock, value: 'UPI + Cards', label: 'Razorpay signature-verified payments' },
   { icon: MapPin, value: 'Made in India', label: 'Encrypted in transit and at rest · DPDP Act 2023' },
@@ -140,7 +139,7 @@ const FAQ = [
   { q: 'Can I manage multiple services?', a: 'Yes. Create as many services as you need — horoscope readings, love and career guidance, Vastu, numerology, puja and remedies — each with its own duration, price and availability.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and hours, and your booking page is ready to share — your clients need nothing more than the link.' },
   { q: 'Can I manage more than one astrologer?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two astrologers cannot be booked for the same slot, and bookings are not assigned to a team member. Until team scheduling ships, each astrologer can run their own account and booking link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -164,16 +163,6 @@ function Sunburst() {
 /* Clouds across the sky; gone on a clear night. */
 function Clouds() {
   return <svg aria-hidden="true" viewBox="0 0 640 120" preserveAspectRatio="xMidYMid slice" className="absolute inset-x-0 top-0 h-20 w-full" fill="rgba(255,255,255,0.13)"><path d="M-10 70c0-24 34-32 48-14 12-28 60-24 64 6 26-6 40 24 18 34H-10ZM250 52c0-26 38-34 52-14 14-30 68-24 70 8 30-6 42 28 18 36H264c-18 0-22-22-14-30ZM500 78c0-22 34-30 46-12 14-26 58-20 62 8 26-6 40 24 22 34H512c-16 0-20-22-12-30Z" /></svg>;
-}
-/* A chart of the heavens across the top of a plan. */
-function StarChart({ pro }) {
-  const c = pro ? 'var(--ca-accent)' : 'var(--ca-primary)';
-  return (
-    <svg aria-hidden="true" viewBox="0 0 300 110" className="relative mx-auto mb-3 block h-[68px] w-full" fill="none" stroke={c}>
-      <circle cx="150" cy="55" r="52" strokeWidth="2.5" /><circle cx="150" cy="55" r="36" strokeWidth="1.5" strokeDasharray="2 5" /><path d="M150 3v104M98 55h104M113 18l74 74M187 18l-74 74" strokeWidth="1" opacity=".5" />
-      <path d="m126 36 20 14 26-16 8 34-34 20" strokeWidth="2" /><g fill={c} stroke="none">{[[126, 36], [146, 50], [172, 34], [180, 68], [146, 88], [40, 30], [66, 78], [246, 24], [266, 76]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="4" />)}</g>
-    </svg>
-  );
 }
 
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
@@ -228,6 +217,7 @@ function TestimonialPicker() {
           >
             <span aria-hidden className="font-heading text-4xl leading-none" style={{ color: 'color-mix(in srgb, var(--ca-accent) 60%, white)' }}>&ldquo;</span>
             <blockquote className="text-[16px] leading-relaxed text-[color:var(--ca-ink)] sm:text-[17px]">{t.quote}</blockquote>
+            {t.note && <p className="mt-2 text-xs opacity-70">{t.note}</p>}
             <figcaption className="mt-3 border-t border-black/[0.06] pt-3">
               <div className="font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{t.name}</div>
               <div className="text-[13px] text-slate-600">{t.role}</div>
@@ -315,12 +305,11 @@ function FaqAccordion() {
 
 export default function Astrologers() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/astrologers`;
   const seo = {
     title: 'Appointment Booking Software for Astrologers | Meeticulous',
-    description: 'Appointment booking software for astrologers and tarot readers in India. Seekers book readings online, fees upfront. 0% appointment commission on Pro.',
+    description: `Appointment booking software for astrologers and tarot readers in India. Seekers book readings online, fees upfront. ${PRICES.proCut} appointment commission on Pro.`,
     keywords: 'appointment booking software for astrologers, astrology consultation booking, book astrology reading online, tarot booking software, numerology appointment scheduling, Vedic astrologer booking page India, astrologer scheduling software',
     ogTitle: 'Your astrology practice runs on readings. Let Meeticulous run the bookings.',
     ogDescription: 'Seekers book readings, pay upfront and get WhatsApp reminders — automatically. The booking page every astrologer in India should already have.',
@@ -337,10 +326,7 @@ export default function Astrologers() {
     serviceType: 'Appointment booking software for astrologers and Vedic consultants',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Celestial cosmic-violet + gold. Legacy --ca-* names kept (shared classNames depend on them).
@@ -423,7 +409,7 @@ export default function Astrologers() {
                 <span style={{ color: 'var(--ca-primary)' }}>astrologers.</span> Paid before the reading.
               </Reveal>
               <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
-                Meeticulous is appointment booking software for astrologers — seekers book and pay for readings online, while WhatsApp reminders and one calm dashboard handle the rest.
+                Meeticulous is appointment booking software for astrologers — seekers book and pay for readings online, while WhatsApp reminders and one dashboard handle the rest.
               </Reveal>
               <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
                 <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
@@ -610,74 +596,20 @@ export default function Astrologers() {
         </div>
       </section>
 
-      {/* ═══════════════ 9 · PRICING (two starlit cards + toggle) ═══════════════ */}
+      {/* ═══════════════ 9 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-4xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              Start free. Upgrade to Pro for <span style={{ color: 'var(--ca-primary)' }}>0% appointment commission</span> when you are ready.
+              Start free. Upgrade to Pro for <span style={{ color: 'var(--ca-primary)' }}>{PRICES.proCut} appointment commission</span> when you are ready.
             </Reveal>
             <Reveal as="p" delay={0.06} className="mx-auto mt-3 text-base text-slate-600">Choose a plan that fits your practice today. Upgrade when you need more.</Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </button>
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-          <div className="mx-auto mt-7 grid max-w-3xl gap-4 sm:auto-rows-fr sm:grid-cols-2">
-            {/* Free — light card */}
-            <Reveal className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 border-black/10 bg-white p-6">
-                <StarChart />
-                <div className="font-heading text-lg font-bold text-[color:var(--ca-ink)]">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold">₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-600">Free forever · 9% per booking</p>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  {FREE_PLAN.features.slice(0, 5).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /><span>{f}</span></li>
-                  ))}
-                </ul>
-                <CtaButton to={START} variant="ghost" className="mt-5 w-full">Start on the Free Plan</CtaButton>
-              </div>
-            </Reveal>
-            {/* Pro — starlit night card */}
-            <Reveal delay={0.08} className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl p-6 text-white" style={{ background: "radial-gradient(120% 120% at 80% 0%, var(--ca-primary) 0%, var(--ca-deep) 70%)" }}>
-                <StarChart pro />
-                <div className="cosmic-stars" aria-hidden />
-                <div className="relative flex items-center justify-between">
-                  <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold" style={{ background: 'var(--ca-accent)', color: '#3d2a00' }}><Star size={10} style={{ fill: '#3d2a00' }} /> Recommended</span>
-                </div>
-                <p className="relative mt-1 text-sm text-white/75">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="relative mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-accent)' }}>₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-accent)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-1.5 text-sm text-white/70">/month</span>
-                  {yearly && <span className="pb-1.5 ml-1 text-sm text-white/70 line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                </div>
-                <p className="relative mt-1.5 text-xs font-semibold text-white/70">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                <ul className="relative mt-4 flex flex-col gap-2 flex-1">
-                  <li className="flex items-start gap-2.5 text-sm font-semibold text-white"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /><span>Everything in Starter</span></li>
-                  {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-white/90"><Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /><span>{f}</span></li>
-                  ))}
-                </ul>
-                <Link to={START_PRO} className="relative mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-bold transition-shadow hover:shadow-[0_18px_44px_-10px_rgba(0,0,0,0.5)] hover:no-underline" style={{ color: 'var(--ca-primary)' }}>Go Pro <ArrowRight size={16} /></Link>
-              </div>
-            </Reveal>
-          </div>
           <Reveal delay={0.12} className="mt-8 text-center">
-            <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
+            <p className="mb-2 text-sm text-muted"><span>{FEES_LINE}<AllInNote /></span></p>
             <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">Compare every feature on the full pricing page</Link>
           </Reveal>
         </div>
@@ -694,7 +626,7 @@ export default function Astrologers() {
             {/* editorial + facts */}
             <div>
               <Reveal as="h2" delay={0.04} className="font-heading text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl lg:text-2xl">
-                More than a booking link. Meeticulous turns endless DMs, missed calls and chased fees into <span style={{ color: 'var(--ca-primary)' }}>one calm way to practise</span> — built for the way Indian astrologers actually work.
+                More than a booking link. Meeticulous turns endless DMs, missed calls and chased fees into <span style={{ color: 'var(--ca-primary)' }}>one link that books, collects and reminds</span> — built for the way Indian astrologers actually work.
               </Reveal>
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 {WHY.map((w, i) => (

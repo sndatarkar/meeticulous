@@ -16,6 +16,9 @@ const firstNameOf = require('../utils/firstName');
 const { supabaseAdmin } = require('../config/supabase');
 const NotificationEngine = require('./notificationEngine');
 const { formatInr } = require('../utils/bookingEmailExtras');
+const { hostPayoutDue } = require('../lib/hostPayoutDue');
+const { isAllInBooking } = require('../lib/pricingEngine');
+const { proSavingFromCommission } = require('../lib/proSaving');
 
 const BASE = process.env.CLIENT_URL || 'https://meeticulous.com';
 const firstName = (name) => firstNameOf(name, 'there');
@@ -27,7 +30,7 @@ const fmtDate = (ymd) => {
 
 async function hostContact(hostId) {
   if (!hostId) return null;
-  const { data } = await supabaseAdmin.from('profiles').select('name, email, plan, plan_expires_at').eq('id', hostId).maybeSingle();
+  const { data } = await supabaseAdmin.from('profiles').select('name, email, plan, plan_expires_at, billing_details').eq('id', hostId).maybeSingle();
   return data && data.email ? data : null;
 }
 
@@ -59,12 +62,21 @@ async function sendPayoutSent(booking, amount) {
   if (!(await claim('bookings', 'id', booking.id, 'payout_email_sent_at'))) return;
   const host = await hostContact(booking.host_id);
   if (!host) return;
-  // Free hosts see what this booking cost them in commission — Pro is 0%.
-  const { isFreeSlug, resolveVendorPlan } = require('./planService');
+  // Free hosts see what this booking cost them in commission — Pro is 0%. An all-in
+  // booking's commission also covered the charge and the standard tax, so there Pro saves only
+  // the rest. extra_tds (withPayoutDue) is what a host with no PAN bore on top.
+  const { isFreeSlug, resolveVendorPlan, getRate } = require('./planService');
   const commission = Number(booking.commission_applied) || 0;
-  const commissionLine = commission > 0 && isFreeSlug(resolveVendorPlan(host))
-    ? `${rupees(commission)} of this booking went to commission. On Pro it is 0% Meeticulous commission on appointments.`
-    : '';
+  let commissionLine = '';
+  if (commission > 0 && isFreeSlug(resolveVendorPlan(host))) {
+    if (isAllInBooking(booking)) {
+      const saving = proSavingFromCommission(commission, await getRate('free', 'appointments'), { hasGstin: !!host.billing_details?.gstin });
+      const included = Number(booking.extra_tds) > 0
+        ? `the payment charge and the standard tax are included in it. ${rupees(booking.extra_tds)} of extra TDS came off separately, as there was no PAN on file.`
+        : 'the payment charge and the tax are included in it.';
+      commissionLine = `${rupees(commission)} of this booking was our commission, and ${included} On Pro you would have kept about ${rupees(saving)} more.`;
+    } else commissionLine = `${rupees(commission)} of this booking went to commission. On Pro it is 0% Meeticulous commission on appointments.`;
+  }
   await emit('PAYOUT_SENT', host, booking.host_id,
     { payout_amount: rupees(amount), dashboard_url: `${BASE}/dashboard/payments/payouts`, commission_line: commissionLine }, booking.id);
 }
@@ -104,7 +116,7 @@ async function sendHolidayDelay(booking, holiday, expectedYmd) {
   const host = await hostContact(booking.host_id);
   if (!host) return;
   await emit('PAYOUT_DELAY_HOLIDAY', host, booking.host_id, {
-    payout_amount: rupees(booking.vendor_amount),
+    payout_amount: rupees(hostPayoutDue(booking)),
     holiday: (holiday && holiday.name) || 'a bank holiday',
     holiday_date: fmtDate(holiday && holiday.date),
     expected_date: fmtDate(expectedYmd),

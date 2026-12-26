@@ -19,7 +19,7 @@ const ACCOUNTS = Object.freeze({
   PLATFORM_FEE_REVENUE: '4000',   // BAS revenue          — booking fee, ex-GST
   COMMISSION_REVENUE:   '4100',   // BAS revenue          — commission, ex-GST
   SUBSCRIPTION_REVENUE: '4200',   // BAS revenue          — host plan fee, ex-GST
-  RZP_CHARGES_ORDERS:   '5000',   // Razorpay cost        — booking MDR, HOST-borne (nets to 0)
+  RZP_CHARGES_ORDERS:   '5000',   // Razorpay cost        — order MDR: ours on all-in sales, nets to 0 when HOST-borne
   RZP_CHARGES_SUBS:     '5100',   // Razorpay cost        — subscription MDR, BAS-borne (real expense)
   SETTLEMENT_CHARGES:   '5200',   // Razorpay cost        — payout/settlement fees, BAS-borne
   REFUND_LOSSES:        '5300',   // BAS cost             — refund money BAS eats (non-recoverable MDR)

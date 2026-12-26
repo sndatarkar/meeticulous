@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { forgotPassword } from "../services/api";
 import toast from "react-hot-toast";
 import AuthBrandPanel from "../components/auth/AuthBrandPanel";
-import AuthMobilePattern from "../components/auth/AuthMobilePattern";
 import Seo from "../components/common/Seo";
 import { toastError } from '../utils/toastError';
 
@@ -12,9 +11,8 @@ import { toastError } from '../utils/toastError';
 const Shell = ({ children }) => (
   <div className="relative grid h-[100dvh] w-full overflow-hidden lg:grid-cols-[1.05fr_1fr]">
     <Seo title="Forgot password — Meeticulous" robots="noindex,nofollow" />
-    <AuthMobilePattern />
     <AuthBrandPanel
-      title={<>Forgot your password?<br /><span className="font-serif italic text-primary-light">Let’s get you back in.</span></>}
+      title={<>Forgot your password?<br /><span className="text-primary-light">Let’s get you back in.</span></>}
       subtitle="Reset it with a 6-digit code sent to your email — you’ll be back in under a minute."
       points={["Secure reset", "Code expires in 10 min", "Prefer Google? Just log in"]}
     />
@@ -78,7 +76,7 @@ const ForgotPassword = () => {
 
   return (
     <Shell>
-      <img src="/brand/ee-rounded-primary.svg" alt="Meeticulous" className="mb-5 h-11 w-11 lg:hidden" />
+      <Link to="/" aria-label="Meeticulous — home" className="mb-5 block w-fit lg:hidden"><img src="/brand/ee-rounded-primary.svg" alt="" className="h-11 w-11" /></Link>
       <h1 className="font-display text-maroon text-2xl font-bold mb-2">Forgot password?</h1>
       <p className="mb-6 text-sm text-muted">
         Enter your email and we'll send you a 6-digit code to reset your password.

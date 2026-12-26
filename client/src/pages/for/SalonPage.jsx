@@ -16,9 +16,6 @@
 // pictures, no props (founder's team, 2026-12-25).
 // Only nav/hero shell/footer (shared) may resemble siblings.
 //
-// IMAGES: intentional EMPTY ImgSlot placeholders with descriptive alt text — swap
-// real salon photography in later. (Favicon + tool logos are the only real imgs.)
-//
 // HONESTY: salons are NOT medical. Meeticulous is a scheduling + payment tool;
 // testimonials are real, consented Meeticulous hosts (data/testimonials.js) — never client
 // appearance/results. Trust facts are verifiable only; JSON-LD has NO
@@ -33,7 +30,6 @@
 
 import { useState } from 'react';
 import { Scissors as ScissorsIcon } from 'lucide-react';
-import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -46,9 +42,8 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -57,13 +52,11 @@ import { pickTestimonials } from '../../data/testimonials';
 import './forTheme.css';
 import { ServiceCards, StepScene, StatRow, ComparePair, ToolMark, Person } from './handParts';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';      // real host signup funnel
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
-const SLOT_ICON = ScissorsIcon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian salons'];
 
 // LOOKBOOK service grid — number + uppercase label + desc (no icons, by design).
@@ -96,7 +89,7 @@ const TOOLS = [
 // Impact band.
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night', note: 'Your booking page never sleeps — clients reserve slots any time.' },
-  { v: '0%', l: 'Appointment commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
+  { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'You pay only the payment charge and tax.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
@@ -115,7 +108,7 @@ const OLD_WAY = [
   { title: 'Double-booked chairs', desc: 'Two clients booked into the same stylist by hand.' },
 ];
 const NEW_WAY = [
-  { title: 'A booking link that never rings', desc: 'Clients pick a slot themselves, 24/7 — the desk stays calm.' },
+  { title: 'A booking link that never rings', desc: 'Clients pick a slot themselves, 24/7, and your hands stay free.' },
   { title: 'Prepaid means fewer no-shows', desc: 'Payment at booking keeps your chairs full.' },
   { title: 'Paid upfront', desc: 'The full price is taken online, over UPI or card.' },
   { title: 'One neat calendar', desc: 'Every appointment in a single view.' },
@@ -127,7 +120,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: FileText, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -138,7 +131,7 @@ const FAQ = [
   { q: 'Can I manage multiple stylists and services?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two stylists cannot be booked for the same slot, and bookings are not assigned to a team member. You can create as many services as you need — hair, skin, nails, makeup, spa — each with its own duration, fee and availability. Until team scheduling ships, each stylist can run their own account and booking link.' },
   { q: 'Do I need any technical knowledge?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and slots, and your booking page is ready to share — your clients need nothing more than the link.' },
   { q: 'Does every appointment get a GST invoice?', a: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service. Payouts go to your bank once KYC is complete.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 /* ─────────────────────────────  PRIMITIVES  ────────────────────────────── */
@@ -201,19 +194,6 @@ function CtaButton({ to, children, variant = 'solid', className = '' }) {
   );
 }
 
-/* Empty image placeholder. */
-function ImgSlot({ alt, className = '', rounded = 'rounded-[16px]' }) {
-  const layout = className
-    .replace(/shadow-\[[^\]]*\]/g, '')
-    .replace(/shadow-\w+/g, '')
-    .replace(/rounded-\[[^\]]*\]/g, '')
-    .replace(/\bborder\b(-[^\s]+)?/g, '')
-    .replace(/bg-\[[^\]]*\]/g, '');
-  const pos = /\b(absolute|fixed)\b/.test(layout) ? '' : 'relative';
-  return <IconArt icon={SLOT_ICON} label={alt} rounded={rounded} className={`${pos} z-40 ${layout}`} />;
-}
-
-/* Two-column single-open FAQ accordion . */
 function FaqAccordion() {
   const [open, setOpen] = useState(0);
   const renderItem = (f, i) => {
@@ -248,7 +228,6 @@ function FaqAccordion() {
 
 export default function SalonPage() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/salon`;
   const seo = {
@@ -270,10 +249,7 @@ export default function SalonPage() {
     serviceType: 'Appointment booking software for salons and beauticians',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Taken from the hero photo. Legacy --ca-* names kept.
@@ -466,14 +442,14 @@ export default function SalonPage() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-4xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              The old front desk vs <span style={{ color: 'var(--ca-primary)' }}>a calmer salon day.</span>
+              The old front desk vs <span style={{ color: 'var(--ca-primary)' }}>a salon day with no chasing.</span>
             </Reveal>
           </div>
           <ComparePair old={OLD_WAY} now={NEW_WAY} art={(good) => <Strands good={good} />} compact />
         </div>
       </section>
 
-      {/* ═══════════════ 9 · PRICING (two plain cards) ═══════════════ */}
+      {/* ═══════════════ 9 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-4xl text-center">
@@ -484,79 +460,11 @@ export default function SalonPage() {
               Choose a plan that fits your salon today. Upgrade when you need more.
             </Reveal>
           </div>
-
-          <Reveal delay={0.1} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-neutral-500'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#d4cfca', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-neutral-500'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold text-white" style={{ background: 'var(--ca-primary)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </button>
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-
-          <div className="mx-auto mt-7 grid max-w-3xl gap-4 sm:auto-rows-fr sm:grid-cols-2">
-            {/* Starter (free) */}
-            <Reveal className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 border-black/10 bg-white p-6">
-                <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-neutral-500">Everything you need to get booked.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold">₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-1.5 text-sm text-neutral-500">/month</span>
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-neutral-500">Free forever · 9% per booking</p>
-                <ul className="mt-4 flex flex-col gap-2">
-                  {FREE_PLAN.features.slice(0, 5).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-5 flex-1" />
-                <CtaButton to={START} variant="ghost" className="w-full">Start on the Free Plan</CtaButton>
-              </div>
-            </Reveal>
-
-            {/* Pro (premium) — raspberry, recommended */}
-            <Reveal delay={0.08} className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl p-6 text-white" style={{ background: 'var(--ca-primary)' }}>
-                <div className="relative flex items-center gap-2">
-                  <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="rounded-full px-2 py-0.5 text-[12px] font-bold text-[color:var(--ca-primary)]" style={{ background: 'var(--mt-white)' }}>Recommended</span>
-                </div>
-                <p className="relative mt-1 text-sm text-white">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="relative mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold" style={{ color: 'var(--mt-white)' }}>₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--mt-white)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-1.5 text-sm text-white">/month</span>
-                  {yearly && <span className="relative pb-1.5 ml-1 text-sm text-white/70 line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                </div>
-                <p className="relative mt-1.5 text-xs font-semibold text-white">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                <ul className="relative mt-4 flex flex-col gap-2">
-                  <li className="flex items-start gap-2.5 text-sm font-semibold text-white">
-                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--mt-white)' }} />
-                    <span>Everything in Starter</span>
-                  </li>
-                  {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-white">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--mt-white)' }} />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="relative mt-5 flex-1" />
-                <Link to={START_PRO} className="relative inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-[color:var(--ca-primary)] transition-[filter] hover:no-underline hover:brightness-95" style={{ background: 'var(--mt-white)' }}>
-                  Go Pro <ArrowRight size={15} />
-                </Link>
-              </div>
-            </Reveal>
-          </div>
-
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} className="flex-shrink-0" style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
+            <span className="text-sm text-neutral-500"><Lock size={14} className="mr-1.5 inline align-[-2px]" style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}<AllInNote /></span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

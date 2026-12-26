@@ -22,6 +22,9 @@ export const searchMentions = (q) => body(API.get('/community/mention-suggest', 
 export const updateCommunityPrefs = (patch) => body(API.patch('/community/prefs', patch));
 // A host's public activity feed → { posts, comments }. 404 = community gate closed.
 export const getAuthorActivity = (userId) => body(API.get(`/community/users/${encodeURIComponent(userId)}/activity`));
+// A team member's month → { month, days: [{ day, posts, replies, items }], total }. No month = the last one they were seen in.
+export const getTeamMonth = (slug, month) => body(API.get(`/community/team/${encodeURIComponent(slug)}`, { params: month ? { month } : {} }));
+export const getTeamBadges = (slug) => body(API.get(`/vendors/${encodeURIComponent(slug)}/badges`));
 export const getLinkPreview = (url) => body(API.get('/community/link-preview', { params: { url } }));
 
 // Writes (logged in; COMMUNITY_TERMS_REQUIRED until acceptTerms)

@@ -11,6 +11,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolvePrices } from './helpers/priceText';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -96,7 +97,7 @@ describe('public claims guard', () => {
   it.each(RULES.map((r) => [r.why, r]))('no copy says: %s', (_why, rule) => {
     const hits = [];
     for (const f of files) {
-      fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((line, i) => {
+      resolvePrices(fs.readFileSync(path.join(ROOT, f), 'utf8')).split('\n').forEach((line, i) => {
         // Code comments may quote the banned phrase to explain why it is banned;
         // testimonial quotes are the customer's own words (founder ruling).
         if (/^\s*(\/\/|\*|\/\*)/.test(line) || /\bquote:/.test(line)) return;
@@ -114,7 +115,7 @@ describe('public claims guard', () => {
     const hits = [];
     for (const f of files.concat(['src/data/testimonials.js'])) {
       const quotesOk = allowQuotes.some((a) => f.includes(a));
-      fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((line, i) => {
+      resolvePrices(fs.readFileSync(path.join(ROOT, f), 'utf8')).split('\n').forEach((line, i) => {
         if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
         if (/>\s*5\/5\s*</.test(line) || /Used by people who work with/i.test(line)) hits.push(`${f}:${i + 1}`);
         if (!quotesOk && /^\s*\{\s*quote:\s*['"]/.test(line)) hits.push(`${f}:${i + 1} (quote: use pickTestimonials)`);
@@ -128,7 +129,7 @@ describe('public claims guard', () => {
     const hits = [];
     for (const f of qualifiedFiles) {
       if (rule.skip?.some((x) => f.includes(x))) continue;
-      fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((line, i) => {
+      resolvePrices(fs.readFileSync(path.join(ROOT, f), 'utf8')).split('\n').forEach((line, i) => {
         if (/^\s*(\/\/|\*|\/\*)/.test(line) || /\bquote:/.test(line)) return;
         if (rule.re.test(line) && !rule.ok.test(line)) hits.push(`${f}:${i + 1}`);
       });

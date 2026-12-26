@@ -43,27 +43,23 @@ import {
   Lock, ShieldCheck, BadgePercent, 
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
-import { Calculator as CalculatorArt } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import './forTheme.css';
-import { TINT, PALE, StepScene, ToolMark, Person } from './handParts';
+import { PALE, StepScene, ToolMark, Person } from './handParts';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';      // real host signup funnel
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const ART_ICON = CalculatorArt; // stands in for the removed mascot art
-
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
 
@@ -116,7 +112,7 @@ const BALANCE = {
   left: {
     title: 'What you stop losing',
     rows: [
-      { fig: '0%', label: 'Meeticulous commission on Pro appointments. Gateway charges and TDS/TCS apply.' },
+      { fig: PRICES.proCut, label: 'Meeticulous commission on Pro appointments. You pay only the payment charge and tax.' },
       { fig: '₹0', label: 'To get started — free forever' },
       { fig: 'Zero', label: 'Double bookings or clashes' },
     ],
@@ -148,21 +144,21 @@ const TRUST = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
   { q: 'Is Meeticulous suitable for CA firms?', a: 'Yes, for one CA’s calendar per account. If your firm has several CAs, each one runs their own account and link for now. Meeticulous manages your appointments, services, availability, client bookings and communication from one place — so you can run client meetings without the manual coordination. It is a scheduling and payment tool, not an accounting or tax-advice system.' },
   { q: 'Can clients book appointments online?', a: 'Yes. Clients open your booking link, choose a service such as a tax or GST consultation, pick a convenient time slot and confirm — no calls or waiting for a reply from your office.' },
-  { q: 'Can I share my booking link on WhatsApp?', a: 'Yes. Your booking link works anywhere — share it on WhatsApp, in your email signature, on your website or on social media. One link handles all your appointment requests.' },
+  { q: 'Can I share my booking link on WhatsApp?', a: 'Yes, one-to-one, with clients who have already asked to meet you. Your booking page shows your fees, and ICAI does not allow fees in advertisements or posted particulars, so keep the link off your firm’s website and social media. Check the current ICAI guidance for your own practice.' },
   { q: 'Can I send WhatsApp reminders?', a: 'Yes. Meeticulous sends automatic booking confirmations and reminders over WhatsApp and email before each appointment, which cuts no-shows. WhatsApp reminders are included on the Pro plan (and free for your first 14 days of bookings on the Starter plan, then reminders go by email).' },
   { q: 'Can I accept online payments?', a: 'Yes. Collect your consultation fee upfront through Razorpay — UPI, cards or netbanking — before the meeting.' },
   { q: 'Can I manage multiple services?', a: 'Yes. Create and manage as many services as you need — tax consultation, GST filing, audit meetings, advisory calls and more — each with its own duration, price and availability.' },
   { q: 'Can I use Meeticulous for virtual consultations?', a: 'Yes. Offer online consultations with automatic Google Meet links, or mark services as in-person at your office — or both. Clients pick the mode that suits them.' },
   { q: 'Do I need technical knowledge?', a: 'No. Setup takes minutes and requires no technical skills. You add your services and availability, and your booking page is ready to share — your clients need nothing more than the link.' },
-  { q: 'Can I upgrade my plan later?', a: 'Yes. Start free on the Starter plan and upgrade to Pro whenever your practice needs 0% appointment commission, WhatsApp automation, a full client CRM and advanced tools. You can change plans anytime.' },
+  { q: 'Can I upgrade my plan later?', a: `Yes. Start free on the Starter plan and upgrade to Pro whenever your practice needs ${PRICES.proCut} appointment commission, WhatsApp automation, a full client CRM and advanced tools. You can change plans anytime.` },
   { q: 'Can I manage multiple CAs in one firm?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two CAs cannot be booked for the same slot, and bookings are not assigned to a team member. Until team scheduling ships, each CA can run their own account and booking link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds automation and growth tools.` },
 ];
 
 
@@ -180,10 +176,6 @@ function Stamp({ i, icon: Icon }) {
 }
 /* Torn edge of a till receipt. */
 const TORN = `polygon(0 0,100% 0,${Array.from({ length: 33 }, (_, n) => `${100 - n * 3.125}% ${n % 2 ? 'calc(100% - 9px)' : '100%'}`).join(',')})`;
-/* Cover band of a passbook: stitched spine and a magnetic strip. */
-function Passbook({ pro }) {
-  return <span aria-hidden="true" className="relative -mx-6 -mt-6 mb-4 flex h-14 items-center justify-center" style={{ background: pro ? 'var(--ca-primary)' : TINT }}><span className="absolute inset-x-0 bottom-1.5 h-1.5" style={{ background: pro ? 'var(--ca-ink)' : 'color-mix(in srgb, var(--ca-primary) 40%, white)' }} /><span className="absolute inset-x-4 top-1.5 border-t border-dashed" style={{ borderColor: 'var(--ca-accent)' }} /><span className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-full font-heading text-[15px] font-extrabold" style={{ background: GILT, color: 'var(--ca-ink)' }}>₹</span></span>;
-}
 
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all hover:no-underline';
@@ -195,21 +187,6 @@ function CtaButton({ to, children, variant = 'solid', className = '' }) {
     <Link to={to} className={`${base} ${styles[variant]} ${className}`} style={variant === 'solid' ? { background: 'var(--ca-primary)' } : undefined}>
       {children}
     </Link>
-  );
-}
-
-/* Small floating "ledger" stat card that sits over the hero image. */
-function StatCard({ icon: Icon, label, value, className = '' }) {
-  return (
-    <div className={`absolute z-20 flex items-center gap-3 rounded-[16px] border border-black/[0.06] bg-white px-4 py-3 shadow-[0_18px_40px_-20px_rgba(16,26,41,0.55)] ${className}`}>
-      <span className="flex h-9 w-9 items-center justify-center rounded-[16px] text-white" style={{ background: 'var(--ca-primary)' }}>
-        <Icon size={17} />
-      </span>
-      <div>
-        <div className="text-[11px] font-medium text-slate-600">{label}</div>
-        <div className="text-sm font-bold text-[color:var(--ca-ink)]">{value}</div>
-      </div>
-    </div>
   );
 }
 
@@ -279,12 +256,11 @@ function LedgerPanel({ group, items }) {
 
 export default function CharteredAccountants() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/chartered-accountants`;
   const seo = {
     title: 'Appointment Booking for Chartered Accountants | Meeticulous',
-    description: 'Appointment booking software for Chartered Accountants in India. Clients book tax, GST and advisory calls online. 0% appointment commission on Pro. Start free.',
+    description: `Appointment booking software for Chartered Accountants in India. Clients book tax, GST and advisory calls online. ${PRICES.proCut} appointment commission on Pro. Start free.`,
     keywords: 'appointment booking software for chartered accountants, CA appointment software, book CA consultation online, tax consultation booking, GST consultation scheduling, CA firm scheduling software India, accountant booking page',
     ogTitle: 'Your CA practice runs on client meetings. Let Meeticulous run them.',
     ogDescription: 'Clients book tax & GST consultations, pay upfront, and get WhatsApp reminders — automatically. The booking page every CA practice in India should already have.',
@@ -301,10 +277,7 @@ export default function CharteredAccountants() {
     serviceType: 'Appointment booking software for chartered accountants and CA firms',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Trusted-finance palette. Legacy --ca-* names kept (shared classNames depend on them).
@@ -450,7 +423,7 @@ export default function CharteredAccountants() {
               Your practice, <span style={{ color: 'var(--ca-primary)' }}>balanced.</span>
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-4 text-base text-slate-600">
-              Less time on admin, more time with clients — with 0% Meeticulous platform commission on Pro appointments.
+              Less time on admin, more time with clients — with {PRICES.proCut} Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
 
@@ -563,7 +536,7 @@ export default function CharteredAccountants() {
         </div>
       </section>
 
-      {/* ═══════════════ 9 · PRICING (two cards + billing toggle) ═══════════════ */}
+      {/* ═══════════════ 9 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-4xl text-center">
@@ -574,74 +547,11 @@ export default function CharteredAccountants() {
               Choose a plan that fits your practice today. Upgrade when you need more.
             </Reveal>
           </div>
-
-          <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-accent) 16%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </button>
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-
-          <div className="mx-auto mt-7 grid max-w-3xl gap-4 sm:auto-rows-fr sm:grid-cols-2">
-            {/* Starter (free) */}
-            <Reveal className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 border-black/10 bg-white p-6">
-                <Passbook />
-                <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold">₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-600">Free forever · 9% per booking</p>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  {FREE_PLAN.features.slice(0, 5).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START} variant="ghost" className="mt-5 w-full">Start on the Free Plan</CtaButton>
-              </div>
-            </Reveal>
-
-            {/* Pro (premium) */}
-            <Reveal delay={0.08} className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white p-6" style={{ borderColor: 'var(--ca-primary)' }}>
-                <Passbook pro />
-                <div className="flex items-center justify-between">
-                  <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="rounded-full px-2.5 py-0.5 text-[12px] font-bold text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
-                </div>
-                <p className="mt-1 text-sm text-slate-600">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
-                  {yearly && <span className="pb-1.5 ml-1 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /> <span>Everything in Starter</span>
-                  </li>
-                  {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START_PRO} className="mt-5 w-full">Go Pro</CtaButton>
-              </div>
-            </Reveal>
-          </div>
-
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-600"><Lock size={14} className="flex-shrink-0" style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
+            <span className="text-sm text-slate-600"><Lock size={14} className="mr-1.5 inline align-[-2px]" style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}<AllInNote /></span>
             <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

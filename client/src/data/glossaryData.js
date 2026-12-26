@@ -1,3 +1,5 @@
+import { PRICES } from './plans.js';
+
 /**
  * glossaryData.js — the booking & scheduling glossary (/glossary + /glossary/:slug).
  *
@@ -59,7 +61,7 @@ export const GLOSSARY = [
     details: [
       'Advance payment turns a booking from a promise into a commitment. A client who has already paid ₹1,000 by UPI is far more likely to turn up, or at least to reschedule in time. It also removes the awkward end-of-session moment of asking for money, sharing a QR code and waiting for the "payment done" screenshot.',
       'For Indian professionals it helps cash flow too. The money is collected before you spend the time, you are not chasing pending dues at month end, and every payment has a record you can match to an invoice.',
-      'Show the full fee on the service before checkout, state your cancellation policy next to it, and send an automatic receipt. On Meeticulous the client pays your price plus a ₹10 Platform Fee (GST included, on appointments of ₹300 or more) at checkout, through Razorpay by UPI, card or netbanking. The booking confirms the moment the payment succeeds, and your payout is released about 24 hours after the session ends.',
+      `Show the full fee on the service before checkout, state your cancellation policy next to it, and send an automatic receipt. On Meeticulous the client pays your price plus a ${PRICES.platformFee} Platform Fee (GST included, on appointments of ${PRICES.feeFloor} or more) at checkout, through Razorpay by UPI, card or netbanking. The booking confirms the moment the payment succeeds, and your payout is released about 24 hours after the session ends.`,
     ],
     example: 'A Mumbai lawyer charges ₹2,500 for a 30-minute first consultation, collected by UPI when the client books, so the call starts on time and nobody discusses fees on it.',
     related: ['no-show', 'upi', 'gst-invoice'],
@@ -111,7 +113,7 @@ export const GLOSSARY = [
     details: [
       'Lead time is the gap between the moment a client books and the moment the appointment starts. A minimum lead time, also called minimum notice, is the shortest gap you will accept. Without one, someone can book a 9 am slot at 8:55, while you are still commuting and have not seen what the booking is about.',
       'It matters most for work that needs preparation or travel: a lawyer reviewing documents, a photographer reaching a venue, a home-visit physiotherapist crossing Bengaluru traffic. A short lead time suits quick online calls. A day or more suits anything you prepare for.',
-      'Work out how long you need to read a booking, prepare and get there, then add a margin. Write your notice period in the service description so clients know it before they book. Meeticulous has no minimum-notice setting yet, so there you block the dates you cannot prepare for, and pair this with a buffer between sessions so the day stays calm at both ends.',
+      'Work out how long you need to read a booking, prepare and get there, then add a margin. Write your notice period in the service description so clients know it before they book. Meeticulous has no minimum-notice setting yet, so there you block the dates you cannot prepare for, and pair this with a buffer between sessions so one session never runs into the next.',
     ],
     example: 'A Gurugram wedding photographer needs two days to scout a venue, so she keeps a 48-hour minimum lead time for pre-shoot visits and never accepts a same-day request.',
     related: ['availability', 'buffer-time'],
@@ -202,7 +204,7 @@ export const GLOSSARY = [
     details: [
       'A payment gateway sits between your client\'s bank or card and your bank account. It shows the checkout, verifies the payment with the bank or UPI app, and settles the money to you after deducting its charge. In India, companies that collect and settle payments for merchants are regulated by the RBI as payment aggregators.',
       'For a professional, the gateway decides which payment methods clients can use, how fast money reaches you and what it costs. Setting one up directly usually means a business KYC, a website with published policies, and some development work to connect it to your bookings.',
-      'Meeticulous runs the checkout through Razorpay, an RBI-authorised payment aggregator, so you do not need your own gateway account. You complete KYC from your dashboard, which sets up a Razorpay Linked Account, and payouts go to the bank account on it. The gateway\'s charge is passed through at cost and shown on each payout statement.',
+      'Meeticulous runs the checkout through Razorpay, an RBI-authorised payment aggregator, so you do not need your own gateway account. You complete KYC from your dashboard, which sets up a Razorpay Linked Account, and payouts go to the bank account on it. On the free Starter plan, our commission on an appointment covers the gateway\'s charge. On Pro appointments it is passed through at cost. Each payout statement shows it.',
     ],
     example: 'When a Surat client pays ₹1,000 for a styling consultation by UPI, Razorpay processes the payment and deducts its charge, and the stylist\'s share reaches her bank about a day after the session.',
     related: ['upi', 'advance-payment', 'payout'],
@@ -211,11 +213,11 @@ export const GLOSSARY = [
     slug: 'payout',
     term: 'Payout',
     short: 'The transfer of your earned booking money to your bank account.',
-    def: 'A payout is the transfer of money a client paid for a booking into your own bank account. The payment is collected upfront and your share settles to you after the session. On Pro, Meeticulous takes 0% platform commission on appointments (gateway charges and TDS/TCS still apply); the client pays a flat ₹10 Platform Fee, GST included, on appointments of ₹300 or more.',
+    def: `A payout is the transfer of money a client paid for a booking into your own bank account. The payment is collected upfront and your share settles to you after the session. On ₹1,000, a Meeticulous Starter host gets ${PRICES.starterOn1000}, with a PAN on file. On Pro, Meeticulous takes ${PRICES.proCut} platform commission on appointments and you pay only the payment charge and tax. The client pays a flat ${PRICES.platformFee} Platform Fee, GST included, on appointments of ${PRICES.feeFloor} or more.`,
     details: [
       'A payout is the moment money you earned becomes money in your bank. With online bookings the client pays first, the platform or gateway holds it, and then transfers your share to your account. Knowing when that happens, and what is deducted, matters more for cash flow than the headline fee.',
       'Deductions usually include the gateway\'s charge and any platform commission. When payments pass through an e-commerce operator in India, TDS under income tax and TCS under GST can also apply. Both are credited against your PAN, so you can claim them when you file your returns.',
-      'On Meeticulous the transfer is created when the client pays and held until about 24 hours after the scheduled end of the session, then released to your bank. Each payout comes with a statement listing your price, the commission (9% of appointments on Starter, 0% on Pro), the gateway charge, and TDS and TCS. If you cancel, the client is refunded and no payout is made for that booking.',
+      `On Meeticulous the transfer is created when the client pays and held until about 24 hours after the scheduled end of the session, then released to your bank. Each payout comes with a statement listing your price, the commission (${PRICES.starterCut} of appointments on Starter, ${PRICES.proCut} on Pro), the payment charge, and TDS and TCS. On Starter, the ${PRICES.starterCut} covers all of them, with your PAN on file. If you cancel, the client is refunded and no payout is made for that booking.`,
     ],
     example: 'A Thane fitness trainer\'s Saturday 7 to 8 am session is paid on Wednesday; the money is held until about 8 am Sunday and then released to her bank with a line-by-line statement.',
     related: ['payment-gateway', 'commission', 'advance-payment'],
@@ -224,26 +226,26 @@ export const GLOSSARY = [
     slug: 'commission',
     term: 'Commission',
     short: 'A percentage of each booking the platform keeps.',
-    def: 'Commission is a cut the platform takes from every booking, so the more you earn the more you pay. Many booking and creator platforms charge it. Meeticulous\'s free Starter plan takes 9% of paid appointments; Pro takes 0% on appointments for a flat yearly price, so your price does not scale against you.',
+    def: `Commission is a cut the platform takes from every booking, so the more you earn the more you pay. Many booking and creator platforms charge it. Meeticulous's free Starter plan takes ${PRICES.starterCut} of paid appointments, payment charge and tax included; Pro takes ${PRICES.proCut} on appointments for a flat yearly price, so your price does not scale against you.`,
     details: [
       'Commission is a percentage the platform keeps from each booking, so it grows with your price. At 10%, a ₹500 session costs you ₹50 and a ₹5,000 session costs you ₹500, for the same work by the platform. It makes most sense when the platform finds the client for you. When you bring the client yourself, through Instagram, referrals or your own clinic, a percentage cut is harder to justify.',
-      'Compare commission with a fixed subscription using your own monthly bookings. At low volume a small percentage can be cheaper. Past a certain point, a flat monthly fee costs less. Work out your break-even before choosing a plan.',
-      'Meeticulous has two plans. The free Starter plan charges 9% commission per paid appointment. Pro costs ₹199 a month or ₹1,199 a year, GST included, and charges 0% Meeticulous platform commission on paid appointments, with no monthly limit. On monthly billing the break-even is about ₹2,212/month of paid bookings (9% of ₹2,212 is about ₹199). On yearly billing (₹99.92/month equivalent), it is about ₹1,111/month. The payment gateway\'s charge applies on both plans.',
+      'Ask what the percentage covers. Some platforms add GST and a payment charge on top of the rate they advertise, so the real cut is bigger. Compare commission with a fixed subscription using your own monthly bookings. At low volume a small percentage can be cheaper. Past a certain point, a flat monthly fee costs less. Work out your break-even before choosing a plan.',
+      `Meeticulous has two plans. The free Starter plan charges ${PRICES.starterCut} commission per paid appointment, and that covers the payment charge, GST, TDS and TCS. Pro costs ${PRICES.proMonth} a month or ${PRICES.proYear} a year, GST included, and charges ${PRICES.proCut} Meeticulous platform commission on paid appointments, with no monthly limit; you pay only the payment charge and tax. Counting those, Pro costs you less from about ${PRICES.breakEvenMonthly} a month of paid bookings on monthly billing, or about ${PRICES.breakEvenYearly} a month on yearly billing (about ${PRICES.proYearPerMonth} a month).`,
     ],
-    example: 'A Bengaluru coach earning ₹40,000 a month from bookings would pay ₹3,600 in commission at 9%, against ₹199 for a month of Pro at 0%.',
+    example: `A Bengaluru coach earning ₹40,000 a month from bookings would pay ₹3,600 at ${PRICES.starterCut}, payment charge and tax included. On Pro they would pay ${PRICES.proMonth} for the month plus about ₹990 in payment charge and tax.`,
     related: ['payout', 'platform-fee'],
   },
   {
     slug: 'platform-fee',
     term: 'Platform fee',
     short: 'A small fixed charge per booking, instead of a percentage cut.',
-    def: 'A platform fee is a fixed amount charged per booking. Unlike commission, it does not grow with your price. On Meeticulous the client pays a flat ₹10 Platform Fee, GST included, on top of your price for appointments of ₹300 or more, on every plan, so a bigger booking does not mean a bigger charge.',
+    def: `A platform fee is a fixed amount charged per booking. Unlike commission, it does not grow with your price. On Meeticulous the client pays a flat ${PRICES.platformFee} Platform Fee, GST included, on top of your price for appointments of ${PRICES.feeFloor} or more, on every plan, so a bigger booking does not mean a bigger charge.`,
     details: [
       'A platform fee is a fixed charge per booking or transaction, set in rupees rather than as a percentage. Because it stays the same whether the session costs ₹300 or ₹3,000, it is easier to predict than commission and it does not penalise higher prices.',
       'Check who pays it. Some platforms deduct it from your earnings. Others add it to the client\'s checkout total, like a convenience fee on a movie or train ticket. Either way, show clients the full amount before they pay, so nothing surprises them at checkout and nobody feels misled.',
-      'On Meeticulous the client pays a ₹10 Platform Fee, GST included, on top of your price at checkout. Sessions under ₹300 and free (₹0) sessions carry no Platform Fee. Separately, you pay the payment gateway\'s charge, statutory TDS/TCS where applicable, and a 9% platform commission on the free Starter plan. Pro takes paid appointment platform commission to 0% for a flat ₹199 a month or ₹1,199 a year, GST included.',
+      `On Meeticulous the client pays a ${PRICES.platformFee} Platform Fee, GST included, on top of your price at checkout. Sessions under ${PRICES.feeFloor} and free (₹0) sessions carry no Platform Fee. Separately, the free Starter plan takes a ${PRICES.starterCut} commission from you, which covers the payment charge, GST, TDS and TCS. Pro takes paid appointment platform commission to ${PRICES.proCut} for a flat ${PRICES.proMonth} a month or ${PRICES.proYear} a year, GST included; you pay only the payment charge and tax.`,
     ],
-    example: 'A client booking a ₹1,500 counselling session in Indore pays ₹1,510 at checkout: the counsellor\'s ₹1,500 fee and the flat ₹10 Platform Fee (GST included).',
+    example: `A client booking a ₹1,500 counselling session in Indore pays ₹1,510 at checkout: the counsellor's ₹1,500 fee and the flat ${PRICES.platformFee} Platform Fee (GST included).`,
     related: ['commission', 'payout'],
   },
   {
@@ -293,7 +295,7 @@ export const GLOSSARY = [
     details: [
       'A digital product is something a client can buy and download without booking your time: a diet plan template, a workbook, a recorded workshop, a practice question set or a photo preset pack. You make it once and sell it many times.',
       'For professionals paid by the hour, it adds income that does not depend on your calendar. It can also work as an entry point. A client who buys a ₹299 guide and finds it useful may come back for a paid session, because they already trust your advice.',
-      'Keep products small and practical, priced so a first-time buyer does not have to think twice. On Meeticulous you list digital products on the same page as your services. Buyers pay upfront and get a download link by email without creating an account. Both plans have no limit on digital products. The buyer pays exactly your price, with no booking fee; commission is 12% on Starter and 6% on Pro, everything included (gateway fees and taxes are on us), and each file can be up to 2 MB.',
+      `Keep products small and practical, priced so a first-time buyer does not have to think twice. On Meeticulous you list digital products on the same page as your services. Buyers pay upfront and get a download link by email without creating an account. Both plans have no limit on digital products. The buyer pays exactly your price, with no booking fee; commission is ${PRICES.starterGoods} on Starter and ${PRICES.proGoods} on Pro, everything included (gateway fees and taxes are included in the commission), and each file can be up to 2 MB.`,
     ],
     example: 'A Jaipur dietitian sells a ₹199 seven-day vegetarian meal plan PDF from her booking page, and buyers download it straight away while her consultation slots stay free for paying clients.',
     related: ['booking-page', 'advance-payment'],
@@ -354,7 +356,7 @@ export const GLOSSARY = [
     slug: 'direct-booking',
     term: 'Direct booking',
     short: 'A client booking straight with you, not through a marketplace or agent.',
-    def: 'A direct booking is an appointment a client books straight with you, through your own booking page or link, instead of via a marketplace, listing app or agent. You own the client relationship and pay no marketplace commission on it. Booking tools can still charge their own fee: on Meeticulous, appointments carry 9% commission on Starter and 0% on Pro.',
+    def: `A direct booking is an appointment a client books straight with you, through your own booking page or link, instead of via a marketplace, listing app or agent. You own the client relationship and pay no marketplace commission on it. Booking tools can still charge their own fee: on Meeticulous, appointments carry ${PRICES.starterCut} commission on Starter and ${PRICES.proCut} on Pro.`,
     details: [
       'Many professionals in India find their first clients through marketplaces and listing apps, which works well for discovery. The trade-off is that the platform owns the relationship. It sets the rules, may take a cut, and can show the same client your competitors on the same screen. A direct booking puts the repeat client back in your hands.',
       'Direct bookings come from places you control: your Instagram bio, WhatsApp Business profile, Google Business Profile, website, a QR code on your visiting card, and word of mouth. Point all of them to the same link, so wherever a client hears about you, booking takes the same few taps.',

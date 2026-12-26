@@ -2,7 +2,7 @@
  * generateOgCards.mjs — Deterministic 1200x630 Open Graph card generator.
  *
  * Serves client/public/ over an ephemeral in-process localhost HTTP server so
- * Chromium caches the 4 self-hosted brand WOFF2 fonts once and streams 3D plush
+ * Chromium caches the 3 self-hosted brand WOFF2 fonts once and streams 3D plush
  * dioramas / studio hero photos directly without multi-megabyte CDP base64 IPC.
  * Renders all ~105 cards into client/public/og/<name>.jpg in ~10 seconds.
  *
@@ -62,12 +62,6 @@ const BASE_CSS = `
     font-style: normal;
   }
   @font-face {
-    font-family: 'Instrument Serif';
-    src: url('/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
-    font-weight: 400;
-    font-style: italic;
-  }
-  @font-face {
     font-family: 'Poppins';
     src: url('/fonts/poppins-latin-500.woff2') format('woff2');
     font-weight: 500;
@@ -90,14 +84,7 @@ const BASE_CSS = `
     font-weight: 800;
     letter-spacing: -0.042em;
     line-height: 1.0;
-  }
-  .serif {
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.015em;
-    line-height: 1.0;
-    font-size: 1.1em;
+    text-wrap: balance;
   }
   .kicker {
     font-family: 'Poppins', sans-serif;
@@ -130,7 +117,7 @@ function renderCardHtml(card) {
   const kickerHtml = card.kicker ? `<div class="kicker">${esc(card.kicker)}</div>` : '';
 
   if (card.archetype === 'crimson') {
-    const fsPx = fontSizeFor(card.line1, card.line2, 82);
+    const fsPx = card.fontSize || fontSizeFor(card.line1, card.line2, 82);
     const w = card.assetWidth || 500;
     return `<!DOCTYPE html><html><head><style>${BASE_CSS}
       .stage { position: relative; width: 1200px; height: 630px; background: #960D32; overflow: hidden; }
@@ -142,7 +129,7 @@ function renderCardHtml(card) {
         mask-image: radial-gradient(120% 110% at 100% 0%, #000 0%, transparent 58%);
       }
       .wordmark { position: absolute; top: 56px; left: 72px; height: 34px; z-index: 10; }
-      .copy { position: absolute; left: 72px; top: ${card.kicker ? 158 : 190}px; z-index: 10; max-width: 575px; }
+      .copy { position: absolute; left: 72px; top: ${card.kicker ? 158 : 190}px; z-index: 10; max-width: ${card.copyWidth || 575}px; }
       .kicker { color: #FF9FB0; }
       .art {
         position: absolute; right: 40px; bottom: 54px;
@@ -158,7 +145,7 @@ function renderCardHtml(card) {
           ${kickerHtml}
           <h1 class="headline" style="font-size: ${fsPx}px; color: #FFFFFF;">
             ${esc(card.line1)}<br>
-            <span class="serif" style="color: #FF9FB0;">${esc(card.line2)}</span>
+            <span style="color: #FF9FB0;">${esc(card.line2)}</span>
           </h1>
         </div>
         <img class="art" src="${assetUrl(card.asset)}" alt="" />
@@ -209,7 +196,7 @@ function renderCardHtml(card) {
           ${kickerHtml}
           <h1 class="headline" style="font-size: ${fsPx}px; color: #2B0A14;">
             ${esc(card.line1)}<br>
-            <span class="serif" style="color: #960D32;">${esc(card.line2)}</span>
+            <span style="color: #960D32;">${esc(card.line2)}</span>
           </h1>
         </div>
         <svg class="ribbon" viewBox="0 0 560 220" aria-hidden="true">
@@ -250,7 +237,7 @@ function renderCardHtml(card) {
             ${kickerHtml}
             <h1 class="headline" style="font-size: ${fsPx}px; color: #2B0A14;">
               ${esc(card.line1)}<br>
-              <span class="serif" style="color: #960D32;">${esc(card.line2)}</span>
+              <span style="color: #960D32;">${esc(card.line2)}</span>
             </h1>
           </div>
           <img class="diorama" src="${assetUrl(card.asset)}" alt="" />
@@ -273,7 +260,7 @@ function renderCardHtml(card) {
     : '/brand/ds/01-logo/wordmark/mt-wordmark-full-color.svg';
   const kickerColor = isInk ? '#FF9FB0' : '#960D32';
   const h1Color = isInk ? '#FFFFFF' : '#2B0A14';
-  const serifColor = isInk ? '#FF9FB0' : '#960D32';
+  const accentColor = isInk ? '#FF9FB0' : '#960D32';
   const ribbonColor = isInk ? '#E0506F' : '#960D32';
   const patternPath = isInk
     ? '/brand/ds/03-patterns/mt-pattern-loop-rose.svg'
@@ -318,11 +305,11 @@ function renderCardHtml(card) {
     }
     .illo { width: 285px; height: 285px; object-fit: contain; }
     .specimen-mark {
-      font-family: 'Instrument Serif', Georgia, serif;
-      font-style: italic;
-      font-size: 210px;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: 190px;
       line-height: 1;
-      color: ${serifColor};
+      color: ${accentColor};
       user-select: none;
     }
     .ribbon { position: absolute; left: 52px; bottom: 20px; width: 340px; overflow: visible; z-index: 6; }
@@ -335,7 +322,7 @@ function renderCardHtml(card) {
         ${kickerHtml}
         <h1 class="headline" style="font-size: ${fsPx}px; color: ${h1Color};">
           ${esc(card.line1)}<br>
-          <span class="serif" style="color: ${serifColor};">${esc(card.line2)}</span>
+          <span style="color: ${accentColor};">${esc(card.line2)}</span>
         </h1>
       </div>
       ${rightStage}
@@ -395,6 +382,26 @@ const LAUNCH_OPTS = {
   args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
 };
 
+// Both halves of a headline are Bricolage 800, which runs wide. Shrink the headline by up to a fifth
+// to keep it on two lines; if that isn't enough, allow a third, then a fourth, clear of the ribbon.
+async function settle(page) {
+  const fits = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const h1 = document.querySelector('h1');
+    const max = parseFloat(h1.style.fontSize);
+    const floor = document.querySelector('.ribbon').getBoundingClientRect().top - 12;
+    for (const lines of [2, 3, 4]) {
+      for (let px = max; px >= max * 0.8; px -= 1) {
+        h1.style.fontSize = `${px}px`;
+        const box = h1.getBoundingClientRect();
+        if (Math.round(box.height / px) <= lines && box.bottom <= floor && h1.scrollWidth <= h1.clientWidth) return true;
+      }
+    }
+    return false;
+  });
+  if (!fits) throw new Error(`[generateOgCards] headline does not fit: ${page.url()}`);
+}
+
 let count = 0;
 let maxKb = 0;
 let totalBytes = 0;
@@ -415,7 +422,7 @@ for (let i = 0; i < entries.length; i += BATCH_SIZE) {
         if (!item) break;
         const [name] = item;
         await page.goto(`${ORIGIN}/__card/${name}.html`, { waitUntil: 'networkidle0' });
-        await page.evaluate(() => document.fonts.ready);
+        await settle(page);
         const outPath = path.join(OUT_DIR, `${name}.jpg`);
         await page.screenshot({ path: outPath, type: 'jpeg', quality: 90 });
         const size = fs.statSync(outPath).size;
@@ -440,7 +447,7 @@ if (!filterSet || filterSet.has('home')) {
   await p.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
   for (const [cardName, targetRelPath] of [['home', 'og-image.png'], ['service-booking-default', 'service-og-default.png']]) {
     await p.goto(`${ORIGIN}/__card/${cardName}.html`, { waitUntil: 'networkidle0' });
-    await p.evaluate(() => document.fonts.ready);
+    await settle(p);
     const outPath = path.join(PUBLIC_DIR, targetRelPath);
     await p.screenshot({ path: outPath, type: 'png' });
     const kb = Math.round(fs.statSync(outPath).size / 1024);

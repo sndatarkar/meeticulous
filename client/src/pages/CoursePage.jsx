@@ -29,6 +29,9 @@ import { catalogFaqs, catalogSections } from "../utils/profileFaqs";
 import "../styles/service-detail-upgrade.css";
 import "../styles/course-detail.css";
 import { toEmbedUrl } from "../utils/embedUrl";
+import { closedReason } from "../utils/fetchError";
+import HostPageClosed from "../components/common/HostPageClosed";
+import TransientError from "../components/error/TransientError";
 import { EeStroke } from "../components/loaders/MeeticulousLoader";
 
 // Only http(s) links are safe to embed / open.
@@ -63,6 +66,7 @@ const CoursePage = () => {
 
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [pageClosed, setPageClosed] = useState(null); // the reason code
   const [content, setContent] = useState(null); // paywalled lessons, if access granted
   const [more, setMore] = useState([]);
   const [active, setActive] = useState(0);
@@ -82,6 +86,7 @@ const CoursePage = () => {
 
   useEffect(() => {
     let alive = true;
+    setPageClosed(null); // signing in can turn the closed screen into the buyer's course
     (async () => {
       try {
         const { data } = sample ? { data: sampleCourse } : await getCoursePublic(username, slug);
@@ -93,8 +98,10 @@ const CoursePage = () => {
             if (alive) setContent(c);
           } catch { /* not purchased — show the buy card */ }
         }
-      } catch {
-        toast.error("Course not found");
+      } catch (err) {
+        const closed = closedReason(err);
+        if (closed) { if (alive) setPageClosed(closed); }
+        else toast.error("Course not found");
       } finally {
         if (alive) setLoading(false);
       }
@@ -104,7 +111,7 @@ const CoursePage = () => {
 
   // More from host: other active courses, max 4. Optional; a failure just hides it.
   useEffect(() => {
-    if (sample || !course?.id) return undefined;
+    if (sample || !course?.id || course.page_closed) return undefined;
     let alive = true;
     (async () => {
       try {
@@ -147,12 +154,29 @@ const CoursePage = () => {
 
   // Loading and not-found keep the host's bar (the site bar is off on course URLs).
   if (loading) return <><HostHeader host={hostSeed(username)} username={username} /><div className="min-h-[60vh] flex items-center justify-center"><EeStroke color={hostSeedColor(username)} label="Loading course" /></div></>;
+  // A buyer who is signed out looks like any visitor: offer the way back in. state.from is /enrolled.
+  if (pageClosed) return (
+    <HostPageClosed code={pageClosed}>
+      {!user && (
+        <p className="text-[16px] text-muted">
+          Bought this course?{" "}
+          <Link className="font-semibold text-maroon underline underline-offset-4"
+            to={`/login?as=guest&redirect=${encodeURIComponent(state?.from || pathname)}`}>Sign in to open it.</Link>
+        </p>
+      )}
+    </HostPageClosed>
+  );
   if (!course) return <RenamedHostRedirect username={username}><HostHeader host={hostSeed(username)} username={username} /><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
 
   // An id or legacy slug in the URL → the canonical slug URL.
   if (course.slug && (course.slug !== slug || legacyPath)) return <Navigate to={coursePath(username, course.slug)} replace />;
 
+  // A closed page is served to its buyer only: never offer to sell it if the lessons didn't load.
+  if (course.page_closed && !content) return <TransientError message="This course didn’t load. Please try again." />;
+
   const host = course.profiles || {};
+  // On a closed page (the buyer's view) the host's name is text: there is no page to open.
+  const toHost = (name) => (course.page_closed ? <span>{name}</span> : <Link to={`/${username}`}>{name}</Link>);
   const path = coursePath(username, course.slug || slug);
   const online = (content?.delivery_mode || course.delivery_mode) === "online";
   const mode = MODE[online ? "online" : "watch"];
@@ -188,7 +212,7 @@ const CoursePage = () => {
     <>
       <div className="cd-end-host">
         <Avatar host={host} />
-        <Link to={`/${username}`}>{host.name}</Link>
+        {toHost(host.name)}
         {host.is_verified === true && <span role="img" aria-label="Verified host" className="sd-host-verified-ico"><MtVerifiedIcon size={16} /></span>}
       </div>
       <div className="cd-end-meta">
@@ -208,13 +232,13 @@ const CoursePage = () => {
 
   return (
     <div className={`cd-page min-h-screen bg-canvas${heroInView ? "" : " is-scrolled"}`}>
-      <HostHeader host={host} username={username} />
+      <HostHeader host={host} username={username} plain={course.page_closed} />
       <Seo
         title={meta.title}
         description={meta.description}
         canonical={`${SITE_URL}${path}`}
         image={course.thumbnail_url || ogCard("online-course-default")}
-        robots={catalogRobots(host, searchParams.get("preview") === "1")}
+        robots={course.page_closed ? "noindex" : catalogRobots(host, searchParams.get("preview") === "1")}
         jsonLd={[courseGraphJsonLd({ course, username, siteUrl: SITE_URL, faqs })]}
       />
 
@@ -229,9 +253,9 @@ const CoursePage = () => {
 
         <header className="cd-hero">
           <nav aria-label="Breadcrumb" className="cd-crumbs">
-            <Link to={`/${username}`}>{host.name || username}</Link>
+            {toHost(host.name || username)}
             <span aria-hidden="true">/</span>
-            <Link to={`/${username}/courses`}>Courses</Link>
+            {course.page_closed ? <span>Courses</span> : <Link to={`/${username}/courses`}>Courses</Link>}
             <span aria-hidden="true">/</span>
             <span aria-current="page">{course.title}</span>
           </nav>
@@ -240,7 +264,7 @@ const CoursePage = () => {
           <div className="cd-by">
             <span>Created by</span>
             <Avatar host={host} />
-            <Link to={`/${username}`}>{host.name}</Link>
+            {toHost(host.name)}
             {host.is_verified === true && <span role="img" aria-label="Verified host" className="sd-host-verified-ico"><MtVerifiedIcon size={16} /></span>}
           </div>
           <div className="cd-meta">
@@ -270,11 +294,11 @@ const CoursePage = () => {
                   <span>{mode.strip}</span>
                 </button>
               )}
-              <a href="#reviews" className="cd-strip-cell"
+              {!course.reviews_off && <a href="#reviews" className="cd-strip-cell"
                 aria-label={stripRating ? `Rated ${stripRating.avg.toFixed(1)} out of 5, ${reviewsText}` : undefined}>
                 <Star size={24} aria-hidden="true" />
                 <span>{stripRating ? `${stripRating.avg.toFixed(1)} (${reviewCount.toLocaleString("en-IN")})` : reviewsText}</span>
-              </a>
+              </a>}
               <div className="cd-strip-cell">
                 <Clock size={24} aria-hidden="true" />
                 {/* No lesson lengths from the host: recorded parts are watched at the buyer's own pace. */}

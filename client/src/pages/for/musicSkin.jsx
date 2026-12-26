@@ -420,7 +420,7 @@ export default function MusicSections({ data, wrap, Counter, icons, routeStart }
       </section>
 
       {/* ════════ PRICING ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={NoteDecor} cardClass={CARD} lift={false} />
+      <V2Pricing Decor={NoteDecor} cardClass={CARD} lift={false} />
 
       {/* ════════ ABOUT ════════ */}
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" Decor={NoteDecor} cardClass={CARD} cardsOnLeft />

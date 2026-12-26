@@ -181,6 +181,11 @@ const serializeProfile = async (profile, session) => {
   google_calendar_connected:!!profile.google_calendar_connected,
   calendar_skipped:         !!profile.calendar_skipped,
   is_verified:              !!profile.is_verified,
+  // The host's own visibility setting: listed, hidden (not indexable) or closed (services/hostPage.js).
+  is_indexable:             profile.is_indexable !== false,
+  page_closed:              profile.page_closed === true,
+  // Guest reviews on their page (services/hostReviews.js). On unless the host turned it off.
+  reviews_enabled:          profile.reviews_enabled !== false,
   whatsapp_verified:        !!profile.whatsapp_verified,
   whatsapp_number:          profile.whatsapp_number || null,
   // LinkedIn ownership verified (Supabase linkedin_oidc identity link → v3.170).
@@ -1908,20 +1913,20 @@ const resetPassword = async (req, res) => {
       .maybeSingle();
 
     if (!record)
-      return res.status(400).json({ message: "No reset code found. Request a new one." });
+      return res.status(400).json({ message: "No reset code found. Request a new one.", field: "otp" });
     if (record.type && record.type !== "password_reset")
-      return res.status(400).json({ message: "Invalid reset code." });
+      return res.status(400).json({ message: "Invalid reset code.", field: "otp" });
 
     // Lockout after too many wrong attempts (brute-force protection).
     const MAX_RESET_ATTEMPTS = 5;
     const LOCKOUT_MS = 15 * 60 * 1000;
     if (record.locked_until && new Date(record.locked_until) > new Date()) {
       const mins = Math.ceil((new Date(record.locked_until) - new Date()) / 60000);
-      return res.status(429).json({ message: `Too many attempts. Try again in ${mins} minute(s).` });
+      return res.status(429).json({ message: `Too many attempts. Try again in ${mins} minute(s).`, field: "otp" });
     }
     if (new Date(record.expires_at) < new Date()) {
       await supabaseAdmin.from("otp_codes").delete().eq("email", normalizedEmail).eq("type", "password_reset");
-      return res.status(400).json({ message: "Reset code expired. Request a new one." });
+      return res.status(400).json({ message: "Reset code expired. Request a new one.", field: "otp" });
     }
 
     // Compare against the bcrypt hash (v1.9) or the legacy plaintext column.
@@ -1938,11 +1943,11 @@ const resetPassword = async (req, res) => {
           .update({ attempts, locked_until: new Date(Date.now() + LOCKOUT_MS).toISOString() })
           .eq("email", normalizedEmail)
           .eq("type", "password_reset");
-        return res.status(429).json({ message: "Too many incorrect attempts. Try again in 15 minutes." });
+        return res.status(429).json({ message: "Too many incorrect attempts. Try again in 15 minutes.", field: "otp" });
       }
       // Best-effort attempt increment (no-op on pre-v1.9 schemas without the column).
       await supabaseAdmin.from("otp_codes").update({ attempts }).eq("email", normalizedEmail).eq("type", "password_reset");
-      return res.status(400).json({ message: "Invalid reset code." });
+      return res.status(400).json({ message: "Invalid reset code.", field: "otp" });
     }
 
     await supabaseAdmin.from("otp_codes").delete().eq("email", normalizedEmail).eq("type", "password_reset");

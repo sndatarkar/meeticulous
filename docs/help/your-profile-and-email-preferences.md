@@ -1,6 +1,6 @@
 ---
-last_verified: 2026-12-09
-verified_against: server/controllers/authController.js, client/src/pages/CustomerProfile.jsx
+last_verified: 2026-12-25
+verified_against: server/controllers/authController.js, server/services/hostPage.js, server/services/hostReviews.js, client/src/pages/CustomerProfile.jsx
 product_area: profile
 ---
 
@@ -90,13 +90,21 @@ If custom profile URLs are supported, you can update your profile slug from your
 
 Yes. Review it to ensure everything appears correctly before sharing.
 
-## Can I hide my profile temporarily?
+## Can I hide or close my host page?
 
-If profile visibility controls are enabled, you can temporarily hide your public profile without deleting your account.
+Yes. Hosts choose one of three settings under **Profile visibility**, and can change it at any time:
+
+- **Listed:** your page shows in Explore and in search engines. This is the usual setting.
+- **Hidden:** your page leaves Explore and search, but anyone with your link can still open it and book.
+- **Closed:** your page, services, products, courses and memberships are no longer public, and nobody can make a new booking, order or join. Visitors see a plain grey page that says "This page is closed", without your name, photo or prices.
+
+## What happens to my buyers and members when I close my page?
+
+They keep what they paid for. Product downloads, courses, member posts and receipts still work, and existing bookings stay as they are. Monthly memberships keep renewing until the member cancels. Your public community posts stay up, but your name there no longer links to your page. Reopen your page whenever you like.
 
 ## Who can view my Host Profile?
 
-Anyone with your public profile link can view your profile, services, and booking options.
+Anyone with your public profile link can view your profile, services, and booking options, unless you have closed your page.
 
 ## Can I share my Host Profile link?
 
@@ -168,7 +176,7 @@ Yes, they can book available services directly.
 
 ## Can customers see my reviews?
 
-Yes. Reviews and ratings may appear on your profile to build trust.
+Yes, unless **Guest reviews** is off in your settings. Reviews and ratings appear on your profile to build trust. If your profession's rules don't allow client reviews, switch off **Guest reviews** in your settings: they're hidden, not deleted, and guests are no longer asked for one. New doctors, dentists, dermatologists, advocates and chartered accountants start with it off and can turn it on.
 
 ## Can I customize my profile colors?
 

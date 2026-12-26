@@ -39,19 +39,16 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, Check, Plus, Minus,
-  
   Scale, FileText, Gavel, Landmark, ShieldCheck, Users, Briefcase, Building2,
   Lock, BadgePercent,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
-import { Scale as ScaleArt } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -62,11 +59,9 @@ import './forTheme.css';
 import { HAIR, TINT, ServiceCards } from './handParts';
 import { tabKeys } from './tabKeys';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';        // real host signup funnel
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-const ART_ICON = ScaleArt; // stands in for the removed mascot art
-
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian practices'];
@@ -104,7 +99,7 @@ const TOOLS = [
 // Case-file impact ledger (figures + notes from the old page's stat rows).
 const METRICS = [
   { v: '24/7', l: 'Bookings, day or night', note: 'Your booking page never sleeps — clients reserve consultations any time.' },
-  { v: '0%', l: 'Appointment commission on Pro', note: 'No Meeticulous platform commission per booking.' },
+  { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'No Meeticulous platform commission per booking.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
@@ -133,7 +128,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: FileText, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -144,7 +139,7 @@ const FAQ = [
   { q: 'Can I collect consultation fees online?', a: 'Yes. Collect the fee upfront through Razorpay — UPI, cards or netbanking — before the consultation.' },
   { q: 'Can I offer virtual consultations?', a: 'Yes. Offer online consultations or mark a service as in-chambers — or both. The client picks the mode that suits the matter.' },
   { q: 'Is my client information kept private?', a: 'Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023. You control what appears on your booking page and what details a client provides when booking.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -158,15 +153,6 @@ function WaxSeal({ size = 76, muted = false, children }) {
     <span className="relative flex flex-shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <svg aria-hidden="true" viewBox="0 0 80 80" className="absolute inset-0 h-full w-full" fill="none"><circle cx="40" cy="40" r="30" fill={tone} stroke={tone} strokeWidth="14" strokeLinecap="round" strokeDasharray="0.1 11.68" /><circle cx="40" cy="40" r="31" fill={tone} /><circle cx="40" cy="40" r="23" stroke={muted ? 'var(--ca-primary)' : GILT} strokeWidth="2" /></svg>
       <span className="relative font-heading font-extrabold" style={{ color: muted ? 'var(--ca-primary)' : '#fff' }}>{children}</span>
-    </span>
-  );
-}
-/* Ribbon and knot that tie an engagement letter. */
-function LetterRibbon({ pro }) {
-  const tone = pro ? 'var(--ca-primary)' : 'var(--ca-accent)';
-  return (
-    <span aria-hidden="true" className="relative -mx-6 mb-6 mt-0.5 block h-2.5" style={{ background: tone }}>
-      <svg viewBox="0 0 110 64" className="absolute left-1/2 top-1/2 h-10 w-[69px] -translate-x-1/2 -translate-y-1/2" fill={tone}><path d="M50 32C36 4 10 2 6 14s14 20 44 18ZM60 32c14-28 40-30 44-18s-14 20-44 18ZM50 34 34 62l12-3 9-22ZM60 34l16 28-12-3-9-22Z" /><circle cx="55" cy="32" r="9" fill="#fff" stroke={tone} strokeWidth="5" /></svg>
     </span>
   );
 }
@@ -232,6 +218,7 @@ function TestimonialRoster() {
             <blockquote className="relative text-[16px] font-medium leading-relaxed text-[color:var(--ca-ink)] sm:text-[17px]">
               &ldquo;{t.quote}&rdquo;
             </blockquote>
+            {t.note && <p className="mt-2 text-xs opacity-70">{t.note}</p>}
             <figcaption className="mt-4 border-t border-black/10 pt-3">
               <span className="block text-sm font-bold text-[color:var(--ca-ink)]">{t.name}</span>
               <span className="block text-xs text-neutral-500">{t.role}</span>
@@ -279,15 +266,14 @@ function FaqAccordion() {
 
 export default function LawyersPage() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/lawyers`;
   const seo = {
     title: 'Appointment Booking for Advocates & Law Firms | Meeticulous',
-    description: 'Appointment booking software for lawyers, advocates and law firms in India. Clients book consultations online, fees upfront. 0% appointment commission on Pro.',
+    description: `Appointment booking software for lawyers, advocates and law firms in India. Clients book consultations online, fees upfront. ${PRICES.proCut} appointment commission on Pro.`,
     keywords: 'appointment booking software for advocates, law firm scheduling software india, book legal consultation online, lawyer appointment scheduling, advocate practice management, consultation booking for law firms',
     ogTitle: 'Your practice runs on consultations. Let Meeticulous schedule them.',
-    ogDescription: 'Clients book consultations, pay upfront and get WhatsApp reminders — automatically. A calm scheduling page for advocates and law firms in India.',
+    ogDescription: 'Clients book consultations, pay upfront and get WhatsApp reminders — automatically. One booking page for advocates and law firms in India.',
   };
 
   // One @graph (WebSite · Organization · WebPage · SoftwareApplication · Service ·
@@ -301,10 +287,7 @@ export default function LawyersPage() {
     serviceType: 'Appointment booking software for advocates and law firms',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Authoritative editorial-law palette. Legacy --ca-* var names kept so shared
@@ -490,7 +473,7 @@ export default function LawyersPage() {
                   Real impact for a modern law practice.
                 </h2>
                 <p className="mt-2.5 text-[15px] leading-relaxed text-white/80">
-                  Less time on admin, more time on your matters — with 0% Meeticulous platform commission on Pro appointments.
+                  Less time on admin, more time on your matters — with {PRICES.proCut} Meeticulous platform commission on Pro appointments.
                 </p>
               </div>
               {/* brass plaques, screwed at the corners */}
@@ -579,7 +562,7 @@ export default function LawyersPage() {
         </div>
       </section>
 
-      {/* ═══════════════ 9 · PRICING (engagement terms) ═══════════════ */}
+      {/* ═══════════════ 9 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-3xl text-center">
@@ -587,78 +570,11 @@ export default function LawyersPage() {
               Start small. <span style={{ color: 'var(--ca-ink)' }}>Grow as your practice does.</span>
             </Reveal>
           </div>
-
-          {/* billing toggle */}
-          <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-neutral-500'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbbfb8', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-neutral-500'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </button>
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-
-          <div className="mx-auto mt-7 grid max-w-3xl gap-4 sm:auto-rows-fr sm:grid-cols-2">
-            {/* Starter (free) */}
-            <Reveal className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-lg border-2 bg-white p-6" style={{ borderColor: HAIR }}>
-                <LetterRibbon />
-                <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-neutral-500">Everything you need to get booked.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold">₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-1.5 text-sm text-neutral-500">/month</span>
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-neutral-500">Free forever · 9% per booking</p>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  {FREE_PLAN.features.slice(0, 5).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START} variant="ghost" className="mt-5 w-full">Start on the Free Plan</CtaButton>
-              </div>
-            </Reveal>
-
-            {/* Pro (premium) — recommended */}
-            <Reveal delay={0.08} className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-lg border-2 bg-white p-6" style={{ borderColor: 'var(--ca-primary)' }}>
-                <LetterRibbon pro />
-                <div className="flex items-center gap-2">
-                  <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="rounded-full px-2 py-0.5 text-[12px] font-bold text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
-                </div>
-                <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-1.5 text-sm text-neutral-500">/month</span>
-                  {yearly && <span className="pb-1.5 ml-1 text-sm text-muted line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-neutral-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                    <span>Everything in Starter</span>
-                  </li>
-                  {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START_PRO} className="mt-5 w-full">Go Pro</CtaButton>
-              </div>
-            </Reveal>
-          </div>
-
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} className="flex-shrink-0" style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
+            <span className="text-sm text-neutral-500"><Lock size={14} className="mr-1.5 inline align-[-2px]" style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}<AllInNote /></span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -680,7 +596,7 @@ export default function LawyersPage() {
               Small practices deserve better tools.
             </Reveal>
             <Reveal as="p" delay={0.08} className="mt-5 text-base leading-relaxed text-neutral-600">
-              Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, WhatsApp messages, paper diaries and payment tools, professionals manage their client consultations from one calm platform — built for the way Indian practices actually work.
+              Meeticulous was built to make appointment-based practices easier to run. Instead of stitching together calendars, WhatsApp messages, paper diaries and payment tools, professionals manage their client consultations from one place — built for the way Indian practices actually work.
             </Reveal>
             <Reveal delay={0.12} className="mt-7 flex flex-wrap justify-center gap-2.5 lg:flex-nowrap lg:justify-start">
               {TRUST_STRIP.map((it) => (

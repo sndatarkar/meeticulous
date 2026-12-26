@@ -69,7 +69,7 @@ describe('HoursPage', () => {
     render(<HoursPage />);
     await screen.findByText("Couldn't load holidays.");
     expect(screen.queryByText('No holidays added.')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await screen.findByText('Republic Day');
     expect(api.adminSupportHolidays).toHaveBeenCalledTimes(2);
   });

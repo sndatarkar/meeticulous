@@ -173,7 +173,7 @@
   .host-profile:has(> .hp-mobile-bottom-tabs) > footer {
     padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
   }
-  /* The cookie banner and toasts rest above the bar, as they do above a checkout's button. */
+  /* The cookie banner rests above the bar, as it does above a checkout's button. */
   :root:has(.hp-mobile-bottom-tabs) { --page-dock: calc(62px + env(safe-area-inset-bottom, 0px)); }
 }
 
@@ -528,10 +528,11 @@
   opacity: 0.78;
 }
 
-/* 3-cell contextual stats strip */
+/* Contextual stats strip: 3 equal cells, 2 when the host takes no reviews */
 .hp-stats-strip {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1.5px solid var(--neutral-200, #EBDCD9);
@@ -1095,7 +1096,7 @@
   font-weight: 800;
   font-size: 20px;
   line-height: 1.22;
-  letter-spacing: -0.028em;
+  letter-spacing: var(--ls-heading);
   color: var(--mt-ink, #2B0A14);
   margin: 0;
   flex: 1;
@@ -1876,7 +1877,7 @@
   font-weight: 800;
   font-size: 19px;
   line-height: 1.24;
-  letter-spacing: -0.025em;
+  letter-spacing: var(--ls-heading);
   color: var(--mt-ink, #2B0A14);
   display: -webkit-box;
   -webkit-line-clamp: 2;

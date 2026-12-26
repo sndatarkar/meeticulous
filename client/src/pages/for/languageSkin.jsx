@@ -103,7 +103,7 @@ export function PhrasebookMock({ mock }) {
         </div>
         <div className="mt-4 rounded-[18px] px-5 py-4" style={{ background: 'var(--v2-wash)' }}>
           <div className="font-heading text-[30px] font-extrabold leading-none" style={{ color: 'var(--v2-ink)' }} lang={['fr', 'de', 'ja', 'en'][g]}>{GREETINGS[g].hello}</div>
-          <div className="mt-1.5 text-[12px] italic text-black/60">/{GREETINGS[g].say}/ · your first lesson starts here</div>
+          <div className="mt-1.5 text-[12px] text-black/60">/{GREETINGS[g].say}/ · your first lesson starts here</div>
         </div>
         <div className="mt-3 space-y-1.5">
           {mock.services.map((x, i) => (
@@ -303,7 +303,7 @@ export default function LanguageSections({ data, wrap, Counter, icons, routeStar
       </section>
 
       {/* ════════ PRICING ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={StampDecor} cardClass={CARD} lift={false} />
+      <V2Pricing Decor={StampDecor} cardClass={CARD} lift={false} />
 
       {/* ════════ ABOUT ════════ */}
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" Decor={StampDecor} cardClass={CARD} cardsOnLeft />

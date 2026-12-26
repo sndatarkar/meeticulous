@@ -2,12 +2,13 @@
 const { seller, isCommissionSource } = require('../config/sellerIdentity');
 const { fiscalYearLabel } = require('./invoiceService');
 const stateService = require('./stateService');
+const { fyLabel, normalizeFyStart } = require('./gst/gstPeriod');
 const A = require('./invoiceAssets');
 
 const esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const fmtDate = (iso) => { try { return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return ''; } };
+const fmtDate = (iso, timeZone) => { try { return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone }); } catch { return ''; } };
 
 // Short human label for the SAC on the invoice (falls back to the bare code).
 const SAC_LABEL = {
@@ -47,9 +48,16 @@ function rupeesToWords(amount) {
 // Bank row: a real value, or a muted "to be provided" placeholder until the
 // founder supplies it (bank details are env/config-driven on the seller).
 const bankRow = (k, v) => `<div><span>${esc(k)}</span> ` +
-  (v ? `<strong>${esc(v)}</strong></div>` : `<em>to be provided</em></div>`);
+  (v ? `<strong>${esc(v)}</strong></div>` : `<span>to be provided</span></div>`);
 
+// Renders an `invoices` row or, on the same sheet, a `credit_notes` row (v3.278).
 function buildTaxInvoiceHTML(inv = {}) {
+  const isNote = !!inv.credit_note_number;
+  const docName = isNote ? 'Credit Note' : 'Tax Invoice';
+  const docNumber = inv.credit_note_number || inv.invoice_number;
+  // A note's date and FY are Indian ones: its serial and GST month are.
+  const issued = fmtDate(inv.issued_at, isNote ? 'Asia/Kolkata' : undefined);
+  const fyText = isNote ? fyLabel(normalizeFyStart(inv.fiscal_year)) : fiscalYearLabel(inv.issued_at);
   // Legal invoicing entity — ALWAYS from seller config (env-overridable). The
   // brand chrome (Meeticulous wordmark, Rupy) is presentation; every
   // legal field below (name, GSTIN, PAN, address, signatory, legalese, bank)
@@ -86,8 +94,9 @@ function buildTaxInvoiceHTML(inv = {}) {
   const posState = stateService.normalizeState(inv.place_of_supply);
   const posLabel = posState ? `${posState.name} (${posState.code})` : (inv.place_of_supply || '—');
 
-  const statusPill = isCom ? 'DEDUCTED' : 'PAID';
-  const statusMeta = isCom ? `${esc(fmtDate(inv.issued_at))} · from host payout`
+  const statusPill = isNote ? 'REVERSED' : isCom ? 'DEDUCTED' : 'PAID';
+  const statusMeta = isNote ? `${esc(inv.reason || 'Booking refund')} · ${esc(issued)}`
+    : isCom ? `${esc(fmtDate(inv.issued_at))} · from host payout`
     : `Paid ${esc(fmtDate(inv.issued_at))} · Razorpay`;
 
   // source_id for a reschedule invoice is the reschedule_payments row, not the
@@ -96,7 +105,9 @@ function buildTaxInvoiceHTML(inv = {}) {
   const refId = inv.source_id ? String(inv.source_id).slice(0, 8) : '—';
   const sacLabel = SAC_LABEL[inv.sac_code] || 'Information technology services';
 
-  const note = isSub
+  const note = isNote
+    ? `Reduces ${isCom ? 'the platform commission' : 'the platform fee'} and its GST charged on invoice ${inv.original_invoice_number}. A registered recipient reverses any input credit claimed on this amount.`
+    : isSub
     ? 'GST is charged on top of the plan price. Computer-generated invoice.'
     : isCom
       ? 'Commission is GST-inclusive: the amount already contains the GST shown. The host claims the GST as input credit.'
@@ -115,7 +126,7 @@ function buildTaxInvoiceHTML(inv = {}) {
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tax Invoice ${esc(inv.invoice_number)}</title>
+<title>${docName} ${esc(docNumber)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -169,7 +180,7 @@ function buildTaxInvoiceHTML(inv = {}) {
  .pill{margin-left:auto;background:#E7F7EE;color:#0F6A3B;font-size:9.5px;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:999px}
  .words strong{font-family:var(--display);font-weight:700;font-size:11.5px}
  .bank{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:3px}
- .bank span,.bank em{color:var(--dim)}
+ .bank span{color:var(--dim)}
  .tax{display:flex;flex-direction:column;justify-content:space-between}
  .tax td{padding:6px 14px;border-bottom:1px solid var(--row)}
  .tax .num{font-weight:600}
@@ -196,9 +207,10 @@ function buildTaxInvoiceHTML(inv = {}) {
      Operated by <strong>${esc(s.legalName)}</strong>
    </div>
    <div class="doc">
-     <h1>TAX INVOICE</h1>
-     <div>Invoice No: <strong>${esc(inv.invoice_number)}</strong></div>
-     <div>Date of Issue: <strong>${esc(fmtDate(inv.issued_at))}</strong></div>
+     <h1>${docName.toUpperCase()}</h1>
+     <div>${isNote ? 'Credit Note' : 'Invoice'} No: <strong>${esc(docNumber)}</strong></div>
+     <div>Date of Issue: <strong>${esc(issued)}</strong></div>
+     ${isNote ? `<div>Against Invoice: <strong>${esc(inv.original_invoice_number)}</strong> dated <strong>${esc(fmtDate(inv.original_issued_at))}</strong></div>` : ''}
      <div>${esc(refLabel)}: <strong>${esc(refId)}</strong></div>
    </div>
  </header>
@@ -229,10 +241,10 @@ function buildTaxInvoiceHTML(inv = {}) {
    </section>
 
    <section class="card strip">
-     ${cell('Document', 'INV (Tax Invoice)')}
+     ${cell('Document', isNote ? 'CRN (Credit Note)' : 'INV (Tax Invoice)')}
      ${cell('Category', `${inv.buyer_gstin ? 'B2B' : 'B2C'} · ${category}`)}
      ${cell('SAC / HSN', inv.sac_code)}
-     ${cell('Fiscal Year', fiscalYearLabel(inv.issued_at))}
+     ${cell('Fiscal Year', fyText)}
      ${cell('Reverse Charge', 'No')}
    </section>
 
@@ -255,15 +267,15 @@ function buildTaxInvoiceHTML(inv = {}) {
          <div><strong>Payment ref ${esc(inv.payment_id || '—')}</strong><small>${statusMeta}</small></div>
          <span class="pill">${statusPill}</span>
        </div>
-       <div class="card box words"><span class="over">Invoice Total in Words</span><strong>${esc(rupeesToWords(inv.total))}</strong></div>
-       <div class="card box"><span class="over">Bank Details</span>
+       <div class="card box words"><span class="over">${isNote ? 'Credit' : 'Invoice'} Total in Words</span><strong>${esc(rupeesToWords(inv.total))}</strong></div>
+       ${isNote ? '' : `<div class="card box"><span class="over">Bank Details</span>
          <div class="bank">
            ${bankRow('Bank', s.bankName)}
            ${bankRow('A/C No.', s.bankAccount)}
            ${bankRow('IFSC', s.bankIfsc)}
            ${bankRow('Branch', s.bankBranch)}
          </div>
-       </div>
+       </div>`}
      </div>
      <div class="card tax">
        <table>
@@ -271,14 +283,14 @@ function buildTaxInvoiceHTML(inv = {}) {
          ${taxRows}
          <tr class="sub"><td>Total GST</td><td class="num">${inr(totalGst)}</td></tr>
        </table>
-       <div class="grand"><span>Invoice Total (INR)</span><strong>${inr(inv.total)}</strong></div>
+       <div class="grand"><span>${isNote ? 'Credit' : 'Invoice'} Total (INR)</span><strong>${inr(inv.total)}</strong></div>
      </div>
    </section>
 
    <section class="card sign">
      <div>
        <p>${esc(note)}</p>
-       <p><strong>${esc(s.legalName)}</strong> is solely responsible for this supply and for issuing this invoice. Issued under the provisions of the CGST Act, 2017.</p>
+       <p><strong>${esc(s.legalName)}</strong> is solely responsible for this supply and for issuing this ${isNote ? 'credit note' : 'invoice'}. Issued under ${isNote ? 'section 34' : 'the provisions'} of the CGST Act, 2017.</p>
        <p>Certified that the particulars given above are true and correct.</p>
      </div>
      <div class="sig"><img src="${A.SIGNATURE}" alt="Authorised Signatory"><strong>Authorised Signatory</strong>For ${esc(s.legalName)}</div>

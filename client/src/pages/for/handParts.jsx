@@ -98,10 +98,11 @@ export function ToolMark({ t, size = 24 }) {
     : <ToolLogo name={t.icon} size={size} />;
 }
 
-/* Name and role under a quote. */
+/* Name and role under a quote, with the host's note where there is one. */
 export function Person({ t, className = '' }) {
   return (
     <figcaption className={className}>
+      {t.note && <p className="mb-2 text-xs opacity-70">{t.note}</p>}
       <div className="text-[14px] font-bold text-[color:var(--ca-ink)]">{t.name}</div>
       <div className="text-[12.5px] text-neutral-600">{t.role} · {t.company}</div>
     </figcaption>

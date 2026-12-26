@@ -24,8 +24,9 @@ import { hostSeedColor, rememberHost } from '../utils/hostSeed';
 import Footer from '../components/common/Footer';
 import Seo from '../components/common/Seo';
 import ErrorPage from './ErrorPage';
+import HostPageClosed from '../components/common/HostPageClosed';
 import TransientError from '../components/error/TransientError';
-import { isNotFoundError } from '../utils/fetchError';
+import { isNotFoundError, isClosedCode, closedReason } from '../utils/fetchError';
 import { SOCIAL_ORDER } from '../utils/socialLinks';
 import {
   resolveProfileSeo,
@@ -916,7 +917,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
       } catch (err) {
         if (!alive) return;
         if (isNotFoundError(err)) {
-          setError('notfound');
+          setError(closedReason(err) || 'notfound');
           setLoading(false);
           return;
         }
@@ -1072,6 +1073,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
           ];
 
   if (isVanity) return <Navigate to={`/${VANITY_TARGET}`} replace />;
+  if (isClosedCode(error)) return <HostPageClosed code={error} />;
   if (error === 'notfound') return <ErrorPage code={404} />;
   if (error === 'transient')
     return <TransientError message="This profile didn’t load. Please try again." />;
@@ -1158,7 +1160,8 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
 
   // 3-cell contextual stats strip (zero star icons, zero '/5' text — rating tooltip on hover/focus)
   const hasRealRating = Number(reviewData?.avg) > 0;
-  const ratingCell = {
+  // Reviews off: no rating cell at all, not an empty one. The server already sends no reviews or quotes.
+  const ratingCell = host?.reviews_off ? null : {
     n: hasRealRating ? Number(reviewData.avg).toFixed(1) : '—',
     l: 'Rating',
     tip: hasRealRating
@@ -1170,7 +1173,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     (sum, c) => sum + (Number(c.purchase_count ?? c.enrolled_count) || 0),
     0,
   );
-  const STATS = {
+  const STATS = ({
     services: [
       { n: services.length, l: 'Services' },
       { n: (host?.booking_count || 0).toLocaleString('en-IN'), l: 'Bookings' },
@@ -1205,7 +1208,7 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
     { n: services.length, l: 'Services' },
     { n: (host?.booking_count || 0).toLocaleString('en-IN'), l: 'Bookings' },
     ratingCell,
-  ];
+  ]).filter(Boolean);
 
   // Role label for bottom About copy on Products tab
   const primaryRole = host?.primary_category_label || host?.profession || '';
@@ -1327,15 +1330,6 @@ const HostProfile = ({ tab = 'services', membershipPage = null } = {}) => {
                 }}
                 onViewSessions={() => goServicesView('all')}
               />
-            </div>
-          )}
-
-          {host.is_verified === false && (
-            <div
-              className="px-4 py-2 text-center text-sm font-medium"
-              style={{ background: 'var(--marigold-100)', color: 'var(--marigold-800)' }}
-            >
-              This creator's account is pending admin verification.
             </div>
           )}
 

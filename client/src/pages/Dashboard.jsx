@@ -139,7 +139,7 @@ const BalanceCard = ({ balance, status }) => {
         onClick={() => navigate('/dashboard/payments/payouts')}
         className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-maroon px-4 py-2.5 text-[13px] font-bold text-white shadow-sm transition hover:bg-maroon-dark"
       >
-        Withdraw funds
+        See your payouts
         <ArrowRight className="h-4 w-4" strokeWidth={2.4} />
       </button>
     </div>
@@ -449,8 +449,9 @@ const Dashboard = () => {
   // Commission this free host has paid — drives the free→Pro CommissionMeter.
   // Non-blocking: on error it stays 0 and the meter simply doesn't show.
   const [commissionPaid, setCommissionPaid] = useState(0);
+  const [proSaving, setProSaving] = useState(null);
   const loadNudges = useCallback(() => getHostNudges()
-    .then(({ data }) => setCommissionPaid(Number(data?.commissionPaid) || 0))
+    .then(({ data }) => { setCommissionPaid(Number(data?.commissionPaid) || 0); setProSaving(data?.proSaving ?? null); })
     .catch(() => {}), []);
 
   // KYC status + whether the host sells a paid service — drives GoLiveChecklist.
@@ -552,7 +553,7 @@ const Dashboard = () => {
         <GoLiveChecklist kyc={kyc} hasPaidService={hasPaidService} username={user?.username} />
       </div>
 
-      <CommissionMeter commissionPaid={commissionPaid} isFree={isFreePlan(user?.plan)} />
+      <CommissionMeter commissionPaid={commissionPaid} proSaving={proSaving} isFree={isFreePlan(user?.plan)} />
 
       {/* Withdraw = 40%, the three booking counts = 20% each. Stacks 1-col on
           phones, 2-col on small screens, 4-across (2fr_1fr_1fr_1fr) from lg up. */}

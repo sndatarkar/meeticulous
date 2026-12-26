@@ -5,12 +5,114 @@
 _Last updated: 2026-12-24_
 
 
+## Small polish: stickers, phone checks, tip form, link box — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- No emoji is left on any screen outside the admin. Tithi's chat and the support chat are rated with the blog reaction stickers (`components/chat/ChatRating.jsx`); the score saved is still 1 to 5.
+- Contact and Enterprise use the shared phone rule (`utils/phone.js`) and show each reason under its field. A number with another country's code still works. An Indian landline works on the Enterprise form only, typed with its area code and a 0 or +91 in front (`callPhone`), and is sent on as `+91…`.
+- The tip note on team profiles says what is wrong under each field. The phone is marked optional.
+- Adding a link in the text editor opens our own box under the toolbar. It adds `https://` and refuses anything that is not a web, mail or phone link.
+
+## Emails and link previews: no italics — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- Every link-preview image in `client/public/og/` (and the two root fallbacks) is redrawn with an upright second line. `scripts/generateOgCards.mjs` now shrinks a headline by up to a fifth to keep it on two lines, and stops if it would touch the ee line.
+- No email shows italics. The old serif font is no longer loaded by emails, and the unused `accent` option of the email `hero()` is gone.
+- The GST invoice line "to be provided" is upright.
+- `tests/unit/emailBrand.test.js` (server) and `tests/noItalics.test.js` (client) fail if italics come back.
+- WhatsApp and others keep their own copy of an old preview for a while; a link shared before can show the old image until they refresh it.
+
+## Form errors sit under their field — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- One shared piece: `useFieldErrors` in `components/dashboard/ui/fieldErrors.jsx`. On Save, every wrong field shows its reason under it and the page goes to the first one. Each error leaves as soon as its field is right.
+- Used by the service, course, product and tier editors, Your page, Reviews, Account settings, Profile setup, the signup service step, coupons, and the guest profile, feedback and review forms. `tests/fieldErrors.test.jsx` fails if one of them goes back to pop-ups.
+- The forms are `noValidate`: the browser's own checks (min, max, link) are read by the hook and shown under the field too.
+- Still a pop-up, on purpose: picking an image that is too big, working hours, and problems that are not about one field.
+
+## Catalog: one card and one menu everywhere — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env, no server change: live with the next ship.
+
+- The phone Catalog had no Delete, and the phone nav never links to the pages that did. Phone and desktop now share one card (`pages/catalog/ItemCard.jsx`) and one set of actions (`pages/catalog/useItemActions.jsx`): the combined Catalog, Services, Products, Courses, Memberships and Discounts.
+- The ⋯ menu is a bottom sheet below 1024px and a dropdown above. It holds Edit, View on your page, Copy link, Duplicate, Move up / down (phone) and Delete. A new action goes in `useItemActions`, never in one page.
+- Delete always asks. If people already booked, bought or used the item it offers Hide, Pause or Archive instead. The server still decides; its 409 message is shown as is.
+- The tables on the Services, Products and Courses pages are gone, and with them the Created date.
+- Card wording lives in `pages/catalog/itemFacts.js`.
+
+## Checkout code boxes and phone check — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- Login and all four checkouts (booking, product, course, membership) use `useOtpAnswer()` from `components/common/OtpSlots.jsx`: a refused code shakes the boxes, an accepted one turns them green one by one before the next screen. A network or server failure does neither.
+- Since the follow-up PR (`fix/code-screens`, 2026-12-25) blog comments, "Get your link again", WhatsApp alerts in host signup and reset password answer the same way. Reset password does not check itself: the new password goes with the code.
+- The reason a code failed shows under the boxes, never in a pop-up. Other pop-ups come in at the top below 1024px (`BrandToaster.jsx`), bottom right on desktop.
+- Product calls check the code and the product together, so the server tags a wrong code with `field: 'otp'`. Only that tag shakes the boxes.
+- The phone rule is `utils/phone.js`: a +91 number is ten digits starting 6 to 9. A number typed with another country's code still works. A 91 or 0 that autofill adds is dropped on bookings and products.
+
+## Article reactions: our icons, counts and click effects — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env. Works with either side shipped first: with no totals from the API the row shows no numbers.
+
+- The six reactions under a blog post use the community icon set (`CommunityIcons.jsx`, `useClickFx.jsx`). Five new drawings, also in `design-system/icons/community/`; the heart is the community like icon.
+- `GET /api/blogs/:slug/comments` also returns `reactions` (`{ heart: 12, … }`) from `blog_reaction_totals`. All six counts are public, "Missed the mark" included (founder, 2026-12-25). The reply is cached for a minute, so other readers see a new click after a short delay.
+
+## Some professions start with guest reviews off — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env: live with the next ship.
+
+- Doctors, dentists, dermatologists, advocates and CAs start with guest reviews off (founder, 2026-12-26). The list is `STARTS_OFF` in `services/hostReviews.js`. The profession picked at sign-up sets it; once sign-up is finished only the host changes it, so changing profession later does nothing. Existing hosts are untouched.
+- The GEO score no longer takes points from a host with reviews off, or tells them to collect reviews. The crawler records it as `contentModel.reviewsOff`, so it counts from the next crawl.
+
+## Hosts can turn guest reviews off — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** `v3.282_host_reviews_enabled.sql` is APPLIED (2026-12-25). No flag, no new env: live with the next ship.
+
+- For professions whose rules bar client reviews. "Guest reviews" switch in Settings → Account and the old profile editor, on by default.
+- Off: plain thank-you email and in-app message, no 48-hour nudge, new guest reviews refused, and no review, rating, quote, `aggregateRating` or Five Star badge on any public page. Rows are kept; ranking and karma do not change.
+- The completed-booking WhatsApp message is not sent for these hosts, because its approved text (in AiSensy) may ask for a review.
+- A new public read that shows a rating must ask `services/hostReviews.js` and be added to `tests/unit/hostReviewsOff.test.js`.
+
+## Team profiles: one page for Tithi and the founder — 2026-12-25
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- `/community/tithi`, `/agent-tithi` and `/community/sndatarkar` all render `components/community/TeamProfile.jsx`. It first says who you are talking to (an AI, or a person) and what they can help with. **Team members only** (founder, 2026-12-25): no levels or profile like this for hosts or guests.
+- Words and facts live in `pages/community/teamProfiles.js`. Quotes are copied from things they published, each with its link. Do not quote the founder's answers under seeded demo posts.
+- **A new team member:** add them to `teamProfiles.js`, to `TEAM` in `server/services/community/teamProfile.js`, add a route in `App.jsx`, a card on `/community/team`, and a `.tp--<slug>` wallpaper with a `.tp-ground--<slug>` colour in `teamProfile.css`.
+- The month calendar is `GET /api/community/team/:slug?month=YYYY-MM`: public posts and replies by India-time day. Members-only, hidden and demo-seeded content is left out. With no month it returns the last one they were seen in.
+- The support box (amounts, QR code, UPI, slide) is the same `TipWidget` as before, with the same UPI IDs and notes.
+
+## GST credit notes for refunded bookings — 2026-12-24
+
+> **Status: PR to `release/2026-12`, on top of the settlement PR below.** `v3.278_credit_notes.sql` is APPLIED (2026-12-24). Notes start with the first refund after the code ships. No flag, no new env.
+
+- A booking refund issues a credit note for the commission it reversed (to the host), and for the platform fee when that is refunded too (to the guest). Rules: `docs/gst-finance-module-architecture.md` §7.2.
+- One note per invoice and refund, for the same amount as the ledger entry. A repeated webhook or the admin "record refund" button returns the same note.
+- GST overview, reports, GSTR-1/3B working papers, reconciliation and the export pack are net of notes. Admin → GST → Invoices → Credit Notes lists them.
+- Hosts and guests see their notes in their invoice lists.
+- Refunds from before the code ships get no note and stay in GST → Issues.
+
+## Settlement after a late guest cancellation — 2026-12-24
+
+> **Status: PR to `release/2026-12`.** No migration, no flag, no new env. Applies to cancellations made after it ships.
+
+- When a guest cancels inside a window that is not fully refundable, the booking stays payable for the part of the price that is not refunded. Rule and amounts: `docs/payment-model.md` §5.4.
+- `server/lib/hostPayoutDue.js` is the one place that works out the amount. `trimHeldTransfer` cuts the held Route transfer down to it before the refund is issued; the payout reconciler checks again before it lifts the hold.
+- Host cancellations, no-shows and cancellations 24 hours or more ahead are unchanged.
+- The TDS/TCS report counts the retained share too (nothing when the whole price was refunded), when the cancellation falls in the month of payment. After that the paid month stays as filed, also for a full refund, which used to drop out of it (founder-CA rulings, 2026-12-24). Not built: automatic adjustment of tax already deposited.
+
 ## Tithi is the community manager — 2026-12-24
 
 > **Status: PR to `release/2026-12`, switches OFF.** No migration, no new env. Design: `docs/superpowers/specs/2026-12-24-tithi-community-manager-design.md`. Voice: `docs/tithi-voice.md`.
 
 - **Replies.** With free talk on she reads every new post herself (words, up to two photos, poll, service, slots, first post or not, her own last lines: `services/community/tithiContext.js`) and picks words, a like, or silence. The advert check, "someone already answered" and "one friendly reply a day" rules are only for the old path now.
 - **Members-only posts:** she stays out unless tagged.
+- **Her profile** (`pages/community/ContributorTithi.jsx`, one page at `/community/tithi` and `/agent-tithi`) says she is an AI and that tips go to the team. Since 2026-12-25 it shares `TeamProfile` with the founder's page, see the top of this file.
+- **Feed cards** no longer drop the opening words of a post whose title repeats them; only cards that print the title do.
 - **Her own posts** (`services/community/tithiPosts.js`, switch `tithi_posts`): a tip about 10:00 and a conversation about 18:30 India time, checked by code, no approval. Unique slug per slot, so never twice.
 - **Ideas box:** Admin → Community → Tithi. One idea per line, used from the top (`platform_settings.tithi_post_ideas`).
 - A comment on her own post counts as a word to her, up to six replies per post, then a like.

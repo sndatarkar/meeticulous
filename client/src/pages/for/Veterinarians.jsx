@@ -11,8 +11,6 @@
 // kennel-card testimonials · a tangled lead against a coiled one · pet-passport
 // pricing · a paw per FAQ. Only nav/hero shell/footer may resemble sibling pages.
 //
-// IMAGES: intentional EMPTY ImgSlot placeholders with descriptive alt.
-//
 // HONESTY (medical-adjacent): scheduling + payment tool, NOT a medical-records or
 // advice product. No treatment/outcome claims; testimonials are
 // real, consented Meeticulous hosts (data/testimonials.js) — never pet parents about an animal's care.
@@ -24,8 +22,6 @@
 // Reveal guards its own motion.
 
 import { useState } from 'react';
-import { PawPrint as PawPrintIcon } from 'lucide-react';
-import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -39,9 +35,8 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -49,15 +44,13 @@ import PageByline from '../../components/common/PageByline';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
 import './forTheme.css';
-import { HAIR, TINT, ServiceCards, StepScene, StatRow, ComparePair, ToolMark, Person } from './handParts';
+import { TINT, ServiceCards, StepScene, StatRow, ComparePair, ToolMark, Person } from './handParts';
 import { FEES_LINE } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';      // real host signup funnel
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
-const SLOT_ICON = PawPrintIcon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Pay upfront, no chasing'];
 
 // Signature #2 — white service cards, filled-teal icon circle + coral tag.
@@ -75,7 +68,7 @@ const STEPS = [
   { title: 'Set up your clinic', icon: LayoutDashboard, desc: 'Add your services, fees and clinic hours, then share your link.' },
   { title: 'Pet parents book & pay', icon: CalendarCheck, desc: 'They pick a slot and pay the fee upfront — in under a minute.' },
   { title: 'Everyone gets reminded', icon: BellRing, desc: 'Confirmations and WhatsApp reminders go out before every visit.' },
-  { title: 'A calmer clinic', icon: PawPrint, desc: 'Your reception runs without the constant phone calls.' },
+  { title: 'A quieter front desk', icon: PawPrint, desc: 'Your reception runs without the constant phone calls.' },
 ];
 // Desktop offsets so markers sit along the winding trail (gentle wave, not zig-zag).
 
@@ -92,7 +85,7 @@ const TOOLS = [
 // Teal impact band.
 const METRICS = [
   { v: '24/7', l: 'Appointments, day or night' },
-  { v: '0%', l: 'Appointment commission on Pro' },
+  { v: PRICES.proCut, l: 'Appointment commission on Pro' },
   { v: '₹0', l: 'To get started' },
   { v: 'GST', l: 'Clear on fees' },
 ];
@@ -121,11 +114,11 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: 'Operated under India’s data protection law' },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
-  { q: 'Is Meeticulous suitable for veterinarians and pet clinics?', a: 'Yes, for one vet’s calendar per account. If your clinic has several vets, each one runs their own account and link for now. Meeticulous manages your services, availability, appointments and communication from one place — so pet parents can book without calling and your reception stays calm. It is a scheduling and payment tool, not a medical-records system.' },
+  { q: 'Is Meeticulous suitable for veterinarians and pet clinics?', a: 'Yes, for one vet’s calendar per account. If your clinic has several vets, each one runs their own account and link for now. Meeticulous manages your services, availability, appointments and communication from one place — so pet parents can book without calling and your reception isn’t tied to the phone. It is a scheduling and payment tool, not a medical-records system.' },
   { q: 'Can pet parents book appointments online?', a: 'Yes. A pet parent opens your booking link, chooses a service such as a consultation or vaccination, picks a convenient time and confirms — in under a minute, no calls needed.' },
   { q: 'Can I send vaccination reminders?', a: 'Meeticulous reminds pet parents 24 hours and 1 hour before a booked visit, by email and WhatsApp (WhatsApp on every Pro booking, and for your first 14 days of bookings on Starter). It does not track when the next dose is due.' },
   { q: 'Can I offer grooming, dental and online consultations?', a: 'Yes. Create as many services as you need — consultation, vaccination, grooming, dental care — and offer online consults with automatic Google Meet links for quick follow-ups.' },
@@ -133,7 +126,7 @@ const FAQ = [
   { q: 'Is our clinic and client information kept private?', a: 'Meeticulous stores appointment and contact details for booking only — it is not a medical-records system. Your data is encrypted in transit and at rest, and the platform operates under India’s DPDP Act 2023.' },
   { q: 'Do we need any technical setup?', a: 'No. Setup takes minutes and needs no technical skills. You add your services and clinic hours, and your booking page is ready to share — pet parents need nothing more than the link.' },
   { q: 'Can I manage multiple vets?', a: 'Not in parallel yet. Meeticulous is built for one bookable calendar per account: services on one account share a single calendar, so two vets cannot be booked for the same slot, and bookings are not assigned to a team member. Until team scheduling ships, each vet can run their own account and booking link.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
 ];
 
 
@@ -191,17 +184,6 @@ function CtaButton({ to, children, variant = 'solid', className = '' }) {
       {children}
     </Link>
   );
-}
-
-function ImgSlot({ alt, className = '', rounded = 'rounded-[20px]' }) {
-  const layout = className
-    .replace(/shadow-\[[^\]]*\]/g, '')
-    .replace(/shadow-\w+/g, '')
-    .replace(/rounded-\[[^\]]*\]/g, '')
-    .replace(/\bborder\b(-[^\s]+)?/g, '')
-    .replace(/bg-\[[^\]]*\]/g, '');
-  const pos = /\b(absolute|fixed)\b/.test(layout) ? '' : 'relative';
-  return <IconArt icon={SLOT_ICON} label={alt} rounded={rounded} className={`${pos} z-40 ${layout}`} />;
 }
 
 /* Scattered paw + dot texture — purely decorative. `color` tints paws & dots. */
@@ -263,7 +245,6 @@ function FaqAccordion() {
 
 export default function Veterinarians() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/veterinarians`;
   const seo = {
@@ -285,10 +266,7 @@ export default function Veterinarians() {
     serviceType: 'Appointment booking software for veterinarians and pet clinics',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Friendly teal + warm coral — legacy --ca-* var names kept (shared classNames).
@@ -335,7 +313,7 @@ export default function Veterinarians() {
               <span style={{ color: 'var(--ca-primary)' }}>veterinarians.</span> Pet parents book without calling.
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
-              Meeticulous is appointment booking software for veterinarians — pet parents book consultations and vaccinations in a minute, pay upfront, and get reminders, for a calmer clinic and waiting room.
+              Meeticulous is appointment booking software for veterinarians — pet parents book consultations and vaccinations in a minute, pay upfront, and get reminders, so your front desk stops chasing.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
               <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
@@ -492,7 +470,7 @@ export default function Veterinarians() {
         </div>
       </section>
 
-      {/* ═══════════════ 9 · PRICING (two friendly cards + toggle) ═══════════════ */}
+      {/* ═══════════════ 9 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-3xl text-center">
@@ -503,77 +481,11 @@ export default function Veterinarians() {
               Choose a plan that fits your clinic today. Upgrade when you need more.
             </Reveal>
           </div>
-
-          <Reveal delay={0.1} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, white)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </button>
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-
-          <div className="mx-auto mt-7 grid max-w-3xl gap-4 sm:auto-rows-fr sm:grid-cols-2">
-            {/* Starter (free) */}
-            <Reveal className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white p-6" style={{ borderColor: HAIR }}>
-                <span aria-hidden="true" className="-mx-6 -mt-6 mb-4 flex h-14 items-center justify-center" style={{ background: TINT, color: 'var(--ca-primary)' }}><span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-current"><PawPrint size={19} fill="currentColor" /></span></span>
-                <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold">₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-600">Free forever · 9% per booking</p>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  {FREE_PLAN.features.slice(0, 5).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START} variant="ghost" className="mt-5 w-full">Start on the Free Plan</CtaButton>
-              </div>
-            </Reveal>
-
-            {/* Pro (premium) — recommended */}
-            <Reveal delay={0.08} className="relative">
-              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white p-6" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden="true" className="-mx-6 -mt-6 mb-4 flex h-14 items-center justify-center" style={{ background: 'var(--ca-primary)', color: '#fff' }}><span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-current"><PawPrint size={19} fill="currentColor" /></span></span>
-                <div className="flex items-center gap-2">
-                  <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="rounded-full px-2 py-0.5 text-[12px] font-bold" style={{ background: 'color-mix(in srgb, var(--ca-accent) 18%, white)', color: 'var(--ca-ink)' }}>Recommended</span>
-                </div>
-                <p className="mt-1 text-sm text-slate-600">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
-                  {yearly && <span className="pb-1.5 ml-1 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-4 flex flex-col gap-2 flex-1">
-                  <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                    <span>Everything in Starter</span>
-                  </li>
-                  {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton to={START_PRO} className="mt-5 w-full">Go Pro</CtaButton>
-              </div>
-            </Reveal>
-          </div>
-
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-600"><Lock size={14} className="flex-shrink-0" style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
+            <span className="text-sm text-slate-600"><Lock size={14} className="mr-1.5 inline align-[-2px]" style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}<AllInNote /></span>
             <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

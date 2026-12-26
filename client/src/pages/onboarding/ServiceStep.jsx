@@ -22,6 +22,9 @@ import LivePreviewCard from './LivePreviewCard';
 import { DEFAULT_SUGGESTIONS, personaForSlug } from './personas';
 import { AgentMarch } from '../../components/loaders/MeeticulousLoader';
 import MeetDropdown from '../../components/ui/MeetDropdown';
+import { STARTER_COMMISSION_PCT } from '../../data/plans';
+import { starterKeeps } from '../../data/allIn';
+import useFieldErrors, { FieldError } from '../../components/dashboard/ui/fieldErrors';
 
 // First-service durations — the common set; host refines everything else in the
 // dashboard. Kept tiny on purpose: this screen exists to get ONE bookable
@@ -158,9 +161,12 @@ const ServiceStep = () => {
     await activateFreePlan();
   };
 
+  const fields = useFieldErrors(() => ({
+    'svc-title': !title.trim() && 'Give your service a title.',
+    'svc-cat': svcCats.length > 0 && !category && 'Pick a category for your service.',
+  }));
   const handlePublish = async () => {
-    if (!title.trim()) { toast.error('Give your service a title.'); return; }
-    if (svcCats.length && !category) { toast.error('Pick a category for your service.'); return; }
+    if (fields.stop()) return;
     setBusy('publish');
     try {
       await saveProfile();
@@ -257,7 +263,7 @@ const ServiceStep = () => {
                 Or name it yourself
               </label>
               <input
-                id="svc-title"
+                {...fields.mark('svc-title')}
                 type="text"
                 value={title}
                 onChange={(e) => { setTitle(e.target.value.slice(0, 60)); setAiCopy(null); }}
@@ -266,6 +272,7 @@ const ServiceStep = () => {
                 maxLength={60}
                 className={fieldCls}
               />
+              <FieldError id="svc-title" message={fields.error('svc-title')} />
 
               {BOLT_ENABLED && (
                 <div className="mt-3 rounded-[16px] bg-sand p-3.5" aria-live="polite">
@@ -336,6 +343,7 @@ const ServiceStep = () => {
                       onChange={setCategory}
                       options={svcCats.map((c) => ({ value: c.slug, label: c.name }))}
                     />
+                    <FieldError id="svc-cat" message={fields.error('svc-cat')} />
                   </div>
                 </div>
               )}
@@ -359,6 +367,11 @@ const ServiceStep = () => {
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">₹</span>
                     <input id="svc-price" type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Or type any amount" className={`${fieldCls} pl-7`} />
                   </div>
+                  {Number(price) >= 100 && (
+                    <p className="mt-2 text-sm text-muted">
+                      You&rsquo;ll get <b className="font-semibold text-ink">{starterKeeps(Number(price))}</b>. Our {STARTER_COMMISSION_PCT}% covers the payment charge and tax, with your PAN on file.
+                    </p>
+                  )}
                 </div>
               )}
 

@@ -109,7 +109,7 @@ const GuestBookingDetail = () => {
             {upcoming && on("reschedule") && (
               <button type="button" onClick={() => setResched(true)} className={btnSoft}><RotateCcw className="h-4 w-4" strokeWidth={2.2} /> Reschedule</button>
             )}
-            {completed && canReview && !review && review !== undefined && (
+            {completed && canReview && !b.host_reviews_off && !review && review !== undefined && (
               <button type="button" onClick={() => setReviewing(true)} className={btnSoft}><Star className="h-4 w-4" strokeWidth={2.2} /> Write a review</button>
             )}
             {rebook && <Link to={rebook} className={btnSoft}><Repeat className="h-4 w-4" strokeWidth={2.2} /> Book again</Link>}

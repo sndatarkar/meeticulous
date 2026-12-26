@@ -149,6 +149,7 @@ const FAQ = [
   { q: 'When is the review request sent?', a: 'As soon as the booking completes. That happens when you mark it complete, or automatically shortly after the session ends. The guest gets an email with a link to review that booking, plus a prompt in their account.' },
   { q: 'What if the guest did not show up?', a: 'Mark the booking as a no-show. A no-show is never completed, so no review request goes out for a session that did not happen.' },
   { q: 'Can I delete or edit a review?', a: 'No. Only the guest who wrote a review can edit it. If a review looks abusive or about the wrong session, contact our support team. Moderators can hide a review from every public page.' },
+  { q: 'Can I turn reviews off?', a: 'Yes. If your profession’s rules don’t allow client reviews, as with many advocates, CAs, doctors and dentists, switch off Guest reviews in your settings. Guests are no longer asked, and reviews, ratings and quotes leave your page. Nothing is deleted, so switching it on brings them back. New doctors, dentists, dermatologists, advocates and CAs start with reviews off, and can switch them on.' },
   { q: 'Where do reviews show up?', a: 'On your public profile once you have your first review, and on the page of the service that was booked. Each one shows the guest’s name, their star rating, any comment and the date.' },
   { q: 'Do my guests need an account or password?', a: 'No password. They sign in with their phone number and a one-time code, the same way they booked.' },
   { q: 'Can I review my guests?', a: 'Yes. After a completed session you can rate the guest from your bookings. They see it in their account. It does not appear on your public profile.' },
@@ -229,7 +230,7 @@ function ReviewDemo() {
             </motion.div>
           </AnimatePresence>
         </div>
-        <p className="mt-4 text-center text-xs text-neutral-500">Low ratings show too. Hosts cannot delete reviews.</p>
+        <p className="mt-4 text-center text-xs text-neutral-500">Low ratings show too. Hosts can turn reviews off, but cannot pick or delete them.</p>
       </div>
       <p className="mt-3 text-center text-[11px] text-white/55">Illustration, a sample review. Tap the stars.</p>
     </div>
@@ -337,7 +338,7 @@ export default function ReviewsFeature() {
               <nav aria-label="Breadcrumb" className="text-xs text-white/60">
                 <Link to="/" className="text-white/60 hover:text-white hover:no-underline">Home</Link>
                 <span aria-hidden className="mx-2">/</span>
-                <span>Features</span>
+                <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
                 <span aria-hidden className="mx-2">/</span>
                 <span aria-current="page" className="text-white/85">Reviews</span>
               </nav>

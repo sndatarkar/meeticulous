@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 const api = vi.hoisted(() => ({
@@ -24,6 +24,8 @@ const POST = {
     { faq: [{ q: 'Is it free?', a: 'Yes.' }] },
   ],
 };
+configure({ asyncUtilTimeout: 3000 }); // the green boxes hold the page for a moment
+
 const Where = () => <output data-testid="where">{useLocation().pathname}</output>;
 const open = async (post = {}) => {
   api.getBlogBySlug.mockResolvedValue({ data: { post: { ...POST, ...post } } });
@@ -185,17 +187,43 @@ describe('reactions and comments', () => {
 
   it('a reaction toggles, is remembered, and is undone if saving fails', async () => {
     const { unmount } = await open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Loved it' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Loved it/ }));
     expect(api.setBlogReaction).toHaveBeenLastCalledWith('how-to-get-clients', { reaction: 'heart', visitor_id: expect.stringMatching(/^[0-9a-f-]{36}$/) });
     await act(async () => {});
     unmount();
     await open();
-    const heart = await screen.findByRole('button', { name: 'Loved it' });
+    const heart = await screen.findByRole('button', { name: /^Loved it/ });
     expect(heart).toHaveAttribute('aria-pressed', 'true');
     api.setBlogReaction.mockRejectedValueOnce(new Error('down'));
     fireEvent.click(heart);
     await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', 'true'));
     expect(api.setBlogReaction).toHaveBeenLastCalledWith('how-to-get-clients', expect.objectContaining({ reaction: null }));
+  });
+
+  it('shows how many readers picked each reaction and moves the count with the click', async () => {
+    api.getBlogComments.mockResolvedValue({ data: { open: true, comments: [], reactions: { heart: 12, idea: 1 } } });
+    await open();
+    const button = (name) => screen.findByRole('button', { name });
+    fireEvent.click(await button('Loved it, 12'));
+    expect(await button('Loved it, 13')).toHaveAttribute('aria-pressed', 'true');
+    await act(async () => {});
+    fireEvent.click(await button('Gave me an idea, 1'));
+    expect(await button('Gave me an idea, 2')).toHaveAttribute('aria-pressed', 'true');
+    await button('Loved it, 12');
+    await button('Missed the mark'); // nobody yet: no number
+  });
+
+  it('a click during a save is kept and sent next', async () => {
+    let done;
+    api.setBlogReaction.mockReturnValueOnce(new Promise((r) => { done = r; }));
+    await open();
+    fireEvent.click(await screen.findByRole('button', { name: /^Loved it/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^On fire/ }));
+    expect(api.setBlogReaction).toHaveBeenCalledTimes(1);
+    await act(async () => { done({ data: {} }); });
+    expect(api.setBlogReaction).toHaveBeenCalledTimes(2);
+    expect(api.setBlogReaction).toHaveBeenLastCalledWith('how-to-get-clients', expect.objectContaining({ reaction: 'fire' }));
+    expect(screen.getByRole('button', { name: /^On fire/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   const write = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -216,8 +244,8 @@ describe('reactions and comments', () => {
     const code = await screen.findByLabelText('6-digit code');
     expect(screen.getByText('asha@mail.test')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Publish comment' }).disabled).toBe(true);
-    fireEvent.change(code, { target: { value: '12 34-56' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Publish comment' }));
+    fireEvent.change(code, { target: { value: '12 34-56' } }); // the sixth digit publishes, no button
+    await waitFor(() => expect(document.querySelector('.otp-slots').className).toContain('is-good'));
     expect(await screen.findByText('Very useful')).toBeInTheDocument();
     expect(api.postBlogComment).toHaveBeenLastCalledWith('how-to-get-clients',
       expect.objectContaining({ name: 'Asha', email: 'asha@mail.test', body: 'Very useful', subscribe: true, otp: '123456', website: '' }));
@@ -225,14 +253,16 @@ describe('reactions and comments', () => {
   });
 
   it('a wrong code keeps the comment so the reader can try again', async () => {
-    api.postBlogComment.mockResolvedValueOnce({ data: { otp_sent: true } }).mockRejectedValueOnce({ response: { status: 400, data: { message: 'Incorrect code' } } });
+    api.postBlogComment.mockResolvedValueOnce({ data: { otp_sent: true } }).mockRejectedValueOnce({ response: { status: 400, data: { message: 'Incorrect code', field: 'otp' } } });
     await open();
     await screen.findByText('Leave a comment');
     write('Name', 'Asha'); write('Email', 'asha@mail.test'); write('Comment', 'Very useful');
     fireEvent.click(screen.getByRole('button', { name: 'Post comment' }));
     fireEvent.change(await screen.findByLabelText('6-digit code'), { target: { value: '111111' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Publish comment' }));
+    await waitFor(() => expect(document.querySelector('.otp-slots').className).toContain('is-bad'));
+    expect(screen.getByRole('alert').textContent).toBe('Incorrect code'); // under the boxes
     await waitFor(() => expect(screen.getByRole('button', { name: 'Publish comment' }).disabled).toBe(false));
+    expect(api.postBlogComment).toHaveBeenCalledTimes(2); // the code request and one try: no loop
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(screen.getByLabelText('Comment').value).toBe('Very useful');
   });

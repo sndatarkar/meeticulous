@@ -83,6 +83,7 @@ describe('resendDownloadLink — OTP gate + no oracle', () => {
     const r = res();
     await resendDownloadLink({ body: { product_id: 'prod_1', buyer_email: 'b@x.com', otp: '000000' } }, r);
     expect(r.status).toHaveBeenCalledWith(400);
+    expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ field: 'otp' }));
     expect(sendProductDownloadEmail).not.toHaveBeenCalled();
   });
 

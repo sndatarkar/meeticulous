@@ -3,13 +3,14 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { useAuth } from "../context/AuthContext";
 import { sendOtp } from "../services/api";
 import AuthBrandPanel from "../components/auth/AuthBrandPanel";
-import AuthMobilePattern from "../components/auth/AuthMobilePattern";
 import Seo from "../components/common/Seo";
-import OtpSlots from "../components/common/OtpSlots";
+import OtpSlots, { useOtpAnswer } from "../components/common/OtpSlots";
+import { MtArrowRight } from "../components/profile/ProfileIcons";
 import toast from "react-hot-toast";
 import ContinueWithLinkedIn, { useLinkedinEnabled } from "../components/ContinueWithLinkedIn";
 import { isInternalPath } from "../utils/safePath";
 import { toastError } from '../utils/toastError';
+import { isPhone, phoneLooksWrong, PHONE_HINT } from '../utils/phone';
 
 // One login door for both sides of the single identity. A toggle picks the form:
 //  - "I'm booking" → guest WhatsApp OTP (the number IS the identity; accounts are
@@ -44,8 +45,6 @@ const CALENDAR_ACCOUNT_NO_LINKEDIN =
   "This Google account is connected as a calendar to an existing host. Sign in with the account you used to sign up.";
 
 const STORE_KEY = "mt_login_view"; // remembers the viewer's last door choice
-
-const isPhone = (v) => /^\+?[\d\s\-()]{8,17}$/.test(v.trim());
 
 const Logo = ({ className = "" }) => (
   <img src="/brand/ee-rounded-primary.svg" alt="Meeticulous" className={`block object-contain ${className}`} />
@@ -125,6 +124,7 @@ const UnifiedLogin = () => {
   const [step, setStep] = useState("phone"); // 'phone' | 'otp'
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
+  const answer = useOtpAnswer();
   const verifying = useRef(false);     // in-flight guard: auto-submit + button can't double-fire
   const justLoggedIn = useRef(false);  // set on OTP success so the switch-guard never fires post-login
 
@@ -159,7 +159,7 @@ const UnifiedLogin = () => {
     if (!err) return;
     const msg = (err === "calendar_account" && !linkedinOn && CALENDAR_ACCOUNT_NO_LINKEDIN)
       || ERROR_COPY[err] || "Sign-in failed. Please try again.";
-    if (err === "signin_needed") toast(msg, { icon: "👋" });
+    if (err === "signin_needed") toast(msg);
     else toast.error(msg);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -177,7 +177,6 @@ const UnifiedLogin = () => {
 
   // ── Guest: OTP ──
   const finish = () => {
-    justLoggedIn.current = true;
     setMode("traveling");
     toast.success("Welcome back!");
     navigate(redirectTo);
@@ -208,10 +207,12 @@ const UnifiedLogin = () => {
     verifying.current = true;
     setBusy(true);
     try {
-      const data = await loginWithOtp(phone, otp);
-      finish(data);
+      await loginWithOtp(phone, otp);
+      justLoggedIn.current = true; // before the wait, or the switch guard above would redirect first
+      await answer.good();
+      finish();
     } catch (err) {
-      toastError(err, "Invalid code");
+      await answer.bad(err);
       setOtp("");
     } finally {
       verifying.current = false;
@@ -229,14 +230,13 @@ const UnifiedLogin = () => {
   return (
     <div className="relative grid h-[100dvh] w-full overflow-hidden lg:grid-cols-[1.05fr_1fr]">
       <Seo title={isHost ? "Host login — Meeticulous" : "Log in — Meeticulous"} robots="noindex,nofollow" />
-      <AuthMobilePattern />
 
       {/* ── LEFT · brand panel (host copy by default; guest copy when booking) ── */}
       {isHost ? (
         <AuthBrandPanel />
       ) : (
         <AuthBrandPanel
-          title={<>Welcome back.<br /><span className="font-serif italic text-primary-light">Your bookings, in one place.</span></>}
+          title={<>Welcome back.<br /><span className="text-primary-light">Your bookings, in one place.</span></>}
           subtitle="Log in to see upcoming appointments, reschedule, and message your hosts."
           points={['Reschedule anytime', 'WhatsApp reminders', 'No password to remember']}
         />
@@ -245,7 +245,9 @@ const UnifiedLogin = () => {
       {/* ── RIGHT · toggle + the chosen form ── */}
       <div className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
         <div className="w-full max-w-md p-6 sm:p-8">
-          <Logo className="mx-auto mb-5 h-12 w-12 lg:hidden" />
+          <Link to="/" aria-label="Meeticulous — home" className="mx-auto mb-5 block w-fit lg:hidden">
+            <Logo className="h-12 w-12" />
+          </Link>
 
           {/* door toggle */}
           <div className="mx-auto mb-7 flex w-full max-w-xs rounded-full bg-maroon/5 p-1 text-sm font-semibold">
@@ -322,11 +324,16 @@ const UnifiedLogin = () => {
                     className="fb-input"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
+                    aria-invalid={phoneLooksWrong(phone) || undefined}
+                    aria-describedby="login-phone-hint"
                   />
+                  <p id="login-phone-hint" aria-live="polite" className="mb-0 mt-1.5 text-xs text-red-600 empty:hidden">
+                    {phoneLooksWrong(phone) && PHONE_HINT}
+                  </p>
                 </div>
                 <button
                   type="submit"
-                  disabled={busy || !phone}
+                  disabled={busy || !isPhone(phone)}
                   className="btn w-full bg-primary text-white py-2.5 text-sm font-medium hover:bg-primary-dark disabled:opacity-50"
                 >
                   {busy ? "Sending code..." : "Send code on WhatsApp"}
@@ -342,7 +349,10 @@ const UnifiedLogin = () => {
 
           {!isHost && step === "otp" && (
             <>
-              <button onClick={() => setStep("phone")} className="text-sm text-muted hover:text-ink mb-4">← Back</button>
+              <button onClick={() => setStep("phone")} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+                {/* -3px: the arrow has that much empty space on its left, so its tip lines up with the heading */}
+                <MtArrowRight size={16} className="-ml-[3px] shrink-0 rotate-180" />Back
+              </button>
               <h1 className="font-display text-maroon text-2xl font-bold mb-2">Enter your code</h1>
               <p className="mb-6 text-sm text-muted">
                 We sent a 6-digit code to <strong>{phone}</strong> on WhatsApp.
@@ -353,7 +363,8 @@ const UnifiedLogin = () => {
                   placeholder="123456"
                   aria-label="Enter your code"
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  answer={answer}
+                  onChange={(e) => !verifying.current && setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 />
                 <button
                   type="submit"

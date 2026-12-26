@@ -42,6 +42,9 @@ function Corners({ tone = 'rgba(0,0,0,0.18)', hover = true, inset = 'inset-3', s
   );
 }
 
+// Nearer the edge on a phone, clear of the plan cards' text.
+const PlanCorners = () => <Corners inset="inset-2 sm:inset-3" />;
+
 /* Icon chip + title on one row. */
 function IconTitle({ icon: Icon, title, size = 'text-[16px]', dark = false }) {
   return (
@@ -335,7 +338,7 @@ export default function StudioSections({ data, wrap, Counter, icons, routeStart 
       </section>
 
       {/* ════════ PRICING — framed plan cards ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={Corners} cardClass={STUDIO_CARD} lift={false} />
+      <V2Pricing Decor={PlanCorners} cardClass={STUDIO_CARD} lift={false} />
 
       {/* ════════ ABOUT — framed trust cards ════════ */}
       <V2About wrap={wrap} label={data.label} background="transparent" Decor={Corners} cardClass={STUDIO_CARD} cardsOnLeft />

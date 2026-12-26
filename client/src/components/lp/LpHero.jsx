@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { Avatar } from "./LpKit";
 import { HERO_COL_A, HERO_COL_B, PRICE_LINE } from "./lpData";
-import { PREMIUM_PLAN } from "../../data/plans";
+import { PRICES, PREMIUM_PLAN } from "../../data/plans";
+import { TOPMATE_BILL } from "../../data/allIn";
+import AllInNote from "../pricing/AllInNote";
 
 /* One floating creator card (Topmate-style: duotone photo + name/role). */
 function FloatCard({ p }) {
@@ -63,14 +65,15 @@ export default function LpHero() {
           <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-ink sm:text-[3.4rem] lg:text-[4rem]">
             The Topmate alternative
             <br />
-            with <span className="text-primary">0% on Pro appointments</span>
+            where <span className="text-primary">{PRICES.starterCut} is the whole bill</span>
           </h1>
 
           <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed text-neutral-700 lg:mx-0">
             Meeticulous is a booking page for Indian creators and consultants. Clients pay by
-            UPI or card when they book, and{" "}
-            <strong className="text-ink">{PREMIUM_PLAN.name} takes 0% commission on appointments</strong> for a flat{" "}
-            {PRICE_LINE}. Topmate takes 10% of each sale.
+            UPI or card when they book. On a ₹1,000 session,{" "}
+            <strong className="text-ink">you get {PRICES.starterOn1000} on our free plan</strong>
+            <AllInNote /> and about {TOPMATE_BILL.hostGets} on Topmate, after its {TOPMATE_BILL.pct}, GST and the
+            payment charge.
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
@@ -80,7 +83,7 @@ export default function LpHero() {
           <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row lg:items-center">
             <div className="flex flex-col gap-1.5 text-sm">
               <span className="inline-flex items-center justify-center rounded-full border border-black/5 bg-white/70 px-3 py-1 font-medium text-neutral-700">
-                0% appointment commission on Pro · {PRICE_LINE}
+                Selling more? {PREMIUM_PLAN.name} takes {PRICES.proCut} of appointments for {PRICE_LINE}
               </span>
             </div>
           </div>

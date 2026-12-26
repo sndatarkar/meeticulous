@@ -17,7 +17,7 @@ const { api } = vi.hoisted(() => ({
     getFeatureFlags: vi.fn(() => Promise.resolve({ data: {} })),
   },
 }));
-vi.mock('../services/api', () => api);
+vi.mock('../services/api', async (orig) => ({ ...(await orig()), ...api }));
 vi.mock('react-hot-toast', () => ({
   default: Object.assign(() => {}, { success: () => {}, error: () => {} }),
 }));

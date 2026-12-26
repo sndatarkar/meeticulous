@@ -127,10 +127,14 @@
   --text-display-l:72px;    --lh-display-l:.95;   --ls-display-l:-.04em;
   --text-display-m:56px;    --lh-display-m:1;     --ls-display-m:-.03em;
   /* Headings — Bricolage 800/700 */
-  --text-h1:44px; --lh-h1:1.05; --ls-h1:-.03em;
-  --text-h2:36px; --lh-h2:1.1;  --ls-h2:-.025em;
-  --text-h3:28px; --lh-h3:1.15; --ls-h3:-.02em;
-  --text-h4:22px; --lh-h4:1.2;  --ls-h4:-.01em;
+  /* The one letter spacing of every Bricolage H1/H2/H3, same as the home hero (founder 2026-12-25):
+     -.035em from 20px up, -.02em below, where tight letters get hard to read. The middle term
+     only does the switch: -.7px at 20px, past the -.02em cap by 19px. */
+  --ls-heading:clamp(-.035em, 5.7px - .32em, -.02em);
+  --text-h1:44px; --lh-h1:1.05; --ls-h1:var(--ls-heading);
+  --text-h2:36px; --lh-h2:1.1;  --ls-h2:var(--ls-heading);
+  --text-h3:28px; --lh-h3:1.15; --ls-h3:var(--ls-heading);
+  --text-h4:22px; --lh-h4:1.2;  --ls-h4:var(--ls-heading);
   /* Body — Poppins */
   --text-body-l:18px; --lh-body-l:1.6;
   --text-body:16px;   --lh-body:1.6;
@@ -177,6 +181,7 @@
 :root{
   /* Warm, maroon-tinted shadows. Use sparingly: most surfaces sit flat on tinted grounds. */
   --shadow-sm:0 1px 2px rgba(61,5,22,.06),0 1px 1px rgba(61,5,22,.04);
+  --shadow-bar:0 6px 16px -4px rgba(122,10,40,.10),0 1px 2px rgba(61,5,22,.05); /* under the public navbar only */
   --shadow-md:0 8px 24px rgba(122,10,40,.10),0 2px 6px rgba(122,10,40,.06);
   --shadow-lg:0 20px 48px rgba(122,10,40,.16),0 4px 12px rgba(122,10,40,.08);
   --focus-ring:0 0 0 2px var(--mt-cream),0 0 0 5px var(--mt-rose); /* solid rose ring (3.5:1 on cream) behind a cream gap (8:1 against maroon); the old 40% rose read 1.6:1 */
@@ -559,6 +564,14 @@ a.mt-post__chip:hover{border-color:var(--border-brand);color:var(--fg-brand)}
   .mt-bare-action:hover .mt-ico-hover,.mt-bare-mini:hover .mt-ico-hover{opacity:1}
 }
 
+/* Blog article reactions: the same bare button, with its count under the icon. Six equal
+   columns that fill the row on a phone. The space for a count is always there, so the first
+   click moves nothing. */
+.mt-reactions{display:grid;grid-template-columns:repeat(6,minmax(0,56px));justify-content:space-between;width:100%;max-width:356px}
+.mt-reactions .mt-bare-action{flex-direction:column;justify-content:flex-start;gap:var(--space-2);padding:var(--space-3) 0 var(--space-2)}
+.mt-reactions .mt-bare-action::after{inset:0}
+.mt-reactions__count{min-height:1em}
+
 /* A reply is a row on the page ground, not a card inside a card. */
 .mt-comment{display:flex;gap:var(--space-4);padding:var(--space-4) 0;list-style:none}
 .mt-comment__main{display:flex;min-width:0;flex:1;flex-direction:column;gap:var(--space-3)}
@@ -681,7 +694,7 @@ a.mt-identity__coname:focus-visible{outline:none;border-radius:var(--radius-xs);
 .mt-topic--8{background:var(--neutral-700);color:var(--mt-cream)}
 
 /* ── Reaction effects (community kit, 2026-12-23) ───────────────────────────────
-   One effect each for like / reply / share / save, anchored to the icon. useClickFx mounts
+   One effect each for like / reply / share / save and the blog article reactions, anchored to the icon. useClickFx mounts
    the layer on the press and removes it after; nothing here waits on a network call.
    Fill mode is `both`, so a delayed particle waits at its first frame, not at full size. */
 .mt-fx-layer{position:absolute;inset:0;pointer-events:none}
@@ -690,6 +703,11 @@ a.mt-identity__coname:focus-visible{outline:none;border-radius:var(--radius-xs);
 .fx-reply-glyph{animation:fxBubble .46s var(--ease-out) both}
 .fx-share-glyph{animation:fxLaunch .44s var(--ease-out) both}
 .fx-save-glyph{animation:fxSnap .45s var(--ease-out) both}
+.fx-fire-glyph{animation:fxFlare .56s var(--ease-out) both;transform-origin:50% 90%}
+.fx-idea-glyph{animation:fxLight .46s var(--ease-out) both}
+.fx-okay-glyph{animation:fxShrug .5s var(--ease-out) both}
+.fx-question-glyph{animation:fxHop .5s var(--ease-out) both}
+.fx-sad-glyph{animation:fxSink .6s var(--ease-out) both}
 .fx-ring{box-sizing:border-box;width:24px;height:24px;border:var(--stroke-ui) solid var(--mt-rose);border-radius:var(--radius-round);animation:fxRing .52s var(--ease-out) both}
 .fx-ring--soft{width:18px;height:18px;border-color:var(--mt-pink);animation:fxRing .44s var(--ease-out) .07s both}
 .fx-dot,.fx-echo{width:var(--sz,5px);height:var(--sz,5px);border-radius:var(--radius-round);background:var(--col,var(--mt-pink));animation:fxDot .52s var(--ease-out) var(--del,0ms) both}
@@ -702,17 +720,22 @@ a.mt-identity__coname:focus-visible{outline:none;border-radius:var(--radius-xs);
 @keyframes fxBubble{0%,100%{transform:none}25%{transform:scale(1.2,.84)}52%{transform:scale(.88,1.15)}75%{transform:scale(1.06,.96)}}
 @keyframes fxLaunch{0%,100%{transform:none}30%{transform:translate(-2px,2px) scale(.9)}62%{transform:translate(4px,-4px) scale(1.14)}}
 @keyframes fxSnap{0%,100%{transform:none}26%{transform:translateY(3px) scale(1.1,.82)}58%{transform:translateY(-4px) scale(.93,1.16)}82%{transform:translateY(1px) scaleY(.97)}}
+@keyframes fxFlare{0%,100%{transform:none}20%{transform:scale(1.12,.82)}45%{transform:scale(.9,1.24) skewX(-5deg)}70%{transform:scale(1.04,.96) skewX(4deg)}}
+@keyframes fxLight{0%,100%{transform:none}25%{transform:scale(.84)}58%{transform:scale(1.2)}80%{transform:scale(.97)}}
+@keyframes fxShrug{0%,100%{transform:none}25%{transform:rotate(-13deg)}55%{transform:rotate(11deg)}80%{transform:rotate(-4deg)}}
+@keyframes fxHop{0%,100%{transform:none}28%{transform:translateY(2px) scale(1.1,.88)}58%{transform:translateY(-5px) rotate(8deg)}82%{transform:translateY(1px)}}
+@keyframes fxSink{0%,100%{transform:none}35%{transform:translateY(3px) scale(1.06,.9)}70%{transform:translateY(2px) scale(1.02,.96)}}
 @keyframes fxRing{0%{transform:translate(-50%,-50%) scale(.3);opacity:.95}100%{transform:translate(-50%,-50%) scale(2.15);opacity:0}}
 @keyframes fxDot{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}65%{opacity:1}100%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(1.05);opacity:0}}
 @keyframes fxEcho{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}30%{opacity:1}100%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
-@keyframes fxStreak{0%{transform:translate(-50%,-50%) rotate(-45deg) scaleX(.2);opacity:0}30%{opacity:1}100%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotate(-45deg) scaleX(1.3);opacity:0}}
+@keyframes fxStreak{0%{transform:translate(-50%,-50%) rotate(var(--rot,-45deg)) scaleX(.2);opacity:0}30%{opacity:1}100%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotate(var(--rot,-45deg)) scaleX(1.3);opacity:0}}
 @keyframes fxRibbon{0%{transform:translate(-50%,-50%) scaleY(.3);opacity:.9}100%{transform:translate(-50%,-10%) scaleY(1.55);opacity:0}}
 @keyframes fxStar{0%{transform:translate(-50%,-50%) translateY(-6px) scale(0);opacity:1}55%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(1.1) rotate(45deg);opacity:1}100%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(.2) rotate(90deg);opacity:0}}
 @keyframes fxCount{from{transform:translateY(4px);opacity:.5}to{transform:none;opacity:1}}
 /* Hide the particles outright: with only the animation off they would sit there, still. */
 @media (prefers-reduced-motion:reduce){
   .mt-fx-layer{display:none}
-  .fx-like-glyph,.fx-reply-glyph,.fx-share-glyph,.fx-save-glyph,.fx-count-tick{animation:none}
+  .fx-like-glyph,.fx-reply-glyph,.fx-share-glyph,.fx-save-glyph,.fx-fire-glyph,.fx-idea-glyph,.fx-okay-glyph,.fx-question-glyph,.fx-sad-glyph,.fx-count-tick{animation:none}
 }
 
 /* ── Sticky buy bar (2026-12) ─────────────────────────────────────────────

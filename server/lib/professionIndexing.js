@@ -14,6 +14,7 @@
  * real profiles.is_demo column, read here.
  */
 const { supabaseAdmin } = require('../config/supabase');
+const { closedHosts } = require('../services/hostPage');
 
 const MIN_REAL_HOSTS_TO_INDEX_PROFESSION = 3;
 
@@ -33,9 +34,10 @@ async function realHostCountsByProfession() {
     fetchInternalHostIds(),
   ]);
   if (error) throw error;
+  const closed = await closedHosts();
   const counts = new Map();
   for (const p of data || []) {
-    if (!p.primary_category || internal.has(p.id)) continue;
+    if (!p.primary_category || internal.has(p.id) || closed.ids.has(p.id)) continue;
     counts.set(p.primary_category, (counts.get(p.primary_category) || 0) + 1);
   }
   return counts;

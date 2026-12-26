@@ -3,7 +3,7 @@
 //   · services: place cards · steps: a string of festoon lights
 //   · real impact: table-number stands · testimonials: an open guest book
 //   · with/without: a scattered seating plan against a set one
-//   · pricing: event passes with a tear-off stub · FAQ: envelopes that open
+//   · pricing: the shared plan cards · FAQ: envelopes that open
 // No hover lift. Colours only from --v2-* (celebration purple).
 
 import { useState } from 'react';
@@ -113,18 +113,6 @@ function Seating({ set }) {
   );
 }
 
-/* Tear-off stub of a pass: perforation plus two punched notches. */
-function StubDecor() {
-  const notch = 'absolute top-[42px] h-6 w-6 rounded-full border-2 bg-white';
-  return (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0">
-      <PartyPopper size={22} className="absolute left-1/2 top-4 -translate-x-1/2" style={{ color: CTA }} />
-      <span className="absolute inset-x-5 top-[53px] border-t-2 border-dashed" style={{ borderColor: LINE }} />
-      <span className={`${notch} -left-[13px]`} style={{ borderColor: LINE, clipPath: 'inset(0 0 0 11px)' }} />
-      <span className={`${notch} -right-[13px]`} style={{ borderColor: LINE, clipPath: 'inset(0 11px 0 0)' }} />
-    </span>
-  );
-}
 
 export default function EventSections({ data, wrap, Counter, routeStart }) {
   const { stats, flow, whatYouGet, beforeAfter, testimonials } = data;
@@ -246,7 +234,7 @@ export default function EventSections({ data, wrap, Counter, routeStart }) {
 
       <SkinTail
         data={data} wrap={wrap} routeStart={routeStart} idPrefix="ev" cardClass={CARD}
-        PricingDecor={StubDecor} pricingClass={`${CARD} pt-20`}
+        
         renderFaq={(f, open, toggle, id) => (
           <div className="rounded-lg border-2 transition-colors duration-200" style={{ borderColor: open ? CTA : LINE, background: open ? WASH : 'var(--mt-white)' }}>
             <h3 style={{ margin: 0 }}>

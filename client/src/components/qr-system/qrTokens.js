@@ -3,7 +3,7 @@
  *
  * Strictly aligned with design-system/BRAND_RULES.md ("Loop & Slot"):
  * - Official palette tokens only (no stray hexes, no gradients, no neon, no fake ratings)
- * - Poppins for UI/body, Bricolage Grotesque 800 for display headlines, Instrument Serif italic for 1 human accent
+ * - Poppins for UI/body, Bricolage Grotesque 800 for display headlines, never italic (founder, 2026-12-24)
  * - Official untouched brand assets served from /brand/ds/
  */
 

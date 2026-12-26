@@ -26,6 +26,8 @@ Extends `auth.users`. One row per user (host or guest).
 | social_links | JSONB | `{ instagram, youtube, linkedin, ... }` |
 | theme_color | TEXT | Hex color (plan-gated palette) |
 | is_verified | BOOLEAN | Admin-set verification badge |
+| page_closed | BOOLEAN | Default false. Public page closed, no new sales; buyers keep access (v3.279, `services/hostPage.js`) |
+| reviews_enabled | BOOLEAN | Default true; sign-up sets false for the professions in `STARTS_OFF` (`services/hostReviews.js`). False = no guest reviews asked for, taken or shown; rows are kept (v3.282, `services/hostReviews.js`) |
 | plan | TEXT | `'explorer'` \| `'creator'` \| `'professional'` |
 | plan_expires_at | TIMESTAMPTZ | Null = no expiry (lifetime) |
 | plan_updated_at | TIMESTAMPTZ | |
@@ -149,6 +151,7 @@ One row per host. JSONB schedule.
 | notes | TEXT | Guest notes |
 | vendor_amount | NUMERIC | Pricing snapshot: vendor payout |
 | platform_fee_amount | NUMERIC | Pricing snapshot: platform fee |
+| all_in | BOOLEAN | Default false. Pricing snapshot: the commission also covered the payment charge and standard TDS/TCS (v3.283, `pricingEngine.isAllInBooking`) |
 | commission_applied | NUMERIC | Pricing snapshot: commission (v1.7 — applied live) |
 | customer_total | NUMERIC | v2.2 money model: service + platform fee + GST (amount charged online) |
 | platform_fee_gst | NUMERIC | v2.2: 18% GST on the platform fee |
@@ -435,7 +438,9 @@ Added to the existing `bookings` table (old rows keep original snapshots):
 ## Migration Status Log (moved from CLAUDE.md, 2026-11-28)
 Per-migration applied/pending record with verification notes. Newest state wins where entries disagree; the 2026-11-17 "Live state re-verified" entry overrides older ones. Add every new migration here, not in CLAUDE.md.
 
-**Waiting: `v3.276_mask_logged_codes.sql`, NOT applied (2026-12-23).** Masks one-time codes in old `email_logs` and `notification_logs` rows. Run it only after the release with `server/utils/codeMask.js` is live, with the founder's go: until then new rows still arrive with a code. No row is deleted. The screens hide old codes without it.
+**Applied 2026-12-24: `v3.277_intel_archive_bucket.sql`** (founder's yes). Created the private `intel-archive` bucket the analytics prune archives to; verified live: private, no storage policies.
+
+**Applied 2026-12-24: `v3.276_mask_logged_codes.sql`** (founder's yes), after release 1.4.0 was live on Render. Verified: 42 `email_logs` rows masked, 0 left; no WhatsApp row needed it; row counts unchanged.
 
 All migrations through **v3.57 are APPLIED** on both prod (Mumbai `PROD_PROJECT_REF`)
 and staging (Tokyo `STAGING_PROJECT_REF`), verified by live schema introspection.
@@ -773,6 +778,16 @@ Items previously listed here as pending are now live:
   written "Key takeaways"). Service role only. Without it the blog page hides comments and reactions and
   posts load without a summary. Rollback in file header.
 
+- **v3.284** (`v3.284_starter_all_in_values.sql`) — **APPLIED 2026-12-25** on the Meeticulous DB (founder approved), after the server release (225b5bf0) was live, and verified: the three Starter slugs have the key, Pro plans unchanged, no bookings made in between. Data only: sets `commission_rates.appointments_all_in = true` on `free`, `starter`, `starter_legacy`.
+  Apply AFTER v3.283 and after the server release that reads the key is live. New bookings then store `all_in = true`; bookings already made do not change. Rollback in file header.
+  Stops with an error if `bookings.all_in` is missing. The admin plan switch refuses in the same case.
+- **v3.283** (`v3.283_booking_all_in.sql`) — **APPLIED 2026-12-25** on the Meeticulous DB (founder approved), before the deploy, and verified: all 105 bookings kept, every row false. `bookings.all_in` boolean, NOT NULL, default false. Additive. Apply BEFORE the deploy. Ends with a PostgREST schema reload.
+  The server also runs without it: `createBooking` drops only that column and retries, and capture, refunds and payouts read the terms back from the stored amounts.
+- **v3.282** (`v3.282_host_reviews_enabled.sql`) — **APPLIED 2026-12-25** on the Meeticulous DB (run by the founder in the SQL editor): `profiles.reviews_enabled` boolean, NOT NULL, default true; their check showed all 30 profiles on. Additive. On a database without it every host has reviews on, and switching them off answers 503 `REVIEWS_SETTING_UNAVAILABLE` (the rest of the save is kept).
+- **v3.281** (`v3.281_bot_message_routing.sql`) — **APPLIED 2026-12-25** on the Meeticulous DB (founder approved) and verified: 7 new columns and the index present, RLS still on, all 528 rows kept. Adds route, matched answer, score, tokens and cost to `bot_messages`. Additive.
+- **v3.280** (`v3.280_membership_host_suspended_event.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: event `MEMBERSHIP_HOST_SUSPENDED` present with email and bell on, WhatsApp off. Additive.
+- **v3.279** (`v3.279_host_page_closed.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: `profiles.page_closed` boolean, NOT NULL, default false, no page closed, no anon/authenticated read or write. Additive.
+- **v3.278** (`v3.278_credit_notes.sql`) — **APPLIED 2026-12-24** on the Meeticulous DB (founder approved) and verified: table `credit_notes` with 30 columns, 7 indexes, RLS on, no policy, no anon/authenticated grant; `create_credit_note` runs for service_role only, `search_path` pinned; 0 rows and no `CRN` counter yet. Additive. The code that issues notes ships after it.
 - **v3.275** (`v3.275_product_purchase_order_unique.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved) and verified: `idx_product_purchases_rzp_order` present, 58 purchases unchanged, no duplicate orders before or after. The index was defined in v1.10 and never created on live. The second index of v1.10 (`idx_product_purchases_free_dedupe`) is **not applied on purpose**: `freeDownload` inserts a new row when the 24-hour link has expired, and that index would make it fail. Rollback in file header.
 - **v3.274** (`v3.274_revoke_browser_reads_profiles_products_reviews.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved) and verified: anon/authenticated hold no SELECT on `profiles`, `products` or `reviews`, column grants included (service_role still does); `/rest/v1` answers `42501` for all three with the public key; host, product and explore pages and their API answers are unchanged, and the database log shows no other refused read. Replaces the `profiles` column list of v3.205. Rollback in file header.
 - **v3.273** (`v3.273_membership_benefits.sql`) — **APPLIED 2026-12-23** on the Meeticulous DB (founder approved), after PR #886 merged, and verified: 9 new columns, 6 notification events with email and bell on, the flag present and off, 21 subscriptions, 19 tiers and 2 charges unchanged, membership pages and API answer 200. Adds `benefits` to tiers, `tagline` and `faqs` to programmes, `terms_version` and `terms_accepted_at` to subscriptions, and the flag `membership_storefront_v2` (off).

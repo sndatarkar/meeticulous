@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { analytics, EVENTS } from '../../services/analytics';
 import { TESTIMONIALS } from '../../data/testimonials';
 import firstNameOf from '../../utils/firstName';
+import { PRICES } from '../../data/plans.js';
 
 // Real, consented host testimonials (single source of truth; see data/testimonials.js —
 // FTC/ASCI: genuine quotes only, no invented numbers). Picked by name so a quote pulled
@@ -53,7 +54,7 @@ const AD_CSS = `
 .mtad-chip{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin-top:11px;background:#F7E4E9;color:#960D32;font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px}
 .mtad-pill{display:inline-block;font-size:10.5px;font-weight:700;background:#F2A900;color:#2A1216;padding:3px 11px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em}
 .mtad-bigH{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;line-height:1.1;letter-spacing:-.02em;margin:12px 0 6px;color:#2A1216}
-.mtad-bigH .q{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;color:#960D32}
+.mtad-bigH .q{color:#960D32}
 .mtad-muted{font-size:12.5px;color:#8A6B72}
 .mtad-price{display:flex;align-items:baseline;gap:10px;justify-content:center;margin-top:10px}
 .mtad-price .old{color:#8A6B72;text-decoration:line-through;font-size:15px}
@@ -63,7 +64,7 @@ const AD_CSS = `
 .mtad-avRing .ph{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#E58BA3,#960D32);border:2px solid #fff;background-size:cover;background-position:center}
 .mtad-avBadge{position:absolute;right:-8px;bottom:-2px;background:#F2A900;color:#2A1216;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;padding:2px 8px;border-radius:999px;border:2px solid #fff}
 .mtad-heroH{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:27px;line-height:1.05;letter-spacing:-.025em;color:#fff;margin:8px 0 0}
-.mtad-heroH .q{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;color:#E58BA3}
+.mtad-heroH .q{color:#E58BA3}
 .mtad-heroSub{font-size:12.5px;color:#F3C9D5;margin:9px 0 0;max-width:26ch}
 .mtad-adsby{font-size:10px;color:#F3C9D5;text-align:center;margin-top:10px;letter-spacing:.02em}
 `;
@@ -84,20 +85,20 @@ const UPGRADE = [
     const t = testimonial('Arjun Ravikumar'); // 0% appointment commission angle for Pro
     return (
       <div className="mtad-content">
-        <div><Quote>{t.quote}</Quote><By name={t.name} role={t.role} avatar={t.avatar} /></div>
+        <div><Quote>{t.quote}</Quote>{t.note && <p className="mtad-muted">{t.note}</p>}<By name={t.name} role={t.role} avatar={t.avatar} /></div>
         <Ribbon /><button type="button" className="mtad-btn" onClick={cta}>Go Pro</button>
       </div>
     );
   } },
   { code: 'upgrade_price', render: ({ cta }) => (
     <div className="mtad-content center">
-      <div><span className="mtad-pill">Save ~50% yearly</span><h3 className="mtad-bigH">0% appointment <span className="q">commission.</span></h3><p className="mtad-muted">0% Meeticulous platform commission on paid appointments — on Pro.</p><div className="mtad-price"><span className="old">₹2,388</span><span className="new">₹1,199</span><span className="per">/yr</span></div></div>
+      <div><span className="mtad-pill">Save ~50% yearly</span><h3 className="mtad-bigH">{PRICES.proCut} appointment <span className="q">commission.</span></h3><p className="mtad-muted">{PRICES.proCut} Meeticulous platform commission on paid appointments — on Pro. You pay only the payment charge and tax.</p><div className="mtad-price"><span className="old">₹2,388</span><span className="new">{PRICES.proYear}</span><span className="per">/yr</span></div></div>
       <Ribbon /><button type="button" className="mtad-btn" onClick={cta}>Go Pro</button>
     </div>
   ) },
   { code: 'upgrade_personal', render: ({ user, cta }) => (
     <div className="mtad-content center">
-      <div><div className="mtad-avRing"><div className="ph" style={user?.avatar_url ? { backgroundImage: `url(${user.avatar_url})` } : undefined} /><span className="mtad-avBadge">Pro</span></div><h3 className="mtad-bigH" style={{ marginTop: 12 }}>Switch to <span className="q">0% appointment commission.</span></h3><p className="mtad-muted"><b>{firstName(user?.name)}</b>, Starter charges 9% commission. Pro brings paid appointments to 0% Meeticulous platform commission.</p></div>
+      <div><div className="mtad-avRing"><div className="ph" style={user?.avatar_url ? { backgroundImage: `url(${user.avatar_url})` } : undefined} /><span className="mtad-avBadge">Pro</span></div><h3 className="mtad-bigH" style={{ marginTop: 12 }}>Switch to <span className="q">{PRICES.proCut} appointment commission.</span></h3><p className="mtad-muted"><b>{firstName(user?.name)}</b>, Starter takes {PRICES.starterCut} of an appointment, payment charge and tax included. Pro takes {PRICES.proCut} platform commission; you pay only the payment charge and tax.</p></div>
       <Ribbon /><button type="button" className="mtad-btn" onClick={cta}>Go Pro</button>
     </div>
   ) },
@@ -119,7 +120,7 @@ const GUEST = [
     const t = testimonial('Sangharata Somkuvar'); // set-up-once, money-comes-in -> become-a-host angle
     return (
       <div className="mtad-content">
-        <div><Quote>{t.quote}</Quote><By name={t.name} role={t.role} avatar={t.avatar} /></div>
+        <div><Quote>{t.quote}</Quote>{t.note && <p className="mtad-muted">{t.note}</p>}<By name={t.name} role={t.role} avatar={t.avatar} /></div>
         <Ribbon /><button type="button" className="mtad-btn" onClick={cta}>Start earning</button>
       </div>
     );

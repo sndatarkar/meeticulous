@@ -3,7 +3,7 @@
 //   · services: sticky notes · steps: artboards joined by connectors
 //   · real impact: colour swatches · testimonials: comment pins on a canvas
 //   · with/without: a long email thread against one tidy card
-//   · pricing: selected artboards · FAQ: a layers panel
+//   · pricing: the shared plan cards · FAQ: a layers panel
 // No hover lift. Colours only from --v2-* (deep cyan).
 
 import { Fragment, useState } from 'react';
@@ -238,7 +238,7 @@ export default function AgencySections({ data, wrap, Counter, routeStart }) {
 
       <SkinTail
         data={data} wrap={wrap} routeStart={routeStart} idPrefix="ag" cardClass={CARD}
-        PricingDecor={Handles} pricingClass={`${BORDER} [border-radius:var(--radius-input)] shadow-[12px_12px_0_0_color-mix(in_srgb,var(--v2-accent)_18%,white)]`}
+        
         faqClass={`overflow-hidden rounded-2xl ${BORDER}`}
         renderFaq={(f, open, toggle, id) => (
           <div className="border-b-2" style={{ borderColor: LINE, marginBottom: -2, background: open ? WASH : '#fff' }}>

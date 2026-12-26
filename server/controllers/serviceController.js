@@ -11,6 +11,8 @@ const { getConfig: getPlatformConfig } = require('../services/platformConfig');
 const { splitInclusiveFee, calculatePlatformFee } = require('../lib/pricingEngine');
 const { bustSitemapCache } = require('../utils/sitemapCache');
 const { bustPublicReadCaches } = require('../services/publicCacheBust');
+const { closedCode, sendPageClosed } = require('../services/hostPage');
+const { reviewsOff } = require('../services/hostReviews');
 const { sortHostOrder, makeReorderHandler } = require('../services/catalogOrder');
 const { withGuestPrices } = require('../services/guestPrice');
 const responseCache = require('../services/responseCache');
@@ -559,8 +561,10 @@ const buildPublicServiceBySlug = async (slug) => {
     .order('created_at', { ascending: false })
     .limit(20);
 
-  // Aggregate review stats
-  const reviewList = reviews || [];
+  // Aggregate review stats. Reviews off: no review or rating leaves the server for this page.
+  const noReviews = await reviewsOff({ id: svc.host_id });
+  if (noReviews) Object.assign(svc, { rating: null, total_reviews: 0 });
+  const reviewList = noReviews ? [] : reviews || [];
   const avgRating = reviewList.length
     ? parseFloat((reviewList.reduce((s, r) => s + r.rating, 0) / reviewList.length).toFixed(2))
     : 0;
@@ -577,6 +581,7 @@ const buildPublicServiceBySlug = async (slug) => {
       totalServices: totalServices || 0,
       availability: publicAvailability(availability) || null, // no private time-off reasons
       reviews: reviewList,
+      ...(noReviews && { reviews_off: true }),
       avgRating,
       ratingBreakdown,
     },
@@ -591,6 +596,8 @@ const getPublicServiceBySlug = async (req, res) => {
       () => buildPublicServiceBySlug(req.params.slug),
     );
     if (outcome.notFound) return res.status(404).json({ message: 'Service not found' });
+    const closed = await closedCode({ id: outcome.payload.service.host_id });
+    if (closed) return sendPageClosed(res, closed);
 
     // Public, anonymous service page — cacheable with a short TTL.
     setPublicCache(res, 120);
@@ -640,7 +647,10 @@ const buildPublicServiceByProfileAndSlug = async (profileSlug, serviceSlug) => {
     supabaseAdmin.from('services').select('id, title, slug, price, duration, meeting_mode, price_on_request').eq('host_id', vendor.id).eq('is_active', true).order('created_at', { ascending: true }).limit(5),
   ]);
 
-  const reviewList = reviews || [];
+  // Reviews off: no review or rating leaves the server for this page.
+  const noReviews = await reviewsOff({ id: vendor.id });
+  if (noReviews) Object.assign(svc, { rating: null, total_reviews: 0 });
+  const reviewList = noReviews ? [] : reviews || [];
   const avgRating = reviewList.length
     ? parseFloat((reviewList.reduce((s, r) => s + r.rating, 0) / reviewList.length).toFixed(2))
     : 0;
@@ -703,6 +713,7 @@ const buildPublicServiceByProfileAndSlug = async (profileSlug, serviceSlug) => {
       totalBookings: totalBookings || 0,
       availability: publicAvailability(availability) || null, // no private time-off reasons
       reviews: reviewList,
+      ...(noReviews && { reviews_off: true }),
       avgRating,
       ratingBreakdown,
       // Up to 4 of this host's other active services — internal links, public fields only.

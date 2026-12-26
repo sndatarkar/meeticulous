@@ -310,7 +310,7 @@ export default function CreatorSections({ data, wrap, Counter, icons, routeStart
       </section>
 
       {/* ════════ PRICING (full width, like every section on this page) ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={LiveDecor} cardClass={CARD} lift={false} wrap={wrap} />
+      <V2Pricing Decor={LiveDecor} cardClass={CARD} lift={false} wrap={wrap} />
 
       {/* ════════ ABOUT ════════ */}
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" compact />

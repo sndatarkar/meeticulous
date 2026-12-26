@@ -31,6 +31,8 @@ export default {
         red: { 50: "#FEF3F1", 100: "#FDE8E6", 200: "#F9CFC9", 300: "#F2A79C", 400: "#E86A4F", 500: "#CC3B14", 600: "#C4320A", 700: "#A1290A", 800: "#7E2009", 900: "#5C1806" },
         // Warm neutral ramp (cream → ink) replaces Tailwind's cold greys site-wide.
         neutral: { 0: "#FFFFFF", 50: "#FBF5F3", 100: "#F5ECEA", 200: "#EBDCD9", 300: "#D9C4C0", 400: "#B39A96", 500: "#7D635F", 600: "#6B524F", 700: "#4D3634", 800: "#34201F", 900: "#2B0A14" },
+        // Page palette of /compare/acuity-alternative (styles/rival-tokens.css); set only inside data-palette.
+        pal: { ink: "var(--pal-ink)", deep: "var(--pal-deep)", body: "var(--pal-body)", blush: "var(--pal-blush)", sky: "var(--pal-sky)", sage: "var(--pal-sage)", lilac: "var(--pal-lilac)", clay: "var(--pal-clay)", mist: "var(--pal-mist)", paper: "var(--pal-paper)", fog: "var(--pal-fog)" },
         blush: "#FFE4EA",
         cream: "#FBF5F3",
         marigold: { DEFAULT: "#F6C35A", 100: "#FDF0D2", 300: "#F9D684", 600: "#C68A12", 800: "#5A3A00" },

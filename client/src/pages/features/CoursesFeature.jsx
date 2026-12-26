@@ -69,7 +69,7 @@ const FAQ = [
   { q: 'Can I sell a course as a Google Drive folder instead?', a: 'Yes. Choose Online access (Google Drive) and add one folder link. After someone enrols, you share the folder with the Google email they gave at checkout.' },
   { q: 'How do learners buy?', a: 'They open your course page, sign in with a 6-digit code sent by WhatsApp or email, and pay by UPI or card through Razorpay. Free courses skip the payment step.' },
   { q: 'What does the learner pay?', a: 'Exactly your price, or less with a promo code. Courses carry no Platform Fee.' },
-  { q: 'How much commission do you take?', a: `${STARTER_GOODS_COMMISSION_PCT}% on ${FREE_PLAN.name} and ${PRO_GOODS_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, everything included. The gateway fee and TDS/TCS are on us, so you keep exactly ${100 - STARTER_GOODS_COMMISSION_PCT}% or ${100 - PRO_GOODS_COMMISSION_PCT}% of what the learner pays.` },
+  { q: 'How much commission do you take?', a: `${STARTER_GOODS_COMMISSION_PCT}% on ${FREE_PLAN.name} and ${PRO_GOODS_COMMISSION_PCT}% on ${PREMIUM_PLAN.name}, everything included. The gateway fee and TDS/TCS are included in the commission, so you keep exactly ${100 - STARTER_GOODS_COMMISSION_PCT}% or ${100 - PRO_GOODS_COMMISSION_PCT}% of what the learner pays.` },
   { q: 'Do I need a paid plan or KYC?', a: `Courses are on both plans, with no limit on how many you create. To sell a paid course you need approved KYC (PAN, plus your GSTIN if you are GST registered). Free courses work without it.` },
   { q: 'When do I get paid?', a: 'Each sale is held for 7 days after the learner pays, then sent to your bank automatically. Your KYC needs to be approved and your payout account active first.' },
   { q: 'How long do learners keep access?', a: 'There is no expiry. Access ends only if a purchase is fully refunded. A course that has sold cannot be deleted; hide it instead and existing learners keep watching.' },
@@ -246,7 +246,7 @@ export default function CoursesFeature() {
           <div>
             <nav aria-label="Breadcrumb" className="text-xs text-white/75">
               <Link to="/" className="text-white/75 hover:text-white hover:no-underline">Home</Link>
-              <span aria-hidden className="mx-2">/</span><span>Features</span>
+              <span aria-hidden className="mx-2">/</span><Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span><span aria-current="page" className="text-white">Courses</span>
             </nav>
             <Reveal as="h1" instant className="mt-4 font-display text-[clamp(2.1rem,3.7vw,3.2rem)] font-extrabold leading-[1] tracking-[-0.035em] text-white">

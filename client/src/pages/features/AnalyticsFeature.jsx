@@ -144,7 +144,7 @@ const FLOW = [
 ];
 
 const SPECS = [
-  { area: 'Earnings', title: 'Net earnings', body: 'What you receive after commission, gateway charge, TDS and TCS.' },
+  { area: 'Earnings', title: 'Net earnings', body: 'What you receive once every deduction is out.' },
   { area: 'Earnings', title: 'Gross revenue', body: 'Your listed price on every paid booking, before deductions.' },
   { area: 'Earnings', title: 'Paid bookings', body: 'How many paid sessions you ran, month by month.' },
   { area: 'Earnings', title: 'Average booking', body: 'Net earnings divided by paid bookings, per month.' },
@@ -188,7 +188,7 @@ const QUOTES = PICKED.map((n) => ALL_TESTIMONIALS.find((t) => t.name === n)).fil
 const FAQ = [
   { q: 'Is analytics included on the free plan?', a: `Yes. Earnings, booking counts, transactions and payouts are on every plan, including ${FREE_PLAN.name} at ₹0. The Customers list shows your ${FREE_CRM_CLIENTS} most recent clients on ${FREE_PLAN.name} and every client on ${PREMIUM_PLAN.name}.` },
   { q: 'Do I need to enter anything by hand?', a: 'No. Every booking and payment made through your Meeticulous page is counted automatically. There is nothing to log.' },
-  { q: 'What is the difference between net and gross?', a: 'Gross is your listed price. Net is what you receive after commission, the payment-gateway charge, TDS and TCS. Both are shown side by side.' },
+  { q: 'What is the difference between net and gross?', a: 'Gross is your listed price. Net is what you receive after our commission and, on Pro appointments, the payment charge, TDS and TCS. On Starter the commission already covers those. Both are shown side by side.' },
   { q: 'Which date ranges can I look at?', a: 'Trends cover the last 3, 6 or 12 months, each compared with the period before. Earnings can be filtered to all time, 30 days, 90 days or this year, and transactions to today, 7 days, 30 days or this month.' },
   { q: 'Can I export my data?', a: `You can download your client list as a CSV with bookings, total spent and booking dates. On ${FREE_PLAN.name} the export covers your ${FREE_CRM_CLIENTS} most recent clients, with phone numbers shortened to the last 4 digits.` },
   { q: 'Are free (₹0) sessions counted?', a: 'They count toward your booking totals on the overview. Earnings charts count paid bookings only, so a free session never inflates your revenue.' },
@@ -512,7 +512,7 @@ export default function AnalyticsFeature() {
             <nav aria-label="Breadcrumb" className="text-xs text-neutral-400">
               <Link to="/" className="text-neutral-400 hover:text-canvas hover:no-underline">Home</Link>
               <span aria-hidden className="mx-2">/</span>
-              <span>Features</span>
+              <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" className="text-neutral-200">Analytics</span>
             </nav>

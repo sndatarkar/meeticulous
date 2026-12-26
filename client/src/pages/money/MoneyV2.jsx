@@ -11,18 +11,18 @@
 // Presentation only: every figure is one the server already persisted.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Copy, Landmark, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { getMyKyc, getPayoutBalance, getTransactions } from '../../services/api';
 import { ErrorState, Skeleton } from '../../components/dashboard/ui';
 import { Avatar, InsightBand, Panel, cn, fmtDay, fmtDayFull, fmtTime, inr } from '../../components/dashboard/ui/v2';
-import { balanceBuckets, byMonth, feeLines, payoutState, splitPayouts } from './moneyModel';
+import { balanceBuckets, byMonth, feeLines, payoutState, splitPayouts, taxNote } from './moneyModel';
 import { EASE, Sheet } from './Sheet';
 
 export const ring = 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose';
-const serif = 'font-serif font-normal italic text-pink';
+const bandAccent = 'not-italic text-pink';
 // Rows used as controls: no long-press callout or text selection on a phone.
 export const tappable = 'touch-manipulation select-none [-webkit-touch-callout:none]';
 
@@ -156,7 +156,7 @@ const BalanceBand = ({ data, buckets, copy, onVerify }) => {
   return (
     <section aria-label="Your balance" className="flex flex-col gap-3">
       <InsightBand mascot="rupy" compact className="sm:py-6" eyebrow={c.eyebrow}
-        title={<>{c.title[0]} <em className={serif}>{c.title[1]}</em></>}
+        title={<>{c.title[0]} <em className={bandAccent}>{c.title[1]}</em></>}
         sub={c.sub} />
       {/* Nothing in any bucket: the band already says so, three "nothing" rows would repeat it. */}
       {buckets.total > 0 && <BalanceCells buckets={buckets} verified={isVerified(data.kyc)} verifyLabel={c.verify && VERIFY[c.verify]} onVerify={onVerify} />}
@@ -235,7 +235,7 @@ const copy = (text, label) => {
 };
 const Line = ({ label, value, strong, mono, onCopy }) => (
   <div className="flex items-center justify-between gap-4 py-2">
-    <span className={cn('shrink-0 text-[13.5px]', strong ? 'font-semibold text-ink' : 'text-muted')}>{label}</span>
+    <span className={cn('text-[13.5px]', typeof label === 'string' && 'shrink-0', strong ? 'font-semibold text-ink' : 'text-muted')}>{label}</span>
     {onCopy ? (
       <button type="button" onClick={onCopy} className={cn('inline-flex min-w-0 items-center gap-1.5 break-all text-right font-mono text-[12.5px] text-ink hover:text-maroon', ring, 'rounded-[6px]')}>
         {value}<Copy className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
@@ -255,7 +255,7 @@ const Group = ({ title, children }) => (
 export const PaymentDetail = ({ tx, verified }) => {
   const state = payoutState(tx, { verified });
   const lines = feeLines(tx);
-  const taxed = lines.some((l) => l.tax);
+  const note = taxNote(lines);
   const when = tx.scheduled_at || tx.created_at;
   return (
     <div className="flex flex-col gap-3">
@@ -268,9 +268,10 @@ export const PaymentDetail = ({ tx, verified }) => {
         </div>
       </div>
       <Group title="How it adds up">
-        {lines.map((l) => <Line key={l.label} label={l.label} value={l.value < 0 ? `− ${money(-l.value)}` : money(l.value)} />)}
+        {lines.map((l) => <Line key={l.label} label={l.to ? <Link to={l.to} className={cn('rounded-md font-semibold text-maroon underline underline-offset-2', ring)}>{l.label}</Link> : l.label}
+          value={l.note || (l.value < 0 ? `− ${money(-l.value)}` : money(l.value))} />)}
         <div className="border-t border-neutral-200"><Line label="You get" value={money(tx.vendor_amount)} strong /></div>
-        {taxed && <p className="mb-2 text-[12.5px] leading-snug text-muted">TDS and TCS go to the government against your PAN. Claim them when you file your return.</p>}
+        {note && <p className="mb-2 text-[12.5px] leading-snug text-muted">{note}</p>}
       </Group>
       <Group title="Booking">
         <Line label="When" value={when ? `${fmtDayFull(when)} · ${fmtTime(when)}` : 'Not scheduled'} />

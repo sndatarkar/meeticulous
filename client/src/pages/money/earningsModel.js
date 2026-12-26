@@ -3,6 +3,8 @@
 // gross = list price; net = vendor_amount (host's share after fees), falling back
 // to price when the booking has no vendor_amount (free/legacy rows).
 
+import { listedPrice } from './moneyModel';
+
 export const periodStart = (p) => {
   if (p === 'all') return null;
   const d = new Date();
@@ -20,7 +22,7 @@ export const summarizeEarnings = (bookings, start) => {
   let net = 0;
   const byTitle = {};
   paid.forEach((b) => {
-    const price = b.services?.price || 0;
+    const price = Number(listedPrice(b)) || 0;
     const share = b.vendor_amount != null ? b.vendor_amount : price;
     gross += price;
     net += share;

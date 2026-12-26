@@ -10,7 +10,8 @@
  *   • BAS revenue        — Meeticulous keeps it (fee + commission + subs, ex-GST)
  *   • Host pass-through  — the host's money, a liability we owe on to the host
  *   • Government payable  — GST / TDS(194-O) / TCS(§52); collected, never revenue
- *   • Razorpay cost      — gateway MDR; host-borne on bookings, BAS-borne on subs
+ *   • Razorpay cost      — gateway MDR; host-borne on older and Pro bookings, BAS-borne
+ *                          on all-in sales (goods, Starter bookings from v3.284) and subs
  *
  *  Code  Account                Normal  Owner                Meaning
  *  1000  Bank                   DEBIT   BAS asset            Cash actually in bank
@@ -71,9 +72,14 @@ const isAllIn = (price, s) => s.vendor_amount != null && Number(price) > 0
 
 // Platform-borne withholding on an all-in sale: a debit against commission revenue
 // (the cost comes out of our commission), balancing the TDS/TCS payable credits.
-const borneWithholdingLine = (tds, tcs, tags) => line(ACCOUNTS.COMMISSION_REVENUE, 'debit', round2(tds + tcs), tags);
+const borneWithholdingLine = (amount, tags) => line(ACCOUNTS.COMMISSION_REVENUE, 'debit', round2(amount), tags);
 
-/** ORDER_PAYMENT — from the booking's immutable snapshot (v2.8 columns). */
+/**
+ * ORDER_PAYMENT — from the booking's immutable snapshot (v2.8 columns).
+ * all_in: the gateway fee is ours. borne_withholding: how much of the TDS/TCS is ours too
+ * (pricingEngine.borneWithholding). Goods leave it out: there it is always all of it. A
+ * host without a PAN bears the TDS above the standard rate, so a booking passes it.
+ */
 function orderPaymentEntry(snapshot) {
   const tags = { vendor_id: snapshot.host_id, order_item_id: snapshot.booking_id };
   const gatewayTotal = round2(Number(snapshot.razorpay_fee_actual || 0) + Number(snapshot.razorpay_tax_actual || 0));
@@ -117,7 +123,8 @@ function orderPaymentEntry(snapshot) {
   const tcs = round2(Number(snapshot.tcs_amount || 0));
   if (tds > 0) lines.push(line(ACCOUNTS.TDS_PAYABLE, 'credit', tds, tags));   // 194-O income-tax
   if (tcs > 0) lines.push(line(ACCOUNTS.TCS_PAYABLE, 'credit', tcs, tags));   // §52 GST-TCS
-  if (snapshot.all_in && tds + tcs > 0) lines.push(borneWithholdingLine(tds, tcs, tags));
+  const borne = snapshot.all_in ? round2(snapshot.borne_withholding ?? tds + tcs) : 0;
+  if (borne > 0) lines.push(borneWithholdingLine(borne, tags));
   if (gatewayTotal > 0 && hostBorneFee) {
     // Razorpay cost, HOST-borne: MDR is deducted from the remittance, so relieve
     // the receivable and expense it, then credit the expense back — the 5000
@@ -127,8 +134,8 @@ function orderPaymentEntry(snapshot) {
     lines.push(line(ACCOUNTS.RAZORPAY_RECEIVABLE, 'credit', gatewayTotal, tags));
     lines.push(line(ACCOUNTS.RZP_CHARGES_ORDERS, 'credit', gatewayTotal, tags));
   } else if (gatewayTotal > 0) {
-    // Razorpay cost, BAS-borne (fee-only ₹0 service — the host is owed nothing,
-    // so no payout absorbed the MDR). Mirror the subscription path: a REAL
+    // Razorpay cost, BAS-borne: an all-in sale, or a fee-only ₹0 service (the host is
+    // owed nothing, so no payout absorbed the MDR). Mirror the subscription path: a REAL
     // platform expense with no credit-back. Relieve the receivable to the net
     // cash Razorpay actually remits, and book the fee as a 5000 expense. This is
     // what keeps a fee-only booking's entry balanced with no negative/zero line.
@@ -209,7 +216,7 @@ function productPaymentEntry(snapshot) {
   if (totalGst > 0) lines.push(line(ACCOUNTS.GST_PAYABLE, 'credit', totalGst, tags));
   if (tds > 0) lines.push(line(ACCOUNTS.TDS_PAYABLE, 'credit', tds, tags));   // 194-O income-tax
   if (tcs > 0) lines.push(line(ACCOUNTS.TCS_PAYABLE, 'credit', tcs, tags));   // §52 GST-TCS
-  if (allIn && tds + tcs > 0) lines.push(borneWithholdingLine(tds, tcs, tags));
+  if (allIn && tds + tcs > 0) lines.push(borneWithholdingLine(tds + tcs, tags));
   if (gatewayTotal > 0) {
     // Gateway deducts its fee from the remittance (relieve receivable)…
     lines.push(line(ACCOUNTS.RZP_CHARGES_ORDERS, 'debit', gatewayTotal, tags));
@@ -373,6 +380,11 @@ function referralRewardEntry({ host_id, amount }) {
  * Owner of each debit leg is labelled inline. Credit is the cash leaving via the
  * Razorpay balance (reduces the BAS asset 1100).
  *
+ * All-in booking: we bore some or all of the TDS/TCS at capture (a debit on commission
+ * revenue). Reversing that tax therefore gives it back to US, not to the refund: it is
+ * credited to commission revenue, so the refund still takes back the whole commission and
+ * its GST. The MDR is already our expense from capture, so nothing falls to Refund Losses.
+ *
  * NOTE: assumes the host has NOT yet been paid (the held-transfer + hold window
  * exist precisely so refunds happen first; the refund webhook also reverses the
  * held transfer). If the host was already settled, book a manual clawback
@@ -391,27 +403,30 @@ function referralRewardEntry({ host_id, amount }) {
  * @param {number} [a.platform_fee_gst]   GST on the booking fee
  * @param {number} [a.tds_amount]         194-O TDS withheld
  * @param {number} [a.tcs_amount]         §52 TCS collected
+ * @param {number} [a.borne_withholding]  how much of that TDS + TCS we bore, not the host
  */
 function refundEntry({
   booking_id, host_id, refund_amount, refund_id, service_price = 0,
   vendor_amount = 0, commission_taxable = 0, commission_gst = 0,
-  platform_fee_amount = 0, platform_fee_gst = 0, tds_amount = 0, tcs_amount = 0,
+  platform_fee_amount = 0, platform_fee_gst = 0, tds_amount = 0, tcs_amount = 0, borne_withholding = 0,
 }) {
   const tags = { vendor_id: host_id, order_item_id: booking_id };
   const total = round2(refund_amount);
   if (!(total > 0)) throw new Error(`refundEntry needs a positive refund_amount (got ${refund_amount})`);
 
   const debits = [];
+  const reversed = {}; // what came off our own GST-bearing income: the GST credit notes are issued for exactly this
   // Reclaim a bucket of the refund from OUR credits in order; each debit is
   // capped at what the credit holds AND at what is left in the bucket. Whatever
   // the bucket can't map to a credit falls to Refund Losses (the MDR BAS eats).
   const runBucket = (bucketAmount, legs) => {
     let remaining = round2(bucketAmount);
     if (!(remaining > 0)) return;
-    for (const [account, available] of legs) {
+    for (const [account, available, name] of legs) {
       const amt = round2(Math.min(remaining, round2(Number(available) || 0)));
       if (amt > 0) {
         debits.push(line(account, 'debit', amt, tags));
+        if (name) reversed[name] = amt;
         remaining = round2(remaining - amt);
       }
     }
@@ -427,28 +442,32 @@ function refundEntry({
   // price, and the commission. Fee legs are NOT here, so a price-only refund
   // never touches the (retained) booking fee.
   const priceBucket = Math.min(total, round2(service_price) || total);
-  runBucket(priceBucket, [
+  // A refund smaller than the host's payout never reaches the tax, so none of it comes back.
+  const borneBack = priceBucket >= round2(vendor_amount) ? round2(borne_withholding) : 0;
+  runBucket(priceBucket + borneBack, [
     [ACCOUNTS.VENDOR_PAYABLES, vendor_amount],       // Host pass-through — no longer owed to host
     [ACCOUNTS.TDS_PAYABLE, tds_amount],              // Government payable — 194-O reversed
     [ACCOUNTS.TCS_PAYABLE, tcs_amount],              // Government payable — §52 reversed
-    [ACCOUNTS.COMMISSION_REVENUE, commission_taxable], // BAS revenue — commission un-earned
-    [ACCOUNTS.GST_PAYABLE, commission_gst],          // Government payable — commission GST reversed
+    [ACCOUNTS.COMMISSION_REVENUE, commission_taxable, 'commission_taxable'], // BAS revenue — commission un-earned
+    [ACCOUNTS.GST_PAYABLE, commission_gst, 'commission_gst'],          // Government payable — commission GST reversed
   ]);
   // FEE bucket (refund above the price) — only a full refund reaches it. Reverses
   // the booking fee BAS earned and its GST.
   runBucket(round2(total - priceBucket), [
-    [ACCOUNTS.PLATFORM_FEE_REVENUE, platform_fee_amount], // BAS revenue — fee un-earned
-    [ACCOUNTS.GST_PAYABLE, platform_fee_gst],             // Government payable — fee GST reversed
+    [ACCOUNTS.PLATFORM_FEE_REVENUE, platform_fee_amount, 'platform_fee_amount'], // BAS revenue — fee un-earned
+    [ACCOUNTS.GST_PAYABLE, platform_fee_gst, 'platform_fee_gst'],             // Government payable — fee GST reversed
   ]);
 
   const lines = [
     ...debits,
     // BAS asset — cash leaving via the Razorpay balance to the guest.
     line(ACCOUNTS.RAZORPAY_RECEIVABLE, 'credit', total, tags),
+    ...(borneBack > 0 ? [line(ACCOUNTS.COMMISSION_REVENUE, 'credit', borneBack, tags)] : []),
   ];
   return {
     description: `Refund — booking ${booking_id}${refund_id ? ` (${refund_id})` : ''}`,
     lines,
+    reversed,
   };
 }
 

@@ -301,3 +301,54 @@ describe('product purchases: deferred SETTLEMENT (Route product payouts)', () =>
     expect(postSafe).not.toHaveBeenCalled();
   });
 });
+
+describe('the booking scan reads the terms each booking was made on', () => {
+  const real = jest.requireActual('../../services/ledger/journalTemplates');
+  // ₹1,000 less a ₹200 coupon at 9%. The list price has changed since. Withholding is non-statutory.
+  const coupon = {
+    id: 'b9', host_id: 'v1', paid_at: '2026-06-13T00:00:00Z', service_price: 800, discount_amount: 200, services: { price: 1500 },
+    customer_total: 810, platform_fee_amount: 8.47, platform_fee_gst: 1.53,
+    commission_applied: 72, commission_gst: 10.98, commission_taxable: 61.02, tds_amount: 24, tcs_amount: 8,
+    razorpay_fee_actual: 16.2, razorpay_tax_actual: 2.92, vendor_amount: 728, all_in: true,
+  };
+  const run = async (missing, over = {}) => {
+    const selects = [];
+    supabaseAdmin.from.mockImplementation((table) => {
+      if (table !== 'bookings') return makeChain({ data: [], error: null });
+      const chain = makeChain(null);
+      chain.select = jest.fn((cols) => { selects.push(cols); return chain; });
+      chain.then = (resolve) => {
+        const cols = selects.at(-1);
+        if (missing && missing.some((m) => cols.includes(m))) return resolve({ data: null, error: { message: `column bookings.${missing[0]} does not exist` } });
+        const row = { ...coupon, ...over };
+        for (const k of Object.keys(row)) if (k !== 'services' && !cols.includes(k)) delete row[k];
+        return resolve({ data: [row], error: null });
+      };
+      return chain;
+    });
+    postSafe.mockResolvedValue('je-9');
+    await reconciler.reconcile();
+    return orderPaymentEntry.mock.calls.at(-1)?.[0];
+  };
+  const balance = (snap) => real.orderPaymentEntry(snap).lines.reduce((s, l) => s + Math.round(l.debit * 100) - Math.round(l.credit * 100), 0);
+
+  test('uses the price charged after the coupon, not the current list price', async () => {
+    const snap = await run();
+    expect(snap).toMatchObject({ service_price: 800, all_in: true, borne_withholding: 32 });
+    expect(balance(snap)).toBe(0);
+  });
+
+  test('the stored column wins over the amounts: false is rebuilt as host-borne', async () => {
+    expect(await run(null, { all_in: false })).toMatchObject({ all_in: false, borne_withholding: 0 });
+  });
+
+  test('without the all_in column the scan still runs and the entry still balances', async () => {
+    const snap = await run(['all_in']);
+    expect(snap).toMatchObject({ service_price: 800, all_in: true, borne_withholding: 32 });
+    expect(balance(snap)).toBe(0);
+  });
+
+  test('without the price snapshot either, it falls back to the original columns', async () => {
+    expect(await run(['all_in', 'service_price'])).toMatchObject({ all_in: false, service_price: 1500 });
+  });
+});

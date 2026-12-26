@@ -12,8 +12,6 @@
 // avocado per FAQ. Only nav/hero shell chrome/footer (shared shell) may resemble
 // sibling pages.
 //
-// IMAGES: intentional EMPTY ImgSlot placeholders with descriptive aria-label.
-//
 // HONESTY: scheduling + payment tool, not medical/diet advice. No outcome claims;
 // testimonials are real, consented Meeticulous hosts (data/testimonials.js),
 // never client weight/health results; trust
@@ -27,8 +25,6 @@
 // VALUES change per palette.
 
 import { useState } from 'react';
-import { Apple as AppleIcon } from 'lucide-react';
-import IconArt from '../../components/common/IconArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -42,9 +38,8 @@ import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import useLenis from '../../hooks/useLenis';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import {
-  FREE_PLAN, PREMIUM_PLAN,
-  PREMIUM_ANNUAL_SAVE_PCT, PREMIUM_YEARLY_PER_MONTH } from '../../data/plans';
+import BlogSeoPricing from '../../components/home/BlogSeoPricing';
+import { PRICES, PLAN_OFFERS } from '../../data/plans';
 import ToolLogo from './toolLogos';
 import razorpayLogo from '../enterprise-v2/assets/logo/razorpay.png';
 import PageGuides from '../../components/common/PageGuides';
@@ -54,22 +49,12 @@ import { pickTestimonials } from '../../data/testimonials';
 import './forTheme.css';
 import { HAIR, TINT, PALE, MIDTONE, ServiceCards, StepScene, StatRow, ComparePair, ToolMark, Person } from './handParts';
 import { FEES_LINE, GOODS_FAQ } from './planFacts';
+import AllInNote from '../../components/pricing/AllInNote';
 
 const START = '/become-a-host';      // real host signup funnel
-const START_PRO = '/become-a-host?plan=premium'; // Go Pro carries plan intent (B9)
-
 /* ─────────────────────────────  CONTENT  ────────────────────────────── */
 
-const SLOT_ICON = AppleIcon; // stands in for the removed mascot art
 const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Built for Indian practices'];
-
-// Balanced-plate wedges (hero). Soft green → citrus tones.
-const PLATE_LABELS = [
-  { label: 'Veggies', dot: '#22C55E', pos: 'left-[16%] top-[13%]' },
-  { label: 'Fruits', dot: '#86EFAC', pos: 'right-[8%] top-[34%]' },
-  { label: 'Protein', dot: '#CA8A04', pos: 'bottom-[20%] right-[18%]' },
-  { label: 'Grains', dot: '#FDE68A', pos: 'bottom-[26%] left-[10%]' },
-];
 
 // Editorial ruled service cards with a faint corner index.
 const SERVICES = [
@@ -101,7 +86,7 @@ const TOOLS = [
 // Light-green impact band.
 const METRICS = [
   { v: '24/7', l: 'Bookings, day or night', note: 'Your booking page never sleeps — clients reserve consults any time.' },
-  { v: '0%', l: 'Appointment commission on Pro', note: 'On appointments. Gateway charges and TDS/TCS apply separately.' },
+  { v: PRICES.proCut, l: 'Appointment commission on Pro', note: 'You pay only the payment charge and tax.' },
   { v: '₹0', l: 'To get started', note: 'Free forever plan — no card, no lock-in.' },
   { v: 'GST', l: 'Clear on fees', note: 'Meeticulous issues a GST invoice for its own platform fee; you invoice your own service.' },
 ];
@@ -138,7 +123,7 @@ const TRUST_STRIP = [
   { icon: Lock, value: 'Razorpay', label: 'Every payment signature-verified on our servers' },
   { icon: Landmark, value: 'Encrypted', label: 'In transit and at rest, under India’s DPDP Act 2023' },
   { icon: ShieldCheck, value: 'DPDP 2023', label: "Operated under India's data protection law" },
-  { icon: BadgePercent, value: '0%', label: 'Meeticulous platform commission on Pro appointments' },
+  { icon: BadgePercent, value: PRICES.proCut, label: 'Meeticulous platform commission on Pro appointments' },
 ];
 
 const FAQ = [
@@ -149,7 +134,7 @@ const FAQ = [
   { q: 'Can I collect consultation fees online?', a: 'Yes. Collect fees upfront through Razorpay — UPI, cards or netbanking — before the consult.' },
   { q: 'Can I sell diet packages or recurring plans?', a: 'Not yet. Multi-session packages and recurring bookings are not available today; clients book and pay for each consult on its own, and you can sell diet plans as digital products.' },
   { q: 'Can I run online consultations?', a: 'Yes. Offer online consults with automatic Google Meet links, or mark a service as in-person — the client picks the mode that suits them.' },
-  { q: 'Is there a free plan?', a: 'Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a 9% commission per paid appointment. Pro takes appointment commission to 0% and adds WhatsApp automation and growth tools.' },
+  { q: 'Is there a free plan?', a: `Yes. The Starter plan is free forever — an online booking page, unlimited paid services and bookings, UPI payments, and 24-hour and 1-hour reminders — with a ${PRICES.starterCut} commission per paid appointment, payment charge and tax included. Pro takes appointment commission to ${PRICES.proCut} and adds WhatsApp automation and growth tools.` },
   GOODS_FAQ,
 ];
 
@@ -206,11 +191,6 @@ function Fridge({ good }) {
     </svg>
   );
 }
-/* Handle and latch of a lunchbox. */
-function LunchHandle({ pro }) {
-  const tone = pro ? 'var(--ca-primary)' : MIDTONE;
-  return <span aria-hidden="true" className="absolute left-1/2 top-0 h-6 w-24 -translate-x-1/2 -translate-y-[22px] rounded-t-2xl border-[6px] border-b-0" style={{ borderColor: tone }} />;
-}
 function Avocado({ open }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 48 48" className="h-7 w-7 flex-shrink-0">
@@ -231,17 +211,6 @@ function CtaButton({ to, children, variant = 'solid', className = '' }) {
       {children}
     </Link>
   );
-}
-
-function ImgSlot({ alt, className = '', rounded = 'rounded-[18px]' }) {
-  const layout = className
-    .replace(/shadow-\[[^\]]*\]/g, '')
-    .replace(/shadow-\w+/g, '')
-    .replace(/rounded-\[[^\]]*\]/g, '')
-    .replace(/\bborder\b(-[^\s]+)?/g, '')
-    .replace(/bg-\[[^\]]*\]/g, '');
-  const pos = /\b(absolute|fixed)\b/.test(layout) ? '' : 'relative';
-  return <IconArt icon={SLOT_ICON} label={alt} rounded={rounded} className={`${pos} z-40 ${layout}`} />;
 }
 
 function FaqAccordion() {
@@ -278,12 +247,11 @@ function FaqAccordion() {
 
 export default function Nutritionists() {
   useLenis();
-  const [yearly, setYearly] = useState(true);
 
   const canonical = `${SITE_URL}/for/nutritionists`;
   const seo = {
     title: 'Appointment Booking for Nutritionists | Meeticulous',
-    description: 'Appointment booking software for nutritionists and dietitians in India. Clients book diet consultations online, fees upfront. 0% appointment commission on Pro.',
+    description: `Appointment booking software for nutritionists and dietitians in India. Clients book diet consultations online, fees upfront. ${PRICES.proCut} appointment commission on Pro.`,
     keywords: 'appointment booking software for nutritionists, dietitian scheduling software india, book diet consultation online, nutritionist booking page, online nutrition consultation scheduling, diet clinic appointment system',
     ogTitle: 'Your practice runs on consults. Let Meeticulous schedule them.',
     ogDescription: 'Clients book diet consultations, pay upfront and get WhatsApp reminders — automatically. A clean booking page for nutritionists and dietitians in India.',
@@ -300,10 +268,7 @@ export default function Nutritionists() {
     serviceType: 'Appointment booking software for nutritionists and dietitians',
     steps: STEPS,
     faqs: FAQ,
-    appOffers: [
-      { price: 0, name: `${FREE_PLAN.name} plan` },
-      { price: PREMIUM_PLAN.yearly, name: `${PREMIUM_PLAN.name} plan (yearly)` },
-    ],
+    appOffers: PLAN_OFFERS,
   });
 
   // Fresh green + citrus palette. Legacy --ca-* names kept.
@@ -314,8 +279,6 @@ export default function Nutritionists() {
     '--ca-cream': '#F0FDF4',   // green-50 section bg
     '--ca-grey': '#F4F7F2',    // light green-grey section bg
   };
-
-  const plateGradient = 'conic-gradient(from -90deg, #22C55E 0deg 150deg, #86EFAC 150deg 240deg, #CA8A04 240deg 315deg, #FDE68A 315deg 360deg)';
 
   return (
     <div className="for-theme overflow-x-clip bg-white text-[color:var(--ca-ink)]" style={styleVars}>
@@ -353,7 +316,7 @@ export default function Nutritionists() {
               <span style={{ color: 'var(--ca-primary)' }}>nutritionists.</span> Consultations paid before they start.
             </Reveal>
             <Reveal as="p" instant delay={0.05} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
-              Meeticulous is appointment booking software for nutritionists — clients book diet consultations, pay upfront, and get reminded, so you keep plans on track without chasing anyone. Pro takes 0% commission on appointments.
+              Meeticulous is appointment booking software for nutritionists — clients book diet consultations, pay upfront, and get reminded, so you keep plans on track without chasing anyone. Pro takes {PRICES.proCut} commission on appointments.
             </Reveal>
             <Reveal instant delay={0.1} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:justify-start">
               <CtaButton to={START} className="w-full sm:w-auto">Create Your Booking Page <ArrowRight size={16} /></CtaButton>
@@ -454,7 +417,7 @@ export default function Nutritionists() {
               Real impact for a <span style={{ color: 'var(--ca-primary)' }}>modern nutrition practice.</span>
             </Reveal>
             <Reveal as="p" delay={0.06} className="mt-3 text-base text-slate-600">
-              Less admin, more clients — with 0% Meeticulous platform commission on Pro appointments.
+              Less admin, more clients — with {PRICES.proCut} Meeticulous platform commission on Pro appointments.
             </Reveal>
           </div>
           <StatRow metrics={METRICS} figure={(v, i) => <Slice i={i}>{v}</Slice>} className="mt-9 grid-cols-2" />
@@ -502,7 +465,7 @@ export default function Nutritionists() {
         </div>
       </section>
 
-      {/* ═══════════════ 9 · PRICING (Free + Premium two cards) ═══════════════ */}
+      {/* ═══════════════ 9 · PRICING (shared plan cards) ═══════════════ */}
       <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-3xl text-center">
@@ -513,80 +476,11 @@ export default function Nutritionists() {
               Choose a plan that fits your practice today. Upgrade when you need more.
             </Reveal>
           </div>
-
-          <Reveal delay={0.08} className="mt-8 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => setYearly(false)} className={`text-sm font-semibold transition-colors ${!yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>Monthly</button>
-            <button type="button" role="switch" aria-checked={yearly} aria-label="Toggle monthly or yearly billing" onClick={() => setYearly((v) => !v)} className="relative h-6 w-11 rounded-full transition-colors" style={{ background: yearly ? 'var(--ca-primary)' : '#cbd5e1', minHeight: 0 }}>
-              <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: yearly ? '22px' : '2px' }} />
-            </button>
-            <button type="button" onClick={() => setYearly(true)} className={`text-sm font-semibold transition-colors ${yearly ? 'text-[color:var(--ca-ink)]' : 'text-slate-600'}`}>
-              Yearly <span className="ml-1 rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: 'color-mix(in srgb, var(--ca-primary) 12%, transparent)', color: 'var(--ca-ink)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>
-            </button>
+          <Reveal delay={0.08} amount={0.05} className="mt-7">
+            <BlogSeoPricing theme="var(--ca-primary)" />
           </Reveal>
-
-          <div className="mx-auto mt-12 grid max-w-3xl gap-x-5 gap-y-10 sm:auto-rows-fr sm:grid-cols-2">
-            {/* Free */}
-            <Reveal className="relative">
-              <LunchHandle pro={false} />
-              <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border-2 bg-white p-6 pt-0" style={{ borderColor: HAIR }}>
-                <span aria-hidden="true" className="-mx-6 mb-5 flex h-5 items-end justify-center border-b-[3px]" style={{ borderColor: MIDTONE }}><span className="h-4 w-10 translate-y-2 rounded-md" style={{ background: 'var(--ca-accent)' }} /></span>
-                <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
-                <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold">₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-600">Free forever · 9% per booking</p>
-                <ul className="mt-4 flex flex-col gap-2">
-                  {FREE_PLAN.features.slice(0, 5).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-auto pt-5">
-                  <CtaButton to={START} variant="ghost" className="w-full">Start on the Free Plan</CtaButton>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Premium — recommended */}
-            <Reveal delay={0.08} className="relative">
-              <LunchHandle pro={true} />
-              <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border-2 bg-white p-6 pt-0" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden="true" className="-mx-6 mb-5 flex h-5 items-end justify-center border-b-[3px]" style={{ borderColor: 'var(--ca-primary)' }}><span className="h-4 w-10 translate-y-2 rounded-md" style={{ background: 'var(--ca-accent)' }} /></span>
-                <div className="flex items-center gap-2">
-                  <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
-                  <span className="rounded-full px-2 py-0.5 text-[12px] font-bold text-white" style={{ background: 'var(--ca-primary)' }}>Recommended</span>
-                </div>
-                <p className="mt-1 text-sm text-slate-600">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="mt-4 flex items-end gap-1">
-                  <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
-                  {yearly && <span className="pb-1.5 ml-1 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
-                </div>
-                <p className="mt-1.5 text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-4 flex flex-col gap-2">
-                  <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
-                    <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>Everything in Starter</span>
-                  </li>
-                  {PREMIUM_PLAN.features.slice(0, 4).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
-                      <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} /> <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-auto pt-5">
-                  <CtaButton to={START_PRO} className="w-full">Go Pro</CtaButton>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-
           <Reveal delay={0.12} className="mt-8 text-center">
-            <p className="mb-2 text-sm text-muted">{FEES_LINE}</p>
+            <p className="mb-2 text-sm text-muted"><span>{FEES_LINE}<AllInNote /></span></p>
             <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>

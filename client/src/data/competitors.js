@@ -14,14 +14,28 @@ import { STARTER_GOODS_COMMISSION_PCT, PRO_GOODS_COMMISSION_PCT } from './plans.
 export const CHECKED_AT = '2026-12-23';
 export const CHECKED_LABEL = 'December 2026';
 
+// Topmate's fees, read 2026-12-25 in the FAQ on topmate.io: 10% of sales through your own link, 20% through its
+// marketplace, and "Gateway charges and GST on Topmate's fees also apply." The 18% is India's GST rate on services.
+export const TOPMATE_FEES = { ownLink: 0.10, marketplace: 0.20, gstOnFee: 0.18, source: 'https://topmate.io', checked: CHECKED_LABEL };
+
 // What we do not do today, said on every "better choice" section. Drop a clause in
 // the PR that ships it (docs/help/whats-not-supported-yet.md has the same list).
 export const NOT_YET = "Meeticulous syncs only with Google Calendar, takes one client per slot, has no repeating bookings, and is built for clients in India paying in rupees. If you need more than that, pick another tool.";
 
-// Read 2026-12-24: https://docs.stripe.com/india-accept-international-payments.
+// Read 2026-12-24.
+export const STRIPE_INDIA_SOURCE = 'https://docs.stripe.com/india-accept-international-payments';
 export const STRIPE_INDIA = `Stripe is invite-only for new accounts in India, according to its own documentation (${CHECKED_LABEL}).`;
 // Read 2026-12-24: https://calendly.com/help/calendly-stripe and https://calendly.com/help/calendly-paypal.
 export const CALENDLY_CURRENCIES = `Calendly's help pages list US, Canadian and Australian dollars, euros and pounds for both, not rupees (${CHECKED_LABEL}).`;
+// Read 2026-12-24: Calendly's community manager, 16 December 2025, on Calendly's own forum.
+export const CALENDLY_UPI_REPLY = {
+  quote: 'Calendly does not currently support UPI payments.',
+  date: 'December 2025',
+  url: 'https://community.calendly.com/api-webhook-help-61/how-can-i-accept-upi-payments-for-india-bookings-in-calendly-without-setting-up-a-local-entity-5134',
+};
+// Read 2026-12-24 on calendly.com/pricing (yearly / monthly toggle). The rupee rate is the ECB reference rate
+// /blog/paid-appointment-booking-apps-india uses, before tax and card charges; change both together.
+export const CALENDLY_STANDARD = { yearly: 10, monthly: 12, inrPerUsd: 92.31, rateDate: '18 December 2026' };
 // What the same Meeticulous page can sell. Rates come from data/plans.js.
 export const SELL_MORE = `You also want to sell products, courses or memberships (${STARTER_GOODS_COMMISSION_PCT}% on Starter, ${PRO_GOODS_COMMISSION_PCT}% on Pro, everything included)`;
 
@@ -49,7 +63,7 @@ export const COMPETITORS = {
     name: 'Acuity Scheduling',
     path: '/compare/acuity-alternative',
     domain: 'acuityscheduling.com',
-    color: '#1B7FA8',
+    color: '#283849',
     source: 'https://acuityscheduling.com/signup.php',
     freePlan: 'No (7-day free trial)',
     paidFrom: '$16 / month (Starter, billed yearly; $20 monthly)',
@@ -66,7 +80,8 @@ export const COMPETITORS = {
     path: '/compare/setmore-alternative',
     domain: 'setmore.com',
     color: '#009DE0',
-    // SMS countries: support.setmore.com, article 7003313 (India is on the not-supported list).
+    // SMS countries: India (+91) is on the not-supported list. Read 2026-12-24.
+    smsSource: 'https://support.setmore.com/en/articles/7003313-sms-regulation-and-fair-usage-policy',
     source: 'https://www.setmore.com/pricing',
     freePlan: 'Yes: up to 4 users, unlimited appointments',
     paidFrom: '$5 per user / month (Pro, billed yearly)',
@@ -93,6 +108,15 @@ export const COMPETITORS = {
     sms: 'Paid credits ($8 per 100)',
     commission: 'None',
     trial: '7 days',
+    // Read 2026-12-23 from the pricing page. Bookings are per month; prices are per month, billed yearly.
+    // Past a plan's limit, their FAQ says you can upgrade or purchase additional bookings, so never
+    // write that a paid plan is the only way on. The extra-bookings price is published in dollars.
+    tiers: [
+      { name: 'Free', bookings: 10, price: '€0' },
+      { name: 'Basic', bookings: 100, price: '€11.90' },
+      { name: 'Standard', bookings: 500, price: '€24.90' },
+    ],
+    extraBookings: '$4 per 100',
   },
   zoho: {
     name: 'Zoho Bookings',
@@ -105,6 +129,8 @@ export const COMPETITORS = {
     source: 'https://www.zoho.com/bookings/pricing.html',
     freePlan: 'Yes: 1 user and 1 event type, without payments (Forever Free)',
     paidFrom: '₹360 per user / month (Basic, billed yearly)',
+    basicMonthly: '₹360', // per user, billed yearly
+    premiumMonthly: '₹540', // per user, billed yearly
     currency: 'INR in India, taxes extra',
     payments: 'Razorpay, Stripe, PayPal, Authorize.Net and more, on Premium',
     upi: 'Via its Razorpay integration',
@@ -132,6 +158,7 @@ export const COMPETITORS = {
   },
   // Also read: https://cal.com/apps/stripe, https://cal.com/help/cal-pay,
   // https://cal.com/features/workflows, https://cal.com/docs/features/workflow-sms-credits.
+  // paymentApps: read 2026-12-24 at https://cal.com/apps/categories/payment (no Razorpay there).
   calcom: {
     name: 'Cal.com',
     path: '/compare/cal-com-alternative',
@@ -142,10 +169,13 @@ export const COMPETITORS = {
     priceSummary: '$0 for one person, Teams from $12 per user / month billed yearly',
     currency: 'Prices shown in $',
     payments: 'Stripe, PayPal or Cal Pay, on every plan',
+    paymentApps: 'Stripe, PayPal, Cal Pay, HitPay and BTCPay Server',
     upi: null,
     whatsapp: 'Yes, through workflows, using message credits',
     sms: 'SMS notifications listed',
     commission: 'None listed on Stripe or PayPal; Cal Pay takes a platform fee',
+    // Only on the Cal.com page: too long for the /compare hub table.
+    discover: 'Listing on Discover is free, with a fee on a new client’s first completed booking',
     trial: '14 days on Teams',
     digitalProducts: null,
   },
@@ -166,6 +196,12 @@ export const COMPETITORS = {
     commission: '1% on Stripe payments, none on Pro',
     trial: null,
     digitalProducts: 'On every plan, through Stripe',
+    plans: [
+      { name: 'Free', price: '$0', note: 'unlimited bookings, 1 calendar connection' },
+      { name: 'Individual Lifetime', price: '$29', note: 'one-time' },
+      { name: 'Agency Lifetime', price: '$79', note: 'one-time' },
+      { name: 'Pro', price: '$12', note: '/ month or $99 / year' },
+    ],
   },
   topmate: {
     name: 'Topmate',

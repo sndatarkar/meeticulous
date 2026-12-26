@@ -11,7 +11,7 @@
 //   · real impact: stopwatch dials on a rubber floor
 //   · testimonials: training-log pages with ticked sets
 //   · with/without: two workout logs, one missed and one complete
-//   · pricing: membership cards with a lanyard slot
+//   · pricing: the shared plan cards
 //   · FAQ: a plate per question, filled when it is open
 // No hover lift anywhere. Colours only from --v2-* (orange on burnt brown).
 
@@ -153,10 +153,6 @@ function RackDecor() {
   );
 }
 
-/* Lanyard slot punched through the top of a membership card. */
-function LanyardDecor() {
-  return <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-2.5 h-2.5 w-14 -translate-x-1/2 rounded-full border-2" style={{ borderColor: LINE, background: 'var(--v2-wash)' }} />;
-}
 
 /* ── A stopwatch face; `pct` is only how far round the hand's trail is drawn. ── */
 const DIAL = [100, 72, 86, 42];
@@ -359,8 +355,8 @@ export default function FitnessSections({ data, wrap, Counter, routeStart }) {
         </div>
       </section>
 
-      {/* ════════ PRICING — membership cards ════════ */}
-      <V2Pricing routeStart={routeStart} Decor={LanyardDecor} decorFeatured cardClass={`${CARD} pt-10`} lift={false} />
+      {/* ════════ PRICING — the shared plan cards ════════ */}
+      <V2Pricing cardClass={CARD} />
 
       {/* ════════ ABOUT ════════ */}
       <V2About wrap={wrap} label={data.label} background="var(--v2-wash)" cardClass={CARD} cardsOnLeft />

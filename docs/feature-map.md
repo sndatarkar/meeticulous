@@ -33,7 +33,7 @@
 - **Invariants:**
   - **Razorpay is the source of truth; verify signatures server-side; never trust client pricing** — always snapshot.
   - Webhook `payment.captured` **binds** before finalising: payment's `order_id` must equal the booking's `razorpay_order_id` **and** `amount` must equal `customer_total` (paise); **bail on any kinded payment** (`notes.kind`, e.g. `reschedule_fee`) so a fee capture can't flip the booking paid (audit C3). Exception: `course` payments go to `captureCourseOrder` (courseController), which fetches the Razorpay **order**, trusts only its notes, and checks the amount; a mismatch grants nothing and alerts an admin.
-  - Pricing is caller-injected — **nothing about plans or rates is hardcoded** in `pricingEngine.js`. `commission% = plan row`; `commissionGst` is **extracted** (`commission − commission/(1+gstRate)`), not added. **TDS (194-O) + TCS (Sec 52) are flat 1% each on the base price**, govt's money, behind flag `tds_tcs_v2`. `payout = price − commission − razorpayFee − tds − tcs`.
+  - Pricing is caller-injected — **nothing about plans or rates is hardcoded** in `pricingEngine.js`. `commission% = plan row`; `commissionGst` is **extracted** (`commission − commission/(1+gstRate)`), not added. **TDS (194-O) + TCS (Sec 52) are flat 1% each on the base price**, govt's money, behind flag `tds_tcs_v2`. `payout = price − commission − razorpayFee − tds − tcs` on Pro appointments; on goods and Starter appointments the commission includes them, so `payout = price − commission` (extra no-PAN TDS still comes off a Starter appointment). See `docs/payment-model.md` v6.
   - Reschedule fee (`services/rescheduleFee.js`): the slot is checked **before** the fee order is created, and a captured fee no move has used covers the guest's next try. One payment backs one move (`reschedule_payments` unique index).
   - A paid booking/product is **not our sale** — we invoice only our fee + commission.
 - **Tables/flags:** `bookings`, `product_purchases`, `plan_purchases`, `payout_requests`, ledger tables; flag `tds_tcs_v2`, `reschedule_fee`.
@@ -93,6 +93,7 @@
 - **API:** `GET /api/host/:username` → `hostController.getHostProfile`
 - **Supporting:** `themeUtils.js`, `ServiceDetail.jsx`
 - **DB Tables:** `profiles`, `services`, `reviews`
+- **Closed page** (`profiles.page_closed`, v3.279, or a suspended host, `profiles.is_banned`): `server/services/hostPage.js` is the only place that asks. The reason is a code, `HOST_PAGE_CLOSED` or `HOST_SUSPENDED`; suspended wins when both are true and needs no migration; suspended guests are ignored. Public GETs under a username use its `openHostPage` guard (404 with the code), new sales use `refuseClosedSale` (409 with the code, before any row or order), lists filter on `closedHosts()`. Any code that writes `is_banned` must pass the saved rows to `suspensionChanged()`, so the page closes or returns at once. The app shows `client/src/components/common/HostPageClosed.jsx` on every URL under the username and in the embed: grey banner, icon, heading, one sentence, nothing of the host. Buyers' product and course replies also carry `closed_code`. A new public host surface or sale must do the same; `tests/unit/closedHostPage.test.js` holds the list. Never ask it in payment verify, webhooks, renewals or anything about an existing booking. Paid buyers still get the product page (`?dl=` or signed in) and course page, marked `page_closed: true` and `private, no-store`. Set by the host (`PUT /api/host/profile`) or admin (`POST /api/admin/host360/:id/actions/close-page`). Different from Hidden (`is_indexable = false`), which keeps the page open.
 - **Related:** Service Booking, Service Detail
 
 ---
@@ -120,6 +121,7 @@
   Join/Subscribe and `?join=` go to this page; a signed-in free join stays one tap.
 - **Membership page v2** (flag `membership_storefront_v2`): `client/src/components/profile/MembershipStorefront.jsx`, `utils/membershipCompare.js`; benefits rules `server/lib/membershipBenefits.js`, access `server/services/membershipEntitlements.js`; host editor `client/src/pages/catalog/BenefitRows.jsx`; member pages `client/src/pages/MyMembership.jsx` (one membership, with its pass), `MembershipReceipt.jsx`; terms `client/src/pages/MembershipTerms.jsx` (version in `config/membershipTerms.js`, both sides); set-up `server/scripts/setupCollective.js`.
 - **Membership pass style** (founder, 2026-12-23): one family per program, one colourway per tier (`client/src/components/membership/PassStylePicker.jsx`, used by `pages/Memberships.jsx` and `pages/catalog/TierEditor.jsx`; names in `utils/passStyles.js` = `server/lib/passStyles.js`). Lock, enforced in `server/controllers/membershipController.js`: the family locks once anyone has ever joined, a tier's colour while any membership row, current or ended, is on it or moving to it (a plan change overwrites `tier_id`, so a tier everyone has left unlocks). `GET /api/memberships/mine` reports it as `style_lock`; a refused save answers `style_locked`. If members can't be counted, the change is refused.
+- **Members of a suspended host:** `server/services/community/suspendedHostEmails.js` asks each paying member to cancel the payment in their own payment app (event `MEMBERSHIP_HOST_SUSPENDED`, one template). Up to four times per suspension: at once (`hostPage.suspensionChanged`), then 7, 3 and 1 days before the next payment (hourly job `suspended-host-emails`, 9am to 9pm IST). One a day; stops when the member cancels, the membership ends or the suspension is lifted. It only reads: nothing changes at Razorpay or on the membership. What was sent is in `notification_logs`; one suspension is told from the next by the last lift in `admin_audit_logs`, because `profiles.sessions_valid_after` also moves when a suspended host signs in. The renewal reminder, payment-failed and new-post notices are silent for a suspended host.
 - **Membership plan changes:** `server/services/membershipPlanChange.js` (rules and settling), `membershipBillingService.js` (first payment, renewal, ending), `membershipReconciler.js` (hourly). Client: `client/src/utils/membershipCheckout.js` and `/user/memberships` (`MyMemberships.jsx`).
 - **Guest pass folders** (`/user/memberships`): `client/src/utils/passFolders.js` (which folder, what each pass says), `client/src/components/membership/PassFolder.jsx`, `PassGallery.jsx` (the open folder), `client/src/styles/passFolders.css`; the card is `components/membership/MemberPass.jsx`; approved look `designs/member-pass-cards/guest-wallet.html`.
 - **API Calls:**
@@ -241,7 +243,7 @@
 - **Client:** `UpgradePlan.jsx`
 - **Plans:** `free` (Starter, ₹0), `premium` (Pro, ₹199/mo or ₹1,199/yr incl. GST)
 - **DB Tables:** `profiles` (plan, plan_expires_at), `plan_purchases`
-- **Commission:** Starter 9% of appointments, 12% of products/courses/memberships; Pro 0% / 6% (goods all-in). Stored in `subscription_plans.commission_rates`, read through `planService.getRate`, edited in Admin → Plans; website copy in `client/src/data/plans.js`.
+- **Commission:** Starter 9% of appointments, 12% of products/courses/memberships; Pro 0% / 6% (goods and Starter appointments all-in). Stored in `subscription_plans.commission_rates`, read through `planService.getRate`, edited in Admin → Plans; website copy in `client/src/data/plans.js`.
 - **Related:** Pricing Engine, Payments
 
 ---
@@ -254,6 +256,7 @@
 - **Checkout steps:** details → code (guests only) → Razorpay opens by itself when the server's total is the one shown → confirming (CheckoutCrew) → done. Free products skip State and payment. Lost link: "Already bought it? Get your link again" (email code → `POST /api/products/resend-link`).
 - **API routes:** `/api/products/*`, `POST /api/payment/create-product-order`, `POST /api/payment/verify-product`, `POST /api/bookings/coupon/validate` (with `product_id`, coupon preview). The code is sent to WhatsApp and email and keyed on the phone, like booking (`otpStore.verifyContact`, which still accepts an email-keyed code); a signed-in buyer skips it. The paid order takes `buyer_state`, `buyer_gstin`, an optional `buyer_address` (≤255 chars) and `coupon_code`.
 - **Notifications:** the link email (`utils/productEmail.js`), plus `PRODUCT_DOWNLOAD_READY` (buyer link on WhatsApp) and `PRODUCT_SOLD_VENDOR` (host sale alert: email + bell + WhatsApp) from `notifyProductWhatsApp`, on a new paid sale (verify-product or the webhook) or free download. WhatsApp is switched per event in `notification_events` (v3.266); templates in `docs/aisensy-template-spec.md`.
+- **File uploads:** `ProductEditor.jsx` → `uploadController.js`. Flag `r2_product_files` (off) sends new files up to 100 MB straight to Cloudflare R2; otherwise 2 MB to Supabase. Stores in `server/services/storage/`; see `docs/storage.md`.
 - **DB Tables:** `products`, `product_purchases`
 - **Plan limit:** Starter allows three active products. Pro allows unlimited products.
 - **Related:** Payments, Plan Management
@@ -265,6 +268,7 @@
 - **Primary:** `reviewController.js`, `reviewRoutes.js`
 - **Routes:** `POST /api/reviews`, `GET /api/reviews/:username`, `GET /api/reviews/booking/:id`
 - **DB Table:** `reviews`
+- **Host turned reviews off:** `profiles.reviews_enabled` (v3.282, default on). `server/services/hostReviews.js` is the one check; every public read that shows a review, rating, quote or the Five Star badge asks it, and `tests/unit/hostReviewsOff.test.js` lists them. Switch: `components/dashboard/GuestReviewsSwitch.jsx`, in Settings → Account and `ProfileSetup.jsx`.
 - **Related:** Public Profile, Bookings
 
 ---
@@ -361,6 +365,7 @@
 - **Services:** `services/community/` — `store.js` (all DB access), `adminStore.js`, `text.js` (limits, phone/email/link guard, slugs, mentions), `visibility.js` (the ONE who-can-see rule), `serialize.js` (the ONE author serializer — guests: first name only), `indexable.js`, `cursor.js`, `jsonLd.js`, `notify.js`.
 - **Gate:** `middleware/communityGate.js` — flags `community` / `community_writes` / `community_tithi` / `community_ads` (all OFF + fail-closed); early access via `community_members.early_access` or badge official/staff; terms version `2026-11-v1`; per-account limiters.
 - **Client:** `pages/community/*`, `components/community/*`, `services/communityApi.js`, `utils/communitySeo.js` (JSON-LD, parity-tested against `server/tests/fixtures/community-jsonld.json`); admin `pages/admin/community/*`; edge bot routing for `/community` in `client/middleware.js`.
+- **Team profiles** (`/community/tithi`, `/agent-tithi`, `/community/sndatarkar`): `components/community/TeamProfile.jsx` + `teamProfile.css`, words in `pages/community/teamProfiles.js`; month of activity from `server/services/community/teamProfile.js` (`GET /api/community/team/:slug`, team members only).
 - **DB:** 18 `community_*` tables (v3.185). Counters are trigger-owned — never write them from app code.
 - **Launch checklist:** name Grievance Officer (`CommunityGuidelines.jsx` placeholders), daily moderation owner, seed 20–30 posts with early access, re-add the llms.txt community line, then flip `community` + `community_writes`.
 
@@ -398,6 +403,8 @@
 | Sitemap | `sitemap-lists.xml` (index + badges with 5 or more holders) |
 
 Founder rulings (2026-12-17): places go to whoever earned the badge first; hosts hidden from the karma leaderboard are still listed here; a reschedule is not a cancellation; a free booking counts. Not shown: `needs-improvement`, the team-member badge, negative and archived badges, and holders with no public page.
+
+**Rarity (founder, 2026-12-25):** the share of listed hosts who hold the badge: over 50% Common, 20 to 50% Uncommon, 5 to 20% Rare, 1 to 5% Very rare, under 1% Legendary (`rarityOf` in `badgeDirectory.js`, worked out on each read). The number of hosts behind it is not shown or sent. Badges given by hand, and badges nobody holds yet, show the label set in Admin → Badges. That admin value also sets the karma bonus, which does **not** follow the live rarity: otherwise hosts would lose karma when a badge became common.
 
 ## 23. Course checkout — on the shared checkout frame, 2026-12-18
 

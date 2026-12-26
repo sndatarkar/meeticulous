@@ -43,7 +43,7 @@ import Reveal from '../../components/home/Reveal';
 import Seo from '../../components/common/Seo';
 import { ogCard } from '../../config/ogImages';
 import { SITE_URL, professionGraphJsonLd } from '../../utils/seo';
-import { FREE_PLAN, PREMIUM_PLAN, STARTER_CRM_CLIENTS } from '../../data/plans';
+import { PRICES, FREE_PLAN, PREMIUM_PLAN, STARTER_CRM_CLIENTS } from '../../data/plans';
 import { TESTIMONIALS as ALL_TESTIMONIALS } from '../../data/testimonials';
 import PageGuides from '../../components/common/PageGuides';
 import PageByline from '../../components/common/PageByline';
@@ -341,7 +341,7 @@ function PlanLens() {
     ['CSV export', `Those ${FREE_CRM_CLIENTS}`, 'Your whole list'],
     ['Phone numbers', 'Last 4 digits', 'Full number'],
     ['Search, sort and Lapsed filter', 'Included', 'Included'],
-    ['Commission on bookings', '9%', '0% Meeticulous platform commission'], // Starter | Pro columns
+    ['Commission on bookings', `${PRICES.starterCut}, payment charge and tax included`, `${PRICES.proCut} Meeticulous platform commission`], // Starter | Pro columns
     ['Price', '₹0', `₹${PREMIUM_PLAN.monthly}/mo or ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/yr`],
   ];
 
@@ -459,7 +459,7 @@ export default function ClientManagementFeature() {
             <nav aria-label="Breadcrumb" className="text-xs" style={{ color: MUTED }}>
               <Link to="/" className="hover:no-underline hover:opacity-70" style={{ color: MUTED }}>Home</Link>
               <span aria-hidden className="mx-2">/</span>
-              <span>Features</span>
+              <Link to="/features" className="text-inherit hover:no-underline hover:opacity-80">Features</Link>
               <span aria-hidden className="mx-2">/</span>
               <span aria-current="page" style={{ color: INK }}>Client management</span>
             </nav>

@@ -79,7 +79,7 @@ function statsHtml(s, visit) {
 const methodText = (d) => `Every host in the ${d.phrase || 'this'} list is scored on the last 90 days and the list is frozen each Sunday, so it reads the same all week. Completed ${d.visit || 'session'}s, clients who come back, verified reviews and slots kept raise a host's karma; cancelling on clients and poor reviews lower it. Plans, payments and revenue never earn karma.`;
 
 function hostHtml(h) {
-  const rating = h.rating ? `${h.rating}/5 Ratings (${h.review_count})` : '0/5 Ratings';
+  const rating = h.reviews_off ? null : h.rating ? `${h.rating}/5 Ratings (${h.review_count})` : '0/5 Ratings';
   const bits = [h.profession?.label, h.city?.name, rating].filter(Boolean).map(esc).join(' · ');
   const service = h.service
     ? `<p>Services start from ${h.service.price > 0 ? inr(h.service.price) : 'free'} · <a href="${esc(abs(`/${h.username}/${h.service.slug}`))}">Book now</a></p>`
@@ -170,7 +170,7 @@ const renderIndex = async (req, res) => {
     const m = await resolveIndex();
     if (m.status === 404) return res.status(404).send('Not found');
     res.set('Content-Type', 'text/html');
-    res.set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400');
+    res.set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=600');
     return res.send(buildHtml(m.buildHtmlArgs));
   } catch (err) {
     console.error('[prerender] lists index error:', err.message);
@@ -183,7 +183,7 @@ const renderList = async (req, res) => {
     const m = await resolveList(req.params.slug);
     if (m.status === 404) { res.set('Cache-Control', 'public, max-age=60'); return res.status(404).send('Not found'); }
     res.set('Content-Type', 'text/html');
-    res.set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400');
+    res.set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=600');
     return res.send(buildHtml(m.buildHtmlArgs));
   } catch (err) {
     console.error('[prerender] list error:', err.message);

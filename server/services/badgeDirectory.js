@@ -6,7 +6,7 @@
  * Who appears (founder 2026-12-17): every holder with a public page, including hosts who
  * turned off the karma leaderboard (leaderboard_opt_out is deliberately NOT read here).
  * Our two house accounts stay out, as on the leaderboard. A holder without a public page
- * (guest, banned, setup unfinished) is left out because their link would 404.
+ * (guest, banned, setup unfinished, page closed) is left out because their link would 404.
  *
  * The same payload feeds the API and the crawler HTML, `seo` included, so titles and
  * JSON-LD can't drift between the two.
@@ -14,6 +14,8 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { fetchAll } = require('../lib/fetchAll');
 const { HIDDEN_USERNAMES } = require('./karma/karmaService');
+const { closedHosts } = require('./hostPage');
+const { reviewsOffHosts, RATING_BADGE } = require('./hostReviews');
 const { LEADERBOARD_MIN_INDEXABLE } = require('../config/karmaRules');
 const { orgNode } = require('../controllers/prerenderController');
 const { titleCase } = require('./lists/listNaming');
@@ -21,6 +23,19 @@ const { GROUPS, HIDDEN_BADGES, ORDER, copyFor, indexFaqs } = require('../config/
 
 const SITE = String(process.env.SITE_URL || 'https://meeticulous.com').replace(/\/+$/, '');
 const RARITIES = ['common', 'uncommon', 'rare', 'very_rare', 'legendary'];
+// Rarity is the share of listed hosts who hold the badge (founder, 2026-12-25). Change the bands
+// here and the FAQ in badgeCopy.js together.
+// badges.rarity (Admin -> Badges) still sets the karma bonus, on purpose: if karma followed this,
+// karmaReconcile would take points back from hosts whenever a badge became more common.
+function rarityOf(b, holders, hosts) {
+  const own = RARITIES.includes(b.rarity) ? b.rarity : 'common';
+  if (b.badge_type !== 'automatic' || !holders || !hosts) return own; // given by hand, or nobody has it yet
+  const share = (100 * holders) / hosts;
+  if (share > 50) return 'common';
+  if (share >= 20) return 'uncommon';
+  if (share >= 5) return 'rare';
+  return share >= 1 ? 'very_rare' : 'legendary';
+}
 const MAX_HOLDERS = 100;
 
 const must = ({ data, error }) => { if (error) throw new Error(error.message); return data || []; };
@@ -35,6 +50,15 @@ const publicBadges = async () => must(await supabaseAdmin.from('badges')
 
 const isListed = (p) => !!p && p.role === 'host' && !p.is_banned && !!p.onboarding_completed
   && !!p.username && !HIDDEN_USERNAMES.has(p.username);
+
+/** How many hosts could hold a badge: the same hosts who can be listed as holders. */
+async function listedHostCount() {
+  const [hosts, closed] = await Promise.all([
+    fetchAll(() => supabaseAdmin.from('profiles').select('id, username, role, is_banned, onboarding_completed').eq('role', 'host').order('id')),
+    closedHosts(),
+  ]);
+  return must(hosts).filter((p) => isListed(p) && !closed.ids.has(p.id)).length;
+}
 
 /** Map badge_id → its holders, first to earn it first. Ties (same engine pass) go by username. */
 async function holdersByBadge(badgeIds) {
@@ -51,7 +75,8 @@ async function holdersByBadge(badgeIds) {
   const profiles = (await Promise.all(batches.map(async (batch) => must(await supabaseAdmin.from('profiles')
     .select('id, name, username, profile_image, primary_category, location, role, is_banned, onboarding_completed')
     .in('id', batch))))).flat();
-  const byId = new Map(profiles.map((p) => [p.id, p]));
+  const closed = await closedHosts();
+  const byId = new Map(profiles.filter((p) => !closed.ids.has(p.id)).map((p) => [p.id, p]));
   for (const a of awards) {
     const p = byId.get(a.vendor_id);
     if (isListed(p)) out.get(a.badge_id)?.push({ ...p, assigned_at: a.assigned_at });
@@ -62,13 +87,24 @@ async function holdersByBadge(badgeIds) {
   return out;
 }
 
-const card = (b, holders) => {
+// Reviews off: the host is not listed under the badge earned from ratings.
+async function publicHolders(badges) {
+  const holders = await holdersByBadge(badges.map((b) => b.id));
+  const rated = badges.find((b) => b.slug === RATING_BADGE);
+  if (rated) {
+    const off = await reviewsOffHosts();
+    holders.set(rated.id, holders.get(rated.id).filter((h) => !off.ids.has(h.id)));
+  }
+  return holders;
+}
+
+const card = (b, holders, hosts) => {
   const c = copyFor(b);
   return {
     slug: b.slug,
     name: b.name,
     image_url: b.image_url || null,
-    rarity: RARITIES.includes(b.rarity) ? b.rarity : 'common',
+    rarity: rarityOf(b, holders.length, hosts),
     manual: b.badge_type !== 'automatic',
     group: c.group,
     how: c.how,
@@ -111,8 +147,8 @@ const INDEX_DESC = 'Every badge a host can earn on Meeticulous, what it takes to
 
 async function getBadgeIndex() {
   const badges = await publicBadges();
-  const holders = await holdersByBadge(badges.map((b) => b.id));
-  const cards = badges.map((b) => card(b, holders.get(b.id)));
+  const [holders, hosts] = await Promise.all([publicHolders(badges), listedHostCount()]);
+  const cards = badges.map((b) => card(b, holders.get(b.id), hosts));
   const faqs = indexFaqs(cards.length, cards.filter((c) => c.manual).length);
   const updated = newest([...holders.values()].flat());
   return {
@@ -139,8 +175,9 @@ async function getBadgePage(slug) {
   if (!badge) return null;
   const c = copyFor(badge);
   const related = c.related.map((s) => badges.find((b) => b.slug === s)).filter((b) => b && b.slug !== slug).slice(0, 4);
-  const [byBadge, cats] = await Promise.all([
-    holdersByBadge([badge, ...related].map((b) => b.id)),
+  const [byBadge, hosts, cats] = await Promise.all([
+    publicHolders([badge, ...related]),
+    listedHostCount(),
     supabaseAdmin.from('categories').select('slug, label'),
   ]);
   const labels = new Map((cats.data || []).map((x) => [x.slug, x.label])); // a failed read only costs the labels
@@ -160,9 +197,9 @@ async function getBadgePage(slug) {
   const updated = newest(all);
   return {
     updated_on: updated && day(updated),
-    badge: { ...card(badge, all), lead: c.lead, cta: c.cta, steps: c.steps, why: c.why, faqs: c.faqs },
+    badge: { ...card(badge, all, hosts), lead: c.lead, cta: c.cta, steps: c.steps, why: c.why, faqs: c.faqs },
     holders,
-    related: related.map((b) => card(b, byBadge.get(b.id))),
+    related: related.map((b) => card(b, byBadge.get(b.id), hosts)),
     seo: {
       title: title.length <= 46 ? `${title} | Meeticulous` : title,
       description,
@@ -182,4 +219,4 @@ async function indexableBadgePaths() {
   return ['/badges', ...badges.filter((b) => b.holders >= LEADERBOARD_MIN_INDEXABLE).map((b) => `/badges/${b.slug}`)];
 }
 
-module.exports = { getBadgeIndex, getBadgePage, indexableBadgePaths };
+module.exports = { getBadgeIndex, getBadgePage, indexableBadgePaths, rarityOf };

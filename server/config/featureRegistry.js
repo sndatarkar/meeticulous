@@ -38,6 +38,8 @@ const REGISTRY = [
 
   // ── VENDOR · Products ────────────────────────────────────────
   { key: 'digital_products',     label: 'Digital Products',     category: 'Products', scope: 'vendor',   description: 'Sell downloadable digital products. Off = product mutations blocked.' },
+  // Opt-in, ships OFF. Also in FAIL_CLOSED_KEYS and SAFETY_KEYS. Needs the four R2_* variables.
+  { key: 'r2_product_files',     label: 'Large product files (Cloudflare R2)', category: 'Products', scope: 'vendor', enabled: false, description: 'New product files up to 100 MB upload straight to private Cloudflare R2 storage. Ships OFF. Off = new files use the current upload (2 MB). Files already in R2 stay downloadable either way.' },
 
   // ── VENDOR · Clients (Studio CRM) ────────────────────────────
   { key: 'crm',                  label: 'Client CRM',           category: 'Clients',  scope: 'vendor',   description: 'Studio client records, notes, files & walk-ins. Off = Clients section hidden and CRM API blocked.' },
@@ -81,6 +83,7 @@ const REGISTRY = [
   // The free-talking Tithi: the team tries her first, then everyone. Docs: 2026-12-24-tithi-free-talk-design.md
   { key: 'tithi_free_talk_team', label: 'Tithi Free Talk (team)', category: 'Support', scope: 'both', enabled: false, description: 'Free-talking Tithi for signed-in accounts on the Supreme plan only, so the team can try her first. Off = the team gets the same Tithi as everyone.' },
   { key: 'tithi_free_talk',      label: 'Tithi Free Talk (everyone)', category: 'Support', scope: 'both', enabled: false, description: 'Tithi chats freely in the website chat, the Help chat and the community: jokes, greetings, sums, business advice. Meeticulous facts still come only from the help articles. Off = the word rules and ready-made answers.' },
+  { key: 'tithi_saved_answers',  label: 'Tithi Saved Answers', category: 'Support', scope: 'both', enabled: false, description: 'Website chat and Help chat: limits and spam checks, then account questions, then answers we wrote and approved, and the AI only when nothing saved fits. Help content only, with a daily AI spending cap. Off = the free-talking Tithi answers as before.' },
   { key: 'tithi_posts',          label: 'Tithi Daily Posts', category: 'Community', scope: 'both', enabled: false, description: 'Tithi writes two community posts a day by herself: a tip about 10 am and a conversation about 6:30 pm. Your ideas in Admin, Community, Tithi come first. Off = she only answers.' },
   // Opt-in (ships OFF — seeded disabled in v3.208, enabled:false here so the registry
   // upsert creates it OFF before the migration). Tithi's proactive in-app nudges.
@@ -219,6 +222,7 @@ const SAFETY_KEYS = [
   // degrades; bookings never do.
   'analytics_ingest',
   'host_webhooks',      // sends guest name, email and phone to outside tools: off means off for every plan
+  'r2_product_files',   // where paid files are stored: off means no new uploads there, for every plan
 ];
 
 module.exports = { REGISTRY, KEYS, SAFETY_KEYS };

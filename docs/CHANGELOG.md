@@ -8,6 +8,7 @@ The public, user-facing release notes live in `client/src/data/changelog.js` (re
 
 - **Release name** = one half-month cycle (1st–15th, 16th–end of month), named A→Z. 24 names a year, so A–Z lasts 13 months; the rule for the second series is still to be decided.
 - **Minor version** = one release name (Agni 1.0, Brahmastra 1.1, Chakra 1.2, Dhanush 1.3). **Patch** = one production ship, or a tight cluster of ship days, inside it.
+- **1.4.0** (2026-12-24) is a new minor inside the Dhanush half-month, at the founder's request for that ship.
 - **2.0** is reserved for the 1 Jan 2027 public launch (Eklavya).
 - **Date** = the day the change reached production (merge into `main`), not the day it merged into the release train.
 - **Feature flags:** a flagged feature is listed from the release in which its flag was switched on (`feature_flags.updated_at`, read from the live DB on 2026-12-20). Features whose flag is still OFF are never listed publicly.
@@ -29,6 +30,8 @@ The public, user-facing release notes live in `client/src/data/changelog.js` (re
 
 | Version | Name | Prod date | Old public version(s) |
 |---|---|---|---|
+| 1.4.1 | Dhanush | 2026-12-25 | — |
+| 1.4.0 | Dhanush | 2026-12-24 | — |
 | 1.3.5 | Dhanush | 2026-12-23 | — |
 | 1.3.4 | Dhanush | 2026-12-20 | — |
 | 1.3.3 | Dhanush | 2026-12-19 | 2.6.0 |
@@ -51,7 +54,7 @@ The public, user-facing release notes live in `client/src/data/changelog.js` (re
 | 1.0.1 | Agni | 2026-11-02 → 04 | 1.1.0, 1.2.0 (was dated Nov 5) |
 | 1.0.0 | Agni | 2026-10-30 → 11-01 | 1.0.0 |
 
-Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.0, 1.2.0, 1.2.1 and 1.3.0 URLs are reused and now show the new release with that number.
+Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0 and 1.4.0 URLs are reused and now show the new release with that number.
 
 ### Corrections made in the 2026-12-20 rewrite
 
@@ -73,17 +76,69 @@ Retired slugs redirect via `RENAMED_VERSIONS` in `changelog.js`. Old 1.0.0, 1.1.
 
 > Drafted from the PR history (778 merged PRs, Oct 29 – Dec 19 2026). "Flag OFF" remarks inside these notes reflect the flag at merge time; the live flag dates above decide where a feature appears publicly. Wording in `changelog.js` is the final public wording.
 
-### Unreleased · Not yet in production
-**New**
-- Hosts choose a pass style for their membership and a colour for each tier; both lock once someone joins, so a member's card never changes <!-- #917 -->
-- Added a view-only Memberships page in the admin panel: every host's membership, passes and member counts <!-- #917 -->
-**Improved**
-- A guest's memberships are now member passes in folders (Free, Monthly, Yearly and Past), and each membership's own page shows its pass <!-- #915 -->
-
 ### Built, not live · Built, not live (do not announce)
+- Product files up to 100 MB (`r2_product_files` OFF, no R2 keys) <!-- #941 -->
+- Tithi’s own daily posts (`tithi_posts` OFF) <!-- #928 -->
+- Tithi’s saved answers before the AI (`tithi_saved_answers` OFF) <!-- #966 #973 -->
 - Explore relevance + trust ranking (`explore_ranker_v2` OFF) <!-- #737 -->
 - Host webhooks for Pro (`host_webhooks` OFF) <!-- #740 -->
 - Host signup that builds the page before sign-in (`onboarding_v2` not switched on) <!-- #819 #821 -->
+
+### 1.4.1 — Dhanush · Dec 25 (#994)
+**New**
+- On the free Starter plan, our 9% on appointments now covers the payment charge, GST, TDS and TCS. You charge ₹1,000, you get ₹910, with your PAN on file. Without a PAN, a higher TDS applies and the extra comes off your payout. It applies to bookings made from this release on <!-- #981 #991 #982 -->
+- Hosts whose profession doesn’t allow client reviews can turn guest reviews off in Settings. Nothing is deleted, and they can be turned back on <!-- #986 -->
+- Tithi and Shubham have new Community profiles that say what each can help with, with a calendar of their posts <!-- #962 -->
+- Blog articles now show how many readers picked each reaction <!-- #989 -->
+**Improved**
+- Redesigned the pricing page, with a full bill for a ₹1,000 appointment and a one-year comparison of Starter and Pro <!-- #969 #983 #991 -->
+- All 36 profession pages now show both plans side by side, with Pro’s monthly price and the yearly charge below it <!-- #987 #992 -->
+- Redesigned Refer & earn: see what you earn, follow each invite, and pick from three ready-made WhatsApp messages <!-- #993 #971 -->
+- At login and checkout, a wrong code now shows the reason right under the boxes, and a correct one turns them green <!-- #968 #990 -->
+- On phones, pop-up messages now appear at the top of the screen, clear of the buttons and keyboard <!-- #990 -->
+- Badge rarity now comes from how many hosts hold the badge <!-- #967 -->
+- Tithi now replies to greetings in 13 languages <!-- #963 -->
+- Pricing, plan and fee pages, help articles and guides now agree on prices and fees <!-- #960 #961 #972 #982 #984 -->
+**Fixed**
+- Fixed the Pro card on the pricing page showing ₹1,199 a year while checkout charged the founding price of ₹899 <!-- #969 -->
+- Fixed checkout adding +91 twice when a phone filled in the number with its country code <!-- #990 -->
+- Fixed product pages leaving out buyers’ star ratings in the version search engines read <!-- #988 -->
+- Fixed visitors seeing that a host was waiting for our approval <!-- #964 -->
+
+### 1.4.0 — Dhanush · Dec 24 (#955)
+**New**
+- A guest’s memberships now appear as member passes in folders: Free, Monthly, Yearly and Past <!-- #915 -->
+- Hosts can choose a pass style for their membership and a colour for each tier <!-- #917 -->
+- Hosts can close their public page; buyers keep access to what they paid for <!-- #945 -->
+- Added Security, Features, and Cancellations and refunds pages <!-- #931 -->
+- Added a free-or-Pro guide and step-by-step drawings to the homepage <!-- #954 -->
+- Added a GST credit note when a refunded booking had an invoice <!-- #934 -->
+- Added a links page with live times for a free demo <!-- #914 -->
+- Added a guide to Cal.com alternatives in India <!-- #946 -->
+**Improved**
+- Redesigned the homepage opening, the About page and the booking software page <!-- #944 #948 #950 #951 #954 -->
+- Redesigned seven comparison pages: Calendly, Cal.com, Acuity, Setmore, SimplyBook.me, TidyCal and Zoho Bookings <!-- #922 #923 #924 #930 #932 #936 #939 #942 #953 -->
+- When a guest cancels late, the host now receives the part of the price that is not refunded, after the usual deductions <!-- #927 -->
+- Members-only posts in the Community have a new card that shows how to join <!-- #893 #916 -->
+- Tithi now reads the whole post and thread before replying, and answers refund questions from the help articles <!-- #911 -->
+- Tithi’s profile now shows her real posts and replies, and says clearly that she is an AI <!-- #938 #940 -->
+- Members of a suspended host are told by email how to stop their payment <!-- #949 -->
+- Membership refund wording now matches on every page, and hosts see a notice when their membership is not live yet <!-- #890 #891 -->
+- Updated plan, reminder, payout and pricing details across public pages, help and the blog <!-- #897 #898 #899 #919 #921 #937 #952 -->
+**Fixed**
+- Fixed festival greetings and three other kinds of email to hosts and guests never being sent <!-- #933 -->
+- Fixed membership tiers that nobody can join yet showing a price and an Unlock button <!-- #916 -->
+- Fixed members not being told when Tithi replies to them <!-- #925 -->
+**Security**
+- Your account now belongs to whoever proves its email or phone; hosts are signed out on other devices once at their next Google or LinkedIn sign-in <!-- #905 -->
+- Product downloads are now checked against the paid order <!-- #904 -->
+- Live support chat now uses private channels <!-- #907 -->
+- One-time codes no longer appear in our message logs <!-- #908 -->
+**Internal, not in the public notes**
+- Admin restyle, Dashboard, Finance, Sales Desk, Pipeline, feature switches, Memberships list <!-- #888 #889 #892 #894 #895 #900 #901 #902 #903 #910 #917 #929 #935 -->
+- Browser table reads closed, one purchase per order (v3.274, v3.275) <!-- #896 -->; sign-in email changes by the super admin only <!-- #908 -->
+- No automatic IP ban on a single request (already in the 1.2.3 notes) <!-- #906 -->; storage clean-up on account deletion <!-- #926 -->; production keys behind an approval <!-- #909 -->; Meta Graph v27.0 <!-- #943 -->; activation test defaults <!-- #913 -->; migration log <!-- #947 -->
+- Reschedule fee: slot checked before charging, never charged twice (`reschedule_fee` OFF) <!-- #912 -->
 
 ### 1.3.5 — Dhanush · Dec 23 (#857, and the follow-up ship the same day)
 **New**

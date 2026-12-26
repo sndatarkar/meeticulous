@@ -1,15 +1,16 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import HeadlineFlow from '../../components/common/HeadlineFlow';
 import Seo from '../../components/common/Seo';
+import { MtArrowRight } from '../../components/profile/ProfileIcons';
 
-// Meet-the-team page — /community/team. The people who keep the Circle warm.
+// Meet-the-team page — /community/team. Tithi is an AI and the page says so (founder, 2026-12-24).
 // Roster is hand-kept; each card links to that person's contributor profile.
 
 const TEAM = [
-  { slug: 'tithi', initial: 'T', name: 'Tithi', title: 'Community Manager',
+  { slug: 'tithi', photo: '/images/team/tithi.webp', name: 'Tithi', title: 'AI community manager',
     blurb: 'Welcomes new hosts, answers questions, and makes sure good work gets seen.' },
-  { slug: 'sndatarkar', initial: 'S', name: 'Shubham Datarkar', title: 'Founder',
+  { slug: 'sndatarkar', photo: '/images/team/shubham-monkey.webp', name: 'Shubham Datarkar', title: 'Founder',
     blurb: 'Builds Meeticulous in the open and reads every piece of feedback.' },
 ];
 
@@ -22,11 +23,11 @@ export default function CommunityTeam() {
       <div className="mx-auto max-w-5xl px-5 py-12 lg:py-16">
         <header className="flex flex-col gap-3">
           <p className="mt-overline text-faint">Meeticulous Circle</p>
-          <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-maroon sm:text-5xl">
-            Meet the team <span className="font-serif font-normal italic text-rose">here for you.</span>
+          <h1 className="isolate font-display text-4xl font-extrabold leading-tight tracking-tight text-maroon sm:text-5xl">
+            Meet the team here for <HeadlineFlow drawing="wave">you.</HeadlineFlow>
           </h1>
           <p className="max-w-xl text-base leading-relaxed text-muted">
-            The people who keep the Circle warm. Say hi any time — we read everything.
+            The team that keeps the Circle warm, one of us an AI. Say hi any time, we read everything.
           </p>
         </header>
 
@@ -35,20 +36,20 @@ export default function CommunityTeam() {
             <Link
               key={m.slug}
               to={`/community/${m.slug}`}
-              className="group flex flex-col gap-4 rounded-3xl border-2 border-ink/10 bg-white p-6 no-underline transition-transform hover:-translate-y-0.5"
+              className="group flex flex-col gap-4 rounded-xl border border-ink/10 bg-white p-6 no-underline shadow-sm transition-colors hover:border-maroon/30"
             >
               <div className="flex items-center gap-4">
-                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[22px] bg-gradient-to-br from-pink via-pink to-rose font-display text-2xl font-extrabold text-maroon-800">
-                  {m.initial}
-                </span>
+                {m.photo
+                  ? <img src={m.photo} alt="" width="64" height="64" className="h-16 w-16 shrink-0 rounded-lg bg-blush object-cover" />
+                  : <span aria-hidden="true" className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-blush text-2xl font-semibold text-maroon">{m.initial}</span>}
                 <div className="min-w-0">
-                  <div className="font-display text-xl font-extrabold leading-tight text-ink">{m.name}</div>
-                  <div className="text-sm font-medium text-maroon">{m.title}</div>
+                  <div className="text-lg font-semibold leading-tight text-ink">{m.name}</div>
+                  <div className="text-sm text-maroon">{m.title}</div>
                 </div>
               </div>
-              <p className="text-sm leading-relaxed text-muted">{m.blurb}</p>
-              <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-maroon">
-                View profile <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              <p className="mb-0 text-sm leading-relaxed text-muted">{m.blurb}</p>
+              <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-medium text-maroon">
+                View profile <MtArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
               </span>
             </Link>
           ))}

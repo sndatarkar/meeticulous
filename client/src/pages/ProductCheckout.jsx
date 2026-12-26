@@ -11,6 +11,9 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { Check, Download, Lock, Mail, ReceiptText } from "lucide-react";
 import toast from "react-hot-toast";
 import { toastError } from "../utils/toastError";
+import { closedReason } from "../utils/fetchError";
+import HostPageClosed from "../components/common/HostPageClosed";
+import LinkAgain from "../components/common/LinkAgain";
 import {
   getProductPublic, sendOtp, createProductOrder, verifyProductPayment,
   freeDownloadProduct, downloadProduct, resendProductLink, validateCoupon,
@@ -23,7 +26,8 @@ import { applyProfileTheme, DEFAULT_THEME_COLOR, isValidHex } from "../utils/the
 import loadRazorpay from "../utils/loadRazorpay";
 import { productPath as productPathFor } from "../utils/seo";
 import Seo from "../components/common/Seo";
-import OtpSlots from "../components/common/OtpSlots";
+import OtpSlots, { useOtpAnswer } from "../components/common/OtpSlots";
+import { fullPhone as phoneWithCode, isCheckoutPhone } from "../utils/phone";
 import BillingStateInput from "../components/ui/BillingStateInput";
 import { EeStroke } from "../components/loaders/MeeticulousLoader";
 import { hostSeedColor } from "../utils/hostSeed";
@@ -55,6 +59,7 @@ export default function ProductCheckout() {
   const utm = useUtm();
 
   const [product, setProduct] = useState(null);
+  const [closed, setClosed] = useState(null); // { code, id }: only the lost link is offered
   const [loading, setLoading] = useState(true);
   // 'details' | 'otp' | 'payment' | 'done'; mode 'resend' = getting a lost link again
   const [step, setStep] = useState("details");
@@ -67,8 +72,8 @@ export default function ProductCheckout() {
   const [errors, setErrors] = useState({});
   const clearError = (k) => setErrors((e) => (e[k] ? { ...e, [k]: undefined } : e));
   const [otp, setOtp] = useState("");
-  const [otpError, setOtpError] = useState("");
   const [resendIn, setResendIn] = useOtpCooldown();
+  const answer = useOtpAnswer();
   const [busy, setBusy] = useState(false);
   const [viaWhatsApp, setViaWhatsApp] = useState(false); // where the code went (server says)
   const [order, setOrder] = useState(null);
@@ -89,7 +94,7 @@ export default function ProductCheckout() {
   useEffect(() => {
     getProductPublic(username, key)
       .then(({ data }) => setProduct(data))
-      .catch(() => setProduct(null))
+      .catch((err) => { setProduct(null); const code = closedReason(err); if (code) setClosed({ code, id: err.response.data.product_id }); })
       .finally(() => setLoading(false));
   }, [username, key]);
 
@@ -108,6 +113,12 @@ export default function ProductCheckout() {
   }, [otp, step]);
 
   if (loading) return <div className="grid min-h-dvh place-items-center"><EeStroke color={hostSeedColor(username)} label="Opening checkout" /></div>;
+  const shut = closed || (product?.page_closed && { code: product.closed_code, id: product.id });
+  if (shut) return (
+    <HostPageClosed code={shut.code}>
+      {shut.id && <LinkAgain productId={shut.id} productPath={productPathFor(username, product?.slug || key)} />}
+    </HostPageClosed>
+  );
   if (!product) return <div className="py-20 text-center text-muted">Product not found</div>;
   if (product.slug && product.slug !== key) return <Navigate to={`${productPathFor(username, product.slug)}/checkout`} replace />;
 
@@ -117,8 +128,8 @@ export default function ProductCheckout() {
   const discount = coupon?.discount || 0;
   const total = Math.round((Number(product.price) - discount + fee + feeGst) * 100) / 100;
   const totalText = isFree ? "Free" : rupees(total);
-  const fullPhone = `${dialCode}${phone.replace(/[^\d]/g, "")}`;
-  const phoneOk = /^\d{8,15}$/.test(phone.replace(/[^\d]/g, ""));
+  const fullPhone = phoneWithCode(dialCode, phone);
+  const phoneOk = isCheckoutPhone(dialCode, phone);
   const type = TYPE_LABELS[product.type] || TYPE_LABELS.other;
   const facts = [type, fileSize(product.file_size_bytes)].filter(Boolean).join(" · ");
   const productUrl = productPathFor(username, product.slug || key);
@@ -144,7 +155,7 @@ export default function ProductCheckout() {
       const { data } = await sendOtp({ email: email.trim().toLowerCase(), name: name.trim(), ...(resend ? {} : { phone: fullPhone }) });
       setViaWhatsApp(!resend && !!data?.channels?.whatsapp);
       if (step === "otp") toast.success("New code sent");
-      setOtp(""); setOtpError(""); autoTried.current = "";
+      setOtp(""); answer.clear(); autoTried.current = "";
       setResendIn(30);
       setStep("otp");
     } catch (err) {
@@ -154,15 +165,17 @@ export default function ProductCheckout() {
 
   const handleVerify = async (code = otp) => {
     if (busy) return;
-    setBusy(true); setOtpError("");
+    setBusy(true);
     const buyer = { product_id: product.id, buyer_name: name.trim(), buyer_email: email.trim().toLowerCase(), buyer_phone: fullPhone, buyer_state: billing.state, otp: code };
     try {
       if (resend) {
         const { data } = await resendProductLink({ product_id: product.id, buyer_email: buyer.buyer_email, otp: code });
+        await answer.good();
         if (data.download_token) { setDownloadToken(data.download_token); setStep("done"); }
         else { toast.success(data.message || "If you bought it, a new link is on its way."); setMode("buy"); setStep("details"); }
       } else if (isFree) {
         const { data } = await freeDownloadProduct(buyer);
+        if (code) await answer.good();
         setDownloadToken(data.download_token);
         startFinalize(null);
       } else {
@@ -170,6 +183,7 @@ export default function ProductCheckout() {
           ...buyer,
           coupon_code: coupon?.code || undefined,
         });
+        if (code) await answer.good(); // signed in: there was no code to answer
         setOrder(data);
         setStep("payment");
         // Razorpay opens by itself when the server's total is the one shown.
@@ -182,10 +196,13 @@ export default function ProductCheckout() {
       // A field the server refused goes back to that field, under it.
       // The server tags any billing refusal buyer_gstin; with no GSTIN sent it is the state.
       const at = { buyer_gstin: "state", buyer_state: "state" }[field];
-      if (field === "coupon_code") { setCoupon(null); setCouponMsg(msg); setStep("details"); toast.error(msg); }
+      // A free product claimed before, on a page closed since: no new claim, but the link can be sent again.
+      if (isFree && closedReason(err)) { toast.error(msg); setMode("resend"); setStep("details"); }
+      else if (field === "coupon_code") { setCoupon(null); setCouponMsg(msg); setStep("details"); toast.error(msg); }
       else if (at) { setErrors({ [at]: msg }); setStep("details"); }
       else if (signedIn && step === "details") toast.error(msg);
-      else setOtpError(msg);
+      // This one call checks the code and the product: shake only when the code was the problem.
+      else await answer.bad(err, field === "otp");
     } finally { setBusy(false); }
   };
 
@@ -379,10 +396,9 @@ export default function ProductCheckout() {
         {!resend && count(2)}
         <h2>Enter the code</h2>
         <p className="ck-sub">{viaWhatsApp ? <>Sent on WhatsApp to <b>{dialCode} {phone}</b> and to <b>{email}</b></> : <>Sent to <b>{email}</b>. Not there in a minute? Check your spam folder.</>}</p>
-        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={busy}
-          onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "").slice(0, 6)); setOtpError(""); }} />
-        {otpError ? <p className="ck-sub" role="alert" style={{ color: "var(--danger)" }}>{otpError}</p>
-          : <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>}
+        <OtpSlots className="ck-otp" value={otp} autoFocus aria-label="6-digit code" disabled={busy} answer={answer}
+          onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "").slice(0, 6)); }} />
+        {!answer.error && <p className="ck-sub">Paste the whole code or type it in. It checks itself.</p>}
         <button type="button" className="ck-link" disabled={resendIn > 0 || busy} onClick={sendCode}>
           {resendIn > 0 ? `Send it again in 0:${String(resendIn).padStart(2, "0")}` : "Send it again"}
         </button>

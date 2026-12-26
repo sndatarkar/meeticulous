@@ -3,7 +3,7 @@
 //   · services: plain cards, a small print on each · steps: a camera dial, three settings
 //   · integrations: album corners · real impact: figures in lens apertures
 //   · testimonials: instant prints on a line · with/without: blurred vs sharp
-//   · pricing: photo-lab envelopes · FAQ: an aperture that opens
+//   · pricing: the shared plan cards · FAQ: an aperture that opens
 // (Photo Studios owns the film strip, contact sheet and viewfinder; none here.)
 // No hover lift. Colours only from --v2-* (studio magenta).
 
@@ -78,14 +78,6 @@ function AlbumCorners() {
   );
 }
 
-/* Flap of a photo-lab envelope. */
-function EnvelopeFlap() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 400 64" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-0 h-16 w-full" fill={WASH}>
-      <path d="M0 0h400L216 58q-16 8-32 0Z" stroke={LINE} strokeWidth="2" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
 
 export default function PhotographerSections({ data, wrap, Counter, routeStart }) {
   const { stats, flow, whatYouGet, beforeAfter, testimonials } = data;
@@ -193,7 +185,7 @@ export default function PhotographerSections({ data, wrap, Counter, routeStart }
 
       <SkinTail
         data={data} wrap={wrap} routeStart={routeStart} idPrefix="ph" cardClass={CARD}
-        PricingDecor={EnvelopeFlap} pricingClass={`${CARD} overflow-hidden pt-20`} faqClass="" tight
+        faqClass="" tight
         renderFaq={(f, open, toggle, id) => (
           <div className="border-b-2" style={{ borderColor: LINE }}>
             <h3 style={{ margin: 0 }}>

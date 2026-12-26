@@ -3,7 +3,7 @@
 //   · services: speech bubbles · steps: a short conversation
 //   · real impact: figures on lit lampshades · testimonials: armchairs
 //   · with/without: crowded bubbles against one clear exchange
-//   · pricing: appointment cards with a bookmark ribbon
+//   · pricing: the shared plan cards
 //   · FAQ: the question is a bubble, the answer is the reply
 // No hover lift. Colours only from --v2-* (ocean blue).
 
@@ -111,10 +111,6 @@ function Lamp({ children }) {
   );
 }
 
-/* Bookmark ribbon hanging into an appointment card. */
-function Ribbon() {
-  return <svg aria-hidden="true" viewBox="0 0 26 46" className="pointer-events-none absolute left-1/2 top-0 h-[32px] w-[18px] -translate-x-1/2" fill={CTA}><path d="M0 0h26v46L13 36 0 46Z" /></svg>;
-}
 
 /* Everyone talking at once, or two people taking turns. */
 function Talk({ clear }) {
@@ -262,7 +258,7 @@ export default function TherapistSections({ data, wrap, Counter, routeStart }) {
 
       <SkinTail
         data={data} wrap={wrap} routeStart={routeStart} idPrefix="th" cardClass={CARD}
-        PricingDecor={Ribbon} pricingClass={`${CARD} pt-11`} faqClass="space-y-2" tight
+        faqClass="space-y-2" tight
         renderFaq={(f, open, toggle, id) => (
           <>
             <h3 style={{ margin: 0 }}>

@@ -1,7 +1,7 @@
 ---
 status: DRAFT — founder must verify before any agent uses it
 owner: DISHA
-last_verified: 2026-11-14 (prices, commission, fees and withholding: 2026-12-17)
+last_verified: 2026-11-14 (prices, commission, fees and withholding: 2026-12-25)
 verified_against: subscription_plans (live DB spquowzrefozmrzoszkf), server/lib/pricingEngine.js
 ---
 
@@ -20,12 +20,14 @@ verified_against: subscription_plans (live DB spquowzrefozmrzoszkf), server/lib/
 
 ### Starter (slug `free`)
 - **Price:** ₹0, free forever. No card.
-- **Commission:** 9% of paid appointments; 12% of products, courses and memberships, everything included.
+- **Commission:** 9% of paid appointments, and it covers the payment charge, GST on our fees, TDS and TCS at standard rates; 12% of products, courses and memberships, everything included.
+- **The line:** "9%. That's the whole bill." with "You charge ₹1,000. You get ₹910." Needs the host's PAN on file; without one the law sets a higher TDS and the difference comes off the payout (about ₹861 on ₹1,000). Say "covers" or "included in", never "we pay your TDS".
+- **Where the line leads:** the homepage, /pricing, /compare/topmate-alternative and /features/payments (headline, bill and rupee example). Everywhere else use one short sentence. Words live in `client/src/data/allIn.js`.
 - **Limits:** CRM 10 contacts · 2 free (₹0) services · 10 AI generations / 6 months · 3 digital products · 1 reminder flow · 0 follow-up flows · 1 calendar integration. Unlimited paid services, categories, bookings.
 
 ### Pro (slug `premium`)
 - **Price:** ₹199/month or ₹1,199/year, GST included.
-- **Commission:** 0% Meeticulous platform commission on appointments, no monthly limit; 6% of products, courses and memberships, everything included. Never say "0% commission" without "on Pro appointments".
+- **Commission:** 0% Meeticulous platform commission on appointments, no monthly limit; 6% of products, courses and memberships, everything included. Never say "0% commission" without "on Pro appointments". On Pro appointments the host pays only the payment charge and tax, so never say "all-in" or "everything included" beside them.
 - **Support:** priority.
 - **Limits:** everything unlimited except 2 calendar integrations.
 
@@ -33,7 +35,9 @@ Inactive/legacy plans in the DB (do not quote): Starter (Legacy), Starter (retir
 
 ## Fees on a paid appointment (both plans)
 - Flat **₹10 Platform Fee, GST included**, paid by the guest on appointments of ₹300 or more. None on products, courses or memberships.
-- Razorpay's payment-gateway fee, borne by the host on appointments.
+- The payment charge (Razorpay's, about 2.36%): covered by the 9% on Starter; deducted from the payout on Pro appointments. A ₹1,000 appointment pays ₹910 on Starter and ₹975.16 on Pro, with a PAN and no GSTIN.
+- Pro pays for itself at about ₹1,530 a month in appointment bookings on the yearly plan, or about ₹3,050 on the monthly plan.
+- Never compare Starter with Book A Sloth (its free plan takes 5%); compare Pro there.
 - On products, courses and memberships the commission covers the gateway fee and TDS/TCS: the host keeps exactly 88% (Starter) or 94% (Pro).
 - Host earnings are computed from the service price the host sets, not the guest total.
 - Minimum paid service price: **₹100**.

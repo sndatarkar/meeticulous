@@ -39,7 +39,7 @@ const VERDICT = {
 
 // Matrix rows: [label, Meeticulous value, competitor field].
 const ROWS = [
-  ['Free plan', `Yes: unlimited bookings, ${commission.free} commission on appointments`, 'freePlan'],
+  ['Free plan', `Yes: unlimited bookings, ${commission.free} on appointments, payment charge and tax included`, 'freePlan'],
   ['Paid plan from', `${inr(PREMIUM_PLAN.monthly)} / month (${inr(PREMIUM_PLAN.yearly)} / year)`, 'paidFrom'],
   ['Billing currency', 'INR, GST included', 'currency'],
   ['Commission on appointments', `${commission.free} on ${FREE_PLAN.name}, ${commission.premium} on ${PREMIUM_PLAN.name}`, 'commission'],
@@ -53,6 +53,7 @@ const GUIDES = [
   { title: 'Paid appointment booking apps in India, compared in ₹', href: '/blog/paid-appointment-booking-apps-india' },
   { title: 'Booking apps that take UPI in India', href: '/blog/upi-appointment-booking-apps-india' },
   { title: 'Topmate alternatives in India, fees compared', href: '/blog/topmate-alternatives-india' },
+  { title: 'Cal.com alternatives in India, 8 tools compared', href: '/blog/cal-com-alternatives-india' },
   { title: 'How to get set up on Meeticulous', href: '/blog/get-started-with-meeticulous' },
   { title: 'How to get clients: 7 channels ranked', href: '/blog/how-to-get-clients' },
   { title: 'Platforms for selling digital products in India', href: '/blog/best-platform-to-sell-digital-products-india' },

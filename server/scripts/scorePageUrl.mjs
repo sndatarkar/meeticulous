@@ -43,7 +43,7 @@ export function toRow(p) {
 
 // Search Console context (seo_gsc_urls / seo_gsc_queries, filled by gscSync) — the
 // same data the admin dashboard scores with. Without it every page loses the
-// search_performance points and answer_coverage is capped "on structure only".
+// search_performance points and answer_coverage is judged on the questions the page answers.
 // Fails soft to { gsc: null, queries: [] } (no creds yet / table empty / no DB).
 export async function loadGscContext(url, load) {
   try {

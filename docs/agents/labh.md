@@ -27,7 +27,7 @@ Pricing or discounts (none may be offered without founder approval), KYC (SATYA)
 - `crm_admin_sends` is the master switch; LABH never turns it on itself (P).
 - Governor: at most 1 automated touch per lead per 48 hours; quiet hours 09:00–20:00 IST; respect do-not-contact and opt-outs.
 - Cold mail only from the `.in` sender root; lifecycle mail only to opted-in hosts.
-- Every claim in outreach comes from `product-facts.md` (Starter 9% of appointments and 12% of goods, Pro 0% / 6%, Pro ₹1,199/year, ₹10 guest fee GST included, one-to-one bookings only).
+- Every claim in outreach comes from `product-facts.md` (Starter 9% of appointments, payment charge and tax included, and 12% of goods, Pro 0% / 6%, Pro ₹1,199/year, ₹10 guest fee GST included, one-to-one bookings only).
 
 ## Permissions
 - **A:** read and update CRM records, draft sequences, send one-to-one replies to inbound leads, log calls.

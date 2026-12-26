@@ -140,12 +140,12 @@ export const UpdatesError = ({ onRetry }) => (
   </p>
 );
 
-// Empty: Pal (Bookings/Today mascot, decorative) and the one serif phrase here.
+// Empty: Pal (Bookings/Today mascot, decorative) and the one human phrase here.
 export const UpdatesEmpty = () => (
   <div className="flex flex-col items-center gap-2 rounded-xl bg-cream px-5 py-7 text-center">
     <img src="/about/mascot-pal.png" alt="" width="112" height="112" className="h-28 w-28 object-contain" />
     <p className="mb-0 font-display text-[21px] font-extrabold leading-tight tracking-[-0.03em] text-maroon">
-      Nothing waiting. <span className="font-serif text-[23px] font-normal italic tracking-normal text-rose">Enjoy the quiet.</span>
+      Nothing waiting. <span className="text-rose">Enjoy the quiet.</span>
     </p>
     <p className="mb-0 max-w-[30ch] text-[14px] text-muted">New bookings, payouts and support replies show up here.</p>
   </div>
