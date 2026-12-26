@@ -105,7 +105,7 @@ quotable by AI answer engines. Same page-type profiling applies.
 | Entity clarity | 15 | official+heuristic | Organization/Person/ProfilePage schema, author/provider named, `sameAs`, consistent naming |
 | Answer coverage | 15 | industry+heuristic | page directly addresses its ranking queries; until there is enough search data, the questions it answers (see below) |
 | Structure & extractable blocks | 12 | industry | clean heading outline, lists/tables, self-contained sections |
-| Evidence | 12 | industry (Princeton GEO) | statistics, quotations with attribution, citations to reputable sources |
+| Evidence | 12 | industry (Princeton GEO) | statistics, quotations with attribution, citations to reputable sources; for a host with guest reviews off, reviews are left out and the rest counts in full |
 | Structured-data validity & match | 8 | official | valid JSON-LD that matches visible content |
 | Freshness (where relevant) | 5 | heuristic | published/updated dates present on blog/time-sensitive pages |
 
