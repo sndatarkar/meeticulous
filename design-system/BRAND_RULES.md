@@ -79,6 +79,7 @@ Direction: **Loop & Slot**. A rounded calendar slot is the layout module, the ee
 - **Public pages: no italic headlines** (founder call 2026-12-24). A headline is Bricolage 800 throughout; its human half may take rose
   (pink on maroon), or a headline flow behind it (see *Signature elements*).
 - **No italic text on signed-in screens either** (founder call 2026-12-25). The human half of a line keeps the same upright face and takes rose, or pink on maroon. Guarded by `client/src/tests/noItalics.test.js`.
+- **No italic in emails, invoices or link-preview images** (founder call 2026-12-26). Same upright face, colour carries the accent. Guarded by `server/tests/unit/emailBrand.test.js` and `noItalics.test.js`.
 - Sentence case everywhere. No ALL CAPS except overlines. One exception: the Explore card buttons below.
 - **Explore card buttons** (founder rule 2026-12-17). Every card on every Explore page uses these exact words,
   capitals included, whether the item is free or paid. No other wording, and no new type without a line here.
