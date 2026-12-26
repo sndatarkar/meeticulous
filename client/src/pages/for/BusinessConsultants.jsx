@@ -157,7 +157,7 @@ const PIECES = [
 function OrgChart({ good }) {
   const box = (x, y, n) => <rect key={n} x={x} y={y} width="44" height="24" rx="6" fill={good ? (n ? MIDTONE : 'var(--ca-primary)') : '#cbd5e1'} />;
   return (
-    <svg viewBox="0 0 230 124" className="h-32 w-60" fill="none" stroke={good ? 'var(--ca-accent)' : '#94a3b8'} strokeWidth="3.5" strokeLinecap="round">
+    <svg viewBox="0 0 230 124" className="h-[58px] w-[108px]" fill="none" stroke={good ? 'var(--ca-accent)' : '#94a3b8'} strokeWidth="3.5" strokeLinecap="round">
       {good ? <path d="M115 26v22M27 62V48h176v14M115 48v14M27 84v14M115 84v14M203 84v14" /> : <path d="M40 30C90 120 150-10 200 96M110 16C20 60 220 50 30 104M180 26C120 90 90 20 120 108M70 62c60 40 90-40 130-8" />}
       <g stroke="none">{(good ? [[93, 2], [5, 60], [93, 60], [181, 60], [5, 98], [93, 98], [181, 98]] : [[18, 10], [92, 2], [168, 14], [48, 52], [180, 46], [10, 96], [100, 98], [180, 90]]).map(([x, y], n) => box(x, y, n))}</g>
     </svg>
@@ -165,10 +165,10 @@ function OrgChart({ good }) {
 }
 /* Handle above the case, latches on its lid. */
 function CaseHandle({ pro }) {
-  return <span aria-hidden="true" className="absolute left-1/2 top-0 h-7 w-24 -translate-x-1/2 -translate-y-6 rounded-t-lg border-[8px] border-b-0" style={{ borderColor: pro ? 'var(--ca-accent)' : MIDTONE }} />;
+  return <span aria-hidden="true" className="absolute left-1/2 top-0 h-5 w-[72px] -translate-x-1/2 -translate-y-[18px] rounded-t-lg border-[5px] border-b-0" style={{ borderColor: pro ? 'var(--ca-accent)' : MIDTONE }} />;
 }
 function Latches({ pro }) {
-  return <span aria-hidden="true" className="-mx-7 mb-6 flex h-11 items-end justify-between border-b-4 px-9" style={{ background: pro ? 'var(--ca-primary)' : TINT, borderColor: pro ? 'var(--ca-ink)' : MIDTONE }}>{[0, 1].map((n) => <span key={n} className="h-7 w-9 translate-y-3 rounded-md border-2 border-white" style={{ background: pro ? 'var(--ca-accent)' : MIDTONE }} />)}</span>;
+  return <span aria-hidden="true" className="-mx-6 mb-5 flex h-7 items-end justify-between border-b-[3px] px-8" style={{ background: pro ? 'var(--ca-primary)' : TINT, borderColor: pro ? 'var(--ca-ink)' : MIDTONE }}>{[0, 1].map((n) => <span key={n} className="h-[18px] w-6 translate-y-2 rounded border-2 border-white" style={{ background: pro ? 'var(--ca-accent)' : MIDTONE }} />)}</span>;
 }
 
 function CtaButton({ to, children, variant = 'solid', className = '' }) {
@@ -275,12 +275,12 @@ function IntegrationHub() {
   const Node = ({ t }) => (
     <div
       ref={(el) => { nodeRefs.current[t.name] = el; }}
-      className="group relative flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-[0_16px_36px_-20px_rgba(15,23,42,0.4)] ring-1 ring-black/5"
+      className="group relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-[0_16px_36px_-20px_rgba(15,23,42,0.4)] ring-1 ring-black/5"
     >
       {t.logo
-        ? <img src={t.logo} alt="" loading="lazy" className="h-8 w-8 object-contain" />
-        : <ToolLogo name={t.icon} size={32} className="h-8 w-8" />}
-      <span className="absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap text-xs font-semibold text-[color:var(--ca-ink)]">
+        ? <img src={t.logo} alt="" loading="lazy" className="h-[22px] w-[22px] object-contain" />
+        : <ToolLogo name={t.icon} size={22} className="h-[22px] w-[22px]" />}
+      <span className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap text-xs font-semibold text-[color:var(--ca-ink)]">
         {t.name}
       </span>
     </div>
@@ -289,13 +289,13 @@ function IntegrationHub() {
   return (
     <>
       {/* mobile / tablet — plain card grid */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
+      <div className="grid gap-2 sm:grid-cols-2 lg:hidden">
         {TOOLS.map((t) => <Reveal key={t.name}><ToolRow t={t} /></Reveal>)}
       </div>
 
       {/* desktop — measured hub-and-spoke */}
-      <div ref={wrapRef} className="relative mx-auto hidden max-w-5xl px-12 py-10 lg:block">
-        <div aria-hidden className="absolute left-1/2 top-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgba(180,83,9,0.10), transparent 68%)' }} />
+      <div ref={wrapRef} className="relative mx-auto hidden max-w-4xl px-12 pb-7 pt-2 lg:block">
+        <div aria-hidden className="absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgba(180,83,9,0.10), transparent 68%)' }} />
         <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
           <style>{`@keyframes bcFlow{to{stroke-dashoffset:-16}}.bc-dash{stroke-dasharray:2 7;stroke-linecap:round;animation:bcFlow 1.2s linear infinite}@media(prefers-reduced-motion:reduce){.bc-dash{animation:none}}`}</style>
           {conns.map((p, i) => (
@@ -307,18 +307,18 @@ function IntegrationHub() {
         </svg>
 
         <div className="relative grid grid-cols-[auto_1fr_auto] items-center gap-x-12">
-          <div className="flex flex-col items-start gap-9">
+          <div className="flex flex-col items-start gap-8">
             {LEFT.map((t) => <Node key={t.name} t={t} />)}
           </div>
           <div className="flex justify-center">
-            <div ref={centerRef} className="relative flex h-40 w-40 items-center justify-center">
-              <div aria-hidden className="absolute inset-[-18px] rounded-full border border-dashed border-[color:var(--ca-primary)]/30" />
+            <div ref={centerRef} className="relative flex h-[104px] w-[104px] items-center justify-center">
+              <div aria-hidden className="absolute inset-[-12px] rounded-full border border-dashed border-[color:var(--ca-primary)]/30" />
               <div className="relative flex h-full w-full items-center justify-center rounded-full bg-white shadow-[0_30px_70px_-30px_rgba(15,23,42,0.5)] ring-1 ring-black/5">
-                <img src="/favicon.svg" alt="Meeticulous" className="h-24 w-24 object-contain" />
+                <img src="/favicon.svg" alt="Meeticulous" className="h-[60px] w-[60px] object-contain" />
               </div>
             </div>
           </div>
-          <div className="flex flex-col items-end gap-9">
+          <div className="flex flex-col items-end gap-8">
             {RIGHT.map((t) => <Node key={t.name} t={t} />)}
           </div>
         </div>
@@ -350,25 +350,24 @@ function TestimonialSlider() {
   };
   return (
     <div
-      className="mx-auto mt-12 max-w-5xl"
+      className="mx-auto mt-8 max-w-4xl"
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
     >
       {/* static grid + card shells */}
-      <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,300px)_1fr]">
+      <div className="grid items-stretch gap-3 sm:grid-cols-[minmax(0,240px)_1fr]">
         {/* left — avatar shell (static); initial + badge blur-swap */}
         <div className="relative overflow-hidden rounded-[18px]">
-          <div className="flex aspect-[4/5] items-center justify-center" style={{ background: 'linear-gradient(160deg,#e5e7eb,#cbd5e1)' }}>
+          <div className="flex h-[184px] items-start justify-center pt-5 sm:h-full" style={{ background: 'linear-gradient(160deg,#e5e7eb,#cbd5e1)' }}>
             <AnimatePresence mode="wait">
-              <motion.span key={i} {...fade} className="flex h-28 w-28 items-center justify-center rounded-full font-heading text-5xl font-extrabold text-white shadow-[0_16px_36px_-16px_rgba(15,23,42,0.6)]" style={{ background: 'var(--ca-primary)' }}>{t.name.charAt(0)}</motion.span>
+              <motion.span key={i} {...fade} className="flex h-16 w-16 items-center justify-center rounded-full font-heading text-2xl font-extrabold text-white shadow-[0_16px_36px_-16px_rgba(15,23,42,0.6)]" style={{ background: 'var(--ca-primary)' }}>{t.name.charAt(0)}</motion.span>
             </AnimatePresence>
           </div>
-          <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-md border-t-[7px] bg-white px-4 py-4" style={{ borderColor: 'var(--ca-accent)' }}>
+          <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-md border-t-4 bg-white px-3.5 py-2.5" style={{ borderColor: 'var(--ca-accent)' }}>
             <AnimatePresence mode="wait">
               <motion.div key={i} {...fade} className="flex min-w-0 items-center gap-3">
-                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white" style={{ background: 'var(--ca-primary)' }}>{t.name.charAt(0)}</span>
                 <div className="min-w-0">
                   <div className="truncate text-sm font-bold text-[color:var(--ca-ink)]">{t.name}</div>
                   <div className="text-xs leading-snug text-neutral-500">{t.role} · {t.company}</div>
@@ -379,17 +378,17 @@ function TestimonialSlider() {
         </div>
 
         {/* right — charcoal quote shell (static); quote blur-swaps */}
-        <div className="relative flex min-h-[280px] flex-col justify-center overflow-hidden rounded-[18px] px-8 py-10 text-white sm:px-10" style={{ background: 'var(--ca-primary)' }}>
-          <span aria-hidden className="font-heading text-6xl leading-none" style={{ color: 'var(--ca-accent)' }}>&ldquo;</span>
+        <div className="relative flex min-h-[184px] flex-col justify-center overflow-hidden rounded-[18px] px-6 pb-10 pt-5 text-white sm:px-8" style={{ background: 'var(--ca-primary)' }}>
+          <span aria-hidden className="font-heading text-5xl leading-none" style={{ color: 'var(--ca-accent)' }}>&ldquo;</span>
           <AnimatePresence mode="wait">
-            <motion.blockquote key={i} {...fade} className="-mt-3 text-lg leading-relaxed text-white/90">{t.quote}</motion.blockquote>
+            <motion.blockquote key={i} {...fade} className="-mt-3 text-[16px] leading-relaxed text-white/90">{t.quote}</motion.blockquote>
           </AnimatePresence>
-          <span className="absolute bottom-6 right-8 text-[13px] font-bold text-white/80">Meeticulous</span>
+          <span className="absolute bottom-3.5 right-6 text-[12.5px] font-bold text-white/80">Meeticulous</span>
         </div>
       </div>
 
       {/* controls — dots (24px targets around the 8px marks) + pause */}
-      <div className="mt-5 flex items-center justify-center gap-0.5">
+      <div className="mt-3 flex items-center justify-center gap-0.5">
         {TESTIMONIALS.map((_, d) => (
           <button
             key={d}
@@ -420,10 +419,10 @@ function FaqAccordion() {
           type="button"
           onClick={() => setOpen(isOpen ? -1 : i)}
           aria-expanded={isOpen}
-          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
+          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-3 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <Lightbulb size={26} aria-hidden="true" className="flex-shrink-0 transition-colors duration-200" style={{ color: isOpen ? 'var(--ca-accent)' : 'var(--ca-primary)' }} fill={isOpen ? WARM : 'transparent'} />
+          <Lightbulb size={21} aria-hidden="true" className="flex-shrink-0 transition-colors duration-200" style={{ color: isOpen ? 'var(--ca-accent)' : 'var(--ca-primary)' }} fill={isOpen ? WARM : 'transparent'} />
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
@@ -436,7 +435,7 @@ function FaqAccordion() {
     );
   };
   return (
-    <div className="space-y-3">{FAQ.map((f, i) => renderItem(f, i))}</div>
+    <div className="space-y-2">{FAQ.map((f, i) => renderItem(f, i))}</div>
   );
 }
 
@@ -549,28 +548,26 @@ export default function BusinessConsultants() {
       </section>
 
       {/* ═══════════════ 4 · SERVICES (professional service cards) ═══════════════ */}
-      <section id="usecases" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="usecases" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-4xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for <span style={{ color: 'var(--ca-primary)' }}>consultants</span>, built around how you work.
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-neutral-500">
+            <Reveal as="p" delay={0.06} className="mx-auto mt-4 text-base text-neutral-500" style={{ maxWidth: '34rem' }}>
               From strategy calls to coaching and paid discovery sessions, manage every engagement in one place.
             </Reveal>
           </div>
-          <ServiceCards items={SERVICES} cols={4} grid="gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" linkClass="items-center">
+          <ServiceCards items={SERVICES} cols={4} grid="auto-rows-fr grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4 lg:grid-cols-4" linkClass="items-center">
             {(s, i) => (
               <>
-                {/* a pull-down projector screen */}
-                <span aria-hidden="true" className="relative z-10 h-4 w-full rounded-full" style={{ background: 'var(--ca-primary)' }} />
-                <span className="-mt-1 flex w-[93%] flex-1 flex-col border-x-[7px] border-b-[7px] bg-white px-4 pb-6 pt-7 transition-colors duration-200 group-hover:bg-[color:var(--ca-cream)]" style={{ borderColor: 'var(--ca-ink)' }}>
-                  <s.icon size={30} aria-hidden="true" style={{ color: 'var(--ca-accent)' }} />
-                  <span className="mt-4 block font-heading text-[16px] font-bold leading-snug">{s.label}</span>
-                  <span className="mt-1.5 block text-[13.5px] leading-relaxed text-slate-600">{s.desc}</span>
-                  <span aria-hidden="true" className="mt-auto flex gap-1.5 pt-5">{[0, 1, 2, 3].map((n) => <span key={n} className="h-1.5 rounded-full" style={{ width: n === i % 4 ? 22 : 8, background: n === i % 4 ? 'var(--ca-accent)' : HAIR }} />)}</span>
+                {/* a pull-down screen: the roller, then the sheet */}
+                <span aria-hidden="true" className="relative z-10 h-2 w-full rounded-full" style={{ background: 'var(--ca-primary)' }} />
+                <span className="-mt-1 flex w-[94%] flex-1 flex-col rounded-b-2xl border border-t-0 bg-white px-3.5 pb-4 pt-5 transition-colors duration-200 group-hover:bg-[color:var(--ca-cream)] sm:px-4" style={{ borderColor: HAIR }}>
+                  <s.icon size={24} aria-hidden="true" style={{ color: 'var(--ca-accent)' }} />
+                  <span className="mt-2.5 block font-heading text-[15px] font-bold leading-snug">{s.label}</span>
+                  <span className="mt-1 block text-[13px] leading-relaxed text-neutral-600">{s.desc}</span>
                 </span>
-                <span aria-hidden="true" className="h-3 w-0.5" style={{ background: 'var(--ca-ink)' }} /><span aria-hidden="true" className="h-4 w-4 rounded-full border-[3px]" style={{ borderColor: 'var(--ca-ink)' }} />
               </>
             )}
           </ServiceCards>
@@ -578,7 +575,7 @@ export default function BusinessConsultants() {
       </section>
 
       {/* ═══════════════ 5 · HOW IT WORKS (4-step) ═══════════════ */}
-      <section id="how" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section id="how" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -588,15 +585,15 @@ export default function BusinessConsultants() {
               From &ldquo;when are you free?&rdquo; to a confirmed, paid advisory call — in four steps.
             </Reveal>
           </div>
-          <StepScene steps={STEPS} grid="gap-x-0" artClass="h-[156px]" art={(i) => <svg viewBox="0 0 120 120" className="h-[150px] w-[150px]" fill={i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)'} strokeLinejoin="round">{PIECES[i]}<rect x="26" y="110" width="68" height="10" rx="4" /></svg>}
-            base={<span aria-hidden="true" className="block h-10 border-y-4" style={{ borderColor: 'var(--ca-ink)', backgroundImage: 'conic-gradient(var(--ca-primary) 90deg, white 90deg 180deg, var(--ca-primary) 180deg 270deg, white 270deg)', backgroundSize: '32px 32px' }} />} />
+          <StepScene steps={STEPS} cols="grid-cols-2 lg:grid-cols-4" grid="gap-x-0" artClass="h-[90px]" art={(i) => <svg viewBox="0 0 120 120" className="h-[88px] w-[88px]" fill={i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)'} strokeLinejoin="round">{PIECES[i]}<rect x="26" y="110" width="68" height="10" rx="4" /></svg>}
+            base={<span aria-hidden="true" className="block h-5 border-y-2" style={{ borderColor: 'var(--ca-ink)', backgroundImage: 'conic-gradient(var(--ca-primary) 90deg, white 90deg 180deg, var(--ca-primary) 180deg 270deg, white 270deg)', backgroundSize: '16px 16px' }} />} />
         </div>
       </section>
 
       {/* ═══════════════ 6 · INTEGRATIONS (logo grid) ═══════════════ */}
-      <section id="features" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="features" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-4xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Works with the tools you already use.
             </Reveal>
@@ -604,10 +601,10 @@ export default function BusinessConsultants() {
               Connect your calendar, payments and WhatsApp — Meeticulous fits your workflow, no rewiring.
             </Reveal>
           </div>
-          <div className="mt-14">
+          <div className="mt-8">
             <IntegrationHub />
           </div>
-          <Reveal delay={0.1} className="mt-12 text-center">
+          <Reveal delay={0.1} className="mt-6 text-center">
             <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
@@ -616,9 +613,9 @@ export default function BusinessConsultants() {
       </section>
 
       {/* ═══════════════ 7 · IMPACT (dashboard-style metrics) ═══════════════ */}
-      <section className="relative overflow-hidden px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
+      <section className="relative overflow-hidden px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
         <div className="relative z-10 mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-4xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Real impact for <span style={{ color: 'var(--ca-primary)' }}>a modern consulting practice.</span>
             </Reveal>
@@ -628,8 +625,8 @@ export default function BusinessConsultants() {
           </div>
 
           {/* dashboard panel */}
-          <Reveal delay={0.08} className="mt-12 overflow-hidden rounded-2xl border-2 bg-white" style={{ borderColor: HAIR }}>
-            <div className="flex items-center justify-between border-b border-black/5 px-6 py-4" style={{ background: 'var(--ca-cream)' }}>
+          <Reveal delay={0.08} className="mx-auto mt-8 max-w-5xl overflow-hidden rounded-2xl border bg-white" style={{ borderColor: HAIR }}>
+            <div className="flex items-center justify-between border-b border-black/5 px-5 py-2.5 sm:px-7" style={{ background: 'var(--ca-cream)' }}>
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold text-white" style={{ background: 'var(--ca-primary)' }}>BA</span>
                 <span className="text-[13px] font-bold text-[color:var(--ca-ink)]">Practice overview</span>
@@ -637,24 +634,24 @@ export default function BusinessConsultants() {
               <span className="rounded-full px-2.5 py-1 text-[12.5px] font-semibold" style={{ background: 'color-mix(in srgb, var(--ca-accent) 14%, transparent)', color: 'var(--ca-ink)' }}>This month</span>
             </div>
             {/* four bars, each taller than the last */}
-            <div className="grid gap-x-6 gap-y-10 px-6 pt-8 sm:grid-cols-2 sm:px-9 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-6 px-5 pt-5 sm:px-7 lg:grid-cols-4">
               {METRICS.map((m, i) => (
                 <div key={m.l} className="flex flex-col">
-                  <div className="flex-1 pb-5">
+                  <div className="flex-1 pb-3">
                     <div className="font-heading text-[15px] font-bold text-[color:var(--ca-ink)]">{m.l}</div>
                     <p className="mt-1 text-[13px] leading-relaxed text-neutral-500">{m.note}</p>
                   </div>
-                  <div className={`flex items-start justify-center rounded-t-lg pt-5 font-heading text-4xl font-extrabold tracking-tight ${['lg:h-24', 'lg:h-36', 'lg:h-48', 'lg:h-60'][i]} h-24`} style={{ background: i === 3 ? 'var(--ca-accent)' : i % 2 ? MIDTONE : TINT, color: i === 3 ? '#fff' : 'var(--ca-ink)' }}>{m.v}</div>
+                  <div className={`flex items-start justify-center rounded-t-lg pt-2.5 font-heading text-2xl font-extrabold tracking-tight ${['lg:h-14', 'lg:h-20', 'lg:h-[104px]', 'lg:h-32'][i]} h-14`} style={{ background: i === 3 ? 'var(--ca-accent)' : i % 2 ? MIDTONE : TINT, color: i === 3 ? '#fff' : 'var(--ca-ink)' }}>{m.v}</div>
                 </div>
               ))}
             </div>
             {/* attached CTA footer — blended into the dashboard panel above */}
-            <div className="flex flex-col items-center justify-between gap-5 border-t border-white/10 px-7 py-7 text-white sm:flex-row sm:px-9" style={{ background: 'var(--ca-primary)' }}>
+            <div className="flex flex-col items-center justify-between gap-3.5 border-t border-white/10 px-5 py-4 text-white sm:flex-row sm:px-7" style={{ background: 'var(--ca-primary)' }}>
               <div className="text-center sm:text-left">
-                <div className="font-heading text-lg font-extrabold sm:text-xl">Ready to fill your calendar with paid calls?</div>
-                <p className="mt-1 text-sm text-white/70">Set up your booking page today — free forever, no card required.</p>
+                <div className="font-heading text-base font-extrabold sm:text-lg">Ready to fill your calendar with paid calls?</div>
+                <p className="mt-0.5 text-sm text-white/70">Set up your booking page today — free forever, no card required.</p>
               </div>
-              <Link to={START} className="inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold shadow-lg transition-opacity hover:opacity-90 hover:no-underline" style={{ background: AMBER, color: 'var(--ca-ink)' }}>
+              <Link to={START} className="inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg transition-opacity hover:opacity-90 hover:no-underline" style={{ background: AMBER, color: 'var(--ca-ink)' }}>
                 Start for Free <ArrowRight size={16} />
               </Link>
             </div>
@@ -663,9 +660,9 @@ export default function BusinessConsultants() {
       </section>
 
       {/* ═══════════════ 10 · TESTIMONIALS (client quote + company identity) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-4xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               What hosts say about <span style={{ color: 'var(--ca-primary)' }}>Meeticulous.</span>
             </Reveal>
@@ -678,22 +675,22 @@ export default function BusinessConsultants() {
       </section>
 
       {/* ═══════════════ 11 · DIFFERENCE (comparison table) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+      <section className="px-5 py-12 sm:px-8 lg:py-16">
+        <div className="mx-auto max-w-5xl">
+          <div className="mx-auto max-w-4xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               The old way vs <span style={{ color: 'var(--ca-primary)' }}>a calmer way to run your practice.</span>
             </Reveal>
           </div>
 
-          <ComparePair old={OLD_WAY} now={NEW_WAY} oldTitle="The old way" art={(good) => <OrgChart good={good} />} />
+          <ComparePair old={OLD_WAY} now={NEW_WAY} oldTitle="The old way" art={(good) => <OrgChart good={good} />} compact />
         </div>
       </section>
 
       {/* ═══════════════ 13 · PRICING (clean SaaS) ═══════════════ */}
-      <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-4xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start small. <span style={{ color: 'var(--ca-primary)' }}>Grow as your practice does.</span>
             </Reveal>
@@ -712,22 +709,22 @@ export default function BusinessConsultants() {
             </button>
           </Reveal>
 
-          <div className="relative mx-auto mt-10 max-w-3xl">
-            <div className="relative pt-4 grid auto-rows-fr gap-x-6 gap-y-14 sm:grid-cols-2">
+          <div className="relative mx-auto mt-6 max-w-3xl">
+            <div className="relative grid gap-x-4 gap-y-9 pt-4 sm:auto-rows-fr sm:grid-cols-2">
               {/* Starter (free) */}
               <Reveal className="relative">
                 <CaseHandle pro={false} />
-                <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-lg border-2 border-black/10 bg-white p-7 pt-0">
+                <div className="relative flex h-full flex-col overflow-hidden rounded-lg border-2 border-black/10 bg-white p-6 pt-0">
                   <Latches />
                   <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
                   <p className="mt-1 text-sm text-neutral-500">Everything you need to get booked.</p>
-                  <div className="mt-6 flex items-end gap-1">
-                    <span className="pb-1.5 text-2xl font-bold">₹</span>
-                    <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
-                    <span className="pb-2 text-sm text-neutral-500">/month</span>
+                  <div className="mt-4 flex items-end gap-1">
+                    <span className="pb-1 text-xl font-bold">₹</span>
+                    <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
+                    <span className="pb-1.5 text-sm text-neutral-500">/month</span>
                   </div>
                   <p className="mt-1.5 text-xs font-semibold text-neutral-500">Free forever · 9% per booking</p>
-                  <ul className="mt-6 flex flex-col gap-3 flex-1">
+                  <ul className="mt-4 flex flex-col gap-2 flex-1">
                     {FREE_PLAN.features.slice(0, 5).map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-sm text-neutral-600">
                         <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-accent)' }} />
@@ -735,14 +732,14 @@ export default function BusinessConsultants() {
                       </li>
                     ))}
                   </ul>
-                  <CtaButton to={START} variant="ghost" className="mt-7 w-full">Get Started</CtaButton>
+                  <CtaButton to={START} variant="ghost" className="mt-5 w-full">Get Started</CtaButton>
                 </div>
               </Reveal>
 
               {/* Pro (premium) — recommended */}
               <Reveal delay={0.08} className="relative">
                 <CaseHandle pro={true} />
-                <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-lg border-2 bg-white p-7 pt-0" style={{ borderColor: 'var(--ca-primary)' }}>
+                <div className="relative flex h-full flex-col overflow-hidden rounded-lg border-2 bg-white p-6 pt-0" style={{ borderColor: 'var(--ca-primary)' }}>
                   <Latches pro />
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -752,14 +749,14 @@ export default function BusinessConsultants() {
                     {yearly && <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: 'var(--ca-accent)' }}>Save {PREMIUM_ANNUAL_SAVE_PCT}%</span>}
                   </div>
                   <p className="mt-1 text-sm text-neutral-500">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                  <div className="mt-6 flex items-end gap-1">
-                    <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                    <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                    <span className="pb-2 text-sm text-neutral-500">/month</span>
-                    {yearly && <span className="pb-2 ml-1 text-sm text-neutral-500 line-through">₹{PREMIUM_PLAN.monthly}</span>}
+                  <div className="mt-4 flex items-end gap-1">
+                    <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
+                    <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
+                    <span className="pb-1.5 text-sm text-neutral-500">/month</span>
+                    {yearly && <span className="pb-1.5 ml-1 text-sm text-neutral-500 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                   </div>
                   <p className="mt-1.5 text-xs font-semibold text-neutral-500">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                  <ul className="mt-6 flex flex-col gap-3 flex-1">
+                  <ul className="mt-4 flex flex-col gap-2 flex-1">
                     <li className="flex items-start gap-2.5 text-sm font-semibold" style={{ color: 'var(--ca-ink)' }}>
                       <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
                       <span>Everything in Starter</span>
@@ -771,14 +768,14 @@ export default function BusinessConsultants() {
                       </li>
                     ))}
                   </ul>
-                  <CtaButton to={START_PRO} className="mt-7 w-full">Go Pro</CtaButton>
+                  <CtaButton to={START_PRO} className="mt-5 w-full">Go Pro</CtaButton>
                 </div>
               </Reveal>
             </div>
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
+            <span className="flex items-center gap-1.5 text-sm text-neutral-500"><Lock size={14} className="flex-shrink-0" style={{ color: 'var(--ca-accent)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-neutral-500 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -787,7 +784,7 @@ export default function BusinessConsultants() {
       </section>
 
       {/* ═══════════════ 14 · ABOUT (image + overlap card · editorial + trust) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           {/* LEFT — framed image + overlapping dark card */}
           <Reveal delay={0.05} className="relative order-2 mx-auto w-full max-w-xl lg:order-1 lg:mx-0 lg:max-w-none">
@@ -803,7 +800,7 @@ export default function BusinessConsultants() {
               Instead of stitching together calendars, WhatsApp messages, spreadsheets and payment tools, consultants manage every client engagement from one platform — built for the way modern Indian practices actually work.
             </Reveal>
 
-            <Reveal delay={0.12} className="mt-8 grid gap-x-6 gap-y-5 text-left sm:grid-cols-2">
+            <Reveal delay={0.12} className="mt-6 grid gap-x-6 gap-y-3.5 text-left sm:grid-cols-2">
               {[
                 { icon: ShieldCheck, title: 'Razorpay', sub: 'Every payment signature-verified on our servers.' },
                 { icon: Landmark, title: 'Encrypted', sub: 'In transit and at rest, under India’s DPDP Act 2023.' },
@@ -822,7 +819,7 @@ export default function BusinessConsultants() {
               ))}
             </Reveal>
 
-            <Reveal delay={0.16} className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 lg:justify-start">
+            <Reveal delay={0.16} className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 lg:justify-start">
               <Link
                 to={START}
                 className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(16,24,40,0.16)] transition-opacity hover:opacity-90 hover:no-underline"
@@ -842,7 +839,7 @@ export default function BusinessConsultants() {
       <PageByline />
       <PageGuides />
 
-      <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="faq" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="text-center lg:sticky lg:top-28 lg:text-left lg:[&_.text-center]:text-left lg:[&_.mx-auto]:mx-0">
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
