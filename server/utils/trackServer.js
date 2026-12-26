@@ -31,6 +31,7 @@ const canFetch = typeof fetch === 'function'; // Node 18+ global fetch
 
 // Internal event name → { ga4: GA4 event name, meta: Meta standard event }.
 // Only events listed here fan out to ad networks; everything else is PostHog-only.
+// null = that tool does not get the event.
 const CONVERSIONS = {
   booking_paid:          { ga4: 'purchase',       meta: 'Purchase' },
   product_purchased:     { ga4: 'purchase',       meta: 'Purchase' },
@@ -41,7 +42,9 @@ const CONVERSIONS = {
   subscription_renewed:  { ga4: 'purchase',       meta: 'Subscribe' },
   booking_created:       { ga4: 'begin_checkout', meta: 'InitiateCheckout' },
   user_registered:       { ga4: 'sign_up',        meta: 'CompleteRegistration' },
-  lead_captured:         { ga4: 'generate_lead',  meta: 'Lead' },
+  // Sent at the same moment as user_registered. sign_up and generate_lead are both key
+  // events in GA4, so a lead there counted every new host twice. Meta uses Lead for audiences.
+  lead_captured:         { ga4: null,             meta: 'Lead' },
   // Activation milestone (host received their first paid booking). CUSTOM names,
   // NOT 'purchase'/'Purchase' — the guest's payment already fired booking_paid, so
   // reusing Purchase here would double-count revenue. Sent so Meta/GA4 can build an
@@ -232,8 +235,8 @@ function trackServer(distinctId, event, properties = {}, conversion = {}) {
     externalId: distinctId ? String(distinctId) : undefined,
     consent,
   };
-  if (consent.analytics) try { sendGA4(distinctId, map, enriched); } catch (e) { console.error('ga4 fanout error:', e.message); }
-  if (consent.marketing) try { sendMetaCapi(map, enriched); } catch (e) { console.error('meta fanout error:', e.message); }
+  if (map.ga4 && consent.analytics) try { sendGA4(distinctId, map, enriched); } catch (e) { console.error('ga4 fanout error:', e.message); }
+  if (map.meta && consent.marketing) try { sendMetaCapi(map, enriched); } catch (e) { console.error('meta fanout error:', e.message); }
 }
 
 // ── CRM Lead offline events (Meta "CRM implementation guide") ────────────────

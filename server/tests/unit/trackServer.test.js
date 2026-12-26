@@ -35,8 +35,10 @@ describe('CONVERSIONS map', () => {
       expect(CONVERSIONS[key]).toEqual({ ga4: expect.any(String), meta: expect.any(String) });
     }
   });
-  test('lead_captured maps to Meta Lead / GA4 generate_lead', () => {
-    expect(CONVERSIONS.lead_captured).toEqual({ ga4: 'generate_lead', meta: 'Lead' });
+  test('lead_captured maps to Meta Lead only, and still reaches PostHog', () => {
+    expect(CONVERSIONS.lead_captured).toEqual({ ga4: null, meta: 'Lead' });
+    trackServer('host-1', 'lead_captured', { method: 'google', role: 'host' });
+    expect(phCapture).toHaveBeenCalledWith('host-1', 'lead_captured', { method: 'google', role: 'host' });
   });
 });
 

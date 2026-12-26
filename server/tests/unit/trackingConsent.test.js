@@ -67,6 +67,22 @@ describe('consent gate', () => {
   });
 });
 
+describe('an event with no name for a tool skips that tool', () => {
+  const names = () => sent().map((s) => [s.to, s.to === 'ga4' ? s.body.events[0].name : s.body.data[0].event_name]);
+
+  test('a new host is one GA4 event, and both Meta events', () => {
+    mod.trackServer('host-1', 'user_registered', {}, { req: req('a1m1') });
+    mod.trackServer('host-1', 'lead_captured', {}, { req: req('a1m1') });
+    expect(names()).toEqual([['ga4', 'sign_up'], ['meta', 'CompleteRegistration'], ['meta', 'Lead']]);
+  });
+
+  test('no Meta name: GA4 only', () => {
+    mod.CONVERSIONS.ga4_only = { ga4: 'ga4_only', meta: null }; // fresh module per test
+    mod.trackServer('host-1', 'ga4_only', {}, { req: req('a1m1') });
+    expect(names()).toEqual([['ga4', 'ga4_only']]);
+  });
+});
+
 describe('GA4 visit link', () => {
   const withGa = (ga, session, consent = 'a1m1') => {
     const r = req(consent);

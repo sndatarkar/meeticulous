@@ -99,6 +99,8 @@ Tools start on first interaction or 4 seconds after load. Consented events made 
 
  Pro and memberships carry the choice (see Sales). Google sign-in carries the choice in its signed state, and with Analytics allowed also GA4's browser and visit ids. Other server events read those ids from the request's `_ga` cookies, so GA4 gives them the source of the visit they came from; a sale confirmed by webhook alone stays unlinked.
 
+A new host sends `user_registered` and `lead_captured` together. GA4 gets only the first, as `sign_up`, so one host is one key event. Meta gets both (CompleteRegistration and Lead), and so does PostHog.
+
 ## Sales
 
 `server/services/saleEvents.js` reports a sale where its money row is inserted, so verify, webhook and reconciler produce one event between them. The value is what was charged, GST included.
