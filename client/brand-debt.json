@@ -356,11 +356,6 @@
   "components/services/CancellationPolicyField.jsx": {
     "offPalette": 5
   },
-  "components/services/ServiceCategoryCard.jsx": {
-    "colour": 2,
-    "radius": 2,
-    "shadow": 1
-  },
   "components/solutions/SolutionsHeroVisual.jsx": {
     "colour": 2
   },
@@ -1266,11 +1261,6 @@
   "pages/services/ServiceForm.jsx": {
     "radius": 3,
     "rawErrorToast": 1
-  },
-  "pages/services/ServicesDirectory.jsx": {
-    "colour": 1,
-    "radius": 1,
-    "shadow": 1
   },
   "pages/settings/AccountPane.jsx": {
     "radius": 2,
