@@ -52,7 +52,7 @@ Reviews go both ways on Meeticulous — after a completed booking, the host can 
 
 ## For hosts: turning guest reviews off
 
-**Can I turn guest reviews off for my page?** Yes. Open your settings, find **Guest reviews** and switch off **Show and collect guest reviews**, then save. It's on unless you change it.
+**Can I turn guest reviews off for my page?** Yes. Open your settings, find **Guest reviews** and switch off **Show and collect guest reviews**, then save. It's on for most professions. New doctors, dentists, dermatologists, advocates and chartered accountants start with it off, because their profession's rules may limit client reviews. If yours allow them, turn it on in the same place.
 
 **What happens when I turn it off?** Guests get a plain thank-you after a session and aren't asked for a review. New reviews of your bookings, products and courses aren't accepted. Reviews, ratings, the quotes you added yourself and the Five Star Host badge are hidden from every public page. Search engines can take a while to drop a rating they already show.
 

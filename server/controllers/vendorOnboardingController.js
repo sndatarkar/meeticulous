@@ -7,6 +7,7 @@ const { checkAvailability } = require("../services/reservedSlugService");
 const planService = require("../services/planService");
 const { capture: phCapture } = require("../utils/posthog");
 const { trackServer } = require("../utils/trackServer");
+const { setReviewsDefault } = require("../services/hostReviews");
 const { MIN: SLUG_MIN, MAX: SLUG_MAX } = require("../utils/slugFormat");
 
 // ─── Slug validation & generation ───────────────────────────────────────
@@ -182,6 +183,7 @@ const updateOnboardingStep = async (vendorId, slug, stepNumber, data) => {
     const primary = data.primary_category || cats[0] || null;
     updates.primary_category = primary;
     updates.categories = primary ? [primary] : [];
+    await setReviewsDefault(vendorId, primary);
   } else if (stepNumber === 5) {
     // WhatsApp step. Verified data is written by /api/whatsapp/verify-otp.
     // Only the skip path writes the "unverified" state here.
@@ -225,6 +227,7 @@ const savePersona = async (vendorId, primaryCategory) => {
     .from("profiles").select("onboarding_step_completed").eq("id", vendorId).maybeSingle();
   const current = cur?.onboarding_step_completed || 0;
   if (current < 2) throw new Error("Please claim your URL first.");
+  await setReviewsDefault(vendorId, primaryCategory);
   const nextStep = Math.max(current, 3);
   const { data, error } = await supabaseAdmin
     .from("profiles")
