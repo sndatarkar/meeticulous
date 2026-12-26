@@ -74,9 +74,9 @@ export const V2_LANDING = {
       // and the copy narrows. Wide windows show the whole car.
       imagePosition: 'object-[66%_100%] xl:[@media(min-aspect-ratio:3/2)]:object-right-bottom',
       copyWidth: 'lg:max-w-[34rem] xl:max-w-[42rem]',
-      headline: 'Appointment booking software for',
-      headlineAccent: 'driving schools.',
-      headlineTail: 'Lessons booked without a phone call.',
+      headline: '', // the H1 leads with the phrase people search for, as in seo.title
+      headlineAccent: 'Driving school',
+      headlineTail: 'booking software. Lessons booked without a phone call.',
       subline:
         'One link takes every lesson booking. Learners pick a car or two-wheeler slot, pay online, and the time locks instantly — so your phone stops ringing all day and no instructor hour goes to waste.',
       ctaText: 'Create Your Booking Page',
@@ -225,9 +225,9 @@ export const V2_LANDING = {
       image: '/images/hero/conference-hero-wide.jpg',
       copyWidth: 'lg:max-w-[30rem] xl:max-w-[42rem]',
       imageAlt: 'A presenter leading a meeting with two colleagues at a table in a bright office, with friendly mascots on a shelf.',
-      headline: 'Appointment booking software for',
-      headlineAccent: 'conference halls.',
-      headlineTail: 'Enquiries become confirmed bookings.',
+      headline: '', // the H1 leads with the phrase people search for, as in seo.title
+      headlineAccent: 'Conference hall',
+      headlineTail: 'booking software. Enquiries become confirmed bookings.',
       subline:
         'One link replaces the endless enquiry thread. Organisers check live availability, pick a slot, pay online, and the slot locks — so your sales desk stops answering "is it free on the 14th?" all week.',
       ctaText: 'Create Your Booking Page',
@@ -374,9 +374,9 @@ export const V2_LANDING = {
     hero: {
       image: '/images/hero/photostudio-hero-wide.webp',
       imageAlt: 'A photographer showing a client the shot on the camera at a studio desk with a lens, laptop, lighting and a friendly mascot.',
-      headline: 'Appointment booking software for',
-      headlineAccent: 'photo studios.',
-      headlineTail: 'Sessions paid before the shoot.',
+      headline: '', // the H1 leads with the phrase people search for, as in seo.title
+      headlineAccent: 'Photo studio',
+      headlineTail: 'booking software. Sessions paid before the shoot.',
       subline:
         'One link for every session. Clients pick a portrait slot, a product shoot or an hourly studio hire, pay online, and the slot locks — so you spend your day behind the lens, not in the DMs.',
       ctaText: 'Create Your Booking Page',
@@ -1281,7 +1281,7 @@ export const V2_LANDING = {
 
     // ── Hero ──────────────────────────────────────────────────────────────────
     hero: {
-      headline: 'Appointment booking software for',
+      headline: 'Meeting room booking software for', // the phrase people search for, as in seo.title
       headlineAccent: 'coworking spaces.',
       headlineTail: 'Meeting rooms booked without a call.',
       subline:
