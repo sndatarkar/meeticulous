@@ -62,12 +62,12 @@ const HERO_TRUST = ['No credit card required', 'Setup in minutes', 'Pay upfront,
 
 // Signature #2 — white service cards, filled-teal icon circle + coral tag.
 const SERVICES = [
-  { icon: Stethoscope, label: 'Vet Consultation', desc: 'General check-ups and health consultations.', tag: 'Consult' },
-  { icon: Syringe, label: 'Vaccination', desc: 'Book vaccination visits in a clear slot.', tag: 'Preventive' },
-  { icon: Scissors, label: 'Grooming', desc: 'Grooming, bathing and nail-care sessions.', tag: 'Care' },
-  { icon: Bone, label: 'Dental & Nutrition', desc: 'Dental care and diet consultations.', tag: 'Wellness' },
-  { icon: Heart, label: 'Surgery Consultation', desc: 'Pre- and post-operative consultations.', tag: 'Consult' },
-  { icon: Video, label: 'Online Consultation', desc: 'Video consults for quick follow-ups from home.', tag: 'Remote' },
+  { icon: Stethoscope, label: 'Vet Consultation', desc: 'General check-ups and health consultations.' },
+  { icon: Syringe, label: 'Vaccination', desc: 'Book vaccination visits in a clear slot.' },
+  { icon: Scissors, label: 'Grooming', desc: 'Grooming, bathing and nail-care sessions.' },
+  { icon: Bone, label: 'Dental & Nutrition', desc: 'Dental care and diet consultations.' },
+  { icon: Heart, label: 'Surgery Consultation', desc: 'Pre- and post-operative consultations.' },
+  { icon: Video, label: 'Online Consultation', desc: 'Video consults for quick follow-ups from home.' },
 ];
 
 // Signature #3 — winding dotted paw-trail steps.
@@ -159,7 +159,7 @@ const WARM = 'color-mix(in srgb, var(--ca-accent) 30%, white)';
 /* A lead: in a knot, or coiled on its hook. */
 function Lead({ good }) {
   return (
-    <svg viewBox="0 0 190 124" className="h-32 w-48" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 190 124" className="h-[60px] w-[92px]" fill="none" strokeLinecap="round" strokeLinejoin="round">
       {good
         ? <><g stroke="var(--ca-primary)" strokeWidth="8"><ellipse cx="78" cy="70" rx="58" ry="46" /><ellipse cx="78" cy="70" rx="42" ry="32" /><ellipse cx="78" cy="70" rx="25" ry="18" /></g><path d="M134 78q22 6 30-12" stroke="var(--ca-primary)" strokeWidth="8" /></>
         : <path d="M10 92c30-60 66-84 82-52s-52 74-62 44 74-66 96-34-36 74-58 48 40-92 88-62" stroke="#94a3b8" strokeWidth="8" />}
@@ -170,12 +170,12 @@ function Lead({ good }) {
 /* A food bowl carrying the figure. */
 function Bowl({ i, children }) {
   return (
-    <div className="relative mx-auto h-[138px] w-[212px]">
+    <div className="relative mx-auto h-[88px] w-[135px]">
       <svg aria-hidden="true" viewBox="0 0 212 138" className="absolute inset-0 h-full w-full">
         <g fill="color-mix(in srgb, var(--ca-accent) 75%, white)">{[[62, 34], [80, 24], [98, 32], [116, 22], [134, 33], [150, 30], [88, 40], [124, 40]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="10" />)}</g>
         <path d="M34 42h144l28 82q3 12-10 12H16q-13 0-10-12Z" fill={i % 2 ? 'var(--ca-ink)' : '#fff'} /><path d="M30 38h152" stroke="var(--ca-accent)" strokeWidth="9" strokeLinecap="round" />
       </svg>
-      <span className="absolute inset-x-0 bottom-0 flex h-[96px] items-center justify-center font-heading text-4xl font-extrabold tracking-tight" style={{ color: i % 2 ? '#fff' : 'var(--ca-primary)' }}>{children}</span>
+      <span className="absolute inset-x-0 bottom-0 flex h-[61px] items-center justify-center font-heading text-[22px] font-extrabold tracking-tight" style={{ color: i % 2 ? '#fff' : 'var(--ca-primary)' }}>{children}</span>
     </div>
   );
 }
@@ -239,10 +239,10 @@ function FaqAccordion() {
           type="button"
           onClick={() => setOpen(isOpen ? -1 : i)}
           aria-expanded={isOpen}
-          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
+          className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-3 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <PawPrint size={26} aria-hidden="true" className="flex-shrink-0 transition-colors duration-200" style={{ color: isOpen ? 'var(--ca-accent)' : 'var(--ca-primary)' }} fill={isOpen ? 'currentColor' : 'transparent'} />
+          <PawPrint size={21} aria-hidden="true" className="flex-shrink-0 transition-colors duration-200" style={{ color: isOpen ? 'var(--ca-accent)' : 'var(--ca-primary)' }} fill={isOpen ? 'currentColor' : 'transparent'} />
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
@@ -255,7 +255,7 @@ function FaqAccordion() {
     );
   };
   return (
-    <div className="space-y-3">{FAQ.map((f, i) => renderItem(f, i))}</div>
+    <div className="space-y-2">{FAQ.map((f, i) => renderItem(f, i))}</div>
   );
 }
 
@@ -356,27 +356,27 @@ export default function Veterinarians() {
       </section>
 
       {/* ═══════════════ 3 · SERVICES (white cards · filled-teal icon · coral tag) ═══════════════ */}
-      <section id="usecases" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
+      <section id="usecases" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Appointment booking software for veterinarians, <span style={{ color: 'var(--ca-primary)' }}>built around how you work.</span>
             </Reveal>
-            <Reveal as="p" delay={0.06} className="mt-4 text-base text-slate-600">
+            <Reveal as="p" delay={0.06} className="mx-auto mt-4 text-base text-slate-600" style={{ maxWidth: '34rem' }}>
               From consultations to vaccinations, grooming and dental care, let pet parents book any visit in seconds.
             </Reveal>
           </div>
-          <ServiceCards items={SERVICES} grid="gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3" linkClass="items-center">
+          <ServiceCards items={SERVICES} grid="auto-rows-fr grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3" linkClass="items-center gap-2.5 rounded-3xl border border-black/[0.08] bg-white px-3 py-4 text-center transition-colors duration-200 hover:bg-[color:var(--ca-cream)] sm:flex-row sm:gap-4 sm:px-5 sm:text-left">
             {(s, i) => (
               <>
-                {/* a pet ID tag on its split ring */}
-                <span aria-hidden="true" className="relative z-10 -mb-7 h-14 w-14 rounded-full border-[6px]" style={{ borderColor: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)' }} />
-                <span className="flex w-full flex-1 flex-col items-center rounded-3xl border-[6px] bg-white px-6 pb-8 pt-4 text-center transition-colors duration-200 group-hover:bg-[color:var(--ca-cream)]" style={{ borderColor: i % 2 ? WARM : TINT }}>
-                  <span aria-hidden="true" className="h-6 w-6 rounded-full" style={{ background: 'var(--ca-grey)' }} />
-                  <s.icon size={32} aria-hidden="true" className="mt-5" style={{ color: 'var(--ca-primary)' }} />
-                  <span className="mt-3 block font-heading text-[16.5px] font-bold">{s.label}</span>
-                  <span className="mt-1.5 block text-[13.5px] leading-relaxed text-slate-600">{s.desc}</span>
-                  <span className="mt-4 rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: WARM }}>{s.tag}</span>
+                {/* a pet ID tag on its ring, holding the icon */}
+                <span aria-hidden="true" className="flex flex-shrink-0 flex-col items-center" style={{ color: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)' }}>
+                  <span className="-mb-1.5 h-4 w-4 rounded-full border-[3px] border-current" />
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full" style={{ background: i % 2 ? WARM : TINT, color: 'var(--ca-ink)' }}><s.icon size={22} /></span>
+                </span>
+                <span className="block">
+                  <span className="block font-heading text-[15px] font-bold leading-snug sm:text-[16px]">{s.label}</span>
+                  <span className="mt-1 block text-[13px] leading-relaxed text-slate-600">{s.desc}</span>
                 </span>
               </>
             )}
@@ -385,9 +385,9 @@ export default function Veterinarians() {
       </section>
 
       {/* ═══════════════ 4 · HOW IT WORKS (winding dotted paw-trail) ═══════════════ */}
-      <section id="how" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section id="how" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               How Meeticulous helps <span style={{ color: 'var(--ca-primary)' }}>pet clinics.</span>
             </Reveal>
@@ -398,18 +398,18 @@ export default function Veterinarians() {
 
           <div className="relative">
             {/* the trail between the prints */}
-            <svg aria-hidden="true" viewBox="0 0 1200 150" preserveAspectRatio="none" className="absolute inset-x-0 top-0 hidden h-[150px] w-full lg:block" fill="none"><path d="M0 110C80 110 90 100 150 96S330 46 450 46 640 104 750 104 930 50 1050 50 1150 30 1200 30" stroke="var(--ca-accent)" strokeWidth="4" strokeDasharray="1 14" strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>
-            <StepScene steps={STEPS} art={(i) => (
-              <span className={`relative flex h-24 w-24 items-center justify-center rounded-full ${['lg:mb-1', 'lg:mb-[52px]', 'lg:-mb-0.5', 'lg:mb-12'][i]}`} style={{ background: 'var(--ca-cream)', color: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)' }}><PawPrint size={78} fill="currentColor" style={{ transform: `rotate(${[24, -14, 26, 12][i]}deg)` }} /></span>
+            <svg aria-hidden="true" viewBox="0 0 1200 150" preserveAspectRatio="none" className="absolute inset-x-0 top-0 hidden h-[92px] w-full lg:block" fill="none"><path d="M0 110C80 110 90 100 150 96S330 46 450 46 640 104 750 104 930 50 1050 50 1150 30 1200 30" stroke="var(--ca-accent)" strokeWidth="4" strokeDasharray="1 14" strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>
+            <StepScene steps={STEPS} cols="grid-cols-2 lg:grid-cols-4" artClass="h-14 lg:h-[92px]" art={(i) => (
+              <span className={`relative flex h-14 w-14 items-center justify-center rounded-full ${['lg:mb-[5px]', 'lg:mb-9', '', 'lg:mb-[33px]'][i]}`} style={{ background: 'var(--ca-cream)', color: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)' }}><PawPrint size={44} fill="currentColor" style={{ transform: `rotate(${[24, -14, 26, 12][i]}deg)` }} /></span>
             )} />
           </div>
         </div>
       </section>
 
       {/* ═══════════════ 5 · INTEGRATIONS (single-shelf logo row) ═══════════════ */}
-      <section id="features" className="px-5 py-20 sm:px-8 lg:py-28">
+      <section id="features" className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-4xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Works with the tools you <span style={{ color: 'var(--ca-primary)' }}>already use.</span>
             </Reveal>
@@ -417,15 +417,15 @@ export default function Veterinarians() {
               Connect your calendar, payments and WhatsApp — Meeticulous fits your clinic, no rewiring.
             </Reveal>
           </div>
-          <Reveal delay={0.08} className="mt-12">
+          <Reveal delay={0.08} className="mx-auto mt-8 max-w-3xl">
             {/* tags hanging from a collar */}
-            <span aria-hidden="true" className="relative mx-auto block h-9 rounded-full" style={{ background: 'var(--ca-primary)' }}><span className="absolute left-1/2 top-1/2 h-12 w-16 -translate-x-1/2 -translate-y-1/2 rounded-md border-[6px]" style={{ borderColor: 'var(--ca-accent)' }} /></span>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-6 px-4 sm:grid-cols-3 lg:grid-cols-6">
+            <span aria-hidden="true" className="relative mx-auto block h-5 rounded-full" style={{ background: 'var(--ca-primary)' }}><span className="absolute left-1/2 top-1/2 h-8 w-11 -translate-x-1/2 -translate-y-1/2 rounded-md border-4" style={{ borderColor: 'var(--ca-accent)' }} /></span>
+            <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-2 sm:grid-cols-6 sm:px-4">
               {TOOLS.map((t, i) => (
                 <span key={t.name} className="flex flex-col items-center">
-                  <span aria-hidden="true" className="-mt-1 h-7 w-4 rounded-full border-4" style={{ borderColor: 'var(--ca-ink)' }} />
-                  <span className="-mt-1.5 flex h-24 w-24 items-center justify-center rounded-full border-[6px] bg-white" style={{ borderColor: i % 2 ? WARM : TINT }}><ToolMark t={t} size={34} /></span>
-                  <span className="mt-3 text-center text-[13.5px] font-bold text-[color:var(--ca-ink)]">{t.name}</span>
+                  <span aria-hidden="true" className="-mt-1 h-5 w-3 rounded-full border-[3px]" style={{ borderColor: 'var(--ca-ink)' }} />
+                  <span className="-mt-1 flex h-16 w-16 items-center justify-center rounded-full border-4 bg-white" style={{ borderColor: i % 2 ? WARM : TINT }}><ToolMark t={t} size={24} /></span>
+                  <span className="mt-2 text-center text-[12.5px] font-bold leading-tight text-[color:var(--ca-ink)]">{t.name}</span>
                 </span>
               ))}
             </div>
@@ -433,7 +433,7 @@ export default function Veterinarians() {
           <Reveal delay={0.1} className="mt-6 text-center text-sm text-slate-600">
             Google Calendar busy-time blocking, auto Google Meet links, WhatsApp reminders, and Razorpay payments.
           </Reveal>
-          <Reveal delay={0.12} className="mt-8 text-center">
+          <Reveal delay={0.12} className="mt-4 text-center">
             <Link to="/appointment-booking-software" className="inline-flex items-center gap-2 text-sm font-semibold hover:no-underline" style={{ color: 'var(--ca-primary)' }}>
               Explore All Features <ArrowRight size={16} />
             </Link>
@@ -442,20 +442,20 @@ export default function Veterinarians() {
       </section>
 
       {/* ═══════════════ 6 · IMPACT (warm teal band + paw accents) ═══════════════ */}
-      <section className="relative overflow-hidden px-5 py-16 sm:px-8 lg:py-20" style={{ background: 'var(--ca-primary)' }}>
+      <section className="relative overflow-hidden px-5 py-10 sm:px-8 lg:py-12" style={{ background: 'var(--ca-primary)' }}>
         <PawField color="#ffffff" />
         <div className="relative mx-auto max-w-6xl">
           <Reveal as="h2" className="text-center font-heading text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
             Real impact for a modern pet clinic.
           </Reveal>
-          <StatRow dark metrics={METRICS} figure={(v, i) => <Bowl i={i}>{v}</Bowl>} />
+          <StatRow dark metrics={METRICS} className="mt-6 grid-cols-2" figure={(v, i) => <Bowl i={i}>{v}</Bowl>} />
         </div>
       </section>
 
       {/* ═══════════════ 7 · TESTIMONIALS (friendly quote cards · 2 rows) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
+      <section className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
         <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Hosts who swapped the <span style={{ color: 'var(--ca-primary)' }}>phone for a link.</span>
             </Reveal>
@@ -463,15 +463,15 @@ export default function Veterinarians() {
               What hosts say about running bookings with Meeticulous.
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-x-7 gap-y-10 sm:grid-cols-2">
+          <div className="mt-8 grid gap-x-7 gap-y-5 sm:grid-cols-2">
             {TESTIMONIALS.map((t, i) => (
               <Reveal key={t.name} delay={(i % 2) * 0.06} className="h-full">
                 {/* a kennel card: pitched roof, name plate */}
                 <figure className="flex h-full flex-col">
-                  <span aria-hidden="true" className="relative -mx-2 block h-20" style={{ background: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)', clipPath: 'polygon(50% 0, 100% 84%, 100% 100%, 0 100%, 0 84%)' }}><PawPrint size={26} fill="#fff" className="absolute bottom-3 left-1/2 -translate-x-1/2 text-white" /></span>
-                  <span className="flex flex-1 flex-col rounded-b-2xl bg-white p-7 text-center">
-                    <blockquote className="flex-1 text-[15.5px] font-medium leading-relaxed text-[color:var(--ca-ink)]">&ldquo;{t.quote}&rdquo;</blockquote>
-                    <Person t={t} className="mx-auto mt-5 w-full rounded-lg bg-[color:var(--ca-grey)] px-4 py-3" />
+                  <span aria-hidden="true" className="relative -mx-2 block h-12" style={{ background: i % 2 ? 'var(--ca-accent)' : 'var(--ca-primary)', clipPath: 'polygon(50% 0, 100% 84%, 100% 100%, 0 100%, 0 84%)' }}><PawPrint size={17} fill="#fff" className="absolute bottom-1.5 left-1/2 -translate-x-1/2 text-white" /></span>
+                  <span className="flex flex-1 flex-col rounded-b-2xl bg-white px-5 pb-4 pt-3.5 text-center">
+                    <blockquote className="flex-1 text-[14.5px] font-medium leading-relaxed text-[color:var(--ca-ink)]">&ldquo;{t.quote}&rdquo;</blockquote>
+                    <Person t={t} className="mx-auto mt-3 w-full rounded-lg bg-[color:var(--ca-grey)] px-4 py-2" />
                   </span>
                 </figure>
               </Reveal>
@@ -481,21 +481,21 @@ export default function Veterinarians() {
       </section>
 
       {/* ═══════════════ 8 · COMPARISON (two cards · manual vs Meeticulous) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Manual reception vs <span style={{ color: 'var(--ca-primary)' }}>an automated clinic.</span>
             </Reveal>
           </div>
-          <ComparePair old={OLD_WAY} now={NEW_WAY} art={(good) => <Lead good={good} />} />
+          <ComparePair old={OLD_WAY} now={NEW_WAY} art={(good) => <Lead good={good} />} compact />
         </div>
       </section>
 
       {/* ═══════════════ 9 · PRICING (two friendly cards + toggle) ═══════════════ */}
-      <section id="pricing" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-cream)' }}>
+      <section id="pricing" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-cream)' }}>
         <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <Reveal as="h2" className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Start small. <span style={{ color: 'var(--ca-primary)' }}>Grow as your clinic does.</span>
             </Reveal>
@@ -514,20 +514,20 @@ export default function Veterinarians() {
             </button>
           </Reveal>
 
-          <div className="mx-auto mt-10 grid auto-rows-fr max-w-3xl gap-x-6 gap-y-6 sm:grid-cols-2">
+          <div className="mx-auto mt-7 grid max-w-3xl gap-4 sm:auto-rows-fr sm:grid-cols-2">
             {/* Starter (free) */}
             <Reveal className="relative">
-              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-2xl border-2 bg-white p-7" style={{ borderColor: HAIR }}>
-                <span aria-hidden="true" className="-mx-7 -mt-7 mb-6 flex h-24 items-center justify-center" style={{ background: TINT, color: 'var(--ca-primary)' }}><span className="flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-current"><PawPrint size={30} fill="currentColor" /></span></span>
+              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white p-6" style={{ borderColor: HAIR }}>
+                <span aria-hidden="true" className="-mx-6 -mt-6 mb-4 flex h-14 items-center justify-center" style={{ background: TINT, color: 'var(--ca-primary)' }}><span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-current"><PawPrint size={19} fill="currentColor" /></span></span>
                 <div className="font-heading text-lg font-bold">{FREE_PLAN.name}</div>
                 <p className="mt-1 text-sm text-slate-600">Everything you need to get booked.</p>
-                <div className="mt-6 flex items-end gap-1">
-                  <span className="pb-1.5 text-2xl font-bold">₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight">0</span>
-                  <span className="pb-2 text-sm text-slate-600">/month</span>
+                <div className="mt-4 flex items-end gap-1">
+                  <span className="pb-1 text-xl font-bold">₹</span>
+                  <span className="font-heading text-4xl font-extrabold tracking-tight">0</span>
+                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
                 </div>
                 <p className="mt-1.5 text-xs font-semibold text-slate-600">Free forever · 9% per booking</p>
-                <ul className="mt-6 flex flex-col gap-3 flex-1">
+                <ul className="mt-4 flex flex-col gap-2 flex-1">
                   {FREE_PLAN.features.slice(0, 5).map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-slate-600">
                       <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
@@ -535,27 +535,27 @@ export default function Veterinarians() {
                     </li>
                   ))}
                 </ul>
-                <CtaButton to={START} variant="ghost" className="mt-7 w-full">Start on the Free Plan</CtaButton>
+                <CtaButton to={START} variant="ghost" className="mt-5 w-full">Start on the Free Plan</CtaButton>
               </div>
             </Reveal>
 
             {/* Pro (premium) — recommended */}
             <Reveal delay={0.08} className="relative">
-              <div className="relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-2xl border-2 bg-white p-7" style={{ borderColor: 'var(--ca-primary)' }}>
-                <span aria-hidden="true" className="-mx-7 -mt-7 mb-6 flex h-24 items-center justify-center" style={{ background: 'var(--ca-primary)', color: '#fff' }}><span className="flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-current"><PawPrint size={30} fill="currentColor" /></span></span>
+              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white p-6" style={{ borderColor: 'var(--ca-primary)' }}>
+                <span aria-hidden="true" className="-mx-6 -mt-6 mb-4 flex h-14 items-center justify-center" style={{ background: 'var(--ca-primary)', color: '#fff' }}><span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-current"><PawPrint size={19} fill="currentColor" /></span></span>
                 <div className="flex items-center gap-2">
                   <div className="font-heading text-lg font-bold">{PREMIUM_PLAN.name}</div>
                   <span className="rounded-full px-2 py-0.5 text-[12px] font-bold" style={{ background: 'color-mix(in srgb, var(--ca-accent) 18%, white)', color: 'var(--ca-ink)' }}>Recommended</span>
                 </div>
                 <p className="mt-1 text-sm text-slate-600">0% Meeticulous platform commission on Pro appointments. Automate the rest.</p>
-                <div className="mt-6 flex items-end gap-1">
-                  <span className="pb-1.5 text-2xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
-                  <span className="font-heading text-5xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
-                  <span className="pb-2 text-sm text-slate-600">/month</span>
-                  {yearly && <span className="pb-2 ml-1 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
+                <div className="mt-4 flex items-end gap-1">
+                  <span className="pb-1 text-xl font-bold" style={{ color: 'var(--ca-primary)' }}>₹</span>
+                  <span className="font-heading text-4xl font-extrabold tracking-tight" style={{ color: 'var(--ca-primary)' }}>{yearly ? PREMIUM_YEARLY_PER_MONTH : PREMIUM_PLAN.monthly}</span>
+                  <span className="pb-1.5 text-sm text-slate-600">/month</span>
+                  {yearly && <span className="pb-1.5 ml-1 text-sm text-slate-600 line-through">₹{PREMIUM_PLAN.monthly}</span>}
                 </div>
                 <p className="mt-1.5 text-xs font-semibold text-slate-600">{yearly ? `Billed ₹${PREMIUM_PLAN.yearly.toLocaleString('en-IN')}/year · GST included` : 'Billed monthly · GST included'}</p>
-                <ul className="mt-6 flex flex-col gap-3 flex-1">
+                <ul className="mt-4 flex flex-col gap-2 flex-1">
                   <li className="flex items-start gap-2.5 text-sm font-semibold text-[color:var(--ca-ink)]">
                     <Check size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--ca-primary)' }} />
                     <span>Everything in Starter</span>
@@ -567,13 +567,13 @@ export default function Veterinarians() {
                     </li>
                   ))}
                 </ul>
-                <CtaButton to={START_PRO} className="mt-7 w-full">Go Pro</CtaButton>
+                <CtaButton to={START_PRO} className="mt-5 w-full">Go Pro</CtaButton>
               </div>
             </Reveal>
           </div>
 
           <Reveal delay={0.12} className="mt-8 flex flex-col items-center gap-2 text-center">
-            <span className="flex items-center gap-1.5 text-sm text-slate-600"><Lock size={14} style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
+            <span className="flex items-center gap-1.5 text-sm text-slate-600"><Lock size={14} className="flex-shrink-0" style={{ color: 'var(--ca-primary)' }} /> {FEES_LINE}</span>
             <Link to="/pricing" className="text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[color:var(--ca-ink)] hover:underline">
               Compare every feature on the full pricing page
             </Link>
@@ -582,7 +582,7 @@ export default function Veterinarians() {
       </section>
 
       {/* ═══════════════ 10 · ABOUT (split text + ImgSlot + trust grid) ═══════════════ */}
-      <section className="px-5 py-20 sm:px-8 lg:py-28">
+      <section className="px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="order-2 text-center lg:order-1 lg:text-left">
             <Reveal as="h2" delay={0.04} className="font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -593,7 +593,7 @@ export default function Veterinarians() {
             </Reveal>
             <Reveal delay={0.12} className="mt-8 grid gap-3 sm:grid-cols-2">
               {TRUST_STRIP.map((it) => (
-                <div key={it.value} className="flex items-start gap-3 rounded-[16px] border border-black/[0.08] bg-white p-4 text-left">
+                <div key={it.value} className="flex items-start gap-3 rounded-[16px] border border-black/[0.08] bg-white p-3 text-left">
                   <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg" style={{ background: 'color-mix(in srgb, var(--ca-primary) 10%, transparent)', color: 'var(--ca-primary)' }}>
                     <it.icon size={17} />
                   </span>
@@ -620,7 +620,7 @@ export default function Veterinarians() {
       <PageByline />
       <PageGuides />
 
-      <section id="faq" className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: 'var(--ca-grey)' }}>
+      <section id="faq" className="px-5 py-12 sm:px-8 lg:py-16" style={{ background: 'var(--ca-grey)' }}>
         <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="text-center lg:sticky lg:top-28 lg:text-left lg:[&_.text-center]:text-left lg:[&_.mx-auto]:mx-0">
             <Reveal as="h2" className="text-center font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
