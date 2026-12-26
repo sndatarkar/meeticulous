@@ -150,7 +150,7 @@ describe('new host', () => {
 
     // Shared new-host side effects ran with method linkedin + body-derived state.
     expect(stampInviteSlug).toHaveBeenCalledWith('u-1', 'myinvite');
-    expect(trackServer).toHaveBeenCalledWith('u-1', 'user_registered', { method: 'linkedin', role: 'host' }, expect.anything());
+    expect(trackServer).toHaveBeenCalledWith('u-1', 'user_registered', { method: 'linkedin', role: 'host' }, expect.objectContaining({ req: expect.objectContaining({ headers: expect.anything() }) })); // its cookies carry consent and GA ids
     expect(trackServer).toHaveBeenCalledWith('u-1', 'auth_completed', { method: 'linkedin', new: '1' }, expect.anything());
     expect(NotificationEngine.send).toHaveBeenCalledWith(expect.objectContaining({ event: 'VENDOR_WELCOME' }));
     expect(safeUpsertLead).toHaveBeenCalledWith(

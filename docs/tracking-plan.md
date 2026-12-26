@@ -97,7 +97,7 @@ Page crashes go to our own server log as `CLIENT_CRASH` for everyone, and to Pos
 
 Tools start on first interaction or 4 seconds after load. Consented events made before that are kept in memory and sent once. When a visitor accepts Analytics, GA4 and PostHog get one view of the current page; nothing earlier is sent.
 
- Pro and memberships carry the choice (see Sales). Google sign-in carries the choice in its signed state.
+ Pro and memberships carry the choice (see Sales). Google sign-in carries the choice in its signed state, and with Analytics allowed also GA4's browser and visit ids. Other server events read those ids from the request's `_ga` cookies, so GA4 gives them the source of the visit they came from; a sale confirmed by webhook alone stays unlinked.
 
 ## Sales
 
