@@ -1,4 +1,5 @@
-// Profession discovery cards. Keep destinations in sync with the /for routes.
+// Profession discovery cards: one per /for page. Keep destinations in sync with the /for routes.
+// `search` holds extra words people type into the Solutions search box.
 export const CATEGORIES = [
   {
     "label": "Architects & Designers",
@@ -311,20 +312,129 @@ export const CATEGORIES = [
       "Classes"
     ],
     "image": "/images/professions/yoga-instructors.webp"
+  },
+  {
+    "label": "Physiotherapists",
+    "sub": "Physiotherapy & Rehab Clinics",
+    "to": "/for/physiotherapists",
+    "group": "health",
+    "tags": [
+      "Rehab",
+      "Sports Injury",
+      "Posture"
+    ],
+    "image": "/images/professions/physiotherapists.webp",
+    "search": "physio"
+  },
+  {
+    "label": "Dermatologists",
+    "sub": "Skin & Hair Specialists",
+    "to": "/for/dermatologists",
+    "group": "health",
+    "tags": [
+      "Skin",
+      "Hair",
+      "Laser"
+    ],
+    "image": "/images/professions/dermatologists.webp"
+  },
+  {
+    "label": "Gynecologists",
+    "sub": "Women’s Health Specialists",
+    "to": "/for/gynecologists",
+    "group": "health",
+    "tags": [
+      "Pregnancy",
+      "Fertility",
+      "Check-ups"
+    ],
+    "image": "/images/professions/gynecologists.webp",
+    "search": "gynaecologist"
+  },
+  {
+    "label": "Pediatricians",
+    "sub": "Child Specialists & Kids’ Clinics",
+    "to": "/for/pediatricians",
+    "group": "health",
+    "tags": [
+      "Newborns",
+      "Vaccination",
+      "Growth"
+    ],
+    "image": "/images/professions/pediatricians.webp",
+    "search": "paediatrician"
+  },
+  {
+    "label": "ENT Specialists",
+    "sub": "Ear, Nose & Throat Clinics",
+    "to": "/for/ent-specialists",
+    "group": "health",
+    "tags": [
+      "Hearing",
+      "Sinus",
+      "Throat"
+    ],
+    "image": "/images/professions/ent-specialists.webp",
+    "search": "ear nose throat"
+  },
+  {
+    "label": "Ophthalmologists",
+    "sub": "Eye Doctors & Vision Clinics",
+    "to": "/for/ophthalmologists",
+    "group": "health",
+    "tags": [
+      "Eye Tests",
+      "Cataract",
+      "Lasik"
+    ],
+    "image": "/images/professions/ophthalmologists.webp"
+  },
+  {
+    "label": "Nutritionists",
+    "sub": "Dietitians & Diet Consultants",
+    "to": "/for/nutritionists",
+    "group": "health",
+    "tags": [
+      "Weight Loss",
+      "Diet Plans",
+      "Sports Diet"
+    ],
+    "image": "/images/professions/nutritionists.webp"
+  },
+  {
+    "label": "Spas",
+    "sub": "Spa & Massage Centres",
+    "to": "/for/spa",
+    "group": "health",
+    "tags": [
+      "Massage",
+      "Facials",
+      "Body Care"
+    ],
+    "image": "/images/professions/spa.webp"
+  },
+  {
+    "label": "Veterinarians",
+    "sub": "Vets & Pet Clinics",
+    "to": "/for/veterinarians",
+    "group": "health",
+    "tags": [
+      "Check-ups",
+      "Vaccines",
+      "Grooming"
+    ],
+    "image": "/images/professions/veterinarians.webp"
+  },
+  {
+    "label": "Life Coaches",
+    "sub": "Mindset & Wellness Coaches",
+    "to": "/for/life-coaches",
+    "group": "education",
+    "tags": [
+      "Mindset",
+      "Habits",
+      "Career"
+    ],
+    "image": "/images/professions/life-coaches.webp"
   }
-];
-
-// Professions with a /for page but no illustration yet. Linked as text on /solutions.
-// Move an entry into CATEGORIES when its image is ready.
-export const MORE_CATEGORIES = [
-  { label: 'Physiotherapists', to: '/for/physiotherapists', sub: 'physio rehab' },
-  { label: 'Dermatologists', to: '/for/dermatologists', sub: 'skin' },
-  { label: 'Gynecologists', to: '/for/gynecologists', sub: 'women’s health' },
-  { label: 'Pediatricians', to: '/for/pediatricians', sub: 'child paediatrician' },
-  { label: 'ENT specialists', to: '/for/ent-specialists', sub: 'ear nose throat' },
-  { label: 'Ophthalmologists', to: '/for/ophthalmologists', sub: 'eye doctor' },
-  { label: 'Nutritionists', to: '/for/nutritionists', sub: 'dietitian diet' },
-  { label: 'Life coaches', to: '/for/life-coaches', sub: 'wellness mindset' },
-  { label: 'Spas', to: '/for/spa', sub: 'massage' },
-  { label: 'Veterinarians', to: '/for/veterinarians', sub: 'vet pet clinic' },
 ];

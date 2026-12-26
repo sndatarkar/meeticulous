@@ -17,10 +17,10 @@ describe('Solutions profession browser', () => {
     renderPage();
     const browser = screen.getByRole('region', { name: 'Profession categories' });
     const cards = within(browser).getAllByRole('link');
-    expect(cards).toHaveLength(26);
+    expect(cards).toHaveLength(36);
     expect(cards[0].getAttribute('href')).toBe('/for/architects');
     const images = cards.map((card) => card.querySelector('img').getAttribute('src'));
-    expect(new Set(images).size).toBe(26);
+    expect(new Set(images).size).toBe(36);
     expect(images.every((src) => src.startsWith('/images/professions/'))).toBe(true);
     expect(screen.queryByRole('slider', { name: 'Browse professions' })).toBeNull();
   });
@@ -35,10 +35,10 @@ describe('Solutions profession browser', () => {
     expect(within(browser).queryByRole('link', { name: /Architects & Designers/ })).toBeNull();
     expect(screen.getByRole('tab', { name: 'Finance & Law' }).getAttribute('aria-selected')).toBe('true');
     fireEvent.click(screen.getByRole('tab', { name: 'All' }));
-    expect(within(browser).getAllByRole('link')).toHaveLength(26);
+    expect(within(browser).getAllByRole('link')).toHaveLength(36);
   });
 
-  it('links every /for page, including the ones without an illustrated card', () => {
+  it('links every /for page', () => {
     const { container } = renderPage();
     const linked = new Set([...container.querySelectorAll('a[href^="/for/"]')].map((a) => a.getAttribute('href')));
     expect(linked.size).toBe(36);
