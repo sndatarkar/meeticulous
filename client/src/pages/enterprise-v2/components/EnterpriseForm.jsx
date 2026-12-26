@@ -11,7 +11,7 @@ import { submitEnterpriseLead } from '../../../services/api'
 import { analytics, EVENTS } from '../../../services/analytics'
 import MeetDropdown from '../../../components/ui/MeetDropdown'
 import useFieldErrors, { FieldError, FieldErrors, useFieldError } from '../../../components/dashboard/ui/fieldErrors'
-import { isPhone, PHONE_HINT } from '../../../utils/phone'
+import { callPhone, CALL_PHONE_HINT } from '../../../utils/phone'
 
 const initialFormData = {
   name: '',
@@ -33,7 +33,7 @@ export function toLeadPayload(f) {
   return {
     orgName: f.organizationName,
     email: f.businessEmail,
-    phone: f.phone,
+    phone: callPhone(f.phone) || f.phone,
     website: f.website,
     industry: f.industry,
     teamSize: f.teamSize,
@@ -79,7 +79,7 @@ export function EnterpriseForm() {
   }
 
   const fields = useFieldErrors(() => ({
-    phone: formData.phone.trim() && !isPhone(formData.phone) && PHONE_HINT,
+    phone: formData.phone.trim() && !callPhone(formData.phone) && CALL_PHONE_HINT,
   }))
 
   const handleSubmit = async (event) => {
