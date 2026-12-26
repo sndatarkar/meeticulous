@@ -14,6 +14,7 @@ import ThumbnailCropper from '../../components/common/ThumbnailCropper';
 import { FormField, FieldError, FieldErrors, Input, Textarea, ConfirmSheet, SegmentedControl, useFieldErrors } from '../../components/dashboard/ui';
 import { EditorPage, EditorSection, KeptError, KeptSkeleton, IconAction, quietBtn } from './KeptKit';
 import { courseDuration } from '../../utils/courseDuration';
+import { priceTooLow } from '../../utils/minPrice';
 import { sampleCourse } from './sampleCourse';
 import useFormDraft from '../../hooks/useFormDraft';
 import SellerKycNotice from '../../components/dashboard/SellerKycNotice';
@@ -103,7 +104,7 @@ export default function CourseEditor() {
     return {
       'crs-title': !form.title.trim() && 'Enter a course title.',
       'crs-language': !form.language.trim() && 'Enter a course language.',
-      'crs-price': (form.price === '' || form.price == null) && 'Enter a price or use 0 for a free course.',
+      'crs-price': form.price === '' || form.price == null ? 'Enter a price or use 0 for a free course.' : priceTooLow(price, 'courses'),
       'crs-compare': compare != null && !(compare > price) && 'Original price must be more than your price',
       'crs-desc': !form.description.trim() && 'Enter a short summary.',
       'crs-folder': online && !isHttps(form.access_url) && 'Add the https link to your Google Drive folder',

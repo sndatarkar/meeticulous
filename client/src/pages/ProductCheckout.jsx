@@ -12,6 +12,7 @@ import { Check, Download, Lock, Mail, ReceiptText } from "lucide-react";
 import toast from "react-hot-toast";
 import { toastError } from "../utils/toastError";
 import { closedReason } from "../utils/fetchError";
+import ListingError, { listingFailure } from "../components/common/ListingError";
 import HostPageClosed from "../components/common/HostPageClosed";
 import LinkAgain from "../components/common/LinkAgain";
 import {
@@ -60,6 +61,7 @@ export default function ProductCheckout() {
 
   const [product, setProduct] = useState(null);
   const [closed, setClosed] = useState(null); // { code, id }: only the lost link is offered
+  const [failure, setFailure] = useState(null); // see ListingError
   const [loading, setLoading] = useState(true);
   // 'details' | 'otp' | 'payment' | 'done'; mode 'resend' = getting a lost link again
   const [step, setStep] = useState("details");
@@ -94,7 +96,7 @@ export default function ProductCheckout() {
   useEffect(() => {
     getProductPublic(username, key)
       .then(({ data }) => setProduct(data))
-      .catch((err) => { setProduct(null); const code = closedReason(err); if (code) setClosed({ code, id: err.response.data.product_id }); })
+      .catch((err) => { setProduct(null); setFailure(listingFailure(err)); const code = closedReason(err); if (code) setClosed({ code, id: err.response.data.product_id }); })
       .finally(() => setLoading(false));
   }, [username, key]);
 
@@ -119,7 +121,7 @@ export default function ProductCheckout() {
       {shut.id && <LinkAgain productId={shut.id} productPath={productPathFor(username, product?.slug || key)} />}
     </HostPageClosed>
   );
-  if (!product) return <div className="py-20 text-center text-muted">Product not found</div>;
+  if (!product) return <ListingError failure={failure} what="product" username={username} />;
   if (product.slug && product.slug !== key) return <Navigate to={`${productPathFor(username, product.slug)}/checkout`} replace />;
 
   const isFree = Number(product.price) === 0;

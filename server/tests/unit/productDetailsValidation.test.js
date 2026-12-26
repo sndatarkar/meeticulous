@@ -28,7 +28,7 @@ test.each(Object.keys(product))('create requires %s', async field => {
 });
 
 test.each([
-  ['title', '  '], ['type', 'invalid'], ['price', ''], ['price', -1], ['price', 1.555],
+  ['title', '  '], ['type', 'invalid'], ['price', ''], ['price', -1], ['price', 1.555], ['price', 0.12], ['price', '0.99'],
   ['short_description', '  '], ['long_description', '<p>&nbsp;<br></p>'],
   ['long_description', '<script>hidden</script>'], ['included_items', []], ['faqs', []], ['faqs', [{question: 'Format?', answer: ' '}]],
   ['included_items', ['  ']], ['file_url', ''], ['file_url', 'ftp://example.com/file'],
@@ -41,6 +41,7 @@ test.each([
 test('free and paid products work without optional fields', async () => {
   expect(await check({ ...product })).toEqual([]);
   expect(await check({ ...product, price: 399.5 }, true)).toEqual([]);
+  expect(await check({ ...product, price: 1 })).toEqual([]);
 });
 
 test('publishing checks the saved product, hiding an incomplete listing still works', async () => {

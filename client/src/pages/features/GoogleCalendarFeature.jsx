@@ -540,7 +540,7 @@ export default function GoogleCalendarFeature() {
       {/* ═══════════════ 3 · WITHOUT vs WITH (double-booking scenario) ═══════════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-5xl [container-type:inline-size]">
-          <Reveal as="h2" className="font-heading font-extrabold leading-[1.05] tracking-tight whitespace-nowrap text-[min(3rem,4.2cqi)]">
+          <Reveal as="h2" className="font-heading font-extrabold leading-[1.1] tracking-tight text-[1.75rem] md:whitespace-nowrap md:text-[min(3rem,4.2cqi)]">
             Two calendars is how you <span style={{ color: LINK }}>get double-booked.</span>
           </Reveal>
           <Reveal as="p" delay={0.05} className="mt-5 max-w-2xl text-base leading-relaxed" style={{ color: MUTED }}>
@@ -556,7 +556,7 @@ export default function GoogleCalendarFeature() {
       {/* ═══════════════ 4 · HOW IT WORKS (connect flow + consent mock) ═══════════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: SURFACE }}>
         <div className="mx-auto max-w-6xl [container-type:inline-size]">
-          <Reveal as="h2" className="font-heading font-extrabold leading-[1.05] tracking-tight whitespace-nowrap text-[min(3rem,5cqi)]">
+          <Reveal as="h2" className="font-heading font-extrabold leading-[1.1] tracking-tight text-[1.75rem] md:whitespace-nowrap md:text-[min(3rem,5cqi)]">
             Connected the moment <span style={{ color: LINK }}>you sign up.</span>
           </Reveal>
           <ConnectFlow />
@@ -568,7 +568,7 @@ export default function GoogleCalendarFeature() {
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-end">
             <div className="[container-type:inline-size]">
-              <Reveal as="h2" className="font-heading font-extrabold leading-[1.05] tracking-tight whitespace-nowrap text-[min(3rem,6.5cqi)]">
+              <Reveal as="h2" className="font-heading font-extrabold leading-[1.1] tracking-tight text-[1.75rem] md:whitespace-nowrap md:text-[min(3rem,6.5cqi)]">
                 Your calendar, <span style={{ color: LINK }}>kept honest.</span>
               </Reveal>
               <Reveal as="p" delay={0.05} className="mt-5 max-w-md text-base leading-relaxed" style={{ color: MUTED }}>
@@ -604,7 +604,7 @@ export default function GoogleCalendarFeature() {
       {/* ═══════════════ 6 · THE DIFFERENCE (what syncs which way) ═══════════════ */}
       <section id="sync" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28" style={{ background: SURFACE }}>
         <div className="mx-auto max-w-5xl">
-          <Reveal as="h2" className="font-heading font-extrabold leading-[1.05] tracking-tight whitespace-nowrap text-[min(3rem,7cqi)]">
+          <Reveal as="h2" className="font-heading font-extrabold leading-[1.1] tracking-tight text-[1.75rem] md:whitespace-nowrap md:text-[min(3rem,7cqi)]">
             What syncs <span style={{ color: LINK }}>which way.</span>
           </Reveal>
           <Reveal as="p" delay={0.05} className="mt-5 max-w-2xl text-base leading-relaxed" style={{ color: MUTED }}>
@@ -635,7 +635,7 @@ export default function GoogleCalendarFeature() {
       {QUOTES.length > 0 && (
         <section className="px-5 py-20 sm:px-8 lg:py-28">
           <div className="mx-auto max-w-6xl [container-type:inline-size]">
-            <Reveal as="h2" className="font-heading font-extrabold leading-[1.05] tracking-tight whitespace-nowrap text-[min(3rem,4.2cqi)]">
+            <Reveal as="h2" className="font-heading font-extrabold leading-[1.1] tracking-tight text-[1.75rem] md:whitespace-nowrap md:text-[min(3rem,4.2cqi)]">
               Less &ldquo;are you free at 4?&rdquo; <span style={{ color: LINK }}>More booked time.</span>
             </Reveal>
             <div className="mt-14 grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -665,7 +665,7 @@ export default function GoogleCalendarFeature() {
           headingClassName="[container-type:inline-size] lg:sticky lg:top-24 lg:self-start"
           heading={(
             <>
-              <Reveal as="h2" className="font-heading font-extrabold leading-[1.05] tracking-tight whitespace-nowrap text-[min(3rem,5.8cqi)]">
+              <Reveal as="h2" className="font-heading font-extrabold leading-[1.1] tracking-tight text-[1.75rem] md:whitespace-nowrap md:text-[min(3rem,5.8cqi)]">
                 Calendar questions, <span style={{ color: LINK }}>answered.</span>
               </Reveal>
             </>

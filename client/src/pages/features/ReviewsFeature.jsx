@@ -377,7 +377,7 @@ export default function ReviewsFeature() {
       {/* ═══════════════ 3 · WITHOUT vs WITH (DM screenshot vs booked review) ═══════════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" className="font-heading text-[clamp(0.75rem,3vw,2.35rem)] font-extrabold leading-[1.05] tracking-tight !text-ink whitespace-nowrap">
+          <Reveal as="h2" className="font-heading text-[1.75rem] font-extrabold leading-[1.1] tracking-tight !text-ink md:whitespace-nowrap md:text-[clamp(0.75rem,3vw,2.35rem)]">
             A screenshot of a DM is not <span style={{ color: PINK }}>a review.</span>
           </Reveal>
           <Reveal as="p" delay={0.05} className="mt-5 max-w-2xl text-base leading-relaxed text-neutral-500">
@@ -431,7 +431,7 @@ export default function ReviewsFeature() {
       {/* ═══════════════ 4 · HOW IT WORKS (photo-topped step cards) ═══════════════ */}
       <section className="px-5 py-20 sm:px-8 lg:py-28" style={{ background: BLUSH }}>
         <div className="mx-auto max-w-6xl">
-          <Reveal as="h2" className="font-heading text-[clamp(0.75rem,3vw,2.35rem)] font-extrabold leading-[1.05] tracking-tight !text-ink whitespace-nowrap">
+          <Reveal as="h2" className="font-heading text-[1.75rem] font-extrabold leading-[1.1] tracking-tight !text-ink md:whitespace-nowrap md:text-[clamp(0.75rem,3vw,2.35rem)]">
             From finished session to <span style={{ color: PINK }}>public proof.</span>
           </Reveal>
           <Reveal as="p" delay={0.05} className="mt-5 max-w-2xl text-base leading-relaxed text-neutral-500">
@@ -530,7 +530,7 @@ export default function ReviewsFeature() {
       {QUOTES.length > 0 && (
         <section className="px-5 py-20 sm:px-8 lg:py-28">
           <div className="mx-auto max-w-6xl">
-            <Reveal as="h2" className="font-heading text-[clamp(0.75rem,3vw,2.35rem)] font-extrabold leading-[1.05] tracking-tight !text-ink whitespace-nowrap">
+            <Reveal as="h2" className="font-heading text-[1.75rem] font-extrabold leading-[1.1] tracking-tight !text-ink md:whitespace-nowrap md:text-[clamp(0.75rem,3vw,2.35rem)]">
               Hosts who moved their clients <span style={{ color: PINK }}>out of the DMs.</span>
             </Reveal>
             <Reveal as="p" delay={0.05} className="mt-5 max-w-2xl text-base leading-relaxed text-neutral-500">

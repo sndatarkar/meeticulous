@@ -171,13 +171,13 @@ const isOnline = (item) => item && item.delivery_mode === 'online';
 const COURSE_ONLINE_A = (name) => `After you pay, ${name} shares the course's Google Drive folder with the Google email you give at checkout. Open it any time from Your courses.`;
 const COURSE_ONLINE_STEPS = (paid, name) => [
   'Enter your details and the Google email to share the folder with.',
-  'If you are signed out, verify your email with the code we send.',
+  'If you are signed out, sign in with the code we send you.',
   paid ? 'Pay securely with UPI, card or netbanking through Razorpay.' : 'Unlock the course for free.',
   `${name} shares the Drive folder with that Google email.`,
   'Open it any time from Your courses.',
 ];
 const COURSE_STEPS = (paid) => [
-  'Sign in or verify your email at checkout.',
+  'Sign in at checkout with the code we send you.',
   paid ? 'Buy the course once, paying securely through Razorpay.' : 'Unlock the course for free.',
   'Every lesson unlocks on the course page straight away.',
   'The course stays in your account under My courses, so you can watch it anytime.',

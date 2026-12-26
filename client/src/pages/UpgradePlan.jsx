@@ -37,7 +37,8 @@ const UPGRADE_REASONS = [
 
 
 // Build a concise, accurate feature list straight from the DB plan record.
-const featureLines = (plan) => {
+const words = (slug) => slug.replace(/_/g, " ");
+export const featureLines = (plan) => {
   const L = plan.limits || {};
   const lim = (v, label) => (v === -1 ? `Unlimited ${label}` : `${v ?? 0} ${label}`);
   const lines = [
@@ -48,8 +49,8 @@ const featureLines = (plan) => {
     ...(isFreePlan(plan.slug) ? [ALL_IN_SHORT] : []),
   ];
   const cals = plan.integrations?.calendar_apps || [];
-  if (cals.length) lines.push(`Calendars: ${cals.map((c) => c.replace(/_/g, " ")).join(", ")}`);
-  if (plan.support_type) lines.push(`${plan.support_type.replace(/_/g, " ")} support`);
+  if (cals.length) lines.push(`Calendars: ${cals.map((c) => words(c).replace(/\b[a-z]/g, (l) => l.toUpperCase())).join(", ")}`);
+  if (plan.support_type) lines.push(`${words(plan.support_type).replace(/^[a-z]/, (l) => l.toUpperCase())} support`);
   return lines;
 };
 

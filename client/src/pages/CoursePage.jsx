@@ -8,7 +8,7 @@ import DetailSummary from "../components/common/DetailSummary";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams, useLocation, Link, useNavigate, Navigate } from "react-router-dom";
 import { CalendarDays, Clock, FolderOpen, ListVideo, MonitorPlay, Star } from "lucide-react";
-import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
+import ListingError, { listingFailure } from "../components/common/ListingError";
 import { getCoursePublic, getCourseContent, getHostCourses } from "../services/api";
 import { courseDuration } from "../utils/courseDuration";
 import { sampleCourse } from "./catalog/sampleCourse";
@@ -67,6 +67,7 @@ const CoursePage = () => {
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [pageClosed, setPageClosed] = useState(null); // the reason code
+  const [failure, setFailure] = useState(null); // see ListingError
   const [content, setContent] = useState(null); // paywalled lessons, if access granted
   const [more, setMore] = useState([]);
   const [active, setActive] = useState(0);
@@ -86,6 +87,7 @@ const CoursePage = () => {
 
   useEffect(() => {
     let alive = true;
+    setFailure(null);
     setPageClosed(null); // signing in can turn the closed screen into the buyer's course
     (async () => {
       try {
@@ -100,8 +102,7 @@ const CoursePage = () => {
         }
       } catch (err) {
         const closed = closedReason(err);
-        if (closed) { if (alive) setPageClosed(closed); }
-        else toast.error("Course not found");
+        if (alive) { if (closed) setPageClosed(closed); else setFailure(listingFailure(err)); }
       } finally {
         if (alive) setLoading(false);
       }
@@ -166,7 +167,7 @@ const CoursePage = () => {
       )}
     </HostPageClosed>
   );
-  if (!course) return <RenamedHostRedirect username={username}><HostHeader host={hostSeed(username)} username={username} /><div className="py-20 text-center text-ink/50">Course not found</div></RenamedHostRedirect>;
+  if (!course) return <ListingError failure={failure} what="course" username={username} />;
 
   // An id or legacy slug in the URL → the canonical slug URL.
   if (course.slug && (course.slug !== slug || legacyPath)) return <Navigate to={coursePath(username, course.slug)} replace />;

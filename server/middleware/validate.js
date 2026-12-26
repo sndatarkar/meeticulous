@@ -93,6 +93,7 @@ const productUrlRule = (field, label) =>
     .isURL({ require_protocol: true, protocols: ['http', 'https'] })
     .withMessage(`Invalid ${label}`);
 
+const { priceTooLow, tooLowMessage } = require('../lib/minPrice');
 const HTTP_URL_RE = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
 
 const productRequiredFields = ['title', 'type', 'price', 'short_description', 'long_description', 'included_items', 'file_url', 'faqs'];
@@ -111,7 +112,8 @@ const productRules = (partial) => {
     field('type').isString().bail().isIn(['pdf','template','ebook','prompt_pack','resource','other']).withMessage('Choose a valid product type'),
     field('price').custom(value => ['string', 'number'].includes(typeof value) &&
       /^\d+(?:\.\d{1,2})?$/.test(String(value)) && Number(value) <= 100000)
-      .withMessage('Enter a price from 0 to 100000 with up to two decimal places'),
+      .withMessage('Enter a price from 0 to 100000 with up to two decimal places')
+      .bail().custom(value => !priceTooLow(value)).withMessage(tooLowMessage('products')),
     field('short_description').isString().bail().trim().isLength({ min: 1, max: 320 }).withMessage('Short summary must be 1–320 characters'),
     field('long_description').isString().bail().trim().isLength({ max: 20000 }).withMessage('Overview exceeds 20,000 characters')
       .bail().custom(hasOverviewText).withMessage('Enter a product overview'),

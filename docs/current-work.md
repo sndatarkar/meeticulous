@@ -5,12 +5,31 @@
 _Last updated: 2026-12-24_
 
 
+## Listing pages: missing, hidden and slow — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- Product, course, both checkouts and booking share `components/common/ListingError.jsx`. A real 404 shows our 404 page with a button to the host's page; any other failure says it did not load and offers Reload, and is never marked noindex. In a website widget a missing service is one line.
+- The host card says "Hosting since Oct 2026", like the reviews page, instead of rounding a new host up to "1 yr hosting".
+- Product and course pages no longer say the code comes by email: it goes to WhatsApp, or to email when WhatsApp cannot deliver. The server copy (`pageContentModel.js`) says the same.
+- Service page breadcrumb shows names, not web addresses; no stray divider on phones. Help articles lose the arrow in the breadcrumb.
+
+## Small polish 2: ten page fixes — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- Products and courses cannot be saved with a price between ₹0 and ₹1: Razorpay takes nothing smaller (`server/lib/minPrice.js`, mirrored in `client/src/utils/minPrice.js`). Free (₹0) still works. An old listing under ₹1 can be hidden, but its price must be fixed before it is edited or shown again.
+- Every dashboard page (host and guest) and the host review page has its own browser-tab title.
+- Phones: the newsletter box has its full height, and the section headings on the Reviews and Google Calendar feature pages are readable.
+- `/services` cards are soft, with a hairline edge. The empty Inaugurators wall says it is empty, and Opening sends people to Explore until the wall has names. Lists says "Updated every Sunday" only when there are lists.
+- Host sign-up shows the official logo. Schedule says open time is pink. Plan lines start with a capital.
+
 ## Small polish: stickers, phone checks, tip form, link box — 2026-12-26
 
 > **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
 
 - No emoji is left on any screen outside the admin. Tithi's chat and the support chat are rated with the blog reaction stickers (`components/chat/ChatRating.jsx`); the score saved is still 1 to 5.
-- Contact and Enterprise use the shared phone rule (`utils/phone.js`) and show each reason under its field. A number with another country's code still works. An Indian landline works on the Enterprise form only, typed with its area code and a 0 or +91 in front (`callPhone`), and is sent on as `+91…`.
+- Contact and Enterprise use the shared phone rule (`utils/phone.js`) and show each reason under its field. A number with another country's code still works. An Indian landline works on the Enterprise form only, typed with its area code and a 0 or +91 in front (`callPhone`), and is sent on as `+91…`. The four starred Enterprise dropdowns are now really required.
 - The tip note on team profiles says what is wrong under each field. The phone is marked optional.
 - Adding a link in the text editor opens our own box under the toolbar. It adds `https://` and refuses anything that is not a web, mail or phone link.
 
