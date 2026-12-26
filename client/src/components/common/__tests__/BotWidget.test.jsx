@@ -189,7 +189,7 @@ describe('BotWidget', () => {
     expect(await screen.findByRole('button', { name: /continue with whatsapp/i })).toBeInTheDocument();
   });
 
-  it('collects an emoji rating after the handoff, then offers ticket tracking', async () => {
+  it('collects a sticker rating after the handoff, then offers ticket tracking', async () => {
     streamBot.mockImplementation(async (_p, { onDelta, onDone }) => {
       onDelta('to a human.');
       onDone({ escalate: true, needsContact: false, reference: 'CHAT-8F92AB', escalationId: 'e-9', cited_sources: [], conversationId: 'c1', messageId: 'm4' });
@@ -198,7 +198,7 @@ describe('BotWidget', () => {
     open();
     ask('human please');
     // rating scale appears
-    const rate5 = await screen.findByRole('button', { name: /rate 5 of 5/i });
+    const rate5 = await screen.findByRole('button', { name: /on fire, 5 of 5/i });
     fireEvent.click(rate5);
     await waitFor(() => expect(botEscalateRating).toHaveBeenCalledWith({ escalationId: 'e-9', rating: 5 }));
     // then a reference/reply reassurance replaces the scale (no dead ticket link)

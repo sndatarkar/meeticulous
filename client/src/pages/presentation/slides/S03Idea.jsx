@@ -3,10 +3,10 @@ import { DEFAULT_THEME_COLOR } from '../../../utils/themeUtils';
 
 // One link → the things it quietly unifies. Turns the claim into a picture.
 const NODES = [
-  { icon: '🗓️', label: 'Bookings' },
-  { icon: '💸', label: 'UPI payments' },
-  { icon: '💬', label: 'Reminders' },
-  { icon: '📆', label: 'Calendar' },
+  { icon: 'bookings', label: 'Bookings' },
+  { icon: 'payouts', label: 'UPI payments' },
+  { icon: 'chat', label: 'Reminders' },
+  { icon: 'availability', label: 'Calendar' },
 ];
 
 export default function S03Idea({ hostCtx }) {
@@ -36,7 +36,7 @@ export default function S03Idea({ hostCtx }) {
         {NODES.map((n) => (
           <Reveal key={n.label} instant>
             <div className="page-card flex flex-col items-center gap-1 p-3">
-              <span className="text-xl">{n.icon}</span>
+              <img src={`/icons/dashboard/nav-${n.icon}-active@3x.png`} alt="" className="h-6 w-6" />
               <span className="text-sm font-medium">{n.label}</span>
             </div>
           </Reveal>

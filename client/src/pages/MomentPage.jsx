@@ -280,7 +280,7 @@ export default function MomentPage() {
         src={moment.image}
         alt={moment.alt}
         onClick={isDiwali ? celebrate : undefined}
-        title={isDiwali ? 'Tap for Diwali fireworks 🎆' : undefined}
+        title={isDiwali ? 'Tap for Diwali fireworks' : undefined}
         className={`mx-auto mt-10 h-auto w-full max-w-2xl rounded-xl object-contain shadow-sm${isDiwali ? ' cursor-pointer' : ''}`}
       />
 

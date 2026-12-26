@@ -159,7 +159,7 @@ const UnifiedLogin = () => {
     if (!err) return;
     const msg = (err === "calendar_account" && !linkedinOn && CALENDAR_ACCOUNT_NO_LINKEDIN)
       || ERROR_COPY[err] || "Sign-in failed. Please try again.";
-    if (err === "signin_needed") toast(msg, { icon: "👋" });
+    if (err === "signin_needed") toast(msg);
     else toast.error(msg);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
