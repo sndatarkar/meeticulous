@@ -81,3 +81,10 @@ describe.each(['MILESTONE_FIRST_BOOKING', 'MILESTONE_FIRST_FREE_BOOKING'])('%s',
 test('the first paid booking offers Pro only next to the free days', () => {
   expect(render('MILESTONE_FIRST_BOOKING').html).toMatch(/upgrade\?src=first_booking"[\s\S]*Keep WhatsApp reminders with Pro/);
 });
+
+// Reschedule alerts are Pro-only, so a free host never had them to lose.
+test('the email that ends the free WhatsApp days does not take away reschedule alerts', () => {
+  const { html } = render('PRO_TASTE_ENDED');
+  expect(html).toContain('Your guests now get email reminders only.');
+  expect(html).not.toMatch(/reschedule/i);
+});

@@ -1009,7 +1009,7 @@ const TEMPLATES = [
     email_category: 'Your plan',
     email_reason: 'You received this because you are a Meeticulous host on the free plan.',
     html_content:
-      life('Your plan', 'clock') + top('WhatsApp reminders are now off', 'Your guests now get email reminders only, and reschedule alerts are off for you.') +
+      life('Your plan', 'clock') + top('WhatsApp reminders are now off', 'Your guests now get email reminders only.') +
       mascot('tara-starry', 'Tara, a Meeticulous mascot, cheering', 'Everything else stays', 'Your page, bookings and payments keep working. Turn WhatsApp back on any time with Pro.') +
       CTA + C.signOff('Tithi', 'Meeticulous team. Just reply with any question.'),
     cta_label: 'Turn WhatsApp back on', cta_url: '{{link}}',
