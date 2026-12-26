@@ -20,7 +20,6 @@ vi.mock('../context/FeatureContext', () => ({
   useFeature: () => false,
   useFeatures: () => ({ flags: {} }),
 }));
-vi.mock('../components/auth/AuthBrandPanel', () => ({ default: () => null }));
 vi.mock('../components/common/Seo', () => ({ default: () => null }));
 
 vi.mock('../services/api', () => ({
@@ -42,7 +41,7 @@ const renderLogin = () => render(<MemoryRouter initialEntries={['/login']}><Unif
 
 // Walk phone step → OTP step, return the OTP input element.
 async function reachOtpStep() {
-  fireEvent.change(screen.getByPlaceholderText('+91 98765 43210'), {
+  fireEvent.change(screen.getByLabelText('WhatsApp number'), {
     target: { value: '+91 98765 43210' },
   });
   fireEvent.click(screen.getByText('Send code on WhatsApp'));
@@ -56,11 +55,11 @@ beforeEach(() => {
 
 it('the ee opens the homepage', () => {
   renderLogin();
-  expect(screen.getByRole('link', { name: 'Meeticulous — home' }).getAttribute('href')).toBe('/');
+  screen.getAllByRole('link', { name: 'Meeticulous — home' }).forEach((a) => expect(a.getAttribute('href')).toBe('/'));
 });
 
 describe('Send code button', () => {
-  const type = (v) => fireEvent.change(screen.getByPlaceholderText('+91 98765 43210'), { target: { value: v } });
+  const type = (v) => fireEvent.change(screen.getByLabelText('WhatsApp number'), { target: { value: v } });
   const button = () => screen.getByRole('button', { name: 'Send code on WhatsApp' });
 
   it('works only for a whole mobile number', () => {
@@ -85,6 +84,23 @@ describe('Send code button', () => {
     type('9876543210');
     expect(screen.queryByText(/starts with 6, 7, 8 or 9/)).toBeNull();
   });
+});
+
+it('+91 sits in the field until a number brings its own country code', () => {
+  renderLogin();
+  const field = screen.getByLabelText('WhatsApp number');
+  expect(screen.getByText('+91')).toBeTruthy();
+  fireEvent.change(field, { target: { value: '+44 7700 900123' } });
+  expect(screen.queryByText('+91')).toBeNull();
+});
+
+it('the code step says where the code went, and "Change number" goes back with the number kept', async () => {
+  renderLogin();
+  fireEvent.change(screen.getByLabelText('WhatsApp number'), { target: { value: '9876543210' } });
+  fireEvent.click(screen.getByText('Send code on WhatsApp'));
+  expect(await screen.findByText('Sent to +91 9876543210 on WhatsApp.')).toBeTruthy();
+  fireEvent.click(screen.getByText('Change number'));
+  expect(screen.getByLabelText('WhatsApp number').value).toBe('9876543210');
 });
 
 describe('Login OTP auto-submit', () => {

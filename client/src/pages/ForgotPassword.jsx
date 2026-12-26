@@ -2,24 +2,15 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { forgotPassword } from "../services/api";
 import toast from "react-hot-toast";
-import AuthBrandPanel from "../components/auth/AuthBrandPanel";
+import AuthLayout from "../components/auth/AuthLayout";
 import Seo from "../components/common/Seo";
 import { toastError } from '../utils/toastError';
 
-// Shared split-panel shell so this page reads as one family with the login
-// doors: crimson brand panel on lg+, card on the right, ee ribbon on mobile.
 const Shell = ({ children }) => (
-  <div className="relative grid h-[100dvh] w-full overflow-hidden lg:grid-cols-[1.05fr_1fr]">
+  <AuthLayout side="host" features={false}>
     <Seo title="Forgot password — Meeticulous" robots="noindex,nofollow" />
-    <AuthBrandPanel
-      title={<>Forgot your password?<br /><span className="text-primary-light">Let’s get you back in.</span></>}
-      subtitle="Reset it with a 6-digit code sent to your email — you’ll be back in under a minute."
-      points={["Secure reset", "Code expires in 10 min", "Prefer Google? Just log in"]}
-    />
-    <div className="relative z-10 flex flex-col items-center justify-center overflow-y-auto px-5 py-4">
-      <div className="w-full max-w-md p-6 sm:p-8">{children}</div>
-    </div>
-  </div>
+    {children}
+  </AuthLayout>
 );
 
 const ForgotPassword = () => {
@@ -52,20 +43,20 @@ const ForgotPassword = () => {
                 d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
           </div>
-          <h2 className="font-display text-maroon text-xl font-bold mb-2">Check your email</h2>
-          <p className="text-sm text-muted mb-6">
+          <h1 className="auth-title">Check your email</h1>
+          <p className="auth-sub">
             If <strong>{email}</strong> has an account, we've sent a 6-digit
             reset code. It expires in 10 minutes.
           </p>
           <button
             onClick={() => navigate("/reset-password", { state: { email } })}
-            className="btn w-full bg-primary text-white py-2.5 text-sm font-medium hover:bg-primary-dark"
+            className="auth-btn auth-btn--main mt-6"
           >
             Enter reset code
           </button>
-          <p className="mt-4 text-sm text-muted">
+          <p className="auth-foot">
             Didn't get it?{" "}
-            <button onClick={() => setSent(false)} className="text-primary hover:underline">
+            <button type="button" onClick={() => setSent(false)} className="auth-link">
               Try again
             </button>
           </p>
@@ -76,34 +67,36 @@ const ForgotPassword = () => {
 
   return (
     <Shell>
-      <Link to="/" aria-label="Meeticulous — home" className="mb-5 block w-fit lg:hidden"><img src="/brand/ee-rounded-primary.svg" alt="" className="h-11 w-11" /></Link>
-      <h1 className="font-display text-maroon text-2xl font-bold mb-2">Forgot password?</h1>
-      <p className="mb-6 text-sm text-muted">
+      <h1 className="auth-title">Forgot password?</h1>
+      <p className="auth-sub">
         Enter your email and we'll send you a 6-digit code to reset your password.
       </p>
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="auth-body">
         <div>
-          <label className="block text-sm font-medium mb-1">Email</label>
-          <input
-            type="email"
-            required
-            className="fb-input"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-          />
+          <label className="mt-label" htmlFor="forgot-email">Email</label>
+          <div className="mt-input">
+            <input
+              id="forgot-email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
+          </div>
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="btn w-full bg-primary text-white py-2.5 text-sm font-medium hover:bg-primary-dark disabled:opacity-50"
+          className="auth-btn auth-btn--main mt-6"
         >
           {loading ? "Sending..." : "Send reset code"}
         </button>
       </form>
-      <p className="mt-5 text-center text-sm text-muted">
+      <p className="auth-foot">
         Remembered it?{" "}
-        <Link to="/login" className="text-primary hover:underline">
+        <Link to="/login" className="auth-link">
           Back to login
         </Link>
       </p>

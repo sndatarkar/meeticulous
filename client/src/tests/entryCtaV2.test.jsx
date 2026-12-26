@@ -26,20 +26,22 @@ describe.each(pages)('%s entry CTA', (_n, Page) => {
   it('flag off: Google signup button, no /start link', () => {
     view();
     expect(screen.getByRole('button', { name: /continue with google/i })).toBeTruthy();
-    expect(screen.queryByText("Get started — it's free")).toBeNull();
+    expect(screen.queryByText('Get started for free')).toBeNull();
   });
 
-  it('flags still loading: neither button flashes', () => {
+  it('flags still loading: never the /start link early', () => {
     ready = false;
     view();
-    expect(screen.queryByRole('button', { name: /continue with google/i })).toBeNull();
-    expect(screen.queryByRole('link', { name: "Get started — it's free" })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Get started for free' })).toBeNull();
+    // /become-a-host shows Google at once (2026-12-26): that signup works whichever way the flag lands.
+    if (_n === 'BecomeAHost') expect(screen.getByRole('button', { name: /continue with google/i })).toBeTruthy();
+    else expect(screen.queryByRole('button', { name: /continue with google/i })).toBeNull();
   });
 
   it('flag on: link to /start, no Google signup button, LinkedIn kept', () => {
     flags = { onboarding_v2: true };
     view();
-    const a = screen.getByRole('link', { name: "Get started — it's free" });
+    const a = screen.getByRole('link', { name: "Get started for free" });
     expect(a.getAttribute('href')).toBe('/start');
     expect(screen.queryByRole('button', { name: /continue with google/i })).toBeNull();
     expect(screen.getByRole('button', { name: /linkedin/i })).toBeTruthy();

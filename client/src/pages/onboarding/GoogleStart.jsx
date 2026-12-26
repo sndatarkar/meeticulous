@@ -72,7 +72,7 @@ const GoogleStart = () => {
             <span aria-hidden="true" className={`${googleCta} invisible`}>Continue with Google</span>
           ) : v2 ? (
             <Link to="/start" className={googleCta}>
-              Get started — it's free
+              Get started for free
             </Link>
           ) : (
           <button
