@@ -21,7 +21,7 @@ import { ogCard } from "../config/ogImages";
 import ProductHeroArtwork from "../components/booking/ProductHeroArtwork";
 import { SITE_URL, productGraphJsonLd, productMeta, productPath as productPathFor, catalogRobots } from "../utils/seo";
 import { catalogFaqs, updatedLabel } from "../utils/profileFaqs";
-import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
+import ListingError, { listingFailure } from "../components/common/ListingError";
 import { EeStroke } from "../components/loaders/MeeticulousLoader";
 import toast from "react-hot-toast";
 import { closedReason } from "../utils/fetchError";
@@ -104,7 +104,7 @@ function MobileProductSummary({ product, cover, hostName, productType, productPr
               {Number(product.purchase_count) > 0 && <li><ShoppingBag size={15} aria-hidden="true" /><span>{Number(product.purchase_count).toLocaleString("en-IN")} {isFree ? (Number(product.purchase_count) === 1 ? "download" : "downloads") : "sold"}</span></li>}
               <li><FileText size={15} aria-hidden="true" /><span>Up to 3 downloads</span></li>
             </ul>
-            <p className="text-sm text-muted">Verify your email{isFree ? "" : " and complete payment"}. Your download link works for 24 hours.</p>
+            <p className="text-sm text-muted">Confirm with the code we send{isFree ? "" : ", then pay"}. Your download link works for 24 hours.</p>
             <p className="sd-mobile-booking-policy">By proceeding, you agree to our <Link to="/terms">Guest Policies</Link>.</p>
           </div>
           <div className="sd-mobile-booking-footer" ref={footerRef}>
@@ -177,17 +177,19 @@ const ProductPurchase = () => {
 
 
   const dl = searchParams.get("dl");
+  const [failure, setFailure] = useState(null); // see ListingError
   const [closed, setClosed] = useState(null); // { code, id }: only the lost link is offered
 
   useEffect(() => {
     setClosed(null);
+    setFailure(null);
     setLoading(true);
     getProductPublic(username, productKey, dl || undefined)
       .then(({ data }) => setProduct(data))
       .catch((err) => {
         const code = closedReason(err);
         if (code) setClosed({ code, id: err.response.data.product_id });
-        else toast.error("Product not found");
+        else setFailure(listingFailure(err));
       })
       .finally(() => setLoading(false));
   }, [productKey, username, dl]);
@@ -258,12 +260,7 @@ const ProductPurchase = () => {
       </HostPageClosed>
     );
   if (!product)
-    return (
-      <RenamedHostRedirect username={username}>
-        <HostHeader host={hostSeed(username)} username={username} />
-        <div className="text-center py-20 text-muted">Product not found</div>
-      </RenamedHostRedirect>
-    );
+    return <ListingError failure={failure} what="product" username={username} />;
 
   // An id or legacy slug in the URL → the canonical slug URL (keeps ?dl=…).
   if (product.slug && (product.slug !== productKey || legacyPath)) {
@@ -279,10 +276,10 @@ const ProductPurchase = () => {
   const isFree = Number(product.price) === 0;
   const formattedTotal = formatPrice(total);
   const productPrice = isFree ? "Free" : formatPrice(Number(product.price));
-  const deliveryLabel = isFree ? "Instant download after a quick email check" : "Download after payment";
+  const deliveryLabel = isFree ? "Instant download after a quick code check" : "Download after payment";
   const accessNote = isFree
-    ? "Verify your email to download for free. No payment is required."
-    : "Verify your email and complete payment to get the download link.";
+    ? "Confirm with the code we send to download for free. No payment is required."
+    : "Confirm with the code we send, then pay to get the download link.";
   const showMobilePurchase = step === "details";
   const cover = product.thumbnail_url || product.cover_image;
   const productPath = productPathFor(username, product.slug || productKey);
@@ -581,8 +578,8 @@ const ProductPurchase = () => {
               <section id="product-delivery" className="scroll-mt-32 py-6">
                 <h2 className="font-heading text-2xl font-extrabold">How you get it</h2>
                 <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-700 marker:font-semibold marker:text-[color:var(--product-accent-ink)]">
-                  <li>Enter your name, email and state.</li>
-                  <li>Enter the code we send by email.</li>
+                  <li>Enter your name, email, mobile number and state.</li>
+                  <li>Enter the 6-digit code we send you.</li>
                   {!isFree && <li>Pay with Razorpay.</li>}
                   <li>Download here or use the link in your email.</li>
                 </ol>

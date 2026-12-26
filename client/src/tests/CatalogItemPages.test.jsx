@@ -89,7 +89,7 @@ describe('product page', () => {
     const summary = document.querySelector('.cd-slim');
     expect(summary.querySelector('.cd-slim-title').textContent).toBe(PRODUCT.title);
     expect(summary.querySelector('.cd-slim-pill').textContent).toBe('Template');
-    expect(summary.textContent).toContain(price ? 'by Jane Doe · ₹499 · Download after payment' : 'by Jane Doe · Free · Instant download after a quick email check');
+    expect(summary.textContent).toContain(price ? 'by Jane Doe · ₹499 · Download after payment' : 'by Jane Doe · Free · Instant download after a quick code check');
     const delivery = document.getElementById('product-delivery');
     expect(delivery.querySelectorAll('ol > li')).toHaveLength(count);
     expect(delivery.textContent.includes('Razorpay')).toBe(price > 0);
@@ -130,7 +130,7 @@ describe('product page counts', () => {
     const { unmount } = renderAt('/jane/products/brand-kit');
     await waitFor(() => expect(screen.getAllByText(/4 downloads/).length).toBeGreaterThan(0));
     expect(screen.queryByText(/4 sold/)).toBeNull();
-    expect(screen.getAllByText(/Instant download after a quick email check/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Instant download after a quick code check/).length).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/Download after verification/);
     unmount();
     getProductPublic.mockResolvedValue({ data: PRODUCT });
@@ -186,6 +186,6 @@ describe('one-hop redirects in the SPA', () => {
     getProductPublic.mockRejectedValue(Object.assign(new Error('nf'), { response: { status: 404 } }));
     resolveUsername.mockResolvedValueOnce({ data: { found: true, current: 'jane' } });
     renderAt('/jane/products/nope');
-    await waitFor(() => expect(screen.getByText('Product not found')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('This product isn’t available')).toBeTruthy());
   });
 });

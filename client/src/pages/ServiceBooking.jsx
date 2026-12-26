@@ -37,6 +37,7 @@ import CancellationPolicyNote from "../components/booking/CancellationPolicyNote
 import BillingStateInput from "../components/ui/BillingStateInput";
 import { toastError } from '../utils/toastError';
 import { closedReason } from '../utils/fetchError';
+import ListingError, { listingFailure } from '../components/common/ListingError';
 import HostPageClosed from '../components/common/HostPageClosed';
 import { slotPartsInTz } from '../utils/slotDeepLink';
 import Seo from '../components/common/Seo';
@@ -187,6 +188,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
   });
   const [showBilling, setShowBilling] = useState(false); // reveal optional billing address / GSTIN / notes
   const [pageClosed, setPageClosed] = useState(false);
+  const [failure, setFailure] = useState(null); // see ListingError
   const [errors, setErrors] = useState({}); // details form: { name, email, phone, state }
   const clearError = (key) => setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
   const [resendIn, setResendIn] = useOtpCooldown();
@@ -321,7 +323,7 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       } catch (err) {
         const closed = closedReason(err);
         if (closed) setPageClosed(closed);
-        else toast.error("Service not found");
+        else setFailure(listingFailure(err));
       } finally {
         setLoading(false);
       }
@@ -955,12 +957,14 @@ const ServiceBooking = ({ prefill = null, onConfirmed = null, onHostLoaded = nul
       </div>
     );
   if (pageClosed) return <HostPageClosed code={pageClosed} />;
-  if (!service)
+  // Inside a host's own website the widget stays small: a line, not our full 404 page.
+  if (!service && embedded && failure !== 'failed')
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-muted">Service not found</p>
+        <p className="text-muted">This service isn’t available</p>
       </div>
     );
+  if (!service) return <ListingError failure={failure} what="service" username={profileSlug} />;
 
   // Payment step is needed whenever there's an amount to pay: a paid service, OR
   // (interim fee-only mode) a ₹0 service that still owes the booking fee.

@@ -134,10 +134,10 @@ describe('ServiceBooking — loading/error', () => {
     expect(screen.getByText(/setting up your booking/i)).toBeTruthy();
   });
 
-  test('shows "Service not found" when API fails', async () => {
+  test('says the service did not load when the API fails', async () => {
     getServiceBySlug.mockRejectedValueOnce(new Error('Not found'));
     renderAt();
-    await screen.findByText(/service not found/i);
+    await screen.findByText(/service didn’t load/i);
   });
 });
 

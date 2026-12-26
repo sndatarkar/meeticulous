@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ListVideo, Lock } from "lucide-react";
 import toast from "react-hot-toast";
-import RenamedHostRedirect from "../components/common/RenamedHostRedirect";
+import ListingError, { listingFailure } from "../components/common/ListingError";
 import Seo from "../components/common/Seo";
 import OtpSlots, { useOtpAnswer } from "../components/common/OtpSlots";
 import { useOtpCooldown } from "../components/ui/OtpVerification";
@@ -72,6 +72,7 @@ export default function CourseCheckout() {
 
   const [course, setCourse] = useState(null);
   const [pageClosed, setPageClosed] = useState(false);
+  const [failure, setFailure] = useState(null); // see ListingError
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState("details"); // details | code | payment
   const [payState, setPayState] = useState(null); // opening | null (closed / failed)
@@ -117,7 +118,7 @@ export default function CourseCheckout() {
           } catch { /* not owned: checkout as normal */ }
         }
       } catch (err) {
-        if (live) { setCourse(null); setPageClosed(closedReason(err)); }
+        if (live) { setCourse(null); setPageClosed(closedReason(err)); setFailure(listingFailure(err)); }
       } finally {
         if (live) setLoading(false);
       }
@@ -144,13 +145,7 @@ export default function CourseCheckout() {
   if (loading) return <div className="py-20 text-center text-muted">Loading…</div>;
   // A buyer with access has already been sent to /enrolled; nothing is sold here.
   if (pageClosed || course?.page_closed) return <HostPageClosed code={pageClosed || course.closed_code} />;
-  if (!course) {
-    return (
-      <RenamedHostRedirect username={username}>
-        <div className="py-20 text-center text-muted">Course not found</div>
-      </RenamedHostRedirect>
-    );
-  }
+  if (!course) return <ListingError failure={failure} what="course" username={username} />;
 
   const host = course.profiles || {};
   const hostName = host.name || username;

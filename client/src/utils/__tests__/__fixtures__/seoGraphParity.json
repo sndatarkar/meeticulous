@@ -2331,7 +2331,7 @@
           "key": "access",
           "heading": "How access works",
           "steps": [
-            "Sign in or verify your email at checkout.",
+            "Sign in at checkout with the code we send you.",
             "Buy the course once, paying securely through Razorpay.",
             "Every lesson unlocks on the course page straight away.",
             "The course stays in your account under My courses, so you can watch it anytime."
@@ -2608,7 +2608,7 @@
           "key": "access",
           "heading": "How access works",
           "steps": [
-            "Sign in or verify your email at checkout.",
+            "Sign in at checkout with the code we send you.",
             "Buy the course once, paying securely through Razorpay.",
             "Every lesson unlocks on the course page straight away.",
             "The course stays in your account under My courses, so you can watch it anytime."
@@ -2690,7 +2690,7 @@
           "heading": "How access works",
           "steps": [
             "Enter your details and the Google email to share the folder with.",
-            "If you are signed out, verify your email with the code we send.",
+            "If you are signed out, sign in with the code we send you.",
             "Pay securely with UPI, card or netbanking through Razorpay.",
             "Priya Sharma shares the Drive folder with that Google email.",
             "Open it any time from Your courses."

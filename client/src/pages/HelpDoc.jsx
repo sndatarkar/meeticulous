@@ -61,8 +61,8 @@ const HelpDoc = () => {
             <li><Link to="/" className="hover:text-gray-700">Home</Link></li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link to="/help/docs" className="inline-flex items-center gap-1.5 hover:text-gray-700">
-                <ArrowLeft size={15} /> Help
+              <Link to="/help/docs" className="hover:text-gray-700">
+                Help
               </Link>
             </li>
             <li aria-hidden="true">/</li>
