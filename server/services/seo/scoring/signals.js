@@ -39,6 +39,7 @@ function bodyFrom(page) {
       images: cm.images || [],
       wordCount: cm.wordCount || 0,
       bodyText: cm.bodyText || '',
+      faqs: cm.faqs || [],
       // Host/service rows persisted before the crawler flattened carry the prerender
       // { @graph } wrapper as a single node — flatten here so they score correctly too.
       jsonLd: flattenJsonLd(raw.jsonLd || []),
@@ -145,6 +146,7 @@ function extract(page, { gsc = null, queries = [], robots = {} } = {}) {
     wordCount: body.wordCount,
     bodyText: body.bodyText,
     bodySource: body.source,
+    faqs: body.faqs || [],
     jsonLd: body.jsonLd, jsonLdTypes, hasEntitySchema, hasInvalidJsonLd,
     externalCitations, author, hasAuthor: !!author,
     sameAs, hasSameAs: sameAs.length > 0,
@@ -156,6 +158,8 @@ function extract(page, { gsc = null, queries = [], robots = {} } = {}) {
     extractable: body.wordCount >= 40,
     gsc, queries,
     intentCoverage,
+    queryCount: topQueries.length,
+    queryImpressions: topQueries.reduce((n, q) => n + (q.impressions || 0), 0),
     // crawler access (default true when robots map absent — fail open)
     robots: {
       googlebot: robots.googlebot !== false,
