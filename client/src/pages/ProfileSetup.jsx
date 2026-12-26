@@ -24,8 +24,7 @@ import {
   DEFAULT_COVER_IMAGE,
 } from "../utils/themeUtils";
 import {
-  PageHeader, Card, Button, FormField, Input, Select, StickyActionBar, Tabs, cn,
-} from "../components/dashboard/ui";
+  PageHeader, Card, Button, FormField, Input, Select, StickyActionBar, Tabs, cn, FieldError, useFieldErrors } from "../components/dashboard/ui";
 import { PageHeading as PageHeadingV2, SubNav } from "../components/dashboard/ui/v2";
 import { SETTINGS_NAV } from "./dashboardNav";
 import GuestReviewsSwitch from "../components/dashboard/GuestReviewsSwitch";
@@ -353,10 +352,11 @@ const ProfileSetup = ({ embedded = false } = {}) => {
   // Commit one inline-edited field into form state (the Save bar persists it).
   const commitField = (key, v) => { setForm((f) => ({ ...f, [key]: v })); setDirty(true); };
 
+  // Name is required — inline edit has no HTML `required`, so guard here.
+  const fields = useFieldErrors(() => ({ 'ps-name': !form.name.trim() && 'Please add your name.' }));
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // Name is required — inline edit has no HTML `required`, so guard here.
-    if (!form.name.trim()) { toast.error('Please add your name.'); return; }
+    if (fields.stop()) return;
     setLoading(true);
     try {
       // Strip any non-http(s) scheme (javascript:, data:, …) before persisting —
@@ -491,7 +491,7 @@ const ProfileSetup = ({ embedded = false } = {}) => {
                 </button>
 
                 {/* Name + KYC verified tick — sit next to the avatar, under the cover */}
-                <div className="flex min-w-0 flex-1 items-center gap-2 pb-1">
+                <div id="ps-name" className="flex min-w-0 flex-1 flex-wrap items-center gap-2 pb-1">
                   <InlineField inline value={form.name} onCommit={(v) => commitField('name', v)}
                     placeholder="Your name" label="Host name" maxLength={80}
                     textClass="text-xl font-bold text-ink" inputClass="text-xl font-bold" />
@@ -507,6 +507,7 @@ const ProfileSetup = ({ embedded = false } = {}) => {
                       <Check className="h-3.5 w-3.5" strokeWidth={3} />
                     </button>
                   )}
+                  <FieldError id="ps-name" message={fields.error('ps-name')} className="basis-full" />
                 </div>
               </div>
 

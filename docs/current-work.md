@@ -5,6 +5,15 @@
 _Last updated: 2026-12-24_
 
 
+## Form errors sit under their field — 2026-12-26
+
+> **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
+
+- One shared piece: `useFieldErrors` in `components/dashboard/ui/fieldErrors.jsx`. On Save, every wrong field shows its reason under it and the page goes to the first one. Each error leaves as soon as its field is right.
+- Used by the service, course, product and tier editors, Your page, Reviews, Account settings, Profile setup, the signup service step, coupons, and the guest profile, feedback and review forms. `tests/fieldErrors.test.jsx` fails if one of them goes back to pop-ups.
+- The forms are `noValidate`: the browser's own checks (min, max, link) are read by the hook and shown under the field too.
+- Still a pop-up, on purpose: picking an image that is too big, working hours, and problems that are not about one field.
+
 ## Checkout code boxes and phone check — 2026-12-25
 
 > **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.

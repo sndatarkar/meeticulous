@@ -18,7 +18,7 @@ import { formatInr } from '../../utils/membershipPricing';
 import { passView } from '../../utils/memberPass';
 import { PASS_FAMILIES, passStyleFor } from '../../utils/passStyles';
 import { useAuth } from '../../context/AuthContext';
-import { FormField, Input, Textarea, ConfirmSheet, cn } from '../../components/dashboard/ui';
+import { FormField, Input, Textarea, ConfirmSheet, cn, FieldError, FieldErrors, useFieldErrors } from '../../components/dashboard/ui';
 import { EditorPage, EditorSection, KeptError, KeptSkeleton, IconAction, quietBtn } from './KeptKit';
 import useFormDraft from '../../hooks/useFormDraft';
 import { Toggle } from '../../components/dashboard/ui/v2';
@@ -115,6 +115,21 @@ export default function TierEditor() {
     name: `tier:${isEdit ? `edit:${id}` : 'new'}`, base, value: form, restore: setForm, ready: !previewOnly && status === 'ready',
   });
   const cancel = () => { if (!previewOnly) draft.clear(); navigate(back); };
+  const fields = useFieldErrors(() => {
+    const paid = form.type === 'paid';
+    const price = Number(form.price_inr);
+    const yearly = paid && form.price_inr_yearly !== '' ? Number(form.price_inr_yearly) : null;
+    return {
+      'tier-name': !form.name.trim() && 'Give the tier a name',
+      'tier-price': paid && !(price > 0) && 'Set a monthly price for the paid tier',
+      'tier-price-yearly': yearly != null && price > 0 && !(yearly > price && yearly < price * 12)
+        && `Yearly price must be between one month and 12 months (under ₹${(price * 12).toLocaleString('en-IN')})`,
+      'tier-desc': !form.description.trim() && 'Add a tier description.',
+      'tier-perks': form.benefits
+        ? !form.benefits.some((b) => b.text.trim()) && 'Add at least one benefit.'
+        : !form.perks.some((p) => p.trim()) && 'Add at least one perk.',
+    };
+  });
 
   if (!on || status === 'noProgram' || status === 'full') return <Navigate to={back} replace />;
 
@@ -142,14 +157,7 @@ export default function TierEditor() {
       // On edit, only a colour the host changed: a locked tier refuses anything else.
       ...((!isEdit || selected !== original) && { pass_colourway: selected }),
     };
-    if (!payload.name) { toast.error('Give the tier a name'); return; }
-    if (form.type === 'paid' && !(payload.price_inr > 0)) { toast.error('Set a monthly price for the paid tier'); return; }
-    if (!payload.description) { toast.error('Add a tier description.'); return; }
-    if (form.benefits ? !written.length : !payload.perks.length) { toast.error(form.benefits ? 'Add at least one benefit.' : 'Add at least one perk.'); return; }
-    if (payload.price_inr_yearly != null && !(payload.price_inr_yearly > payload.price_inr && payload.price_inr_yearly < payload.price_inr * 12)) {
-      toast.error(`Yearly price must be between one month and 12 months (under ₹${(payload.price_inr * 12).toLocaleString('en-IN')})`);
-      return;
-    }
+    if (fields.stop(e.currentTarget)) return;
     setSaving(true);
     try {
       if (isEdit) await updateMembershipTier(id, payload);
@@ -243,7 +251,8 @@ export default function TierEditor() {
   );
 
   return page(<>
-    <form id="tier-form" onSubmit={handleSubmit} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(360px,1.25fr)]">
+    <FieldErrors value={fields}>
+    <form id="tier-form" onSubmit={handleSubmit} noValidate onInput={fields.onInput} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(360px,1.25fr)]">
       <EditorSection title="Tier">
         {!isEdit && (
           <div>
@@ -322,11 +331,12 @@ export default function TierEditor() {
 
       {form.benefits ? (
         <EditorSection title="Benefits *" sub="Each tier also gets everything in the cheaper ones, so write a benefit once.">
-          <BenefitRows rows={form.benefits} entitlements={entitlements} paid={form.type === 'paid'} onChange={(benefits) => set('benefits', benefits)} />
+          <div id="tier-perks"><BenefitRows rows={form.benefits} entitlements={entitlements} paid={form.type === 'paid'} onChange={(benefits) => set('benefits', benefits)} /></div>
+          <FieldError id="tier-perks" />
         </EditorSection>
       ) : (
       <EditorSection title="Perks *" sub="Add at least one perk.">
-        <ul className="flex flex-col gap-2">
+        <ul id="tier-perks" className="flex flex-col gap-2">
           {form.perks.map((p, i) => (
             <li key={i} className="flex items-center gap-1">
               <Input required={i === 0 && !form.perks.some(perk => perk.trim())} aria-label={`Perk ${i + 1}`} maxLength={200} placeholder="e.g. Monthly group call" value={p} onChange={(e) => setPerk(i, e.target.value)} />
@@ -334,6 +344,7 @@ export default function TierEditor() {
             </li>
           ))}
         </ul>
+        <FieldError id="tier-perks" />
         {form.perks.length < MAX_PERKS && (
           <button type="button" onClick={addPerk} className={quietBtn}><Plus className="h-4 w-4" strokeWidth={2.4} /> Add perk</button>
         )}
@@ -349,6 +360,7 @@ export default function TierEditor() {
           onChange={visible => set('status', visible ? 'live' : 'draft')} />
       </section>
     </form>
+    </FieldErrors>
     <ConfirmSheet open={confirmDelete} danger title="Delete tier?"
       message={`"${form.name}" will be removed.`} confirmLabel="Delete" onConfirm={doDelete} onClose={() => setConfirmDelete(false)} />
     <ConfirmSheet open={!!offerArchive} title="Archive it instead?"

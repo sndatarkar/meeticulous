@@ -6,6 +6,7 @@ import AccountModeToggle from "../components/common/AccountModeToggle";
 import { PageHeading, Panel, cn } from "../components/dashboard/ui/v2";
 import toast from "react-hot-toast";
 import { btnPrimary, btnQuiet, btnSoft, ring } from "./guest/GuestKit";
+import useFieldErrors, { FieldError } from "../components/dashboard/ui/fieldErrors";
 
 // /user/profile — guest profile: view + edit (Kept).
 // Editable: name, profile photo, date of birth. Email and verified phone are
@@ -73,8 +74,9 @@ const CustomerProfile = () => {
     }
   };
 
+  const fields = useFieldErrors(() => ({ "cp-name": !form.name.trim() && "Name cannot be empty." }));
   const onSave = async () => {
-    if (!form.name.trim()) return toast.error("Name cannot be empty.");
+    if (fields.stop()) return;
     setSaving(true);
     try {
       const { data } = await updateMe({
@@ -128,9 +130,12 @@ const CustomerProfile = () => {
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <Field label="Full name">
-              <input className={inputCls} disabled={!editing} value={form.name} onChange={set("name")} placeholder="Your name" />
-            </Field>
+            <div>
+              <Field label="Full name">
+                <input {...fields.mark("cp-name")} className={inputCls} disabled={!editing} value={form.name} onChange={set("name")} placeholder="Your name" />
+              </Field>
+              <FieldError id="cp-name" message={fields.error("cp-name")} />
+            </div>
             <Field label="Phone number" hint="verified identity · can't be changed here">
               <input className={inputCls} disabled value={form.phone} placeholder="—" inputMode="tel" />
             </Field>
