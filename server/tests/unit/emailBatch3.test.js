@@ -22,8 +22,8 @@ const NO_MASCOT = [
 const tpl = (key) => TEMPLATES.find((t) => t.event_key === key);
 const render = (key, data = {}) => renderEmail(tpl(key), { data: { ...fixtures, ...data }, user, settings });
 
-test('the batch is the 44 planned emails and the weekly summary', () => {
-  expect(BATCH_3).toHaveLength(45);
+test('the batch is the 44 planned emails, the free first booking and the weekly summary', () => {
+  expect(BATCH_3).toHaveLength(46);
 });
 
 describe.each(BATCH_3)('%s', (key) => {
@@ -63,4 +63,11 @@ describe('weekly summary', () => {
 
 test('the founder\'s notes keep his photo signature', () => {
   for (const key of ['GUEST_WELCOME', 'PRO_UPGRADE_FOUNDER']) expect(render(key).html).toMatch(/<img[^>]*alt="Shubham"/);
+});
+
+test('the free first booking names WhatsApp days only when they are real', () => {
+  expect(render('MILESTONE_FIRST_FREE_BOOKING').html).toContain('For the next 14 days');
+  const { html, missing } = render('MILESTONE_FIRST_FREE_BOOKING', { reminder_days: '' });
+  expect(missing).toEqual([]);
+  expect(html).not.toMatch(/WhatsApp|unless you move to Pro/);
 });

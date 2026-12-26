@@ -453,16 +453,33 @@ const TEMPLATES = [
     // PRO_TASTE_STARTED now sends the in-app bell only — the Pro Taste gift is
     // announced here, in Shubham's voice. ENDING and ENDED keep their own emails.
     event_key: 'MILESTONE_FIRST_BOOKING', audience: 'all', category: 'Badge', sender_key: 'shubham',
-    name: 'Milestone — First Booking', subject: 'Your first booking on Meeticulous!',
+    name: 'Milestone — First Paid Booking', subject: 'Your first paid booking on Meeticulous!',
     preview_text: 'A note from Shubham, and Pro reminders are on us for 14 days.',
     email_category: 'Achievement Unlocked',
     email_reason: 'You received this email because you reached a booking milestone on Meeticulous.',
     html_content:
-      life() + top('Your first booking is in, {{first_name}}', 'This is the start of something. Someone found you on Meeticulous, and they chose you. That matters.') +
+      life() + top('Your first paid booking is in, {{first_name}}', 'This is the start of something. Someone found you on Meeticulous, and they chose you. That matters.') +
       mascot('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, cheering', 'On us for 14 days', 'From today your guests get WhatsApp reminders and you both get reschedule alerts. That is Pro, on us.') +
       para('After that they switch to email unless you go Pro.') + CTA +
       para('Nothing to do right now. Go run the booking. Hit reply any time, I read these.') + C.signOff('Shubham', 'Founder, Meeticulous'),
     cta_label: 'Keep WhatsApp reminders with Pro', cta_url: '{{dashboard_url}}/upgrade?src=first_booking',
+  },
+
+  {
+    // The same note for a host whose first booking is free. A host gets one of the two, never
+    // both (services/firstBookingEmail.js). reminder_days is filled only when the WhatsApp
+    // reminders really start with this booking.
+    event_key: 'MILESTONE_FIRST_FREE_BOOKING', audience: 'all', category: 'Badge', sender_key: 'shubham',
+    name: 'Milestone — First Booking (free)', subject: 'Your first booking on Meeticulous',
+    preview_text: 'A note from Shubham, and what happens next.',
+    email_category: 'Achievement Unlocked',
+    email_reason: 'You received this email because you reached a booking milestone on Meeticulous.',
+    html_content:
+      life() + top('Your first booking is in, {{first_name}}', 'Someone picked a time with you: {{service_name}}, {{booking_date}} at {{booking_time}}. The first one is the hardest to get.') +
+      mascot('ankur-pal-celebrate', 'Ankur and Pal, Meeticulous mascots, cheering', 'What happens next', 'We remind you and your client 24 hours and 1 hour before the session.') +
+      `{{#reminder_days}}${para('For the next {{reminder_days}} days your clients get those reminders on WhatsApp too. After that they come by email, unless you move to Pro.')}{{/reminder_days}}` + CTA +
+      para('You don\'t need to do anything now. If something about the booking looks wrong, reply to this email. I read these.') + C.signOff('Shubham', 'Founder, Meeticulous'),
+    cta_label: 'See your booking', cta_url: '{{dashboard_url}}/bookings',
   },
 
   {

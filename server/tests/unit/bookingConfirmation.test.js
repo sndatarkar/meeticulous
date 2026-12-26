@@ -170,3 +170,11 @@ test.each([['paid', 500, 1], ['free', 0, 0]])('first booking of any kind, %s boo
   await sendBookingConfirmation({ bookingId: 'b1' });
   expect(spy).toHaveBeenCalledTimes(times);
 });
+
+// Same rule for the congratulation email: a free booking sent its own in createBooking.
+test.each([['paid', 500, 1], ['free', 0, 0]])('first booking email, %s booking', async (_n, customer_total, times) => {
+  const spy = jest.spyOn(require('../../services/firstBookingEmail'), 'sendFirstBookingEmail').mockResolvedValue({});
+  mockDb(baseBooking({ customer_total }));
+  await sendBookingConfirmation({ bookingId: 'b1' });
+  expect(spy).toHaveBeenCalledTimes(times);
+});

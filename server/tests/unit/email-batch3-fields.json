@@ -41,6 +41,7 @@
   "MILESTONE_10_BOOKINGS": ["milestone_value","first_name","dashboard_url"],
   "MILESTONE_50_BOOKINGS": ["milestone_value","dashboard_url"],
   "MILESTONE_FIRST_BOOKING": ["first_name","dashboard_url"],
+  "MILESTONE_FIRST_FREE_BOOKING": ["first_name","service_name","booking_date","booking_time","reminder_days","dashboard_url"],
   "PRO_TASTE_STARTED": ["first_name","taste_ends_on","link"],
   "PRO_UPGRADE_CLIENTS": ["first_name","upgrade_url"]
 }
