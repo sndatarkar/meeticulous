@@ -11,6 +11,7 @@ import { ConfirmHost } from '../admin/ui/ConfirmDialog';
 import { DetailHost } from '../admin/ui/DetailPanel';
 import { useAdminTheme } from '../admin/useAdminTheme';
 import { adminOpsSummary } from '../../services/api';
+import { analytics } from '../../services/analytics';
 
 // SECURITY: Admin session is completely isolated in 'bas_admin' localStorage key.
 // Guard checks type === 'admin' — a vendor/user session cannot pass this check.
@@ -33,6 +34,9 @@ const AdminLayout = ({ children }) => {
   if (!isValidAdminSession(session)) {
     return <Navigate to="/backstage" replace />;
   }
+
+  // Past the guard = staff: keep this browser's visits out of the visitor numbers.
+  useEffect(() => { analytics.markTeam(); }, []);
 
   const [mobileOpen,  setMobileOpen]  = useState(false);
   const [theme, toggleTheme] = useAdminTheme();

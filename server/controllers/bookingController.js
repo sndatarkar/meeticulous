@@ -925,6 +925,8 @@ const createBooking = async (req, res) => {
         // Last-minute booking (start sooner than a reminder lead-time): fire the
         // catch-up reminder the 5-min cron's band would otherwise miss.
         await fireDueReminders({ ...booking, services: service }, host);
+        // First booking ever? One congratulation, after the confirmation itself.
+        await require("../services/firstBookingEmail").sendFirstBookingEmail({ host, booking, emailData });
       });
     }
 

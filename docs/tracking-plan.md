@@ -24,7 +24,7 @@ the person on login (`identify` in `client/src/context/AuthContext.jsx`).
 | Server | `server/utils/trackServer.js` | Money + acquisition (`booking_paid`, `subscription_purchased`, `user_registered`, `host_first_booking`, …). Fans to PostHog, GA4 MP, Meta CAPI. **Owns** these in PostHog. |
 | API interceptor | `client/src/services/analytics/apiActions.js` | Every logged-in **write**: a named event for funnel actions, `app_action` for the rest, `app_action_failed` on 4xx/5xx. Redesign-proof: keyed to API routes, not buttons. |
 | Page components | `analytics.track(EVENTS.X)` | Intent that never reaches the API (views, CTA clicks, shares). |
-| Router | `AnalyticsBridge.jsx` | `$pageview` + `page_viewed` on every route. |
+| Router | `AnalyticsBridge.jsx` | `$pageview` + `page_viewed` on every route. GA4 gets one event per page, `page_view`; it is not sent `page_viewed`. |
 
 Event names live in **one file**: `client/src/services/analytics/events.js`
 (snake_case, `object_action`). Unknown names warn in dev.
@@ -83,6 +83,37 @@ Never tracked: `/admin*`, auth + OTP, payment verification, request/response bod
 3. **Guest booking**: `service_viewed` → `booking_started` → `booking_slot_picked`
    → `checkout_started` → `booking_paid`.
 4. **Friction**: `app_action_failed` by `route` × `status`, weekly.
+
+## Team traffic
+
+Visits by our own team are marked, so they do not mix with real visitors. The mark is on the
+browser (`mt_team` = `1` in localStorage), not the IP address, because mobile addresses change.
+It is a plain on/off note with no id, so it needs no consent.
+Code: `services/analytics/team.js`.
+
+A browser gets marked when:
+
+- a staff member is signed in and opens any admin page (`/super-dashboard` or `/admin/...`). Opening the `/backstage` login page, or being refused, does not mark it.
+- someone opens `https://meeticulous.com/?mt_team=1`. Use this for testers. Do it once in each browser and on each phone.
+
+`https://meeticulous.com/?mt_team=0` removes the mark. Signing out does not. A staff browser is marked again the next time it opens an admin page. Do not share a link that has `mt_team=1` in it: it marks whoever opens it.
+
+What the mark does:
+
+| Tool | Marked browser |
+|---|---|
+| GA4 | Events are still sent, with `traffic_type: internal`. GA4 does the filtering. |
+| Our own counter (numbers hosts see) | Gets no events. |
+| PostHog, Meta Pixel, Clarity, GTM | No change. |
+
+GA4 events sent by our server (sales, sign-ups) do not carry the mark.
+
+GA4 steps (founder, one time):
+
+1. Open Admin > Data collection and modification > Data filters.
+2. Open "Internal Traffic". If it is missing, create an Internal traffic filter: Exclude, `traffic_type` value `internal`. Keep it in **Testing**.
+3. For one week, check the "Test data filter name" dimension in reports. It should show our own visits and nobody else's. New settings can take 24 to 36 hours to show.
+4. If it looks right, set the filter to **Active**. An active filter drops the data for good: it cannot be brought back, and old data is not changed.
 
 ## Session replay
 
@@ -147,3 +178,4 @@ No tool receives a raw address, query string or service title. `services/analyti
    named event in `apiActions.js` only if a funnel needs it.
 2. Never put service names, free text, email, phone, PAN, bank or DOB in event props or person props.
 3. New event → add to `events.js` and this page in the same PR.
+4. GA4 reads event props named `source`, `medium`, `campaign`, `term` or `content` as the visitor's traffic source. `adapters/ga4.js` sends them to GA4 as `event_source`, `event_medium` and so on; every other tool gets the plain name. It also sends the outside referrer only with the first page GA4 hears of in a page load; later pages name the page before on our site. A return from Google sign-in, LinkedIn sign-in or Search Console is sent as our own site.

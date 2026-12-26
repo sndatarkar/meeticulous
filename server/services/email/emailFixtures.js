@@ -16,7 +16,7 @@ const data = {
   booking_date: 'Mon, 16 Feb 2026', booking_time: '10:15 AM', booking_tz: 'IST', booking_ref: '1A2B3C4D',
   service_name: 'Career Direction Consultation', vendor_name: 'Aastha Rao', user_name: 'Naman',
   guest_first_name: 'Naman', reviewer_first_name: 'Riya',
-  plan_name: 'Pro', expiry_date: '1 Mar 2026', end_date: '1 Mar 2026', taste_ends_on: '1 Mar 2026',
+  plan_name: 'Pro', expiry_date: '1 Mar 2026', end_date: '1 Mar 2026', taste_ends_on: '1 Mar 2026', reminder_days: '14',
   commission_pct: 9, crm_limit: 50,
   badge_name: 'Top Pick', badge_description: 'Awarded for consistently great sessions.',
   milestone_value: '10', verification_status: 'approved', status_label: 'Reviewing',

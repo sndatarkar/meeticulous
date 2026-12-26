@@ -59,6 +59,8 @@ test('bellFor states the host\'s real length', () => {
   const { bellFor } = require('../../services/proTasteNudges');
   expect(bellFor('started', { endsOn: '1 Feb', tasteDays: 14 }).title).toBe('WhatsApp reminders are on for 14 days');
   expect(bellFor('started', { endsOn: '1 Feb', tasteDays: 60 }).title).toBe('WhatsApp reminders are on for 60 days');
+  // Reschedule alerts are Pro-only (planService.rescheduleNotifyForPlan): never part of the free days.
+  expect(bellFor('started', { endsOn: '1 Feb', tasteDays: 14 }).body).toBe("Your guests get WhatsApp reminders until 1 Feb. That's Pro, on us.");
 });
 
 test('ending stage: bell + email/WhatsApp once, then deduped', async () => {

@@ -8,8 +8,10 @@
  *
  * "Real host" = a public host (role host, verified, not banned, indexable, has a
  * username — the same rule as the sitemap and the directory host list) that the
- * host_activation view does NOT flag is_internal (team/demo heuristic, v3.161).
- * ponytail: is_internal is an email/name heuristic and misses team accounts on
+ * host_activation view does NOT flag is_test_account (email/name heuristic, v3.161).
+ * Not is_internal: since v3.291 that also covers our Supreme team accounts, and the
+ * founder decision of 2026-12-26 changed the admin counts only, not this list.
+ * ponytail: the heuristic misses team accounts on
  * personal emails; the threshold is what keeps those out today. Upgrade path: a
  * real profiles.is_demo column, read here.
  */
@@ -18,9 +20,12 @@ const { closedHosts } = require('../services/hostPage');
 
 const MIN_REAL_HOSTS_TO_INDEX_PROFESSION = 3;
 
-// Ids of hosts the host_activation view flags as internal (team/demo).
+// Ids of hosts the host_activation view flags as test accounts.
 async function fetchInternalHostIds() {
-  const { data, error } = await supabaseAdmin.from('host_activation').select('host_id').eq('is_internal', true);
+  const flagged = (col) => supabaseAdmin.from('host_activation').select('host_id').eq(col, true);
+  let { data, error } = await flagged('is_test_account');
+  // Before v3.291 is_internal IS the test-account rule.
+  if (error && /is_test_account/.test(error.message || '')) ({ data, error } = await flagged('is_internal'));
   if (error) throw error;
   return new Set((data || []).map((r) => r.host_id));
 }

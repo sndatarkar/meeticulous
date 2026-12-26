@@ -123,19 +123,29 @@ it('after boot, a navigation sends one view of the new page to each tool', () =>
   expect(sets.at(-1)[1].page_location).toBe(url('/about'));
 });
 
-it('AnalyticsBridge in StrictMode sends the landing page once, at the 4s boot', async () => {
+it('AnalyticsBridge in StrictMode sends GA4 one event per page: the landing page at the 4s boot, then each navigation', async () => {
   // Same module registry as the reset bus, so React and the router match the component.
-  const { render } = await import('@testing-library/react');
-  const { MemoryRouter } = await import('react-router-dom');
+  const { render, screen, fireEvent } = await import('@testing-library/react');
+  const { MemoryRouter, Link } = await import('react-router-dom');
   const { default: AnalyticsBridge } = await import('../../../components/common/AnalyticsBridge');
+  const { default: posthog } = await import('../adapters/posthog');
+  const { default: firstParty } = await import('../adapters/firstParty');
+  posthog.track.mockClear();
+  firstParty.track.mockClear();
   vi.useFakeTimers();
   returningVisitor();
-  render(<StrictMode><MemoryRouter initialEntries={['/pricing?utm_source=ig']}><AnalyticsBridge /></MemoryRouter></StrictMode>);
+  render(<StrictMode><MemoryRouter initialEntries={['/pricing?utm_source=ig']}><AnalyticsBridge /><Link to="/about">About</Link></MemoryRouter></StrictMode>);
   expect(window.gtag).toBeUndefined();
   vi.advanceTimersByTime(4000);
-  expect(pageViews()).toHaveLength(1);
-  expect(ga().filter((c) => c[1] === 'page_viewed')).toHaveLength(1);
+  expect(ga().map((c) => [c[1], c[2].path])).toEqual([['page_view', '/pricing']]);
   expect(fb()).toEqual([['track', 'PageView']]);
+
+  go('/about', 'About');
+  fireEvent.click(screen.getByText('About'));
+  expect(ga().map((c) => [c[1], c[2].path])).toEqual([['page_view', '/pricing'], ['page_view', '/about']]);
+  // Other tools keep page_viewed. (This PostHog stand-in has no pre-boot queue.)
+  expect(posthog.track.mock.calls).toEqual([['page_viewed', { path: '/about' }]]);
+  expect(firstParty.track.mock.calls).toEqual([['page_viewed', { path: '/pricing' }], ['page_viewed', { path: '/about' }]]);
 });
 
 it('accepting sends GA4 one view of the current page, with its campaign tags', () => {
@@ -183,4 +193,24 @@ it('refusing Analytics, or accepting Marketing only, sends GA4 nothing', () => {
   bus.analytics.setConsent(false);
   bus.analytics.setConsent({ analytics: false, marketing: true });
   expect(window.gtag).toBeUndefined();
+});
+
+it('GA4 gets our details as event_*, never as its own traffic source; other tools keep them', async () => {
+  returningVisitor();
+  const { default: posthog } = await import('../adapters/posthog');
+  const { default: firstParty } = await import('../adapters/firstParty');
+  const props = Object.freeze({ source: 'community_slot', medium: 'm', campaign: 'c', term: 't', content: 'x', utm_source: 'ig', service_id: 's1' });
+  const renamed = { event_source: 'community_slot', event_medium: 'm', event_campaign: 'c', event_term: 't', event_content: 'x', utm_source: 'ig', service_id: 's1' };
+  bus.analytics.track(bus.EVENTS.BOOKING_SLOT_PICKED, props); // waits for boot, sent with its page
+  bus.initAnalytics();
+  bus.analytics.track(bus.EVENTS.BOOKING_SLOT_PICKED, props);
+  bus.analytics.page(props);
+  const early = { page_location: url('/pricing?utm_source=ig&utm_campaign=launch'), page_referrer: '', page_title: 'Pricing' };
+  expect(ga()).toEqual([
+    ['event', 'booking_slot_picked', { ...renamed, ...early }],
+    ['event', 'booking_slot_picked', renamed],
+    ['event', 'page_view', renamed],
+  ]);
+  expect(posthog.track).toHaveBeenLastCalledWith('booking_slot_picked', props);
+  expect(firstParty.track).toHaveBeenLastCalledWith('booking_slot_picked', props);
 });
