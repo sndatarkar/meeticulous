@@ -148,14 +148,14 @@ const FAQ = [
 const TONE = `M0 30${Array.from({ length: 12 }, (_, n) => `q12.5 ${n % 2 ? 44 : -44} 25 0`).join('')}`;
 const NOISE = `M0 30${[14, -22, 9, 25, -18, -6, 21, -25, 12, 17, -20, 6, 24, -14, -23, 11, 19, -9, 22, -19, 8, -24, 15, 20, -12, -17, 23, 5, -21, 13].map((y, n) => `L${(n + 1) * 10 - 5} ${30 + y}`).join('')}L300 30`;
 function Signal({ clear, className = 'h-12 w-full', stroke }) {
-  return <svg aria-hidden="true" viewBox="0 0 300 60" preserveAspectRatio="none" className={className} fill="none"><path d={clear ? TONE : NOISE} stroke={stroke || (clear ? 'var(--ca-primary)' : '#94a3b8')} strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /></svg>;
+  return <svg aria-hidden="true" viewBox="0 0 300 60" preserveAspectRatio="none" className={className} fill="none"><path d={clear ? TONE : NOISE} stroke={stroke || (clear ? 'var(--ca-primary)' : 'color-mix(in srgb, var(--ca-ink) 42%, white)')} strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /></svg>;
 }
 /* A rotary knob; `turn` is where its pointer sits, in degrees. */
 function Knob({ turn = 0, size = 44, on = true }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 48 48" width={size} height={size} className="flex-shrink-0">
-      <circle cx="24" cy="24" r="21" fill="none" stroke={on ? 'var(--ca-accent)' : 'rgba(255,255,255,.45)'} strokeWidth="3.5" strokeDasharray="2 4.6" />
-      <circle cx="24" cy="24" r="15" fill={on ? '#fff' : 'rgba(255,255,255,.75)'} /><path d="M24 12v8" stroke="var(--ca-ink)" strokeWidth="3.6" strokeLinecap="round" transform={`rotate(${turn} 24 24)`} />
+      <circle cx="24" cy="24" r="21" fill="none" stroke={on ? 'var(--ca-accent)' : 'color-mix(in srgb, var(--mt-white) 45%, transparent)'} strokeWidth="3.5" strokeDasharray="2 4.6" />
+      <circle cx="24" cy="24" r="15" fill={on ? 'var(--mt-white)' : 'color-mix(in srgb, var(--mt-white) 75%, transparent)'} /><path d="M24 12v8" stroke="var(--ca-ink)" strokeWidth="3.6" strokeLinecap="round" transform={`rotate(${turn} 24 24)`} />
     </svg>
   );
 }
@@ -224,7 +224,7 @@ function ServicesTabs() {
               {...tabKeys(i, tab, SERVICE_GROUPS.length, setTab)}
               onClick={() => setTab(i)}
               className="flex items-center justify-center gap-3 rounded-full px-3 py-2 text-[14px] font-bold text-white transition-colors"
-              style={{ background: active ? 'var(--ca-primary)' : 'rgba(255,255,255,0.1)' }}
+              style={{ background: active ? 'var(--ca-primary)' : 'color-mix(in srgb, var(--mt-white) 10%, transparent)' }}
             >
               <Knob size={34} on={active} turn={active ? 40 : -110} /> {g.label}
             </button>
@@ -258,7 +258,7 @@ function StepsRail() {
         <path d="M0 60q75-110 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0" stroke="var(--ca-accent)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
       </svg>
       <StepScene steps={STEPS} artClass="h-[120px] !items-center" art={(i, s) => (
-        <span className="relative flex h-20 w-20 items-center justify-center rounded-full border-[6px]" style={{ background: 'var(--ca-primary)', borderColor: 'var(--ca-grey)', color: '#fff' }}><s.icon size={28} /></span>
+        <span className="relative flex h-20 w-20 items-center justify-center rounded-full border-[6px]" style={{ background: 'var(--ca-primary)', borderColor: 'var(--ca-grey)', color: 'var(--mt-white)' }}><s.icon size={28} /></span>
       )} />
     </div>
   );
@@ -314,7 +314,7 @@ function TestimonialSpotlight() {
               aria-pressed={active}
               className="flex h-11 w-11 items-center justify-center rounded-full text-sm font-bold transition-all"
               style={active
-                ? { background: 'var(--ca-primary)', color: '#fff', boxShadow: '0 0 0 3px color-mix(in srgb, var(--ca-primary) 25%, transparent)' }
+                ? { background: 'var(--ca-primary)', color: 'var(--mt-white)', boxShadow: '0 0 0 3px color-mix(in srgb, var(--ca-primary) 25%, transparent)' }
                 : { background: 'var(--ca-grey)', color: 'var(--ca-ink)' }}
             >
               {tt.name.replace('Dr. ', '').charAt(0)}
@@ -341,7 +341,7 @@ function FaqAccordion() {
           className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[color:var(--ca-ink)]"
         >
           {f.q}
-          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full" style={isOpen ? { background: 'var(--ca-primary)', color: '#fff' } : { background: TINT, color: 'var(--ca-primary)' }}><Bars heights={isOpen ? [45, 100, 65, 85] : [25, 25, 25, 25]} className="h-4" /></span>
+          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full" style={isOpen ? { background: 'var(--ca-primary)', color: 'var(--mt-white)' } : { background: TINT, color: 'var(--ca-primary)' }}><Bars heights={isOpen ? [45, 100, 65, 85] : [25, 25, 25, 25]} className="h-4" /></span>
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
@@ -529,8 +529,8 @@ export default function EntSpecialists() {
             <div className="relative mx-auto h-[172px] w-[172px]">
               {/* a level meter */}
               <svg aria-hidden="true" viewBox="0 0 172 172" className="absolute inset-0 h-full w-full" fill="none">
-                <circle cx="86" cy="86" r="82" fill="var(--ca-ink)" stroke="rgba(255,255,255,.35)" strokeWidth="3" />
-                <circle cx="86" cy="86" r="68" stroke="rgba(255,255,255,.55)" strokeWidth="9" strokeDasharray="2.5 7.4" pathLength="360" style={{ strokeDasharray: '2 7', strokeDashoffset: 0 }} transform="rotate(135 86 86)" />
+                <circle cx="86" cy="86" r="82" fill="var(--ca-ink)" stroke="color-mix(in srgb, var(--mt-white) 35%, transparent)" strokeWidth="3" />
+                <circle cx="86" cy="86" r="68" stroke="color-mix(in srgb, var(--mt-white) 55%, transparent)" strokeWidth="9" strokeDasharray="2.5 7.4" pathLength="360" style={{ strokeDasharray: '2 7', strokeDashoffset: 0 }} transform="rotate(135 86 86)" />
                 <path d={`M86 86m0-60v14`} stroke="color-mix(in srgb, var(--ca-accent) 60%, white)" strokeWidth="7" strokeLinecap="round" transform={`rotate(${[118, -118, -60, 40][i]} 86 86)`} />
               </svg>
               <span className="absolute inset-0 flex items-center justify-center font-heading text-3xl font-extrabold tracking-tight text-white">{v}</span>

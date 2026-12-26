@@ -38,7 +38,7 @@ const STEP_ICONS = [Link2, CreditCard, Timer];
 /* Rubber gym flooring: a dark mat with fine flecks. */
 export const RUBBER_FLOOR = {
   backgroundImage:
-    'radial-gradient(color-mix(in srgb, var(--v2-accent) 26%, transparent) 1.2px, transparent 1.6px), radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1.4px), radial-gradient(rgba(255,255,255,0.06) 1.5px, transparent 1.9px)',
+    'radial-gradient(color-mix(in srgb, var(--v2-accent) 26%, transparent) 1.2px, transparent 1.6px), radial-gradient(color-mix(in srgb, var(--mt-white) 9%, transparent) 1px, transparent 1.4px), radial-gradient(color-mix(in srgb, var(--mt-white) 6%, transparent) 1.5px, transparent 1.9px)',
   backgroundSize: '53px 47px, 31px 37px, 43px 29px',
   backgroundPosition: '7px 11px, 19px 5px, 29px 21px',
 };
@@ -48,7 +48,7 @@ function Plate({ size = 72, filled = false, children }) {
   return (
     <span
       className="relative flex flex-shrink-0 items-center justify-center rounded-full border-[3px]"
-      style={{ width: size, height: size, borderColor: INK, background: filled ? CTA : INK, color: '#fff' }}
+      style={{ width: size, height: size, borderColor: INK, background: filled ? CTA : INK, color: 'var(--mt-white)' }}
     >
       <span aria-hidden="true" className="absolute inset-[9%] rounded-full border border-white/35" />
       <span className="relative">{children}</span>
@@ -102,7 +102,7 @@ export function WorkoutMock({ mock }) {
             key={s.name} type="button" onClick={() => setActive(i)} aria-pressed={active === i}
             className="flex w-full items-center gap-3 rounded-md px-2 py-3 text-left transition-colors hover:bg-[color:var(--v2-wash)]"
           >
-            <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2" style={active === i ? { background: CTA, borderColor: CTA, color: '#fff' } : { borderColor: LINE }}>
+            <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2" style={active === i ? { background: CTA, borderColor: CTA, color: 'var(--mt-white)' } : { borderColor: LINE }}>
               {active === i && <Check size={14} />}
             </span>
             <span className="min-w-0 flex-1">
@@ -120,8 +120,8 @@ export function WorkoutMock({ mock }) {
           <button
             key={s.t} type="button" disabled={!s.open} onClick={() => setTime(s.t)} aria-pressed={time === s.t}
             className={`aspect-square rounded-full border-[3px] text-[12px] font-bold transition-colors ${s.open ? '' : 'cursor-not-allowed line-through'}`}
-            style={!s.open ? { borderColor: 'transparent', background: 'rgba(0,0,0,0.05)', color: 'rgba(0,0,0,0.5)' }
-              : time === s.t ? { borderColor: INK, background: INK, color: '#fff' } : { borderColor: LINE, background: 'var(--v2-wash)' }}
+            style={!s.open ? { borderColor: 'transparent', background: 'color-mix(in srgb, var(--v2-ink) 5%, transparent)', color: 'var(--page-muted)' }
+              : time === s.t ? { borderColor: INK, background: INK, color: 'var(--mt-white)' } : { borderColor: LINE, background: 'var(--v2-wash)' }}
           >
             {s.t}
           </button>
@@ -168,8 +168,8 @@ function Stopwatch({ pct, small = false, children }) {
       <svg aria-hidden="true" viewBox="0 0 160 176" className="absolute inset-0 h-full w-full" fill="none">
         <rect x="70" y="2" width="20" height="10" rx="4" fill={ACCENT} />
         <path d="M80 12v10M130 34l8-8" stroke={ACCENT} strokeWidth="6" strokeLinecap="round" />
-        <circle cx="80" cy="98" r="74" stroke="rgba(255,255,255,0.22)" strokeWidth="3" />
-        <circle cx="80" cy="98" r={r} stroke="rgba(255,255,255,0.45)" strokeWidth="5" strokeDasharray={`1.5 ${c / 60 - 1.5}`} />
+        <circle cx="80" cy="98" r="74" stroke="color-mix(in srgb, var(--mt-white) 22%, transparent)" strokeWidth="3" />
+        <circle cx="80" cy="98" r={r} stroke="color-mix(in srgb, var(--mt-white) 45%, transparent)" strokeWidth="5" strokeDasharray={`1.5 ${c / 60 - 1.5}`} />
         <circle cx="80" cy="98" r={r} stroke={ACCENT} strokeWidth="5" strokeDasharray={`${(c * pct) / 100} ${c}`} transform="rotate(-90 80 98)" />
       </svg>
       <span className={`absolute inset-x-0 top-[24px] flex h-[148px] items-center justify-center whitespace-nowrap font-heading font-extrabold text-white ${small ? 'text-lg' : 'text-2xl'}`}>{children}</span>
@@ -181,11 +181,11 @@ function Stopwatch({ pct, small = false, children }) {
 function SetRow({ n, done, children }) {
   return (
     <li className="flex items-start gap-4 border-t-2 py-4 first:border-t-0" style={{ borderColor: LINE }}>
-      <span aria-hidden="true" className="w-11 flex-shrink-0 pt-0.5 text-[13px] font-bold" style={{ color: done ? 'var(--v2-accent-ink)' : 'rgba(0,0,0,0.6)' }}>Set {n}</span>
+      <span aria-hidden="true" className="w-11 flex-shrink-0 pt-0.5 text-[13px] font-bold" style={{ color: done ? 'var(--v2-accent-ink)' : 'var(--page-muted)' }}>Set {n}</span>
       <span className={`flex-1 text-[14.5px] leading-relaxed ${done ? 'text-black/80' : 'text-black/60'}`}>{children}</span>
       <span
         aria-hidden="true" className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg border-2"
-        style={done ? { background: CTA, borderColor: CTA, color: '#fff', borderRadius: 'var(--radius-input)' } : { borderColor: 'rgba(0,0,0,0.3)', color: 'rgba(0,0,0,0.6)', borderRadius: 'var(--radius-input)' }}
+        style={done ? { background: CTA, borderColor: CTA, color: 'var(--mt-white)', borderRadius: 'var(--radius-input)' } : { borderColor: 'color-mix(in srgb, var(--v2-ink) 30%, transparent)', color: 'var(--page-muted)', borderRadius: 'var(--radius-input)' }}
       >
         {done ? <Check size={15} /> : <X size={15} />}
       </span>
@@ -209,7 +209,7 @@ function PlateFaq({ items }) {
               >
                 <span
                   aria-hidden="true" className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-[3px] transition-colors duration-200"
-                  style={isOpen ? { background: CTA, borderColor: INK, color: '#fff' } : { background: 'var(--v2-wash)', borderColor: LINE, color: 'var(--v2-accent-ink)' }}
+                  style={isOpen ? { background: CTA, borderColor: INK, color: 'var(--mt-white)' } : { background: 'var(--v2-wash)', borderColor: LINE, color: 'var(--v2-accent-ink)' }}
                 >
                   {isOpen ? <Minus size={16} /> : <Plus size={16} />}
                 </span>
@@ -346,7 +346,7 @@ export default function FitnessSections({ data, wrap, Counter, routeStart }) {
               <Reveal key={log.title} delay={i * 0.08} className="h-full overflow-hidden rounded-2xl border-2 bg-white" style={{ borderColor: log.done ? INK : LINE }}>
                 <h3
                   className="flex items-center gap-3 px-6 py-4 font-heading text-[18px] font-bold sm:px-7"
-                  style={{ margin: 0, ...(log.done ? { background: INK, color: '#fff' } : { borderBottom: `2px solid ${LINE}`, color: 'rgba(0,0,0,0.65)' }) }}
+                  style={{ margin: 0, ...(log.done ? { background: INK, color: 'var(--mt-white)' } : { borderBottom: `2px solid ${LINE}`, color: 'var(--page-muted)' }) }}
                 >
                   <Dumbbell size={20} aria-hidden="true" style={{ color: log.done ? ACCENT : 'inherit' }} />{log.title}
                 </h3>

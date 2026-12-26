@@ -129,7 +129,7 @@ function Studs({ tone, small = false }) {
 }
 /* One vehicle of the toy train; the engine leads at step four. */
 function TrainCar({ i }) {
-  const wheel = (x, r = 17) => <g key={x}><circle cx={x} cy={121 - r} r={r} fill="var(--ca-ink)" /><circle cx={x} cy={121 - r} r={r / 2.6} fill="#fff" /></g>;
+  const wheel = (x, r = 17) => <g key={x}><circle cx={x} cy={121 - r} r={r} fill="var(--ca-ink)" /><circle cx={x} cy={121 - r} r={r / 2.6} fill="var(--mt-white)" /></g>;
   const tone = ['var(--ca-primary)', 'var(--ca-amber)', MIDTONE, 'var(--ca-primary)'][i];
   return (
     <svg viewBox="0 0 240 130" className="mx-auto block h-auto w-full max-w-[170px]">
@@ -142,17 +142,17 @@ function TrainCar({ i }) {
         </>
       ) : (
         <>
-          <path d="M150 14h30l-6 34h-18Z" fill="var(--ca-ink)" /><rect x="16" y="14" width="76" height="90" rx="12" fill="var(--ca-amber)" /><rect x="30" y="28" width="46" height="26" rx="6" fill="#fff" />
+          <path d="M150 14h30l-6 34h-18Z" fill="var(--ca-ink)" /><rect x="16" y="14" width="76" height="90" rx="12" fill="var(--ca-amber)" /><rect x="30" y="28" width="46" height="26" rx="6" fill="var(--mt-white)" />
           <path d="M84 46h112q28 0 28 29t-28 29H84Z" fill={tone} />{wheel(56, 22)}{wheel(128)}{wheel(184)}
         </>
       )}
-      <text x={i === 3 ? 156 : 120} y={i === 3 ? 80 : 87} textAnchor="middle" fontSize="28" fontWeight="800" fill={i === 1 || i === 2 ? 'var(--ca-ink)' : '#fff'} className="font-heading">{i + 1}</text>
+      <text x={i === 3 ? 156 : 120} y={i === 3 ? 80 : 87} textAnchor="middle" fontSize="28" fontWeight="800" fill={i === 1 || i === 2 ? 'var(--ca-ink)' : 'var(--mt-white)'} className="font-heading">{i + 1}</text>
     </svg>
   );
 }
 /* Toy bricks: tumbled, or stacked into a tower. */
 function Bricks({ good }) {
-  const c = good ? ['var(--ca-primary)', 'var(--ca-amber)', MIDTONE, 'var(--ca-ink)'] : ['#cbd5e1', '#e2e8f0', '#94a3b8', '#cbd5e1'];
+  const c = good ? ['var(--ca-primary)', 'var(--ca-amber)', MIDTONE, 'var(--ca-ink)'] : ['color-mix(in srgb, var(--ca-ink) 22%, white)', 'color-mix(in srgb, var(--ca-ink) 12%, white)', 'color-mix(in srgb, var(--ca-ink) 42%, white)', 'color-mix(in srgb, var(--ca-ink) 22%, white)'];
   const at = good ? [[70, 96, 0], [70, 66, 0], [70, 36, 0], [70, 6, 0]] : [[6, 92, -8], [96, 86, 24], [156, 94, -14], [58, 52, 38]];
   return <svg viewBox={good ? '40 0 128 128' : '0 10 236 120'} className={good ? 'h-[60px] w-[60px]' : 'h-[60px] w-[118px]'}>{at.map(([x, y, r], n) => <g key={n} transform={`translate(${x} ${y}) rotate(${r} 34 14)`}><path d="M10 0h14v6H10ZM44 0h14v6H44Z" fill={c[n]} /><rect y="5" width="68" height="25" rx="5" fill={c[n]} /></g>)}</svg>;
 }
@@ -160,7 +160,7 @@ const HANGERS = [Star, Moon, Cloud, Heart];
 /* Crayons standing up out of the box. */
 function Crayons({ pro }) {
   const tones = pro ? ['var(--ca-primary)', 'var(--ca-amber)', 'var(--ca-ink)', MIDTONE, 'var(--ca-accent)'] : [MIDTONE, SUN, TINT, MIDTONE, SUN];
-  return <svg aria-hidden="true" viewBox="0 0 200 56" className="absolute -top-[31px] left-1/2 h-9 w-[129px] -translate-x-1/2">{tones.map((t, n) => <g key={n} transform={`translate(${6 + n * 39} ${[8, 0, 12, 4, 10][n]})`}><path d="M9 0h14l7 18H2Z" fill={t} /><rect y="18" width="32" height="44" rx="4" fill={t} /><path d="M0 28h32" stroke="rgba(255,255,255,.7)" strokeWidth="4" /></g>)}</svg>;
+  return <svg aria-hidden="true" viewBox="0 0 200 56" className="absolute -top-[31px] left-1/2 h-9 w-[129px] -translate-x-1/2">{tones.map((t, n) => <g key={n} transform={`translate(${6 + n * 39} ${[8, 0, 12, 4, 10][n]})`}><path d="M9 0h14l7 18H2Z" fill={t} /><rect y="18" width="32" height="44" rx="4" fill={t} /><path d="M0 28h32" stroke="color-mix(in srgb, var(--mt-white) 70%, transparent)" strokeWidth="4" /></g>)}</svg>;
 }
 
 function CtaButton({ to, children, variant = 'solid', className = '' }) {

@@ -367,7 +367,7 @@ export default function Physiotherapists() {
               <span className="flex w-full flex-1 flex-col items-center rounded-3xl border-[6px] bg-white px-2.5 pb-4 pt-3.5 text-center sm:px-4 transition-colors duration-200 group-hover:bg-[color:var(--ca-cream)]" style={{ borderColor: i % 2 ? 'var(--ca-lime)' : 'var(--ca-primary)' }}>
                 <Move i={i} className="h-14 w-14" />
                 <span className="mt-2 block font-heading text-[15px] font-bold leading-snug sm:text-[16px]">{s.label}</span>
-                <span className="mt-1 block text-[13px] leading-relaxed text-slate-600">{s.desc}</span>
+                <span className="mt-1 block text-[13px] leading-relaxed text-neutral-600">{s.desc}</span>
               </span>
             )}
           </ServiceCards>

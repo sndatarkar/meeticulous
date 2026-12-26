@@ -156,25 +156,25 @@ const MIDTONE = 'color-mix(in srgb, var(--ca-primary) 45%, white)';
 const SOFT = { fill: MIDTONE };
 const CLINIC = [
   // skin consultation: a dermatoscope over a mole
-  <><path d="M8 62q16-8 32 0t32 0" /><circle cx="36" cy="30" r="20" fill="#fff" /><circle cx="36" cy="30" r="13" {...SOFT} /><circle cx="33" cy="31" r="4" fill="var(--ca-primary)" stroke="none" /><circle cx="41" cy="26" r="2" fill="var(--ca-primary)" stroke="none" /><path d="m51 44 15 15" strokeWidth="5" /></>,
+  <><path d="M8 62q16-8 32 0t32 0" /><circle cx="36" cy="30" r="20" fill="var(--mt-white)" /><circle cx="36" cy="30" r="13" {...SOFT} /><circle cx="33" cy="31" r="4" fill="var(--ca-primary)" stroke="none" /><circle cx="41" cy="26" r="2" fill="var(--ca-primary)" stroke="none" /><path d="m51 44 15 15" strokeWidth="5" /></>,
   // acne and pigmentation: a skin patch with spots and a drop of serum
-  <><path d="M10 40h44v12H10z" fill="#fff" /><path d="M10 52h44v14H10z" {...SOFT} /><path d="M16 40q4-7 8 0M36 40q4-7 8 0" fill="#fff" /><path d="M62 10q9 12 9 18a9 9 0 0 1-18 0q0-6 9-18Z" {...SOFT} /><path d="M22 59h.1M34 61h.1M45 58h.1" strokeWidth="4" /></>,
+  <><path d="M10 40h44v12H10z" fill="var(--mt-white)" /><path d="M10 52h44v14H10z" {...SOFT} /><path d="M16 40q4-7 8 0M36 40q4-7 8 0" fill="var(--mt-white)" /><path d="M62 10q9 12 9 18a9 9 0 0 1-18 0q0-6 9-18Z" {...SOFT} /><path d="M22 59h.1M34 61h.1M45 58h.1" strokeWidth="4" /></>,
   // anti-ageing and injectables: a fine syringe
-  <><path d="m24 40 20-20 14 14-20 20z" fill="#fff" /><path d="m31 33 14 14-7 7-14-14z" {...SOFT} /><path d="m51 27 12-12M57 9l12 12M31 47 12 66M21 37l20 20" /></>,
+  <><path d="m24 40 20-20 14 14-20 20z" fill="var(--mt-white)" /><path d="m31 33 14 14-7 7-14-14z" {...SOFT} /><path d="m51 27 12-12M57 9l12 12M31 47 12 66M21 37l20 20" /></>,
   // laser and hair removal: a handpiece firing at a hair
-  <><path d="m40 8 22 12-9 17-22-12z" fill="#fff" /><path d="m31 25 22 12-5 8-20-11z" {...SOFT} /><path d="m34 42-7 13M41 46l-6 11" strokeDasharray="1 5" /><path d="M8 66h64M20 66q-1-9 5-14M52 66q0-8 6-12" /></>,
+  <><path d="m40 8 22 12-9 17-22-12z" fill="var(--mt-white)" /><path d="m31 25 22 12-5 8-20-11z" {...SOFT} /><path d="m34 42-7 13M41 46l-6 11" strokeDasharray="1 5" /><path d="M8 66h64M20 66q-1-9 5-14M52 66q0-8 6-12" /></>,
   // cosmetic dermatology: a face with a glow
-  <><path d="M22 28q0-20 18-20t18 20v10q0 24-18 24T22 38Z" fill="#fff" /><path d="M22 30q12-1 18-12 6 11 18 12V26Q56 8 40 8T22 26Z" {...SOFT} /><path d="M31 37q2.5 2 5 0M44 37q2.5 2 5 0M34 48q6 5 12 0" /><path d="m68 8 2 5 5 2-5 2-2 5-2-5-5-2 5-2zM11 44l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="var(--ca-primary)" stroke="none" /></>,
+  <><path d="M22 28q0-20 18-20t18 20v10q0 24-18 24T22 38Z" fill="var(--mt-white)" /><path d="M22 30q12-1 18-12 6 11 18 12V26Q56 8 40 8T22 26Z" {...SOFT} /><path d="M31 37q2.5 2 5 0M44 37q2.5 2 5 0M34 48q6 5 12 0" /><path d="m68 8 2 5 5 2-5 2-2 5-2-5-5-2 5-2zM11 44l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="var(--ca-primary)" stroke="none" /></>,
   // teledermatology: the doctor on a phone
-  <><rect x="21" y="5" width="38" height="64" rx="8" fill="#fff" /><path d="M27 58q2-15 13-15t13 15z" {...SOFT} /><circle cx="40" cy="31" r="9" {...SOFT} /><path d="M37 63h6M36 11h8" /></>,
+  <><rect x="21" y="5" width="38" height="64" rx="8" fill="var(--mt-white)" /><path d="M27 58q2-15 13-15t13 15z" {...SOFT} /><circle cx="40" cy="31" r="9" {...SOFT} /><path d="M37 63h6M36 11h8" /></>,
 ];
 
 /* The four products of the routine, in step order. */
 const ROUTINE = [
-  <><path d="M44 18h22v8H44Z" /><path d="M30 14h24v8H30Z" /><path d="M48 26h14v14H48Z" fill={MIDTONE} /><rect x="28" y="40" width="54" height="96" rx="14" fill={TINT} /><rect x="38" y="66" width="34" height="44" rx="6" fill="#fff" /></>, // cleanser pump
-  <><path d="M49 8c0-10 12-10 12 0v18H49Z" fill={MIDTONE} /><path d="M42 26h26v12H42Z" /><path d="M46 38h18v10H46Z" fill={TINT} /><rect x="30" y="48" width="50" height="88" rx="16" fill={TINT} /><rect x="38" y="72" width="34" height="40" rx="6" fill="#fff" /></>, // serum dropper
-  <><path d="M32 22h46l-6 90H38Z" fill={TINT} strokeLinejoin="round" /><path d="M30 14h50v10H30Z" fill={MIDTONE} /><rect x="38" y="112" width="34" height="24" rx="5" /><rect x="44" y="48" width="22" height="40" rx="6" fill="#fff" /></>, // tube
-  <><rect x="18" y="66" width="74" height="22" rx="7" /><rect x="14" y="86" width="82" height="50" rx="16" fill={TINT} /><rect x="32" y="98" width="46" height="24" rx="6" fill="#fff" /></>, // jar
+  <><path d="M44 18h22v8H44Z" /><path d="M30 14h24v8H30Z" /><path d="M48 26h14v14H48Z" fill={MIDTONE} /><rect x="28" y="40" width="54" height="96" rx="14" fill={TINT} /><rect x="38" y="66" width="34" height="44" rx="6" fill="var(--mt-white)" /></>, // cleanser pump
+  <><path d="M49 8c0-10 12-10 12 0v18H49Z" fill={MIDTONE} /><path d="M42 26h26v12H42Z" /><path d="M46 38h18v10H46Z" fill={TINT} /><rect x="30" y="48" width="50" height="88" rx="16" fill={TINT} /><rect x="38" y="72" width="34" height="40" rx="6" fill="var(--mt-white)" /></>, // serum dropper
+  <><path d="M32 22h46l-6 90H38Z" fill={TINT} strokeLinejoin="round" /><path d="M30 14h50v10H30Z" fill={MIDTONE} /><rect x="38" y="112" width="34" height="24" rx="5" /><rect x="44" y="48" width="22" height="40" rx="6" fill="var(--mt-white)" /></>, // tube
+  <><rect x="18" y="66" width="74" height="22" rx="7" /><rect x="14" y="86" width="82" height="50" rx="16" fill={TINT} /><rect x="32" y="98" width="46" height="24" rx="6" fill="var(--mt-white)" /></>, // jar
 ];
 const DROP = 'M60 6C84 42 104 66 104 94a44 44 0 0 1-88 0C16 66 36 42 60 6Z';
 
@@ -251,18 +251,18 @@ function BeforeAfter() {
             {...tabKeys(i, keys.indexOf(view), keys.length, (n) => setView(keys[n]))}
             onClick={() => setView(k)}
             className="flex-1 rounded-full px-3 py-2 text-[13px] font-bold transition-colors"
-            style={view === k ? { background: k === 'now' ? 'var(--ca-primary)' : 'var(--ca-ink)', color: '#fff' } : { color: '#64748b' }}
+            style={view === k ? { background: k === 'now' ? 'var(--ca-primary)' : 'var(--ca-ink)', color: 'var(--mt-white)' } : { color: '#64748b' }}
           >
             {COMPARE[k].label}
           </button>
         ))}
       </div>
       {/* a hand mirror: fogged for the manual way, clear for Meeticulous */}
-      <div role="tabpanel" id="compare-panel" aria-labelledby={`compare-tab-${view}`} className="relative mt-8 overflow-hidden rounded-[72px] border-[6px] px-8 py-11 transition-colors duration-200 sm:rounded-[140px] sm:px-24 sm:py-11" style={{ borderColor: isNow ? 'var(--ca-primary)' : 'color-mix(in srgb, var(--ca-ink) 38%, white)', background: isNow ? '#fff' : 'color-mix(in srgb, var(--ca-ink) 9%, white)' }}>
+      <div role="tabpanel" id="compare-panel" aria-labelledby={`compare-tab-${view}`} className="relative mt-8 overflow-hidden rounded-[72px] border-[6px] px-8 py-11 transition-colors duration-200 sm:rounded-[140px] sm:px-24 sm:py-11" style={{ borderColor: isNow ? 'var(--ca-primary)' : 'color-mix(in srgb, var(--ca-ink) 38%, white)', background: isNow ? 'var(--mt-white)' : 'color-mix(in srgb, var(--ca-ink) 9%, white)' }}>
         <svg aria-hidden="true" viewBox="0 0 600 300" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           {isNow
             ? <path d="M-20 90 90-20h60L-20 150ZM-20 190 190-20h22L-20 212Z" fill={PALE} />
-            : <g fill="#fff" opacity="0.55"><ellipse cx="110" cy="70" rx="150" ry="52" /><ellipse cx="470" cy="130" rx="180" ry="58" /><ellipse cx="200" cy="250" rx="190" ry="50" /></g>}
+            : <g fill="var(--mt-white)" opacity="0.55"><ellipse cx="110" cy="70" rx="150" ry="52" /><ellipse cx="470" cy="130" rx="180" ry="58" /><ellipse cx="200" cy="250" rx="190" ry="50" /></g>}
         </svg>
         <AnimatePresence mode="wait">
           <motion.ul
@@ -480,7 +480,7 @@ export default function Dermatologists() {
             <Reveal key={m.l} delay={i * 0.06} className="text-center">
               <div className="relative mx-auto h-[128px] w-[112px]">
                 <svg aria-hidden="true" viewBox="8 0 104 142" className="absolute inset-0 h-full w-full" fill="var(--ca-primary)">
-                  <path d={DROP} stroke="color-mix(in srgb, var(--ca-primary) 40%, white)" strokeWidth="2.5" /><path d="M30 92a30 30 0 0 0 14 28" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="4" strokeLinecap="round" />
+                  <path d={DROP} stroke="color-mix(in srgb, var(--ca-primary) 40%, white)" strokeWidth="2.5" /><path d="M30 92a30 30 0 0 0 14 28" fill="none" stroke="color-mix(in srgb, var(--mt-white) 55%, transparent)" strokeWidth="4" strokeLinecap="round" />
                 </svg>
                 <span className="absolute inset-x-0 top-[50px] flex h-[62px] items-center justify-center font-heading text-[23px] font-extrabold tracking-tight text-white">{m.v}</span>
               </div>

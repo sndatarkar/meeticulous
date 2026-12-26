@@ -203,7 +203,7 @@ function HeroCopy({ hero, centered = false, lift = true, dark = false }) {
       {hero.audiences && (
         <Reveal delay={0.24} className={`mt-6 flex flex-wrap gap-2 ${centered ? 'justify-center' : 'justify-center lg:justify-start'}`}>
           {hero.audiences.map((a) => (
-            <span key={a} className="rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold" style={dark ? { borderColor: 'rgba(255,255,255,0.28)', color: '#fff' } : { borderColor: 'var(--v2-wash)', background: '#fff', color: 'var(--v2-accent-ink)' }}>{a}</span>
+            <span key={a} className="rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold" style={dark ? { borderColor: 'color-mix(in srgb, var(--mt-white) 28%, transparent)', color: 'var(--mt-white)' } : { borderColor: 'var(--v2-wash)', background: 'var(--mt-white)', color: 'var(--v2-accent-ink)' }}>{a}</span>
           ))}
         </Reveal>
       )}
@@ -327,7 +327,7 @@ export default function ProfessionLandingV2() {
           </div>
         </section>
       ) : (
-      <section className={`relative overflow-hidden px-5 sm:px-8 ${design.heroDark ? 'text-white' : ''} ${design.heroFill ? 'for-hero-fill' : ''}`} style={design.heroDark && design.skin !== 'fitness' ? { backgroundImage: design.heroDark } : design.heroDark ? { backgroundImage: `${RUBBER_FLOOR.backgroundImage}, ${design.heroDark}`, backgroundSize: `${RUBBER_FLOOR.backgroundSize}, auto` } : hero.sideImage ? { backgroundColor: '#ffffff' } : { backgroundColor: 'var(--v2-canvas)', backgroundImage: texture, backgroundSize: textureSize }}>
+      <section className={`relative overflow-hidden px-5 sm:px-8 ${design.heroDark ? 'text-white' : ''} ${design.heroFill ? 'for-hero-fill' : ''}`} style={design.heroDark && design.skin !== 'fitness' ? { backgroundImage: design.heroDark } : design.heroDark ? { backgroundImage: `${RUBBER_FLOOR.backgroundImage}, ${design.heroDark}`, backgroundSize: `${RUBBER_FLOOR.backgroundSize}, auto` } : hero.sideImage ? { backgroundColor: 'var(--mt-white)' } : { backgroundColor: 'var(--v2-canvas)', backgroundImage: texture, backgroundSize: textureSize }}>
         {hero.sideImage ? (
           /* Full-bleed photo covering the whole hero; text sits over the white left half. */
           <img
@@ -478,7 +478,7 @@ export default function ProfessionLandingV2() {
                     ))}
                   </ul>
                 </Reveal>
-                <Reveal delay={0.08} className="rounded-[14px] border p-7" style={{ borderColor: 'var(--v2-accent)', background: 'rgba(255,255,255,0.03)' }}>
+                <Reveal delay={0.08} className="rounded-[14px] border p-7" style={{ borderColor: 'var(--v2-accent)', background: 'color-mix(in srgb, var(--mt-white) 3%, transparent)' }}>
                   <div className="text-[12px] font-bold uppercase tracking-[0.14em]" style={{ color: 'var(--v2-accent)' }}>After</div>
                   <ul className="mt-5 space-y-3.5">
                     {beforeAfter.after.map((a) => (

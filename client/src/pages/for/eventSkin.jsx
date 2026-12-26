@@ -21,10 +21,10 @@ const CARD = `rounded-2xl ${BORDER}`;
 
 /* Flags on a sagging string. */
 function Bunting({ className = '' }) {
-  const tones = [ACCENT, '#fff', SOFT];
+  const tones = [ACCENT, 'var(--mt-white)', SOFT];
   return (
     <svg aria-hidden="true" viewBox="0 0 440 62" className={className} fill="none">
-      <path d="M0 4q220 62 440 0" stroke="#fff" strokeWidth="2.5" />
+      <path d="M0 4q220 62 440 0" stroke="var(--mt-white)" strokeWidth="2.5" />
       {Array.from({ length: 11 }, (_, i) => {
         const x = 20 + i * 40;
         const y = 4 + 31 * (1 - ((x - 220) / 220) ** 2);
@@ -67,7 +67,7 @@ export function InvitationMock({ mock }) {
             <button
               key={s.d} type="button" disabled={!s.open} onClick={() => setDate(s.d)} aria-pressed={date === s.d}
               className={`rounded-full py-2 text-[12px] font-bold transition-colors ${s.open ? '' : 'cursor-not-allowed line-through'}`}
-              style={!s.open ? { background: 'rgba(0,0,0,0.05)', color: 'rgba(0,0,0,0.55)' } : date === s.d ? { background: INK, color: '#fff' } : { background: SOFT }}
+              style={!s.open ? { background: 'color-mix(in srgb, var(--v2-ink) 5%, transparent)', color: 'var(--page-muted)' } : date === s.d ? { background: INK, color: 'var(--mt-white)' } : { background: SOFT }}
             >
               {s.d}
             </button>
@@ -93,7 +93,7 @@ function Bulb({ icon: Icon }) {
   return (
     <span className="relative flex flex-shrink-0 flex-col items-center">
       <span aria-hidden="true" className="h-5 w-6 rounded-t-lg" style={{ background: INK }} />
-      <span className="-mt-1 flex h-[88px] w-[88px] items-center justify-center rounded-full border-[10px]" style={{ background: '#fff', borderColor: SOFT, color: CTA }}><Icon size={28} aria-hidden="true" /></span>
+      <span className="-mt-1 flex h-[88px] w-[88px] items-center justify-center rounded-full border-[10px]" style={{ background: 'var(--mt-white)', borderColor: SOFT, color: CTA }}><Icon size={28} aria-hidden="true" /></span>
     </span>
   );
 }
@@ -102,10 +102,10 @@ function Bulb({ icon: Icon }) {
 function Seating({ set }) {
   const tables = set ? [[56, 48], [160, 48], [264, 48]] : [[50, 38], [112, 62], [236, 42]];
   const stray = [[14, 22], [92, 14], [150, 28], [168, 84], [196, 16], [290, 78], [306, 26], [26, 82], [204, 74], [272, 10], [138, 8], [70, 90]];
-  const seat = set ? CTA : 'rgba(0,0,0,0.32)';
+  const seat = set ? CTA : 'color-mix(in srgb, var(--v2-ink) 32%, transparent)';
   return (
     <svg aria-hidden="true" viewBox="0 0 320 96" className="h-24 w-full max-w-[320px]">
-      {tables.map(([x, y]) => <circle key={x} cx={x} cy={y} r="22" fill={set ? SOFT : 'rgba(0,0,0,0.1)'} stroke={set ? CTA : 'rgba(0,0,0,0.28)'} strokeWidth="2.5" />)}
+      {tables.map(([x, y]) => <circle key={x} cx={x} cy={y} r="22" fill={set ? SOFT : 'color-mix(in srgb, var(--v2-ink) 10%, transparent)'} stroke={set ? CTA : 'color-mix(in srgb, var(--v2-ink) 28%, transparent)'} strokeWidth="2.5" />)}
       {set
         ? tables.flatMap(([x, y]) => Array.from({ length: 8 }, (_, n) => { const a = (n * Math.PI) / 4; return <circle key={`${x}-${n}`} cx={x + 36 * Math.cos(a)} cy={y + 36 * Math.sin(a)} r="6" fill={seat} />; }))
         : stray.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="6" fill={seat} />)}
@@ -229,7 +229,7 @@ export default function EventSections({ data, wrap, Counter, routeStart }) {
             {[{ title: 'Without a booking link', list: beforeAfter.before, set: false }, { title: 'With Meeticulous', list: beforeAfter.after, set: true }].map((side, i) => (
               <Reveal key={side.title} delay={i * 0.08} className="h-full rounded-3xl border-2 bg-white p-7 sm:p-8" style={{ borderColor: side.set ? CTA : LINE }}>
                 <Seating set={side.set} />
-                <h3 className="font-heading text-[19px] font-bold" style={{ margin: '20px 0 0', color: side.set ? INK : 'rgba(0,0,0,0.65)' }}>{side.title}</h3>
+                <h3 className="font-heading text-[19px] font-bold" style={{ margin: '20px 0 0', color: side.set ? INK : 'var(--page-muted)' }}>{side.title}</h3>
                 <ul className="mt-5 space-y-3.5" style={{ listStyle: 'none', marginBottom: 0, paddingLeft: 0 }}>
                   {side.list.map((x) => (
                     <li key={x} className={`flex items-start gap-3 text-[14.5px] leading-relaxed ${side.set ? 'text-black/80' : 'text-black/60'}`}>
@@ -248,7 +248,7 @@ export default function EventSections({ data, wrap, Counter, routeStart }) {
         data={data} wrap={wrap} routeStart={routeStart} idPrefix="ev" cardClass={CARD}
         PricingDecor={StubDecor} pricingClass={`${CARD} pt-20`}
         renderFaq={(f, open, toggle, id) => (
-          <div className="rounded-lg border-2 transition-colors duration-200" style={{ borderColor: open ? CTA : LINE, background: open ? WASH : '#fff' }}>
+          <div className="rounded-lg border-2 transition-colors duration-200" style={{ borderColor: open ? CTA : LINE, background: open ? WASH : 'var(--mt-white)' }}>
             <h3 style={{ margin: 0 }}>
               <button type="button" onClick={toggle} aria-expanded={open} aria-controls={id} className="flex w-full items-center gap-4 rounded-lg px-5 py-4 text-left">
                 <span aria-hidden="true" className="flex-shrink-0" style={{ color: CTA }}>{open ? <MailOpen size={28} /> : <Mail size={28} />}</span>

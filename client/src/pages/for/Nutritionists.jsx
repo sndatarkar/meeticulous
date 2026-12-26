@@ -163,7 +163,7 @@ function Plate({ share, icon: Icon, tone }) {
   return (
     <span className="relative flex h-[104px] w-[104px] items-center justify-center">
       <svg aria-hidden="true" viewBox="0 0 160 160" className="absolute inset-0 h-full w-full">
-        <circle cx="80" cy="80" r="77" fill="#fff" stroke={MIDTONE} strokeWidth="4" /><circle cx="80" cy="80" r="58" fill={PALE} />
+        <circle cx="80" cy="80" r="77" fill="var(--mt-white)" stroke={MIDTONE} strokeWidth="4" /><circle cx="80" cy="80" r="58" fill={PALE} />
         <path d={`M80 80V22A58 58 0 ${share > 180 ? 1 : 0} 1 ${80 + 58 * Math.cos(a)} ${80 + 58 * Math.sin(a)}Z`} fill={tone} />
       </svg>
       <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white" style={{ color: 'var(--ca-primary)' }}><Icon size={19} aria-hidden="true" /></span>
@@ -184,9 +184,9 @@ function Slice({ i, children }) {
   return (
     <div className="relative mx-auto h-[116px] w-[116px]">
       <svg aria-hidden="true" viewBox="0 0 178 178" className="absolute inset-0 h-full w-full">
-        <circle cx="89" cy="89" r="86" fill={rind} /><circle cx="89" cy="89" r="77" fill="#fff" />
+        <circle cx="89" cy="89" r="86" fill={rind} /><circle cx="89" cy="89" r="77" fill="var(--mt-white)" />
         {Array.from({ length: 10 }, (_, n) => <path key={n} d="M89 89 74 22a68 68 0 0 1 30 0Z" fill={flesh} stroke={flesh} strokeWidth="4" strokeLinejoin="round" transform={`rotate(${n * 36} 89 89)`} />)}
-        <circle cx="89" cy="89" r="44" fill="#fff" />
+        <circle cx="89" cy="89" r="44" fill="var(--mt-white)" />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center font-heading text-[18px] font-extrabold tracking-tight text-[color:var(--ca-ink)]">{children}</span>
     </div>
@@ -194,15 +194,15 @@ function Slice({ i, children }) {
 }
 /* The fridge, before and after. */
 function Fridge({ good }) {
-  const c = good ? ['var(--ca-primary)', 'var(--ca-accent)', MIDTONE] : ['#94a3b8', '#cbd5e1', '#b6c0cd'];
+  const c = good ? ['var(--ca-primary)', 'var(--ca-accent)', MIDTONE] : ['color-mix(in srgb, var(--ca-ink) 42%, white)', 'color-mix(in srgb, var(--ca-ink) 22%, white)', 'color-mix(in srgb, var(--ca-ink) 32%, white)'];
   const items = good
     ? [[18, 14, 0], [40, 14, 0], [62, 14, 0], [18, 50, 0], [40, 50, 0], [62, 50, 0], [18, 86, 0], [40, 86, 0], [62, 86, 0]]
     : [[14, 18, -20], [38, 12, 14], [66, 20, 32], [22, 54, 48], [58, 46, -24], [14, 90, 12], [44, 84, -38], [68, 92, 20]];
   return (
     <svg viewBox="0 0 150 128" className="h-[72px] w-[84px]">
-      <rect x="6" y="2" width="92" height="124" rx="10" fill={good ? PALE : '#f1f5f9'} stroke={good ? 'var(--ca-ink)' : '#94a3b8'} strokeWidth="4" /><path d="M8 42h88M8 78h88" stroke={good ? 'var(--ca-ink)' : '#94a3b8'} strokeWidth="3" />
+      <rect x="6" y="2" width="92" height="124" rx="10" fill={good ? PALE : 'color-mix(in srgb, var(--ca-ink) 6%, white)'} stroke={good ? 'var(--ca-ink)' : 'color-mix(in srgb, var(--ca-ink) 42%, white)'} strokeWidth="4" /><path d="M8 42h88M8 78h88" stroke={good ? 'var(--ca-ink)' : 'color-mix(in srgb, var(--ca-ink) 42%, white)'} strokeWidth="3" />
       {items.map(([x, y, r], n) => <rect key={n} x={x} y={y} width="16" height="26" rx="5" fill={c[n % 3]} transform={`rotate(${r} ${x + 8} ${y + 13})`} />)}
-      <path d="M98 6l44 12v96l-44 10Z" fill={good ? TINT : '#e2e8f0'} stroke={good ? 'var(--ca-ink)' : '#94a3b8'} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M98 6l44 12v96l-44 10Z" fill={good ? TINT : 'color-mix(in srgb, var(--ca-ink) 12%, white)'} stroke={good ? 'var(--ca-ink)' : 'color-mix(in srgb, var(--ca-ink) 42%, white)'} strokeWidth="4" strokeLinejoin="round" />
     </svg>
   );
 }
