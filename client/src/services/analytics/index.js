@@ -23,6 +23,7 @@
 import { assertKnownEvent } from './events';
 import { getConsent, onConsentChange, setConsent, isGranted, hasDecided } from './consent';
 import { cleanPath } from './cleanLocation';
+import { isTeam, setTeam } from './team';
 import posthog from './adapters/posthog';
 import ga4 from './adapters/ga4';
 import pixel from './adapters/pixel';
@@ -125,6 +126,8 @@ function activeAdapters() {
 // A consent-gated tool gets no calls until it has started: before boot they are kept
 // (see `early`), after a failed start they are dropped.
 function deliver(a, fn, ...args) {
+  // Hosts see these numbers, so our own team's visits never enter them.
+  if (a === firstParty && isTeam()) return;
   try {
     if (!a.consent || ready.has(a)) a[fn]?.(...args);
     else if (!booted && a.snapshot) early.push({ adapter: a, fn, args, at: a.snapshot() });
@@ -177,6 +180,13 @@ export const analytics = {
     if (on === replaying) return;
     replaying = on;
     try { posthog.replay(on); } catch (_) {}
+  },
+
+  // This browser belongs to our team (see team.js). GA4 is told at once, so its own
+  // automatic events on this page are marked too.
+  markTeam() {
+    setTeam(true);
+    try { ga4.syncTeam?.(); } catch (_) {}
   },
 
   // re-exported so UI (consent banner) can drive consent without a second import.
