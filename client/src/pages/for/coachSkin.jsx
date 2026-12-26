@@ -158,7 +158,7 @@ function WorksheetFaq({ items }) {
     const isOpen = open === i;
     return (
       <div key={f.q} className="flex overflow-hidden rounded-[20px] border-2 bg-white" style={{ borderColor: isOpen ? 'var(--v2-accent)' : BORDER }}>
-        <span aria-hidden="true" className="flex w-12 flex-shrink-0 justify-center pt-[18px] font-heading text-[13px] font-extrabold" style={isOpen ? { background: 'var(--v2-accent-cta)', color: '#fff' } : { background: 'rgba(253,186,116,0.3)', color: MARKER }}>
+        <span aria-hidden="true" className="flex w-12 flex-shrink-0 justify-center pt-[18px] font-heading text-[13px] font-extrabold" style={isOpen ? { background: 'var(--v2-accent-cta)', color: '#fff' } : { background: 'rgba(253,186,116,0.3)', color: 'var(--v2-ink)' }}>
           Q{i + 1}
         </span>
         <div className="min-w-0 flex-1">
