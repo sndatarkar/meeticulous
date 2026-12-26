@@ -30,7 +30,8 @@ vi.mock('../components/common/ImageCropper', () => ({
 }));
 vi.mock('../services/analytics', () => ({ analytics: { track: vi.fn() } }));
 vi.mock('../utils/celebration', () => ({ fireCelebration: vi.fn() }));
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { fee_only_mode: true, name: 'Priya Sharma' } }) }));
+const mockUpdateUser = vi.hoisted(() => vi.fn());
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { fee_only_mode: true, name: 'Priya Sharma' }, updateUser: mockUpdateUser }) }));
 
 import * as api from '../services/api';
 import { analytics } from '../services/analytics';
@@ -268,6 +269,12 @@ describe('LiveStep — you are live', () => {
     api.getOnboardingStatus.mockResolvedValue({
       data: { stepCompleted: 6, isComplete: false, slug: 'priya-x4k9', name: 'Priya Sharma' },
     });
+  });
+
+  test('the session learns that this profession starts with reviews off', async () => {
+    api.markOnboardingComplete.mockResolvedValue({ data: { onboarding_completed: true, reviews_enabled: false } });
+    renderAt('/vendor-register/priya-x4k9/live');
+    await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledWith({ reviews_enabled: false }));
   });
 
   test('after a publish: celebrates, completes onboarding, names the service', async () => {

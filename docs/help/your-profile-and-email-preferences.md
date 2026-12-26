@@ -176,7 +176,7 @@ Yes, they can book available services directly.
 
 ## Can customers see my reviews?
 
-Yes, unless you turn them off. Reviews and ratings appear on your profile to build trust. If your profession's rules don't allow client reviews, switch off **Guest reviews** in your settings: they're hidden, not deleted, and guests are no longer asked for one.
+Yes, unless **Guest reviews** is off in your settings. Reviews and ratings appear on your profile to build trust. If your profession's rules don't allow client reviews, switch off **Guest reviews** in your settings: they're hidden, not deleted, and guests are no longer asked for one. New doctors, dentists, dermatologists, advocates and chartered accountants start with it off and can turn it on.
 
 ## Can I customize my profile colors?
 
