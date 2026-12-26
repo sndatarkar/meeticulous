@@ -98,6 +98,20 @@ async function setReviewsEnabled(hostId, enabled) {
   return { ok: true, reviews_enabled: enabled };
 }
 
+// Professions whose rules may limit client reviews (founder, 2026-12-26). `categories` slugs.
+const STARTS_OFF = new Set(['doctor', 'dentist', 'dermatologist', 'advocate', 'chartered-accountant']);
+
+/**
+ * The starting position, set by the profession picked at sign-up. It follows a changed pick
+ * until sign-up is finished; after that the switch in Settings is the host's alone.
+ */
+async function setReviewsDefault(hostId, category) {
+  const { data } = await db().from('profiles').select('reviews_enabled, onboarding_completed').eq('id', hostId).maybeSingle();
+  const on = !STARTS_OFF.has(category);
+  if (!data || data.onboarding_completed || (data.reviews_enabled !== false) === on) return;
+  await setReviewsEnabled(hostId, on);
+}
+
 /** A ranked host (leaderboard, weekly list), by the username it carries. */
 const isOff = (off, host) => off.usernames.has(lower(host.username));
 /** The same ranked host with nothing that came from a review. */
@@ -108,4 +122,4 @@ const withoutRating = (h) => ({
   ...('quote' in h && { quote: null }),
 });
 
-module.exports = { isOff, withoutRating, reviewsOffHosts, reviewsOff, refuseReview, setReviewsEnabled, clear, RATING_BADGE, CODE };
+module.exports = { isOff, withoutRating, reviewsOffHosts, reviewsOff, refuseReview, setReviewsEnabled, setReviewsDefault, clear, RATING_BADGE, CODE };

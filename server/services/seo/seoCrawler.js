@@ -8,6 +8,7 @@ const { prioritize } = require('./prioritize');
 const { score } = require('./healthScore');
 const { CATALOG_TYPE, CATALOG_TYPES, HOST_DATA_TYPES } = require('./pageClassify');
 const persist = require('./seoPersist');
+const hostReviews = require('../hostReviews');
 const { runLocked } = require('../../utils/jobLock');
 const { supabaseAdmin } = require('../../config/supabase');
 
@@ -75,6 +76,7 @@ async function crawlPrerendered(seed) {
     const models = require('./pageContentModel');
     const contentModel = !isCatalog ? models.build(seed.pageType, m.payload)
       : m.status === 200 ? models.catalogContent(m, catalogBody(m)) : null;
+    if (contentModel) contentModel.reviewsOff = await hostReviews.reviewsOff({ username }); // no review points to win or lose
     return {
       url: seed.url, pageType: seed.pageType, inSitemap: seed.inSitemap,
       httpStatus: m.status, finalUrl: seed.url,
