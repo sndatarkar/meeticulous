@@ -652,6 +652,13 @@ async function prerender() {
         s.id = '__bas_data';
         s.textContent = seedJson;
         document.head.appendChild(s);
+        // Which lazy chunks this page used, so main.jsx loads them before it replaces the
+        // saved page (src/utils/lazyWithRetry.js, preloadSavedPage).
+        const lazy = document.createElement('script');
+        lazy.type = 'application/json';
+        lazy.id = '__bas_lazy';
+        lazy.textContent = JSON.stringify(window.__basUsedChunks?.() || []);
+        document.head.appendChild(lazy);
         // fontLoader.js injects the preloader greeting subsets as media="print"
         // (non-blocking) and flips them to media="all" once loaded. By snapshot
         // time they are "all", so serializing baked ~12 render-blocking Google
