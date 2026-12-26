@@ -1,5 +1,4 @@
 // tutorSkin — the "blackboard" body for /for/tutors (design.skin 'tutor').
-//   · hero: a blackboard timetable in chalk; pick a class and a time
 //   · services: subject flashcards · steps: a worked sum above a ruler
 //   · real impact: chalk-circled figures · testimonials: notes on a pinboard
 //   · with/without: a crossed-out sum against a clean one
@@ -7,9 +6,9 @@
 // (Educators owns the notebook, report card and red pen; none are used here.)
 // No hover lift. Colours only from --v2-* (ink indigo).
 
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import {
-  ArrowRight, Check, X, HelpCircle, Link2, CreditCard, GraduationCap,
+  Check, X, HelpCircle, Link2, CreditCard, GraduationCap,
   Calculator, FlaskConical, Languages, Globe, Atom, BookOpen, Shapes, Music,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
@@ -20,65 +19,6 @@ const SUBJECTS = [Calculator, FlaskConical, Languages, Globe, Atom, BookOpen, Sh
 const STEP_ICONS = [Link2, CreditCard, GraduationCap];
 const CARD = `rounded-2xl ${BORDER}`;
 const CHALK = 'color-mix(in srgb, var(--mt-white) 85%, transparent)';
-
-/* ── Hero: the blackboard ── */
-const TIMES = [{ t: '16:00', open: true }, { t: '17:00', open: true }, { t: '18:00', open: false }, { t: '19:00', open: true }];
-
-export function BlackboardMock({ mock }) {
-  const [active, setActive] = useState(0);
-  const [time, setTime] = useState('17:00');
-  if (!mock) return null;
-  const cur = mock.services[active];
-  return (
-    <div className="mx-auto w-full max-w-md">
-      <div className="rounded-2xl border-[10px] border-white p-5 text-white sm:p-6" style={{ background: 'var(--v2-dark)' }}>
-        <div className="flex items-start justify-between gap-3 border-b-2 border-dashed pb-4" style={{ borderColor: 'color-mix(in srgb, var(--mt-white) 40%, transparent)' }}>
-          <div className="min-w-0">
-            <div className="text-[17px] font-bold">{mock.brand}</div>
-            <div className="text-[12.5px] text-white/75">{mock.tag}</div>
-          </div>
-          <svg aria-hidden="true" viewBox="0 0 64 44" className="h-11 w-16 flex-shrink-0" fill="none" stroke={CHALK} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 38h50L6 6ZM6 30h8v8" /><path d="M40 38a16 16 0 0 0-3-12" />
-          </svg>
-        </div>
-        <div className="mt-4 text-[13px] font-semibold text-white/75">Pick a class</div>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {mock.services.map((s, i) => (
-            <button
-              key={s.name} type="button" onClick={() => setActive(i)} aria-pressed={active === i}
-              className={`rounded-md border-2 px-3.5 py-3 text-left transition-colors ${active === i ? '' : 'border-dashed'}`}
-              style={active === i ? { borderColor: 'var(--mt-white)', background: 'color-mix(in srgb, var(--mt-white) 14%, transparent)' } : { borderColor: 'color-mix(in srgb, var(--mt-white) 40%, transparent)' }}
-            >
-              <span className="block text-[13.5px] font-semibold leading-snug">{s.name}</span>
-              <span className="mt-0.5 block text-[12px] text-white/75">{s.meta}</span>
-              <span className="mt-1.5 block text-[14.5px] font-extrabold">{s.price}</span>
-            </button>
-          ))}
-        </div>
-        <div className="mt-4 grid grid-cols-4 rounded-full border-2 border-dashed p-1" style={{ borderColor: 'color-mix(in srgb, var(--mt-white) 40%, transparent)' }}>
-          {TIMES.map((s) => (
-            <button
-              key={s.t} type="button" disabled={!s.open} onClick={() => setTime(s.t)} aria-pressed={time === s.t}
-              className={`rounded-full py-2 text-[12.5px] font-bold transition-colors ${s.open ? '' : 'cursor-not-allowed line-through'}`}
-              style={time === s.t ? { background: 'var(--mt-white)', color: INK } : { color: s.open ? 'var(--mt-white)' : 'color-mix(in srgb, var(--mt-white) 60%, transparent)' }}
-            >
-              {s.t}
-            </button>
-          ))}
-        </div>
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-full bg-white py-3 pl-5 pr-4 text-[13.5px] font-bold" style={{ color: INK }}>
-          <span>{time} · {cur.price}</span>
-          <span className="inline-flex items-center gap-1 whitespace-nowrap">Book class <ArrowRight size={14} /></span>
-        </div>
-      </div>
-      {/* chalk tray */}
-      <div aria-hidden="true" className="mx-6 flex h-4 items-start gap-3 rounded-b-full bg-white px-8">
-        <span className="-mt-1.5 h-2 w-9 rounded-full" style={{ background: SOFT }} />
-        <span className="-mt-1.5 h-2 w-6 rounded-full" style={{ background: 'var(--v2-accent)' }} />
-      </div>
-    </div>
-  );
-}
 
 /* A figure ringed twice in chalk. */
 function ChalkRing({ small, children }) {

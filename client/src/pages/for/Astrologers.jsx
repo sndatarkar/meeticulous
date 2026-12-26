@@ -492,7 +492,7 @@ export default function Astrologers() {
             <div className="relative grid gap-2.5 sm:grid-cols-2">
               {TOOLS.map((t, i) => (
                 <Reveal key={t.name} delay={(i % 3) * 0.06}>
-                  <div className="flex items-center gap-3 rounded-2xl border border-black/[0.07] bg-white px-4 py-2.5 transition-colors hover:border-[color:var(--ca-primary)]/30">
+                  <div className="flex items-center gap-3 rounded-2xl border border-black/[0.07] bg-white px-4 py-2.5 transition-colors hover:border-[color:color-mix(in_srgb,var(--ca-primary)_30%,white)]">
                     <img src={t.logo} alt={`${t.name} logo`} loading="lazy" width={28} height={28} className="h-7 w-7 flex-shrink-0 object-contain" />
                     <div className="min-w-0">
                       <div className="text-sm font-bold leading-tight text-[color:var(--ca-ink)]">{t.name}</div>

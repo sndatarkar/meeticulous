@@ -290,7 +290,7 @@ function IntegrationHub() {
           </div>
           <div className="flex justify-center">
             <div ref={centerRef} className="relative flex h-[104px] w-[104px] items-center justify-center">
-              <div aria-hidden className="absolute inset-[-12px] rounded-full border border-dashed border-[color:var(--ca-primary)]/30" />
+              <div aria-hidden className="absolute inset-[-12px] rounded-full border border-dashed border-[color:color-mix(in_srgb,var(--ca-primary)_30%,white)]" />
               <div className="relative flex h-full w-full items-center justify-center rounded-full bg-white shadow-[0_30px_70px_-30px_rgba(15,23,42,0.5)] ring-1 ring-black/5">
                 <img src="/favicon.svg" alt="Meeticulous" className="h-[60px] w-[60px] object-contain" />
               </div>
@@ -310,7 +310,8 @@ function TestimonialSlider() {
   const [i, setI] = useState(0);
   const n = TESTIMONIALS.length;
   const go = (d) => setI((p) => (p + d + n) % n);
-  // Reduced motion starts paused; pointing at or focusing the slider holds it too.
+  // Reduced motion starts paused; pointing at or focusing the slider holds it too
+  // (the mouse leaving does not release it while the keyboard is still inside).
   const [paused, setPaused] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const [held, setHeld] = useState(false);
   useEffect(() => {
@@ -330,7 +331,7 @@ function TestimonialSlider() {
     <div
       className="mx-auto mt-8 max-w-4xl"
       onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
+      onMouseLeave={(e) => setHeld(!!e.currentTarget.querySelector(':focus-visible'))}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
     >

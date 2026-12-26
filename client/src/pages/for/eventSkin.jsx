@@ -1,14 +1,12 @@
 // eventSkin — the "celebration" body for /for/events (design.skin 'event').
-//   · hero: an invitation rising from its envelope, bunting above
 //   · services: place cards · steps: a string of festoon lights
 //   · real impact: table-number stands · testimonials: an open guest book
 //   · with/without: a scattered seating plan against a set one
 //   · pricing: the shared plan cards · FAQ: envelopes that open
 // No hover lift. Colours only from --v2-* (celebration purple).
 
-import { useState } from 'react';
 import {
-  ArrowRight, Check, X, Mail, MailOpen, Link2, CreditCard, PartyPopper,
+  Check, X, Mail, MailOpen, Link2, CreditCard, PartyPopper,
   CakeSlice, Flower2, Music, Lightbulb, Gem, Gift, UtensilsCrossed, Camera,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
@@ -18,75 +16,6 @@ import { INK, ACCENT, CTA, WASH, LINE, SOFT, BORDER, SectionHead, ServiceLink, C
 const SERVICE_ICONS = [CakeSlice, Flower2, Music, Lightbulb, Gem, Gift, UtensilsCrossed, Camera];
 const STEP_ICONS = [Link2, CreditCard, PartyPopper];
 const CARD = `rounded-2xl ${BORDER}`;
-
-/* Flags on a sagging string. */
-function Bunting({ className = '' }) {
-  const tones = [ACCENT, 'var(--mt-white)', SOFT];
-  return (
-    <svg aria-hidden="true" viewBox="0 0 440 62" className={className} fill="none">
-      <path d="M0 4q220 62 440 0" stroke="var(--mt-white)" strokeWidth="2.5" />
-      {Array.from({ length: 11 }, (_, i) => {
-        const x = 20 + i * 40;
-        const y = 4 + 31 * (1 - ((x - 220) / 220) ** 2);
-        return <path key={x} d={`M${x - 14} ${y - 1}h28L${x} ${y + 27}Z`} fill={tones[i % 3]} stroke={tones[i % 3]} strokeWidth="3" strokeLinejoin="round" />;
-      })}
-    </svg>
-  );
-}
-
-/* ── Hero: the invitation ── */
-const DATES = [{ d: '12 Feb', open: true }, { d: '13 Feb', open: false }, { d: '14 Feb', open: true }, { d: '20 Feb', open: true }];
-
-export function InvitationMock({ mock }) {
-  const [active, setActive] = useState(0);
-  const [date, setDate] = useState('14 Feb');
-  if (!mock) return null;
-  const cur = mock.services[active];
-  return (
-    <div className="mx-auto w-full max-w-md text-[color:var(--v2-ink)]">
-      <Bunting className="block w-full" />
-      <div className="relative mx-6 -mb-24 mt-3 rounded-2xl bg-white px-5 pb-32 pt-5 sm:px-6">
-        <div className="text-center">
-          <div className="text-[17px] font-bold">{mock.brand}</div>
-          <div className="text-[12.5px] text-black/60">{mock.tag}</div>
-          <span aria-hidden="true" className="mx-auto mt-3 flex w-40 items-center gap-3" style={{ color: ACCENT }}><span className="h-0.5 flex-1 bg-current" /><Flower2 size={16} /><span className="h-0.5 flex-1 bg-current" /></span>
-        </div>
-        <div className="mt-4 space-y-2">
-          {mock.services.map((s, i) => (
-            <button
-              key={s.name} type="button" onClick={() => setActive(i)} aria-pressed={active === i}
-              className="flex w-full items-center justify-between gap-3 rounded-lg border-2 px-4 py-2.5 text-left transition-colors" style={active === i ? { borderColor: CTA, background: WASH } : { borderColor: LINE }}
-            >
-              <span><span className="block text-[13.5px] font-semibold">{s.name}</span><span className="block text-[12px] text-black/60">{s.meta}</span></span>
-              <span className="text-[14px] font-extrabold">{s.price}</span>
-            </button>
-          ))}
-        </div>
-        <div className="mt-3 grid grid-cols-4 gap-1.5">
-          {DATES.map((s) => (
-            <button
-              key={s.d} type="button" disabled={!s.open} onClick={() => setDate(s.d)} aria-pressed={date === s.d}
-              className={`rounded-full py-2 text-[12px] font-bold transition-colors ${s.open ? '' : 'cursor-not-allowed line-through'}`}
-              style={!s.open ? { background: 'color-mix(in srgb, var(--v2-ink) 5%, transparent)', color: 'var(--page-muted)' } : date === s.d ? { background: INK, color: 'var(--mt-white)' } : { background: SOFT }}
-            >
-              {s.d}
-            </button>
-          ))}
-        </div>
-      </div>
-      {/* the envelope it came in */}
-      <div className="relative h-[136px]">
-        <svg aria-hidden="true" viewBox="0 0 440 136" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" fill="none">
-          <path d="M0 8q0-8 8-4l200 56q12 4 24 0L432 4q8-4 8 4v112q0 16-16 16H16q-16 0-16-16Z" fill={CTA} />
-        </svg>
-        <div className="absolute inset-x-6 bottom-5 flex items-center justify-between text-[14px] font-bold text-white">
-          <span>{date} · {cur.price}</span>
-          <span className="inline-flex items-center gap-1">Reserve <ArrowRight size={15} /></span>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* Festoon bulb with its glow. */
 function Bulb({ icon: Icon }) {

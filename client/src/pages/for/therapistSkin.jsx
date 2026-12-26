@@ -1,5 +1,4 @@
 // therapistSkin — the "quiet room" body for /for/therapists (design.skin 'therapist').
-//   · hero: two armchairs under a lamp; pick a session and a private time
 //   · services: speech bubbles · steps: a short conversation
 //   · real impact: figures on lit lampshades · testimonials: armchairs
 //   · with/without: crowded bubbles against one clear exchange
@@ -7,9 +6,8 @@
 //   · FAQ: the question is a bubble, the answer is the reply
 // No hover lift. Colours only from --v2-* (ocean blue).
 
-import { useState } from 'react';
 import {
-  ArrowRight, Check, X, Lock, Plus, Minus, Link2, CreditCard, Armchair,
+  Check, X, Plus, Minus, Link2, CreditCard, Armchair,
   CalendarCheck, Wallet, ShieldCheck, BellRing, Video, NotebookPen, CalendarClock, FileCheck,
 } from 'lucide-react';
 import Reveal from '../../components/home/Reveal';
@@ -26,74 +24,6 @@ function Tail({ color, right = false }) {
     <svg aria-hidden="true" viewBox="0 0 28 18" className={`absolute top-full -mt-px h-[13px] w-5 ${right ? 'right-6 -scale-x-100' : 'left-6'}`} fill={color}>
       <path d="M0 0h26C24 9 15 16 3 18 7 12 6 5 0 0Z" />
     </svg>
-  );
-}
-
-function Chair({ x, tone, seat }) {
-  return (
-    <g transform={`translate(${x} 58)`}>
-      <path d="M10 82v8M58 82v8" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-      <rect x="8" width="52" height="66" rx="20" fill={tone} />
-      <rect x="14" y="44" width="40" height="24" rx="10" fill={seat} />
-      <rect y="34" width="17" height="50" rx="8.5" fill={tone} /><rect x="51" y="34" width="17" height="50" rx="8.5" fill={tone} />
-      <rect x="6" y="64" width="56" height="20" rx="8" fill={tone} />
-    </g>
-  );
-}
-
-/* ── Hero: the room, then the session and time ── */
-const TIMES = [{ t: '10:00', open: true }, { t: '11:30', open: false }, { t: '15:00', open: true }, { t: '18:00', open: true }];
-
-export function QuietRoomMock({ mock }) {
-  const [active, setActive] = useState(0);
-  const [time, setTime] = useState('10:00');
-  if (!mock) return null;
-  const cur = mock.services[active];
-  return (
-    <div className="mx-auto w-full max-w-md overflow-hidden rounded-3xl bg-white text-[color:var(--v2-ink)]">
-      <svg aria-hidden="true" viewBox="0 0 340 158" className="block w-full" fill="none" style={{ background: WASH }}>
-        <path d="M150 46h40l46 102H104Z" fill={SOFT} />
-        <path d="M170 0v24" stroke={INK} strokeWidth="3" /><path d="M156 24h28l12 24h-52Z" fill={ACCENT} />
-        <Chair x={42} tone={CTA} seat={SOFT} /><Chair x={230} tone={INK} seat={SOFT} />
-        <path d="M148 112h44M170 112v34M156 147h28" stroke={INK} strokeWidth="4" strokeLinecap="round" />
-        <path d="M162 98h14v7a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5Z" fill={CTA} />
-        <path d="M0 148h340v10H0Z" fill={SOFT} />
-      </svg>
-      <div className="p-5 sm:p-6">
-        <div className="text-[16px] font-bold">{mock.brand}</div>
-        <div className="text-[12.5px] text-black/60">{mock.tag}</div>
-        <div className="mt-4 space-y-2">
-          {mock.services.map((s, i) => (
-            <button
-              key={s.name} type="button" onClick={() => setActive(i)} aria-pressed={active === i}
-              className="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-left transition-colors" style={{ background: active === i ? SOFT : WASH }}
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block text-[14px] font-semibold">{s.name}</span>
-                <span className="block text-[12px] text-black/65">{s.meta}</span>
-              </span>
-              <span className="text-[14px] font-extrabold">{s.price}</span>
-              <span className="flex h-5 w-5 items-center justify-center rounded-full border-2" style={active === i ? { background: CTA, borderColor: CTA, color: 'var(--mt-white)' } : { borderColor: LINE }}>{active === i && <Check size={12} />}</span>
-            </button>
-          ))}
-        </div>
-        <div className="mt-3 grid grid-cols-4 gap-2">
-          {TIMES.map((s) => (
-            <button
-              key={s.t} type="button" disabled={!s.open} onClick={() => setTime(s.t)} aria-pressed={time === s.t}
-              className={`rounded-full border-2 py-1.5 text-[12.5px] font-bold transition-colors ${s.open ? '' : 'cursor-not-allowed line-through'}`}
-              style={!s.open ? { borderColor: 'transparent', background: 'color-mix(in srgb, var(--v2-ink) 5%, transparent)', color: 'var(--page-muted)' } : time === s.t ? { background: INK, borderColor: INK, color: 'var(--mt-white)' } : { borderColor: LINE }}
-            >
-              {s.t}
-            </button>
-          ))}
-        </div>
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-full py-3 pl-5 pr-4 text-[13.5px] font-bold text-white" style={{ background: CTA }}>
-          <span className="inline-flex items-center gap-2 whitespace-nowrap"><Lock size={14} /> {time} · {cur.price}</span>
-          <span className="inline-flex items-center gap-1 whitespace-nowrap">Book privately <ArrowRight size={14} /></span>
-        </div>
-      </div>
-    </div>
   );
 }
 

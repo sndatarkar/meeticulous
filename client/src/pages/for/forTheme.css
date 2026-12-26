@@ -34,15 +34,3 @@
 }
 /* FAQ rows sit in clipped cards: keep their ring inside. */
 .for-theme button[aria-expanded]:focus-visible { outline-offset: -3px; box-shadow: none; }
-
-/* design.heroFill: the hero ends exactly at the fold on desktop, content centred.
-   Kept as a class, not a Tailwind min-h utility: ForHeroFit skips any hero whose
-   class names mention the svh unit, and these still need its shrink on short screens. */
-@media (min-width: 1024px) {
-  .for-hero-fill {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: calc(100svh - var(--public-nav-h));
-  }
-}

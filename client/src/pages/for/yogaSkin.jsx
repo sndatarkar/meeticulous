@@ -1,10 +1,8 @@
 // yogaSkin — the "sunrise studio" body for /for/yoga-instructors.
 //
 // ProfessionLandingV2 renders these sections (everything between the hero and
-// the footer) when a page's design sets `skin: 'yoga'`, and swaps the hero's
-// generic booking card for <SunriseMock />. Same data and CTAs as the shared
+// the footer) when a page's design sets `skin: 'yoga'`. Same data and CTAs as the shared
 // template; every component is drawn from the studio:
-//   · hero: a sun that climbs its arc to the time you pick
 //   · services: mats side by side, one end still rolled, a pose on each
 //   · steps: three breathing circles on one flowing line
 //   · integrations: river stones
@@ -72,61 +70,6 @@ function Lotus({ open = true, className = 'h-9 w-9', fill = 'none' }) {
     <svg aria-hidden="true" viewBox="0 0 64 58" className={className} fill={fill} stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round">
       {[-68, 68, -36, 36, 0].map((a) => <path key={a} d={PETAL} className="yoga-petal" style={{ transform: `rotate(${a * k}deg)`, opacity: open || Math.abs(a) < 60 ? 1 : 0 }} />)}
     </svg>
-  );
-}
-
-/* ── Hero: pick a class and a time; the sun climbs to that hour ── */
-const TIMES = [{ t: '6:00', deg: 18, open: true }, { t: '7:00', deg: 42, open: true }, { t: '8:00', deg: 66, open: false }, { t: '17:00', deg: 138, open: true }, { t: '18:00', deg: 162, open: true }];
-
-export function SunriseMock({ mock }) {
-  const [active, setActive] = useState(0);
-  const [time, setTime] = useState('7:00');
-  if (!mock) return null;
-  const cur = mock.services[active];
-  return (
-    <div className="mx-auto w-full max-w-md overflow-hidden rounded-3xl bg-white text-[color:var(--v2-ink)]">
-      <div style={{ background: 'var(--v2-wash)' }}>
-        <svg aria-hidden="true" viewBox="0 0 320 152" className="block w-full" fill="none">
-          <path d="M50 140a110 110 0 0 1 220 0" stroke={LINE} strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" />
-          <g className="yoga-sun" style={{ transform: `rotate(${TIMES.find((x) => x.t === time).deg}deg)` }}>
-            <circle cx="50" cy="140" r="26" fill={SOFT} /><circle cx="50" cy="140" r="16" fill={ACCENT} />
-          </g>
-          <path d="M0 140q60-26 120-6t110-4 90 8v14H0Z" fill={INK} />
-        </svg>
-      </div>
-      <div className="p-5 sm:p-6">
-        <div className="text-[16px] font-bold">{mock.brand}</div>
-        <div className="text-[12.5px] text-black/60">{mock.tag}</div>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          {mock.services.map((s, i) => (
-            <button
-              key={s.name} type="button" onClick={() => setActive(i)} aria-pressed={active === i}
-              className="rounded-lg border-2 px-4 py-3 text-left transition-colors"
-              style={active === i ? { borderColor: CTA, background: 'var(--v2-wash)' } : { borderColor: LINE }}
-            >
-              <span className="block text-[13.5px] font-semibold leading-snug">{s.name}</span>
-              <span className="mt-0.5 block text-[12px] text-black/60">{s.meta}</span>
-              <span className="mt-1.5 block text-[14px] font-extrabold">{s.price}</span>
-            </button>
-          ))}
-        </div>
-        <div className="mt-3 grid grid-cols-5 gap-1.5">
-          {TIMES.map((s) => (
-            <button
-              key={s.t} type="button" disabled={!s.open} onClick={() => setTime(s.t)} aria-pressed={time === s.t}
-              className={`rounded-full py-2 text-[12px] font-bold transition-colors ${s.open ? '' : 'cursor-not-allowed line-through'}`}
-              style={!s.open ? { background: 'rgba(0,0,0,0.05)', color: 'rgba(0,0,0,0.55)' } : time === s.t ? { background: INK, color: '#fff' } : { background: SOFT }}
-            >
-              {s.t}
-            </button>
-          ))}
-        </div>
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-full py-3 pl-5 pr-4 text-[13.5px] font-bold text-white" style={{ background: CTA }}>
-          <span className="truncate">{time} · {cur.price}</span>
-          <span className="inline-flex items-center gap-1 whitespace-nowrap">Book class <ArrowRight size={14} /></span>
-        </div>
-      </div>
-    </div>
   );
 }
 

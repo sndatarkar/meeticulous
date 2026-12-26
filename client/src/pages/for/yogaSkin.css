@@ -6,10 +6,9 @@
 
 .yoga-arch { border-radius: 200px 200px var(--radius-xl, 24px) var(--radius-xl, 24px); }
 
-.yoga-sun { transform-box: view-box; transform-origin: 160px 140px; transition: transform var(--dur-slow, 360ms) var(--ease-out, ease-out); }
 .yoga-petal { transform-box: view-box; transform-origin: 32px 50px; transition: transform 220ms var(--ease-out, ease-out), opacity 220ms var(--ease-out, ease-out); }
 @media (prefers-reduced-motion: reduce) {
-  .yoga-sun, .yoga-petal { transition: none; }
+  .yoga-petal { transition: none; }
 }
 
 /* Integrations, pricing, about and guides are shared with the other /for pages,

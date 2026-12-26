@@ -40,13 +40,13 @@ import LanguageSections, { PhrasebookMock } from './languageSkin';
 import EducatorSections, { TimetableMock } from './educatorSkin';
 import CreatorSections, { CreatorProfileMock } from './creatorSkin';
 import CoachSections, { GoalTrackerMock } from './coachSkin';
-import FitnessSections, { WorkoutMock, RUBBER_FLOOR } from './fitnessSkin';
-import YogaSections, { SunriseMock } from './yogaSkin';
-import TherapistSections, { QuietRoomMock } from './therapistSkin';
-import TutorSections, { BlackboardMock } from './tutorSkin';
+import FitnessSections from './fitnessSkin';
+import YogaSections from './yogaSkin';
+import TherapistSections from './therapistSkin';
+import TutorSections from './tutorSkin';
 import PhotographerSections from './photographerSkin';
-import EventSections, { InvitationMock } from './eventSkin';
-import AgencySections, { StudioBoardMock } from './agencySkin';
+import EventSections from './eventSkin';
+import AgencySections from './agencySkin';
 import { V2Integrations, V2Pricing, V2About } from './v2Sections';
 import ForFaqIntro from '../../components/common/ForFaqIntro';
 import { pickTestimonials } from '../../data/testimonials';
@@ -176,33 +176,33 @@ function BookingMock({ mock }) {
 }
 
 /* ── Hero copy block — alignment adapts to the hero variant ── */
-function HeroCopy({ hero, centered = false, lift = true, dark = false }) {
+function HeroCopy({ hero, centered = false, lift = true }) {
   return (
     <div className={centered ? 'text-center' : 'text-center lg:text-left'}>
       {hero.eyebrow && <Reveal as="p" className="font-heading text-xs font-bold uppercase tracking-[0.18em]" style={{ color: 'var(--v2-accent-ink)' }}>{hero.eyebrow}</Reveal>}
       <Reveal instant as="h1" delay={0.05} className="mt-4 font-heading text-[clamp(1.75rem,4.2vw,3rem)] font-extrabold leading-[1.08] tracking-[-0.02em]">
-        {hero.headline}{' '}<span style={{ color: dark ? 'var(--v2-accent)' : 'var(--v2-heading-accent)' }}>{hero.headlineAccent}</span>{hero.headlineTail ? ` ${hero.headlineTail}` : ''}
+        {hero.headline}{' '}<span style={{ color: 'var(--v2-heading-accent)' }}>{hero.headlineAccent}</span>{hero.headlineTail ? ` ${hero.headlineTail}` : ''}
       </Reveal>
-      <Reveal as="p" delay={0.12} style={hero.narrowText ? { maxWidth: '30rem' } : undefined} className={`mt-5 max-w-xl text-[15.5px] leading-relaxed ${dark ? 'text-white/80' : 'text-black/60'} sm:text-base ${centered ? 'mx-auto' : 'mx-auto lg:mx-0'}`}>{hero.subline}</Reveal>
+      <Reveal as="p" delay={0.12} style={hero.narrowText ? { maxWidth: '30rem' } : undefined} className={`mt-5 max-w-xl text-[15.5px] leading-relaxed text-black/60 sm:text-base ${centered ? 'mx-auto' : 'mx-auto lg:mx-0'}`}>{hero.subline}</Reveal>
       <Reveal delay={0.18} className={`mt-8 flex flex-col items-center gap-3 sm:flex-row ${centered ? 'justify-center' : 'lg:justify-start'}`}>
-        <Link to={ROUTE_START} className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white shadow-lg hover:no-underline sm:w-auto ${dark ? 'sm:flex-shrink-0 sm:whitespace-nowrap' : ''} ${lift ? 'transition-transform hover:-translate-y-0.5' : ''}`} style={{ background: 'var(--v2-accent-cta)' }}>
+        <Link to={ROUTE_START} className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white shadow-lg hover:no-underline sm:w-auto ${lift ? 'transition-transform hover:-translate-y-0.5' : ''}`} style={{ background: 'var(--v2-accent-cta)' }}>
           {hero.ctaText} <ArrowRight size={16} />
         </Link>
-        <Link to={ROUTE_DEMO} className={`group inline-flex items-center gap-1.5 text-sm font-semibold transition-opacity hover:no-underline hover:opacity-80 sm:ml-1 ${dark ? 'text-white' : 'text-[color:var(--v2-ink)]'}`}>
+        <Link to={ROUTE_DEMO} className={`group inline-flex items-center gap-1.5 text-sm font-semibold transition-opacity hover:no-underline hover:opacity-80 sm:ml-1 text-[color:var(--v2-ink)]`}>
           Book A Demo <ArrowRight size={15} />
         </Link>
       </Reveal>
       {hero.microcopy && (
         <Reveal delay={0.21} className={`mt-6 hidden flex-wrap items-center gap-x-5 gap-y-2 lg:flex ${centered ? 'justify-center' : ''}`}>
           {hero.microcopy.split(' · ').map((t) => (
-            <span key={t} className={`flex items-center gap-1.5 text-[13px] font-medium ${dark ? 'text-white/80' : 'text-black/60'}`}><Check size={14} style={{ color: 'var(--v2-accent)' }} />{t}</span>
+            <span key={t} className={`flex items-center gap-1.5 text-[13px] font-medium text-black/60`}><Check size={14} style={{ color: 'var(--v2-accent)' }} />{t}</span>
           ))}
         </Reveal>
       )}
       {hero.audiences && (
         <Reveal delay={0.24} className={`mt-6 flex flex-wrap gap-2 ${centered ? 'justify-center' : 'justify-center lg:justify-start'}`}>
           {hero.audiences.map((a) => (
-            <span key={a} className="rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold" style={dark ? { borderColor: 'color-mix(in srgb, var(--mt-white) 28%, transparent)', color: 'var(--mt-white)' } : { borderColor: 'var(--v2-wash)', background: 'var(--mt-white)', color: 'var(--v2-accent-ink)' }}>{a}</span>
+            <span key={a} className="rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold" style={{ borderColor: 'var(--v2-wash)', background: 'var(--mt-white)', color: 'var(--v2-accent-ink)' }}>{a}</span>
           ))}
         </Reveal>
       )}
@@ -261,10 +261,10 @@ export default function ProfessionLandingV2() {
   const textureSize = design.texture === 'grid' ? '26px 26px' : design.texture === 'dots' ? '22px 22px' : 'auto';
   const heroVariant = design.heroVariant || 'split';
   // Page skins (design.skin) swap the body sections for a bespoke design; skinned
-  // pages have no hover lift anywhere. All skins except studio also swap the hero card.
+  // pages have no hover lift anywhere.
   const Skin = { studio: StudioSections, coworking: CoworkingSections, conference: ConferenceSections, driving: DrivingSections, freelance: FreelanceSections, language: LanguageSections, music: MusicSections, educator: EducatorSections, creator: CreatorSections, coach: CoachSections, fitness: FitnessSections, yoga: YogaSections, therapist: TherapistSections, tutor: TutorSections, photographer: PhotographerSections, event: EventSections, agency: AgencySections }[design.skin] || null;
   const skinned = !!Skin;
-  const HeroMock = { coworking: FloorPlanMock, conference: SeatingChartMock, driving: LessonRouteMock, freelance: BookingAppMock, language: PhrasebookMock, music: SetlistMock, educator: TimetableMock, creator: CreatorProfileMock, coach: GoalTrackerMock, fitness: WorkoutMock, yoga: SunriseMock, therapist: QuietRoomMock, tutor: BlackboardMock, event: InvitationMock, agency: StudioBoardMock }[design.skin] || BookingMock;
+  const HeroMock = { coworking: FloorPlanMock, conference: SeatingChartMock, driving: LessonRouteMock, freelance: BookingAppMock, language: PhrasebookMock, music: SetlistMock, educator: TimetableMock, creator: CreatorProfileMock, coach: GoalTrackerMock }[design.skin] || BookingMock;
   // Long headlines (conference, language): give the copy more room so the hero isn't shrunk to fit.
   const heroCols = ['conference', 'language'].includes(design.skin) ? 'lg:grid-cols-[1.3fr_0.9fr]' : 'lg:grid-cols-[1.05fr_0.95fr]';
   // Section width — design.wideLayout uses max-w-7xl + the homepage's `home-wide` (80vw on lg+).
@@ -320,7 +320,7 @@ export default function ProfessionLandingV2() {
           </div>
         </section>
       ) : (
-      <section className={`relative overflow-hidden px-5 sm:px-8 ${design.heroDark ? 'text-white' : ''} ${design.heroFill ? 'for-hero-fill' : ''}`} style={design.heroDark && design.skin !== 'fitness' ? { backgroundImage: design.heroDark } : design.heroDark ? { backgroundImage: `${RUBBER_FLOOR.backgroundImage}, ${design.heroDark}`, backgroundSize: `${RUBBER_FLOOR.backgroundSize}, auto` } : hero.sideImage ? { backgroundColor: 'var(--mt-white)' } : { backgroundColor: 'var(--v2-canvas)', backgroundImage: texture, backgroundSize: textureSize }}>
+      <section className="relative overflow-hidden px-5 sm:px-8" style={hero.sideImage ? { backgroundColor: 'var(--mt-white)' } : { backgroundColor: 'var(--v2-canvas)', backgroundImage: texture, backgroundSize: textureSize }}>
         {hero.sideImage ? (
           /* Full-bleed photo covering the whole hero; text sits over the white left half. */
           <img
@@ -328,7 +328,7 @@ export default function ProfessionLandingV2() {
             alt={hero.imageAlt}
             className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full object-cover object-right-bottom lg:block"
           />
-        ) : !design.heroDark && (
+        ) : (
           <div className="pointer-events-none absolute inset-x-0 top-0 h-full" style={{ background: 'linear-gradient(180deg, transparent, var(--v2-canvas) 92%)' }} />
         )}
         {heroVariant === 'stage' ? (
@@ -339,10 +339,10 @@ export default function ProfessionLandingV2() {
         ) : (
           <div
             ref={heroGridRef}
-            className={`relative z-10 mx-auto grid ${wrap} w-full items-center gap-12 py-16 sm:py-20 ${hero.sideImage ? 'lg:py-32' : design.heroFill ? 'lg:py-10' : ''} ${heroCols}`}
+            className={`relative z-10 mx-auto grid ${wrap} w-full items-center gap-12 py-16 sm:py-20 ${hero.sideImage ? 'lg:py-32' : ''} ${heroCols}`}
             style={design.wideLayout && heroZoom < 1 ? { maxWidth: `calc(80vw / ${heroZoom})` } : undefined}
           >
-            <div className={heroVariant === 'mirror' ? 'lg:order-2' : ''}><HeroCopy hero={hero} lift={!skinned} dark={!!design.heroDark} /></div>
+            <div className={heroVariant === 'mirror' ? 'lg:order-2' : ''}><HeroCopy hero={hero} lift={!skinned} /></div>
             {hero.sideImage ? (
               <div aria-hidden className="hidden lg:block" />
             ) : (

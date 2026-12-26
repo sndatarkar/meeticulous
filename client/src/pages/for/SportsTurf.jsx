@@ -328,7 +328,7 @@ export default function SportsTurf() {
 
           {/* TEXT — left, over the black */}
           <div className="relative z-10 flex items-center px-5 sm:px-8 lg:flex-1 lg:py-16 lg:pl-[max(2rem,calc((100vw_-_80rem)/2))] lg:pr-8">
-            <div className="w-full py-14 text-center sm:py-16 lg:max-w-[38rem] lg:py-0 lg:text-left">
+            <div className="w-full py-14 text-center sm:py-16 lg:max-w-[26rem] xl:max-w-[38rem] lg:py-0 lg:text-left">
               <Reveal as="h1" instant className="text-[clamp(1.5rem,3.6vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-white">
                 Appointment booking software for{' '}
                 <span style={{ color: '#A3E635' }}>sports turfs and arenas.</span> Slots paid before the game.

@@ -1,10 +1,8 @@
 // fitnessSkin — the "gym floor" body for /for/fitness.
 //
 // ProfessionLandingV2 renders these sections (everything between the hero and
-// the footer) when a page's design sets `skin: 'fitness'`, and swaps the hero's
-// generic booking card for <WorkoutMock />. Same data and CTAs as the shared
+// the footer) when a page's design sets `skin: 'fitness'`. Same data and CTAs as the shared
 // template; every component is drawn from the gym:
-//   · hero: a workout card with a barbell-shaped booking bar
 //   · services: a bank of locker doors
 //   · steps: three plates loaded on one bar (the bar stands upright on mobile)
 //   · integrations: kit on a rack
@@ -36,7 +34,7 @@ const LOCKER_ICONS = [CalendarCheck, Wallet, BellRing, CalendarClock, Dumbbell, 
 const STEP_ICONS = [Link2, CreditCard, Timer];
 
 /* Rubber gym flooring: a dark mat with fine flecks. */
-export const RUBBER_FLOOR = {
+const RUBBER_FLOOR = {
   backgroundImage:
     'radial-gradient(color-mix(in srgb, var(--v2-accent) 26%, transparent) 1.2px, transparent 1.6px), radial-gradient(color-mix(in srgb, var(--mt-white) 9%, transparent) 1px, transparent 1.4px), radial-gradient(color-mix(in srgb, var(--mt-white) 6%, transparent) 1.5px, transparent 1.9px)',
   backgroundSize: '53px 47px, 31px 37px, 43px 29px',
@@ -56,16 +54,6 @@ function Plate({ size = 72, filled = false, children }) {
   );
 }
 
-/* Plates seen side-on, biggest nearest the grip. */
-function SidePlates({ heights, flip = false, color = INK, width = 'w-2.5' }) {
-  return (
-    <span aria-hidden="true" className={`flex flex-shrink-0 items-center gap-[3px] ${flip ? 'flex-row-reverse' : ''}`}>
-      <span className="h-2 w-2.5 rounded-full" style={{ background: color }} />
-      {heights.map((h) => <span key={h} className={`${width} rounded-full`} style={{ height: h, background: color }} />)}
-    </span>
-  );
-}
-
 function SectionHead({ title, accent, lead, center = false }) {
   return (
     <div className={`max-w-2xl ${center ? 'mx-auto text-center' : ''}`}>
@@ -73,70 +61,6 @@ function SectionHead({ title, accent, lead, center = false }) {
         {title}{accent ? <> <span style={{ color: 'var(--v2-accent-ink)' }}>{accent}</span></> : null}
       </h2>
       {lead && <p className="mt-4 text-[15.5px] leading-relaxed text-black/60">{lead}</p>}
-    </div>
-  );
-}
-
-/* ── Hero: a workout card — pick the session, pick the time, lift the bar ── */
-const TIMES = [{ t: '6:00', open: true }, { t: '7:00', open: false }, { t: '8:00', open: true }, { t: '18:00', open: true }, { t: '19:00', open: false }];
-
-export function WorkoutMock({ mock }) {
-  const [active, setActive] = useState(0);
-  const [time, setTime] = useState('6:00');
-  if (!mock) return null;
-  const cur = mock.services[active];
-  return (
-    <div className="mx-auto w-full max-w-md rounded-2xl bg-white p-5 text-[color:var(--v2-ink)] sm:p-6">
-      <div className="flex items-center gap-3 border-b-2 pb-4" style={{ borderColor: LINE }}>
-        <Plate size={52}><Dumbbell size={20} /></Plate>
-        <div className="min-w-0">
-          <div className="truncate text-[16px] font-bold">{mock.brand}</div>
-          <div className="truncate text-[12.5px] text-black/60">{mock.tag}</div>
-        </div>
-      </div>
-
-      <div className="mt-4 text-[13px] font-bold">Pick a session</div>
-      <div className="mt-2 divide-y-2 divide-[color:color-mix(in_srgb,var(--v2-ink)_10%,transparent)]">
-        {mock.services.map((s, i) => (
-          <button
-            key={s.name} type="button" onClick={() => setActive(i)} aria-pressed={active === i}
-            className="flex w-full items-center gap-3 rounded-md px-2 py-3 text-left transition-colors hover:bg-[color:var(--v2-wash)]"
-          >
-            <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2" style={active === i ? { background: CTA, borderColor: CTA, color: 'var(--mt-white)' } : { borderColor: LINE }}>
-              {active === i && <Check size={14} />}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14px] font-semibold">{s.name}</span>
-              <span className="block truncate text-[12px] text-black/60">{s.meta}</span>
-            </span>
-            <span className="text-[14px] font-extrabold">{s.price}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-3 text-[13px] font-bold">Pick a time</div>
-      <div className="mt-2 grid grid-cols-5 gap-2">
-        {TIMES.map((s) => (
-          <button
-            key={s.t} type="button" disabled={!s.open} onClick={() => setTime(s.t)} aria-pressed={time === s.t}
-            className={`aspect-square rounded-full border-[3px] text-[12px] font-bold transition-colors ${s.open ? '' : 'cursor-not-allowed line-through'}`}
-            style={!s.open ? { borderColor: 'transparent', background: 'color-mix(in srgb, var(--v2-ink) 5%, transparent)', color: 'var(--page-muted)' }
-              : time === s.t ? { borderColor: INK, background: INK, color: 'var(--mt-white)' } : { borderColor: LINE, background: 'var(--v2-wash)' }}
-          >
-            {s.t}
-          </button>
-        ))}
-      </div>
-
-      {/* the booking bar */}
-      <div className="mt-5 flex items-center">
-        <SidePlates heights={[34, 50, 64]} />
-        <div className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 text-[13.5px] font-bold text-white" style={{ background: CTA }}>
-          <span className="whitespace-nowrap">{time} · {cur.price}</span>
-          <span className="inline-flex items-center gap-1 whitespace-nowrap">Book <ArrowRight size={14} /></span>
-        </div>
-        <SidePlates heights={[34, 50, 64]} flip />
-      </div>
     </div>
   );
 }

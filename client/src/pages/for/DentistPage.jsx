@@ -40,7 +40,7 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, Check, X, ChevronLeft, ChevronRight,
-  CalendarCheck, LayoutDashboard, BellRing, Share2, MessageCircle,
+  CalendarCheck, LayoutDashboard, BellRing, Share2,
   Smile, Sparkles, Stethoscope, Activity, ShieldCheck, Baby, Syringe, Clock3,
   Lock, Landmark, BadgePercent,
 } from 'lucide-react';
@@ -390,7 +390,7 @@ export default function DentistPage() {
             {SERVICES.map((s, i) => (
               <Reveal key={s.label} delay={(i % 4) * 0.05} className="h-full">
                 {/* one tooth, marked with the treatment */}
-                <Link to={START} aria-label={`${s.label} — create your page`} className="flex h-full flex-col items-center rounded-3xl border bg-white px-3 py-6 text-center text-[color:var(--ca-ink)] transition-colors duration-200 hover:bg-[color:var(--ca-primary)]/5 hover:no-underline sm:px-5 sm:py-7" style={{ borderColor: HAIR }}>
+                <Link to={START} aria-label={`${s.label} — create your page`} className="flex h-full flex-col items-center rounded-3xl border bg-white px-3 py-6 text-center text-[color:var(--ca-ink)] transition-colors duration-200 hover:bg-[color:color-mix(in_srgb,var(--ca-primary)_5%,white)] hover:no-underline sm:px-5 sm:py-7" style={{ borderColor: HAIR }}>
                   <Tooth className="h-14 w-14"><path d={TREATMENT_MARKS[i]} stroke={MINT_DEEP} strokeWidth="2.6" /></Tooth>
                   <h3 className="mt-3.5 font-heading text-[15px] font-bold leading-snug sm:text-[16px]" style={{ marginBottom: 0 }}>{s.label}</h3>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 sm:text-[13.5px]">{s.desc}</p>
