@@ -50,6 +50,7 @@ const CONVERSIONS = {
   // reusing Purchase here would double-count revenue. Sent so Meta/GA4 can build an
   // "activated hosts" audience to exclude from acquisition ads and optimize toward.
   host_first_booking:    { ga4: 'host_first_booking', meta: 'HostFirstBooking' },
+  booking_cancelled:     { ga4: 'booking_cancelled', meta: null },
 };
 
 // ── Consent ──────────────────────────────────────────────────────────────────
@@ -218,12 +219,19 @@ function sendMetaCapi(map, { value, currency = 'INR', eventId, ...match }) {
 //     Pass req (its cookie holds the visitor's consent) or its raw value as `consent`; without
 //     either, nothing goes to GA4 or Meta. GA4's browser and visit ids are read from req's
 //     cookies too; pass gaClientId/gaSessionId only when those cookies cannot be there.
-function trackServer(distinctId, event, properties = {}, conversion = {}) {
+//     ga4: { name, value } replaces what GA4 gets for this one call (a free booking is not a
+//     checkout); PostHog and Meta are not affected.
+// Never throws: it runs inside bookings and cancellations that are already saved.
+function trackServer(...args) {
+  try { fanOut(...args); } catch (e) { console.error('trackServer error (non-fatal):', e.message); }
+}
+
+function fanOut(distinctId, event, properties = {}, conversion = {}) {
   const flags = conversion.consent || consentValue(conversion.req);
   phCapture(distinctId, event, properties, ...(flags ? [flags] : [])); // decides on identity itself
   if (isTest) return;
-  const map = CONVERSIONS[event];
-  if (!map) return;
+  const map = { ...CONVERSIONS[event], ...(conversion.ga4 && { ga4: conversion.ga4.name }) };
+  if (!map.ga4 && !map.meta) return;
   const consent = parseConsent(flags);
   // Enrich with Meta match keys: IP/UA/fbp/fbc from the browser req (conversion.req,
   // present only on genuine browser call sites) + external_id from the distinctId we
@@ -235,7 +243,7 @@ function trackServer(distinctId, event, properties = {}, conversion = {}) {
     externalId: distinctId ? String(distinctId) : undefined,
     consent,
   };
-  if (map.ga4 && consent.analytics) try { sendGA4(distinctId, map, enriched); } catch (e) { console.error('ga4 fanout error:', e.message); }
+  if (map.ga4 && consent.analytics) try { sendGA4(distinctId, map, { ...enriched, ...conversion.ga4 }); } catch (e) { console.error('ga4 fanout error:', e.message); }
   if (map.meta && consent.marketing) try { sendMetaCapi(map, enriched); } catch (e) { console.error('meta fanout error:', e.message); }
 }
 

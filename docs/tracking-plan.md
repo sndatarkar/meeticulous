@@ -115,6 +115,21 @@ A new host sends `user_registered` and `lead_captured` together. GA4 gets only t
 
 Pro and memberships are confirmed by webhook, so the cookie choice is saved in the Razorpay subscription notes (`cc`) at checkout and used for the first charge only. A course confirmed by webhook alone, or any charge booked more than 72 hours late, reaches PostHog only.
 
+## Bookings and host firsts
+
+| Event | When | Goes to |
+|---|---|---|
+| `booking_completed_free` | A booking with nothing to pay is made. It is confirmed at once. | GA4, in place of `begin_checkout`, with value 0. Meta still gets InitiateCheckout and PostHog still gets `booking_created`. |
+| `booking_cancelled` | A host or guest cancels, logged in or by the guest's link. Admin edits and expired unpaid holds are not counted. | GA4 and PostHog. |
+| `host_first_booking_any` | The host's first booking, free or paid. Demo rows and unpaid holds are not counted. | PostHog only, because the request belongs to the guest. |
+| `first_service_published` | The host's first service goes live. | GA4 only. PostHog still gets `service_published` for every service. |
+
+A zero-price service that still owes a booking fee is not free: it stays `begin_checkout`.
+
+`host_first_booking` has not changed: it is still the first **paid** booking. Two bookings at the same moment can both be counted, or both be missed. A host who deletes their only service and adds a new one sends `first_service_published` again.
+
+GA4 gets a cancellation only when the person who cancels allowed Analytics, and under their own id. It does not get `cancelled_by`; that is in PostHog.
+
 ## Addresses
 
 No tool receives a raw address, query string or service title. `services/analytics/cleanLocation.js` turns each one into a route pattern (`/:username/booking/:slug`) and keeps campaign tags only. Meta Pixel, Clarity and GTM read the address bar themselves, so they run only where the address is already clean: not on host profiles, booking, course, product or token pages. Bookings and product purchases still reach Meta from the server, with consent.
