@@ -10,7 +10,7 @@ _Last updated: 2026-12-24_
 > **Status: PR to `release/2026-12`.** No migration, no new env, no switch: live with the next ship.
 
 - No emoji is left on any screen outside the admin. Tithi's chat and the support chat are rated with the blog reaction stickers (`components/chat/ChatRating.jsx`); the score saved is still 1 to 5.
-- Contact and Enterprise use the shared phone rule (`utils/phone.js`) and show each reason under its field. A number with another country's code still works. An Indian landline does not.
+- Contact and Enterprise use the shared phone rule (`utils/phone.js`) and show each reason under its field. A number with another country's code still works. An Indian landline works on the Enterprise form only, typed with its area code and a 0 or +91 in front (`callPhone`), and is sent on as `+91…`.
 - The tip note on team profiles says what is wrong under each field. The phone is marked optional.
 - Adding a link in the text editor opens our own box under the toolbar. It adds `https://` and refuses anything that is not a web, mail or phone link.
 
