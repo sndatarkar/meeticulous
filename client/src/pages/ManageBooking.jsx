@@ -90,7 +90,7 @@ export default function ManageBooking() {
         modal: {
           ondismiss: () => {
             setPaying(false);
-            toast("Payment cancelled — you can finish whenever you're ready.", { icon: "🫤" });
+            toast("Payment cancelled — you can finish whenever you're ready.");
           },
         },
       };

@@ -8,12 +8,12 @@ import {
   getSupportHours,
 } from '../../services/api';
 
-const CSAT_EMOJI = { 1: '😠', 2: '😕', 3: '😐', 4: '🙂', 5: '🤩' };
 import { cn } from '../dashboard/ui/cn';
 import { SUPPORT_CATEGORIES } from '../../utils/supportTeams';
 import { isMuted, setMuted } from '../../utils/chime';
 import { useMessageChime } from '../../hooks/useMessageChime';
 import TithiReply from '../common/TithiReply';
+import ChatRating from './ChatRating';
 import { mergeMessages } from '../../utils/supportMessages';
 
 // Tame the article-scale <Markdown> styles down to chat-bubble size: no giant
@@ -490,12 +490,7 @@ export default function SupportChat({ frame } = {}) {
       {showCsat && (
         <div className="mx-3 mt-2 rounded-xl border border-maroon/5 bg-white px-3 py-2 text-center">
           <p className="mb-1 text-[12px] text-muted">How did we do?</p>
-          <div className="flex justify-center gap-1.5">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} type="button" onClick={() => rate(n)} aria-label={`Rate ${n} of 5`}
-                className="text-xl transition-transform hover:scale-125">{CSAT_EMOJI[n]}</button>
-            ))}
-          </div>
+          <ChatRating onRate={rate} />
         </div>
       )}
       {thread?.status === 'resolved' && (thread?.rating || rated) && (
