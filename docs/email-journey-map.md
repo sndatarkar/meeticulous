@@ -84,7 +84,7 @@ is OFF. Fix before any new copy.
 |---|---|---|---|---|---|---|
 | H3a Page live, no share | 48h after 1st service, 0 visits | Email | `HOST_SHARE_LINK_NUDGE` | tithi | Ladder | **DISABLED** |
 | H3b 7d no booking | Cron | Email | `HOST_FIRST_BOOKING_NUDGE` | tithi | Founder | **DISABLED** |
-| H3c First booking lands | `bookings.insert` where host=X count=1 | Email + WA | `MILESTONE_FIRST_BOOKING` + `PRO_TASTE_STARTED` | shubham + tithi | Founder + Receipt | live |
+| H3c First booking lands | `bookings.insert` where host=X count=1 | Email + WA | `MILESTONE_FIRST_BOOKING` (paid) or `MILESTONE_FIRST_FREE_BOOKING` (free), one per host + `PRO_TASTE_STARTED` | shubham + tithi | Founder + Receipt | live |
 
 **Pro Taste** = free 30-day Pro on first booking. Good mechanic, but a host
 receives TWO emails simultaneously. Consolidate: one Shubham note that says
