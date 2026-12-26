@@ -62,7 +62,7 @@ const PRODUCT_MENU = [
 ];
 
 // "Who it's for" — profession mega-menu, 3 columns. A link points at a real
-// /for/<slug> ONLY when that page exists on this branch (professionLandingData
+// /for/<slug> ONLY when that page exists on this branch (professionLandingV2Data
 // or a bespoke route) — an unknown /for/<slug> hard-404s (ProfessionLanding).
 // Every profession without its own page yet points at a filtered /explore?q=
 // (a real, no-404 page; noindex, so interim only). When a /for/ page ships,
