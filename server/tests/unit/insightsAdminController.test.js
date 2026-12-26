@@ -8,7 +8,7 @@ jest.mock('../../utils/httpError', () => ({
 }));
 
 const { supabaseAdmin } = require('../../config/supabase');
-const { getKpis } = require('../../controllers/insightsAdminController');
+const { getKpis, getActivationFunnel } = require('../../controllers/insightsAdminController');
 
 // Query builder that supports .select().eq() chaining and resolves to `result`.
 const makeQuery = (result) => {
@@ -212,5 +212,42 @@ test('activation is null/zero-safe on empty data', async () => {
   const p = r.json.mock.calls[0][0];
   expect(p.activation).toEqual({
     activatedCount: 0, totalHosts: 0, activationRate: 0, new30: 0, medianTimeToFirstBookingDays: null,
+  });
+});
+
+describe('getActivationFunnel: the list of hosts to call', () => {
+  // `missing` stands for a database without v3.288: the new column is refused.
+  const views = (missing) => {
+    const selects = [];
+    supabaseAdmin.from.mockImplementation((table) => {
+      let cols = '';
+      const q = {
+        select: (c) => { cols = c; if (table === 'host_activation') selects.push(c); return q; },
+        in: () => q, eq: () => q, order: () => q,
+        then: (ok, bad) => Promise.resolve(
+          table === 'host_activation_funnel' ? { data: [{ real_only: true, total: 1 }], error: null }
+            : missing && /(^|,)live_services(,|$)/.test(cols) ? { data: null, error: { code: '42703', message: 'column host_activation.live_services does not exist' } }
+              : { data: [{ host_id: 'h1', live_services: 2 }], error: null },
+        ).then(ok, bad),
+      };
+      return q;
+    });
+    return selects;
+  };
+
+  test('returns the number of live services, free ones included', async () => {
+    const selects = views(false);
+    const r = res();
+    await getActivationFunnel({ query: {} }, r);
+    expect(r.json).toHaveBeenCalledWith({ funnel: { real_only: true, total: 1 }, stuck: [{ host_id: 'h1', live_services: 2 }] });
+    expect(selects).toHaveLength(1);
+  });
+
+  test('still works on a database without v3.288', async () => {
+    const selects = views(true);
+    const r = res();
+    await getActivationFunnel({ query: {} }, r);
+    expect(r.status).not.toHaveBeenCalled();
+    expect(selects[1]).toContain('live_services:priced_services');
   });
 });
