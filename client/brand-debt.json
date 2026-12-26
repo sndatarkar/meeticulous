@@ -411,7 +411,7 @@
     "shadow": 1
   },
   "pages/CatalogV2.jsx": {
-    "radius": 25,
+    "radius": 16,
     "shadow": 2,
     "rawErrorToast": 1
   },
@@ -511,7 +511,7 @@
     "offPalette": 25
   },
   "pages/Memberships.jsx": {
-    "radius": 3,
+    "radius": 2,
     "rawErrorToast": 2
   },
   "pages/MomentPage.jsx": {
@@ -781,7 +781,7 @@
     "offPalette": 12
   },
   "pages/catalog/KeptKit.jsx": {
-    "radius": 13
+    "radius": 8
   },
   "pages/catalog/ProductEditor.jsx": {
     "radius": 2

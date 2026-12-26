@@ -4,17 +4,14 @@
 // family with the Catalog list:
 //   KeptHeader   back to Catalog, large title, desktop action
 //   PinnedAction the phone's thumb-zone action, above the tab bar
-//   KeptList/Row grouped rows: full-row tap, photo or type tile, each fact on
-//                its own truncating line, a switch on the right
 //   KeptEditor   the item editor: a pushed full screen on a phone, a side panel
 //                on desktop (the v2 Drawer), Save pinned in its footer, filled
 //                Kept inputs inside (FieldStyle)
 //   KeptEmpty / KeptError / KeptSkeleton  honest states
-import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, History, Trash2 } from 'lucide-react';
-import { Drawer, PageHeading, InsightBand, Toggle, cn } from '../../components/dashboard/ui/v2';
+import { Drawer, PageHeading, InsightBand, cn } from '../../components/dashboard/ui/v2';
 import { ErrorState, Skeleton, FieldStyle } from '../../components/dashboard/ui';
 
 export const press = 'transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:active:scale-100 touch-manipulation select-none [-webkit-touch-callout:none]';
@@ -53,55 +50,6 @@ export const KeptBand = ({ eyebrow, title, human, sub, mascot, action }) => (
   <InsightBand compact mascot={mascot} className="sm:py-7" eyebrow={eyebrow}
     title={<>{title} {human && <em className={bandAccent}>{human}</em>}</>}
     sub={sub} actions={action ? <button type="button" onClick={action.onClick} aria-haspopup={action.hasPopup} className={bandBtn}>{action.icon}{action.label}</button> : null} />
-);
-
-/* ── Rows ──────────────────────────────────────────────────────────────── */
-export const KeptList = ({ label, head, children }) => (
-  <section aria-label={label} className="overflow-hidden rounded-[24px] bg-white">
-    {head && <header className="flex items-center gap-2 border-b border-neutral-200 py-2.5 pl-5 pr-2.5 sm:pl-6">{head}</header>}
-    <ul className="divide-y divide-neutral-200">{children}</ul>
-  </section>
-);
-
-export const RowThumb = ({ image, icon: Icon, glyph, className = 'h-14 w-14 sm:h-12 sm:w-12' }) => {
-  const [broken, setBroken] = useState(false);
-  if (image && !broken) return <img src={image} alt="" loading="lazy" onError={() => setBroken(true)} className={cn('shrink-0 rounded-[14px] object-cover', className)} />;
-  return (
-    <span aria-hidden="true" className={cn('grid shrink-0 place-items-center rounded-[14px] bg-blush text-maroon', className)}>
-      {glyph ? <span className="font-display text-[15px] font-extrabold">{glyph}</span> : Icon ? <Icon className="h-5 w-5" strokeWidth={2} /> : null}
-    </span>
-  );
-};
-
-/** One record: full-row tap opens it; `trailing` holds the switch / actions. */
-export const KeptRow = ({ thumb, title, detail, price, note, onOpen, trailing, children }) => (
-  <li className="flex items-center gap-2 pl-4 pr-2 sm:pl-5 sm:pr-3">
-    <button type="button" onClick={onOpen} disabled={!onOpen}
-      className={cn('flex min-w-0 flex-1 items-center gap-3 py-3 text-left', ring, onOpen && press, onOpen && 'rounded-[12px] hover:bg-pink-50/60')}>
-      {thumb}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[14.5px] font-semibold text-ink sm:text-[15.5px]">{title}</span>
-        {detail && <span className="truncate text-[12.5px] text-muted sm:text-[13.5px]">{detail}</span>}
-        {price && (
-          <span className="truncate text-[13px] font-semibold tabular-nums text-maroon sm:text-[14px]">
-            {price}{note && <span className="font-normal text-faint"> · {note}</span>}
-          </span>
-        )}
-        {children}
-      </span>
-    </button>
-    {trailing && <span className="flex shrink-0 items-center gap-1">{trailing}</span>}
-  </li>
-);
-
-/** The visible / active switch, inside a 44px target. */
-export const RowSwitch = ({ checked, onChange, label, busy, word }) => (
-  <span className="flex items-center gap-2">
-    {word && <span aria-hidden="true" className="hidden text-[13px] font-semibold text-muted sm:inline">{word}</span>}
-    <span className="grid h-11 w-12 place-items-center">
-      <Toggle checked={checked} onChange={onChange} disabled={busy} label={label} />
-    </span>
-  </span>
 );
 
 export const IconAction = ({ icon: Icon = Trash2, label, onClick, danger = false }) => (
@@ -227,48 +175,4 @@ export const EditorPage = ({ back, backLabel, title, sub, formId, saving, saveDi
 /** A white form section inside an EditorPage. */
 export const EditorSection = ({ title, sub, children }) => (
   <KeptCard title={title} sub={sub}><div className="space-y-4">{children}</div></KeptCard>
-);
-
-/* ── Photo cards ───────────────────────────────────────────────────────── */
-export const CardGrid = ({ label, children }) => (
-  <ul aria-label={label} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{children}</ul>
-);
-
-/** One item as a card: 16:9 cover (or its type on a tint), title, facts, price.
- *  The body opens it; `footer` holds the switch. */
-export const PhotoCard = ({ image, icon: Icon, eyebrow, title, detail, price, note, onOpen, footer, children }) => {
-  const [broken, setBroken] = useState(false);
-  return (
-    <li className="flex min-w-0 flex-col overflow-hidden rounded-[24px] bg-white">
-      <button type="button" onClick={onOpen} className={cn('flex min-w-0 flex-1 flex-col text-left transition-colors hover:bg-pink-50', ring)}>
-        {image && !broken ? (
-          <img src={image} alt="" loading="lazy" onError={() => setBroken(true)} className="aspect-[16/9] w-full object-cover" />
-        ) : (
-          <span aria-hidden="true" className="grid aspect-[16/9] w-full place-items-center bg-blush"
-            style={{ backgroundImage: 'url(/brand/ds/03-patterns/mt-pattern-dots-on-blush.svg)', backgroundSize: '44px' }}>
-            <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-maroon">
-              {Icon && <Icon className="h-7 w-7" strokeWidth={1.9} />}
-            </span>
-          </span>
-        )}
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5 px-5 pb-4 pt-4">
-          {eyebrow && <span className="text-[13px] font-semibold text-faint">{eyebrow}</span>}
-          <span className="truncate font-display text-[18px] font-bold tracking-[-0.02em] text-ink">{title}</span>
-          {detail && <span className="truncate text-[13.5px] text-muted">{detail}</span>}
-          {price && <span className="mt-2 truncate font-display text-[22px] font-extrabold tabular-nums tracking-[-0.02em] text-maroon">{price}</span>}
-          {note && <span className="truncate text-[13px] text-faint">{note}</span>}
-          {children}
-        </span>
-      </button>
-      {footer && <footer className="flex items-center gap-2 border-t border-neutral-200 px-3 py-2">{footer}</footer>}
-    </li>
-  );
-};
-
-/** The on/off switch in a card footer. */
-export const CardSwitch = ({ checked, onChange, label, word, busy }) => (
-  <label className="flex min-h-11 items-center gap-2.5 px-2 text-[13.5px] font-semibold text-muted">
-    <Toggle checked={checked} disabled={busy} onChange={onChange} label={label} />
-    <span aria-hidden="true">{word}</span>
-  </label>
 );

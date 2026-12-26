@@ -36,9 +36,9 @@ export default function ItemCard({ item, eyebrow, media, onOpen, onToggle, busy 
     // No overflow-hidden here: it would cut off the desktop ⋯ menu.
     <article className="flex h-full min-w-0 flex-col rounded-xl bg-white">
       <Body {...(onOpen ? { type: 'button', onClick: onOpen } : {})} {...bodyProps}
-        className={cn('flex min-w-0 flex-1 items-center gap-3.5 rounded-t-xl p-3.5 text-left sm:flex-col sm:items-stretch sm:gap-0 sm:p-0',
+        className={cn('flex min-w-0 flex-1 items-center gap-3.5 overflow-hidden rounded-t-xl p-3.5 text-left sm:flex-col sm:items-stretch sm:gap-0 sm:p-0',
           onOpen && 'transition-colors duration-150 hover:bg-pink-50 active:bg-pink-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-rose')}>
-        <span className={cn('block h-[92px] w-[92px] shrink-0 overflow-hidden rounded-md sm:aspect-[16/9] sm:h-auto sm:w-full sm:rounded-b-none sm:rounded-t-xl',
+        <span className={cn('block h-[92px] w-[92px] shrink-0 overflow-hidden bg-blush max-sm:rounded-md sm:aspect-[16/9] sm:h-auto sm:w-full',
           item.kind === 'coupon' && 'sm:hidden')}>
           {media || <Media item={item} />}
         </span>

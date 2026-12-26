@@ -39,7 +39,11 @@ const TOGGLE = {
   membership: (it) => updateMembershipTier(it.id, { status: it.active ? 'draft' : 'live' }),
 };
 const DELETE = {
-  service: svcDelete, product: deleteProduct, course: deleteCourse, coupon: deleteHostCoupon, membership: deleteMembershipTier,
+  service: (it) => svcDelete(it.id),
+  product: (it) => deleteProduct(it.id),
+  course: (it) => deleteCourse(it.id),
+  coupon: (it) => deleteHostCoupon(it.id),
+  membership: (it) => deleteMembershipTier(it.id),
 };
 
 // What an unfinished product still needs, in the editor's own words.
@@ -115,7 +119,7 @@ export default function useItemActions({ items, onChanged, onPatch, onReorder, c
 
   const remove = async (it) => {
     try {
-      const { data } = (await DELETE[it.kind](it.id)) || {};
+      const { data } = (await DELETE[it.kind](it)) || {};
       // A service with bookings is hidden, not deleted, and the server says so.
       toast.success(data?.deactivated ? data.message : `${TYPE_LABEL[it.kind]} deleted`);
       setDeleting(null);
