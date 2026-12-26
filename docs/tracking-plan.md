@@ -123,3 +123,4 @@ No tool receives a raw address, query string or service title. `services/analyti
    named event in `apiActions.js` only if a funnel needs it.
 2. Never put service names, free text, email, phone, PAN, bank or DOB in event props or person props.
 3. New event → add to `events.js` and this page in the same PR.
+4. GA4 reads event props named `source`, `medium`, `campaign`, `term` or `content` as the visitor's traffic source. `adapters/ga4.js` sends them to GA4 as `event_source`, `event_medium` and so on; every other tool gets the plain name.

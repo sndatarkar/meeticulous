@@ -184,3 +184,23 @@ it('refusing Analytics, or accepting Marketing only, sends GA4 nothing', () => {
   bus.analytics.setConsent({ analytics: false, marketing: true });
   expect(window.gtag).toBeUndefined();
 });
+
+it('GA4 gets our details as event_*, never as its own traffic source; other tools keep them', async () => {
+  returningVisitor();
+  const { default: posthog } = await import('../adapters/posthog');
+  const { default: firstParty } = await import('../adapters/firstParty');
+  const props = Object.freeze({ source: 'community_slot', medium: 'm', campaign: 'c', term: 't', content: 'x', utm_source: 'ig', service_id: 's1' });
+  const renamed = { event_source: 'community_slot', event_medium: 'm', event_campaign: 'c', event_term: 't', event_content: 'x', utm_source: 'ig', service_id: 's1' };
+  bus.analytics.track(bus.EVENTS.BOOKING_SLOT_PICKED, props); // waits for boot, sent with its page
+  bus.initAnalytics();
+  bus.analytics.track(bus.EVENTS.BOOKING_SLOT_PICKED, props);
+  bus.analytics.page(props);
+  const early = { page_location: url('/pricing?utm_source=ig&utm_campaign=launch'), page_referrer: '', page_title: 'Pricing' };
+  expect(ga()).toEqual([
+    ['event', 'booking_slot_picked', { ...renamed, ...early }],
+    ['event', 'booking_slot_picked', renamed],
+    ['event', 'page_view', renamed],
+  ]);
+  expect(posthog.track).toHaveBeenLastCalledWith('booking_slot_picked', props);
+  expect(firstParty.track).toHaveBeenLastCalledWith('booking_slot_picked', props);
+});

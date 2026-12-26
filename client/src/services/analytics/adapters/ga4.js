@@ -20,12 +20,20 @@ function currentPage() {
   };
 }
 
+// GA4 reads these names on any event as where the visit came from, so our own
+// `source: 'onboarding'` became a traffic source. They go out as event_source and so on.
+// Returns a copy: the bus hands the same props object to every tool.
+const TRAFFIC_KEYS = new Set(['source', 'medium', 'campaign', 'term', 'content']);
+const safeProps = (props) => Object.fromEntries(
+  Object.entries(props || {}).map(([k, v]) => [TRAFFIC_KEYS.has(k) ? `event_${k}` : k, v]),
+);
+
 // `at` is the page an event queued before boot happened on. It goes on that one event,
 // so it overrides the current page without changing it for later events.
 function send(event, props, at) {
   if (!window.gtag) return;
   window.gtag('set', currentPage());
-  window.gtag('event', event, at ? { ...props, ...at } : props);
+  window.gtag('event', event, { ...safeProps(props), ...at });
 }
 
 export default {
