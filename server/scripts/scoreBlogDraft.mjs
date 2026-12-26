@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import scoringPkg from '../services/seo/scoring/index.js'; // CJS module → default import
 const { scorePage } = scoringPkg;
 import { articleGraphJsonLd } from '../../client/src/utils/seo.js';
+import { POST_LANG } from '../../client/src/data/postLang.js';
 
 const LINK_RE = /\[([^\]]+)\]\(([^)]+)\)/g;
 
@@ -36,6 +37,8 @@ export function analyzeBody(body = []) {
     else if ('table' in block) {
       (block.table?.head || []).forEach(pushText);
       (block.table?.rows || []).forEach((r) => (r || []).forEach(pushText));
+    } else if ('messages' in block) {
+      (block.messages || []).forEach((m) => { pushText(m?.title); pushText(m?.text); });
     } else if ('faq' in block) {
       (block.faq || []).forEach((f) => { pushText(f?.q); pushText(f?.a); });
     }
@@ -87,6 +90,7 @@ export function scoreDraft(post, { siteUrl = 'https://meeticulous.com', queries 
     author: post.author && typeof post.author === 'object' ? post.author : undefined,
     breadcrumb: [{ name: 'Blog', path: '/blog' }, { name: post.title, path: `/blog/${post.slug}` }],
     faqs: collectFaqs(post.body || []),
+    inLanguage: POST_LANG[post.slug] && `${POST_LANG[post.slug]}-IN`,
   });
   const row = buildPageRow(post, { siteUrl, jsonLdGraph: graph['@graph'] });
   return scorePage(row, { queries, gsc: null, robots: {} });
@@ -103,6 +107,7 @@ function selfcheck() {
     { h2: 'How booking works' },
     { p: 'Guests book via [our pricing](/pricing) and read [Razorpay docs](https://razorpay.com/docs).' },
     { ul: ['Fast [setup](/blog/setup)', 'OTP login'] },
+    { messages: [{ title: 'Due today', text: 'Hi [Name], a payment is due.' }] },
     { faq: [{ q: 'Is it free?', a: 'Starter is free.' }] },
   ];
   const a = analyzeBody(body);
@@ -111,6 +116,7 @@ function selfcheck() {
   assert.deepEqual(a.links.external, ['https://razorpay.com/docs'], 'external link');
   assert.ok(a.wordCount > 5, 'word count counted');
   assert.ok(a.bodyText.includes('Is it free?'), 'faq text included in body');
+  assert.ok(a.bodyText.includes('a payment is due'), 'message text included in body');
 
   const row = buildPageRow({ slug: 's', title: 'T', excerpt: 'E', body }, { siteUrl: 'https://meeticulous.com', jsonLdGraph: [{ '@type': 'BlogPosting' }] });
   assert.equal(row.page_type, 'blog');
